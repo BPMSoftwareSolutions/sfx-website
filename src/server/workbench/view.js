@@ -125,6 +125,7 @@ function turnOf(turn, latest, live, scope, names, drawn) {
     turnId: turn.turnId,
     ...(turn.objective !== undefined ? { objective: turn.objective } : {}),
     ...(turn.attachment ? { attachment: turn.attachment } : {}),
+    ...(turn.invocation ? { invocation: turn.invocation } : {}),
     phase: turn.phase,
     createdAt: turn.createdAt,
     latest,

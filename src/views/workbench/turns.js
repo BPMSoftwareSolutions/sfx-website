@@ -36,6 +36,7 @@
  * (./incidents.js aboutChip, in OV3's head). Each is drawn by its track's module from the view turn's member.
  */
 import { html, cx } from '../../lib/html.js';
+import { authorCopy } from '../../content/workbench.js';
 import { ui, fill, fillHtml } from './copy.js';
 import { icon } from './icons.js';
 import { post, hidden } from './forms.js';
@@ -138,6 +139,17 @@ function attached(a) {
   return html`<div class="wb-plan-block wb-span2" data-wb-attachment><p class="wb-plan-h">${ui.turn.attachment}</p><p class="wb-plan-row">${icon('file', 'wb-i-sm')}<span>${fill(ui.turn.attachmentFacts, { label: a.label, bytes: num(a.bytes), digest: a.digest })}</span></p><details class="wb-attachment"><summary>${ui.turn.attachmentShow}</summary><pre class="wb-attachment-text" data-wb-attachment-text>${a.text}</pre></details></div>`;
 }
 
+/** Exact reviewed invocation and declaration, retained after execution too. @param {any} invocation */
+function invocationCard(invocation) {
+  const I = authorCopy.draft.invocation;
+  const d = invocation.declaration;
+  return html`<div class="wb-plan-block wb-span2"><p class="wb-plan-h">${I.approval}</p>
+    <pre class="wb-attachment-text">${JSON.stringify(invocation.body, null, 2)}</pre><code>${invocation.bodyDigest}</code>
+    <p>${I.capabilityRevision}: <code>${d.capabilityRevision}</code> · ${I.contractRevision}: <code>${d.contractId}</code> · <code>${d.contractRevision}</code></p>
+    <details class="wb-attachment"><summary>${I.schema}</summary><code>${d.contractDigest}</code><pre class="wb-attachment-text">${d.schemaText}</pre></details>
+    <p class="wb-muted">${I.executionNote}</p></div>`;
+}
+
 /**
  * @param {PageContext} ctx @param {any} d @param {any} turn @param {string} action @param {TurnOptions} o
  */
@@ -164,8 +176,9 @@ function approval(ctx, d, turn, action, o) {
     <div class="wb-plan-grid">
       <div class="wb-plan-block wb-span2"><p class="wb-plan-h">${ui.turn.objective}</p><p class="wb-plan-objective">${turn.objective}</p></div>
       ${turn.attachment ? attached(turn.attachment) : ''}
+      ${turn.invocation ? invocationCard(turn.invocation) : ''}
       ${turn.service ? scopeBlocks(turn) : ''}
-      <div class="wb-plan-block"><p class="wb-plan-h">${ui.turn.entry}</p><p class="wb-plan-row">${icon('network', 'wb-i-sm')}<code>${d.network.capability}</code></p><p class="wb-plan-row wb-muted">${turn.service ? ui.scope.entry : d.network.namespace}</p></div>
+      <div class="wb-plan-block"><p class="wb-plan-h">${ui.turn.entry}</p><p class="wb-plan-row">${icon('network', 'wb-i-sm')}<code>${turn.invocation?.body.subject ?? d.network.capability}</code></p><p class="wb-plan-row wb-muted">${turn.invocation?.body.namespace ?? (turn.service ? ui.scope.entry : d.network.namespace)}</p></div>
       <div class="wb-plan-block"><p class="wb-plan-h">${ui.turn.session}</p><p class="wb-plan-row">${icon('lock', 'wb-i-sm')}<span>${viewer?.kind === 'identity' ? viewer.name : ui.turn.sessionText}</span></p><p class="wb-plan-row wb-muted">${ui.account.identity}</p></div>
     </div>
     ${actions}
@@ -435,7 +448,8 @@ export function turnView(ctx, d, turn, action, o = {}) {
     <div class="wb-msg-net">
       <div class="wb-net-ava" aria-hidden="true">${miniEmblem(busy)}</div>
       <div class="wb-net-body">
-        <div class="wb-msg-head"><b>${isAction ? ui.action.head : ui.turn.ov3}</b>${aboutChip(turn.about)}<span>${time(at)}</span></div>
+        <div class="wb-msg-head"><b>${turn.invocation?.body.subject ?? (isAction ? ui.action.head : ui.turn.ov3)}</b>${aboutChip(turn.about)}<span>${time(at)}</span></div>
+        ${turn.invocation && turn.phase !== 'ready' ? html`<details class="wb-run-more"><summary class="wb-run-sum">${authorCopy.draft.invocation.approval}</summary>${invocationCard(turn.invocation)}</details>` : ''}
         ${ov3Side(ctx, d, turn, action, o)}
         ${busy ? '' : advisoryBlock(turn.advisory)}
       </div>

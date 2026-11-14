@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/workbench/authoring-draft/v2.json",
+  "$id": "https://www.sidefx.io/contracts/workbench/authoring-draft/v3.json",
   "title": "Capability draft",
   "description": "One person's capability draft (collection `authoring-drafts`, key p<principal>.<draft id>; docs/capability-authoring-port-assessment.md, docs/authoring-conformance-plan.md): the authoring document at its current revision, the candidate constructed from it, the draft's title (presentation, outside the candidate), where it was copied or imported from, its request form selection (draft state, outside the candidate) and the estate checks the person asked for. Validated before every write and after every read (src/store/content/documents.js).",
   "$comment": "Closed: no member for a run, an admission, a readiness, an approval or a verdict of the website's own. A check's evidence is the estate's answer to a run the person approved, correlated by its final call and verified only against the consumer minimum and the execution-pinned producer schema (workbench/authoring-check v1). The candidate is reconstructed by src/lib/authoring.js on every change of meaning, never edited. The revision trail is workbench/authoring-revision. v2 (docs/authoring-conformance-plan.md, FD): checks are workbench/authoring-check v1 (the profile concern, the pinned form, the verification members of the evidence) and the draft keeps its form selection (forms, workbench/authoring-profile v1 selection). Additive: every draft stored under v1 validates unchanged.",
@@ -144,16 +144,19 @@
       "$comment": "The person's conversation the draft's checks are proposed in, once the first is asked for."
     },
     "forms": {
-      "$ref": "https://www.sidefx.io/contracts/workbench/authoring-profile/v1.json#/$defs/selection",
+      "$ref": "https://www.sidefx.io/contracts/workbench/authoring-profile/v2.json#/$defs/selection",
       "$comment": "Which request forms the draft's checks are projected with: the grammar's own (also when absent) or one retained definition's. Draft state: changing it makes no revision and leaves the candidate unchanged."
     },
     "checks": {
       "type": "array",
       "maxItems": 100,
       "items": {
-        "$ref": "https://www.sidefx.io/contracts/workbench/authoring-check/v1.json#/$defs/check"
+        "$ref": "https://www.sidefx.io/contracts/workbench/authoring-check/v2.json#/$defs/check"
       },
       "$comment": "Newest last. policy/workbench authoring.checksKept bounds the list further: the oldest go first."
+    },
+    "proposal": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/authoring-proposal/v1.json"
     }
   },
   "examples": [

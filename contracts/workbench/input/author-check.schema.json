@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/workbench/input/author-check/v2.json",
+  "$id": "https://www.sidefx.io/contracts/workbench/input/author-check/v3.json",
   "title": "Ask the estate to check a concern",
   "description": "Proposing, in the person's own conversation, an OV3 turn that asks the estate to check one concern of the candidate at the revision the form showed, carrying its exact request. Nothing runs until the person approves the turn there (W1). v2 (docs/authoring-conformance-plan.md, FD): the concern may be profile (workbench/authoring-check v1 concern).",
   "type": "object",
@@ -24,7 +24,7 @@
       "$comment": "The revision the form showed. A post for an earlier revision changes nothing (stale)."
     },
     "concern": {
-      "$ref": "https://www.sidefx.io/contracts/workbench/authoring-check/v1.json#/$defs/concern"
+      "$ref": "https://www.sidefx.io/contracts/workbench/authoring-check/v2.json#/$defs/concern"
     }
   },
   "examples": [

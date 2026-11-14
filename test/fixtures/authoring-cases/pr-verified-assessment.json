@@ -221,7 +221,7 @@
       "subject": "view",
       "pointer": "/profileVerification",
       "contract": {
-        "id": "https://www.sidefx.io/contracts/workbench/authoring-profile/v1.json#/$defs/fulfilledAssessment",
+        "id": "https://www.sidefx.io/contracts/workbench/authoring-profile/v2.json#/$defs/fulfilledAssessment",
         "provenance": "Consumer qualification of the profile part (docs/authoring-conformance-plan.md 6.5): the drawn view held to the consumer-owned profile grammar. The estate answer is a test double; this case does not certify live publication."
       }
     },
@@ -231,7 +231,7 @@
       "subject": "view",
       "pointer": "/profileDeliveries/0",
       "contract": {
-        "id": "https://www.sidefx.io/contracts/workbench/authoring-profile/v1.json#/$defs/retainedDelivery",
+        "id": "https://www.sidefx.io/contracts/workbench/authoring-profile/v2.json#/$defs/retainedDelivery",
         "provenance": "Consumer qualification of the profile part (docs/authoring-conformance-plan.md 6.5): the drawn view held to the consumer-owned profile grammar. The estate answer is a test double; this case does not certify live publication."
       }
     },
@@ -241,7 +241,7 @@
       "subject": "view",
       "pointer": "/forms/selected",
       "contract": {
-        "id": "https://www.sidefx.io/contracts/workbench/authoring-profile/v1.json#/$defs/profileSelection",
+        "id": "https://www.sidefx.io/contracts/workbench/authoring-profile/v2.json#/$defs/profileSelection",
         "provenance": "Consumer qualification of the profile part (docs/authoring-conformance-plan.md 6.5): the drawn view held to the consumer-owned profile grammar. The estate answer is a test double; this case does not certify live publication."
       }
     }

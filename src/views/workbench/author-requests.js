@@ -13,7 +13,7 @@ import { html } from '../../lib/html.js';
 import { post } from './forms.js';
 import { icon } from './icons.js';
 import { fill, fillHtml } from './copy.js';
-import { au, paths } from './author.js';
+import { au, field, paths } from './author.js';
 
 /** @param {unknown} text */
 const code = (text) => html`<code>${text}</code>`;
@@ -97,5 +97,25 @@ export function authorRequests(d, readOnly) {
     return html`<li class="wb-au-request${has ? '' : ' is-refused'}"><p class="wb-au-request-h"><b>${au.draft.sections[r.concern]}</b></p>${facts}${diagnosticsOf(R, r.diagnostics, L)}${conformanceOf(R, r.conformance)}${text}${act}</li>`;
   });
   return html`<p class="wb-muted">${R.lede}</p>
-    <ul class="wb-au-requests">${requests}</ul>`;
+    <ul class="wb-au-requests">${requests}</ul>${directForm(d, readOnly)}`;
+}
+
+/** One declaration-driven invocation form for every concern and target.
+ * @param {any} d @param {boolean} readOnly
+ */
+function directForm(d, readOnly) {
+  const I = au.draft.invocation;
+  if (readOnly) return '';
+  const targets = d.invocationTargets;
+  if (targets?.state !== 'available' || !targets.items.length || !d.run.canRun) return html`<p class="wb-muted">${I.unavailable}</p>`;
+  return html`<h3>${I.heading}</h3><p class="wb-muted">${I.lede}</p>${post({
+    cls: 'wb-au-form', action: paths.authorDraft(d.draft.id), intent: 'author-invoke', token: d.token,
+    fields: { revision: String(d.draft.revision) },
+    body: html`<div class="wb-au-field"><label for="wb-au-invoke-target">${I.target}</label><select class="wb-au-input" id="wb-au-invoke-target" name="target" required>${targets.items.map((/** @type {any} */ t) => html`<option value="${t.target}">${t.label} · ${t.target}</option>`)}</select></div>
+      <div class="wb-au-field"><label for="wb-au-invoke-concern">${I.concern}</label><select class="wb-au-input" id="wb-au-invoke-concern" name="concern">${d.requests.map((/** @type {any} */ r) => html`<option value="${r.concern}">${au.draft.concerns[r.concern]}</option>`)}</select></div>
+      ${field({ id: 'wb-au-invoke-contract', name: 'inputContract', label: I.contract, hint: I.contractHint, value: '', mono: true })}
+      <div class="wb-au-field"><label for="wb-au-invoke-encoding">${I.encoding}</label><select class="wb-au-input" id="wb-au-invoke-encoding" name="encoding"><option value="json">${I.json}</option><option value="text">${I.text}</option></select></div>
+      ${field({ id: 'wb-au-invoke-pointer', name: 'pointer', label: I.pointer, hint: I.pointerHint, value: '', mono: true })}
+      <button class="wb-btn" type="submit">${I.prepare}</button>`,
+  })}`;
 }

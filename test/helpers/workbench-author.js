@@ -338,6 +338,10 @@ export async function driveAuthoring({ t, boot, bootOpts, fetchFor, lastData, ob
   }
   /** The validation records each case produced, for the qualification corpus's own observation. @type {Map<string, any>} */
   const validations = new Map();
+  /** Measured proposal handoffs; the observation contract owns coverage and acceptance. @type {any[]} */
+  const proposalFacts = [];
+  /** Complete invocation measurements; acceptance belongs to the observed schema. @type {any[]} */
+  const invocationFacts = [];
   const caseDocuments = authoringCases();
   for (const c of caseDocuments) {
     list = await expect(`${c.caseId}: the drafts page`, paths.author(), 200);
@@ -522,6 +526,120 @@ export async function driveAuthoring({ t, boot, bootOpts, fetchFor, lastData, ob
       }
     }
 
+    for (const spec of c.invocations ?? []) {
+      const catalogBefore = owner.fake.catalog();
+      const target = spec.fields.target.split('|')[1];
+      const consumer = consumerDigest();
+      const admissionsBefore = owner.fake.admissions.length;
+      owner.fake.setCatalog(spec.catalog);
+      owner.fake.setDeclaredReads(target, spec.reads);
+      clock.t += (workbenchPolicy.declarationCacheSeconds + 1) * 1000;
+      const { page, data } = await draftPage(`${c.caseId}: declared invocation`, id);
+      const request = data.requests.find((r) => r.concern === spec.fields.concern);
+      const prepared = await send(`${c.caseId}: prepare invocation`, page, paths.authorDraft(id), { intent: 'author-invoke' }, spec.fields);
+      const conversationId = conversationIn(prepared.location);
+      const preparationAdmissions = owner.fake.admissions.length - admissionsBefore;
+      const conversation = (await stored('workbench')).find((x) => x.conversationId === conversationId);
+      const turn = conversation?.turns.at(-1);
+      const invocation = turn?.invocation;
+      let approval = 'not-offered';
+      let duplicateUnchanged = true;
+      let reread = true;
+      let resultPreservedUnverified = true;
+      if (conversationId && turn) {
+        if (spec.changedReads) owner.fake.setDeclaredReads(target, spec.changedReads);
+        const at = paths.conversation(conversationId);
+        const form = workbenchForm(prepared.page.text, at, { intent: 'approve', turn: turn.turnId });
+        const readsBefore = owner.fake.requests.length;
+        withinAdmissionBound();
+        owner.fake.planRuns({ given: spec.output });
+        const done = await send(`${c.caseId}: approve invocation`, prepared.page, at, form);
+        approval = noticeIn(done.location) ?? 'no-notice';
+        reread = owner.fake.requests.slice(readsBefore).some((r) => r.method === 'GET' && r.path === `/sfx/v1/circuits/${target}/details`);
+        const count = owner.fake.admissions.length;
+        await send(`${c.caseId}: duplicate invocation approval`, prepared.page, at, form);
+        duplicateUnchanged = owner.fake.admissions.length === count;
+        if (approval === 'admitted') {
+          admittedAt.push(clock.t);
+          for (let i = 0; i < 6; i++) {
+            clock.t += (workbenchPolicy.stateCacheSeconds + 1) * 1000;
+            const state = await expect(`${c.caseId}: invocation poll ${i}`, paths.state(conversationId), 200);
+            if (JSON.parse(state.text).turns.every((x) => x.terminal)) break;
+          }
+          await draftPage(`${c.caseId}: direct result`, id);
+          const check = (await draftDoc(id)).checks.find((x) => x.turnId === turn.turnId);
+          resultPreservedUnverified = canonical(check?.evidence?.result) === canonical(spec.output) && check?.evidence?.binding === 'no-call' && !check?.evidence?.verification;
+        }
+        owner.fake.planRuns();
+      }
+      const admissions = owner.fake.admissions.slice(admissionsBefore);
+      const actual = admissions[0]?.body;
+      const wire = owner.fake.requests.filter((r) => r.method === 'POST' && r.path === '/sfx/v1/runs').at(-1);
+      const value = spec.fields.encoding === 'text' ? request?.text : JSON.parse(request?.text ?? 'null');
+      const payload = invocation?.body.input;
+      const declared = spec.reads.details.sets.contracts.find((x) => x.contract_id === invocation?.declaration.contractId);
+      const schema = declared && spec.reads.scenarios[`contract:${declared.contract_version_pk}`]?.detail.body;
+      const wireVerdict = actual ? await reference(schema, [JSON.parse(wire.raw).input]) : null;
+      invocationFacts.push({
+        caseId: c.caseId, target,
+        preparation: unique([spec.expect.prepared ? 'prepared' : spec.expect.notice, conversationId ? 'prepared' : noticeIn(prepared.location) ?? 'no-notice']),
+        approval: unique([spec.expect.approval ?? 'not-offered', approval]), admissions: unique([spec.expect.admissions, admissions.length]), preparationAdmissions,
+        approvalMatches: !actual || (canonical(actual) === canonical(invocation?.body) && invocation.bodyDigest === canonicalDigest(actual) && Buffer.byteLength(wire.raw) <= workbenchPolicy.authoring.delivery.admissionMaxBytes),
+        payloadMatches: !invocation || canonical(atPointer(payload, spec.fields.pointer)) === canonical(value),
+        wireInputConforms: !actual || wireVerdict?.verdicts[0] === 'valid',
+        pinsMatch: !invocation || (invocation.declaration.schemaText === JSON.stringify(schema) && invocation.declaration.contractDigest === sha(JSON.stringify(schema)) && invocation.declaration.contractRevision === String(declared.contract_version_pk) && invocation.declaration.capabilityRevision === String(spec.reads.details.capabilityVersionPk)),
+        reread, duplicateUnchanged, resultPreservedUnverified, consumerUnchanged: consumer === consumerDigest(),
+      });
+      owner.fake.setCatalog(catalogBefore);
+      owner.fake.setDeclaredReads(target, null);
+      clock.t += (workbenchPolicy.declarationCacheSeconds + 1) * 1000;
+    }
+
+    if (c.proposal) {
+      const spec = c.proposal;
+      const before = await draftDoc(id);
+      const check = before.checks.at(-1);
+      const conv = (await stored('workbench')).find((x) => x.conversationId === check?.conversationId);
+      const turn = conv?.turns.find((x) => x.turnId === check?.turnId);
+      const at = paths.authorDraft(id);
+      const admissionsBefore = owner.fake.admissions.length;
+      const historyBefore = await revisionsOf(id);
+      const page = (await draftPage(`${c.caseId}: review source`, id)).page;
+      const reviewed = await send(`${c.caseId}: stage proposal`, page, at,
+        { intent: 'author-proposal', conversationId: check.conversationId, turnId: check.turnId }, { pointer: spec.pointer });
+      const staged = await draftDoc(id);
+      const stageData = lastData('workbench-author');
+      const source = owner.fake.answers.filter((a) => a.path === `/sfx/v1/runs/${turn.runId}/output` && a.status === 200).at(-1);
+      const deliveredDocument = atPointer(source?.body?.output, spec.pointer);
+      const applyForm = workbenchForm(reviewed.page.text, at, { intent: 'author-apply' });
+      if (spec.edit) await edit(c, id, spec.edit);
+      const preApply = await draftDoc(id);
+      let applied;
+      if (spec.apply && applyForm) applied = await send(`${c.caseId}: apply reviewed proposal`, reviewed.page, at, applyForm);
+      const after = await draftDoc(id);
+      const historyAfter = await revisionsOf(id);
+      const actualApply = applied ? noticeIn(applied.location) : undefined;
+      const changed = canonical(after.document) !== canonical(preApply.document);
+      const revision = historyAfter.find((r) => r.revision === after.revision);
+      let duplicateUnchanged = true;
+      if (spec.duplicate && applyForm) {
+        await send(`${c.caseId}: duplicate proposal application`, reviewed.page, at, applyForm);
+        duplicateUnchanged = canonical(await draftDoc(id)) === canonical(after) && canonical(await revisionsOf(id)) === canonical(historyAfter);
+      }
+      proposalFacts.push({
+        caseId: c.caseId, review: unique([spec.review, noticeIn(reviewed.location)]),
+        ...(spec.apply ? { apply: unique([spec.apply, actualApply ?? 'not-offered']) } : {}),
+        stagingUnchanged: canonical(before.document) === canonical(staged.document) && before.revision === staged.revision,
+        admissions: owner.fake.admissions.length - admissionsBefore,
+        historyUnchanged: historyBefore.every((r) => historyAfter.some((a) => a.revision === r.revision && canonical(a) === canonical(r))),
+        receivedMatches: !staged.proposal || (canonical(staged.proposal.document) === canonical(deliveredDocument) && canonical(stageData.proposal?.record.document) === canonical(deliveredDocument)),
+        applied: changed,
+        currentMatches: changed ? canonical(after.document) === canonical(deliveredDocument) && after.candidate.digest === canonicalDigest(deliveredDocument) && after.revision === preApply.revision + 1 : canonical(after.document) === canonical(preApply.document),
+        provenanceMatches: !changed || (revision?.by === 'proposal' && canonical(revision.proposal) === canonical(staged.proposal) && staged.proposal.source.runId === turn.runId && staged.proposal.source.outputDigest === sha(JSON.stringify(source.body))),
+        duplicateUnchanged,
+      });
+    }
+
     for (const requirement of (c.requirements ?? []).filter((r) => r.after === 'checks')) {
       const actual = requirement.subject === 'stored' ? await draftDoc(id) : (await draftPage(`${c.caseId}: after checks`, id)).data;
       observe('observed/authoring-contract-fidelity.schema.json', `${c.caseId}: ${requirement.boundary} after checks`,
@@ -570,6 +688,8 @@ export async function driveAuthoring({ t, boot, bootOpts, fetchFor, lastData, ob
   }
 
   // The qualification corpus: every required case found, imported, evaluated with its expectation and its provenance.
+  observe('observed/authoring-proposals.schema.json', 'reviewed proposal handoffs', { cases: proposalFacts });
+  observe('observed/authoring-invocations.schema.json', 'authorized declared invocations', { cases: invocationFacts });
   for (const { label, value } of validationCorpusFacts(validationCorpus(), caseDocuments, validations)) {
     observe('observed/authoring-validation-corpus.schema.json', label, value);
   }

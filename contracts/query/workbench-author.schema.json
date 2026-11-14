@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/query/workbench-author/v2.json",
+  "$id": "https://www.sidefx.io/contracts/query/workbench-author/v3.json",
   "title": "Query parameters of the capability drafts",
   "description": "What the capability drafts' pages under the adminWorkbench endpoint (/author and /author/{draftId}) read from their query string: ?notice names the outcome of the post that redirected here (Post/Redirect/Get), ?revision shows a kept revision read-only, ?confirm=delete asks the draft page to show its delete confirmation. Validated with the generated validator (src/generated/query.js); an invalid value is ignored.",
   "$comment": "Only a code crosses the URL; the words for each live in src/content/workbench-author.json, whose contract requires one message per code. Apart from query/workbench so that the drafts' outcomes need no version of the workbench's shared contracts. v2 (docs/authoring-conformance-plan.md, FD): the outcomes of choosing a draft's request forms (author-forms): forms-selected, forms-unchanged, forms-unavailable.",
@@ -35,7 +35,12 @@
         "expired",
         "forms-selected",
         "forms-unchanged",
-        "forms-unavailable"
+        "forms-unavailable",
+        "proposal-reviewed",
+        "proposal-unavailable",
+        "proposal-invalid",
+        "invocation-unavailable",
+        "invocation-invalid"
       ]
     },
     "revision": {

@@ -68,6 +68,7 @@ import { createOutcomeViewsAdmin } from './views-admin.js';
 import { createCompositions } from './compositions.js';
 import { COMPOSE_INTENTS, createComposeAdmin, isComposeRoute } from './compose-admin.js';
 import { createAuthoring } from './authoring.js';
+import { createInvocations } from './invocations.js';
 import { AUTHOR_INTENTS, AUTHOR_TYPED, createAuthorAdmin, isAuthorRoute } from './authoring-admin.js';
 import { validate as validateIncidentState } from '../../generated/validators/workbench-incident-state.js';
 import { createConditions } from './conditions.js';
@@ -208,6 +209,7 @@ export function createWorkbenchAdmin(deps) {
   // The journey's engine (docs/gcp-integration-plan.md 6.2): each part is handed read functions only (X2); the
   // one admission of an approved action goes to actions alone.
   const declarations = createDeclarations({ store, reads: api.declarations, policy, services, providers, logger, now });
+  const invocations = createInvocations({ reads: api.declarations, policy, now });
   const actions = createActions({ admitAction: api.admitAction, payloadOf: api.payloadOf ?? null, policy, logger });
   // The review reads a retrieval's run output only (U8); which action retrieves, and its payload, are the actions engine's.
   const review = createReview({ reads: api.review, actions, policy, logger, now });
@@ -234,7 +236,7 @@ export function createWorkbenchAdmin(deps) {
       return evaluation ? conditions.keepEvaluation(opsRequest(viewer, null, {}), evaluation) : 'not-an-evaluation';
     },
   };
-  const service = createWorkbenchService({ store, runs, estate, openStream: api.openStream, review, actions, meaningOf: declarations.meaning, answersOf, advisories, results, retained, policy, logger, now });
+  const service = createWorkbenchService({ store, runs, estate, openStream: api.openStream, review, actions, invocations, meaningOf: declarations.meaning, answersOf, advisories, results, retained, policy, logger, now });
   // The health track (shared edit): the kept evaluations' store, and the published outcome views its records are drawn
   // through (RD5); both modules still hold read functions only (X2).
   const conditions = createConditions({ captures, store, published: lifecycle.published, policy, logger, now });
@@ -259,7 +261,10 @@ export function createWorkbenchAdmin(deps) {
   const authoring = createAuthoring({
     store,
     policy,
+    invocations,
+    declarations,
     proposeTurn: (principalId, req) => service.proposeTurn(principalId, req),
+    conversations: (principalId) => service.list(principalId),
     conversation: async (principalId, conversationId, token) => (token ? (await service.refresh(principalId, conversationId, token, null, { follow: false }))?.doc ?? null : service.get(principalId, conversationId)),
     readOutput: runs ? (req) => runs.readOutput(req) : null,
     readScenario: api.declarations?.readScenario ?? null,

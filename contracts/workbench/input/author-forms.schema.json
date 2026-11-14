@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/workbench/input/author-forms/v1.json",
+  "$id": "https://www.sidefx.io/contracts/workbench/input/author-forms/v2.json",
   "title": "Choose a draft's request forms",
   "description": "Switching which request forms a capability draft's checks are projected with: the grammar's own forms, or the forms of one retained definition of the document's profile id, named by its id, revision and digest exactly as the page showed it (docs/authoring-conformance-plan.md 6.3, 6.5). The selection is draft state, not meaning: it makes no revision and leaves the candidate unchanged; a check already asked keeps the form it pinned.",
   "type": "object",
@@ -27,7 +27,7 @@
       "$ref": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/identifier"
     },
     "profileRevision": {
-      "$ref": "https://www.sidefx.io/contracts/workbench/authoring-profile/v1.json#/$defs/pin/properties/revision"
+      "$ref": "https://www.sidefx.io/contracts/workbench/authoring-profile/v2.json#/$defs/pin/properties/revision"
     },
     "profileDigest": {
       "$ref": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/digest"

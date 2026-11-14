@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/workbench/author/checks/v1.json",
+  "$id": "https://www.sidefx.io/contracts/workbench/author/checks/v2.json",
   "title": "Capability draft: the checks part",
   "description": "The members the checks part contributes to one draft's view data (workbench/author-view v3 draft; src/server/workbench/authoring-evidence.js builds them, src/views/workbench/author-checks.js draws them): the checks the person asked for, newest first, each drawn in its state with its kept evidence (the final call's correlation, the execution association, the pinned producer schema, conformance and the consumer minimum) and the estate's own result through the shared outcome views.",
   "$comment": "A part of workbench/author-view v3: the view composes its parts with allOf and closes them together (unevaluatedProperties), so this part names only its own members. No member says ready, admitted or equivalent: a check is in one of workbench/authoring-check v1's drawn states, and bound or stale only with a verification record. An estate result is drawn through workbench/outcome-model, never interpreted here.",
@@ -54,16 +54,16 @@
           "const": true
         },
         "execution": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/authoring-check/v1.json#/$defs/execution"
+          "$ref": "https://www.sidefx.io/contracts/workbench/authoring-check/v2.json#/$defs/execution"
         },
         "snapshot": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/authoring-check/v1.json#/$defs/snapshot"
+          "$ref": "https://www.sidefx.io/contracts/workbench/authoring-check/v2.json#/$defs/snapshot"
         },
         "conformance": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/authoring-check/v1.json#/$defs/conformance"
+          "$ref": "https://www.sidefx.io/contracts/workbench/authoring-check/v2.json#/$defs/conformance"
         },
         "minimum": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/authoring-check/v1.json#/$defs/minimum"
+          "$ref": "https://www.sidefx.io/contracts/workbench/authoring-check/v2.json#/$defs/minimum"
         },
         "verification": {
           "$ref": "https://www.sidefx.io/contracts/workbench/authoring-verification/v1.json"
@@ -89,13 +89,13 @@
           "$ref": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/checkId"
         },
         "concern": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/authoring-check/v1.json#/$defs/concern"
+          "$ref": "https://www.sidefx.io/contracts/workbench/authoring-check/v2.json#/$defs/concern"
         },
         "revision": {
           "$ref": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/revision"
         },
         "state": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/authoring-check/v1.json#/$defs/state"
+          "$ref": "https://www.sidefx.io/contracts/workbench/authoring-check/v2.json#/$defs/state"
         },
         "requestedAt": {
           "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"
@@ -110,7 +110,7 @@
           "$ref": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/digest"
         },
         "form": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/authoring-check/v1.json#/$defs/formPin"
+          "$ref": "https://www.sidefx.io/contracts/workbench/authoring-check/v2.json#/$defs/formPin"
         },
         "evidence": {
           "$ref": "#/$defs/evidence"

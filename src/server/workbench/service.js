@@ -170,6 +170,7 @@ export const normalizeObjective = (raw) => raw.replace(/\r\n?/g, '\n').trim();
  *   openStream?: import('./observe.js').OpenStream | null,
  *   review?: import('./review.js').Review,
  *   actions?: import('./actions.js').Actions,
+ *   invocations?: import('./invocations.js').Invocations,
  *   meaningOf?: MeaningOf,
  *   answersOf?: AnswersOf,
  *   advisories?: AdvisorySeam | null,
@@ -187,7 +188,7 @@ export const normalizeObjective = (raw) => raw.replace(/\r\n?/g, '\n').trim();
  *   person's advisory seam (AdvisorySeam; null: nothing is read). retained: where a finished turn's structured outcome is
  *   kept whole, apart from the conversation (./retained-outcomes.js; C09): without it, nothing of one is kept or referenced.
  */
-export function createWorkbenchService({ store: content, runs, estate, openStream = null, review, actions, meaningOf, answersOf, advisories = null, results = null, retained: retainedOutcomes, policy, logger, now }) {
+export function createWorkbenchService({ store: content, runs, estate, openStream = null, review, actions, invocations, meaningOf, answersOf, advisories = null, results = null, retained: retainedOutcomes, policy, logger, now }) {
   const store = createWorkbenchStore({ store: content });
   // The follower of running turns (6.5): it writes the progress it reduces through this service only.
   const observer = createObserver({ openStream, writeProgress: (p, c, t, progress) => writeProgress(p, c, t, progress), policy, logger, now });
@@ -761,6 +762,7 @@ export function createWorkbenchService({ store: content, runs, estate, openStrea
       if ((turn.kind ?? 'objective') !== kind) return 'conflict';
       if (IN_FLIGHT.has(turn.phase)) return 'busy';
       if (turn.phase !== 'ready') return 'conflict';
+      if (turn.invocation && (!invocations || !(await invocations.current(turn.invocation, token)))) return 'conflict';
       // A1 (docs/gcp-integration-plan.md 6.8): an action turn is admitted only as the action the policy declares now, exactly as
       // its card showed it, and only by the post its approval names (card: this one). One the policy no longer declares is
       // not offered (X8): nothing is sent.
@@ -791,7 +793,9 @@ export function createWorkbenchService({ store: content, runs, estate, openStrea
       // ov3.continuationContract); every other objective is admitted as one (ov3.inputContract).
       // An action turn: its declared action, with the payload its card showed (actions.admit, src/sfx-api/runs.js admitAction).
       const admission =
-        kind === 'action'
+        turn.invocation
+          ? await runs.admitDeclared({ body: turn.invocation.body, token, idempotencyKey: turn.idempotencyKey })
+          : kind === 'action'
           ? await /** @type {import('./actions.js').Actions} */ (actions).admit({ action: turn.action, token, idempotencyKey: turn.idempotencyKey, roles })
           : await runs.admit({
               objective: turn.objective, token, idempotencyKey: turn.idempotencyKey,
@@ -844,13 +848,14 @@ export function createWorkbenchService({ store: content, runs, estate, openStrea
      * @param {{
      *   conversationId?: string, objective?: string, continues?: {runId: string, conversationId: string},
      *   attachment?: {mediaType: 'application/json', text: string, digest: string, bytes: number, label: string},
+     *   invocation?: any,
      *   action?: {actionId: string, payload: Record<string, string | number | boolean>, about?: string}, about?: {incidentId: string},
      *   incidentId?: string, title?: string,
      * }} input
      * @returns {Promise<{disposition: 'proposed', conversationId: string, turnId: string}
      *   | {disposition: 'not-declared'|'not-found'|'busy'|'limit-turns'|'limit-conversations'|'empty'|'too-long'|'conflict'}>}
      */
-    async proposeTurn(principalId, { conversationId, objective, continues, attachment, action, about, incidentId, title }) {
+    async proposeTurn(principalId, { conversationId, objective, continues, attachment, invocation, action, about, incidentId, title }) {
       const at = iso();
       /** @type {Record<string, any>} */
       let turn;
@@ -866,7 +871,7 @@ export function createWorkbenchService({ store: content, runs, estate, openStrea
       } else {
         const checked = objectiveFrom(objective ?? '');
         if ('error' in checked) return { disposition: checked.error };
-        turn = { ...newTurn(checked.objective, at), ...(continues ? { continues } : {}), ...(attachment ? { attachment } : {}) };
+        turn = { ...newTurn(checked.objective, at), ...(continues ? { continues } : {}), ...(attachment ? { attachment } : {}), ...(invocation ? { invocation } : {}) };
       }
       if (conversationId) {
         /** @type {'proposed'|'busy'|'limit-turns'} */

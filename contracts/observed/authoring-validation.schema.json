@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/observed/authoring-validation/v4.json",
+  "$id": "https://www.sidefx.io/contracts/observed/authoring-validation/v5.json",
   "title": "Capability authoring: validation fidelity",
   "description": "Every proof case of every stored case document: the consumer's verdict on its input (as stored with the candidate and as the page renders it) beside the reference implementation's and beside the expectation the case document states with its independent provenance. The reference implementation is the one the evaluation profile declares (policy/authoring-evaluation: package, exact version, options), configured by that profile; the consumer's evaluator takes its semantics from the same profile. A verdict is acceptable only when the reference, the stored and the rendered verdicts all equal the expected one: neither implementation supplies its own expectation, a discrepancy between them is red until it is classified (consumer defect, reference defect, configuration mismatch, mistaken expectation) and the responsible side is fixed, and a schema one implementation evaluates must be evaluated by the other (no schema the reference compiles is refused). Measured by the generic authoring driver (test/helpers/workbench-author.js) through the real consumer path (HTTP posts and pages of the running app against the fake SideFX API), with independent measurements by test/helpers/authoring-measure.js. The driver and the measurer record facts; this schema decides acceptance. No case, capability or domain is named in code: variation comes from the case documents (workbench/authoring-case, test/fixtures/authoring-cases/). v3: the reference is configured from the evaluation profile (version-checked, vendor extensions excluded); expectations carry provenance; the schema's own state (evaluable, invalid, unsupported) is held to the reference's and to the expectation; the vocabulary allowlist (v2) is gone with workbench/authoring/vocabulary v2.",
   "$comment": "schema: the reference's state of the declared input schema (evaluable: it compiles under the profile's configuration; invalid: it does not; unsupported: another dialect; absent). reference: its verdict on the case input (only when evaluable). stored and rendered: the consumer's case state (workbench/authoring-defs caseState) in the stored candidate and in the draft page's data; schemaStored and schemaRendered: its state for the input schema (supported means evaluable). expected and expectedSchema: the case document's own expectations, each with its provenance; provenancePinned: the measurer found that a suite provenance names the commit the profile pins.",
@@ -54,11 +54,11 @@
       ]
     },
     "provenance": {
-      "$ref": "https://www.sidefx.io/contracts/workbench/authoring-case/v5.json#/$defs/provenance",
+      "$ref": "https://www.sidefx.io/contracts/workbench/authoring-case/v6.json#/$defs/provenance",
       "$comment": "Where the verdict expectation comes from."
     },
     "schemaProvenance": {
-      "$ref": "https://www.sidefx.io/contracts/workbench/authoring-case/v5.json#/$defs/provenance",
+      "$ref": "https://www.sidefx.io/contracts/workbench/authoring-case/v6.json#/$defs/provenance",
       "$comment": "Where the schema-state expectation comes from."
     },
     "provenancePinned": {

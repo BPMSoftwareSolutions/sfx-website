@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/workbench/authoring-revision/v1.json",
+  "$id": "https://www.sidefx.io/contracts/workbench/authoring-revision/v2.json",
   "title": "Capability draft revision",
   "description": "One kept revision of a capability draft (collection `authoring-revisions`, key p<principal>.<draft id>.<revision>): the authoring document and its candidate as they stood, what made the revision and when. Immutable: written once, create-only, one per change of meaning. A restore writes a new revision from a kept one. The newest policy/workbench authoring.revisionsKept are kept.",
   "$comment": "A rename makes no revision (presentation, outside the candidate). Checks are the draft's, not a revision's: a check names the revision and candidate digest it was asked about, so an edit leaves it standing as evidence about an earlier revision (stale), never moved onto the new one.",
@@ -42,7 +42,8 @@
         "mechanic",
         "case",
         "case-remove",
-        "restore"
+        "restore",
+        "proposal"
       ],
       "$comment": "What made the revision: the draft made empty, imported or copied, the post that changed one concern, or a restore."
     },
@@ -55,6 +56,9 @@
     },
     "candidate": {
       "$ref": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/candidate"
+    },
+    "proposal": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/authoring-proposal/v1.json"
     }
   },
   "if": {
@@ -78,5 +82,31 @@
       ],
       "type": "object"
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "by": {
+            "const": "proposal"
+          }
+        },
+        "required": [
+          "by"
+        ]
+      },
+      "then": {
+        "required": [
+          "proposal"
+        ]
+      },
+      "else": {
+        "not": {
+          "required": [
+            "proposal"
+          ]
+        }
+      }
+    }
+  ]
 }

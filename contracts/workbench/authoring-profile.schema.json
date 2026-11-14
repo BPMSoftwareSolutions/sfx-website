@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/workbench/authoring-profile/v1.json",
+  "$id": "https://www.sidefx.io/contracts/workbench/authoring-profile/v2.json",
   "title": "Retained profile definition",
   "description": "A profile definition a person's approved profile check delivered, retained for reuse by all their capability drafts (collection `authoring-profiles`, key p<principal>.<id digest>; docs/authoring-conformance-plan.md 6.3, 6.5): the definition's identity, revision and canonical digest, the obligations it declares and the request forms it declares per concern, and where it came from (the draft, check, run and output it was read from). Immutable: written once, create-only. Definitions carry no fulfilled state: a candidate's assessment is separate (workbench/authoring-verification v1 profileState). Also the consumer-owned grammars of a delivery, a definition, a form and its projection rules, and a draft's form selection.",
   "$comment": "Consumer-owned grammar, not an estate answer contract: a delivered definition is applied by generic code as data, and one outside this grammar is not retained (the page says why: #/$defs/outcome). The checks code cannot express in a schema are the retention rules (src/lib/authoring-profile.js deliveryOf, verdictOf): only an exact answer delivers; its result was kept whole; a delivery's definition.id and definition.revision equal its profile.id and profile.revision, its profile.digest is the canonical-json.v1 digest of its definition, and its profile.id is the document's profile id the check asked about; and the answer was not judged nonconforming (its pinned producer contract or the consumer minimum violated). A definition id and revision is kept once and never rewritten: a later delivery of the same id and revision with other bytes is a conflict, not a replacement. The id digest in the key is the canonical-json.v1 digest of {id, revision}, hex only. The qualification definitions at the end (verifiedAssessment and the others) are what case documents (workbench/authoring-case requirements) hold the drawn view to, through observed/authoring-contract-fidelity.",
@@ -100,7 +100,7 @@
     "forms": {
       "type": "object",
       "propertyNames": {
-        "$ref": "https://www.sidefx.io/contracts/workbench/authoring-check/v1.json#/$defs/concern"
+        "$ref": "https://www.sidefx.io/contracts/workbench/authoring-check/v2.json#/$defs/concern"
       },
       "additionalProperties": {
         "$ref": "#/$defs/form"

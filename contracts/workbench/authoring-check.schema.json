@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/workbench/authoring-check/v1.json",
+  "$id": "https://www.sidefx.io/contracts/workbench/authoring-check/v2.json",
   "title": "Capability draft check",
   "description": "One estate check a person asked for on a capability draft, as the draft keeps it (workbench/authoring-draft v2 checks; docs/authoring-conformance-plan.md 6.2-6.4): the candidate and request it was asked about, the request form it was asked with (pinned at proposal time), the conversation turn that carries it (admitted only by the person's approval there, W1) and, once the run's output was read with the person's own bearer, the evidence kept once and never rewritten: the final call's correlation, its execution association, the execution-pinned producer schema snapshot, the result's conformance to it, and the consumer verification minimum (workbench/authoring-verification v1). Also the concern and drawn-state enums every authoring contract shares from v2 of the authoring storage on.",
   "$comment": "Additive over workbench/authoring-defs v1 check and evidence: every check stored under workbench/authoring-draft v1 is a valid check here (the concern enum gains profile; the evidence gains execution, snapshot, conformance, minimum and verification, all optional). A pasted or imported receipt has no member here. Correlation is not verification: exact evidence without a verification record is drawn correlated, never bound or stale (docs/authoring-conformance-plan.md 6.4).",
@@ -641,6 +641,9 @@
         },
         "evidence": {
           "$ref": "#/$defs/evidence"
+        },
+        "invocation": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/declared-invocation/v1.json"
         }
       }
     }

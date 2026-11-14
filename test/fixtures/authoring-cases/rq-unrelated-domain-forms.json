@@ -396,7 +396,7 @@
       "subject": "view",
       "pointer": "/requests/0",
       "contract": {
-        "id": "https://www.sidefx.io/contracts/workbench/author/requests/v1.json#/$defs/qualification/$defs/omissions",
+        "id": "https://www.sidefx.io/contracts/workbench/author/requests/v2.json#/$defs/qualification/$defs/omissions",
         "provenance": "The website's own request projection contract (workbench/author/requests v1 qualification): generic, no capability, profile or member name of a declared form."
       },
       "after": "checks"
@@ -406,7 +406,7 @@
       "subject": "view",
       "pointer": "/requests/1",
       "contract": {
-        "id": "https://www.sidefx.io/contracts/workbench/author/requests/v1.json#/$defs/qualification/$defs/grammar",
+        "id": "https://www.sidefx.io/contracts/workbench/author/requests/v2.json#/$defs/qualification/$defs/grammar",
         "provenance": "The website's own request projection contract (workbench/author/requests v1 qualification): generic, no capability, profile or member name of a declared form."
       },
       "after": "checks"
@@ -416,7 +416,7 @@
       "subject": "view",
       "pointer": "/requests/2",
       "contract": {
-        "id": "https://www.sidefx.io/contracts/workbench/author/requests/v1.json#/$defs/qualification/$defs/declared",
+        "id": "https://www.sidefx.io/contracts/workbench/author/requests/v2.json#/$defs/qualification/$defs/declared",
         "provenance": "The website's own request projection contract (workbench/author/requests v1 qualification): generic, no capability, profile or member name of a declared form."
       },
       "after": "checks"
@@ -426,7 +426,7 @@
       "subject": "view",
       "pointer": "/requests/3",
       "contract": {
-        "id": "https://www.sidefx.io/contracts/workbench/author/requests/v1.json#/$defs/qualification/$defs/omissions",
+        "id": "https://www.sidefx.io/contracts/workbench/author/requests/v2.json#/$defs/qualification/$defs/omissions",
         "provenance": "The website's own request projection contract (workbench/author/requests v1 qualification): generic, no capability, profile or member name of a declared form."
       },
       "after": "checks"
@@ -436,7 +436,7 @@
       "subject": "view",
       "pointer": "/requests/4",
       "contract": {
-        "id": "https://www.sidefx.io/contracts/workbench/author/requests/v1.json#/$defs/qualification/$defs/grammar",
+        "id": "https://www.sidefx.io/contracts/workbench/author/requests/v2.json#/$defs/qualification/$defs/grammar",
         "provenance": "The website's own request projection contract (workbench/author/requests v1 qualification): generic, no capability, profile or member name of a declared form."
       },
       "after": "checks"

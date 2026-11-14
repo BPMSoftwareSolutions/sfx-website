@@ -129,6 +129,15 @@ export function createRuns({ client, policy }) {
       return admissionOf(await client.call('admitRun', { answer: 'admitted', request: { contract, body }, token, idempotencyKey }));
     },
 
+    /** The existing capability admission envelope, resolved and approved by the generic invocation service.
+     * @param {{body: Record<string, unknown>, token: string, idempotencyKey: string}} req
+     * @returns {Promise<Admission>}
+     */
+    async admitDeclared({ body, token, idempotencyKey }) {
+      if (bytesOf(body) > policy.authoring.delivery.admissionMaxBytes) return { kind: 'invalid-request' };
+      return admissionOf(await client.call('admitRun', { answer: 'admitted', request: { contract: 'declared-admission', body }, token, idempotencyKey }));
+    },
+
     /**
      * The members a declared action's body contract (external/sfx-api/action-<id>) requires of its payload: the declared
      * input's, mirrored. None for an action without a body contract.

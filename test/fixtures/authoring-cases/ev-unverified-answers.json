@@ -252,7 +252,7 @@
       "subject": "view",
       "pointer": "/checks/3",
       "contract": {
-        "id": "https://www.sidefx.io/contracts/workbench/author/checks/v1.json#/$defs/drawnUnpinned",
+        "id": "https://www.sidefx.io/contracts/workbench/author/checks/v2.json#/$defs/drawnUnpinned",
         "provenance": "Consumer verification qualification: the final call's record names no result contract, so the exact answer is kept and drawn correlated, never verified."
       }
     },
@@ -262,7 +262,7 @@
       "subject": "view",
       "pointer": "/checks/2",
       "contract": {
-        "id": "https://www.sidefx.io/contracts/workbench/author/checks/v1.json#/$defs/drawnProfileAbsent",
+        "id": "https://www.sidefx.io/contracts/workbench/author/checks/v2.json#/$defs/drawnProfileAbsent",
         "provenance": "Consumer verification qualification: the result conforms to the pinned contract, but the final call's record names no execution profile, so the consumer minimum is unavailable and the answer stays correlated."
       }
     },
@@ -272,7 +272,7 @@
       "subject": "view",
       "pointer": "/checks/1",
       "contract": {
-        "id": "https://www.sidefx.io/contracts/workbench/author/checks/v1.json#/$defs/drawnResultViolation",
+        "id": "https://www.sidefx.io/contracts/workbench/author/checks/v2.json#/$defs/drawnResultViolation",
         "provenance": "Consumer verification qualification: the result lacks a member the executed contract requires; it is preserved with its findings and drawn nonconforming, never repaired."
       }
     },
@@ -282,7 +282,7 @@
       "subject": "view",
       "pointer": "/checks/0",
       "contract": {
-        "id": "https://www.sidefx.io/contracts/workbench/author/checks/v1.json#/$defs/drawnProfileMismatch",
+        "id": "https://www.sidefx.io/contracts/workbench/author/checks/v2.json#/$defs/drawnProfileMismatch",
         "provenance": "Consumer verification qualification: the execution profile names another profile than the document's, so the consumer minimum refuses the record."
       }
     }

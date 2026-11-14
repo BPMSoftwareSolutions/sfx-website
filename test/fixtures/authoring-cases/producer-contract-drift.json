@@ -283,7 +283,7 @@
       "subject": "view",
       "pointer": "/checks/1",
       "contract": {
-        "id": "https://www.sidefx.io/contracts/workbench/author/checks/v1.json#/$defs/drawnSnapshotRefused",
+        "id": "https://www.sidefx.io/contracts/workbench/author/checks/v2.json#/$defs/drawnSnapshotRefused",
         "provenance": "Consumer verification qualification: the executed revision 1 is replaced by a permissive revision 2 after admission; the read with detailId contract:1 answers revision 2, which cannot stand in for the executed contract, so the answer stays correlated and unverified."
       }
     },
@@ -293,7 +293,7 @@
       "subject": "view",
       "pointer": "/checks/0",
       "contract": {
-        "id": "https://www.sidefx.io/contracts/workbench/author/checks/v1.json#/$defs/drawnSnapshotRefused",
+        "id": "https://www.sidefx.io/contracts/workbench/author/checks/v2.json#/$defs/drawnSnapshotRefused",
         "provenance": "Consumer verification qualification: the executed contract is removed after admission; the established scenario read answers not found, so no snapshot is kept and the answer stays correlated and unverified."
       }
     }

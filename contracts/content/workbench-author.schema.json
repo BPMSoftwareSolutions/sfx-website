@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/content/workbench-author/v2.json",
+  "$id": "https://www.sidefx.io/contracts/content/workbench-author/v3.json",
   "title": "Capability drafts copy",
   "description": "Every word of the capability drafts' chrome (src/content/workbench-author.json; docs/capability-authoring-port-assessment.md, docs/authoring-conformance-plan.md): navigation, page titles, section and form labels, candidate and check states, one message per diagnostic code and per notice code, and the check objective template. The chrome only: a draft's own words are its data.",
   "type": "object",
@@ -215,7 +215,9 @@
         "delivery",
         "revisions",
         "document",
-        "settings"
+        "settings",
+        "proposal",
+        "invocation"
       ],
       "properties": {
         "back": {
@@ -258,7 +260,8 @@
             "checks",
             "revisions",
             "document",
-            "settings"
+            "settings",
+            "proposal"
           ],
           "properties": {
             "feature": {
@@ -289,6 +292,9 @@
               "$ref": "#/$defs/words"
             },
             "settings": {
+              "$ref": "#/$defs/words"
+            },
+            "proposal": {
               "$ref": "#/$defs/words"
             }
           }
@@ -1570,7 +1576,8 @@
                 "mechanic",
                 "case",
                 "case-remove",
-                "restore"
+                "restore",
+                "proposal"
               ],
               "properties": {
                 "new": {
@@ -1598,6 +1605,9 @@
                   "$ref": "#/$defs/words"
                 },
                 "restore": {
+                  "$ref": "#/$defs/words"
+                },
+                "proposal": {
                   "$ref": "#/$defs/words"
                 }
               }
@@ -1679,6 +1689,146 @@
               "$ref": "#/$defs/words"
             },
             "deleteNo": {
+              "$ref": "#/$defs/words"
+            }
+          }
+        },
+        "proposal": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "heading",
+            "lede",
+            "conversationId",
+            "turnId",
+            "pointer",
+            "pointerHint",
+            "review",
+            "apply",
+            "document",
+            "source",
+            "stale",
+            "empty"
+          ],
+          "properties": {
+            "heading": {
+              "$ref": "#/$defs/words"
+            },
+            "lede": {
+              "$ref": "#/$defs/words"
+            },
+            "conversationId": {
+              "$ref": "#/$defs/words"
+            },
+            "turnId": {
+              "$ref": "#/$defs/words"
+            },
+            "pointer": {
+              "$ref": "#/$defs/words"
+            },
+            "pointerHint": {
+              "$ref": "#/$defs/words"
+            },
+            "review": {
+              "$ref": "#/$defs/words"
+            },
+            "apply": {
+              "$ref": "#/$defs/words"
+            },
+            "document": {
+              "$ref": "#/$defs/words"
+            },
+            "source": {
+              "$ref": "#/$defs/words"
+            },
+            "stale": {
+              "$ref": "#/$defs/words"
+            },
+            "empty": {
+              "$ref": "#/$defs/words"
+            }
+          }
+        },
+        "invocation": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "heading",
+            "lede",
+            "target",
+            "concern",
+            "contract",
+            "contractHint",
+            "encoding",
+            "json",
+            "text",
+            "pointer",
+            "pointerHint",
+            "prepare",
+            "unavailable",
+            "objective",
+            "approval",
+            "capabilityRevision",
+            "contractRevision",
+            "schema",
+            "executionNote"
+          ],
+          "properties": {
+            "heading": {
+              "$ref": "#/$defs/words"
+            },
+            "lede": {
+              "$ref": "#/$defs/words"
+            },
+            "target": {
+              "$ref": "#/$defs/words"
+            },
+            "concern": {
+              "$ref": "#/$defs/words"
+            },
+            "contract": {
+              "$ref": "#/$defs/words"
+            },
+            "contractHint": {
+              "$ref": "#/$defs/words"
+            },
+            "encoding": {
+              "$ref": "#/$defs/words"
+            },
+            "json": {
+              "$ref": "#/$defs/words"
+            },
+            "text": {
+              "$ref": "#/$defs/words"
+            },
+            "pointer": {
+              "$ref": "#/$defs/words"
+            },
+            "pointerHint": {
+              "$ref": "#/$defs/words"
+            },
+            "prepare": {
+              "$ref": "#/$defs/words"
+            },
+            "unavailable": {
+              "$ref": "#/$defs/words"
+            },
+            "objective": {
+              "$ref": "#/$defs/words"
+            },
+            "approval": {
+              "$ref": "#/$defs/words"
+            },
+            "capabilityRevision": {
+              "$ref": "#/$defs/words"
+            },
+            "contractRevision": {
+              "$ref": "#/$defs/words"
+            },
+            "schema": {
+              "$ref": "#/$defs/words"
+            },
+            "executionNote": {
               "$ref": "#/$defs/words"
             }
           }
@@ -1828,7 +1978,12 @@
         "expired",
         "forms-selected",
         "forms-unchanged",
-        "forms-unavailable"
+        "forms-unavailable",
+        "proposal-reviewed",
+        "proposal-unavailable",
+        "proposal-invalid",
+        "invocation-unavailable",
+        "invocation-invalid"
       ],
       "properties": {
         "draft-created": {
@@ -1910,6 +2065,21 @@
           "$ref": "#/$defs/words"
         },
         "forms-unavailable": {
+          "$ref": "#/$defs/words"
+        },
+        "proposal-reviewed": {
+          "$ref": "#/$defs/words"
+        },
+        "proposal-unavailable": {
+          "$ref": "#/$defs/words"
+        },
+        "proposal-invalid": {
+          "$ref": "#/$defs/words"
+        },
+        "invocation-unavailable": {
+          "$ref": "#/$defs/words"
+        },
+        "invocation-invalid": {
           "$ref": "#/$defs/words"
         }
       },

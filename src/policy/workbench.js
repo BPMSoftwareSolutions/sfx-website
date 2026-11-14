@@ -57,7 +57,7 @@ import { loadData } from '../lib/data.js';
  * @typedef {{
  *   draftsPerPrincipal: number, revisionsKept: number, titleMaxChars: number, importMaxChars: number, documentMaxBytes: number,
  *   lineMaxChars: number, inquiriesMax: number, variantsMax: number, casesMax: number, referencesMax: number,
- *   schemaMaxChars: number, sourceMaxChars: number, evaluationMs: number, checksKept: number, evidenceMaxBytes: number,
+ *   schemaMaxChars: number, sourceMaxChars: number, evaluationMs: number, checksKept: number, evidenceMaxBytes: number, proposalsShown: number,
  *   projection: {rulesMax: number, outputMaxBytes: number, omittedListed: number},
  *   grammarForms: Readonly<Record<AuthoringConcern, ProjectionRules>>,
  *   delivery: {admissionMaxBytes: number, attachmentMaxBytes: number},

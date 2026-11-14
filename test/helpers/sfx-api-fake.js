@@ -188,6 +188,8 @@ export async function fakeSfxApi(t, opts = {}) {
   const requests = [];
   /** Versioned declarations served by the established scenario read. @type {Map<string, any>} */
   const declarations = new Map();
+  /** Complete declared read answers supplied by generic cases, through the existing endpoints. @type {Map<string, any>} */
+  const declaredReads = new Map();
   /** @type {FakeAnswer[]} */
   const answers = [];
   /** Every stream frame written, in order. @type {FakeFrame[]} */
@@ -489,6 +491,12 @@ export async function fakeSfxApi(t, opts = {}) {
     if (req.method === 'GET' && circuit) {
       if (!live(req)) return json(res, 401, callerRequired);
       const capabilityId = decodeURIComponent(circuit[1]);
+      if (declaredReads.has(capabilityId)) {
+        const reads = declaredReads.get(capabilityId);
+        const answer = circuit[2] === 'details' ? reads.details : reads.scenarios[url.searchParams.get('detailId') ?? ''];
+        if (answer) return json(res, 200, answer);
+        return json(res, 404, { error: { code: 'CELL_EXECUTION_FAILED', message: 'LIVE_CIRCUIT_DETAIL_NOT_FOUND' } });
+      }
       if (circuit[2] === 'scenario' && declarations.has(capabilityId)) {
         const declaration = declarations.get(capabilityId);
         if (!declaration) return json(res, 404, { error: { code: 'CELL_EXECUTION_FAILED', message: 'LIVE_CIRCUIT_DETAIL_NOT_FOUND' } });
@@ -619,6 +627,11 @@ export async function fakeSfxApi(t, opts = {}) {
     /** @param {string} capabilityId @param {any} declaration Null makes the current declaration unavailable. */
     setContract(capabilityId, declaration) {
       declarations.set(capabilityId, structuredClone(declaration));
+    },
+    /** @param {string} capabilityId @param {any} reads */
+    setDeclaredReads(capabilityId, reads) {
+      if (reads === null) declaredReads.delete(capabilityId);
+      else declaredReads.set(capabilityId, structuredClone(reads));
     },
     /** The catalog live callers read now. */
     catalog: () => catalog,

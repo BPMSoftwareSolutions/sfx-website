@@ -345,7 +345,7 @@
       "subject": "view",
       "pointer": "/checks/0",
       "contract": {
-        "id": "https://www.sidefx.io/contracts/workbench/author/checks/v1.json#/$defs/drawnClaimsRefused",
+        "id": "https://www.sidefx.io/contracts/workbench/author/checks/v2.json#/$defs/drawnClaimsRefused",
         "provenance": "Consumer verification qualification: a producer result schema of true accepts any result, so the result conforms; its obligation claim names a state outside the consumer grammar, so the consumer minimum refuses the record and the answer is nonconforming, preserved and never verified."
       }
     }

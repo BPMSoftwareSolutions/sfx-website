@@ -49,7 +49,7 @@ export const COLLECTIONS = Object.freeze({
   settings: { contract: 'https://www.sidefx.io/contracts/cms/settings/v2.json', validate: /** @type {Validator} */ (validateSettings) },
   readings: { contract: 'https://www.sidefx.io/contracts/cms/estate-reading/v1.json', validate: /** @type {Validator} */ (validateReading) },
   // One person's workbench conversations (docs/workbench-plan.md section 7), keyed by principal (W6).
-  workbench: { contract: 'https://www.sidefx.io/contracts/workbench/conversation/v6.json', validate: /** @type {Validator} */ (validateConversation) },
+  workbench: { contract: 'https://www.sidefx.io/contracts/workbench/conversation/v7.json', validate: /** @type {Validator} */ (validateConversation) },
   views: { contract: 'https://www.sidefx.io/contracts/workbench/view-record/v2.json', validate: /** @type {Validator} */ (validateViewRecord) },
   'view-revisions': { contract: 'https://www.sidefx.io/contracts/workbench/view-revision/v2.json', validate: /** @type {Validator} */ (validateViewRevision) },
   // Provider inspections read from the registry, each with who read it and when (docs/gcp-integration-plan.md GD10).
@@ -69,11 +69,11 @@ export const COLLECTIONS = Object.freeze({
   evaluations: { contract: 'https://www.sidefx.io/contracts/workbench/evaluation/v1.json', validate: /** @type {Validator} */ (validateEvaluation) },
   // One person's capability drafts and their kept revisions (docs/capability-authoring-port-assessment.md), keyed by
   // principal (W6). A revision is written once, create-only.
-  'authoring-drafts': { contract: 'https://www.sidefx.io/contracts/workbench/authoring-draft/v2.json', validate: /** @type {Validator} */ (validateAuthoringDraft) },
-  'authoring-revisions': { contract: 'https://www.sidefx.io/contracts/workbench/authoring-revision/v1.json', validate: /** @type {Validator} */ (validateAuthoringRevision) },
+  'authoring-drafts': { contract: 'https://www.sidefx.io/contracts/workbench/authoring-draft/v3.json', validate: /** @type {Validator} */ (validateAuthoringDraft) },
+  'authoring-revisions': { contract: 'https://www.sidefx.io/contracts/workbench/authoring-revision/v2.json', validate: /** @type {Validator} */ (validateAuthoringRevision) },
   // One person's retained profile definitions (docs/authoring-conformance-plan.md 6.5), keyed by principal (W6), each
   // written once, create-only, and reusable by all their drafts.
-  'authoring-profiles': { contract: 'https://www.sidefx.io/contracts/workbench/authoring-profile/v1.json', validate: /** @type {Validator} */ (validateAuthoringProfile) },
+  'authoring-profiles': { contract: 'https://www.sidefx.io/contracts/workbench/authoring-profile/v2.json', validate: /** @type {Validator} */ (validateAuthoringProfile) },
   // The final capabilities' structured outcomes a person's finished turns keep whole (Consumer Stability C09; the audit's
   // F03), one per run, create-only under p<principal>.<runId> (W6), each referenced by its turn's result by digest.
   'retained-outcomes': { contract: 'https://www.sidefx.io/contracts/workbench/retained-outcome/v1.json', validate: /** @type {Validator} */ (validateRetainedOutcome) },

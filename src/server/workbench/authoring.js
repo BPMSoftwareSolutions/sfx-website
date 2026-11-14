@@ -35,6 +35,9 @@ import { evaluateDeclared } from '../../lib/json-schema.js';
 import { evaluationProfile } from '../../policy/authoring-evaluation.js';
 import { validators as authoringValidators } from '../../generated/workbench-authoring.js';
 import { validate as validateDocument } from '../../generated/validators/workbench-authoring-document.js';
+import { validate as validateProposal } from '../../generated/validators/workbench-authoring-proposal.js';
+import { resolvePointer } from '../../lib/projection.js';
+import { project } from '../../lib/authoring-projection.js';
 import { createAuthoringStore } from './authoring-store.js';
 import { createEvidence } from './authoring-evidence.js';
 import { createProfiles } from './authoring-profiles.js';
@@ -69,7 +72,7 @@ import { principalOf } from './store.js';
  */
 /**
  * The proposed turn's request, as the service takes it (src/server/workbench/service.js proposeTurn).
- * @typedef {{conversationId?: string, objective: string, title?: string, attachment?: import('./authoring-requests.js').Attachment}} TurnRequest
+ * @typedef {{conversationId?: string, objective: string, title?: string, attachment?: import('./authoring-requests.js').Attachment, invocation?: any}} TurnRequest
  */
 
 const vocabularyValidator = /** @type {any} */ (authoringValidators).vocabulary;
@@ -117,6 +120,9 @@ export function vocabularyOf(schema) {
  *   policy: import('../../policy/workbench.js').WorkbenchPolicy,
  *   proposeTurn: (principalId: string, req: TurnRequest) => Promise<{disposition: string, conversationId?: string, turnId?: string}>,
  *   conversation: (principalId: string, conversationId: string, token: string | null) => Promise<any | null>,
+ *   conversations: (principalId: string) => Promise<any[]>,
+ *   invocations: import('./invocations.js').Invocations,
+ *   declarations: import('./declarations.js').Declarations,
  *   readOutput: ((req: {runId: string, token: string}) => Promise<{kind: string, output?: Record<string, unknown>, digest?: string}>) | null,
  *   readScenario?: import('./authoring-evidence.js').ReadScenario | null,
  *   logger: import('../../lib/logger.js').Logger,
@@ -125,7 +131,7 @@ export function vocabularyOf(schema) {
  *   readScenario: the established scenario read with the person's bearer, for an execution-pinned contract's snapshot
  *   (src/server/workbench/authoring-evidence.js); null when the API is off.
  */
-export function createAuthoring({ store, policy, proposeTurn, conversation, readOutput, readScenario = null, logger, now }) {
+export function createAuthoring({ store, policy, proposeTurn, conversation, conversations, invocations, declarations, readOutput, readScenario = null, logger, now }) {
   const docs = createAuthoringStore({ store });
   const bounds = policy.authoring;
   const iso = () => new Date(now()).toISOString();
@@ -146,6 +152,7 @@ export function createAuthoring({ store, policy, proposeTurn, conversation, read
     at: doc.updatedAt,
     by,
     ...(from !== undefined ? { from } : {}),
+    ...(by === 'proposal' ? { proposal: doc.proposal } : {}),
     document: doc.document,
     candidate: doc.candidate,
   });
@@ -218,6 +225,26 @@ export function createAuthoring({ store, policy, proposeTurn, conversation, read
     requests,
     evidence,
     profiles,
+
+    /** The whole authorized catalogue supplies selection data. Reading it authorizes no execution.
+     * @param {string} principalId @param {string | null} token
+     */
+    async invocationTargets(principalId, token) {
+      if (!token) return { state: 'unavailable', items: [] };
+      const catalog = await declarations.catalog(principalId, token);
+      if (catalog.state !== 'ok') return { state: 'unavailable', items: [] };
+      return { state: 'available', items: [...catalog.rows.values()].map((r) => ({ target: `${r.namespaceId}|${r.capabilityId}`, label: String(r.name ?? r.capabilityId) })) };
+    },
+
+    /** Completed approved turns available to this owner, for an ordinary selectable handoff.
+     * @param {string} principalId
+     */
+    async proposalSources(principalId) {
+      return (await conversations(principalId)).flatMap((c) => c.turns
+        .filter((/** @type {any} */ t) => t.phase === 'completed' && t.approvedAt && t.runId)
+        .map((/** @type {any} */ t) => ({ conversationId: c.conversationId, turnId: t.turnId, title: c.title, at: t.approvedAt })))
+        .sort((a, b) => b.at.localeCompare(a.at)).slice(0, bounds.proposalsShown);
+    },
 
     /** @param {string} principalId */
     list: (principalId) => docs.list(principalId),
@@ -322,15 +349,18 @@ export function createAuthoring({ store, policy, proposeTurn, conversation, read
      * anew, a conditional write of the draft and one kept revision. An edit that changes nothing makes no revision.
      * @param {string} principalId @param {string} draftId @param {number} revision @param {string} by
      * @param {(document: AuthoringDocument) => Change} change @param {number} [from] a restore's source revision
+     * @param {any} [proposal] the exact reviewed proposal whose application is being recorded
      * @returns {Promise<{disposition: 'draft-saved'|'draft-unchanged'|'draft-restored'|'case-removed'|'stale'|'not-found'|'conflict'|'too-large', revision?: number} | {disposition: 'invalid', fields: string[]}>}
      */
-    async edit(principalId, draftId, revision, by, change, from) {
+    async edit(principalId, draftId, revision, by, change, from, proposal) {
       const row = await docs.get(principalId, draftId);
       if (!row) return { disposition: 'not-found' };
       if (row.doc.revision !== revision) return { disposition: 'stale' };
+      if (by === 'proposal' && (!proposal || canonicalJson(row.doc.proposal) !== canonicalJson(proposal))) return { disposition: 'stale' };
       const made = change(structuredClone(row.doc.document));
       if ('error' in made) return { disposition: 'invalid', fields: made.fields ?? [] };
       const document = made.document;
+      if (!validateDocument(document)) return { disposition: 'invalid', fields: ['document'] };
       if (canonicalJson(document) === canonicalJson(row.doc.document)) return { disposition: 'draft-unchanged' };
       if (!fits(document) || !withinPolicy(document)) return { disposition: 'too-large' };
       const doc = { ...row.doc, revision: row.doc.revision + 1, updatedAt: iso(), document, candidate: construct(document, judges) };
@@ -348,24 +378,84 @@ export function createAuthoring({ store, policy, proposeTurn, conversation, read
     },
 
     /**
+     * Read a delivered document from an owned, explicitly approved run. Staging changes no meaning and admits nothing.
+     * The pointer selects data, never executable code. Provenance comes from the authorized read, not the payload.
+     * @param {string} principalId @param {string} draftId @param {number} revision
+     * @param {{conversationId: string, turnId: string, pointer: string}} source @param {string | null} token
+     */
+    async reviewProposal(principalId, draftId, revision, source, token) {
+      const row = await docs.get(principalId, draftId);
+      if (!row) return { disposition: 'not-found' };
+      if (row.doc.revision !== revision) return { disposition: 'stale' };
+      if (!token || !readOutput) return { disposition: 'proposal-unavailable' };
+      const conv = await conversation(principalId, source.conversationId, token);
+      const turn = conv?.turns?.find((/** @type {any} */ t) => t.turnId === source.turnId);
+      if (!turn?.approvedAt || !turn.runId || turn.phase !== 'completed') return { disposition: 'proposal-unavailable' };
+      const read = await readOutput({ runId: turn.runId, token });
+      if (read.kind !== 'output' || !read.output || !read.digest) return { disposition: 'proposal-unavailable' };
+      const document = resolvePointer(read.output, source.pointer);
+      if (!validateDocument(document)) return { disposition: 'proposal-invalid' };
+      const proposed = /** @type {AuthoringDocument} */ (document);
+      if (!fits(proposed) || !withinPolicy(proposed)) return { disposition: 'too-large' };
+      const proposal = {
+        target: { revision, candidateDigest: row.doc.candidate.digest }, document: proposed,
+        digest: canonicalDigest(proposed), receivedAt: iso(),
+        source: { ...source, runId: turn.runId, outputDigest: read.digest },
+      };
+      if (!validateProposal(proposal)) return { disposition: 'proposal-invalid' };
+      try {
+        await docs.replace({ ...row.doc, proposal }, row.etag);
+      } catch (err) {
+        if (err instanceof ContentConflictError) return { disposition: 'conflict' };
+        throw err;
+      }
+      return { disposition: 'proposal-reviewed' };
+    },
+
+    /** Apply exactly the staged document through the same edit/revision path as a human edit.
+     * @param {string} principalId @param {string} draftId @param {number} revision @param {string} digest
+     */
+    async applyProposal(principalId, draftId, revision, digest) {
+      const row = await docs.get(principalId, draftId);
+      if (!row) return { disposition: 'not-found' };
+      const p = row.doc.proposal;
+      if (!p || !validateProposal(p)) return { disposition: 'proposal-unavailable' };
+      if (p.digest !== digest || canonicalDigest(p.document) !== digest || p.target.revision !== revision || row.doc.revision !== revision || p.target.candidateDigest !== row.doc.candidate.digest) return { disposition: 'stale' };
+      return this.edit(principalId, draftId, revision, 'proposal', () => ({ document: structuredClone(p.document) }), undefined, p);
+    },
+
+    /**
      * One estate check of one concern of the candidate as it stands: an OV3 turn proposed in the draft's own
      * conversation (a new one the first time, or when it can take no more turns), carrying the concern's exact request as
      * requests.admissionFor says (refused whole when it does not fit, never cut), and the check kept with the candidate
      * and request digests it was asked about and the form the request was projected with.
      * @param {string} principalId @param {string} draftId @param {number} revision @param {CheckConcern} concern
      * @param {any} words content/workbench-author (requests.admissionFor reads draft.delivery and draft.concerns)
+     * @param {string | null} [token]
+     * @param {{target: string, inputContract: string, pointer: string, encoding: string}} [selected]
      * @returns {Promise<{disposition: 'check-asked', conversationId: string} | {disposition: string}>}
      */
-    async ask(principalId, draftId, revision, concern, words) {
+    async ask(principalId, draftId, revision, concern, words, token = null, selected) {
       const row = await docs.get(principalId, draftId);
       if (!row) return { disposition: 'not-found' };
       if (row.doc.revision !== revision) return { disposition: 'stale' };
       if (!CHECK_CONCERNS.includes(concern)) return { disposition: 'not-found' };
       const request = await requests.requestFor(principalId, row.doc, concern);
       const delivery = await requests.admissionFor(principalId, request, words);
-      if (!delivery.fits) return { disposition: 'check-too-large' };
+      if (!request.projected || (!selected && !delivery.fits)) return { disposition: 'check-too-large' };
+      let invocation;
+      if (selected) {
+        if (!token) return { disposition: 'needs-identity' };
+        const [namespaceId, capabilityId] = selected.target.split('|');
+        const value = selected.encoding === 'text' ? request.text : JSON.parse(request.text);
+        const payload = selected.pointer === '' ? value : project({ document: value, candidate: {} }, [{ from: '/document', to: selected.pointer }], { ...policy.authoring.projection, outputMaxBytes: policy.authoring.delivery.admissionMaxBytes }).value;
+        if (payload === null || typeof payload !== 'object' || Array.isArray(payload)) return { disposition: 'invocation-invalid' };
+        const prepared = await invocations.prepare({ namespaceId, capabilityId, inputContract: selected.inputContract, payload }, token);
+        if (prepared.disposition !== 'prepared') return { disposition: prepared.disposition === 'too-large' ? 'check-too-large' : prepared.disposition === 'invalid-input' ? 'invocation-invalid' : 'invocation-unavailable' };
+        invocation = prepared.invocation;
+      }
       /** @type {TurnRequest} */
-      const turn = { objective: delivery.objective, title: delivery.title, ...(delivery.attachment ? { attachment: delivery.attachment } : {}) };
+      const turn = { objective: invocation ? words.draft.invocation.objective : delivery.objective, title: delivery.title, ...(delivery.attachment ? { attachment: delivery.attachment } : {}), ...(invocation ? { invocation } : {}) };
       let proposed = await proposeTurn(principalId, { ...(row.doc.conversationId ? { conversationId: row.doc.conversationId } : {}), ...turn });
       if (row.doc.conversationId && (proposed.disposition === 'not-found' || proposed.disposition === 'limit-turns')) proposed = await proposeTurn(principalId, turn);
       if (proposed.disposition !== 'proposed' || !proposed.conversationId || !proposed.turnId) {
@@ -381,6 +471,7 @@ export function createAuthoring({ store, policy, proposeTurn, conversation, read
         conversationId: proposed.conversationId,
         turnId: proposed.turnId,
         requestedAt: iso(),
+        ...(invocation ? { invocation } : {}),
       };
       const done = await settle(principalId, draftId, (doc) => ({ ...doc, conversationId: proposed.conversationId, checks: [...doc.checks, check].slice(-bounds.checksKept) }));
       if (done !== 'written') return { disposition: done === 'not-found' ? 'not-found' : 'conflict' };

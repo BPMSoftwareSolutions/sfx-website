@@ -17,7 +17,7 @@
  * author-forms post goes to authoring.profiles.select.
  */
 import { readQuery } from '../../lib/validate.js';
-import { featureText } from '../../lib/authoring.js';
+import { construct, featureText } from '../../lib/authoring.js';
 import { schemas as querySchemas, validators as queryValidators } from '../../generated/query.js';
 import { validate as validateDocument } from '../../generated/validators/workbench-authoring-document.js';
 import { createComposeRecords } from './compose-records.js';
@@ -39,7 +39,7 @@ import { createComposeRecords } from './compose-records.js';
 /** The intents each route accepts. */
 export const AUTHOR_INTENTS = Object.freeze({
   'author-list': ['author-new', 'author-import'],
-  author: ['author-rename', 'author-delete', 'author-feature', 'author-contracts', 'author-mechanic', 'author-case', 'author-case-remove', 'author-restore', 'author-copy', 'author-check', 'author-forms'],
+  author: ['author-rename', 'author-delete', 'author-feature', 'author-contracts', 'author-mechanic', 'author-case', 'author-case-remove', 'author-restore', 'author-copy', 'author-check', 'author-forms', 'author-proposal', 'author-apply', 'author-invoke'],
 });
 
 /** The members of a post that are what was typed (a refusal for anything else is a bad request). */
@@ -177,6 +177,9 @@ export function createAuthorAdmin({ paths, authoring, policy, authorCopy, render
       document,
       documentText: JSON.stringify(document, null, 2),
       candidate,
+      proposalSources: await authoring.proposalSources(ctx.principal),
+      invocationTargets: await authoring.invocationTargets(ctx.principal, ctx.token),
+      ...(doc.proposal ? { proposal: { record: doc.proposal, current: doc.proposal.target.revision === doc.revision && doc.proposal.target.candidateDigest === doc.candidate.digest, candidate: construct(doc.proposal.document, authoring.judges) } } : {}),
       ...(text !== undefined && !candidate.diagnostics.some((/** @type {any} */ d) => d.concern === 'feature') ? { featureText: text } : {}),
       // The parts, each its owner's (workbench/author/requests, /checks, /profile v1).
       ...(await authoring.requests.view(parts)),
@@ -324,6 +327,14 @@ export function createAuthorAdmin({ paths, authoring, policy, authorCopy, render
     if (post.fieldErrors) return refusedForm(ctx, post.intent, post.fieldErrors, post.input);
     const { input, intent } = post;
     const revision = Number(input.revision);
+    if (intent === 'author-proposal') {
+      const r = await authoring.reviewProposal(ctx.principal, draftId, revision, { conversationId: input.conversationId, turnId: input.turnId, pointer: input.pointer }, ctx.token);
+      return done(ctx.res, at, r.disposition);
+    }
+    if (intent === 'author-apply') {
+      const r = await authoring.applyProposal(ctx.principal, draftId, revision, input.proposalDigest);
+      return done(ctx.res, at, r.disposition === 'invalid' ? 'proposal-invalid' : r.disposition);
+    }
     if (intent === 'author-rename') return done(ctx.res, at, await authoring.rename(ctx.principal, draftId, input.title));
     if (intent === 'author-delete') {
       const d = await authoring.remove(ctx.principal, draftId);
@@ -333,10 +344,11 @@ export function createAuthorAdmin({ paths, authoring, policy, authorCopy, render
       const r = await authoring.copy(ctx.principal, draftId, revision, input.capabilityId, input.title);
       return 'draftId' in r ? done(ctx.res, paths.authorDraft(r.draftId), r.disposition) : done(ctx.res, at, r.disposition);
     }
-    if (intent === 'author-check') {
+    if (intent === 'author-check' || intent === 'author-invoke') {
       if (!ctx.run.canRun) return done(ctx.res, at, ctx.run.reason === 'disabled' ? 'disabled' : 'needs-identity');
       const concern = /** @type {import('../../lib/authoring.js').CheckConcern} */ (input.concern);
-      const r = await authoring.ask(ctx.principal, draftId, revision, concern, words);
+      const r = await authoring.ask(ctx.principal, draftId, revision, concern, words, ctx.token,
+        intent === 'author-invoke' ? { target: input.target, inputContract: input.inputContract, pointer: input.pointer, encoding: input.encoding } : undefined);
       // The check is proposed in the person's conversation: approving it there is what runs it (W1).
       if ('conversationId' in r && r.conversationId) return redirect(ctx.res, paths.withQuery(paths.conversation(/** @type {string} */ (r.conversationId)), {}));
       return done(ctx.res, at, r.disposition);

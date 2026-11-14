@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/workbench/author/requests/v1.json",
+  "$id": "https://www.sidefx.io/contracts/workbench/author/requests/v2.json",
   "title": "Capability draft: the requests part",
   "description": "The members the requests part contributes to one draft's view data (workbench/author-view v3 draft; src/server/workbench/authoring-requests.js builds them, src/views/workbench/author-requests.js draws them): for each check concern, the exact request a check would send, projected from the revision shown by the selected form (src/lib/authoring-projection.js, the closed data-only projection grammar), with its digest and bytes, the form it was projected with, the members of the document that form leaves out, the projection's diagnostics, its compatibility with the form's declared schema, and whether the complete admission that carries it fits its budget; and the bounds a request is held to.",
   "$comment": "A part of workbench/author-view v3: the view composes its parts with allOf and closes them together (unevaluatedProperties), so this part names only its own members. A request that cannot be carried whole is never cut, and a form that cannot be applied is never repaired or replaced: it is not offered, and the page says why. The qualification definitions at the end are what the authoring cases' requirements hold a drawn request to (workbench/authoring-case requirements, measured by observed/authoring-contract-fidelity).",
@@ -81,7 +81,7 @@
           "$comment": "The index of the rule it is about, when it is about one (a form has at most workbench/authoring-profile v1 rules' 200)."
         },
         "at": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/authoring-profile/v1.json#/$defs/pointer",
+          "$ref": "https://www.sidefx.io/contracts/workbench/authoring-profile/v2.json#/$defs/pointer",
           "$comment": "The first source or destination pointer it is about, when it is about one."
         },
         "count": {
@@ -120,7 +120,7 @@
           "minItems": 1,
           "maxItems": 50,
           "items": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/authoring-check/v1.json#/$defs/finding"
+            "$ref": "https://www.sidefx.io/contracts/workbench/authoring-check/v2.json#/$defs/finding"
           },
           "$comment": "The first places the request was refused, and the keyword that refused each."
         }
@@ -188,7 +188,7 @@
       ],
       "properties": {
         "concern": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/authoring-check/v1.json#/$defs/concern"
+          "$ref": "https://www.sidefx.io/contracts/workbench/authoring-check/v2.json#/$defs/concern"
         },
         "text": {
           "type": "string",
@@ -209,14 +209,14 @@
           "$comment": "The text's UTF-8 length."
         },
         "form": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/authoring-check/v1.json#/$defs/formPin",
+          "$ref": "https://www.sidefx.io/contracts/workbench/authoring-check/v2.json#/$defs/formPin",
           "$comment": "The form the request is projected with: the one a check asked now would pin."
         },
         "omitted": {
           "type": "array",
           "maxItems": 200,
           "items": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/authoring-profile/v1.json#/$defs/pointer"
+            "$ref": "https://www.sidefx.io/contracts/workbench/authoring-profile/v2.json#/$defs/pointer"
           },
           "$comment": "The members of the document the form leaves out of the request: the largest members none of whose content the request carries, as pointers into the source {document, candidate}, in document order by member name; at most policy/workbench authoring.projection.omittedListed of them."
         },

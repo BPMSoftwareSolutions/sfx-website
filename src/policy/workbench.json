@@ -276,6 +276,7 @@
         "profile": "/profile"
       }
     },
-    "profilesKept": 100
+    "profilesKept": 100,
+    "proposalsShown": 20
   }
 }

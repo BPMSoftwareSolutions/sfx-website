@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/workbench/author/profile/v1.json",
+  "$id": "https://www.sidefx.io/contracts/workbench/author/profile/v2.json",
   "title": "Capability draft: the profile part",
   "description": "The members the profile part contributes to one draft's view data (workbench/author-view v3 draft; src/server/workbench/authoring-profiles.js builds them, src/views/workbench/author-profile.js draws them): the candidate's profile assessment, always present (unresolved until an approved profile check is verified for this candidate), every earlier assessment with its applicability, what became of each answered profile check's delivered definition, and the draft's request form selection with the retained definitions of the document's profile id it can switch to.",
   "$comment": "A part of workbench/author-view v3: the view composes its parts with allOf and closes them together (unevaluatedProperties), so this part names only its own members. A retained definition carries no fulfilled state; an assessment is scoped to one candidate, request, profile revision and its read-back evidence, and historical assessments are kept and marked, never reinterpreted (docs/authoring-conformance-plan.md 6.5).",
@@ -28,7 +28,7 @@
       "type": "array",
       "maxItems": 100,
       "items": {
-        "$ref": "https://www.sidefx.io/contracts/workbench/authoring-profile/v1.json#/$defs/outcome"
+        "$ref": "https://www.sidefx.io/contracts/workbench/authoring-profile/v2.json#/$defs/outcome"
       },
       "$comment": "What became of the definition each answered (exact) profile check delivered, newest first: kept, or why not. A check whose asked revision is no longer kept is not listed (the document it asked about cannot be read)."
     },
@@ -47,14 +47,14 @@
       ],
       "properties": {
         "profile": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/authoring-profile/v1.json#/$defs/pin"
+          "$ref": "https://www.sidefx.io/contracts/workbench/authoring-profile/v2.json#/$defs/pin"
         },
         "concerns": {
           "type": "array",
           "maxItems": 5,
           "uniqueItems": true,
           "items": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/authoring-check/v1.json#/$defs/concern"
+            "$ref": "https://www.sidefx.io/contracts/workbench/authoring-check/v2.json#/$defs/concern"
           },
           "$comment": "The concerns the definition declares request forms for, in check-concern order; every other concern keeps the grammar's form."
         },
@@ -74,7 +74,7 @@
       ],
       "properties": {
         "selected": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/authoring-profile/v1.json#/$defs/selection",
+          "$ref": "https://www.sidefx.io/contracts/workbench/authoring-profile/v2.json#/$defs/selection",
           "$comment": "The draft's form selection as kept (the grammar's when it has none)."
         },
         "applicable": {

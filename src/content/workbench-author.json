@@ -61,7 +61,8 @@
       "checks": "Estate checks",
       "revisions": "Revisions",
       "document": "Document",
-      "settings": "Draft"
+      "settings": "Draft",
+      "proposal": "Assistant proposal"
     },
     "save": "Save",
     "saveHint": "Saving makes a new revision. A form shown for an earlier revision changes nothing.",
@@ -372,7 +373,8 @@
         "mechanic": "Mechanic edited",
         "case": "Case written",
         "case-remove": "Case removed",
-        "restore": "Restored revision {from}"
+        "restore": "Restored revision {from}",
+        "proposal": "Reviewed assistant proposal"
       },
       "current": "Current",
       "view": "View",
@@ -395,6 +397,41 @@
       "deleteConfirm": "Delete this draft and its kept revisions? Checks already asked for stay in their conversation.",
       "deleteYes": "Delete",
       "deleteNo": "Keep it"
+    },
+    "proposal": {
+      "heading": "Review an assistant proposal",
+      "lede": "Ask the assistant for an authoring document, then select the completed conversation turn and the JSON pointer to that document in its raw output. Review the complete proposed document before applying it.",
+      "conversationId": "Conversation ID",
+      "turnId": "Turn ID",
+      "pointer": "Document JSON pointer",
+      "pointerHint": "An empty pointer selects the whole output. Use /outcome/document to select a nested document.",
+      "review": "Read and review proposal",
+      "apply": "Apply reviewed proposal",
+      "document": "Proposed document",
+      "source": "Source conversation",
+      "stale": "This proposal targets an earlier revision. Review a new proposal before applying changes.",
+      "empty": "No proposal has been reviewed for this draft."
+    },
+    "invocation": {
+      "heading": "Invoke a declared checker directly",
+      "lede": "Select an authorized declaration and how its input carries this request. The complete input is validated against the declared root contract and shown for approval before anything runs.",
+      "target": "Authorized capability",
+      "concern": "Candidate request",
+      "contract": "Input contract",
+      "contractHint": "Leave blank when the root scenario declares one input contract. Otherwise name one of its declared input contracts.",
+      "encoding": "Request representation",
+      "json": "JSON value",
+      "text": "Complete JSON text",
+      "pointer": "Destination JSON pointer",
+      "pointerHint": "Leave blank for the whole input. Use /input to place the complete request in an input member. The declaration decides which form is valid.",
+      "prepare": "Validate and review invocation",
+      "unavailable": "Direct invocation needs a readable authorized catalogue and a signed-in SideFX session.",
+      "objective": "Run the selected declared capability with the complete input shown on this approval card.",
+      "approval": "Complete invocation for approval",
+      "capabilityRevision": "Capability revision",
+      "contractRevision": "Input contract revision",
+      "schema": "Reviewed input schema",
+      "executionNote": "Approval sends this complete payload to the selected capability. A reviewed declaration does not prove which revision executed; returned results stay unverified until execution evidence establishes that association."
     }
   },
   "diagnostics": {
@@ -452,6 +489,11 @@
     "expired": "That form expired. Nothing changed; here it is again.",
     "forms-selected": "Request forms changed. Checks you ask from now on use them.",
     "forms-unchanged": "Those forms were already in use, so nothing changed.",
-    "forms-unavailable": "Those forms are not available for this draft, so nothing changed."
+    "forms-unavailable": "Those forms are not available for this draft, so nothing changed.",
+    "proposal-reviewed": "Proposal ready for review. Applying it saves a new candidate revision; it does not admit a capability.",
+    "proposal-unavailable": "The selected approved run has no readable proposal at that location.",
+    "proposal-invalid": "The delivered value does not satisfy the authoring document grammar. Nothing was changed.",
+    "invocation-unavailable": "The selected target or its root input contract could not be resolved from your authorized declarations. Nothing was proposed.",
+    "invocation-invalid": "The complete input does not satisfy the declared input contract. Review its representation and destination. Nothing was proposed."
   }
 }

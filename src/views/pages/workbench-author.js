@@ -31,7 +31,7 @@ export default function render(ctx) {
   const draft = d.draft;
   const readOnly = !!d.viewing;
   const at = paths.authorDraft(draft.id);
-  const nav = ['feature', 'contracts', 'mechanic', 'proof', 'candidate', 'profile', 'checks', 'revisions', 'document', 'settings'];
+  const nav = ['feature', 'contracts', 'mechanic', 'proof', 'candidate', 'profile', 'checks', 'proposal', 'revisions', 'document', 'settings'];
   const origin = draft.origin
     ? draft.origin.kind === 'import'
       ? html`<p class="wb-au-origin">${icon('braces', 'wb-i-xs')}${fill(D.originImport, { digest: shortDigest(draft.origin.submittedDigest) })}</p>`
@@ -60,11 +60,34 @@ export default function render(ctx) {
       ${candidateSection(d)}
       ${section('profile', S.profile, authorProfile(d, readOnly))}
       ${section('checks', S.checks, html`${authorRequests(d, readOnly)}${authorChecks(d)}`)}
+      ${proposalSection(d, readOnly)}
       ${revisionsSection(d)}
       <section class="wb-au-sec" id="wb-au-document" aria-labelledby="wb-au-document-h"><h2 id="wb-au-document-h">${S.document}</h2><p class="wb-muted">${D.document.lede}</p><pre class="wb-au-pre">${d.documentText}</pre></section>
       ${settingsSection(d, readOnly)}
     </div>`,
   });
+}
+
+/** The staged document is displayed whole before a separate explicit apply post.
+ * @param {any} d @param {boolean} readOnly
+ */
+function proposalSection(d, readOnly) {
+  const P = au.draft.proposal;
+  const p = d.proposal;
+  const record = p?.record;
+  return section('proposal', P.heading, html`<p class="wb-muted">${P.lede}</p>
+    ${readOnly ? '' : (d.proposalSources ?? []).map((/** @type {any} */ source, /** @type {number} */ i) => html`<details class="wb-au-details"><summary>${source.title} · ${time(source.at)}</summary>
+      <p><a href="${paths.conversation(source.conversationId)}">${P.source}</a> <code>${source.turnId}</code></p>
+      ${post({ cls: 'wb-au-form', action: paths.authorDraft(d.draft.id), intent: 'author-proposal', token: d.token,
+        fields: { revision: String(d.draft.revision), conversationId: source.conversationId, turnId: source.turnId },
+        body: html`${field({ id: `wb-au-proposal-pointer-${i}`, name: 'pointer', label: P.pointer, hint: P.pointerHint, value: '', mono: true })}<button class="wb-btn" type="submit">${P.review}</button>` })}</details>`)}
+    ${record ? html`<p><a href="${paths.conversation(record.source.conversationId)}">${P.source}</a> <code>${record.source.turnId}</code></p>
+      <p class="wb-au-meta"><code>${record.digest}</code><span>${fill(au.draft.revision, { revision: record.target.revision })}</span></p>
+      <h3>${P.document}</h3><pre class="wb-au-pre">${JSON.stringify(record.document, null, 2)}</pre>
+      ${diagnosticsList(p.candidate.diagnostics)}
+      ${p.current && !readOnly ? post({ action: paths.authorDraft(d.draft.id), intent: 'author-apply', token: d.token,
+        fields: { revision: String(record.target.revision), proposalDigest: record.digest },
+        body: html`<button class="wb-btn wb-btn-primary" type="submit">${P.apply}</button>` }) : html`<p class="wb-muted">${P.stale}</p>`}` : html`<p class="wb-muted">${P.empty}</p>`}`);
 }
 
 /** A section's form: the post at the revision the page shows, with Save. @param {any} d @param {string} intent @param {unknown} body @param {Record<string, string>} [fields] */

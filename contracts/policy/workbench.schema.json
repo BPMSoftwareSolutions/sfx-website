@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/policy/workbench/v9.json",
+  "$id": "https://www.sidefx.io/contracts/policy/workbench/v10.json",
   "title": "Workbench policy",
   "description": "src/policy/workbench.json: the objective entry the workbench admits runs to (OV3), the declared actions it may admit, and the workbench's bounds (docs/workbench-plan.md, invariant W7; docs/outcome-views-plan.md, VD6 and the outcome bounds of 4.1 and 4.3; docs/gcp-integration-plan.md, invariant X4). The entry's and every action's fields are const, so pointing the workbench at another capability is a schema change (section 5.1). v4 (docs/capability-composer-plan.md 7.3): compose, the Capability Composer's bounds and the contract roles that are a card's inputs and products. v6 (docs/incident-operations-plan.md 4.2, 7.2, 7.8, 8): surfaces, the role each workbench surface needs (RI11), the operations bounds (RI16) and the run account's (7.8), and the OV3 entry's continuation input contract (4.5's last row, U23). v7 (docs/gcp-integration-plan.md U8, corrected 2026-11-14): the declared action retrieve-page, the Page tab's artifact retrieval through the estate capability read-retained-artifact, and the keeps value artifact.",
   "type": "object",
@@ -1086,7 +1086,8 @@
         "grammarForms",
         "delivery",
         "verification",
-        "profilesKept"
+        "profilesKept",
+        "proposalsShown"
       ],
       "$comment": "v7 (docs/capability-authoring-port-assessment.md): every bound of the capability drafts, each within its stored or input contract's own (workbench/authoring-defs, workbench/authoring-draft, workbench/input/author-*), so a value here can only tighten them. evaluationMs bounds one evaluation of a declared schema against a draft's cases (src/lib/json-schema.js runs it in a vm context with this timeout): past it the cases are unavailable, never valid.",
       "properties": {
@@ -1222,19 +1223,19 @@
           ],
           "properties": {
             "feature": {
-              "$ref": "https://www.sidefx.io/contracts/workbench/authoring-profile/v1.json#/$defs/rules"
+              "$ref": "https://www.sidefx.io/contracts/workbench/authoring-profile/v2.json#/$defs/rules"
             },
             "contracts": {
-              "$ref": "https://www.sidefx.io/contracts/workbench/authoring-profile/v1.json#/$defs/rules"
+              "$ref": "https://www.sidefx.io/contracts/workbench/authoring-profile/v2.json#/$defs/rules"
             },
             "mechanic": {
-              "$ref": "https://www.sidefx.io/contracts/workbench/authoring-profile/v1.json#/$defs/rules"
+              "$ref": "https://www.sidefx.io/contracts/workbench/authoring-profile/v2.json#/$defs/rules"
             },
             "proof": {
-              "$ref": "https://www.sidefx.io/contracts/workbench/authoring-profile/v1.json#/$defs/rules"
+              "$ref": "https://www.sidefx.io/contracts/workbench/authoring-profile/v2.json#/$defs/rules"
             },
             "profile": {
-              "$ref": "https://www.sidefx.io/contracts/workbench/authoring-profile/v1.json#/$defs/rules"
+              "$ref": "https://www.sidefx.io/contracts/workbench/authoring-profile/v2.json#/$defs/rules"
             }
           },
           "$comment": "The consumer grammar's own request form per check concern, as projection rules over the source {document, candidate}: what a check sends when no retained profile definition's form is selected. Each reproduces the grammar v1 request text exactly (a capability id and the concern's part; the profile concern's {profile})."
@@ -1313,6 +1314,11 @@
           "minimum": 1,
           "maximum": 500,
           "$comment": "Retained profile definitions one person keeps (collection authoring-profiles): at most the profile view's 500."
+        },
+        "proposalsShown": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
         }
       }
     }

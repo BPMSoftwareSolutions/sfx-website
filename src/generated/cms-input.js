@@ -3,17 +3,17 @@
 /* eslint-disable */
 "use strict";
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const validate_article = validate863;
-const schema1106 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/cms/input/article/v1.json","title":"Article editor post","description":"The article form (src/views/pages/admin-content-article.js) as posted: every editable field as text, the revision the editor started from, and the intent of the button pressed. Mapped to the publishing service input (src/server/cms/admin.js) only after this contract accepts it.","$comment":"The bounds here only frame the raw post (no unknown fields, nothing unbounded); what a valid value is, is decided by the document contract after mapping, and comes back to the editor as field errors.","type":"object","additionalProperties":false,"required":["_token","intent"],"properties":{"_token":{"type":"string","maxLength":200,"$comment":"The signed form token the editor rendered (src/lib/form-token.js), bound to the signed-in editor. Verified before anything else is read from the post."},"revision":{"type":"string","maxLength":10,"pattern":"^[1-9][0-9]{0,8}$","$comment":"The stored revision the form was rendered from (absent on a new article). A stale one is refused by the service instead of overwriting a newer save."},"intent":{"enum":["save","publish","schedule","unpublish","archive"],"$comment":"Which button: save, or save and then change status. A transition the current status does not allow is refused by the service."},"slug":{"type":"string","maxLength":200},"kind":{"enum":["article","post"]},"title":{"type":"string","maxLength":500},"summary":{"type":"string","maxLength":1000},"body":{"type":"string","maxLength":200000,"$comment":"Same ceiling as the article contract."},"category":{"type":"string","maxLength":100},"tags":{"type":"string","maxLength":1000,"$comment":"Comma-separated topic slugs."},"authors":{"type":"array","maxItems":20,"items":{"type":"string","maxLength":100},"$comment":"Author ids in byline order (repeated field)."},"heroImage":{"type":"string","maxLength":40},"heroAlt":{"type":"string","maxLength":500},"videos":{"type":"array","maxItems":50,"items":{"type":"string","maxLength":20},"$comment":"Associated YouTube video ids (repeated checkbox field)."},"seoTitle":{"type":"string","maxLength":500},"seoDescription":{"type":"string","maxLength":1000},"seoImage":{"type":"string","maxLength":40},"seoNoindex":{"const":"on"},"publishAt":{"type":"string","maxLength":30,"$comment":"A datetime-local value (YYYY-MM-DDTHH:MM), interpreted as UTC. Only read for the schedule intent."}}};
+export const validate_article = validate877;
+const schema1125 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/cms/input/article/v1.json","title":"Article editor post","description":"The article form (src/views/pages/admin-content-article.js) as posted: every editable field as text, the revision the editor started from, and the intent of the button pressed. Mapped to the publishing service input (src/server/cms/admin.js) only after this contract accepts it.","$comment":"The bounds here only frame the raw post (no unknown fields, nothing unbounded); what a valid value is, is decided by the document contract after mapping, and comes back to the editor as field errors.","type":"object","additionalProperties":false,"required":["_token","intent"],"properties":{"_token":{"type":"string","maxLength":200,"$comment":"The signed form token the editor rendered (src/lib/form-token.js), bound to the signed-in editor. Verified before anything else is read from the post."},"revision":{"type":"string","maxLength":10,"pattern":"^[1-9][0-9]{0,8}$","$comment":"The stored revision the form was rendered from (absent on a new article). A stale one is refused by the service instead of overwriting a newer save."},"intent":{"enum":["save","publish","schedule","unpublish","archive"],"$comment":"Which button: save, or save and then change status. A transition the current status does not allow is refused by the service."},"slug":{"type":"string","maxLength":200},"kind":{"enum":["article","post"]},"title":{"type":"string","maxLength":500},"summary":{"type":"string","maxLength":1000},"body":{"type":"string","maxLength":200000,"$comment":"Same ceiling as the article contract."},"category":{"type":"string","maxLength":100},"tags":{"type":"string","maxLength":1000,"$comment":"Comma-separated topic slugs."},"authors":{"type":"array","maxItems":20,"items":{"type":"string","maxLength":100},"$comment":"Author ids in byline order (repeated field)."},"heroImage":{"type":"string","maxLength":40},"heroAlt":{"type":"string","maxLength":500},"videos":{"type":"array","maxItems":50,"items":{"type":"string","maxLength":20},"$comment":"Associated YouTube video ids (repeated checkbox field)."},"seoTitle":{"type":"string","maxLength":500},"seoDescription":{"type":"string","maxLength":1000},"seoImage":{"type":"string","maxLength":40},"seoNoindex":{"const":"on"},"publishAt":{"type":"string","maxLength":30,"$comment":"A datetime-local value (YYYY-MM-DDTHH:MM), interpreted as UTC. Only read for the schedule intent."}}};
 const func52 = Object.prototype.hasOwnProperty;
 const func1 = (function(str){let length=0;let pos=0;const len=str.length;let value;while(pos<len){length++;value=str.charCodeAt(pos++);if(value>=0xd800&&value<=0xdbff&&pos<len){value=str.charCodeAt(pos);if((value&0xfc00)===0xdc00)pos++;}}return length;});
-const pattern640 = new RegExp("^[1-9][0-9]{0,8}$", "u");
+const pattern657 = new RegExp("^[1-9][0-9]{0,8}$", "u");
 
-function validate863(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate877(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/cms/input/article/v1.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate863.evaluated;
+const evaluated0 = validate877.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -42,7 +42,7 @@ vErrors.push(err1);
 errors++;
 }
 for(const key0 in data){
-if(!(func52.call(schema1106.properties, key0))){
+if(!(func52.call(schema1125.properties, key0))){
 const err2 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err2];
@@ -91,7 +91,7 @@ vErrors.push(err5);
 }
 errors++;
 }
-if(!pattern640.test(data1)){
+if(!pattern657.test(data1)){
 const err6 = {instancePath:instancePath+"/revision",schemaPath:"#/properties/revision/pattern",keyword:"pattern",params:{pattern: "^[1-9][0-9]{0,8}$"},message:"must match pattern \""+"^[1-9][0-9]{0,8}$"+"\""};
 if(vErrors === null){
 vErrors = [err6];
@@ -116,7 +116,7 @@ errors++;
 if(data.intent !== undefined){
 let data2 = data.intent;
 if(!(((((data2 === "save") || (data2 === "publish")) || (data2 === "schedule")) || (data2 === "unpublish")) || (data2 === "archive"))){
-const err8 = {instancePath:instancePath+"/intent",schemaPath:"#/properties/intent/enum",keyword:"enum",params:{allowedValues: schema1106.properties.intent.enum},message:"must be equal to one of the allowed values"};
+const err8 = {instancePath:instancePath+"/intent",schemaPath:"#/properties/intent/enum",keyword:"enum",params:{allowedValues: schema1125.properties.intent.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err8];
 }
@@ -154,7 +154,7 @@ errors++;
 if(data.kind !== undefined){
 let data4 = data.kind;
 if(!((data4 === "article") || (data4 === "post"))){
-const err11 = {instancePath:instancePath+"/kind",schemaPath:"#/properties/kind/enum",keyword:"enum",params:{allowedValues: schema1106.properties.kind.enum},message:"must be equal to one of the allowed values"};
+const err11 = {instancePath:instancePath+"/kind",schemaPath:"#/properties/kind/enum",keyword:"enum",params:{allowedValues: schema1125.properties.kind.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err11];
 }
@@ -564,20 +564,20 @@ vErrors.push(err43);
 }
 errors++;
 }
-validate863.errors = vErrors;
+validate877.errors = vErrors;
 return errors === 0;
 }
-validate863.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate877.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const validate_author = validate864;
-const schema1107 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/cms/input/author/v1.json","title":"Author editor post","description":"The author form (src/views/pages/admin-content-entity.js) as posted.","$comment":"The bounds here only frame the raw post (no unknown fields, nothing unbounded); what a valid value is, is decided by the document contract after mapping, and comes back to the editor as field errors.","type":"object","additionalProperties":false,"required":["_token","intent"],"properties":{"_token":{"type":"string","maxLength":200,"$comment":"The signed form token the editor rendered (src/lib/form-token.js), bound to the signed-in editor. Verified before anything else is read from the post."},"intent":{"const":"save"},"id":{"type":"string","maxLength":200,"$comment":"Only read when creating; an existing author keeps its id."},"name":{"type":"string","maxLength":500},"role":{"type":"string","maxLength":500},"bio":{"type":"string","maxLength":5000},"avatar":{"type":"string","maxLength":40},"avatarAlt":{"type":"string","maxLength":500},"links":{"type":"string","maxLength":5000,"$comment":"One link per line: \"Label | https://...\"."}}};
+export const validate_author = validate878;
+const schema1126 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/cms/input/author/v1.json","title":"Author editor post","description":"The author form (src/views/pages/admin-content-entity.js) as posted.","$comment":"The bounds here only frame the raw post (no unknown fields, nothing unbounded); what a valid value is, is decided by the document contract after mapping, and comes back to the editor as field errors.","type":"object","additionalProperties":false,"required":["_token","intent"],"properties":{"_token":{"type":"string","maxLength":200,"$comment":"The signed form token the editor rendered (src/lib/form-token.js), bound to the signed-in editor. Verified before anything else is read from the post."},"intent":{"const":"save"},"id":{"type":"string","maxLength":200,"$comment":"Only read when creating; an existing author keeps its id."},"name":{"type":"string","maxLength":500},"role":{"type":"string","maxLength":500},"bio":{"type":"string","maxLength":5000},"avatar":{"type":"string","maxLength":40},"avatarAlt":{"type":"string","maxLength":500},"links":{"type":"string","maxLength":5000,"$comment":"One link per line: \"Label | https://...\"."}}};
 
-function validate864(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate878(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/cms/input/author/v1.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate864.evaluated;
+const evaluated0 = validate878.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -606,7 +606,7 @@ vErrors.push(err1);
 errors++;
 }
 for(const key0 in data){
-if(!(func52.call(schema1107.properties, key0))){
+if(!(func52.call(schema1126.properties, key0))){
 const err2 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err2];
@@ -840,20 +840,20 @@ vErrors.push(err20);
 }
 errors++;
 }
-validate864.errors = vErrors;
+validate878.errors = vErrors;
 return errors === 0;
 }
-validate864.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate878.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const validate_category = validate865;
-const schema1108 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/cms/input/category/v1.json","title":"Category editor post","description":"The category form (src/views/pages/admin-content-entity.js) as posted.","$comment":"The bounds here only frame the raw post (no unknown fields, nothing unbounded); what a valid value is, is decided by the document contract after mapping, and comes back to the editor as field errors.","type":"object","additionalProperties":false,"required":["_token","intent"],"properties":{"_token":{"type":"string","maxLength":200,"$comment":"The signed form token the editor rendered (src/lib/form-token.js), bound to the signed-in editor. Verified before anything else is read from the post."},"intent":{"const":"save"},"id":{"type":"string","maxLength":200,"$comment":"Only read when creating."},"name":{"type":"string","maxLength":500},"description":{"type":"string","maxLength":1000}}};
+export const validate_category = validate879;
+const schema1127 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/cms/input/category/v1.json","title":"Category editor post","description":"The category form (src/views/pages/admin-content-entity.js) as posted.","$comment":"The bounds here only frame the raw post (no unknown fields, nothing unbounded); what a valid value is, is decided by the document contract after mapping, and comes back to the editor as field errors.","type":"object","additionalProperties":false,"required":["_token","intent"],"properties":{"_token":{"type":"string","maxLength":200,"$comment":"The signed form token the editor rendered (src/lib/form-token.js), bound to the signed-in editor. Verified before anything else is read from the post."},"intent":{"const":"save"},"id":{"type":"string","maxLength":200,"$comment":"Only read when creating."},"name":{"type":"string","maxLength":500},"description":{"type":"string","maxLength":1000}}};
 
-function validate865(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate879(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/cms/input/category/v1.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate865.evaluated;
+const evaluated0 = validate879.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -1016,20 +1016,20 @@ vErrors.push(err12);
 }
 errors++;
 }
-validate865.errors = vErrors;
+validate879.errors = vErrors;
 return errors === 0;
 }
-validate865.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate879.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const validate_delete = validate866;
-const schema1109 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/cms/input/delete/v1.json","title":"Delete post","description":"Deleting an author, category, video or media item. The service refuses while any article references it.","type":"object","additionalProperties":false,"required":["_token","intent"],"properties":{"_token":{"type":"string","maxLength":200,"$comment":"The signed form token the editor rendered (src/lib/form-token.js), bound to the signed-in editor. Verified before anything else is read from the post."},"intent":{"const":"delete"}}};
+export const validate_delete = validate880;
+const schema1128 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/cms/input/delete/v1.json","title":"Delete post","description":"Deleting an author, category, video or media item. The service refuses while any article references it.","type":"object","additionalProperties":false,"required":["_token","intent"],"properties":{"_token":{"type":"string","maxLength":200,"$comment":"The signed form token the editor rendered (src/lib/form-token.js), bound to the signed-in editor. Verified before anything else is read from the post."},"intent":{"const":"delete"}}};
 
-function validate866(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate880(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/cms/input/delete/v1.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate866.evaluated;
+const evaluated0 = validate880.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -1117,21 +1117,21 @@ vErrors.push(err6);
 }
 errors++;
 }
-validate866.errors = vErrors;
+validate880.errors = vErrors;
 return errors === 0;
 }
-validate866.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate880.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const validate_reading = validate867;
-const schema1110 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/cms/input/reading/v1.json","title":"Capture reading post","description":"Capturing a reading of one declared kind (src/policy/estate-readings.json) in the editor: the website reads the kind's operation from the SideFX API with the editor's own session, projects the value and stores it as a new estate reading (contracts/cms/estate-reading.schema.json).","type":"object","additionalProperties":false,"required":["_token","intent","kind"],"properties":{"_token":{"type":"string","maxLength":200,"$comment":"The signed form token the editor rendered (src/lib/form-token.js), bound to the signed-in editor. Verified before anything else is read from the post."},"intent":{"const":"capture"},"kind":{"$ref":"https://www.sidefx.io/contracts/generated/reading-kinds.json","$comment":"Only a kind the policy declares: the generated enum of src/policy/estate-readings.json."}},"examples":[{"_token":"token","intent":"capture","kind":"declared-capabilities"}]};
-const schema1111 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/generated/reading-kinds.json","$comment":"GENERATED by scripts/contracts/generate.mjs. Do not edit; edit the source and run: node scripts/contracts/generate.mjs","description":"Estate reading kinds declared in src/policy/estate-readings.json; the capture post and page content that cites a reading may only name one of these","type":"string","enum":["declared-capabilities"]};
+export const validate_reading = validate881;
+const schema1129 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/cms/input/reading/v1.json","title":"Capture reading post","description":"Capturing a reading of one declared kind (src/policy/estate-readings.json) in the editor: the website reads the kind's operation from the SideFX API with the editor's own session, projects the value and stores it as a new estate reading (contracts/cms/estate-reading.schema.json).","type":"object","additionalProperties":false,"required":["_token","intent","kind"],"properties":{"_token":{"type":"string","maxLength":200,"$comment":"The signed form token the editor rendered (src/lib/form-token.js), bound to the signed-in editor. Verified before anything else is read from the post."},"intent":{"const":"capture"},"kind":{"$ref":"https://www.sidefx.io/contracts/generated/reading-kinds.json","$comment":"Only a kind the policy declares: the generated enum of src/policy/estate-readings.json."}},"examples":[{"_token":"token","intent":"capture","kind":"declared-capabilities"}]};
+const schema1130 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/generated/reading-kinds.json","$comment":"GENERATED by scripts/contracts/generate.mjs. Do not edit; edit the source and run: node scripts/contracts/generate.mjs","description":"Estate reading kinds declared in src/policy/estate-readings.json; the capture post and page content that cites a reading may only name one of these","type":"string","enum":["declared-capabilities"]};
 
-function validate867(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate881(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/cms/input/reading/v1.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate867.evaluated;
+const evaluated0 = validate881.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -1231,7 +1231,7 @@ vErrors.push(err7);
 errors++;
 }
 if(!(data2 === "declared-capabilities")){
-const err8 = {instancePath:instancePath+"/kind",schemaPath:"https://www.sidefx.io/contracts/generated/reading-kinds.json/enum",keyword:"enum",params:{allowedValues: schema1111.enum},message:"must be equal to one of the allowed values"};
+const err8 = {instancePath:instancePath+"/kind",schemaPath:"https://www.sidefx.io/contracts/generated/reading-kinds.json/enum",keyword:"enum",params:{allowedValues: schema1130.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err8];
 }
@@ -1252,20 +1252,20 @@ vErrors.push(err9);
 }
 errors++;
 }
-validate867.errors = vErrors;
+validate881.errors = vErrors;
 return errors === 0;
 }
-validate867.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate881.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const validate_restore = validate868;
-const schema1112 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/cms/input/restore/v1.json","title":"Revision restore post","description":"Restoring an earlier revision of an article (src/views/pages/admin-content-revision.js and the revisions list).","type":"object","additionalProperties":false,"required":["_token","revision"],"properties":{"_token":{"type":"string","maxLength":200,"$comment":"The signed form token the editor rendered (src/lib/form-token.js), bound to the signed-in editor. Verified before anything else is read from the post."},"revision":{"type":"string","maxLength":10,"pattern":"^[1-9][0-9]{0,8}$","$comment":"The current article revision the editor is looking at; a stale one is refused."}}};
+export const validate_restore = validate882;
+const schema1131 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/cms/input/restore/v1.json","title":"Revision restore post","description":"Restoring an earlier revision of an article (src/views/pages/admin-content-revision.js and the revisions list).","type":"object","additionalProperties":false,"required":["_token","revision"],"properties":{"_token":{"type":"string","maxLength":200,"$comment":"The signed form token the editor rendered (src/lib/form-token.js), bound to the signed-in editor. Verified before anything else is read from the post."},"revision":{"type":"string","maxLength":10,"pattern":"^[1-9][0-9]{0,8}$","$comment":"The current article revision the editor is looking at; a stale one is refused."}}};
 
-function validate868(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate882(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/cms/input/restore/v1.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate868.evaluated;
+const evaluated0 = validate882.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -1343,7 +1343,7 @@ vErrors.push(err5);
 }
 errors++;
 }
-if(!pattern640.test(data1)){
+if(!pattern657.test(data1)){
 const err6 = {instancePath:instancePath+"/revision",schemaPath:"#/properties/revision/pattern",keyword:"pattern",params:{pattern: "^[1-9][0-9]{0,8}$"},message:"must match pattern \""+"^[1-9][0-9]{0,8}$"+"\""};
 if(vErrors === null){
 vErrors = [err6];
@@ -1376,20 +1376,20 @@ vErrors.push(err8);
 }
 errors++;
 }
-validate868.errors = vErrors;
+validate882.errors = vErrors;
 return errors === 0;
 }
-validate868.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate882.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const validate_settings = validate869;
-const schema1113 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/cms/input/settings/v1.json","title":"Publishing settings post","description":"The publishing settings form (src/views/pages/admin-content-settings.js) as posted.","$comment":"The bounds here only frame the raw post (no unknown fields, nothing unbounded); what a valid value is, is decided by the document contract after mapping, and comes back to the editor as field errors.","type":"object","additionalProperties":false,"required":["_token"],"properties":{"_token":{"type":"string","maxLength":200,"$comment":"The signed form token the editor rendered (src/lib/form-token.js), bound to the signed-in editor. Verified before anything else is read from the post."},"channelName":{"type":"string","maxLength":500},"channelUrl":{"type":"string","maxLength":500}}};
+export const validate_settings = validate883;
+const schema1132 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/cms/input/settings/v1.json","title":"Publishing settings post","description":"The publishing settings form (src/views/pages/admin-content-settings.js) as posted.","$comment":"The bounds here only frame the raw post (no unknown fields, nothing unbounded); what a valid value is, is decided by the document contract after mapping, and comes back to the editor as field errors.","type":"object","additionalProperties":false,"required":["_token"],"properties":{"_token":{"type":"string","maxLength":200,"$comment":"The signed form token the editor rendered (src/lib/form-token.js), bound to the signed-in editor. Verified before anything else is read from the post."},"channelName":{"type":"string","maxLength":500},"channelUrl":{"type":"string","maxLength":500}}};
 
-function validate869(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate883(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/cms/input/settings/v1.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate869.evaluated;
+const evaluated0 = validate883.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -1505,20 +1505,20 @@ vErrors.push(err8);
 }
 errors++;
 }
-validate869.errors = vErrors;
+validate883.errors = vErrors;
 return errors === 0;
 }
-validate869.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate883.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const validate_upload = validate870;
-const schema1114 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/cms/input/upload/v1.json","title":"Media upload fields","description":"The text fields of the multipart media upload (src/views/pages/admin-content-media.js); the file part itself is judged by its bytes (src/lib/image.js) and the media contract.","$comment":"The bounds here only frame the raw post (no unknown fields, nothing unbounded); what a valid value is, is decided by the document contract after mapping, and comes back to the editor as field errors.","type":"object","additionalProperties":false,"required":["_token"],"properties":{"_token":{"type":"string","maxLength":200,"$comment":"The signed form token the editor rendered (src/lib/form-token.js), bound to the signed-in editor. Verified before anything else is read from the post."},"alt":{"type":"string","maxLength":500,"$comment":"Default alternative text; the media contract requires it."}}};
+export const validate_upload = validate884;
+const schema1133 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/cms/input/upload/v1.json","title":"Media upload fields","description":"The text fields of the multipart media upload (src/views/pages/admin-content-media.js); the file part itself is judged by its bytes (src/lib/image.js) and the media contract.","$comment":"The bounds here only frame the raw post (no unknown fields, nothing unbounded); what a valid value is, is decided by the document contract after mapping, and comes back to the editor as field errors.","type":"object","additionalProperties":false,"required":["_token"],"properties":{"_token":{"type":"string","maxLength":200,"$comment":"The signed form token the editor rendered (src/lib/form-token.js), bound to the signed-in editor. Verified before anything else is read from the post."},"alt":{"type":"string","maxLength":500,"$comment":"Default alternative text; the media contract requires it."}}};
 
-function validate870(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate884(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/cms/input/upload/v1.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate870.evaluated;
+const evaluated0 = validate884.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -1609,20 +1609,20 @@ vErrors.push(err6);
 }
 errors++;
 }
-validate870.errors = vErrors;
+validate884.errors = vErrors;
 return errors === 0;
 }
-validate870.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate884.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const validate_video = validate871;
-const schema1115 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/cms/input/video/v1.json","title":"Video editor post","description":"The video form (src/views/pages/admin-content-entity.js) as posted.","$comment":"The bounds here only frame the raw post (no unknown fields, nothing unbounded); what a valid value is, is decided by the document contract after mapping, and comes back to the editor as field errors.","type":"object","additionalProperties":false,"required":["_token","intent"],"properties":{"_token":{"type":"string","maxLength":200,"$comment":"The signed form token the editor rendered (src/lib/form-token.js), bound to the signed-in editor. Verified before anything else is read from the post."},"intent":{"const":"save"},"id":{"type":"string","maxLength":300,"$comment":"Only read when creating: a YouTube id, or a youtube.com / youtu.be link the id is taken from."},"title":{"type":"string","maxLength":500},"description":{"type":"string","maxLength":10000},"topics":{"type":"string","maxLength":1000,"$comment":"Comma-separated topic slugs."},"duration":{"type":"string","maxLength":40},"recordedAt":{"type":"string","maxLength":20},"thumbnail":{"type":"string","maxLength":40},"thumbnailAlt":{"type":"string","maxLength":500}}};
+export const validate_video = validate885;
+const schema1134 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/cms/input/video/v1.json","title":"Video editor post","description":"The video form (src/views/pages/admin-content-entity.js) as posted.","$comment":"The bounds here only frame the raw post (no unknown fields, nothing unbounded); what a valid value is, is decided by the document contract after mapping, and comes back to the editor as field errors.","type":"object","additionalProperties":false,"required":["_token","intent"],"properties":{"_token":{"type":"string","maxLength":200,"$comment":"The signed form token the editor rendered (src/lib/form-token.js), bound to the signed-in editor. Verified before anything else is read from the post."},"intent":{"const":"save"},"id":{"type":"string","maxLength":300,"$comment":"Only read when creating: a YouTube id, or a youtube.com / youtu.be link the id is taken from."},"title":{"type":"string","maxLength":500},"description":{"type":"string","maxLength":10000},"topics":{"type":"string","maxLength":1000,"$comment":"Comma-separated topic slugs."},"duration":{"type":"string","maxLength":40},"recordedAt":{"type":"string","maxLength":20},"thumbnail":{"type":"string","maxLength":40},"thumbnailAlt":{"type":"string","maxLength":500}}};
 
-function validate871(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate885(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/cms/input/video/v1.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate871.evaluated;
+const evaluated0 = validate885.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -1651,7 +1651,7 @@ vErrors.push(err1);
 errors++;
 }
 for(const key0 in data){
-if(!(func52.call(schema1115.properties, key0))){
+if(!(func52.call(schema1134.properties, key0))){
 const err2 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err2];
@@ -1910,10 +1910,10 @@ vErrors.push(err22);
 }
 errors++;
 }
-validate871.errors = vErrors;
+validate885.errors = vErrors;
 return errors === 0;
 }
-validate871.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate885.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 /** Schema documents by name (base name of the file in contracts/cms/input). */
 export const schemas = {

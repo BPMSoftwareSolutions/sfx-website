@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/workbench/conversation/v6.json",
+  "$id": "https://www.sidefx.io/contracts/workbench/conversation/v7.json",
   "title": "Workbench conversation",
   "description": "One person's workbench conversation, as the content store keeps it (collection `workbench`; docs/workbench-plan.md section 7, docs/gcp-integration-plan.md section 6.4): its title, its project, the program unit it was started from, whether it is pinned or archived, and its turns. Each turn is one objective for OV3 or one declared action, its approval and, once admitted, the run with its progress while it ran and what it returned. A conversation started from an incident keeps it, and a turn may keep its advisory or continue a kept continuation (v5). Validated before every write and after every read (src/store/content/documents.js); a document that violates it is never shown. v6: a finished turn keeps the final capability's structured outcome whole, within its bound, or the record that it was not kept (workbench/retained-result v1; Consumer Stability C09).",
   "type": "object",
@@ -224,6 +224,9 @@
             }
           },
           "$comment": "v6: the exact typed request an objective turn proposes beside its objective (an authoring check's). The turn card shows it completely, so approving the turn approves exactly these bytes."
+        },
+        "invocation": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/declared-invocation/v1.json"
         }
       },
       "allOf": [
@@ -603,6 +606,33 @@
                 }
               }
             }
+          }
+        },
+        {
+          "type": "object",
+          "if": {
+            "required": [
+              "invocation"
+            ]
+          },
+          "then": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "action"
+                  ]
+                },
+                {
+                  "required": [
+                    "continues"
+                  ]
+                }
+              ]
+            },
+            "required": [
+              "objective"
+            ]
           }
         }
       ]

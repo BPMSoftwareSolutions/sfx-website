@@ -579,7 +579,7 @@
       "subject": "view",
       "pointer": "/requests/0",
       "contract": {
-        "id": "https://www.sidefx.io/contracts/workbench/author/requests/v1.json#/$defs/qualification/$defs/rules-exceeded",
+        "id": "https://www.sidefx.io/contracts/workbench/author/requests/v2.json#/$defs/qualification/$defs/rules-exceeded",
         "provenance": "The website's own request projection contract (workbench/author/requests v1 qualification): generic, no capability, profile or member name of a declared form."
       },
       "after": "checks"
@@ -589,7 +589,7 @@
       "subject": "view",
       "pointer": "/requests/1",
       "contract": {
-        "id": "https://www.sidefx.io/contracts/workbench/author/requests/v1.json#/$defs/qualification/$defs/destination-conflict",
+        "id": "https://www.sidefx.io/contracts/workbench/author/requests/v2.json#/$defs/qualification/$defs/destination-conflict",
         "provenance": "The website's own request projection contract (workbench/author/requests v1 qualification): generic, no capability, profile or member name of a declared form."
       },
       "after": "checks"
@@ -599,7 +599,7 @@
       "subject": "view",
       "pointer": "/requests/2",
       "contract": {
-        "id": "https://www.sidefx.io/contracts/workbench/author/requests/v1.json#/$defs/qualification/$defs/expansion-exceeded",
+        "id": "https://www.sidefx.io/contracts/workbench/author/requests/v2.json#/$defs/qualification/$defs/expansion-exceeded",
         "provenance": "The website's own request projection contract (workbench/author/requests v1 qualification): generic, no capability, profile or member name of a declared form."
       },
       "after": "checks"
@@ -609,7 +609,7 @@
       "subject": "view",
       "pointer": "/requests/3",
       "contract": {
-        "id": "https://www.sidefx.io/contracts/workbench/author/requests/v1.json#/$defs/qualification/$defs/wildcard-mismatch",
+        "id": "https://www.sidefx.io/contracts/workbench/author/requests/v2.json#/$defs/qualification/$defs/wildcard-mismatch",
         "provenance": "The website's own request projection contract (workbench/author/requests v1 qualification): generic, no capability, profile or member name of a declared form."
       },
       "after": "checks"
@@ -619,7 +619,7 @@
       "subject": "view",
       "pointer": "/requests/3",
       "contract": {
-        "id": "https://www.sidefx.io/contracts/workbench/author/requests/v1.json#/$defs/qualification/$defs/unsupported-construct",
+        "id": "https://www.sidefx.io/contracts/workbench/author/requests/v2.json#/$defs/qualification/$defs/unsupported-construct",
         "provenance": "The website's own request projection contract (workbench/author/requests v1 qualification): generic, no capability, profile or member name of a declared form."
       },
       "after": "checks"
@@ -629,7 +629,7 @@
       "subject": "view",
       "pointer": "/requests/4",
       "contract": {
-        "id": "https://www.sidefx.io/contracts/workbench/author/requests/v1.json#/$defs/qualification/$defs/grammar",
+        "id": "https://www.sidefx.io/contracts/workbench/author/requests/v2.json#/$defs/qualification/$defs/grammar",
         "provenance": "The website's own request projection contract (workbench/author/requests v1 qualification): generic, no capability, profile or member name of a declared form."
       },
       "after": "checks"

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/workbench/view/v8.json",
+  "$id": "https://www.sidefx.io/contracts/workbench/view/v9.json",
   "title": "Workbench view data",
   "description": "What each workbench view receives as ctx.data (contracts/page-context.schema.json maps every workbench page key to one of these): the sidebar's conversations and projects, the network's state, whether the viewer can run, the composer, the post's notice, and the page's own content. It carries no credential (plan H5) and no other person's conversation (W6). Paths are not data: views build them with src/lib/workbench-paths.js. v2 (docs/outcome-views-plan.md): a finished turn's answer as drawn (outcome), and the Views tab, the view editor and its history. v3 (docs/gcp-integration-plan.md sections 6.5 to 6.10): the declared services and their scope, a running turn's progress and observation, a finished run's declared outcome (declaredOutcome) and evidence, declared actions, the review panel, the network's Providers and Service levels tabs, and a project's program board. v7 (docs/gcp-integration-plan.md U8, corrected 2026-11-14): the Page tab retrieves the delivered page through the declared estate capability read-retained-artifact (offered, retrieving, not-found, not-declared), never through a Host read of the website's own. v8 (Consumer Stability C09; docs/consumer-stability-audit.md F03): a finished turn's result is workbench/retained-result v1, and the answer as drawn is its kept structured outcome when it kept one, whole (past the drawing bounds, the generic view defers to its complete Data tab), with OV3's reply drawn beside it (reply); a kept outcome the store did not give back is said (structuredUnread).",
   "$defs": {
@@ -361,13 +361,13 @@
           "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId"
         },
         "refusal": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/conversation/v6.json#/$defs/turn/properties/refusal"
+          "$ref": "https://www.sidefx.io/contracts/workbench/conversation/v7.json#/$defs/turn/properties/refusal"
         },
         "uncertain": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/conversation/v6.json#/$defs/turn/properties/uncertain"
+          "$ref": "https://www.sidefx.io/contracts/workbench/conversation/v7.json#/$defs/turn/properties/uncertain"
         },
         "attachment": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/conversation/v6.json#/$defs/turn/properties/attachment",
+          "$ref": "https://www.sidefx.io/contracts/workbench/conversation/v7.json#/$defs/turn/properties/attachment",
           "$comment": "An objective turn that carries its exact request (an authoring check): shown completely on its approval card, so the approval covers exactly those bytes."
         },
         "live": {
@@ -474,6 +474,9 @@
         "about": {
           "$ref": "https://www.sidefx.io/contracts/workbench/operations/incident/v2.json#/$defs/about",
           "$comment": "v6 (RD6): the incident an act's turn is about (src/server/workbench/incidents.js)."
+        },
+        "invocation": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/declared-invocation/v1.json"
         }
       },
       "dependentRequired": {
@@ -2359,13 +2362,13 @@
       }
     },
     "views": {
-      "$ref": "https://www.sidefx.io/contracts/workbench/views-page/v7.json#/$defs/views"
+      "$ref": "https://www.sidefx.io/contracts/workbench/views-page/v8.json#/$defs/views"
     },
     "view-editor": {
-      "$ref": "https://www.sidefx.io/contracts/workbench/views-page/v7.json#/$defs/view-editor"
+      "$ref": "https://www.sidefx.io/contracts/workbench/views-page/v8.json#/$defs/view-editor"
     },
     "view-history": {
-      "$ref": "https://www.sidefx.io/contracts/workbench/views-page/v7.json#/$defs/view-history"
+      "$ref": "https://www.sidefx.io/contracts/workbench/views-page/v8.json#/$defs/view-history"
     },
     "programDecision": {
       "type": "object",

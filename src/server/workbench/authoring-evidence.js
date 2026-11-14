@@ -125,7 +125,13 @@ export function createEvidence({ docs, requests, profiles, conversation, readOut
     if (!asked) return undefined;
     const request = await requests.requestFor(principalId, doc, check.concern, { document: asked.document, candidate: asked.candidate, ...(check.form ? { form: check.form } : {}) });
     if (request.digest !== check.requestDigest) return undefined;
-    const found = bindingOf(output, request.text, bounds.verification.execution);
+    // A direct run's output is its own result, not OV3's final nested CALL. The established reads do not yet
+    // provide an execution-associated input/revision receipt for this path. Preserve the whole result without
+    // borrowing a nested call's association or treating the reviewed declaration as execution evidence.
+    /** @type {import('../../lib/authoring-evidence.js').Binding} */
+    const found = check.invocation
+      ? { binding: /** @type {const} */ ('no-call'), result: output }
+      : bindingOf(output, request.text, bounds.verification.execution);
     /** @type {Evidence} */
     const evidence = { runId, readAt: iso(), outputDigest: read.digest, binding: found.binding };
     if (found.target) evidence.target = found.target;
