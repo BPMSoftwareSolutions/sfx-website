@@ -1,0 +1,172 @@
+{
+  "caseId": "vf-suite-patternproperties-001",
+  "subject": "patternProperties: patternProperties validates properties matching a regex",
+  "description": "JSON-Schema-Test-Suite 38dea932b029, validation/tests/patternProperties.json, \"patternProperties validates properties matching a regex\": the group's schema as the suite writes it, with the suite's verdict for each of its object instances.",
+  "submit": {
+    "json": {
+      "grammar": {
+        "id": "sidefx-capability-authoring",
+        "version": 1
+      },
+      "profile": {
+        "id": "sql-procedure-capability-scaffold.v1"
+      },
+      "feature": {
+        "capabilityId": "vf-suite-patternproperties-001",
+        "intent": "Plan the legs of a refrigerated consignment between two depots",
+        "outcome": "A route whose legs keep the consignment within its temperature band",
+        "inquiries": [
+          "Which depots does the consignment pass through?",
+          "Which leg risks the temperature band?",
+          "When does it arrive?"
+        ],
+        "scenario": {
+          "given": "a consignment of two sealed pallets at two degrees",
+          "when": "its route is planned",
+          "then": "every leg names its depot and its expected temperature"
+        }
+      },
+      "contracts": {
+        "output": {
+          "contractId": "vf-suite-patternproperties-001-outcome.v1",
+          "schema": {
+            "type": "object",
+            "required": [
+              "status",
+              "legs"
+            ],
+            "properties": {
+              "status": {
+                "enum": [
+                  "DISPATCHED",
+                  "HELD"
+                ]
+              },
+              "legs": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "depot"
+                  ],
+                  "properties": {
+                    "depot": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "variants": [
+          {
+            "variantId": "DISPATCHED",
+            "classification": "success"
+          },
+          {
+            "variantId": "HELD",
+            "classification": "failure"
+          }
+        ],
+        "input": {
+          "contractId": "vf-suite-patternproperties-001-request.v1",
+          "schema": {
+            "patternProperties": {
+              "f.*o": {
+                "type": "integer"
+              }
+            }
+          }
+        }
+      },
+      "mechanic": {
+        "language": "sql",
+        "provider": "cold-chain-routing-database",
+        "source": {
+          "mediaType": "text/plain",
+          "text": "select depot from consignment_legs where consignment_id = @consignmentId"
+        },
+        "references": [
+          {
+            "role": "database",
+            "ref": "cold-chain-routing-database"
+          }
+        ]
+      },
+      "proof": {
+        "cases": [
+          {
+            "name": "01 a single valid match is valid",
+            "input": {
+              "foo": 1
+            }
+          },
+          {
+            "name": "02 multiple valid matches is valid",
+            "input": {
+              "foo": 1,
+              "foooooo": 2
+            }
+          },
+          {
+            "name": "03 a single invalid match is invalid",
+            "input": {
+              "foo": "bar",
+              "fooooo": 2
+            }
+          },
+          {
+            "name": "04 multiple invalid matches is invalid",
+            "input": {
+              "foo": "bar",
+              "foooooo": "baz"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "expect": {
+    "import": "stored",
+    "cases": {
+      "01 a single valid match is valid": "valid",
+      "02 multiple valid matches is valid": "valid",
+      "03 a single invalid match is invalid": "invalid",
+      "04 multiple invalid matches is invalid": "invalid"
+    },
+    "provenance": {
+      "cases": {
+        "01 a single valid match is valid": {
+          "kind": "suite",
+          "commit": "38dea932b02986f496345bf007108277777630bf",
+          "file": "patternProperties.json",
+          "group": "patternProperties validates properties matching a regex",
+          "test": "a single valid match is valid"
+        },
+        "02 multiple valid matches is valid": {
+          "kind": "suite",
+          "commit": "38dea932b02986f496345bf007108277777630bf",
+          "file": "patternProperties.json",
+          "group": "patternProperties validates properties matching a regex",
+          "test": "multiple valid matches is valid"
+        },
+        "03 a single invalid match is invalid": {
+          "kind": "suite",
+          "commit": "38dea932b02986f496345bf007108277777630bf",
+          "file": "patternProperties.json",
+          "group": "patternProperties validates properties matching a regex",
+          "test": "a single invalid match is invalid"
+        },
+        "04 multiple invalid matches is invalid": {
+          "kind": "suite",
+          "commit": "38dea932b02986f496345bf007108277777630bf",
+          "file": "patternProperties.json",
+          "group": "patternProperties validates properties matching a regex",
+          "test": "multiple invalid matches is invalid"
+        }
+      }
+    }
+  },
+  "checks": []
+}

@@ -17,7 +17,7 @@
  * most twenty cases, one writer's identifier rule), every estate read, the compiler, the scaffold, the SQL mechanic, the
  * clone's rewriting and its success without fidelity documents (P02), and the draft's self-declared readiness (P03).
  * Partial structural checks are replaced by complete evaluation of the declared schema (P01: ./json-schema.js, for the
- * vocabulary contracts/workbench/authoring/vocabulary states, its keywords injected by the caller).
+ * vocabulary contracts/workbench/authoring/vocabulary states, its semantics from the evaluation profile the caller injects).
  *
  * Digest domains (P04), named in contracts/workbench/authoring-defs: canonical-json.v1 for documents, schemas, cases and
  * requests (./composition.js canonicalJson, UTF-8, SHA-256), utf8-text.v1 for a text's exact bytes (the feature's line
@@ -191,6 +191,9 @@ function judgeSchema(which, c, judges, instances) {
   }
   const evaluation = judges.evaluate(c.schema, instances);
   if (evaluation.state === 'invalid') return { state: 'invalid', diagnostics: [...diagnostics, { concern: 'contracts', code: 'schema-invalid', pointer: base }] };
+  if (evaluation.state === 'unsupported') {
+    return { state: 'unsupported', diagnostics: [...diagnostics, { concern: 'contracts', code: 'schema-unsupported', pointer: `${base}${evaluation.pointer ?? ''}`, ...(evaluation.keyword !== undefined ? { keyword: evaluation.keyword } : {}) }] };
+  }
   return { state: 'supported', diagnostics, evaluation };
 }
 

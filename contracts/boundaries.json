@@ -2470,7 +2470,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/workbench/authoring/vocabulary/v1.json",
+          "schema": "https://www.sidefx.io/contracts/workbench/authoring/vocabulary/v2.json",
           "enforcedBy": [
             "runtime-validator"
           ]
@@ -2486,6 +2486,14 @@
           "schema": "https://www.sidefx.io/contracts/workbench/authoring-verification/v1.json",
           "enforcedBy": [
             "runtime-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/policy/authoring-evaluation/v1.json",
+          "enforcedBy": [
+            "runtime-data",
+            "manifest-source",
+            "editor-bundle"
           ]
         }
       ]
@@ -2509,7 +2517,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/observed/authoring-validation/v2.json",
+          "schema": "https://www.sidefx.io/contracts/observed/authoring-validation/v3.json",
           "enforcedBy": [
             "observed"
           ]
@@ -2564,6 +2572,18 @@
         },
         {
           "schema": "https://www.sidefx.io/contracts/observed/authoring-profile-scope/v1.json",
+          "enforcedBy": [
+            "observed"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/workbench/authoring/validation-corpus/v1.json",
+          "enforcedBy": [
+            "manifest-source"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/observed/authoring-validation-corpus/v1.json",
           "enforcedBy": [
             "observed"
           ]

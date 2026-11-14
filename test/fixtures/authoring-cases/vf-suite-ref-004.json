@@ -1,0 +1,214 @@
+{
+  "caseId": "vf-suite-ref-004",
+  "subject": "ref: escaped pointer ref",
+  "description": "JSON-Schema-Test-Suite 38dea932b029, validation/tests/ref.json, \"escaped pointer ref\": the group's schema as the suite writes it, with the suite's verdict for each of its object instances.",
+  "submit": {
+    "json": {
+      "grammar": {
+        "id": "sidefx-capability-authoring",
+        "version": 1
+      },
+      "profile": {
+        "id": "sql-procedure-capability-scaffold.v1"
+      },
+      "feature": {
+        "capabilityId": "vf-suite-ref-004",
+        "intent": "Plan the legs of a refrigerated consignment between two depots",
+        "outcome": "A route whose legs keep the consignment within its temperature band",
+        "inquiries": [
+          "Which depots does the consignment pass through?",
+          "Which leg risks the temperature band?",
+          "When does it arrive?"
+        ],
+        "scenario": {
+          "given": "a consignment of two sealed pallets at two degrees",
+          "when": "its route is planned",
+          "then": "every leg names its depot and its expected temperature"
+        }
+      },
+      "contracts": {
+        "output": {
+          "contractId": "vf-suite-ref-004-outcome.v1",
+          "schema": {
+            "type": "object",
+            "required": [
+              "status",
+              "legs"
+            ],
+            "properties": {
+              "status": {
+                "enum": [
+                  "DISPATCHED",
+                  "HELD"
+                ]
+              },
+              "legs": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "depot"
+                  ],
+                  "properties": {
+                    "depot": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "variants": [
+          {
+            "variantId": "DISPATCHED",
+            "classification": "success"
+          },
+          {
+            "variantId": "HELD",
+            "classification": "failure"
+          }
+        ],
+        "input": {
+          "contractId": "vf-suite-ref-004-request.v1",
+          "schema": {
+            "$defs": {
+              "tilde~field": {
+                "type": "integer"
+              },
+              "slash/field": {
+                "type": "integer"
+              },
+              "percent%field": {
+                "type": "integer"
+              }
+            },
+            "properties": {
+              "tilde": {
+                "$ref": "#/$defs/tilde~0field"
+              },
+              "slash": {
+                "$ref": "#/$defs/slash~1field"
+              },
+              "percent": {
+                "$ref": "#/$defs/percent%25field"
+              }
+            }
+          }
+        }
+      },
+      "mechanic": {
+        "language": "sql",
+        "provider": "cold-chain-routing-database",
+        "source": {
+          "mediaType": "text/plain",
+          "text": "select depot from consignment_legs where consignment_id = @consignmentId"
+        },
+        "references": [
+          {
+            "role": "database",
+            "ref": "cold-chain-routing-database"
+          }
+        ]
+      },
+      "proof": {
+        "cases": [
+          {
+            "name": "01 slash invalid",
+            "input": {
+              "slash": "aoeu"
+            }
+          },
+          {
+            "name": "02 tilde invalid",
+            "input": {
+              "tilde": "aoeu"
+            }
+          },
+          {
+            "name": "03 percent invalid",
+            "input": {
+              "percent": "aoeu"
+            }
+          },
+          {
+            "name": "04 slash valid",
+            "input": {
+              "slash": 123
+            }
+          },
+          {
+            "name": "05 tilde valid",
+            "input": {
+              "tilde": 123
+            }
+          },
+          {
+            "name": "06 percent valid",
+            "input": {
+              "percent": 123
+            }
+          }
+        ]
+      }
+    }
+  },
+  "expect": {
+    "import": "stored",
+    "cases": {
+      "01 slash invalid": "invalid",
+      "02 tilde invalid": "invalid",
+      "03 percent invalid": "invalid",
+      "04 slash valid": "valid",
+      "05 tilde valid": "valid",
+      "06 percent valid": "valid"
+    },
+    "provenance": {
+      "cases": {
+        "01 slash invalid": {
+          "kind": "suite",
+          "commit": "38dea932b02986f496345bf007108277777630bf",
+          "file": "ref.json",
+          "group": "escaped pointer ref",
+          "test": "slash invalid"
+        },
+        "02 tilde invalid": {
+          "kind": "suite",
+          "commit": "38dea932b02986f496345bf007108277777630bf",
+          "file": "ref.json",
+          "group": "escaped pointer ref",
+          "test": "tilde invalid"
+        },
+        "03 percent invalid": {
+          "kind": "suite",
+          "commit": "38dea932b02986f496345bf007108277777630bf",
+          "file": "ref.json",
+          "group": "escaped pointer ref",
+          "test": "percent invalid"
+        },
+        "04 slash valid": {
+          "kind": "suite",
+          "commit": "38dea932b02986f496345bf007108277777630bf",
+          "file": "ref.json",
+          "group": "escaped pointer ref",
+          "test": "slash valid"
+        },
+        "05 tilde valid": {
+          "kind": "suite",
+          "commit": "38dea932b02986f496345bf007108277777630bf",
+          "file": "ref.json",
+          "group": "escaped pointer ref",
+          "test": "tilde valid"
+        },
+        "06 percent valid": {
+          "kind": "suite",
+          "commit": "38dea932b02986f496345bf007108277777630bf",
+          "file": "ref.json",
+          "group": "escaped pointer ref",
+          "test": "percent valid"
+        }
+      }
+    }
+  },
+  "checks": []
+}

@@ -104,6 +104,16 @@
     "import": "stored",
     "cases": {
       "a reading two centimetres high": "valid"
+    },
+    "provenance": {
+      "cases": {
+        "a reading two centimetres high": {
+          "kind": "specification",
+          "document": "draft-bhutton-json-schema-validation-01",
+          "section": "6.1.1",
+          "note": "every declared keyword holds: a number"
+        }
+      }
     }
   },
   "checks": [
@@ -192,5 +202,9 @@
         "title": "Tide gauge calibration with drift"
       }
     }
+  ],
+  "estateModes": [
+    "down",
+    "garbage"
   ]
 }

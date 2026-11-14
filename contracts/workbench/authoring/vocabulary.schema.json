@@ -1,9 +1,9 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/workbench/authoring/vocabulary/v1.json",
-  "title": "Supported declared-schema vocabulary",
-  "description": "The JSON Schema (Draft 2020-12) vocabulary the website evaluates in a declared input or outcome contract of a capability draft (docs/capability-authoring-port-assessment.md P01; grammar sidefx-capability-authoring v1). A declared schema that this contract accepts is evaluated completely by src/lib/json-schema.js: every keyword it allows is asserted, annotations included only as annotations. A declared schema it refuses uses vocabulary the website does not evaluate: the draft says which keyword and where (diagnostic schema-unsupported), and no proof input is called valid against it. Nothing is silently ignored.",
-  "$comment": "Runtime-validated (src/generated/validators/workbench-authoring-vocabulary.js) before any evaluation. The keyword list is this contract's `properties`, which the server hands to the evaluator: the contract is the one statement of what is supported. Excluded on purpose, each an explicit unsupported result: $id, $anchor, $dynamicRef, $dynamicAnchor and $vocabulary (they change how references resolve), unevaluatedProperties and unevaluatedItems (annotation collection), format and the content* keywords (assertion behaviour differs by implementation), and the draft-07 spellings definitions and dependencies. A $ref names a JSON pointer inside the same declared schema only. The observed contract observed/authoring-validation holds the evaluator to the reference implementation (Ajv, Draft 2020-12) on every case the crawl submits.",
+  "$id": "https://www.sidefx.io/contracts/workbench/authoring/vocabulary/v2.json",
+  "title": "Declared-schema vocabulary",
+  "description": "What a capability draft's declared input or outcome contract may be (docs/capability-authoring-port-assessment.md P01; docs/authoring-conformance-plan.md 6.1): a JSON Schema of the dialect the evaluation profile names (policy/authoring-evaluation, Draft 2020-12), a boolean or an object. Every keyword of that dialect is evaluated by src/lib/json-schema.js under the profile, and every other keyword (a vendor extension, a keyword of an earlier draft, a keyword nobody defined) is an annotation, accepted and never asserted. The only thing this contract refuses is a root $schema that names another dialect, which the draft reports as schema-unsupported (the draft says where) and against which no proof input is called valid. v2: the v1 allowlist of keywords is gone: it refused schemas the independent reference compiles and judges (identifiers, anchors, dynamic references, unevaluated* locations, format and content annotations, definitions), so a valid contract could not be proved. This contract now holds reusable semantics only (the dialect gate and the shape of what may be declared); case-specific qualification lives in the corpus manifest and the case documents.",
+  "$comment": "Runtime-validated (src/generated/validators/workbench-authoring-vocabulary.js) before any evaluation. The evaluator takes the dialect and every keyword it applies from the evaluation profile (policy/authoring-evaluation); a root $schema may name the dialect with or without its empty fragment (Core 8.1.1). Malformed keyword values, unresolved references and the other states of an evaluable schema are the evaluator's, not this gate's: they are schema-invalid, never unsupported.",
   "$ref": "#/$defs/schema",
   "$defs": {
     "schema": {
@@ -16,198 +16,14 @@
         }
       ]
     },
-    "schemaArray": {
-      "type": "array",
-      "minItems": 1,
-      "items": {
-        "$ref": "#/$defs/schema"
-      }
-    },
-    "schemaMap": {
-      "type": "object",
-      "additionalProperties": {
-        "$ref": "#/$defs/schema"
-      }
-    },
-    "count": {
-      "type": "integer",
-      "minimum": 0
-    },
-    "typeName": {
-      "enum": [
-        "array",
-        "boolean",
-        "integer",
-        "null",
-        "number",
-        "object",
-        "string"
-      ]
-    },
     "object": {
       "type": "object",
-      "additionalProperties": false,
       "properties": {
         "$schema": {
-          "const": "https://json-schema.org/draft/2020-12/schema"
-        },
-        "$comment": {
-          "type": "string"
-        },
-        "title": {
-          "type": "string"
-        },
-        "description": {
-          "type": "string"
-        },
-        "examples": {
-          "type": "array"
-        },
-        "default": true,
-        "deprecated": {
-          "type": "boolean"
-        },
-        "readOnly": {
-          "type": "boolean"
-        },
-        "writeOnly": {
-          "type": "boolean"
-        },
-        "$defs": {
-          "$ref": "#/$defs/schemaMap"
-        },
-        "$ref": {
-          "type": "string",
-          "pattern": "^#(?:/(?:[^~/]|~[01])*)*$",
-          "$comment": "A JSON pointer into this declared schema (# is its root)."
-        },
-        "type": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/typeName"
-            },
-            {
-              "type": "array",
-              "minItems": 1,
-              "uniqueItems": true,
-              "items": {
-                "$ref": "#/$defs/typeName"
-              }
-            }
+          "enum": [
+            "https://json-schema.org/draft/2020-12/schema",
+            "https://json-schema.org/draft/2020-12/schema#"
           ]
-        },
-        "enum": {
-          "type": "array",
-          "minItems": 1
-        },
-        "const": true,
-        "multipleOf": {
-          "type": "number",
-          "exclusiveMinimum": 0
-        },
-        "maximum": {
-          "type": "number"
-        },
-        "exclusiveMaximum": {
-          "type": "number"
-        },
-        "minimum": {
-          "type": "number"
-        },
-        "exclusiveMinimum": {
-          "type": "number"
-        },
-        "maxLength": {
-          "$ref": "#/$defs/count"
-        },
-        "minLength": {
-          "$ref": "#/$defs/count"
-        },
-        "pattern": {
-          "type": "string"
-        },
-        "maxItems": {
-          "$ref": "#/$defs/count"
-        },
-        "minItems": {
-          "$ref": "#/$defs/count"
-        },
-        "uniqueItems": {
-          "type": "boolean"
-        },
-        "contains": {
-          "$ref": "#/$defs/schema"
-        },
-        "maxContains": {
-          "$ref": "#/$defs/count"
-        },
-        "minContains": {
-          "$ref": "#/$defs/count"
-        },
-        "items": {
-          "$ref": "#/$defs/schema"
-        },
-        "prefixItems": {
-          "$ref": "#/$defs/schemaArray"
-        },
-        "maxProperties": {
-          "$ref": "#/$defs/count"
-        },
-        "minProperties": {
-          "$ref": "#/$defs/count"
-        },
-        "required": {
-          "type": "array",
-          "uniqueItems": true,
-          "items": {
-            "type": "string"
-          }
-        },
-        "dependentRequired": {
-          "type": "object",
-          "additionalProperties": {
-            "type": "array",
-            "uniqueItems": true,
-            "items": {
-              "type": "string"
-            }
-          }
-        },
-        "properties": {
-          "$ref": "#/$defs/schemaMap"
-        },
-        "patternProperties": {
-          "$ref": "#/$defs/schemaMap"
-        },
-        "additionalProperties": {
-          "$ref": "#/$defs/schema"
-        },
-        "propertyNames": {
-          "$ref": "#/$defs/schema"
-        },
-        "dependentSchemas": {
-          "$ref": "#/$defs/schemaMap"
-        },
-        "allOf": {
-          "$ref": "#/$defs/schemaArray"
-        },
-        "anyOf": {
-          "$ref": "#/$defs/schemaArray"
-        },
-        "oneOf": {
-          "$ref": "#/$defs/schemaArray"
-        },
-        "not": {
-          "$ref": "#/$defs/schema"
-        },
-        "if": {
-          "$ref": "#/$defs/schema"
-        },
-        "then": {
-          "$ref": "#/$defs/schema"
-        },
-        "else": {
-          "$ref": "#/$defs/schema"
         }
       }
     }
@@ -215,38 +31,29 @@
   "examples": [
     {
       "type": "object",
-      "additionalProperties": false,
       "required": [
-        "sku",
-        "quantity"
+        "sku"
       ],
       "properties": {
         "sku": {
           "type": "string",
-          "pattern": "^[A-Z]{3}-[0-9]{4}$"
-        },
-        "quantity": {
-          "type": "integer",
-          "minimum": 1
-        },
-        "lines": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/line"
-          }
+          "nullable": true
         }
       },
+      "unevaluatedProperties": false
+    },
+    {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "urn:example:request",
       "$defs": {
         "line": {
-          "type": "object",
-          "required": [
-            "bin"
-          ],
-          "properties": {
-            "bin": {
-              "type": "string"
-            }
-          }
+          "$anchor": "line",
+          "type": "integer"
+        }
+      },
+      "properties": {
+        "quantity": {
+          "$ref": "#line"
         }
       }
     },

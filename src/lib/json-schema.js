@@ -6,13 +6,16 @@
  * evaluates such a schema completely, at runtime, as JSON Schema Draft 2020-12: the Core specification
  * (draft-bhutton-json-schema-01) and the Validation specification (draft-bhutton-json-schema-validation-01), read
  * from the specifications themselves. The caller first holds the schema to contracts/workbench/authoring/vocabulary
- * (its generated validator: the keyword value shapes this evaluator relies on) and hands that contract's keyword list
- * in; a list naming a keyword this evaluator does not implement evaluates nothing.
+ * (the dialect gate). The evaluator takes its semantics from the evaluation profile (policy authoring-evaluation,
+ * injected by the caller: Ring 0 imports no policy): the
+ * dialect, the vocabularies it applies and asserts, the annotation behaviour and the reference-resolution policy. A
+ * profile naming a keyword or a behaviour this evaluator does not implement evaluates nothing (unsupported).
  *
  * What the specifications say, and so what this does:
  *   - Dialect (Core 8.1.1): $schema, at the root of a schema resource only, names Draft 2020-12; any other dialect is
- *     unsupported. Keywords of earlier drafts that Draft 2020-12 replaced (dependencies, additionalItems,
- *     $recursiveRef, $recursiveAnchor) are refused as such rather than silently ignored.
+ *     unsupported. A keyword the dialect does not define, whether an extension (nullable, $async) or one of an earlier
+ *     draft (additionalItems, $recursiveRef), is an unknown keyword: an annotation (Core 6.5), never an implicit
+ *     requirement. The meta-schema keeps value shapes for definitions and dependencies; those are checked, not applied.
  *   - Resources and identifiers (Core 8.2, 9): the document is a schema resource; a subschema with $id is an
  *     embedded resource whose base URI is its $id resolved against the enclosing base (no non-empty fragment). $anchor
  *     and $dynamicAnchor name a schema within its resource. Two resources with one URI, or two schemas of one resource
@@ -70,10 +73,14 @@ import vm from 'node:vm';
  * @returns {string} JSON of an Evaluation
  */
 function evaluator(input, resolveUri) {
-  const { schema: document, instances, keywords } = JSON.parse(input);
+  const { schema: document, instances, profile } = JSON.parse(input);
 
-  /** The dialect evaluated here (Core 8.1.1), with or without its empty fragment. */
-  const DIALECT = 'https://json-schema.org/draft/2020-12/schema';
+  /** The dialect evaluated here (Core 8.1.1), with or without its empty fragment: the profile's. */
+  const DIALECT = profile.dialect.id;
+  /** The keywords the profile applies or asserts, the annotation keywords and the meta-schema's compatibility keywords. */
+  const APPLIED = new Set(profile.vocabularies.flatMap((/** @type {any} */ v) => v.keywords));
+  const ANNOTATED = new Set(profile.annotations.vocabularies.flatMap((/** @type {any} */ v) => v.keywords));
+  const COMPAT = new Set(profile.annotations.metaSchemaCompatibility);
   /** The base URI of a document that names none (Core 9.1.1): a URI no resource of this kind can have. */
   const DEFAULT_BASE = 'json-schema:///declared-schema';
   /** A plain-name fragment (Core 8.2.2). */
@@ -97,22 +104,22 @@ function evaluator(input, resolveUri) {
   const quote = (/** @type {unknown} */ v) => JSON.stringify(String(v).slice(0, 120));
 
   // ---------------------------------------------------------------- keywords, by where they hold subschemas
-  /** Keywords whose value is one subschema. */
+  /** Keywords whose value is one subschema (contentSchema is an annotation, but its value is a schema). */
   const ONE = ['items', 'contains', 'additionalProperties', 'propertyNames', 'if', 'then', 'else', 'not', 'unevaluatedItems', 'unevaluatedProperties', 'contentSchema'];
   /** Keywords whose value is a list of subschemas. */
   const LIST = ['prefixItems', 'allOf', 'anyOf', 'oneOf'];
   /** Keywords whose value maps names to subschemas. */
-  const MAP = ['$defs', 'properties', 'patternProperties', 'dependentSchemas'];
-  /** Keywords of earlier drafts that Draft 2020-12 replaced. */
-  const EARLIER = ['dependencies', 'additionalItems', '$recursiveRef', '$recursiveAnchor'];
-  const KNOWN = new Set([
-    '$schema', '$id', '$anchor', '$dynamicAnchor', '$ref', '$dynamicRef', '$defs', '$comment', '$vocabulary', 'definitions',
-    ...ONE, ...LIST, ...MAP,
+  const MAP = ['$defs', 'properties', 'patternProperties', 'dependentSchemas', 'definitions'];
+  /** The keywords this evaluator implements: a profile may apply no other, nor annotate or keep the shape of others than these. */
+  const IMPLEMENTED = new Set([
+    '$schema', '$id', '$anchor', '$dynamicAnchor', '$ref', '$dynamicRef', '$defs', '$comment', '$vocabulary',
+    'prefixItems', 'items', 'contains', 'additionalProperties', 'properties', 'patternProperties', 'dependentSchemas', 'propertyNames', 'if', 'then', 'else', 'allOf', 'anyOf', 'oneOf', 'not',
+    'unevaluatedItems', 'unevaluatedProperties',
     'type', 'enum', 'const', 'multipleOf', 'maximum', 'exclusiveMaximum', 'minimum', 'exclusiveMinimum', 'maxLength', 'minLength', 'pattern',
     'maxItems', 'minItems', 'uniqueItems', 'maxContains', 'minContains', 'maxProperties', 'minProperties', 'required', 'dependentRequired',
-    'title', 'description', 'default', 'deprecated', 'readOnly', 'writeOnly', 'examples', 'format', 'contentEncoding', 'contentMediaType',
-    ...EARLIER,
   ]);
+  /** Whether a schema holds a keyword the profile applies (an annotation or unknown keyword is never applied). */
+  const own = (/** @type {any} */ o, /** @type {string} */ k) => APPLIED.has(k) && Object.prototype.hasOwnProperty.call(o, k);
 
   // ---------------------------------------------------------------- where each value of the document sits
   /** @type {Map<object, string>} */
@@ -164,14 +171,14 @@ function evaluator(input, resolveUri) {
         }
         if (resources.has(uri)) throw new Problem(`two schema resources are identified as ${quote(uri)}`, place(s, '$id'), '$id');
         if (hasOwn(s, '$schema') && s.$schema !== DIALECT && s.$schema !== `${DIALECT}#`) {
-          throw new Unsupported(`$schema ${quote(s.$schema)} names another dialect than Draft 2020-12`, place(s, '$schema'), '$schema');
+          throw new Unsupported(`$schema ${quote(s.$schema)} names another dialect than ${DIALECT}`, place(s, '$schema'), '$schema');
         }
         res = { uri, root: s, anchors: new Map() };
         resources.set(uri, res);
         base = uri;
-      } else if (hasOwn(s, '$schema')) {
-        throw new Unsupported('$schema belongs at the root of a schema resource', place(s, '$schema'), '$schema');
       }
+      // A $schema below a resource root is not where Core 8.1.1 puts it; nothing there names a dialect to evaluate, so it is an
+      // annotation like any other keyword the dialect does not apply there (a schema the reference compiles is never refused).
       for (const keyword of ['$anchor', '$dynamicAnchor']) {
         if (!hasOwn(s, keyword)) continue;
         const name = s[keyword];
@@ -182,9 +189,11 @@ function evaluator(input, resolveUri) {
       }
     }
     info.set(s, { base, resource: /** @type {Resource} */ (res) });
+    checkShape(s);
     for (const k of ONE) if (hasOwn(s, k)) register(s[k], base, res, adopted);
     for (const k of LIST) if (Array.isArray(s[k])) for (const x of s[k]) register(x, base, res, adopted);
     for (const k of MAP) if (isObject(s[k])) for (const n of Object.keys(s[k])) register(s[k][n], base, res, adopted);
+    if (isObject(s.dependencies)) for (const n of Object.keys(s.dependencies)) register(s.dependencies[n], base, res, adopted);
   }
 
   /**
@@ -240,12 +249,18 @@ function evaluator(input, resolveUri) {
   /** What a value of a keyword must be for evaluation to read it (the vocabulary contract states the same shapes). */
   const count = (/** @type {unknown} */ v) => Number.isInteger(v) && /** @type {number} */ (v) >= 0;
   const number = (/** @type {unknown} */ v) => typeof v === 'number' && Number.isFinite(v);
-  const strings = (/** @type {unknown} */ v) => Array.isArray(v) && v.every((x) => typeof x === 'string');
+  const strings = (/** @type {unknown} */ v) => Array.isArray(v) && v.every((x) => typeof x === 'string') && new Set(v).size === v.length;
+  const text = (/** @type {unknown} */ v) => typeof v === 'string';
+  const flag = (/** @type {unknown} */ v) => typeof v === 'boolean';
   const typeName = (/** @type {unknown} */ v) => typeof v === 'string' && TYPES.has(v);
   /** @type {Record<string, (v: any) => boolean>} */
   const SHAPES = {
     $ref: (v) => typeof v === 'string', $dynamicRef: (v) => typeof v === 'string',
-    type: (v) => typeName(v) || (Array.isArray(v) && v.length > 0 && v.every(typeName)),
+    type: (v) => typeName(v) || (Array.isArray(v) && v.length > 0 && v.every(typeName) && new Set(v).size === v.length),
+    $schema: text, $comment: text, title: text, description: text, deprecated: flag, readOnly: flag, writeOnly: flag, examples: Array.isArray,
+    format: text, contentEncoding: text, contentMediaType: text,
+    $vocabulary: (v) => isObject(v) && Object.values(v).every(flag),
+    dependencies: (v) => isObject(v) && Object.values(v).every((x) => isSchema(x) || strings(x)),
     enum: Array.isArray, multipleOf: (v) => number(v) && v > 0,
     maximum: number, exclusiveMaximum: number, minimum: number, exclusiveMinimum: number,
     maxLength: count, minLength: count, maxItems: count, minItems: count, maxContains: count, minContains: count, maxProperties: count, minProperties: count,
@@ -255,6 +270,15 @@ function evaluator(input, resolveUri) {
   for (const k of ONE) SHAPES[k] = isSchema;
   for (const k of LIST) SHAPES[k] = (v) => Array.isArray(v) && v.length > 0 && v.every(isSchema);
   for (const k of MAP) SHAPES[k] = (v) => isObject(v) && Object.values(v).every(isSchema);
+
+  /** A schema object's keyword values hold the shapes the meta-schema gives them, wherever it sits (so also under $defs). @param {Record<string, any>} s */
+  function checkShape(s) {
+    for (const [k, ok] of Object.entries(SHAPES)) {
+      if (!hasOwn(s, k)) continue;
+      if (!(APPLIED.has(k) || ANNOTATED.has(k) || COMPAT.has(k))) continue;
+      if (!ok(s[k])) throw new Problem(`the value of ${k} is malformed`, place(s, k), k);
+    }
+  }
 
   /** @typedef {{id: number, pattern?: RegExp, patterns?: [string, RegExp][], ref?: unknown, dynamic?: {target: unknown, name?: string}}} Ready */
   /** @type {Map<object, Ready>} */
@@ -273,12 +297,11 @@ function evaluator(input, resolveUri) {
     if (r) return r;
     r = { id: ready.size };
     ready.set(s, r);
-    for (const k of EARLIER) if (hasOwn(s, k)) throw new Unsupported(`${k} is a keyword of an earlier draft that Draft 2020-12 replaced`, place(s, k), k);
-    for (const [k, ok] of Object.entries(SHAPES)) if (hasOwn(s, k) && !ok(s[k])) throw new Problem(`the value of ${k} is malformed`, place(s, k), k);
-    if (hasOwn(s, 'pattern')) r.pattern = regex(s.pattern, s, /** @type {string} */ (place(s, 'pattern')));
-    if (hasOwn(s, 'patternProperties')) r.patterns = Object.keys(s.patternProperties).map((p) => [p, regex(p, s, `${place(s, 'patternProperties')}/${esc(p)}`)]);
-    if (hasOwn(s, '$ref')) r.ref = resolveRef(s, '$ref').target;
-    if (hasOwn(s, '$dynamicRef')) {
+    checkShape(s);
+    if (own(s, 'pattern')) r.pattern = regex(s.pattern, s, /** @type {string} */ (place(s, 'pattern')));
+    if (own(s, 'patternProperties')) r.patterns = Object.keys(s.patternProperties).map((p) => [p, regex(p, s, `${place(s, 'patternProperties')}/${esc(p)}`)]);
+    if (own(s, '$ref')) r.ref = resolveRef(s, '$ref').target;
+    if (own(s, '$dynamicRef')) {
       const t = resolveRef(s, '$dynamicRef');
       r.dynamic = { target: t.target, ...(t.anchor !== undefined && t.dynamic ? { name: t.anchor } : {}) };
     }
@@ -294,10 +317,10 @@ function evaluator(input, resolveUri) {
       if (!isObject(s) || seen.has(s)) continue;
       seen.add(s);
       const r = prepare(s);
-      for (const k of ['items', 'contains', 'additionalProperties', 'propertyNames', 'if', 'not', 'unevaluatedItems', 'unevaluatedProperties']) if (hasOwn(s, k)) todo.push(s[k]);
-      if (hasOwn(s, 'if')) for (const k of ['then', 'else']) if (hasOwn(s, k)) todo.push(s[k]);
-      for (const k of ['prefixItems', 'allOf', 'anyOf', 'oneOf']) if (Array.isArray(s[k])) todo.push(...s[k]);
-      for (const k of ['properties', 'patternProperties', 'dependentSchemas']) if (isObject(s[k])) todo.push(...Object.values(s[k]));
+      for (const k of ['items', 'contains', 'additionalProperties', 'propertyNames', 'if', 'not', 'unevaluatedItems', 'unevaluatedProperties']) if (own(s, k)) todo.push(s[k]);
+      if (own(s, 'if')) for (const k of ['then', 'else']) if (own(s, k)) todo.push(s[k]);
+      for (const k of ['prefixItems', 'allOf', 'anyOf', 'oneOf']) if (own(s, k) && Array.isArray(s[k])) todo.push(...s[k]);
+      for (const k of ['properties', 'patternProperties', 'dependentSchemas']) if (own(s, k) && isObject(s[k])) todo.push(...Object.values(s[k]));
       if (hasOwn(r, 'ref')) todo.push(r.ref);
       if (r.dynamic) {
         todo.push(r.dynamic.target);
@@ -389,7 +412,7 @@ function evaluator(input, resolveUri) {
     const inner = scope[scope.length - 1] === resource ? scope : [...scope, resource];
     const key = `${r.id} ${path}`;
     if (active.has(key)) {
-      const keyword = hasOwn(s, '$ref') ? '$ref' : hasOwn(s, '$dynamicRef') ? '$dynamicRef' : undefined;
+      const keyword = own(s, '$ref') ? '$ref' : own(s, '$dynamicRef') ? '$dynamicRef' : undefined;
       throw new Problem('a reference loops without consuming the instance', place(s, keyword), keyword);
     }
     active.add(key);
@@ -434,7 +457,7 @@ function evaluator(input, resolveUri) {
       if (sub === false) fail(keyword, at);
       else if (!evaluate(sub, value, at, scope, errors).valid) valid = false;
     };
-    const has = (/** @type {string} */ k) => hasOwn(s, k);
+    const has = (/** @type {string} */ k) => own(s, k);
 
     // Core: references, in place.
     if (hasOwn(r, 'ref') && !inPlace(r.ref, errors)) valid = false;
@@ -488,7 +511,7 @@ function evaluator(input, resolveUri) {
     if (Array.isArray(data)) {
       if (has('maxItems') && data.length > s.maxItems) fail('maxItems');
       if (has('minItems') && data.length < s.minItems) fail('minItems');
-      if (s.uniqueItems === true && data.some((x, i) => data.slice(0, i).some((y) => same(x, y)))) fail('uniqueItems');
+      if (has('uniqueItems') && s.uniqueItems === true && data.some((x, i) => data.slice(0, i).some((y) => same(x, y)))) fail('uniqueItems');
       const prefix = has('prefixItems') ? s.prefixItems : [];
       for (let i = 0; i < prefix.length && i < data.length; i++) apply(prefix[i], data[i], `${path}/${i}`, 'prefixItems');
       ev.upTo = Math.max(ev.upTo, Math.min(prefix.length, data.length));
@@ -573,8 +596,11 @@ function evaluator(input, resolveUri) {
     ...(p.pointer !== undefined ? { pointer: bounded(p.pointer) } : {}),
     ...(p.keyword !== undefined ? { keyword: p.keyword.slice(0, 100) } : {}),
   });
-  const unknown = (Array.isArray(keywords) ? keywords : []).find((k) => !KNOWN.has(k));
-  if (unknown !== undefined) return JSON.stringify({ state: 'unsupported', problem: 'the vocabulary names a keyword this evaluator does not implement', keyword: String(unknown).slice(0, 100) });
+  const unimplemented = [...APPLIED].find((k) => !IMPLEMENTED.has(k));
+  if (unimplemented !== undefined) return JSON.stringify({ state: 'unsupported', problem: 'the profile applies a keyword this evaluator does not implement', keyword: String(unimplemented).slice(0, 100) });
+  if (profile.references.resolution !== 'internal' || profile.references.unresolved !== 'invalid' || profile.references.fetch !== false || profile.annotations.unknownKeywords !== 'annotation') {
+    return JSON.stringify({ state: 'unsupported', problem: 'the profile asks for reference or annotation behaviour this evaluator does not implement' });
+  }
   try {
     index(document, '');
     register(document, DEFAULT_BASE, null, false);
@@ -612,14 +638,14 @@ const SCRIPT = new vm.Script(SOURCE, { filename: 'declared-schema-evaluator.js' 
 
 /**
  * Evaluate a declared schema against instances, within a time bound.
- * @param {unknown} schema the declared schema (an object or a boolean), already held to the vocabulary's contract
+ * @param {unknown} schema the declared schema (an object or a boolean)
  * @param {unknown[]} instances the instances to judge, in order
- * @param {{keywords: readonly string[], timeoutMs: number}} opts the vocabulary contract's keywords (each must be one
- *   this evaluator implements) and the time bound (policy)
+ * @param {{profile: import('../policy/authoring-evaluation.js').EvaluationProfile, timeoutMs: number}} opts the evaluation profile
+ *   (policy authoring-evaluation, injected) and the time bound (policy authoring.evaluationMs)
  * @returns {Evaluation}
  */
-export function evaluateDeclared(schema, instances, { keywords, timeoutMs }) {
-  const context = vm.createContext({ input: JSON.stringify({ schema, instances, keywords }), resolveUri }, { codeGeneration: { strings: false, wasm: false } });
+export function evaluateDeclared(schema, instances, { profile, timeoutMs }) {
+  const context = vm.createContext({ input: JSON.stringify({ schema, instances, profile }), resolveUri }, { codeGeneration: { strings: false, wasm: false } });
   try {
     return JSON.parse(String(SCRIPT.runInContext(context, { timeout: timeoutMs })));
   } catch (err) {

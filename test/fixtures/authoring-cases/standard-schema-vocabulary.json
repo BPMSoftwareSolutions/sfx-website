@@ -134,6 +134,22 @@
     "cases": {
       "valid count": "valid",
       "extra field": "invalid"
+    },
+    "provenance": {
+      "cases": {
+        "valid count": {
+          "kind": "specification",
+          "document": "draft-bhutton-json-schema-validation-01",
+          "section": "6.2.4",
+          "note": "3 is not below the minimum; count is the only member and allOf evaluated it"
+        },
+        "extra field": {
+          "kind": "specification",
+          "document": "draft-bhutton-json-schema-01",
+          "section": "11.2",
+          "note": "extra is evaluated by no adjacent keyword, so unevaluatedProperties false refuses it"
+        }
+      }
     }
   },
   "checks": []

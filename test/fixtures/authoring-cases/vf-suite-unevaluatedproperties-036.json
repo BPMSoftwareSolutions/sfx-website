@@ -1,0 +1,479 @@
+{
+  "caseId": "vf-suite-unevaluatedproperties-036",
+  "subject": "unevaluatedProperties: dynamic evaluation inside nested refs",
+  "description": "JSON-Schema-Test-Suite 38dea932b029, validation/tests/unevaluatedProperties.json, \"dynamic evaluation inside nested refs\": the group's schema as the suite writes it, with the suite's verdict for each of its object instances.",
+  "submit": {
+    "json": {
+      "grammar": {
+        "id": "sidefx-capability-authoring",
+        "version": 1
+      },
+      "profile": {
+        "id": "sql-procedure-capability-scaffold.v1"
+      },
+      "feature": {
+        "capabilityId": "vf-suite-unevaluatedproperties-036",
+        "intent": "Plan the legs of a refrigerated consignment between two depots",
+        "outcome": "A route whose legs keep the consignment within its temperature band",
+        "inquiries": [
+          "Which depots does the consignment pass through?",
+          "Which leg risks the temperature band?",
+          "When does it arrive?"
+        ],
+        "scenario": {
+          "given": "a consignment of two sealed pallets at two degrees",
+          "when": "its route is planned",
+          "then": "every leg names its depot and its expected temperature"
+        }
+      },
+      "contracts": {
+        "output": {
+          "contractId": "vf-suite-unevaluatedproperties-036-outcome.v1",
+          "schema": {
+            "type": "object",
+            "required": [
+              "status",
+              "legs"
+            ],
+            "properties": {
+              "status": {
+                "enum": [
+                  "DISPATCHED",
+                  "HELD"
+                ]
+              },
+              "legs": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "depot"
+                  ],
+                  "properties": {
+                    "depot": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "variants": [
+          {
+            "variantId": "DISPATCHED",
+            "classification": "success"
+          },
+          {
+            "variantId": "HELD",
+            "classification": "failure"
+          }
+        ],
+        "input": {
+          "contractId": "vf-suite-unevaluatedproperties-036-request.v1",
+          "schema": {
+            "$defs": {
+              "one": {
+                "oneOf": [
+                  {
+                    "$ref": "#/$defs/two"
+                  },
+                  {
+                    "required": [
+                      "b"
+                    ],
+                    "properties": {
+                      "b": true
+                    }
+                  },
+                  {
+                    "required": [
+                      "xx"
+                    ],
+                    "patternProperties": {
+                      "x": true
+                    }
+                  },
+                  {
+                    "required": [
+                      "all"
+                    ],
+                    "unevaluatedProperties": true
+                  }
+                ]
+              },
+              "two": {
+                "oneOf": [
+                  {
+                    "required": [
+                      "c"
+                    ],
+                    "properties": {
+                      "c": true
+                    }
+                  },
+                  {
+                    "required": [
+                      "d"
+                    ],
+                    "properties": {
+                      "d": true
+                    }
+                  }
+                ]
+              }
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/one"
+              },
+              {
+                "required": [
+                  "a"
+                ],
+                "properties": {
+                  "a": true
+                }
+              }
+            ],
+            "unevaluatedProperties": false
+          }
+        }
+      },
+      "mechanic": {
+        "language": "sql",
+        "provider": "cold-chain-routing-database",
+        "source": {
+          "mediaType": "text/plain",
+          "text": "select depot from consignment_legs where consignment_id = @consignmentId"
+        },
+        "references": [
+          {
+            "role": "database",
+            "ref": "cold-chain-routing-database"
+          }
+        ]
+      },
+      "proof": {
+        "cases": [
+          {
+            "name": "01 Empty is invalid",
+            "input": {}
+          },
+          {
+            "name": "02 a is valid",
+            "input": {
+              "a": 1
+            }
+          },
+          {
+            "name": "03 b is valid",
+            "input": {
+              "b": 1
+            }
+          },
+          {
+            "name": "04 c is valid",
+            "input": {
+              "c": 1
+            }
+          },
+          {
+            "name": "05 d is valid",
+            "input": {
+              "d": 1
+            }
+          },
+          {
+            "name": "06 a b is invalid",
+            "input": {
+              "a": 1,
+              "b": 1
+            }
+          },
+          {
+            "name": "07 a c is invalid",
+            "input": {
+              "a": 1,
+              "c": 1
+            }
+          },
+          {
+            "name": "08 a d is invalid",
+            "input": {
+              "a": 1,
+              "d": 1
+            }
+          },
+          {
+            "name": "09 b c is invalid",
+            "input": {
+              "b": 1,
+              "c": 1
+            }
+          },
+          {
+            "name": "10 b d is invalid",
+            "input": {
+              "b": 1,
+              "d": 1
+            }
+          },
+          {
+            "name": "11 c d is invalid",
+            "input": {
+              "c": 1,
+              "d": 1
+            }
+          },
+          {
+            "name": "12 xx is valid",
+            "input": {
+              "xx": 1
+            }
+          },
+          {
+            "name": "13 xx foox is valid",
+            "input": {
+              "xx": 1,
+              "foox": 1
+            }
+          },
+          {
+            "name": "14 xx foo is invalid",
+            "input": {
+              "xx": 1,
+              "foo": 1
+            }
+          },
+          {
+            "name": "15 xx a is invalid",
+            "input": {
+              "xx": 1,
+              "a": 1
+            }
+          },
+          {
+            "name": "16 xx b is invalid",
+            "input": {
+              "xx": 1,
+              "b": 1
+            }
+          },
+          {
+            "name": "17 xx c is invalid",
+            "input": {
+              "xx": 1,
+              "c": 1
+            }
+          },
+          {
+            "name": "18 xx d is invalid",
+            "input": {
+              "xx": 1,
+              "d": 1
+            }
+          },
+          {
+            "name": "19 all is valid",
+            "input": {
+              "all": 1
+            }
+          },
+          {
+            "name": "20 all foo is valid",
+            "input": {
+              "all": 1,
+              "foo": 1
+            }
+          },
+          {
+            "name": "21 all a is invalid",
+            "input": {
+              "all": 1,
+              "a": 1
+            }
+          }
+        ]
+      }
+    }
+  },
+  "expect": {
+    "import": "stored",
+    "cases": {
+      "01 Empty is invalid": "invalid",
+      "02 a is valid": "valid",
+      "03 b is valid": "valid",
+      "04 c is valid": "valid",
+      "05 d is valid": "valid",
+      "06 a b is invalid": "invalid",
+      "07 a c is invalid": "invalid",
+      "08 a d is invalid": "invalid",
+      "09 b c is invalid": "invalid",
+      "10 b d is invalid": "invalid",
+      "11 c d is invalid": "invalid",
+      "12 xx is valid": "valid",
+      "13 xx foox is valid": "valid",
+      "14 xx foo is invalid": "invalid",
+      "15 xx a is invalid": "invalid",
+      "16 xx b is invalid": "invalid",
+      "17 xx c is invalid": "invalid",
+      "18 xx d is invalid": "invalid",
+      "19 all is valid": "valid",
+      "20 all foo is valid": "valid",
+      "21 all a is invalid": "invalid"
+    },
+    "provenance": {
+      "cases": {
+        "01 Empty is invalid": {
+          "kind": "suite",
+          "commit": "38dea932b02986f496345bf007108277777630bf",
+          "file": "unevaluatedProperties.json",
+          "group": "dynamic evaluation inside nested refs",
+          "test": "Empty is invalid"
+        },
+        "02 a is valid": {
+          "kind": "suite",
+          "commit": "38dea932b02986f496345bf007108277777630bf",
+          "file": "unevaluatedProperties.json",
+          "group": "dynamic evaluation inside nested refs",
+          "test": "a is valid"
+        },
+        "03 b is valid": {
+          "kind": "suite",
+          "commit": "38dea932b02986f496345bf007108277777630bf",
+          "file": "unevaluatedProperties.json",
+          "group": "dynamic evaluation inside nested refs",
+          "test": "b is valid"
+        },
+        "04 c is valid": {
+          "kind": "suite",
+          "commit": "38dea932b02986f496345bf007108277777630bf",
+          "file": "unevaluatedProperties.json",
+          "group": "dynamic evaluation inside nested refs",
+          "test": "c is valid"
+        },
+        "05 d is valid": {
+          "kind": "suite",
+          "commit": "38dea932b02986f496345bf007108277777630bf",
+          "file": "unevaluatedProperties.json",
+          "group": "dynamic evaluation inside nested refs",
+          "test": "d is valid"
+        },
+        "06 a b is invalid": {
+          "kind": "suite",
+          "commit": "38dea932b02986f496345bf007108277777630bf",
+          "file": "unevaluatedProperties.json",
+          "group": "dynamic evaluation inside nested refs",
+          "test": "a + b is invalid"
+        },
+        "07 a c is invalid": {
+          "kind": "suite",
+          "commit": "38dea932b02986f496345bf007108277777630bf",
+          "file": "unevaluatedProperties.json",
+          "group": "dynamic evaluation inside nested refs",
+          "test": "a + c is invalid"
+        },
+        "08 a d is invalid": {
+          "kind": "suite",
+          "commit": "38dea932b02986f496345bf007108277777630bf",
+          "file": "unevaluatedProperties.json",
+          "group": "dynamic evaluation inside nested refs",
+          "test": "a + d is invalid"
+        },
+        "09 b c is invalid": {
+          "kind": "suite",
+          "commit": "38dea932b02986f496345bf007108277777630bf",
+          "file": "unevaluatedProperties.json",
+          "group": "dynamic evaluation inside nested refs",
+          "test": "b + c is invalid"
+        },
+        "10 b d is invalid": {
+          "kind": "suite",
+          "commit": "38dea932b02986f496345bf007108277777630bf",
+          "file": "unevaluatedProperties.json",
+          "group": "dynamic evaluation inside nested refs",
+          "test": "b + d is invalid"
+        },
+        "11 c d is invalid": {
+          "kind": "suite",
+          "commit": "38dea932b02986f496345bf007108277777630bf",
+          "file": "unevaluatedProperties.json",
+          "group": "dynamic evaluation inside nested refs",
+          "test": "c + d is invalid"
+        },
+        "12 xx is valid": {
+          "kind": "suite",
+          "commit": "38dea932b02986f496345bf007108277777630bf",
+          "file": "unevaluatedProperties.json",
+          "group": "dynamic evaluation inside nested refs",
+          "test": "xx is valid"
+        },
+        "13 xx foox is valid": {
+          "kind": "suite",
+          "commit": "38dea932b02986f496345bf007108277777630bf",
+          "file": "unevaluatedProperties.json",
+          "group": "dynamic evaluation inside nested refs",
+          "test": "xx + foox is valid"
+        },
+        "14 xx foo is invalid": {
+          "kind": "suite",
+          "commit": "38dea932b02986f496345bf007108277777630bf",
+          "file": "unevaluatedProperties.json",
+          "group": "dynamic evaluation inside nested refs",
+          "test": "xx + foo is invalid"
+        },
+        "15 xx a is invalid": {
+          "kind": "suite",
+          "commit": "38dea932b02986f496345bf007108277777630bf",
+          "file": "unevaluatedProperties.json",
+          "group": "dynamic evaluation inside nested refs",
+          "test": "xx + a is invalid"
+        },
+        "16 xx b is invalid": {
+          "kind": "suite",
+          "commit": "38dea932b02986f496345bf007108277777630bf",
+          "file": "unevaluatedProperties.json",
+          "group": "dynamic evaluation inside nested refs",
+          "test": "xx + b is invalid"
+        },
+        "17 xx c is invalid": {
+          "kind": "suite",
+          "commit": "38dea932b02986f496345bf007108277777630bf",
+          "file": "unevaluatedProperties.json",
+          "group": "dynamic evaluation inside nested refs",
+          "test": "xx + c is invalid"
+        },
+        "18 xx d is invalid": {
+          "kind": "suite",
+          "commit": "38dea932b02986f496345bf007108277777630bf",
+          "file": "unevaluatedProperties.json",
+          "group": "dynamic evaluation inside nested refs",
+          "test": "xx + d is invalid"
+        },
+        "19 all is valid": {
+          "kind": "suite",
+          "commit": "38dea932b02986f496345bf007108277777630bf",
+          "file": "unevaluatedProperties.json",
+          "group": "dynamic evaluation inside nested refs",
+          "test": "all is valid"
+        },
+        "20 all foo is valid": {
+          "kind": "suite",
+          "commit": "38dea932b02986f496345bf007108277777630bf",
+          "file": "unevaluatedProperties.json",
+          "group": "dynamic evaluation inside nested refs",
+          "test": "all + foo is valid"
+        },
+        "21 all a is invalid": {
+          "kind": "suite",
+          "commit": "38dea932b02986f496345bf007108277777630bf",
+          "file": "unevaluatedProperties.json",
+          "group": "dynamic evaluation inside nested refs",
+          "test": "all + a is invalid"
+        }
+      }
+    }
+  },
+  "checks": []
+}

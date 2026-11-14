@@ -105,6 +105,16 @@
     "import": "stored",
     "cases": {
       "a forty metre vessel": "valid"
+    },
+    "provenance": {
+      "cases": {
+        "a forty metre vessel": {
+          "kind": "specification",
+          "document": "draft-bhutton-json-schema-validation-01",
+          "section": "6.2.4",
+          "note": "40 is not below the minimum of 1; every other keyword holds"
+        }
+      }
     }
   },
   "checks": [

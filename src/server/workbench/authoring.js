@@ -32,7 +32,8 @@ import crypto from 'node:crypto';
 import { ContentConflictError, ContentContractError } from '../../store/content/documents.js';
 import { CHECK_CONCERNS, canonicalDigest, canonicalJson, construct, emptyDocument, namesSupportedGrammar } from '../../lib/authoring.js';
 import { evaluateDeclared } from '../../lib/json-schema.js';
-import { schemas as authoringSchemas, validators as authoringValidators } from '../../generated/workbench-authoring.js';
+import { evaluationProfile } from '../../policy/authoring-evaluation.js';
+import { validators as authoringValidators } from '../../generated/workbench-authoring.js';
 import { validate as validateDocument } from '../../generated/validators/workbench-authoring-document.js';
 import { createAuthoringStore } from './authoring-store.js';
 import { createEvidence } from './authoring-evidence.js';
@@ -71,8 +72,6 @@ import { principalOf } from './store.js';
  * @typedef {{conversationId?: string, objective: string, title?: string, attachment?: import('./authoring-requests.js').Attachment}} TurnRequest
  */
 
-/** The vocabulary contract's keywords: the one list of what the evaluator evaluates. */
-const KEYWORDS = Object.freeze(Object.keys(/** @type {any} */ (authoringSchemas).vocabulary.$defs.object.properties));
 const vocabularyValidator = /** @type {any} */ (authoringValidators).vocabulary;
 
 /** A draft id: a and 12 random base-36 characters (authoring-defs draftId). */
@@ -133,7 +132,7 @@ export function createAuthoring({ store, policy, proposeTurn, conversation, read
   /** @type {import('../../lib/authoring.js').Judges} */
   const judges = {
     vocabulary: vocabularyOf,
-    evaluate: (schema, instances) => evaluateDeclared(schema, instances, { keywords: KEYWORDS, timeoutMs: bounds.evaluationMs }),
+    evaluate: (schema, instances) => evaluateDeclared(schema, instances, { profile: evaluationProfile, timeoutMs: bounds.evaluationMs }),
   };
   /** Whether a document fits its bound (policy authoring.documentMaxBytes). @param {AuthoringDocument} d */
   const fits = (d) => Buffer.byteLength(canonicalJson(d), 'utf8') <= bounds.documentMaxBytes;

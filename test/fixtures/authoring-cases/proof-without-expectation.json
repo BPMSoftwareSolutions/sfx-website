@@ -166,6 +166,28 @@
       "two sealed pallets": "valid",
       "pallet count as text": "invalid",
       "nested probe reading as text": "invalid"
+    },
+    "provenance": {
+      "cases": {
+        "two sealed pallets": {
+          "kind": "specification",
+          "document": "draft-bhutton-json-schema-validation-01",
+          "section": "6.1.1",
+          "note": "every declared keyword holds: member types, the pattern, the bounds and the required members"
+        },
+        "pallet count as text": {
+          "kind": "specification",
+          "document": "draft-bhutton-json-schema-validation-01",
+          "section": "6.1.1",
+          "note": "pallets is a string and type integer refuses it"
+        },
+        "nested probe reading as text": {
+          "kind": "specification",
+          "document": "draft-bhutton-json-schema-validation-01",
+          "section": "6.1.1",
+          "note": "celsius is a string and type number refuses it"
+        }
+      }
     }
   }
 }

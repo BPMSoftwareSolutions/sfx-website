@@ -1,16 +1,15 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/observed/authoring-validation/v2.json",
+  "$id": "https://www.sidefx.io/contracts/observed/authoring-validation/v3.json",
   "title": "Capability authoring: validation fidelity",
-  "description": "Every proof case of every stored case document, with the consumer's verdict on its input (as stored with the candidate and as the page renders it) beside the reference implementation's (Ajv, Draft 2020-12, on the same declared schema). A candidate cannot call an input valid when the reference finds errors, cannot call it invalid when the reference finds none, and cannot call anything valid against a schema whose vocabulary is unsupported or that does not compile (P01). Measured by the generic authoring driver (test/helpers/workbench-author.js) through the real consumer path (HTTP posts and pages of the running app against the fake SideFX API), with independent measurements by test/helpers/authoring-measure.js (Ajv as the reference evaluator, its own canonical digests, the fake API's record of admissions and reads). The driver and the measurer record facts; this schema decides acceptance. No case, capability or domain is named in code: variation comes from the case documents (workbench/authoring-case, test/fixtures/authoring-cases/). v2: the independent Draft 2020-12 evaluator is not gated by the consumer vocabulary allowlist; accepted valid contracts cannot escape qualification by being labelled unsupported.",
-  "$comment": "vocabulary: the measurer holds the declared input schema to contracts/workbench/authoring/vocabulary with Ajv; compiles: Ajv compiled it; reference: Ajv's verdict on the case input (only when both hold). stored and rendered: the consumer's case state (workbench/authoring-defs caseState) in the stored candidate and in the draft page's data; schemaStored and schemaRendered: its state for the input schema.",
+  "description": "Every proof case of every stored case document: the consumer's verdict on its input (as stored with the candidate and as the page renders it) beside the reference implementation's and beside the expectation the case document states with its independent provenance. The reference implementation is the one the evaluation profile declares (policy/authoring-evaluation: package, exact version, options), configured by that profile; the consumer's evaluator takes its semantics from the same profile. A verdict is acceptable only when the reference, the stored and the rendered verdicts all equal the expected one: neither implementation supplies its own expectation, a discrepancy between them is red until it is classified (consumer defect, reference defect, configuration mismatch, mistaken expectation) and the responsible side is fixed, and a schema one implementation evaluates must be evaluated by the other (no schema the reference compiles is refused). Measured by the generic authoring driver (test/helpers/workbench-author.js) through the real consumer path (HTTP posts and pages of the running app against the fake SideFX API), with independent measurements by test/helpers/authoring-measure.js. The driver and the measurer record facts; this schema decides acceptance. No case, capability or domain is named in code: variation comes from the case documents (workbench/authoring-case, test/fixtures/authoring-cases/). v3: the reference is configured from the evaluation profile (version-checked, vendor extensions excluded); expectations carry provenance; the schema's own state (evaluable, invalid, unsupported) is held to the reference's and to the expectation; the vocabulary allowlist (v2) is gone with workbench/authoring/vocabulary v2.",
+  "$comment": "schema: the reference's state of the declared input schema (evaluable: it compiles under the profile's configuration; invalid: it does not; unsupported: another dialect; absent). reference: its verdict on the case input (only when evaluable). stored and rendered: the consumer's case state (workbench/authoring-defs caseState) in the stored candidate and in the draft page's data; schemaStored and schemaRendered: its state for the input schema (supported means evaluable). expected and expectedSchema: the case document's own expectations, each with its provenance; provenancePinned: the measurer found that a suite provenance names the commit the profile pins.",
   "type": "object",
   "additionalProperties": false,
   "required": [
     "caseId",
     "case",
-    "vocabulary",
-    "compiles",
+    "schema",
     "reference",
     "stored",
     "rendered",
@@ -26,15 +25,13 @@
       "type": "string",
       "maxLength": 200
     },
-    "vocabulary": {
+    "schema": {
       "enum": [
-        "supported",
-        "unsupported",
-        "absent"
+        "absent",
+        "evaluable",
+        "invalid",
+        "unsupported"
       ]
-    },
-    "compiles": {
-      "type": "boolean"
     },
     "reference": {
       "enum": [
@@ -47,8 +44,25 @@
       "enum": [
         "valid",
         "invalid"
-      ],
-      "$comment": "The case document's own expectation, when it states one."
+      ]
+    },
+    "expectedSchema": {
+      "enum": [
+        "evaluable",
+        "invalid",
+        "unsupported"
+      ]
+    },
+    "provenance": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/authoring-case/v4.json#/$defs/provenance",
+      "$comment": "Where the verdict expectation comes from."
+    },
+    "schemaProvenance": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/authoring-case/v4.json#/$defs/provenance",
+      "$comment": "Where the schema-state expectation comes from."
+    },
+    "provenancePinned": {
+      "type": "boolean"
     },
     "stored": {
       "enum": [
@@ -87,7 +101,7 @@
     {
       "if": {
         "properties": {
-          "vocabulary": {
+          "schema": {
             "const": "absent"
           }
         },
@@ -106,6 +120,9 @@
           },
           "rendered": {
             "const": "unvalidated"
+          },
+          "reference": {
+            "const": "not-evaluated"
           }
         },
         "type": "object"
@@ -114,11 +131,8 @@
     {
       "if": {
         "properties": {
-          "vocabulary": {
-            "const": "supported"
-          },
-          "compiles": {
-            "const": false
+          "schema": {
+            "const": "invalid"
           }
         },
         "type": "object"
@@ -136,6 +150,66 @@
           },
           "rendered": {
             "const": "unvalidated"
+          },
+          "reference": {
+            "const": "not-evaluated"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "schema": {
+            "const": "unsupported"
+          }
+        },
+        "type": "object"
+      },
+      "then": {
+        "properties": {
+          "schemaStored": {
+            "const": "unsupported"
+          },
+          "schemaRendered": {
+            "const": "unsupported"
+          },
+          "stored": {
+            "const": "unvalidated"
+          },
+          "rendered": {
+            "const": "unvalidated"
+          },
+          "reference": {
+            "const": "not-evaluated"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "schema": {
+            "const": "evaluable"
+          }
+        },
+        "type": "object"
+      },
+      "then": {
+        "properties": {
+          "schemaStored": {
+            "const": "supported"
+          },
+          "schemaRendered": {
+            "const": "supported"
+          },
+          "reference": {
+            "enum": [
+              "valid",
+              "invalid"
+            ]
           }
         },
         "type": "object"
@@ -152,12 +226,6 @@
       },
       "then": {
         "properties": {
-          "schemaStored": {
-            "const": "supported"
-          },
-          "schemaRendered": {
-            "const": "supported"
-          },
           "stored": {
             "const": "valid"
           },
@@ -179,12 +247,6 @@
       },
       "then": {
         "properties": {
-          "schemaStored": {
-            "const": "supported"
-          },
-          "schemaRendered": {
-            "const": "supported"
-          },
           "stored": {
             "const": "invalid"
           },
@@ -211,8 +273,17 @@
         "properties": {
           "reference": {
             "const": "valid"
+          },
+          "stored": {
+            "const": "valid"
+          },
+          "rendered": {
+            "const": "valid"
           }
         },
+        "required": [
+          "provenance"
+        ],
         "type": "object"
       }
     },
@@ -232,6 +303,124 @@
         "properties": {
           "reference": {
             "const": "invalid"
+          },
+          "stored": {
+            "const": "invalid"
+          },
+          "rendered": {
+            "const": "invalid"
+          }
+        },
+        "required": [
+          "provenance"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "expectedSchema"
+        ],
+        "type": "object"
+      },
+      "then": {
+        "required": [
+          "schemaProvenance"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "expectedSchema": {
+            "const": "evaluable"
+          }
+        },
+        "required": [
+          "expectedSchema"
+        ],
+        "type": "object"
+      },
+      "then": {
+        "properties": {
+          "schema": {
+            "const": "evaluable"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "expectedSchema": {
+            "const": "invalid"
+          }
+        },
+        "required": [
+          "expectedSchema"
+        ],
+        "type": "object"
+      },
+      "then": {
+        "properties": {
+          "schema": {
+            "const": "invalid"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "expectedSchema": {
+            "const": "unsupported"
+          }
+        },
+        "required": [
+          "expectedSchema"
+        ],
+        "type": "object"
+      },
+      "then": {
+        "properties": {
+          "schema": {
+            "const": "unsupported"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "provenance"
+        ],
+        "properties": {
+          "provenance": {
+            "properties": {
+              "kind": {
+                "const": "suite"
+              }
+            },
+            "required": [
+              "kind"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "object"
+      },
+      "then": {
+        "required": [
+          "provenancePinned"
+        ],
+        "properties": {
+          "provenancePinned": {
+            "const": true
           }
         },
         "type": "object"
@@ -242,10 +431,17 @@
     {
       "caseId": "example-case",
       "case": "wrong nested type",
-      "vocabulary": "supported",
-      "compiles": true,
+      "schema": "evaluable",
       "reference": "invalid",
       "expected": "invalid",
+      "provenance": {
+        "kind": "suite",
+        "commit": "38dea932b02986f496345bf007108277777630bf",
+        "file": "properties.json",
+        "group": "object properties validation",
+        "test": "one property invalid is invalid"
+      },
+      "provenancePinned": true,
       "stored": "invalid",
       "rendered": "invalid",
       "schemaStored": "supported",
@@ -253,14 +449,18 @@
     },
     {
       "caseId": "example-case",
-      "case": "format keyword",
-      "vocabulary": "unsupported",
-      "compiles": true,
+      "case": "reference to nothing",
+      "schema": "invalid",
       "reference": "not-evaluated",
+      "expectedSchema": "invalid",
+      "schemaProvenance": {
+        "kind": "profile",
+        "pointer": "/references/unresolved"
+      },
       "stored": "unvalidated",
       "rendered": "unvalidated",
-      "schemaStored": "unsupported",
-      "schemaRendered": "unsupported"
+      "schemaStored": "invalid",
+      "schemaRendered": "invalid"
     }
   ]
 }

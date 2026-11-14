@@ -1,0 +1,150 @@
+{
+  "caseId": "vf-spec-earlier-additionalitems",
+  "subject": "Qualification case: earlier-draft additionalItems",
+  "description": "additionalItems was replaced by items beside prefixItems: in Draft 2020-12 it is an annotation.",
+  "submit": {
+    "json": {
+      "grammar": {
+        "id": "sidefx-capability-authoring",
+        "version": 1
+      },
+      "profile": {
+        "id": "sql-procedure-capability-scaffold.v1"
+      },
+      "feature": {
+        "capabilityId": "vf-spec-earlier-additionalitems",
+        "intent": "Plan the legs of a refrigerated consignment between two depots",
+        "outcome": "A route whose legs keep the consignment within its temperature band",
+        "inquiries": [
+          "Which depots does the consignment pass through?",
+          "Which leg risks the temperature band?",
+          "When does it arrive?"
+        ],
+        "scenario": {
+          "given": "a consignment of two sealed pallets at two degrees",
+          "when": "its route is planned",
+          "then": "every leg names its depot and its expected temperature"
+        }
+      },
+      "contracts": {
+        "output": {
+          "contractId": "vf-spec-earlier-additionalitems-outcome.v1",
+          "schema": {
+            "type": "object",
+            "required": [
+              "status",
+              "legs"
+            ],
+            "properties": {
+              "status": {
+                "enum": [
+                  "DISPATCHED",
+                  "HELD"
+                ]
+              },
+              "legs": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "depot"
+                  ],
+                  "properties": {
+                    "depot": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "variants": [
+          {
+            "variantId": "DISPATCHED",
+            "classification": "success"
+          },
+          {
+            "variantId": "HELD",
+            "classification": "failure"
+          }
+        ],
+        "input": {
+          "contractId": "vf-spec-earlier-additionalitems-request.v1",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "l": {
+                "prefixItems": [
+                  {
+                    "type": "string"
+                  }
+                ],
+                "additionalItems": false
+              }
+            }
+          }
+        }
+      },
+      "mechanic": {
+        "language": "sql",
+        "provider": "cold-chain-routing-database",
+        "source": {
+          "mediaType": "text/plain",
+          "text": "select depot from consignment_legs where consignment_id = @consignmentId"
+        },
+        "references": [
+          {
+            "role": "database",
+            "ref": "cold-chain-routing-database"
+          }
+        ]
+      },
+      "proof": {
+        "cases": [
+          {
+            "name": "01 a second item",
+            "input": {
+              "l": [
+                "a",
+                "b"
+              ]
+            }
+          },
+          {
+            "name": "02 a first item that is no string",
+            "input": {
+              "l": [
+                1
+              ]
+            }
+          }
+        ]
+      }
+    }
+  },
+  "expect": {
+    "import": "stored",
+    "cases": {
+      "01 a second item": "valid",
+      "02 a first item that is no string": "invalid"
+    },
+    "provenance": {
+      "cases": {
+        "01 a second item": {
+          "kind": "specification",
+          "document": "draft-bhutton-json-schema-01",
+          "section": "6.5",
+          "note": "additionalItems is an unknown keyword, an annotation"
+        },
+        "02 a first item that is no string": {
+          "kind": "specification",
+          "document": "draft-bhutton-json-schema-01",
+          "section": "10.3.1.1",
+          "note": "prefixItems applies its subschema to the first item"
+        }
+      }
+    }
+  },
+  "checks": []
+}

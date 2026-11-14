@@ -1,0 +1,46 @@
+{
+  "$schema": "../../contracts/editor/policy/authoring-evaluation.schema.json",
+  "profileId": "authoring-declared-schema-evaluation",
+  "version": 1,
+  "dialect": {
+    "id": "https://json-schema.org/draft/2020-12/schema",
+    "specification": { "core": "draft-bhutton-json-schema-01", "validation": "draft-bhutton-json-schema-validation-01" }
+  },
+  "vocabularies": [
+    { "id": "https://json-schema.org/draft/2020-12/vocab/core", "keywords": ["$schema", "$id", "$anchor", "$dynamicAnchor", "$ref", "$dynamicRef", "$defs", "$comment", "$vocabulary"] },
+    { "id": "https://json-schema.org/draft/2020-12/vocab/applicator", "keywords": ["prefixItems", "items", "contains", "additionalProperties", "properties", "patternProperties", "dependentSchemas", "propertyNames", "if", "then", "else", "allOf", "anyOf", "oneOf", "not"] },
+    { "id": "https://json-schema.org/draft/2020-12/vocab/unevaluated", "keywords": ["unevaluatedItems", "unevaluatedProperties"] },
+    { "id": "https://json-schema.org/draft/2020-12/vocab/validation", "keywords": ["type", "const", "enum", "multipleOf", "maximum", "exclusiveMaximum", "minimum", "exclusiveMinimum", "maxLength", "minLength", "pattern", "maxItems", "minItems", "uniqueItems", "maxContains", "minContains", "maxProperties", "minProperties", "required", "dependentRequired"] }
+  ],
+  "annotations": {
+    "vocabularies": [
+      { "id": "https://json-schema.org/draft/2020-12/vocab/meta-data", "keywords": ["title", "description", "default", "deprecated", "readOnly", "writeOnly", "examples"] },
+      { "id": "https://json-schema.org/draft/2020-12/vocab/format-annotation", "keywords": ["format"] },
+      { "id": "https://json-schema.org/draft/2020-12/vocab/content", "keywords": ["contentEncoding", "contentMediaType", "contentSchema"] }
+    ],
+    "metaSchemaCompatibility": ["definitions", "dependencies"],
+    "unknownKeywords": "annotation",
+    "vendorExtensions": {
+      "requirement": "never-implicit",
+      "keywords": ["nullable", "discriminator", "$async", "id", "dependencies", "additionalItems", "$recursiveAnchor", "$recursiveRef"]
+    }
+  },
+  "references": { "resolution": "internal", "unresolved": "invalid", "fetch": false },
+  "reference": {
+    "implementation": "ajv",
+    "package": "ajv",
+    "version": "8.20.0",
+    "module": "ajv/dist/2020.js",
+    "options": { "strict": false, "allErrors": true, "validateFormats": false },
+    "removedKeywords": ["nullable", "dependencies", "id", "$recursiveAnchor", "$recursiveRef"],
+    "verdict": "awaited-boolean"
+  },
+  "corpus": {
+    "name": "JSON-Schema-Test-Suite",
+    "repository": "https://github.com/json-schema-org/JSON-Schema-Test-Suite",
+    "commit": "38dea932b02986f496345bf007108277777630bf",
+    "license": "MIT",
+    "dialect": "2020",
+    "manifest": "test/fixtures/authoring-validation-corpus.json"
+  }
+}

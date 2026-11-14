@@ -1,0 +1,182 @@
+{
+  "caseId": "vf-suite-ref-012",
+  "subject": "ref: Recursive references between schemas",
+  "description": "JSON-Schema-Test-Suite 38dea932b029, validation/tests/ref.json, \"Recursive references between schemas\": the group's schema as the suite writes it, with the suite's verdict for each of its object instances.",
+  "submit": {
+    "json": {
+      "grammar": {
+        "id": "sidefx-capability-authoring",
+        "version": 1
+      },
+      "profile": {
+        "id": "sql-procedure-capability-scaffold.v1"
+      },
+      "feature": {
+        "capabilityId": "vf-suite-ref-012",
+        "intent": "Plan the legs of a refrigerated consignment between two depots",
+        "outcome": "A route whose legs keep the consignment within its temperature band",
+        "inquiries": [
+          "Which depots does the consignment pass through?",
+          "Which leg risks the temperature band?",
+          "When does it arrive?"
+        ],
+        "scenario": {
+          "given": "a consignment of two sealed pallets at two degrees",
+          "when": "its route is planned",
+          "then": "every leg names its depot and its expected temperature"
+        }
+      },
+      "contracts": {
+        "output": {
+          "contractId": "vf-suite-ref-012-outcome.v1",
+          "schema": {
+            "type": "object",
+            "required": [
+              "status",
+              "legs"
+            ],
+            "properties": {
+              "status": {
+                "enum": [
+                  "DISPATCHED",
+                  "HELD"
+                ]
+              },
+              "legs": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "depot"
+                  ],
+                  "properties": {
+                    "depot": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "variants": [
+          {
+            "variantId": "DISPATCHED",
+            "classification": "success"
+          },
+          {
+            "variantId": "HELD",
+            "classification": "failure"
+          }
+        ],
+        "input": {
+          "contractId": "vf-suite-ref-012-request.v1",
+          "schema": {
+            "$ref": "http://localhost:1234/tree"
+          }
+        }
+      },
+      "mechanic": {
+        "language": "sql",
+        "provider": "cold-chain-routing-database",
+        "source": {
+          "mediaType": "text/plain",
+          "text": "select depot from consignment_legs where consignment_id = @consignmentId"
+        },
+        "references": [
+          {
+            "role": "database",
+            "ref": "cold-chain-routing-database"
+          }
+        ]
+      },
+      "proof": {
+        "cases": [
+          {
+            "name": "01 valid tree",
+            "input": {
+              "meta": "root",
+              "nodes": [
+                {
+                  "value": 1,
+                  "subtree": {
+                    "meta": "child",
+                    "nodes": [
+                      {
+                        "value": 1.1
+                      },
+                      {
+                        "value": 1.2
+                      }
+                    ]
+                  }
+                },
+                {
+                  "value": 2,
+                  "subtree": {
+                    "meta": "child",
+                    "nodes": [
+                      {
+                        "value": 2.1
+                      },
+                      {
+                        "value": 2.2
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "02 invalid tree",
+            "input": {
+              "meta": "root",
+              "nodes": [
+                {
+                  "value": 1,
+                  "subtree": {
+                    "meta": "child",
+                    "nodes": [
+                      {
+                        "value": "string is invalid"
+                      },
+                      {
+                        "value": 1.2
+                      }
+                    ]
+                  }
+                },
+                {
+                  "value": 2,
+                  "subtree": {
+                    "meta": "child",
+                    "nodes": [
+                      {
+                        "value": 2.1
+                      },
+                      {
+                        "value": 2.2
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  },
+  "expect": {
+    "import": "stored",
+    "schema": "invalid",
+    "provenance": {
+      "schema": {
+        "kind": "profile",
+        "pointer": "/references/unresolved"
+      }
+    }
+  },
+  "checks": []
+}

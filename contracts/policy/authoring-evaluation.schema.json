@@ -1,0 +1,132 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/policy/authoring-evaluation/v1.json",
+  "title": "Declared-schema evaluation profile",
+  "description": "src/policy/authoring-evaluation.json: the one statement of how a capability draft's declared input and outcome contracts are evaluated (docs/authoring-conformance-plan.md 6.1). It states the dialect, the vocabularies that assert or apply, the annotation behaviour, the reference-resolution policy, the exact reference implementation with its version and options, and the pinned corpus revision. The target is documented JSON Schema Draft 2020-12: a vendor extension (nullable, $async, discriminator) or a keyword of an earlier draft is never an implicit requirement, so it is an annotation like every other unknown keyword. The consumer takes its semantics from this profile, injected (Ring 0 imports no policy: src/server/workbench/authoring.js hands it to src/lib/json-schema.js). The independent measurer (test/helpers/authoring-measure.js reference()) takes its configuration from the same profile and fails when the installed reference differs from the version and options declared here. Changing any value is a declared change of semantics: it takes a new version of this contract and before/after results on the preserved corpus, never an edit of an expectation.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "profileId", "version", "dialect", "vocabularies", "annotations", "references", "reference", "corpus"],
+  "properties": {
+    "$schema": { "const": "../../contracts/editor/policy/authoring-evaluation.schema.json" },
+    "profileId": { "const": "authoring-declared-schema-evaluation" },
+    "version": { "type": "integer", "minimum": 1 },
+    "dialect": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "specification"],
+      "properties": {
+        "id": { "const": "https://json-schema.org/draft/2020-12/schema", "$comment": "$schema may name it with or without the empty fragment (Core 8.1.1); any other dialect is unsupported." },
+        "specification": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["core", "validation"],
+          "properties": {
+            "core": { "const": "draft-bhutton-json-schema-01" },
+            "validation": { "const": "draft-bhutton-json-schema-validation-01" }
+          }
+        }
+      }
+    },
+    "vocabularies": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/vocabulary" },
+      "$comment": "The vocabularies the evaluator applies or asserts. A keyword named here is evaluated; the evaluator states unsupported when it does not implement one."
+    },
+    "annotations": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["vocabularies", "metaSchemaCompatibility", "unknownKeywords", "vendorExtensions"],
+      "properties": {
+        "vocabularies": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/vocabulary" },
+          "$comment": "Annotation-only vocabularies (Validation 7 to 9, Meta-Data): their keyword values keep the shapes the meta-schema gives them and are never asserted; format and content* are annotations here, as in the reference configuration."
+        },
+        "metaSchemaCompatibility": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string" },
+          "$comment": "Keywords the Draft 2020-12 meta-schema still gives a value shape for compatibility (definitions, dependencies): the shape is checked, the keyword is an annotation, and the subschemas it holds are schemas for identifiers and references."
+        },
+        "unknownKeywords": { "const": "annotation" },
+        "vendorExtensions": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["requirement", "keywords"],
+          "properties": {
+            "requirement": { "const": "never-implicit" },
+            "keywords": { "type": "array", "uniqueItems": true, "items": { "type": "string" }, "$comment": "Extensions and earlier-draft keywords that an implementation may happen to apply: under this profile each is an annotation." }
+          }
+        }
+      }
+    },
+    "references": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["resolution", "unresolved", "fetch"],
+      "properties": {
+        "resolution": { "const": "internal", "$comment": "$ref and $dynamicRef resolve to a resource, anchor or pointer of the declared schema only." },
+        "unresolved": { "const": "invalid", "$comment": "A reference to anything else makes the schema invalid, with a diagnostic (schema-invalid, the keyword's pointer); no instance is judged valid against it." },
+        "fetch": { "const": false }
+      }
+    },
+    "reference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["implementation", "package", "version", "module", "options", "removedKeywords", "verdict"],
+      "properties": {
+        "implementation": { "const": "ajv" },
+        "package": { "const": "ajv" },
+        "version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$", "$comment": "The exact version; package-lock.json must lock the same one, and the measurer fails on any other." },
+        "module": { "const": "ajv/dist/2020.js" },
+        "options": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["strict", "allErrors", "validateFormats"],
+          "properties": {
+            "strict": { "type": "boolean" },
+            "allErrors": { "type": "boolean" },
+            "validateFormats": { "type": "boolean" }
+          }
+        },
+        "removedKeywords": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string" },
+          "$comment": "Keywords the reference applies that this dialect does not define; removed with the reference's documented removeKeyword so the reference evaluates the declared semantics."
+        },
+        "verdict": {
+          "const": "awaited-boolean",
+          "$comment": "A compiled validator's result is a boolean, or a promise (a schema naming $async: true compiles to one) that is awaited: it resolves for a valid instance and rejects with the reference's validation error for an invalid one. Anything else is a configuration mismatch, never a verdict."
+        }
+      }
+    },
+    "corpus": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "repository", "commit", "license", "dialect", "manifest"],
+      "properties": {
+        "name": { "const": "JSON-Schema-Test-Suite" },
+        "repository": { "const": "https://github.com/json-schema-org/JSON-Schema-Test-Suite" },
+        "commit": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+        "license": { "const": "MIT" },
+        "dialect": { "const": "2020", "$comment": "The suite's compatibility token for this dialect." },
+        "manifest": { "type": "string", "pattern": "^test/fixtures/[a-z0-9/-]+\\.json$", "$comment": "The corpus manifest (workbench/authoring/validation-corpus) that lists the required cases." }
+      }
+    }
+  },
+  "$defs": {
+    "vocabulary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "keywords"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^https://[^ ]+$" },
+        "keywords": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "minLength": 1 } }
+      }
+    }
+  }
+}

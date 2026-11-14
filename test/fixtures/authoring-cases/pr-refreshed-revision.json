@@ -105,6 +105,16 @@
     "import": "stored",
     "cases": {
       "a painting with one scratch": "valid"
+    },
+    "provenance": {
+      "cases": {
+        "a painting with one scratch": {
+          "kind": "specification",
+          "document": "draft-bhutton-json-schema-validation-01",
+          "section": "6.1.1",
+          "note": "every declared keyword holds"
+        }
+      }
     }
   },
   "checks": [

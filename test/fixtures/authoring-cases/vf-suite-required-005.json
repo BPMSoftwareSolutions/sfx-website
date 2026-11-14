@@ -1,0 +1,189 @@
+{
+  "caseId": "vf-suite-required-005",
+  "subject": "required: required properties whose names are Javascript object property names",
+  "description": "JSON-Schema-Test-Suite 38dea932b029, validation/tests/required.json, \"required properties whose names are Javascript object property names\": the group's schema as the suite writes it, with the suite's verdict for each of its object instances.",
+  "submit": {
+    "json": {
+      "grammar": {
+        "id": "sidefx-capability-authoring",
+        "version": 1
+      },
+      "profile": {
+        "id": "sql-procedure-capability-scaffold.v1"
+      },
+      "feature": {
+        "capabilityId": "vf-suite-required-005",
+        "intent": "Plan the legs of a refrigerated consignment between two depots",
+        "outcome": "A route whose legs keep the consignment within its temperature band",
+        "inquiries": [
+          "Which depots does the consignment pass through?",
+          "Which leg risks the temperature band?",
+          "When does it arrive?"
+        ],
+        "scenario": {
+          "given": "a consignment of two sealed pallets at two degrees",
+          "when": "its route is planned",
+          "then": "every leg names its depot and its expected temperature"
+        }
+      },
+      "contracts": {
+        "output": {
+          "contractId": "vf-suite-required-005-outcome.v1",
+          "schema": {
+            "type": "object",
+            "required": [
+              "status",
+              "legs"
+            ],
+            "properties": {
+              "status": {
+                "enum": [
+                  "DISPATCHED",
+                  "HELD"
+                ]
+              },
+              "legs": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "depot"
+                  ],
+                  "properties": {
+                    "depot": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "variants": [
+          {
+            "variantId": "DISPATCHED",
+            "classification": "success"
+          },
+          {
+            "variantId": "HELD",
+            "classification": "failure"
+          }
+        ],
+        "input": {
+          "contractId": "vf-suite-required-005-request.v1",
+          "schema": {
+            "required": [
+              "__proto__",
+              "toString",
+              "constructor"
+            ]
+          }
+        }
+      },
+      "mechanic": {
+        "language": "sql",
+        "provider": "cold-chain-routing-database",
+        "source": {
+          "mediaType": "text/plain",
+          "text": "select depot from consignment_legs where consignment_id = @consignmentId"
+        },
+        "references": [
+          {
+            "role": "database",
+            "ref": "cold-chain-routing-database"
+          }
+        ]
+      },
+      "proof": {
+        "cases": [
+          {
+            "name": "01 none of the properties mentioned",
+            "input": {}
+          },
+          {
+            "name": "02 __proto__ present",
+            "input": {
+              "__proto__": "foo"
+            }
+          },
+          {
+            "name": "03 toString present",
+            "input": {
+              "toString": {
+                "length": 37
+              }
+            }
+          },
+          {
+            "name": "04 constructor present",
+            "input": {
+              "constructor": {
+                "length": 37
+              }
+            }
+          },
+          {
+            "name": "05 all present",
+            "input": {
+              "__proto__": 12,
+              "toString": {
+                "length": "foo"
+              },
+              "constructor": 37
+            }
+          }
+        ]
+      }
+    }
+  },
+  "expect": {
+    "import": "stored",
+    "cases": {
+      "01 none of the properties mentioned": "invalid",
+      "02 __proto__ present": "invalid",
+      "03 toString present": "invalid",
+      "04 constructor present": "invalid",
+      "05 all present": "valid"
+    },
+    "provenance": {
+      "cases": {
+        "01 none of the properties mentioned": {
+          "kind": "suite",
+          "commit": "38dea932b02986f496345bf007108277777630bf",
+          "file": "required.json",
+          "group": "required properties whose names are Javascript object property names",
+          "test": "none of the properties mentioned"
+        },
+        "02 __proto__ present": {
+          "kind": "suite",
+          "commit": "38dea932b02986f496345bf007108277777630bf",
+          "file": "required.json",
+          "group": "required properties whose names are Javascript object property names",
+          "test": "__proto__ present"
+        },
+        "03 toString present": {
+          "kind": "suite",
+          "commit": "38dea932b02986f496345bf007108277777630bf",
+          "file": "required.json",
+          "group": "required properties whose names are Javascript object property names",
+          "test": "toString present"
+        },
+        "04 constructor present": {
+          "kind": "suite",
+          "commit": "38dea932b02986f496345bf007108277777630bf",
+          "file": "required.json",
+          "group": "required properties whose names are Javascript object property names",
+          "test": "constructor present"
+        },
+        "05 all present": {
+          "kind": "suite",
+          "commit": "38dea932b02986f496345bf007108277777630bf",
+          "file": "required.json",
+          "group": "required properties whose names are Javascript object property names",
+          "test": "all present"
+        }
+      }
+    }
+  },
+  "checks": []
+}
