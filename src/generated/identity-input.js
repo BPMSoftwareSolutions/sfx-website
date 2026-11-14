@@ -10,8 +10,8 @@ const schema1032 = {"type":"string","pattern":"^(?=.*\\S)[^\\x00-\\x1F\\x7F]{1,2
 const schema1033 = {"type":"string","pattern":"^[^\\x00]{1,1024}$","$comment":"The password, exactly as sfx-api's edge accepts it: 1-1024 characters, no NUL. Sent once to the API and never stored, logged or rendered again (plan H5).","examples":["correct horse battery staple"]};
 const schema885 = {"type":"string","maxLength":512,"pattern":"^/admin(?:/[A-Za-z0-9._~-]+)*(?:\\?[A-Za-z0-9._~=&%+-]*)?$","$comment":"Where to go after signing in: a path in the admin URL space (policy/endpoints keeps admin const at /admin), never another origin, never // or a backslash (G6: no redirect leaves the site).","examples":["/admin/content"]};
 const func1 = (function(str){let length=0;let pos=0;const len=str.length;let value;while(pos<len){length++;value=str.charCodeAt(pos++);if(value>=0xd800&&value<=0xdbff&&pos<len){value=str.charCodeAt(pos);if((value&0xfc00)===0xdc00)pos++;}}return length;});
-const pattern584 = new RegExp("^(?=.*\\S)[^\\x00-\\x1F\\x7F]{1,254}$", "u");
-const pattern585 = new RegExp("^[^\\x00]{1,1024}$", "u");
+const pattern583 = new RegExp("^(?=.*\\S)[^\\x00-\\x1F\\x7F]{1,254}$", "u");
+const pattern584 = new RegExp("^[^\\x00]{1,1024}$", "u");
 const pattern475 = new RegExp("^/admin(?:/[A-Za-z0-9._~-]+)*(?:\\?[A-Za-z0-9._~=&%+-]*)?$", "u");
 
 function validate786(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
@@ -96,7 +96,7 @@ errors++;
 if(data.identifier !== undefined){
 let data1 = data.identifier;
 if(typeof data1 === "string"){
-if(!pattern584.test(data1)){
+if(!pattern583.test(data1)){
 const err6 = {instancePath:instancePath+"/identifier",schemaPath:"https://www.sidefx.io/contracts/external/sfx-api-defs/v1.json#/$defs/identifier/pattern",keyword:"pattern",params:{pattern: "^(?=.*\\S)[^\\x00-\\x1F\\x7F]{1,254}$"},message:"must match pattern \""+"^(?=.*\\S)[^\\x00-\\x1F\\x7F]{1,254}$"+"\""};
 if(vErrors === null){
 vErrors = [err6];
@@ -121,7 +121,7 @@ errors++;
 if(data.password !== undefined){
 let data2 = data.password;
 if(typeof data2 === "string"){
-if(!pattern585.test(data2)){
+if(!pattern584.test(data2)){
 const err8 = {instancePath:instancePath+"/password",schemaPath:"https://www.sidefx.io/contracts/external/sfx-api-defs/v1.json#/$defs/password/pattern",keyword:"pattern",params:{pattern: "^[^\\x00]{1,1024}$"},message:"must match pattern \""+"^[^\\x00]{1,1024}$"+"\""};
 if(vErrors === null){
 vErrors = [err8];

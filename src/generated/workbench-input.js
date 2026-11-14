@@ -543,7 +543,7 @@ validate791.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false}
 export const validate_compose_apply = validate792;
 const schema1059 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/input/compose-apply/v1.json","title":"Apply a part of OV3's proposal","description":"Applying one part of a proposal OV3 answered in the composition's own conversation: its layout part or its meaning part, apart (docs/capability-composer-plan.md CC9, CC2; screens 22 to 24).","$comment":"CC9: the turn and the part, and no member for an operation's content: the server applies what the kept answer says, never what the post says, and only while the proposal was made for the candidate as it stands. W1 is unchanged: the answer came from a run the person approved.","type":"object","additionalProperties":false,"required":["_token","intent","at","turn","part"],"properties":{"_token":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/formToken"},"intent":{"const":"compose-apply"},"at":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/revisionField","$comment":"The candidate revision the form was rendered at: a form made for an earlier revision changes nothing and answers the conflict notice (plan 7.5)."},"turn":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/turnId"},"part":{"enum":["layout","meaning"]}},"examples":[{"_token":"token","intent":"compose-apply","at":"6","turn":"t0proposal1","part":"layout"},{"_token":"token","intent":"compose-apply","at":"6","turn":"t0proposal1","part":"meaning"}]};
 const schema1061 = {"type":"string","pattern":"^(?:0|[1-9][0-9]{0,5})$","$comment":"A revision number as a form posts it."};
-const pattern597 = new RegExp("^(?:0|[1-9][0-9]{0,5})$", "u");
+const pattern596 = new RegExp("^(?:0|[1-9][0-9]{0,5})$", "u");
 
 function validate792(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/workbench/input/compose-apply/v1.json" */;
@@ -659,7 +659,7 @@ errors++;
 if(data.at !== undefined){
 let data2 = data.at;
 if(typeof data2 === "string"){
-if(!pattern597.test(data2)){
+if(!pattern596.test(data2)){
 const err9 = {instancePath:instancePath+"/at",schemaPath:"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/revisionField/pattern",keyword:"pattern",params:{pattern: "^(?:0|[1-9][0-9]{0,5})$"},message:"must match pattern \""+"^(?:0|[1-9][0-9]{0,5})$"+"\""};
 if(vErrors === null){
 vErrors = [err9];
@@ -1000,7 +1000,7 @@ errors++;
 if(data.at !== undefined){
 let data2 = data.at;
 if(typeof data2 === "string"){
-if(!pattern597.test(data2)){
+if(!pattern596.test(data2)){
 const err11 = {instancePath:instancePath+"/at",schemaPath:"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/revisionField/pattern",keyword:"pattern",params:{pattern: "^(?:0|[1-9][0-9]{0,5})$"},message:"must match pattern \""+"^(?:0|[1-9][0-9]{0,5})$"+"\""};
 if(vErrors === null){
 vErrors = [err11];
@@ -1173,7 +1173,7 @@ validate794.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false}
 export const validate_compose_bind = validate795;
 const schema1071 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/input/compose-bind/v1.json","title":"Bind a product to an input","description":"Drawing a connector (screen 6): one product of one card offered to one input of another, each end named by its card, its role and its contract id as the card's declaration answered it. A candidate binding, unchecked: whether it holds is only ever the estate's answer (CC4).","$comment":"CC2: no member for a coordinate. CC4: nothing about whether it holds; the server refuses an end its card does not declare as a port.","type":"object","additionalProperties":false,"required":["_token","intent","at","from","to"],"properties":{"_token":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/formToken"},"intent":{"const":"compose-bind"},"at":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/revisionField","$comment":"The candidate revision the form was rendered at: a form made for an earlier revision changes nothing and answers the conflict notice (plan 7.5)."},"from":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/endField"},"to":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/endField"}},"examples":[{"_token":"token","intent":"compose-bind","at":"3","from":"c1|OUTCOME|financial-statements.v1","to":"c2|INPUT|financial-statements.v1"}]};
 const schema1074 = {"type":"string","maxLength":220,"pattern":"^c[0-9]{1,4}\\|[A-Z][A-Z0-9_]{0,39}\\|[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$","$comment":"A binding end as a form posts it: card|role|contractId, so a list of targets is one select."};
-const pattern605 = new RegExp("^c[0-9]{1,4}\\|[A-Z][A-Z0-9_]{0,39}\\|[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$", "u");
+const pattern604 = new RegExp("^c[0-9]{1,4}\\|[A-Z][A-Z0-9_]{0,39}\\|[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$", "u");
 
 function validate795(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/workbench/input/compose-bind/v1.json" */;
@@ -1289,7 +1289,7 @@ errors++;
 if(data.at !== undefined){
 let data2 = data.at;
 if(typeof data2 === "string"){
-if(!pattern597.test(data2)){
+if(!pattern596.test(data2)){
 const err9 = {instancePath:instancePath+"/at",schemaPath:"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/revisionField/pattern",keyword:"pattern",params:{pattern: "^(?:0|[1-9][0-9]{0,5})$"},message:"must match pattern \""+"^(?:0|[1-9][0-9]{0,5})$"+"\""};
 if(vErrors === null){
 vErrors = [err9];
@@ -1324,7 +1324,7 @@ vErrors.push(err11);
 }
 errors++;
 }
-if(!pattern605.test(data3)){
+if(!pattern604.test(data3)){
 const err12 = {instancePath:instancePath+"/from",schemaPath:"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/endField/pattern",keyword:"pattern",params:{pattern: "^c[0-9]{1,4}\\|[A-Z][A-Z0-9_]{0,39}\\|[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"},message:"must match pattern \""+"^c[0-9]{1,4}\\|[A-Z][A-Z0-9_]{0,39}\\|[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"+"\""};
 if(vErrors === null){
 vErrors = [err12];
@@ -1359,7 +1359,7 @@ vErrors.push(err14);
 }
 errors++;
 }
-if(!pattern605.test(data4)){
+if(!pattern604.test(data4)){
 const err15 = {instancePath:instancePath+"/to",schemaPath:"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/endField/pattern",keyword:"pattern",params:{pattern: "^c[0-9]{1,4}\\|[A-Z][A-Z0-9_]{0,39}\\|[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"},message:"must match pattern \""+"^c[0-9]{1,4}\\|[A-Z][A-Z0-9_]{0,39}\\|[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"+"\""};
 if(vErrors === null){
 vErrors = [err15];
@@ -1606,7 +1606,7 @@ errors++;
 if(data.at !== undefined){
 let data2 = data.at;
 if(typeof data2 === "string"){
-if(!pattern597.test(data2)){
+if(!pattern596.test(data2)){
 const err8 = {instancePath:instancePath+"/at",schemaPath:"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/revisionField/pattern",keyword:"pattern",params:{pattern: "^(?:0|[1-9][0-9]{0,5})$"},message:"must match pattern \""+"^(?:0|[1-9][0-9]{0,5})$"+"\""};
 if(vErrors === null){
 vErrors = [err8];
@@ -1933,7 +1933,7 @@ validate799.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false}
 export const validate_compose_move = validate800;
 const schema1087 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/input/compose-move/v1.json","title":"Move a card","description":"Moving one card on the grid (a drag, the move mode's arrows, or the outline's form): layout only (CC2).","$comment":"CC2: members for a card and grid coordinates only; nothing about meaning.","type":"object","additionalProperties":false,"required":["_token","intent","card","x","y"],"properties":{"_token":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/formToken"},"intent":{"const":"compose-move"},"card":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/cardId"},"x":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/gridField"},"y":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/gridField"}},"examples":[{"_token":"token","intent":"compose-move","card":"c3","x":"33","y":"4"}]};
 const schema1090 = {"type":"string","pattern":"^(?:0|[1-9][0-9]{0,2})$","$comment":"A grid coordinate as a form posts it (a decimal string, 0 to 999)."};
-const pattern611 = new RegExp("^(?:0|[1-9][0-9]{0,2})$", "u");
+const pattern610 = new RegExp("^(?:0|[1-9][0-9]{0,2})$", "u");
 
 function validate800(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/workbench/input/compose-move/v1.json" */;
@@ -2074,7 +2074,7 @@ errors++;
 if(data.x !== undefined){
 let data3 = data.x;
 if(typeof data3 === "string"){
-if(!pattern611.test(data3)){
+if(!pattern610.test(data3)){
 const err11 = {instancePath:instancePath+"/x",schemaPath:"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/gridField/pattern",keyword:"pattern",params:{pattern: "^(?:0|[1-9][0-9]{0,2})$"},message:"must match pattern \""+"^(?:0|[1-9][0-9]{0,2})$"+"\""};
 if(vErrors === null){
 vErrors = [err11];
@@ -2099,7 +2099,7 @@ errors++;
 if(data.y !== undefined){
 let data4 = data.y;
 if(typeof data4 === "string"){
-if(!pattern611.test(data4)){
+if(!pattern610.test(data4)){
 const err13 = {instancePath:instancePath+"/y",schemaPath:"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/gridField/pattern",keyword:"pattern",params:{pattern: "^(?:0|[1-9][0-9]{0,2})$"},message:"must match pattern \""+"^(?:0|[1-9][0-9]{0,2})$"+"\""};
 if(vErrors === null){
 vErrors = [err13];
@@ -2446,7 +2446,7 @@ errors++;
 if(data.at !== undefined){
 let data2 = data.at;
 if(typeof data2 === "string"){
-if(!pattern597.test(data2)){
+if(!pattern596.test(data2)){
 const err9 = {instancePath:instancePath+"/at",schemaPath:"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/revisionField/pattern",keyword:"pattern",params:{pattern: "^(?:0|[1-9][0-9]{0,5})$"},message:"must match pattern \""+"^(?:0|[1-9][0-9]{0,5})$"+"\""};
 if(vErrors === null){
 vErrors = [err9];
@@ -2521,7 +2521,7 @@ errors++;
 if(data.x !== undefined){
 let data5 = data.x;
 if(typeof data5 === "string"){
-if(!pattern611.test(data5)){
+if(!pattern610.test(data5)){
 const err15 = {instancePath:instancePath+"/x",schemaPath:"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/gridField/pattern",keyword:"pattern",params:{pattern: "^(?:0|[1-9][0-9]{0,2})$"},message:"must match pattern \""+"^(?:0|[1-9][0-9]{0,2})$"+"\""};
 if(vErrors === null){
 vErrors = [err15];
@@ -2546,7 +2546,7 @@ errors++;
 if(data.y !== undefined){
 let data6 = data.y;
 if(typeof data6 === "string"){
-if(!pattern611.test(data6)){
+if(!pattern610.test(data6)){
 const err17 = {instancePath:instancePath+"/y",schemaPath:"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/gridField/pattern",keyword:"pattern",params:{pattern: "^(?:0|[1-9][0-9]{0,2})$"},message:"must match pattern \""+"^(?:0|[1-9][0-9]{0,2})$"+"\""};
 if(vErrors === null){
 vErrors = [err17];
@@ -2782,7 +2782,7 @@ errors++;
 if(data.at !== undefined){
 let data2 = data.at;
 if(typeof data2 === "string"){
-if(!pattern597.test(data2)){
+if(!pattern596.test(data2)){
 const err7 = {instancePath:instancePath+"/at",schemaPath:"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/revisionField/pattern",keyword:"pattern",params:{pattern: "^(?:0|[1-9][0-9]{0,5})$"},message:"must match pattern \""+"^(?:0|[1-9][0-9]{0,5})$"+"\""};
 if(vErrors === null){
 vErrors = [err7];
@@ -2928,7 +2928,7 @@ errors++;
 if(data.at !== undefined){
 let data2 = data.at;
 if(typeof data2 === "string"){
-if(!pattern597.test(data2)){
+if(!pattern596.test(data2)){
 const err8 = {instancePath:instancePath+"/at",schemaPath:"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/revisionField/pattern",keyword:"pattern",params:{pattern: "^(?:0|[1-9][0-9]{0,5})$"},message:"must match pattern \""+"^(?:0|[1-9][0-9]{0,5})$"+"\""};
 if(vErrors === null){
 vErrors = [err8];
@@ -3291,7 +3291,7 @@ errors++;
 if(data.at !== undefined){
 let data2 = data.at;
 if(typeof data2 === "string"){
-if(!pattern597.test(data2)){
+if(!pattern596.test(data2)){
 const err8 = {instancePath:instancePath+"/at",schemaPath:"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/revisionField/pattern",keyword:"pattern",params:{pattern: "^(?:0|[1-9][0-9]{0,5})$"},message:"must match pattern \""+"^(?:0|[1-9][0-9]{0,5})$"+"\""};
 if(vErrors === null){
 vErrors = [err8];
@@ -3462,7 +3462,7 @@ errors++;
 if(data.at !== undefined){
 let data2 = data.at;
 if(typeof data2 === "string"){
-if(!pattern597.test(data2)){
+if(!pattern596.test(data2)){
 const err8 = {instancePath:instancePath+"/at",schemaPath:"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/revisionField/pattern",keyword:"pattern",params:{pattern: "^(?:0|[1-9][0-9]{0,5})$"},message:"must match pattern \""+"^(?:0|[1-9][0-9]{0,5})$"+"\""};
 if(vErrors === null){
 vErrors = [err8];
@@ -3487,7 +3487,7 @@ errors++;
 if(data.revision !== undefined){
 let data3 = data.revision;
 if(typeof data3 === "string"){
-if(!pattern597.test(data3)){
+if(!pattern596.test(data3)){
 const err10 = {instancePath:instancePath+"/revision",schemaPath:"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/revisionField/pattern",keyword:"pattern",params:{pattern: "^(?:0|[1-9][0-9]{0,5})$"},message:"must match pattern \""+"^(?:0|[1-9][0-9]{0,5})$"+"\""};
 if(vErrors === null){
 vErrors = [err10];
@@ -3633,7 +3633,7 @@ errors++;
 if(data.at !== undefined){
 let data2 = data.at;
 if(typeof data2 === "string"){
-if(!pattern597.test(data2)){
+if(!pattern596.test(data2)){
 const err8 = {instancePath:instancePath+"/at",schemaPath:"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/revisionField/pattern",keyword:"pattern",params:{pattern: "^(?:0|[1-9][0-9]{0,5})$"},message:"must match pattern \""+"^(?:0|[1-9][0-9]{0,5})$"+"\""};
 if(vErrors === null){
 vErrors = [err8];
@@ -3794,7 +3794,7 @@ errors++;
 if(data.at !== undefined){
 let data2 = data.at;
 if(typeof data2 === "string"){
-if(!pattern597.test(data2)){
+if(!pattern596.test(data2)){
 const err7 = {instancePath:instancePath+"/at",schemaPath:"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/revisionField/pattern",keyword:"pattern",params:{pattern: "^(?:0|[1-9][0-9]{0,5})$"},message:"must match pattern \""+"^(?:0|[1-9][0-9]{0,5})$"+"\""};
 if(vErrors === null){
 vErrors = [err7];
@@ -4735,7 +4735,7 @@ validate815.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false}
 export const validate_propose = validate816;
 const schema1146 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/input/propose/v1.json","title":"Workbench post: propose an incident act","description":"POST <adminWorkbench>/network/incidents/{incidentId} with intent propose (docs/incident-operations-plan.md 7.2, RD6): put one act the incident's response plan permits into the viewer's own conversation as a turn waiting for approval (303 to it). It admits nothing: the act runs only once the person approves its card (W1). Read only after the same-origin check, the content type, the body limit and a signed form token bound to the viewer.","$comment":"RI2: closed (additionalProperties false), intent const, the act by its identifier and the action by the generated workbench-action-ids (every action the policy contract permits: approve-plan since A1). Only an action the policy declares now, pinning the act's capability, is offered or proposed: the shipped policy declares none, so a post that names one is refused by the incident module (not declared) and nothing is proposed. No post has a member for a state, a severity, an owner, a responsibility or a closure, so none can be sent. RI3: the incident is the route's, never the body's; what the act runs comes from the policy and the plan as read, never from the post.","type":"object","additionalProperties":false,"required":["_token","intent","act","action"],"properties":{"_token":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/formToken"},"intent":{"const":"propose"},"act":{"$ref":"https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/actId"},"action":{"$ref":"https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/actionId"}}};
 const schema247 = {"type":"string","pattern":"^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$","$comment":"One act of an incident's response plan, by the identifier the plan answered (RI2: the propose post names an act by identifier, never its content)."};
-const schema189 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/generated/workbench-action-ids.json","$comment":"GENERATED by scripts/contracts/generate.mjs. Do not edit; edit the source and run: node scripts/contracts/generate.mjs","description":"The declared actions the workbench policy's contract permits (contracts/policy/workbench.schema.json actions, docs/gcp-integration-plan.md 6.8; the shipped src/policy/workbench.json offers a subset, none yet); an action turn may only name these","type":"string","enum":["approve-plan"]};
+const schema189 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/generated/workbench-action-ids.json","$comment":"GENERATED by scripts/contracts/generate.mjs. Do not edit; edit the source and run: node scripts/contracts/generate.mjs","description":"The declared actions the workbench policy's contract permits (contracts/policy/workbench.schema.json actions, docs/gcp-integration-plan.md 6.8; the shipped src/policy/workbench.json offers a subset, none yet); an action turn may only name these","type":"string","enum":["approve-plan","retrieve-page"]};
 const pattern200 = new RegExp("^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$", "u");
 
 function validate816(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
@@ -4876,7 +4876,7 @@ vErrors.push(err10);
 }
 errors++;
 }
-if(!(data3 === "approve-plan")){
+if(!((data3 === "approve-plan") || (data3 === "retrieve-page"))){
 const err11 = {instancePath:instancePath+"/action",schemaPath:"https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/actionId/enum",keyword:"enum",params:{allowedValues: schema189.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err11];
@@ -5233,17 +5233,153 @@ return errors === 0;
 validate818.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const validate_service = validate819;
-const schema1156 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/input/service/v1.json","title":"Service post","description":"Starting from a declared service (docs/gcp-integration-plan.md section 6.6, J1): on the workbench home or a project page it starts a conversation, on a conversation it adds a follow-up. The server composes the objective from the service's template and the one declared input, and the turn is proposed for approval with the service recorded as its provenance; this post never runs anything (W1 as section 5.1 restates it).","type":"object","additionalProperties":false,"required":["_token","intent","service","input"],"properties":{"_token":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/formToken"},"intent":{"const":"service"},"service":{"$ref":"https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/serviceId"},"input":{"$ref":"https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/inputValue"},"project":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/projectId","$comment":"Sent only from a project page: the new conversation starts in that project."},"unit":{"$ref":"https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/unitKey","$comment":"Sent only from a program board: the unit the conversation is started for."}},"allOf":[{"$ref":"https://www.sidefx.io/contracts/generated/workbench-service-inputs.json","$comment":"Each service's own input bound and pattern (content/workbench-services), as schema constraints generated from the declared list (GD11): no code applies a limit it read from data."}],"examples":[{"_token":"token","intent":"service","service":"executive-financial-review","input":"KSTD"}]};
-const schema1157 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/generated/workbench-service-inputs.json","$comment":"GENERATED by scripts/contracts/generate.mjs. Do not edit; edit the source and run: node scripts/contracts/generate.mjs","description":"A service-objective post's `service` selects that declared service's input rule (its maxLength and pattern from src/content/workbench-services.json), as schema constraints (docs/gcp-integration-plan.md GD11)","allOf":[{"if":{"type":"object","required":["service"],"properties":{"service":{"const":"executive-financial-review"}}},"then":{"type":"object","properties":{"input":{"type":"string","maxLength":120}}}},{"if":{"type":"object","required":["service"],"properties":{"service":{"const":"executive-financial-report"}}},"then":{"type":"object","properties":{"input":{"type":"string","maxLength":120}}}}]};
-const schema181 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/generated/workbench-service-ids.json","$comment":"GENERATED by scripts/contracts/generate.mjs. Do not edit; edit the source and run: node scripts/contracts/generate.mjs","description":"Declared service ids (src/content/workbench-services.json); the service-objective post, the workbench query and a turn's service may only name these","type":"string","enum":["executive-financial-review","executive-financial-report"]};
-const schema187 = {"type":"string","minLength":1,"maxLength":400,"pattern":"^[^\\u0000-\\u001f\\u007f]*$","not":{"pattern":"^\\s*$"},"$comment":"What the person entered for a service's declared input; the service's own maxLength and pattern bound it further (the generated dispatch workbench-service-inputs)."};
+export const validate_retrieve = validate819;
+const schema1156 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/input/retrieve/v1.json","title":"Retrieve post","description":"\"Retrieve the page\" on the review's Page tab (docs/gcp-integration-plan.md GD3, U8, corrected 2026-11-14): proposes one action turn of the declared action that keeps artifact (policy/workbench actions: retrieve-page, the estate capability read-retained-artifact), about the delivered turn this post names, with the digest its retained outcome named as the payload. It admits nothing: the turn waits for the person's approval on its card (the action post, W1). The action, its capability and its payload come from the policy and the stored turn, never from this post.","type":"object","additionalProperties":false,"required":["_token","intent","turn"],"properties":{"_token":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/formToken"},"intent":{"const":"retrieve"},"turn":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/turnId","$comment":"The delivered turn whose page is retrieved (a retrieval turn names the turn it is about)."}},"examples":[{"_token":"token","intent":"retrieve","turn":"t0a1b2c3d4e"}]};
 
 function validate819(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
-/*# sourceURL="https://www.sidefx.io/contracts/workbench/input/service/v1.json" */;
+/*# sourceURL="https://www.sidefx.io/contracts/workbench/input/retrieve/v1.json" */;
 let vErrors = null;
 let errors = 0;
 const evaluated0 = validate819.evaluated;
+if(evaluated0.dynamicProps){
+evaluated0.props = undefined;
+}
+if(evaluated0.dynamicItems){
+evaluated0.items = undefined;
+}
+if(data && typeof data == "object" && !Array.isArray(data)){
+if(data._token === undefined){
+const err0 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "_token"},message:"must have required property '"+"_token"+"'"};
+if(vErrors === null){
+vErrors = [err0];
+}
+else {
+vErrors.push(err0);
+}
+errors++;
+}
+if(data.intent === undefined){
+const err1 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "intent"},message:"must have required property '"+"intent"+"'"};
+if(vErrors === null){
+vErrors = [err1];
+}
+else {
+vErrors.push(err1);
+}
+errors++;
+}
+if(data.turn === undefined){
+const err2 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "turn"},message:"must have required property '"+"turn"+"'"};
+if(vErrors === null){
+vErrors = [err2];
+}
+else {
+vErrors.push(err2);
+}
+errors++;
+}
+for(const key0 in data){
+if(!(((key0 === "_token") || (key0 === "intent")) || (key0 === "turn"))){
+const err3 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
+if(vErrors === null){
+vErrors = [err3];
+}
+else {
+vErrors.push(err3);
+}
+errors++;
+}
+}
+if(data._token !== undefined){
+let data0 = data._token;
+if(typeof data0 === "string"){
+if(func1(data0) > 200){
+const err4 = {instancePath:instancePath+"/_token",schemaPath:"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/formToken/maxLength",keyword:"maxLength",params:{limit: 200},message:"must NOT have more than 200 characters"};
+if(vErrors === null){
+vErrors = [err4];
+}
+else {
+vErrors.push(err4);
+}
+errors++;
+}
+}
+else {
+const err5 = {instancePath:instancePath+"/_token",schemaPath:"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/formToken/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err5];
+}
+else {
+vErrors.push(err5);
+}
+errors++;
+}
+}
+if(data.intent !== undefined){
+if("retrieve" !== data.intent){
+const err6 = {instancePath:instancePath+"/intent",schemaPath:"#/properties/intent/const",keyword:"const",params:{allowedValue: "retrieve"},message:"must be equal to constant"};
+if(vErrors === null){
+vErrors = [err6];
+}
+else {
+vErrors.push(err6);
+}
+errors++;
+}
+}
+if(data.turn !== undefined){
+let data2 = data.turn;
+if(typeof data2 === "string"){
+if(!pattern127.test(data2)){
+const err7 = {instancePath:instancePath+"/turn",schemaPath:"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/turnId/pattern",keyword:"pattern",params:{pattern: "^t[0-9a-z]{10}$"},message:"must match pattern \""+"^t[0-9a-z]{10}$"+"\""};
+if(vErrors === null){
+vErrors = [err7];
+}
+else {
+vErrors.push(err7);
+}
+errors++;
+}
+}
+else {
+const err8 = {instancePath:instancePath+"/turn",schemaPath:"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/turnId/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err8];
+}
+else {
+vErrors.push(err8);
+}
+errors++;
+}
+}
+}
+else {
+const err9 = {instancePath,schemaPath:"#/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err9];
+}
+else {
+vErrors.push(err9);
+}
+errors++;
+}
+validate819.errors = vErrors;
+return errors === 0;
+}
+validate819.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+
+/** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
+export const validate_service = validate820;
+const schema1159 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/input/service/v1.json","title":"Service post","description":"Starting from a declared service (docs/gcp-integration-plan.md section 6.6, J1): on the workbench home or a project page it starts a conversation, on a conversation it adds a follow-up. The server composes the objective from the service's template and the one declared input, and the turn is proposed for approval with the service recorded as its provenance; this post never runs anything (W1 as section 5.1 restates it).","type":"object","additionalProperties":false,"required":["_token","intent","service","input"],"properties":{"_token":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/formToken"},"intent":{"const":"service"},"service":{"$ref":"https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/serviceId"},"input":{"$ref":"https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/inputValue"},"project":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/projectId","$comment":"Sent only from a project page: the new conversation starts in that project."},"unit":{"$ref":"https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/unitKey","$comment":"Sent only from a program board: the unit the conversation is started for."}},"allOf":[{"$ref":"https://www.sidefx.io/contracts/generated/workbench-service-inputs.json","$comment":"Each service's own input bound and pattern (content/workbench-services), as schema constraints generated from the declared list (GD11): no code applies a limit it read from data."}],"examples":[{"_token":"token","intent":"service","service":"executive-financial-review","input":"KSTD"}]};
+const schema1160 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/generated/workbench-service-inputs.json","$comment":"GENERATED by scripts/contracts/generate.mjs. Do not edit; edit the source and run: node scripts/contracts/generate.mjs","description":"A service-objective post's `service` selects that declared service's input rule (its maxLength and pattern from src/content/workbench-services.json), as schema constraints (docs/gcp-integration-plan.md GD11)","allOf":[{"if":{"type":"object","required":["service"],"properties":{"service":{"const":"executive-financial-review"}}},"then":{"type":"object","properties":{"input":{"type":"string","maxLength":120}}}},{"if":{"type":"object","required":["service"],"properties":{"service":{"const":"executive-financial-report"}}},"then":{"type":"object","properties":{"input":{"type":"string","maxLength":120}}}}]};
+const schema181 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/generated/workbench-service-ids.json","$comment":"GENERATED by scripts/contracts/generate.mjs. Do not edit; edit the source and run: node scripts/contracts/generate.mjs","description":"Declared service ids (src/content/workbench-services.json); the service-objective post, the workbench query and a turn's service may only name these","type":"string","enum":["executive-financial-review","executive-financial-report"]};
+const schema187 = {"type":"string","minLength":1,"maxLength":400,"pattern":"^[^\\u0000-\\u001f\\u007f]*$","not":{"pattern":"^\\s*$"},"$comment":"What the person entered for a service's declared input; the service's own maxLength and pattern bound it further (the generated dispatch workbench-service-inputs)."};
+
+function validate820(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+/*# sourceURL="https://www.sidefx.io/contracts/workbench/input/service/v1.json" */;
+let vErrors = null;
+let errors = 0;
+const evaluated0 = validate820.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -5730,22 +5866,22 @@ vErrors.push(err34);
 }
 errors++;
 }
-validate819.errors = vErrors;
+validate820.errors = vErrors;
 return errors === 0;
 }
-validate819.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate820.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const validate_view_archive = validate820;
-const schema1163 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/input/view-archive/v2.json","title":"Archive outcome view post","type":"object","additionalProperties":false,"required":["_token","intent","etag"],"properties":{"_token":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/formToken"},"intent":{"const":"view-archive"},"etag":{"$ref":"https://www.sidefx.io/contracts/workbench/view-record/v2.json#/$defs/etag"}},"examples":[{"_token":"token","intent":"view-archive","etag":"\"b62f52bead613650\""}]};
-const schema1165 = {"type":"string","minLength":1,"maxLength":200,"pattern":"^[^\\u0000-\\u001f\\u007f]+$","examples":["new","\"b62f52bead613650\""]};
+export const validate_view_archive = validate821;
+const schema1166 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/input/view-archive/v2.json","title":"Archive outcome view post","type":"object","additionalProperties":false,"required":["_token","intent","etag"],"properties":{"_token":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/formToken"},"intent":{"const":"view-archive"},"etag":{"$ref":"https://www.sidefx.io/contracts/workbench/view-record/v2.json#/$defs/etag"}},"examples":[{"_token":"token","intent":"view-archive","etag":"\"b62f52bead613650\""}]};
+const schema1168 = {"type":"string","minLength":1,"maxLength":200,"pattern":"^[^\\u0000-\\u001f\\u007f]+$","examples":["new","\"b62f52bead613650\""]};
 const pattern57 = new RegExp("^[^\\u0000-\\u001f\\u007f]+$", "u");
 
-function validate820(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate821(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/workbench/input/view-archive/v2.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate820.evaluated;
+const evaluated0 = validate821.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -5888,20 +6024,20 @@ vErrors.push(err11);
 }
 errors++;
 }
-validate820.errors = vErrors;
+validate821.errors = vErrors;
 return errors === 0;
 }
-validate820.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate821.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const validate_view_publish = validate821;
-const schema1166 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/input/view-publish/v2.json","title":"Publish outcome view post","type":"object","additionalProperties":false,"required":["_token","intent","etag"],"properties":{"_token":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/formToken"},"intent":{"const":"view-publish"},"etag":{"$ref":"https://www.sidefx.io/contracts/workbench/view-record/v2.json#/$defs/etag"}},"examples":[{"_token":"token","intent":"view-publish","etag":"\"b62f52bead613650\""}]};
+export const validate_view_publish = validate822;
+const schema1169 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/input/view-publish/v2.json","title":"Publish outcome view post","type":"object","additionalProperties":false,"required":["_token","intent","etag"],"properties":{"_token":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/formToken"},"intent":{"const":"view-publish"},"etag":{"$ref":"https://www.sidefx.io/contracts/workbench/view-record/v2.json#/$defs/etag"}},"examples":[{"_token":"token","intent":"view-publish","etag":"\"b62f52bead613650\""}]};
 
-function validate821(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate822(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/workbench/input/view-publish/v2.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate821.evaluated;
+const evaluated0 = validate822.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -6044,21 +6180,21 @@ vErrors.push(err11);
 }
 errors++;
 }
-validate821.errors = vErrors;
+validate822.errors = vErrors;
 return errors === 0;
 }
-validate821.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate822.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const validate_view_restore = validate822;
-const schema1169 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/input/view-restore/v2.json","title":"Restore outcome view revision post","type":"object","additionalProperties":false,"required":["_token","intent","etag","revision"],"properties":{"_token":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/formToken"},"intent":{"const":"view-restore"},"etag":{"$ref":"https://www.sidefx.io/contracts/workbench/view-record/v2.json#/$defs/etag"},"revision":{"type":"string","pattern":"^[1-9][0-9]{0,5}$","examples":["1"]}},"examples":[{"_token":"token","intent":"view-restore","etag":"\"b62f52bead613650\"","revision":"1"}]};
+export const validate_view_restore = validate823;
+const schema1172 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/input/view-restore/v2.json","title":"Restore outcome view revision post","type":"object","additionalProperties":false,"required":["_token","intent","etag","revision"],"properties":{"_token":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/formToken"},"intent":{"const":"view-restore"},"etag":{"$ref":"https://www.sidefx.io/contracts/workbench/view-record/v2.json#/$defs/etag"},"revision":{"type":"string","pattern":"^[1-9][0-9]{0,5}$","examples":["1"]}},"examples":[{"_token":"token","intent":"view-restore","etag":"\"b62f52bead613650\"","revision":"1"}]};
 const pattern647 = new RegExp("^[1-9][0-9]{0,5}$", "u");
 
-function validate822(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate823(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/workbench/input/view-restore/v2.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate822.evaluated;
+const evaluated0 = validate823.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -6236,20 +6372,20 @@ vErrors.push(err14);
 }
 errors++;
 }
-validate822.errors = vErrors;
+validate823.errors = vErrors;
 return errors === 0;
 }
-validate822.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate823.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const validate_view_save = validate823;
-const schema1172 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/input/view-save/v2.json","title":"Outcome view draft post","description":"Save a declaration as a draft, or render its transient preview against the viewer's retained sample without writing it.","type":"object","additionalProperties":false,"required":["_token","intent","etag","declaration"],"properties":{"_token":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/formToken"},"intent":{"const":"view-save"},"etag":{"$ref":"https://www.sidefx.io/contracts/workbench/view-record/v2.json#/$defs/etag"},"mode":{"const":"preview"},"declaration":{"type":"string","maxLength":65536,"examples":["{\"contractId\":\"example-outcome.v1\",\"name\":\"Example outcome\",\"state\":\"draft\",\"revision\":1,\"blocks\":[],\"omitted\":[],\"maps\":{}}"]}},"examples":[{"_token":"token","intent":"view-save","etag":"new","declaration":"{\"contractId\":\"example-outcome.v1\",\"name\":\"Example outcome\",\"state\":\"draft\",\"revision\":1,\"blocks\":[],\"omitted\":[],\"maps\":{}}"}]};
+export const validate_view_save = validate824;
+const schema1175 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/input/view-save/v2.json","title":"Outcome view draft post","description":"Save a declaration as a draft, or render its transient preview against the viewer's retained sample without writing it.","type":"object","additionalProperties":false,"required":["_token","intent","etag","declaration"],"properties":{"_token":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/formToken"},"intent":{"const":"view-save"},"etag":{"$ref":"https://www.sidefx.io/contracts/workbench/view-record/v2.json#/$defs/etag"},"mode":{"const":"preview"},"declaration":{"type":"string","maxLength":65536,"examples":["{\"contractId\":\"example-outcome.v1\",\"name\":\"Example outcome\",\"state\":\"draft\",\"revision\":1,\"blocks\":[],\"omitted\":[],\"maps\":{}}"]}},"examples":[{"_token":"token","intent":"view-save","etag":"new","declaration":"{\"contractId\":\"example-outcome.v1\",\"name\":\"Example outcome\",\"state\":\"draft\",\"revision\":1,\"blocks\":[],\"omitted\":[],\"maps\":{}}"}]};
 
-function validate823(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate824(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/workbench/input/view-save/v2.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate823.evaluated;
+const evaluated0 = validate824.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -6439,10 +6575,10 @@ vErrors.push(err15);
 }
 errors++;
 }
-validate823.errors = vErrors;
+validate824.errors = vErrors;
 return errors === 0;
 }
-validate823.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate824.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 /** Schema documents by name (base name of the file in contracts/workbench/input). */
 export const schemas = {
@@ -7569,6 +7705,38 @@ export const schemas = {
       }
     ]
   },
+  "retrieve": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://www.sidefx.io/contracts/workbench/input/retrieve/v1.json",
+    "title": "Retrieve post",
+    "description": "\"Retrieve the page\" on the review's Page tab (docs/gcp-integration-plan.md GD3, U8, corrected 2026-11-14): proposes one action turn of the declared action that keeps artifact (policy/workbench actions: retrieve-page, the estate capability read-retained-artifact), about the delivered turn this post names, with the digest its retained outcome named as the payload. It admits nothing: the turn waits for the person's approval on its card (the action post, W1). The action, its capability and its payload come from the policy and the stored turn, never from this post.",
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "_token",
+      "intent",
+      "turn"
+    ],
+    "properties": {
+      "_token": {
+        "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/formToken"
+      },
+      "intent": {
+        "const": "retrieve"
+      },
+      "turn": {
+        "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/turnId",
+        "$comment": "The delivered turn whose page is retrieved (a retrieval turn names the turn it is about)."
+      }
+    },
+    "examples": [
+      {
+        "_token": "token",
+        "intent": "retrieve",
+        "turn": "t0a1b2c3d4e"
+      }
+    ]
+  },
   "service": {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "$id": "https://www.sidefx.io/contracts/workbench/input/service/v1.json",
@@ -7764,4 +7932,4 @@ export const schemas = {
 };
 
 /** Compiled validators by name. */
-export const validators = { "action": validate_action, "approve": validate_approve, "archive": validate_archive, "cancel": validate_cancel, "compose-apply": validate_compose_apply, "compose-arrange": validate_compose_arrange, "compose-ask": validate_compose_ask, "compose-bind": validate_compose_bind, "compose-delete": validate_compose_delete, "compose-dismiss": validate_compose_dismiss, "compose-duplicate": validate_compose_duplicate, "compose-expand": validate_compose_expand, "compose-move": validate_compose_move, "compose-new": validate_compose_new, "compose-place": validate_compose_place, "compose-redo": validate_compose_redo, "compose-remove": validate_compose_remove, "compose-rename": validate_compose_rename, "compose-repin": validate_compose_repin, "compose-restore": validate_compose_restore, "compose-unbind": validate_compose_unbind, "compose-undo": validate_compose_undo, "continue": validate_continue, "delete": validate_delete, "inspect": validate_inspect, "move": validate_move, "objective": validate_objective, "pin": validate_pin, "propose": validate_propose, "rename": validate_rename, "restore": validate_restore, "service": validate_service, "view-archive": validate_view_archive, "view-publish": validate_view_publish, "view-restore": validate_view_restore, "view-save": validate_view_save };
+export const validators = { "action": validate_action, "approve": validate_approve, "archive": validate_archive, "cancel": validate_cancel, "compose-apply": validate_compose_apply, "compose-arrange": validate_compose_arrange, "compose-ask": validate_compose_ask, "compose-bind": validate_compose_bind, "compose-delete": validate_compose_delete, "compose-dismiss": validate_compose_dismiss, "compose-duplicate": validate_compose_duplicate, "compose-expand": validate_compose_expand, "compose-move": validate_compose_move, "compose-new": validate_compose_new, "compose-place": validate_compose_place, "compose-redo": validate_compose_redo, "compose-remove": validate_compose_remove, "compose-rename": validate_compose_rename, "compose-repin": validate_compose_repin, "compose-restore": validate_compose_restore, "compose-unbind": validate_compose_unbind, "compose-undo": validate_compose_undo, "continue": validate_continue, "delete": validate_delete, "inspect": validate_inspect, "move": validate_move, "objective": validate_objective, "pin": validate_pin, "propose": validate_propose, "rename": validate_rename, "restore": validate_restore, "retrieve": validate_retrieve, "service": validate_service, "view-archive": validate_view_archive, "view-publish": validate_view_publish, "view-restore": validate_view_restore, "view-save": validate_view_save };

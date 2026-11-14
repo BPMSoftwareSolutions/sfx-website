@@ -28,9 +28,12 @@
  *                                  the decoded bound
  *   GET  …/runs/{id}/graph         graphs null, as for every run the declared API executes (or 503: `graph: 'unavailable'`)
  *   GET  /retained-runs/{id}       the retained-run contract's example for the caller's run
- *   GET  …/runs/{id}/page          a delivered page in the byte carrier (no such read is published, U8: only the fake
- *                                  serves it): `page` scripts matching bytes, wrong bytes, a length that differs, bytes
- *                                  that differ from their declared digest, and 501 (the default, as the real API has none)
+ *   GET  …/runs/{id}/output        for a run admitted for the estate capability the declared action retrieve-page pins
+ *                                  (its body contract's subject; U8, corrected 2026-11-14: a direct capability run's
+ *                                  output is its outcome): the retained-artifact contract's example as its output
+ *                                  (external/sfx-estate/retained-artifact: the delivered page the route-shaped output
+ *                                  names), as the plan's `artifact` scripts it: matching bytes, wrong bytes, a length that
+ *                                  differs, bytes that differ from their declared digest, or the explicit NOT_FOUND
  *   GET  …/runs/{id}/delivery      501 OPERATION_DISPATCH_NOT_DECLARED: the run's execution delivery, declared without a
  *                                  dispatch (P0.2 f), never the delivered page
  *   GET  /circuits/{id}/details    the details contract's example for a capability the catalog lists, else 404 NOT_FOUND
@@ -80,7 +83,7 @@ import { contractId, contractValidator } from './contracts.js';
  * How runs admitted from now on behave: the state each successive read answers (null: the run's document isn't
  * written yet; the last state repeats), and whether a read of the run or of its output answers 404; the output's
  * shape (OV3's own, or route-shaped with an outcome variant) and OV3's reply in it, the nested capability its events
- * name, how its stream, its retained events and its page answer. output 'continuation': OV3's output of the owner's run
+ * name, how its stream and its retained events answer, and what a retrieval of the delivered page answers (artifact). output 'continuation': OV3's output of the owner's run
  * 82edb03d (the output contract's third example), which kept a continuation (docs/incident-operations-plan.md 7.8, RN3).
  * retained 'complete': the retained-run read says the capture and the trace are complete (the retained contract's second
  * example), so the run's account may be kept (RN2); by default it says incomplete (its first).
@@ -95,7 +98,7 @@ import { contractId, contractValidator } from './contracts.js';
  *   stream: 'ok'|'drop'|'session-ended'|'silent'|'no-head'|'not-held'|'unavailable',
  *   events: 'ok'|'none'|'digest'|'expand',
  *   graph: 'ok'|'unavailable',
- *   page: 'not-published'|'match'|'wrong'|'length'|'mislabeled',
+ *   artifact: 'match'|'wrong'|'length'|'mislabeled'|'not-found',
  * }} RunPlan
  */
 /** @typedef {{runId: string, principalId: string, idempotencyKey: string | undefined, body: unknown, plan: RunPlan, reads: number, admittedAt: number, streams: number}} FakeRun */
@@ -112,7 +115,7 @@ import { contractId, contractValidator } from './contracts.js';
 /** @typedef {{principalId: string, runId: string, run: any, output: any, retained: any, kinds: {kind: string, count: number}[], chunks?: any}} HeldRun */
 
 /** The run plan a fresh fake starts with: not written yet, then running, then completed. @returns {RunPlan} */
-export const defaultRunPlan = () => ({ states: [null, 'running', 'completed'], read: 'ok', output: 'ok', stream: 'ok', events: 'ok', graph: 'ok', page: 'not-published' });
+export const defaultRunPlan = () => ({ states: [null, 'running', 'completed'], read: 'ok', output: 'ok', stream: 'ok', events: 'ok', graph: 'ok', artifact: 'match' });
 
 /** A contract's examples. @param {string} file */
 const examplesOf = (file) => structuredClone(/** @type {any} */ (contractValidator().getSchema(contractId(file)))?.schema.examples);
@@ -233,8 +236,10 @@ export async function fakeSfxApi(t, opts = {}) {
   const runExample = exampleOf('external/sfx-api/run.schema.json');
   /** The output contract's examples: OV3's own output, and a route-shaped one naming the delivered page. */
   const [outputExample, routeExample] = examplesOf('external/sfx-api/output.schema.json');
-  /** The delivered page the route-shaped output names, in the API's byte carrier. */
-  const pageExample = exampleOf('external/sfx-api/page.schema.json');
+  /** The estate's answers of a retrieval (read-retained-artifact): the delivered page the route-shaped output names, and NOT_FOUND. */
+  const [artifactExample, artifactNotFound] = examplesOf('external/sfx-estate/retained-artifact.schema.json');
+  /** The capability a retrieval admits, as the declared action's body contract pins it. */
+  const artifactSubject = /** @type {any} */ (contractValidator().getSchema(contractId('external/sfx-api/action-retrieve-page.schema.json')))?.schema.properties.subject.const;
 
   /** The state the run's reads have reached. @param {FakeRun} run */
   const stateNow = (run) => run.plan.states[Math.max(0, Math.min(run.reads, run.plan.states.length) - 1)] ?? null;
@@ -265,6 +270,7 @@ export async function fakeSfxApi(t, opts = {}) {
 
   /** The run's output: OV3's own (with the plan's reply, when it names one), or route-shaped with the plan's variant. @param {FakeRun} run */
   const outputOf = (run) => {
+    if (/** @type {any} */ (run.body)?.subject === artifactSubject) return { status: 'READ', runId: run.runId, output: artifactOf(run) };
     if (run.plan.output === 'continuation') return { ...structuredClone(examplesOf('external/sfx-api/output.schema.json')[2]), runId: run.runId };
     if (run.plan.output !== 'route') {
       const output = run.plan.reply === undefined ? outputExample.output : { ...outputExample.output, reply: run.plan.reply };
@@ -296,20 +302,19 @@ export async function fakeSfxApi(t, opts = {}) {
     return { status: 'READ', runId: run.runId, chunkCount: chunks.length, lastCursor: chunks[chunks.length - 1].lastCursor, chunks };
   };
 
-  /** The delivered page as the plan scripts it, in the byte carrier. @param {FakeRun} run */
-  const pageOf = (run) => {
-    const carrier = structuredClone(pageExample);
-    const bytes = Buffer.from(carrier.base64, 'base64');
-    if (run.plan.page === 'wrong') {
-      const other = Buffer.from(bytes.toString('utf8').replace('Executive', 'Corrected'), 'utf8');
-      return { ...carrier, contentDigest: `sha256:${crypto.createHash('sha256').update(other).digest('hex')}`, byteLength: other.length, base64: other.toString('base64') };
-    }
-    if (run.plan.page === 'length') return { ...carrier, byteLength: carrier.byteLength + 1 };
-    if (run.plan.page === 'mislabeled') {
-      const other = Buffer.from(bytes.toString('utf8').replace('Executive', 'Corrected'), 'utf8');
-      return { ...carrier, byteLength: other.length, base64: other.toString('base64') };
-    }
-    return carrier;
+  /**
+   * What a retrieval of the delivered page answers as the plan scripts it (external/sfx-estate/retained-artifact): the page
+   * as text; other bytes, labeled as theirs; a length that differs; other bytes under the page's digest; or NOT_FOUND.
+   * @param {FakeRun} run
+   */
+  const artifactOf = (run) => {
+    if (run.plan.artifact === 'not-found') return structuredClone(artifactNotFound);
+    const record = structuredClone(artifactExample);
+    const other = record.text.replace('Executive', 'Corrected');
+    if (run.plan.artifact === 'wrong') return { ...record, contentDigest: `sha256:${crypto.createHash('sha256').update(other, 'utf8').digest('hex')}`, byteLength: Buffer.byteLength(other), text: other };
+    if (run.plan.artifact === 'length') return { ...record, byteLength: record.byteLength + 1 };
+    if (run.plan.artifact === 'mislabeled') return { ...record, byteLength: Buffer.byteLength(other), text: other };
+    return record;
   };
 
   /**
@@ -580,7 +585,7 @@ export async function fakeSfxApi(t, opts = {}) {
       const example = examplesOf('external/sfx-api/retained.schema.json')[run.plan.retained === 'complete' ? 1 : 0];
       return json(res, 200, { ...example, runId: run.runId, run: { ...example.run, runId: run.runId } });
     }
-    const runPath = /^\/sfx\/v1\/runs\/([^/]+)(\/output|\/events|\/events\/stream|\/graph|\/page|\/delivery|\/advisory)?$/.exec(path);
+    const runPath = /^\/sfx\/v1\/runs\/([^/]+)(\/output|\/events|\/events\/stream|\/graph|\/delivery|\/advisory)?$/.exec(path);
     if (req.method === 'GET' && runPath) {
       const caller = live(req);
       if (!caller) return json(res, 401, callerRequired);
@@ -596,10 +601,6 @@ export async function fakeSfxApi(t, opts = {}) {
       if (view === '/advisory') return own ? advisoryAnswer(res, own.runId) : json(res, 404, notDeclared);
       if (!own) return json(res, 404, view === '/graph' ? { status: 'NOT_FOUND' } : notDeclared);
       if (view === '/graph') return own.plan.graph === 'ok' ? json(res, 200, { status: 'READ', runId, graphs: null }) : json(res, 503, { error: { code: 'REQUEST_KERNEL_BUSY' } });
-      if (view === '/page') {
-        if (own.plan.page === 'not-published' || !ended(own)) return json(res, 501, { error: { code: 'OPERATION_DISPATCH_NOT_DECLARED' } });
-        return json(res, 200, pageOf(own));
-      }
       if (view === '/output') {
         if (own.plan.output === 'not-found' || !ended(own)) return json(res, 404, notDeclared);
         return json(res, 200, outputOf(own));

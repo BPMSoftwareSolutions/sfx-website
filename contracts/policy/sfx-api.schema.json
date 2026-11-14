@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/policy/sfx-api/v5.json",
+  "$id": "https://www.sidefx.io/contracts/policy/sfx-api/v6.json",
   "title": "SideFX API client and session policy",
   "description": "src/policy/sfx-api.json: how the website talks to the declared SideFX API (sfx-api) and how it holds an editor's session (docs/sfx-api-integration-plan.md). The operations are a closed set with fixed methods and paths, so the website can never become a generic proxy (plan H3). Retries, timeouts, sizes and the session's cookie are bounded here, so a value that would weaken an invariant can't be configured. v5 (docs/incident-operations-plan.md 7.4, 8): the incident operations' six reads, each optional, each a const GET with its own response bound (U19, U20, U21), and the path parameters they name.",
   "$comment": "v4 (docs/gcp-integration-plan.md section 7): the operations the GCP integration's journey reads (the run's event stream, its retained events, graph and retained evidence, a capability's declaration and scenario, a provider's inspection) and the path and query parameters they name, each with its pattern. admitRun is still the only operation that POSTs to /runs (X2): every operation this version adds is const GET, so the follower, the declaration reads and the review, which are handed read functions only, can never reach an admission. v5: readServiceConditions, readIncidents, readIncident, readRehearsals, readRehearsal and readRunAdvisory, optional and absent from the shipped policy (no such read is published: the client answers not-published without a call, the U8 precedent); the path parameters incidentId and rehearsalId. admitRun is still the only operation that POSTs to /runs (RI3, X2).",
@@ -484,31 +484,6 @@
             },
             "timeoutSeconds": {
               "$ref": "#/$defs/timeout"
-            }
-          }
-        },
-        "readRunPage": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "method",
-            "path",
-            "retry",
-            "maxResponseBytes"
-          ],
-          "$comment": "v4: a delivered page's bytes in the API's byte carrier (external/sfx-api/page). Optional, and absent from the shipped policy: no such read is published (upstream request U8; GET /runs/{runId}/delivery is the run's execution delivery and answers 501), so the review's Page tab answers not-published and nothing is called. Only the fake API serves this path, so the verification path (X3) and G14 are built and guarded before U8 lands; when U8 names the real operation, this entry becomes it in a new version of this contract.",
-          "properties": {
-            "method": {
-              "const": "GET"
-            },
-            "path": {
-              "const": "/runs/{runId}/page"
-            },
-            "retry": {
-              "type": "boolean"
-            },
-            "maxResponseBytes": {
-              "$ref": "#/$defs/largeAnswer"
             }
           }
         },

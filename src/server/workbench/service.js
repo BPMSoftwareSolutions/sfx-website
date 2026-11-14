@@ -451,11 +451,18 @@ export function createWorkbenchService({ store: content, runs, estate, openStrea
         return { kind: 'unavailable' };
       }
     }
-    const result = resultOf(run, read.digest, output);
+    // H2: what the finished turn keeps its run's result as, from its declared action (none for an objective turn).
+    const keeps = actions?.keepsOf(ctx.turn);
+    const kept = resultOf(run, read.digest, output);
+    // An artifact (U8, GD3: never stored): the turn is the reference; it keeps no output, and of the outcome its contract,
+    // variant, digests and counts only, so no byte of the artifact reaches the store whatever form the estate answers.
+    const { output: _artifact, ...referenced } = kept;
+    const result = keeps === 'artifact' ? referenced : kept;
     /** @type {Record<string, any> | undefined} */
     let outcome;
     if (output) {
       outcome = outcomeOf(output.output);
+      if (keeps === 'artifact') outcome.fields = outcome.fields.filter((/** @type {any} */ f) => Number.isSafeInteger(f.value) || DIGEST.test(f.value));
       const service = ctx.turn.service;
       if (service && outcome.status && meaningOf) {
         const meaning = await meaningOf(service, outcome.status, ctx.principalId, token);
@@ -465,9 +472,7 @@ export function createWorkbenchService({ store: content, runs, estate, openStrea
     const evidence = review ? await review.evidenceOf({ runId, token, outcome, admittedAt: ctx.turn.admittedAt, endedAt: result.endedAt, service: ctx.turn.service }) : undefined;
     // RD8: the advisory's last state, read at the run's end, is kept with the turn once (finish).
     const advisory = await advisoryOf(runId, token, ctx.principalId, { ...withProgress(runId, ctx.turn), ...(outcome ? { outcome } : {}) });
-    // H2: what the finished turn keeps its run's result as, from its declared action (none for an objective turn).
-    const keeps = actions?.keepsOf(ctx.turn);
-    return { kind: 'finished', result, ...(outcome ? { outcome } : {}), ...(evidence ? { evidence } : {}), ...(advisory ? { advisory } : {}), ...(keeps && output ? { keep: { as: keeps, output: output.output, digest: output.digest } } : {}) };
+    return { kind: 'finished', result, ...(outcome ? { outcome } : {}), ...(evidence ? { evidence } : {}), ...(advisory ? { advisory } : {}), ...(keeps === 'evaluation' && output ? { keep: { as: keeps, output: output.output, digest: output.digest } } : {}) };
   }
 
   /**
@@ -784,7 +789,7 @@ export function createWorkbenchService({ store: content, runs, estate, openStrea
      * @param {string} principalId
      * @param {{
      *   conversationId?: string, objective?: string, continues?: {runId: string, conversationId: string},
-     *   action?: {actionId: string, payload: Record<string, string | number | boolean>}, about?: {incidentId: string},
+     *   action?: {actionId: string, payload: Record<string, string | number | boolean>, about?: string}, about?: {incidentId: string},
      *   incidentId?: string, title?: string,
      * }} input
      * @returns {Promise<{disposition: 'proposed', conversationId: string, turnId: string}
@@ -796,10 +801,11 @@ export function createWorkbenchService({ store: content, runs, estate, openStrea
       let turn;
       if (action) {
         const declared = /** @type {Record<string, import('../../policy/workbench.js').DeclaredAction>} */ (policy.actions)[action.actionId];
-        if (!declared) return { disposition: 'not-declared' };
+        // X8: an action about a delivered turn names that turn, and only such an action does (its declared about).
+        if (!declared || (declared.about === 'required') !== Boolean(action.about)) return { disposition: 'not-declared' };
         turn = {
           turnId: randomId('t', 10), kind: 'action', phase: 'ready', createdAt: at, idempotencyKey: crypto.randomUUID(),
-          action: { actionId: action.actionId, capabilityId: declared.capability, namespaceId: declared.namespace, inputContract: declared.inputContract, payload: action.payload },
+          action: { actionId: action.actionId, capabilityId: declared.capability, namespaceId: declared.namespace, inputContract: declared.inputContract, payload: action.payload, ...(action.about ? { about: action.about } : {}) },
           ...(about ? { about } : {}),
         };
       } else {

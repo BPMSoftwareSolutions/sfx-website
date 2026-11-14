@@ -21,7 +21,7 @@ import { loadData } from '../lib/data.js';
  *   the estate reads an editor captures readings with (policy/estate-readings)
  * @typedef {'readCircuitDetails'|'readCircuitScenario'|'readProviderInspection'} SfxApiDeclarationOperationName
  *   the declaration reads of the workbench's journey (docs/gcp-integration-plan.md GD10, GD11)
- * @typedef {'readRun'|'readRunOutput'|'readRunEvents'|'readRunGraph'|'readRetainedRun'|'readRunPage'} SfxApiRunReadOperationName
+ * @typedef {'readRun'|'readRunOutput'|'readRunEvents'|'readRunGraph'|'readRetainedRun'} SfxApiRunReadOperationName
  * @typedef {'readServiceConditions'|'readIncidents'|'readIncident'|'readRehearsals'|'readRehearsal'|'readRunAdvisory'} SfxApiOperationsReadName
  *   the incident operations' reads (v5; docs/incident-operations-plan.md 7.4): optional, absent from the shipped policy
  *   (none is published: U19, U20, U21), so each answers not-published without a call
@@ -36,7 +36,7 @@ import { loadData } from '../lib/data.js';
  *   queryParameters: Record<SfxApiQueryName, string>,
  *   operations: Record<SfxApiIdentityOperationName, SfxApiIdentityOperation> & Record<SfxApiEstateOperationName | SfxApiDeclarationOperationName, SfxApiEstateOperation>
  *     & {admitRun: SfxApiAdmitOperation, streamRunEvents: SfxApiStreamOperation}
- *     & Record<Exclude<SfxApiRunReadOperationName, 'readRunPage'>, SfxApiRunReadOperation> & {readRunPage?: SfxApiRunReadOperation}
+ *     & Record<SfxApiRunReadOperationName, SfxApiRunReadOperation>
  *     & Partial<Record<SfxApiOperationsReadName, SfxApiOperationsRead>>,
  *   requestTimeoutSeconds: number,
  *   retryDelaysMs: number[],
@@ -46,8 +46,7 @@ import { loadData } from '../lib/data.js';
  *   signIn: {maxBodyBytes: number},
  *   session: {cookie: SessionCookie, maxAgeSeconds: number, recheckSeconds: number, writeRecheckSeconds: number},
  * }} SfxApiPolicy
- *   operations.readRunPage: absent from the shipped policy (no published read of a delivered page's bytes, U8);
- *   only a test policy declares it against the fake API. The six operations reads likewise (v5).
+ *   operations: the six operations reads are absent from the shipped policy (v5); only a test policy declares them.
  */
 
 /** @type {SfxApiPolicy} */

@@ -16,10 +16,13 @@
  *               was sent and nothing settles whether the run exists (plan section 6; W2). A body its contract
  *               refuses: invalid-request, and nothing was sent.
  *   admitAction the same, for one approved run of a declared action, its body its own contract (action-<id>)
+ *   payloadMembers  the members an action's body contract requires of its payload (the declared input's), so an action
+ *               about a delivered turn takes them from that turn's outcome by name (the review's retrieval, U8)
  *   read        an answer naming the run asked for (both run ids): run, with the digest of its bytes; any other
  *   readOutput  run id: unavailable. 404: not-found. 401: ended. Anything else: unavailable.
  */
 
+import { schemas } from '../generated/sfx-api.js';
 import { failureOf } from './client.js';
 
 /**
@@ -125,6 +128,18 @@ export function createRuns({ client, policy }) {
       const contract = /** @type {import('./client.js').ContractName} */ (`action-${actionId}`);
       const body = { object: 'capability', operation: 'observe', subject: declared.capability, namespace: declared.namespace, input: { contractId: declared.inputContract, payload } };
       return admissionOf(await client.call('admitRun', { answer: 'admitted', request: { contract, body }, token, idempotencyKey }));
+    },
+
+    /**
+     * The members a declared action's body contract (external/sfx-api/action-<id>) requires of its payload: the declared
+     * input's, mirrored. None for an action without a body contract.
+     * @param {string} actionId
+     * @returns {readonly string[]}
+     */
+    payloadMembers(actionId) {
+      const schema = /** @type {any} */ (schemas)[`action-${actionId}`];
+      const required = schema?.properties?.input?.properties?.payload?.required;
+      return Array.isArray(required) ? required.filter((/** @type {unknown} */ m) => typeof m === 'string') : [];
     },
 
     /**

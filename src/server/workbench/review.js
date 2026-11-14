@@ -14,28 +14,37 @@
  *                  attempts each provider exchange a testimony or a shape event names (its provider profile, sizes,
  *                           duration)
  *                  events   how many events the read decoded: none means the run retained none, not a failure
- *   page         on a Page view or Download, a delivered page's bytes read under the person's session, served only
- *                when their SHA-256 equals a digest the retained outcome named (X3), kept in memory under the owner's
- *                principal and the run for review.pageCacheSeconds, never stored. No such read is published (U8):
- *                the injected read answers not-published without calling anything, and the page route serves
- *                nothing; the verification is built and guarded (G14) against the fake API.
+ *   page         the Page tab and the page route (GD3, X3; U8 as corrected 2026-11-14). The bytes come from an approved
+ *                run of the declared action that keeps artifact (policy/workbench actions retrieve-page: the estate
+ *                capability read-retained-artifact, by the digest the delivered turn's outcome named), admitted
+ *                through the established admission like any action (the person approves it on its card, W1) and read
+ *                here through the established run output read (readRunOutput) of that finished run, never through a
+ *                Host read of the website's own (docs/sfx-api-foundation-boundary.md). Viewing reads only that run's
+ *                output and admits nothing (X2). The answer (external/sfx-estate/retained-artifact: READ with the bytes
+ *                as text or canonical base64, their digest and length; or NOT_FOUND) is used only when it names the
+ *                digest asked for (H4), its bytes are the declared length and their SHA-256 is the declared digest;
+ *                they are served only when that is the digest the outcome named (X3), kept in memory under the
+ *                owner's principal and the run for review.pageCacheSeconds, never stored.
  *
  * It is handed read functions only (X2).
  */
+import crypto from 'node:crypto';
 
 /**
  * @typedef {{kind: 'events', events: Record<string, unknown>[], digest: string} | {kind: 'not-found'|'ended'|'unavailable'}} EventsRead
  * @typedef {{kind: 'graph', graphs: unknown[] | null, digest: string} | {kind: 'not-found'|'ended'|'unavailable'}} GraphRead
- * @typedef {{kind: 'bytes', bytes: Buffer, contentType: string, digest: string} | {kind: 'not-published'|'not-found'|'ended'|'unavailable'}} PageRead
+ * @typedef {{kind: 'output', output: Record<string, unknown>, digest: string} | {kind: 'not-found'|'ended'|'unavailable'}} OutputRead
  * @typedef {{
  *   readEvents: (req: {runId: string, token: string}) => Promise<EventsRead>,
  *   readGraph: (req: {runId: string, token: string}) => Promise<GraphRead>,
- *   readPage: (req: {runId: string, token: string}) => Promise<PageRead>,
+ *   readOutput: (req: {runId: string, token: string}) => Promise<OutputRead>,
  * }} ReviewReads
- *   readPage: answers not-published, calling nothing, while no page read is published (U8).
- * @typedef {{state: 'verified', bytes: Buffer, contentType: string, digest: string, size: number}
- *   | {state: 'not-published'|'unavailable'|'none', digest?: string, size?: number}
- *   | {state: 'unverified', expected: string, read: string}} PageAnswer
+ *   readOutput: the established run output read (src/sfx-api/runs.js), of the person's own approved retrieval run.
+ * @typedef {{retrievalTurn?: string, offer?: true}} PageRef
+ *   retrievalTurn: the retrieval turn the state comes from; offer: the panel offers "Retrieve the page" (again).
+ * @typedef {({state: 'verified', bytes: Buffer, digest: string, size: number}
+ *   | {state: 'offered'|'retrieving'|'not-found'|'unavailable'|'not-declared'|'none', digest?: string}
+ *   | {state: 'unverified', expected: string, read: string}) & PageRef} PageAnswer
  */
 
 /** A digest the website verifies bytes against: sha256 and lower-case hex (workbench/defs digest). */
@@ -61,14 +70,36 @@ export function outcomeDigests(outcome) {
 }
 
 /**
+ * The bytes a READ retained artifact carries (external/sfx-estate/retained-artifact, as the declared outcome intent and
+ * sfx-api's own consumer of it name them): its text in UTF-8 when isText, else its canonical base64, exactly its declared
+ * byteLength, beside a declared sha256 contentDigest; null for anything else (H4: never partly used).
+ * @param {Record<string, unknown>} record
+ * @returns {Buffer | null}
+ */
+function bytesOf(record) {
+  if (record.status !== 'READ' || typeof record.contractId !== 'string' || typeof record.contentDigest !== 'string' || !DIGEST.test(record.contentDigest)) return null;
+  const length = record.byteLength;
+  if (typeof length !== 'number' || !Number.isSafeInteger(length) || length < 1) return null;
+  /** @type {Buffer | null} */
+  let bytes = null;
+  if (record.isText === true && typeof record.text === 'string') bytes = Buffer.from(record.text, 'utf8');
+  else if (record.isText !== true && typeof record.contentBase64 === 'string') {
+    const decoded = Buffer.from(record.contentBase64, 'base64');
+    if (decoded.toString('base64') === record.contentBase64) bytes = decoded;
+  }
+  return bytes && bytes.length === length ? bytes : null;
+}
+
+/**
  * @param {{
  *   reads: ReviewReads | null,
+ *   actions: import('./actions.js').Actions,
  *   policy: import('../../policy/workbench.js').WorkbenchPolicy,
  *   logger: import('../../lib/logger.js').Logger,
  *   now: () => number,
  * }} deps  reads: null while SideFX sign-in is off.
  */
-export function createReview({ reads, policy, logger, now }) {
+export function createReview({ reads, actions, policy, logger, now }) {
   const bounds = policy.evidence;
   /** Verified pages, by owner and run, kept for pageCacheSeconds. @type {Map<string, {at: number, answer: Extract<PageAnswer, {state: 'verified'}>}>} */
   const pages = new Map();
@@ -163,34 +194,66 @@ export function createReview({ reads, policy, logger, now }) {
     },
 
     /**
-     * The delivered page of a finished turn, verified (X3).
-     * @param {{principalId: string, runId: string, token: string | null, outcome?: Record<string, any>}} req
+     * The delivered page of a finished turn of the person's conversation (GD3, X3; U8): the state of its retrieval, and the
+     * bytes only verified. A turn that is itself a retrieval shows the page of the turn it is about.
+     * @param {{principalId: string, doc: Record<string, any>, turnId: string, token: string | null, roles: readonly string[]}} req
      * @returns {Promise<PageAnswer>}
      */
-    async page({ principalId, runId, token, outcome }) {
-      const digests = outcomeDigests(outcome);
-      // The outcome names no page: there is nothing to show (X8).
-      if (!digests.length) return { state: 'none' };
-      const named = digests.length === 1 ? { digest: digests[0] } : {};
+    async page({ principalId, doc, turnId, token, roles }) {
+      const turns = /** @type {Record<string, any>[]} */ (doc.turns);
+      const shown = turns.find((t) => t.turnId === turnId);
+      const delivered = shown && actions.keepsOf(shown) === 'artifact' ? turns.find((t) => t.turnId === shown.action.about) : shown;
+      const digests = outcomeDigests(delivered?.outcome);
+      const actionId = actions.retrieval();
+      // X8: no declared action retrieves an artifact, so nothing is offered; the digest the outcome named is still shown.
+      if (!actionId) return digests.length ? { state: 'not-declared', ...(digests.length === 1 ? { digest: digests[0] } : {}) } : { state: 'none' };
+      if (!delivered) return { state: 'none' };
+      const payload = actions.payloadAbout(actionId, delivered.outcome);
+      // The digest the declared retrieval takes, as the outcome named it: the only bytes this turn's page may be (X3).
+      const digest = /** @type {string | undefined} */ (payload ? Object.values(payload).find((v) => typeof v === 'string' && digests.includes(v)) : undefined);
+      if (!digest) return { state: reads ? 'none' : 'unavailable', ...(!reads && digests.length === 1 ? { digest: digests[0] } : {}) };
+      const offer = actions.offerable(actionId, roles) ? /** @type {const} */ ({ offer: true }) : {};
+      // The latest retrieval of exactly this digest about this turn (a later one supersedes an earlier one).
+      const retrieval = [...turns].reverse().find((t) => t.kind === 'action' && t.action?.actionId === actionId && t.action.about === delivered.turnId && Object.values(t.action.payload ?? {}).includes(digest));
+      if (!retrieval || retrieval.phase === 'cancelled' || retrieval.phase === 'superseded') return { state: 'offered', digest, ...offer };
+      const ref = { digest, retrievalTurn: /** @type {string} */ (retrieval.turnId) };
+      if (['ready', 'admitting', 'running'].includes(retrieval.phase)) return { state: 'retrieving', ...ref };
+      if (retrieval.phase !== 'completed' || typeof retrieval.runId !== 'string') return { state: 'unavailable', ...ref, ...offer };
+      const runId = /** @type {string} */ (retrieval.runId);
       const key = `${principalId.toLowerCase()}|${runId}`;
       const t = now();
       for (const [k, v] of pages) if (t - v.at >= policy.review.pageCacheSeconds * 1000) pages.delete(k);
       const hit = pages.get(key);
-      if (hit) return hit.answer;
-      if (!reads) return { state: 'not-published', ...named };
-      if (!token) return { state: 'unavailable', ...named };
-      const read = await reads.readPage({ runId, token });
-      if (read.kind === 'not-published') return { state: 'not-published', ...named };
-      if (read.kind !== 'bytes' || read.bytes.length > policy.review.pageMaxBytes) {
-        logger.info('workbench page read', { runId, disposition: read.kind === 'bytes' ? 'too-large' : read.kind });
-        return { state: 'unavailable', ...named };
+      if (hit && hit.answer.digest === digest) return hit.answer;
+      if (!reads || !token) return { state: 'unavailable', ...ref };
+      // The person's own approved run, read through the established run output read: viewing admits nothing (X2).
+      const read = await reads.readOutput({ runId, token });
+      if (read.kind !== 'output') {
+        logger.info('workbench page read', { runId, disposition: read.kind });
+        return { state: 'unavailable', ...ref, ...offer };
       }
-      if (!digests.includes(read.digest)) {
+      const record = /** @type {Record<string, unknown>} */ (read.output);
+      if (record.status === 'NOT_FOUND' && typeof record.contractId === 'string') {
+        logger.info('workbench page read', { runId, disposition: 'not-found' });
+        return { state: 'not-found', ...ref, ...offer };
+      }
+      const bytes = bytesOf(record);
+      if (!bytes || bytes.length > policy.review.pageMaxBytes) {
+        logger.warn('workbench page refused', { runId, disposition: bytes ? 'too-large' : 'contract' });
+        return { state: 'unavailable', ...ref, ...offer };
+      }
+      const read_ = `sha256:${crypto.createHash('sha256').update(bytes).digest('hex')}`;
+      // H4: bytes that are not what their answer declares are never used.
+      if (read_ !== record.contentDigest) {
+        logger.warn('workbench page refused', { runId, disposition: 'mislabeled' });
+        return { state: 'unavailable', ...ref, ...offer };
+      }
+      if (read_ !== digest) {
         logger.warn('workbench page refused: its digest is not the outcome\'s', { runId, disposition: 'unverified' });
-        return { state: 'unverified', expected: digests[0], read: read.digest };
+        return { state: 'unverified', expected: digest, read: read_, retrievalTurn: ref.retrievalTurn, ...offer };
       }
       /** @type {Extract<PageAnswer, {state: 'verified'}>} */
-      const answer = { state: 'verified', bytes: read.bytes, contentType: read.contentType, digest: read.digest, size: read.bytes.length };
+      const answer = { state: 'verified', bytes, digest, size: bytes.length, retrievalTurn: ref.retrievalTurn };
       // Kept in memory only, under its owner and run, for pageCacheSeconds; at most one page per possible follower.
       if (policy.review.pageCacheSeconds > 0) {
         if (pages.size >= policy.observe.maxFollowers) pages.delete(/** @type {string} */ (pages.keys().next().value));
