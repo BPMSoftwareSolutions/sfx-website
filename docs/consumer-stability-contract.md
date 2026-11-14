@@ -34,7 +34,7 @@ flowchart LR
 
 The consumer can author drafts and render editors. Domain compatibility judgments, executable meaning, simulation results and admission remain estate-owned. A local canonical layout, selection or undo operation is different from a verdict about whether the experience works.
 
-Generic local authoring includes deterministic construction of unadmitted candidates from typed declarations, with immutable revisions and artifact digests. Its mechanisms must be independent of business subject, capability identity, provider and language under the supported grammar. The [authoring component port assessment](capability-authoring-port-assessment.md) defines what can be adapted from the platform components and what remains estate/kernel behavior. Its proposed authoring conformance observations are not yet implemented; the existing observations below do not establish that coverage.
+Generic local authoring includes deterministic construction of unadmitted candidates from typed declarations, with immutable revisions and artifact digests. Its mechanisms must be independent of business subject, capability identity, provider and language under the supported grammar. The [authoring component port assessment](capability-authoring-port-assessment.md) defines what can be adapted from the platform components and what remains estate/kernel behavior. It was built on 2026-11-14 (capability drafts, `/admin/workbench/author`), and its six authoring observations are in the table below.
 
 This contract does not invent a Host API operation or redesign its boundary. Names such as `getExperience`, and the illustrative primitive names in the supplied text, are conceptual examples. Published operations and admitted schemas must be established before integration. Repository references to unavailable operations describe this checkout's evidence, not all live estate capabilities.
 
@@ -77,6 +77,7 @@ The first executable target contracts are:
 |---|---|---|
 | [`consumer-outcome-continuity`](../contracts/observed/consumer-outcome-continuity.schema.json) | C09, prerequisite for C04 | Exact structured values in accepted API outputs survive in retained turns and rendered Raw data for the same run |
 | [`consumer-program-authority`](../contracts/observed/consumer-program-authority.schema.json) | C05/C09 | Actual next-unit, demonstration-completion and question-answer claims require estate decision receipts |
+| `observed/authoring-grammar`, `-validation`, `-determinism`, `-evidence`, `-revisions`, `-independence` (2026-11-14) | C01, C08, C09, C10, C11, C12 for authoring | Contracted case documents through the real drafts path: whole documents or explicit unsupported results; verdicts against the reference evaluator; reproducible digests; estate evidence bound by the exact request text and candidate; immutable revisions; the consumer artifact, operations and identity mentions measured across unrelated declarations. Independence is red for audit F08's advisory read on the run path |
 
 Both are intentionally red on the audited consumer. They run under `npm test`; there is no skip, expected-failure wrapper, allowlist or parallel architecture test framework. The schema examples are valid target examples, not deliberately invalid fixtures. The driver uses the existing contract-derived API fixtures and real HTTP journey.
 

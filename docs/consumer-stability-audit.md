@@ -104,7 +104,7 @@ However, `compose-proposals.js:171`, `answersOf`, consumes `composition-change-p
 
 **Close when:** explicitly separate local draft/layout schema from admitted semantic composition, proposal and simulation contracts. Adopt published estate authority for the latter; preserve shared outcome rendering and explicit unavailable states.
 
-**Authoring follow-up (2026-11-14):** the [component port assessment](capability-authoring-port-assessment.md) inspects `sfx-platform/tools/capability-composition/components` against website revision `85f30b0`. Feature, contract and proof composition are adaptation candidates; SQL mechanics, estate reads and admission decisions are not consumer ports. It records reproduced partial-schema-validation and missing-clone-evidence defects, the existing website mechanisms to retain, and the shared observations needed before claiming a generic authoring foundation.
+**Authoring follow-up (2026-11-14):** the [component port assessment](capability-authoring-port-assessment.md) inspects `sfx-platform/tools/capability-composition/components` against website revision `85f30b0`. Feature, contract and proof composition are adaptation candidates; SQL mechanics, estate reads and admission decisions are not consumer ports. It records reproduced partial-schema-validation and missing-clone-evidence defects, the existing website mechanisms to retain, and the shared observations needed before claiming a generic authoring foundation. **Built 2026-11-14:** capability drafts at `/admin/workbench/author` on grammar v1, the six `observed/authoring-*` contracts and their case documents; local drafts are kept apart from admitted authority (no member for readiness, admission or equivalence), and estate evidence is the estate capability's own answer bound by the exact request text. See the assessment's As built section.
 
 ### F07 — Presentation decisions and constraints still live in downstream views
 
@@ -173,6 +173,7 @@ The initial change adds **two observed target contracts**, registered in the exi
 | Supported declaration change without consumer release | Audit evidence of build coupling only | Generic measured before/after artifact receipt and runtime declaration delivery |
 | Whole-experience compatibility | Existing primitive schema rejection only | Runtime negotiation and unsupported-feature observations |
 | Domain sterility and independent semantics | Source review | Three independent cross-domain declarations and estate evaluation through one runner |
+| Capability authoring (2026-11-14) | Six `observed/authoring-*` contracts over contracted cases: grammar, validation fidelity, determinism, evidence binding, revisions, consumer independence (four declarations, four subjects, three profiles) | Independence red for F08's advisory read on the run path; a live estate check is seen only on a real approved run |
 
 There are no new per-domain unit tests, source-string bans, capability-name allowlists, xfails or green baselines. Adding another outcome contract to the existing crawl requires no new expectation code. Adding a new experience should extend declarative fixtures and the same generic observation mechanism. A genuinely new boundary may need an observation adapter; its rules still belong to schemas.
 

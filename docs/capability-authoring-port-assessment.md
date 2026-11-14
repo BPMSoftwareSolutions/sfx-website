@@ -1,6 +1,6 @@
 # Capability authoring: component port assessment
 
-**Decision date:** 2026-11-14. **Status:** source assessment and target port boundary; no implementation or live estate qualification is claimed here.
+**Decision date:** 2026-11-14. **Status:** source assessment and port boundary, **built 2026-11-14** on branch `authoring-port` (see [As built](#as-built-2026-11-14) at the end). No live estate qualification is claimed: the estate's checks run in the crawls against the fake API, and in production only when a person approves one.
 
 Source: `C:\lab\repos\sfx-platform\tools\capability-composition\components`, at platform revision `1b56b2a92592085f5d3e81bfa19891bb918081f0`. Website baseline: `85f30b06b6b91e023ff1f640e7371f4637025566`. Component paths and line numbers below refer to that source revision. The platform's governing `docs/sla/authoring-sla.md`, especially its authoring invariants, supplies the ownership and deterministic-construction requirements; the component README is implementation evidence, not governing authority.
 
@@ -121,3 +121,36 @@ Start with ordinary positive and adversarial data: unrelated business subjects, 
 5. **Qualify once across unrelated declarations.** Require full validation, deterministic artifacts, retained revisions, complete candidate-bound evidence and measured consumer/API independence. Historical parity fixtures remain supporting evidence; live authority and actual fulfillment require their own receipts.
 
 This assessment establishes the port boundary. It does not establish a completed, enforced authoring invariant. Completion requires the shared contracts and observations above to govern a working path, with the identified defects refused and supported capability variation introduced through data.
+
+## As built (2026-11-14)
+
+The implementation sequence above, built on branch `authoring-port` from `main` at `8cdb68e`. Capability drafts live in the workbench at `/admin/workbench/author` (role `workbench`, a SideFX identity), beside the Capability Composer.
+
+| Step | Built | Where |
+|---|---|---|
+| 1. Contracts first | Grammar `sidefx-capability-authoring` v1: the authoring document (feature, contracts, mechanic, proof, a profile reference), the candidate, 26 diagnostic codes, checks and evidence, and the two digest domains (`canonical-json.v1`, `utf8-text.v1`). Stored drafts and immutable revisions; twelve posts; the drafts' query, copy and view data; the supported declared-schema vocabulary | `contracts/workbench/authoring-defs`, `authoring-document`, `authoring-draft`, `authoring-revision`, `authoring/vocabulary`, `author-view`, `input/author-*`; `query/workbench-author`; `content/workbench-author`; `policy/workbench` v7 `authoring`; `page-context` v15 |
+| 2. Shared observations | The six observations of the table above, each an observed contract; one generic driver; contracted case documents | `contracts/observed/authoring-{grammar,validation,determinism,evidence,revisions,independence}`; `contracts/workbench/authoring-case`; `test/fixtures/authoring-cases/`; `test/helpers/workbench-author.js`, `authoring-measure.js` |
+| 3. The pure slice | Feature, contracts and proof adapted (`featureText`, `discriminatorOf`, complete input validation), deterministic construction, request projection, evidence binding; the declared-schema evaluator; the drafts' store, service, routes and views on the website's own revision storage and the shared outcome card | `src/lib/authoring.js`, `src/lib/json-schema.js`; `src/server/workbench/authoring-store.js`, `authoring.js`, `authoring-admin.js`; `src/views/workbench/author.js`, `src/views/pages/workbench-author*.js`; `public/css/workbench-author.css` |
+| 4. Verification through existing operations | A check is an OV3 turn proposed in the person's own conversation, carrying the concern's exact request text; only their approval there admits it (W1, W2). Its evidence is the estate capability's own result, read once through `readRunOutput` with their bearer and kept with the check, and bound only when the estate's record shows its call received exactly that request text | `authoring.js` `ask`, `checksOf`; `src/lib/authoring.js` `requestOf`, `bindingOf`, `evidenceState` |
+| 5. Qualification across unrelated declarations | Four stored declarations and a copy under a new identity, four business subjects, three profiles, through one consumer path; the consumer artifact measured before and after | `observed/authoring-independence` |
+
+**Why the evidence binds by request text.** A GET-only read of the estate on 2026-11-14 (the installed CLI's session; nothing admitted) found the five composition capabilities declared (`analysis-capability-composition-feature`, `-contracts`, `-proof`, `-draft`, `-clone`). Each declares a request contract of one shape, `{input: string, estate_model_pk?: integer}`, and a result contract `{contractId, capabilityId, status, rowCount, rows}`. The request is the text the estate reads. So the website makes each concern's request text deterministically (`canonical-json.v1` of the capability id and that concern's part) and binds the estate's answer to the candidate only when the run's own record shows its call received exactly that text. The consumer pins no capability identity: OV3 chooses the capability, and the evidence names the capability that answered, as data.
+
+**The defects, as built.**
+
+| | Treatment |
+|---|---|
+| P01 | A declared schema is held to the supported vocabulary's contract (its generated validator). A supported schema is evaluated completely, at runtime, by `src/lib/json-schema.js`, in a vm context with the policy's time bound (`authoring.evaluationMs`). A pattern cannot hang the server, and past the bound the cases are `unavailable`. A case is `valid` or `invalid` only against a supported schema that compiles; otherwise it is `unvalidated`, and the diagnostics name each unsupported keyword. `observed/authoring-validation` holds the evaluator to Ajv on every case, including the wrong top-level and nested types. |
+| P02 | No equivalence claim can be made: the view contract has no member for one, and a copy carries no check. A clone-shaped answer with empty fidelity documents is drawn as the estate's answer about this candidate, verbatim, and nothing more. |
+| P03 | A receipt cannot be supplied. The grammar is closed, so an imported document carrying an owner, a disposition or a status is refused with its pointer. Evidence comes only from the person's own approved run, read through the established operation, with the exact request text. An answer about another input is `unbound`, and one about an earlier revision is `stale`. |
+| P04 | Digest domains are named per artifact. A source artifact is digested over its exact bytes and never normalized. The candidate's digest covers the document only (not the title, ids, times, origin or checks), so a rename keeps it. |
+| P05 | The source's parity suite is not used. The observations above are this port's qualification. |
+
+**Results.** The authoring crawl records 7 grammar, 9 validation, 4 determinism, 9 evidence and 14 revision observations, plus 1 independence observation. Every one holds except **`observed/authoring-independence`, which is red for one reason.** The run path a check uses, the conversation's refresh under the crawls' test policy, reads `GET /sfx/v1/runs/{runId}/advisory` (`readRunAdvisory`). That read is the incident build's consumer-invented operation, recorded as finding F08 in the [consumer audit](consumer-stability-audit.md), and it is outside the established surface. The measurement is not narrowed to hide it: it clears when F08's migration does. Everything else in that observation holds: the consumer artifact's digest is unchanged across the cases, no case identity, profile, contract or subject appears in it, and the drive uses no other operation outside the established set.
+
+**Limits that remain, stated rather than worked around.**
+
+- A check carries its request inside OV3's objective, so the request must fit `limits.objectiveMaxChars` with the template. A larger request is refused (`check-too-large`), never cut.
+- Whether OV3 sends the request text unchanged is only seen on a real run. When it does not, the evidence is `unbound` and is never attributed to the candidate.
+- Readiness and admission stay the estate's. A profile's required obligations are not known to the consumer, and nothing here claims them.
+- No guard was added or extended. The drafts' posts go through the same workbench post pipeline (same-origin, content type, body limit, a token bound to the viewer, the intent's input contract) as every other workbench post. Naming them in G3, G7, G11 and G12 would extend guards, which `docs/testing.md` rule 5 reserves for the owner's approval.
