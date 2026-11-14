@@ -306,13 +306,53 @@
       "required": [
         "sections",
         "sectionsLabel",
+        "lede",
+        "read",
+        "checkNow",
+        "checkNowTitle",
+        "following",
+        "followingTitle",
+        "cohorts",
+        "tiles",
         "active",
+        "activeAside",
         "closed",
+        "closedAside",
+        "rehearsals",
+        "rehearsalsAside",
         "noActive",
         "noClosed",
+        "noRehearsals",
+        "notKept",
+        "began",
+        "closedOn",
+        "established",
+        "owner",
+        "ownerNone",
+        "ownerFault",
+        "states",
+        "noView",
         "incident",
-        "following",
+        "untitled",
+        "record",
+        "service",
+        "serviceLevels",
+        "frameNote",
+        "kept",
+        "lastRead",
+        "truncated",
+        "standing",
+        "openSignal",
+        "parts",
+        "ledes",
+        "empty",
+        "columns",
+        "acts",
+        "undeclared",
+        "data",
         "pill",
+        "pillRead",
+        "pillTitle",
         "palette",
         "about"
       ],
@@ -339,25 +379,605 @@
         "sectionsLabel": {
           "$ref": "#/$defs/text"
         },
-        "active": {
+        "lede": {
           "$ref": "#/$defs/text"
         },
-        "closed": {
+        "read": {
           "$ref": "#/$defs/text"
         },
-        "noActive": {
+        "checkNow": {
           "$ref": "#/$defs/text"
         },
-        "noClosed": {
-          "$ref": "#/$defs/text"
-        },
-        "incident": {
+        "checkNowTitle": {
           "$ref": "#/$defs/text"
         },
         "following": {
           "$ref": "#/$defs/text"
         },
+        "followingTitle": {
+          "$ref": "#/$defs/text"
+        },
+        "cohorts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "service",
+            "rehearsal"
+          ],
+          "properties": {
+            "service": {
+              "$ref": "#/$defs/text"
+            },
+            "rehearsal": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        "tiles": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "active",
+            "closed",
+            "rehearsals"
+          ],
+          "properties": {
+            "active": {
+              "$ref": "#/$defs/text"
+            },
+            "closed": {
+              "$ref": "#/$defs/text"
+            },
+            "rehearsals": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        "active": {
+          "$ref": "#/$defs/text"
+        },
+        "activeAside": {
+          "$ref": "#/$defs/text"
+        },
+        "closed": {
+          "$ref": "#/$defs/text"
+        },
+        "closedAside": {
+          "$ref": "#/$defs/text"
+        },
+        "rehearsals": {
+          "$ref": "#/$defs/text"
+        },
+        "rehearsalsAside": {
+          "$ref": "#/$defs/text"
+        },
+        "noActive": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "title",
+            "text"
+          ],
+          "properties": {
+            "title": {
+              "$ref": "#/$defs/text"
+            },
+            "text": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        "noClosed": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "title",
+            "text"
+          ],
+          "properties": {
+            "title": {
+              "$ref": "#/$defs/text"
+            },
+            "text": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        "noRehearsals": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "title",
+            "text"
+          ],
+          "properties": {
+            "title": {
+              "$ref": "#/$defs/text"
+            },
+            "text": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        "notKept": {
+          "$ref": "#/$defs/text"
+        },
+        "began": {
+          "$ref": "#/$defs/text"
+        },
+        "closedOn": {
+          "$ref": "#/$defs/text"
+        },
+        "established": {
+          "$ref": "#/$defs/text"
+        },
+        "owner": {
+          "$ref": "#/$defs/text"
+        },
+        "ownerNone": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "title",
+            "text"
+          ],
+          "properties": {
+            "title": {
+              "$ref": "#/$defs/text"
+            },
+            "text": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        "ownerFault": {
+          "$ref": "#/$defs/text"
+        },
+        "states": {
+          "$ref": "#/$defs/text"
+        },
+        "noView": {
+          "$ref": "#/$defs/text"
+        },
+        "incident": {
+          "$ref": "#/$defs/text"
+        },
+        "untitled": {
+          "$ref": "#/$defs/text"
+        },
+        "record": {
+          "$ref": "#/$defs/text"
+        },
+        "service": {
+          "$ref": "#/$defs/text"
+        },
+        "serviceLevels": {
+          "$ref": "#/$defs/text"
+        },
+        "frameNote": {
+          "$ref": "#/$defs/text"
+        },
+        "kept": {
+          "$ref": "#/$defs/text"
+        },
+        "lastRead": {
+          "$ref": "#/$defs/text"
+        },
+        "truncated": {
+          "$ref": "#/$defs/text"
+        },
+        "standing": {
+          "$ref": "#/$defs/text"
+        },
+        "openSignal": {
+          "$ref": "#/$defs/text"
+        },
+        "parts": {
+          "type": "object",
+          "required": [
+            "condition",
+            "signal",
+            "impact",
+            "protocol",
+            "plan",
+            "act",
+            "communication",
+            "restoration",
+            "learning"
+          ],
+          "propertyNames": {
+            "$ref": "https://www.sidefx.io/contracts/external/sfx-api/incident/v1.json#/$defs/part"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/text"
+          },
+          "$comment": "One heading per part of the circuit a record can be (external/sfx-api/incident part): exactly one entry per value."
+        },
+        "ledes": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "overview",
+            "impact",
+            "response",
+            "communications",
+            "recovery",
+            "learning",
+            "data"
+          ],
+          "properties": {
+            "overview": {
+              "$ref": "#/$defs/text"
+            },
+            "impact": {
+              "$ref": "#/$defs/text"
+            },
+            "response": {
+              "$ref": "#/$defs/text"
+            },
+            "communications": {
+              "$ref": "#/$defs/text"
+            },
+            "recovery": {
+              "$ref": "#/$defs/text"
+            },
+            "learning": {
+              "$ref": "#/$defs/text"
+            },
+            "data": {
+              "$ref": "#/$defs/text"
+            }
+          },
+          "propertyNames": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/incidentSection"
+          }
+        },
+        "empty": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "overview",
+            "impact",
+            "response",
+            "communications",
+            "recovery",
+            "restoration",
+            "learning"
+          ],
+          "properties": {
+            "overview": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "title",
+                "text"
+              ],
+              "properties": {
+                "title": {
+                  "$ref": "#/$defs/text"
+                },
+                "text": {
+                  "$ref": "#/$defs/text"
+                }
+              }
+            },
+            "impact": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "title",
+                "text"
+              ],
+              "properties": {
+                "title": {
+                  "$ref": "#/$defs/text"
+                },
+                "text": {
+                  "$ref": "#/$defs/text"
+                }
+              }
+            },
+            "response": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "title",
+                "text"
+              ],
+              "properties": {
+                "title": {
+                  "$ref": "#/$defs/text"
+                },
+                "text": {
+                  "$ref": "#/$defs/text"
+                }
+              }
+            },
+            "communications": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "title",
+                "text"
+              ],
+              "properties": {
+                "title": {
+                  "$ref": "#/$defs/text"
+                },
+                "text": {
+                  "$ref": "#/$defs/text"
+                }
+              }
+            },
+            "recovery": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "title",
+                "text"
+              ],
+              "properties": {
+                "title": {
+                  "$ref": "#/$defs/text"
+                },
+                "text": {
+                  "$ref": "#/$defs/text"
+                }
+              }
+            },
+            "restoration": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "title",
+                "text"
+              ],
+              "properties": {
+                "title": {
+                  "$ref": "#/$defs/text"
+                },
+                "text": {
+                  "$ref": "#/$defs/text"
+                }
+              }
+            },
+            "learning": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "title",
+                "text"
+              ],
+              "properties": {
+                "title": {
+                  "$ref": "#/$defs/text"
+                },
+                "text": {
+                  "$ref": "#/$defs/text"
+                }
+              }
+            }
+          }
+        },
+        "columns": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "recovery",
+            "restoration"
+          ],
+          "properties": {
+            "recovery": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "title",
+                "text"
+              ],
+              "properties": {
+                "title": {
+                  "$ref": "#/$defs/text"
+                },
+                "text": {
+                  "$ref": "#/$defs/text"
+                }
+              }
+            },
+            "restoration": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "title",
+                "text"
+              ],
+              "properties": {
+                "title": {
+                  "$ref": "#/$defs/text"
+                },
+                "text": {
+                  "$ref": "#/$defs/text"
+                }
+              }
+            }
+          }
+        },
+        "acts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "head",
+            "none",
+            "delegated",
+            "approval",
+            "delegatedKind",
+            "propose",
+            "proposeHint",
+            "notDeclared",
+            "notCurrent"
+          ],
+          "properties": {
+            "head": {
+              "$ref": "#/$defs/text"
+            },
+            "none": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "title",
+                "text"
+              ],
+              "properties": {
+                "title": {
+                  "$ref": "#/$defs/text"
+                },
+                "text": {
+                  "$ref": "#/$defs/text"
+                }
+              }
+            },
+            "delegated": {
+              "$ref": "#/$defs/text"
+            },
+            "approval": {
+              "$ref": "#/$defs/text"
+            },
+            "delegatedKind": {
+              "$ref": "#/$defs/text"
+            },
+            "propose": {
+              "$ref": "#/$defs/text"
+            },
+            "proposeHint": {
+              "$ref": "#/$defs/text"
+            },
+            "notDeclared": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "title",
+                "text"
+              ],
+              "properties": {
+                "title": {
+                  "$ref": "#/$defs/text"
+                },
+                "text": {
+                  "$ref": "#/$defs/text"
+                }
+              }
+            },
+            "notCurrent": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        "undeclared": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "communications",
+            "recovery",
+            "learning",
+            "handover"
+          ],
+          "properties": {
+            "communications": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "title",
+                "text"
+              ],
+              "properties": {
+                "title": {
+                  "$ref": "#/$defs/text"
+                },
+                "text": {
+                  "$ref": "#/$defs/text"
+                }
+              }
+            },
+            "recovery": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "title",
+                "text"
+              ],
+              "properties": {
+                "title": {
+                  "$ref": "#/$defs/text"
+                },
+                "text": {
+                  "$ref": "#/$defs/text"
+                }
+              }
+            },
+            "learning": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "title",
+                "text"
+              ],
+              "properties": {
+                "title": {
+                  "$ref": "#/$defs/text"
+                },
+                "text": {
+                  "$ref": "#/$defs/text"
+                }
+              }
+            },
+            "handover": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "title",
+                "text"
+              ],
+              "properties": {
+                "title": {
+                  "$ref": "#/$defs/text"
+                },
+                "text": {
+                  "$ref": "#/$defs/text"
+                }
+              }
+            }
+          }
+        },
+        "data": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "caption",
+            "captionKept",
+            "captionLast",
+            "digest"
+          ],
+          "properties": {
+            "caption": {
+              "$ref": "#/$defs/text"
+            },
+            "captionKept": {
+              "$ref": "#/$defs/text"
+            },
+            "captionLast": {
+              "$ref": "#/$defs/text"
+            },
+            "digest": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
         "pill": {
+          "$ref": "#/$defs/text"
+        },
+        "pillRead": {
+          "$ref": "#/$defs/text"
+        },
+        "pillTitle": {
           "$ref": "#/$defs/text"
         },
         "palette": {
@@ -388,7 +1008,7 @@
           "$ref": "#/$defs/text"
         }
       },
-      "$comment": "Owned by the incident track: its words change here only."
+      "$comment": "Owned by the incident track: its words change here only. Frame words only: every word about a service, a record or a state is data, drawn through the record's view (RI12, X1)."
     },
     "runs": {
       "type": "object",

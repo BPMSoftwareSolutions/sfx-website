@@ -4,24 +4,30 @@
 "use strict";
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
 export const validate = validate627;
-const schema732 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/incident-capture/v1.json","title":"Kept incident","description":"One read of a closed incident (GET /sfx/v1/incidents/{incidentId}, external/sfx-api/incident), as the content store keeps it (collection `incidents`, key `<incident id>.<sequence>`; docs/incident-operations-plan.md 7.3, RD7): the three facts of 3.4 as read, each record as answered (an object that names its contract, bounded, never validated against that contract here), whose read it was, when, and the SHA-256 of the answer's bytes. Validated before every write and after every read (src/store/content/documents.js).","$comment":"RI2: what is kept is always someone's read of the estate's record (capturedBy, readAt and digest required); the workbench keeps no incident of its own. RI7: every read of a closed incident is written create-only and never updated (a second write of a key fails and changes nothing); the page renders the latest. X10: a record is kept as answered and never validated against its record contract, so a new version of a record never makes a kept incident unreadable; this contract changes only additively, or with a declared migration on read. RI16: bounded by policy/workbench operations (recordsKept, recordMaxBytes).","type":"object","additionalProperties":false,"required":["id","incidentId","sequence","service","cohort","observed","closed","restorationVerified","readAt","digest","capturedBy","record","records"],"properties":{"id":{"$ref":"https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/captureId"},"incidentId":{"$ref":"https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/incidentId"},"sequence":{"type":"integer","minimum":0,"maximum":999999999,"$comment":"The capture's place among this incident's kept reads: 0 first."},"service":{"$ref":"https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/serviceKey"},"cohort":{"$ref":"https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/cohort"},"observed":{"type":"boolean","$comment":"RI5, as read."},"since":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"},"closed":{"const":true,"$comment":"RD7: only a read whose own member says the incident closed is kept."},"restorationVerified":{"type":"boolean","$comment":"RI6, as read: a closed incident may be unresolved (CLOSED_UNRESOLVED, restoration not verified)."},"readAt":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"},"digest":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/digest","$comment":"The SHA-256 of the answer's bytes exactly as received."},"capturedBy":{"$ref":"https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/capturedBy"},"revision":{"type":"integer","minimum":0},"record":{"$ref":"https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/record","$comment":"The incident's own record, as answered."},"records":{"type":"array","maxItems":200,"items":{"$ref":"https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/keptRecord"},"$comment":"Its records, as answered (0..n)."},"truncated":{"const":true,"$comment":"A bound of policy/workbench operations was reached (X4): what was cut is said."}},"if":{"type":"object","required":["observed"],"properties":{"observed":{"const":false}}},"then":{"required":["since"]},"examples":[{"id":"5b2d8e40-71c3-4a96-b0f7-3c9e1a6d2f58.0","incidentId":"5b2d8e40-71c3-4a96-b0f7-3c9e1a6d2f58","sequence":0,"service":"executive-financial-review","cohort":"service","observed":true,"closed":true,"restorationVerified":true,"readAt":"2026-12-03T19:24:12.900Z","digest":"sha256:83d6e892b014b5a180cd2d4cfb6b327e49b0be86c787676bb7dc1e245743370b","capturedBy":{"principalId":"565de6d4-ebcd-408b-9359-04d21dc62183","name":"Sidney Jones"},"revision":9,"record":{"contractId":"incident.v1","incidentId":"5b2d8e40-71c3-4a96-b0f7-3c9e1a6d2f58","cohort":"SERVICE","begunBy":"CONDITION","title":"Executive reviews can’t render: the page renderer on GKE is unavailable","service":"executive-financial-review","state":"CLOSED_RESTORED","establishedAt":"2026-12-03T19:16:20.155Z","closedAt":"2026-12-03T19:24:10.336Z","condition":{"state":"WITHIN_OBJECTIVE","at":"2026-12-03T19:22:31.845Z","observed":true},"recovery":{"state":"VERIFIED","at":"2026-12-03T19:22:31.845Z","verified":true},"stateHistory":[{"state":"ESTABLISHED","at":"2026-12-03T19:16:20.155Z"},{"state":"RESPONDING","at":"2026-12-03T19:16:41.022Z"},{"state":"RESTORATION_PENDING","at":"2026-12-03T19:19:53.010Z"},{"state":"CLOSED_RESTORED","at":"2026-12-03T19:24:10.336Z"}],"conditions":["4c8e1f3a-6b2d-4d97-a0e5-9f7c3b1d5e28"],"signals":["2a7d9e51-6c04-4f3b-9d82-b1e5a07c3f16","9f6c2a14-3d7e-4b81-a5c0-8e2f1d6b4a79"],"obligations":[{"run":"c4e1b7a2-58d3-4f09-9a6e-2b71d0f3e845","state":"LATE","deadline":"2026-12-03T19:16:05.214Z","deliveredAt":"2026-12-03T19:19:52.417Z","lateBySeconds":227,"owner":"8c2f5e17-4b90-4d3a-a6e1-0f7d9b2c5e48"}],"impactId":"6d1a9c3e-8f5b-4a2d-b7e0-3c4f9a1e8d62","severity":{"code":"S3","criteria":[{"criterion":"One obligation threatened","basis":"1 request of the executive financial review in its render step"},{"criterion":"Retained work is safe","basis":"The analysis is kept by digest; nothing has to be generated again"},{"criterion":"A delegated recovery exists","basis":"Protocol renderer-unavailable-during-render r1 permits a restart; the route’s own recovery repeats the render from the kept review"}]},"owner":{"name":"Sidney Jones","principal":"565de6d4-ebcd-408b-9359-04d21dc62183","delegation":"executive-financial-review · accountable owner"},"responsibilities":[{"role":"COMMAND","holder":"Sidney Jones","delegation":"incident-command · executive-financial-review"},{"role":"OPERATIONS","holder":"Sidney Jones","delegation":"renderer-operations · sfx-development"},{"role":"COMMUNICATIONS","holder":"Sidney Jones","delegation":"pilot-communications"}],"steps":[{"step":"SIGNAL_CORRELATED","state":"DONE","at":"2026-12-03T19:16:12.930Z"},{"step":"IMPACT_ESTABLISHED","state":"DONE","at":"2026-12-03T19:16:18.402Z"},{"step":"RESPONSE_IN_PROGRESS","state":"DONE","at":"2026-12-03T19:19:12.604Z"},{"step":"RESTORATION_PENDING_VERIFICATION","state":"DONE","at":"2026-12-03T19:22:31.845Z"}],"protocol":{"id":"renderer-unavailable-during-render","revision":1},"responsePlanId":"0f3c7a8e-2d6b-4e15-9a4c-7b8e1d0f5c93","restorationId":"e5c2a8d1-3f9b-4e70-a4c6-b1d8e3f7a092","learningId":"c1e7f3a9-5b2d-4c86-9e0a-d4b8f2c6e173","timeline":[{"at":"2026-12-03T19:15:40.000Z","actor":"Cloud Monitoring","kind":"SIGNAL","line":"Cloud Monitoring alert opened: Renderer workload unavailable (alerting-policy condition: available replicas below 1 for 30 s); 3 notifications, one alert","evidence":[{"kind":"signal","label":"Alert","value":"0.nf2k7c4r1x9d"}]},{"at":"2026-12-03T19:15:52.611Z","actor":"The estate","kind":"SIGNAL","line":"A run’s render step is not established; its deadline is near","evidence":[{"kind":"run","label":"Another person’s run","value":"c4e1b7a2-58d3-4f09-9a6e-2b71d0f3e845","owner":"8c2f5e17-4b90-4d3a-a6e1-0f7d9b2c5e48"}]},{"at":"2026-12-03T19:16:12.930Z","actor":"observe-service-condition","kind":"CONDITION","line":"The two signals correlated: the service is degraded","evidence":[{"kind":"record","label":"Condition","value":"sha256:3ddcd0d807f5c6bfa9567b74da94f4ccea4ba0225b4baf7ace965c46560cbac5"}]},{"at":"2026-12-03T19:16:18.402Z","actor":"resolve-incident-impact","kind":"IMPACT","line":"One obligation threatened, one consumer, severity 3","evidence":[{"kind":"record","label":"Impact","value":"sha256:669d6d1217b5807f342b6319f1086f42cbaecc3d6852aa05e00a0eaf7027a919"}]},{"at":"2026-12-03T19:16:20.155Z","actor":"establish-incident","kind":"ESTABLISHED","line":"Incident established; accountable owner: Sidney Jones","evidence":[{"kind":"record","label":"Incident","value":"sha256:4de49de22f6f3804b2f80413d2f592487e14d630210ee63a8dc2fefc9fd8fbff"}]},{"at":"2026-12-03T19:16:24.870Z","actor":"coordinate-incident-response","kind":"COMMUNICATION","line":"Responders told: incident established","evidence":[{"kind":"record","label":"Communication","value":"sha256:0d4e7a91c3b5f28e6a1d9c0b4f7e2a5d8c1b3e6f9a0d2c5b8e1f4a7d0c3b6e95"}]},{"at":"2026-12-03T19:16:31.507Z","actor":"resolve-incident-response","kind":"RESPONSE_RESOLVED","line":"Protocol renderer-unavailable-during-render r1 applies; the plan was reviewed conformant","evidence":[{"kind":"digest","label":"Flight plan","value":"sha256:8f8ee0ea30dd934c6c0b6d039e55328e70a23bad75dc309a7a2eda2ed90e9d0e"}]},{"at":"2026-12-03T19:16:44.316Z","actor":"coordinate-incident-response","kind":"ADVISORY","line":"The affected person told: delayed, retained, working","evidence":[{"kind":"record","label":"Advisory","value":"sha256:562dc5570de0a4f45ec97196fe901e50698db76824983de9dc2c8efbe5d8a6de"}]},{"at":"2026-12-03T19:16:58.740Z","actor":"coordinate-incident-response","kind":"ACT","line":"Restart the renderer’s workload (delegated: renderer-recovery r2)","evidence":[{"kind":"flight","label":"Flight","value":"a1f4c9e2-7b3d-4e58-9c06-d2e8b4f1a735"}]},{"at":"2026-12-03T19:17:02.118Z","actor":"coordinate-incident-response","kind":"ACT_EFFECT","line":"Restart submitted; its effect is not established","evidence":[{"kind":"source","label":"Kubernetes","value":"Deployment sfx-renderer · 0/1 replicas ready"}]},{"at":"2026-12-03T19:18:05.611Z","actor":"resolve-incident-response","kind":"APPROVAL_WAITING","line":"Switching to the in-kernel renderer waits for the accountable owner’s approval","evidence":[{"kind":"digest","label":"Plan","value":"sha256:4fb38f54adeb4128f6dc8eb716c1e6b77cf7298550c0b2eb107b7b3648f637ab"}]},{"at":"2026-12-03T19:19:12.604Z","actor":"Kubernetes","kind":"ACT_EFFECT","line":"The restart’s effect is established: 1 of 1 replicas ready. Recovery stays unverified","evidence":[{"kind":"source","label":"Kubernetes","value":"Deployment sfx-renderer · 1/1 replicas ready"}]},{"at":"2026-12-03T19:19:40.288Z","actor":"The person’s request","kind":"ROUTE_RECOVERY","line":"The person’s request repeated its render from the kept review: the route’s own declared recovery, not an act of the response","evidence":[{"kind":"run","label":"Another person’s run","value":"c4e1b7a2-58d3-4f09-9a6e-2b71d0f3e845","owner":"8c2f5e17-4b90-4d3a-a6e1-0f7d9b2c5e48"},{"kind":"digest","label":"Kept review","value":"sha256:57dafa549e1a31709f24b1e1e6eec08e8c770a2a633478059938ffa478fef6d4"}]},{"at":"2026-12-03T19:19:52.417Z","actor":"The route","kind":"DELIVERED","line":"The page was delivered, 3m 47s after its deadline. The obligation stays late","evidence":[{"kind":"digest","label":"Page","value":"sha256:515a2f8d309ff6fbedeca5a12835a0375328a0ae4f1ef3dae9abda5d56c3b1a9"}]},{"at":"2026-12-03T19:19:52.690Z","actor":"coordinate-incident-response","kind":"ADVISORY","line":"The affected person told: delivered after its deadline","evidence":[{"kind":"record","label":"Advisory","value":"sha256:8b119aa28b4903a38cecbc9f06b1f167cab47b0203ce2cff0dc907c80f9a9ed6"}]},{"at":"2026-12-03T19:22:31.845Z","actor":"verify-service-restoration","kind":"RESTORATION","line":"A new review rendered through the route met the restoration condition: verified","evidence":[{"kind":"record","label":"Restoration","value":"sha256:ec113bf8edc09673b993d63ea63e7ce3c9adacf5befc5f70527f89cdd1a33c23"}]},{"at":"2026-12-03T19:24:10.336Z","actor":"establish-incident","kind":"CLOSED","line":"Closed as restored; the obligation stays late","evidence":[{"kind":"record","label":"Incident","value":"sha256:83d6e892b014b5a180cd2d4cfb6b327e49b0be86c787676bb7dc1e245743370b"}]}],"establishedBy":{"capability":"establish-incident","run":"d7c3a1e9-4f2b-4b60-8e5d-a9f1c3b7e048"},"digest":"sha256:83d6e892b014b5a180cd2d4cfb6b327e49b0be86c787676bb7dc1e245743370b","times":{"detectionToRecognition":40,"response":39,"restoration":372},"active":false},"records":[{"digest":"sha256:3ddcd0d807f5c6bfa9567b74da94f4ccea4ba0225b4baf7ace965c46560cbac5","record":{"contractId":"service-condition.v1","conditionId":"4c8e1f3a-6b2d-4d97-a0e5-9f7c3b1d5e28","cohort":"SERVICE","service":"executive-financial-review","state":"DEGRADED","observedAt":"2026-12-03T19:16:12.930Z","since":"2026-12-03T19:15:40.000Z","signals":[{"signalId":"2a7d9e51-6c04-4f3b-9d82-b1e5a07c3f16","source":"cloud-monitoring","sourceIdentity":"0.nf2k7c4r1x9d","kind":"PHYSICAL"},{"signalId":"9f6c2a14-3d7e-4b81-a5c0-8e2f1d6b4a79","source":"sidefx-estate","sourceIdentity":"run:c4e1b7a2-58d3-4f09-9a6e-2b71d0f3e845#render-markdown-html-page","kind":"SERVICE"}],"classifiedBy":{"capability":"observe-service-condition","run":"8b4e2a7f-1d6c-4e93-b0a5-f3c8d1e6b294"},"digest":"sha256:3ddcd0d807f5c6bfa9567b74da94f4ccea4ba0225b4baf7ace965c46560cbac5","observed":true}},{"digest":"sha256:669d6d1217b5807f342b6319f1086f42cbaecc3d6852aa05e00a0eaf7027a919","record":{"contractId":"incident-impact.v1","impactId":"6d1a9c3e-8f5b-4a2d-b7e0-3c4f9a1e8d62","cohort":"SERVICE","conditionId":"4c8e1f3a-6b2d-4d97-a0e5-9f7c3b1d5e28","assessedAt":"2026-12-03T19:16:18.402Z","assessedBy":{"capability":"resolve-incident-impact","run":"1f8d3b6a-9e2c-4d75-a0b4-c6e1f9d3a527"},"graph":{"nodes":[{"id":"svc","label":"Executive financial review","kind":"SERVICE","state":"AFFECTED"},{"id":"cap-prepare","label":"prepare-executive-review","kind":"CAPABILITY","state":"NOT_AFFECTED"},{"id":"cap-render","label":"render-markdown-html-page","kind":"CAPABILITY","state":"AFFECTED"},{"id":"prov","label":"jvm-page-renderer","kind":"PROVIDER","state":"AFFECTED"},{"id":"wl","label":"sfx-renderer · sfx-development","kind":"WORKLOAD","state":"UNAVAILABLE"}],"edges":[{"from":"svc","to":"cap-prepare"},{"from":"svc","to":"cap-render"},{"from":"cap-render","to":"prov"},{"from":"prov","to":"wl"}]},"obligations":[{"obligationId":"c4e1b7a2-58d3-4f09-9a6e-2b71d0f3e845","run":"c4e1b7a2-58d3-4f09-9a6e-2b71d0f3e845","service":"executive-financial-review","deadline":"2026-12-03T19:16:05.214Z","state":"THREATENED","at":"2026-12-03T19:15:52.611Z","owner":"8c2f5e17-4b90-4d3a-a6e1-0f7d9b2c5e48"}],"consumers":[{"id":"sfx-website","label":"The workbench","requests":1}],"severity":{"code":"S3","criteria":[{"criterion":"One obligation threatened","basis":"1 request of the executive financial review in its render step"},{"criterion":"Retained work is safe","basis":"The analysis is kept by digest; nothing has to be generated again"},{"criterion":"A delegated recovery exists","basis":"Protocol renderer-unavailable-during-render r1 permits a restart; the route’s own recovery repeats the render from the kept review"}]},"digest":"sha256:669d6d1217b5807f342b6319f1086f42cbaecc3d6852aa05e00a0eaf7027a919"}},{"record":{"contractId":"incident-response-plan.v1","planId":"0f3c7a8e-2d6b-4e15-9a4c-7b8e1d0f5c93","incidentId":"5b2d8e40-71c3-4a96-b0f7-3c9e1a6d2f58","cohort":"SERVICE","protocol":{"id":"renderer-unavailable-during-render","revision":1,"digest":"sha256:4c70bef30514ace2840442330dc2630448f4ed2511f52f3fe245a64ed1597343"},"resolvedAt":"2026-12-03T19:16:31.507Z","resolvedBy":{"capability":"resolve-incident-response","run":"5a9e1c3d-8b7f-4f24-a6d0-e2b4c9f1d783"},"flightPlan":{"digest":"sha256:8f8ee0ea30dd934c6c0b6d039e55328e70a23bad75dc309a7a2eda2ed90e9d0e","review":"CONFORMANT"},"acts":[{"actId":"act-restart-5b2d8e40","act":"Restart the renderer’s workload","capability":"coordinate-incident-response","kind":"NEW_EFFECT","authority":"DELEGATED","delegation":"renderer-recovery r2","state":"EXECUTED"},{"actId":"act-switch-5b2d8e40","act":"Switch the page capability to the in-kernel renderer","capability":"approve-flight-plan","kind":"NEW_EFFECT","authority":"APPROVAL","approver":"Sidney Jones","state":"WITHDRAWN"}],"notPermitted":[{"act":"Generate the review again","why":"The analysis is kept; generating it again is a new effect the protocol does not admit"}],"personRequired":{"required":false,"when":["The restart’s effect is not established within 5 minutes","A second restart would be needed","No permitted act applies"]},"proposals":[{"author":{"kind":"MODEL","id":"ask-model","name":"A model"},"at":"2026-12-03T19:16:31.507Z","text":"Raise the renderer’s memory limit from 2 GiB to 3 GiB.","state":"PROPOSED","admits":"Nothing: a change to the operating envelope is a provider release, reviewed through the governed change"}]}},{"record":{"contractId":"incident-response-act.v1","actId":"act-restart-5b2d8e40","incidentId":"5b2d8e40-71c3-4a96-b0f7-3c9e1a6d2f58","cohort":"SERVICE","act":"Restart the renderer’s workload","capability":"coordinate-incident-response","kind":"NEW_EFFECT","authority":{"kind":"DELEGATED","profile":"renderer-recovery","revision":2,"digest":"sha256:cf4fa1c4d0ae7db9ec485a1d474858474f449eb23d2efe9367378d132484a390","protocol":"renderer-unavailable-during-render r1"},"actor":{"kind":"CAPABILITY","name":"coordinate-incident-response"},"run":"a1f4c9e2-7b3d-4e58-9c06-d2e8b4f1a735","flight":{"planDigest":"sha256:4a5223ceec95530a45308830bf561f970b7e8ec0c26069b68b193478a1dff100","recording":"flight-recording:a1f4c9e2-7b3d-4e58-9c06-d2e8b4f1a735","recordingDigest":"sha256:8db657ec46b3dffcfe1664452c0a8e7f63b20a4afbaee3e507c92e6c0f6e92d8","verdict":"COMPLETE","closure":"PROMISE_CLOSED","closureDigest":"sha256:a9801a6a6b30a9b5de81c8f9c65aef205ee424780ec6e4a6c0389f46a174a3ba"},"effect":{"statement":"Deployment sfx-renderer rolled out again: 1 of 1 replicas ready, its readiness probe passing","state":"ESTABLISHED","at":"2026-12-03T19:19:12.604Z","evidence":[{"kind":"trace","label":"Cloud Audit Logs · Admin Activity","value":"methodName io.k8s.apps.v1.deployments.patch · resourceName apps/v1/namespaces/default/deployments/sfx-renderer"},{"kind":"source","label":"Kubernetes","value":"Deployment sfx-renderer · 1/1 replicas ready"}]},"mayRepeat":"Once; a second restart needs a person","startedAt":"2026-12-03T19:16:58.740Z","endedAt":"2026-12-03T19:19:12.604Z"}},{"digest":"sha256:0d4e7a91c3b5f28e6a1d9c0b4f7e2a5d8c1b3e6f9a0d2c5b8e1f4a7d0c3b6e95","record":{"contractId":"incident-communication.v1","communicationId":"com-1-5b2d8e40","incidentId":"5b2d8e40-71c3-4a96-b0f7-3c9e1a6d2f58","cohort":"SERVICE","audience":"RESPONDERS","author":{"kind":"CAPABILITY","name":"coordinate-incident-response"},"state":"SENT","sentAt":"2026-12-03T19:16:24.870Z","reached":[{"who":"Sidney Jones","at":"2026-12-03T19:16:24.870Z","channel":"The owner’s alert channel (email)"}],"statements":[{"kind":"ESTABLISHED","text":"Incident established: executive reviews cannot render; the renderer’s workload is unavailable.","evidence":[{"kind":"record","label":"Incident","value":"sha256:4de49de22f6f3804b2f80413d2f592487e14d630210ee63a8dc2fefc9fd8fbff"},{"kind":"signal","label":"Cloud Monitoring alert","value":"0.nf2k7c4r1x9d"}]},{"kind":"IMPACT","text":"One request is threatened; its analysis is kept.","evidence":[{"kind":"record","label":"Impact","value":"sha256:669d6d1217b5807f342b6319f1086f42cbaecc3d6852aa05e00a0eaf7027a919"}]}],"digest":"sha256:0d4e7a91c3b5f28e6a1d9c0b4f7e2a5d8c1b3e6f9a0d2c5b8e1f4a7d0c3b6e95"}},{"digest":"sha256:8b119aa28b4903a38cecbc9f06b1f167cab47b0203ce2cff0dc907c80f9a9ed6","record":{"contractId":"incident-communication.v1","communicationId":"com-3-5b2d8e40","incidentId":"5b2d8e40-71c3-4a96-b0f7-3c9e1a6d2f58","cohort":"SERVICE","audience":"AFFECTED","author":{"kind":"CAPABILITY","name":"coordinate-incident-response"},"state":"SENT","sentAt":"2026-12-03T19:19:52.690Z","carrier":"The person’s own run (U21)","reached":[{"who":"The person whose request is affected","at":"2026-12-03T19:19:52.690Z","channel":"Their own conversation"}],"statements":[{"kind":"DELIVERED_LATE","text":"Your review is ready. It was delivered after its deadline.","evidence":[{"kind":"run","label":"Your run","value":"c4e1b7a2-58d3-4f09-9a6e-2b71d0f3e845","owner":"8c2f5e17-4b90-4d3a-a6e1-0f7d9b2c5e48"},{"kind":"digest","label":"Page","value":"sha256:515a2f8d309ff6fbedeca5a12835a0375328a0ae4f1ef3dae9abda5d56c3b1a9"}]}],"digest":"sha256:8b119aa28b4903a38cecbc9f06b1f167cab47b0203ce2cff0dc907c80f9a9ed6"}},{"digest":"sha256:ec113bf8edc09673b993d63ea63e7ce3c9adacf5befc5f70527f89cdd1a33c23","record":{"contractId":"service-restoration-assessment.v1","assessmentId":"e5c2a8d1-3f9b-4e70-a4c6-b1d8e3f7a092","incidentId":"5b2d8e40-71c3-4a96-b0f7-3c9e1a6d2f58","cohort":"SERVICE","state":"VERIFIED","physical":{"statement":"The renderer’s Deployment is ready: 1 of 1 replicas ready","at":"2026-12-03T19:19:12.604Z","act":"act-restart-5b2d8e40"},"condition":{"statement":"A new review renders through the route and passes its acceptance checks within the 120 s deadline, observed after the last act","observation":"verify-service-restoration","within":120},"observation":{"run":"d2a8f4b6-3c71-4e9d-a05f-8b6e1c4d7a92","capability":"verify-service-restoration","startedAt":"2026-12-03T19:22:00.512Z","what":"A reference review rendered end to end through the route (recovery validation)","renderedSeconds":9.6,"checks":"PASS","checksPassed":7,"checksTotal":7,"page":"sha256:84d3145f41b41b5b4c82e87893cc9e8e702f0c632e8426946c9705bc17a3145a"},"verdictAt":"2026-12-03T19:22:31.845Z","digest":"sha256:ec113bf8edc09673b993d63ea63e7ce3c9adacf5befc5f70527f89cdd1a33c23","verified":true}},{"digest":"sha256:3bc5bbe60d3a6bf00b804f648faaa5bd4f348496cdb7207bc40e7d2f0ea1d668","record":{"contractId":"incident-learning.v1","learningId":"c1e7f3a9-5b2d-4c86-9e0a-d4b8f2c6e173","cohort":"SERVICE","incidents":["5b2d8e40-71c3-4a96-b0f7-3c9e1a6d2f58"],"resolvedAt":"2026-12-10T15:40:00.000Z","resolvedBy":{"capability":"resolve-incident-learning","run":"4a7d0c3f-6e9b-4b25-8d1f-c3e6a9d2f580"},"findings":[{"findingId":"F1","statement":"The renderer becomes unavailable when concurrent renders pass its tested envelope (4 per process): the JVM heap reaches the container’s memory limit and the container is OOMKilled.","layer":"The provider’s operating envelope","seenIn":[{"kind":"INCIDENT","id":"5b2d8e40-71c3-4a96-b0f7-3c9e1a6d2f58"},{"kind":"REHEARSAL","id":"f9c1e7a3-2d5b-4e80-b6c4-a8e3d1f7c529"}],"evidence":[{"kind":"trace","label":"Cloud Logging · LogEntry","value":"Pod sfx-renderer-7d9c5b-x2kq8 · container sfx-renderer · OOMKilled · insertId 1x9k3a7f2b8c"},{"kind":"trace","label":"Cloud Trace","value":"trace projects/sidefx-514513/traces/4bf92f3577b34da6a3ce929d0e0e4736 · span 00f067aa0ba902b7"},{"kind":"digest","label":"JVM capture","value":"sha256:6a1d4f7b0e3c9a2d5f8b1e4c7a0d3f6b9e2c5a8d1f4b7e0c3a6d9f2b5e8c1a47"},{"kind":"digest","label":"Tested profile","value":"sha256:cf4fa1c4d0ae7db9ec485a1d474858474f449eb23d2efe9367378d132484a390"}],"digest":"sha256:c37e1c08fb1b63f375a35f96dda57fe605b5944934830fa799ce2cef4915ada3"}],"hypotheses":[{"hypothesisId":"H1","statement":"Raise the heap share from 60% to 75% of the container limit","author":{"kind":"MODEL","name":"A model (ask-model)"},"state":"NOT_HELD","rehearsal":"4e8a2c6f-9b1d-4f37-a5e0-c3d7b9f1e286","result":"Still unavailable at 6 concurrent renders: the heap reached its new limit 40 s later","digest":"sha256:8ea26a19102ee0b5ecc258db7a5c3bb77bf4ad252ab52ffe2498c75ec08e6b91"},{"hypothesisId":"H2","statement":"Refuse renders past 4 per process by name (RENDER_CAPACITY_EXCEEDED), so the route waits instead of the process failing","author":{"kind":"PERSON","name":"Sidney Jones"},"state":"PROMOTED","rehearsal":"7b3f9d1e-6c4a-4a52-8e07-f1c5a3e9d640","result":"At 6 concurrent renders: 2 refused by name and repeated by the route, 0 unavailable, every page delivered within its deadline","change":{"planDigest":"sha256:de9030b8d8822bdedf65471bd0731eec093d0946de1ce10659557341a6ebc489","approvedBy":"Sidney Jones","statement":"Approve the renderer profile change at this digest.","run":"2c6e9a3f-d1b7-4e85-9f02-b8a4e6c1d357","closure":"PROMISE_CLOSED","closureDigest":"sha256:1df5ac472115e2f0de6803ed659d50d784c1f25ab8efc82745df56a4bb95dc33","at":"2026-12-10T14:12:44.000Z","profile":"sha256:764b8de7e82d762c80373bdabce39ff2c94291fa70d2d158be7cfb5fd16b1001"},"digest":"sha256:e68db31f86663e14079d581076205c714b2d9f00f880c2add65cabfd48a5e94e"}],"candidateCorrections":["Refuse renders past the tested envelope by name (H2)"],"nextFlight":{"profile":"sha256:764b8de7e82d762c80373bdabce39ff2c94291fa70d2d158be7cfb5fd16b1001","statement":"The next flight starts with renderer profile r3: renders past 4 per process are refused by name"},"digest":"sha256:3bc5bbe60d3a6bf00b804f648faaa5bd4f348496cdb7207bc40e7d2f0ea1d668"}}]}]};
+const schema732 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/incident-capture/v1.json","title":"Kept incident","description":"One read of a closed incident (GET /sfx/v1/incidents/{incidentId}, external/sfx-api/incident), as the content store keeps it (collection `incidents`, key `<incident id>.<sequence>`; docs/incident-operations-plan.md 7.3, RD7): the three facts of 3.4 as read, each record as answered (an object that names its contract, bounded, never validated against that contract here), whose read it was, when, and the SHA-256 of the answer's bytes. Validated before every write and after every read (src/store/content/documents.js).","$comment":"RI2: what is kept is always someone's read of the estate's record (capturedBy, readAt and digest required); the workbench keeps no incident of its own. RI7: every read of a closed incident is written create-only and never updated (a second write of a key fails and changes nothing); the page renders the latest. X10: a record is kept as answered and never validated against its record contract, so a new version of a record never makes a kept incident unreadable; this contract changes only additively, or with a declared migration on read. RI16: bounded by policy/workbench operations (recordsKept, recordMaxBytes).","type":"object","additionalProperties":false,"required":["id","incidentId","sequence","service","cohort","observed","closed","restorationVerified","readAt","digest","capturedBy","record","records"],"properties":{"id":{"$ref":"https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/captureId"},"incidentId":{"$ref":"https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/incidentId"},"sequence":{"type":"integer","minimum":0,"maximum":999999999,"$comment":"The capture's place among this incident's kept reads: 0 first."},"service":{"$ref":"https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/serviceKey"},"cohort":{"$ref":"https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/cohort"},"title":{"$ref":"https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/label","$comment":"The title as answered, kept for the page's head."},"owner":{"type":"object","additionalProperties":false,"required":["name"],"properties":{"name":{"$ref":"https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/label"}},"$comment":"RI8: the accountable owner as answered; absent when the read named none (the page then says so)."},"observed":{"type":"boolean","$comment":"RI5, as read."},"since":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"},"closed":{"const":true,"$comment":"RD7: only a read whose own member says the incident closed is kept."},"restorationVerified":{"type":"boolean","$comment":"RI6, as read: a closed incident may be unresolved (CLOSED_UNRESOLVED, restoration not verified)."},"establishedAt":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"},"closedAt":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"},"readAt":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"},"digest":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/digest","$comment":"The SHA-256 of the answer's bytes exactly as received."},"capturedBy":{"$ref":"https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/capturedBy"},"revision":{"type":"integer","minimum":0},"record":{"$ref":"https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/record","$comment":"The incident's own record, as answered."},"records":{"type":"array","maxItems":200,"items":{"type":"object","additionalProperties":false,"required":["part","record"],"properties":{"part":{"$ref":"https://www.sidefx.io/contracts/external/sfx-api/incident/v1.json#/$defs/part"},"id":{"$ref":"https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/signalId"},"digest":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/digest"},"record":{"$ref":"https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/record"}}},"$comment":"Its records as answered, each with its part of the circuit (0..n), bounded by policy/workbench operations.recordsKept and recordMaxBytes."},"truncated":{"const":true,"$comment":"A bound of policy/workbench operations was reached (X4): what was cut is said."},"acts":{"type":"array","maxItems":50,"x-uniqueBy":"actId","items":{"type":"object","additionalProperties":false,"required":["actId","capability","delegated"],"properties":{"actId":{"$ref":"https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/actId"},"label":{"$ref":"https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/label"},"capability":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/capabilityId"},"delegated":{"type":"boolean"}}},"$comment":"The acts the plan permitted, as answered (external/sfx-api/incident act, kept closed): a closed incident offers none to propose, and its Response section shows them as they stood."}},"if":{"type":"object","required":["observed"],"properties":{"observed":{"const":false}}},"then":{"required":["since"]},"examples":[{"id":"5b2d8e40-71c3-4a96-b0f7-3c9e1a6d2f58.0","incidentId":"5b2d8e40-71c3-4a96-b0f7-3c9e1a6d2f58","sequence":0,"service":"executive-financial-review","cohort":"service","title":"Executive reviews can’t render: the page renderer on GKE is unavailable","owner":{"name":"Sidney Jones"},"observed":true,"closed":true,"restorationVerified":true,"establishedAt":"2026-12-03T19:16:20.155Z","closedAt":"2026-12-03T19:24:10.336Z","readAt":"2026-12-03T19:24:12.900Z","digest":"sha256:83d6e892b014b5a180cd2d4cfb6b327e49b0be86c787676bb7dc1e245743370b","capturedBy":{"principalId":"565de6d4-ebcd-408b-9359-04d21dc62183","name":"Sidney Jones"},"revision":9,"record":{"contractId":"incident.v1","incidentId":"5b2d8e40-71c3-4a96-b0f7-3c9e1a6d2f58","cohort":"SERVICE","begunBy":"CONDITION","title":"Executive reviews can’t render: the page renderer on GKE is unavailable","service":"executive-financial-review","state":"CLOSED_RESTORED","establishedAt":"2026-12-03T19:16:20.155Z","closedAt":"2026-12-03T19:24:10.336Z","condition":{"state":"WITHIN_OBJECTIVE","at":"2026-12-03T19:22:31.845Z","observed":true},"recovery":{"state":"VERIFIED","at":"2026-12-03T19:22:31.845Z","verified":true},"stateHistory":[{"state":"ESTABLISHED","at":"2026-12-03T19:16:20.155Z"},{"state":"RESPONDING","at":"2026-12-03T19:16:41.022Z"},{"state":"RESTORATION_PENDING","at":"2026-12-03T19:19:53.010Z"},{"state":"CLOSED_RESTORED","at":"2026-12-03T19:24:10.336Z"}],"conditions":["4c8e1f3a-6b2d-4d97-a0e5-9f7c3b1d5e28"],"signals":["2a7d9e51-6c04-4f3b-9d82-b1e5a07c3f16","9f6c2a14-3d7e-4b81-a5c0-8e2f1d6b4a79"],"obligations":[{"run":"c4e1b7a2-58d3-4f09-9a6e-2b71d0f3e845","state":"LATE","deadline":"2026-12-03T19:16:05.214Z","deliveredAt":"2026-12-03T19:19:52.417Z","lateBySeconds":227,"owner":"8c2f5e17-4b90-4d3a-a6e1-0f7d9b2c5e48"}],"impactId":"6d1a9c3e-8f5b-4a2d-b7e0-3c4f9a1e8d62","severity":{"code":"S3","criteria":[{"criterion":"One obligation threatened","basis":"1 request of the executive financial review in its render step"},{"criterion":"Retained work is safe","basis":"The analysis is kept by digest; nothing has to be generated again"},{"criterion":"A delegated recovery exists","basis":"Protocol renderer-unavailable-during-render r1 permits a restart; the route’s own recovery repeats the render from the kept review"}]},"owner":{"name":"Sidney Jones","principal":"565de6d4-ebcd-408b-9359-04d21dc62183","delegation":"executive-financial-review · accountable owner"},"responsibilities":[{"role":"COMMAND","holder":"Sidney Jones","delegation":"incident-command · executive-financial-review"},{"role":"OPERATIONS","holder":"Sidney Jones","delegation":"renderer-operations · sfx-development"},{"role":"COMMUNICATIONS","holder":"Sidney Jones","delegation":"pilot-communications"}],"steps":[{"step":"SIGNAL_CORRELATED","state":"DONE","at":"2026-12-03T19:16:12.930Z"},{"step":"IMPACT_ESTABLISHED","state":"DONE","at":"2026-12-03T19:16:18.402Z"},{"step":"RESPONSE_IN_PROGRESS","state":"DONE","at":"2026-12-03T19:19:12.604Z"},{"step":"RESTORATION_PENDING_VERIFICATION","state":"DONE","at":"2026-12-03T19:22:31.845Z"}],"protocol":{"id":"renderer-unavailable-during-render","revision":1},"responsePlanId":"0f3c7a8e-2d6b-4e15-9a4c-7b8e1d0f5c93","restorationId":"e5c2a8d1-3f9b-4e70-a4c6-b1d8e3f7a092","learningId":"c1e7f3a9-5b2d-4c86-9e0a-d4b8f2c6e173","timeline":[{"at":"2026-12-03T19:15:40.000Z","actor":"Cloud Monitoring","kind":"SIGNAL","line":"Cloud Monitoring alert opened: Renderer workload unavailable (alerting-policy condition: available replicas below 1 for 30 s); 3 notifications, one alert","evidence":[{"kind":"signal","label":"Alert","value":"0.nf2k7c4r1x9d"}]},{"at":"2026-12-03T19:15:52.611Z","actor":"The estate","kind":"SIGNAL","line":"A run’s render step is not established; its deadline is near","evidence":[{"kind":"run","label":"Another person’s run","value":"c4e1b7a2-58d3-4f09-9a6e-2b71d0f3e845","owner":"8c2f5e17-4b90-4d3a-a6e1-0f7d9b2c5e48"}]},{"at":"2026-12-03T19:16:12.930Z","actor":"observe-service-condition","kind":"CONDITION","line":"The two signals correlated: the service is degraded","evidence":[{"kind":"record","label":"Condition","value":"sha256:3ddcd0d807f5c6bfa9567b74da94f4ccea4ba0225b4baf7ace965c46560cbac5"}]},{"at":"2026-12-03T19:16:18.402Z","actor":"resolve-incident-impact","kind":"IMPACT","line":"One obligation threatened, one consumer, severity 3","evidence":[{"kind":"record","label":"Impact","value":"sha256:669d6d1217b5807f342b6319f1086f42cbaecc3d6852aa05e00a0eaf7027a919"}]},{"at":"2026-12-03T19:16:20.155Z","actor":"establish-incident","kind":"ESTABLISHED","line":"Incident established; accountable owner: Sidney Jones","evidence":[{"kind":"record","label":"Incident","value":"sha256:4de49de22f6f3804b2f80413d2f592487e14d630210ee63a8dc2fefc9fd8fbff"}]},{"at":"2026-12-03T19:16:24.870Z","actor":"coordinate-incident-response","kind":"COMMUNICATION","line":"Responders told: incident established","evidence":[{"kind":"record","label":"Communication","value":"sha256:0d4e7a91c3b5f28e6a1d9c0b4f7e2a5d8c1b3e6f9a0d2c5b8e1f4a7d0c3b6e95"}]},{"at":"2026-12-03T19:16:31.507Z","actor":"resolve-incident-response","kind":"RESPONSE_RESOLVED","line":"Protocol renderer-unavailable-during-render r1 applies; the plan was reviewed conformant","evidence":[{"kind":"digest","label":"Flight plan","value":"sha256:8f8ee0ea30dd934c6c0b6d039e55328e70a23bad75dc309a7a2eda2ed90e9d0e"}]},{"at":"2026-12-03T19:16:44.316Z","actor":"coordinate-incident-response","kind":"ADVISORY","line":"The affected person told: delayed, retained, working","evidence":[{"kind":"record","label":"Advisory","value":"sha256:562dc5570de0a4f45ec97196fe901e50698db76824983de9dc2c8efbe5d8a6de"}]},{"at":"2026-12-03T19:16:58.740Z","actor":"coordinate-incident-response","kind":"ACT","line":"Restart the renderer’s workload (delegated: renderer-recovery r2)","evidence":[{"kind":"flight","label":"Flight","value":"a1f4c9e2-7b3d-4e58-9c06-d2e8b4f1a735"}]},{"at":"2026-12-03T19:17:02.118Z","actor":"coordinate-incident-response","kind":"ACT_EFFECT","line":"Restart submitted; its effect is not established","evidence":[{"kind":"source","label":"Kubernetes","value":"Deployment sfx-renderer · 0/1 replicas ready"}]},{"at":"2026-12-03T19:18:05.611Z","actor":"resolve-incident-response","kind":"APPROVAL_WAITING","line":"Switching to the in-kernel renderer waits for the accountable owner’s approval","evidence":[{"kind":"digest","label":"Plan","value":"sha256:4fb38f54adeb4128f6dc8eb716c1e6b77cf7298550c0b2eb107b7b3648f637ab"}]},{"at":"2026-12-03T19:19:12.604Z","actor":"Kubernetes","kind":"ACT_EFFECT","line":"The restart’s effect is established: 1 of 1 replicas ready. Recovery stays unverified","evidence":[{"kind":"source","label":"Kubernetes","value":"Deployment sfx-renderer · 1/1 replicas ready"}]},{"at":"2026-12-03T19:19:40.288Z","actor":"The person’s request","kind":"ROUTE_RECOVERY","line":"The person’s request repeated its render from the kept review: the route’s own declared recovery, not an act of the response","evidence":[{"kind":"run","label":"Another person’s run","value":"c4e1b7a2-58d3-4f09-9a6e-2b71d0f3e845","owner":"8c2f5e17-4b90-4d3a-a6e1-0f7d9b2c5e48"},{"kind":"digest","label":"Kept review","value":"sha256:57dafa549e1a31709f24b1e1e6eec08e8c770a2a633478059938ffa478fef6d4"}]},{"at":"2026-12-03T19:19:52.417Z","actor":"The route","kind":"DELIVERED","line":"The page was delivered, 3m 47s after its deadline. The obligation stays late","evidence":[{"kind":"digest","label":"Page","value":"sha256:515a2f8d309ff6fbedeca5a12835a0375328a0ae4f1ef3dae9abda5d56c3b1a9"}]},{"at":"2026-12-03T19:19:52.690Z","actor":"coordinate-incident-response","kind":"ADVISORY","line":"The affected person told: delivered after its deadline","evidence":[{"kind":"record","label":"Advisory","value":"sha256:8b119aa28b4903a38cecbc9f06b1f167cab47b0203ce2cff0dc907c80f9a9ed6"}]},{"at":"2026-12-03T19:22:31.845Z","actor":"verify-service-restoration","kind":"RESTORATION","line":"A new review rendered through the route met the restoration condition: verified","evidence":[{"kind":"record","label":"Restoration","value":"sha256:ec113bf8edc09673b993d63ea63e7ce3c9adacf5befc5f70527f89cdd1a33c23"}]},{"at":"2026-12-03T19:24:10.336Z","actor":"establish-incident","kind":"CLOSED","line":"Closed as restored; the obligation stays late","evidence":[{"kind":"record","label":"Incident","value":"sha256:83d6e892b014b5a180cd2d4cfb6b327e49b0be86c787676bb7dc1e245743370b"}]}],"establishedBy":{"capability":"establish-incident","run":"d7c3a1e9-4f2b-4b60-8e5d-a9f1c3b7e048"},"digest":"sha256:83d6e892b014b5a180cd2d4cfb6b327e49b0be86c787676bb7dc1e245743370b","times":{"detectionToRecognition":40,"response":39,"restoration":372},"active":false},"records":[{"part":"condition","id":"4c8e1f3a-6b2d-4d97-a0e5-9f7c3b1d5e28","digest":"sha256:3ddcd0d807f5c6bfa9567b74da94f4ccea4ba0225b4baf7ace965c46560cbac5","record":{"contractId":"service-condition.v1","conditionId":"4c8e1f3a-6b2d-4d97-a0e5-9f7c3b1d5e28","cohort":"SERVICE","service":"executive-financial-review","state":"DEGRADED","observedAt":"2026-12-03T19:16:12.930Z","since":"2026-12-03T19:15:40.000Z","signals":[{"signalId":"2a7d9e51-6c04-4f3b-9d82-b1e5a07c3f16","source":"cloud-monitoring","sourceIdentity":"0.nf2k7c4r1x9d","kind":"PHYSICAL"},{"signalId":"9f6c2a14-3d7e-4b81-a5c0-8e2f1d6b4a79","source":"sidefx-estate","sourceIdentity":"run:c4e1b7a2-58d3-4f09-9a6e-2b71d0f3e845#render-markdown-html-page","kind":"SERVICE"}],"classifiedBy":{"capability":"observe-service-condition","run":"8b4e2a7f-1d6c-4e93-b0a5-f3c8d1e6b294"},"digest":"sha256:3ddcd0d807f5c6bfa9567b74da94f4ccea4ba0225b4baf7ace965c46560cbac5","observed":true}},{"part":"impact","id":"4c8e1f3a-6b2d-4d97-a0e5-9f7c3b1d5e28","digest":"sha256:669d6d1217b5807f342b6319f1086f42cbaecc3d6852aa05e00a0eaf7027a919","record":{"contractId":"incident-impact.v1","impactId":"6d1a9c3e-8f5b-4a2d-b7e0-3c4f9a1e8d62","cohort":"SERVICE","conditionId":"4c8e1f3a-6b2d-4d97-a0e5-9f7c3b1d5e28","assessedAt":"2026-12-03T19:16:18.402Z","assessedBy":{"capability":"resolve-incident-impact","run":"1f8d3b6a-9e2c-4d75-a0b4-c6e1f9d3a527"},"graph":{"nodes":[{"id":"svc","label":"Executive financial review","kind":"SERVICE","state":"AFFECTED"},{"id":"cap-prepare","label":"prepare-executive-review","kind":"CAPABILITY","state":"NOT_AFFECTED"},{"id":"cap-render","label":"render-markdown-html-page","kind":"CAPABILITY","state":"AFFECTED"},{"id":"prov","label":"jvm-page-renderer","kind":"PROVIDER","state":"AFFECTED"},{"id":"wl","label":"sfx-renderer · sfx-development","kind":"WORKLOAD","state":"UNAVAILABLE"}],"edges":[{"from":"svc","to":"cap-prepare"},{"from":"svc","to":"cap-render"},{"from":"cap-render","to":"prov"},{"from":"prov","to":"wl"}]},"obligations":[{"obligationId":"c4e1b7a2-58d3-4f09-9a6e-2b71d0f3e845","run":"c4e1b7a2-58d3-4f09-9a6e-2b71d0f3e845","service":"executive-financial-review","deadline":"2026-12-03T19:16:05.214Z","state":"THREATENED","at":"2026-12-03T19:15:52.611Z","owner":"8c2f5e17-4b90-4d3a-a6e1-0f7d9b2c5e48"}],"consumers":[{"id":"sfx-website","label":"The workbench","requests":1}],"severity":{"code":"S3","criteria":[{"criterion":"One obligation threatened","basis":"1 request of the executive financial review in its render step"},{"criterion":"Retained work is safe","basis":"The analysis is kept by digest; nothing has to be generated again"},{"criterion":"A delegated recovery exists","basis":"Protocol renderer-unavailable-during-render r1 permits a restart; the route’s own recovery repeats the render from the kept review"}]},"digest":"sha256:669d6d1217b5807f342b6319f1086f42cbaecc3d6852aa05e00a0eaf7027a919"}},{"part":"plan","id":"0f3c7a8e-2d6b-4e15-9a4c-7b8e1d0f5c93","record":{"contractId":"incident-response-plan.v1","planId":"0f3c7a8e-2d6b-4e15-9a4c-7b8e1d0f5c93","incidentId":"5b2d8e40-71c3-4a96-b0f7-3c9e1a6d2f58","cohort":"SERVICE","protocol":{"id":"renderer-unavailable-during-render","revision":1,"digest":"sha256:4c70bef30514ace2840442330dc2630448f4ed2511f52f3fe245a64ed1597343"},"resolvedAt":"2026-12-03T19:16:31.507Z","resolvedBy":{"capability":"resolve-incident-response","run":"5a9e1c3d-8b7f-4f24-a6d0-e2b4c9f1d783"},"flightPlan":{"digest":"sha256:8f8ee0ea30dd934c6c0b6d039e55328e70a23bad75dc309a7a2eda2ed90e9d0e","review":"CONFORMANT"},"acts":[{"actId":"act-restart-5b2d8e40","act":"Restart the renderer’s workload","capability":"coordinate-incident-response","kind":"NEW_EFFECT","authority":"DELEGATED","delegation":"renderer-recovery r2","state":"EXECUTED"},{"actId":"act-switch-5b2d8e40","act":"Switch the page capability to the in-kernel renderer","capability":"approve-flight-plan","kind":"NEW_EFFECT","authority":"APPROVAL","approver":"Sidney Jones","state":"WITHDRAWN"}],"notPermitted":[{"act":"Generate the review again","why":"The analysis is kept; generating it again is a new effect the protocol does not admit"}],"personRequired":{"required":false,"when":["The restart’s effect is not established within 5 minutes","A second restart would be needed","No permitted act applies"]},"proposals":[{"author":{"kind":"MODEL","id":"ask-model","name":"A model"},"at":"2026-12-03T19:16:31.507Z","text":"Raise the renderer’s memory limit from 2 GiB to 3 GiB.","state":"PROPOSED","admits":"Nothing: a change to the operating envelope is a provider release, reviewed through the governed change"}]}},{"part":"act","id":"act-restart-5b2d8e40","record":{"contractId":"incident-response-act.v1","actId":"act-restart-5b2d8e40","incidentId":"5b2d8e40-71c3-4a96-b0f7-3c9e1a6d2f58","cohort":"SERVICE","act":"Restart the renderer’s workload","capability":"coordinate-incident-response","kind":"NEW_EFFECT","authority":{"kind":"DELEGATED","profile":"renderer-recovery","revision":2,"digest":"sha256:cf4fa1c4d0ae7db9ec485a1d474858474f449eb23d2efe9367378d132484a390","protocol":"renderer-unavailable-during-render r1"},"actor":{"kind":"CAPABILITY","name":"coordinate-incident-response"},"run":"a1f4c9e2-7b3d-4e58-9c06-d2e8b4f1a735","flight":{"planDigest":"sha256:4a5223ceec95530a45308830bf561f970b7e8ec0c26069b68b193478a1dff100","recording":"flight-recording:a1f4c9e2-7b3d-4e58-9c06-d2e8b4f1a735","recordingDigest":"sha256:8db657ec46b3dffcfe1664452c0a8e7f63b20a4afbaee3e507c92e6c0f6e92d8","verdict":"COMPLETE","closure":"PROMISE_CLOSED","closureDigest":"sha256:a9801a6a6b30a9b5de81c8f9c65aef205ee424780ec6e4a6c0389f46a174a3ba"},"effect":{"statement":"Deployment sfx-renderer rolled out again: 1 of 1 replicas ready, its readiness probe passing","state":"ESTABLISHED","at":"2026-12-03T19:19:12.604Z","evidence":[{"kind":"trace","label":"Cloud Audit Logs · Admin Activity","value":"methodName io.k8s.apps.v1.deployments.patch · resourceName apps/v1/namespaces/default/deployments/sfx-renderer"},{"kind":"source","label":"Kubernetes","value":"Deployment sfx-renderer · 1/1 replicas ready"}]},"mayRepeat":"Once; a second restart needs a person","startedAt":"2026-12-03T19:16:58.740Z","endedAt":"2026-12-03T19:19:12.604Z"}},{"part":"communication","id":"com-1-5b2d8e40","digest":"sha256:0d4e7a91c3b5f28e6a1d9c0b4f7e2a5d8c1b3e6f9a0d2c5b8e1f4a7d0c3b6e95","record":{"contractId":"incident-communication.v1","communicationId":"com-1-5b2d8e40","incidentId":"5b2d8e40-71c3-4a96-b0f7-3c9e1a6d2f58","cohort":"SERVICE","audience":"RESPONDERS","author":{"kind":"CAPABILITY","name":"coordinate-incident-response"},"state":"SENT","sentAt":"2026-12-03T19:16:24.870Z","reached":[{"who":"Sidney Jones","at":"2026-12-03T19:16:24.870Z","channel":"The owner’s alert channel (email)"}],"statements":[{"kind":"ESTABLISHED","text":"Incident established: executive reviews cannot render; the renderer’s workload is unavailable.","evidence":[{"kind":"record","label":"Incident","value":"sha256:4de49de22f6f3804b2f80413d2f592487e14d630210ee63a8dc2fefc9fd8fbff"},{"kind":"signal","label":"Cloud Monitoring alert","value":"0.nf2k7c4r1x9d"}]},{"kind":"IMPACT","text":"One request is threatened; its analysis is kept.","evidence":[{"kind":"record","label":"Impact","value":"sha256:669d6d1217b5807f342b6319f1086f42cbaecc3d6852aa05e00a0eaf7027a919"}]}],"digest":"sha256:0d4e7a91c3b5f28e6a1d9c0b4f7e2a5d8c1b3e6f9a0d2c5b8e1f4a7d0c3b6e95"}},{"part":"communication","id":"com-2-5b2d8e40","digest":"sha256:562dc5570de0a4f45ec97196fe901e50698db76824983de9dc2c8efbe5d8a6de","record":{"contractId":"incident-communication.v1","communicationId":"com-2-5b2d8e40","incidentId":"5b2d8e40-71c3-4a96-b0f7-3c9e1a6d2f58","cohort":"SERVICE","audience":"AFFECTED","author":{"kind":"CAPABILITY","name":"coordinate-incident-response"},"state":"SENT","sentAt":"2026-12-03T19:16:44.316Z","carrier":"The person’s own run (U21)","reached":[{"who":"The person whose request is affected","at":"2026-12-03T19:16:44.316Z","channel":"Their own conversation"}],"statements":[{"kind":"DELAYED","text":"Your review is delayed.","evidence":[{"kind":"run","label":"Your run","value":"c4e1b7a2-58d3-4f09-9a6e-2b71d0f3e845","owner":"8c2f5e17-4b90-4d3a-a6e1-0f7d9b2c5e48"}]},{"kind":"RETAINED","text":"Your request and completed analysis have been retained.","evidence":[{"kind":"digest","label":"Kept analysis","value":"sha256:57dafa549e1a31709f24b1e1e6eec08e8c770a2a633478059938ffa478fef6d4"}]},{"kind":"WORKING","text":"We are working to restore report delivery.","evidence":[{"kind":"state","label":"The service","value":"DEGRADED"}]}],"digest":"sha256:562dc5570de0a4f45ec97196fe901e50698db76824983de9dc2c8efbe5d8a6de"}},{"part":"communication","id":"com-3-5b2d8e40","digest":"sha256:8b119aa28b4903a38cecbc9f06b1f167cab47b0203ce2cff0dc907c80f9a9ed6","record":{"contractId":"incident-communication.v1","communicationId":"com-3-5b2d8e40","incidentId":"5b2d8e40-71c3-4a96-b0f7-3c9e1a6d2f58","cohort":"SERVICE","audience":"AFFECTED","author":{"kind":"CAPABILITY","name":"coordinate-incident-response"},"state":"SENT","sentAt":"2026-12-03T19:19:52.690Z","carrier":"The person’s own run (U21)","reached":[{"who":"The person whose request is affected","at":"2026-12-03T19:19:52.690Z","channel":"Their own conversation"}],"statements":[{"kind":"DELIVERED_LATE","text":"Your review is ready. It was delivered after its deadline.","evidence":[{"kind":"run","label":"Your run","value":"c4e1b7a2-58d3-4f09-9a6e-2b71d0f3e845","owner":"8c2f5e17-4b90-4d3a-a6e1-0f7d9b2c5e48"},{"kind":"digest","label":"Page","value":"sha256:515a2f8d309ff6fbedeca5a12835a0375328a0ae4f1ef3dae9abda5d56c3b1a9"}]}],"digest":"sha256:8b119aa28b4903a38cecbc9f06b1f167cab47b0203ce2cff0dc907c80f9a9ed6"}},{"part":"restoration","id":"e5c2a8d1-3f9b-4e70-a4c6-b1d8e3f7a092","digest":"sha256:ec113bf8edc09673b993d63ea63e7ce3c9adacf5befc5f70527f89cdd1a33c23","record":{"contractId":"service-restoration-assessment.v1","assessmentId":"e5c2a8d1-3f9b-4e70-a4c6-b1d8e3f7a092","incidentId":"5b2d8e40-71c3-4a96-b0f7-3c9e1a6d2f58","cohort":"SERVICE","state":"VERIFIED","physical":{"statement":"The renderer’s Deployment is ready: 1 of 1 replicas ready","at":"2026-12-03T19:19:12.604Z","act":"act-restart-5b2d8e40"},"condition":{"statement":"A new review renders through the route and passes its acceptance checks within the 120 s deadline, observed after the last act","observation":"verify-service-restoration","within":120},"observation":{"run":"d2a8f4b6-3c71-4e9d-a05f-8b6e1c4d7a92","capability":"verify-service-restoration","startedAt":"2026-12-03T19:22:00.512Z","what":"A reference review rendered end to end through the route (recovery validation)","renderedSeconds":9.6,"checks":"PASS","checksPassed":7,"checksTotal":7,"page":"sha256:84d3145f41b41b5b4c82e87893cc9e8e702f0c632e8426946c9705bc17a3145a"},"verdictAt":"2026-12-03T19:22:31.845Z","digest":"sha256:ec113bf8edc09673b993d63ea63e7ce3c9adacf5befc5f70527f89cdd1a33c23","verified":true}}],"acts":[{"actId":"act-restart-5b2d8e40","label":"Restart the renderer’s workload","capability":"coordinate-incident-response","delegated":true},{"actId":"act-switch-5b2d8e40","label":"Switch the page capability to the in-kernel renderer","capability":"approve-flight-plan","delegated":false}]}]};
 const schema733 = {"type":"string","pattern":"^[A-Za-z0-9][A-Za-z0-9_-]{0,63}\\.(?:0|[1-9][0-9]{0,8})$","maxLength":74,"$comment":"A kept incident's storage key: the incident id, then a sequence (RI7: create-only, never updated)."};
 const schema245 = {"type":"string","pattern":"^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$","$comment":"An incident's identity as the estate answers it, in the characters a path segment and a storage key share (no dot: a kept capture's key is <incident id>.<sequence>). policy/sfx-api pathParameters.incidentId is the same pattern."};
 const schema735 = {"type":"string","pattern":"^[a-z0-9][a-z0-9._-]{0,99}$","$comment":"A service as the condition read names the services it covers (U20, 4.4): a fact, never a list in the website, so a new service whose levels are shown needs no website change."};
 const schema736 = {"enum":["service","rehearsal"],"$comment":"RI15, RD12: whom a record, an incident or a measure belongs to. A rehearsal's is never counted with real ones, and every screen of it says it is one. A member of the read's frame of its own, so the frame draws the rehearsal band without reading a record's code."};
+const schema737 = {"type":"string","minLength":1,"maxLength":200,"pattern":"^[^\\u0000-\\u001f\\u007f]*$","$comment":"A word or phrase as answered (a title, a reference's label), shown as read (X1)."};
 const schema151 = {"type":"string","pattern":"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$","$comment":"UTC, as Date.prototype.toISOString writes it. The service normalizes the API's instants to this form before storing them.","examples":["2026-11-11T18:08:47.848Z"]};
 const schema165 = {"type":"string","pattern":"^sha256:[0-9a-f]{64}$","$comment":"The SHA-256 of an API answer's bytes exactly as received."};
+const schema763 = {"enum":["condition","signal","impact","protocol","plan","act","communication","restoration","learning"],"$comment":"Which part of the circuit a record of an incident is (3.3; U19 groups an incident's records so): the page places each record in its section by this member, never by its contract id (RI12). Declared once: workbench/incident-capture and workbench/operations/incident refer here. A new part is a version and a review."};
+const schema764 = {"type":"string","pattern":"^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$","$comment":"A signal's one identity (RI1), as answered."};
+const schema767 = {"type":"string","pattern":"^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$","$comment":"One act of an incident's response plan, by the identifier the plan answered (RI2: the propose post names an act by identifier, never its content)."};
+const schema175 = {"type":"string","pattern":"^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"};
 const func52 = Object.prototype.hasOwnProperty;
 const func1 = (function(str){let length=0;let pos=0;const len=str.length;let value;while(pos<len){length++;value=str.charCodeAt(pos++);if(value>=0xd800&&value<=0xdbff&&pos<len){value=str.charCodeAt(pos);if((value&0xfc00)===0xdc00)pos++;}}return length;});
 const pattern379 = new RegExp("^[A-Za-z0-9][A-Za-z0-9_-]{0,63}\\.(?:0|[1-9][0-9]{0,8})$", "u");
 const pattern200 = new RegExp("^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$", "u");
 const pattern296 = new RegExp("^[a-z0-9][a-z0-9._-]{0,99}$", "u");
+const pattern124 = new RegExp("^[^\\u0000-\\u001f\\u007f]*$", "u");
 const pattern99 = new RegExp("^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$", "u");
 const pattern112 = new RegExp("^sha256:[0-9a-f]{64}$", "u");
+const pattern147 = new RegExp("^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$", "u");
 const schema618 = {"type":"object","additionalProperties":false,"required":["principalId","name"],"$comment":"Whose bearer made a stored read (GD10): a read made with one person's session is never shown as another's without saying whose it is.","properties":{"principalId":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/principalId"},"name":{"type":"string","minLength":1,"maxLength":100,"pattern":"^[^\\u0000-\\u001f\\u007f]*$"}}};
 const schema146 = {"type":"string","pattern":"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$","$comment":"The viewer's SideFX principal, lower case: whose conversation this is (W6)."};
 const pattern121 = new RegExp("^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$", "u");
-const pattern124 = new RegExp("^[^\\u0000-\\u001f\\u007f]*$", "u");
 
 function validate628(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -152,8 +158,8 @@ return errors === 0;
 }
 validate628.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema742 = {"type":"object","required":["contractId"],"maxProperties":200,"properties":{"contractId":{"$ref":"#/$defs/contractId"}},"$comment":"A record as answered (4.2, 8): an object that names its contract, bounded, handed to its outcome view as answered and never validated against that contract's version here, so a code the estate adds needs no website version (invariant G) and a kept one stays readable across the record's versions (X10). Its size is bounded by policy/workbench operations.recordMaxBytes, checked before it is used or kept.","examples":[{"contractId":"incident.v1","incidentId":"5b2d8e40-71c3-4a96-b0f7-3c9e1a6d2f58","state":"RESPONDING"}]};
-const schema743 = {"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/contractId","$comment":"A record's contract id, by V1's pattern: the key its outcome view is looked up by (W10)."};
+const schema746 = {"type":"object","required":["contractId"],"maxProperties":200,"properties":{"contractId":{"$ref":"#/$defs/contractId"}},"$comment":"A record as answered (4.2, 8): an object that names its contract, bounded, handed to its outcome view as answered and never validated against that contract's version here, so a code the estate adds needs no website version (invariant G) and a kept one stays readable across the record's versions (X10). Its size is bounded by policy/workbench operations.recordMaxBytes, checked before it is used or kept.","examples":[{"contractId":"incident.v1","incidentId":"5b2d8e40-71c3-4a96-b0f7-3c9e1a6d2f58","state":"RESPONDING"}]};
+const schema747 = {"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/contractId","$comment":"A record's contract id, by V1's pattern: the key its outcome view is looked up by (W10)."};
 const schema265 = {"$ref":"#/$defs/namedContractId","type":"string","maxLength":93};
 const schema266 = {"type":"string","pattern":"^[a-z0-9]+(-[a-z0-9]+)*\\.v[0-9]+$"};
 const pattern212 = new RegExp("^[a-z0-9]+(-[a-z0-9]+)*\\.v[0-9]+$", "u");
@@ -290,142 +296,6 @@ validate630.errors = vErrors;
 return errors === 0;
 }
 validate630.evaluated = {"props":{"contractId":true},"dynamicProps":false,"dynamicItems":false};
-
-const schema746 = {"type":"object","additionalProperties":false,"required":["record"],"properties":{"digest":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/digest"},"record":{"$ref":"#/$defs/record"}},"$comment":"One of an answer's records, by its record's digest when the answer names one (U19: each by its record's digest)."};
-
-function validate637(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
-let vErrors = null;
-let errors = 0;
-const evaluated0 = validate637.evaluated;
-if(evaluated0.dynamicProps){
-evaluated0.props = undefined;
-}
-if(evaluated0.dynamicItems){
-evaluated0.items = undefined;
-}
-if(data && typeof data == "object" && !Array.isArray(data)){
-if(Object.keys(data).length > 200){
-const err0 = {instancePath,schemaPath:"#/maxProperties",keyword:"maxProperties",params:{limit: 200},message:"must NOT have more than 200 properties"};
-if(vErrors === null){
-vErrors = [err0];
-}
-else {
-vErrors.push(err0);
-}
-errors++;
-}
-if(data.contractId === undefined){
-const err1 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "contractId"},message:"must have required property '"+"contractId"+"'"};
-if(vErrors === null){
-vErrors = [err1];
-}
-else {
-vErrors.push(err1);
-}
-errors++;
-}
-if(data.contractId !== undefined){
-if(!(validate631(data.contractId, {instancePath:instancePath+"/contractId",parentData:data,parentDataProperty:"contractId",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate631.errors : vErrors.concat(validate631.errors);
-errors = vErrors.length;
-}
-}
-}
-else {
-const err2 = {instancePath,schemaPath:"#/type",keyword:"type",params:{type: "object"},message:"must be object"};
-if(vErrors === null){
-vErrors = [err2];
-}
-else {
-vErrors.push(err2);
-}
-errors++;
-}
-validate637.errors = vErrors;
-return errors === 0;
-}
-validate637.evaluated = {"props":{"contractId":true},"dynamicProps":false,"dynamicItems":false};
-
-
-function validate636(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
-let vErrors = null;
-let errors = 0;
-const evaluated0 = validate636.evaluated;
-if(evaluated0.dynamicProps){
-evaluated0.props = undefined;
-}
-if(evaluated0.dynamicItems){
-evaluated0.items = undefined;
-}
-if(data && typeof data == "object" && !Array.isArray(data)){
-if(data.record === undefined){
-const err0 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "record"},message:"must have required property '"+"record"+"'"};
-if(vErrors === null){
-vErrors = [err0];
-}
-else {
-vErrors.push(err0);
-}
-errors++;
-}
-for(const key0 in data){
-if(!((key0 === "digest") || (key0 === "record"))){
-const err1 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
-if(vErrors === null){
-vErrors = [err1];
-}
-else {
-vErrors.push(err1);
-}
-errors++;
-}
-}
-if(data.digest !== undefined){
-let data0 = data.digest;
-if(typeof data0 === "string"){
-if(!pattern112.test(data0)){
-const err2 = {instancePath:instancePath+"/digest",schemaPath:"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/digest/pattern",keyword:"pattern",params:{pattern: "^sha256:[0-9a-f]{64}$"},message:"must match pattern \""+"^sha256:[0-9a-f]{64}$"+"\""};
-if(vErrors === null){
-vErrors = [err2];
-}
-else {
-vErrors.push(err2);
-}
-errors++;
-}
-}
-else {
-const err3 = {instancePath:instancePath+"/digest",schemaPath:"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/digest/type",keyword:"type",params:{type: "string"},message:"must be string"};
-if(vErrors === null){
-vErrors = [err3];
-}
-else {
-vErrors.push(err3);
-}
-errors++;
-}
-}
-if(data.record !== undefined){
-if(!(validate637(data.record, {instancePath:instancePath+"/record",parentData:data,parentDataProperty:"record",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate637.errors : vErrors.concat(validate637.errors);
-errors = vErrors.length;
-}
-}
-}
-else {
-const err4 = {instancePath,schemaPath:"#/type",keyword:"type",params:{type: "object"},message:"must be object"};
-if(vErrors === null){
-vErrors = [err4];
-}
-else {
-vErrors.push(err4);
-}
-errors++;
-}
-validate636.errors = vErrors;
-return errors === 0;
-}
-validate636.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 
 function validate627(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
@@ -794,9 +664,11 @@ vErrors.push(err29);
 errors++;
 }
 }
-if(data.observed !== undefined){
-if(typeof data.observed !== "boolean"){
-const err30 = {instancePath:instancePath+"/observed",schemaPath:"#/properties/observed/type",keyword:"type",params:{type: "boolean"},message:"must be boolean"};
+if(data.title !== undefined){
+let data6 = data.title;
+if(typeof data6 === "string"){
+if(func1(data6) > 200){
+const err30 = {instancePath:instancePath+"/title",schemaPath:"https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/label/maxLength",keyword:"maxLength",params:{limit: 200},message:"must NOT have more than 200 characters"};
 if(vErrors === null){
 vErrors = [err30];
 }
@@ -805,12 +677,8 @@ vErrors.push(err30);
 }
 errors++;
 }
-}
-if(data.since !== undefined){
-let data7 = data.since;
-if(typeof data7 === "string"){
-if(!pattern99.test(data7)){
-const err31 = {instancePath:instancePath+"/since",schemaPath:"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp/pattern",keyword:"pattern",params:{pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$"},message:"must match pattern \""+"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$"+"\""};
+if(func1(data6) < 1){
+const err31 = {instancePath:instancePath+"/title",schemaPath:"https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/label/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"};
 if(vErrors === null){
 vErrors = [err31];
 }
@@ -819,9 +687,8 @@ vErrors.push(err31);
 }
 errors++;
 }
-}
-else {
-const err32 = {instancePath:instancePath+"/since",schemaPath:"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(!pattern124.test(data6)){
+const err32 = {instancePath:instancePath+"/title",schemaPath:"https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/label/pattern",keyword:"pattern",params:{pattern: "^[^\\u0000-\\u001f\\u007f]*$"},message:"must match pattern \""+"^[^\\u0000-\\u001f\\u007f]*$"+"\""};
 if(vErrors === null){
 vErrors = [err32];
 }
@@ -831,9 +698,8 @@ vErrors.push(err32);
 errors++;
 }
 }
-if(data.closed !== undefined){
-if(true !== data.closed){
-const err33 = {instancePath:instancePath+"/closed",schemaPath:"#/properties/closed/const",keyword:"const",params:{allowedValue: true},message:"must be equal to constant"};
+else {
+const err33 = {instancePath:instancePath+"/title",schemaPath:"https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/label/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err33];
 }
@@ -843,9 +709,11 @@ vErrors.push(err33);
 errors++;
 }
 }
-if(data.restorationVerified !== undefined){
-if(typeof data.restorationVerified !== "boolean"){
-const err34 = {instancePath:instancePath+"/restorationVerified",schemaPath:"#/properties/restorationVerified/type",keyword:"type",params:{type: "boolean"},message:"must be boolean"};
+if(data.owner !== undefined){
+let data7 = data.owner;
+if(data7 && typeof data7 == "object" && !Array.isArray(data7)){
+if(data7.name === undefined){
+const err34 = {instancePath:instancePath+"/owner",schemaPath:"#/properties/owner/required",keyword:"required",params:{missingProperty: "name"},message:"must have required property '"+"name"+"'"};
 if(vErrors === null){
 vErrors = [err34];
 }
@@ -854,12 +722,9 @@ vErrors.push(err34);
 }
 errors++;
 }
-}
-if(data.readAt !== undefined){
-let data10 = data.readAt;
-if(typeof data10 === "string"){
-if(!pattern99.test(data10)){
-const err35 = {instancePath:instancePath+"/readAt",schemaPath:"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp/pattern",keyword:"pattern",params:{pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$"},message:"must match pattern \""+"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$"+"\""};
+for(const key1 in data7){
+if(!(key1 === "name")){
+const err35 = {instancePath:instancePath+"/owner",schemaPath:"#/properties/owner/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key1},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err35];
 }
@@ -869,8 +734,11 @@ vErrors.push(err35);
 errors++;
 }
 }
-else {
-const err36 = {instancePath:instancePath+"/readAt",schemaPath:"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(data7.name !== undefined){
+let data8 = data7.name;
+if(typeof data8 === "string"){
+if(func1(data8) > 200){
+const err36 = {instancePath:instancePath+"/owner/name",schemaPath:"https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/label/maxLength",keyword:"maxLength",params:{limit: 200},message:"must NOT have more than 200 characters"};
 if(vErrors === null){
 vErrors = [err36];
 }
@@ -879,12 +747,8 @@ vErrors.push(err36);
 }
 errors++;
 }
-}
-if(data.digest !== undefined){
-let data11 = data.digest;
-if(typeof data11 === "string"){
-if(!pattern112.test(data11)){
-const err37 = {instancePath:instancePath+"/digest",schemaPath:"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/digest/pattern",keyword:"pattern",params:{pattern: "^sha256:[0-9a-f]{64}$"},message:"must match pattern \""+"^sha256:[0-9a-f]{64}$"+"\""};
+if(func1(data8) < 1){
+const err37 = {instancePath:instancePath+"/owner/name",schemaPath:"https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/label/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"};
 if(vErrors === null){
 vErrors = [err37];
 }
@@ -893,14 +757,197 @@ vErrors.push(err37);
 }
 errors++;
 }
-}
-else {
-const err38 = {instancePath:instancePath+"/digest",schemaPath:"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/digest/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(!pattern124.test(data8)){
+const err38 = {instancePath:instancePath+"/owner/name",schemaPath:"https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/label/pattern",keyword:"pattern",params:{pattern: "^[^\\u0000-\\u001f\\u007f]*$"},message:"must match pattern \""+"^[^\\u0000-\\u001f\\u007f]*$"+"\""};
 if(vErrors === null){
 vErrors = [err38];
 }
 else {
 vErrors.push(err38);
+}
+errors++;
+}
+}
+else {
+const err39 = {instancePath:instancePath+"/owner/name",schemaPath:"https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/label/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err39];
+}
+else {
+vErrors.push(err39);
+}
+errors++;
+}
+}
+}
+else {
+const err40 = {instancePath:instancePath+"/owner",schemaPath:"#/properties/owner/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err40];
+}
+else {
+vErrors.push(err40);
+}
+errors++;
+}
+}
+if(data.observed !== undefined){
+if(typeof data.observed !== "boolean"){
+const err41 = {instancePath:instancePath+"/observed",schemaPath:"#/properties/observed/type",keyword:"type",params:{type: "boolean"},message:"must be boolean"};
+if(vErrors === null){
+vErrors = [err41];
+}
+else {
+vErrors.push(err41);
+}
+errors++;
+}
+}
+if(data.since !== undefined){
+let data10 = data.since;
+if(typeof data10 === "string"){
+if(!pattern99.test(data10)){
+const err42 = {instancePath:instancePath+"/since",schemaPath:"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp/pattern",keyword:"pattern",params:{pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$"},message:"must match pattern \""+"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$"+"\""};
+if(vErrors === null){
+vErrors = [err42];
+}
+else {
+vErrors.push(err42);
+}
+errors++;
+}
+}
+else {
+const err43 = {instancePath:instancePath+"/since",schemaPath:"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err43];
+}
+else {
+vErrors.push(err43);
+}
+errors++;
+}
+}
+if(data.closed !== undefined){
+if(true !== data.closed){
+const err44 = {instancePath:instancePath+"/closed",schemaPath:"#/properties/closed/const",keyword:"const",params:{allowedValue: true},message:"must be equal to constant"};
+if(vErrors === null){
+vErrors = [err44];
+}
+else {
+vErrors.push(err44);
+}
+errors++;
+}
+}
+if(data.restorationVerified !== undefined){
+if(typeof data.restorationVerified !== "boolean"){
+const err45 = {instancePath:instancePath+"/restorationVerified",schemaPath:"#/properties/restorationVerified/type",keyword:"type",params:{type: "boolean"},message:"must be boolean"};
+if(vErrors === null){
+vErrors = [err45];
+}
+else {
+vErrors.push(err45);
+}
+errors++;
+}
+}
+if(data.establishedAt !== undefined){
+let data13 = data.establishedAt;
+if(typeof data13 === "string"){
+if(!pattern99.test(data13)){
+const err46 = {instancePath:instancePath+"/establishedAt",schemaPath:"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp/pattern",keyword:"pattern",params:{pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$"},message:"must match pattern \""+"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$"+"\""};
+if(vErrors === null){
+vErrors = [err46];
+}
+else {
+vErrors.push(err46);
+}
+errors++;
+}
+}
+else {
+const err47 = {instancePath:instancePath+"/establishedAt",schemaPath:"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err47];
+}
+else {
+vErrors.push(err47);
+}
+errors++;
+}
+}
+if(data.closedAt !== undefined){
+let data14 = data.closedAt;
+if(typeof data14 === "string"){
+if(!pattern99.test(data14)){
+const err48 = {instancePath:instancePath+"/closedAt",schemaPath:"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp/pattern",keyword:"pattern",params:{pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$"},message:"must match pattern \""+"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$"+"\""};
+if(vErrors === null){
+vErrors = [err48];
+}
+else {
+vErrors.push(err48);
+}
+errors++;
+}
+}
+else {
+const err49 = {instancePath:instancePath+"/closedAt",schemaPath:"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err49];
+}
+else {
+vErrors.push(err49);
+}
+errors++;
+}
+}
+if(data.readAt !== undefined){
+let data15 = data.readAt;
+if(typeof data15 === "string"){
+if(!pattern99.test(data15)){
+const err50 = {instancePath:instancePath+"/readAt",schemaPath:"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp/pattern",keyword:"pattern",params:{pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$"},message:"must match pattern \""+"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$"+"\""};
+if(vErrors === null){
+vErrors = [err50];
+}
+else {
+vErrors.push(err50);
+}
+errors++;
+}
+}
+else {
+const err51 = {instancePath:instancePath+"/readAt",schemaPath:"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err51];
+}
+else {
+vErrors.push(err51);
+}
+errors++;
+}
+}
+if(data.digest !== undefined){
+let data16 = data.digest;
+if(typeof data16 === "string"){
+if(!pattern112.test(data16)){
+const err52 = {instancePath:instancePath+"/digest",schemaPath:"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/digest/pattern",keyword:"pattern",params:{pattern: "^sha256:[0-9a-f]{64}$"},message:"must match pattern \""+"^sha256:[0-9a-f]{64}$"+"\""};
+if(vErrors === null){
+vErrors = [err52];
+}
+else {
+vErrors.push(err52);
+}
+errors++;
+}
+}
+else {
+const err53 = {instancePath:instancePath+"/digest",schemaPath:"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/digest/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err53];
+}
+else {
+vErrors.push(err53);
 }
 errors++;
 }
@@ -912,25 +959,25 @@ errors = vErrors.length;
 }
 }
 if(data.revision !== undefined){
-let data13 = data.revision;
-if(!(((typeof data13 == "number") && (!(data13 % 1) && !isNaN(data13))) && (isFinite(data13)))){
-const err39 = {instancePath:instancePath+"/revision",schemaPath:"#/properties/revision/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
+let data18 = data.revision;
+if(!(((typeof data18 == "number") && (!(data18 % 1) && !isNaN(data18))) && (isFinite(data18)))){
+const err54 = {instancePath:instancePath+"/revision",schemaPath:"#/properties/revision/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
 if(vErrors === null){
-vErrors = [err39];
+vErrors = [err54];
 }
 else {
-vErrors.push(err39);
+vErrors.push(err54);
 }
 errors++;
 }
-if((typeof data13 == "number") && (isFinite(data13))){
-if(data13 < 0 || isNaN(data13)){
-const err40 = {instancePath:instancePath+"/revision",schemaPath:"#/properties/revision/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
+if((typeof data18 == "number") && (isFinite(data18))){
+if(data18 < 0 || isNaN(data18)){
+const err55 = {instancePath:instancePath+"/revision",schemaPath:"#/properties/revision/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
 if(vErrors === null){
-vErrors = [err40];
+vErrors = [err55];
 }
 else {
-vErrors.push(err40);
+vErrors.push(err55);
 }
 errors++;
 }
@@ -943,57 +990,367 @@ errors = vErrors.length;
 }
 }
 if(data.records !== undefined){
-let data15 = data.records;
-if(Array.isArray(data15)){
-if(data15.length > 200){
-const err41 = {instancePath:instancePath+"/records",schemaPath:"#/properties/records/maxItems",keyword:"maxItems",params:{limit: 200},message:"must NOT have more than 200 items"};
+let data20 = data.records;
+if(Array.isArray(data20)){
+if(data20.length > 200){
+const err56 = {instancePath:instancePath+"/records",schemaPath:"#/properties/records/maxItems",keyword:"maxItems",params:{limit: 200},message:"must NOT have more than 200 items"};
 if(vErrors === null){
-vErrors = [err41];
+vErrors = [err56];
 }
 else {
-vErrors.push(err41);
+vErrors.push(err56);
 }
 errors++;
 }
-const len0 = data15.length;
+const len0 = data20.length;
 for(let i0=0; i0<len0; i0++){
-if(!(validate636(data15[i0], {instancePath:instancePath+"/records/" + i0,parentData:data15,parentDataProperty:i0,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate636.errors : vErrors.concat(validate636.errors);
+let data21 = data20[i0];
+if(data21 && typeof data21 == "object" && !Array.isArray(data21)){
+if(data21.part === undefined){
+const err57 = {instancePath:instancePath+"/records/" + i0,schemaPath:"#/properties/records/items/required",keyword:"required",params:{missingProperty: "part"},message:"must have required property '"+"part"+"'"};
+if(vErrors === null){
+vErrors = [err57];
+}
+else {
+vErrors.push(err57);
+}
+errors++;
+}
+if(data21.record === undefined){
+const err58 = {instancePath:instancePath+"/records/" + i0,schemaPath:"#/properties/records/items/required",keyword:"required",params:{missingProperty: "record"},message:"must have required property '"+"record"+"'"};
+if(vErrors === null){
+vErrors = [err58];
+}
+else {
+vErrors.push(err58);
+}
+errors++;
+}
+for(const key2 in data21){
+if(!((((key2 === "part") || (key2 === "id")) || (key2 === "digest")) || (key2 === "record"))){
+const err59 = {instancePath:instancePath+"/records/" + i0,schemaPath:"#/properties/records/items/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key2},message:"must NOT have additional properties"};
+if(vErrors === null){
+vErrors = [err59];
+}
+else {
+vErrors.push(err59);
+}
+errors++;
+}
+}
+if(data21.part !== undefined){
+let data22 = data21.part;
+if(!(((((((((data22 === "condition") || (data22 === "signal")) || (data22 === "impact")) || (data22 === "protocol")) || (data22 === "plan")) || (data22 === "act")) || (data22 === "communication")) || (data22 === "restoration")) || (data22 === "learning"))){
+const err60 = {instancePath:instancePath+"/records/" + i0+"/part",schemaPath:"https://www.sidefx.io/contracts/external/sfx-api/incident/v1.json#/$defs/part/enum",keyword:"enum",params:{allowedValues: schema763.enum},message:"must be equal to one of the allowed values"};
+if(vErrors === null){
+vErrors = [err60];
+}
+else {
+vErrors.push(err60);
+}
+errors++;
+}
+}
+if(data21.id !== undefined){
+let data23 = data21.id;
+if(typeof data23 === "string"){
+if(!pattern200.test(data23)){
+const err61 = {instancePath:instancePath+"/records/" + i0+"/id",schemaPath:"https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/signalId/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"},message:"must match pattern \""+"^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"+"\""};
+if(vErrors === null){
+vErrors = [err61];
+}
+else {
+vErrors.push(err61);
+}
+errors++;
+}
+}
+else {
+const err62 = {instancePath:instancePath+"/records/" + i0+"/id",schemaPath:"https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/signalId/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err62];
+}
+else {
+vErrors.push(err62);
+}
+errors++;
+}
+}
+if(data21.digest !== undefined){
+let data24 = data21.digest;
+if(typeof data24 === "string"){
+if(!pattern112.test(data24)){
+const err63 = {instancePath:instancePath+"/records/" + i0+"/digest",schemaPath:"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/digest/pattern",keyword:"pattern",params:{pattern: "^sha256:[0-9a-f]{64}$"},message:"must match pattern \""+"^sha256:[0-9a-f]{64}$"+"\""};
+if(vErrors === null){
+vErrors = [err63];
+}
+else {
+vErrors.push(err63);
+}
+errors++;
+}
+}
+else {
+const err64 = {instancePath:instancePath+"/records/" + i0+"/digest",schemaPath:"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/digest/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err64];
+}
+else {
+vErrors.push(err64);
+}
+errors++;
+}
+}
+if(data21.record !== undefined){
+if(!(validate630(data21.record, {instancePath:instancePath+"/records/" + i0+"/record",parentData:data21,parentDataProperty:"record",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate630.errors : vErrors.concat(validate630.errors);
 errors = vErrors.length;
 }
 }
 }
 else {
-const err42 = {instancePath:instancePath+"/records",schemaPath:"#/properties/records/type",keyword:"type",params:{type: "array"},message:"must be array"};
+const err65 = {instancePath:instancePath+"/records/" + i0,schemaPath:"#/properties/records/items/type",keyword:"type",params:{type: "object"},message:"must be object"};
 if(vErrors === null){
-vErrors = [err42];
+vErrors = [err65];
 }
 else {
-vErrors.push(err42);
+vErrors.push(err65);
+}
+errors++;
+}
+}
+}
+else {
+const err66 = {instancePath:instancePath+"/records",schemaPath:"#/properties/records/type",keyword:"type",params:{type: "array"},message:"must be array"};
+if(vErrors === null){
+vErrors = [err66];
+}
+else {
+vErrors.push(err66);
 }
 errors++;
 }
 }
 if(data.truncated !== undefined){
 if(true !== data.truncated){
-const err43 = {instancePath:instancePath+"/truncated",schemaPath:"#/properties/truncated/const",keyword:"const",params:{allowedValue: true},message:"must be equal to constant"};
+const err67 = {instancePath:instancePath+"/truncated",schemaPath:"#/properties/truncated/const",keyword:"const",params:{allowedValue: true},message:"must be equal to constant"};
 if(vErrors === null){
-vErrors = [err43];
+vErrors = [err67];
 }
 else {
-vErrors.push(err43);
+vErrors.push(err67);
+}
+errors++;
+}
+}
+if(data.acts !== undefined){
+let data27 = data.acts;
+if(Array.isArray(data27)){
+if(data27.length > 50){
+const err68 = {instancePath:instancePath+"/acts",schemaPath:"#/properties/acts/maxItems",keyword:"maxItems",params:{limit: 50},message:"must NOT have more than 50 items"};
+if(vErrors === null){
+vErrors = [err68];
+}
+else {
+vErrors.push(err68);
+}
+errors++;
+}
+const len1 = data27.length;
+for(let i1=0; i1<len1; i1++){
+let data28 = data27[i1];
+if(data28 && typeof data28 == "object" && !Array.isArray(data28)){
+if(data28.actId === undefined){
+const err69 = {instancePath:instancePath+"/acts/" + i1,schemaPath:"#/properties/acts/items/required",keyword:"required",params:{missingProperty: "actId"},message:"must have required property '"+"actId"+"'"};
+if(vErrors === null){
+vErrors = [err69];
+}
+else {
+vErrors.push(err69);
+}
+errors++;
+}
+if(data28.capability === undefined){
+const err70 = {instancePath:instancePath+"/acts/" + i1,schemaPath:"#/properties/acts/items/required",keyword:"required",params:{missingProperty: "capability"},message:"must have required property '"+"capability"+"'"};
+if(vErrors === null){
+vErrors = [err70];
+}
+else {
+vErrors.push(err70);
+}
+errors++;
+}
+if(data28.delegated === undefined){
+const err71 = {instancePath:instancePath+"/acts/" + i1,schemaPath:"#/properties/acts/items/required",keyword:"required",params:{missingProperty: "delegated"},message:"must have required property '"+"delegated"+"'"};
+if(vErrors === null){
+vErrors = [err71];
+}
+else {
+vErrors.push(err71);
+}
+errors++;
+}
+for(const key3 in data28){
+if(!((((key3 === "actId") || (key3 === "label")) || (key3 === "capability")) || (key3 === "delegated"))){
+const err72 = {instancePath:instancePath+"/acts/" + i1,schemaPath:"#/properties/acts/items/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key3},message:"must NOT have additional properties"};
+if(vErrors === null){
+vErrors = [err72];
+}
+else {
+vErrors.push(err72);
+}
+errors++;
+}
+}
+if(data28.actId !== undefined){
+let data29 = data28.actId;
+if(typeof data29 === "string"){
+if(!pattern200.test(data29)){
+const err73 = {instancePath:instancePath+"/acts/" + i1+"/actId",schemaPath:"https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/actId/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"},message:"must match pattern \""+"^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"+"\""};
+if(vErrors === null){
+vErrors = [err73];
+}
+else {
+vErrors.push(err73);
+}
+errors++;
+}
+}
+else {
+const err74 = {instancePath:instancePath+"/acts/" + i1+"/actId",schemaPath:"https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/actId/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err74];
+}
+else {
+vErrors.push(err74);
+}
+errors++;
+}
+}
+if(data28.label !== undefined){
+let data30 = data28.label;
+if(typeof data30 === "string"){
+if(func1(data30) > 200){
+const err75 = {instancePath:instancePath+"/acts/" + i1+"/label",schemaPath:"https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/label/maxLength",keyword:"maxLength",params:{limit: 200},message:"must NOT have more than 200 characters"};
+if(vErrors === null){
+vErrors = [err75];
+}
+else {
+vErrors.push(err75);
+}
+errors++;
+}
+if(func1(data30) < 1){
+const err76 = {instancePath:instancePath+"/acts/" + i1+"/label",schemaPath:"https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/label/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"};
+if(vErrors === null){
+vErrors = [err76];
+}
+else {
+vErrors.push(err76);
+}
+errors++;
+}
+if(!pattern124.test(data30)){
+const err77 = {instancePath:instancePath+"/acts/" + i1+"/label",schemaPath:"https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/label/pattern",keyword:"pattern",params:{pattern: "^[^\\u0000-\\u001f\\u007f]*$"},message:"must match pattern \""+"^[^\\u0000-\\u001f\\u007f]*$"+"\""};
+if(vErrors === null){
+vErrors = [err77];
+}
+else {
+vErrors.push(err77);
+}
+errors++;
+}
+}
+else {
+const err78 = {instancePath:instancePath+"/acts/" + i1+"/label",schemaPath:"https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/label/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err78];
+}
+else {
+vErrors.push(err78);
+}
+errors++;
+}
+}
+if(data28.capability !== undefined){
+let data31 = data28.capability;
+if(typeof data31 === "string"){
+if(!pattern147.test(data31)){
+const err79 = {instancePath:instancePath+"/acts/" + i1+"/capability",schemaPath:"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/capabilityId/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"},message:"must match pattern \""+"^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"+"\""};
+if(vErrors === null){
+vErrors = [err79];
+}
+else {
+vErrors.push(err79);
+}
+errors++;
+}
+}
+else {
+const err80 = {instancePath:instancePath+"/acts/" + i1+"/capability",schemaPath:"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/capabilityId/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err80];
+}
+else {
+vErrors.push(err80);
+}
+errors++;
+}
+}
+if(data28.delegated !== undefined){
+if(typeof data28.delegated !== "boolean"){
+const err81 = {instancePath:instancePath+"/acts/" + i1+"/delegated",schemaPath:"#/properties/acts/items/properties/delegated/type",keyword:"type",params:{type: "boolean"},message:"must be boolean"};
+if(vErrors === null){
+vErrors = [err81];
+}
+else {
+vErrors.push(err81);
 }
 errors++;
 }
 }
 }
 else {
-const err44 = {instancePath,schemaPath:"#/type",keyword:"type",params:{type: "object"},message:"must be object"};
+const err82 = {instancePath:instancePath+"/acts/" + i1,schemaPath:"#/properties/acts/items/type",keyword:"type",params:{type: "object"},message:"must be object"};
 if(vErrors === null){
-vErrors = [err44];
+vErrors = [err82];
 }
 else {
-vErrors.push(err44);
+vErrors.push(err82);
+}
+errors++;
+}
+}
+if(new Set(data27.map((d) => d?.["actId"])).size !== data27.length){
+const err83 = {instancePath:instancePath+"/acts",schemaPath:"#/properties/acts/x-uniqueBy",keyword:"x-uniqueBy",params:{},message:"items must have unique \"actId\""};
+if(vErrors === null){
+vErrors = [err83];
+}
+else {
+vErrors.push(err83);
+}
+errors++;
+}
+}
+else {
+const err84 = {instancePath:instancePath+"/acts",schemaPath:"#/properties/acts/type",keyword:"type",params:{type: "array"},message:"must be array"};
+if(vErrors === null){
+vErrors = [err84];
+}
+else {
+vErrors.push(err84);
+}
+errors++;
+}
+}
+}
+else {
+const err85 = {instancePath,schemaPath:"#/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err85];
+}
+else {
+vErrors.push(err85);
 }
 errors++;
 }

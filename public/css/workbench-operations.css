@@ -8,7 +8,7 @@
 /* Incident operations (designs/incident-operations): the shared components js/core.js draws,on the live workbench's
  * tokens and classes (css/site.css, css/workbench.css, css/workbench-machinery.css: snapshots of public/css at 82bb358).
  * Every class here is new and wb- prefixed,which a build drops. Dark only. No new design token: the four tones are the outcome views' (positive green,
- * neutral muted, caution gold, negative danger); a rehearsal is marked with the existing orchid and a hatch{animation:none!important;transition:none!important}
+ * neutral muted, caution gold, negative danger); a rehearsal is marked with the existing orchid and a hatch, never a tone. */
 
 /* ============================================================== layout helpers
  * For screen files: cards,grids,a stack,a table that scrolls inside its wrapper on phones,a list of row cards,* and count tiles (counts before percentages). The live ones stay first choice: wb-page,wb-page-head,wb-section-h,* wb-row,wb-empty,wbm-tab-lede,wbm-secs/wbm-sec,wbm-dl,wbm-quiet,wbm-hint,wbm-void,wb-out-table. */
@@ -703,7 +703,10 @@ span.wb-hl-wlink{color:var(--muted)}
 /* Incident operations (designs/incident-operations): the incident's screens,js/screens/incident.js: 4 incidents,* 5 incident,6 impact,11 recovery,12 closed,17 learning,and the variants incident-data and verify-restoration.
  * Every class is new and wb-in- prefixed,on the live tokens; the tones are the outcome views' four,drawn by the
  * records' own chips. A rehearsal is marked with orchid and a hatch,never a tone. Motion: only the pulse of a page
- * that follows an active incident (live wb-pulse){display:grid;gap:14px;min-width:0}
+ * that follows an active incident (live wb-pulse). Base styles are final states. */
+/* Shared edit (incident track): this header and the response’s below had lost their close, which hid every rule up to
+ * the next comment; restored with the selectors the lift dropped (.wb-in, .wb-rp-lede). */
+.wb-in{display:grid;gap:14px;min-width:0}
 .wb-in .wb-out-card{margin-top:0}
 .wb-in .wb-section-h{flex-wrap:wrap;gap:2px 12px;margin:16px 0 -2px}
 .wb-in .wb-section-h h2{flex:none}
@@ -886,7 +889,8 @@ a.wb-in-row-t:hover{color:var(--text);text-decoration:underline;text-underline-o
 /* Incident operations · screens 7,8,9,10 and 13 (agent R): the incident's response (its plan and its acts),one
  * act's approval in a conversation,the communications,which a build drops. Live classes come first (wb-approve, wb-plan-*,
  * wb-route, wb-note, wb-chip-from, wbm-tag); this file adds only what they lack. Dark only,no new token.
- * Tones are earned: a proposal is a dashed accent outline{max-width:760px;font-size:13.5px;line-height:1.6;color:var(--muted)}
+ * Tones are earned: a proposal is a dashed accent outline, never a decision’s fill. */
+.wb-rp-lede{max-width:760px;font-size:13.5px;line-height:1.6;color:var(--muted)}
 .wb-rp-sec{display:grid;gap:12px;min-width:0;margin-top:12px;scroll-margin-top:16px}
 .wb-rp-h{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 14px;min-width:0}
 .wb-rp-h h2{display:flex;align-items:center;gap:8px;min-width:0;font-size:15px;font-weight:600;letter-spacing:-.01em}
@@ -1500,7 +1504,20 @@ a.wb-rn-row-a:hover{border-color:var(--line-2);background:var(--panel-2);color:v
 /* The health track's own rules go here. */
 
 /* === track: incident === */
-/* The incident track's own rules go here. */
+/* The incident track (src/views/workbench/incidents.js): a record under its part's heading, drawn through its outcome view
+ * (the live outcome card), and the frame's blocks around it. No new token. */
+.wb-in-recd{display:grid;gap:8px;min-width:0}
+.wb-in-recd>.wb-in-k .wb-in-go{margin-left:auto;font-size:12px;font-weight:500;letter-spacing:0;text-transform:none}
+.wb-in-recd .wb-out-card{margin:0}
+.wb-inc-page .wb-triple{margin-top:12px}
+.wb-inc-box .wb-out-status{margin:0}
+.wb-in-row-main .wb-out-status{margin-top:8px}
+.wb-rp-act-end .wb-inline-form{display:inline-flex}
+.wb-in-data .wb-data-digest code{overflow-wrap:anywhere}
+@media (max-width:600px){
+  .wb-in-split{grid-template-columns:minmax(0,1fr)}
+  .wb-inc-head{align-items:flex-start}
+}
 
 /* === track: views === */
 /* The views track's own rules go here. */

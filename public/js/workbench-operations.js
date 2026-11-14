@@ -26,6 +26,51 @@
   /* === track: health === */
 
   /* === track: incident === */
+  // An active incident's page follows it while open (docs/incident-operations-plan.md RD7, 6.7): every pollSeconds it
+  // asks for the content-free state answer (workbench/incident-state); when the revision or whether the read held
+  // differs from what the page was drawn at, it fetches the page the server renders and swaps in its parts (the head and
+  // the section; the tab bar stays, so its keys keep working). A page drawn from a kept read, or no longer active,
+  // carries no poll attribute, so the motion stops. Without this script every load is current and "Check now" is a link.
+  const incident = document.querySelector('[data-wb-incident][data-wb-incident-poll]');
+  const every = incident ? Number(incident.getAttribute('data-wb-incident-seconds')) : 0;
+  if (incident && every > 0 && window.fetch && window.DOMParser) {
+    let busy = false;
+    const timer = setInterval(async () => {
+      const url = incident.getAttribute('data-wb-incident-poll');
+      if (!url) {
+        clearInterval(timer);
+        return;
+      }
+      if (busy || document.hidden) return;
+      busy = true;
+      try {
+        const res = await fetch(url, { headers: { Accept: 'application/json' }, credentials: 'same-origin' });
+        if (!res.ok) return;
+        const answer = await res.json();
+        if (String(answer.revision) === incident.getAttribute('data-wb-incident-revision') && String(answer.held) === incident.getAttribute('data-wb-incident-held')) return;
+        const page = await fetch(window.location.href, { credentials: 'same-origin' });
+        if (!page.ok) return;
+        const next = new DOMParser().parseFromString(await page.text(), 'text/html').querySelector('[data-wb-incident]');
+        if (!next) return;
+        for (const part of next.querySelectorAll('[data-wb-incident-part]')) {
+          const name = part.getAttribute('data-wb-incident-part');
+          const here = Array.from(incident.querySelectorAll('[data-wb-incident-part]')).find((el) => el.getAttribute('data-wb-incident-part') === name);
+          if (here) here.replaceWith(document.importNode(part, true));
+        }
+        if (next.hasAttribute('data-wb-incident-poll')) {
+          incident.setAttribute('data-wb-incident-revision', next.getAttribute('data-wb-incident-revision') || '');
+          incident.setAttribute('data-wb-incident-held', next.getAttribute('data-wb-incident-held') || '');
+        } else {
+          incident.removeAttribute('data-wb-incident-poll');
+          clearInterval(timer);
+        }
+      } catch {
+        // The next interval asks again; the page as drawn stays as it is.
+      } finally {
+        busy = false;
+      }
+    }, every * 1000);
+  }
 
   /* === track: views === */
 

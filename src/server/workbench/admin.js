@@ -210,7 +210,8 @@ export function createWorkbenchAdmin(deps) {
   const conditions = createConditions({ reads: operationsReads, policy, logger, now });
   const rehearsals = createRehearsals({ reads: operationsReads, policy, logger, now });
   const proposeTurn = service.proposeTurn.bind(service);
-  const incidents = createIncidents({ reads: operationsReads, store, proposeTurn, policy, logger, now });
+  // Shared edit (incident track): an incident's records are drawn through their published outcome views (RI12, W10).
+  const incidents = createIncidents({ reads: operationsReads, store, proposeTurn, policy, logger, now, published: lifecycle.published });
   const runsInspected = createRunsInspected({ reads: api.runReads ?? null, store, conversations: (principalId) => service.list(principalId), proposeTurn, policy, logger, now });
   const viewAdmin = createOutcomeViewsAdmin({ paths, lifecycle, policy: policy.outcomes, renderer, render, done, keptRecords: (viewer) => incidents.keptRecords(opsRequest(viewer, null, {})) });
   const privateHeaders = () => ({ 'Cache-Control': http.cacheControl.private });
