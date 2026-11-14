@@ -85,6 +85,25 @@
         "$ref": "#/$defs/act"
       },
       "$comment": "RI2, RI3: the acts the incident's response plan permits, by identity, each with its capability and whether a response profile delegated it in advance (a member of its own, never a code). The propose post names one of these by its identity; what it runs comes from the policy and this answer, never from the post. 0..n: an incident no protocol covers has none."
+    },
+    "obligations": {
+      "type": "array",
+      "maxItems": 200,
+      "x-uniqueBy": "runId",
+      "items": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": [
+          "runId"
+        ],
+        "properties": {
+          "runId": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId",
+            "$comment": "The request the obligation is owed to, by its run (RI1: an identity, never a copy)."
+          }
+        }
+      },
+      "$comment": "6.7, RI11: the incident's obligations by their request's run. The page links one to the review's Timing only when the run is the viewer's own turn's; another person's is a row without a link."
     }
   },
   "if": {
@@ -864,13 +883,29 @@
           "actId": "act-restart-5b2d8e40",
           "label": "Restart the renderer’s workload",
           "capability": "coordinate-incident-response",
-          "delegated": true
+          "delegated": true,
+          "effect": "Deployment sfx-renderer rolled out again: 1 of 1 replicas ready, its readiness probe passing",
+          "mayRepeat": "Once; a second restart needs a person"
         },
         {
           "actId": "act-switch-5b2d8e40",
           "label": "Switch the page capability to the in-kernel renderer",
           "capability": "approve-flight-plan",
-          "delegated": false
+          "delegated": false,
+          "on": "Route executive-financial-review, revision 3 → 4, until reverted",
+          "effect": "Renders go to the in-kernel renderer (Python Markdown libraries) until the route is reverted",
+          "mayRepeat": "No: a new effect",
+          "planDigest": "sha256:4fb38f54adeb4128f6dc8eb716c1e6b77cf7298550c0b2eb107b7b3648f637ab",
+          "input": {
+            "agentId": "resolve-incident-response",
+            "planDigest": "sha256:4fb38f54adeb4128f6dc8eb716c1e6b77cf7298550c0b2eb107b7b3648f637ab",
+            "ownerStatement": "I approve switching the page capability to the in-kernel renderer, at this plan's digest, for this incident's response and nothing else."
+          }
+        }
+      ],
+      "obligations": [
+        {
+          "runId": "c4e1b7a2-58d3-4f09-9a6e-2b71d0f3e845"
         }
       ]
     },
@@ -1827,13 +1862,29 @@
           "actId": "act-restart-5b2d8e40",
           "label": "Restart the renderer’s workload",
           "capability": "coordinate-incident-response",
-          "delegated": true
+          "delegated": true,
+          "effect": "Deployment sfx-renderer rolled out again: 1 of 1 replicas ready, its readiness probe passing",
+          "mayRepeat": "Once; a second restart needs a person"
         },
         {
           "actId": "act-switch-5b2d8e40",
           "label": "Switch the page capability to the in-kernel renderer",
           "capability": "approve-flight-plan",
-          "delegated": false
+          "delegated": false,
+          "on": "Route executive-financial-review, revision 3 → 4, until reverted",
+          "effect": "Renders go to the in-kernel renderer (Python Markdown libraries) until the route is reverted",
+          "mayRepeat": "No: a new effect",
+          "planDigest": "sha256:4fb38f54adeb4128f6dc8eb716c1e6b77cf7298550c0b2eb107b7b3648f637ab",
+          "input": {
+            "agentId": "resolve-incident-response",
+            "planDigest": "sha256:4fb38f54adeb4128f6dc8eb716c1e6b77cf7298550c0b2eb107b7b3648f637ab",
+            "ownerStatement": "I approve switching the page capability to the in-kernel renderer, at this plan's digest, for this incident's response and nothing else."
+          }
+        }
+      ],
+      "obligations": [
+        {
+          "runId": "c4e1b7a2-58d3-4f09-9a6e-2b71d0f3e845"
         }
       ]
     },
@@ -2096,8 +2147,36 @@
         "delegated": {
           "type": "boolean",
           "$comment": "RI3: true when a response profile delegated it in advance: the estate executes it and the page shows it executed under that delegation, with nothing to propose. false: it needs a person's approval."
+        },
+        "on": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/label",
+          "$comment": "What the act runs on, as the plan words it (its approval card says it)."
+        },
+        "effect": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/text",
+          "$comment": "The effect the act is expected to have, as answered."
+        },
+        "mayRepeat": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/label",
+          "$comment": "What may repeat if it runs again, as answered (RI9: nothing is retried on its own)."
+        },
+        "planDigest": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/digest",
+          "$comment": "FE2: an act that is its own flight is approved at its plan's digest (approve-flight-plan); absent for a stage of a running response (record-owner-decision)."
+        },
+        "input": {
+          "type": "object",
+          "maxProperties": 20,
+          "propertyNames": {
+            "pattern": "^[a-z][A-Za-z0-9]{0,39}$"
+          },
+          "additionalProperties": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/payloadValue"
+          },
+          "$comment": "RI3: the values of the act's declared input the plan answers for its admission (approve-flight-plan: the agent, the plan's digest and the owner's statement the approval makes), copied into the proposed turn's payload exactly as answered and shown on its card before approval. The website adds only the approver's principal, from the session; nothing comes from the post."
         }
-      }
+      },
+      "$comment": "One act the response plan permits (RI2, RI3), with what its approval card names: what it runs on, its expected effect, what may repeat, and the plan digest it is approved at."
     }
   }
 }

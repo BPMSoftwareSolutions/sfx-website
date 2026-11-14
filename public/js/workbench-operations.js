@@ -26,6 +26,12 @@
   /* === track: health === */
 
   /* === track: incident === */
+  // On a phone an incident's head folds its states and its owner (the design's DS3 finding), so the section tabs come
+  // within the first screen; the person opens them. Without this script they stay open.
+  if (window.matchMedia && window.matchMedia('(max-width: 600px)').matches) {
+    for (const fold of document.querySelectorAll('[data-wb-incident-fold]')) fold.open = false;
+  }
+
   // An active incident's page follows it while open (docs/incident-operations-plan.md RD7, 6.7): every pollSeconds it
   // asks for the content-free state answer (workbench/incident-state); when the revision or whether the read held
   // differs from what the page was drawn at, it fetches the page the server renders and swaps in its parts (the head and
@@ -55,7 +61,13 @@
         for (const part of next.querySelectorAll('[data-wb-incident-part]')) {
           const name = part.getAttribute('data-wb-incident-part');
           const here = Array.from(incident.querySelectorAll('[data-wb-incident-part]')).find((el) => el.getAttribute('data-wb-incident-part') === name);
-          if (here) here.replaceWith(document.importNode(part, true));
+          if (!here) continue;
+          // The person's fold stays as they left it.
+          const was = here.querySelector('[data-wb-incident-fold]');
+          const swapped = document.importNode(part, true);
+          const fold = swapped.querySelector('[data-wb-incident-fold]');
+          if (was && fold) fold.open = was.open;
+          here.replaceWith(swapped);
         }
         if (next.hasAttribute('data-wb-incident-poll')) {
           incident.setAttribute('data-wb-incident-revision', next.getAttribute('data-wb-incident-revision') || '');

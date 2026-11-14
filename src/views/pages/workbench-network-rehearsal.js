@@ -9,6 +9,7 @@ import { operationsPage } from '../workbench/operations-frame.js';
 import { rehearsalBody, rehearsalCrumbs } from '../workbench/rehearsals.js';
 
 /** @param {import('../layout.js').PageContext} ctx */
+// Shared edit (incident track, fix pass): the body draws its own h1, so the frame draws no second one.
 export default function render(ctx) {
-  return operationsPage(ctx, { page: 'network-rehearsal', top: rehearsalCrumbs(/** @type {any} */ (ctx.data)), body: rehearsalBody(/** @type {any} */ (ctx.data)) });
+  return operationsPage(ctx, { page: 'network-rehearsal', ownHeading: true, top: rehearsalCrumbs(/** @type {any} */ (ctx.data)), body: rehearsalBody(/** @type {any} */ (ctx.data)) });
 }

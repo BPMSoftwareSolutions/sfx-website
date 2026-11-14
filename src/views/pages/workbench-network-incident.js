@@ -12,5 +12,5 @@ import { incidentBody, incidentTop } from '../workbench/incidents.js';
 /** @param {import('../layout.js').PageContext} ctx */
 export default function render(ctx) {
   const d = /** @type {any} */ (ctx.data);
-  return operationsPage(ctx, { page: 'network-incident', body: incidentBody(d), top: incidentTop(d), ...(d.incident.title ? { title: d.incident.title } : {}) });
+  return operationsPage(ctx, { page: 'network-incident', ownHeading: true, body: incidentBody(d), top: incidentTop(d), ...(d.incident.title ? { title: d.incident.title } : {}) });
 }

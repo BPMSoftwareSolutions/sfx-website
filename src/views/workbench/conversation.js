@@ -11,6 +11,7 @@ import { html } from '../../lib/html.js';
 import { crumb, conversationMenu, paths } from './shell.js';
 import { composer } from './composer.js';
 import { turnView } from './turns.js';
+import { startedFromCrumb } from './incidents.js';
 import { asDelivered } from './outcome.js';
 import { post } from './forms.js';
 import { icon } from './icons.js';
@@ -26,7 +27,7 @@ import { ui, fill } from './copy.js';
 export function conversationTop(d) {
   const c = d.conversation;
   const project = c.projectId ? d.nav.projects.find((/** @type {any} */ p) => p.id === c.projectId) : null;
-  return html`${project ? crumb(paths.project(project.id), 'folder', project.name, `wb-pc-${project.color}`) : ''}${c.composition ? crumb(paths.composition(c.composition.id), 'canvas', c.composition.title) : ''}<h1 class="wb-tb-title"><span class="wb-t">${c.title}</span></h1>${conversationMenu(d, c, 'top', {
+  return html`${project ? crumb(paths.project(project.id), 'folder', project.name, `wb-pc-${project.color}`) : ''}${c.composition ? crumb(paths.composition(c.composition.id), 'canvas', c.composition.title) : ''}${/* Shared edit (incident track, fix pass; 6.7): where a conversation started from an incident started. */ startedFromCrumb(c.incident)}<h1 class="wb-tb-title"><span class="wb-t">${c.title}</span></h1>${conversationMenu(d, c, 'top', {
     cls: 'wb-title-menu',
     place: 'below-start',
     summaryCls: 'wb-icon-btn wb-sm wb-title-more',

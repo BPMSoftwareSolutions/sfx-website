@@ -213,7 +213,9 @@ export function createWorkbenchAdmin(deps) {
   const rehearsals = createRehearsals({ reads: operationsReads, published: lifecycle.published, policy, logger, now });
   const proposeTurn = service.proposeTurn.bind(service);
   // Shared edit (incident track): an incident's records are drawn through their published outcome views (RI12, W10).
-  const incidents = createIncidents({ reads: operationsReads, store, proposeTurn, policy, logger, now, published: lifecycle.published });
+  // Shared edit (incident track, fix pass): 6.7, the viewer's own conversations from an incident and the review's Timing
+  // for their own request; the palette's latest rehearsal from their own last rehearsals read.
+  const incidents = createIncidents({ reads: operationsReads, store, proposeTurn, policy, logger, now, published: lifecycle.published, conversations: (principalId) => service.list(principalId), latestRehearsal: rehearsals.latestOf });
   // The runs track (shared edit): a run's outcome is drawn through the view published for its contract (W10).
   const runsInspected = createRunsInspected({ reads: api.runReads ?? null, store, conversations: (principalId) => service.list(principalId), proposeTurn, published: lifecycle.published, policy, logger, now });
   // Shared edit (views track, V8 as docs/incident-operations-plan.md 4.5 restates it; RI11): a kept incident's records are
@@ -421,10 +423,11 @@ export function createWorkbenchAdmin(deps) {
       const stored = doc.turns.find((/** @type {any} */ x) => x.turnId === t.turnId);
       const advisory = refreshed.advisories.get(t.turnId) ?? viewed.get(t.turnId) ?? advisories.viewOf(stored);
       const continues = runsInspected.continuesOf(stored);
-      const about = incidents.aboutOf(stored);
+      const about = incidents.aboutOf(stored, holds(viewer, 'incidents'));
       Object.assign(t, advisory ? { advisory } : {}, continues ? { continues } : {}, about ? { about } : {});
     }
-    const startedFrom = incidents.startedFromOf(doc);
+    // Shared edit (incident track, fix pass; RD6): a turn or a conversation links into its incident only for a viewer holding its role.
+    const startedFrom = incidents.startedFromOf(doc, holds(viewer, 'incidents'));
     if (startedFrom) Object.assign(conversation, { incident: startedFrom });
     return {
       doc,

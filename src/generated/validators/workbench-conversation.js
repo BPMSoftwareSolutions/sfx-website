@@ -4263,7 +4263,291 @@ return errors === 0;
 }
 validate103.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema244 = {"type":"object","additionalProperties":false,"required":["incidentId"],"properties":{"incidentId":{"$ref":"#/$defs/incidentId"}},"$comment":"RD6: an act's turn is about an incident, by its identifier (an action's about may be an incident, 4.5)."};
+const schema244 = {"type":"object","additionalProperties":false,"required":["incidentId"],"properties":{"incidentId":{"$ref":"#/$defs/incidentId"},"act":{"$ref":"#/$defs/aboutAct"}},"$comment":"RD6: an act's turn is about an incident, by its identifier (an action's about may be an incident, 4.5), and names the act of its response plan it proposes, as the plan answered it when it was proposed."};
+const schema246 = {"type":"object","additionalProperties":false,"required":["actId"],"properties":{"actId":{"$ref":"#/$defs/actId"},"label":{"$ref":"#/$defs/label"},"on":{"$ref":"#/$defs/label"},"effect":{"$ref":"#/$defs/text"},"mayRepeat":{"$ref":"#/$defs/label"},"planDigest":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/digest"}},"$comment":"RI2, RI3, 7.5: the act an incident's act turn proposes, as the response plan answered it at the propose post (external/sfx-api/incident act), kept with the turn so its approval card names exactly what runs on what, under which authority (FE2: the accountable owner's decision; approve-flight-plan at planDigest when the act is its own flight), its expected effect and what may repeat. Nothing in it comes from the post."};
+const schema247 = {"type":"string","pattern":"^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$","$comment":"One act of an incident's response plan, by the identifier the plan answered (RI2: the propose post names an act by identifier, never its content)."};
+const schema248 = {"type":"string","minLength":1,"maxLength":200,"pattern":"^[^\\u0000-\\u001f\\u007f]*$","$comment":"A word or phrase as answered (a title, a reference's label), shown as read (X1)."};
+const schema250 = {"type":"string","minLength":1,"maxLength":2000,"pattern":"^[^\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f\\u007f]*$","$comment":"A longer passage as answered; tabs and line breaks allowed."};
+
+function validate107(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+let vErrors = null;
+let errors = 0;
+const evaluated0 = validate107.evaluated;
+if(evaluated0.dynamicProps){
+evaluated0.props = undefined;
+}
+if(evaluated0.dynamicItems){
+evaluated0.items = undefined;
+}
+if(data && typeof data == "object" && !Array.isArray(data)){
+if(data.actId === undefined){
+const err0 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "actId"},message:"must have required property '"+"actId"+"'"};
+if(vErrors === null){
+vErrors = [err0];
+}
+else {
+vErrors.push(err0);
+}
+errors++;
+}
+for(const key0 in data){
+if(!((((((key0 === "actId") || (key0 === "label")) || (key0 === "on")) || (key0 === "effect")) || (key0 === "mayRepeat")) || (key0 === "planDigest"))){
+const err1 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
+if(vErrors === null){
+vErrors = [err1];
+}
+else {
+vErrors.push(err1);
+}
+errors++;
+}
+}
+if(data.actId !== undefined){
+let data0 = data.actId;
+if(typeof data0 === "string"){
+if(!pattern200.test(data0)){
+const err2 = {instancePath:instancePath+"/actId",schemaPath:"#/$defs/actId/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"},message:"must match pattern \""+"^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"+"\""};
+if(vErrors === null){
+vErrors = [err2];
+}
+else {
+vErrors.push(err2);
+}
+errors++;
+}
+}
+else {
+const err3 = {instancePath:instancePath+"/actId",schemaPath:"#/$defs/actId/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err3];
+}
+else {
+vErrors.push(err3);
+}
+errors++;
+}
+}
+if(data.label !== undefined){
+let data1 = data.label;
+if(typeof data1 === "string"){
+if(func1(data1) > 200){
+const err4 = {instancePath:instancePath+"/label",schemaPath:"#/$defs/label/maxLength",keyword:"maxLength",params:{limit: 200},message:"must NOT have more than 200 characters"};
+if(vErrors === null){
+vErrors = [err4];
+}
+else {
+vErrors.push(err4);
+}
+errors++;
+}
+if(func1(data1) < 1){
+const err5 = {instancePath:instancePath+"/label",schemaPath:"#/$defs/label/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"};
+if(vErrors === null){
+vErrors = [err5];
+}
+else {
+vErrors.push(err5);
+}
+errors++;
+}
+if(!pattern124.test(data1)){
+const err6 = {instancePath:instancePath+"/label",schemaPath:"#/$defs/label/pattern",keyword:"pattern",params:{pattern: "^[^\\u0000-\\u001f\\u007f]*$"},message:"must match pattern \""+"^[^\\u0000-\\u001f\\u007f]*$"+"\""};
+if(vErrors === null){
+vErrors = [err6];
+}
+else {
+vErrors.push(err6);
+}
+errors++;
+}
+}
+else {
+const err7 = {instancePath:instancePath+"/label",schemaPath:"#/$defs/label/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err7];
+}
+else {
+vErrors.push(err7);
+}
+errors++;
+}
+}
+if(data.on !== undefined){
+let data2 = data.on;
+if(typeof data2 === "string"){
+if(func1(data2) > 200){
+const err8 = {instancePath:instancePath+"/on",schemaPath:"#/$defs/label/maxLength",keyword:"maxLength",params:{limit: 200},message:"must NOT have more than 200 characters"};
+if(vErrors === null){
+vErrors = [err8];
+}
+else {
+vErrors.push(err8);
+}
+errors++;
+}
+if(func1(data2) < 1){
+const err9 = {instancePath:instancePath+"/on",schemaPath:"#/$defs/label/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"};
+if(vErrors === null){
+vErrors = [err9];
+}
+else {
+vErrors.push(err9);
+}
+errors++;
+}
+if(!pattern124.test(data2)){
+const err10 = {instancePath:instancePath+"/on",schemaPath:"#/$defs/label/pattern",keyword:"pattern",params:{pattern: "^[^\\u0000-\\u001f\\u007f]*$"},message:"must match pattern \""+"^[^\\u0000-\\u001f\\u007f]*$"+"\""};
+if(vErrors === null){
+vErrors = [err10];
+}
+else {
+vErrors.push(err10);
+}
+errors++;
+}
+}
+else {
+const err11 = {instancePath:instancePath+"/on",schemaPath:"#/$defs/label/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err11];
+}
+else {
+vErrors.push(err11);
+}
+errors++;
+}
+}
+if(data.effect !== undefined){
+let data3 = data.effect;
+if(typeof data3 === "string"){
+if(func1(data3) > 2000){
+const err12 = {instancePath:instancePath+"/effect",schemaPath:"#/$defs/text/maxLength",keyword:"maxLength",params:{limit: 2000},message:"must NOT have more than 2000 characters"};
+if(vErrors === null){
+vErrors = [err12];
+}
+else {
+vErrors.push(err12);
+}
+errors++;
+}
+if(func1(data3) < 1){
+const err13 = {instancePath:instancePath+"/effect",schemaPath:"#/$defs/text/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"};
+if(vErrors === null){
+vErrors = [err13];
+}
+else {
+vErrors.push(err13);
+}
+errors++;
+}
+if(!pattern44.test(data3)){
+const err14 = {instancePath:instancePath+"/effect",schemaPath:"#/$defs/text/pattern",keyword:"pattern",params:{pattern: "^[^\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f\\u007f]*$"},message:"must match pattern \""+"^[^\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f\\u007f]*$"+"\""};
+if(vErrors === null){
+vErrors = [err14];
+}
+else {
+vErrors.push(err14);
+}
+errors++;
+}
+}
+else {
+const err15 = {instancePath:instancePath+"/effect",schemaPath:"#/$defs/text/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err15];
+}
+else {
+vErrors.push(err15);
+}
+errors++;
+}
+}
+if(data.mayRepeat !== undefined){
+let data4 = data.mayRepeat;
+if(typeof data4 === "string"){
+if(func1(data4) > 200){
+const err16 = {instancePath:instancePath+"/mayRepeat",schemaPath:"#/$defs/label/maxLength",keyword:"maxLength",params:{limit: 200},message:"must NOT have more than 200 characters"};
+if(vErrors === null){
+vErrors = [err16];
+}
+else {
+vErrors.push(err16);
+}
+errors++;
+}
+if(func1(data4) < 1){
+const err17 = {instancePath:instancePath+"/mayRepeat",schemaPath:"#/$defs/label/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"};
+if(vErrors === null){
+vErrors = [err17];
+}
+else {
+vErrors.push(err17);
+}
+errors++;
+}
+if(!pattern124.test(data4)){
+const err18 = {instancePath:instancePath+"/mayRepeat",schemaPath:"#/$defs/label/pattern",keyword:"pattern",params:{pattern: "^[^\\u0000-\\u001f\\u007f]*$"},message:"must match pattern \""+"^[^\\u0000-\\u001f\\u007f]*$"+"\""};
+if(vErrors === null){
+vErrors = [err18];
+}
+else {
+vErrors.push(err18);
+}
+errors++;
+}
+}
+else {
+const err19 = {instancePath:instancePath+"/mayRepeat",schemaPath:"#/$defs/label/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err19];
+}
+else {
+vErrors.push(err19);
+}
+errors++;
+}
+}
+if(data.planDigest !== undefined){
+let data5 = data.planDigest;
+if(typeof data5 === "string"){
+if(!pattern112.test(data5)){
+const err20 = {instancePath:instancePath+"/planDigest",schemaPath:"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/digest/pattern",keyword:"pattern",params:{pattern: "^sha256:[0-9a-f]{64}$"},message:"must match pattern \""+"^sha256:[0-9a-f]{64}$"+"\""};
+if(vErrors === null){
+vErrors = [err20];
+}
+else {
+vErrors.push(err20);
+}
+errors++;
+}
+}
+else {
+const err21 = {instancePath:instancePath+"/planDigest",schemaPath:"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/digest/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err21];
+}
+else {
+vErrors.push(err21);
+}
+errors++;
+}
+}
+}
+else {
+const err22 = {instancePath,schemaPath:"#/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err22];
+}
+else {
+vErrors.push(err22);
+}
+errors++;
+}
+validate107.errors = vErrors;
+return errors === 0;
+}
+validate107.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+
 
 function validate106(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -4287,7 +4571,7 @@ vErrors.push(err0);
 errors++;
 }
 for(const key0 in data){
-if(!(key0 === "incidentId")){
+if(!((key0 === "incidentId") || (key0 === "act"))){
 const err1 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err1];
@@ -4323,6 +4607,12 @@ vErrors.push(err3);
 errors++;
 }
 }
+if(data.act !== undefined){
+if(!(validate107(data.act, {instancePath:instancePath+"/act",parentData:data,parentDataProperty:"act",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate107.errors : vErrors.concat(validate107.errors);
+errors = vErrors.length;
+}
+}
 }
 else {
 const err4 = {instancePath,schemaPath:"#/type",keyword:"type",params:{type: "object"},message:"must be object"};
@@ -4339,18 +4629,18 @@ return errors === 0;
 }
 validate106.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema246 = {"type":"object","additionalProperties":false,"required":["readAt","digest","advisory"],"properties":{"readAt":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"},"digest":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/digest","$comment":"The SHA-256 of the read's answer exactly as received."},"advisory":{"$ref":"#/$defs/advisory"},"truncated":{"const":true,"$comment":"X4: a policy/workbench operations bound (statements, a statement's text, its facts) was reached when it was kept; what was kept says so."}},"$comment":"RD8, W5: the advisory's last state, kept with the person's turn once, at its run's end, with when it was read and the answer's digest. Never rewritten (X6)."};
-const schema249 = {"type":"object","additionalProperties":false,"required":["contractId","run","cohort","sentAt","statements"],"properties":{"contractId":{"const":"run-advisory.v1","$comment":"The person's advisory names its own contract (the design's finding: the communication record names the incident, so the person's advisory is a contract of its own, carried by U21)."},"run":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId","$comment":"The run the advisory is about: the one asked for, or the answer is never used (H4)."},"cohort":{"enum":["SERVICE","REHEARSAL"],"$comment":"RI15, RD12, as run-advisory.v1 names it: a rehearsal's advisory says it is one (the frame's cohort, operations-defs cohort, drawn from it)."},"sentAt":{"type":"string","pattern":"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{1,9})?Z$","$comment":"When the estate sent it, as answered (UTC, up to nine fractional digits)."},"digest":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/digest","$comment":"The record's own digest, when the estate names it."},"statements":{"type":"array","maxItems":20,"items":{"$ref":"#/$defs/statement"}}},"$comment":"What the affected person is told about their own run (RD8, RI10): statement by statement, each with its fact. Nothing of the incident's inside and no other person's request.","examples":[{"contractId":"run-advisory.v1","run":"c4e1b7a2-58d3-4f09-9a6e-2b71d0f3e845","cohort":"SERVICE","sentAt":"2026-12-03T19:16:44.316Z","statements":[{"kind":"DELAYED","text":"Your review is delayed.","evidence":[{"kind":"run","label":"Your run"}]},{"kind":"RETAINED","text":"Your request and completed analysis have been retained.","evidence":[{"kind":"digest","label":"Kept analysis","value":"sha256:57dafa549e1a31709f24b1e1e6eec08e8c770a2a633478059938ffa478fef6d4"}]},{"kind":"WORKING","text":"We are working to restore report delivery.","evidence":[{"kind":"state","label":"The service","value":"DEGRADED"}]}],"digest":"sha256:562dc5570de0a4f45ec97196fe901e50698db76824983de9dc2c8efbe5d8a6de"}]};
-const pattern204 = new RegExp("^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{1,9})?Z$", "u");
-const schema252 = {"type":"object","additionalProperties":false,"required":["kind","text","evidence"],"properties":{"kind":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/code","$comment":"The statement's kind as answered; the frame draws the statement, never its kind's meaning."},"text":{"$ref":"#/$defs/advisoryText"},"evidence":{"type":"array","minItems":1,"maxItems":5,"items":{"$ref":"#/$defs/advisoryRef"},"$comment":"RI10, 4.3 rule 5: a statement appears only with the retained fact it rests on."}}};
-const schema254 = {"type":"string","minLength":1,"maxLength":2000,"pattern":"^[^\\u0000-\\u001f\\u007f]+$","$comment":"Words the estate composed for the person (a statement, a fact's label), shown verbatim and never logged (RI16): run-advisory.v1's text. policy/workbench operations.advisoryTextMaxChars bounds what a turn keeps (keptAdvisory truncated)."};
+const schema253 = {"type":"object","additionalProperties":false,"required":["readAt","digest","advisory"],"properties":{"readAt":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"},"digest":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/digest","$comment":"The SHA-256 of the read's answer exactly as received."},"advisory":{"$ref":"#/$defs/advisory"},"truncated":{"const":true,"$comment":"X4: a policy/workbench operations bound (statements, a statement's text, its facts) was reached when it was kept; what was kept says so."}},"$comment":"RD8, W5: the advisory's last state, kept with the person's turn once, at its run's end, with when it was read and the answer's digest. Never rewritten (X6)."};
+const schema256 = {"type":"object","additionalProperties":false,"required":["contractId","run","cohort","sentAt","statements"],"properties":{"contractId":{"const":"run-advisory.v1","$comment":"The person's advisory names its own contract (the design's finding: the communication record names the incident, so the person's advisory is a contract of its own, carried by U21)."},"run":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId","$comment":"The run the advisory is about: the one asked for, or the answer is never used (H4)."},"cohort":{"enum":["SERVICE","REHEARSAL"],"$comment":"RI15, RD12, as run-advisory.v1 names it: a rehearsal's advisory says it is one (the frame's cohort, operations-defs cohort, drawn from it)."},"sentAt":{"type":"string","pattern":"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{1,9})?Z$","$comment":"When the estate sent it, as answered (UTC, up to nine fractional digits)."},"digest":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/digest","$comment":"The record's own digest, when the estate names it."},"statements":{"type":"array","maxItems":20,"items":{"$ref":"#/$defs/statement"}}},"$comment":"What the affected person is told about their own run (RD8, RI10): statement by statement, each with its fact. Nothing of the incident's inside and no other person's request.","examples":[{"contractId":"run-advisory.v1","run":"c4e1b7a2-58d3-4f09-9a6e-2b71d0f3e845","cohort":"SERVICE","sentAt":"2026-12-03T19:16:44.316Z","statements":[{"kind":"DELAYED","text":"Your review is delayed.","evidence":[{"kind":"run","label":"Your run"}]},{"kind":"RETAINED","text":"Your request and completed analysis have been retained.","evidence":[{"kind":"digest","label":"Kept analysis","value":"sha256:57dafa549e1a31709f24b1e1e6eec08e8c770a2a633478059938ffa478fef6d4"}]},{"kind":"WORKING","text":"We are working to restore report delivery.","evidence":[{"kind":"state","label":"The service","value":"DEGRADED"}]}],"digest":"sha256:562dc5570de0a4f45ec97196fe901e50698db76824983de9dc2c8efbe5d8a6de"}]};
+const pattern210 = new RegExp("^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{1,9})?Z$", "u");
+const schema259 = {"type":"object","additionalProperties":false,"required":["kind","text","evidence"],"properties":{"kind":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/code","$comment":"The statement's kind as answered; the frame draws the statement, never its kind's meaning."},"text":{"$ref":"#/$defs/advisoryText"},"evidence":{"type":"array","minItems":1,"maxItems":5,"items":{"$ref":"#/$defs/advisoryRef"},"$comment":"RI10, 4.3 rule 5: a statement appears only with the retained fact it rests on."}}};
+const schema261 = {"type":"string","minLength":1,"maxLength":2000,"pattern":"^[^\\u0000-\\u001f\\u007f]+$","$comment":"Words the estate composed for the person (a statement, a fact's label), shown verbatim and never logged (RI16): run-advisory.v1's text. policy/workbench operations.advisoryTextMaxChars bounds what a turn keeps (keptAdvisory truncated)."};
 const pattern57 = new RegExp("^[^\\u0000-\\u001f\\u007f]+$", "u");
-const schema255 = {"$comment":"PERSON TRACK (shared edit, this block only: advisoryRef, advisoryText, statement, advisory, keptAdvisory): mirrored from the estate's record run-advisory.v1 (contracts/external/sfx-estate/run-advisory, the evidence build b47b4fb, DS3), so the strict advisory read (external/sfx-api/advisory) accepts every record that contract accepts and refuses the rest (H4). RI10: a statement's fact is this run (a label and no value: the advisory names its run once, at its top), a kept digest or the service's state, each with the label the estate gave it (X1: the words are data), closed (additionalProperties false), with no member that could hold another run's or an incident's identity. A kept digest is shown only when the turn itself kept it (Ring 0, src/server/workbench/advisories.js). The state's value is a code shown as answered: no enum here, so a condition the estate adds needs no website version (invariant G).","oneOf":[{"type":"object","additionalProperties":false,"required":["kind","label"],"properties":{"kind":{"const":"run","$comment":"This run: the person's own, the one the advisory was read for. It has no member for a run id, so it can name no other run."},"label":{"$ref":"#/$defs/advisoryText"}}},{"type":"object","additionalProperties":false,"required":["kind","label","value"],"properties":{"kind":{"const":"digest"},"label":{"$ref":"#/$defs/advisoryText"},"value":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/digest","$comment":"A digest the person's own run kept; shown only when the turn itself kept it (Ring 0)."}}},{"type":"object","additionalProperties":false,"required":["kind","label","value"],"properties":{"kind":{"const":"state"},"label":{"$ref":"#/$defs/advisoryText"},"value":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/code","$comment":"The service's state as answered, shown as answered (never named by the website, V7)."}}}],"examples":[{"kind":"run","label":"Your run"},{"kind":"digest","label":"Kept analysis","value":"sha256:57dafa549e1a31709f24b1e1e6eec08e8c770a2a633478059938ffa478fef6d4"},{"kind":"state","label":"The service","value":"DEGRADED"}]};
+const schema262 = {"$comment":"PERSON TRACK (shared edit, this block only: advisoryRef, advisoryText, statement, advisory, keptAdvisory): mirrored from the estate's record run-advisory.v1 (contracts/external/sfx-estate/run-advisory, the evidence build b47b4fb, DS3), so the strict advisory read (external/sfx-api/advisory) accepts every record that contract accepts and refuses the rest (H4). RI10: a statement's fact is this run (a label and no value: the advisory names its run once, at its top), a kept digest or the service's state, each with the label the estate gave it (X1: the words are data), closed (additionalProperties false), with no member that could hold another run's or an incident's identity. A kept digest is shown only when the turn itself kept it (Ring 0, src/server/workbench/advisories.js). The state's value is a code shown as answered: no enum here, so a condition the estate adds needs no website version (invariant G).","oneOf":[{"type":"object","additionalProperties":false,"required":["kind","label"],"properties":{"kind":{"const":"run","$comment":"This run: the person's own, the one the advisory was read for. It has no member for a run id, so it can name no other run."},"label":{"$ref":"#/$defs/advisoryText"}}},{"type":"object","additionalProperties":false,"required":["kind","label","value"],"properties":{"kind":{"const":"digest"},"label":{"$ref":"#/$defs/advisoryText"},"value":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/digest","$comment":"A digest the person's own run kept; shown only when the turn itself kept it (Ring 0)."}}},{"type":"object","additionalProperties":false,"required":["kind","label","value"],"properties":{"kind":{"const":"state"},"label":{"$ref":"#/$defs/advisoryText"},"value":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/code","$comment":"The service's state as answered, shown as answered (never named by the website, V7)."}}}],"examples":[{"kind":"run","label":"Your run"},{"kind":"digest","label":"Kept analysis","value":"sha256:57dafa549e1a31709f24b1e1e6eec08e8c770a2a633478059938ffa478fef6d4"},{"kind":"state","label":"The service","value":"DEGRADED"}]};
 
-function validate111(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate113(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate111.evaluated;
+const evaluated0 = validate113.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -4791,17 +5081,17 @@ vErrors = null;
 }
 }
 }
-validate111.errors = vErrors;
+validate113.errors = vErrors;
 evaluated0.props = props0;
 return errors === 0;
 }
-validate111.evaluated = {"dynamicProps":true,"dynamicItems":false};
+validate113.evaluated = {"dynamicProps":true,"dynamicItems":false};
 
 
-function validate110(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate112(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate110.evaluated;
+const evaluated0 = validate112.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -4946,8 +5236,8 @@ errors++;
 }
 const len0 = data2.length;
 for(let i0=0; i0<len0; i0++){
-if(!(validate111(data2[i0], {instancePath:instancePath+"/evidence/" + i0,parentData:data2,parentDataProperty:i0,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate111.errors : vErrors.concat(validate111.errors);
+if(!(validate113(data2[i0], {instancePath:instancePath+"/evidence/" + i0,parentData:data2,parentDataProperty:i0,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate113.errors : vErrors.concat(validate113.errors);
 errors = vErrors.length;
 }
 }
@@ -4974,16 +5264,16 @@ vErrors.push(err13);
 }
 errors++;
 }
-validate110.errors = vErrors;
+validate112.errors = vErrors;
 return errors === 0;
 }
-validate110.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate112.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 
-function validate109(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate111(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate109.evaluated;
+const evaluated0 = validate111.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -5093,7 +5383,7 @@ errors++;
 if(data.cohort !== undefined){
 let data2 = data.cohort;
 if(!((data2 === "SERVICE") || (data2 === "REHEARSAL"))){
-const err9 = {instancePath:instancePath+"/cohort",schemaPath:"#/properties/cohort/enum",keyword:"enum",params:{allowedValues: schema249.properties.cohort.enum},message:"must be equal to one of the allowed values"};
+const err9 = {instancePath:instancePath+"/cohort",schemaPath:"#/properties/cohort/enum",keyword:"enum",params:{allowedValues: schema256.properties.cohort.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err9];
 }
@@ -5106,7 +5396,7 @@ errors++;
 if(data.sentAt !== undefined){
 let data3 = data.sentAt;
 if(typeof data3 === "string"){
-if(!pattern204.test(data3)){
+if(!pattern210.test(data3)){
 const err10 = {instancePath:instancePath+"/sentAt",schemaPath:"#/properties/sentAt/pattern",keyword:"pattern",params:{pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{1,9})?Z$"},message:"must match pattern \""+"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{1,9})?Z$"+"\""};
 if(vErrors === null){
 vErrors = [err10];
@@ -5168,8 +5458,8 @@ errors++;
 }
 const len0 = data5.length;
 for(let i0=0; i0<len0; i0++){
-if(!(validate110(data5[i0], {instancePath:instancePath+"/statements/" + i0,parentData:data5,parentDataProperty:i0,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate110.errors : vErrors.concat(validate110.errors);
+if(!(validate112(data5[i0], {instancePath:instancePath+"/statements/" + i0,parentData:data5,parentDataProperty:i0,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate112.errors : vErrors.concat(validate112.errors);
 errors = vErrors.length;
 }
 }
@@ -5196,16 +5486,16 @@ vErrors.push(err16);
 }
 errors++;
 }
-validate109.errors = vErrors;
+validate111.errors = vErrors;
 return errors === 0;
 }
-validate109.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate111.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 
-function validate108(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate110(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate108.evaluated;
+const evaluated0 = validate110.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -5306,8 +5596,8 @@ errors++;
 }
 }
 if(data.advisory !== undefined){
-if(!(validate109(data.advisory, {instancePath:instancePath+"/advisory",parentData:data,parentDataProperty:"advisory",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate109.errors : vErrors.concat(validate109.errors);
+if(!(validate111(data.advisory, {instancePath:instancePath+"/advisory",parentData:data,parentDataProperty:"advisory",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate111.errors : vErrors.concat(validate111.errors);
 errors = vErrors.length;
 }
 }
@@ -5334,17 +5624,17 @@ vErrors.push(err9);
 }
 errors++;
 }
-validate108.errors = vErrors;
+validate110.errors = vErrors;
 return errors === 0;
 }
-validate108.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate110.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema261 = {"type":"object","additionalProperties":false,"required":["runId","conversationId"],"properties":{"runId":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId","$comment":"The run whose kept continuation this turn resumes (7.8, RN3)."},"conversationId":{"type":"string","pattern":"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$","$comment":"OV3's own conversation id, from the kept continuation's resumeInput (objective-loop-continuation.v1), sent as objective-pursuit-request.v1 conversationId (U23, met). Never the workbench's conversation id."}},"$comment":"A turn that continues a kept continuation: approved once by the approve post like any turn (W1), admitted to the OV3 entry with policy/workbench ov3.continuationContract."};
+const schema268 = {"type":"object","additionalProperties":false,"required":["runId","conversationId"],"properties":{"runId":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId","$comment":"The run whose kept continuation this turn resumes (7.8, RN3)."},"conversationId":{"type":"string","pattern":"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$","$comment":"OV3's own conversation id, from the kept continuation's resumeInput (objective-loop-continuation.v1), sent as objective-pursuit-request.v1 conversationId (U23, met). Never the workbench's conversation id."}},"$comment":"A turn that continues a kept continuation: approved once by the approve post like any turn (W1), admitted to the OV3 entry with policy/workbench ov3.continuationContract."};
 
-function validate116(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate118(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate116.evaluated;
+const evaluated0 = validate118.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -5445,10 +5735,10 @@ vErrors.push(err7);
 }
 errors++;
 }
-validate116.errors = vErrors;
+validate118.errors = vErrors;
 return errors === 0;
 }
-validate116.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate118.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 
 function validate72(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
@@ -7601,14 +7891,14 @@ errors = vErrors.length;
 }
 }
 if(data.advisory !== undefined){
-if(!(validate108(data.advisory, {instancePath:instancePath+"/advisory",parentData:data,parentDataProperty:"advisory",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate108.errors : vErrors.concat(validate108.errors);
+if(!(validate110(data.advisory, {instancePath:instancePath+"/advisory",parentData:data,parentDataProperty:"advisory",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate110.errors : vErrors.concat(validate110.errors);
 errors = vErrors.length;
 }
 }
 if(data.continues !== undefined){
-if(!(validate116(data.continues, {instancePath:instancePath+"/continues",parentData:data,parentDataProperty:"continues",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate116.errors : vErrors.concat(validate116.errors);
+if(!(validate118(data.continues, {instancePath:instancePath+"/continues",parentData:data,parentDataProperty:"continues",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate118.errors : vErrors.concat(validate118.errors);
 errors = vErrors.length;
 }
 }
@@ -7628,13 +7918,13 @@ return errors === 0;
 }
 validate72.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema263 = {"type":"object","additionalProperties":false,"required":["programId","demonstration","unit"],"$comment":"The program unit a conversation was started from on a program board (plan 6.10): the board derives the unit's state from this conversation's latest turn.","properties":{"programId":{"$ref":"#/$defs/programId"},"demonstration":{"type":"integer","minimum":1,"maximum":20},"unit":{"type":"integer","minimum":1,"maximum":50}}};
-const schema264 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/generated/workbench-program-ids.json","$comment":"GENERATED by scripts/contracts/generate.mjs. Do not edit; edit the source and run: node scripts/contracts/generate.mjs","description":"Declared program ids (src/content/workbench-programs.json); a project and a conversation's unit may only name these","type":"string","enum":["gcp-integration","reliability"]};
+const schema270 = {"type":"object","additionalProperties":false,"required":["programId","demonstration","unit"],"$comment":"The program unit a conversation was started from on a program board (plan 6.10): the board derives the unit's state from this conversation's latest turn.","properties":{"programId":{"$ref":"#/$defs/programId"},"demonstration":{"type":"integer","minimum":1,"maximum":20},"unit":{"type":"integer","minimum":1,"maximum":50}}};
+const schema271 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/generated/workbench-program-ids.json","$comment":"GENERATED by scripts/contracts/generate.mjs. Do not edit; edit the source and run: node scripts/contracts/generate.mjs","description":"Declared program ids (src/content/workbench-programs.json); a project and a conversation's unit may only name these","type":"string","enum":["gcp-integration","reliability"]};
 
-function validate119(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate121(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate119.evaluated;
+const evaluated0 = validate121.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -7697,7 +7987,7 @@ vErrors.push(err4);
 errors++;
 }
 if(!((data0 === "gcp-integration") || (data0 === "reliability"))){
-const err5 = {instancePath:instancePath+"/programId",schemaPath:"#/$defs/programId/enum",keyword:"enum",params:{allowedValues: schema264.enum},message:"must be equal to one of the allowed values"};
+const err5 = {instancePath:instancePath+"/programId",schemaPath:"#/$defs/programId/enum",keyword:"enum",params:{allowedValues: schema271.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err5];
 }
@@ -7788,10 +8078,10 @@ vErrors.push(err12);
 }
 errors++;
 }
-validate119.errors = vErrors;
+validate121.errors = vErrors;
 return errors === 0;
 }
-validate119.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate121.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 
 function validate69(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
@@ -8253,8 +8543,8 @@ errors++;
 }
 }
 if(data.unit !== undefined){
-if(!(validate119(data.unit, {instancePath:instancePath+"/unit",parentData:data,parentDataProperty:"unit",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate119.errors : vErrors.concat(validate119.errors);
+if(!(validate121(data.unit, {instancePath:instancePath+"/unit",parentData:data,parentDataProperty:"unit",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate121.errors : vErrors.concat(validate121.errors);
 errors = vErrors.length;
 }
 }

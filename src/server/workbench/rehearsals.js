@@ -28,6 +28,7 @@ import { personReads, readBlockOf, recordDrawer, statusOf, unreadable } from './
  * @typedef {{
  *   list: (r: OpsRequest) => Promise<Record<string, any>>,
  *   one: (r: OpsRequest, rehearsalId: string) => Promise<Record<string, any> | null>,
+ *   latestOf: (principalId: string) => string | undefined,
  * }} Rehearsals
  */
 
@@ -50,13 +51,20 @@ export function createRehearsals({ reads, published, policy, logger, now }) {
   const draw = recordDrawer({ policy, published });
   const memo = personReads({ now, cacheSeconds: ops.readCacheSeconds });
   const rehearse = { state: 'not-declared' };
+  /** Each person's newest rehearsal, from their own last list read (6.7 "from anywhere": never a live probe). @type {Map<string, string>} */
+  const latest = new Map();
 
   /** @param {OpsRequest} r @returns {Promise<import('./conditions.js').PersonRead>} */
   const listFor = (r) => {
     const blocked = unreadable(r, reads);
     if (blocked) return Promise.resolve({ state: blocked });
     const token = /** @type {string} */ (r.token);
-    return memo.get(`${r.principalId}|rehearsals`, () => /** @type {NonNullable<typeof reads>} */ (reads).readRehearsals({ token }));
+    // Shared edit (incident track, fix pass; 6.7): the newest rehearsal of this person's own last list read, for the palette.
+    return memo.get(`${r.principalId}|rehearsals`, () => /** @type {NonNullable<typeof reads>} */ (reads).readRehearsals({ token })).then((read) => {
+      const newestOne = read.body ? /** @type {any[]} */ (read.body.rehearsals).slice().sort(newest)[0] : undefined;
+      if (newestOne) latest.set(/** @type {string} */ (r.principalId), newestOne.rehearsalId);
+      return read;
+    });
   };
 
   /** A rehearsal as a row (the read's frame members) with the status its record's view gives. @param {any} x @param {any} model */
@@ -81,6 +89,8 @@ export function createRehearsals({ reads, published, policy, logger, now }) {
   }
 
   return {
+    latestOf: (principalId) => latest.get(principalId),
+
     async list(r) {
       const read = await listFor(r);
       const block = readBlockOf(read);

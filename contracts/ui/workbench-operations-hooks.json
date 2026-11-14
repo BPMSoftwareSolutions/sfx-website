@@ -6,7 +6,8 @@
     { "selector": "[role=\"tab\"]", "purpose": "The frame: one tab of such a bar, a link" },
     { "selector": "[data-wb-incident][data-wb-incident-poll]", "purpose": "The incident track: an active incident's page that follows its state answer while open (RD7)" },
     { "selector": "[data-wb-incident]", "purpose": "The incident track: an incident's page, in the page fetched again when its state changed" },
-    { "selector": "[data-wb-incident-part]", "purpose": "The incident track: a part of an incident's page swapped in from the page fetched again (its head, its section); the tab bar stays" }
+    { "selector": "[data-wb-incident-part]", "purpose": "The incident track: a part of an incident's page swapped in from the page fetched again (its head, its section); the tab bar stays" },
+    { "selector": "[data-wb-incident-fold]", "purpose": "The incident track: an incident head's fold (its states and its owner), closed on a phone so the section tabs come within the first screen, and kept as the person left it when the head is swapped in" }
   ],
   "toggledClasses": [],
   "checkedClasses": [],

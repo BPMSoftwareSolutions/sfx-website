@@ -1463,7 +1463,8 @@
         {
           "schema": "https://www.sidefx.io/contracts/workbench/input/propose/v1.json",
           "enforcedBy": [
-            "runtime-validator"
+            "runtime-validator",
+            "observed"
           ]
         },
         {

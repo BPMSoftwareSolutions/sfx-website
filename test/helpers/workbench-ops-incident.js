@@ -14,10 +14,13 @@
  *   The pill and the palette: the viewer's own last read (6.7), never shown to a viewer without a SideFX session.
  *   A closed incident: each read kept create-only (RD7, RI7), every section drawn from the store as read, whose read it is;
  *   still shown as kept when the read fails and to a viewer with no session; X4 on what was kept.
- *   The propose post: its own contract refuses every act while no act is declared (RI2: the generated action ids accept
- *   nothing, policy/workbench actions is {}), so nothing is proposed and nothing admitted. Once the GCP plan's A1 declares
- *   an action, the response section offers it and a crawl policy can drive propose, the ready turn about the incident and
- *   its approval card.
+ *   RS2 (the crawl's policy declares approve-plan, A1): the response section offers the plan's act that action pins, never
+ *   a delegated one; propose stores a ready action turn about the incident in a conversation of the viewer's own started
+ *   from it (303 to it), its payload the plan's input as answered with the approver's principal, admitting nothing; its
+ *   card names what runs on what, under which authority, its effect and what may repeat; approving admits once (W1, W2,
+ *   X2 counted). Then 6.7: the incident links that conversation and the review's Timing for the viewer's own request
+ *   (another's stays a row), and the conversation links back. On the shipped policy nothing is offered and the post is
+ *   not declared; a post its contract refuses is a 400. The palette's latest rehearsal is the viewer's own last read.
  *
  * X2 (nothing here admits a run) is asserted by driveOperations over the whole drive.
  */
@@ -25,6 +28,9 @@ import assert from 'node:assert/strict';
 import { INCIDENT_SECTIONS } from '../../src/lib/workbench-paths.js';
 import { workbenchPolicy } from '../../src/policy/workbench.js';
 import { paths, schemaOf } from './workbench-ops.js';
+import { workbenchForm } from './workbench-forms.js';
+import { noticeIn } from './workbench-compose.js';
+import { finishRun } from './workbench-ops-runs.js';
 
 /** A published outcome view for the incident record's contract, with the given status blocks (the crawl's fixture). @param {string} contractId @param {number} revision @param {any[]} blocks @param {any} maps @param {number} at */
 const viewRecord = (contractId, revision, blocks, maps, at) => ({
@@ -37,7 +43,7 @@ const viewRecord = (contractId, revision, blocks, maps, at) => ({
 
 /** @param {import('./workbench-ops.js').OperationsDrive} d */
 export async function driveIncident(d) {
-  const { b, glass, owner, clock, expect, postBody, state, stored } = d;
+  const { b, glass, owner, clock, expect, submit, postBody, state, stored } = d;
   const ops = workbenchPolicy.operations;
   const [active, closed, noProtocol] = schemaOf('external/sfx-api/incident.schema.json').examples;
   const [listed] = schemaOf('external/sfx-api/incidents.schema.json').examples;
@@ -157,10 +163,70 @@ export async function driveIncident(d) {
   await expect(b, 'incidents: the read unavailable', paths.networkIncidents(), 200);
   owner.fake.setOperations({});
 
-  // ------------------------------------------------ RI2: the propose post's own contract refuses every act while none is declared
+  // ------------------------------------------------ RS2: an act the plan permits, proposed, approved on its card, admitted once
+  // The crawl's policy declares approve-plan (A1; ./workbench-ops-person.js crawlWorkbenchPolicy): the plan's act whose
+  // capability it pins is offered; a delegated act never is (RI3).
+  owner.fake.setOperations({});
   later();
-  const page = await expect(b, 'the active incident: response (to propose an act)', tabOf(active.incidentId, 'response'), 200);
-  assert.ok(!/name="intent" value="propose"/.test(page.text), 'no act is offered while no action is declared (policy/workbench actions is {})');
+  const response = await expect(b, 'the active incident: response (the declared act offered)', tabOf(active.incidentId, 'response'), 200);
   const act = active.acts.find((/** @type {any} */ a) => !a.delegated);
-  await postBody(b, 'propose an act (no act is declared: refused by its contract)', page, paths.networkIncident(active.incidentId), { intent: 'propose', act: act.actId, action: 'approve-plan' }, { status: 400, observe: false });
+  const delegated = active.acts.find((/** @type {any} */ a) => a.delegated);
+  assert.ok(workbenchForm(response.text, paths.networkIncident(active.incidentId), { intent: 'propose', act: act.actId }), 'the act a declared action pins is offered (RS2)');
+  assert.ok(!workbenchForm(response.text, paths.networkIncident(active.incidentId), { intent: 'propose', act: delegated.actId }), 'a delegated act is never offered (RI3)');
+  assert.equal((response.text.match(/<h1\b/g) ?? []).length, 1, 'one h1 per page');
+  assert.ok(response.text.includes('data-wb-incident-fold'), 'the head folds on a phone (the design\'s DS3 finding)');
+  const notOffered = await postBody(b, 'propose a delegated act (not declared: nothing proposed)', response, paths.networkIncident(active.incidentId), { intent: 'propose', act: delegated.actId, action: 'approve-plan' });
+  assert.equal(noticeIn(notOffered.location), 'not-declared');
+  const admittedBefore = owner.fake.admissions.length;
+  const proposal = await submit(b, 'propose the act the plan permits (RS2)', response, paths.networkIncident(active.incidentId), { intent: 'propose', act: act.actId });
+  assert.equal(noticeIn(proposal.location), 'act-proposed', 'propose answers 303 to the turn it proposed');
+  const cid = /** @type {string} */ (/\/c\/(c[0-9a-z]{12})/.exec(proposal.location)?.[1]);
+  const doc = (await stored('workbench')).find((x) => x.conversationId === cid);
+  assert.equal(doc.incidentId, active.incidentId, 'the conversation records the incident it was started from (RD6)');
+  const [turn] = doc.turns;
+  assert.equal(turn.kind, 'action');
+  assert.equal(turn.phase, 'ready');
+  assert.equal(turn.about.incidentId, active.incidentId, 'the turn is about the incident (RD6)');
+  assert.deepEqual(turn.action.payload, { ...act.input, principalId: owner.principalId.toLowerCase() }, 'the payload is the plan\'s input as answered, with the approver\'s own principal (RI3)');
+  for (const said of [act.on, act.effect, act.mayRepeat, act.planDigest.slice(0, 19)]) assert.ok(proposal.page.text.includes(said), 'the card names what runs on what, under which authority, its effect and what may repeat (7.5)');
+  assert.equal(owner.fake.admissions.length, admittedBefore, 'proposing admits nothing (W1)');
+  owner.fake.planRuns({ states: [null, 'running', 'completed'] });
+  const approved = await submit(b, 'approve the act on its card (W1)', proposal.page, paths.conversation(cid), { intent: 'action', turn: turn.turnId });
+  assert.equal(noticeIn(approved.location), 'admitted', 'the action post admits the approved act');
+  d.approved();
+  assert.equal(owner.fake.admissions.length, admittedBefore + 1, 'admitted once (W2)');
+  const again = await postBody(b, 'approve the act again (W1, W2)', approved.page, paths.conversation(cid), { intent: 'action', turn: turn.turnId });
+  assert.equal(noticeIn(again.location), 'busy', 'a second approval admits nothing');
+  const { doc: ran } = await finishRun(d, paths.conversation(cid), 'the act\'s run');
+  const runId = ran.turns[0].runId;
+
+  // 6.7: from an incident to the conversation an act ran in, and to the review's Timing for a request the viewer owns;
+  // another person's request is a row without a link (RI11).
+  owner.fake.setOperations({ incident: { [active.incidentId]: { ...active, obligations: [{ runId }, ...active.obligations] } } });
+  later();
+  const withObligations = await expect(b, 'the active incident: its obligations (the viewer\'s own request linked)', paths.networkIncident(active.incidentId), 200);
+  const timing = paths.withQuery(paths.review(cid), { tab: 'timing', turn: ran.turns[0].turnId }).replace(/&/g, '&amp;');
+  assert.ok(withObligations.text.includes(`href="${timing}"`), 'the viewer\'s own request links to the review\'s Timing');
+  assert.equal((withObligations.text.match(/tab=timing/g) ?? []).length, 1, 'another person\'s request is never linked (RI11)');
+  const where = await expect(b, 'the active incident: response (where its acts ran)', tabOf(active.incidentId, 'response'), 200);
+  assert.ok(where.text.includes(`href="${paths.conversation(cid)}"`), 'from an incident to the conversation its act ran in');
+  const started = await expect(b, 'the conversation started from the incident (where it started)', paths.conversation(cid), 200);
+  assert.ok(started.text.includes(`href="${paths.networkIncident(active.incidentId)}"`), 'a conversation started from an incident links back to it');
+  owner.fake.setOperations({});
+
+  // The shipped policy declares no action: nothing is offered and the post proposes nothing (not declared). A post its
+  // contract refuses is a 400.
+  const shippedHome = await expect(d.shipped, 'shipped policy: home (a form token)', paths.home(), 200);
+  const refused = await postBody(d.shipped, 'shipped policy: propose an act (not declared)', shippedHome, paths.networkIncident(active.incidentId), { intent: 'propose', act: act.actId, action: 'approve-plan' });
+  assert.equal(noticeIn(refused.location), 'not-declared');
+  assert.ok(!/value="propose"/.test(refused.page.text), 'nothing is offered on the shipped policy');
+  await postBody(b, 'propose an action no contract permits (400)', response, paths.networkIncident(active.incidentId), { intent: 'propose', act: act.actId, action: 'restart' }, { status: 400, observe: false });
+  await postBody(b, 'propose a malformed act (400)', response, paths.networkIncident(active.incidentId), { intent: 'propose', act: 'not an act', action: 'approve-plan' }, { status: 400, observe: false });
+
+  // 6.7: the palette's latest rehearsal is the viewer's own last rehearsals read, never a live probe.
+  later();
+  await expect(b, 'rehearsals (the viewer\'s own read)', paths.networkRehearsals(), 200);
+  const [newest] = schemaOf('external/sfx-api/rehearsals.schema.json').examples[0].rehearsals.slice().sort((/** @type {any} */ x, /** @type {any} */ y) => String(y.at).localeCompare(String(x.at)));
+  const palette = await expect(b, 'home: the palette offers the latest rehearsal the viewer read', paths.home(), 200);
+  assert.ok(palette.text.includes(paths.networkRehearsal(newest.rehearsalId)), 'the palette offers the latest rehearsal of the viewer\'s own read (6.7)');
 }
