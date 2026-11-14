@@ -40,7 +40,7 @@
  */
 import { ContentConflictError } from '../../store/content/documents.js';
 import { sfxApiPolicy } from '../../policy/sfx-api.js';
-import { classifyOutcome } from '../../lib/outcome.js';
+import { classifyKept, exactJson, jsonSpan } from '../../lib/outcome.js';
 import { resolveOutcome } from '../../lib/outcome-view.js';
 import { validate as validOutcome } from '../../generated/validators/workbench-outcome-model.js';
 
@@ -366,6 +366,13 @@ export function createRunsInspected({ reads, store, conversations, proposeTurn, 
   const outcomeBounds = { ...policy.outcomes, replyMaxChars: policy.retained.replyMaxChars };
   const RUN_ID = new RegExp(sfxApiPolicy.pathParameters.runId);
 
+  /**
+   * The output's exact JSON text in the answer the run gave (the answer's own tokens at /output: C09), when the read
+   * carried the answer's text.
+   * @param {{text?: string}} read
+   */
+  const outputTextOf = (read) => (typeof read.text === 'string' ? jsonSpan(read.text, '/output') : undefined);
+
   /** The person's kept account of a run, or null. @param {string} principalId @param {string} runId */
   const accountOf = async (principalId, runId) => (await store.get(COLLECTION, `${keyOf(principalId)}.${runId}`))?.doc ?? null;
 
@@ -383,10 +390,13 @@ export function createRunsInspected({ reads, store, conversations, proposeTurn, 
 
   /**
    * The outcome through its published view, or generically, with its Data tab (RI12, W10): the same resolver a turn's
-   * answer uses, nested views looked up as the resolver meets them.
-   * @param {Record<string, any>} out @param {string} principalId
+   * answer uses, nested views looked up as the resolver meets them. Classified from the output's exact text as the run
+   * answered it (Consumer Stability C09): within the drawing bounds it is drawn; past them its view says so and its Data
+   * tab is still the whole JSON (src/lib/outcome.js classifyKept). The text is the answer's own (jsonSpan at /output),
+   * else the value written back exactly.
+   * @param {Record<string, any>} out @param {string} principalId @param {string} [text] the output's exact JSON text
    */
-  async function modelOf(out, principalId) {
+  async function modelOf(out, principalId, text) {
     /** @type {Map<string, any>} */
     const views = new Map();
     /** @type {Set<string>} */
@@ -400,7 +410,7 @@ export function createRunsInspected({ reads, store, conversations, proposeTurn, 
         return views.get(id);
       },
     };
-    const classified = classifyOutcome(JSON.stringify(out), outcomeBounds, { structured: out });
+    const classified = classifyKept(text ?? exactJson(out), outcomeBounds);
     let model = resolveOutcome(classified, context);
     for (let depth = 0; published && pending.size && depth <= outcomeBounds.maxNestedDepth; depth++) {
       const ids = [...pending];
@@ -463,7 +473,8 @@ export function createRunsInspected({ reads, store, conversations, proposeTurn, 
    * A run's page from its account body (kept or read now) and the outcome read now, with the view's words.
    * @param {OpsRequest} r @param {{runId: string, tab: RunTab, state: string, readAt?: string, kept?: boolean,
    *   reads: Record<ReadName, ReadState>, causes?: Partial<Record<ReadName, ReadFailure>>, body: Record<string, any> | null, facetStates: {run: string, outcome: string, evidence: string},
-   *   retained: Record<string, any> | null, output: Record<string, any> | null, docs: any[]}} p
+   *   retained: Record<string, any> | null, output: Record<string, any> | null, outputText?: string, docs: any[]}} p
+   *   outputText: the output's exact JSON text, as the run answered it (its Data view, whole).
    */
   async function compose(r, p) {
     const principalId = /** @type {string} */ (r.principalId);
@@ -519,7 +530,7 @@ export function createRunsInspected({ reads, store, conversations, proposeTurn, 
       if (body.truncated) page.truncated = true;
     }
     if (output) {
-      page.outcome = await modelOf(output, principalId);
+      page.outcome = await modelOf(output, principalId, p.outputText);
       const verbatim = verbatimOf(output, bounds.textMaxChars);
       if (verbatim.length) page.verbatim = verbatim;
       const empties = emptyDigestsOf(output);
@@ -649,6 +660,7 @@ export function createRunsInspected({ reads, store, conversations, proposeTurn, 
           facetStates: { run: 'ok', outcome: !account.outcome ? 'none' : outputState === 'ok' ? 'ok' : 'unavailable', evidence: 'ok' },
           retained: null,
           output: out?.kind === 'output' ? /** @type {Record<string, any>} */ (out.output) : null,
+          outputText: out?.kind === 'output' ? outputTextOf(out) : undefined,
           docs,
         });
       }
@@ -693,7 +705,7 @@ export function createRunsInspected({ reads, store, conversations, proposeTurn, 
           return compose(r, {
             runId, tab, state: 'as-read', readAt: kept.readAt, kept: true,
             reads: { readRun: 'kept', readRetainedRun: 'kept', readRunEvents: 'kept', readRunOutput: outputDoc ? 'ok' : states.readRunOutput },
-            body: kept, facetStates: { run: 'ok', outcome: outputDoc ? 'ok' : 'none', evidence: 'ok' }, retained: retainedRun, output: outputDoc, docs,
+            body: kept, facetStates: { run: 'ok', outcome: outputDoc ? 'ok' : 'none', evidence: 'ok' }, retained: retainedRun, output: outputDoc, outputText: output?.kind === 'output' ? outputTextOf(output) : undefined, docs,
           });
         }
       }
@@ -705,7 +717,7 @@ export function createRunsInspected({ reads, store, conversations, proposeTurn, 
           outcome: states.readRunOutput === 'unavailable' ? 'unavailable' : outputDoc ? 'ok' : 'none',
           evidence: states.readRetainedRun === 'unavailable' ? 'unavailable' : retainedRun ? 'ok' : 'none',
         },
-        retained: retainedRun, output: outputDoc, docs,
+        retained: retainedRun, output: outputDoc, outputText: output?.kind === 'output' ? outputTextOf(output) : undefined, docs,
       });
     },
 

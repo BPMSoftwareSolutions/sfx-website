@@ -14,19 +14,19 @@ const schema165 = {"type":"string","pattern":"^sha256:[0-9a-f]{64}$","$comment":
 const schema888 = {"type":"string","pattern":"^[A-Za-z][A-Za-z0-9_.-]{0,63}$","$comment":"A member's name in the outcome as answered (status, objectiveFulfillment, turnCount, calls)."};
 const schema878 = {"type":"string","pattern":"^(?:sha256:)?[0-9a-f]{64}$","$comment":"A SHA-256, with or without its prefix, as the read answered it."};
 const func52 = Object.prototype.hasOwnProperty;
-const pattern470 = new RegExp("^p[0-9a-f]{32}\\.[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$", "u");
+const pattern471 = new RegExp("^p[0-9a-f]{32}\\.[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$", "u");
 const pattern121 = new RegExp("^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$", "u");
 const pattern99 = new RegExp("^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$", "u");
-const pattern482 = new RegExp("^[A-Za-z][A-Za-z0-9_.:-]{0,79}$", "u");
+const pattern483 = new RegExp("^[A-Za-z][A-Za-z0-9_.:-]{0,79}$", "u");
 const pattern112 = new RegExp("^sha256:[0-9a-f]{64}$", "u");
-const pattern179 = new RegExp("^[A-Za-z][A-Za-z0-9_.-]{0,63}$", "u");
-const pattern480 = new RegExp("^(?:sha256:)?[0-9a-f]{64}$", "u");
+const pattern180 = new RegExp("^[A-Za-z][A-Za-z0-9_.-]{0,63}$", "u");
+const pattern481 = new RegExp("^(?:sha256:)?[0-9a-f]{64}$", "u");
 const schema870 = {"type":"object","additionalProperties":false,"required":["state"],"$comment":"The run store's facet (readRun): its state and exit code, apart from the outcome and the evidence (7.8: \"completed\" never reads as success).","properties":{"capabilityId":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/capabilityId"},"namespaceId":{"$ref":"https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/namespaceId"},"state":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/code"},"exitCode":{"anyOf":[{"type":"null"},{"type":"integer"}]},"partial":{"type":"boolean"},"admittedAt":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"},"startedAt":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"},"endedAt":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"}}};
 const schema175 = {"type":"string","pattern":"^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"};
 const schema188 = {"type":"string","pattern":"^[A-Za-z0-9][A-Za-z0-9._:/-]{0,99}$","$comment":"An estate namespace as the API names it, e.g. sidefx:capabilities."};
 const schema162 = {"type":"string","pattern":"^[A-Za-z][A-Za-z0-9_.:-]{0,63}$","$comment":"An API or OV3 code, shown as answered (OI-11)."};
 const pattern147 = new RegExp("^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$", "u");
-const pattern152 = new RegExp("^[A-Za-z0-9][A-Za-z0-9._:/-]{0,99}$", "u");
+const pattern153 = new RegExp("^[A-Za-z0-9][A-Za-z0-9._:/-]{0,99}$", "u");
 const pattern135 = new RegExp("^[A-Za-z][A-Za-z0-9_.:-]{0,63}$", "u");
 
 function validate705(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
@@ -90,7 +90,7 @@ errors++;
 if(data.namespaceId !== undefined){
 let data1 = data.namespaceId;
 if(typeof data1 === "string"){
-if(!pattern152.test(data1)){
+if(!pattern153.test(data1)){
 const err4 = {instancePath:instancePath+"/namespaceId",schemaPath:"https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/namespaceId/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,99}$"},message:"must match pattern \""+"^[A-Za-z0-9][A-Za-z0-9._:/-]{0,99}$"+"\""};
 if(vErrors === null){
 vErrors = [err4];
@@ -345,7 +345,7 @@ errors++;
 if(data.materialDigest !== undefined){
 let data1 = data.materialDigest;
 if(typeof data1 === "string"){
-if(!pattern480.test(data1)){
+if(!pattern481.test(data1)){
 const err3 = {instancePath:instancePath+"/materialDigest",schemaPath:"#/$defs/hexDigest/pattern",keyword:"pattern",params:{pattern: "^(?:sha256:)?[0-9a-f]{64}$"},message:"must match pattern \""+"^(?:sha256:)?[0-9a-f]{64}$"+"\""};
 if(vErrors === null){
 vErrors = [err3];
@@ -666,7 +666,7 @@ errors++;
 if(data.name !== undefined){
 let data0 = data.name;
 if(typeof data0 === "string"){
-if(!pattern179.test(data0)){
+if(!pattern180.test(data0)){
 const err3 = {instancePath:instancePath+"/name",schemaPath:"#/$defs/name/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z][A-Za-z0-9_.-]{0,63}$"},message:"must match pattern \""+"^[A-Za-z][A-Za-z0-9_.-]{0,63}$"+"\""};
 if(vErrors === null){
 vErrors = [err3];
@@ -892,7 +892,7 @@ errors++;
 if(data4.name !== undefined){
 let data5 = data4.name;
 if(typeof data5 === "string"){
-if(!pattern179.test(data5)){
+if(!pattern180.test(data5)){
 const err12 = {instancePath:instancePath+"/counts/" + i1+"/name",schemaPath:"#/$defs/name/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z][A-Za-z0-9_.-]{0,63}$"},message:"must match pattern \""+"^[A-Za-z][A-Za-z0-9_.-]{0,63}$"+"\""};
 if(vErrors === null){
 vErrors = [err12];
@@ -1854,7 +1854,7 @@ errors++;
 if(data.id !== undefined){
 let data0 = data.id;
 if(typeof data0 === "string"){
-if(!pattern470.test(data0)){
+if(!pattern471.test(data0)){
 const err13 = {instancePath:instancePath+"/id",schemaPath:"https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/runAccountId/pattern",keyword:"pattern",params:{pattern: "^p[0-9a-f]{32}\\.[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"},message:"must match pattern \""+"^p[0-9a-f]{32}\\.[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"+"\""};
 if(vErrors === null){
 vErrors = [err13];
@@ -2244,7 +2244,7 @@ errors++;
 if(data16.kind !== undefined){
 let data17 = data16.kind;
 if(typeof data17 === "string"){
-if(!pattern482.test(data17)){
+if(!pattern483.test(data17)){
 const err44 = {instancePath:instancePath+"/events/kinds/" + i0+"/kind",schemaPath:"#/$defs/events/properties/kinds/items/properties/kind/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z][A-Za-z0-9_.:-]{0,79}$"},message:"must match pattern \""+"^[A-Za-z][A-Za-z0-9_.:-]{0,79}$"+"\""};
 if(vErrors === null){
 vErrors = [err44];
@@ -2475,7 +2475,7 @@ errors++;
 if(data28.name !== undefined){
 let data29 = data28.name;
 if(typeof data29 === "string"){
-if(!pattern179.test(data29)){
+if(!pattern180.test(data29)){
 const err60 = {instancePath:instancePath+"/digests/" + i1+"/name",schemaPath:"#/$defs/name/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z][A-Za-z0-9_.-]{0,63}$"},message:"must match pattern \""+"^[A-Za-z][A-Za-z0-9_.-]{0,63}$"+"\""};
 if(vErrors === null){
 vErrors = [err60];
@@ -2500,7 +2500,7 @@ errors++;
 if(data28.digest !== undefined){
 let data30 = data28.digest;
 if(typeof data30 === "string"){
-if(!pattern480.test(data30)){
+if(!pattern481.test(data30)){
 const err62 = {instancePath:instancePath+"/digests/" + i1+"/digest",schemaPath:"#/$defs/hexDigest/pattern",keyword:"pattern",params:{pattern: "^(?:sha256:)?[0-9a-f]{64}$"},message:"must match pattern \""+"^(?:sha256:)?[0-9a-f]{64}$"+"\""};
 if(vErrors === null){
 vErrors = [err62];

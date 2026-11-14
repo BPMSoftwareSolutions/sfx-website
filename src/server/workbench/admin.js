@@ -62,6 +62,7 @@ import { conversationOf, listOf, navOf, pollingOf, reviewOf, stateOf } from './v
 import { afterOf, boardOf, ownDecision, payloadFor, unitOf } from './programs.js';
 import { providersOf } from './machinery.js';
 import { answerBounds, outcomesOf } from './outcomes.js';
+import { createRetainedOutcomes } from './retained-outcomes.js';
 import { createOutcomeViews } from './views.js';
 import { createOutcomeViewsAdmin } from './views-admin.js';
 import { createCompositions } from './compositions.js';
@@ -213,8 +214,10 @@ export function createWorkbenchAdmin(deps) {
   // Outcome views (docs/outcome-views-plan.md): the views lifecycle and its editor, under role `views`. A finished
   // turn's answer is drawn through it, on a conversation's page and in a composition's OV3 panel alike.
   const lifecycle = createOutcomeViews({ store, policy: policy.outcomes, now, logger });
+  // C09: the final capabilities' structured outcomes the turns keep whole, apart from the conversations (./retained-outcomes.js).
+  const retained = createRetainedOutcomes({ store });
   /** @type {import('./service.js').AnswersOf} */
-  const answersOf = (turns, principalId) => outcomesOf(turns, principalId, policy, lifecycle.published);
+  const answersOf = (turns, principalId) => outcomesOf(turns, principalId, policy, lifecycle.published, retained.read);
   // The incident operations' modules (docs/incident-operations-plan.md 7.1). The business surfaces render the kept
   // outcomes of approved estate query runs (RD7: the store only, X2); the person's advisory is the record their own run
   // carries, through the service's seam (RD8: nothing is read for it).
@@ -231,7 +234,7 @@ export function createWorkbenchAdmin(deps) {
       return evaluation ? conditions.keepEvaluation(opsRequest(viewer, null, {}), evaluation) : 'not-an-evaluation';
     },
   };
-  const service = createWorkbenchService({ store, runs, estate, openStream: api.openStream, review, actions, meaningOf: declarations.meaning, answersOf, advisories, results, policy, logger, now });
+  const service = createWorkbenchService({ store, runs, estate, openStream: api.openStream, review, actions, meaningOf: declarations.meaning, answersOf, advisories, results, retained, policy, logger, now });
   // The health track (shared edit): the kept evaluations' store, and the published outcome views its records are drawn
   // through (RD5); both modules still hold read functions only (X2).
   const conditions = createConditions({ captures, store, published: lifecycle.published, policy, logger, now });
@@ -245,7 +248,7 @@ export function createWorkbenchAdmin(deps) {
   const runsInspected = createRunsInspected({ reads: api.runReads ?? null, store, conversations: (principalId) => service.list(principalId), proposeTurn, published: lifecycle.published, policy, logger, now });
   // Shared edit (views track, V8 as docs/incident-operations-plan.md 4.5 restates it; RI11): a kept incident's records are
   // preview samples only for an editor who also holds the incidents surface's role.
-  const viewAdmin = createOutcomeViewsAdmin({ paths, lifecycle, policy: policy.outcomes, answerBounds: answerBounds(policy), renderer, render, done, keptRecords: async (viewer) => (holds(viewer, 'incidents') ? incidents.keptRecords(opsRequest(viewer, null, {})) : []) });
+  const viewAdmin = createOutcomeViewsAdmin({ paths, lifecycle, policy: policy.outcomes, answerBounds: answerBounds(policy), retained, renderer, render, done, keptRecords: async (viewer) => (holds(viewer, 'incidents') ? incidents.keptRecords(opsRequest(viewer, null, {})) : []) });
   const privateHeaders = () => ({ 'Cache-Control': http.cacheControl.private });
   // The Capability Composer (docs/capability-composer-plan.md): the person's compositions, handed reads only (CC1).
   const compositions = createCompositions({ store, declarations, policy: policy.compose, logger, now });

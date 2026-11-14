@@ -40,7 +40,7 @@ import { describeErrors } from '../lib/validate.js';
  * (a failed dispatch's reason: the code is then the generic CELL_EXECUTION_FAILED). `unavailable`: anything
  * else. `invalid-request`: the body, a path or a query parameter violated its contract or pattern and nothing
  * was sent.
- * @typedef {{kind: 'answer', status: number, body: unknown, digest: string}
+ * @typedef {{kind: 'answer', status: number, body: unknown, digest: string, text: string}
  *   | {kind: 'refused', status: number, code: string, message?: string}
  *   | {kind: 'unavailable', reason: 'timeout'|'network'|'status'|'not-json'|'too-large'|'contract', status?: number}
  *   | {kind: 'invalid-request'}} Outcome
@@ -261,15 +261,18 @@ export function createSfxApiClient({ origin, policy, logger, fetch: doFetch = gl
       return { kind: 'unavailable', reason: timeout.aborted ? 'timeout' : 'network', status: res.status };
     }
     if (bytes === null) return { kind: 'unavailable', reason: 'too-large', status: res.status };
+    // The answer's exact text, as parsed: a caller that keeps a part of the answer keeps that part's own text (the run's
+    // structured outcome, Consumer Stability C09), the bytes the digest is of.
+    const text = bytes.toString('utf8');
     let body;
     try {
-      body = JSON.parse(bytes.toString('utf8'));
+      body = JSON.parse(text);
     } catch {
       return { kind: 'unavailable', reason: 'not-json', status: res.status };
     }
     if (accept.includes(res.status)) {
       const validate = validators[opts.answer];
-      if (validate(body)) return { kind: 'answer', status: res.status, body, digest: `sha256:${crypto.createHash('sha256').update(bytes).digest('hex')}` };
+      if (validate(body)) return { kind: 'answer', status: res.status, body, digest: `sha256:${crypto.createHash('sha256').update(bytes).digest('hex')}`, text };
       logger.warn('sfx-api answer violates its contract', { contract: opts.answer, problems: describeErrors(validate.errors) });
       return { kind: 'unavailable', reason: 'contract', status: res.status };
     }

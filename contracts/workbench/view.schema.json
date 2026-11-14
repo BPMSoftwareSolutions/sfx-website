@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://www.sidefx.io/contracts/workbench/view/v8.json",
   "title": "Workbench view data",
-  "description": "What each workbench view receives as ctx.data (contracts/page-context.schema.json maps every workbench page key to one of these): the sidebar's conversations and projects, the network's state, whether the viewer can run, the composer, the post's notice, and the page's own content. It carries no credential (plan H5) and no other person's conversation (W6). Paths are not data: views build them with src/lib/workbench-paths.js. v2 (docs/outcome-views-plan.md): a finished turn's answer as drawn (outcome), and the Views tab, the view editor and its history. v3 (docs/gcp-integration-plan.md sections 6.5 to 6.10): the declared services and their scope, a running turn's progress and observation, a finished run's declared outcome (declaredOutcome) and evidence, declared actions, the review panel, the network's Providers and Service levels tabs, and a project's program board. v7 (docs/gcp-integration-plan.md U8, corrected 2026-11-14): the Page tab retrieves the delivered page through the declared estate capability read-retained-artifact (offered, retrieving, not-found, not-declared), never through a Host read of the website's own. v8 (Consumer Stability C09; docs/consumer-stability-audit.md F03): a finished turn's result is workbench/retained-result v1, and the answer as drawn is its kept structured outcome when it kept one, with OV3's reply drawn beside it (reply).",
+  "description": "What each workbench view receives as ctx.data (contracts/page-context.schema.json maps every workbench page key to one of these): the sidebar's conversations and projects, the network's state, whether the viewer can run, the composer, the post's notice, and the page's own content. It carries no credential (plan H5) and no other person's conversation (W6). Paths are not data: views build them with src/lib/workbench-paths.js. v2 (docs/outcome-views-plan.md): a finished turn's answer as drawn (outcome), and the Views tab, the view editor and its history. v3 (docs/gcp-integration-plan.md sections 6.5 to 6.10): the declared services and their scope, a running turn's progress and observation, a finished run's declared outcome (declaredOutcome) and evidence, declared actions, the review panel, the network's Providers and Service levels tabs, and a project's program board. v7 (docs/gcp-integration-plan.md U8, corrected 2026-11-14): the Page tab retrieves the delivered page through the declared estate capability read-retained-artifact (offered, retrieving, not-found, not-declared), never through a Host read of the website's own. v8 (Consumer Stability C09; docs/consumer-stability-audit.md F03): a finished turn's result is workbench/retained-result v1, and the answer as drawn is its kept structured outcome when it kept one, whole (past the drawing bounds, the generic view defers to its complete Data tab), with OV3's reply drawn beside it (reply); a kept outcome the store did not give back is said (structuredUnread).",
   "$defs": {
     "token": {
       "type": "string",
@@ -413,6 +413,10 @@
         "reply": {
           "$ref": "https://www.sidefx.io/contracts/workbench/outcome-model/v2.json",
           "$comment": "v8 (C09, F03): OV3's reply as drawn, classified and resolved like any answer, when the answer as drawn (outcome) is the turn's kept structured outcome, so neither replaces the other. Absent when the reply is the answer."
+        },
+        "structuredUnread": {
+          "const": true,
+          "$comment": "v8 (C09, F03): the turn kept its structured outcome (result.output.structured) and the store did not give it back just now; outcome is then the reply as drawn. Said, never silent."
         },
         "declaredOutcome": {
           "$ref": "https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/outcome",

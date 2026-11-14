@@ -2201,8 +2201,7 @@
             "mediaType",
             "bytes",
             "draftRevision",
-            "structuredOmitted",
-            "inspectRun"
+            "structuredUnread"
           ],
           "properties": {
             "label": {
@@ -2349,34 +2348,9 @@
             "draftRevision": {
               "$ref": "#/$defs/text"
             },
-            "structuredOmitted": {
-              "type": "object",
-              "additionalProperties": false,
-              "required": [
-                "value",
-                "depth",
-                "members",
-                "bytes"
-              ],
-              "$comment": "v8 (C09, F03): a finished turn whose final capability's structured outcome was not kept, by the bound it passed (workbench/retained-result omission reason): {bound} the bound in force, {size} the document's size, {contract} the contract it named.",
-              "properties": {
-                "value": {
-                  "$ref": "#/$defs/text"
-                },
-                "depth": {
-                  "$ref": "#/$defs/text"
-                },
-                "members": {
-                  "$ref": "#/$defs/text"
-                },
-                "bytes": {
-                  "$ref": "#/$defs/text"
-                }
-              }
-            },
-            "inspectRun": {
+            "structuredUnread": {
               "$ref": "#/$defs/text",
-              "$comment": "v8: the link from a structured outcome not kept to its run's page, which reads the run's output again."
+              "$comment": "v8 (C09, F03): a finished turn whose kept structured outcome (workbench/retained-outcome) the store did not give back just now; the reply is drawn as its answer meanwhile."
             }
           },
           "$comment": "A finished turn's outcome beside OV3's output and the review it links (J3, screens 5, 9, 11 and 13): one line per evidence state. Outcome variants, meanings and fields are the run's and the declaration's, from the view data (GD4)."
@@ -2971,5 +2945,5 @@
       }
     }
   },
-  "$comment": "v5: the proposal notices (CC9). v6 (docs/incident-operations-plan.md 7.2, 7.8, 8): the notices of query/workbench v6 (the propose and continue posts'), and the incident operations' pages (the network's Incidents, an incident, a signal, Rehearsals, a rehearsal, Runs and a run). Their own words are content/workbench-operations'. v8 (docs/consumer-stability-audit.md F03, Consumer Stability C09): ui.outcome.structuredOmitted, the words for a final capability's structured outcome a finished turn did not keep, by the bound it passed, and ui.outcome.inspectRun, the link to its run's page; the view and conversation definitions it references are workbench/view v8 and workbench/conversation v6."
+  "$comment": "v5: the proposal notices (CC9). v6 (docs/incident-operations-plan.md 7.2, 7.8, 8): the notices of query/workbench v6 (the propose and continue posts'), and the incident operations' pages (the network's Incidents, an incident, a signal, Rehearsals, a rehearsal, Runs and a run). Their own words are content/workbench-operations'. v8 (docs/consumer-stability-audit.md F03, Consumer Stability C09): ui.outcome.structuredUnread, for a kept structured outcome the store did not give back; the view and conversation definitions it references are workbench/view v8 and workbench/conversation v6."
 }

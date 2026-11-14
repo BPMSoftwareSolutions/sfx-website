@@ -36,6 +36,7 @@
  * Inputs come from contract examples, the rendered forms (workbench-forms.js) and policy, never typed by hand.
  */
 import assert from 'node:assert/strict';
+import crypto from 'node:crypto';
 import path from 'node:path';
 import { ROOT_DIR } from '../../src/config.js';
 import { defaultViewLoader } from '../../src/app.js';
@@ -51,7 +52,7 @@ import { assertContract, contractId, contractValidator } from './contracts.js';
 import { BREAK_GLASS_PASSWORD, bootIdentity, breakGlassAuth, sessionCookie, signIn } from './identity.js';
 import { FORM_HEADERS, startApp } from './server-harness.js';
 import { answerContract, observeFrames } from './sfx-api.js';
-import { matchingLocations } from './consumer-continuity.js';
+import { continuityOf } from './consumer-continuity.js';
 import { workbenchForm, workbenchForms } from './workbench-forms.js';
 
 const PUBLIC_DIR = path.join(ROOT_DIR, 'public');
@@ -108,24 +109,33 @@ export async function until(ready, label, ms = 8000) {
   }
 }
 
-/** Every member a JSON value holds: each object member and array element, at every depth. @param {unknown} v @returns {number} */
-const membersIn = (v) => (v !== null && typeof v === 'object' ? Object.values(v).reduce((n, child) => n + 1 + membersIn(child), 0) : 0);
-
 /**
  * OV3's route-shaped output (the output contract's example that carries the final capability's outcome) whose structured
- * outcome is as large as a finished turn keeps whole (Consumer Stability C09): its result grows by the outcome model's
- * sample outcomes, in turn, while it stays within policy/workbench retained.structuredMaxBytes (its JSON's UTF-8 bytes)
- * and outcomes.parseMaxMembers, so one more would pass a bound. Measured here, independently of the consumer's rule.
+ * outcome is exactly as large as asked, and holds more members than the outcome views draw (policy/workbench
+ * outcomes.parseMaxMembers; Consumer Stability C09): its result grows by small members, then one string is padded so the
+ * JSON text measures the asked bytes. `answerBytes` sizes the whole answer the API delivers ({status, runId, output}) instead,
+ * for the delivery bound (policy/sfx-api readRunOutput.maxResponseBytes). Measured here, independently of the consumer's rule.
+ * @param {{resultBytes?: number, answerBytes?: number}} size
  */
-function largeStructuredOutput() {
+export function structuredOutput(size) {
   const routed = structuredClone(examples('external/sfx-api/output.schema.json').find((/** @type {any} */ e) => e.output?.invocationResult?.result)).output;
-  const samples = examples('workbench/outcome-model.schema.json', '#/$defs/sample');
-  const within = (/** @type {unknown} */ doc) => Buffer.byteLength(JSON.stringify(doc)) <= workbenchPolicy.retained.structuredMaxBytes && membersIn(doc) <= workbenchPolicy.outcomes.parseMaxMembers;
-  /** @type {unknown[]} */
-  const grown = [];
-  for (let i = 0; within({ ...routed.invocationResult.result, samples: [...grown, samples[i % samples.length]] }); i++) grown.push(samples[i % samples.length]);
-  assert.ok(grown.length > 1, 'the sample outcomes fit the structured bound more than once');
-  routed.invocationResult.result = { ...routed.invocationResult.result, samples: grown };
+  const base = routed.invocationResult.result;
+  const members = workbenchPolicy.outcomes.parseMaxMembers + 100;
+  const entries = Array.from({ length: members }, (_, i) => ({ n: i, ok: i % 2 === 0 }));
+  const build = (/** @type {number} */ pad) => ({ ...base, entries, note: 'x'.repeat(pad) });
+  /** @param {number} pad */
+  const measure = (pad) => {
+    const result = build(pad);
+    if (size.resultBytes !== undefined) return Buffer.byteLength(JSON.stringify(result));
+    const out = structuredClone(routed);
+    out.invocationResult.result = result;
+    return Buffer.byteLength(JSON.stringify({ status: 'READ', runId: '0'.repeat(36), output: out }));
+  };
+  const target = size.resultBytes ?? size.answerBytes ?? 0;
+  const pad = target - measure(0);
+  assert.ok(pad > 0, 'the members alone fit the asked size');
+  assert.equal(measure(pad), target, 'the padded outcome measures the asked bytes');
+  routed.invocationResult.result = build(pad);
   return routed;
 }
 
@@ -509,8 +519,10 @@ async function driveWorkbench({ t, boot, bootOpts = {}, fetchFor, onPost, onRedi
   // Outcomes and evidence: a variant the declaration gives no meaning; evidence partial, unavailable, no events kept.
   for (const [label, plan] of /** @type {const} */ ([
     ['an outcome variant without a declared meaning', { output: 'route', variant: 'NOT_RETAINED' }],
-    // C09: the final capability's structured outcome as large as a turn keeps whole, retained and drawn exactly.
-    ['a structured outcome as large as the turn keeps', { given: largeStructuredOutput() }],
+    // C09 (F03): a structured outcome the API validly delivered past the members the views draw (59,714 bytes, the
+    // inspection's reproduction), and one whose answer is at the delivery bound: kept whole, drawn exactly in the Data view.
+    ['a structured outcome past the members the views draw', { given: structuredOutput({ resultBytes: 59714 }) }],
+    ['a structured outcome at the API delivery bound', { given: structuredOutput({ answerBytes: sfxApiPolicy.operations.readRunOutput.maxResponseBytes }) }],
     ['evidence partial', { events: 'digest' }],
     ['evidence unavailable', { events: 'digest', graph: 'unavailable' }],
     ['no events retained', { events: 'none' }],
@@ -526,9 +538,9 @@ async function driveWorkbench({ t, boot, bootOpts = {}, fetchFor, onPost, onRedi
     if ('artifact' in plan) await retrieve(b, label, id, delivered);
     for (const tab of ['page', 'basis', 'timing']) await b.get(`review (${tab}, ${label})`, paths.withQuery(paths.review(id), { tab, turn: delivered }));
   }
-  // Every admission was an approval: 4 streams, 9 outcomes and evidence, the declared service's run and its retrieval, and 4
+  // Every admission was an approval: 4 streams, 10 outcomes and evidence, the declared service's run and its retrieval, and 4
   // retrievals of the page as the estate answers it.
-  const approvals = journeyStart + 13 + (declared ? 2 : 0) + 4;
+  const approvals = journeyStart + 14 + (declared ? 2 : 0) + 4;
   assert.equal(admitted(), approvals, 'following streams, polling, reading declarations and evidence, and viewing the Page tab admit nothing (X2)');
   fake.planRuns();
 
@@ -640,16 +652,26 @@ async function driveWorkbench({ t, boot, bootOpts = {}, fetchFor, onPost, onRedi
     result: { ...exampleTurn.result, output: { ...exampleTurn.result.output, reply } },
   })) };
   // C09: a turn that kept the final capability's structured outcome whole (the second sample outcome), OV3's reply beside
-  // it, and turns that did not keep theirs (the retained result's examples): the editor's samples and the conversation's
-  // page draw them as kept.
-  const keptResults = examples('workbench/retained-result.schema.json');
+  // it: the editor's samples and the conversation's page draw it as kept, from its own document.
   const structuredSample = samples[samples.length - 1];
-  const notKept = keptResults.filter((/** @type {any} */ r) => r.output?.structuredOmitted);
+  const structuredJson = JSON.stringify(structuredSample);
+  const structuredDoc = {
+    id: `p${editor.principalId.toLowerCase().replace(/-/g, '')}.${exampleTurn.runId}`,
+    principalId: editor.principalId.toLowerCase(),
+    runId: exampleTurn.runId,
+    readAt: exampleTurn.result.readAt,
+    outputDigest: exampleTurn.result.digest,
+    pointer: workbenchPolicy.retained.structuredPointer,
+    digest: `sha256:${crypto.createHash('sha256').update(structuredJson, 'utf8').digest('hex')}`,
+    bytes: Buffer.byteLength(structuredJson),
+    contractId: structuredSample.contractId,
+    json: structuredJson,
+  };
+  await editor.app.content.put('retained-outcomes', structuredDoc.id, structuredDoc, { ifMatch: null });
   retained.turns.push(
-    { ...exampleTurn, turnId: `t${retained.turns.length.toString(36).padStart(10, '0')}`, result: { ...exampleTurn.result, output: { ...exampleTurn.result.output, structured: structuredSample } } },
-    ...notKept.map((/** @type {any} */ r, /** @type {number} */ i) => ({ ...exampleTurn, turnId: `t${(retained.turns.length + 1 + i).toString(36).padStart(10, '0')}`, result: { ...exampleTurn.result, ...r } })),
+    { ...exampleTurn, turnId: `t${retained.turns.length.toString(36).padStart(10, '0')}`, result: { ...exampleTurn.result, output: { ...exampleTurn.result.output, structured: { digest: structuredDoc.digest, bytes: structuredDoc.bytes, contractId: structuredSample.contractId } } } },
   );
-  const structuredTurn = retained.turns[retained.turns.length - 1 - notKept.length];
+  const structuredTurn = retained.turns[retained.turns.length - 1];
   await editor.app.content.put('workbench', retained.id, retained);
   const foreign = { ...example, turns: [{ ...exampleTurn, result: { ...exampleTurn.result, output: { ...exampleTurn.result.output, reply: replies[0] } } }] };
   await editor.app.content.put('workbench', foreign.id, foreign);
@@ -795,6 +817,8 @@ export async function observeWorkbenchAdmin({ t, add }) {
   };
   /** Every distinct conversation document the stores held during the crawl. @type {Map<string, any>} */
   const stored = new Map();
+  /** Every distinct retained structured outcome the store held (workbench/retained-outcome), by its key. @type {Map<string, any>} */
+  const retainedStore = new Map();
   /** Every distinct provider inspection the stores held. @type {Map<string, any>} */
   const inspections = new Map();
   /** Every distinct outcome view record and revision the stores held. @type {Map<'views'|'view-revisions', Map<string, any>>} */
@@ -810,6 +834,7 @@ export async function observeWorkbenchAdmin({ t, add }) {
     fetchFor: (app) => {
       const snapshot = async () => {
         for (const { doc } of await app.content.list('workbench')) stored.set(JSON.stringify(doc), doc);
+        for (const { doc } of await app.content.list('retained-outcomes')) retainedStore.set(doc.id, doc);
         for (const { doc } of await app.content.list('inspections')) inspections.set(JSON.stringify(doc), doc);
         for (const [collection, records] of storedViews) {
           for (const { doc } of await app.content.list(collection)) records.set(JSON.stringify(doc), doc);
@@ -841,6 +866,7 @@ export async function observeWorkbenchAdmin({ t, add }) {
   }
   const phases = new Set([...stored.values()].flatMap((doc) => doc.turns.map((/** @type {any} */ x) => x.phase)));
   assert.deepEqual([...phases].sort(), ['admitting', 'cancelled', 'completed', 'failed', 'ready', 'refused', 'running', 'superseded', 'uncertain'], 'the crawl stored a turn in every phase');
+  [...retainedStore.values()].forEach((doc, i) => add('workbench/retained-outcome.schema.json', `workbench: kept structured outcome ${i + 1} (${doc.id}, ${doc.bytes} bytes)`, doc));
   [...inspections.values()].forEach((doc, i) => add('workbench/inspection.schema.json', `workbench: stored inspection ${i + 1} (${doc.id})`, doc));
   // Every bound of policy/workbench v2 holds on what the crawl stored (X4), and a capture keeps only the result sets the
   // policy allows: never the raw SQL or the model prompts an inspection answers beside them.
@@ -903,21 +929,6 @@ export async function observeWorkbenchAdmin({ t, add }) {
   // capability-specific fixture. Join only accepted output answers to the run
   // that actually retained and rendered them. Rules live in the observed schema.
   const outputContract = contractValidator().getSchema(contractId('external/sfx-api/output.schema.json'));
-  for (const fake of fakes) {
-    for (const answer of fake.answers) {
-      if (answerContract(answer) !== 'external/sfx-api/output.schema.json' || !outputContract?.(answer.body)) continue;
-      const { runId, output } = /** @type {any} */ (answer.body);
-      const source = output.invocationResult?.result;
-      if (!source || typeof source.contractId !== 'string') continue;
-      const turns = [...stored.values()].flatMap((doc) => doc.turns).filter((turn) => turn.runId === runId && turn.result);
-      const rendered = seen.flatMap(({ ctx }) => ctx.data?.conversation?.turns ?? []).filter((turn) => turn.runId === runId && turn.result);
-      add('observed/consumer-outcome-continuity.schema.json', `consumer continuity: ${runId} (${source.contractId})`, {
-        runId,
-        contractId: source.contractId,
-        sourceBytes: Buffer.byteLength(JSON.stringify(source)),
-        retainedMatches: turns.map((turn) => matchingLocations(source, turn.result)),
-        renderedMatches: rendered.map((turn) => matchingLocations(source, turn.outcome?.data)),
-      });
-    }
-  }
+  const accepted = fakes.flatMap((fake) => fake.answers.filter((answer) => answerContract(answer) === 'external/sfx-api/output.schema.json' && outputContract?.(answer.body)));
+  for (const { label, value } of continuityOf({ answers: accepted, stored: [...stored.values()], retained: retainedStore, seen })) add('observed/consumer-outcome-continuity.schema.json', label, value);
 }

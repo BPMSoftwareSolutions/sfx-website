@@ -32,9 +32,10 @@ import { validate as validateEvaluation } from '../../generated/validators/workb
 import { validate as validateAuthoringDraft } from '../../generated/validators/workbench-authoring-draft.js';
 import { validate as validateAuthoringRevision } from '../../generated/validators/workbench-authoring-revision.js';
 import { validate as validateAuthoringProfile } from '../../generated/validators/workbench-authoring-profile.js';
+import { validate as validateRetainedOutcome } from '../../generated/validators/workbench-retained-outcome.js';
 import { describeErrors } from '../../lib/validate.js';
 
-/** @typedef {'articles'|'revisions'|'authors'|'categories'|'videos'|'media'|'settings'|'readings'|'workbench'|'views'|'view-revisions'|'inspections'|'compositions'|'composition-revisions'|'captures'|'run-accounts'|'evaluations'|'authoring-drafts'|'authoring-revisions'|'authoring-profiles'} Collection */
+/** @typedef {'articles'|'revisions'|'authors'|'categories'|'videos'|'media'|'settings'|'readings'|'workbench'|'views'|'view-revisions'|'inspections'|'compositions'|'composition-revisions'|'captures'|'run-accounts'|'evaluations'|'authoring-drafts'|'authoring-revisions'|'authoring-profiles'|'retained-outcomes'} Collection */
 /** @typedef {import('../../lib/validate.js').Validator} Validator */
 
 /** @type {Readonly<Record<Collection, {contract: string, validate: Validator}>>} */
@@ -73,6 +74,9 @@ export const COLLECTIONS = Object.freeze({
   // One person's retained profile definitions (docs/authoring-conformance-plan.md 6.5), keyed by principal (W6), each
   // written once, create-only, and reusable by all their drafts.
   'authoring-profiles': { contract: 'https://www.sidefx.io/contracts/workbench/authoring-profile/v1.json', validate: /** @type {Validator} */ (validateAuthoringProfile) },
+  // The final capabilities' structured outcomes a person's finished turns keep whole (Consumer Stability C09; the audit's
+  // F03), one per run, create-only under p<principal>.<runId> (W6), each referenced by its turn's result by digest.
+  'retained-outcomes': { contract: 'https://www.sidefx.io/contracts/workbench/retained-outcome/v1.json', validate: /** @type {Validator} */ (validateRetainedOutcome) },
 });
 
 /** @type {readonly Collection[]} */

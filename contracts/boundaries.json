@@ -470,6 +470,13 @@
             "runtime-validator",
             "observed"
           ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/workbench/retained-outcome/v1.json",
+          "enforcedBy": [
+            "runtime-validator",
+            "observed"
+          ]
         }
       ]
     },
@@ -593,6 +600,13 @@
         },
         {
           "schema": "https://www.sidefx.io/contracts/workbench/evaluation/v1.json",
+          "enforcedBy": [
+            "runtime-validator",
+            "observed"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/workbench/retained-outcome/v1.json",
           "enforcedBy": [
             "runtime-validator",
             "observed"

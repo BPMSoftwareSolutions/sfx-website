@@ -2201,8 +2201,7 @@
             "mediaType",
             "bytes",
             "draftRevision",
-            "structuredOmitted",
-            "inspectRun"
+            "structuredUnread"
           ],
           "properties": {
             "label": {
@@ -2349,34 +2348,9 @@
             "draftRevision": {
               "$ref": "#/$defs/text"
             },
-            "structuredOmitted": {
-              "type": "object",
-              "additionalProperties": false,
-              "required": [
-                "value",
-                "depth",
-                "members",
-                "bytes"
-              ],
-              "$comment": "v8 (C09, F03): a finished turn whose final capability's structured outcome was not kept, by the bound it passed (workbench/retained-result omission reason): {bound} the bound in force, {size} the document's size, {contract} the contract it named.",
-              "properties": {
-                "value": {
-                  "$ref": "#/$defs/text"
-                },
-                "depth": {
-                  "$ref": "#/$defs/text"
-                },
-                "members": {
-                  "$ref": "#/$defs/text"
-                },
-                "bytes": {
-                  "$ref": "#/$defs/text"
-                }
-              }
-            },
-            "inspectRun": {
+            "structuredUnread": {
               "$ref": "#/$defs/text",
-              "$comment": "v8: the link from a structured outcome not kept to its run's page, which reads the run's output again."
+              "$comment": "v8 (C09, F03): a finished turn whose kept structured outcome (workbench/retained-outcome) the store did not give back just now; the reply is drawn as its answer meanwhile."
             }
           },
           "$comment": "A finished turn's outcome beside OV3's output and the review it links (J3, screens 5, 9, 11 and 13): one line per evidence state. Outcome variants, meanings and fields are the run's and the declaration's, from the view data (GD4)."
@@ -3234,7 +3208,7 @@
     },
     "bundled:workbench.view.v8": {
       "title": "Workbench view data",
-      "description": "What each workbench view receives as ctx.data (contracts/page-context.schema.json maps every workbench page key to one of these): the sidebar's conversations and projects, the network's state, whether the viewer can run, the composer, the post's notice, and the page's own content. It carries no credential (plan H5) and no other person's conversation (W6). Paths are not data: views build them with src/lib/workbench-paths.js. v2 (docs/outcome-views-plan.md): a finished turn's answer as drawn (outcome), and the Views tab, the view editor and its history. v3 (docs/gcp-integration-plan.md sections 6.5 to 6.10): the declared services and their scope, a running turn's progress and observation, a finished run's declared outcome (declaredOutcome) and evidence, declared actions, the review panel, the network's Providers and Service levels tabs, and a project's program board. v7 (docs/gcp-integration-plan.md U8, corrected 2026-11-14): the Page tab retrieves the delivered page through the declared estate capability read-retained-artifact (offered, retrieving, not-found, not-declared), never through a Host read of the website's own. v8 (Consumer Stability C09; docs/consumer-stability-audit.md F03): a finished turn's result is workbench/retained-result v1, and the answer as drawn is its kept structured outcome when it kept one, with OV3's reply drawn beside it (reply).",
+      "description": "What each workbench view receives as ctx.data (contracts/page-context.schema.json maps every workbench page key to one of these): the sidebar's conversations and projects, the network's state, whether the viewer can run, the composer, the post's notice, and the page's own content. It carries no credential (plan H5) and no other person's conversation (W6). Paths are not data: views build them with src/lib/workbench-paths.js. v2 (docs/outcome-views-plan.md): a finished turn's answer as drawn (outcome), and the Views tab, the view editor and its history. v3 (docs/gcp-integration-plan.md sections 6.5 to 6.10): the declared services and their scope, a running turn's progress and observation, a finished run's declared outcome (declaredOutcome) and evidence, declared actions, the review panel, the network's Providers and Service levels tabs, and a project's program board. v7 (docs/gcp-integration-plan.md U8, corrected 2026-11-14): the Page tab retrieves the delivered page through the declared estate capability read-retained-artifact (offered, retrieving, not-found, not-declared), never through a Host read of the website's own. v8 (Consumer Stability C09; docs/consumer-stability-audit.md F03): a finished turn's result is workbench/retained-result v1, and the answer as drawn is its kept structured outcome when it kept one, whole (past the drawing bounds, the generic view defers to its complete Data tab), with OV3's reply drawn beside it (reply); a kept outcome the store did not give back is said (structuredUnread).",
       "$defs": {
         "token": {
           "type": "string",
@@ -3645,6 +3619,10 @@
             "reply": {
               "$ref": "#/$defs/bundled:workbench.outcome-model.v2",
               "$comment": "v8 (C09, F03): OV3's reply as drawn, classified and resolved like any answer, when the answer as drawn (outcome) is the turn's kept structured outcome, so neither replaces the other. Absent when the reply is the answer."
+            },
+            "structuredUnread": {
+              "const": true,
+              "$comment": "v8 (C09, F03): the turn kept its structured outcome (result.output.structured) and the store did not give it back just now; outcome is then the reply as drawn. Said, never silent."
             },
             "declaredOutcome": {
               "$ref": "#/$defs/bundled:workbench.journey.v1/$defs/outcome",
@@ -10291,8 +10269,8 @@
     },
     "bundled:workbench.retained-result.v1": {
       "title": "Workbench retained result",
-      "description": "What a finished turn retains (W5; workbench/conversation v6 turn.result, and the view data that draws it): the run's end state, its times, exit code and failure, the SHA-256 of the answer it came from and when it was read, and a bounded snapshot of OV3's output. Past turns render from this, never from a new API call. v1 (Consumer Stability C09, prerequisite for C04; docs/consumer-stability-audit.md F03) is workbench/defs v2's result, unchanged, with the final capability's structured outcome: the document OV3's output carries at policy/workbench retained.structuredPointer, kept whole and exactly as answered when it is within the bounds (output.structured), or, past them, the record that it was not kept and which bound it passed (output.structuredOmitted). A part of a document, a selection of its fields, a summary or a digest is never kept in its place.",
-      "$comment": "The bound is one rule, src/lib/outcome.js structuredFit, with policy/workbench retained.structuredMaxBytes and outcomes.parseMaxDepth and parseMaxMembers injected: the service keeps by it and the classifier draws by it, so a kept document is always drawn whole (its Data tab is its JSON). JSON Schema cannot count bytes, depth or members, so those bounds are policy values enforced by that rule; this contract fixes what is kept (a whole JSON object or array, or the record of its omission) and that nothing else stands in for it. A document past the bound remains the estate's: the run's output is read again on its run page (src/server/workbench/runs.js), never stored. Every v5 conversation's result validates unchanged: both members are optional and nothing else changed (X10).",
+      "description": "What a finished turn retains (W5; workbench/conversation v6 turn.result, and the view data that draws it): the run's end state, its times, exit code and failure, the SHA-256 of the answer it came from and when it was read, and a bounded snapshot of OV3's output. Past turns render from this, never from a new API call. v1 (Consumer Stability C09, prerequisite for C04; docs/consumer-stability-audit.md F03) is workbench/defs v2's result, unchanged, with the final capability's structured outcome: the JSON object or array OV3's output carries at policy/workbench retained.structuredPointer, kept whole, exactly as answered, in its own document (workbench/retained-outcome), and referenced here by its digest (output.structured). The retention refuses nothing the established API can deliver (policy/sfx-api readRunOutput.maxResponseBytes); a part, a selection of fields, a summary or a digest alone never stands in for it.",
+      "$comment": "The conversation keeps the reference, not the text, so it stays small to read on every page and poll however large the outcome is (up to the delivery bound). The outcome views' parse bounds decide only whether the structured view is drawn (src/lib/outcome.js classifyKept); its Data tab is the whole text. Every v5 conversation's result validates unchanged: structured is optional and nothing else changed (X10).",
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -10411,135 +10389,34 @@
               "$comment": "How many turns beyond the policy's stepsMax weren't retained."
             },
             "structured": {
-              "$ref": "#/$defs/bundled:workbench.retained-result.v1/$defs/structured"
-            },
-            "structuredOmitted": {
-              "$ref": "#/$defs/bundled:workbench.retained-result.v1/$defs/omission"
+              "$ref": "#/$defs/bundled:workbench.retained-result.v1/$defs/reference"
             }
           },
-          "not": {
-            "type": "object",
-            "required": [
-              "structured",
-              "structuredOmitted"
-            ]
-          },
-          "$comment": "A bounded snapshot of OV3's output: its codes, OV3's conversation id, the reply and summary (cut at policy/workbench retained.replyMaxChars, the cut recorded), its counts and its turns as steps; and the final capability's structured outcome (v1, C09): kept whole (structured) or recorded as not kept (structuredOmitted), never both, never in part."
+          "$comment": "A bounded snapshot of OV3's output: its codes, OV3's conversation id, the reply and summary (cut at policy/workbench retained.replyMaxChars, the cut recorded), its counts and its turns as steps; and the final capability's structured outcome, kept whole in its own document and referenced here (structured, v1, C09)."
         }
       },
       "$defs": {
-        "structured": {
-          "anyOf": [
-            {
-              "type": "object"
-            },
-            {
-              "type": "array"
-            }
-          ],
-          "$comment": "The final capability's structured outcome exactly as OV3's output carried it: every member and value, in the order answered. Drawn whole through the shared classifier and resolver (src/lib/outcome.js, src/lib/outcome-view.js): its published view when it names its contract, else the generic view; its Data tab is this document."
-        },
-        "omission": {
+        "reference": {
           "type": "object",
           "additionalProperties": false,
           "required": [
-            "reason"
+            "digest",
+            "bytes"
           ],
-          "$comment": "A structured outcome the turn did not keep, and why: value (a value JSON cannot keep exactly: a non-finite number or negative zero), depth (nested deeper than outcomes.parseMaxDepth), members (more members than outcomes.parseMaxMembers) or bytes (its JSON text larger than retained.structuredMaxBytes), with the bound in force (bound) and, for bytes, its size (bytes). Nothing of the document is kept. The page says so and links the run, whose page reads the output again.",
+          "$comment": "The final capability's structured outcome, kept whole: the run's workbench/retained-outcome document (collection retained-outcomes, key p<principal>.<runId>) whose digest this is, its json the outcome's exact JSON text. Its bytes and the contract it names, so the conversation can say what it keeps without reading it.",
           "properties": {
-            "reason": {
-              "enum": [
-                "value",
-                "depth",
-                "members",
-                "bytes"
-              ]
-            },
-            "bound": {
-              "type": "integer",
-              "minimum": 1
+            "digest": {
+              "$ref": "#/$defs/bundled:workbench.defs.v2/$defs/digest"
             },
             "bytes": {
               "type": "integer",
-              "minimum": 1
+              "minimum": 2,
+              "maximum": 8388608
             },
             "contractId": {
-              "$ref": "#/$defs/bundled:workbench.outcome-defs.v2/$defs/namedContractId",
-              "$comment": "The contract the document named, when it named one in the outcome pattern."
+              "$ref": "#/$defs/bundled:workbench.outcome-defs.v2/$defs/namedContractId"
             }
-          },
-          "allOf": [
-            {
-              "if": {
-                "type": "object",
-                "required": [
-                  "reason"
-                ],
-                "properties": {
-                  "reason": {
-                    "enum": [
-                      "depth",
-                      "members",
-                      "bytes"
-                    ]
-                  }
-                }
-              },
-              "then": {
-                "type": "object",
-                "required": [
-                  "bound"
-                ]
-              },
-              "else": {
-                "type": "object",
-                "not": {
-                  "anyOf": [
-                    {
-                      "type": "object",
-                      "required": [
-                        "bound"
-                      ]
-                    },
-                    {
-                      "type": "object",
-                      "required": [
-                        "bytes"
-                      ]
-                    }
-                  ]
-                }
-              }
-            },
-            {
-              "if": {
-                "type": "object",
-                "required": [
-                  "reason"
-                ],
-                "properties": {
-                  "reason": {
-                    "const": "bytes"
-                  }
-                }
-              },
-              "then": {
-                "type": "object",
-                "required": [
-                  "bytes"
-                ]
-              },
-              "else": {
-                "type": "object",
-                "not": {
-                  "type": "object",
-                  "required": [
-                    "bytes"
-                  ]
-                }
-              }
-            }
-          ]
+          }
         }
       },
       "examples": [
@@ -10608,94 +10485,8 @@
               }
             ],
             "structured": {
-              "contractId": "markdown-page-publication.v1",
-              "status": "COMPLETE",
-              "contentDigest": "sha256:975e5ffe2ac2992d8057e631624300a8ab2a2fe6b292c2a483368cb2552a0cf4",
-              "filename": "executive-financial-review.html",
-              "rendererId": "python-markdown-page-libraries-v1",
-              "rendererDigest": "sha256:5546209d0b6f2c8a4e1d7f3b9c0a6e2d4f8b1c3a5e7d9f0b2c4a6e8d0f1b3c5a",
-              "profileDigest": "sha256:cd359023a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b59",
-              "verification": {
-                "status": "VERIFIED",
-                "outputDigest": "sha256:975e5ffe2ac2992d8057e631624300a8ab2a2fe6b292c2a483368cb2552a0cf4",
-                "utf8Bytes": 332
-              }
-            }
-          }
-        },
-        {
-          "readAt": "2026-11-11T18:10:24.000Z",
-          "runState": "completed",
-          "digest": "sha256:43836543ee2d792483090be4750617e6743836543ee2d792483090be4750617e",
-          "startedAt": "2026-11-11T18:08:47.848Z",
-          "endedAt": "2026-11-11T18:10:23.965Z",
-          "exitCode": 0,
-          "output": {
-            "contractId": "objective-pursuit.v1",
-            "conversationId": "capabilities-by-namespace-20261111",
-            "disposition": "RETURNED",
-            "pursuitDisposition": "ANSWERED",
-            "objectiveFulfillment": "FULFILLED",
-            "reply": "The review page is published and verified.",
-            "turnCount": 2,
-            "callsFailed": 0,
-            "callsDeviated": 0,
-            "steps": [
-              {
-                "turn": 1,
-                "action": "CALL",
-                "capability": "list-capabilities",
-                "disposition": "RETURNED",
-                "status": "SUCCEEDED"
-              },
-              {
-                "turn": 2,
-                "action": "ANSWER",
-                "disposition": "RETURNED"
-              }
-            ],
-            "structuredOmitted": {
-              "reason": "bytes",
-              "bound": 65536,
-              "bytes": 91807,
-              "contractId": "markdown-page-publication.v1"
-            }
-          }
-        },
-        {
-          "readAt": "2026-11-11T18:10:24.000Z",
-          "runState": "completed",
-          "digest": "sha256:43836543ee2d792483090be4750617e6743836543ee2d792483090be4750617e",
-          "startedAt": "2026-11-11T18:08:47.848Z",
-          "endedAt": "2026-11-11T18:10:23.965Z",
-          "exitCode": 0,
-          "output": {
-            "contractId": "objective-pursuit.v1",
-            "conversationId": "capabilities-by-namespace-20261111",
-            "disposition": "RETURNED",
-            "pursuitDisposition": "ANSWERED",
-            "objectiveFulfillment": "FULFILLED",
-            "reply": "The catalog declares 740 capabilities in 3 namespaces. Every capability names an owner.",
-            "turnCount": 2,
-            "callsFailed": 0,
-            "callsDeviated": 0,
-            "steps": [
-              {
-                "turn": 1,
-                "action": "CALL",
-                "capability": "list-capabilities",
-                "disposition": "RETURNED",
-                "status": "SUCCEEDED"
-              },
-              {
-                "turn": 2,
-                "action": "ANSWER",
-                "disposition": "RETURNED"
-              }
-            ],
-            "structuredOmitted": {
-              "reason": "members",
-              "bound": 2000,
+              "digest": "sha256:09fd1676f902af4b4e4499bcf8a396c00863dd5732db6712c6761ff76861ac6f",
+              "bytes": 572,
               "contractId": "markdown-page-publication.v1"
             }
           }

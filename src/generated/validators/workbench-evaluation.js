@@ -11,8 +11,8 @@ const schema151 = {"type":"string","pattern":"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{
 const schema165 = {"type":"string","pattern":"^sha256:[0-9a-f]{64}$","$comment":"The SHA-256 of an API answer's bytes exactly as received."};
 const func52 = Object.prototype.hasOwnProperty;
 const func1 = (function(str){let length=0;let pos=0;const len=str.length;let value;while(pos<len){length++;value=str.charCodeAt(pos++);if(value>=0xd800&&value<=0xdbff&&pos<len){value=str.charCodeAt(pos);if((value&0xfc00)===0xdc00)pos++;}}return length;});
-const pattern501 = new RegExp("^[a-z0-9][a-z0-9._-]{0,79}\\.(?:0|[1-9][0-9]{0,8})$", "u");
-const pattern310 = new RegExp("^[a-z0-9][a-z0-9._-]{0,99}$", "u");
+const pattern502 = new RegExp("^[a-z0-9][a-z0-9._-]{0,79}\\.(?:0|[1-9][0-9]{0,8})$", "u");
+const pattern311 = new RegExp("^[a-z0-9][a-z0-9._-]{0,99}$", "u");
 const pattern121 = new RegExp("^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$", "u");
 const pattern99 = new RegExp("^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$", "u");
 const pattern112 = new RegExp("^sha256:[0-9a-f]{64}$", "u");
@@ -153,7 +153,7 @@ const schema775 = {"type":"object","required":["contractId"],"maxProperties":200
 const schema776 = {"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/contractId","$comment":"A record's contract id, by V1's pattern: the key its outcome view is looked up by (W10)."};
 const schema281 = {"$ref":"#/$defs/namedContractId","type":"string","maxLength":93};
 const schema181 = {"type":"string","pattern":"^[a-z0-9]+(-[a-z0-9]+)*\\.v[0-9]+$"};
-const pattern150 = new RegExp("^[a-z0-9]+(-[a-z0-9]+)*\\.v[0-9]+$", "u");
+const pattern151 = new RegExp("^[a-z0-9]+(-[a-z0-9]+)*\\.v[0-9]+$", "u");
 
 function validate651(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -166,7 +166,7 @@ if(evaluated0.dynamicItems){
 evaluated0.items = undefined;
 }
 if(typeof data === "string"){
-if(!pattern150.test(data)){
+if(!pattern151.test(data)){
 const err0 = {instancePath,schemaPath:"#/$defs/namedContractId/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9]+(-[a-z0-9]+)*\\.v[0-9]+$"},message:"must match pattern \""+"^[a-z0-9]+(-[a-z0-9]+)*\\.v[0-9]+$"+"\""};
 if(vErrors === null){
 vErrors = [err0];
@@ -1490,7 +1490,7 @@ vErrors.push(err9);
 }
 errors++;
 }
-if(!pattern501.test(data0)){
+if(!pattern502.test(data0)){
 const err10 = {instancePath:instancePath+"/id",schemaPath:"#/properties/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9._-]{0,79}\\.(?:0|[1-9][0-9]{0,8})$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9._-]{0,79}\\.(?:0|[1-9][0-9]{0,8})$"+"\""};
 if(vErrors === null){
 vErrors = [err10];
@@ -1515,7 +1515,7 @@ errors++;
 if(data.service !== undefined){
 let data1 = data.service;
 if(typeof data1 === "string"){
-if(!pattern310.test(data1)){
+if(!pattern311.test(data1)){
 const err12 = {instancePath:instancePath+"/service",schemaPath:"https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/serviceKey/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9._-]{0,99}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9._-]{0,99}$"+"\""};
 if(vErrors === null){
 vErrors = [err12];

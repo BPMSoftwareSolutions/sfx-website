@@ -951,6 +951,11 @@
       "description": "Every retained profile definition is validated before the workbench writes it and after any store reads it (src/store/content/documents.js)"
     },
     {
+      "schema": "https://www.sidefx.io/contracts/workbench/retained-outcome/v1.json",
+      "out": "src/generated/validators/workbench-retained-outcome.js",
+      "description": "Every retained structured outcome (collection retained-outcomes, create-only, one per person and run: the final capability's outcome a finished turn keeps whole, Consumer Stability C09) is validated before the workbench writes it and after any store reads it (src/store/content/documents.js)"
+    },
+    {
       "schema": "https://www.sidefx.io/contracts/workbench/authoring-verification/v1.json",
       "out": "src/generated/validators/workbench-authoring-verification.js",
       "description": "The consumer verification minimum: every verification record is built from a check's kept evidence and held to it before the evidence keeps it (src/server/workbench/authoring-evidence.js); a record it refuses is the minimum violated, never kept"
@@ -1572,6 +1577,10 @@
     {
       "schema": "https://www.sidefx.io/contracts/observed/authoring-validation-corpus/v1.json",
       "description": "The validation qualification corpus (workbench/authoring/validation-corpus): every required case found, imported, evaluated with its expectation and provenance, and not unexpectedly unsupported (test/helpers/workbench-author.js)"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/workbench/retained-outcome/v1.json",
+      "description": "Every retained structured outcome the content store held during the workbench crawl (test/helpers/workbench-admin.js): the final capability's whole outcome a finished turn keeps apart from its conversation, among them the 59,714-byte outcome past the members the views draw and the outcome at the API's delivery bound (Consumer Stability C09)."
     }
   ],
   "dispatches": [

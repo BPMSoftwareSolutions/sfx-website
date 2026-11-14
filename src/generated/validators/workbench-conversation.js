@@ -21,8 +21,8 @@ const pattern122 = new RegExp("^c[0-9a-z]{12}$", "u");
 const pattern123 = new RegExp("^\\s*$", "u");
 const pattern124 = new RegExp("^[^\\u0000-\\u001f\\u007f]*$", "u");
 const pattern99 = new RegExp("^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$", "u");
-const pattern195 = new RegExp("^m[0-9a-z]{12}$", "u");
-const pattern201 = new RegExp("^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$", "u");
+const pattern196 = new RegExp("^m[0-9a-z]{12}$", "u");
+const pattern202 = new RegExp("^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$", "u");
 const schema153 = {"type":"object","additionalProperties":false,"required":["turnId","phase","createdAt","idempotencyKey"],"properties":{"turnId":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/turnId"},"objective":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/objective","$comment":"What the person asked OV3 (an objective turn). An action turn carries none: its payload is what runs."},"phase":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/phase"},"createdAt":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"},"idempotencyKey":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/idempotencyKey"},"approvedAt":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"},"admittedAt":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"},"runId":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId"},"refusal":{"type":"object","additionalProperties":false,"required":["status"],"$comment":"The API refused the admission: its status and, when it named one, its code.","properties":{"status":{"type":"integer","minimum":400,"maximum":599},"code":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/code"}}},"uncertain":{"type":"object","additionalProperties":false,"required":["reason"],"$comment":"Why the admission's answer never arrived (the client's unavailable reasons). The run may exist; it is never assumed to (W2).","properties":{"reason":{"enum":["timeout","network","status","not-json","too-large","contract"]}}},"result":{"$ref":"https://www.sidefx.io/contracts/workbench/retained-result/v1.json","$comment":"v6 (C09, F03): what the finished run retains, with the final capability's structured outcome kept whole within its bound or recorded as not kept (workbench/retained-result v1)."},"kind":{"$ref":"https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/turnKind"},"service":{"$ref":"https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/serviceRef"},"action":{"$ref":"https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/actionRef"},"progress":{"$ref":"https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/progress"},"outcome":{"$ref":"https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/outcome"},"evidence":{"$ref":"https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/evidence"},"compose":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/askRef","$comment":"v4: the composition, candidate and instruction this objective was composed from."},"about":{"$ref":"https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/aboutIncident","$comment":"v5 (RD6): the incident an act's turn is about. Only an action turn has one."},"advisory":{"$ref":"https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/keptAdvisory","$comment":"v5 (RD8, W5): the advisory's last state as read at the run's end, kept once with the turn (X6: a finished turn is never rewritten)."},"continues":{"$ref":"https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/continues","$comment":"v5 (7.8, RN3): the run whose kept continuation this objective turn resumes; it is admitted with policy/workbench ov3.continuationContract."},"attachment":{"type":"object","additionalProperties":false,"required":["mediaType","text","digest","bytes","label"],"properties":{"mediaType":{"const":"application/json"},"text":{"type":"string","maxLength":1048576,"$comment":"The exact request, complete (canonical-json.v1 text): admitted as the payload's input, never cut."},"digest":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/digest","$comment":"utf8-text.v1 over the text."},"bytes":{"type":"integer","minimum":0,"maximum":1048576,"$comment":"The text's UTF-8 length (policy/workbench authoring.delivery.attachmentMaxBytes bounds it further)."},"label":{"type":"string","minLength":1,"maxLength":200,"pattern":"^[^\\u0000-\\u001f\\u007f]*$","$comment":"What the turn card calls it."}},"$comment":"v6: the exact typed request an objective turn proposes beside its objective (an authoring check's). The turn card shows it completely, so approving the turn approves exactly these bytes."}},"allOf":[{"$comment":"Approved turns carry when they were approved.","if":{"type":"object","required":["phase"],"properties":{"phase":{"enum":["admitting","running","completed","failed","uncertain","refused"]}}},"then":{"type":"object","required":["approvedAt"]}},{"$comment":"An admitted run has its id and when it was admitted.","if":{"type":"object","required":["phase"],"properties":{"phase":{"enum":["running","completed","failed"]}}},"then":{"type":"object","required":["runId","admittedAt"]}},{"$comment":"A finished run has its retained result (W5).","if":{"type":"object","required":["phase"],"properties":{"phase":{"enum":["completed","failed"]}}},"then":{"type":"object","required":["result"]}},{"if":{"type":"object","required":["phase"],"properties":{"phase":{"const":"refused"}}},"then":{"type":"object","required":["refusal"]}},{"if":{"type":"object","required":["phase"],"properties":{"phase":{"const":"uncertain"}}},"then":{"type":"object","required":["uncertain"]}},{"$comment":"Nothing ran for a turn that was never admitted: no run id, no result.","if":{"type":"object","required":["phase"],"properties":{"phase":{"enum":["ready","cancelled","superseded","admitting","uncertain","refused"]}}},"then":{"type":"object","not":{"anyOf":[{"type":"object","required":["runId"]},{"type":"object","required":["result"]}]}}},{"$comment":"v2: an objective turn (no kind, or kind objective) states its objective and names no action.","if":{"type":"object","not":{"type":"object","required":["kind"],"properties":{"kind":{"const":"action"}}}},"then":{"type":"object","required":["objective"],"not":{"type":"object","required":["action"]}}},{"$comment":"v2: an action turn carries the action it runs, and no objective or service.","if":{"type":"object","required":["kind"],"properties":{"kind":{"const":"action"}}},"then":{"type":"object","required":["action"],"not":{"anyOf":[{"type":"object","required":["objective"]},{"type":"object","required":["service"]}]}}},{"$comment":"v2: progress exists only once a run was admitted.","if":{"type":"object","required":["phase"],"properties":{"phase":{"enum":["ready","cancelled","superseded","admitting","uncertain","refused"]}}},"then":{"type":"object","not":{"type":"object","required":["progress"]}}},{"$comment":"v2: an outcome and evidence exist only for a finished run (W5).","if":{"type":"object","required":["phase"],"properties":{"phase":{"enum":["ready","cancelled","superseded","admitting","uncertain","refused","running"]}}},"then":{"type":"object","not":{"anyOf":[{"type":"object","required":["outcome"]},{"type":"object","required":["evidence"]}]}}},{"$comment":"v5 (RD6): only an act's turn (kind action) is about an incident.","if":{"type":"object","required":["about"]},"then":{"type":"object","required":["kind"],"properties":{"kind":{"const":"action"}}}},{"$comment":"v5 (RN3): a continuation is an objective turn, never an action.","if":{"type":"object","required":["continues"]},"then":{"type":"object","not":{"type":"object","required":["kind"],"properties":{"kind":{"const":"action"}}}}},{"$comment":"v5 (RD8): an advisory is kept only with a finished run (completed or failed).","if":{"type":"object","required":["advisory"]},"then":{"type":"object","required":["phase"],"properties":{"phase":{"enum":["completed","failed"]}}}},{"$comment":"v6: only an objective turn carries an attachment.","if":{"type":"object","required":["attachment"]},"then":{"type":"object","not":{"type":"object","required":["kind"],"properties":{"kind":{"const":"action"}}}}}]};
 const schema154 = {"type":"string","pattern":"^t[0-9a-z]{10}$","$comment":"t and 10 random base-36 characters."};
 const schema155 = {"type":"string","minLength":1,"maxLength":8000,"pattern":"^[^\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f\\u007f]*$","not":{"pattern":"^\\s*$"},"$comment":"What the person asked, verbatim: tabs and line breaks allowed, other control characters not, never blank. Two linear patterns rather than one with a required non-space, so a long blank post can't backtrack. The policy's objectiveMaxChars bounds it further."};
@@ -36,8 +36,7 @@ const pattern127 = new RegExp("^t[0-9a-z]{10}$", "u");
 const pattern44 = new RegExp("^[^\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f\\u007f]*$", "u");
 const pattern135 = new RegExp("^[A-Za-z][A-Za-z0-9_.:-]{0,63}$", "u");
 const pattern112 = new RegExp("^sha256:[0-9a-f]{64}$", "u");
-const schema163 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/retained-result/v1.json","title":"Workbench retained result","description":"What a finished turn retains (W5; workbench/conversation v6 turn.result, and the view data that draws it): the run's end state, its times, exit code and failure, the SHA-256 of the answer it came from and when it was read, and a bounded snapshot of OV3's output. Past turns render from this, never from a new API call. v1 (Consumer Stability C09, prerequisite for C04; docs/consumer-stability-audit.md F03) is workbench/defs v2's result, unchanged, with the final capability's structured outcome: the document OV3's output carries at policy/workbench retained.structuredPointer, kept whole and exactly as answered when it is within the bounds (output.structured), or, past them, the record that it was not kept and which bound it passed (output.structuredOmitted). A part of a document, a selection of its fields, a summary or a digest is never kept in its place.","$comment":"The bound is one rule, src/lib/outcome.js structuredFit, with policy/workbench retained.structuredMaxBytes and outcomes.parseMaxDepth and parseMaxMembers injected: the service keeps by it and the classifier draws by it, so a kept document is always drawn whole (its Data tab is its JSON). JSON Schema cannot count bytes, depth or members, so those bounds are policy values enforced by that rule; this contract fixes what is kept (a whole JSON object or array, or the record of its omission) and that nothing else stands in for it. A document past the bound remains the estate's: the run's output is read again on its run page (src/server/workbench/runs.js), never stored. Every v5 conversation's result validates unchanged: both members are optional and nothing else changed (X10).","type":"object","additionalProperties":false,"required":["readAt","runState"],"properties":{"readAt":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"},"runState":{"enum":["completed","failed"]},"digest":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/digest"},"startedAt":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"},"endedAt":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"},"exitCode":{"type":"integer"},"failure":{"type":"object","additionalProperties":false,"properties":{"code":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/code"},"message":{"type":"string","minLength":1,"maxLength":400}}},"output":{"type":"object","additionalProperties":false,"required":["steps"],"dependentRequired":{"replyOmitted":["reply"]},"properties":{"contractId":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/code"},"conversationId":{"type":"string","minLength":1,"maxLength":200,"pattern":"^[^\\u0000-\\u001f\\u007f]*$","$comment":"OV3's own conversation id (OI-01), shown as provenance."},"disposition":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/code"},"pursuitDisposition":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/code"},"objectiveFulfillment":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/code"},"reply":{"type":"string","minLength":1,"maxLength":64000,"examples":["{\"summary\":\"Several records were returned.\",\"rows\":[{\"name\":\"Primary\",\"count\":2,\"ok\":true},{\"name\":\"Secondary\",\"count\":1,\"ok\":false}],\"tags\":[\"Current\",\"Retained\"],\"selected\":null}","## Observations\n\nA **retained answer** with two points.\n\n- First point\n- Second point"]},"replyOmitted":{"type":"integer","minimum":1,"maximum":9007199254740991,"$comment":"Code points removed when retaining a reply. Absent on complete replies and on earlier conversations."},"summary":{"type":"string","minLength":1,"maxLength":64000},"turnCount":{"type":"integer","minimum":0},"callsFailed":{"type":"integer","minimum":0},"callsDeviated":{"type":"integer","minimum":0},"steps":{"type":"array","maxItems":200,"items":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/step"}},"stepsOmitted":{"type":"integer","minimum":1,"$comment":"How many turns beyond the policy's stepsMax weren't retained."},"structured":{"$ref":"#/$defs/structured"},"structuredOmitted":{"$ref":"#/$defs/omission"}},"not":{"type":"object","required":["structured","structuredOmitted"]},"$comment":"A bounded snapshot of OV3's output: its codes, OV3's conversation id, the reply and summary (cut at policy/workbench retained.replyMaxChars, the cut recorded), its counts and its turns as steps; and the final capability's structured outcome (v1, C09): kept whole (structured) or recorded as not kept (structuredOmitted), never both, never in part."}},"$defs":{"structured":{"anyOf":[{"type":"object"},{"type":"array"}],"$comment":"The final capability's structured outcome exactly as OV3's output carried it: every member and value, in the order answered. Drawn whole through the shared classifier and resolver (src/lib/outcome.js, src/lib/outcome-view.js): its published view when it names its contract, else the generic view; its Data tab is this document."},"omission":{"type":"object","additionalProperties":false,"required":["reason"],"$comment":"A structured outcome the turn did not keep, and why: value (a value JSON cannot keep exactly: a non-finite number or negative zero), depth (nested deeper than outcomes.parseMaxDepth), members (more members than outcomes.parseMaxMembers) or bytes (its JSON text larger than retained.structuredMaxBytes), with the bound in force (bound) and, for bytes, its size (bytes). Nothing of the document is kept. The page says so and links the run, whose page reads the output again.","properties":{"reason":{"enum":["value","depth","members","bytes"]},"bound":{"type":"integer","minimum":1},"bytes":{"type":"integer","minimum":1},"contractId":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/namedContractId","$comment":"The contract the document named, when it named one in the outcome pattern."}},"allOf":[{"if":{"type":"object","required":["reason"],"properties":{"reason":{"enum":["depth","members","bytes"]}}},"then":{"type":"object","required":["bound"]},"else":{"type":"object","not":{"anyOf":[{"type":"object","required":["bound"]},{"type":"object","required":["bytes"]}]}}},{"if":{"type":"object","required":["reason"],"properties":{"reason":{"const":"bytes"}}},"then":{"type":"object","required":["bytes"]},"else":{"type":"object","not":{"type":"object","required":["bytes"]}}}]}},"examples":[{"readAt":"2026-11-11T18:10:24.000Z","runState":"completed","digest":"sha256:43836543ee2d792483090be4750617e6743836543ee2d792483090be4750617e","startedAt":"2026-11-11T18:08:47.848Z","endedAt":"2026-11-11T18:10:23.965Z","exitCode":0,"output":{"contractId":"objective-pursuit.v1","conversationId":"capabilities-by-namespace-20261111","disposition":"RETURNED","pursuitDisposition":"ANSWERED","objectiveFulfillment":"FULFILLED","reply":"The catalog declares 740 capabilities in 3 namespaces. Every capability names an owner.","turnCount":2,"callsFailed":0,"callsDeviated":0,"steps":[{"turn":1,"action":"CALL","capability":"list-capabilities","disposition":"RETURNED","status":"SUCCEEDED"},{"turn":2,"action":"ANSWER","disposition":"RETURNED"}]}},{"readAt":"2026-11-11T18:10:24.000Z","runState":"completed","digest":"sha256:43836543ee2d792483090be4750617e6743836543ee2d792483090be4750617e","startedAt":"2026-11-11T18:08:47.848Z","endedAt":"2026-11-11T18:10:23.965Z","exitCode":0,"output":{"contractId":"objective-pursuit.v1","conversationId":"capabilities-by-namespace-20261111","disposition":"RETURNED","pursuitDisposition":"ANSWERED","objectiveFulfillment":"FULFILLED","reply":"The review page is published and verified.","turnCount":2,"callsFailed":0,"callsDeviated":0,"steps":[{"turn":1,"action":"CALL","capability":"list-capabilities","disposition":"RETURNED","status":"SUCCEEDED"},{"turn":2,"action":"ANSWER","disposition":"RETURNED"}],"structured":{"contractId":"markdown-page-publication.v1","status":"COMPLETE","contentDigest":"sha256:975e5ffe2ac2992d8057e631624300a8ab2a2fe6b292c2a483368cb2552a0cf4","filename":"executive-financial-review.html","rendererId":"python-markdown-page-libraries-v1","rendererDigest":"sha256:5546209d0b6f2c8a4e1d7f3b9c0a6e2d4f8b1c3a5e7d9f0b2c4a6e8d0f1b3c5a","profileDigest":"sha256:cd359023a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b59","verification":{"status":"VERIFIED","outputDigest":"sha256:975e5ffe2ac2992d8057e631624300a8ab2a2fe6b292c2a483368cb2552a0cf4","utf8Bytes":332}}}},{"readAt":"2026-11-11T18:10:24.000Z","runState":"completed","digest":"sha256:43836543ee2d792483090be4750617e6743836543ee2d792483090be4750617e","startedAt":"2026-11-11T18:08:47.848Z","endedAt":"2026-11-11T18:10:23.965Z","exitCode":0,"output":{"contractId":"objective-pursuit.v1","conversationId":"capabilities-by-namespace-20261111","disposition":"RETURNED","pursuitDisposition":"ANSWERED","objectiveFulfillment":"FULFILLED","reply":"The review page is published and verified.","turnCount":2,"callsFailed":0,"callsDeviated":0,"steps":[{"turn":1,"action":"CALL","capability":"list-capabilities","disposition":"RETURNED","status":"SUCCEEDED"},{"turn":2,"action":"ANSWER","disposition":"RETURNED"}],"structuredOmitted":{"reason":"bytes","bound":65536,"bytes":91807,"contractId":"markdown-page-publication.v1"}}},{"readAt":"2026-11-11T18:10:24.000Z","runState":"completed","digest":"sha256:43836543ee2d792483090be4750617e6743836543ee2d792483090be4750617e","startedAt":"2026-11-11T18:08:47.848Z","endedAt":"2026-11-11T18:10:23.965Z","exitCode":0,"output":{"contractId":"objective-pursuit.v1","conversationId":"capabilities-by-namespace-20261111","disposition":"RETURNED","pursuitDisposition":"ANSWERED","objectiveFulfillment":"FULFILLED","reply":"The catalog declares 740 capabilities in 3 namespaces. Every capability names an owner.","turnCount":2,"callsFailed":0,"callsDeviated":0,"steps":[{"turn":1,"action":"CALL","capability":"list-capabilities","disposition":"RETURNED","status":"SUCCEEDED"},{"turn":2,"action":"ANSWER","disposition":"RETURNED"}],"structuredOmitted":{"reason":"members","bound":2000,"contractId":"markdown-page-publication.v1"}}}]};
-const schema178 = {"anyOf":[{"type":"object"},{"type":"array"}],"$comment":"The final capability's structured outcome exactly as OV3's output carried it: every member and value, in the order answered. Drawn whole through the shared classifier and resolver (src/lib/outcome.js, src/lib/outcome-view.js): its published view when it names its contract, else the generic view; its Data tab is this document."};
+const schema163 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/retained-result/v1.json","title":"Workbench retained result","description":"What a finished turn retains (W5; workbench/conversation v6 turn.result, and the view data that draws it): the run's end state, its times, exit code and failure, the SHA-256 of the answer it came from and when it was read, and a bounded snapshot of OV3's output. Past turns render from this, never from a new API call. v1 (Consumer Stability C09, prerequisite for C04; docs/consumer-stability-audit.md F03) is workbench/defs v2's result, unchanged, with the final capability's structured outcome: the JSON object or array OV3's output carries at policy/workbench retained.structuredPointer, kept whole, exactly as answered, in its own document (workbench/retained-outcome), and referenced here by its digest (output.structured). The retention refuses nothing the established API can deliver (policy/sfx-api readRunOutput.maxResponseBytes); a part, a selection of fields, a summary or a digest alone never stands in for it.","$comment":"The conversation keeps the reference, not the text, so it stays small to read on every page and poll however large the outcome is (up to the delivery bound). The outcome views' parse bounds decide only whether the structured view is drawn (src/lib/outcome.js classifyKept); its Data tab is the whole text. Every v5 conversation's result validates unchanged: structured is optional and nothing else changed (X10).","type":"object","additionalProperties":false,"required":["readAt","runState"],"properties":{"readAt":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"},"runState":{"enum":["completed","failed"]},"digest":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/digest"},"startedAt":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"},"endedAt":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"},"exitCode":{"type":"integer"},"failure":{"type":"object","additionalProperties":false,"properties":{"code":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/code"},"message":{"type":"string","minLength":1,"maxLength":400}}},"output":{"type":"object","additionalProperties":false,"required":["steps"],"dependentRequired":{"replyOmitted":["reply"]},"properties":{"contractId":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/code"},"conversationId":{"type":"string","minLength":1,"maxLength":200,"pattern":"^[^\\u0000-\\u001f\\u007f]*$","$comment":"OV3's own conversation id (OI-01), shown as provenance."},"disposition":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/code"},"pursuitDisposition":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/code"},"objectiveFulfillment":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/code"},"reply":{"type":"string","minLength":1,"maxLength":64000,"examples":["{\"summary\":\"Several records were returned.\",\"rows\":[{\"name\":\"Primary\",\"count\":2,\"ok\":true},{\"name\":\"Secondary\",\"count\":1,\"ok\":false}],\"tags\":[\"Current\",\"Retained\"],\"selected\":null}","## Observations\n\nA **retained answer** with two points.\n\n- First point\n- Second point"]},"replyOmitted":{"type":"integer","minimum":1,"maximum":9007199254740991,"$comment":"Code points removed when retaining a reply. Absent on complete replies and on earlier conversations."},"summary":{"type":"string","minLength":1,"maxLength":64000},"turnCount":{"type":"integer","minimum":0},"callsFailed":{"type":"integer","minimum":0},"callsDeviated":{"type":"integer","minimum":0},"steps":{"type":"array","maxItems":200,"items":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/step"}},"stepsOmitted":{"type":"integer","minimum":1,"$comment":"How many turns beyond the policy's stepsMax weren't retained."},"structured":{"$ref":"#/$defs/reference"}},"$comment":"A bounded snapshot of OV3's output: its codes, OV3's conversation id, the reply and summary (cut at policy/workbench retained.replyMaxChars, the cut recorded), its counts and its turns as steps; and the final capability's structured outcome, kept whole in its own document and referenced here (structured, v1, C09)."}},"$defs":{"reference":{"type":"object","additionalProperties":false,"required":["digest","bytes"],"$comment":"The final capability's structured outcome, kept whole: the run's workbench/retained-outcome document (collection retained-outcomes, key p<principal>.<runId>) whose digest this is, its json the outcome's exact JSON text. Its bytes and the contract it names, so the conversation can say what it keeps without reading it.","properties":{"digest":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/digest"},"bytes":{"type":"integer","minimum":2,"maximum":8388608},"contractId":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/namedContractId"}}}},"examples":[{"readAt":"2026-11-11T18:10:24.000Z","runState":"completed","digest":"sha256:43836543ee2d792483090be4750617e6743836543ee2d792483090be4750617e","startedAt":"2026-11-11T18:08:47.848Z","endedAt":"2026-11-11T18:10:23.965Z","exitCode":0,"output":{"contractId":"objective-pursuit.v1","conversationId":"capabilities-by-namespace-20261111","disposition":"RETURNED","pursuitDisposition":"ANSWERED","objectiveFulfillment":"FULFILLED","reply":"The catalog declares 740 capabilities in 3 namespaces. Every capability names an owner.","turnCount":2,"callsFailed":0,"callsDeviated":0,"steps":[{"turn":1,"action":"CALL","capability":"list-capabilities","disposition":"RETURNED","status":"SUCCEEDED"},{"turn":2,"action":"ANSWER","disposition":"RETURNED"}]}},{"readAt":"2026-11-11T18:10:24.000Z","runState":"completed","digest":"sha256:43836543ee2d792483090be4750617e6743836543ee2d792483090be4750617e","startedAt":"2026-11-11T18:08:47.848Z","endedAt":"2026-11-11T18:10:23.965Z","exitCode":0,"output":{"contractId":"objective-pursuit.v1","conversationId":"capabilities-by-namespace-20261111","disposition":"RETURNED","pursuitDisposition":"ANSWERED","objectiveFulfillment":"FULFILLED","reply":"The review page is published and verified.","turnCount":2,"callsFailed":0,"callsDeviated":0,"steps":[{"turn":1,"action":"CALL","capability":"list-capabilities","disposition":"RETURNED","status":"SUCCEEDED"},{"turn":2,"action":"ANSWER","disposition":"RETURNED"}],"structured":{"digest":"sha256:09fd1676f902af4b4e4499bcf8a396c00863dd5732db6712c6761ff76861ac6f","bytes":572,"contractId":"markdown-page-publication.v1"}}}]};
 const schema173 = {"type":"object","additionalProperties":false,"required":["turn"],"$comment":"One of OV3's turns, as its output answered it (objective-pursuit.v1 turns[]), bounded.","properties":{"turn":{"type":"integer","minimum":0},"action":{"$ref":"#/$defs/code"},"capability":{"$ref":"#/$defs/capabilityId"},"disposition":{"$ref":"#/$defs/code"},"status":{"$ref":"#/$defs/code"},"reason":{"type":"string","minLength":1,"maxLength":400}}};
 const schema175 = {"type":"string","pattern":"^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"};
 const pattern147 = new RegExp("^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$", "u");
@@ -251,9 +250,9 @@ return errors === 0;
 }
 validate74.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema179 = {"type":"object","additionalProperties":false,"required":["reason"],"$comment":"A structured outcome the turn did not keep, and why: value (a value JSON cannot keep exactly: a non-finite number or negative zero), depth (nested deeper than outcomes.parseMaxDepth), members (more members than outcomes.parseMaxMembers) or bytes (its JSON text larger than retained.structuredMaxBytes), with the bound in force (bound) and, for bytes, its size (bytes). Nothing of the document is kept. The page says so and links the run, whose page reads the output again.","properties":{"reason":{"enum":["value","depth","members","bytes"]},"bound":{"type":"integer","minimum":1},"bytes":{"type":"integer","minimum":1},"contractId":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/namedContractId","$comment":"The contract the document named, when it named one in the outcome pattern."}},"allOf":[{"if":{"type":"object","required":["reason"],"properties":{"reason":{"enum":["depth","members","bytes"]}}},"then":{"type":"object","required":["bound"]},"else":{"type":"object","not":{"anyOf":[{"type":"object","required":["bound"]},{"type":"object","required":["bytes"]}]}}},{"if":{"type":"object","required":["reason"],"properties":{"reason":{"const":"bytes"}}},"then":{"type":"object","required":["bytes"]},"else":{"type":"object","not":{"type":"object","required":["bytes"]}}}]};
+const schema178 = {"type":"object","additionalProperties":false,"required":["digest","bytes"],"$comment":"The final capability's structured outcome, kept whole: the run's workbench/retained-outcome document (collection retained-outcomes, key p<principal>.<runId>) whose digest this is, its json the outcome's exact JSON text. Its bytes and the contract it names, so the conversation can say what it keeps without reading it.","properties":{"digest":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/digest"},"bytes":{"type":"integer","minimum":2,"maximum":8388608},"contractId":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/namedContractId"}}};
 const schema181 = {"type":"string","pattern":"^[a-z0-9]+(-[a-z0-9]+)*\\.v[0-9]+$"};
-const pattern150 = new RegExp("^[a-z0-9]+(-[a-z0-9]+)*\\.v[0-9]+$", "u");
+const pattern151 = new RegExp("^[a-z0-9]+(-[a-z0-9]+)*\\.v[0-9]+$", "u");
 
 function validate76(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -265,14 +264,9 @@ evaluated0.props = undefined;
 if(evaluated0.dynamicItems){
 evaluated0.items = undefined;
 }
-const _errs3 = errors;
-let valid1 = true;
-const _errs4 = errors;
-if(errors === _errs4){
 if(data && typeof data == "object" && !Array.isArray(data)){
-let missing0;
-if((data.reason === undefined) && (missing0 = "reason")){
-const err0 = {};
+if(data.digest === undefined){
+const err0 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "digest"},message:"must have required property '"+"digest"+"'"};
 if(vErrors === null){
 vErrors = [err0];
 }
@@ -281,11 +275,8 @@ vErrors.push(err0);
 }
 errors++;
 }
-else {
-if(data.reason !== undefined){
-let data0 = data.reason;
-if(!(((data0 === "depth") || (data0 === "members")) || (data0 === "bytes"))){
-const err1 = {};
+if(data.bytes === undefined){
+const err1 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "bytes"},message:"must have required property '"+"bytes"+"'"};
 if(vErrors === null){
 vErrors = [err1];
 }
@@ -294,11 +285,9 @@ vErrors.push(err1);
 }
 errors++;
 }
-}
-}
-}
-else {
-const err2 = {};
+for(const key0 in data){
+if(!(((key0 === "digest") || (key0 === "bytes")) || (key0 === "contractId"))){
+const err2 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err2];
 }
@@ -308,22 +297,11 @@ vErrors.push(err2);
 errors++;
 }
 }
-var _valid0 = _errs4 === errors;
-errors = _errs3;
-if(vErrors !== null){
-if(_errs3){
-vErrors.length = _errs3;
-}
-else {
-vErrors = null;
-}
-}
-let ifClause0;
-if(_valid0){
-const _errs7 = errors;
-if(data && typeof data == "object" && !Array.isArray(data)){
-if(data.bound === undefined){
-const err3 = {instancePath,schemaPath:"#/allOf/0/then/required",keyword:"required",params:{missingProperty: "bound"},message:"must have required property '"+"bound"+"'"};
+if(data.digest !== undefined){
+let data0 = data.digest;
+if(typeof data0 === "string"){
+if(!pattern112.test(data0)){
+const err3 = {instancePath:instancePath+"/digest",schemaPath:"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/digest/pattern",keyword:"pattern",params:{pattern: "^sha256:[0-9a-f]{64}$"},message:"must match pattern \""+"^sha256:[0-9a-f]{64}$"+"\""};
 if(vErrors === null){
 vErrors = [err3];
 }
@@ -334,7 +312,7 @@ errors++;
 }
 }
 else {
-const err4 = {instancePath,schemaPath:"#/allOf/0/then/type",keyword:"type",params:{type: "object"},message:"must be object"};
+const err4 = {instancePath:instancePath+"/digest",schemaPath:"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/digest/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err4];
 }
@@ -343,14 +321,11 @@ vErrors.push(err4);
 }
 errors++;
 }
-var _valid0 = _errs7 === errors;
-valid1 = _valid0;
-ifClause0 = "then";
 }
-else {
-const _errs9 = errors;
-if(!(data && typeof data == "object" && !Array.isArray(data))){
-const err5 = {instancePath,schemaPath:"#/allOf/0/else/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(data.bytes !== undefined){
+let data1 = data.bytes;
+if(!(((typeof data1 == "number") && (!(data1 % 1) && !isNaN(data1))) && (isFinite(data1)))){
+const err5 = {instancePath:instancePath+"/bytes",schemaPath:"#/properties/bytes/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
 if(vErrors === null){
 vErrors = [err5];
 }
@@ -359,16 +334,9 @@ vErrors.push(err5);
 }
 errors++;
 }
-const _errs11 = errors;
-const _errs12 = errors;
-const _errs13 = errors;
-let valid4 = false;
-const _errs14 = errors;
-if(errors === _errs14){
-if(data && typeof data == "object" && !Array.isArray(data)){
-let missing1;
-if((data.bound === undefined) && (missing1 = "bound")){
-const err6 = {};
+if((typeof data1 == "number") && (isFinite(data1))){
+if(data1 > 8388608 || isNaN(data1)){
+const err6 = {instancePath:instancePath+"/bytes",schemaPath:"#/properties/bytes/maximum",keyword:"maximum",params:{comparison: "<=", limit: 8388608},message:"must be <= 8388608"};
 if(vErrors === null){
 vErrors = [err6];
 }
@@ -377,9 +345,8 @@ vErrors.push(err6);
 }
 errors++;
 }
-}
-else {
-const err7 = {};
+if(data1 < 2 || isNaN(data1)){
+const err7 = {instancePath:instancePath+"/bytes",schemaPath:"#/properties/bytes/minimum",keyword:"minimum",params:{comparison: ">=", limit: 2},message:"must be >= 2"};
 if(vErrors === null){
 vErrors = [err7];
 }
@@ -389,14 +356,12 @@ vErrors.push(err7);
 errors++;
 }
 }
-var _valid1 = _errs14 === errors;
-valid4 = valid4 || _valid1;
-const _errs16 = errors;
-if(errors === _errs16){
-if(data && typeof data == "object" && !Array.isArray(data)){
-let missing2;
-if((data.bytes === undefined) && (missing2 = "bytes")){
-const err8 = {};
+}
+if(data.contractId !== undefined){
+let data2 = data.contractId;
+if(typeof data2 === "string"){
+if(!pattern151.test(data2)){
+const err8 = {instancePath:instancePath+"/contractId",schemaPath:"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/namedContractId/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9]+(-[a-z0-9]+)*\\.v[0-9]+$"},message:"must match pattern \""+"^[a-z0-9]+(-[a-z0-9]+)*\\.v[0-9]+$"+"\""};
 if(vErrors === null){
 vErrors = [err8];
 }
@@ -407,7 +372,7 @@ errors++;
 }
 }
 else {
-const err9 = {};
+const err9 = {instancePath:instancePath+"/contractId",schemaPath:"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/namedContractId/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err9];
 }
@@ -417,340 +382,14 @@ vErrors.push(err9);
 errors++;
 }
 }
-var _valid1 = _errs16 === errors;
-valid4 = valid4 || _valid1;
-if(!valid4){
-const err10 = {};
+}
+else {
+const err10 = {instancePath,schemaPath:"#/type",keyword:"type",params:{type: "object"},message:"must be object"};
 if(vErrors === null){
 vErrors = [err10];
 }
 else {
 vErrors.push(err10);
-}
-errors++;
-}
-else {
-errors = _errs13;
-if(vErrors !== null){
-if(_errs13){
-vErrors.length = _errs13;
-}
-else {
-vErrors = null;
-}
-}
-}
-var valid3 = _errs12 === errors;
-if(valid3){
-const err11 = {instancePath,schemaPath:"#/allOf/0/else/not",keyword:"not",params:{},message:"must NOT be valid"};
-if(vErrors === null){
-vErrors = [err11];
-}
-else {
-vErrors.push(err11);
-}
-errors++;
-}
-else {
-errors = _errs11;
-if(vErrors !== null){
-if(_errs11){
-vErrors.length = _errs11;
-}
-else {
-vErrors = null;
-}
-}
-}
-var _valid0 = _errs9 === errors;
-valid1 = _valid0;
-ifClause0 = "else";
-}
-if(!valid1){
-const err12 = {instancePath,schemaPath:"#/allOf/0/if",keyword:"if",params:{failingKeyword: ifClause0},message:"must match \""+ifClause0+"\" schema"};
-if(vErrors === null){
-vErrors = [err12];
-}
-else {
-vErrors.push(err12);
-}
-errors++;
-}
-const _errs19 = errors;
-let valid5 = true;
-const _errs20 = errors;
-if(errors === _errs20){
-if(data && typeof data == "object" && !Array.isArray(data)){
-let missing3;
-if((data.reason === undefined) && (missing3 = "reason")){
-const err13 = {};
-if(vErrors === null){
-vErrors = [err13];
-}
-else {
-vErrors.push(err13);
-}
-errors++;
-}
-else {
-if(data.reason !== undefined){
-if("bytes" !== data.reason){
-const err14 = {};
-if(vErrors === null){
-vErrors = [err14];
-}
-else {
-vErrors.push(err14);
-}
-errors++;
-}
-}
-}
-}
-else {
-const err15 = {};
-if(vErrors === null){
-vErrors = [err15];
-}
-else {
-vErrors.push(err15);
-}
-errors++;
-}
-}
-var _valid2 = _errs20 === errors;
-errors = _errs19;
-if(vErrors !== null){
-if(_errs19){
-vErrors.length = _errs19;
-}
-else {
-vErrors = null;
-}
-}
-let ifClause1;
-if(_valid2){
-const _errs23 = errors;
-if(data && typeof data == "object" && !Array.isArray(data)){
-if(data.bytes === undefined){
-const err16 = {instancePath,schemaPath:"#/allOf/1/then/required",keyword:"required",params:{missingProperty: "bytes"},message:"must have required property '"+"bytes"+"'"};
-if(vErrors === null){
-vErrors = [err16];
-}
-else {
-vErrors.push(err16);
-}
-errors++;
-}
-}
-else {
-const err17 = {instancePath,schemaPath:"#/allOf/1/then/type",keyword:"type",params:{type: "object"},message:"must be object"};
-if(vErrors === null){
-vErrors = [err17];
-}
-else {
-vErrors.push(err17);
-}
-errors++;
-}
-var _valid2 = _errs23 === errors;
-valid5 = _valid2;
-ifClause1 = "then";
-}
-else {
-const _errs25 = errors;
-if(!(data && typeof data == "object" && !Array.isArray(data))){
-const err18 = {instancePath,schemaPath:"#/allOf/1/else/type",keyword:"type",params:{type: "object"},message:"must be object"};
-if(vErrors === null){
-vErrors = [err18];
-}
-else {
-vErrors.push(err18);
-}
-errors++;
-}
-const _errs27 = errors;
-const _errs28 = errors;
-if(errors === _errs28){
-if(data && typeof data == "object" && !Array.isArray(data)){
-let missing4;
-if((data.bytes === undefined) && (missing4 = "bytes")){
-const err19 = {};
-if(vErrors === null){
-vErrors = [err19];
-}
-else {
-vErrors.push(err19);
-}
-errors++;
-}
-}
-else {
-const err20 = {};
-if(vErrors === null){
-vErrors = [err20];
-}
-else {
-vErrors.push(err20);
-}
-errors++;
-}
-}
-var valid7 = _errs28 === errors;
-if(valid7){
-const err21 = {instancePath,schemaPath:"#/allOf/1/else/not",keyword:"not",params:{},message:"must NOT be valid"};
-if(vErrors === null){
-vErrors = [err21];
-}
-else {
-vErrors.push(err21);
-}
-errors++;
-}
-else {
-errors = _errs27;
-if(vErrors !== null){
-if(_errs27){
-vErrors.length = _errs27;
-}
-else {
-vErrors = null;
-}
-}
-}
-var _valid2 = _errs25 === errors;
-valid5 = _valid2;
-ifClause1 = "else";
-}
-if(!valid5){
-const err22 = {instancePath,schemaPath:"#/allOf/1/if",keyword:"if",params:{failingKeyword: ifClause1},message:"must match \""+ifClause1+"\" schema"};
-if(vErrors === null){
-vErrors = [err22];
-}
-else {
-vErrors.push(err22);
-}
-errors++;
-}
-if(data && typeof data == "object" && !Array.isArray(data)){
-if(data.reason === undefined){
-const err23 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "reason"},message:"must have required property '"+"reason"+"'"};
-if(vErrors === null){
-vErrors = [err23];
-}
-else {
-vErrors.push(err23);
-}
-errors++;
-}
-for(const key0 in data){
-if(!((((key0 === "reason") || (key0 === "bound")) || (key0 === "bytes")) || (key0 === "contractId"))){
-const err24 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
-if(vErrors === null){
-vErrors = [err24];
-}
-else {
-vErrors.push(err24);
-}
-errors++;
-}
-}
-if(data.reason !== undefined){
-let data2 = data.reason;
-if(!((((data2 === "value") || (data2 === "depth")) || (data2 === "members")) || (data2 === "bytes"))){
-const err25 = {instancePath:instancePath+"/reason",schemaPath:"#/properties/reason/enum",keyword:"enum",params:{allowedValues: schema179.properties.reason.enum},message:"must be equal to one of the allowed values"};
-if(vErrors === null){
-vErrors = [err25];
-}
-else {
-vErrors.push(err25);
-}
-errors++;
-}
-}
-if(data.bound !== undefined){
-let data3 = data.bound;
-if(!(((typeof data3 == "number") && (!(data3 % 1) && !isNaN(data3))) && (isFinite(data3)))){
-const err26 = {instancePath:instancePath+"/bound",schemaPath:"#/properties/bound/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
-if(vErrors === null){
-vErrors = [err26];
-}
-else {
-vErrors.push(err26);
-}
-errors++;
-}
-if((typeof data3 == "number") && (isFinite(data3))){
-if(data3 < 1 || isNaN(data3)){
-const err27 = {instancePath:instancePath+"/bound",schemaPath:"#/properties/bound/minimum",keyword:"minimum",params:{comparison: ">=", limit: 1},message:"must be >= 1"};
-if(vErrors === null){
-vErrors = [err27];
-}
-else {
-vErrors.push(err27);
-}
-errors++;
-}
-}
-}
-if(data.bytes !== undefined){
-let data4 = data.bytes;
-if(!(((typeof data4 == "number") && (!(data4 % 1) && !isNaN(data4))) && (isFinite(data4)))){
-const err28 = {instancePath:instancePath+"/bytes",schemaPath:"#/properties/bytes/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
-if(vErrors === null){
-vErrors = [err28];
-}
-else {
-vErrors.push(err28);
-}
-errors++;
-}
-if((typeof data4 == "number") && (isFinite(data4))){
-if(data4 < 1 || isNaN(data4)){
-const err29 = {instancePath:instancePath+"/bytes",schemaPath:"#/properties/bytes/minimum",keyword:"minimum",params:{comparison: ">=", limit: 1},message:"must be >= 1"};
-if(vErrors === null){
-vErrors = [err29];
-}
-else {
-vErrors.push(err29);
-}
-errors++;
-}
-}
-}
-if(data.contractId !== undefined){
-let data5 = data.contractId;
-if(typeof data5 === "string"){
-if(!pattern150.test(data5)){
-const err30 = {instancePath:instancePath+"/contractId",schemaPath:"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/namedContractId/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9]+(-[a-z0-9]+)*\\.v[0-9]+$"},message:"must match pattern \""+"^[a-z0-9]+(-[a-z0-9]+)*\\.v[0-9]+$"+"\""};
-if(vErrors === null){
-vErrors = [err30];
-}
-else {
-vErrors.push(err30);
-}
-errors++;
-}
-}
-else {
-const err31 = {instancePath:instancePath+"/contractId",schemaPath:"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/namedContractId/type",keyword:"type",params:{type: "string"},message:"must be string"};
-if(vErrors === null){
-vErrors = [err31];
-}
-else {
-vErrors.push(err31);
-}
-errors++;
-}
-}
-}
-else {
-const err32 = {instancePath,schemaPath:"#/type",keyword:"type",params:{type: "object"},message:"must be object"};
-if(vErrors === null){
-vErrors = [err32];
-}
-else {
-vErrors.push(err32);
 }
 errors++;
 }
@@ -1019,13 +658,9 @@ errors++;
 }
 if(data.output !== undefined){
 let data9 = data.output;
-const _errs34 = errors;
-const _errs35 = errors;
-if(errors === _errs35){
 if(data9 && typeof data9 == "object" && !Array.isArray(data9)){
-let missing0;
-if(((data9.structured === undefined) && (missing0 = "structured")) || ((data9.structuredOmitted === undefined) && (missing0 = "structuredOmitted"))){
-const err20 = {};
+if(data9.steps === undefined){
+const err20 = {instancePath:instancePath+"/output",schemaPath:"#/properties/output/required",keyword:"required",params:{missingProperty: "steps"},message:"must have required property '"+"steps"+"'"};
 if(vErrors === null){
 vErrors = [err20];
 }
@@ -1034,9 +669,9 @@ vErrors.push(err20);
 }
 errors++;
 }
-}
-else {
-const err21 = {};
+for(const key2 in data9){
+if(!(func52.call(schema163.properties.output.properties, key2))){
+const err21 = {instancePath:instancePath+"/output",schemaPath:"#/properties/output/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key2},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err21];
 }
@@ -1046,9 +681,11 @@ vErrors.push(err21);
 errors++;
 }
 }
-var valid7 = _errs35 === errors;
-if(valid7){
-const err22 = {instancePath:instancePath+"/output",schemaPath:"#/properties/output/not",keyword:"not",params:{},message:"must NOT be valid"};
+if(data9.contractId !== undefined){
+let data10 = data9.contractId;
+if(typeof data10 === "string"){
+if(!pattern135.test(data10)){
+const err22 = {instancePath:instancePath+"/output/contractId",schemaPath:"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/code/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z][A-Za-z0-9_.:-]{0,63}$"},message:"must match pattern \""+"^[A-Za-z][A-Za-z0-9_.:-]{0,63}$"+"\""};
 if(vErrors === null){
 vErrors = [err22];
 }
@@ -1057,20 +694,9 @@ vErrors.push(err22);
 }
 errors++;
 }
-else {
-errors = _errs34;
-if(vErrors !== null){
-if(_errs34){
-vErrors.length = _errs34;
 }
 else {
-vErrors = null;
-}
-}
-}
-if(data9 && typeof data9 == "object" && !Array.isArray(data9)){
-if(data9.steps === undefined){
-const err23 = {instancePath:instancePath+"/output",schemaPath:"#/properties/output/required",keyword:"required",params:{missingProperty: "steps"},message:"must have required property '"+"steps"+"'"};
+const err23 = {instancePath:instancePath+"/output/contractId",schemaPath:"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/code/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err23];
 }
@@ -1079,9 +705,12 @@ vErrors.push(err23);
 }
 errors++;
 }
-for(const key2 in data9){
-if(!(func52.call(schema163.properties.output.properties, key2))){
-const err24 = {instancePath:instancePath+"/output",schemaPath:"#/properties/output/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key2},message:"must NOT have additional properties"};
+}
+if(data9.conversationId !== undefined){
+let data11 = data9.conversationId;
+if(typeof data11 === "string"){
+if(func1(data11) > 200){
+const err24 = {instancePath:instancePath+"/output/conversationId",schemaPath:"#/properties/output/properties/conversationId/maxLength",keyword:"maxLength",params:{limit: 200},message:"must NOT have more than 200 characters"};
 if(vErrors === null){
 vErrors = [err24];
 }
@@ -1090,12 +719,8 @@ vErrors.push(err24);
 }
 errors++;
 }
-}
-if(data9.contractId !== undefined){
-let data10 = data9.contractId;
-if(typeof data10 === "string"){
-if(!pattern135.test(data10)){
-const err25 = {instancePath:instancePath+"/output/contractId",schemaPath:"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/code/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z][A-Za-z0-9_.:-]{0,63}$"},message:"must match pattern \""+"^[A-Za-z][A-Za-z0-9_.:-]{0,63}$"+"\""};
+if(func1(data11) < 1){
+const err25 = {instancePath:instancePath+"/output/conversationId",schemaPath:"#/properties/output/properties/conversationId/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"};
 if(vErrors === null){
 vErrors = [err25];
 }
@@ -1104,9 +729,8 @@ vErrors.push(err25);
 }
 errors++;
 }
-}
-else {
-const err26 = {instancePath:instancePath+"/output/contractId",schemaPath:"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/code/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(!pattern124.test(data11)){
+const err26 = {instancePath:instancePath+"/output/conversationId",schemaPath:"#/properties/output/properties/conversationId/pattern",keyword:"pattern",params:{pattern: "^[^\\u0000-\\u001f\\u007f]*$"},message:"must match pattern \""+"^[^\\u0000-\\u001f\\u007f]*$"+"\""};
 if(vErrors === null){
 vErrors = [err26];
 }
@@ -1116,11 +740,8 @@ vErrors.push(err26);
 errors++;
 }
 }
-if(data9.conversationId !== undefined){
-let data11 = data9.conversationId;
-if(typeof data11 === "string"){
-if(func1(data11) > 200){
-const err27 = {instancePath:instancePath+"/output/conversationId",schemaPath:"#/properties/output/properties/conversationId/maxLength",keyword:"maxLength",params:{limit: 200},message:"must NOT have more than 200 characters"};
+else {
+const err27 = {instancePath:instancePath+"/output/conversationId",schemaPath:"#/properties/output/properties/conversationId/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err27];
 }
@@ -1129,8 +750,12 @@ vErrors.push(err27);
 }
 errors++;
 }
-if(func1(data11) < 1){
-const err28 = {instancePath:instancePath+"/output/conversationId",schemaPath:"#/properties/output/properties/conversationId/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"};
+}
+if(data9.disposition !== undefined){
+let data12 = data9.disposition;
+if(typeof data12 === "string"){
+if(!pattern135.test(data12)){
+const err28 = {instancePath:instancePath+"/output/disposition",schemaPath:"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/code/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z][A-Za-z0-9_.:-]{0,63}$"},message:"must match pattern \""+"^[A-Za-z][A-Za-z0-9_.:-]{0,63}$"+"\""};
 if(vErrors === null){
 vErrors = [err28];
 }
@@ -1139,8 +764,9 @@ vErrors.push(err28);
 }
 errors++;
 }
-if(!pattern124.test(data11)){
-const err29 = {instancePath:instancePath+"/output/conversationId",schemaPath:"#/properties/output/properties/conversationId/pattern",keyword:"pattern",params:{pattern: "^[^\\u0000-\\u001f\\u007f]*$"},message:"must match pattern \""+"^[^\\u0000-\\u001f\\u007f]*$"+"\""};
+}
+else {
+const err29 = {instancePath:instancePath+"/output/disposition",schemaPath:"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/code/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err29];
 }
@@ -1150,8 +776,11 @@ vErrors.push(err29);
 errors++;
 }
 }
-else {
-const err30 = {instancePath:instancePath+"/output/conversationId",schemaPath:"#/properties/output/properties/conversationId/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(data9.pursuitDisposition !== undefined){
+let data13 = data9.pursuitDisposition;
+if(typeof data13 === "string"){
+if(!pattern135.test(data13)){
+const err30 = {instancePath:instancePath+"/output/pursuitDisposition",schemaPath:"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/code/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z][A-Za-z0-9_.:-]{0,63}$"},message:"must match pattern \""+"^[A-Za-z][A-Za-z0-9_.:-]{0,63}$"+"\""};
 if(vErrors === null){
 vErrors = [err30];
 }
@@ -1161,11 +790,8 @@ vErrors.push(err30);
 errors++;
 }
 }
-if(data9.disposition !== undefined){
-let data12 = data9.disposition;
-if(typeof data12 === "string"){
-if(!pattern135.test(data12)){
-const err31 = {instancePath:instancePath+"/output/disposition",schemaPath:"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/code/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z][A-Za-z0-9_.:-]{0,63}$"},message:"must match pattern \""+"^[A-Za-z][A-Za-z0-9_.:-]{0,63}$"+"\""};
+else {
+const err31 = {instancePath:instancePath+"/output/pursuitDisposition",schemaPath:"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/code/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err31];
 }
@@ -1175,8 +801,11 @@ vErrors.push(err31);
 errors++;
 }
 }
-else {
-const err32 = {instancePath:instancePath+"/output/disposition",schemaPath:"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/code/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(data9.objectiveFulfillment !== undefined){
+let data14 = data9.objectiveFulfillment;
+if(typeof data14 === "string"){
+if(!pattern135.test(data14)){
+const err32 = {instancePath:instancePath+"/output/objectiveFulfillment",schemaPath:"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/code/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z][A-Za-z0-9_.:-]{0,63}$"},message:"must match pattern \""+"^[A-Za-z][A-Za-z0-9_.:-]{0,63}$"+"\""};
 if(vErrors === null){
 vErrors = [err32];
 }
@@ -1186,11 +815,8 @@ vErrors.push(err32);
 errors++;
 }
 }
-if(data9.pursuitDisposition !== undefined){
-let data13 = data9.pursuitDisposition;
-if(typeof data13 === "string"){
-if(!pattern135.test(data13)){
-const err33 = {instancePath:instancePath+"/output/pursuitDisposition",schemaPath:"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/code/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z][A-Za-z0-9_.:-]{0,63}$"},message:"must match pattern \""+"^[A-Za-z][A-Za-z0-9_.:-]{0,63}$"+"\""};
+else {
+const err33 = {instancePath:instancePath+"/output/objectiveFulfillment",schemaPath:"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/code/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err33];
 }
@@ -1200,8 +826,11 @@ vErrors.push(err33);
 errors++;
 }
 }
-else {
-const err34 = {instancePath:instancePath+"/output/pursuitDisposition",schemaPath:"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/code/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(data9.reply !== undefined){
+let data15 = data9.reply;
+if(typeof data15 === "string"){
+if(func1(data15) > 64000){
+const err34 = {instancePath:instancePath+"/output/reply",schemaPath:"#/properties/output/properties/reply/maxLength",keyword:"maxLength",params:{limit: 64000},message:"must NOT have more than 64000 characters"};
 if(vErrors === null){
 vErrors = [err34];
 }
@@ -1210,12 +839,8 @@ vErrors.push(err34);
 }
 errors++;
 }
-}
-if(data9.objectiveFulfillment !== undefined){
-let data14 = data9.objectiveFulfillment;
-if(typeof data14 === "string"){
-if(!pattern135.test(data14)){
-const err35 = {instancePath:instancePath+"/output/objectiveFulfillment",schemaPath:"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/code/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z][A-Za-z0-9_.:-]{0,63}$"},message:"must match pattern \""+"^[A-Za-z][A-Za-z0-9_.:-]{0,63}$"+"\""};
+if(func1(data15) < 1){
+const err35 = {instancePath:instancePath+"/output/reply",schemaPath:"#/properties/output/properties/reply/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"};
 if(vErrors === null){
 vErrors = [err35];
 }
@@ -1226,7 +851,7 @@ errors++;
 }
 }
 else {
-const err36 = {instancePath:instancePath+"/output/objectiveFulfillment",schemaPath:"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/code/type",keyword:"type",params:{type: "string"},message:"must be string"};
+const err36 = {instancePath:instancePath+"/output/reply",schemaPath:"#/properties/output/properties/reply/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err36];
 }
@@ -1236,11 +861,10 @@ vErrors.push(err36);
 errors++;
 }
 }
-if(data9.reply !== undefined){
-let data15 = data9.reply;
-if(typeof data15 === "string"){
-if(func1(data15) > 64000){
-const err37 = {instancePath:instancePath+"/output/reply",schemaPath:"#/properties/output/properties/reply/maxLength",keyword:"maxLength",params:{limit: 64000},message:"must NOT have more than 64000 characters"};
+if(data9.replyOmitted !== undefined){
+let data16 = data9.replyOmitted;
+if(!(((typeof data16 == "number") && (!(data16 % 1) && !isNaN(data16))) && (isFinite(data16)))){
+const err37 = {instancePath:instancePath+"/output/replyOmitted",schemaPath:"#/properties/output/properties/replyOmitted/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
 if(vErrors === null){
 vErrors = [err37];
 }
@@ -1249,8 +873,9 @@ vErrors.push(err37);
 }
 errors++;
 }
-if(func1(data15) < 1){
-const err38 = {instancePath:instancePath+"/output/reply",schemaPath:"#/properties/output/properties/reply/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"};
+if((typeof data16 == "number") && (isFinite(data16))){
+if(data16 > 9007199254740991 || isNaN(data16)){
+const err38 = {instancePath:instancePath+"/output/replyOmitted",schemaPath:"#/properties/output/properties/replyOmitted/maximum",keyword:"maximum",params:{comparison: "<=", limit: 9007199254740991},message:"must be <= 9007199254740991"};
 if(vErrors === null){
 vErrors = [err38];
 }
@@ -1259,9 +884,8 @@ vErrors.push(err38);
 }
 errors++;
 }
-}
-else {
-const err39 = {instancePath:instancePath+"/output/reply",schemaPath:"#/properties/output/properties/reply/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(data16 < 1 || isNaN(data16)){
+const err39 = {instancePath:instancePath+"/output/replyOmitted",schemaPath:"#/properties/output/properties/replyOmitted/minimum",keyword:"minimum",params:{comparison: ">=", limit: 1},message:"must be >= 1"};
 if(vErrors === null){
 vErrors = [err39];
 }
@@ -1271,10 +895,12 @@ vErrors.push(err39);
 errors++;
 }
 }
-if(data9.replyOmitted !== undefined){
-let data16 = data9.replyOmitted;
-if(!(((typeof data16 == "number") && (!(data16 % 1) && !isNaN(data16))) && (isFinite(data16)))){
-const err40 = {instancePath:instancePath+"/output/replyOmitted",schemaPath:"#/properties/output/properties/replyOmitted/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
+}
+if(data9.summary !== undefined){
+let data17 = data9.summary;
+if(typeof data17 === "string"){
+if(func1(data17) > 64000){
+const err40 = {instancePath:instancePath+"/output/summary",schemaPath:"#/properties/output/properties/summary/maxLength",keyword:"maxLength",params:{limit: 64000},message:"must NOT have more than 64000 characters"};
 if(vErrors === null){
 vErrors = [err40];
 }
@@ -1283,9 +909,8 @@ vErrors.push(err40);
 }
 errors++;
 }
-if((typeof data16 == "number") && (isFinite(data16))){
-if(data16 > 9007199254740991 || isNaN(data16)){
-const err41 = {instancePath:instancePath+"/output/replyOmitted",schemaPath:"#/properties/output/properties/replyOmitted/maximum",keyword:"maximum",params:{comparison: "<=", limit: 9007199254740991},message:"must be <= 9007199254740991"};
+if(func1(data17) < 1){
+const err41 = {instancePath:instancePath+"/output/summary",schemaPath:"#/properties/output/properties/summary/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"};
 if(vErrors === null){
 vErrors = [err41];
 }
@@ -1294,8 +919,9 @@ vErrors.push(err41);
 }
 errors++;
 }
-if(data16 < 1 || isNaN(data16)){
-const err42 = {instancePath:instancePath+"/output/replyOmitted",schemaPath:"#/properties/output/properties/replyOmitted/minimum",keyword:"minimum",params:{comparison: ">=", limit: 1},message:"must be >= 1"};
+}
+else {
+const err42 = {instancePath:instancePath+"/output/summary",schemaPath:"#/properties/output/properties/summary/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err42];
 }
@@ -1305,12 +931,10 @@ vErrors.push(err42);
 errors++;
 }
 }
-}
-if(data9.summary !== undefined){
-let data17 = data9.summary;
-if(typeof data17 === "string"){
-if(func1(data17) > 64000){
-const err43 = {instancePath:instancePath+"/output/summary",schemaPath:"#/properties/output/properties/summary/maxLength",keyword:"maxLength",params:{limit: 64000},message:"must NOT have more than 64000 characters"};
+if(data9.turnCount !== undefined){
+let data18 = data9.turnCount;
+if(!(((typeof data18 == "number") && (!(data18 % 1) && !isNaN(data18))) && (isFinite(data18)))){
+const err43 = {instancePath:instancePath+"/output/turnCount",schemaPath:"#/properties/output/properties/turnCount/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
 if(vErrors === null){
 vErrors = [err43];
 }
@@ -1319,8 +943,9 @@ vErrors.push(err43);
 }
 errors++;
 }
-if(func1(data17) < 1){
-const err44 = {instancePath:instancePath+"/output/summary",schemaPath:"#/properties/output/properties/summary/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"};
+if((typeof data18 == "number") && (isFinite(data18))){
+if(data18 < 0 || isNaN(data18)){
+const err44 = {instancePath:instancePath+"/output/turnCount",schemaPath:"#/properties/output/properties/turnCount/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
 if(vErrors === null){
 vErrors = [err44];
 }
@@ -1330,8 +955,11 @@ vErrors.push(err44);
 errors++;
 }
 }
-else {
-const err45 = {instancePath:instancePath+"/output/summary",schemaPath:"#/properties/output/properties/summary/type",keyword:"type",params:{type: "string"},message:"must be string"};
+}
+if(data9.callsFailed !== undefined){
+let data19 = data9.callsFailed;
+if(!(((typeof data19 == "number") && (!(data19 % 1) && !isNaN(data19))) && (isFinite(data19)))){
+const err45 = {instancePath:instancePath+"/output/callsFailed",schemaPath:"#/properties/output/properties/callsFailed/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
 if(vErrors === null){
 vErrors = [err45];
 }
@@ -1340,11 +968,9 @@ vErrors.push(err45);
 }
 errors++;
 }
-}
-if(data9.turnCount !== undefined){
-let data18 = data9.turnCount;
-if(!(((typeof data18 == "number") && (!(data18 % 1) && !isNaN(data18))) && (isFinite(data18)))){
-const err46 = {instancePath:instancePath+"/output/turnCount",schemaPath:"#/properties/output/properties/turnCount/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
+if((typeof data19 == "number") && (isFinite(data19))){
+if(data19 < 0 || isNaN(data19)){
+const err46 = {instancePath:instancePath+"/output/callsFailed",schemaPath:"#/properties/output/properties/callsFailed/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
 if(vErrors === null){
 vErrors = [err46];
 }
@@ -1353,9 +979,12 @@ vErrors.push(err46);
 }
 errors++;
 }
-if((typeof data18 == "number") && (isFinite(data18))){
-if(data18 < 0 || isNaN(data18)){
-const err47 = {instancePath:instancePath+"/output/turnCount",schemaPath:"#/properties/output/properties/turnCount/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
+}
+}
+if(data9.callsDeviated !== undefined){
+let data20 = data9.callsDeviated;
+if(!(((typeof data20 == "number") && (!(data20 % 1) && !isNaN(data20))) && (isFinite(data20)))){
+const err47 = {instancePath:instancePath+"/output/callsDeviated",schemaPath:"#/properties/output/properties/callsDeviated/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
 if(vErrors === null){
 vErrors = [err47];
 }
@@ -1364,53 +993,14 @@ vErrors.push(err47);
 }
 errors++;
 }
-}
-}
-if(data9.callsFailed !== undefined){
-let data19 = data9.callsFailed;
-if(!(((typeof data19 == "number") && (!(data19 % 1) && !isNaN(data19))) && (isFinite(data19)))){
-const err48 = {instancePath:instancePath+"/output/callsFailed",schemaPath:"#/properties/output/properties/callsFailed/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
+if((typeof data20 == "number") && (isFinite(data20))){
+if(data20 < 0 || isNaN(data20)){
+const err48 = {instancePath:instancePath+"/output/callsDeviated",schemaPath:"#/properties/output/properties/callsDeviated/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
 if(vErrors === null){
 vErrors = [err48];
 }
 else {
 vErrors.push(err48);
-}
-errors++;
-}
-if((typeof data19 == "number") && (isFinite(data19))){
-if(data19 < 0 || isNaN(data19)){
-const err49 = {instancePath:instancePath+"/output/callsFailed",schemaPath:"#/properties/output/properties/callsFailed/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
-if(vErrors === null){
-vErrors = [err49];
-}
-else {
-vErrors.push(err49);
-}
-errors++;
-}
-}
-}
-if(data9.callsDeviated !== undefined){
-let data20 = data9.callsDeviated;
-if(!(((typeof data20 == "number") && (!(data20 % 1) && !isNaN(data20))) && (isFinite(data20)))){
-const err50 = {instancePath:instancePath+"/output/callsDeviated",schemaPath:"#/properties/output/properties/callsDeviated/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
-if(vErrors === null){
-vErrors = [err50];
-}
-else {
-vErrors.push(err50);
-}
-errors++;
-}
-if((typeof data20 == "number") && (isFinite(data20))){
-if(data20 < 0 || isNaN(data20)){
-const err51 = {instancePath:instancePath+"/output/callsDeviated",schemaPath:"#/properties/output/properties/callsDeviated/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
-if(vErrors === null){
-vErrors = [err51];
-}
-else {
-vErrors.push(err51);
 }
 errors++;
 }
@@ -1420,12 +1010,12 @@ if(data9.steps !== undefined){
 let data21 = data9.steps;
 if(Array.isArray(data21)){
 if(data21.length > 200){
-const err52 = {instancePath:instancePath+"/output/steps",schemaPath:"#/properties/output/properties/steps/maxItems",keyword:"maxItems",params:{limit: 200},message:"must NOT have more than 200 items"};
+const err49 = {instancePath:instancePath+"/output/steps",schemaPath:"#/properties/output/properties/steps/maxItems",keyword:"maxItems",params:{limit: 200},message:"must NOT have more than 200 items"};
 if(vErrors === null){
-vErrors = [err52];
+vErrors = [err49];
 }
 else {
-vErrors.push(err52);
+vErrors.push(err49);
 }
 errors++;
 }
@@ -1438,7 +1028,53 @@ errors = vErrors.length;
 }
 }
 else {
-const err53 = {instancePath:instancePath+"/output/steps",schemaPath:"#/properties/output/properties/steps/type",keyword:"type",params:{type: "array"},message:"must be array"};
+const err50 = {instancePath:instancePath+"/output/steps",schemaPath:"#/properties/output/properties/steps/type",keyword:"type",params:{type: "array"},message:"must be array"};
+if(vErrors === null){
+vErrors = [err50];
+}
+else {
+vErrors.push(err50);
+}
+errors++;
+}
+}
+if(data9.stepsOmitted !== undefined){
+let data23 = data9.stepsOmitted;
+if(!(((typeof data23 == "number") && (!(data23 % 1) && !isNaN(data23))) && (isFinite(data23)))){
+const err51 = {instancePath:instancePath+"/output/stepsOmitted",schemaPath:"#/properties/output/properties/stepsOmitted/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
+if(vErrors === null){
+vErrors = [err51];
+}
+else {
+vErrors.push(err51);
+}
+errors++;
+}
+if((typeof data23 == "number") && (isFinite(data23))){
+if(data23 < 1 || isNaN(data23)){
+const err52 = {instancePath:instancePath+"/output/stepsOmitted",schemaPath:"#/properties/output/properties/stepsOmitted/minimum",keyword:"minimum",params:{comparison: ">=", limit: 1},message:"must be >= 1"};
+if(vErrors === null){
+vErrors = [err52];
+}
+else {
+vErrors.push(err52);
+}
+errors++;
+}
+}
+}
+if(data9.structured !== undefined){
+if(!(validate76(data9.structured, {instancePath:instancePath+"/output/structured",parentData:data9,parentDataProperty:"structured",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate76.errors : vErrors.concat(validate76.errors);
+errors = vErrors.length;
+}
+}
+if(data9.replyOmitted !== undefined){
+if(data9.reply === undefined){
+const err53 = {instancePath:instancePath+"/output",schemaPath:"#/properties/output/dependentRequired",keyword:"dependentRequired",params:{property: "replyOmitted",
+    missingProperty: "reply",
+    depsCount: 1,
+    deps: "reply"},message:"must have property reply when property replyOmitted is present"};
 if(vErrors === null){
 vErrors = [err53];
 }
@@ -1448,10 +1084,9 @@ vErrors.push(err53);
 errors++;
 }
 }
-if(data9.stepsOmitted !== undefined){
-let data23 = data9.stepsOmitted;
-if(!(((typeof data23 == "number") && (!(data23 % 1) && !isNaN(data23))) && (isFinite(data23)))){
-const err54 = {instancePath:instancePath+"/output/stepsOmitted",schemaPath:"#/properties/output/properties/stepsOmitted/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
+}
+else {
+const err54 = {instancePath:instancePath+"/output",schemaPath:"#/properties/output/type",keyword:"type",params:{type: "object"},message:"must be object"};
 if(vErrors === null){
 vErrors = [err54];
 }
@@ -1460,112 +1095,15 @@ vErrors.push(err54);
 }
 errors++;
 }
-if((typeof data23 == "number") && (isFinite(data23))){
-if(data23 < 1 || isNaN(data23)){
-const err55 = {instancePath:instancePath+"/output/stepsOmitted",schemaPath:"#/properties/output/properties/stepsOmitted/minimum",keyword:"minimum",params:{comparison: ">=", limit: 1},message:"must be >= 1"};
+}
+}
+else {
+const err55 = {instancePath,schemaPath:"#/type",keyword:"type",params:{type: "object"},message:"must be object"};
 if(vErrors === null){
 vErrors = [err55];
 }
 else {
 vErrors.push(err55);
-}
-errors++;
-}
-}
-}
-if(data9.structured !== undefined){
-let data24 = data9.structured;
-const _errs79 = errors;
-let valid16 = false;
-const _errs80 = errors;
-if(!(data24 && typeof data24 == "object" && !Array.isArray(data24))){
-const err56 = {instancePath:instancePath+"/output/structured",schemaPath:"#/$defs/structured/anyOf/0/type",keyword:"type",params:{type: "object"},message:"must be object"};
-if(vErrors === null){
-vErrors = [err56];
-}
-else {
-vErrors.push(err56);
-}
-errors++;
-}
-var _valid0 = _errs80 === errors;
-valid16 = valid16 || _valid0;
-const _errs82 = errors;
-if(!(Array.isArray(data24))){
-const err57 = {instancePath:instancePath+"/output/structured",schemaPath:"#/$defs/structured/anyOf/1/type",keyword:"type",params:{type: "array"},message:"must be array"};
-if(vErrors === null){
-vErrors = [err57];
-}
-else {
-vErrors.push(err57);
-}
-errors++;
-}
-var _valid0 = _errs82 === errors;
-valid16 = valid16 || _valid0;
-if(!valid16){
-const err58 = {instancePath:instancePath+"/output/structured",schemaPath:"#/$defs/structured/anyOf",keyword:"anyOf",params:{},message:"must match a schema in anyOf"};
-if(vErrors === null){
-vErrors = [err58];
-}
-else {
-vErrors.push(err58);
-}
-errors++;
-}
-else {
-errors = _errs79;
-if(vErrors !== null){
-if(_errs79){
-vErrors.length = _errs79;
-}
-else {
-vErrors = null;
-}
-}
-}
-}
-if(data9.structuredOmitted !== undefined){
-if(!(validate76(data9.structuredOmitted, {instancePath:instancePath+"/output/structuredOmitted",parentData:data9,parentDataProperty:"structuredOmitted",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate76.errors : vErrors.concat(validate76.errors);
-errors = vErrors.length;
-}
-}
-if(data9.replyOmitted !== undefined){
-if(data9.reply === undefined){
-const err59 = {instancePath:instancePath+"/output",schemaPath:"#/properties/output/dependentRequired",keyword:"dependentRequired",params:{property: "replyOmitted",
-    missingProperty: "reply",
-    depsCount: 1,
-    deps: "reply"},message:"must have property reply when property replyOmitted is present"};
-if(vErrors === null){
-vErrors = [err59];
-}
-else {
-vErrors.push(err59);
-}
-errors++;
-}
-}
-}
-else {
-const err60 = {instancePath:instancePath+"/output",schemaPath:"#/properties/output/type",keyword:"type",params:{type: "object"},message:"must be object"};
-if(vErrors === null){
-vErrors = [err60];
-}
-else {
-vErrors.push(err60);
-}
-errors++;
-}
-}
-}
-else {
-const err61 = {instancePath,schemaPath:"#/type",keyword:"type",params:{type: "object"},message:"must be object"};
-if(vErrors === null){
-vErrors = [err61];
-}
-else {
-vErrors.push(err61);
 }
 errors++;
 }
@@ -1580,9 +1118,9 @@ const schema188 = {"type":"string","pattern":"^[A-Za-z0-9][A-Za-z0-9._:/-]{0,99}
 const schema189 = {"type":"string","pattern":"^[A-Za-z0-9][A-Za-z0-9:._+/=-]{0,159}$","$comment":"A revision, release or digest exactly as an estate answer names it (a definition digest, a route revision, a renderer release, a trace id). Its format is the estate's, so only its characters and length are bounded; the website's own digests use workbench/defs digest."};
 const schema190 = {"type":"string","pattern":"^[a-z][A-Za-z0-9-]{0,39}$","$comment":"The name of a service's one declared input, e.g. company."};
 const schema191 = {"type":"string","minLength":1,"maxLength":400,"pattern":"^[^\\u0000-\\u001f\\u007f]*$","not":{"pattern":"^\\s*$"},"$comment":"What the person entered for a service's declared input; the service's own maxLength and pattern bound it further (the generated dispatch workbench-service-inputs)."};
-const pattern152 = new RegExp("^[A-Za-z0-9][A-Za-z0-9._:/-]{0,99}$", "u");
-const pattern153 = new RegExp("^[A-Za-z0-9][A-Za-z0-9:._+/=-]{0,159}$", "u");
-const pattern154 = new RegExp("^[a-z][A-Za-z0-9-]{0,39}$", "u");
+const pattern153 = new RegExp("^[A-Za-z0-9][A-Za-z0-9._:/-]{0,99}$", "u");
+const pattern154 = new RegExp("^[A-Za-z0-9][A-Za-z0-9:._+/=-]{0,159}$", "u");
+const pattern155 = new RegExp("^[a-z][A-Za-z0-9-]{0,39}$", "u");
 
 function validate81(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -1698,7 +1236,7 @@ errors++;
 if(data.namespaceId !== undefined){
 let data2 = data.namespaceId;
 if(typeof data2 === "string"){
-if(!pattern152.test(data2)){
+if(!pattern153.test(data2)){
 const err9 = {instancePath:instancePath+"/namespaceId",schemaPath:"#/$defs/namespaceId/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,99}$"},message:"must match pattern \""+"^[A-Za-z0-9][A-Za-z0-9._:/-]{0,99}$"+"\""};
 if(vErrors === null){
 vErrors = [err9];
@@ -1723,7 +1261,7 @@ errors++;
 if(data.definitionDigest !== undefined){
 let data3 = data.definitionDigest;
 if(typeof data3 === "string"){
-if(!pattern153.test(data3)){
+if(!pattern154.test(data3)){
 const err11 = {instancePath:instancePath+"/definitionDigest",schemaPath:"#/$defs/revision/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9][A-Za-z0-9:._+/=-]{0,159}$"},message:"must match pattern \""+"^[A-Za-z0-9][A-Za-z0-9:._+/=-]{0,159}$"+"\""};
 if(vErrors === null){
 vErrors = [err11];
@@ -1783,7 +1321,7 @@ errors++;
 if(data4.name !== undefined){
 let data5 = data4.name;
 if(typeof data5 === "string"){
-if(!pattern154.test(data5)){
+if(!pattern155.test(data5)){
 const err16 = {instancePath:instancePath+"/input/name",schemaPath:"#/$defs/inputName/pattern",keyword:"pattern",params:{pattern: "^[a-z][A-Za-z0-9-]{0,39}$"},message:"must match pattern \""+"^[a-z][A-Za-z0-9-]{0,39}$"+"\""};
 if(vErrors === null){
 vErrors = [err16];
@@ -2043,7 +1581,7 @@ errors++;
 if(data.namespaceId !== undefined){
 let data2 = data.namespaceId;
 if(typeof data2 === "string"){
-if(!pattern152.test(data2)){
+if(!pattern153.test(data2)){
 const err10 = {instancePath:instancePath+"/namespaceId",schemaPath:"#/$defs/namespaceId/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,99}$"},message:"must match pattern \""+"^[A-Za-z0-9][A-Za-z0-9._:/-]{0,99}$"+"\""};
 if(vErrors === null){
 vErrors = [err10];
@@ -2270,7 +1808,7 @@ return errors === 0;
 validate84.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 const schema200 = {"type":"object","additionalProperties":false,"required":["revision","updatedAt","steps","kept","eventsSeen"],"$comment":"The follower's bounded snapshot of a running turn (plan 6.4, 6.5), written at most every observe.progressWriteSeconds and at the end. Its revision is what the state answer repeats, so the page knows when to fetch the running card again (GD9).","properties":{"revision":{"type":"integer","minimum":0},"cursor":{"type":"string","pattern":"^[A-Za-z0-9][A-Za-z0-9:._-]{0,63}$","$comment":"The last event cursor the follower saw: where a reconnect resumes (after=)."},"updatedAt":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"},"steps":{"type":"array","maxItems":100,"items":{"$ref":"#/$defs/progressStep"}},"kept":{"type":"array","maxItems":50,"items":{"$ref":"#/$defs/keptRow"}},"eventsSeen":{"type":"integer","minimum":0},"lastEvent":{"type":"object","additionalProperties":false,"required":["kind","at"],"$comment":"What the card shows when events name no steps (6.5 rule 7).","properties":{"kind":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/code"},"at":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"}}},"truncated":{"const":true,"$comment":"A bound of policy/workbench observe was reached; what was kept is shown, and says so (X4)."}}};
-const pattern163 = new RegExp("^[A-Za-z0-9][A-Za-z0-9:._-]{0,63}$", "u");
+const pattern164 = new RegExp("^[A-Za-z0-9][A-Za-z0-9:._-]{0,63}$", "u");
 const schema202 = {"type":"object","additionalProperties":false,"required":["key","label","state"],"properties":{"key":{"type":"string","pattern":"^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$","$comment":"Stable within the run: the capability or the declared step it follows."},"label":{"$ref":"#/$defs/label","$comment":"The capability's declared name when the declaration was read, else its id (X1)."},"capability":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/capabilityId"},"state":{"$ref":"#/$defs/stepState"},"startedAt":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"},"endedAt":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"},"message":{"$ref":"#/$defs/text","$comment":"Only when the event carried a declared message field; the workbench writes none (6.5 rule 4)."}}};
 const schema203 = {"type":"string","minLength":1,"maxLength":200,"pattern":"^[^\\u0000-\\u001f\\u007f]*$","$comment":"A word or phrase read from a declaration or a retained answer, shown as read (X1): a service's or capability's name, a step's label, an outcome variant's meaning, a basis row's label."};
 const schema205 = {"enum":["pending","running","done","failed","unknown"],"$comment":"A route step's state as the run's events showed it. pending: declared, not started. unknown: the events stopped saying (the run ended without the step's end event). Nothing is inferred from time (WD3)."};
@@ -2651,7 +2189,7 @@ errors++;
 if(data.digest !== undefined){
 let data1 = data.digest;
 if(typeof data1 === "string"){
-if(!pattern153.test(data1)){
+if(!pattern154.test(data1)){
 const err8 = {instancePath:instancePath+"/digest",schemaPath:"#/$defs/revision/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9][A-Za-z0-9:._+/=-]{0,159}$"},message:"must match pattern \""+"^[A-Za-z0-9][A-Za-z0-9:._+/=-]{0,159}$"+"\""};
 if(vErrors === null){
 vErrors = [err8];
@@ -2816,7 +2354,7 @@ errors++;
 if(data.cursor !== undefined){
 let data1 = data.cursor;
 if(typeof data1 === "string"){
-if(!pattern163.test(data1)){
+if(!pattern164.test(data1)){
 const err8 = {instancePath:instancePath+"/cursor",schemaPath:"#/properties/cursor/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9][A-Za-z0-9:._-]{0,63}$"},message:"must match pattern \""+"^[A-Za-z0-9][A-Za-z0-9:._-]{0,63}$"+"\""};
 if(vErrors === null){
 vErrors = [err8];
@@ -3079,7 +2617,7 @@ validate87.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 const schema215 = {"type":"object","additionalProperties":false,"required":["fields"],"$comment":"A run's declared outcome as answered, beside OV3's output (plan 6.4; J3): its contract, its status (the outcome variant), the variant's declared meaning when the declaration was readable, and the codes, digests, sizes and revisions found at its top level and one level down, bounded by policy/workbench evidence.fieldsMax. Generic: no code names a variant (GD4).","properties":{"contractId":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/code"},"status":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/code"},"meaning":{"$ref":"#/$defs/text"},"fields":{"type":"array","maxItems":60,"items":{"$ref":"#/$defs/outcomeField"}}}};
 const schema219 = {"type":"object","additionalProperties":false,"required":["name","value"],"properties":{"name":{"type":"string","pattern":"^[A-Za-z][A-Za-z0-9_.-]{0,63}$"},"value":{"anyOf":[{"$ref":"#/$defs/revision"},{"type":"integer"}]}}};
-const pattern179 = new RegExp("^[A-Za-z][A-Za-z0-9_.-]{0,63}$", "u");
+const pattern180 = new RegExp("^[A-Za-z][A-Za-z0-9_.-]{0,63}$", "u");
 
 function validate94(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -3127,7 +2665,7 @@ errors++;
 if(data.name !== undefined){
 let data0 = data.name;
 if(typeof data0 === "string"){
-if(!pattern179.test(data0)){
+if(!pattern180.test(data0)){
 const err3 = {instancePath:instancePath+"/name",schemaPath:"#/properties/name/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z][A-Za-z0-9_.-]{0,63}$"},message:"must match pattern \""+"^[A-Za-z][A-Za-z0-9_.-]{0,63}$"+"\""};
 if(vErrors === null){
 vErrors = [err3];
@@ -3155,7 +2693,7 @@ const _errs5 = errors;
 let valid1 = false;
 const _errs6 = errors;
 if(typeof data1 === "string"){
-if(!pattern153.test(data1)){
+if(!pattern154.test(data1)){
 const err5 = {instancePath:instancePath+"/value",schemaPath:"#/$defs/revision/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9][A-Za-z0-9:._+/=-]{0,159}$"},message:"must match pattern \""+"^[A-Za-z0-9][A-Za-z0-9:._+/=-]{0,159}$"+"\""};
 if(vErrors === null){
 vErrors = [err5];
@@ -3568,7 +3106,7 @@ errors++;
 if(data.digest !== undefined){
 let data3 = data.digest;
 if(typeof data3 === "string"){
-if(!pattern153.test(data3)){
+if(!pattern154.test(data3)){
 const err13 = {instancePath:instancePath+"/digest",schemaPath:"#/$defs/revision/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9][A-Za-z0-9:._+/=-]{0,159}$"},message:"must match pattern \""+"^[A-Za-z0-9][A-Za-z0-9:._+/=-]{0,159}$"+"\""};
 if(vErrors === null){
 vErrors = [err13];
@@ -3875,7 +3413,7 @@ errors++;
 if(data.release !== undefined){
 let data1 = data.release;
 if(typeof data1 === "string"){
-if(!pattern153.test(data1)){
+if(!pattern154.test(data1)){
 const err3 = {instancePath:instancePath+"/release",schemaPath:"#/$defs/revision/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9][A-Za-z0-9:._+/=-]{0,159}$"},message:"must match pattern \""+"^[A-Za-z0-9][A-Za-z0-9:._+/=-]{0,159}$"+"\""};
 if(vErrors === null){
 vErrors = [err3];
@@ -4020,7 +3558,7 @@ errors++;
 if(data.trace !== undefined){
 let data6 = data.trace;
 if(typeof data6 === "string"){
-if(!pattern153.test(data6)){
+if(!pattern154.test(data6)){
 const err15 = {instancePath:instancePath+"/trace",schemaPath:"#/$defs/revision/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9][A-Za-z0-9:._+/=-]{0,159}$"},message:"must match pattern \""+"^[A-Za-z0-9][A-Za-z0-9:._+/=-]{0,159}$"+"\""};
 if(vErrors === null){
 vErrors = [err15];
@@ -4045,7 +3583,7 @@ errors++;
 if(data.span !== undefined){
 let data7 = data.span;
 if(typeof data7 === "string"){
-if(!pattern153.test(data7)){
+if(!pattern154.test(data7)){
 const err17 = {instancePath:instancePath+"/span",schemaPath:"#/$defs/revision/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9][A-Za-z0-9:._+/=-]{0,159}$"},message:"must match pattern \""+"^[A-Za-z0-9][A-Za-z0-9:._+/=-]{0,159}$"+"\""};
 if(vErrors === null){
 vErrors = [err17];
@@ -4533,8 +4071,8 @@ const schema242 = {"type":"integer","minimum":0,"maximum":999999,"$comment":"A c
 const schema243 = {"type":"string","pattern":"^sha256:[0-9a-f]{64}$","$comment":"A SHA-256 digest: of a candidate's canonical form (src/lib/composition.js), or of an answer's bytes as received."};
 const schema245 = {"type":"string","pattern":"^c[0-9]{1,4}$","$comment":"c and a number the composition mints once (its counters), never reused, so a revision, a finding or a proposal that names a card names one placement only."};
 const schema246 = {"type":"string","pattern":"^b[0-9]{1,4}$","$comment":"b and a number the composition mints once (its counters), never reused."};
-const pattern199 = new RegExp("^c[0-9]{1,4}$", "u");
-const pattern200 = new RegExp("^b[0-9]{1,4}$", "u");
+const pattern200 = new RegExp("^c[0-9]{1,4}$", "u");
+const pattern201 = new RegExp("^b[0-9]{1,4}$", "u");
 
 function validate106(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -4651,7 +4189,7 @@ errors++;
 if(data.compositionId !== undefined){
 let data0 = data.compositionId;
 if(typeof data0 === "string"){
-if(!pattern195.test(data0)){
+if(!pattern196.test(data0)){
 const err8 = {instancePath:instancePath+"/compositionId",schemaPath:"#/$defs/compositionId/pattern",keyword:"pattern",params:{pattern: "^m[0-9a-z]{12}$"},message:"must match pattern \""+"^m[0-9a-z]{12}$"+"\""};
 if(vErrors === null){
 vErrors = [err8];
@@ -4817,7 +4355,7 @@ errors++;
 if(data.card !== undefined){
 let data4 = data.card;
 if(typeof data4 === "string"){
-if(!pattern199.test(data4)){
+if(!pattern200.test(data4)){
 const err21 = {instancePath:instancePath+"/card",schemaPath:"#/$defs/cardId/pattern",keyword:"pattern",params:{pattern: "^c[0-9]{1,4}$"},message:"must match pattern \""+"^c[0-9]{1,4}$"+"\""};
 if(vErrors === null){
 vErrors = [err21];
@@ -4842,7 +4380,7 @@ errors++;
 if(data.binding !== undefined){
 let data5 = data.binding;
 if(typeof data5 === "string"){
-if(!pattern200.test(data5)){
+if(!pattern201.test(data5)){
 const err23 = {instancePath:instancePath+"/binding",schemaPath:"#/$defs/bindingId/pattern",keyword:"pattern",params:{pattern: "^b[0-9]{1,4}$"},message:"must match pattern \""+"^b[0-9]{1,4}$"+"\""};
 if(vErrors === null){
 vErrors = [err23];
@@ -4922,7 +4460,7 @@ errors++;
 if(data.actId !== undefined){
 let data0 = data.actId;
 if(typeof data0 === "string"){
-if(!pattern201.test(data0)){
+if(!pattern202.test(data0)){
 const err2 = {instancePath:instancePath+"/actId",schemaPath:"#/$defs/actId/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"},message:"must match pattern \""+"^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"+"\""};
 if(vErrors === null){
 vErrors = [err2];
@@ -5202,7 +4740,7 @@ errors++;
 if(data.incidentId !== undefined){
 let data0 = data.incidentId;
 if(typeof data0 === "string"){
-if(!pattern201.test(data0)){
+if(!pattern202.test(data0)){
 const err2 = {instancePath:instancePath+"/incidentId",schemaPath:"#/$defs/incidentId/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"},message:"must match pattern \""+"^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"+"\""};
 if(vErrors === null){
 vErrors = [err2];
@@ -5248,7 +4786,7 @@ validate109.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false}
 
 const schema257 = {"type":"object","additionalProperties":false,"required":["readAt","digest","advisory"],"properties":{"readAt":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"},"digest":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/digest","$comment":"The SHA-256 of the read's answer exactly as received."},"advisory":{"$ref":"#/$defs/advisory"},"truncated":{"const":true,"$comment":"X4: a policy/workbench operations bound (statements, a statement's text, its facts) was reached when it was kept; what was kept says so."}},"$comment":"RD8, W5: the advisory's last state, kept with the person's turn once, at its run's end, with when it was read and the answer's digest. Never rewritten (X6)."};
 const schema260 = {"type":"object","additionalProperties":false,"required":["contractId","run","cohort","sentAt","statements"],"properties":{"contractId":{"const":"run-advisory.v1","$comment":"The person's advisory names its own contract (the design's finding: the communication record names the incident, so the person's advisory is a contract of its own, carried by U21)."},"run":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId","$comment":"The run the advisory is about: the one asked for, or the answer is never used (H4)."},"cohort":{"enum":["SERVICE","REHEARSAL"],"$comment":"RI15, RD12, as run-advisory.v1 names it: a rehearsal's advisory says it is one (the frame's cohort, operations-defs cohort, drawn from it)."},"sentAt":{"type":"string","pattern":"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{1,9})?Z$","$comment":"When the estate sent it, as answered (UTC, up to nine fractional digits)."},"digest":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/digest","$comment":"The record's own digest, when the estate names it."},"statements":{"type":"array","maxItems":20,"items":{"$ref":"#/$defs/statement"}}},"$comment":"What the affected person is told about their own run (RD8, RI10): statement by statement, each with its fact. Nothing of the incident's inside and no other person's request.","examples":[{"contractId":"run-advisory.v1","run":"c4e1b7a2-58d3-4f09-9a6e-2b71d0f3e845","cohort":"SERVICE","sentAt":"2026-12-03T19:16:44.316Z","statements":[{"kind":"DELAYED","text":"Your review is delayed.","evidence":[{"kind":"run","label":"Your run"}]},{"kind":"RETAINED","text":"Your request and completed analysis have been retained.","evidence":[{"kind":"digest","label":"Kept analysis","value":"sha256:57dafa549e1a31709f24b1e1e6eec08e8c770a2a633478059938ffa478fef6d4"}]},{"kind":"WORKING","text":"We are working to restore report delivery.","evidence":[{"kind":"state","label":"The service","value":"DEGRADED"}]}],"digest":"sha256:562dc5570de0a4f45ec97196fe901e50698db76824983de9dc2c8efbe5d8a6de"}]};
-const pattern211 = new RegExp("^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{1,9})?Z$", "u");
+const pattern212 = new RegExp("^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{1,9})?Z$", "u");
 const schema263 = {"type":"object","additionalProperties":false,"required":["kind","text","evidence"],"properties":{"kind":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/code","$comment":"The statement's kind as answered; the frame draws the statement, never its kind's meaning."},"text":{"$ref":"#/$defs/advisoryText"},"evidence":{"type":"array","minItems":1,"maxItems":5,"items":{"$ref":"#/$defs/advisoryRef"},"$comment":"RI10, 4.3 rule 5: a statement appears only with the retained fact it rests on."}}};
 const schema265 = {"type":"string","minLength":1,"maxLength":2000,"pattern":"^[^\\u0000-\\u001f\\u007f]+$","$comment":"Words the estate composed for the person (a statement, a fact's label), shown verbatim and never logged (RI16): run-advisory.v1's text. policy/workbench operations.advisoryTextMaxChars bounds what a turn keeps (keptAdvisory truncated)."};
 const pattern57 = new RegExp("^[^\\u0000-\\u001f\\u007f]+$", "u");
@@ -6013,7 +5551,7 @@ errors++;
 if(data.sentAt !== undefined){
 let data3 = data.sentAt;
 if(typeof data3 === "string"){
-if(!pattern211.test(data3)){
+if(!pattern212.test(data3)){
 const err10 = {instancePath:instancePath+"/sentAt",schemaPath:"#/properties/sentAt/pattern",keyword:"pattern",params:{pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{1,9})?Z$"},message:"must match pattern \""+"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{1,9})?Z$"+"\""};
 if(vErrors === null){
 vErrors = [err10];
@@ -9513,7 +9051,7 @@ errors = vErrors.length;
 if(data.compositionId !== undefined){
 let data12 = data.compositionId;
 if(typeof data12 === "string"){
-if(!pattern195.test(data12)){
+if(!pattern196.test(data12)){
 const err36 = {instancePath:instancePath+"/compositionId",schemaPath:"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/compositionId/pattern",keyword:"pattern",params:{pattern: "^m[0-9a-z]{12}$"},message:"must match pattern \""+"^m[0-9a-z]{12}$"+"\""};
 if(vErrors === null){
 vErrors = [err36];
@@ -9538,7 +9076,7 @@ errors++;
 if(data.incidentId !== undefined){
 let data13 = data.incidentId;
 if(typeof data13 === "string"){
-if(!pattern201.test(data13)){
+if(!pattern202.test(data13)){
 const err38 = {instancePath:instancePath+"/incidentId",schemaPath:"https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/incidentId/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"},message:"must match pattern \""+"^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"+"\""};
 if(vErrors === null){
 vErrors = [err38];

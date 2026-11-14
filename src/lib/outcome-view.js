@@ -361,6 +361,26 @@ function resolveView(view, source, context, depth, syntax) {
 }
 
 /**
+ * A kept outcome past the drawing bounds (src/lib/outcome.js classifyKept; Consumer Stability C09): its data whole, and
+ * the structured view not drawn. Without a published view it is the generic view deferring to the Data tab (the generic
+ * view's own "deeper" node); with one, the view is not used and the card names it and the bound the outcome passes (V6:
+ * a mismatch is named, never half-shown). Nothing of the outcome is walked.
+ * @param {Exclude<ClassifiedOutcome, {kind: 'prose'}>} classified @param {Context} context @param {number} depth
+ * @returns {OutcomeModel}
+ */
+function undrawnModel(classified, context, depth) {
+  const { data } = classified;
+  const { reason, bound } = /** @type {import('./outcome.js').Undrawn} */ (classified.undrawn);
+  /** @type {GenericNode[]} */
+  const items = [{ kind: 'deeper' }];
+  const contractId = classified.kind === 'outcome' ? classified.contractId : undefined;
+  const view = contractId && depth <= context.bounds.maxNestedDepth ? context.views(contractId) : undefined;
+  if (!contractId || !view) return { kind: 'generic', ...(contractId ? { contractId } : {}), data, items };
+  const unit = reason === 'depth' ? 'levels of nesting' : 'members';
+  return { kind: 'mismatch', contractId, data, view: { name: view.name, revision: view.revision }, mismatch: { pointer: '', expected: `at most ${bound} ${unit}`, actual: `more ${unit} than that` }, items };
+}
+
+/**
  * Resolve a classified answer. The caller supplies published views by exact id. A nested view beyond
  * the configured depth is generic, and its contract is not looked up.
  * @param {ClassifiedOutcome} classified @param {Context} context @param {number} depth
@@ -369,6 +389,7 @@ function resolveView(view, source, context, depth, syntax) {
 export function resolveOutcome(classified, context, depth = 0) {
   if (classified.kind === 'prose') return classified;
   const { value, data, syntax } = classified;
+  if (classified.undrawn) return undrawnModel(classified, context, depth);
   const rowLimit = context.bounds.maxTableRows;
   if (classified.kind === 'data') return { kind: 'generic', data, items: genericItems(value, rowLimit, syntax) };
   const { contractId } = classified;

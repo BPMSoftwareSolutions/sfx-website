@@ -27,6 +27,8 @@ import { operationsCopy } from '../../src/content/workbench.js';
 import { noticeIn } from './workbench-compose.js';
 import { workbenchForm } from './workbench-forms.js';
 import { paths, schemaOf } from './workbench-ops.js';
+import { structuredOutput } from './workbench-admin.js';
+import { sfxApiPolicy } from '../../src/policy/sfx-api.js';
 
 /** Read the conversation until its turn finished (the fake's run reads advance a run; the service reads at most once per stateCacheSeconds). @param {import('./workbench-ops.js').OperationsDrive} d @param {string} at @param {string} label */
 export async function finishRun(d, at, label) {
@@ -115,6 +117,24 @@ export async function driveRuns(d) {
   assert.ok(!(await kept(running)), 'an incomplete run is never kept (RN2, X5)');
   await expect(b, 'runs: not kept', paths.withQuery(paths.networkRuns(), { filter: 'not-kept' }), 200);
   owner.fake.planRuns();
+
+  // C09 (F03): a run of the owner's own conversation whose structured outcome is past the members the views draw (the
+  // inspection's 59,714-byte reproduction) and one whose answer is at the delivery bound: the run's page draws the output
+  // whole in its Data view, as the continuity rule measures (consumer-outcome-continuity).
+  for (const [label, size] of /** @type {const} */ ([
+    ['a structured outcome past the members the views draw', { resultBytes: 59714 }],
+    ['a structured outcome at the API delivery bound', { answerBytes: sfxApiPolicy.operations.readRunOutput.maxResponseBytes }],
+  ])) {
+    owner.fake.planRuns({ given: structuredOutput(size) });
+    const homeBig = await expect(b, `home (${label})`, paths.home(), 200);
+    const startedBig = await submit(b, label, homeBig, paths.home(), { intent: 'objective' }, { set: { objective } });
+    const atBig = startedBig.location.split('?')[0];
+    const turnBig = (await stored('workbench')).find((x) => atBig.endsWith(x.conversationId)).turns[0];
+    await submit(b, `approve (${label})`, startedBig.page, atBig, { intent: 'approve', turn: turnBig.turnId });
+    const { doc: bigDoc } = await finishRun(d, atBig, label);
+    for (const [tab, p] of tabsOf(bigDoc.turns[0].runId)) await expect(b, `the run page (${label}): ${tab}`, p, 200);
+    owner.fake.planRuns();
+  }
 
   // RN3: a run of the owner's own conversation that kept a continuation, continued from its kept account.
   owner.fake.planRuns({ output: 'continuation', retained: 'complete' });
