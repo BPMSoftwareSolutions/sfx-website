@@ -71,6 +71,14 @@ textarea.wb-au-input{resize:vertical}
 /* ---- part: requests (contracts/workbench/author/requests; src/views/workbench/author-requests.js). The RQ track's section. ---- */
 .wb-au-requests{display:flex;flex-direction:column;gap:8px;margin:0;padding:0;list-style:none}
 .wb-au-request{display:flex;flex-direction:column;gap:10px;padding:12px;border:1px solid var(--line);border-radius:12px}
+.wb-au-request.is-refused{border-color:var(--danger-line)}
+.wb-au-request-h{margin:0;font-size:13.5px}
+.wb-au-request-sub{margin:0;font-size:12px;color:var(--muted)}
+.wb-au-request-ok{display:inline-flex;align-items:center;gap:6px;margin:0;font-size:12px;color:var(--green)}
+.wb-au-request p.wb-au-err{display:flex;flex-wrap:wrap;margin:0}
+.wb-au-request p.wb-au-err a{color:var(--accent-light)}
+.wb-au-pointers{display:flex;flex-wrap:wrap;gap:4px 10px;margin:0;padding:0;list-style:none;font-size:12px}
+.wb-au-pointers code{font-family:var(--mono);font-size:12px;color:var(--text);overflow-wrap:anywhere}
 /* ---- end part: requests ---- */
 
 /* ---- part: checks (contracts/workbench/author/checks; src/views/workbench/author-checks.js). The EV track's section. ---- */
