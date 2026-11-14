@@ -34,6 +34,13 @@
  * cancel or restore), which orders and groups the sidebar; renaming, moving, pinning or archiving it doesn't
  * move it.
  *
+ * The incident operations (docs/incident-operations-plan.md 7.3, 7.8, RD6, RD8) call out to their tracks' modules here,
+ * never the other way round for anything that admits: the person's advisory is read with the run while it is open and
+ * its last state kept with the turn once at the run's end (the advisories seam, src/server/workbench/advisories.js); a
+ * turn proposed for a track (proposeTurn: an act about an incident, a continuation of a kept continuation) waits for
+ * the same approval as any other (W1); and a turn that continues a kept continuation is admitted with the OV3 entry's
+ * continuation input contract (policy/workbench ov3.continuationContract, RN3).
+ *
  * A composition's own conversation (docs/capability-composer-plan.md CD8) is an ordinary one that records the
  * composition (compositionId); each turn an ask composed keeps its provenance (compose: the candidate revision and
  * digest, the instruction). Its objective is the composed text, admitted verbatim like any other (W1).
@@ -50,9 +57,17 @@ import { createObserver } from './observe.js';
  * What one read of a running turn's run found: still running (its state, when the run document exists yet),
  * ended with the result to retain (and, beside OV3's output, the run's declared outcome and its evidence), or no
  * usable answer.
- * @typedef {{kind: 'live', runState?: string}
- *   | {kind: 'finished', result: Record<string, any>, outcome?: Record<string, any>, evidence?: Record<string, any>}
+ * @typedef {{kind: 'live', runState?: string, advisory?: {view?: Record<string, any>, kept?: Record<string, any>} | null}
+ *   | {kind: 'finished', result: Record<string, any>, outcome?: Record<string, any>, evidence?: Record<string, any>, advisory?: {view?: Record<string, any>, kept?: Record<string, any>} | null}
  *   | {kind: 'unavailable'}} RunStep
+ */
+/**
+ * The person's advisory seam (docs/incident-operations-plan.md RD8; the person track's src/server/workbench/advisories.js
+ * implements it over the run-scoped advisory read): read with the run while it is open, at most once per
+ * stateCacheSeconds with the run read itself. view: what the turn shows now (workbench/operations/person advisory);
+ * kept: the advisory's state to keep with the turn when this read is the run's last (operations-defs keptAdvisory).
+ * Null when nothing is shown (no advisory read is published: nothing is composed in its place, 7.4).
+ * @typedef {{read: (req: {runId: string, token: string, principalId: string}) => Promise<{view?: Record<string, any>, kept?: Record<string, any>} | null>}} AdvisorySeam
  */
 /**
  * What the service knows of a running turn when it reads its run: the declared service it was composed from (the
@@ -135,6 +150,7 @@ export const normalizeObjective = (raw) => raw.replace(/\r\n?/g, '\n').trim();
  *   actions?: import('./actions.js').Actions,
  *   meaningOf?: MeaningOf,
  *   answersOf?: AnswersOf,
+ *   advisories?: AdvisorySeam | null,
  *   policy: WorkbenchPolicy,
  *   logger: import('../../lib/logger.js').Logger,
  *   now: () => number,
@@ -143,9 +159,10 @@ export const normalizeObjective = (raw) => raw.replace(/\r\n?/g, '\n').trim();
  *   here because this service writes the progress it reduces), the evidence read once at a run's end (./review.js),
  *   and the declared actions (none is declared yet: an action turn is never proposed). meaningOf: an outcome
  *   variant's declared meaning, from the turn's service declaration. answersOf: each finished turn's answer as drawn,
- *   so a conversation's page and a composition's OV3 panel draw the same answer one way (answers below).
+ *   so a conversation's page and a composition's OV3 panel draw the same answer one way (answers below). advisories: the
+ *   person's advisory seam (AdvisorySeam; null: nothing is read).
  */
-export function createWorkbenchService({ store: content, runs, estate, openStream = null, review, actions, meaningOf, answersOf, policy, logger, now }) {
+export function createWorkbenchService({ store: content, runs, estate, openStream = null, review, actions, meaningOf, answersOf, advisories = null, policy, logger, now }) {
   void actions;
   const store = createWorkbenchStore({ store: content });
   // The follower of running turns (6.5): it writes the progress it reduces through this service only.
@@ -165,6 +182,21 @@ export function createWorkbenchService({ store: content, runs, estate, openStrea
    * @param {Record<string, any>} [compose] the composition it was composed from (compose-defs askRef; docs/capability-composer-plan.md CD8)
    */
   const newTurn = (objective, at, service, compose) => ({ turnId: randomId('t', 10), objective, phase: 'ready', createdAt: at, idempotencyKey: crypto.randomUUID(), ...(service ? { service } : {}), ...(compose ? { compose } : {}) });
+
+  /**
+   * The person's advisory for a run, read with the run (RD8): only through the seam, and a failure of it never fails
+   * the run's read.
+   * @param {string} runId @param {string} token @param {string} principalId
+   */
+  async function advisoryOf(runId, token, principalId) {
+    if (!advisories) return null;
+    try {
+      return await advisories.read({ runId, token, principalId });
+    } catch (err) {
+      logger.warn('workbench advisory read failed', { runId, error: err instanceof Error ? err.name : 'error' });
+      return null;
+    }
+  }
 
   /**
    * A conversation's title from its first objective: one line, at most titleMaxChars (cut at a word when it can
@@ -386,10 +418,10 @@ export function createWorkbenchService({ store: content, runs, estate, openStrea
       return { kind: 'unavailable' };
     }
     // Registered, but the run's document isn't written yet.
-    if (read.run === null) return { kind: 'live' };
+    if (read.run === null) return { kind: 'live', advisory: await advisoryOf(runId, token, ctx.principalId) };
     const run = /** @type {Record<string, any>} */ (read.run);
     const state = typeof run.state === 'string' ? run.state : undefined;
-    if (state !== 'completed' && state !== 'failed') return state ? { kind: 'live', runState: state } : { kind: 'live' };
+    if (state !== 'completed' && state !== 'failed') return { kind: 'live', ...(state ? { runState: state } : {}), advisory: await advisoryOf(runId, token, ctx.principalId) };
     /** @type {{output: Record<string, unknown>, digest: string} | null} */
     let output = null;
     if (run.output?.available !== false) {
@@ -412,7 +444,9 @@ export function createWorkbenchService({ store: content, runs, estate, openStrea
       }
     }
     const evidence = review ? await review.evidenceOf({ runId, token, outcome, admittedAt: ctx.turn.admittedAt, endedAt: result.endedAt, service: ctx.turn.service }) : undefined;
-    return { kind: 'finished', result, ...(outcome ? { outcome } : {}), ...(evidence ? { evidence } : {}) };
+    // RD8: the advisory's last state, read at the run's end, is kept with the turn once (finish).
+    const advisory = await advisoryOf(runId, token, ctx.principalId);
+    return { kind: 'finished', result, ...(outcome ? { outcome } : {}), ...(evidence ? { evidence } : {}), ...(advisory ? { advisory } : {}) };
   }
 
   /**
@@ -460,7 +494,7 @@ export function createWorkbenchService({ store: content, runs, estate, openStrea
       });
     let done;
     try {
-      done = await write(result, { ...(step.outcome ? { outcome: step.outcome } : {}), ...(step.evidence ? { evidence: step.evidence } : {}) });
+      done = await write(result, { ...(step.outcome ? { outcome: step.outcome } : {}), ...(step.evidence ? { evidence: step.evidence } : {}), ...(step.advisory?.kept ? { advisory: step.advisory.kept } : {}) });
     } catch (err) {
       if (!(err instanceof ContentContractError)) throw err;
       logger.warn('workbench run result outside its contract; kept without its output', { conversationId, turnId, problems: err.problems.slice(0, 5) });
@@ -647,7 +681,9 @@ export function createWorkbenchService({ store: content, runs, estate, openStrea
       }
 
       // The one admission (never retried; policy/sfx-api admitRun.retry is false).
-      const admission = await runs.admit({ objective: turn.objective, token, idempotencyKey: turn.idempotencyKey });
+      // RN3: a turn that continues a kept continuation resumes OV3's own conversation (policy/workbench
+      // ov3.continuationContract); every other objective is admitted as one (ov3.inputContract).
+      const admission = await runs.admit({ objective: turn.objective, token, idempotencyKey: turn.idempotencyKey, ...(turn.continues ? { continuation: { conversationId: turn.continues.conversationId, principalId: principalOf(principalId) } } : {}) });
       const at = iso();
       /** @type {(t: any) => any} */
       const next =
@@ -679,6 +715,84 @@ export function createWorkbenchService({ store: content, runs, estate, openStrea
       if (!done || done === 'conflict' || !done.changed) logger.warn('workbench admission outcome not recorded', fields);
       else logger.info('workbench admission', fields);
       return admission.kind === 'invalid-request' ? 'unavailable' : admission.kind;
+    },
+
+    /**
+     * Propose one turn waiting for approval for an incident operations track, admitting nothing (W1): in the person's
+     * conversation conversationId when it is theirs (a ready latest turn is superseded, as by a follow-up), else in a new
+     * conversation. An objective turn may continue a kept continuation (continues, RN3); an action turn names a declared
+     * action (policy/workbench actions; none is declared yet, so it answers not-declared) and may be about an incident
+     * (RD6). A new conversation may record the incident it was started from. The approve post (the action post for an
+     * action) stays the only post that admits.
+     * @param {string} principalId
+     * @param {{
+     *   conversationId?: string, objective?: string, continues?: {runId: string, conversationId: string},
+     *   action?: {actionId: string, payload: Record<string, string | number | boolean>}, about?: {incidentId: string},
+     *   incidentId?: string, title?: string,
+     * }} input
+     * @returns {Promise<{disposition: 'proposed', conversationId: string, turnId: string}
+     *   | {disposition: 'not-declared'|'not-found'|'busy'|'limit-turns'|'limit-conversations'|'empty'|'too-long'|'conflict'}>}
+     */
+    async proposeTurn(principalId, { conversationId, objective, continues, action, about, incidentId, title }) {
+      const at = iso();
+      /** @type {Record<string, any>} */
+      let turn;
+      if (action) {
+        const declared = /** @type {Record<string, import('../../policy/workbench.js').DeclaredAction>} */ (policy.actions)[action.actionId];
+        if (!declared) return { disposition: 'not-declared' };
+        turn = {
+          turnId: randomId('t', 10), kind: 'action', phase: 'ready', createdAt: at, idempotencyKey: crypto.randomUUID(),
+          action: { actionId: action.actionId, capabilityId: declared.capability, namespaceId: declared.namespace, inputContract: declared.inputContract, payload: action.payload },
+          ...(about ? { about } : {}),
+        };
+      } else {
+        const checked = objectiveFrom(objective ?? '');
+        if ('error' in checked) return { disposition: checked.error };
+        turn = { ...newTurn(checked.objective, at), ...(continues ? { continues } : {}) };
+      }
+      if (conversationId) {
+        /** @type {'proposed'|'busy'|'limit-turns'} */
+        let verdict = 'proposed';
+        const done = await settle(principalId, conversationId, (doc) => {
+          const latest = latestOf(doc);
+          if (IN_FLIGHT.has(latest.phase)) return (verdict = 'busy'), null;
+          if (doc.turns.length >= policy.limits.turnsPerConversation) return (verdict = 'limit-turns'), null;
+          verdict = 'proposed';
+          if (latest.phase === 'ready') doc.turns[doc.turns.length - 1] = { ...latest, phase: 'superseded' };
+          doc.turns.push(turn);
+          doc.updatedAt = at;
+          return doc;
+        });
+        if (done === null) return { disposition: 'not-found' };
+        if (done === 'conflict') return { disposition: 'conflict' };
+        if (verdict !== 'proposed') return { disposition: verdict };
+        logger.info('workbench turn proposed', { conversationId, turnId: turn.turnId, kind: turn.kind ?? 'objective' });
+        return { disposition: 'proposed', conversationId, turnId: turn.turnId };
+      }
+      if ((await store.list(principalId)).length >= policy.limits.conversationsPerPrincipal) return { disposition: 'limit-conversations' };
+      for (let attempt = 1; ; attempt++) {
+        const id = randomId('c', 12);
+        const doc = {
+          id: documentId(principalId, id),
+          principalId: principalOf(principalId),
+          conversationId: id,
+          title: titleFrom(title ?? turn.objective ?? turn.action.actionId),
+          projectId: null,
+          pinned: false,
+          archived: false,
+          createdAt: at,
+          updatedAt: at,
+          turns: [turn],
+          ...(incidentId ? { incidentId } : {}),
+        };
+        try {
+          await store.create(doc);
+          logger.info('workbench turn proposed', { conversationId: id, turnId: turn.turnId, kind: turn.kind ?? 'objective' });
+          return { disposition: 'proposed', conversationId: id, turnId: turn.turnId };
+        } catch (err) {
+          if (!(err instanceof ContentConflictError) || attempt >= ATTEMPTS) throw err;
+        }
+      }
     },
 
     /**
@@ -769,7 +883,9 @@ export function createWorkbenchService({ store: content, runs, estate, openStrea
      *   id, for the steps (6.5 rule 2). follow: false reads the runs and how each is followed without starting or
      *   renewing a follower: for a caller that cannot say when the viewer's session ends (a composition's OV3 panel,
      *   whose page polls this conversation's state, which follows; X11).
-     * @returns {Promise<{doc: any, live: Map<string, Live>} | null>} null when there is no such conversation
+     * @returns {Promise<{doc: any, live: Map<string, Live>, advisories: Map<string, Record<string, any>>} | null>} null when
+     *   there is no such conversation. advisories: each running turn's advisory as read with its run (RD8), view data
+     *   only, kept apart from live (whose members the state answer repeats, GD9).
      */
     async refresh(principalId, conversationId, token, sessionExpiresAt = null, opts = {}) {
       const row = await store.get(principalId, conversationId);
@@ -777,6 +893,8 @@ export function createWorkbenchService({ store: content, runs, estate, openStrea
       let doc = row.doc;
       /** @type {Map<string, Live>} */
       const live = new Map();
+      /** @type {Map<string, Record<string, any>>} */
+      const advisoriesNow = new Map();
       for (const turn of row.doc.turns) {
         if (turn.phase === 'admitting' && now() - Date.parse(turn.approvedAt) > policy.admittingMaxSeconds * 1000) {
           doc = (await expireAdmitting(principalId, conversationId, turn.turnId)) ?? doc;
@@ -795,12 +913,13 @@ export function createWorkbenchService({ store: content, runs, estate, openStrea
         // Still running: followed (a follower started, or told someone still looks), and how, as the state repeats it.
         if (token && opts.follow !== false) observer.follow({ principalId, conversationId, turnId: turn.turnId, runId: turn.runId, token, sessionExpiresAt, ...(turn.progress ? { progress: turn.progress } : {}), ...(opts.labels ? { labels: opts.labels } : {}) });
         const observation = observer.observation(turn.runId);
+        if (step.kind === 'live' && step.advisory?.view) advisoriesNow.set(turn.turnId, step.advisory.view);
         if (step.kind === 'live') live.set(turn.turnId, { ...(step.runState ? { runState: step.runState } : {}), elapsedSeconds, observation });
         else live.set(turn.turnId, { elapsedSeconds, unavailable: true, observation });
       }
       // The follower may have written a newer snapshot meanwhile: the page shows what the store holds now.
       if (live.size) doc = (await store.get(principalId, conversationId))?.doc ?? doc;
-      return { doc, live };
+      return { doc, live, advisories: advisoriesNow };
     },
 
     /**

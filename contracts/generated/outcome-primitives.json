@@ -6,6 +6,7 @@
   "type": "string",
   "enum": [
     "callout",
+    "comparison",
     "document",
     "evidence",
     "facts",
@@ -14,9 +15,11 @@
     "list",
     "markdown",
     "nested",
+    "relations",
     "score",
     "section",
     "status",
-    "table"
+    "table",
+    "timeline"
   ]
 }

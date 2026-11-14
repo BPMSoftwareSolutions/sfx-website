@@ -1,0 +1,198 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/primitives/timeline/v1.json",
+  "title": "Timeline outcome primitive",
+  "$comment": "An incident's history, a response's acts: an array of entries, each a time, an actor, a kind, a line and its evidence (6.8; the design found it needed). A scaffold at the incident operations' foundation (docs/incident-operations-plan.md 6.8, V3: a new primitive is code, a contract and a review): registered in the generated primitive enum and dispatches, with a working resolver (src/lib/outcome-primitives/) and renderer (src/views/workbench/outcome/), which the views track completes (IN3). New in this build, so it changes freely until it merges (v1).",
+  "$ref": "#/$defs/declaration",
+  "examples": [
+    {
+      "primitive": "timeline",
+      "label": "Timeline",
+      "entries": {
+        "pointer": "/timeline"
+      },
+      "at": {
+        "pointer": "/at",
+        "as": "date-time"
+      },
+      "actor": {
+        "pointer": "/actor",
+        "as": "text"
+      },
+      "kind": {
+        "pointer": "/kind",
+        "as": "code",
+        "map": "entryKinds"
+      },
+      "line": {
+        "pointer": "/line",
+        "as": "text"
+      },
+      "evidence": {
+        "pointer": "/evidence",
+        "as": "references"
+      }
+    }
+  ],
+  "$defs": {
+    "declaration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "primitive",
+        "entries",
+        "at",
+        "line"
+      ],
+      "properties": {
+        "primitive": {
+          "const": "timeline"
+        },
+        "label": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"
+        },
+        "entries": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointerBinding"
+        },
+        "at": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/binding",
+          "$comment": "Relative to an entry."
+        },
+        "actor": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/binding"
+        },
+        "kind": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/binding"
+        },
+        "line": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/binding"
+        },
+        "evidence": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/binding"
+        }
+      },
+      "examples": [
+        {
+          "primitive": "timeline",
+          "label": "Timeline",
+          "entries": {
+            "pointer": "/timeline"
+          },
+          "at": {
+            "pointer": "/at",
+            "as": "date-time"
+          },
+          "actor": {
+            "pointer": "/actor",
+            "as": "text"
+          },
+          "kind": {
+            "pointer": "/kind",
+            "as": "code",
+            "map": "entryKinds"
+          },
+          "line": {
+            "pointer": "/line",
+            "as": "text"
+          },
+          "evidence": {
+            "pointer": "/evidence",
+            "as": "references"
+          }
+        }
+      ]
+    },
+    "model": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "primitive",
+        "entries",
+        "remaining"
+      ],
+      "properties": {
+        "primitive": {
+          "const": "timeline"
+        },
+        "label": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"
+        },
+        "entries": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "at",
+              "line"
+            ],
+            "properties": {
+              "at": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/displayValue"
+              },
+              "actor": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/displayValue"
+              },
+              "kind": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/displayValue"
+              },
+              "line": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/displayValue"
+              },
+              "evidence": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/displayValue"
+              }
+            }
+          }
+        },
+        "remaining": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2000
+        },
+        "absence": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/displayValue"
+        }
+      },
+      "examples": [
+        {
+          "primitive": "timeline",
+          "label": "Timeline",
+          "entries": [
+            {
+              "at": {
+                "text": "Dec 3, 2026, 7:15:40 PM",
+                "kind": "date-time",
+                "detail": "2026-12-03T19:15:40.000Z"
+              },
+              "actor": {
+                "text": "Cloud Monitoring"
+              },
+              "kind": {
+                "text": "Signal",
+                "kind": "code",
+                "tone": "neutral"
+              },
+              "line": {
+                "text": "Cloud Monitoring alert opened: Renderer workload unavailable"
+              },
+              "evidence": {
+                "text": "1",
+                "kind": "references",
+                "references": [
+                  {
+                    "kind": "signal",
+                    "label": "Alert",
+                    "value": "0.nf2k7c4r1x9d"
+                  }
+                ]
+              }
+            }
+          ],
+          "remaining": 0
+        }
+      ]
+    }
+  }
+}

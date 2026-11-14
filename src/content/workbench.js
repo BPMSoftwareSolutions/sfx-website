@@ -8,6 +8,7 @@
  *   workbench-services.json    the declared services and providers   contracts/content/workbench-services.schema.json
  *   workbench-programs.json    the programs run from a project       contracts/content/workbench-programs.schema.json
  *   workbench-machinery.json   the machinery and program views' copy  contracts/content/workbench-machinery.schema.json
+ *   workbench-operations.json  the incident operations' words           contracts/content/workbench-operations.schema.json
  * The id lists below are the sources of the generated enums workbench-project-ids, workbench-service-ids,
  * workbench-provider-ids and workbench-program-ids; `serviceInputs` is the source of the generated dispatch
  * workbench-service-inputs (each declared service's input rule as schema constraints, GD11).
@@ -106,3 +107,6 @@ export const machineryCopy = Object.freeze((({ $schema, ...c }) => c)(loadConten
  * @type {any}
  */
 export const composeCopy = Object.freeze((({ $schema, ...c }) => c)(loadContent('workbench-compose.json')));
+
+/** The incident operations' words: the frame's and each region's (docs/incident-operations-plan.md 6.6). @type {any} */
+export const operationsCopy = Object.freeze((({ $schema, ...c }) => c)(loadContent('workbench-operations.json')));

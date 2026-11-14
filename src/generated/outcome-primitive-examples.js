@@ -10,6 +10,32 @@ export const examples = Object.freeze({
     "tone": "caution",
     "text": "The analysis step refused this company."
   },
+  "comparison": {
+    "primitive": "comparison",
+    "label": "Predicted and recorded",
+    "left": {
+      "label": "Predicted",
+      "rows": {
+        "pointer": "/predicted"
+      }
+    },
+    "right": {
+      "label": "Recorded",
+      "rows": {
+        "pointer": "/recorded"
+      }
+    },
+    "key": "/step",
+    "line": {
+      "pointer": "/line",
+      "as": "text"
+    },
+    "verdict": {
+      "pointer": "/verdict",
+      "as": "code",
+      "map": "verdicts"
+    }
+  },
   "document": {
     "primitive": "document",
     "label": "The report",
@@ -116,6 +142,37 @@ export const examples = Object.freeze({
     "optional": true,
     "absence": "No delivery receipt was supplied."
   },
+  "relations": {
+    "primitive": "relations",
+    "label": "Affected",
+    "nodes": {
+      "pointer": "/graph/nodes"
+    },
+    "id": {
+      "pointer": "/id",
+      "as": "id"
+    },
+    "name": {
+      "pointer": "/name",
+      "as": "text"
+    },
+    "state": {
+      "pointer": "/state",
+      "as": "code",
+      "map": "states"
+    },
+    "edges": {
+      "pointer": "/graph/edges"
+    },
+    "from": {
+      "pointer": "/from",
+      "as": "id"
+    },
+    "to": {
+      "pointer": "/to",
+      "as": "id"
+    }
+  },
   "score": {
     "primitive": "score",
     "label": "Score",
@@ -182,6 +239,34 @@ export const examples = Object.freeze({
         }
       }
     ]
+  },
+  "timeline": {
+    "primitive": "timeline",
+    "label": "Timeline",
+    "entries": {
+      "pointer": "/timeline"
+    },
+    "at": {
+      "pointer": "/at",
+      "as": "date-time"
+    },
+    "actor": {
+      "pointer": "/actor",
+      "as": "text"
+    },
+    "kind": {
+      "pointer": "/kind",
+      "as": "code",
+      "map": "entryKinds"
+    },
+    "line": {
+      "pointer": "/line",
+      "as": "text"
+    },
+    "evidence": {
+      "pointer": "/evidence",
+      "as": "references"
+    }
   }
 });
-export const formats = Object.freeze(["text","code","number","integer","decimal","percent","currency","date-time","date","duration","bytes","digest","id","principal","boolean"]);
+export const formats = Object.freeze(["text","code","number","integer","decimal","percent","currency","date-time","date","duration","bytes","digest","id","principal","boolean","verbatim","references"]);

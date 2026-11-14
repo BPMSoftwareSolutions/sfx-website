@@ -1,0 +1,546 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/content/workbench-operations/v1.json",
+  "title": "Incident operations copy",
+  "description": "src/content/workbench-operations.json: the incident operations' own words (docs/incident-operations-plan.md 6.6, 4.4 \"The frame's words\"): the frame's (the network's tabs, the absence states of 6.4, the three facts, the cohorts, the signal kinds, whose read it is) and each region's (health, rehearsals, incident, runs, person, views), every empty state as data (4.3 rule 1). Page titles and notices are content/workbench's.",
+  "$comment": "RI12 (X1, V1): the frame's words only. Every word about a service, a step, a state or a record arrives as data from a read or a kept record and its outcome view, so no string here may be shaped like a capability id or a contract id ($defs/text). Words of 6.6: an advisory is never a \"notice\" or a \"status update\"; unobserved is never \"healthy\". Each keyed map words exactly the list workbench/operations-defs declares, and nothing else.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "frame",
+    "health",
+    "rehearsals",
+    "incident",
+    "runs",
+    "person",
+    "views"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "../../contracts/editor/content/workbench-operations.schema.json"
+    },
+    "frame": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tabs",
+        "states",
+        "facts",
+        "cohorts",
+        "rehearsalBand",
+        "kinds",
+        "asRead",
+        "lastRead",
+        "you",
+        "role",
+        "crumbs",
+        "data",
+        "view"
+      ],
+      "properties": {
+        "tabs": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "label",
+            "items"
+          ],
+          "properties": {
+            "label": {
+              "$ref": "#/$defs/text"
+            },
+            "items": {
+              "type": "object",
+              "required": [
+                "overview",
+                "providers",
+                "service-levels",
+                "incidents",
+                "rehearsals",
+                "runs",
+                "views"
+              ],
+              "propertyNames": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/networkTab"
+              },
+              "additionalProperties": {
+                "$ref": "#/$defs/text"
+              },
+              "$comment": "Exactly one entry per value of workbench/operations-defs networkTab (section 8: a list two contracts share is declared once)."
+            }
+          }
+        },
+        "states": {
+          "type": "object",
+          "required": [
+            "ok",
+            "as-read",
+            "partial",
+            "not-declared",
+            "not-published",
+            "unobserved",
+            "none",
+            "unavailable",
+            "uncertain",
+            "refused",
+            "rehearsal",
+            "needs-identity",
+            "disabled"
+          ],
+          "propertyNames": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/absence"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "title",
+              "text"
+            ],
+            "properties": {
+              "title": {
+                "$ref": "#/$defs/text"
+              },
+              "text": {
+                "$ref": "#/$defs/text"
+              }
+            }
+          },
+          "$comment": "Exactly one entry per value of workbench/operations-defs absence (section 8: a list two contracts share is declared once)."
+        },
+        "facts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "label",
+            "observed",
+            "unobserved",
+            "since",
+            "sinceUnknown",
+            "active",
+            "closed",
+            "verified",
+            "unverified",
+            "drawnBy"
+          ],
+          "properties": {
+            "label": {
+              "$ref": "#/$defs/text"
+            },
+            "observed": {
+              "$ref": "#/$defs/text"
+            },
+            "unobserved": {
+              "$ref": "#/$defs/text"
+            },
+            "since": {
+              "$ref": "#/$defs/text"
+            },
+            "sinceUnknown": {
+              "$ref": "#/$defs/text"
+            },
+            "active": {
+              "$ref": "#/$defs/text"
+            },
+            "closed": {
+              "$ref": "#/$defs/text"
+            },
+            "verified": {
+              "$ref": "#/$defs/text"
+            },
+            "unverified": {
+              "$ref": "#/$defs/text"
+            },
+            "drawnBy": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        "cohorts": {
+          "type": "object",
+          "required": [
+            "service",
+            "rehearsal"
+          ],
+          "propertyNames": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/cohort"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/text"
+          },
+          "$comment": "Exactly one entry per value of workbench/operations-defs cohort (section 8: a list two contracts share is declared once)."
+        },
+        "rehearsalBand": {
+          "$ref": "#/$defs/text"
+        },
+        "kinds": {
+          "type": "object",
+          "required": [
+            "service",
+            "physical",
+            "provider"
+          ],
+          "propertyNames": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/signalKind"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/text"
+          },
+          "$comment": "Exactly one entry per value of workbench/operations-defs signalKind (section 8: a list two contracts share is declared once)."
+        },
+        "asRead": {
+          "$ref": "#/$defs/text"
+        },
+        "lastRead": {
+          "$ref": "#/$defs/text"
+        },
+        "you": {
+          "$ref": "#/$defs/text"
+        },
+        "role": {
+          "$ref": "#/$defs/text"
+        },
+        "crumbs": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "network"
+          ],
+          "properties": {
+            "network": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        "data": {
+          "$ref": "#/$defs/text"
+        },
+        "view": {
+          "$ref": "#/$defs/text"
+        }
+      },
+      "$comment": "Owned by the foundation: its words change here only."
+    },
+    "health": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sections",
+        "sectionsLabel",
+        "services",
+        "noServices",
+        "noSignals",
+        "noMeasures",
+        "signal"
+      ],
+      "properties": {
+        "sections": {
+          "type": "object",
+          "required": [
+            "objectives",
+            "signals",
+            "measures"
+          ],
+          "propertyNames": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/serviceLevelsTab"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/text"
+          },
+          "$comment": "Exactly one entry per value of workbench/operations-defs serviceLevelsTab (section 8: a list two contracts share is declared once)."
+        },
+        "sectionsLabel": {
+          "$ref": "#/$defs/text"
+        },
+        "services": {
+          "$ref": "#/$defs/text"
+        },
+        "noServices": {
+          "$ref": "#/$defs/text"
+        },
+        "noSignals": {
+          "$ref": "#/$defs/text"
+        },
+        "noMeasures": {
+          "$ref": "#/$defs/text"
+        },
+        "signal": {
+          "$ref": "#/$defs/text"
+        }
+      },
+      "$comment": "Owned by the health track: its words change here only."
+    },
+    "rehearsals": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scenarios",
+        "rehearsals",
+        "noScenarios",
+        "noRehearsals",
+        "rehearsal"
+      ],
+      "properties": {
+        "scenarios": {
+          "$ref": "#/$defs/text"
+        },
+        "rehearsals": {
+          "$ref": "#/$defs/text"
+        },
+        "noScenarios": {
+          "$ref": "#/$defs/text"
+        },
+        "noRehearsals": {
+          "$ref": "#/$defs/text"
+        },
+        "rehearsal": {
+          "$ref": "#/$defs/text"
+        }
+      },
+      "$comment": "Owned by the health track: its words change here only."
+    },
+    "incident": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sections",
+        "sectionsLabel",
+        "active",
+        "closed",
+        "noActive",
+        "noClosed",
+        "incident",
+        "following",
+        "pill",
+        "palette",
+        "about"
+      ],
+      "properties": {
+        "sections": {
+          "type": "object",
+          "required": [
+            "overview",
+            "impact",
+            "response",
+            "communications",
+            "recovery",
+            "learning",
+            "data"
+          ],
+          "propertyNames": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/incidentSection"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/text"
+          },
+          "$comment": "Exactly one entry per value of workbench/operations-defs incidentSection (section 8: a list two contracts share is declared once)."
+        },
+        "sectionsLabel": {
+          "$ref": "#/$defs/text"
+        },
+        "active": {
+          "$ref": "#/$defs/text"
+        },
+        "closed": {
+          "$ref": "#/$defs/text"
+        },
+        "noActive": {
+          "$ref": "#/$defs/text"
+        },
+        "noClosed": {
+          "$ref": "#/$defs/text"
+        },
+        "incident": {
+          "$ref": "#/$defs/text"
+        },
+        "following": {
+          "$ref": "#/$defs/text"
+        },
+        "pill": {
+          "$ref": "#/$defs/text"
+        },
+        "palette": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "group",
+            "incident",
+            "serviceLevels",
+            "rehearsal"
+          ],
+          "properties": {
+            "group": {
+              "$ref": "#/$defs/text"
+            },
+            "incident": {
+              "$ref": "#/$defs/text"
+            },
+            "serviceLevels": {
+              "$ref": "#/$defs/text"
+            },
+            "rehearsal": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        "about": {
+          "$ref": "#/$defs/text"
+        }
+      },
+      "$comment": "Owned by the incident track: its words change here only."
+    },
+    "runs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tabs",
+        "tabsLabel",
+        "inspect",
+        "empty",
+        "run",
+        "continues",
+        "continueAct"
+      ],
+      "properties": {
+        "tabs": {
+          "type": "object",
+          "required": [
+            "summary",
+            "turns",
+            "evidence",
+            "timing",
+            "data"
+          ],
+          "propertyNames": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/runTab"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/text"
+          },
+          "$comment": "Exactly one entry per value of workbench/operations-defs runTab (section 8: a list two contracts share is declared once)."
+        },
+        "tabsLabel": {
+          "$ref": "#/$defs/text"
+        },
+        "inspect": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "label",
+            "placeholder",
+            "submit",
+            "notFound"
+          ],
+          "properties": {
+            "label": {
+              "$ref": "#/$defs/text"
+            },
+            "placeholder": {
+              "$ref": "#/$defs/text"
+            },
+            "submit": {
+              "$ref": "#/$defs/text"
+            },
+            "notFound": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        "empty": {
+          "$ref": "#/$defs/text"
+        },
+        "run": {
+          "$ref": "#/$defs/text"
+        },
+        "continues": {
+          "$ref": "#/$defs/text"
+        },
+        "continueAct": {
+          "$ref": "#/$defs/text"
+        }
+      },
+      "$comment": "Owned by the runs track: its words change here only."
+    },
+    "person": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "head",
+        "refs",
+        "kept",
+        "readNow"
+      ],
+      "properties": {
+        "head": {
+          "$ref": "#/$defs/text"
+        },
+        "refs": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "run",
+            "digest",
+            "state"
+          ],
+          "properties": {
+            "run": {
+              "$ref": "#/$defs/text"
+            },
+            "digest": {
+              "$ref": "#/$defs/text"
+            },
+            "state": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        "kept": {
+          "$ref": "#/$defs/text"
+        },
+        "readNow": {
+          "$ref": "#/$defs/text"
+        }
+      },
+      "$comment": "Owned by the person track: its words change here only."
+    },
+    "views": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "keptRecord",
+        "keptRecordNote"
+      ],
+      "properties": {
+        "keptRecord": {
+          "$ref": "#/$defs/text"
+        },
+        "keptRecordNote": {
+          "$ref": "#/$defs/text"
+        }
+      },
+      "$comment": "Owned by the views track: its words change here only."
+    }
+  },
+  "$defs": {
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 600,
+      "pattern": "^[^\\u0000-\\u001f\\u007f]*\\S[^\\u0000-\\u001f\\u007f]*$",
+      "not": {
+        "anyOf": [
+          {
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+){2,}$",
+            "$comment": "X1: shaped like a capability id."
+          },
+          {
+            "pattern": "^[a-z0-9][a-z0-9.-]*\\.v[1-9][0-9]*$",
+            "$comment": "V1: shaped like a contract id."
+          }
+        ]
+      },
+      "$comment": "One line of the frame's words. {name} placeholders are filled by the views (src/views/workbench/copy.js fill)."
+    }
+  }
+}

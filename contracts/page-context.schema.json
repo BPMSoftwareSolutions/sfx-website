@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/page-context/v13.json",
+  "$id": "https://www.sidefx.io/contracts/page-context/v14.json",
   "title": "Page context passed to views",
   "description": "What src/app.js hands every view's render(ctx) (PageContext in src/views/layout.js). Enforced on the contexts the real server produces while the test suite crawls the site (test/contracts/observed.test.js).",
   "type": "object",
@@ -575,7 +575,7 @@
         ],
         "properties": {
           "data": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/view/v5.json#/$defs/home"
+            "$ref": "https://www.sidefx.io/contracts/workbench/view/v6.json#/$defs/home"
           }
         }
       }
@@ -607,7 +607,7 @@
         ],
         "properties": {
           "data": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/view/v5.json#/$defs/conversation"
+            "$ref": "https://www.sidefx.io/contracts/workbench/view/v6.json#/$defs/conversation"
           }
         }
       }
@@ -639,7 +639,7 @@
         ],
         "properties": {
           "data": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/view/v5.json#/$defs/project"
+            "$ref": "https://www.sidefx.io/contracts/workbench/view/v6.json#/$defs/project"
           }
         }
       }
@@ -671,7 +671,7 @@
         ],
         "properties": {
           "data": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/view/v5.json#/$defs/projects"
+            "$ref": "https://www.sidefx.io/contracts/workbench/view/v6.json#/$defs/projects"
           }
         }
       }
@@ -703,7 +703,7 @@
         ],
         "properties": {
           "data": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/view/v5.json#/$defs/capabilities"
+            "$ref": "https://www.sidefx.io/contracts/workbench/view/v6.json#/$defs/capabilities"
           }
         }
       }
@@ -735,7 +735,7 @@
         ],
         "properties": {
           "data": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/view/v5.json#/$defs/network"
+            "$ref": "https://www.sidefx.io/contracts/workbench/view/v6.json#/$defs/network"
           }
         }
       }
@@ -767,7 +767,7 @@
         ],
         "properties": {
           "data": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/view/v5.json#/$defs/archived"
+            "$ref": "https://www.sidefx.io/contracts/workbench/view/v6.json#/$defs/archived"
           }
         }
       }
@@ -799,7 +799,7 @@
         ],
         "properties": {
           "data": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/view/v5.json#/$defs/views"
+            "$ref": "https://www.sidefx.io/contracts/workbench/view/v6.json#/$defs/views"
           }
         }
       }
@@ -831,7 +831,7 @@
         ],
         "properties": {
           "data": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/view/v5.json#/$defs/view-editor"
+            "$ref": "https://www.sidefx.io/contracts/workbench/view/v6.json#/$defs/view-editor"
           }
         }
       }
@@ -863,7 +863,7 @@
         ],
         "properties": {
           "data": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/view/v5.json#/$defs/view-history"
+            "$ref": "https://www.sidefx.io/contracts/workbench/view/v6.json#/$defs/view-history"
           }
         }
       }
@@ -895,7 +895,7 @@
         ],
         "properties": {
           "data": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/view/v5.json#/$defs/reviewView"
+            "$ref": "https://www.sidefx.io/contracts/workbench/view/v6.json#/$defs/reviewView"
           }
         }
       }
@@ -927,13 +927,13 @@
         ],
         "properties": {
           "data": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/view/v5.json#/$defs/networkProviders"
+            "$ref": "https://www.sidefx.io/contracts/workbench/view/v6.json#/$defs/networkProviders"
           }
         }
       }
     },
     {
-      "$comment": "v9: the workbench view workbench-network-service-levels receives `data` in its own shape (docs/gcp-integration-plan.md section 6.3).",
+      "$comment": "v9: the workbench view workbench-network-service-levels receives `data` in its own shape (docs/gcp-integration-plan.md section 6.3). v14: workbench/operations-view serviceLevels (the health part; docs/incident-operations-plan.md 7.2).",
       "if": {
         "type": "object",
         "required": [
@@ -959,7 +959,7 @@
         ],
         "properties": {
           "data": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/view/v5.json#/$defs/networkServiceLevels"
+            "$ref": "https://www.sidefx.io/contracts/workbench/operations-view/v1.json#/$defs/serviceLevels"
           }
         }
       }
@@ -991,7 +991,7 @@
         ],
         "properties": {
           "data": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/view/v5.json#/$defs/projectAfter"
+            "$ref": "https://www.sidefx.io/contracts/workbench/view/v6.json#/$defs/projectAfter"
           }
         }
       }
@@ -1023,7 +1023,7 @@
         ],
         "properties": {
           "data": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/compose-view/v3.json#/$defs/list"
+            "$ref": "https://www.sidefx.io/contracts/workbench/compose-view/v4.json#/$defs/list"
           }
         }
       }
@@ -1055,7 +1055,7 @@
         ],
         "properties": {
           "data": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/compose-view/v3.json#/$defs/composer"
+            "$ref": "https://www.sidefx.io/contracts/workbench/compose-view/v4.json#/$defs/composer"
           }
         }
       }
@@ -1087,7 +1087,7 @@
         ],
         "properties": {
           "data": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/compose-view/v3.json#/$defs/simulate"
+            "$ref": "https://www.sidefx.io/contracts/workbench/compose-view/v4.json#/$defs/simulate"
           }
         }
       }
@@ -1119,7 +1119,7 @@
         ],
         "properties": {
           "data": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/compose-view/v3.json#/$defs/review"
+            "$ref": "https://www.sidefx.io/contracts/workbench/compose-view/v4.json#/$defs/review"
           }
         }
       }
@@ -1151,7 +1151,231 @@
         ],
         "properties": {
           "data": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/compose-view/v3.json#/$defs/assembly"
+            "$ref": "https://www.sidefx.io/contracts/workbench/compose-view/v4.json#/$defs/assembly"
+          }
+        }
+      }
+    },
+    {
+      "$comment": "v14: the incident operations' view workbench-network-incidents receives data in its own shape (docs/incident-operations-plan.md 7.2, 7.8; workbench/operations-view incidents).",
+      "if": {
+        "type": "object",
+        "required": [
+          "page"
+        ],
+        "properties": {
+          "page": {
+            "type": "object",
+            "required": [
+              "key"
+            ],
+            "properties": {
+              "key": {
+                "const": "workbench-network-incidents"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/operations-view/v1.json#/$defs/incidents"
+          }
+        }
+      }
+    },
+    {
+      "$comment": "v14: the incident operations' view workbench-network-incident receives data in its own shape (docs/incident-operations-plan.md 7.2, 7.8; workbench/operations-view incident).",
+      "if": {
+        "type": "object",
+        "required": [
+          "page"
+        ],
+        "properties": {
+          "page": {
+            "type": "object",
+            "required": [
+              "key"
+            ],
+            "properties": {
+              "key": {
+                "const": "workbench-network-incident"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/operations-view/v1.json#/$defs/incident"
+          }
+        }
+      }
+    },
+    {
+      "$comment": "v14: the incident operations' view workbench-network-signal receives data in its own shape (docs/incident-operations-plan.md 7.2, 7.8; workbench/operations-view signal).",
+      "if": {
+        "type": "object",
+        "required": [
+          "page"
+        ],
+        "properties": {
+          "page": {
+            "type": "object",
+            "required": [
+              "key"
+            ],
+            "properties": {
+              "key": {
+                "const": "workbench-network-signal"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/operations-view/v1.json#/$defs/signal"
+          }
+        }
+      }
+    },
+    {
+      "$comment": "v14: the incident operations' view workbench-network-rehearsals receives data in its own shape (docs/incident-operations-plan.md 7.2, 7.8; workbench/operations-view rehearsals).",
+      "if": {
+        "type": "object",
+        "required": [
+          "page"
+        ],
+        "properties": {
+          "page": {
+            "type": "object",
+            "required": [
+              "key"
+            ],
+            "properties": {
+              "key": {
+                "const": "workbench-network-rehearsals"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/operations-view/v1.json#/$defs/rehearsals"
+          }
+        }
+      }
+    },
+    {
+      "$comment": "v14: the incident operations' view workbench-network-rehearsal receives data in its own shape (docs/incident-operations-plan.md 7.2, 7.8; workbench/operations-view rehearsal).",
+      "if": {
+        "type": "object",
+        "required": [
+          "page"
+        ],
+        "properties": {
+          "page": {
+            "type": "object",
+            "required": [
+              "key"
+            ],
+            "properties": {
+              "key": {
+                "const": "workbench-network-rehearsal"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/operations-view/v1.json#/$defs/rehearsal"
+          }
+        }
+      }
+    },
+    {
+      "$comment": "v14: the incident operations' view workbench-network-runs receives data in its own shape (docs/incident-operations-plan.md 7.2, 7.8; workbench/operations-view runs).",
+      "if": {
+        "type": "object",
+        "required": [
+          "page"
+        ],
+        "properties": {
+          "page": {
+            "type": "object",
+            "required": [
+              "key"
+            ],
+            "properties": {
+              "key": {
+                "const": "workbench-network-runs"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/operations-view/v1.json#/$defs/runs"
+          }
+        }
+      }
+    },
+    {
+      "$comment": "v14: the incident operations' view workbench-network-run receives data in its own shape (docs/incident-operations-plan.md 7.2, 7.8; workbench/operations-view run).",
+      "if": {
+        "type": "object",
+        "required": [
+          "page"
+        ],
+        "properties": {
+          "page": {
+            "type": "object",
+            "required": [
+              "key"
+            ],
+            "properties": {
+              "key": {
+                "const": "workbench-network-run"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/operations-view/v1.json#/$defs/run"
           }
         }
       }
@@ -1205,7 +1429,14 @@
                         "workbench-compose",
                         "workbench-compose-simulate",
                         "workbench-compose-review",
-                        "workbench-compose-assembly"
+                        "workbench-compose-assembly",
+                        "workbench-network-incidents",
+                        "workbench-network-incident",
+                        "workbench-network-signal",
+                        "workbench-network-rehearsals",
+                        "workbench-network-rehearsal",
+                        "workbench-network-runs",
+                        "workbench-network-run"
                       ]
                     }
                   }
@@ -1935,7 +2166,14 @@
             "workbench-compose",
             "workbench-compose-simulate",
             "workbench-compose-review",
-            "workbench-compose-assembly"
+            "workbench-compose-assembly",
+            "workbench-network-incidents",
+            "workbench-network-incident",
+            "workbench-network-signal",
+            "workbench-network-rehearsals",
+            "workbench-network-rehearsal",
+            "workbench-network-runs",
+            "workbench-network-run"
           ]
         },
         "title": {
@@ -1957,5 +2195,5 @@
       }
     }
   },
-  "$comment": "v6: references contracts bumped for identity actors (docs/sfx-api-integration-plan.md I1.6). v6 also: `viewer`, the signed-in admin (name, roles, sign-out form) on admin-space pages only, and the admin sign-in view (docs/sfx-api-integration-plan.md, Phase 1). And `signIn`, the header's sign-in link, identical for every visitor. v11 (docs/capability-composer-plan.md 8): the Capability Composer's pages (workbench-compose-list, workbench-compose, workbench-compose-simulate, workbench-compose-review, workbench-compose-assembly), each receiving data as contracts/workbench/compose-view.schema.json defines it. v12: the Capability Composer's pages receive workbench/compose-view v2. v13: the Capability Composer's view data at compose-view v3 (OV3's proposals, CC9)."
+  "$comment": "v6: references contracts bumped for identity actors (docs/sfx-api-integration-plan.md I1.6). v6 also: `viewer`, the signed-in admin (name, roles, sign-out form) on admin-space pages only, and the admin sign-in view (docs/sfx-api-integration-plan.md, Phase 1). And `signIn`, the header's sign-in link, identical for every visitor. v11 (docs/capability-composer-plan.md 8): the Capability Composer's pages (workbench-compose-list, workbench-compose, workbench-compose-simulate, workbench-compose-review, workbench-compose-assembly), each receiving data as contracts/workbench/compose-view.schema.json defines it. v12: the Capability Composer's pages receive workbench/compose-view v2. v13: the Capability Composer's view data at compose-view v3 (OV3's proposals, CC9). v14 (docs/incident-operations-plan.md 7.2, 7.8, 8): the incident operations' pages (workbench-network-incidents, -incident, -signal, -rehearsals, -rehearsal, -runs, -run), each receiving data as contracts/workbench/operations-view.schema.json defines it; the Service levels tab's data moved there too; every workbench page's data at workbench/view v6."
 }

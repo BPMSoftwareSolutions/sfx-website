@@ -112,8 +112,14 @@ function revisionSummary({ revision, action, by, at, restoredFrom, view }) {
  *   renderer: import('../render.js').Renderer,
  *   render: (req: Req, res: Res, url: URL, viewer: Viewer, kind: Route['kind'], data: Record<string, any>, options?: {status?: number, title?: string}) => Promise<void>,
  *   done: (res: Res, path: string, notice: string, more?: Record<string, string>) => void,
- * }} deps */
-export function createOutcomeViewsAdmin({ paths, lifecycle, policy, renderer, render, done }) {
+ *   keptRecords?: (viewer: Viewer) => Promise<{ref: string, incidentId: string, at: string, record: Record<string, any>}[]>,
+ * }} deps
+ *   keptRecords: every record of the kept incidents (src/server/workbench/incidents.js keptRecords), for the views track's
+ *   preview of a kept incident's record by an editor who also holds operations (docs/incident-operations-plan.md 4.5, V8;
+ *   workbench/views-page v5 sample). Unused until the views track draws it.
+ */
+export function createOutcomeViewsAdmin({ paths, lifecycle, policy, renderer, render, done, keptRecords }) {
+  void keptRecords;
   /** @param {Declaration} view @param {Sample[]} samples @param {Sample | undefined} selected @param {Viewer} viewer */
   async function check(view, samples, selected, viewer) {
     const values = samples.flatMap((sample) => sample.values);

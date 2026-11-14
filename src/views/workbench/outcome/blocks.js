@@ -4,6 +4,9 @@ import { html, cx } from '../../../lib/html.js';
 import { icon } from '../icons.js';
 import { ui } from '../copy.js';
 import { blockTitle, chips, displayValue, markdown, table, toneClass } from './format.js';
+import { timeline } from './timeline.js';
+import { relations } from './relations.js';
+import { comparison } from './comparison.js';
 
 /** @typedef {import('../../../lib/html.js').SafeHtml} SafeHtml */
 /** @typedef {import('./format.js').DisplayValue} DisplayValue */
@@ -95,6 +98,11 @@ const RENDERERS = {
     ${blockTitle(b.label)}
     ${renderBlocks(b.blocks, id, nested)}
   </section>`,
+
+  // The incident operations' three primitives (docs/incident-operations-plan.md 6.8), each its own renderer.
+  timeline: (b) => timeline(b),
+  relations: (b) => relations(b),
+  comparison: (b) => comparison(b),
 
   nested: (b, id, nested) => html`<div>
     ${blockTitle(b.label)}

@@ -8,7 +8,22 @@
 import { loadData } from '../lib/data.js';
 
 /**
- * @typedef {{object: 'capability', operation: 'observe', capability: string, namespace: string, inputContract: string}} Ov3Entry
+ * @typedef {{object: 'capability', operation: 'observe', capability: string, namespace: string, inputContract: string, continuationContract: string}} Ov3Entry
+ *   continuationContract: the input contract a turn that continues a kept continuation is admitted with (v6, U23).
+ * @typedef {'workbench'|'overview'|'providers'|'service-levels'|'incidents'|'rehearsals'|'runs'|'views'} Surface
+ *   A workbench surface whose role policy/workbench surfaces names (RI11): the admin gate reads it for every route.
+ * @typedef {Readonly<Record<Surface, import('./access.js').Role>>} Surfaces
+ * @typedef {{
+ *   pollSeconds: number, readCacheSeconds: number, incidentsShown: number, signalsShown: number, rehearsalsShown: number,
+ *   recordsKept: number, recordMaxBytes: number, capturesShown: number, timelineShown: number,
+ *   advisoryStatementsMax: number, advisoryTextMaxChars: number, evidenceRefsMax: number,
+ * }} OperationsPolicy
+ *   The incident operations' intervals and bounds (v6, RI16; docs/incident-operations-plan.md 7.2, RD7, RD8).
+ * @typedef {{
+ *   runsShown: number, accountsPerPrincipal: number, kindsMax: number, iterationsMax: number, invocationsMax: number,
+ *   codesMax: number, digestsMax: number, spansMax: number, turnsMax: number, textMaxChars: number,
+ * }} RunsPolicy
+ *   The run pages' and the kept run account's bounds (v6, docs/incident-operations-plan.md 7.8).
  * @typedef {{
  *   capability: string, namespace: string, inputContract: string,
  *   approval: 'card'|'send', about: 'required'|'none', role?: 'operations',
@@ -51,6 +66,9 @@ import { loadData } from '../lib/data.js';
  *   inspection: {sectionsMax: number, rowsMax: number, valueMaxChars: number, resultSets: string[]},
  *   actions: Readonly<Record<string, DeclaredAction>>,
  *   compose: ComposePolicy,
+ *   surfaces: Surfaces,
+ *   operations: OperationsPolicy,
+ *   runs: RunsPolicy,
  * }} WorkbenchPolicy
  */
 

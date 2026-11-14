@@ -1,0 +1,284 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/operations/incident/v1.json",
+  "title": "Incident operations view data: incidents",
+  "description": "The Incidents tab (screen 4), an incident's page and its sections (screens 5 to 13, 17, 22), the incident pill and the command palette's operations entries (\"from anywhere\", 6.7), an act's turn about an incident and a conversation started from one (docs/incident-operations-plan.md 6.3, 7.2, IN2, RV2, RS2).",
+  "$comment": "The incident track's part of the incident operations' view data (workbench/operations-view and workbench/view v6 reference its definitions), so the track changes its region's data here only. A scaffold at the foundation: every block has its state (workbench/operations-defs absence, 6.4), and content members join as the track builds its screens. New in this build, so it changes freely until it merges (v1). Every word about a service, a record or a state arrives as data (X1); the copy file holds the frame's words.",
+  "$defs": {
+    "incidents": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "active",
+        "closed"
+      ],
+      "properties": {
+        "state": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/absence"
+        },
+        "active": {
+          "type": "array",
+          "maxItems": 500,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "incidentId",
+              "service",
+              "cohort",
+              "facts"
+            ],
+            "properties": {
+              "incidentId": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/incidentId"
+              },
+              "service": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/serviceKey"
+              },
+              "cohort": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/cohort"
+              },
+              "facts": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/facts"
+              },
+              "title": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/label"
+              },
+              "asRead": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/asRead"
+              }
+            },
+            "$comment": "One incident as the Incidents tab lists it: the three facts the frame draws itself (3.4), its cohort, and whose read it is when kept."
+          },
+          "$comment": "Active incidents as read now (0..n)."
+        },
+        "closed": {
+          "type": "array",
+          "maxItems": 500,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "incidentId",
+              "service",
+              "cohort",
+              "facts"
+            ],
+            "properties": {
+              "incidentId": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/incidentId"
+              },
+              "service": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/serviceKey"
+              },
+              "cohort": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/cohort"
+              },
+              "facts": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/facts"
+              },
+              "title": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/label"
+              },
+              "asRead": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/asRead"
+              }
+            },
+            "$comment": "One incident as the Incidents tab lists it: the three facts the frame draws itself (3.4), its cohort, and whose read it is when kept."
+          },
+          "$comment": "Closed incidents as kept (0..n), each with whose read it is."
+        }
+      },
+      "$comment": "not-published today (U19): no incident read is published, and nothing is kept yet.",
+      "examples": [
+        {
+          "state": "not-published",
+          "active": [],
+          "closed": []
+        }
+      ]
+    },
+    "incident": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "incidentId",
+        "tab",
+        "state",
+        "pollSeconds"
+      ],
+      "properties": {
+        "incidentId": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/incidentId"
+        },
+        "tab": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/incidentSection"
+        },
+        "state": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/absence"
+        },
+        "pollSeconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 60,
+          "$comment": "policy/workbench operations.pollSeconds: an active incident's page polls its state answer (workbench/incident-state)."
+        },
+        "facts": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/facts"
+        },
+        "cohort": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/cohort"
+        },
+        "title": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/label"
+        },
+        "asRead": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/asRead"
+        }
+      },
+      "$comment": "An incident's page. not-published today (U19).",
+      "examples": [
+        {
+          "incidentId": "5b2d8e40-71c3-4a96-b0f7-3c9e1a6d2f58",
+          "tab": "overview",
+          "state": "not-published",
+          "pollSeconds": 5
+        }
+      ]
+    },
+    "nav": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "palette"
+      ],
+      "properties": {
+        "pill": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "incidentId",
+            "facts",
+            "at"
+          ],
+          "properties": {
+            "incidentId": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/incidentId"
+            },
+            "facts": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/facts"
+            },
+            "at": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"
+            },
+            "title": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/label"
+            }
+          },
+          "$comment": "6.7 \"from anywhere\": the viewer's own last read of an active incident, with when: never a live probe, never another person's read. Absent when the viewer has read none."
+        },
+        "palette": {
+          "type": "array",
+          "maxItems": 10,
+          "items": {
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind",
+                  "incidentId"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "incident"
+                  },
+                  "incidentId": {
+                    "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/incidentId"
+                  },
+                  "title": {
+                    "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/label"
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "service-levels"
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind",
+                  "rehearsalId"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "rehearsal"
+                  },
+                  "rehearsalId": {
+                    "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/rehearsalId"
+                  }
+                }
+              }
+            ]
+          },
+          "$comment": "The command palette's operations entries (6.7): the active incident (the viewer's own last read), service levels, the latest rehearsal. Paths are not data: the view builds them."
+        }
+      },
+      "$comment": "workbench/view v6 nav.operations: on every workbench page, for a viewer holding the incidents surface's role (policy/workbench surfaces).",
+      "examples": [
+        {
+          "palette": [
+            {
+              "kind": "service-levels"
+            }
+          ]
+        }
+      ]
+    },
+    "about": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "incidentId"
+      ],
+      "properties": {
+        "incidentId": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/incidentId"
+        },
+        "title": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/label"
+        }
+      },
+      "$comment": "RD6: an act's turn is about an incident (the stored turn's about). From the person's turn nothing leads into the incident's inside unless they hold its role.",
+      "examples": [
+        {
+          "incidentId": "5b2d8e40-71c3-4a96-b0f7-3c9e1a6d2f58"
+        }
+      ]
+    },
+    "startedFrom": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "incidentId"
+      ],
+      "properties": {
+        "incidentId": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/incidentId"
+        }
+      },
+      "$comment": "A conversation started from an incident (the stored conversation's incidentId)."
+    }
+  }
+}

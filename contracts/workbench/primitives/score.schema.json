@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/workbench/primitives/score/v1.json",
+  "$id": "https://www.sidefx.io/contracts/workbench/primitives/score/v2.json",
   "title": "Score outcome primitive",
   "$ref": "#/$defs/declaration",
   "examples": [
@@ -36,28 +36,28 @@
           "const": "score"
         },
         "label": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/label"
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"
         },
         "value": {
           "oneOf": [
             {
-              "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/numberBinding"
+              "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/numberBinding"
             },
             {
-              "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/integerBinding"
+              "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/integerBinding"
             },
             {
-              "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/decimalBinding"
+              "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/decimalBinding"
             }
           ]
         },
         "grade": {
           "oneOf": [
             {
-              "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/textBinding"
+              "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/textBinding"
             },
             {
-              "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/codeBinding"
+              "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/codeBinding"
             }
           ]
         },
@@ -111,13 +111,13 @@
           "const": "score"
         },
         "label": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/label"
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"
         },
         "value": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/displayValue"
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/displayValue"
         },
         "grade": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/displayValue"
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/displayValue"
         },
         "scale": {
           "type": "object",

@@ -68,17 +68,22 @@ export function createRuns({ client, policy }) {
     /**
      * Admit one approved objective to OV3, exactly once: the policy declares admitRun never retried, and the
      * caller records the outcome whatever it is (W2).
-     * @param {{objective: string, token: string, idempotencyKey: string}} req
+     * A turn that continues a kept continuation (docs/incident-operations-plan.md 7.8, RN3; U23) is admitted to the input
+     * contract OV3 declares for it (policy ov3.continuationContract), with OV3's own conversation id and the person's
+     * principal beside the original objective (external/sfx-api/admission v2).
+     * @param {{objective: string, token: string, idempotencyKey: string, continuation?: {conversationId: string, principalId: string}}} req
      * @returns {Promise<Admission>}
      */
-    async admit({ objective, token, idempotencyKey }) {
+    async admit({ objective, token, idempotencyKey, continuation }) {
       // Everything but the objective is the policy's fixed entry; the admission contract pins the same values.
       const body = {
         object: entry.object,
         operation: entry.operation,
         subject: entry.capability,
         namespace: entry.namespace,
-        input: { contractId: entry.inputContract, payload: { objective } },
+        input: continuation
+          ? { contractId: entry.continuationContract, payload: { conversationId: continuation.conversationId, objective, principalId: continuation.principalId } }
+          : { contractId: entry.inputContract, payload: { objective } },
       };
       const outcome = await client.call('admitRun', { answer: 'admitted', request: { contract: 'admission', body }, token, idempotencyKey });
       if (outcome.kind === 'answer') return { kind: 'admitted', runId: /** @type {{runId: string}} */ (outcome.body).runId };

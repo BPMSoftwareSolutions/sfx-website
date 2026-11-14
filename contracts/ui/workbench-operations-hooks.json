@@ -1,0 +1,13 @@
+{
+  "$schema": "../editor/ui/hooks.schema.json",
+  "script": "public/js/workbench-operations.js",
+  "selectors": [
+    { "selector": "[data-wb-ops-tabs]", "purpose": "The frame: an incident operations tab bar (a tablist of links: an incident's sections, the Service levels sections, a run's tabs), moved with the arrow keys, Home and End" },
+    { "selector": "[role=\"tab\"]", "purpose": "The frame: one tab of such a bar, a link" }
+  ],
+  "toggledClasses": [],
+  "checkedClasses": [],
+  "readAttributes": [],
+  "setAttributes": [],
+  "customProperties": []
+}

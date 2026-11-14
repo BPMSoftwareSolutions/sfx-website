@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/input/propose/v1.json",
+  "title": "Workbench post: propose an incident act",
+  "description": "POST <adminWorkbench>/network/incidents/{incidentId} with intent propose (docs/incident-operations-plan.md 7.2, RD6): put one act the incident's response plan permits into the viewer's own conversation as a turn waiting for approval (303 to it). It admits nothing: the act runs only once the person approves its card (W1). Read only after the same-origin check, the content type, the body limit and a signed form token bound to the viewer.",
+  "$comment": "RI2: closed (additionalProperties false), intent const, the act by its identifier and the action by the generated workbench-action-ids, which accepts nothing today (policy/workbench actions is empty: no incident act's capability is declared, 2026-11-13). No post has a member for a state, a severity, an owner, a responsibility or a closure, so none can be sent. RI3: the incident is the route's, never the body's; what the act runs comes from the policy and the plan as read, never from the post.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "_token",
+    "intent",
+    "act",
+    "action"
+  ],
+  "properties": {
+    "_token": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/formToken"
+    },
+    "intent": {
+      "const": "propose"
+    },
+    "act": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/actId"
+    },
+    "action": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/actionId"
+    }
+  }
+}

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/workbench/primitives/headline/v1.json",
+  "$id": "https://www.sidefx.io/contracts/workbench/primitives/headline/v2.json",
   "title": "Headline outcome primitive",
   "$ref": "#/$defs/declaration",
   "examples": [
@@ -31,16 +31,16 @@
           "const": "headline"
         },
         "kicker": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/label"
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"
         },
         "title": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/binding"
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/binding"
         },
         "subtitle": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/binding"
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/binding"
         },
         "status": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/codeBinding"
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/codeBinding"
         }
       },
       "examples": [
@@ -71,16 +71,16 @@
           "const": "headline"
         },
         "kicker": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/label"
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"
         },
         "title": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/displayValue"
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/displayValue"
         },
         "subtitle": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/displayValue"
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/displayValue"
         },
         "status": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/displayValue"
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/displayValue"
         }
       },
       "examples": [

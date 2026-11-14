@@ -26,9 +26,11 @@ import { validate as validateViewRevision } from '../../generated/validators/wor
 import { validate as validateInspection } from '../../generated/validators/workbench-inspection.js';
 import { validate as validateComposition } from '../../generated/validators/workbench-composition.js';
 import { validate as validateCompositionRevision } from '../../generated/validators/workbench-composition-revision.js';
+import { validate as validateIncidentCapture } from '../../generated/validators/workbench-incident-capture.js';
+import { validate as validateRunAccount } from '../../generated/validators/workbench-run-account.js';
 import { describeErrors } from '../../lib/validate.js';
 
-/** @typedef {'articles'|'revisions'|'authors'|'categories'|'videos'|'media'|'settings'|'readings'|'workbench'|'views'|'view-revisions'|'inspections'|'compositions'|'composition-revisions'} Collection */
+/** @typedef {'articles'|'revisions'|'authors'|'categories'|'videos'|'media'|'settings'|'readings'|'workbench'|'views'|'view-revisions'|'inspections'|'compositions'|'composition-revisions'|'incidents'|'run-accounts'} Collection */
 /** @typedef {import('../../lib/validate.js').Validator} Validator */
 
 /** @type {Readonly<Record<Collection, {contract: string, validate: Validator}>>} */
@@ -42,15 +44,19 @@ export const COLLECTIONS = Object.freeze({
   settings: { contract: 'https://www.sidefx.io/contracts/cms/settings/v2.json', validate: /** @type {Validator} */ (validateSettings) },
   readings: { contract: 'https://www.sidefx.io/contracts/cms/estate-reading/v1.json', validate: /** @type {Validator} */ (validateReading) },
   // One person's workbench conversations (docs/workbench-plan.md section 7), keyed by principal (W6).
-  workbench: { contract: 'https://www.sidefx.io/contracts/workbench/conversation/v4.json', validate: /** @type {Validator} */ (validateConversation) },
-  views: { contract: 'https://www.sidefx.io/contracts/workbench/view-record/v1.json', validate: /** @type {Validator} */ (validateViewRecord) },
-  'view-revisions': { contract: 'https://www.sidefx.io/contracts/workbench/view-revision/v1.json', validate: /** @type {Validator} */ (validateViewRevision) },
+  workbench: { contract: 'https://www.sidefx.io/contracts/workbench/conversation/v5.json', validate: /** @type {Validator} */ (validateConversation) },
+  views: { contract: 'https://www.sidefx.io/contracts/workbench/view-record/v2.json', validate: /** @type {Validator} */ (validateViewRecord) },
+  'view-revisions': { contract: 'https://www.sidefx.io/contracts/workbench/view-revision/v2.json', validate: /** @type {Validator} */ (validateViewRevision) },
   // Provider inspections read from the registry, each with who read it and when (docs/gcp-integration-plan.md GD10).
   inspections: { contract: 'https://www.sidefx.io/contracts/workbench/inspection/v1.json', validate: /** @type {Validator} */ (validateInspection) },
   // One person's compositions and their kept candidate revisions (docs/capability-composer-plan.md 7.3), keyed by
   // principal (CC12). A revision is written once, create-only.
   compositions: { contract: 'https://www.sidefx.io/contracts/workbench/composition/v3.json', validate: /** @type {Validator} */ (validateComposition) },
   'composition-revisions': { contract: 'https://www.sidefx.io/contracts/workbench/composition-revision/v1.json', validate: /** @type {Validator} */ (validateCompositionRevision) },
+  // Closed incidents, each read kept as it was read, create-only under <incident id>.<sequence> (docs/incident-operations-plan.md
+  // 7.3, RD7, RI7), and each person's kept run accounts, create-only under p<principal>.<runId> (7.8, RN2).
+  incidents: { contract: 'https://www.sidefx.io/contracts/workbench/incident-capture/v1.json', validate: /** @type {Validator} */ (validateIncidentCapture) },
+  'run-accounts': { contract: 'https://www.sidefx.io/contracts/workbench/run-account/v1.json', validate: /** @type {Validator} */ (validateRunAccount) },
 });
 
 /** @type {readonly Collection[]} */

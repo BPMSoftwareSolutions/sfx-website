@@ -69,7 +69,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/query/workbench/v5.json",
+          "schema": "https://www.sidefx.io/contracts/query/workbench/v6.json",
           "enforcedBy": [
             "runtime-validator",
             "observed"
@@ -104,7 +104,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/page-context/v13.json",
+          "schema": "https://www.sidefx.io/contracts/page-context/v14.json",
           "enforcedBy": [
             "observed"
           ]
@@ -240,7 +240,7 @@
       "carries": "JSON log records written to stdout (App Service console logs)",
       "contracts": [
         {
-          "schema": "https://www.sidefx.io/contracts/observed/log-record/v6.json",
+          "schema": "https://www.sidefx.io/contracts/observed/log-record/v7.json",
           "enforcedBy": [
             "observed"
           ]
@@ -359,21 +359,21 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/workbench/conversation/v4.json",
+          "schema": "https://www.sidefx.io/contracts/workbench/conversation/v5.json",
           "enforcedBy": [
             "runtime-validator",
             "observed"
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/workbench/view-record/v1.json",
+          "schema": "https://www.sidefx.io/contracts/workbench/view-record/v2.json",
           "enforcedBy": [
             "runtime-validator",
             "observed"
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/workbench/view-revision/v1.json",
+          "schema": "https://www.sidefx.io/contracts/workbench/view-revision/v2.json",
           "enforcedBy": [
             "runtime-validator",
             "observed"
@@ -395,6 +395,20 @@
         },
         {
           "schema": "https://www.sidefx.io/contracts/workbench/composition-revision/v1.json",
+          "enforcedBy": [
+            "runtime-validator",
+            "observed"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/workbench/incident-capture/v1.json",
+          "enforcedBy": [
+            "runtime-validator",
+            "observed"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/workbench/run-account/v1.json",
           "enforcedBy": [
             "runtime-validator",
             "observed"
@@ -465,21 +479,21 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/workbench/conversation/v4.json",
+          "schema": "https://www.sidefx.io/contracts/workbench/conversation/v5.json",
           "enforcedBy": [
             "runtime-validator",
             "observed"
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/workbench/view-record/v1.json",
+          "schema": "https://www.sidefx.io/contracts/workbench/view-record/v2.json",
           "enforcedBy": [
             "runtime-validator",
             "observed"
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/workbench/view-revision/v1.json",
+          "schema": "https://www.sidefx.io/contracts/workbench/view-revision/v2.json",
           "enforcedBy": [
             "runtime-validator",
             "observed"
@@ -501,6 +515,20 @@
         },
         {
           "schema": "https://www.sidefx.io/contracts/workbench/composition-revision/v1.json",
+          "enforcedBy": [
+            "runtime-validator",
+            "observed"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/workbench/incident-capture/v1.json",
+          "enforcedBy": [
+            "runtime-validator",
+            "observed"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/workbench/run-account/v1.json",
           "enforcedBy": [
             "runtime-validator",
             "observed"
@@ -735,7 +763,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/content/workbench/v5.json",
+          "schema": "https://www.sidefx.io/contracts/content/workbench/v6.json",
           "enforcedBy": [
             "runtime-data",
             "manifest-source",
@@ -792,6 +820,14 @@
         },
         {
           "schema": "https://www.sidefx.io/contracts/content/workbench-compose/v3.json",
+          "enforcedBy": [
+            "runtime-data",
+            "manifest-source",
+            "editor-bundle"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/content/workbench-operations/v1.json",
           "enforcedBy": [
             "runtime-data",
             "manifest-source",
@@ -866,7 +902,7 @@
       "carries": "The classes and DOM hooks rendered markup, the stylesheets and public/js/site.js share",
       "contracts": [
         {
-          "schema": "https://www.sidefx.io/contracts/ui/hooks/v4.json",
+          "schema": "https://www.sidefx.io/contracts/ui/hooks/v5.json",
           "enforcedBy": [
             "manifest-source",
             "editor-bundle"
@@ -1075,7 +1111,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/policy/sfx-api/v4.json",
+          "schema": "https://www.sidefx.io/contracts/policy/sfx-api/v5.json",
           "enforcedBy": [
             "runtime-data",
             "manifest-source",
@@ -1236,28 +1272,28 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/workbench/input/view-save/v1.json",
+          "schema": "https://www.sidefx.io/contracts/workbench/input/view-save/v2.json",
           "enforcedBy": [
             "runtime-validator",
             "observed"
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/workbench/input/view-publish/v1.json",
+          "schema": "https://www.sidefx.io/contracts/workbench/input/view-publish/v2.json",
           "enforcedBy": [
             "runtime-validator",
             "observed"
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/workbench/input/view-restore/v1.json",
+          "schema": "https://www.sidefx.io/contracts/workbench/input/view-restore/v2.json",
           "enforcedBy": [
             "runtime-validator",
             "observed"
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/workbench/input/view-archive/v1.json",
+          "schema": "https://www.sidefx.io/contracts/workbench/input/view-archive/v2.json",
           "enforcedBy": [
             "runtime-validator",
             "observed"
@@ -1340,7 +1376,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/workbench/input/compose-place/v2.json",
+          "schema": "https://www.sidefx.io/contracts/workbench/input/compose-place/v3.json",
           "enforcedBy": [
             "runtime-validator",
             "observed"
@@ -1408,6 +1444,19 @@
             "runtime-validator",
             "observed"
           ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/workbench/input/propose/v1.json",
+          "enforcedBy": [
+            "runtime-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/workbench/input/continue/v1.json",
+          "enforcedBy": [
+            "runtime-validator",
+            "observed"
+          ]
         }
       ]
     },
@@ -1427,19 +1476,34 @@
       ]
     },
     {
+      "id": "workbench-incident-state",
+      "from": "server",
+      "to": "client-script",
+      "carries": "The state an active incident's page polls (docs/incident-operations-plan.md 7.2, RD7, GD9): the read's revision and whether it held, never a code, a label, an identifier of anyone's request or a credential",
+      "contracts": [
+        {
+          "schema": "https://www.sidefx.io/contracts/workbench/incident-state/v1.json",
+          "enforcedBy": [
+            "runtime-validator",
+            "observed"
+          ]
+        }
+      ]
+    },
+    {
       "id": "workbench-views",
       "from": "server",
       "to": "browser",
       "carries": "Validated outcome view declarations and their display models for workbench conversations and editor previews.",
       "contracts": [
         {
-          "schema": "https://www.sidefx.io/contracts/workbench/outcome-view/v1.json",
+          "schema": "https://www.sidefx.io/contracts/workbench/outcome-view/v2.json",
           "enforcedBy": [
             "runtime-validator"
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/workbench/outcome-model/v1.json",
+          "schema": "https://www.sidefx.io/contracts/workbench/outcome-model/v2.json",
           "enforcedBy": [
             "runtime-validator",
             "observed"
@@ -1454,7 +1518,7 @@
       "carries": "Objective runs through the declared SideFX API with the person's own session: the admission the website sends to OV3, and every answer it reads about the run and its output",
       "contracts": [
         {
-          "schema": "https://www.sidefx.io/contracts/external/sfx-api/admission/v1.json",
+          "schema": "https://www.sidefx.io/contracts/external/sfx-api/admission/v2.json",
           "enforcedBy": [
             "runtime-validator",
             "observed"
@@ -1482,7 +1546,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/policy/workbench/v5.json",
+          "schema": "https://www.sidefx.io/contracts/policy/workbench/v6.json",
           "enforcedBy": [
             "runtime-data",
             "manifest-source",
@@ -1570,6 +1634,56 @@
         },
         {
           "schema": "https://www.sidefx.io/contracts/external/sfx-api/inspection/v1.json",
+          "enforcedBy": [
+            "runtime-validator",
+            "observed"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sfx-api-operations",
+      "from": "sfx-api",
+      "to": "server",
+      "carries": "The incident operations' reads with the person's own session (U19 to U21): service conditions and signals, incidents, rehearsals, a run's advisory. Not published yet: the shipped policy declares none",
+      "contracts": [
+        {
+          "schema": "https://www.sidefx.io/contracts/external/sfx-api/conditions/v1.json",
+          "enforcedBy": [
+            "runtime-validator",
+            "observed"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/external/sfx-api/incidents/v1.json",
+          "enforcedBy": [
+            "runtime-validator",
+            "observed"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/external/sfx-api/incident/v1.json",
+          "enforcedBy": [
+            "runtime-validator",
+            "observed"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/external/sfx-api/rehearsals/v1.json",
+          "enforcedBy": [
+            "runtime-validator",
+            "observed"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/external/sfx-api/rehearsal/v1.json",
+          "enforcedBy": [
+            "runtime-validator",
+            "observed"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/external/sfx-api/advisory/v1.json",
           "enforcedBy": [
             "runtime-validator",
             "observed"

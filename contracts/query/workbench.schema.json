@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/query/workbench/v5.json",
+  "$id": "https://www.sidefx.io/contracts/query/workbench/v6.json",
   "title": "Query parameters of the workbench",
   "description": "What every page under the adminWorkbench endpoint (src/policy/endpoints.json) reads from its query string: ?notice names the outcome of the post that redirected here (Post/Redirect/Get), ?from where a moved conversation came from (so the notice can offer Undo), ?confirm=delete asks a conversation page to show its delete confirmation; v2 (docs/outcome-views-plan.md 4.7): ?sample the retained turn a view editor previews against, and the views notices; v3 (docs/gcp-integration-plan.md section 6.3): ?service picks a declared service for the composer, ?unit a program unit, ?tab and ?turn the review panel's tab and delivered turn, and ?download=1 answers the review's page as an attachment. v4 (docs/capability-composer-plan.md 7.2 and 8): the Capability Composer's view state: ?q and ?section the catalog panel's search, ?card and ?binding the selection the inspector shows, ?viewpoint, ?altitude, ?outline=1, ?inspect (findings or trail), the simulate page's ?kind, ?step and the replayed ?conversation and ?turn, and the composer's notices. Validated with the generated validator (src/generated/query.js); an invalid value is ignored.",
   "type": "object",
@@ -75,9 +75,12 @@
         "proposal-meaning-applied",
         "proposal-dismissed",
         "proposal-stale",
-        "proposal-not-applicable"
+        "proposal-not-applicable",
+        "act-proposed",
+        "continuation-proposed",
+        "no-continuation"
       ],
-      "$comment": "Only a code crosses the URL; the words for each live in src/content/workbench.json, whose contract requires one message per code. v4: the Capability Composer's outcomes (plan 7.5). v5: applying or dismissing an OV3 proposal (CC9)."
+      "$comment": "Only a code crosses the URL; the words for each live in src/content/workbench.json, whose contract requires one message per code. v4: the Capability Composer's outcomes (plan 7.5). v5: applying or dismissing an OV3 proposal (CC9). v6 (docs/incident-operations-plan.md 7.2, 7.8): an incident act proposed into the viewer's own conversation (act-proposed), a continuation proposed (continuation-proposed), and a run that kept no continuation to resume (no-continuation)."
     },
     "from": {
       "anyOf": [
@@ -91,27 +94,56 @@
       "$comment": "With notice=moved or removed: the project the conversation was in (none: no project). The Undo post moves it back."
     },
     "sample": {
-      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/turnId"
+      "anyOf": [
+        {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/turnId"
+        },
+        {
+          "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/keptRecordRef"
+        }
+      ],
+      "$comment": "v2: the retained turn a view editor previews against. v6 (docs/incident-operations-plan.md 4.5, V8): or a kept incident's record, for an editor who also holds operations."
     },
     "confirm": {
       "const": "delete",
       "$comment": "Shows the delete confirmation without a script (the menu's Delete links here)."
     },
     "service": {
-      "$ref": "https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/serviceId",
-      "$comment": "v2: the declared service whose chip and input the composer shows (J1)."
+      "anyOf": [
+        {
+          "$ref": "https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/serviceId"
+        },
+        {
+          "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/serviceKey"
+        }
+      ],
+      "$comment": "v2: the declared service whose chip and input the composer shows (J1). v6: on the Service levels tab, one service the condition read covers (7.2, U20): a fact the read names, never a list in the website (4.4). The composer uses only a declared service."
     },
     "unit": {
       "$ref": "https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/unitKey",
       "$comment": "v2: the program unit a project page's composer starts (R1)."
     },
     "tab": {
-      "enum": [
-        "page",
-        "basis",
-        "timing"
+      "anyOf": [
+        {
+          "enum": [
+            "page",
+            "basis",
+            "timing"
+          ],
+          "$comment": "The review panel's tabs (6.7)."
+        },
+        {
+          "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/incidentSection"
+        },
+        {
+          "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/serviceLevelsTab"
+        },
+        {
+          "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/runTab"
+        }
       ],
-      "$comment": "v2: the review panel's tab (6.7); page when absent."
+      "$comment": "v2: the review panel's tab (6.7); page when absent. v6 (docs/incident-operations-plan.md 7.2, 7.8): also an incident's section, a Service levels section or a run page's tab, each list declared once in workbench/operations-defs. Each route reads only its own list; a value of another route's list is ignored there."
     },
     "turn": {
       "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/turnId",
@@ -180,6 +212,10 @@
         "ov3"
       ],
       "$comment": "v4: which panel the composer shows as its sheet on a phone: URL state, so it works without a script (6.7). Above a phone's width the OV3 panel is always shown, and the inspector beside it while something is selected or it is asked for."
+    },
+    "run": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId",
+      "$comment": "v6 (docs/incident-operations-plan.md 7.8): \"Inspect a run by its id\" on the Runs tab: the id, by policy/sfx-api's runId pattern (the same as workbench/defs runId), answered 303 to its page. An invalid one is ignored."
     }
   },
   "examples": [
@@ -200,7 +236,23 @@
       "kind": "replay",
       "conversation": "c0a1b2c3d4e5f",
       "turn": "t0a1b2c3d4e"
+    },
+    {
+      "tab": "impact"
+    },
+    {
+      "tab": "signals",
+      "service": "executive-financial-review"
+    },
+    {
+      "run": "82edb03d-1f36-41c2-aa2b-80e132a90051"
+    },
+    {
+      "tab": "turns"
+    },
+    {
+      "sample": "5b2d8e40-71c3-4a96-b0f7-3c9e1a6d2f58.0.r0"
     }
   ],
-  "$comment": "v5: inspect=proposal; the proposal notices (CC9)."
+  "$comment": "v5: inspect=proposal; the proposal notices (CC9). v6 (docs/incident-operations-plan.md 7.2, 7.8, 4.5): tab gains an incident's sections, the Service levels sections and a run page's tabs; service may name a service the condition read covers; run names a run to inspect; sample may name a kept incident's record; the propose and continue posts' notices."
 }

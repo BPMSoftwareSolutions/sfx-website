@@ -1,0 +1,143 @@
+{
+  "$schema": "../../contracts/editor/content/workbench-operations.schema.json",
+  "frame": {
+    "tabs": {
+      "label": "OV3 network",
+      "items": {
+        "overview": "Overview",
+        "providers": "Providers",
+        "service-levels": "Service levels",
+        "incidents": "Incidents",
+        "rehearsals": "Rehearsals",
+        "runs": "Runs",
+        "views": "Views"
+      }
+    },
+    "states": {
+      "ok": { "title": "Read now", "text": "As the estate answered it just now." },
+      "as-read": { "title": "As read", "text": "Kept as it was read: whose read it is and when are named." },
+      "partial": { "title": "Partial", "text": "The evidence covers part of this only, and says which part." },
+      "not-declared": { "title": "Not declared", "text": "The estate declares no capability or protocol for this yet." },
+      "not-published": { "title": "Not published", "text": "The estate holds it, and no read gives it to this consumer yet." },
+      "unobserved": { "title": "Unobserved", "text": "There is no current observation of the service. Losing the observation is not evidence of health." },
+      "none": { "title": "None", "text": "Observed, and there is nothing." },
+      "unavailable": { "title": "Unavailable", "text": "The read failed just now. What was last read is shown as last read, never as current." },
+      "uncertain": { "title": "Uncertain", "text": "Its effect is not established. Nothing is retried on its own." },
+      "refused": { "title": "Refused", "text": "The estate did not accept this approval. Nothing ran." },
+      "rehearsal": { "title": "Rehearsal", "text": "This belongs to a rehearsal: confined, and counted apart from the service’s real incidents." },
+      "needs-identity": { "title": "Sign in with SideFX", "text": "Reading this needs your own SideFX session, and this sign-in has none." },
+      "disabled": { "title": "SideFX sign-in is off", "text": "Nothing can be read from the estate while SideFX sign-in is off." }
+    },
+    "facts": {
+      "label": "Service, incident and restoration, kept apart",
+      "observed": "Observation current",
+      "unobserved": "No current observation",
+      "since": "since {time}",
+      "sinceUnknown": "since: not stated",
+      "active": "Active",
+      "closed": "Closed",
+      "verified": "Restoration verified",
+      "unverified": "Restoration not verified",
+      "drawnBy": "Drawn by the page from the read, never by a view"
+    },
+    "cohorts": {
+      "service": "Service",
+      "rehearsal": "Rehearsal"
+    },
+    "rehearsalBand": "A confined disturbance. Its records carry their cohort, and nothing here is counted with the service’s real incidents.",
+    "kinds": {
+      "service": "Service evidence",
+      "physical": "Physical evidence",
+      "provider": "Provider-reported"
+    },
+    "asRead": "As read by {name}, {time}",
+    "lastRead": "Last read by {name}, {time}",
+    "you": "you",
+    "role": "Shown to people whose access includes {role}.",
+    "crumbs": {
+      "network": "OV3 network"
+    },
+    "data": "Data",
+    "view": "View"
+  },
+  "health": {
+    "sections": {
+      "objectives": "Objectives",
+      "signals": "Signals",
+      "measures": "Measures"
+    },
+    "sectionsLabel": "Service levels",
+    "services": "Services this read covers",
+    "noServices": "The condition read covers no service yet.",
+    "noSignals": "No signals for this service.",
+    "noMeasures": "No evaluation has been made, so there is nothing to measure.",
+    "signal": "Signal"
+  },
+  "rehearsals": {
+    "scenarios": "Scenarios",
+    "rehearsals": "Rehearsals",
+    "noScenarios": "No scenario is declared yet.",
+    "noRehearsals": "No rehearsal has been run yet.",
+    "rehearsal": "Rehearsal"
+  },
+  "incident": {
+    "sections": {
+      "overview": "Overview",
+      "impact": "Impact",
+      "response": "Response",
+      "communications": "Communications",
+      "recovery": "Recovery",
+      "learning": "Learning",
+      "data": "Data"
+    },
+    "sectionsLabel": "The incident",
+    "active": "Active",
+    "closed": "Closed",
+    "noActive": "No active incidents.",
+    "noClosed": "No closed incidents kept yet.",
+    "incident": "Incident",
+    "following": "Following while open",
+    "pill": "Incident",
+    "palette": {
+      "group": "Operations",
+      "incident": "The active incident",
+      "serviceLevels": "Service levels",
+      "rehearsal": "The latest rehearsal"
+    },
+    "about": "About an incident"
+  },
+  "runs": {
+    "tabs": {
+      "summary": "Summary",
+      "turns": "Turn by turn",
+      "evidence": "Evidence",
+      "timing": "Timing",
+      "data": "Data"
+    },
+    "tabsLabel": "The run",
+    "inspect": {
+      "label": "Inspect a run by its id",
+      "placeholder": "A run id",
+      "submit": "Inspect",
+      "notFound": "No run of yours has that id. Another person’s run answers the same."
+    },
+    "empty": "No runs yet. A run you start from a conversation, a board or an act shows here, and one started elsewhere once you inspect it by its id.",
+    "run": "Run",
+    "continues": "Continues an earlier run",
+    "continueAct": "Continue from the kept continuation"
+  },
+  "person": {
+    "head": "What you are told",
+    "refs": {
+      "run": "Your run",
+      "digest": "Kept by your run",
+      "state": "The service"
+    },
+    "kept": "As last read when your run ended",
+    "readNow": "Read just now"
+  },
+  "views": {
+    "keptRecord": "A kept incident’s record",
+    "keptRecordNote": "From a kept incident: shown because you also hold the operations role."
+  }
+}

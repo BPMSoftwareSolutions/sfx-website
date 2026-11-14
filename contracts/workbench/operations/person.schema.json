@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/operations/person/v1.json",
+  "title": "Incident operations view data: the person's advisory",
+  "description": "The advisory on the person's own turn (screens 14 to 16): read with the run while it is open, its last state kept with the turn once at the run's end, and read again on viewing for the latest turn whose run ended undelivered (docs/incident-operations-plan.md RD8, RS4, RV3).",
+  "$comment": "The person track's part of the incident operations' view data (workbench/operations-view and workbench/view v6 reference its definitions), so the track changes its region's data here only. A scaffold at the foundation: every block has its state (workbench/operations-defs absence, 6.4), and content members join as the track builds its screens. New in this build, so it changes freely until it merges (v1). Every word about a service, a record or a state arrives as data (X1); the copy file holds the frame's words.",
+  "$defs": {
+    "advisory": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state"
+      ],
+      "properties": {
+        "state": {
+          "enum": [
+            "ok",
+            "as-read",
+            "none",
+            "not-published",
+            "unavailable"
+          ],
+          "$comment": "ok: read now; as-read: kept with the turn at its run's end; none: nothing has been said; not-published: no advisory read is published (U21: no advisory is shown and nothing is composed in its place); unavailable: the read failed."
+        },
+        "advisory": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/advisory"
+        },
+        "readAt": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "type": "object",
+            "required": [
+              "state"
+            ],
+            "properties": {
+              "state": {
+                "enum": [
+                  "ok",
+                  "as-read"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "advisory",
+              "readAt"
+            ]
+          },
+          "else": {
+            "not": {
+              "type": "object",
+              "required": [
+                "advisory"
+              ]
+            }
+          }
+        }
+      ],
+      "$comment": "RI10: statement by statement, each with its fact; nothing of the incident's inside and no other person's request.",
+      "examples": [
+        {
+          "state": "not-published"
+        }
+      ]
+    }
+  }
+}

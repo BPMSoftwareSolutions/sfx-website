@@ -5,7 +5,7 @@ import { isObject, memberPointer, outcomeContract } from './outcome.js';
 /** @typedef {import('./outcome.js').JsonObject} JsonObject */
 /** @typedef {import('./outcome.js').OutcomeSyntax} OutcomeSyntax */
 /** @typedef {'positive'|'neutral'|'caution'|'negative'} Tone */
-/** @typedef {{text: string, kind?: 'code'|'id'|'digest'|'date-time'|'absent', tone?: Tone, detail?: string}} DisplayValue */
+/** @typedef {{text: string, kind?: 'code'|'id'|'digest'|'date-time'|'absent'|'verbatim'|'references', tone?: Tone, detail?: string, references?: {kind: string, label: string, value: string}[]}} DisplayValue */
 /** @typedef {{map?: string, encoding?: string, places?: number}} FormatOptions */
 /** @typedef {{label?: string} & (
  *   {kind: 'value', value: DisplayValue} |
@@ -104,10 +104,36 @@ export function formatValue(value, format, options = {}, { currency, principalId
       return text && validIsoDate(text) ? { text: dateFormat.format(new Date(text)), kind: 'date-time', detail: text } : undefined;
     case 'duration':
       return number >= 0 ? { text: `${numberFormat.format(number)} s` } : undefined;
+    case 'verbatim':
+      // One field exactly as answered (outcome-defs v2): a string as it is, any other value as its JSON.
+      return value === undefined ? undefined : { text: typeof value === 'string' ? value : JSON.stringify(value, null, 2), kind: 'verbatim' };
+    case 'references': return referencesValue(value);
     case 'bytes':
       return Number.isSafeInteger(number) && number >= 0 ? { text: `${numberFormat.format(number)} ${number === 1 ? 'byte' : 'bytes'}` } : undefined;
     default: return undefined;
   }
+}
+
+/** A reference's kind as answered (outcome-defs v2 displayValue references). */
+const REFERENCE_KIND = /^[a-z][a-z-]{0,39}$/;
+/**
+ * A list of evidence references as answered (outcome-defs v2 referencesBinding): each an object with its kind, label and
+ * value, at most 20, each within the display model's bounds; anything else is a mismatch.
+ * @param {unknown} value @returns {DisplayValue | undefined}
+ */
+function referencesValue(value) {
+  if (!Array.isArray(value) || value.length > 20) return undefined;
+  /** @type {{kind: string, label: string, value: string}[]} */
+  const references = [];
+  for (const item of value) {
+    if (!item || typeof item !== 'object' || Array.isArray(item)) return undefined;
+    const { kind, label, value: v } = /** @type {Record<string, unknown>} */ (item);
+    if (typeof kind !== 'string' || !REFERENCE_KIND.test(kind)) return undefined;
+    if (typeof label !== 'string' || label.length === 0 || [...label].length > 200) return undefined;
+    if (typeof v !== 'string' || v.length === 0 || [...v].length > 400) return undefined;
+    references.push({ kind, label, value: v });
+  }
+  return { text: String(references.length), kind: 'references', references };
 }
 
 /** @param {string} key */

@@ -1,0 +1,118 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/operations/runs/v1.json",
+  "title": "Incident operations view data: runs, inspected",
+  "description": "The Runs tab (screen 23: the person's own runs and \"Inspect a run by its id\"), a run's page and its tabs (screens 24 to 29), and a turn that continues a kept continuation (docs/incident-operations-plan.md 7.8, RN1 to RN3).",
+  "$comment": "The runs track's part of the incident operations' view data (workbench/operations-view and workbench/view v6 reference its definitions), so the track changes its region's data here only. A scaffold at the foundation: every block has its state (workbench/operations-defs absence, 6.4), and content members join as the track builds its screens. New in this build, so it changes freely until it merges (v1). Every word about a service, a record or a state arrives as data (X1); the copy file holds the frame's words.",
+  "$defs": {
+    "runs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "runs"
+      ],
+      "properties": {
+        "state": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/absence"
+        },
+        "runs": {
+          "type": "array",
+          "maxItems": 200,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "runId"
+            ],
+            "properties": {
+              "runId": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId"
+              },
+              "conversationId": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/conversationId"
+              },
+              "turnId": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/turnId"
+              },
+              "kept": {
+                "const": true,
+                "$comment": "A kept run account exists for it."
+              }
+            }
+          },
+          "$comment": "The person's runs from their conversations and their kept accounts (0..n). No published read lists a person's runs (U25)."
+        },
+        "asked": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId",
+          "$comment": "The run ?run= asked for when it was not found among the person's own (another principal's answers not found)."
+        }
+      },
+      "examples": [
+        {
+          "state": "ok",
+          "runs": [
+            {
+              "runId": "82edb03d-1f36-41c2-aa2b-80e132a90051",
+              "conversationId": "c5h1d3u7n9b2q",
+              "turnId": "t0a1b2c3d4e"
+            }
+          ]
+        },
+        {
+          "state": "none",
+          "runs": []
+        }
+      ]
+    },
+    "run": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "runId",
+        "tab",
+        "state"
+      ],
+      "properties": {
+        "runId": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId"
+        },
+        "tab": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/runTab"
+        },
+        "state": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/absence"
+        },
+        "kept": {
+          "const": true
+        }
+      },
+      "$comment": "A run's page: the run, the outcome and the evidence apart (7.8).",
+      "examples": [
+        {
+          "runId": "82edb03d-1f36-41c2-aa2b-80e132a90051",
+          "tab": "summary",
+          "state": "ok"
+        }
+      ]
+    },
+    "continues": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "runId"
+      ],
+      "properties": {
+        "runId": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId"
+        }
+      },
+      "$comment": "RN3: the run a turn continues (the stored turn's continues.runId): the new run's page names the one it continues.",
+      "examples": [
+        {
+          "runId": "82edb03d-1f36-41c2-aa2b-80e132a90051"
+        }
+      ]
+    }
+  }
+}

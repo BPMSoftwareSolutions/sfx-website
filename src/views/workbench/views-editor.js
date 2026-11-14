@@ -34,7 +34,7 @@ export function viewsIndex(ctx) {
     title: `${c.views} · ${ui.brand}`, where: { kind: 'network' }, top: pageTitle('network', ui.side.network), styles: ['/css/workbench-machinery.css', viewsStylesheet],
     body: html`<div class="wb-page">
       <div class="wb-page-head"><div><h1>${c.heading}</h1><p class="wb-lede">${c.intro}</p></div></div>
-      ${networkTabs({ active: 'views', serviceLevels: Boolean(ctx.viewer?.roles.includes('operations')) }, true)}
+      ${networkTabs(d.tabs)}
       ${entries.length ? html`<dl class="wv-counts">${counts.map(([label, count]) => html`<div><dt>${label}</dt><dd>${count}</dd></div>`)}</dl>
       <div class="wv-scroll"><table class="wv-table">
         <thead><tr><th scope="col">${c.contract}</th><th scope="col">${c.view}</th><th scope="col">${c.state}</th><th scope="col">${c.blocks}</th><th scope="col">${c.runs}</th><th scope="col">${c.actions}</th></tr></thead>

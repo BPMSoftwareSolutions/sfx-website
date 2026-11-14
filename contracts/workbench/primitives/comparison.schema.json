@@ -1,0 +1,215 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/primitives/comparison/v1.json",
+  "title": "Comparison outcome primitive",
+  "$comment": "A rehearsal's prediction beside its recording: two arrays matched by a key, with a verdict per row (6.8). A scaffold at the incident operations' foundation (docs/incident-operations-plan.md 6.8, V3: a new primitive is code, a contract and a review): registered in the generated primitive enum and dispatches, with a working resolver (src/lib/outcome-primitives/) and renderer (src/views/workbench/outcome/), which the views track completes (IN3). New in this build, so it changes freely until it merges (v1).",
+  "$ref": "#/$defs/declaration",
+  "examples": [
+    {
+      "primitive": "comparison",
+      "label": "Predicted and recorded",
+      "left": {
+        "label": "Predicted",
+        "rows": {
+          "pointer": "/predicted"
+        }
+      },
+      "right": {
+        "label": "Recorded",
+        "rows": {
+          "pointer": "/recorded"
+        }
+      },
+      "key": "/step",
+      "line": {
+        "pointer": "/line",
+        "as": "text"
+      },
+      "verdict": {
+        "pointer": "/verdict",
+        "as": "code",
+        "map": "verdicts"
+      }
+    }
+  ],
+  "$defs": {
+    "declaration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "primitive",
+        "left",
+        "right",
+        "key",
+        "line"
+      ],
+      "properties": {
+        "primitive": {
+          "const": "comparison"
+        },
+        "label": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"
+        },
+        "left": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "label",
+            "rows"
+          ],
+          "properties": {
+            "label": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"
+            },
+            "rows": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointerBinding"
+            }
+          }
+        },
+        "right": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "label",
+            "rows"
+          ],
+          "properties": {
+            "label": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"
+            },
+            "rows": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointerBinding"
+            }
+          }
+        },
+        "key": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointer",
+          "$comment": "Relative to a row of either side: the member the two sides are matched by."
+        },
+        "line": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/binding"
+        },
+        "verdict": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/binding",
+          "$comment": "Relative to a right-hand row."
+        }
+      },
+      "examples": [
+        {
+          "primitive": "comparison",
+          "label": "Predicted and recorded",
+          "left": {
+            "label": "Predicted",
+            "rows": {
+              "pointer": "/predicted"
+            }
+          },
+          "right": {
+            "label": "Recorded",
+            "rows": {
+              "pointer": "/recorded"
+            }
+          },
+          "key": "/step",
+          "line": {
+            "pointer": "/line",
+            "as": "text"
+          },
+          "verdict": {
+            "pointer": "/verdict",
+            "as": "code",
+            "map": "verdicts"
+          }
+        }
+      ]
+    },
+    "model": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "primitive",
+        "columns",
+        "rows",
+        "remaining"
+      ],
+      "properties": {
+        "primitive": {
+          "const": "comparison"
+        },
+        "label": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"
+        },
+        "columns": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"
+          }
+        },
+        "rows": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "key"
+            ],
+            "properties": {
+              "key": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "left": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/displayValue"
+              },
+              "right": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/displayValue"
+              },
+              "verdict": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/displayValue"
+              }
+            }
+          }
+        },
+        "remaining": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2000
+        },
+        "absence": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/displayValue"
+        }
+      },
+      "examples": [
+        {
+          "primitive": "comparison",
+          "label": "Predicted and recorded",
+          "columns": [
+            "Predicted",
+            "Recorded"
+          ],
+          "rows": [
+            {
+              "key": "SIGNAL",
+              "left": {
+                "text": "A Cloud Monitoring alert opens"
+              },
+              "right": {
+                "text": "A Cloud Monitoring alert opened"
+              },
+              "verdict": {
+                "text": "As predicted",
+                "kind": "code",
+                "tone": "neutral"
+              }
+            }
+          ],
+          "remaining": 0
+        }
+      ]
+    }
+  }
+}

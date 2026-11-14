@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/operations/rehearsals/v1.json",
+  "title": "Incident operations view data: rehearsals",
+  "description": "The Rehearsals tab (screen 18: the declared scenarios and the rehearsals run of each) and one rehearsal (screen 19) (docs/incident-operations-plan.md 6.3, 7.2, LR2). Every screen of a rehearsal says it is one (RD12).",
+  "$comment": "The health track's part of the incident operations' view data (workbench/operations-view and workbench/view v6 reference its definitions), so the track changes its region's data here only. A scaffold at the foundation: every block has its state (workbench/operations-defs absence, 6.4), and content members join as the track builds its screens. New in this build, so it changes freely until it merges (v1). Every word about a service, a record or a state arrives as data (X1); the copy file holds the frame's words.",
+  "$defs": {
+    "rehearsals": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scenarios",
+        "rehearsals"
+      ],
+      "properties": {
+        "scenarios": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "state"
+          ],
+          "properties": {
+            "state": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/absence"
+            }
+          },
+          "$comment": "The declared scenarios (0..n). not-published today (U19)."
+        },
+        "rehearsals": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "state"
+          ],
+          "properties": {
+            "state": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/absence"
+            }
+          },
+          "$comment": "The rehearsals run of each (0..n), always the rehearsal cohort. not-published today (U19)."
+        }
+      },
+      "examples": [
+        {
+          "scenarios": {
+            "state": "not-published"
+          },
+          "rehearsals": {
+            "state": "not-published"
+          }
+        }
+      ]
+    },
+    "rehearsal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rehearsalId",
+        "state"
+      ],
+      "properties": {
+        "rehearsalId": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/rehearsalId"
+        },
+        "state": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/absence"
+        },
+        "cohort": {
+          "const": "rehearsal"
+        }
+      },
+      "$comment": "One rehearsal. not-published today (U19).",
+      "examples": [
+        {
+          "rehearsalId": "f9c1e7a3-2d5b-4e80-b6c4-a8e3d1f7c529",
+          "state": "not-published"
+        }
+      ]
+    }
+  }
+}

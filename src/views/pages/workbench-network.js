@@ -37,7 +37,7 @@ export default function render(ctx) {
     top: pageTitle('network', ui.side.network),
     body: html`<div class="wb-page">
       <div class="wb-page-head"><div><p class="wb-kicker">${icon('network', 'wb-i-xs')}${c.kicker}</p><h1>${c.title}</h1><p class="wb-lede">${c.lede}</p></div></div>
-      ${networkTabs(d.tabs, canEditViews)}
+      ${networkTabs(d.tabs)}
       <div class="wb-net-hero">
         ${networkGraph({ label: c.graph, core: ui.tag, ok, namespaces, more: (n) => fill(c.more, { count: n }), countLabel: capCount })}
         <div class="wb-net-side">

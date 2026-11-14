@@ -1,0 +1,146 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/operations/health/v1.json",
+  "title": "Incident operations view data: service levels and signals",
+  "description": "The Service levels tab (screens 1, 2, 20: objectives, signals, measures) and one signal (screen 3) (docs/incident-operations-plan.md 6.3, 7.2, SL4, LR2). Moved here from workbench/view v5 networkServiceLevels.",
+  "$comment": "The health track's part of the incident operations' view data (workbench/operations-view and workbench/view v6 reference its definitions), so the track changes its region's data here only. A scaffold at the foundation: every block has its state (workbench/operations-defs absence, 6.4), and content members join as the track builds its screens. New in this build, so it changes freely until it merges (v1). Every word about a service, a record or a state arrives as data (X1); the copy file holds the frame's words.",
+  "$defs": {
+    "serviceLevels": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tab",
+        "services",
+        "objectives",
+        "signals",
+        "measures"
+      ],
+      "properties": {
+        "tab": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/serviceLevelsTab"
+        },
+        "service": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/serviceKey",
+          "$comment": "The one service ?service= names, when the read covers it."
+        },
+        "services": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "state"
+          ],
+          "properties": {
+            "state": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/absence"
+            },
+            "items": {
+              "type": "array",
+              "maxItems": 200,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "service",
+                  "facts"
+                ],
+                "properties": {
+                  "service": {
+                    "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/serviceKey"
+                  },
+                  "facts": {
+                    "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/facts"
+                  }
+                },
+                "$comment": "A service the condition read covers (U20), with whether it is observed and since when (RI5): never drawn healthy for want of an observation."
+              }
+            }
+          },
+          "$comment": "The services the condition read covers (U20). not-published today: no such read is published."
+        },
+        "objectives": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "state"
+          ],
+          "properties": {
+            "state": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/absence"
+            }
+          },
+          "$comment": "Each objective with its counts first (RD10). not-declared today: no evaluation capability is declared (the program's unit 9)."
+        },
+        "signals": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "state"
+          ],
+          "properties": {
+            "state": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/absence"
+            }
+          },
+          "$comment": "The service's signals (screen 2). not-published today (U20)."
+        },
+        "measures": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "state"
+          ],
+          "properties": {
+            "state": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/absence"
+            }
+          },
+          "$comment": "The six measures side by side, from kept evaluations (RI15, screen 20). not-declared today: no evaluation capability is declared."
+        }
+      },
+      "$comment": "The tab's three sections and the services the read covers.",
+      "examples": [
+        {
+          "tab": "objectives",
+          "services": {
+            "state": "not-published"
+          },
+          "objectives": {
+            "state": "not-declared"
+          },
+          "signals": {
+            "state": "not-published"
+          },
+          "measures": {
+            "state": "not-declared"
+          }
+        }
+      ]
+    },
+    "signal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "signalId",
+        "state"
+      ],
+      "properties": {
+        "signalId": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/signalId"
+        },
+        "state": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/absence"
+        },
+        "service": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/serviceKey"
+        }
+      },
+      "$comment": "One signal (screen 3), found in the condition read. not-published today (U20).",
+      "examples": [
+        {
+          "signalId": "2a7d9e51-6c04-4f3b-9d82-b1e5a07c3f16",
+          "state": "not-published"
+        }
+      ]
+    }
+  }
+}

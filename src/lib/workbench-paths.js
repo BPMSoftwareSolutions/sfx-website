@@ -1,7 +1,8 @@
 // @ts-check
 /**
  * The agentic workbench's paths (docs/workbench-plan.md section 5; docs/gcp-integration-plan.md section 6.3;
- * docs/outcome-views-plan.md section 4.7; docs/capability-composer-plan.md 7.2), and
+ * docs/outcome-views-plan.md section 4.7; docs/capability-composer-plan.md 7.2; docs/incident-operations-plan.md 7.2, 7.8),
+ * and
  * the only place they are spelled out: the server routes requests by them, the views link with them and the tests
  * drive the workbench with them. Everything sits under the adminWorkbench endpoint (src/policy/endpoints.json,
  * kept under /admin, plan H11).
@@ -14,6 +15,16 @@ export const CONVERSATION_ID = /^c[0-9a-z]{12}$/;
 export const COMPOSITION_ID = /^m[0-9a-z]{12}$/;
 /** An assembly id as the estate would name one (compose-defs basis.assemblyId); no assembly read is published yet (U30). */
 export const ASSEMBLY_ID = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$/;
+/** An incident's, a signal's or a rehearsal's identity (contracts/workbench/operations-defs.schema.json incidentId, signalId, rehearsalId). */
+export const OPERATIONS_ID = /^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/;
+/** A run id (contracts/workbench/defs.schema.json runId; policy/sfx-api runId). */
+export const RUN_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+/** An incident's sections, in the circuit's order (contracts/workbench/operations-defs.schema.json incidentSection). */
+export const INCIDENT_SECTIONS = Object.freeze(['overview', 'impact', 'response', 'communications', 'recovery', 'learning', 'data']);
+/** The Service levels tab's sections (operations-defs serviceLevelsTab). */
+export const SERVICE_LEVELS_TABS = Object.freeze(['objectives', 'signals', 'measures']);
+/** A run page's tabs (operations-defs runTab). */
+export const RUN_TABS = Object.freeze(['summary', 'turns', 'evidence', 'timing', 'data']);
 /** A project id (contracts/content/workbench-projects.schema.json). */
 export const PROJECT_ID = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
 
@@ -31,6 +42,14 @@ export const PROJECT_ID = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
  *   | {kind: 'network'}
  *   | {kind: 'network-providers'}
  *   | {kind: 'network-service-levels'}
+ *   | {kind: 'network-signal', id: string}
+ *   | {kind: 'network-incidents'}
+ *   | {kind: 'network-incident', id: string}
+ *   | {kind: 'network-incident-state', id: string}
+ *   | {kind: 'network-rehearsals'}
+ *   | {kind: 'network-rehearsal', id: string}
+ *   | {kind: 'network-runs'}
+ *   | {kind: 'network-run', id: string}
  *   | {kind: 'views'}
  *   | {kind: 'view-editor', id: string}
  *   | {kind: 'view-history', id: string, revision?: number}
@@ -65,6 +84,20 @@ export function workbenchPaths(base) {
     network: () => `${base}/network`,
     networkProviders: () => `${base}/network/providers`,
     networkServiceLevels: () => `${base}/network/service-levels`,
+    /** One signal (docs/incident-operations-plan.md 7.2). @param {string} id */
+    networkSignal: (id) => `${base}/network/signals/${id}`,
+    networkIncidents: () => `${base}/network/incidents`,
+    /** An incident's page; ?tab= its section. @param {string} id */
+    networkIncident: (id) => `${base}/network/incidents/${id}`,
+    /** An incident's content-free state answer (workbench/incident-state). @param {string} id */
+    networkIncidentState: (id) => `${base}/network/incidents/${id}/state`,
+    networkRehearsals: () => `${base}/network/rehearsals`,
+    /** @param {string} id */
+    networkRehearsal: (id) => `${base}/network/rehearsals/${id}`,
+    /** The person's own runs (7.8); ?run= inspects one by its id. */
+    networkRuns: () => `${base}/network/runs`,
+    /** One of the person's runs; ?tab= its tab. @param {string} id */
+    networkRun: (id) => `${base}/network/runs/${id}`,
     views: () => `${base}/network/views`,
     /** @param {string} id */
     view: (id) => `${base}/network/views/${encodeURIComponent(id)}`,
@@ -127,6 +160,21 @@ export function workbenchPaths(base) {
       if (parts[0] === 'network' && parts.length === 2) {
         if (parts[1] === 'providers') return { kind: 'network-providers' };
         if (parts[1] === 'service-levels') return { kind: 'network-service-levels' };
+        if (parts[1] === 'incidents') return { kind: 'network-incidents' };
+        if (parts[1] === 'rehearsals') return { kind: 'network-rehearsals' };
+        if (parts[1] === 'runs') return { kind: 'network-runs' };
+        return null;
+      }
+      if (parts[0] === 'network' && (parts.length === 3 || parts.length === 4)) {
+        const [, what, id, rest] = parts;
+        if (what === 'incidents' && OPERATIONS_ID.test(id)) {
+          if (parts.length === 3) return { kind: 'network-incident', id };
+          return rest === 'state' ? { kind: 'network-incident-state', id } : null;
+        }
+        if (parts.length !== 3) return null;
+        if (what === 'signals' && OPERATIONS_ID.test(id)) return { kind: 'network-signal', id };
+        if (what === 'rehearsals' && OPERATIONS_ID.test(id)) return { kind: 'network-rehearsal', id };
+        if (what === 'runs' && RUN_ID.test(id)) return { kind: 'network-run', id };
         return null;
       }
       if (parts[0] === 'c' && CONVERSATION_ID.test(parts[1])) {

@@ -17,8 +17,12 @@ const TONES = {
 export const toneClass = (tone) => Object.hasOwn(TONES, tone ?? '') ? TONES[tone ?? ''] : TONES.neutral;
 
 /** @param {DisplayValue} value */
-export function displayValue({ text, kind, tone, detail }) {
+export function displayValue({ text, kind, tone, detail, references }) {
   switch (kind) {
+    case 'verbatim':
+      return html`<pre class="wb-rn-pre">${text}</pre>`;
+    case 'references':
+      return html`<span class="wb-refs">${(references ?? []).map((/** @type {{kind: string, label: string, value: string}} */ r) => html`<span class="wb-rc wb-ref" data-kind="${r.kind}"><span class="wb-ref-k">${r.label}</span><code>${r.value}</code></span>`)}</span>`;
     case 'code':
       return html`<span class="${cx('wb-out-chip', toneClass(tone))}"${detail ? html` title="${detail}"` : ''}><i aria-hidden="true"></i>${text}</span>`;
     case 'id':

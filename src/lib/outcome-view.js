@@ -2,6 +2,9 @@
 import { resolvePointer } from './projection.js';
 import { isObject, memberPointer, outcomeContract, outcomeFields } from './outcome.js';
 import { CURRENCY_CODE, absentValue, codeValue, formatValue, genericItems, typeName, uncoveredItems } from './outcome-display.js';
+import { resolveTimeline } from './outcome-primitives/timeline.js';
+import { resolveRelations } from './outcome-primitives/relations.js';
+import { resolveComparison } from './outcome-primitives/comparison.js';
 
 /** @typedef {import('./outcome.js').JsonObject} JsonObject */
 /** @typedef {import('./outcome.js').Json} Json */
@@ -22,6 +25,15 @@ import { CURRENCY_CODE, absentValue, codeValue, formatValue, genericItems, typeN
  * maxCalloutChars: number, maxTableRows: number, maxNestedDepth: number, maxViewBytes: number
  * }} Bounds */
 /** @typedef {{bounds: Bounds, views: (contractId: string) => View | undefined, principalId?: string}} Context */
+/**
+ * What a primitive's own resolver (src/lib/outcome-primitives/) is handed by resolveView: the bound array's rows as a
+ * table reads them (each accounted for), one binding read relative to a row, and the bounds.
+ * @typedef {{
+ *   rowsOf: (binding: Record<string, any>) => {rows: {row: any, path: string}[]} | {absence: DisplayValue},
+ *   read: (binding: Record<string, any>, row: any, path: string) => DisplayValue,
+ *   bounds: Bounds,
+ * }} PrimitiveContext
+ */
 /** @typedef {{
  * kind: 'prose', text: string, replyOmitted?: number
  * } | {
@@ -37,7 +49,7 @@ const EXPECTED = {
   decimal: 'a number', percent: 'a number', currency: 'a number', 'date-time': 'a date and time',
   date: 'an ISO date', duration: 'a non-negative duration', bytes: 'a non-negative byte count',
   digest: 'a SHA-256 digest', id: 'an id', principal: 'a principal id', boolean: 'a boolean',
-  'media-type': 'a media type',
+  'media-type': 'a media type', verbatim: 'a value', references: 'a list of evidence references',
 };
 
 /** @param {object} object @param {string} key */
@@ -159,6 +171,8 @@ function resolveView(view, source, context, depth, syntax) {
       value = formatValue(raw, format, binding, { currency, principalId });
       if (!value) return invalidValue();
       if (currencyPointer !== undefined) exact.add(currencyPointer);
+      // A verbatim field or a list of references shows its whole subtree (outcome-defs v2).
+      if (format === 'verbatim' || format === 'references') trees.add(pointer);
     }
     exact.add(pointer);
     return value;
@@ -174,6 +188,28 @@ function resolveView(view, source, context, depth, syntax) {
 
   /** @param {Binding} binding */
   const bind = (binding) => read(binding, source, '');
+  /**
+   * The rows a pointer binding names, as a table reads them: an array of objects, each accounted for.
+   * @param {Record<string, any>} binding
+   * @returns {{rows: {row: any, path: string}[]} | {absence: DisplayValue}}
+   */
+  function rowsOf(binding) {
+    const pointer = binding.pointer;
+    const values = resolvePointer(source, pointer);
+    if (!Array.isArray(values)) return { absence: invalid(/** @type {any} */ (binding), pointer, 'an array of objects', typeName(values)) };
+    const bad = values.findIndex((value) => !isObject(value));
+    if (bad !== -1) return { absence: invalid(/** @type {any} */ (binding), memberPointer(pointer, bad), 'an object', typeName(values[bad])) };
+    exact.add(pointer);
+    return {
+      rows: values.map((row, index) => {
+        const path = memberPointer(pointer, index);
+        exact.add(path);
+        return { row, path };
+      }),
+    };
+  }
+  /** @type {PrimitiveContext} */
+  const primitives = { rowsOf, read: (binding, row, path) => read(/** @type {any} */ (binding), row, path), bounds };
   /** @param {{label: string, value: Binding}[]} items */
   const labeled = (items) => items.map(({ label, value }) => ({ label, value: bind(value) }));
 
@@ -267,6 +303,13 @@ function resolveView(view, source, context, depth, syntax) {
         const outcome = resolveOutcome({ kind: 'outcome', value: nested, contractId, ...data }, context, depth + 1);
         return { ...display, outcome };
       }
+      // The incident operations' three primitives (docs/incident-operations-plan.md 6.8): each its own resolver.
+      case 'timeline':
+        return resolveTimeline(block, display, primitives);
+      case 'relations':
+        return resolveRelations(block, display, primitives);
+      case 'comparison':
+        return resolveComparison(block, display, primitives);
       default: throw new Error('unknown outcome primitive');
     }
   }

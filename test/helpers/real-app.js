@@ -24,6 +24,7 @@ import { renderWorkbenchPublicPages } from './workbench-public.js';
 import { renderWorkbenchViews } from './workbench-views.js';
 import { renderWorkbenchProgramPages } from './workbench-program.js';
 import { renderWorkbenchComposePages } from './workbench-compose.js';
+import { renderWorkbenchOperationsPages } from './workbench-ops.js';
 
 export const PUBLIC_DIR = path.join(ROOT_DIR, 'public');
 export const ADMIN_PASSWORD = 'invariants-admin-pw';
@@ -142,6 +143,8 @@ export async function renderAllPages(t) {
   await renderWorkbenchProgramPages({ t, grab, bootReal });
   // The Capability Composer (docs/capability-composer-plan.md section 10): every page state.
   await renderWorkbenchComposePages({ t, grab, bootReal });
+  // The incident operations (docs/incident-operations-plan.md section 10): every page state.
+  await renderWorkbenchOperationsPages({ t, grab, bootReal });
 
   // 404 and 500 views.
   await grab(app, '404', { path: '/definitely-not-a-page' });

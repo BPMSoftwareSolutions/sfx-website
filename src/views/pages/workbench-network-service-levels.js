@@ -1,24 +1,14 @@
 // @ts-check
 /**
- * The OV3 network's Service levels tab (/admin/workbench/network/service-levels; docs/gcp-integration-plan.md M2,
- * screen 15), for a viewer holding the operations role: no evaluation capability is declared yet, so it says so
- * (8.7, X8).
- * ctx.data: contracts/workbench/view.schema.json#/$defs/networkServiceLevels.
+ * The OV3 network's incident operations page workbench-network-service-levels (docs/incident-operations-plan.md 7.2, 7.8):
+ * the Service levels tab: objectives, signals, measures (screens 1, 2, 20). The frame is the foundation's (../workbench/operations-frame.js); the body is the health track's
+ * (../workbench/service-levels.js serviceLevelsBody).
+ * ctx.data: contracts/workbench/operations-view.schema.json#/$defs/serviceLevels.
  */
-import { html } from '../../lib/html.js';
-import { workbenchPage, pageTitle } from '../workbench/shell.js';
-import { networkHead } from '../workbench/network-tabs.js';
+import { operationsPage } from '../workbench/operations-frame.js';
 import { serviceLevelsBody } from '../workbench/service-levels.js';
-import { pageCopy, ui } from '../workbench/copy.js';
 
 /** @param {import('../layout.js').PageContext} ctx */
 export default function render(ctx) {
-  const d = /** @type {any} */ (ctx.data);
-  return workbenchPage(ctx, {
-    title: `${pageCopy['network-service-levels'].title} · ${ui.side.network} · ${ui.brand}`,
-    where: { kind: 'network' },
-    styles: ['/css/workbench-machinery.css'],
-    top: pageTitle('network', ui.side.network),
-    body: html`<div class="wb-page">${networkHead(d, ctx.viewer?.roles.includes('views'))}${serviceLevelsBody()}</div>`,
-  });
+  return operationsPage(ctx, { page: 'network-service-levels', body: serviceLevelsBody(/** @type {any} */ (ctx.data)) });
 }

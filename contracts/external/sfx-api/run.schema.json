@@ -5,39 +5,98 @@
   "description": "The answer to GET /sfx/v1/runs/{runId} (operation readRun): the run store's view of one run (sfx-platform clients/api/run-response.mjs). `run` is null while the run is registered but its document isn't written yet. The service checks that both run ids are the one it asked for. Strict on what the workbench shows (state, times, exit code, whether output is available, the failure); tolerant of the rest.",
   "type": "object",
   "additionalProperties": true,
-  "required": ["status", "runId", "run"],
+  "required": [
+    "status",
+    "runId",
+    "run"
+  ],
   "properties": {
-    "status": { "const": "READ" },
-    "runId": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/runId" },
-    "run": { "anyOf": [{ "type": "null" }, { "$ref": "#/$defs/run" }] }
+    "status": {
+      "const": "READ"
+    },
+    "runId": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/runId"
+    },
+    "run": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "#/$defs/run"
+        }
+      ]
+    }
   },
   "$defs": {
     "instant": {
-      "anyOf": [{ "type": "null" }, { "type": "string", "maxLength": 40, "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{1,9})?Z$" }],
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "string",
+          "maxLength": 40,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{1,9})?Z$"
+        }
+      ],
       "$comment": "UTC with up to nine fractional digits (the API writes three or seven); normalized before it is stored."
     },
     "run": {
       "type": "object",
       "additionalProperties": true,
-      "required": ["runId"],
+      "required": [
+        "runId"
+      ],
       "properties": {
-        "runId": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/runId" },
-        "state": { "type": "string", "pattern": "^[a-z][a-z_-]{0,30}$", "$comment": "completed and failed end a run; any other state is still running." },
-        "exitCode": { "anyOf": [{ "type": "null" }, { "type": "integer" }] },
-        "startedAt": { "$ref": "#/$defs/instant" },
-        "endedAt": { "$ref": "#/$defs/instant" },
-        "partial": { "type": "boolean" },
+        "runId": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/runId"
+        },
+        "state": {
+          "type": "string",
+          "pattern": "^[a-z][a-z_-]{0,30}$",
+          "$comment": "completed and failed end a run; any other state is still running."
+        },
+        "exitCode": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "integer"
+            }
+          ]
+        },
+        "startedAt": {
+          "$ref": "#/$defs/instant"
+        },
+        "endedAt": {
+          "$ref": "#/$defs/instant"
+        },
+        "partial": {
+          "type": "boolean"
+        },
         "output": {
           "type": "object",
           "additionalProperties": true,
-          "properties": { "available": { "type": "boolean" } }
+          "properties": {
+            "available": {
+              "type": "boolean"
+            }
+          }
         },
         "failure": {
           "type": "object",
           "additionalProperties": true,
           "properties": {
-            "code": { "type": "string", "maxLength": 100 },
-            "message": { "type": "string", "maxLength": 4000 }
+            "code": {
+              "type": "string",
+              "maxLength": 100
+            },
+            "message": {
+              "type": "string",
+              "maxLength": 4000
+            }
           }
         }
       }
@@ -50,13 +109,64 @@
       "run": {
         "runId": "6f891600-ebec-8848-b8b9-22a780323cce",
         "state": "completed",
-        "capability": { "object": "capability", "operation": "observe", "subject": "request-capability-from-objective-v3", "namespace": "sidefx:capabilities", "probeInput": null },
+        "capability": {
+          "object": "capability",
+          "operation": "observe",
+          "subject": "request-capability-from-objective-v3",
+          "namespace": "sidefx:capabilities",
+          "probeInput": null
+        },
         "exitCode": 0,
         "startedAt": "2026-11-08T18:08:47.848Z",
         "endedAt": "2026-11-08T18:10:23.965Z",
         "partial": false,
-        "output": { "available": true }
+        "output": {
+          "available": true
+        }
+      }
+    },
+    {
+      "status": "READ",
+      "runId": "82edb03d-1f36-41c2-aa2b-80e132a90051",
+      "run": {
+        "runId": "82edb03d-1f36-41c2-aa2b-80e132a90051",
+        "state": "completed",
+        "capability": {
+          "object": "capability",
+          "operation": "observe",
+          "subject": "request-capability-from-objective-v3",
+          "namespace": "sidefx:capabilities"
+        },
+        "exitCode": 0,
+        "startedAt": "2026-11-12T20:10:10.293Z",
+        "endedAt": "2026-11-12T20:11:28.342Z",
+        "partial": false,
+        "output": {
+          "available": true
+        }
+      }
+    },
+    {
+      "status": "READ",
+      "runId": "5f9df689-cb27-3654-1e40-336d7ea741c1",
+      "run": {
+        "runId": "5f9df689-cb27-3654-1e40-336d7ea741c1",
+        "state": "completed",
+        "capability": {
+          "object": "capability",
+          "operation": "observe",
+          "subject": "plan-gcp-infrastructure",
+          "namespace": "sidefx:capabilities"
+        },
+        "exitCode": 0,
+        "startedAt": "2026-11-12T17:42:07.444Z",
+        "endedAt": "2026-11-12T17:42:13.260Z",
+        "partial": false,
+        "output": {
+          "available": true
+        }
       }
     }
-  ]
+  ],
+  "$comment": "Examples 2 and 3: The owner's retained runs 82edb03d (OV3, Demonstration 1 unit 3: completed, objective not fulfilled, a continuation kept) and 5f9df689 (plan-gcp-infrastructure: completed, PLAN_FAILED), read on 2026-11-12 with the owner's CLI session (nothing admitted) and reduced to counts, times, codes and digests in designs/incident-operations/js/records.js (REAL); the fake API serves them as runs the API holds for a principal (docs/incident-operations-plan.md 7.8)."
 }

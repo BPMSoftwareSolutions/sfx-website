@@ -1,0 +1,224 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/primitives/relations/v1.json",
+  "title": "Relations outcome primitive",
+  "$comment": "The affected capabilities, from the service down to the workload: nodes with a label and a state, and edges, with a list form for phones (6.8). A scaffold at the incident operations' foundation (docs/incident-operations-plan.md 6.8, V3: a new primitive is code, a contract and a review): registered in the generated primitive enum and dispatches, with a working resolver (src/lib/outcome-primitives/) and renderer (src/views/workbench/outcome/), which the views track completes (IN3). New in this build, so it changes freely until it merges (v1).",
+  "$ref": "#/$defs/declaration",
+  "examples": [
+    {
+      "primitive": "relations",
+      "label": "Affected",
+      "nodes": {
+        "pointer": "/graph/nodes"
+      },
+      "id": {
+        "pointer": "/id",
+        "as": "id"
+      },
+      "name": {
+        "pointer": "/name",
+        "as": "text"
+      },
+      "state": {
+        "pointer": "/state",
+        "as": "code",
+        "map": "states"
+      },
+      "edges": {
+        "pointer": "/graph/edges"
+      },
+      "from": {
+        "pointer": "/from",
+        "as": "id"
+      },
+      "to": {
+        "pointer": "/to",
+        "as": "id"
+      }
+    }
+  ],
+  "$defs": {
+    "declaration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "primitive",
+        "nodes",
+        "id",
+        "name",
+        "edges",
+        "from",
+        "to"
+      ],
+      "properties": {
+        "primitive": {
+          "const": "relations"
+        },
+        "label": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"
+        },
+        "nodes": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointerBinding"
+        },
+        "id": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/binding",
+          "$comment": "Relative to a node: its identity, which edges name."
+        },
+        "name": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/binding"
+        },
+        "state": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/binding"
+        },
+        "edges": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointerBinding"
+        },
+        "from": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/binding",
+          "$comment": "Relative to an edge: a node's identity."
+        },
+        "to": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/binding"
+        }
+      },
+      "examples": [
+        {
+          "primitive": "relations",
+          "label": "Affected",
+          "nodes": {
+            "pointer": "/graph/nodes"
+          },
+          "id": {
+            "pointer": "/id",
+            "as": "id"
+          },
+          "name": {
+            "pointer": "/name",
+            "as": "text"
+          },
+          "state": {
+            "pointer": "/state",
+            "as": "code",
+            "map": "states"
+          },
+          "edges": {
+            "pointer": "/graph/edges"
+          },
+          "from": {
+            "pointer": "/from",
+            "as": "id"
+          },
+          "to": {
+            "pointer": "/to",
+            "as": "id"
+          }
+        }
+      ]
+    },
+    "model": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "primitive",
+        "nodes",
+        "edges"
+      ],
+      "properties": {
+        "primitive": {
+          "const": "relations"
+        },
+        "label": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"
+        },
+        "nodes": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "name"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "name": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/displayValue"
+              },
+              "state": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/displayValue"
+              }
+            }
+          }
+        },
+        "edges": {
+          "type": "array",
+          "maxItems": 200,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "from",
+              "to"
+            ],
+            "properties": {
+              "from": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "to": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              }
+            }
+          }
+        },
+        "absence": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/displayValue"
+        }
+      },
+      "examples": [
+        {
+          "primitive": "relations",
+          "label": "Affected",
+          "nodes": [
+            {
+              "id": "executive-financial-review",
+              "name": {
+                "text": "Executive financial review"
+              },
+              "state": {
+                "text": "Threatened",
+                "kind": "code",
+                "tone": "caution"
+              }
+            },
+            {
+              "id": "sfx-renderer",
+              "name": {
+                "text": "The page renderer"
+              },
+              "state": {
+                "text": "Unavailable",
+                "kind": "code",
+                "tone": "negative"
+              }
+            }
+          ],
+          "edges": [
+            {
+              "from": "executive-financial-review",
+              "to": "sfx-renderer"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
