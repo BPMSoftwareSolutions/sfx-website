@@ -142,6 +142,22 @@ export async function qualify({ client, token, principalId, policy = workbenchPo
     result.run = state === 'running' && !read ? 'unread' : state;
     if (state === 'completed' || state === 'failed') {
       const out = await runs.readOutput({ runId: admission.runId, token });
+      // Why a readback fails is part of the evidence: the read's answer, the calls, and what the final one carried.
+      result.outputRead = out.kind;
+      if (out.kind === 'output') {
+        const turns = Array.isArray(/** @type {any} */ (out.output)?.turns) ? /** @type {any} */ (out.output).turns : [];
+        const calls = turns.filter((/** @type {any} */ t) => t?.action === 'CALL');
+        result.callCount = calls.length;
+        const last = calls.at(-1);
+        if (last && typeof last.capability === 'string') {
+          const input = last.input && typeof last.input === 'object' ? (last.input.input !== undefined ? last.input.input : last.input.payload?.input) : undefined;
+          result.finalCall = { capability: last.capability.slice(0, 200), input: typeof input === 'string' ? 'text' : input !== undefined && input !== null ? 'structured' : 'absent' };
+        }
+        const code = [/** @type {any} */ (out.output)?.objectiveFulfillment, /** @type {any} */ (out.output)?.disposition].find((c) => typeof c === 'string' && /^[A-Za-z][A-Za-z0-9_.-]{0,79}$/.test(c));
+        if (code) result.outcome = code;
+      }
+      // The run id goes to the console only (never the record), so the run can be read again by its owner.
+      log(`${kind}: run ${admission.runId} ended ${state}; output read: ${out.kind}.`);
       const forwarded = out.kind === 'output' ? finalCallInput(out.output) : undefined;
       if (forwarded !== undefined) {
         result.readBack = true;

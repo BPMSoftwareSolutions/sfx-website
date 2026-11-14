@@ -4,7 +4,7 @@
 "use strict";
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
 export const validate_authoring_transport = validate1447;
-const schema2363 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/records/authoring-transport/v1.json","title":"Authoring transport release qualification record","description":"docs/records/authoring-transport-<date>[-n].json, written by scripts/records/authoring-transport.mjs (docs/authoring-conformance-plan.md 6.6, release qualification) from an authorized execution through the installed SideFX CLI's session: the consumer's own admission code (src/lib/admission-body.js, src/sfx-api/runs.js) admits one large and one expanding request to OV3 on the established path, each carried as the payload of objective-pursuit-request.v1, then reads each run's output back and compares the final CALL's input with the request admitted. Forwarding is proven only by that readback: a fake cannot establish it, and a budget the consumer chose is not a Host cap. The record keeps byte counts, digests, dispositions and verdicts; never a token, a principal, a run id, an objective or any of the request's or the output's content.","type":"object","additionalProperties":false,"required":["record","format","recordedAt","api","website","signIn","budget","cases","qualified","seconds"],"properties":{"record":{"const":"authoring-transport"},"format":{"const":1},"recordedAt":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/scriptInstant","$comment":"When the run started, UTC."},"api":{"type":"string","maxLength":253,"pattern":"^[a-z0-9.-]+(?::[0-9]{1,5})?$","$comment":"The API's host (the CLI session's endpoint)."},"website":{"anyOf":[{"type":"string","pattern":"^[0-9a-f]{4,40}$"},{"type":"null"}],"$comment":"The website's commit the script ran from."},"signIn":{"const":"cli-session"},"budget":{"type":"object","additionalProperties":false,"required":["admissionMaxBytes","attachmentMaxBytes"],"properties":{"admissionMaxBytes":{"type":"integer","minimum":4096,"maximum":2228224,"$comment":"policy/workbench authoring.delivery.admissionMaxBytes as the run applied it."},"attachmentMaxBytes":{"type":"integer","minimum":1024,"maximum":1048576,"$comment":"policy/workbench authoring.delivery.attachmentMaxBytes as the run applied it."}}},"cases":{"type":"array","minItems":2,"maxItems":2,"uniqueItems":true,"prefixItems":[{"properties":{"kind":{"const":"large"}},"allOf":[{"$ref":"#/$defs/case"}],"type":"object"},{"properties":{"kind":{"const":"expanding"}},"allOf":[{"$ref":"#/$defs/case"}],"type":"object"}],"items":false,"$comment":"One large request near the attachment bound, then one whose serialization expands (quotes and backslashes, each doubled by the admission's string embedding)."},"qualified":{"type":"boolean","$comment":"True only when every case was offered within the budget, admitted, read back and its final CALL's input was the exact request. False leaves transport qualification open (plan 6.6): it is never a limitation to accept."},"seconds":{"type":"number","minimum":0}},"allOf":[{"if":{"properties":{"qualified":{"const":true}},"required":["qualified"]},"then":{"properties":{"cases":{"type":"array","items":{"type":"object","properties":{"offered":{"const":true},"admitted":{"const":true},"readBack":{"const":true},"forwardedExact":{"const":true}}}}}}}],"$defs":{"digest":{"type":"string","pattern":"^sha256:[0-9a-f]{64}$"},"case":{"type":"object","additionalProperties":false,"required":["kind","requestBytes","requestDigest","objectiveChars","admissionBytes","offered","admitted","readBack","forwardedExact"],"properties":{"kind":{"enum":["large","expanding"]},"requestBytes":{"type":"integer","minimum":1,"maximum":1048576,"$comment":"The exact request's UTF-8 length."},"requestDigest":{"$ref":"#/$defs/digest","$comment":"utf8-text.v1 over the exact request."},"objectiveChars":{"type":"integer","minimum":1,"maximum":4000,"$comment":"The objective carried beside it: never the request."},"admissionBytes":{"type":"integer","minimum":1,"maximum":2228224,"$comment":"The complete serialized admission, UTF-8, escaping and envelope included."},"expansion":{"type":"number","minimum":0,"$comment":"admissionBytes over requestBytes."},"offered":{"type":"boolean","$comment":"The consumer's own delivery (requests.admissionFor) fits both budgets: otherwise nothing is sent."},"admitted":{"type":"boolean","$comment":"The Host answered a run id for the admission."},"admission":{"enum":["admitted","refused","ended","uncertain","invalid-request","not-sent"],"$comment":"The consumer's own admission disposition (src/sfx-api/runs.js)."},"refusalStatus":{"type":"integer","minimum":400,"maximum":599},"refusalCode":{"type":"string","pattern":"^[A-Z][A-Z0-9_]{0,79}$"},"run":{"enum":["completed","failed","running","unread"],"$comment":"The run's state when the readback ended; running: the bounded wait ran out."},"readBack":{"type":"boolean","$comment":"The run's output was read and held a final CALL."},"finalCallInputBytes":{"type":"integer","minimum":0},"finalCallInputDigest":{"$ref":"#/$defs/digest","$comment":"utf8-text.v1 over the text the final CALL received as its input."},"forwardedExact":{"type":"boolean","$comment":"The final CALL's input is exactly the request admitted (digests equal)."}},"allOf":[{"if":{"properties":{"offered":{"const":false}},"required":["offered"]},"then":{"properties":{"admitted":{"const":false},"admission":{"const":"not-sent"}}}},{"if":{"properties":{"forwardedExact":{"const":true}},"required":["forwardedExact"]},"then":{"required":["finalCallInputDigest","finalCallInputBytes","expansion"],"properties":{"readBack":{"const":true},"admitted":{"const":true}}}}]}},"examples":[{"record":"authoring-transport","format":1,"recordedAt":"2026-11-14T12:00:00.000Z","api":"api.example.test","website":"0b12a48","signIn":"cli-session","budget":{"admissionMaxBytes":589824,"attachmentMaxBytes":262144},"cases":[{"kind":"large","requestBytes":260000,"requestDigest":"sha256:0000000000000000000000000000000000000000000000000000000000000000","objectiveChars":330,"admissionBytes":260700,"expansion":1.0027,"offered":true,"admission":"admitted","admitted":true,"run":"completed","readBack":true,"finalCallInputBytes":260000,"finalCallInputDigest":"sha256:0000000000000000000000000000000000000000000000000000000000000000","forwardedExact":true},{"kind":"expanding","requestBytes":262000,"requestDigest":"sha256:1111111111111111111111111111111111111111111111111111111111111111","objectiveChars":330,"admissionBytes":524900,"expansion":2.0034,"offered":true,"admission":"admitted","admitted":true,"run":"completed","readBack":true,"finalCallInputBytes":262000,"finalCallInputDigest":"sha256:1111111111111111111111111111111111111111111111111111111111111111","forwardedExact":true}],"qualified":true,"seconds":90.5}]};
+const schema2363 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/records/authoring-transport/v1.json","title":"Authoring transport release qualification record","description":"docs/records/authoring-transport-<date>[-n].json, written by scripts/records/authoring-transport.mjs (docs/authoring-conformance-plan.md 6.6, release qualification) from an authorized execution through the installed SideFX CLI's session: the consumer's own admission code (src/lib/admission-body.js, src/sfx-api/runs.js) admits one large and one expanding request to OV3 on the established path, each carried as the payload of objective-pursuit-request.v1, then reads each run's output back and compares the final CALL's input with the request admitted. Forwarding is proven only by that readback: a fake cannot establish it, and a budget the consumer chose is not a Host cap. The record keeps byte counts, digests, dispositions and verdicts; never a token, a principal, a run id, an objective or any of the request's or the output's content.","type":"object","additionalProperties":false,"required":["record","format","recordedAt","api","website","signIn","budget","cases","qualified","seconds"],"properties":{"record":{"const":"authoring-transport"},"format":{"const":1},"recordedAt":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/scriptInstant","$comment":"When the run started, UTC."},"api":{"type":"string","maxLength":253,"pattern":"^[a-z0-9.-]+(?::[0-9]{1,5})?$","$comment":"The API's host (the CLI session's endpoint)."},"website":{"anyOf":[{"type":"string","pattern":"^[0-9a-f]{4,40}$"},{"type":"null"}],"$comment":"The website's commit the script ran from."},"signIn":{"const":"cli-session"},"budget":{"type":"object","additionalProperties":false,"required":["admissionMaxBytes","attachmentMaxBytes"],"properties":{"admissionMaxBytes":{"type":"integer","minimum":4096,"maximum":2228224,"$comment":"policy/workbench authoring.delivery.admissionMaxBytes as the run applied it."},"attachmentMaxBytes":{"type":"integer","minimum":1024,"maximum":1048576,"$comment":"policy/workbench authoring.delivery.attachmentMaxBytes as the run applied it."}}},"cases":{"type":"array","minItems":2,"maxItems":2,"uniqueItems":true,"prefixItems":[{"properties":{"kind":{"const":"large"}},"allOf":[{"$ref":"#/$defs/case"}],"type":"object"},{"properties":{"kind":{"const":"expanding"}},"allOf":[{"$ref":"#/$defs/case"}],"type":"object"}],"items":false,"$comment":"One large request near the attachment bound, then one whose serialization expands (quotes and backslashes, each doubled by the admission's string embedding)."},"qualified":{"type":"boolean","$comment":"True only when every case was offered within the budget, admitted, read back and its final CALL's input was the exact request. False leaves transport qualification open (plan 6.6): it is never a limitation to accept."},"seconds":{"type":"number","minimum":0}},"allOf":[{"if":{"properties":{"qualified":{"const":true}},"required":["qualified"]},"then":{"properties":{"cases":{"type":"array","items":{"type":"object","properties":{"offered":{"const":true},"admitted":{"const":true},"readBack":{"const":true},"forwardedExact":{"const":true}}}}}}}],"$defs":{"digest":{"type":"string","pattern":"^sha256:[0-9a-f]{64}$"},"case":{"type":"object","additionalProperties":false,"required":["kind","requestBytes","requestDigest","objectiveChars","admissionBytes","offered","admitted","readBack","forwardedExact"],"properties":{"kind":{"enum":["large","expanding"]},"requestBytes":{"type":"integer","minimum":1,"maximum":1048576,"$comment":"The exact request's UTF-8 length."},"requestDigest":{"$ref":"#/$defs/digest","$comment":"utf8-text.v1 over the exact request."},"objectiveChars":{"type":"integer","minimum":1,"maximum":4000,"$comment":"The objective carried beside it: never the request."},"admissionBytes":{"type":"integer","minimum":1,"maximum":2228224,"$comment":"The complete serialized admission, UTF-8, escaping and envelope included."},"expansion":{"type":"number","minimum":0,"$comment":"admissionBytes over requestBytes."},"offered":{"type":"boolean","$comment":"The consumer's own delivery (requests.admissionFor) fits both budgets: otherwise nothing is sent."},"admitted":{"type":"boolean","$comment":"The Host answered a run id for the admission."},"admission":{"enum":["admitted","refused","ended","uncertain","invalid-request","not-sent"],"$comment":"The consumer's own admission disposition (src/sfx-api/runs.js)."},"refusalStatus":{"type":"integer","minimum":400,"maximum":599},"refusalCode":{"type":"string","pattern":"^[A-Z][A-Z0-9_]{0,79}$"},"run":{"enum":["completed","failed","running","unread"],"$comment":"The run's state when the readback ended; running: the bounded wait ran out."},"readBack":{"type":"boolean","$comment":"The run's output was read and held a final CALL."},"outputRead":{"type":"string","pattern":"^[a-z][a-z-]{0,39}$","$comment":"What the established output read answered, as the consumer's client names it (output, not-found, unavailable, contract, ...): why a readback failed, never folded into readBack."},"callCount":{"type":"integer","minimum":0,"$comment":"How many CALL turns the read output holds."},"finalCall":{"type":"object","additionalProperties":false,"required":["capability","input"],"properties":{"capability":{"type":"string","maxLength":200,"$comment":"The estate capability the final CALL invoked (an estate identity, not personal data)."},"input":{"enum":["text","structured","absent"],"$comment":"What the final CALL carried as its input member: a text, a structured value, or nothing readable."}}},"outcome":{"type":"string","pattern":"^[A-Za-z][A-Za-z0-9_.-]{0,79}$","$comment":"The objective-level code the output names (objectiveFulfillment or disposition), when it names one: a code, never prose."},"finalCallInputBytes":{"type":"integer","minimum":0},"finalCallInputDigest":{"$ref":"#/$defs/digest","$comment":"utf8-text.v1 over the text the final CALL received as its input."},"forwardedExact":{"type":"boolean","$comment":"The final CALL's input is exactly the request admitted (digests equal)."}},"allOf":[{"if":{"properties":{"offered":{"const":false}},"required":["offered"]},"then":{"properties":{"admitted":{"const":false},"admission":{"const":"not-sent"}}}},{"if":{"properties":{"forwardedExact":{"const":true}},"required":["forwardedExact"]},"then":{"required":["finalCallInputDigest","finalCallInputBytes","expansion"],"properties":{"readBack":{"const":true},"admitted":{"const":true}}}}]}},"examples":[{"record":"authoring-transport","format":1,"recordedAt":"2026-11-14T12:00:00.000Z","api":"api.example.test","website":"0b12a48","signIn":"cli-session","budget":{"admissionMaxBytes":589824,"attachmentMaxBytes":262144},"cases":[{"kind":"large","requestBytes":260000,"requestDigest":"sha256:0000000000000000000000000000000000000000000000000000000000000000","objectiveChars":330,"admissionBytes":260700,"expansion":1.0027,"offered":true,"admission":"admitted","admitted":true,"run":"completed","readBack":true,"finalCallInputBytes":260000,"finalCallInputDigest":"sha256:0000000000000000000000000000000000000000000000000000000000000000","forwardedExact":true},{"kind":"expanding","requestBytes":262000,"requestDigest":"sha256:1111111111111111111111111111111111111111111111111111111111111111","objectiveChars":330,"admissionBytes":524900,"expansion":2.0034,"offered":true,"admission":"admitted","admitted":true,"run":"completed","readBack":true,"finalCallInputBytes":262000,"finalCallInputDigest":"sha256:1111111111111111111111111111111111111111111111111111111111111111","forwardedExact":true}],"qualified":true,"seconds":90.5}]};
 const schema1377 = {"type":"string","pattern":"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$","$comment":"An instant the tooling itself takes (Date.prototype.toISOString: UTC, milliseconds).","examples":["2026-11-12T14:28:08.982Z"]};
 const func52 = Object.prototype.hasOwnProperty;
 const func1 = (function(str){let length=0;let pos=0;const len=str.length;let value;while(pos<len){length++;value=str.charCodeAt(pos++);if(value>=0xd800&&value<=0xdbff&&pos<len){value=str.charCodeAt(pos);if((value&0xfc00)===0xdc00)pos++;}}return length;});
@@ -12,10 +12,12 @@ const func0 = (function equal(a,b){if(a===b)return true;if(a&&b&&typeof a=="obje
 const pattern99 = new RegExp("^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$", "u");
 const pattern1592 = new RegExp("^[a-z0-9.-]+(?::[0-9]{1,5})?$", "u");
 const pattern1593 = new RegExp("^[0-9a-f]{4,40}$", "u");
-const schema2365 = {"type":"object","additionalProperties":false,"required":["kind","requestBytes","requestDigest","objectiveChars","admissionBytes","offered","admitted","readBack","forwardedExact"],"properties":{"kind":{"enum":["large","expanding"]},"requestBytes":{"type":"integer","minimum":1,"maximum":1048576,"$comment":"The exact request's UTF-8 length."},"requestDigest":{"$ref":"#/$defs/digest","$comment":"utf8-text.v1 over the exact request."},"objectiveChars":{"type":"integer","minimum":1,"maximum":4000,"$comment":"The objective carried beside it: never the request."},"admissionBytes":{"type":"integer","minimum":1,"maximum":2228224,"$comment":"The complete serialized admission, UTF-8, escaping and envelope included."},"expansion":{"type":"number","minimum":0,"$comment":"admissionBytes over requestBytes."},"offered":{"type":"boolean","$comment":"The consumer's own delivery (requests.admissionFor) fits both budgets: otherwise nothing is sent."},"admitted":{"type":"boolean","$comment":"The Host answered a run id for the admission."},"admission":{"enum":["admitted","refused","ended","uncertain","invalid-request","not-sent"],"$comment":"The consumer's own admission disposition (src/sfx-api/runs.js)."},"refusalStatus":{"type":"integer","minimum":400,"maximum":599},"refusalCode":{"type":"string","pattern":"^[A-Z][A-Z0-9_]{0,79}$"},"run":{"enum":["completed","failed","running","unread"],"$comment":"The run's state when the readback ended; running: the bounded wait ran out."},"readBack":{"type":"boolean","$comment":"The run's output was read and held a final CALL."},"finalCallInputBytes":{"type":"integer","minimum":0},"finalCallInputDigest":{"$ref":"#/$defs/digest","$comment":"utf8-text.v1 over the text the final CALL received as its input."},"forwardedExact":{"type":"boolean","$comment":"The final CALL's input is exactly the request admitted (digests equal)."}},"allOf":[{"if":{"properties":{"offered":{"const":false}},"required":["offered"]},"then":{"properties":{"admitted":{"const":false},"admission":{"const":"not-sent"}}}},{"if":{"properties":{"forwardedExact":{"const":true}},"required":["forwardedExact"]},"then":{"required":["finalCallInputDigest","finalCallInputBytes","expansion"],"properties":{"readBack":{"const":true},"admitted":{"const":true}}}}]};
+const schema2365 = {"type":"object","additionalProperties":false,"required":["kind","requestBytes","requestDigest","objectiveChars","admissionBytes","offered","admitted","readBack","forwardedExact"],"properties":{"kind":{"enum":["large","expanding"]},"requestBytes":{"type":"integer","minimum":1,"maximum":1048576,"$comment":"The exact request's UTF-8 length."},"requestDigest":{"$ref":"#/$defs/digest","$comment":"utf8-text.v1 over the exact request."},"objectiveChars":{"type":"integer","minimum":1,"maximum":4000,"$comment":"The objective carried beside it: never the request."},"admissionBytes":{"type":"integer","minimum":1,"maximum":2228224,"$comment":"The complete serialized admission, UTF-8, escaping and envelope included."},"expansion":{"type":"number","minimum":0,"$comment":"admissionBytes over requestBytes."},"offered":{"type":"boolean","$comment":"The consumer's own delivery (requests.admissionFor) fits both budgets: otherwise nothing is sent."},"admitted":{"type":"boolean","$comment":"The Host answered a run id for the admission."},"admission":{"enum":["admitted","refused","ended","uncertain","invalid-request","not-sent"],"$comment":"The consumer's own admission disposition (src/sfx-api/runs.js)."},"refusalStatus":{"type":"integer","minimum":400,"maximum":599},"refusalCode":{"type":"string","pattern":"^[A-Z][A-Z0-9_]{0,79}$"},"run":{"enum":["completed","failed","running","unread"],"$comment":"The run's state when the readback ended; running: the bounded wait ran out."},"readBack":{"type":"boolean","$comment":"The run's output was read and held a final CALL."},"outputRead":{"type":"string","pattern":"^[a-z][a-z-]{0,39}$","$comment":"What the established output read answered, as the consumer's client names it (output, not-found, unavailable, contract, ...): why a readback failed, never folded into readBack."},"callCount":{"type":"integer","minimum":0,"$comment":"How many CALL turns the read output holds."},"finalCall":{"type":"object","additionalProperties":false,"required":["capability","input"],"properties":{"capability":{"type":"string","maxLength":200,"$comment":"The estate capability the final CALL invoked (an estate identity, not personal data)."},"input":{"enum":["text","structured","absent"],"$comment":"What the final CALL carried as its input member: a text, a structured value, or nothing readable."}}},"outcome":{"type":"string","pattern":"^[A-Za-z][A-Za-z0-9_.-]{0,79}$","$comment":"The objective-level code the output names (objectiveFulfillment or disposition), when it names one: a code, never prose."},"finalCallInputBytes":{"type":"integer","minimum":0},"finalCallInputDigest":{"$ref":"#/$defs/digest","$comment":"utf8-text.v1 over the text the final CALL received as its input."},"forwardedExact":{"type":"boolean","$comment":"The final CALL's input is exactly the request admitted (digests equal)."}},"allOf":[{"if":{"properties":{"offered":{"const":false}},"required":["offered"]},"then":{"properties":{"admitted":{"const":false},"admission":{"const":"not-sent"}}}},{"if":{"properties":{"forwardedExact":{"const":true}},"required":["forwardedExact"]},"then":{"required":["finalCallInputDigest","finalCallInputBytes","expansion"],"properties":{"readBack":{"const":true},"admitted":{"const":true}}}}]};
 const schema2366 = {"type":"string","pattern":"^sha256:[0-9a-f]{64}$"};
 const pattern112 = new RegExp("^sha256:[0-9a-f]{64}$", "u");
 const pattern665 = new RegExp("^[A-Z][A-Z0-9_]{0,79}$", "u");
+const pattern287 = new RegExp("^[a-z][a-z-]{0,39}$", "u");
+const pattern1597 = new RegExp("^[A-Za-z][A-Za-z0-9_.-]{0,79}$", "u");
 
 function validate1448(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -633,10 +635,11 @@ vErrors.push(err46);
 errors++;
 }
 }
-if(data.finalCallInputBytes !== undefined){
-let data19 = data.finalCallInputBytes;
-if(!(((typeof data19 == "number") && (!(data19 % 1) && !isNaN(data19))) && (isFinite(data19)))){
-const err47 = {instancePath:instancePath+"/finalCallInputBytes",schemaPath:"#/properties/finalCallInputBytes/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
+if(data.outputRead !== undefined){
+let data19 = data.outputRead;
+if(typeof data19 === "string"){
+if(!pattern287.test(data19)){
+const err47 = {instancePath:instancePath+"/outputRead",schemaPath:"#/properties/outputRead/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z-]{0,39}$"},message:"must match pattern \""+"^[a-z][a-z-]{0,39}$"+"\""};
 if(vErrors === null){
 vErrors = [err47];
 }
@@ -645,9 +648,9 @@ vErrors.push(err47);
 }
 errors++;
 }
-if((typeof data19 == "number") && (isFinite(data19))){
-if(data19 < 0 || isNaN(data19)){
-const err48 = {instancePath:instancePath+"/finalCallInputBytes",schemaPath:"#/properties/finalCallInputBytes/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
+}
+else {
+const err48 = {instancePath:instancePath+"/outputRead",schemaPath:"#/properties/outputRead/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err48];
 }
@@ -657,12 +660,10 @@ vErrors.push(err48);
 errors++;
 }
 }
-}
-if(data.finalCallInputDigest !== undefined){
-let data20 = data.finalCallInputDigest;
-if(typeof data20 === "string"){
-if(!pattern112.test(data20)){
-const err49 = {instancePath:instancePath+"/finalCallInputDigest",schemaPath:"#/$defs/digest/pattern",keyword:"pattern",params:{pattern: "^sha256:[0-9a-f]{64}$"},message:"must match pattern \""+"^sha256:[0-9a-f]{64}$"+"\""};
+if(data.callCount !== undefined){
+let data20 = data.callCount;
+if(!(((typeof data20 == "number") && (!(data20 % 1) && !isNaN(data20))) && (isFinite(data20)))){
+const err49 = {instancePath:instancePath+"/callCount",schemaPath:"#/properties/callCount/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
 if(vErrors === null){
 vErrors = [err49];
 }
@@ -671,9 +672,9 @@ vErrors.push(err49);
 }
 errors++;
 }
-}
-else {
-const err50 = {instancePath:instancePath+"/finalCallInputDigest",schemaPath:"#/$defs/digest/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if((typeof data20 == "number") && (isFinite(data20))){
+if(data20 < 0 || isNaN(data20)){
+const err50 = {instancePath:instancePath+"/callCount",schemaPath:"#/properties/callCount/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
 if(vErrors === null){
 vErrors = [err50];
 }
@@ -683,9 +684,12 @@ vErrors.push(err50);
 errors++;
 }
 }
-if(data.forwardedExact !== undefined){
-if(typeof data.forwardedExact !== "boolean"){
-const err51 = {instancePath:instancePath+"/forwardedExact",schemaPath:"#/properties/forwardedExact/type",keyword:"type",params:{type: "boolean"},message:"must be boolean"};
+}
+if(data.finalCall !== undefined){
+let data21 = data.finalCall;
+if(data21 && typeof data21 == "object" && !Array.isArray(data21)){
+if(data21.capability === undefined){
+const err51 = {instancePath:instancePath+"/finalCall",schemaPath:"#/properties/finalCall/required",keyword:"required",params:{missingProperty: "capability"},message:"must have required property '"+"capability"+"'"};
 if(vErrors === null){
 vErrors = [err51];
 }
@@ -694,15 +698,173 @@ vErrors.push(err51);
 }
 errors++;
 }
-}
-}
-else {
-const err52 = {instancePath,schemaPath:"#/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(data21.input === undefined){
+const err52 = {instancePath:instancePath+"/finalCall",schemaPath:"#/properties/finalCall/required",keyword:"required",params:{missingProperty: "input"},message:"must have required property '"+"input"+"'"};
 if(vErrors === null){
 vErrors = [err52];
 }
 else {
 vErrors.push(err52);
+}
+errors++;
+}
+for(const key1 in data21){
+if(!((key1 === "capability") || (key1 === "input"))){
+const err53 = {instancePath:instancePath+"/finalCall",schemaPath:"#/properties/finalCall/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key1},message:"must NOT have additional properties"};
+if(vErrors === null){
+vErrors = [err53];
+}
+else {
+vErrors.push(err53);
+}
+errors++;
+}
+}
+if(data21.capability !== undefined){
+let data22 = data21.capability;
+if(typeof data22 === "string"){
+if(func1(data22) > 200){
+const err54 = {instancePath:instancePath+"/finalCall/capability",schemaPath:"#/properties/finalCall/properties/capability/maxLength",keyword:"maxLength",params:{limit: 200},message:"must NOT have more than 200 characters"};
+if(vErrors === null){
+vErrors = [err54];
+}
+else {
+vErrors.push(err54);
+}
+errors++;
+}
+}
+else {
+const err55 = {instancePath:instancePath+"/finalCall/capability",schemaPath:"#/properties/finalCall/properties/capability/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err55];
+}
+else {
+vErrors.push(err55);
+}
+errors++;
+}
+}
+if(data21.input !== undefined){
+let data23 = data21.input;
+if(!(((data23 === "text") || (data23 === "structured")) || (data23 === "absent"))){
+const err56 = {instancePath:instancePath+"/finalCall/input",schemaPath:"#/properties/finalCall/properties/input/enum",keyword:"enum",params:{allowedValues: schema2365.properties.finalCall.properties.input.enum},message:"must be equal to one of the allowed values"};
+if(vErrors === null){
+vErrors = [err56];
+}
+else {
+vErrors.push(err56);
+}
+errors++;
+}
+}
+}
+else {
+const err57 = {instancePath:instancePath+"/finalCall",schemaPath:"#/properties/finalCall/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err57];
+}
+else {
+vErrors.push(err57);
+}
+errors++;
+}
+}
+if(data.outcome !== undefined){
+let data24 = data.outcome;
+if(typeof data24 === "string"){
+if(!pattern1597.test(data24)){
+const err58 = {instancePath:instancePath+"/outcome",schemaPath:"#/properties/outcome/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z][A-Za-z0-9_.-]{0,79}$"},message:"must match pattern \""+"^[A-Za-z][A-Za-z0-9_.-]{0,79}$"+"\""};
+if(vErrors === null){
+vErrors = [err58];
+}
+else {
+vErrors.push(err58);
+}
+errors++;
+}
+}
+else {
+const err59 = {instancePath:instancePath+"/outcome",schemaPath:"#/properties/outcome/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err59];
+}
+else {
+vErrors.push(err59);
+}
+errors++;
+}
+}
+if(data.finalCallInputBytes !== undefined){
+let data25 = data.finalCallInputBytes;
+if(!(((typeof data25 == "number") && (!(data25 % 1) && !isNaN(data25))) && (isFinite(data25)))){
+const err60 = {instancePath:instancePath+"/finalCallInputBytes",schemaPath:"#/properties/finalCallInputBytes/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
+if(vErrors === null){
+vErrors = [err60];
+}
+else {
+vErrors.push(err60);
+}
+errors++;
+}
+if((typeof data25 == "number") && (isFinite(data25))){
+if(data25 < 0 || isNaN(data25)){
+const err61 = {instancePath:instancePath+"/finalCallInputBytes",schemaPath:"#/properties/finalCallInputBytes/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
+if(vErrors === null){
+vErrors = [err61];
+}
+else {
+vErrors.push(err61);
+}
+errors++;
+}
+}
+}
+if(data.finalCallInputDigest !== undefined){
+let data26 = data.finalCallInputDigest;
+if(typeof data26 === "string"){
+if(!pattern112.test(data26)){
+const err62 = {instancePath:instancePath+"/finalCallInputDigest",schemaPath:"#/$defs/digest/pattern",keyword:"pattern",params:{pattern: "^sha256:[0-9a-f]{64}$"},message:"must match pattern \""+"^sha256:[0-9a-f]{64}$"+"\""};
+if(vErrors === null){
+vErrors = [err62];
+}
+else {
+vErrors.push(err62);
+}
+errors++;
+}
+}
+else {
+const err63 = {instancePath:instancePath+"/finalCallInputDigest",schemaPath:"#/$defs/digest/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err63];
+}
+else {
+vErrors.push(err63);
+}
+errors++;
+}
+}
+if(data.forwardedExact !== undefined){
+if(typeof data.forwardedExact !== "boolean"){
+const err64 = {instancePath:instancePath+"/forwardedExact",schemaPath:"#/properties/forwardedExact/type",keyword:"type",params:{type: "boolean"},message:"must be boolean"};
+if(vErrors === null){
+vErrors = [err64];
+}
+else {
+vErrors.push(err64);
+}
+errors++;
+}
+}
+}
+else {
+const err65 = {instancePath,schemaPath:"#/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err65];
+}
+else {
+vErrors.push(err65);
 }
 errors++;
 }
@@ -1622,8 +1784,8 @@ const schema2374 = {"type":"integer","minimum":0};
 const schema2378 = {"type":"string","maxLength":200,"pattern":"^[A-Za-z0-9][A-Za-z0-9._:/-]*$","$comment":"A capability, contract, namespace, kind or navigation id: the API's vocabulary, never anyone's words."};
 const schema2518 = {"type":"string","maxLength":400,"pattern":"^(?:\\(root\\)|/[^\\s]*) .+$","$comment":"A rule an answer broke: its place and the rule, never the value."};
 const pattern347 = new RegExp("^[A-Za-z0-9][A-Za-z0-9._:/-]*$", "u");
-const pattern1651 = new RegExp("^external/sfx-api/[a-z]+$", "u");
-const pattern1650 = new RegExp("^(?:\\(root\\)|/[^\\s]*) .+$", "u");
+const pattern1653 = new RegExp("^external/sfx-api/[a-z]+$", "u");
+const pattern1652 = new RegExp("^(?:\\(root\\)|/[^\\s]*) .+$", "u");
 const schema2380 = {"anyOf":[{"$ref":"#/$defs/id"},{"type":"null"}]};
 
 function validate1453(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
@@ -1717,7 +1879,6 @@ const schema2385 = {"enum":["capabilityId","name","promise","userStory"],"$comme
 const schema2392 = {"type":"string","pattern":"^(?:sha256:)?[0-9a-f]{64}$"};
 const schema2384 = {"type":"string","pattern":"^[a-z][a-z-]{0,39}$"};
 const schema2383 = {"type":"object","additionalProperties":false,"required":["term","pattern"],"properties":{"term":{"$ref":"#/$defs/termKey"},"pattern":{"type":"string","maxLength":200,"pattern":"^[^\\u0000-\\u001f\\u007f]+$","$comment":"The case-insensitive regular expression searched with."}}};
-const pattern287 = new RegExp("^[a-z][a-z-]{0,39}$", "u");
 const pattern57 = new RegExp("^[^\\u0000-\\u001f\\u007f]+$", "u");
 
 function validate1456(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
@@ -1941,7 +2102,7 @@ validate1458.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false
 
 const schema2395 = {"type":"array","maxItems":40,"items":{"type":"object","additionalProperties":false,"required":["term","places"],"properties":{"term":{"$ref":"#/$defs/termKey"},"places":{"type":"array","maxItems":50,"items":{"$ref":"#/$defs/place"}}}},"$comment":"Per term, the vocabulary names it matched among the catalog's members, the details' members, sets and columns, the scenario's members, and the navigation, link, node and edge kinds and members of the answers read."};
 const schema2397 = {"type":"string","maxLength":300,"pattern":"^(?:catalog\\.member|details\\.member|details\\.set|details\\.column|scenario\\.member|navigation\\.kind|navigation\\.member|link\\.kind|node\\.kind|node\\.member|edge\\.kind|edge\\.member):[A-Za-z0-9_$@.:/-]+$","$comment":"Where in the API's vocabulary (member, set, column or kind names) a term matched."};
-const pattern1614 = new RegExp("^(?:catalog\\.member|details\\.member|details\\.set|details\\.column|scenario\\.member|navigation\\.kind|navigation\\.member|link\\.kind|node\\.kind|node\\.member|edge\\.kind|edge\\.member):[A-Za-z0-9_$@.:/-]+$", "u");
+const pattern1616 = new RegExp("^(?:catalog\\.member|details\\.member|details\\.set|details\\.column|scenario\\.member|navigation\\.kind|navigation\\.member|link\\.kind|node\\.kind|node\\.member|edge\\.kind|edge\\.member):[A-Za-z0-9_$@.:/-]+$", "u");
 
 function validate1461(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -2052,7 +2213,7 @@ vErrors.push(err7);
 }
 errors++;
 }
-if(!pattern1614.test(data3)){
+if(!pattern1616.test(data3)){
 const err8 = {instancePath:instancePath+"/" + i0+"/places/" + i1,schemaPath:"#/$defs/place/pattern",keyword:"pattern",params:{pattern: "^(?:catalog\\.member|details\\.member|details\\.set|details\\.column|scenario\\.member|navigation\\.kind|navigation\\.member|link\\.kind|node\\.kind|node\\.member|edge\\.kind|edge\\.member):[A-Za-z0-9_$@.:/-]+$"},message:"must match pattern \""+"^(?:catalog\\.member|details\\.member|details\\.set|details\\.column|scenario\\.member|navigation\\.kind|navigation\\.member|link\\.kind|node\\.kind|node\\.member|edge\\.kind|edge\\.member):[A-Za-z0-9_$@.:/-]+$"+"\""};
 if(vErrors === null){
 vErrors = [err8];
@@ -2924,7 +3085,7 @@ return errors === 0;
 validate1467.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 const schema2408 = {"type":"object","maxProperties":500,"propertyNames":{"$ref":"#/$defs/name"},"additionalProperties":{"$ref":"#/$defs/count"},"$comment":"Names with how many times each was seen."};
-const pattern1616 = new RegExp("^[A-Za-z0-9_$@][A-Za-z0-9_$@.:/-]*$", "u");
+const pattern1618 = new RegExp("^[A-Za-z0-9_$@][A-Za-z0-9_$@.:/-]*$", "u");
 
 function validate1469(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -2960,7 +3121,7 @@ vErrors.push(err1);
 }
 errors++;
 }
-if(!pattern1616.test(key0)){
+if(!pattern1618.test(key0)){
 const err2 = {instancePath,schemaPath:"#/$defs/name/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9_$@][A-Za-z0-9_$@.:/-]*$"},message:"must match pattern \""+"^[A-Za-z0-9_$@][A-Za-z0-9_$@.:/-]*$"+"\"",propertyName:key0};
 if(vErrors === null){
 vErrors = [err2];
@@ -3202,7 +3363,7 @@ vErrors.push(err1);
 }
 errors++;
 }
-if(!pattern1616.test(data0)){
+if(!pattern1618.test(data0)){
 const err2 = {instancePath:instancePath+"/" + i0,schemaPath:"#/$defs/name/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9_$@][A-Za-z0-9_$@.:/-]*$"},message:"must match pattern \""+"^[A-Za-z0-9_$@][A-Za-z0-9_$@.:/-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err2];
@@ -3276,7 +3437,7 @@ vErrors.push(err1);
 }
 errors++;
 }
-if(!pattern1616.test(key0)){
+if(!pattern1618.test(key0)){
 const err2 = {instancePath,schemaPath:"#/$defs/name/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9_$@][A-Za-z0-9_$@.:/-]*$"},message:"must match pattern \""+"^[A-Za-z0-9_$@][A-Za-z0-9_$@.:/-]*$"+"\"",propertyName:key0};
 if(vErrors === null){
 vErrors = [err2];
@@ -3333,7 +3494,7 @@ validate1478.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false
 
 const schema2420 = {"anyOf":[{"$ref":"#/$defs/vocab"},{"type":"null"}]};
 const schema2421 = {"type":"string","maxLength":120,"pattern":"^(?:[A-Z][A-Z0-9_]{0,79}|[a-z][a-z0-9]*(?:[.:/_-][a-z0-9]+)*)$","$comment":"A code or a lower-case identifier: a vocabulary value, never text."};
-const pattern1620 = new RegExp("^(?:[A-Z][A-Z0-9_]{0,79}|[a-z][a-z0-9]*(?:[.:/_-][a-z0-9]+)*)$", "u");
+const pattern1622 = new RegExp("^(?:[A-Z][A-Z0-9_]{0,79}|[a-z][a-z0-9]*(?:[.:/_-][a-z0-9]+)*)$", "u");
 
 function validate1481(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -3359,7 +3520,7 @@ vErrors.push(err0);
 }
 errors++;
 }
-if(!pattern1620.test(data)){
+if(!pattern1622.test(data)){
 const err1 = {instancePath,schemaPath:"#/$defs/vocab/pattern",keyword:"pattern",params:{pattern: "^(?:[A-Z][A-Z0-9_]{0,79}|[a-z][a-z0-9]*(?:[.:/_-][a-z0-9]+)*)$"},message:"must match pattern \""+"^(?:[A-Z][A-Z0-9_]{0,79}|[a-z][a-z0-9]*(?:[.:/_-][a-z0-9]+)*)$"+"\""};
 if(vErrors === null){
 vErrors = [err1];
@@ -3499,7 +3660,7 @@ return errors === 0;
 }
 validate1484.evaluated = {"dynamicProps":false,"dynamicItems":false};
 
-const pattern1621 = new RegExp("^[A-Za-z0-9_-]+(?:\\+[A-Za-z0-9_-]+)+$", "u");
+const pattern1623 = new RegExp("^[A-Za-z0-9_-]+(?:\\+[A-Za-z0-9_-]+)+$", "u");
 
 function validate1464(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -3795,7 +3956,7 @@ vErrors.push(err23);
 }
 errors++;
 }
-if(!pattern1616.test(data7)){
+if(!pattern1618.test(data7)){
 const err24 = {instancePath:instancePath+"/sets/" + i0+"/name",schemaPath:"#/$defs/name/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9_$@][A-Za-z0-9_$@.:/-]*$"},message:"must match pattern \""+"^[A-Za-z0-9_$@][A-Za-z0-9_$@.:/-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err24];
@@ -4296,7 +4457,7 @@ vErrors.push(err62);
 }
 errors++;
 }
-if(!pattern1621.test(key4)){
+if(!pattern1623.test(key4)){
 const err63 = {instancePath:instancePath+"/sameContractSeveralRoles/pairs",schemaPath:"#/properties/sameContractSeveralRoles/properties/pairs/propertyNames/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9_-]+(?:\\+[A-Za-z0-9_-]+)+$"},message:"must match pattern \""+"^[A-Za-z0-9_-]+(?:\\+[A-Za-z0-9_-]+)+$"+"\"",propertyName:key4};
 if(vErrors === null){
 vErrors = [err63];
@@ -4919,7 +5080,7 @@ const schema2454 = {"anyOf":[{"type":"integer","minimum":100,"maximum":599},{"ty
 const schema2441 = {"type":"array","maxItems":100,"items":{"$ref":"#/$defs/kindSummary"}};
 const schema2442 = {"type":"object","additionalProperties":false,"required":["kind","items","capabilities","members","idForms","detailIdShaped","codes","labelLength","digestKinds"],"properties":{"kind":{"$ref":"#/$defs/maybeId","$comment":"The kind; null for elements that carry none."},"items":{"$ref":"#/$defs/count"},"capabilities":{"$ref":"#/$defs/count","$comment":"How many of the answers read carry this kind."},"members":{"$ref":"#/$defs/counts","$comment":"The member names elements of this kind carry, each with how many."},"idForms":{"type":"object","maxProperties":10,"propertyNames":{"type":"string","maxLength":200,"pattern":"^[A-Za-z0-9<>:._/-]+$"},"additionalProperties":{"$ref":"#/$defs/count"},"$comment":"The ids' forms (<n> a number, <capability> the capability read, <CODE> a code, <hex> a digest, <id> another identifier, <text> anything else; a leading lower-case word kept), at most 10."},"detailIdShaped":{"$ref":"#/$defs/count","$comment":"How many ids the website's detailId query pattern accepts (policy/sfx-api), so a ?detailId= read could open them."},"codes":{"$ref":"#/$defs/codesByName"},"labelLength":{"$ref":"#/$defs/maybeRange","$comment":"The labels' lengths: never their words."},"digestKinds":{"type":"object","maxProperties":9,"propertyNames":{"$ref":"#/$defs/stringKind"},"additionalProperties":{"$ref":"#/$defs/count"},"$comment":"The kinds of the definitionDigest members."}}};
 const schema2447 = {"enum":["sha256-digest","hex64","uuid","instant","code","identifier","json-object","json-array","text"],"$comment":"A string's kind: never its words. json-object and json-array are strings holding JSON."};
-const pattern1628 = new RegExp("^[A-Za-z0-9<>:._/-]+$", "u");
+const pattern1630 = new RegExp("^[A-Za-z0-9<>:._/-]+$", "u");
 
 function validate1495(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -5122,7 +5283,7 @@ vErrors.push(err15);
 }
 errors++;
 }
-if(!pattern1628.test(key1)){
+if(!pattern1630.test(key1)){
 const err16 = {instancePath:instancePath+"/idForms",schemaPath:"#/properties/idForms/propertyNames/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9<>:._/-]+$"},message:"must match pattern \""+"^[A-Za-z0-9<>:._/-]+$"+"\"",propertyName:key1};
 if(vErrors === null){
 vErrors = [err16];
@@ -5365,12 +5526,12 @@ return errors === 0;
 validate1494.evaluated = {"items":true,"dynamicProps":false,"dynamicItems":false};
 
 const schema2458 = {"type":"object","additionalProperties":false,"required":["capabilityId","itemId","contractId","role","why","disposition","status","members","detail","schema"],"properties":{"capabilityId":{"$ref":"#/$defs/id"},"itemId":{"$ref":"#/$defs/id","$comment":"The navigation item read with ?detailId=, contract:<pk>."},"contractId":{"$ref":"#/$defs/maybeId","$comment":"The item's label: the contract id."},"role":{"$ref":"#/$defs/maybeVocab","$comment":"The contract's role in the capability's details, when it is listed there."},"why":{"enum":["ov3-input","other"]},"disposition":{"$ref":"#/$defs/read"},"status":{"$ref":"#/$defs/status"},"members":{"$ref":"#/$defs/names","$comment":"The answer's top-level member names."},"detail":{"anyOf":[{"type":"object","additionalProperties":false,"required":["members","kind","idEchoed","body"],"properties":{"members":{"$ref":"#/$defs/names"},"kind":{"$ref":"#/$defs/maybeId"},"idEchoed":{"type":"boolean","$comment":"Whether detail.id is the item id asked for."},"body":{"type":"object","additionalProperties":false,"required":["type","inString","jsonSchema","dialect","members"],"properties":{"type":{"enum":["string","integer","number","boolean","null","object","array","absent"]},"inString":{"type":"boolean","$comment":"Whether the body is a string holding JSON."},"jsonSchema":{"type":"boolean","$comment":"Whether the body is a JSON Schema ($schema, type, properties, $defs, anyOf or oneOf at its top)."},"dialect":{"anyOf":[{"type":"string","maxLength":300,"pattern":"^https?://[^\\s]+$"},{"type":"null"}],"$comment":"Its $schema URI."},"members":{"$ref":"#/$defs/names"}}}}},{"type":"null"}],"$comment":"What the answer's detail holds; null when it has none."},"schema":{"anyOf":[{"$ref":"#/$defs/schemaSummary"},{"type":"null"}]}}};
-const pattern1633 = new RegExp("^https?://[^\\s]+$", "u");
+const pattern1635 = new RegExp("^https?://[^\\s]+$", "u");
 const schema2463 = {"type":"object","additionalProperties":false,"required":["id","type","properties","required","additionalProperties"],"properties":{"id":{"anyOf":[{"type":"string","maxLength":400,"pattern":"^[^\\s\\u0000-\\u001f]+$"},{"type":"null"}],"$comment":"The schema's $id, when it has one: a published name."},"type":{"anyOf":[{"$ref":"#/$defs/typeName"},{"type":"array","maxItems":7,"items":{"$ref":"#/$defs/typeName"}},{"type":"null"}]},"properties":{"type":"array","maxItems":200,"items":{"$ref":"#/$defs/propertySummary"}},"required":{"$ref":"#/$defs/names"},"additionalProperties":{"enum":[true,false,"schema",null],"$comment":"false when closed, true or null (absent) when open, schema when constrained by one."}},"$comment":"A declared contract's JSON Schema, as structure: its top-level properties with their types and bounds, its required names and whether it is closed. Never a description, a title or an example."};
 const schema2464 = {"enum":["string","integer","number","boolean","null","object","array"]};
-const pattern1634 = new RegExp("^[^\\s\\u0000-\\u001f]+$", "u");
+const pattern1636 = new RegExp("^[^\\s\\u0000-\\u001f]+$", "u");
 const schema2466 = {"type":"object","additionalProperties":false,"required":["name","type","maxLength","minLength","format","enum","ref","variants","maxItems","items","members"],"properties":{"name":{"$ref":"#/$defs/name"},"type":{"anyOf":[{"$ref":"#/$defs/typeName"},{"type":"array","maxItems":7,"items":{"$ref":"#/$defs/typeName"}},{"type":"null"}]},"maxLength":{"anyOf":[{"$ref":"#/$defs/count"},{"type":"null"}]},"minLength":{"anyOf":[{"$ref":"#/$defs/count"},{"type":"null"}]},"format":{"anyOf":[{"type":"string","pattern":"^[a-z][a-z0-9-]{0,40}$"},{"type":"null"}]},"enum":{"anyOf":[{"$ref":"#/$defs/count"},{"type":"null"}],"$comment":"How many values an enum allows: never the values."},"ref":{"type":"boolean","$comment":"Whether it is (or a branch is) a $ref."},"variants":{"$ref":"#/$defs/count","$comment":"How many anyOf or oneOf branches."},"maxItems":{"anyOf":[{"$ref":"#/$defs/count"},{"type":"null"}]},"items":{"anyOf":[{"type":"object","additionalProperties":false,"required":["type","members","required"],"properties":{"type":{"anyOf":[{"$ref":"#/$defs/typeName"},{"type":"array","maxItems":7,"items":{"$ref":"#/$defs/typeName"}},{"type":"null"}]},"members":{"anyOf":[{"$ref":"#/$defs/names"},{"type":"null"}]},"required":{"$ref":"#/$defs/names"}}},{"type":"null"}],"$comment":"For an array: its items' type, property names and required names (a local $ref resolved once)."},"members":{"anyOf":[{"$ref":"#/$defs/names"},{"type":"null"}],"$comment":"For an object: its property names (a local $ref resolved once)."}}};
-const pattern1636 = new RegExp("^[a-z][a-z0-9-]{0,40}$", "u");
+const pattern1638 = new RegExp("^[a-z][a-z0-9-]{0,40}$", "u");
 
 function validate1514(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -5518,7 +5679,7 @@ vErrors.push(err12);
 }
 errors++;
 }
-if(!pattern1616.test(data0)){
+if(!pattern1618.test(data0)){
 const err13 = {instancePath:instancePath+"/name",schemaPath:"#/$defs/name/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9_$@][A-Za-z0-9_$@.:/-]*$"},message:"must match pattern \""+"^[A-Za-z0-9_$@][A-Za-z0-9_$@.:/-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err13];
@@ -5765,7 +5926,7 @@ const _errs31 = errors;
 let valid11 = false;
 const _errs32 = errors;
 if(typeof data5 === "string"){
-if(!pattern1636.test(data5)){
+if(!pattern1638.test(data5)){
 const err29 = {instancePath:instancePath+"/format",schemaPath:"#/properties/format/anyOf/0/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]{0,40}$"},message:"must match pattern \""+"^[a-z][a-z0-9-]{0,40}$"+"\""};
 if(vErrors === null){
 vErrors = [err29];
@@ -6379,7 +6540,7 @@ vErrors.push(err6);
 }
 errors++;
 }
-if(!pattern1634.test(data0)){
+if(!pattern1636.test(data0)){
 const err7 = {instancePath:instancePath+"/id",schemaPath:"#/properties/id/anyOf/0/pattern",keyword:"pattern",params:{pattern: "^[^\\s\\u0000-\\u001f]+$"},message:"must match pattern \""+"^[^\\s\\u0000-\\u001f]+$"+"\""};
 if(vErrors === null){
 vErrors = [err7];
@@ -7107,7 +7268,7 @@ vErrors.push(err39);
 }
 errors++;
 }
-if(!pattern1633.test(data16)){
+if(!pattern1635.test(data16)){
 const err40 = {instancePath:instancePath+"/detail/body/dialect",schemaPath:"#/properties/detail/anyOf/0/properties/body/properties/dialect/anyOf/0/pattern",keyword:"pattern",params:{pattern: "^https?://[^\\s]+$"},message:"must match pattern \""+"^https?://[^\\s]+$"+"\""};
 if(vErrors === null){
 vErrors = [err40];
@@ -8267,7 +8428,7 @@ vErrors.push(err4);
 }
 errors++;
 }
-if(!pattern1616.test(data0)){
+if(!pattern1618.test(data0)){
 const err5 = {instancePath:instancePath+"/member",schemaPath:"#/$defs/name/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9_$@][A-Za-z0-9_$@.:/-]*$"},message:"must match pattern \""+"^[A-Za-z0-9_$@][A-Za-z0-9_$@.:/-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err5];
@@ -8781,7 +8942,7 @@ vErrors.push(err46);
 }
 errors++;
 }
-if(!pattern1620.test(key8)){
+if(!pattern1622.test(key8)){
 const err47 = {instancePath:instancePath+"/values",schemaPath:"#/$defs/vocab/pattern",keyword:"pattern",params:{pattern: "^(?:[A-Z][A-Z0-9_]{0,79}|[a-z][a-z0-9]*(?:[.:/_-][a-z0-9]+)*)$"},message:"must match pattern \""+"^(?:[A-Z][A-Z0-9_]{0,79}|[a-z][a-z0-9]*(?:[.:/_-][a-z0-9]+)*)$"+"\"",propertyName:key8};
 if(vErrors === null){
 vErrors = [err47];
@@ -9444,9 +9605,9 @@ return errors === 0;
 }
 validate1534.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const pattern1643 = new RegExp("^[0-9a-f]{16,64}$", "u");
-const pattern1644 = new RegExp("^[a-z-]{1,40}$", "u");
-const pattern1645 = new RegExp("^[a-z][a-z|-]*(?: [a-z][a-z|-]*)?$", "u");
+const pattern1645 = new RegExp("^[0-9a-f]{16,64}$", "u");
+const pattern1646 = new RegExp("^[a-z-]{1,40}$", "u");
+const pattern1647 = new RegExp("^[a-z][a-z|-]*(?: [a-z][a-z|-]*)?$", "u");
 
 function validate1532(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -9803,7 +9964,7 @@ vErrors.push(err27);
 }
 errors++;
 }
-if(!pattern1614.test(data11)){
+if(!pattern1616.test(data11)){
 const err28 = {instancePath:instancePath+"/statedBy/" + i1+"/vocabulary/" + i3,schemaPath:"#/$defs/place/pattern",keyword:"pattern",params:{pattern: "^(?:catalog\\.member|details\\.member|details\\.set|details\\.column|scenario\\.member|navigation\\.kind|navigation\\.member|link\\.kind|node\\.kind|node\\.member|edge\\.kind|edge\\.member):[A-Za-z0-9_$@.:/-]+$"},message:"must match pattern \""+"^(?:catalog\\.member|details\\.member|details\\.set|details\\.column|scenario\\.member|navigation\\.kind|navigation\\.member|link\\.kind|node\\.kind|node\\.member|edge\\.kind|edge\\.member):[A-Za-z0-9_$@.:/-]+$"+"\""};
 if(vErrors === null){
 vErrors = [err28];
@@ -9927,7 +10088,7 @@ const _errs42 = errors;
 let valid17 = false;
 const _errs43 = errors;
 if(typeof data14 === "string"){
-if(!pattern1643.test(data14)){
+if(!pattern1645.test(data14)){
 const err38 = {instancePath:instancePath+"/cli/build",schemaPath:"#/properties/cli/properties/build/anyOf/0/pattern",keyword:"pattern",params:{pattern: "^[0-9a-f]{16,64}$"},message:"must match pattern \""+"^[0-9a-f]{16,64}$"+"\""};
 if(vErrors === null){
 vErrors = [err38];
@@ -10081,7 +10242,7 @@ const len5 = data17.length;
 for(let i5=0; i5<len5; i5++){
 let data18 = data17[i5];
 if(typeof data18 === "string"){
-if(!pattern1644.test(data18)){
+if(!pattern1646.test(data18)){
 const err50 = {instancePath:instancePath+"/cli/invocations/" + i4+"/args/" + i5,schemaPath:"#/properties/cli/properties/invocations/items/properties/args/items/pattern",keyword:"pattern",params:{pattern: "^[a-z-]{1,40}$"},message:"must match pattern \""+"^[a-z-]{1,40}$"+"\""};
 if(vErrors === null){
 vErrors = [err50];
@@ -10219,7 +10380,7 @@ vErrors.push(err59);
 }
 errors++;
 }
-if(!pattern1645.test(data22)){
+if(!pattern1647.test(data22)){
 const err60 = {instancePath:instancePath+"/cli/invocations/" + i4+"/usage/" + i6,schemaPath:"#/properties/cli/properties/invocations/items/properties/usage/items/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z|-]*(?: [a-z][a-z|-]*)?$"},message:"must match pattern \""+"^[a-z][a-z|-]*(?: [a-z][a-z|-]*)?$"+"\""};
 if(vErrors === null){
 vErrors = [err60];
@@ -10820,7 +10981,7 @@ return errors === 0;
 validate1538.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 const schema2515 = {"type":"object","additionalProperties":false,"required":["operation","status","ms","bytes","contract"],"properties":{"operation":{"type":"string","maxLength":400,"pattern":"^GET /[^\\s?]*(?: \\?[^\\s]*)?$","$comment":"GET and the path, query keys only: only reads are ever sent."},"status":{"type":"integer","minimum":100,"maximum":599},"ms":{"$ref":"#/$defs/count"},"bytes":{"$ref":"#/$defs/count"},"contract":{"anyOf":[{"type":"string","pattern":"^[a-z]+$"},{"type":"null"}],"$comment":"The website contract it was read with (external/sfx-api/<contract>), refusal for a 4xx or 5xx."},"passed":{"type":"boolean"},"problems":{"type":"array","maxItems":10,"items":{"$ref":"#/$defs/problem"}}}};
-const pattern1648 = new RegExp("^GET /[^\\s?]*(?: \\?[^\\s]*)?$", "u");
+const pattern1650 = new RegExp("^GET /[^\\s?]*(?: \\?[^\\s]*)?$", "u");
 const pattern1121 = new RegExp("^[a-z]+$", "u");
 
 function validate1544(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
@@ -10909,7 +11070,7 @@ vErrors.push(err6);
 }
 errors++;
 }
-if(!pattern1648.test(data0)){
+if(!pattern1650.test(data0)){
 const err7 = {instancePath:instancePath+"/operation",schemaPath:"#/properties/operation/pattern",keyword:"pattern",params:{pattern: "^GET /[^\\s?]*(?: \\?[^\\s]*)?$"},message:"must match pattern \""+"^GET /[^\\s?]*(?: \\?[^\\s]*)?$"+"\""};
 if(vErrors === null){
 vErrors = [err7];
@@ -11119,7 +11280,7 @@ vErrors.push(err22);
 }
 errors++;
 }
-if(!pattern1650.test(data7)){
+if(!pattern1652.test(data7)){
 const err23 = {instancePath:instancePath+"/problems/" + i0,schemaPath:"#/$defs/problem/pattern",keyword:"pattern",params:{pattern: "^(?:\\(root\\)|/[^\\s]*) .+$"},message:"must match pattern \""+"^(?:\\(root\\)|/[^\\s]*) .+$"+"\""};
 if(vErrors === null){
 vErrors = [err23];
@@ -12375,7 +12536,7 @@ errors++;
 if(data36.contract !== undefined){
 let data37 = data36.contract;
 if(typeof data37 === "string"){
-if(!pattern1651.test(data37)){
+if(!pattern1653.test(data37)){
 const err96 = {instancePath:instancePath+"/contracts/" + i3+"/contract",schemaPath:"#/properties/contracts/items/properties/contract/pattern",keyword:"pattern",params:{pattern: "^external/sfx-api/[a-z]+$"},message:"must match pattern \""+"^external/sfx-api/[a-z]+$"+"\""};
 if(vErrors === null){
 vErrors = [err96];
@@ -12499,7 +12660,7 @@ vErrors.push(err105);
 }
 errors++;
 }
-if(!pattern1650.test(data42)){
+if(!pattern1652.test(data42)){
 const err106 = {instancePath:instancePath+"/contracts/" + i3+"/problems/" + i4,schemaPath:"#/$defs/problem/pattern",keyword:"pattern",params:{pattern: "^(?:\\(root\\)|/[^\\s]*) .+$"},message:"must match pattern \""+"^(?:\\(root\\)|/[^\\s]*) .+$"+"\""};
 if(vErrors === null){
 vErrors = [err106];
@@ -13387,7 +13548,7 @@ validate1549.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false
 
 const schema2544 = {"type":"object","additionalProperties":false,"required":["statement","validator","keywords","declaration","admission","outcomes","unitCheck","remains","sources"],"properties":{"statement":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose"},"validator":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose"},"keywords":{"type":"array","minItems":1,"maxItems":60,"x-uniqueBy":"keyword","items":{"type":"object","additionalProperties":false,"required":["keyword","state"],"properties":{"keyword":{"type":"string","minLength":1,"maxLength":40,"pattern":"^[$A-Za-z][A-Za-z0-9-]*$"},"state":{"$ref":"#/$defs/keywordState"}}}},"declaration":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose"},"admission":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose"},"outcomes":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose"},"unitCheck":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose"},"remains":{"type":"array","minItems":1,"maxItems":10,"items":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose"}},"sources":{"type":"array","minItems":1,"maxItems":30,"uniqueItems":true,"items":{"type":"string","minLength":1,"maxLength":300,"pattern":"^[^\\u0000-\\u001f\\u007f]+$"},"$comment":"Where each fact was read: a file and lines, in a repository of the estate's own sources (never sfx-platform)."}},"$comment":"FE7 from the readable sources, kept with the record; the script adds what the declared contracts it read use."};
 const schema2547 = {"enum":["ENFORCED","ACCEPTED_UNCHECKED","REFUSED","UNKNOWN"],"$comment":"What the estate's validator does with the keyword when it checks a value: enforces it, accepts it without checking it (annotations, format), or refuses the value outright (a keyword outside its vocabulary)."};
-const pattern1671 = new RegExp("^[$A-Za-z][A-Za-z0-9-]*$", "u");
+const pattern1673 = new RegExp("^[$A-Za-z][A-Za-z0-9-]*$", "u");
 
 function validate1551(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -13674,7 +13835,7 @@ vErrors.push(err24);
 }
 errors++;
 }
-if(!pattern1671.test(data4)){
+if(!pattern1673.test(data4)){
 const err25 = {instancePath:instancePath+"/keywords/" + i0+"/keyword",schemaPath:"#/properties/keywords/items/properties/keyword/pattern",keyword:"pattern",params:{pattern: "^[$A-Za-z][A-Za-z0-9-]*$"},message:"must match pattern \""+"^[$A-Za-z][A-Za-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err25];
@@ -15606,10 +15767,10 @@ const schema2594 = {"type":"string","minLength":1,"maxLength":60,"pattern":"^[a-
 const schema2564 = {"type":"string","minLength":1,"maxLength":200,"pattern":"^[A-Za-z0-9][A-Za-z0-9._:/-]*$","$comment":"A capability, contract, namespace or navigation id: the API's vocabulary."};
 const schema1379 = {"type":"string","pattern":"^[0-9a-f]{64}$","$comment":"A SHA-256 in lower-case hex: an estate definition or schema digest, or a marker's digest."};
 const schema2634 = {"type":"string","minLength":1,"maxLength":300,"pattern":"^[^\\u0000-\\u001f\\u007f]+$"};
-const pattern1702 = new RegExp("^https?://[A-Za-z0-9./_#-]+$", "u");
-const pattern1699 = new RegExp("^contract:[0-9]{1,18}$", "u");
+const pattern1704 = new RegExp("^https?://[A-Za-z0-9./_#-]+$", "u");
+const pattern1701 = new RegExp("^contract:[0-9]{1,18}$", "u");
 const pattern660 = new RegExp("^[0-9a-f]{64}$", "u");
-const pattern1747 = new RegExp("^external/sfx-api/[a-z-]+$", "u");
+const pattern1749 = new RegExp("^external/sfx-api/[a-z-]+$", "u");
 const schema2563 = {"type":"object","additionalProperties":false,"required":["capabilityId","why","listed","namespaceId","definitionDigest","details"],"properties":{"capabilityId":{"$ref":"#/$defs/id"},"why":{"type":"array","minItems":1,"maxItems":6,"uniqueItems":true,"items":{"enum":["named","proposed","candidate","nearest","fe2","p02j"]}},"listed":{"type":"boolean"},"namespaceId":{"anyOf":[{"$ref":"#/$defs/id"},{"type":"null"}]},"definitionDigest":{"anyOf":[{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Digest"},{"type":"null"}]},"details":{"anyOf":[{"type":"null"},{"type":"object","additionalProperties":false,"required":["disposition","status","scenarios","variants","contracts"],"properties":{"disposition":{"$ref":"#/$defs/disposition"},"status":{"anyOf":[{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/code"},{"type":"null"}]},"scenarios":{"$ref":"#/$defs/count"},"variants":{"type":"array","maxItems":40,"uniqueItems":true,"items":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/code"},"$comment":"Every outcome variant its scenarios declare."},"contracts":{"type":"array","maxItems":40,"items":{"type":"object","additionalProperties":false,"required":["scenarioId","role","contractId","versionPk","definitionDigest","schemaDigest"],"properties":{"scenarioId":{"anyOf":[{"$ref":"#/$defs/id"},{"type":"null"}]},"role":{"anyOf":[{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/code"},{"type":"null"}]},"contractId":{"anyOf":[{"$ref":"#/$defs/id"},{"type":"null"}]},"versionPk":{"anyOf":[{"type":"integer","minimum":1},{"type":"null"}]},"definitionDigest":{"anyOf":[{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Hex"},{"type":"null"}]},"schemaDigest":{"anyOf":[{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Hex"},{"type":"null"}]}}}}}}],"$comment":"null when the capability is not listed, so nothing was read."}}};
 
 function validate1554(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
@@ -17124,7 +17285,7 @@ vErrors = null;
 if(data.itemId !== undefined){
 let data3 = data.itemId;
 if(typeof data3 === "string"){
-if(!pattern1699.test(data3)){
+if(!pattern1701.test(data3)){
 const err26 = {instancePath:instancePath+"/itemId",schemaPath:"#/properties/itemId/pattern",keyword:"pattern",params:{pattern: "^contract:[0-9]{1,18}$"},message:"must match pattern \""+"^contract:[0-9]{1,18}$"+"\""};
 if(vErrors === null){
 vErrors = [err26];
@@ -17355,7 +17516,7 @@ vErrors.push(err40);
 }
 errors++;
 }
-if(!pattern1702.test(data8)){
+if(!pattern1704.test(data8)){
 const err41 = {instancePath:instancePath+"/dialect",schemaPath:"#/properties/dialect/anyOf/0/pattern",keyword:"pattern",params:{pattern: "^https?://[A-Za-z0-9./_#-]+$"},message:"must match pattern \""+"^https?://[A-Za-z0-9./_#-]+$"+"\""};
 if(vErrors === null){
 vErrors = [err41];
@@ -17502,7 +17663,7 @@ vErrors.push(err50);
 }
 errors++;
 }
-if(!pattern1616.test(data11)){
+if(!pattern1618.test(data11)){
 const err51 = {instancePath:instancePath+"/required/" + i0,schemaPath:"#/$defs/name/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9_$@][A-Za-z0-9_$@.:/-]*$"},message:"must match pattern \""+"^[A-Za-z0-9_$@][A-Za-z0-9_$@.:/-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err51];
@@ -17618,7 +17779,7 @@ vErrors.push(err60);
 }
 errors++;
 }
-if(!pattern1616.test(data14)){
+if(!pattern1618.test(data14)){
 const err61 = {instancePath:instancePath+"/properties/" + i1+"/name",schemaPath:"#/$defs/name/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9_$@][A-Za-z0-9_$@.:/-]*$"},message:"must match pattern \""+"^[A-Za-z0-9_$@][A-Za-z0-9_$@.:/-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err61];
@@ -17791,7 +17952,7 @@ vErrors.push(err74);
 }
 errors++;
 }
-if(!pattern1671.test(data20)){
+if(!pattern1673.test(data20)){
 const err75 = {instancePath:instancePath+"/keywords/" + i4,schemaPath:"#/properties/keywords/items/pattern",keyword:"pattern",params:{pattern: "^[$A-Za-z][A-Za-z0-9-]*$"},message:"must match pattern \""+"^[$A-Za-z][A-Za-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err75];
@@ -18826,7 +18987,7 @@ vErrors.push(err24);
 }
 errors++;
 }
-if(!pattern1671.test(data4)){
+if(!pattern1673.test(data4)){
 const err25 = {instancePath:instancePath+"/keywords/" + i0+"/keyword",schemaPath:"#/properties/keywords/items/properties/keyword/pattern",keyword:"pattern",params:{pattern: "^[$A-Za-z][A-Za-z0-9-]*$"},message:"must match pattern \""+"^[$A-Za-z][A-Za-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err25];
@@ -19278,8 +19439,8 @@ return errors === 0;
 validate1560.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 const schema2631 = {"type":"object","additionalProperties":false,"required":["operation","status","ms","bytes","contract"],"properties":{"operation":{"type":"string","maxLength":300,"pattern":"^GET /[A-Za-z0-9._:/{}-]*(?: \\?[A-Za-z0-9&]+)?$"},"status":{"type":"integer","minimum":100,"maximum":599},"ms":{"$ref":"#/$defs/count"},"bytes":{"$ref":"#/$defs/count"},"contract":{"anyOf":[{"type":"string","pattern":"^(?:circuits|details|scenario|refusal)$"},{"type":"null"}]},"passed":{"type":"boolean"},"problems":{"type":"array","maxItems":10,"items":{"$ref":"#/$defs/problem"}}}};
-const pattern1744 = new RegExp("^GET /[A-Za-z0-9._:/{}-]*(?: \\?[A-Za-z0-9&]+)?$", "u");
-const pattern1745 = new RegExp("^(?:circuits|details|scenario|refusal)$", "u");
+const pattern1746 = new RegExp("^GET /[A-Za-z0-9._:/{}-]*(?: \\?[A-Za-z0-9&]+)?$", "u");
+const pattern1747 = new RegExp("^(?:circuits|details|scenario|refusal)$", "u");
 
 function validate1562(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -19367,7 +19528,7 @@ vErrors.push(err6);
 }
 errors++;
 }
-if(!pattern1744.test(data0)){
+if(!pattern1746.test(data0)){
 const err7 = {instancePath:instancePath+"/operation",schemaPath:"#/properties/operation/pattern",keyword:"pattern",params:{pattern: "^GET /[A-Za-z0-9._:/{}-]*(?: \\?[A-Za-z0-9&]+)?$"},message:"must match pattern \""+"^GET /[A-Za-z0-9._:/{}-]*(?: \\?[A-Za-z0-9&]+)?$"+"\""};
 if(vErrors === null){
 vErrors = [err7];
@@ -19480,7 +19641,7 @@ const _errs13 = errors;
 let valid3 = false;
 const _errs14 = errors;
 if(typeof data4 === "string"){
-if(!pattern1745.test(data4)){
+if(!pattern1747.test(data4)){
 const err16 = {instancePath:instancePath+"/contract",schemaPath:"#/properties/contract/anyOf/0/pattern",keyword:"pattern",params:{pattern: "^(?:circuits|details|scenario|refusal)$"},message:"must match pattern \""+"^(?:circuits|details|scenario|refusal)$"+"\""};
 if(vErrors === null){
 vErrors = [err16];
@@ -22572,7 +22733,7 @@ vErrors.push(err232);
 }
 errors++;
 }
-if(!pattern1702.test(data73)){
+if(!pattern1704.test(data73)){
 const err233 = {instancePath:instancePath+"/fe7/census/dialects/" + i14+"/dialect",schemaPath:"#/properties/fe7/properties/census/properties/dialects/items/properties/dialect/anyOf/0/pattern",keyword:"pattern",params:{pattern: "^https?://[A-Za-z0-9./_#-]+$"},message:"must match pattern \""+"^https?://[A-Za-z0-9./_#-]+$"+"\""};
 if(vErrors === null){
 vErrors = [err233];
@@ -22761,7 +22922,7 @@ vErrors.push(err247);
 }
 errors++;
 }
-if(!pattern1671.test(data77)){
+if(!pattern1673.test(data77)){
 const err248 = {instancePath:instancePath+"/fe7/census/keywords/" + i15+"/keyword",schemaPath:"#/properties/fe7/properties/census/properties/keywords/items/properties/keyword/pattern",keyword:"pattern",params:{pattern: "^[$A-Za-z][A-Za-z0-9-]*$"},message:"must match pattern \""+"^[$A-Za-z][A-Za-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err248];
@@ -23328,7 +23489,7 @@ const _errs298 = errors;
 let valid99 = false;
 const _errs299 = errors;
 if(typeof data90 === "string"){
-if(!pattern1699.test(data90)){
+if(!pattern1701.test(data90)){
 const err294 = {instancePath:instancePath+"/p02j/actions/" + i16+"/inputs/" + i17+"/itemId",schemaPath:"#/properties/p02j/properties/actions/items/properties/inputs/items/properties/itemId/anyOf/0/pattern",keyword:"pattern",params:{pattern: "^contract:[0-9]{1,18}$"},message:"must match pattern \""+"^contract:[0-9]{1,18}$"+"\""};
 if(vErrors === null){
 vErrors = [err294];
@@ -23773,7 +23934,7 @@ errors++;
 if(data98.contract !== undefined){
 let data99 = data98.contract;
 if(typeof data99 === "string"){
-if(!pattern1747.test(data99)){
+if(!pattern1749.test(data99)){
 const err326 = {instancePath:instancePath+"/contracts/" + i19+"/contract",schemaPath:"#/properties/contracts/items/properties/contract/pattern",keyword:"pattern",params:{pattern: "^external/sfx-api/[a-z-]+$"},message:"must match pattern \""+"^external/sfx-api/[a-z-]+$"+"\""};
 if(vErrors === null){
 vErrors = [err326];
@@ -24255,7 +24416,7 @@ const schema2644 = {"type":"string","maxLength":200,"pattern":"^[A-Za-z0-9][A-Za
 const schema2645 = {"enum":["answer","not-found","ended","unavailable"]};
 const schema2657 = {"type":"string","maxLength":1000,"pattern":"^[^\\u0000-\\u001f\\u007f]*$","$comment":"A navigation item's label as the scenario read answered it: a declared name, at the API's own bound."};
 const pattern124 = new RegExp("^[^\\u0000-\\u001f\\u007f]*$", "u");
-const pattern1762 = new RegExp("^[A-Za-z0-9:+/=_-]*$", "u");
+const pattern1764 = new RegExp("^[A-Za-z0-9:+/=_-]*$", "u");
 const schema2649 = {"anyOf":[{"$ref":"#/$defs/id"},{"type":"null"}]};
 
 function validate1568(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
@@ -25769,7 +25930,7 @@ vErrors.push(err110);
 }
 errors++;
 }
-if(!pattern1762.test(data36)){
+if(!pattern1764.test(data36)){
 const err111 = {instancePath:instancePath+"/actionContracts/" + key12.replace(/~/g, "~0").replace(/\//g, "~1")+"/contracts/" + i4+"/definitionDigest",schemaPath:"#/properties/actionContracts/additionalProperties/properties/contracts/items/properties/definitionDigest/anyOf/0/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9:+/=_-]*$"},message:"must match pattern \""+"^[A-Za-z0-9:+/=_-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err111];
@@ -26405,7 +26566,7 @@ return errors === 0;
 validate1577.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 const schema2682 = {"anyOf":[{"type":"string","pattern":"^(?:null|boolean|integer|number|uuid|instant|sha256-digest|hex64|event-id|identifier|undefined|array\\(…\\)|object\\(…\\)|text\\([0-9]+\\)|code:[A-Z][A-Z0-9_]{0,79}|not JSON \\([0-9]+ characters\\))$","$comment":"A scalar's kind: an UPPER_SNAKE code is kept (the API's vocabulary); any other text is only its length."},{"type":"object","additionalProperties":false,"required":["array","items"],"properties":{"array":{"$ref":"#/$defs/count"},"items":{"type":"array","maxItems":3,"items":{"$ref":"#/$defs/shape"}}},"$comment":"An array: its length and up to three distinct item shapes."},{"type":"object","maxProperties":500,"propertyNames":{"maxLength":200},"additionalProperties":{"$ref":"#/$defs/shape"},"$comment":"An object: its member names, each with its value's shape."}]};
-const pattern1770 = new RegExp("^(?:null|boolean|integer|number|uuid|instant|sha256-digest|hex64|event-id|identifier|undefined|array\\(…\\)|object\\(…\\)|text\\([0-9]+\\)|code:[A-Z][A-Z0-9_]{0,79}|not JSON \\([0-9]+ characters\\))$", "u");
+const pattern1772 = new RegExp("^(?:null|boolean|integer|number|uuid|instant|sha256-digest|hex64|event-id|identifier|undefined|array\\(…\\)|object\\(…\\)|text\\([0-9]+\\)|code:[A-Z][A-Z0-9_]{0,79}|not JSON \\([0-9]+ characters\\))$", "u");
 const wrapper8 = {validate: validate1579};
 
 function validate1579(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
@@ -26422,7 +26583,7 @@ const _errs0 = errors;
 let valid0 = false;
 const _errs1 = errors;
 if(typeof data === "string"){
-if(!pattern1770.test(data)){
+if(!pattern1772.test(data)){
 const err0 = {instancePath,schemaPath:"#/anyOf/0/pattern",keyword:"pattern",params:{pattern: "^(?:null|boolean|integer|number|uuid|instant|sha256-digest|hex64|event-id|identifier|undefined|array\\(…\\)|object\\(…\\)|text\\([0-9]+\\)|code:[A-Z][A-Z0-9_]{0,79}|not JSON \\([0-9]+ characters\\))$"},message:"must match pattern \""+"^(?:null|boolean|integer|number|uuid|instant|sha256-digest|hex64|event-id|identifier|undefined|array\\(…\\)|object\\(…\\)|text\\([0-9]+\\)|code:[A-Z][A-Z0-9_]{0,79}|not JSON \\([0-9]+ characters\\))$"+"\""};
 if(vErrors === null){
 vErrors = [err0];
@@ -28301,7 +28462,7 @@ return errors === 0;
 }
 validate1584.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const pattern1772 = new RegExp("^[A-Za-z][A-Za-z0-9_.-]*$", "u");
+const pattern1774 = new RegExp("^[A-Za-z][A-Za-z0-9_.-]*$", "u");
 
 function validate1566(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -29418,7 +29579,7 @@ vErrors.push(err72);
 }
 errors++;
 }
-if(!pattern1772.test(data26)){
+if(!pattern1774.test(data26)){
 const err73 = {instancePath:instancePath+"/i/finalOutcome/status",schemaPath:"#/properties/i/properties/finalOutcome/anyOf/0/properties/status/anyOf/0/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z][A-Za-z0-9_.-]*$"},message:"must match pattern \""+"^[A-Za-z][A-Za-z0-9_.-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err73];
@@ -29713,7 +29874,7 @@ return errors === 0;
 validate1566.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 const schema2692 = {"type":"object","additionalProperties":false,"required":["operation","status","ms","contract"],"properties":{"operation":{"type":"string","maxLength":400,"pattern":"^[A-Z]+ /[^\\s?]*(?: \\?[^\\s]*)?$","$comment":"Method and path, run ids as {runId}, query keys only."},"status":{"type":"integer","minimum":100,"maximum":599},"ms":{"$ref":"#/$defs/count"},"bytes":{"$ref":"#/$defs/count"},"contract":{"anyOf":[{"type":"string","pattern":"^[a-z]+$"},{"type":"null"}],"$comment":"The website contract it was read with (external/sfx-api/<contract>), stream for a stream, refusal for a 4xx or 5xx."},"passed":{"type":"boolean"},"problems":{"type":"array","maxItems":10,"items":{"$ref":"#/$defs/problem"}},"shape":{"$ref":"#/$defs/shape"}},"allOf":[{"$comment":"A session or sign-out answer carries credentials: nothing of it but its status is kept.","if":{"properties":{"contract":{"enum":["session","signout"]}}},"then":{"not":{"required":["shape"]}}}]};
-const pattern1773 = new RegExp("^[A-Z]+ /[^\\s?]*(?: \\?[^\\s]*)?$", "u");
+const pattern1775 = new RegExp("^[A-Z]+ /[^\\s?]*(?: \\?[^\\s]*)?$", "u");
 
 function validate1596(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -29871,7 +30032,7 @@ vErrors.push(err9);
 }
 errors++;
 }
-if(!pattern1773.test(data1)){
+if(!pattern1775.test(data1)){
 const err10 = {instancePath:instancePath+"/operation",schemaPath:"#/properties/operation/pattern",keyword:"pattern",params:{pattern: "^[A-Z]+ /[^\\s?]*(?: \\?[^\\s]*)?$"},message:"must match pattern \""+"^[A-Z]+ /[^\\s?]*(?: \\?[^\\s]*)?$"+"\""};
 if(vErrors === null){
 vErrors = [err10];
@@ -30081,7 +30242,7 @@ vErrors.push(err25);
 }
 errors++;
 }
-if(!pattern1650.test(data8)){
+if(!pattern1652.test(data8)){
 const err26 = {instancePath:instancePath+"/problems/" + i0,schemaPath:"#/$defs/problem/pattern",keyword:"pattern",params:{pattern: "^(?:\\(root\\)|/[^\\s]*) .+$"},message:"must match pattern \""+"^(?:\\(root\\)|/[^\\s]*) .+$"+"\""};
 if(vErrors === null){
 vErrors = [err26];
@@ -31116,7 +31277,7 @@ errors++;
 if(data24.contract !== undefined){
 let data25 = data24.contract;
 if(typeof data25 === "string"){
-if(!pattern1651.test(data25)){
+if(!pattern1653.test(data25)){
 const err73 = {instancePath:instancePath+"/contracts/" + i1+"/contract",schemaPath:"#/properties/contracts/items/properties/contract/pattern",keyword:"pattern",params:{pattern: "^external/sfx-api/[a-z]+$"},message:"must match pattern \""+"^external/sfx-api/[a-z]+$"+"\""};
 if(vErrors === null){
 vErrors = [err73];
@@ -31240,7 +31401,7 @@ vErrors.push(err82);
 }
 errors++;
 }
-if(!pattern1650.test(data30)){
+if(!pattern1652.test(data30)){
 const err83 = {instancePath:instancePath+"/contracts/" + i1+"/problems/" + i2,schemaPath:"#/$defs/problem/pattern",keyword:"pattern",params:{pattern: "^(?:\\(root\\)|/[^\\s]*) .+$"},message:"must match pattern \""+"^(?:\\(root\\)|/[^\\s]*) .+$"+"\""};
 if(vErrors === null){
 vErrors = [err83];
@@ -31565,6 +31726,44 @@ export const schemas = {
           "readBack": {
             "type": "boolean",
             "$comment": "The run's output was read and held a final CALL."
+          },
+          "outputRead": {
+            "type": "string",
+            "pattern": "^[a-z][a-z-]{0,39}$",
+            "$comment": "What the established output read answered, as the consumer's client names it (output, not-found, unavailable, contract, ...): why a readback failed, never folded into readBack."
+          },
+          "callCount": {
+            "type": "integer",
+            "minimum": 0,
+            "$comment": "How many CALL turns the read output holds."
+          },
+          "finalCall": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "capability",
+              "input"
+            ],
+            "properties": {
+              "capability": {
+                "type": "string",
+                "maxLength": 200,
+                "$comment": "The estate capability the final CALL invoked (an estate identity, not personal data)."
+              },
+              "input": {
+                "enum": [
+                  "text",
+                  "structured",
+                  "absent"
+                ],
+                "$comment": "What the final CALL carried as its input member: a text, a structured value, or nothing readable."
+              }
+            }
+          },
+          "outcome": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_.-]{0,79}$",
+            "$comment": "The objective-level code the output names (objectiveFulfillment or disposition), when it names one: a code, never prose."
           },
           "finalCallInputBytes": {
             "type": "integer",

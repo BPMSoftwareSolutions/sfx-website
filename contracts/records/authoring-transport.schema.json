@@ -248,6 +248,37 @@
           "type": "boolean",
           "$comment": "The run's output was read and held a final CALL."
         },
+        "outputRead": {
+          "type": "string",
+          "pattern": "^[a-z][a-z-]{0,39}$",
+          "$comment": "What the established output read answered, as the consumer's client names it (output, not-found, unavailable, contract, ...): why a readback failed, never folded into readBack."
+        },
+        "callCount": {
+          "type": "integer",
+          "minimum": 0,
+          "$comment": "How many CALL turns the read output holds."
+        },
+        "finalCall": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["capability", "input"],
+          "properties": {
+            "capability": {
+              "type": "string",
+              "maxLength": 200,
+              "$comment": "The estate capability the final CALL invoked (an estate identity, not personal data)."
+            },
+            "input": {
+              "enum": ["text", "structured", "absent"],
+              "$comment": "What the final CALL carried as its input member: a text, a structured value, or nothing readable."
+            }
+          }
+        },
+        "outcome": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_.-]{0,79}$",
+          "$comment": "The objective-level code the output names (objectiveFulfillment or disposition), when it names one: a code, never prose."
+        },
         "finalCallInputBytes": {
           "type": "integer",
           "minimum": 0

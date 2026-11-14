@@ -93,7 +93,7 @@ return errors === 0;
 }
 validate1604.evaluated = {"items":true,"dynamicProps":false,"dynamicItems":false};
 
-const pattern1779 = new RegExp("^#(?:/(?:[^~/]|~[01])*)*$", "u");
+const pattern1781 = new RegExp("^#(?:/(?:[^~/]|~[01])*)*$", "u");
 
 function validate1601(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -223,7 +223,7 @@ errors = vErrors.length;
 if(data.$ref !== undefined){
 let data9 = data.$ref;
 if(typeof data9 === "string"){
-if(!pattern1779.test(data9)){
+if(!pattern1781.test(data9)){
 const err9 = {instancePath:instancePath+"/$ref",schemaPath:"#/properties/%24ref/pattern",keyword:"pattern",params:{pattern: "^#(?:/(?:[^~/]|~[01])*)*$"},message:"must match pattern \""+"^#(?:/(?:[^~/]|~[01])*)*$"+"\""};
 if(vErrors === null){
 vErrors = [err9];
