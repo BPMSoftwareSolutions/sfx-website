@@ -58,7 +58,7 @@ import { createObserver } from './observe.js';
  * ended with the result to retain (and, beside OV3's output, the run's declared outcome and its evidence), or no
  * usable answer.
  * @typedef {{kind: 'live', runState?: string, advisory?: {view?: Record<string, any>, kept?: Record<string, any>} | null}
- *   | {kind: 'finished', result: Record<string, any>, outcome?: Record<string, any>, evidence?: Record<string, any>, advisory?: {view?: Record<string, any>, kept?: Record<string, any>} | null}
+ *   | {kind: 'finished', result: Record<string, any>, outcome?: Record<string, any>, evidence?: Record<string, any>, advisory?: {view?: Record<string, any>, kept?: Record<string, any>} | null, keep?: {as: 'evaluation', output: Record<string, unknown>, digest: string}}
  *   | {kind: 'unavailable'}} RunStep
  */
 /**
@@ -71,6 +71,13 @@ import { createObserver } from './observe.js';
  * the turn itself kept (RI10). view.read.revision: the run's advisory revision, which the state answer repeats (Live
  * advisory, workbench/state v3) so an open page swaps the running card when SideFX says something new.
  * @typedef {{read: (req: {runId: string, token: string, principalId: string, turn?: Record<string, any>}) => Promise<{view?: Record<string, any>, kept?: Record<string, any>} | null>}} AdvisorySeam
+ */
+/**
+ * Where a finished action turn's result is kept (H2; the person track): what its declared action keeps it as
+ * (policy/workbench actions keeps, const in the contract), the person whose run it was (the viewer of their own
+ * conversation, W6), and the run's output as read at its end with its digest. admin.js hands the health track's
+ * conditions.keepEvaluation in for an evaluation. Called once, by the finish that recorded the turn's end.
+ * @typedef {{keep: (as: 'evaluation', viewer: import('../viewer.js').Viewer, answer: {runId: string, digest: string, output: Record<string, unknown>}) => Promise<string>}} ResultsSeam
  */
 /**
  * What the service knows of a running turn when it reads its run: the declared service it was composed from (the
@@ -154,6 +161,7 @@ export const normalizeObjective = (raw) => raw.replace(/\r\n?/g, '\n').trim();
  *   meaningOf?: MeaningOf,
  *   answersOf?: AnswersOf,
  *   advisories?: AdvisorySeam | null,
+ *   results?: ResultsSeam | null,
  *   policy: WorkbenchPolicy,
  *   logger: import('../../lib/logger.js').Logger,
  *   now: () => number,
@@ -165,7 +173,7 @@ export const normalizeObjective = (raw) => raw.replace(/\r\n?/g, '\n').trim();
  *   so a conversation's page and a composition's OV3 panel draw the same answer one way (answers below). advisories: the
  *   person's advisory seam (AdvisorySeam; null: nothing is read).
  */
-export function createWorkbenchService({ store: content, runs, estate, openStream = null, review, actions, meaningOf, answersOf, advisories = null, policy, logger, now }) {
+export function createWorkbenchService({ store: content, runs, estate, openStream = null, review, actions, meaningOf, answersOf, advisories = null, results = null, policy, logger, now }) {
   const store = createWorkbenchStore({ store: content });
   // The follower of running turns (6.5): it writes the progress it reduces through this service only.
   const observer = createObserver({ openStream, writeProgress: (p, c, t, progress) => writeProgress(p, c, t, progress), policy, logger, now });
@@ -457,7 +465,9 @@ export function createWorkbenchService({ store: content, runs, estate, openStrea
     const evidence = review ? await review.evidenceOf({ runId, token, outcome, admittedAt: ctx.turn.admittedAt, endedAt: result.endedAt, service: ctx.turn.service }) : undefined;
     // RD8: the advisory's last state, read at the run's end, is kept with the turn once (finish).
     const advisory = await advisoryOf(runId, token, ctx.principalId, { ...withProgress(runId, ctx.turn), ...(outcome ? { outcome } : {}) });
-    return { kind: 'finished', result, ...(outcome ? { outcome } : {}), ...(evidence ? { evidence } : {}), ...(advisory ? { advisory } : {}) };
+    // H2: what the finished turn keeps its run's result as, from its declared action (none for an objective turn).
+    const keeps = actions?.keepsOf(ctx.turn);
+    return { kind: 'finished', result, ...(outcome ? { outcome } : {}), ...(evidence ? { evidence } : {}), ...(advisory ? { advisory } : {}), ...(keeps && output ? { keep: { as: keeps, output: output.output, digest: output.digest } } : {}) };
   }
 
   /**
@@ -487,10 +497,13 @@ export function createWorkbenchService({ store: content, runs, estate, openStrea
   /**
    * Record an ended run's result on its turn (W5), once (X6: only a running turn takes one): with its declared
    * outcome, its evidence and the follower's last progress snapshot. A snapshot the conversation contract refuses
-   * after all is kept without its output, outcome and evidence rather than lost.
+   * after all is kept without its output, outcome and evidence rather than lost. The write that records the end also keeps
+   * the run's result where its declared action says (H2: step.keep, through the results seam), once: only the write that
+   * changed the turn does, so a second reader of the same end keeps nothing.
    * @param {string} principalId @param {string} conversationId @param {string} turnId @param {Extract<RunStep, {kind: 'finished'}>} step
+   * @param {import('../viewer.js').Viewer} [viewer] the person viewing their own conversation, whose run it was
    */
-  async function finish(principalId, conversationId, turnId, step) {
+  async function finish(principalId, conversationId, turnId, step, viewer) {
     const { result } = step;
     /** @param {Record<string, any>} kept @param {Record<string, any>} journey the journey members the turn keeps beside its result */
     const write = (kept, journey) =>
@@ -515,7 +528,27 @@ export function createWorkbenchService({ store: content, runs, estate, openStrea
     const runId = done && done !== 'conflict' ? done.doc.turns.find((/** @type {any} */ t) => t.turnId === turnId)?.runId : undefined;
     if (runId) observer.finished(runId);
     if (done && done !== 'conflict' && done.changed) logger.info('workbench run ended', { conversationId, turnId, runId, phase: result.runState, ...(step.evidence ? { evidence: step.evidence.state } : {}) });
+    if (done && done !== 'conflict' && done.changed && runId && step.keep) await keepResult(step.keep, runId, viewer, { conversationId, turnId });
     return done && done !== 'conflict' ? done.doc : null;
+  }
+
+  /**
+   * Keep a finished action turn's result where its declared action says (H2), once, never failing the run's end: a result
+   * the keeper refuses (outside its contract, past its bound) is logged by its disposition and not kept.
+   * @param {{as: 'evaluation', output: Record<string, unknown>, digest: string}} keep @param {string} runId
+   * @param {import('../viewer.js').Viewer | undefined} viewer @param {{conversationId: string, turnId: string}} ids
+   */
+  async function keepResult(keep, runId, viewer, ids) {
+    if (!results || !viewer) {
+      logger.warn('workbench action result not kept', { ...ids, runId, kept: keep.as, disposition: results ? 'no-viewer' : 'no-keeper' });
+      return;
+    }
+    try {
+      const disposition = await results.keep(keep.as, viewer, { runId, digest: keep.digest, output: keep.output });
+      logger.info('workbench action result kept', { ...ids, runId, kept: keep.as, disposition });
+    } catch (err) {
+      logger.warn('workbench action result not kept', { ...ids, runId, kept: keep.as, disposition: err instanceof ContentContractError ? 'contract' : 'error' });
+    }
   }
 
   /**
@@ -660,9 +693,11 @@ export function createWorkbenchService({ store: content, runs, estate, openStrea
      * @param {string} principalId @param {string} conversationId @param {string} turnId @param {string | null} token
      * @param {'objective'|'action'} [kind] which post approves it: the approve post an objective turn, the action post an
      *   action turn (docs/gcp-integration-plan.md 6.8). A turn of the other kind is a conflict.
-     * @returns {Promise<'admitted'|'refused'|'uncertain'|'ended'|'unavailable'|'busy'|'conflict'|'limit-admissions'|'disabled'|'needs-identity'|'not-declared'|'not-found'>}
+     * @param {readonly string[]} [roles] the viewer's roles: an action turn is admitted only for a viewer holding its
+     *   declared role (RI3); forbidden otherwise, and nothing is written or admitted.
+     * @returns {Promise<'admitted'|'refused'|'uncertain'|'ended'|'unavailable'|'busy'|'conflict'|'limit-admissions'|'disabled'|'needs-identity'|'not-declared'|'forbidden'|'not-found'>}
      */
-    async approve(principalId, conversationId, turnId, token, kind = 'objective') {
+    async approve(principalId, conversationId, turnId, token, kind = 'objective', roles = []) {
       if (!runs) return 'disabled';
       if (!token) return 'needs-identity';
       const row = await store.get(principalId, conversationId);
@@ -676,7 +711,7 @@ export function createWorkbenchService({ store: content, runs, estate, openStrea
       // its card showed it, and only by the post its approval names (card: this one). One the policy no longer declares is
       // not offered (X8): nothing is sent.
       if (kind === 'action') {
-        const admissible = actions ? actions.admissible(turn.action) : 'not-declared';
+        const admissible = actions ? actions.admissible(turn.action, roles) : 'not-declared';
         if (admissible !== 'ok') return admissible;
       }
       if ((await admissionsInLastHour(principalId)) >= policy.limits.admissionsPerHour) {
@@ -703,7 +738,7 @@ export function createWorkbenchService({ store: content, runs, estate, openStrea
       // An action turn: its declared action, with the payload its card showed (actions.admit, src/sfx-api/runs.js admitAction).
       const admission =
         kind === 'action'
-          ? await /** @type {import('./actions.js').Actions} */ (actions).admit({ action: turn.action, token, idempotencyKey: turn.idempotencyKey })
+          ? await /** @type {import('./actions.js').Actions} */ (actions).admit({ action: turn.action, token, idempotencyKey: turn.idempotencyKey, roles })
           : await runs.admit({ objective: turn.objective, token, idempotencyKey: turn.idempotencyKey, ...(turn.continues ? { continuation: { conversationId: turn.continues.conversationId, principalId: principalOf(principalId) } } : {}) });
       const at = iso();
       /** @type {(t: any) => any} */
@@ -901,7 +936,8 @@ export function createWorkbenchService({ store: content, runs, estate, openStrea
      * turn left admitting too long recorded uncertain. Reads, never admits (W1, X2).
      * @param {string} principalId @param {string} conversationId @param {string | null} token
      * @param {number | null} [sessionExpiresAt] when the viewer's session ends: a follower started for them stops by then (X11)
-     * @param {{labels?: Readonly<Record<string, string>>, follow?: boolean}} [opts] labels: declared names by capability
+     * @param {{labels?: Readonly<Record<string, string>>, follow?: boolean, viewer?: import('../viewer.js').Viewer}} [opts] viewer: the person viewing
+     *   their own conversation, whose name a kept result carries (H2). labels: declared names by capability
      *   id, for the steps (6.5 rule 2). follow: false reads the runs and how each is followed without starting or
      *   renewing a follower: for a caller that cannot say when the viewer's session ends (a composition's OV3 panel,
      *   whose page polls this conversation's state, which follows; X11).
@@ -926,7 +962,7 @@ export function createWorkbenchService({ store: content, runs, estate, openStrea
         const elapsedSeconds = Math.max(0, Math.floor((now() - Date.parse(turn.admittedAt)) / 1000));
         const step = runs && token ? await stepOfRun(turn.runId, token, { turn, principalId }) : /** @type {RunStep} */ ({ kind: 'unavailable' });
         if (step.kind === 'finished') {
-          const finished = await finish(principalId, conversationId, turn.turnId, step);
+          const finished = await finish(principalId, conversationId, turn.turnId, step, opts.viewer);
           if (finished) {
             doc = finished;
             continue;

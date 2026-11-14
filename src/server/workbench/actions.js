@@ -17,6 +17,14 @@
  *   X8  an action the policy does not declare now, or declares otherwise than the turn showed it (another capability,
  *       namespace or input contract), is not admitted: nothing is sent, and the turn says not declared.
  *   X9  nothing here logs a payload: the service's lines name the action id, the turn, the run and the disposition.
+ *   RI3 an action is proposed or admitted only for a viewer holding its declared role (policy actions role, const per
+ *       entry from the access contract's list): otherwise the propose and action posts answer 403, nothing is stored and
+ *       nothing is admitted (forbids, admissible).
+ *   H2  what a finished action turn keeps its result as is its declared action's `keeps` (keepsOf): the service's finish
+ *       hands the run's output, once, to the keeper admin.js wires (evaluationOf, then the health track's
+ *       conditions.keepEvaluation). No action or capability is named in code (X1). No declared action keeps a result yet:
+ *       the chain is observed when the first declared action whose result is an evaluation enters the policy's contract
+ *       (the evaluate act, once unit 9 declares its capability; the catalogue does not, FE1 2026-11-14).
  *
  * proposedBy: the action a finished turn's outcome names as its next step (A2's render-page, A4's approve-plan). No outcome
  * names one yet: the route's outcome contract with its next action is U11 (prepare-executive-financial-review is not
@@ -43,15 +51,26 @@ export function createActions({ admitAction, policy, logger }) {
   const actions = /** @type {Readonly<Record<string, import('../../policy/workbench.js').DeclaredAction>>} */ (policy.actions);
 
   /**
-   * Whether an action turn's action may be admitted now through its card (X8, W1): ok; not-declared when the policy no
-   * longer declares it as the turn showed it; conflict when its approval is not the card's; disabled while SideFX sign-in
-   * is off.
+   * The policy's declaration of an action turn's action, when it declares it as the turn showed it (the same capability,
+   * namespace and input contract), else undefined (X8).
    * @param {ActionRef} action
-   * @returns {'ok'|'not-declared'|'conflict'|'disabled'}
    */
-  function admissible(action) {
+  const declaredAs = (action) => {
     const declared = Object.hasOwn(actions, action.actionId) ? actions[action.actionId] : undefined;
-    if (!declared || declared.capability !== action.capabilityId || declared.namespace !== action.namespaceId || declared.inputContract !== action.inputContract) return 'not-declared';
+    return declared && declared.capability === action.capabilityId && declared.namespace === action.namespaceId && declared.inputContract === action.inputContract ? declared : undefined;
+  };
+
+  /**
+   * Whether an action turn's action may be admitted now through its card for this viewer (X8, RI3, W1): ok; not-declared
+   * when the policy no longer declares it as the turn showed it; forbidden when the viewer does not hold its role;
+   * conflict when its approval is not the card's; disabled while SideFX sign-in is off.
+   * @param {ActionRef} action @param {readonly string[]} roles the viewer's roles
+   * @returns {'ok'|'not-declared'|'forbidden'|'conflict'|'disabled'}
+   */
+  function admissible(action, roles) {
+    const declared = declaredAs(action);
+    if (!declared) return 'not-declared';
+    if (!roles.includes(declared.role)) return 'forbidden';
     if (declared.approval !== 'card') return 'conflict';
     if (!admitAction) return 'disabled';
     return 'ok';
@@ -64,6 +83,28 @@ export function createActions({ admitAction, policy, logger }) {
     },
 
     admissible,
+
+    /**
+     * Whether the policy declares this action and the viewer does not hold its role (RI3): the propose post answers 403 and
+     * nothing is proposed. An action the policy does not declare is the proposing module's to refuse (not declared).
+     * @param {string} actionId @param {readonly string[]} roles
+     */
+    forbids(actionId, roles) {
+      const declared = Object.hasOwn(actions, actionId) ? actions[actionId] : undefined;
+      return Boolean(declared && !roles.includes(declared.role));
+    },
+
+    /**
+     * What a finished action turn keeps its run's result as (H2): its declared action's `keeps` (policy/workbench actions,
+     * const per entry, a closed enum), when the policy declares the action as the turn ran it; otherwise nothing is kept.
+     * No action or capability is named here (X1). No declared action keeps a result yet (FE1, 2026-11-14).
+     * @param {Record<string, any>} turn the turn as stored
+     * @returns {'evaluation' | undefined}
+     */
+    keepsOf(turn) {
+      if (turn.kind !== 'action' || !turn.action) return undefined;
+      return declaredAs(turn.action)?.keeps;
+    },
 
     /**
      * The action a finished turn's outcome or output names as its next step, as a proposed action turn's `action`
@@ -79,11 +120,11 @@ export function createActions({ admitAction, policy, logger }) {
     /**
      * Admit one approved action turn, exactly once (W2): the payload exactly as its card showed it, to the capability the
      * policy pins. Called only by the service's approve, after it wrote the turn admitting.
-     * @param {{action: ActionRef, token: string, idempotencyKey: string}} req
+     * @param {{action: ActionRef, token: string, idempotencyKey: string, roles: readonly string[]}} req
      * @returns {Promise<Admission>}
      */
-    async admit({ action, token, idempotencyKey }) {
-      if (admissible(action) !== 'ok' || !admitAction) return { kind: 'invalid-request' };
+    async admit({ action, token, idempotencyKey, roles }) {
+      if (admissible(action, roles) !== 'ok' || !admitAction) return { kind: 'invalid-request' };
       const admission = await admitAction({ actionId: action.actionId, payload: action.payload, token, idempotencyKey });
       if (admission.kind === 'invalid-request') logger.warn('workbench action payload outside its body contract; nothing sent', { actionId: action.actionId });
       return admission;
@@ -92,3 +133,23 @@ export function createActions({ admitAction, policy, logger }) {
 }
 
 /** @typedef {ReturnType<typeof createActions>} Actions */
+
+const TIMESTAMP = /^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\.[0-9]{1,9})?Z$/;
+/** An instant as the store keeps it (workbench/defs timestamp), or undefined. @param {unknown} v */
+const instant = (v) => (typeof v === 'string' && TIMESTAMP.test(v) && !Number.isNaN(Date.parse(v)) ? new Date(Date.parse(v)).toISOString() : undefined);
+
+/**
+ * A finished evaluate run's result as a kept evaluation (H2; workbench/evaluation, the health track's
+ * conditions.keepEvaluation): the run's output is the evaluation record as answered (an object that names its contract,
+ * never validated against it here), with the two members the frame reads beside it, its service and its window, as the
+ * record names them. Null when the output names no contract or no service: nothing is kept, and the turn is unchanged.
+ * @param {{runId: string, digest: string, output: Record<string, unknown>}} answer the run's output read at its end
+ * @returns {{runId: string, digest: string, service: string, window?: {from: string, to: string}, record: Record<string, unknown>} | null}
+ */
+export function evaluationOf({ runId, digest, output }) {
+  if (typeof output.contractId !== 'string' || typeof output.service !== 'string') return null;
+  const w = /** @type {Record<string, unknown> | undefined} */ (output.window && typeof output.window === 'object' ? output.window : undefined);
+  const from = instant(w?.from);
+  const to = instant(w?.to);
+  return { runId, digest, service: output.service, ...(from && to ? { window: { from, to } } : {}), record: output };
+}

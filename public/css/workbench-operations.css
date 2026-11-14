@@ -1637,6 +1637,7 @@ a.wb-rn-row-a:hover{border-color:var(--line-2);background:var(--panel-2);color:v
 .wb-pn-abs{padding:11px 13px;font-size:13px}
 .wb-pn-abs .wb-abs-ico{width:30px;height:30px}
 .wb-pn-ended{display:grid;gap:8px;min-width:0}
+.wb-run>.wb-pn-ended{margin:0 14px 12px}
 .wb-pn-ended>.wb-pn-exists{margin:0}
 .wb-pn-eh{display:grid;gap:2px}
 .wb-pn-eh b{font-size:13.5px;font-weight:600}
@@ -1652,4 +1653,5 @@ a.wb-rn-row-a:hover{border-color:var(--line-2);background:var(--panel-2);color:v
   .wb-pn-s-f .wb-ref{max-width:100%}
   .wb-pn-s-f .wb-ref code{max-width:14ch}
   .wb-pn-data{padding:0 10px 10px}
+  .wb-run>.wb-pn-ended{margin:0 12px 12px}
 }

@@ -17,11 +17,12 @@
  *   A1  an action turn approved on its card admits the declared action once with its own body contract (observed:
  *       external/sfx-api/action-approve-plan); approving again admits nothing (W1, W2); an action the policy declares
  *       otherwise than the turn showed is not declared and nothing is sent (X8); a payload outside its body contract is
- *       never sent (H3) and the turn waits for approval again.
+ *       never sent (H3) and the turn waits for approval again; an action that keeps nothing keeps no evaluation (H2).
+ *   RI3 a workbench-only viewer (the pilot) gets no action turn proposed or admitted: 403, nothing stored, nothing admitted.
  *   X2, W6  no view, poll or advisory read admits; every advisory read names the reader's own run.
  *
- * Exports for the driver: crawlWorkbenchPolicy (the owner's policy: the shipped one with the declared action approve-plan,
- * as its contract pins it, the U8 precedent) and admissionContract (which contract an admission body the fake recorded is
+ * Exports for the driver: crawlWorkbenchPolicy (the owner's and the pilot's policy: the shipped one with every action its
+ * contract permits declared, approve-plan, as the contract pins it, the U8 precedent) and admissionContract (which contract an admission body the fake recorded is
  * observed against).
  */
 import assert from 'node:assert/strict';
@@ -36,20 +37,24 @@ import { paths, schemaOf } from './workbench-ops.js';
 const ACTION = 'approve-plan';
 const ACTION_CONTRACT = `external/sfx-api/action-${ACTION}.schema.json`;
 
-/** The action as the policy's contract pins it (each member const). */
-function declaredAction() {
-  const entry = schemaOf('policy/workbench.schema.json').properties.actions.properties[ACTION].properties;
+/** Every action the policy's contract permits, by id. @returns {string[]} */
+const actionIds = () => Object.keys(schemaOf('policy/workbench.schema.json').properties.actions.properties);
+
+/** An action as the policy's contract pins it (each member const). @param {string} [id] */
+function declaredAction(id = ACTION) {
+  const entry = schemaOf('policy/workbench.schema.json').properties.actions.properties[id].properties;
   return /** @type {import('../../src/policy/workbench.js').DeclaredAction} */ (Object.fromEntries(Object.entries(entry).map(([k, v]) => [k, /** @type {any} */ (v).const])));
 }
 
 /**
- * The owner's workbench policy in the incident operations' crawl: the shipped file with approve-plan declared, as its
- * contract pins it (A1; the shipped file declares none), proven against the policy contract like the shipped file.
+ * The owner's workbench policy in the incident operations' crawl: the shipped file with every action its contract permits
+ * declared as the contract pins it (A1: approve-plan; H2: the proposed evaluate act, whose result its turn keeps as an
+ * evaluation; the shipped file declares none), proven against the policy contract like the shipped file.
  * @returns {import('../../src/policy/workbench.js').WorkbenchPolicy}
  */
 export function crawlWorkbenchPolicy() {
-  const policy = { ...structuredClone(workbenchPolicy), actions: { [ACTION]: declaredAction() } };
-  assertContract(contractId('policy/workbench.schema.json'), { $schema: '../../contracts/editor/policy/workbench.schema.json', ...policy }, 'the crawl\'s workbench policy (approve-plan declared)');
+  const policy = { ...structuredClone(workbenchPolicy), actions: Object.fromEntries(actionIds().map((id) => [id, declaredAction(id)])) };
+  assertContract(contractId('policy/workbench.schema.json'), { $schema: '../../contracts/editor/policy/workbench.schema.json', ...policy }, 'the crawl\'s workbench policy (every action declared)');
   return policy;
 }
 
@@ -59,8 +64,8 @@ export function crawlWorkbenchPolicy() {
  * @param {any} body
  */
 export function admissionContract(body) {
-  const action = schemaOf(ACTION_CONTRACT);
-  return body?.subject === action.properties.subject.const ? ACTION_CONTRACT : 'external/sfx-api/admission.schema.json';
+  const id = actionIds().find((a) => body?.subject === schemaOf(`external/sfx-api/action-${a}.schema.json`).properties.subject.const);
+  return id ? `external/sfx-api/action-${id}.schema.json` : 'external/sfx-api/admission.schema.json';
 }
 
 /** A conversation id from a /c/{id} location. @param {string} at */
@@ -229,6 +234,28 @@ export async function drivePerson(d) {
   assert.equal(noticeIn(unsent.location), 'unavailable', 'nothing was sent');
   assert.equal((await conversation(invalid.cid)).turns[1].phase, 'ready', 'the turn waits for approval again');
   assert.equal(fake.admissions.length, count + 1, 'neither admitted anything (X8, H3)');
+
+  // An approve-plan run keeps its result nowhere but the turn (its declared action keeps nothing, H2).
+  assert.ok(!(await stored('evaluations')).some((x) => x.runId === finished.doc.turns[1].runId), 'an action that keeps nothing kept nothing (H2)');
+
+  // RI3: a workbench-only viewer (the pilot, whose policy declares approve-plan too) gets no action turn proposed or
+  // admitted: an incident's propose post answers 403 (its surface's role), and the action post on a turn in their own
+  // conversation answers 403 (the action's role): nothing is stored and nothing is admitted (X2: the pilot's fake counts 0).
+  const { pb, pilot } = d;
+  const pilotHome = await expect(pb, 'pilot: home', paths.home(), 200);
+  const incidentId = schemaOf('external/sfx-api/incident.schema.json').examples[0].incidentId;
+  await d.postBody(pb, 'pilot: propose an act (403: the role)', pilotHome, paths.networkIncident(incidentId), { intent: 'propose', act: 'act-1', action: ACTION }, { status: 403, observe: false });
+  const ps = await submit(pb, 'pilot: a conversation', pilotHome, paths.home(), { intent: 'objective' }, { set: { objective } });
+  const pid = conversationOf(ps.location);
+  const pdoc = (await pilot.app.content.list('workbench')).map((/** @type {any} */ r) => r.doc).find((/** @type {any} */ x) => x.conversationId === pid);
+  const pat = new Date(clock.t).toISOString();
+  const pturn = { turnId: turnId(), kind: 'action', phase: 'ready', createdAt: pat, idempotencyKey: crypto.randomUUID(), action: { ...action, payload: { ...action.payload, principalId: pilot.principalId.toLowerCase() } } };
+  await pilot.app.content.put('workbench', pdoc.id, { ...pdoc, updatedAt: pat, turns: [{ ...pdoc.turns[0], phase: 'superseded' }, pturn] });
+  const pcard = await expect(pb, 'pilot: an approve-plan turn in their own conversation', paths.conversation(pid), 200);
+  await submit(pb, 'pilot: approve the action (403: the action’s role, RI3)', pcard, paths.conversation(pid), { intent: 'action', turn: pturn.turnId }, { status: 403 });
+  const pafter = (await pilot.app.content.list('workbench')).map((/** @type {any} */ r) => r.doc).find((/** @type {any} */ x) => x.conversationId === pid);
+  assert.equal(pafter.turns[1].phase, 'ready', 'nothing was written: the turn still waits');
+  assert.equal(pilot.fake.admissions.length, 0, 'nothing was admitted for a viewer without the action’s role (RI3, X2)');
 
   // W6: every advisory read named the reader's own run.
   const own = new Set([...fake.admissions.map((r) => r.runId), ...d.heldRuns]);

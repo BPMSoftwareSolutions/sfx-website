@@ -131,7 +131,8 @@ export async function driveOperations({ t, boot, bootOpts, views, fetchFor, onPo
   // shipped file declares none, the U8 precedent).
   const owner = await bootIdentity(t, boot, { env, roles: /** @type {any} */ (['workbench', 'operations', 'views']), now: () => clock.t, boot: { ...bootOpts, workbenchPolicy: crawlWorkbenchPolicy() }, policy: { operations: ownerOperations } });
   for (const runId of HELD_RUNS) owner.fake.holdRun(owner.principalId, runId);
-  const pilot = await bootIdentity(t, boot, { env, roles: /** @type {any} */ (['workbench']), now: () => clock.t, boot: bootOpts });
+  // The pilot's policy declares the actions too, so a workbench-only viewer meets their role check (RI3, the person track).
+  const pilot = await bootIdentity(t, boot, { env, roles: /** @type {any} */ (['workbench']), now: () => clock.t, boot: { ...bootOpts, workbenchPolicy: crawlWorkbenchPolicy() } });
   const shippedApp = await bootIdentity(t, boot, { env, roles: /** @type {any} */ (['workbench', 'operations', 'views']), now: () => clock.t, boot: bootOpts, policy: { operations: shippedOperations() } });
   /** @param {{app: any}} who */
   const signedIn = async (who) => {
