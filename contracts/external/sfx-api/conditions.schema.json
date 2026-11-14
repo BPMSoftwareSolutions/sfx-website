@@ -3,7 +3,7 @@
   "$id": "https://www.sidefx.io/contracts/external/sfx-api/conditions/v1.json",
   "title": "Service conditions read",
   "description": "The answer to GET /sfx/v1/service-conditions (operation readServiceConditions, policy/sfx-api v5): each service the read covers, whether it is observed and if not since when, its current condition and its signals (docs/incident-operations-plan.md 7.4, U20; screens 1 to 3). The services shown come from this answer, never from a list in the website (4.4).",
-  "$comment": "No such read is published yet (U20): the shipped policy/sfx-api declares none, so the client answers not-published without a call; only the crawls' policy declares it, against the fake API, which answers this contract's examples (the U8 precedent). Strict only on what the frame reads (identities, times, links and the three facts of 3.4, none of them a code) and tolerant of the rest: a member the estate adds is ignored, and each record is an object that names its contract, handed to its outcome view as answered and never validated against the record's own contract here (4.2, section 8, invariant G). An answer outside this contract, or one that does not name what was asked for, is unavailable and never partly used (H4). An empty services list is an answer: no service is covered yet (4.3 rule 1).",
+  "$comment": "No such read is published yet (U20): the shipped policy/sfx-api declares none, so the client answers not-published without a call; only the crawls' policy declares it, against the fake API, which answers this contract's examples (the U8 precedent). Strict only on what the frame reads (identities, times, links and the three facts of 3.4, none of them a code) and tolerant of the rest: a member the estate adds is ignored, and each record is an object that names its contract, handed to its outcome view as answered and never validated against the record's own contract here (4.2, section 8, invariant G). An answer outside this contract, or one that does not name what was asked for, is unavailable and never partly used (H4). An empty services list is an answer: no service is covered yet (4.3 rule 1). The examples: a degraded service with four signals and its two channels; the same service unobserved (its channel silent, with no backlog reported: RI5); a read that covers no service; an observed service within its objective with no signal in the window (none).",
   "type": "object",
   "additionalProperties": true,
   "required": [
@@ -53,6 +53,10 @@
                 "signalId",
                 "kind",
                 "cohort",
+                "source",
+                "sourceIdentity",
+                "observedAt",
+                "notifications",
                 "record"
               ],
               "properties": {
@@ -79,15 +83,59 @@
                 },
                 "record": {
                   "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/record"
+                },
+                "source": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+                  "$comment": "RI1: the source, an identity, kept through every correlation."
+                },
+                "sourceIdentity": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 400,
+                  "pattern": "^[^\\u0000-\\u001f\\u007f]*$",
+                  "$comment": "RI1: the source’s own identity for the observation (a Monitoring alert’s incident_id, a Service Health event’s name, a run and its step)."
+                },
+                "observedAt": {
+                  "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp",
+                  "$comment": "When it was first observed."
+                },
+                "lastNotifiedAt": {
+                  "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp",
+                  "$comment": "When its latest notification arrived."
+                },
+                "notifications": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 999999999,
+                  "$comment": "RI13: how many notifications repeated it. Repeats are counted, never multiplied: one signal, its count."
+                },
+                "correlatedWith": {
+                  "type": "array",
+                  "maxItems": 50,
+                  "uniqueItems": true,
+                  "items": {
+                    "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/signalId"
+                  },
+                  "$comment": "RI1: the signals it was correlated with, by identity (links, never copies). One that does not resolve within this answer is shown as unresolved (X8)."
                 }
               },
-              "$comment": "One signal (RI1): its one identity, its kind (meaning, a closed list), its cohort, the links the frame draws, and its record as answered."
+              "$comment": "One signal (RI1): its one identity, its kind (meaning, a closed list), its cohort, its source and the source’s identity, when it was observed and how many notifications repeated it (RI13), the links the frame draws, and its record as answered (what it was taken as, its evidence as the source gave it, why it was correlated: the record’s view draws them)."
             },
             "$comment": "0..n: an empty list with observed true is none (4.3)."
           },
-          "channel": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/keptRecord",
-            "$comment": "The observation channel's own state as answered (the design's finding: the alert's two channels need a record; U20 should carry the subscription's backlog)."
+          "conditionId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$",
+            "$comment": "The identity of the service’s current condition, when one was classified: the link a signal’s conditionId resolves to (x-refersTo, X8)."
+          },
+          "channels": {
+            "type": "array",
+            "maxItems": 10,
+            "items": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/keptRecord"
+            },
+            "$comment": "The channels the service’s alerts reach the estate by, each as it reports itself (RD11; the design’s finding: the alert’s two channels need a record, and U20 should carry their state). Each a record as answered (the estate’s signal-channel record), drawn through its view: a channel that stopped delivering is the record’s to say, and the read’s observed member is the frame’s (RI5)."
           }
         },
         "if": {
@@ -104,7 +152,8 @@
         "then": {
           "required": [
             "since"
-          ]
+          ],
+          "type": "object"
         }
       }
     }
@@ -116,6 +165,7 @@
         {
           "service": "executive-financial-review",
           "observed": true,
+          "conditionId": "4c8e1f3a-6b2d-4d97-a0e5-9f7c3b1d5e28",
           "condition": {
             "digest": "sha256:3ddcd0d807f5c6bfa9567b74da94f4ccea4ba0225b4baf7ace965c46560cbac5",
             "record": {
@@ -153,8 +203,16 @@
               "signalId": "2a7d9e51-6c04-4f3b-9d82-b1e5a07c3f16",
               "kind": "physical",
               "cohort": "service",
+              "source": "cloud-monitoring",
+              "sourceIdentity": "0.nf2k7c4r1x9d",
+              "observedAt": "2026-12-03T19:15:40.000Z",
+              "lastNotifiedAt": "2026-12-03T19:17:40.000Z",
+              "notifications": 3,
               "conditionId": "4c8e1f3a-6b2d-4d97-a0e5-9f7c3b1d5e28",
               "incidentId": "5b2d8e40-71c3-4a96-b0f7-3c9e1a6d2f58",
+              "correlatedWith": [
+                "9f6c2a14-3d7e-4b81-a5c0-8e2f1d6b4a79"
+              ],
               "digest": "sha256:ec2ea6a58125f41d268753a42d92f469093392c5837509a5d4ccd54665990714",
               "record": {
                 "contractId": "service-signal.v1",
@@ -227,8 +285,16 @@
               "signalId": "9f6c2a14-3d7e-4b81-a5c0-8e2f1d6b4a79",
               "kind": "service",
               "cohort": "service",
+              "source": "sidefx-estate",
+              "sourceIdentity": "run:c4e1b7a2-58d3-4f09-9a6e-2b71d0f3e845#render-markdown-html-page",
+              "observedAt": "2026-12-03T19:15:52.611Z",
+              "lastNotifiedAt": "2026-12-03T19:15:52.611Z",
+              "notifications": 1,
               "conditionId": "4c8e1f3a-6b2d-4d97-a0e5-9f7c3b1d5e28",
               "incidentId": "5b2d8e40-71c3-4a96-b0f7-3c9e1a6d2f58",
+              "correlatedWith": [
+                "2a7d9e51-6c04-4f3b-9d82-b1e5a07c3f16"
+              ],
               "digest": "sha256:9b85baf2dc0f0a335a0568929bd1bc638e078f2bce4d8a4d981eea8643729a66",
               "record": {
                 "contractId": "service-signal.v1",
@@ -265,6 +331,14 @@
               "signalId": "7e40b2c9-1a5d-4e6f-8b3c-0d9f2a6e5c81",
               "kind": "provider",
               "cohort": "service",
+              "source": "service-health",
+              "sourceIdentity": "projects/sidefx-514513/locations/global/events/cf7a2b91-4e3d-4c5a-9b80-1d6e2f4a7c35",
+              "observedAt": "2026-12-03T19:18:20.000Z",
+              "lastNotifiedAt": "2026-12-03T19:18:20.000Z",
+              "notifications": 1,
+              "correlatedWith": [
+                "2a7d9e51-6c04-4f3b-9d82-b1e5a07c3f16"
+              ],
               "digest": "sha256:f11b5b098cbda37462232b374139483b698439985811faaf80d4da6dcdb7c4e3",
               "record": {
                 "contractId": "service-signal.v1",
@@ -311,6 +385,11 @@
               "signalId": "e1b5c8d2-9f30-4a67-b2e4-6c1d8a0f3b95",
               "kind": "physical",
               "cohort": "service",
+              "source": "cloud-monitoring",
+              "sourceIdentity": "0.nd8r3k6w2p5m",
+              "observedAt": "2026-12-03T16:02:00.000Z",
+              "lastNotifiedAt": "2026-12-03T16:02:00.000Z",
+              "notifications": 1,
               "digest": "sha256:2e7c91d04b6a8f35e1c7d9a2b04f6e8c3a5d7b9e1f0c2a4d6b8e0f1a3c5e7d92",
               "record": {
                 "contractId": "service-signal.v1",
@@ -350,6 +429,40 @@
                 }
               }
             }
+          ],
+          "channels": [
+            {
+              "digest": "sha256:16c84b11c49de32db1c3a40fbd13d2598f0706f186099c33f015399905dde7bd",
+              "record": {
+                "contractId": "signal-channel.v1",
+                "channelId": "projects/sidefx-514513/subscriptions/estate-receiver",
+                "topic": "projects/sidefx-514513/topics/sfx-monitoring-alerts",
+                "backlog": 0,
+                "oldestUnackedMessageAgeSeconds": 0,
+                "cohort": "SERVICE",
+                "service": "executive-financial-review",
+                "consumer": "ESTATE",
+                "medium": "PUBSUB",
+                "state": "DELIVERING",
+                "lastNotificationAt": "2026-12-03T19:17:40.000Z",
+                "reportedBy": "sidefx-estate"
+              }
+            },
+            {
+              "digest": "sha256:1103b3581c7925d0cfc01dad650cd5cd59c93ed2aa4f88c6ee4427c874221021",
+              "record": {
+                "contractId": "signal-channel.v1",
+                "channelId": "projects/sidefx-514513/notificationChannels/8841206537214490112",
+                "cohort": "SERVICE",
+                "service": "executive-financial-review",
+                "consumer": "OWNER",
+                "medium": "EMAIL",
+                "state": "ENABLED",
+                "verification": "VERIFIED",
+                "lastNotificationAt": null,
+                "reportedBy": "cloud-monitoring"
+              }
+            }
           ]
         }
       ]
@@ -361,6 +474,7 @@
           "service": "executive-financial-review",
           "observed": false,
           "since": "2026-12-03T09:12:00.000Z",
+          "conditionId": "0e6a3d9c-2f7b-4a15-b8c1-d4e9f2a6c073",
           "condition": {
             "record": {
               "contractId": "service-condition.v1",
@@ -377,13 +491,109 @@
               "observed": false
             }
           },
-          "signals": []
+          "signals": [],
+          "channels": [
+            {
+              "record": {
+                "contractId": "signal-channel.v1",
+                "channelId": "projects/sidefx-514513/subscriptions/estate-receiver",
+                "topic": "projects/sidefx-514513/topics/sfx-monitoring-alerts",
+                "cohort": "SERVICE",
+                "service": "executive-financial-review",
+                "consumer": "ESTATE",
+                "medium": "PUBSUB",
+                "state": "UNOBSERVED",
+                "lastNotificationAt": null,
+                "reportedBy": "sidefx-estate",
+                "unobservedSince": "2026-12-03T09:12:00.000Z"
+              }
+            },
+            {
+              "record": {
+                "contractId": "signal-channel.v1",
+                "channelId": "projects/sidefx-514513/notificationChannels/8841206537214490112",
+                "cohort": "SERVICE",
+                "service": "executive-financial-review",
+                "consumer": "OWNER",
+                "medium": "EMAIL",
+                "state": "ENABLED",
+                "verification": "VERIFIED",
+                "lastNotificationAt": null,
+                "reportedBy": "cloud-monitoring"
+              }
+            }
+          ]
         }
       ]
     },
     {
       "status": "READ",
       "services": []
+    },
+    {
+      "status": "READ",
+      "services": [
+        {
+          "service": "executive-financial-review",
+          "observed": true,
+          "conditionId": "6d1f8b3e-4a27-4c90-b5e8-2f7a9c1d3e64",
+          "condition": {
+            "digest": "sha256:687cae7f485eb3a47cc0cef20c258cd1f12ef7856bd7adebad98ec96a17d4fac",
+            "record": {
+              "contractId": "service-condition.v1",
+              "conditionId": "6d1f8b3e-4a27-4c90-b5e8-2f7a9c1d3e64",
+              "cohort": "SERVICE",
+              "service": "executive-financial-review",
+              "state": "WITHIN_OBJECTIVE",
+              "observedAt": "2026-11-26T20:00:00.000Z",
+              "since": "2026-11-26T20:00:00.000Z",
+              "signals": [],
+              "evaluations": [
+                "3a9e5c17-2b8d-4f60-a1c4-7e2d9b5f8c03"
+              ],
+              "classifiedBy": {
+                "capability": "observe-service-condition",
+                "run": "2c8a5e1f-7b3d-4f96-a0c2-e4d8b6f1a937"
+              },
+              "observed": true,
+              "digest": "sha256:687cae7f485eb3a47cc0cef20c258cd1f12ef7856bd7adebad98ec96a17d4fac"
+            }
+          },
+          "signals": [],
+          "channels": [
+            {
+              "record": {
+                "contractId": "signal-channel.v1",
+                "channelId": "projects/sidefx-514513/subscriptions/estate-receiver",
+                "topic": "projects/sidefx-514513/topics/sfx-monitoring-alerts",
+                "backlog": 0,
+                "oldestUnackedMessageAgeSeconds": 0,
+                "cohort": "SERVICE",
+                "service": "executive-financial-review",
+                "consumer": "ESTATE",
+                "medium": "PUBSUB",
+                "state": "DELIVERING",
+                "lastNotificationAt": null,
+                "reportedBy": "sidefx-estate"
+              }
+            },
+            {
+              "record": {
+                "contractId": "signal-channel.v1",
+                "channelId": "projects/sidefx-514513/notificationChannels/8841206537214490112",
+                "cohort": "SERVICE",
+                "service": "executive-financial-review",
+                "consumer": "OWNER",
+                "medium": "EMAIL",
+                "state": "ENABLED",
+                "verification": "VERIFIED",
+                "lastNotificationAt": null,
+                "reportedBy": "cloud-monitoring"
+              }
+            }
+          ]
+        }
+      ]
     }
   ]
 }

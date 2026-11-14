@@ -1003,7 +1003,8 @@
         "observatory",
         "reporting-flights",
         "sidefx-website",
-        "gcp-integration"
+        "gcp-integration",
+        "reliability"
       ]
     },
     "bundled:identity.defs.v1": {
@@ -1095,7 +1096,8 @@
       "description": "Declared program ids (src/content/workbench-programs.json); a project and a conversation's unit may only name these",
       "type": "string",
       "enum": [
-        "gcp-integration"
+        "gcp-integration",
+        "reliability"
       ]
     }
   }

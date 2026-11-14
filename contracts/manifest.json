@@ -384,7 +384,7 @@
       "description": "The declared services the workbench offers and the providers its network page shows (docs/gcp-integration-plan.md GD11); source of the generated enums workbench-service-ids and workbench-provider-ids and the generated dispatch workbench-service-inputs."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/workbench-programs/v1.json",
+      "schema": "https://www.sidefx.io/contracts/content/workbench-programs/v2.json",
       "file": "src/content/workbench-programs.json",
       "description": "The programs a workbench project runs as a board (docs/gcp-integration-plan.md GD7); source of the generated enum workbench-program-ids."
     },
@@ -399,7 +399,7 @@
       "description": "What public/js/workbench-door.js relies on in the public workbench page's markup and styles."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/workbench-machinery/v1.json",
+      "schema": "https://www.sidefx.io/contracts/content/workbench-machinery/v2.json",
       "file": "src/content/workbench-machinery.json",
       "description": "The workbench's machinery and program views' copy (src/content/workbench.js): the network page's tabs, the Providers and Service levels tabs, a program's board and its After the MVP tab (docs/gcp-integration-plan.md M1, M2, R1, R2)."
     },
@@ -850,6 +850,11 @@
       "schema": "https://www.sidefx.io/contracts/workbench/incident-state/v1.json",
       "out": "src/generated/validators/workbench-incident-state.js",
       "description": "Every incident state answer is validated before the workbench sends it (src/server/workbench/admin.js)"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/workbench/evaluation/v1.json",
+      "out": "src/generated/validators/workbench-evaluation.js",
+      "description": "Every kept evaluation (collection evaluations, create-only) is validated before the workbench writes it and after any store reads it (src/store/content/documents.js)"
     }
   ],
   "observed": [
@@ -1320,6 +1325,10 @@
     {
       "schema": "https://www.sidefx.io/contracts/external/sfx-api/advisory/v1.json",
       "description": "Every advisory answer the fake API gave the website's client during the incident operations' crawl (test/helpers/workbench-ops.js and its five track files) (no such read is published yet: only the crawls' policy declares it)"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/workbench/evaluation/v1.json",
+      "description": "Every kept evaluation the content store holds during the incident operations’ crawl (test/helpers/workbench-ops.js and test/helpers/workbench-ops-health.js): kept from the contract’s examples until the evaluate act is declared (unit 9), and read back by the Service levels tab"
     }
   ],
   "dispatches": [

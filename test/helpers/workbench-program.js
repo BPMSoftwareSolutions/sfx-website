@@ -17,8 +17,9 @@
  * (its refusals too: blank, too long, a form left open too long); then the viewer's own conversations for units in
  * every phase (from the conversation contract's example), so units, demonstrations and questions show every state
  * the view contract allows (the crawl asserts it); a unit the page names (?unit=), and an owner's unit named (the
- * next unit instead); a viewer who can't run (break-glass, sign-in off). After the MVP. A viewer without the
- * project's roles: 404 on the project's routes, and a move into it refused.
+ * next unit instead); a viewer who can't run (break-glass, sign-in off). After the MVP; every other program's board and
+ * After tab, and a program that declares nothing after its first goal (PG1). A viewer without the project's roles: 404
+ * on the project's routes, and a move into it refused.
  *
  * Provider states that need a stored inspection (read by the viewer, by someone else, kept truncated, an empty
  * result set, no result sets) render from fixtures: the real app's own page context for the Providers tab, with its
@@ -307,6 +308,16 @@ async function drive({ t, boot, bootOpts, views, fetchFor, onPost, onRedirect })
   const ownersUnit = program.demonstrations.flatMap((d) => d.units.filter((u) => u.owner).map((u) => `${d.number}.${u.number}`))[0];
   if (ownersUnit) await expect(b, "program board (an owner's unit named: the next one instead)", paths.withQuery(board, { unit: ownersUnit }), 200);
   await expect(b, 'after the MVP', paths.projectAfter(project.id), 200);
+  // PG1: every other declared program is a data edit: its board (its units' plan items, kinds and waits) and its After
+  // tab under its own name; and a program that declares nothing after its first goal (a fixture of the real page).
+  for (const other of workbenchProjects.filter((p) => p.program && p.id !== project.id && (!p.roles || p.roles.some((r) => project.roles?.includes(r))))) {
+    await expect(b, `program board: ${other.id}`, paths.project(other.id), 200);
+    const afterPage = await expect(b, `after: ${other.id}`, paths.projectAfter(other.id), 200);
+    assert.ok(afterPage.text.includes(String(workbenchPrograms.find((g) => g.id === other.program)?.after.label)), `${other.id}: the After tab carries the program's own name (PG1)`);
+  }
+  views.set({ label: 'after (nothing declared after the first goal)', key: 'workbench-project-after', data: { after: { id: program.id, title: program.title, source: { ...program.source }, label: program.after.label, stages: [], tracks: [], verticals: [], fixed: [] } } });
+  await expect(b, 'after (nothing declared after the first goal)', paths.projectAfter(project.id), 200);
+  views.set(null);
 
   // A board left open too long: the request typed is shown again, for its unit, and nothing starts.
   const stale = await expect(b, 'program board (a form left open)', board, 200);

@@ -1,14 +1,13 @@
 // @ts-check
 /**
  * The network's machinery tabs (docs/gcp-integration-plan.md GD6, GD10, section 6.9; pure): the Providers tab from
- * the declared providers and their latest stored inspections, and the Service levels tab. No store, no API, no
+ * the declared providers and their latest stored inspections. No store, no API, no
  * request: viewing a tab makes no inspection call and runs nothing (F, X2).
  *
  *   Providers       every declared provider, in declared order: read, with its latest stored inspection and whose
  *                   read it is (GD10, W3: one person's read is never shown as another's without saying so), or not
  *                   read yet (X8). Whether this viewer can read from the registry (their own session, sign-in on).
- *   Service levels  no evaluation capability is declared yet (unit 9, U11), so there is nothing to evaluate or show
- *                   (8.7, X8). The evaluation states join with the evaluate action.
+ *   (The Service levels tab is the incident operations' health region: src/server/workbench/conditions.js.)
  */
 
 /** @typedef {import('../../content/workbench.js').WorkbenchProvider} WorkbenchProvider */
@@ -49,7 +48,3 @@ export function providersOf({ providers, inspections, viewerPrincipal, run }) {
   };
 }
 
-/** The Service levels tab (view serviceLevels): no evaluation capability is declared yet (8.7). */
-export function serviceLevelsOf() {
-  return { state: 'no-capability' };
-}

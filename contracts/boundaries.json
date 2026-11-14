@@ -413,6 +413,13 @@
             "runtime-validator",
             "observed"
           ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/workbench/evaluation/v1.json",
+          "enforcedBy": [
+            "runtime-validator",
+            "observed"
+          ]
         }
       ]
     },
@@ -529,6 +536,13 @@
         },
         {
           "schema": "https://www.sidefx.io/contracts/workbench/run-account/v1.json",
+          "enforcedBy": [
+            "runtime-validator",
+            "observed"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/workbench/evaluation/v1.json",
           "enforcedBy": [
             "runtime-validator",
             "observed"
@@ -803,7 +817,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/content/workbench-programs/v1.json",
+          "schema": "https://www.sidefx.io/contracts/content/workbench-programs/v2.json",
           "enforcedBy": [
             "runtime-data",
             "manifest-source",
@@ -811,7 +825,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/content/workbench-machinery/v1.json",
+          "schema": "https://www.sidefx.io/contracts/content/workbench-machinery/v2.json",
           "enforcedBy": [
             "runtime-data",
             "manifest-source",
