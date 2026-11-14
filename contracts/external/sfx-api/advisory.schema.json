@@ -3,29 +3,17 @@
   "$id": "https://www.sidefx.io/contracts/external/sfx-api/advisory/v1.json",
   "title": "Run advisory read",
   "description": "The answer to GET /sfx/v1/runs/{runId}/advisory (operation readRunAdvisory, policy/sfx-api v5): what the person whose run is affected is told, statement by statement, each with the retained fact it rests on (docs/incident-operations-plan.md RD8, RI10, U21; screens 14 to 16). A run-scoped read under the person's own session, for their own run only: another principal's run answers 404, like every run read. advisory null: nothing has been said about this run.",
-  "$comment": "No such read is published yet (U21): the shipped policy/sfx-api declares none, so the client answers not-published without a call; only the crawls' policy declares it, against the fake API, which answers this contract's examples (the U8 precedent). Unlike the operations reads, the advisory is not a record handed to a view: the frame draws it statement by statement (Ring 0, 7.1), so it is strict (workbench/operations-defs advisory: RI10, a statement requires its kind and at least one evidence reference, and a reference is this run, a kept digest or the service's state, with no member that can hold another run's or an incident's identity). The answer must name the run asked for (runId); one about another run is never used (H4). The design found the person's advisory needs a contract of its own (run-advisory.v1), because the communication record names the incident (RI10).",
+  "$comment": "No such read is published yet (U21): the shipped policy/sfx-api declares none, so the client answers not-published without a call; only the crawls' policy declares it, against the fake API, which answers this contract's examples (the U8 precedent). Unlike the operations reads, the advisory is not a record handed to a view: the frame draws it statement by statement (Ring 0, 7.1), so it is strict, and it is the estate's record run-advisory.v1 exactly as contracts/external/sfx-estate/run-advisory declares it (mirrored in workbench/operations-defs advisory): the run it is about, its cohort (RI15, RD12), when it was sent, and its statements, each with its kind and at least one fact, a fact being this run, a kept digest or the service's state, with the label the estate gave it and no member that can hold another run's or an incident's identity (RI10). The answer must name the run asked for, both here (runId) and in the record (advisory.run); one about another run is never used (H4: src/sfx-api/operations.js and src/server/workbench/advisories.js answer unavailable). The examples are the design's samples (designs/incident-operations/js/screens/person.js, as the evidence build b47b4fb corrected them: each advisory carries its cohort, and a run fact carries no value): while the run is delayed (screen 14), delivered after its deadline (15), ended before delivery was restored and read on return (16), nothing said, and a rehearsal's.",
   "type": "object",
   "additionalProperties": false,
-  "required": [
-    "status",
-    "runId",
-    "advisory"
-  ],
+  "required": ["status", "runId", "advisory"],
   "properties": {
-    "status": {
-      "const": "READ"
-    },
-    "runId": {
-      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId"
-    },
+    "status": { "const": "READ" },
+    "runId": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId" },
     "advisory": {
       "anyOf": [
-        {
-          "type": "null"
-        },
-        {
-          "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/advisory"
-        }
+        { "type": "null" },
+        { "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/advisory" }
       ]
     }
   },
@@ -35,39 +23,15 @@
       "runId": "c4e1b7a2-58d3-4f09-9a6e-2b71d0f3e845",
       "advisory": {
         "contractId": "run-advisory.v1",
-        "revision": 1,
-        "at": "2026-12-03T19:16:44.316Z",
+        "run": "c4e1b7a2-58d3-4f09-9a6e-2b71d0f3e845",
+        "cohort": "SERVICE",
+        "sentAt": "2026-12-03T19:16:44.316Z",
         "statements": [
-          {
-            "kind": "DELAYED",
-            "text": "Your review is delayed.",
-            "evidence": [
-              {
-                "kind": "run"
-              }
-            ]
-          },
-          {
-            "kind": "RETAINED",
-            "text": "Your request and completed analysis have been retained.",
-            "evidence": [
-              {
-                "kind": "digest",
-                "digest": "sha256:57dafa549e1a31709f24b1e1e6eec08e8c770a2a633478059938ffa478fef6d4"
-              }
-            ]
-          },
-          {
-            "kind": "WORKING",
-            "text": "We are working to restore report delivery.",
-            "evidence": [
-              {
-                "kind": "state",
-                "state": "DEGRADED"
-              }
-            ]
-          }
-        ]
+          { "kind": "DELAYED", "text": "Your review is delayed.", "evidence": [{ "kind": "run", "label": "Your run" }] },
+          { "kind": "RETAINED", "text": "Your request and completed analysis have been retained.", "evidence": [{ "kind": "digest", "label": "Kept analysis", "value": "sha256:57dafa549e1a31709f24b1e1e6eec08e8c770a2a633478059938ffa478fef6d4" }] },
+          { "kind": "WORKING", "text": "We are working to restore report delivery.", "evidence": [{ "kind": "state", "label": "The service", "value": "DEGRADED" }] }
+        ],
+        "digest": "sha256:562dc5570de0a4f45ec97196fe901e50698db76824983de9dc2c8efbe5d8a6de"
       }
     },
     {
@@ -75,22 +39,27 @@
       "runId": "c4e1b7a2-58d3-4f09-9a6e-2b71d0f3e845",
       "advisory": {
         "contractId": "run-advisory.v1",
-        "revision": 2,
-        "at": "2026-12-03T19:19:52.690Z",
+        "run": "c4e1b7a2-58d3-4f09-9a6e-2b71d0f3e845",
+        "cohort": "SERVICE",
+        "sentAt": "2026-12-03T19:19:52.690Z",
         "statements": [
-          {
-            "kind": "DELIVERED_LATE",
-            "text": "Your review is ready. It was delivered after its deadline.",
-            "evidence": [
-              {
-                "kind": "run"
-              },
-              {
-                "kind": "digest",
-                "digest": "sha256:515a2f8d309ff6fbedeca5a12835a0375328a0ae4f1ef3dae9abda5d56c3b1a9"
-              }
-            ]
-          }
+          { "kind": "DELIVERED_LATE", "text": "Your review is ready. It was delivered after its deadline.", "evidence": [{ "kind": "run", "label": "Your run" }, { "kind": "digest", "label": "Page", "value": "sha256:515a2f8d309ff6fbedeca5a12835a0375328a0ae4f1ef3dae9abda5d56c3b1a9" }] }
+        ],
+        "digest": "sha256:8b119aa28b4903a38cecbc9f06b1f167cab47b0203ce2cff0dc907c80f9a9ed6"
+      }
+    },
+    {
+      "status": "READ",
+      "runId": "c4e1b7a2-58d3-4f09-9a6e-2b71d0f3e845",
+      "advisory": {
+        "contractId": "run-advisory.v1",
+        "run": "c4e1b7a2-58d3-4f09-9a6e-2b71d0f3e845",
+        "cohort": "SERVICE",
+        "sentAt": "2026-12-03T19:22:31.845Z",
+        "statements": [
+          { "kind": "ENDED_UNDELIVERED", "text": "Your request ended before report delivery was restored.", "evidence": [{ "kind": "run", "label": "Your run" }] },
+          { "kind": "RETAINED", "text": "Your request and completed analysis have been retained.", "evidence": [{ "kind": "digest", "label": "Kept analysis", "value": "sha256:57dafa549e1a31709f24b1e1e6eec08e8c770a2a633478059938ffa478fef6d4" }] },
+          { "kind": "RESTORED", "text": "Report delivery is restored. You can render your review from the retained analysis.", "evidence": [{ "kind": "state", "label": "The service", "value": "WITHIN_OBJECTIVE" }] }
         ]
       }
     },
@@ -98,6 +67,19 @@
       "status": "READ",
       "runId": "c4e1b7a2-58d3-4f09-9a6e-2b71d0f3e845",
       "advisory": null
+    },
+    {
+      "status": "READ",
+      "runId": "c4e1b7a2-58d3-4f09-9a6e-2b71d0f3e845",
+      "advisory": {
+        "contractId": "run-advisory.v1",
+        "run": "c4e1b7a2-58d3-4f09-9a6e-2b71d0f3e845",
+        "cohort": "REHEARSAL",
+        "sentAt": "2026-12-03T19:16:44.316Z",
+        "statements": [
+          { "kind": "DELAYED", "text": "Your review is delayed while a rehearsal runs.", "evidence": [{ "kind": "run", "label": "Your run" }, { "kind": "state", "label": "The service", "value": "DEGRADED" }] }
+        ]
+      }
     }
   ]
 }

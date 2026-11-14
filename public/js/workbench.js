@@ -570,10 +570,15 @@
     var every = parseInt(poll.getAttribute('data-wb-poll-seconds') || '3', 10) || 3;
     var phases = {};
     list(doc.querySelectorAll('[data-wb-turn]')).forEach(function (t) { phases[t.getAttribute('data-wb-turn')] = t.getAttribute('data-wb-phase'); });
-    // Each running card's progress revision and observation state as rendered (docs/gcp-integration-plan.md GD9).
+    // Each running card's progress revision and observation state as rendered (docs/gcp-integration-plan.md GD9), and the
+    // revision of the advisory it shows (person track, docs/incident-operations-plan.md RD8: workbench/state v3 advisory).
     var seen = {};
+    var advisoryIn = function (card) {
+      var a = card.querySelector('[data-wb-advisory]');
+      return a ? a.getAttribute('data-wb-advisory') || '' : '';
+    };
     list(doc.querySelectorAll('[data-wb-live]')).forEach(function (card) {
-      seen[card.getAttribute('data-wb-live')] = { revision: card.getAttribute('data-wb-revision') || '', observation: card.getAttribute('data-wb-observation') || '' };
+      seen[card.getAttribute('data-wb-live')] = { revision: card.getAttribute('data-wb-revision') || '', observation: card.getAttribute('data-wb-observation') || '', advisory: advisoryIn(card) };
     });
     var status = doc.querySelector('[data-wb-status]');
     var fetching = false;
@@ -640,12 +645,12 @@
         clocks[t.turnId].at = Date.now();
       }
     };
-    // The running cards whose progress revision or observation state differs from what is on the page.
+    // The running cards whose progress revision, observation state or advisory revision differs from what is on the page.
     var progressed = function (turns) {
       return turns.filter(function (t) { return seen[t.turnId] && !t.terminal; }).map(function (t) {
-        return { id: t.turnId, state: { revision: typeof t.revision === 'number' ? String(t.revision) : '', observation: t.observation || '' } };
+        return { id: t.turnId, state: { revision: typeof t.revision === 'number' ? String(t.revision) : '', observation: t.observation || '', advisory: typeof t.advisory === 'number' ? String(t.advisory) : '' } };
       }).filter(function (c) {
-        return c.state.revision !== seen[c.id].revision || c.state.observation !== seen[c.id].observation;
+        return c.state.revision !== seen[c.id].revision || c.state.observation !== seen[c.id].observation || c.state.advisory !== seen[c.id].advisory;
       });
     };
     var check = function () {

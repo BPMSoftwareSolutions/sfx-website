@@ -15,6 +15,7 @@
  *               timeout, a network failure or an answer outside its contract: uncertain, because the request
  *               was sent and nothing settles whether the run exists (plan section 6; W2). A body its contract
  *               refuses: invalid-request, and nothing was sent.
+ *   admitAction the same, for one approved run of a declared action, its body its own contract (action-<id>)
  *   read        an answer naming the run asked for (both run ids): run, with the digest of its bytes; any other
  *   readOutput  run id: unavailable. 404: not-found. 401: ended. Anything else: unavailable.
  */
@@ -60,6 +61,23 @@ function notRead(outcome) {
 }
 
 /**
+ * One admission's outcome as its disposition (the objective's and a declared action's alike, W2).
+ * @param {import('./client.js').Outcome} outcome
+ * @returns {Admission}
+ */
+function admissionOf(outcome) {
+  if (outcome.kind === 'answer') return { kind: 'admitted', runId: /** @type {{runId: string}} */ (outcome.body).runId };
+  if (outcome.kind === 'refused') {
+    if (outcome.status === 401) return { kind: 'ended' };
+    // A 5xx refusal comes from in front of the run store (a gateway, an outage): nothing settles whether the run exists.
+    if (outcome.status >= 500) return { kind: 'uncertain', reason: 'status' };
+    return { kind: 'refused', status: outcome.status, code: refusalCode(outcome) };
+  }
+  if (outcome.kind === 'unavailable') return { kind: 'uncertain', reason: outcome.reason };
+  return { kind: 'invalid-request' };
+}
+
+/**
  * @param {{client: import('./client.js').SfxApiClient, policy: import('../policy/workbench.js').WorkbenchPolicy}} deps
  */
 export function createRuns({ client, policy }) {
@@ -85,16 +103,25 @@ export function createRuns({ client, policy }) {
           ? { contractId: entry.continuationContract, payload: { conversationId: continuation.conversationId, objective, principalId: continuation.principalId } }
           : { contractId: entry.inputContract, payload: { objective } },
       };
-      const outcome = await client.call('admitRun', { answer: 'admitted', request: { contract: 'admission', body }, token, idempotencyKey });
-      if (outcome.kind === 'answer') return { kind: 'admitted', runId: /** @type {{runId: string}} */ (outcome.body).runId };
-      if (outcome.kind === 'refused') {
-        if (outcome.status === 401) return { kind: 'ended' };
-        // A 5xx refusal comes from in front of the run store (a gateway, an outage): nothing settles whether the run exists.
-        if (outcome.status >= 500) return { kind: 'uncertain', reason: 'status' };
-        return { kind: 'refused', status: outcome.status, code: refusalCode(outcome) };
-      }
-      if (outcome.kind === 'unavailable') return { kind: 'uncertain', reason: outcome.reason };
-      return { kind: 'invalid-request' };
+      return admissionOf(await client.call('admitRun', { answer: 'admitted', request: { contract: 'admission', body }, token, idempotencyKey }));
+    },
+
+    /**
+     * Admit one approved run of a declared action, exactly once (docs/gcp-integration-plan.md 6.8, A1): the same
+     * admitRun operation as the OV3 entry (never retried, W2), its body the action's own contract
+     * (external/sfx-api/action-<id>: the capability, namespace and input contract the policy pins, and the payload the
+     * person approved, mirrored from the declared input), validated before anything is sent: a body outside it is
+     * invalid-request and nothing leaves. The dispositions are admit's. The capability always comes from the policy
+     * (policy/workbench actions), never from the caller; an action the policy does not declare is invalid-request.
+     * @param {{actionId: string, payload: Record<string, string | number | boolean>, token: string, idempotencyKey: string}} req
+     * @returns {Promise<Admission>}
+     */
+    async admitAction({ actionId, payload, token, idempotencyKey }) {
+      const declared = /** @type {Record<string, import('../policy/workbench.js').DeclaredAction>} */ (policy.actions)[actionId];
+      if (!declared) return { kind: 'invalid-request' };
+      const contract = /** @type {import('./client.js').ContractName} */ (`action-${actionId}`);
+      const body = { object: 'capability', operation: 'observe', subject: declared.capability, namespace: declared.namespace, input: { contractId: declared.inputContract, payload } };
+      return admissionOf(await client.call('admitRun', { answer: 'admitted', request: { contract, body }, token, idempotencyKey }));
     },
 
     /**

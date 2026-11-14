@@ -698,11 +698,11 @@
     {
       "name": "workbench-action-ids",
       "from": {
-        "module": "src/policy/workbench.js",
+        "module": "scripts/contracts/sources/actions.mjs",
         "export": "actionIds"
       },
       "pick": "self",
-      "description": "The declared actions the workbench may admit (src/policy/workbench.json actions, docs/gcp-integration-plan.md 6.8); an action turn may only name these"
+      "description": "The declared actions the workbench policy's contract permits (contracts/policy/workbench.schema.json actions, docs/gcp-integration-plan.md 6.8; the shipped src/policy/workbench.json offers a subset, none yet); an action turn may only name these"
     }
   ],
   "validators": [
@@ -817,7 +817,7 @@
       "description": "Every stored provider inspection is validated before the workbench writes it and after any store reads it (src/store/content/documents.js)"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/workbench/state/v2.json",
+      "schema": "https://www.sidefx.io/contracts/workbench/state/v3.json",
       "out": "src/generated/validators/workbench-state.js",
       "description": "Every run-state answer is validated before the workbench sends it (src/server/workbench/admin.js)"
     },
@@ -1074,7 +1074,7 @@
       "description": "The outcome display models the workbench renders in conversations and editor previews."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/workbench/state/v2.json",
+      "schema": "https://www.sidefx.io/contracts/workbench/state/v3.json",
       "description": "Every run-state answer an open conversation polls during the workbench crawl (test/helpers/workbench-admin.js): running, unavailable, cached and ended"
     },
     {
@@ -1320,6 +1320,14 @@
     {
       "schema": "https://www.sidefx.io/contracts/external/sfx-api/advisory/v1.json",
       "description": "Every advisory answer the fake API gave the website's client during the incident operations' crawl (test/helpers/workbench-ops.js and its five track files) (no such read is published yet: only the crawls' policy declares it)"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/external/sfx-api/action-approve-plan/v1.json",
+      "description": "Every admission body of the declared action approve-plan the website sent to the fake API during the incident operations' crawl (test/helpers/workbench-ops-person.js: A1, under a crawl policy that declares the action; the shipped policy declares none)"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/workbench/input/action/v1.json",
+      "description": "The action post (approving one proposed action turn on its card, A1), exercised by the incident operations' crawl under a policy that declares an action (test/helpers/workbench-ops-person.js)"
     }
   ],
   "dispatches": [

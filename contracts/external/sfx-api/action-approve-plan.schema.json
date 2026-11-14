@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/external/sfx-api/action-approve-plan/v1.json",
+  "title": "Action admission request: approve-plan",
+  "description": "The body the website sends to POST /sfx/v1/runs (operation admitRun, the same operation as the OV3 entry's: H3's closed set of operations holds, and what widens is the set of bodies it may carry, docs/gcp-integration-plan.md 5.1) to admit one approved run of the declared action approve-plan (policy/workbench actions, 6.8; A1): approve-flight-plan, with the payload the person approved on its card, exactly as the turn stored it. The client validates it before anything is sent (H3, H4): a body outside it is never sent (invalid-request).",
+  "$comment": "New in this build (v1, A1). The envelope is the admission's (external/sfx-api/admission), with the action's capability, namespace and input contract, each const as the policy pins them; a direct capability run is admitted with the same object and operation (the run contract's example of 5f9df689, plan-gcp-infrastructure). The payload mirrors the declared input contract flight-plan-approval-request.v1, read through the capability's scenario read on 2026-11-14 (contract:125357; its schema's SHA-256 507a57a524342334fecf9a4cde09388c98f153792841ad4911f2e07a6d7a2c93 equals the details' schema digest; docs/records/incident-evidence-2026-11-14.json p02j and schemas): closed, with principalId, agentId, planDigest and ownerStatement, each a string, all required. The record keeps the declared schema's members, types and keywords (additionalProperties, maxLength, minLength, properties, required, type), not its length values, so each string here is bounded by the website's own bound for a payload value (workbench/journey payloadValue: at most 2000 characters, no control characters) and at least one character; the declared lengths are the API's to enforce, and a body it refuses is recorded refused, with its code (nothing runs). The principal is the approver's own (the session's, never the post's).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["object", "operation", "subject", "namespace", "input"],
+  "properties": {
+    "object": { "const": "capability" },
+    "operation": { "const": "observe" },
+    "subject": { "const": "approve-flight-plan" },
+    "namespace": { "const": "sidefx:capabilities" },
+    "input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["contractId", "payload"],
+      "properties": {
+        "contractId": { "const": "flight-plan-approval-request.v1" },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["principalId", "agentId", "planDigest", "ownerStatement"],
+          "properties": {
+            "principalId": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/principalId", "$comment": "The person whose session approves and admits it (their bearer carries the admission)." },
+            "agentId": { "$ref": "#/$defs/value" },
+            "planDigest": { "$ref": "#/$defs/value", "$comment": "The flight plan approved, by its digest as the plan's record names it." },
+            "ownerStatement": { "$ref": "#/$defs/value", "$comment": "The person's statement, shown on the card before approval and sent unchanged." }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "value": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2000,
+      "pattern": "^[^\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f\\u007f]*$",
+      "$comment": "A declared string, within the website's payload value bound (workbench/journey payloadValue)."
+    }
+  },
+  "examples": [
+    {
+      "object": "capability",
+      "operation": "observe",
+      "subject": "approve-flight-plan",
+      "namespace": "sidefx:capabilities",
+      "input": {
+        "contractId": "flight-plan-approval-request.v1",
+        "payload": {
+          "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+          "agentId": "request-capability-from-objective-v3",
+          "planDigest": "sha256:9d3c1f0e2b7a4c58e6d1f2a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c5d6e7",
+          "ownerStatement": "I approve this plan at this digest for its declared promise, and nothing else."
+        }
+      }
+    }
+  ]
+}

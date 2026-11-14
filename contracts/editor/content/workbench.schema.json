@@ -7228,17 +7228,22 @@
           "$comment": "Who read a kept thing, when, and the SHA-256 of the answer's bytes (6.4 As read; GD10's capturedBy reused)."
         },
         "advisoryRef": {
+          "$comment": "PERSON TRACK (shared edit, this block only: advisoryRef, advisoryText, statement, advisory, keptAdvisory): mirrored from the estate's record run-advisory.v1 (contracts/external/sfx-estate/run-advisory, the evidence build b47b4fb, DS3), so the strict advisory read (external/sfx-api/advisory) accepts every record that contract accepts and refuses the rest (H4). RI10: a statement's fact is this run (a label and no value: the advisory names its run once, at its top), a kept digest or the service's state, each with the label the estate gave it (X1: the words are data), closed (additionalProperties false), with no member that could hold another run's or an incident's identity. A kept digest is shown only when the turn itself kept it (Ring 0, src/server/workbench/advisories.js). The state's value is a code shown as answered: no enum here, so a condition the estate adds needs no website version (invariant G).",
           "oneOf": [
             {
               "type": "object",
               "additionalProperties": false,
               "required": [
-                "kind"
+                "kind",
+                "label"
               ],
               "properties": {
                 "kind": {
                   "const": "run",
                   "$comment": "This run: the person's own, the one the advisory was read for. It has no member for a run id, so it can name no other run."
+                },
+                "label": {
+                  "$ref": "#/$defs/bundled:workbench.operations-defs.v1/$defs/advisoryText"
                 }
               }
             },
@@ -7247,13 +7252,17 @@
               "additionalProperties": false,
               "required": [
                 "kind",
-                "digest"
+                "label",
+                "value"
               ],
               "properties": {
                 "kind": {
                   "const": "digest"
                 },
-                "digest": {
+                "label": {
+                  "$ref": "#/$defs/bundled:workbench.operations-defs.v1/$defs/advisoryText"
+                },
+                "value": {
                   "$ref": "#/$defs/bundled:workbench.defs.v2/$defs/digest",
                   "$comment": "A digest the person's own run kept; shown only when the turn itself kept it (Ring 0)."
                 }
@@ -7264,33 +7273,46 @@
               "additionalProperties": false,
               "required": [
                 "kind",
-                "state"
+                "label",
+                "value"
               ],
               "properties": {
                 "kind": {
                   "const": "state"
                 },
-                "state": {
+                "label": {
+                  "$ref": "#/$defs/bundled:workbench.operations-defs.v1/$defs/advisoryText"
+                },
+                "value": {
                   "$ref": "#/$defs/bundled:workbench.defs.v2/$defs/code",
-                  "$comment": "The service's state as answered."
+                  "$comment": "The service's state as answered, shown as answered (never named by the website, V7)."
                 }
               }
             }
           ],
-          "$comment": "RI10: an advisory statement's evidence is this run, a kept digest or the service's state, closed (additionalProperties false), with no member that could hold another run's or an incident's identity. The frame words each kind (content/workbench-operations person.refs).",
           "examples": [
             {
-              "kind": "run"
+              "kind": "run",
+              "label": "Your run"
             },
             {
               "kind": "digest",
-              "digest": "sha256:57dafa549e1a31709f24b1e1e6eec08e8c770a2a633478059938ffa478fef6d4"
+              "label": "Kept analysis",
+              "value": "sha256:57dafa549e1a31709f24b1e1e6eec08e8c770a2a633478059938ffa478fef6d4"
             },
             {
               "kind": "state",
-              "state": "DEGRADED"
+              "label": "The service",
+              "value": "DEGRADED"
             }
           ]
+        },
+        "advisoryText": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000,
+          "pattern": "^[^\\u0000-\\u001f\\u007f]+$",
+          "$comment": "Words the estate composed for the person (a statement, a fact's label), shown verbatim and never logged (RI16): run-advisory.v1's text. policy/workbench operations.advisoryTextMaxChars bounds what a turn keeps (keptAdvisory truncated)."
         },
         "statement": {
           "type": "object",
@@ -7302,19 +7324,16 @@
           ],
           "properties": {
             "kind": {
-              "$ref": "#/$defs/bundled:workbench.defs.v2/$defs/code"
+              "$ref": "#/$defs/bundled:workbench.defs.v2/$defs/code",
+              "$comment": "The statement's kind as answered; the frame draws the statement, never its kind's meaning."
             },
             "text": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 600,
-              "pattern": "^[^\\u0000-\\u001f\\u007f]*$",
-              "$comment": "The statement as the estate composed it, shown verbatim. Never logged (RI16). policy/workbench operations.advisoryTextMaxChars bounds it further."
+              "$ref": "#/$defs/bundled:workbench.operations-defs.v1/$defs/advisoryText"
             },
             "evidence": {
               "type": "array",
               "minItems": 1,
-              "maxItems": 10,
+              "maxItems": 5,
               "items": {
                 "$ref": "#/$defs/bundled:workbench.operations-defs.v1/$defs/advisoryRef"
               },
@@ -7327,6 +7346,9 @@
           "additionalProperties": false,
           "required": [
             "contractId",
+            "run",
+            "cohort",
+            "sentAt",
             "statements"
           ],
           "properties": {
@@ -7334,13 +7356,25 @@
               "const": "run-advisory.v1",
               "$comment": "The person's advisory names its own contract (the design's finding: the communication record names the incident, so the person's advisory is a contract of its own, carried by U21)."
             },
-            "revision": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 999999
+            "run": {
+              "$ref": "#/$defs/bundled:workbench.defs.v2/$defs/runId",
+              "$comment": "The run the advisory is about: the one asked for, or the answer is never used (H4)."
             },
-            "at": {
-              "$ref": "#/$defs/bundled:workbench.defs.v2/$defs/timestamp"
+            "cohort": {
+              "enum": [
+                "SERVICE",
+                "REHEARSAL"
+              ],
+              "$comment": "RI15, RD12, as run-advisory.v1 names it: a rehearsal's advisory says it is one (the frame's cohort, operations-defs cohort, drawn from it)."
+            },
+            "sentAt": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{1,9})?Z$",
+              "$comment": "When the estate sent it, as answered (UTC, up to nine fractional digits)."
+            },
+            "digest": {
+              "$ref": "#/$defs/bundled:workbench.defs.v2/$defs/digest",
+              "$comment": "The record's own digest, when the estate names it."
             },
             "statements": {
               "type": "array",
@@ -7354,15 +7388,17 @@
           "examples": [
             {
               "contractId": "run-advisory.v1",
-              "revision": 1,
-              "at": "2026-12-03T19:16:44.316Z",
+              "run": "c4e1b7a2-58d3-4f09-9a6e-2b71d0f3e845",
+              "cohort": "SERVICE",
+              "sentAt": "2026-12-03T19:16:44.316Z",
               "statements": [
                 {
                   "kind": "DELAYED",
                   "text": "Your review is delayed.",
                   "evidence": [
                     {
-                      "kind": "run"
+                      "kind": "run",
+                      "label": "Your run"
                     }
                   ]
                 },
@@ -7372,7 +7408,8 @@
                   "evidence": [
                     {
                       "kind": "digest",
-                      "digest": "sha256:57dafa549e1a31709f24b1e1e6eec08e8c770a2a633478059938ffa478fef6d4"
+                      "label": "Kept analysis",
+                      "value": "sha256:57dafa549e1a31709f24b1e1e6eec08e8c770a2a633478059938ffa478fef6d4"
                     }
                   ]
                 },
@@ -7382,11 +7419,13 @@
                   "evidence": [
                     {
                       "kind": "state",
-                      "state": "DEGRADED"
+                      "label": "The service",
+                      "value": "DEGRADED"
                     }
                   ]
                 }
-              ]
+              ],
+              "digest": "sha256:562dc5570de0a4f45ec97196fe901e50698db76824983de9dc2c8efbe5d8a6de"
             }
           ]
         },
@@ -7403,10 +7442,15 @@
               "$ref": "#/$defs/bundled:workbench.defs.v2/$defs/timestamp"
             },
             "digest": {
-              "$ref": "#/$defs/bundled:workbench.defs.v2/$defs/digest"
+              "$ref": "#/$defs/bundled:workbench.defs.v2/$defs/digest",
+              "$comment": "The SHA-256 of the read's answer exactly as received."
             },
             "advisory": {
               "$ref": "#/$defs/bundled:workbench.operations-defs.v1/$defs/advisory"
+            },
+            "truncated": {
+              "const": true,
+              "$comment": "X4: a policy/workbench operations bound (statements, a statement's text, its facts) was reached when it was kept; what was kept says so."
             }
           },
           "$comment": "RD8, W5: the advisory's last state, kept with the person's turn once, at its run's end, with when it was read and the answer's digest. Never rewritten (X6)."
@@ -8775,14 +8819,130 @@
     },
     "bundled:workbench.operations.person.v1": {
       "title": "Incident operations view data: the person's advisory",
-      "description": "The advisory on the person's own turn (screens 14 to 16): read with the run while it is open, its last state kept with the turn once at the run's end, and read again on viewing for the latest turn whose run ended undelivered (docs/incident-operations-plan.md RD8, RS4, RV3).",
-      "$comment": "The person track's part of the incident operations' view data (workbench/operations-view and workbench/view v6 reference its definitions), so the track changes its region's data here only. A scaffold at the foundation: every block has its state (workbench/operations-defs absence, 6.4), and content members join as the track builds its screens. New in this build, so it changes freely until it merges (v1). Every word about a service, a record or a state arrives as data (X1); the copy file holds the frame's words.",
+      "description": "The person's region of one of their own turns (screens 14 to 16; docs/incident-operations-plan.md RD8, RS4, RV3): the advisory read with the run while it is open (14), its last state kept with the turn once at the run's end (15), read again on viewing for the conversation's latest turn whose run ended undelivered (16), and for a turn whose run ended undelivered what exists and what is missing as far as its retained facts carry them, and its next action.",
+      "$comment": "The person track's part of the incident operations' view data (workbench/view v6 turn.advisory references advisory here), so the track changes its region's data here only. New in this build (v1). Every word about a run, a step or a statement arrives as data (X1): a statement and its facts' labels as the estate composed them, a kept row's and a step's label as the follower read them; the copy file holds the frame's words. Nothing of the incident's inside and no other person's request (RI10): the advisory is the estate's run-advisory.v1 for this run only (operations-defs advisory), with only the statements whose facts the turn itself retained. A turn whose run ended undelivered is one whose run failed, or one a step of which its events showed failed or ended unknown (journey stepState failed, unknown: the run exited without the step's end): the workbench's own retained facts, never an outcome code (V7). A step still running or pending in the kept snapshot is not such evidence (the snapshot may predate the run's last events).",
       "$defs": {
         "advisory": {
           "type": "object",
           "additionalProperties": false,
+          "minProperties": 1,
+          "properties": {
+            "read": {
+              "$ref": "#/$defs/bundled:workbench.operations.person.v1/$defs/read"
+            },
+            "ended": {
+              "$ref": "#/$defs/bundled:workbench.operations.person.v1/$defs/ended"
+            }
+          },
+          "$comment": "read: the advisory, at one of three moments; absent when nothing is shown (no advisory read is published, U21, or nothing has been said: nothing is composed in its place, 7.4). ended: only for a turn whose run ended undelivered.",
+          "examples": [
+            {
+              "read": {
+                "state": "ok",
+                "when": "running",
+                "revision": 1,
+                "readAt": "2026-12-03T19:16:50.000Z",
+                "cohort": "service",
+                "advisory": {
+                  "contractId": "run-advisory.v1",
+                  "run": "c4e1b7a2-58d3-4f09-9a6e-2b71d0f3e845",
+                  "cohort": "SERVICE",
+                  "sentAt": "2026-12-03T19:16:44.316Z",
+                  "statements": [
+                    {
+                      "kind": "DELAYED",
+                      "text": "Your review is delayed.",
+                      "evidence": [
+                        {
+                          "kind": "run",
+                          "label": "Your run"
+                        }
+                      ]
+                    },
+                    {
+                      "kind": "WORKING",
+                      "text": "We are working to restore report delivery.",
+                      "evidence": [
+                        {
+                          "kind": "state",
+                          "label": "The service",
+                          "value": "DEGRADED"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "withheld": 1
+              }
+            },
+            {
+              "read": {
+                "state": "as-read",
+                "when": "kept",
+                "readAt": "2026-12-03T19:20:01.000Z",
+                "cohort": "service",
+                "advisory": {
+                  "contractId": "run-advisory.v1",
+                  "run": "c4e1b7a2-58d3-4f09-9a6e-2b71d0f3e845",
+                  "cohort": "SERVICE",
+                  "sentAt": "2026-12-03T19:19:52.690Z",
+                  "statements": [
+                    {
+                      "kind": "DELIVERED_LATE",
+                      "text": "Your review is ready. It was delivered after its deadline.",
+                      "evidence": [
+                        {
+                          "kind": "run",
+                          "label": "Your run"
+                        },
+                        {
+                          "kind": "digest",
+                          "label": "Page",
+                          "value": "sha256:515a2f8d309ff6fbedeca5a12835a0375328a0ae4f1ef3dae9abda5d56c3b1a9"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "read": {
+                "state": "not-published",
+                "when": "viewed"
+              },
+              "ended": {
+                "request": {
+                  "runId": "c4e1b7a2-58d3-4f09-9a6e-2b71d0f3e845",
+                  "admittedAt": "2026-12-03T19:11:02.000Z"
+                },
+                "exists": [
+                  {
+                    "label": "The analysis, as Markdown",
+                    "digest": "sha256:57dafa549e1a31709f24b1e1e6eec08e8c770a2a633478059938ffa478fef6d4",
+                    "at": "2026-12-03T19:14:40.000Z"
+                  }
+                ],
+                "missing": [
+                  {
+                    "label": "Render the page",
+                    "state": "unknown",
+                    "startedAt": "2026-12-03T19:14:41.000Z"
+                  }
+                ],
+                "next": {
+                  "state": "not-named"
+                }
+              }
+            }
+          ]
+        },
+        "read": {
+          "type": "object",
+          "additionalProperties": false,
           "required": [
-            "state"
+            "state",
+            "when"
           ],
           "properties": {
             "state": {
@@ -8793,13 +8953,68 @@
                 "not-published",
                 "unavailable"
               ],
-              "$comment": "ok: read now; as-read: kept with the turn at its run's end; none: nothing has been said; not-published: no advisory read is published (U21: no advisory is shown and nothing is composed in its place); unavailable: the read failed."
+              "$comment": "ok: read just now; as-read: the last state kept with the turn at its run's end; none: the read answered that nothing has been said about this run; not-published: no advisory read is published (U21); unavailable: the read failed just now, or answered outside its contract or about another run (H4), and what was last read, if anything, is shown as last read (lastRead), never as current (6.4)."
             },
-            "advisory": {
-              "$ref": "#/$defs/bundled:workbench.operations-defs.v1/$defs/advisory"
+            "when": {
+              "enum": [
+                "running",
+                "kept",
+                "viewed"
+              ],
+              "$comment": "running: read with the run while it is open (RD8; the state answer stays content-free and repeats only revision); kept: kept with the turn once at its run's end (W5, X6); viewed: read again when the conversation is viewed, for its latest turn whose run ended undelivered, as view data, never stored (4.5's change to W5)."
+            },
+            "revision": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000000,
+              "$comment": "running only: how many different advisories this run's reads answered (by the answer's digest); the state answer repeats it (workbench/state v3 turn.advisory), so an open page swaps the running card when SideFX says something new while the run's progress stands still."
             },
             "readAt": {
               "$ref": "#/$defs/bundled:workbench.defs.v2/$defs/timestamp"
+            },
+            "cohort": {
+              "$ref": "#/$defs/bundled:workbench.operations-defs.v1/$defs/cohort",
+              "$comment": "RD12: a rehearsal's advisory says it is one (the frame's mark), from the record's own cohort."
+            },
+            "advisory": {
+              "$ref": "#/$defs/bundled:workbench.operations-defs.v1/$defs/advisory",
+              "$comment": "The advisory as answered (bounded as kept), with only the statements every digest fact of which the turn itself kept (RI10, Ring 0); drawn by the frame statement by statement, and shown as data one step away."
+            },
+            "withheld": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 20,
+              "$comment": "RI10: statements not shown because a digest they rest on is not one this turn kept. Said, never hidden."
+            },
+            "truncated": {
+              "const": true,
+              "$comment": "X4: cut to policy/workbench operations bounds when kept, and says so."
+            },
+            "lastRead": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "readAt",
+                "cohort",
+                "advisory"
+              ],
+              "$comment": "unavailable only: the advisory as last read (with the run, or as kept with the turn), shown as last read.",
+              "properties": {
+                "readAt": {
+                  "$ref": "#/$defs/bundled:workbench.defs.v2/$defs/timestamp"
+                },
+                "cohort": {
+                  "$ref": "#/$defs/bundled:workbench.operations-defs.v1/$defs/cohort"
+                },
+                "advisory": {
+                  "$ref": "#/$defs/bundled:workbench.operations-defs.v1/$defs/advisory"
+                },
+                "withheld": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 20
+                }
+              }
             }
           },
           "allOf": [
@@ -8821,25 +9036,210 @@
               "then": {
                 "required": [
                   "advisory",
-                  "readAt"
+                  "readAt",
+                  "cohort"
                 ]
+              },
+              "else": {
+                "not": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "required": [
+                        "advisory"
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "withheld"
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "truncated"
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "if": {
+                "type": "object",
+                "required": [
+                  "state"
+                ],
+                "properties": {
+                  "state": {
+                    "const": "unavailable"
+                  }
+                }
+              },
+              "then": true,
+              "else": {
+                "not": {
+                  "type": "object",
+                  "required": [
+                    "lastRead"
+                  ]
+                }
+              }
+            },
+            {
+              "if": {
+                "type": "object",
+                "required": [
+                  "state"
+                ],
+                "properties": {
+                  "state": {
+                    "const": "as-read"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "when": {
+                    "const": "kept"
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "type": "object",
+                "required": [
+                  "when"
+                ],
+                "properties": {
+                  "when": {
+                    "const": "kept"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "state": {
+                    "enum": [
+                      "as-read"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "type": "object",
+                "required": [
+                  "when"
+                ],
+                "properties": {
+                  "when": {
+                    "const": "running"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "state": {
+                    "enum": [
+                      "ok",
+                      "unavailable"
+                    ]
+                  }
+                }
               },
               "else": {
                 "not": {
                   "type": "object",
                   "required": [
-                    "advisory"
+                    "revision"
                   ]
                 }
               }
             }
-          ],
-          "$comment": "RI10: statement by statement, each with its fact; nothing of the incident's inside and no other person's request.",
-          "examples": [
-            {
-              "state": "not-published"
-            }
           ]
+        },
+        "ended": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "request",
+            "exists",
+            "missing",
+            "next"
+          ],
+          "$comment": "Screen 16 (RV3): what exists and what is missing, as far as the turn's retained facts carry them (its admission, the rows its run kept, the steps its run's events showed), and the next action, said to be named by none until an outcome names one (A2, U11). Nothing here is read on viewing: it is the stored turn, drawn.",
+          "properties": {
+            "request": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "runId"
+              ],
+              "$comment": "The person's request, which exists: the objective they approved, admitted as this run.",
+              "properties": {
+                "runId": {
+                  "$ref": "#/$defs/bundled:workbench.defs.v2/$defs/runId"
+                },
+                "admittedAt": {
+                  "$ref": "#/$defs/bundled:workbench.defs.v2/$defs/timestamp"
+                }
+              }
+            },
+            "exists": {
+              "type": "array",
+              "maxItems": 50,
+              "items": {
+                "$ref": "#/$defs/bundled:workbench.journey.v1/$defs/keptRow"
+              },
+              "$comment": "What the run kept, by its digest, as the follower read it (journey keptRow)."
+            },
+            "missing": {
+              "type": "array",
+              "maxItems": 100,
+              "$comment": "Each step of the turn's kept snapshot that is not done, as it stands there: failed, unknown (the run exited without its end), running (its end not seen in the events kept) or pending (not started, as far as they show).",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "label",
+                  "state"
+                ],
+                "properties": {
+                  "label": {
+                    "$ref": "#/$defs/bundled:workbench.journey.v1/$defs/label"
+                  },
+                  "state": {
+                    "enum": [
+                      "pending",
+                      "running",
+                      "failed",
+                      "unknown"
+                    ]
+                  },
+                  "startedAt": {
+                    "$ref": "#/$defs/bundled:workbench.defs.v2/$defs/timestamp"
+                  }
+                }
+              }
+            },
+            "next": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "state"
+              ],
+              "$comment": "not-named: no outcome names a next action, so none is offered here and nothing runs on its own. When an outcome names one (A2's render-page, U11), it is proposed as an action turn, the person's to approve on its card, and a state for it joins here with it.",
+              "properties": {
+                "state": {
+                  "const": "not-named"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -10030,10 +10430,12 @@
       ]
     },
     "bundled:generated.workbench-action-ids": {
-      "$comment": "GENERATED by scripts/contracts/generate.mjs. Do not edit; edit the source and run: node scripts/contracts/generate.mjs The source currently yields no values, so this schema accepts no value: Ajv refuses an empty \"enum\", and \"not\": {} is the schema that matches nothing.",
-      "description": "The declared actions the workbench may admit (src/policy/workbench.json actions, docs/gcp-integration-plan.md 6.8); an action turn may only name these",
+      "$comment": "GENERATED by scripts/contracts/generate.mjs. Do not edit; edit the source and run: node scripts/contracts/generate.mjs",
+      "description": "The declared actions the workbench policy's contract permits (contracts/policy/workbench.schema.json actions, docs/gcp-integration-plan.md 6.8; the shipped src/policy/workbench.json offers a subset, none yet); an action turn may only name these",
       "type": "string",
-      "not": {}
+      "enum": [
+        "approve-plan"
+      ]
     },
     "bundled:generated.workbench-program-ids": {
       "$comment": "GENERATED by scripts/contracts/generate.mjs. Do not edit; edit the source and run: node scripts/contracts/generate.mjs",

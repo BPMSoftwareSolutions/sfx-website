@@ -335,8 +335,8 @@ export function createApp(opts) {
   // The SideFX API functions the GCP integration's journey is handed (docs/gcp-integration-plan.md 6.2): reads only.
   // Only this root imports the API client (G1), and it hands each part exactly the reads it needs, so the follower,
   // the declarations and the review can never reach an admission (X2). The stream's bounds are policy/workbench
-  // observe's; the events read's decoded bound is policy/sfx-api readRunEvents'. No action is declared yet
-  // (policy/workbench actions is empty), so no admission of an action is handed over. The page read answers
+  // observe's; the events read's decoded bound is policy/sfx-api readRunEvents'. The actions engine alone is handed the
+  // admission of an approved declared action (A1); the shipped policy declares none yet. The page read answers
   // not-published without a call while the policy declares no readRunPage (U8).
   const evidenceReads = apiClient ? createRunEvidence({ client: apiClient, maxDecodedBytes: apiPolicy.operations.readRunEvents.maxDecodedBytes, logger }) : null;
   const objectiveRuns = apiClient ? createRuns({ client: apiClient, policy: activeWorkbenchPolicy }) : null;
@@ -364,7 +364,9 @@ export function createApp(opts) {
           readPage: (req) => evidenceReads.readPage(req),
         }
       : null,
-    admitAction: null,
+    // A1 (person track, shared edit): the one admission of an approved declared action, handed to the actions engine only
+    // (src/server/workbench/actions.js); what it may admit is the policy's actions, none in the shipped file (X8).
+    admitAction: objectiveRuns ? (req) => objectiveRuns.admitAction(req) : null,
     operations: operationsReads
       ? {
           readServiceConditions: (req) => operationsReads.readServiceConditions(req),

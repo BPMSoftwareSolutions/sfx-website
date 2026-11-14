@@ -417,7 +417,8 @@ export async function fakeSfxApi(t, opts = {}) {
     const entry = operationsPlan.advisory;
     if (entry && typeof entry === 'object' && typeof entry.status === 'number') return json(res, entry.status, refusalBody(/** @type {number} */ (entry.status)));
     const body = entry && typeof entry === 'object' ? entry : examplesOf('external/sfx-api/advisory.schema.json')[typeof entry === 'number' ? entry : 0];
-    return json(res, 200, { ...body, runId });
+    // The record names its run too (run-advisory.v1 run, the person track): the asked one, unless a whole body was given.
+    return json(res, 200, { ...body, runId, advisory: body.advisory && !(entry && typeof entry === 'object') ? { ...body.advisory, run: runId } : body.advisory });
   };
 
   /**

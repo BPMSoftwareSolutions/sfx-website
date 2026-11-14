@@ -127,14 +127,74 @@
     "continueAct": "Continue from the kept continuation"
   },
   "person": {
-    "head": "What you are told",
-    "refs": {
-      "run": "Your run",
-      "digest": "Kept by your run",
-      "state": "The service"
+    "head": "Advisory",
+    "sub": {
+      "running": "From SideFX about this request · sent {time}",
+      "kept": "Its last state, kept with this turn · sent {time}",
+      "viewed": "As read when you opened this conversation · {time}"
     },
-    "kept": "As last read when your run ended",
-    "readNow": "Read just now"
+    "count": {
+      "one": "1 statement",
+      "many": "{count} statements"
+    },
+    "restsOn": "Rests on",
+    "refs": {
+      "run": "Your own run",
+      "digest": "A digest your run kept",
+      "state": "The service’s state, as answered"
+    },
+    "foot": {
+      "running": "Read with your own SideFX session, for this run only.",
+      "kept": "Read with your own SideFX session, for this run only, and kept with this turn when the run ended.",
+      "viewed": "Read when you opened this conversation, with your own SideFX session, for this run only. Your turn ended undelivered and is never rewritten, so the advisory is read on viewing, not kept with the turn."
+    },
+    "data": "The advisory as your run’s read answers it",
+    "noStatement": "The advisory carries no statement.",
+    "withheld": {
+      "one": "One statement rests on a digest this turn did not keep, so it is not shown.",
+      "many": "{count} statements rest on digests this turn did not keep, so they are not shown."
+    },
+    "truncated": "Longer than the workbench keeps: cut to its bounds, and said here.",
+    "rehearsal": "From a rehearsal: a confined disturbance, counted apart from the service’s real incidents.",
+    "states": {
+      "unavailable": {
+        "title": "Advisory unavailable",
+        "text": "The advisory read failed just now. Nothing is shown in its place."
+      },
+      "lastRead": {
+        "title": "Advisory unavailable just now",
+        "text": "The read failed. What follows was read {time}: shown as last read, not as current."
+      },
+      "none": {
+        "title": "No advisory",
+        "text": "SideFX has said nothing about this run."
+      },
+      "not-published": {
+        "title": "Advisory not published",
+        "text": "SideFX doesn’t publish a run’s advisory to the workbench yet, so none is shown and nothing is composed in its place."
+      }
+    },
+    "ended": {
+      "head": "What exists and what is missing",
+      "sub": "As far as this turn’s retained facts carry them: its admission, what its run kept and the steps its events showed.",
+      "request": "Your request",
+      "requestText": "The objective you approved, admitted {time} as run {run}",
+      "requestNoTime": "The objective you approved, admitted as run {run}",
+      "kept": "Kept",
+      "keptAt": "Kept {time}",
+      "missing": "Missing",
+      "startedAt": "Started {time}.",
+      "steps": {
+        "failed": "Did not establish its result.",
+        "unknown": "The run exited without its events saying whether it established its result.",
+        "running": "Its result was not seen: the events kept show it still running.",
+        "pending": "Not started, as far as the events kept show."
+      },
+      "next": {
+        "head": "The next action",
+        "notNamed": "This run’s outcome names no next action, so none is offered here. Nothing runs on its own."
+      }
+    }
   },
   "views": {
     "keptRecord": "A kept incident’s record",

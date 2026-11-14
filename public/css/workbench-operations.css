@@ -1506,4 +1506,35 @@ a.wb-rn-row-a:hover{border-color:var(--line-2);background:var(--panel-2);color:v
 /* The views track's own rules go here. */
 
 /* === track: person === */
-/* The person track's own rules go here. */
+/* The person's advisory (screens 14 to 16) as built: the record as answered one step away, a read's absent states, the
+ * last read when a read fails, and an ended-undelivered turn's region (what exists and what is missing, its next action)
+ * below the finished card. Neutral whatever it says: no tone but the design's kept green and missing danger. */
+.wb-pn-data{display:grid;gap:8px;padding:0 12px 12px;min-width:0}
+.wb-pn-data .wb-out-json{max-height:min(48vh,420px);font-size:12px}
+.wb-pn-last{display:flex;align-items:flex-start;gap:8px;padding:9px 12px;border-bottom:1px solid var(--line);font-size:12.5px;line-height:1.5;color:var(--gold)}
+.wb-pn-last>.wb-i{flex:none;margin-top:3px}
+.wb-pn-last b{font-weight:600}
+.wb-pn-last span{color:var(--muted)}
+.wb-pn-last span b{color:var(--gold)}
+.wb-turn .wb-msg-net .wb-pn-advisory,.wb-pn-end{margin-top:12px}
+.wb-pn-end{display:grid;gap:12px;min-width:0}
+.wb-pn-end>.wb-pn-advisory{margin-top:0}
+.wb-pn-abs{padding:11px 13px;font-size:13px}
+.wb-pn-abs .wb-abs-ico{width:30px;height:30px}
+.wb-pn-ended{display:grid;gap:8px;min-width:0}
+.wb-pn-ended>.wb-pn-exists{margin:0}
+.wb-pn-eh{display:grid;gap:2px}
+.wb-pn-eh b{font-size:13.5px;font-weight:600}
+.wb-pn-eh span{font-size:12.5px;line-height:1.5;color:var(--muted)}
+.wb-pn-nextline{display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:11px 13px;border:1px dashed var(--line-2);border-radius:12px;font-size:13px;line-height:1.5;color:var(--muted)}
+.wb-pn-nextline>.wb-i{flex:none;color:var(--muted-2)}
+.wb-pn-nextline>div{display:grid;gap:2px;flex:1 1 240px;min-width:0}
+.wb-pn-nextline b{font-weight:600;color:var(--text)}
+.wb-pn-s-f .wb-ref code{max-width:20ch}
+.wb-pn-cut .wb-i{color:var(--gold)}
+@media (max-width:600px){
+  .wb-pn-nextline .wb-btn{width:100%;justify-content:center}
+  .wb-pn-s-f .wb-ref{max-width:100%}
+  .wb-pn-s-f .wb-ref code{max-width:14ch}
+  .wb-pn-data{padding:0 10px 10px}
+}

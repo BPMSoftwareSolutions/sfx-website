@@ -53,6 +53,7 @@
     { "selector": "[data-wb-live]", "purpose": "A running turn's card, by turn (its progress revision and observation state ride on it); swapped for the server's newer rendering (GD9)" },
     { "selector": "[data-wb-status]", "purpose": "The thread's polite status line, which says what a swapped-in running card announces" },
     { "selector": "[data-wb-announce]", "purpose": "A running card's summary for screen readers, read into the status line when the card is swapped in" },
+    { "selector": "[data-wb-advisory]", "purpose": "The person's advisory inside a running card (the person track, RD8): its revision is compared with each state answer, and the card is swapped when it moves" },
     { "selector": "[data-copy]", "purpose": "Copy buttons in markup swapped in after site.js armed the page's (a running card, the review panel), shown and armed the same way" },
     { "selector": "form[data-wb-check]", "purpose": "Check now: a GET of the page without a script; with one, the state is polled at once instead" },
     { "selector": "[data-wb-review]", "purpose": "The review panel beside a conversation (plan 6.7); opening a tab in place swaps in the panel as the server rendered that tab" },
@@ -101,6 +102,7 @@
     { "attribute": "data-wb-live", "purpose": "The turn a running card belongs to" },
     { "attribute": "data-wb-revision", "purpose": "The progress revision a running card was rendered at, compared with each state answer" },
     { "attribute": "data-wb-observation", "purpose": "The observation state a running card was rendered with, compared with each state answer" },
+    { "attribute": "data-wb-advisory", "purpose": "The advisory revision a running card's advisory was rendered at (the person track, RD8), compared with each state answer" },
     { "attribute": "data-copy", "purpose": "The value a swapped-in copy button copies" },
     { "attribute": "aria-selected", "purpose": "Which of the review panel's tabs is open: it keeps the tablist's Tab stop" }
   ],

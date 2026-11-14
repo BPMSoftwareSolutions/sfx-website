@@ -48,7 +48,7 @@ import { driveRuns } from './workbench-ops-runs.js';
 import { driveHealth } from './workbench-ops-health.js';
 import { driveIncident } from './workbench-ops-incident.js';
 import { driveViews } from './workbench-ops-views.js';
-import { drivePerson } from './workbench-ops-person.js';
+import { admissionContract, crawlWorkbenchPolicy, drivePerson } from './workbench-ops-person.js';
 
 const PUBLIC_DIR = path.join(ROOT_DIR, 'public');
 export const paths = workbenchPaths(endpoints.adminWorkbench);
@@ -126,7 +126,9 @@ export async function driveOperations({ t, boot, bootOpts, views, fetchFor, onPo
   // The owner's retained run 82edb03d decodes to more than the test policy's 64 KiB of events: the owner reads with the
   // shipped bound (policy/sfx-api readRunEvents.maxDecodedBytes).
   const ownerOperations = { ...testPolicy().operations, readRunEvents: { ...testPolicy().operations.readRunEvents, maxDecodedBytes: sfxApiPolicy.operations.readRunEvents.maxDecodedBytes } };
-  const owner = await bootIdentity(t, boot, { env, roles: /** @type {any} */ (['workbench', 'operations', 'views']), now: () => clock.t, boot: bootOpts, policy: { operations: ownerOperations } });
+  // The owner's workbench policy declares the action approve-plan, as its contract pins it (the person track's A1; the
+  // shipped file declares none, the U8 precedent).
+  const owner = await bootIdentity(t, boot, { env, roles: /** @type {any} */ (['workbench', 'operations', 'views']), now: () => clock.t, boot: { ...bootOpts, workbenchPolicy: crawlWorkbenchPolicy() }, policy: { operations: ownerOperations } });
   for (const runId of HELD_RUNS) owner.fake.holdRun(owner.principalId, runId);
   const pilot = await bootIdentity(t, boot, { env, roles: /** @type {any} */ (['workbench']), now: () => clock.t, boot: bootOpts });
   const shippedApp = await bootIdentity(t, boot, { env, roles: /** @type {any} */ (['workbench', 'operations', 'views']), now: () => clock.t, boot: bootOpts, policy: { operations: shippedOperations() } });
@@ -298,7 +300,8 @@ export async function observeWorkbenchOperations({ t, add }) {
       const contract = answerContract(a);
       if (contract && OBSERVED_ANSWERS.has(contract)) add(contract, `workbench operations fake ${i + 1} answer ${n + 1} (${a.method} ${a.path} ${a.status})`, a.body);
     });
-    fake.admissions.forEach((run, n) => add('external/sfx-api/admission.schema.json', `workbench operations fake ${i + 1} admission ${n + 1}`, run.body));
+    // An admission of a declared action is observed against its own body contract (the person track's A1).
+    fake.admissions.forEach((run, n) => add(admissionContract(run.body), `workbench operations fake ${i + 1} admission ${n + 1}`, run.body));
   }
   for (const [i, app] of apps.entries()) {
     app.logs().forEach((/** @type {any} */ record, /** @type {number} */ n) => add('observed/log-record.schema.json', `workbench operations app ${i + 1} log line ${n + 1} ("${record.msg}")`, record));
