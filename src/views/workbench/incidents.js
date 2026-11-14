@@ -37,7 +37,7 @@ import { crumb, pageTitle } from './shell.js';
 import { outcomeCard, dataPanel } from './outcome/index.js';
 import { reviewHref } from './outcome.js';
 import { renderBlocks } from './outcome/blocks.js';
-import { absence, asRead, cohortMark, facts, opsCopy, rehearsalBand, sectionTabs, stateMark } from './operations-frame.js';
+import { absence, asRead, cohortMark, facts, opsCopy, queryNote, rehearsalBand, sectionTabs, stateMark } from './operations-frame.js';
 
 const C = () => opsCopy.incident;
 const F = () => opsCopy.frame;
@@ -91,11 +91,15 @@ function row(i, key) {
       ${facts(i.facts)}
       ${statusOf(i.summary, `in-${key}`)}</div>
     <dl class="wb-in-row-end"><div><dt>${C().owner}</dt><dd>${ownerOf(i.owner)}</dd></div></dl>
-    ${i.asRead ? html`<div class="wb-in-row-kept">${asRead(i.asRead)}</div>` : i.facts.closed ? html`<div class="wb-in-row-kept"><p class="wb-in-meta">${icon('eye', 'wb-i-xs')}<span>${C().notKept}</span></p></div>` : ''}</li>`;
+    ${i.asRead ? html`<div class="wb-in-row-kept">${asRead(i.asRead)}</div>` : ''}</li>`;
 }
 
-/** The read bar: a read, never a live probe; Check now is a link. @param {{at: string, href: string, following?: boolean}} o */
-const readBar = (o) => html`<div class="wb-in-read" role="status"><span class="wb-in-read-t">${icon('eye', 'wb-i-xs')}<span>${fillHtml(C().read, { time: time(o.at) })}</span></span>
+/**
+ * The capture bar: whose approved run the page is drawn from and how old (RD7), never a live probe; while the incident is
+ * open the page asks whether a newer capture is kept, and Check now is a link that shows the latest again.
+ * @param {{asRead: any, href: string, following?: boolean}} o
+ */
+const readBar = (o) => html`<div class="wb-in-read" role="status"><span class="wb-in-read-t">${asRead(o.asRead)}</span>
   ${o.following ? html`<span class="wb-in-follow" title="${C().followingTitle}"><span class="wb-pulse wb-busy" aria-hidden="true"></span>${C().following}</span>` : ''}
   <a class="wb-btn wb-btn-ghost wb-btn-sm" href="${o.href}" title="${C().checkNowTitle}">${icon('refresh', 'wb-i-sm')}${C().checkNow}</a></div>`;
 
@@ -105,10 +109,11 @@ export function incidentsBody(d) {
   const tile = (/** @type {number} */ n, /** @type {string} */ text) => html`<div><b>${n}</b><span>${text}</span></div>`;
   const list = (/** @type {any[]} */ rows, /** @type {string} */ key, /** @type {{title: string, text: string}} */ empty) =>
     rows.length ? html`<ul class="wb-in-rows">${rows.map((i, n) => row(i, `${key}${n}`))}</ul>` : absence('none', empty);
-  const read = x.state === 'ok' || x.state === 'none';
+  const read = x.state === 'as-read';
   return html`<div class="wb-in">
     <p class="wbm-tab-lede">${C().lede}</p>
-    ${read ? readBar({ at: x.readAt, href: paths.networkIncidents() }) : absence(x.state)}
+    ${x.asRead ? readBar({ asRead: x.asRead, href: paths.networkIncidents() }) : read ? '' : absence(x.state, x.state === 'not-declared' ? C().notDeclared : {})}
+    ${queryNote(x.query, C().queryNotDeclared)}
     <div class="wb-in-cohorts">
       <div class="wb-in-cohort"><p class="wb-in-k">${C().cohorts.service}</p><div class="wb-counts">${tile(x.active.length, C().tiles.active)}${tile(x.closed.length, C().tiles.closed)}</div></div>
       <div class="wb-in-cohort wb-in-cohort-rh"><p class="wb-in-k">${icon('rehearsal', 'wb-i-xs')}${C().cohorts.rehearsal}</p><div class="wb-counts">${tile(x.rehearsals.length, C().tiles.rehearsals)}</div></div>
@@ -196,7 +201,8 @@ function sectionBody(d) {
       return html`${lede}${recordsOf(recs, 'impact', C().empty.impact)}`;
     case 'response': {
       const acts = x.acts ?? [];
-      const current = x.state === 'ok' || x.state === 'rehearsal';
+      // Acts are offered from an open incident's own read-incident capture only (RI3).
+      const current = x.revision > 0 && x.facts?.closed === false;
       return html`${lede}
         <section class="wb-rp-sec" aria-label="${C().acts.head}">
           <div class="wb-rp-h"><h2>${icon('act', 'wb-i-sm')}<span>${C().acts.head}</span></h2></div>
@@ -217,8 +223,8 @@ function sectionBody(d) {
     case 'learning':
       return html`${lede}${recordsOf(recs, 'learning', C().empty.learning)}${undeclared(C().undeclared.learning)}`;
     case 'data': {
-      const answer = x.read ?? x.asRead ?? x.lastRead;
-      const caption = x.asRead ? C().data.captionKept : x.lastRead ? C().data.captionLast : C().data.caption;
+      const answer = x.asRead;
+      const caption = C().data.caption;
       return html`${lede}<section class="wb-in-data" aria-label="${caption}">
           <p class="wb-in-meta">${icon('file', 'wb-i-xs')}<span>${caption}</span></p>
           ${answer ? html`<p class="wb-data-digest">${icon('digest', 'wb-i-xs')}<span>${C().data.digest}</span><code title="${answer.digest}">${answer.digest}</code></p>` : ''}
@@ -230,13 +236,17 @@ function sectionBody(d) {
   }
 }
 
-/** Whether the page follows the incident while open (RD7): a current read of an active incident. @param {any} x */
-const following = (x) => Boolean(x.read && x.facts && x.facts.closed === false);
+/**
+ * Whether the page asks for the incident's state while open (RD7, GD9): its latest capture says it is open. The state
+ * answer reads the store only: a poll sees a capture an approved run kept and admits or reads nothing (X2).
+ * @param {any} x
+ */
+const following = (x) => Boolean(x.asRead && x.facts && x.facts.closed === false);
 
 /** @param {any} d */
 export function incidentBody(d) {
   const x = d.incident;
-  const content = x.state === 'ok' || x.state === 'rehearsal' || x.state === 'as-read' || Boolean(x.lastRead);
+  const content = x.state === 'rehearsal' || x.state === 'as-read';
   const here = paths.withQuery(paths.networkIncident(x.incidentId), { tab: x.tab });
   const tabs = /** @type {string[]} */ (Object.keys(C().sections)).map((key) => ({ key, label: C().sections[key], icon: SECTION_ICON[key], href: paths.withQuery(paths.networkIncident(x.incidentId), { tab: key }), selected: key === x.tab }));
   const follow = following(x);
@@ -244,7 +254,6 @@ export function incidentBody(d) {
       <div class="wb-inc-id"><p class="wb-kicker">${icon('siren', 'wb-i-xs')}${C().incident} ${html`<code class="wb-kick-id" title="${x.incidentId}">${x.incidentId.length > 8 ? x.incidentId.slice(0, 8) : x.incidentId}</code>`}</p>
         <h1 class="wb-inc-title">${nameOf(x)}</h1>
         ${x.service ? html`<p class="wb-inc-svc">${icon('contract', 'wb-i-xs')}<span>${C().service}</span><a href="${serviceHref(x.service)}" title="${C().serviceLevels}"><b>${x.service}</b></a>${x.establishedAt ? html`<span class="wb-inc-dot" aria-hidden="true">·</span><span>${fillHtml(C().established, { time: time(x.establishedAt) })}</span>` : ''}${x.closedAt ? html`<span class="wb-inc-dot" aria-hidden="true">·</span><span>${fillHtml(C().closedOn, { time: time(x.closedAt) })}</span>` : ''}</p>` : ''}</div>
-      ${x.asRead ? asRead(x.asRead) : ''}
     </header>`;
   const frame = content ? html`${facts(x.facts)}
       <details class="wb-inc-fold" open data-wb-incident-fold><summary class="wb-inc-fold-s">${icon('chev-down', 'wb-i-xs')}<span>${C().fold}</span>${x.owner?.state === 'none' ? html`<span class="wb-in-fault">${icon('alert', 'wb-i-xs')}<b>${C().ownerNone.title}</b></span>` : ''}</summary>
@@ -253,17 +262,12 @@ export function incidentBody(d) {
         <section class="wb-inc-box" aria-label="${C().owner}"><h2 class="wb-inc-h">${C().owner}</h2>${ownerOf(x.owner, true)}</section>
       </div>
       <p class="wb-inc-note">${icon('info', 'wb-i-xs')}<span>${C().frameNote}</span></p></details>` : '';
-  const status = x.read
-    ? readBar({ at: x.read.at, href: here, following: follow })
-    : x.asRead
-      ? html`<div class="wb-in-read wb-in-read-kept" role="note"><span class="wb-in-read-t">${icon('archive', 'wb-i-xs')}<span>${C().kept}</span></span></div>`
-      : x.lastRead
-        ? html`${absence('unavailable')}<div class="wb-in-read" role="note"><span class="wb-in-read-t">${icon('eye', 'wb-i-xs')}<span>${fillHtml(C().lastRead, { time: time(x.lastRead.at) })}</span></span><a class="wb-btn wb-btn-ghost wb-btn-sm" href="${here}" title="${C().checkNowTitle}">${icon('refresh', 'wb-i-sm')}${C().checkNow}</a></div>`
-        : absence(x.state);
-  // RD7: an active incident read now, or last read while the read fails, is asked for its state while the page is open.
-  const polled = (follow || Boolean(x.lastRead && x.facts?.closed === false));
-  const poll = polled
-    ? html` data-wb-incident-poll="${paths.networkIncidentState(x.incidentId)}" data-wb-incident-revision="${String((x.read ?? x.lastRead).revision)}" data-wb-incident-held="${x.read ? 'true' : 'false'}" data-wb-incident-seconds="${String(x.pollSeconds)}"`
+  const status = x.asRead
+    ? html`${readBar({ asRead: x.asRead, href: here, following: follow })}<p class="wb-in-meta">${icon('archive', 'wb-i-xs')}<span>${C().kept}</span></p>`
+    : absence(x.state, x.state === 'not-declared' ? C().notDeclared : {});
+  // RD7: an open incident's page asks for its state while open: a newer capture kept by an approved run swaps it in.
+  const poll = follow
+    ? html` data-wb-incident-poll="${paths.networkIncidentState(x.incidentId)}" data-wb-incident-revision="${String(x.revision)}" data-wb-incident-held="true" data-wb-incident-seconds="${String(x.pollSeconds)}"`
     : '';
   return html`<div class="wb-inc-page" data-wb-incident${poll}>
     <div data-wb-incident-part="head">
@@ -274,6 +278,7 @@ export function incidentBody(d) {
     <div class="wb-inc-tabs">${sectionTabs(C().sectionsLabel, tabs)}</div>
     <div class="wb-inc-body" data-wb-incident-part="body"><div class="wb-in">
       ${status}
+      ${queryNote(x.query, C().queryNotDeclared)}
       ${x.truncated ? html`<p class="wb-in-note">${icon('info', 'wb-i-xs')}<span>${C().truncated}</span></p>` : ''}
       ${content ? sectionBody(d) : ''}
     </div></div>
@@ -288,7 +293,7 @@ export function incidentTop(d) {
 
 /* ================================================================ 6.7 · from anywhere */
 
-/** The incident pill: the viewer's own last read of an active incident, with when (never a live probe). @param {any} d */
+/** The incident pill: the latest capture of the viewer's own approved run of an open incident, with when (never a live probe). @param {any} d */
 export function incidentPill(d) {
   const pill = d?.nav?.operations?.pill;
   if (!pill) return '';
@@ -297,7 +302,7 @@ export function incidentPill(d) {
 }
 
 /**
- * The palette's operations entries (6.7): the active incident (the viewer's own last read), service levels, the latest
+ * The palette's operations entries (6.7): the open incident (the viewer's own latest capture), service levels, the latest
  * rehearsal.
  * @param {any} d @param {(href: string, ic: string, label: string, hint?: string) => unknown} item @param {(label: string, items: unknown[]) => unknown} group
  */

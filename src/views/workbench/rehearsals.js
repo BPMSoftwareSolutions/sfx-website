@@ -23,9 +23,9 @@ import { fill, fillHtml } from './copy.js';
 import { icon } from './icons.js';
 import { time, shortDigest } from './format.js';
 import { displayValue } from './outcome/format.js';
-import { absence, opsCopy, rehearsalBand, stateMark } from './operations-frame.js';
+import { absence, opsCopy, queryNote, rehearsalBand, stateMark } from './operations-frame.js';
 import { crumb, pageTitle } from './shell.js';
-import { cardIds, counted, lastReadWrap, readLine, recordCard, section } from './signals.js';
+import { cardIds, counted, readLine, recordCard, section } from './signals.js';
 
 /** A short id. @param {string} id */
 const short = (id) => (id.length > 8 ? id.slice(0, 8) : id);
@@ -73,7 +73,8 @@ export function rehearsalsBody(d) {
     ${rehearsalBand()}
     <p class="wbm-tab-lede">${R.lede}</p>
     ${readLine(x.read)}
-    ${x.read.state === 'ok' || x.read.state === 'unavailable' ? lastReadWrap(x.read, content) : absence(x.read.state, x.read.state === 'not-published' ? { title: R.notPublishedTitle, text: R.notPublishedText } : {})}
+    ${queryNote(x.query, R.queryNotDeclared)}
+    ${x.read.state === 'as-read' ? content() : absence(x.read.state, x.read.state === 'not-declared' ? { title: R.notDeclaredTitle, text: R.notDeclaredText } : {})}
     ${section(R.rehearseSection, act)}
   </section>`;
 }
@@ -91,7 +92,7 @@ export function rehearsalBody(d) {
   const nextId = cardIds('rh1');
   const kicker = html`<p class="wb-kicker">${icon('rehearsal', 'wb-i-xs')}${R.rehearsal} <code class="wb-kick-id" title="${x.rehearsalId}">${short(x.rehearsalId)}</code>${x.cohort === 'rehearsal' ? stateMark('rehearsal') : ''}</p>`;
   if (!x.scenarioId) {
-    return html`<section class="wb-pn-rh-page" aria-label="${R.rehearsal}">${rehearsalBand()}${kicker}${x.state === 'unavailable' ? lastReadWrap(x.read, () => '') : absence(x.state, x.state === 'not-published' ? { title: R.notPublishedOneTitle, text: R.notPublishedText } : {})}</section>`;
+    return html`<section class="wb-pn-rh-page" aria-label="${R.rehearsal}">${rehearsalBand()}${kicker}${absence(x.state, x.state === 'not-declared' ? { title: R.notDeclaredOneTitle, text: R.notDeclaredText } : {})}</section>`;
   }
   const head = html`<header class="wb-pn-rhh">
     ${kicker}
@@ -99,6 +100,7 @@ export function rehearsalBody(d) {
     <p class="wb-pn-rh-sub">${icon('clock', 'wb-i-xs')}<span>${fillHtml(R.ranAt, { time: time(x.at) })}</span></p>
     <div class="wb-pn-ids">${x.runId ? html`<span class="wb-rc">${icon('play', 'wb-i-xs')}${R.itsRun} <code title="${x.runId}">${short(x.runId)}</code></span>` : ''}${x.digest ? html`<span class="wb-rc">${icon('digest', 'wb-i-xs')}${R.record} <code title="${x.digest}">${shortDigest(x.digest)}</code></span>` : ''}</div>
     ${readLine(x.read)}
+    ${queryNote(x.query, R.queryNotDeclared)}
   </header>`;
   const facets = html`<div class="wb-pn-facets" role="group" aria-label="${R.facetsLabel}">
     <div class="wb-pn-facet"><span class="wb-pn-facet-k">${icon('comparison', 'wb-i-xs')}${R.verdict}</span><span class="wb-pn-facet-v">${x.status ? displayValue(x.status) : html`<span class="wb-muted">${R.verdictGeneric}</span>`}</span><small>${R.verdictNote}</small></div>
@@ -113,5 +115,5 @@ export function rehearsalBody(d) {
     ${x.scenario ? section(R.scenarioSection, recordCard(x.scenario.model, nextId, { compact: true })) : ''}
     ${section(R.producedSection, x.records.length ? html`<div class="wb-stack">${x.records.map((/** @type {any} */ r) => recordCard(r.model, nextId, { compact: true }))}</div>` : absence('none', { title: R.producedNoneTitle, text: R.producedNone }))}
     ${section(R.othersSection, others, { aside: html`<a href="${paths.networkRehearsals()}">${R.allRehearsals}</a>` })}`;
-  return html`<section class="wb-pn-rh-page" aria-label="${R.rehearsal}">${rehearsalBand()}${x.state === 'unavailable' ? lastReadWrap(x.read, content) : content()}</section>`;
+  return html`<section class="wb-pn-rh-page" aria-label="${R.rehearsal}">${rehearsalBand()}${content()}</section>`;
 }

@@ -5,17 +5,18 @@
  *
  *   14  running   inside the running card, so it is swapped with it (the card's advisory revision, data-wb-advisory, is
  *                 what the state answer repeats: workbench/state v3)
- *   15  kept      below the finished turn: its last state, kept with the turn when the run ended
- *   16  viewed    for a turn whose run ended undelivered: inside its finished card, what exists and what is missing as its
- *                 retained facts carry them (endedInCard, the card's one hook in ./turns.js); below it, the advisory as
- *                 read when the conversation was viewed, and the next action (the person's to approve once an outcome
- *                 names one, A2, U11: until then said to be named by none)
+ *   15  kept      below the finished turn: its last state, kept with the turn when the run ended, with its age
+ *   16  ended     for a turn whose run ended undelivered: inside its finished card, what exists and what is missing as its
+ *                 retained facts carry them (endedInCard, the card's one hook in ./turns.js); below it, its retained
+ *                 advisory with its age, the fresh advisory query's state (read-run-advisory, U21: not declared, said and
+ *                 never offered) and the next action (the person's to approve once an outcome names one, A2, U11: until
+ *                 then said to be named by none)
  *
  * Statement by statement, each with the fact it rests on (this run, a kept digest, the service's state), its words and
  * labels as the estate composed them (X1), its record as answered one step away (Data). Nothing of the incident's inside,
  * no other person's request and nothing that leads into the incident (6.7: from the person's turn nothing leads into
- * the incident). The word is "advisory" (6.6). Not published (U21): no advisory is shown on a running or a kept turn and
- * nothing is composed in its place (7.4); a turn that ended undelivered says the read is not published. Tones: the
+ * the incident). The word is "advisory" (6.6). The advisory is the record the person's own run carries (RD8): a run that
+ * carried none shows none, and nothing is composed in its place (7.4). Tones: the
  * advisory is neutral whatever it says; kept rows are the live green, a missing step is danger (the design's).
  *
  * Interface: advisoryBlock(a); a: workbench/operations/person#/$defs/advisory.
@@ -70,25 +71,24 @@ function statements(advisory, withheld, truncated) {
 function card(r, shown, note = '') {
   const C = words();
   const a = shown.advisory;
-  const sub = r.when === 'viewed' ? fillHtml(C.sub.viewed, { time: time(shown.readAt) }) : fillHtml(C.sub[r.when], { time: time(a.sentAt) });
+  const sub = fillHtml(C.sub[r.when], { time: time(a.sentAt) });
   return html`<section class="wb-pn-advisory" aria-label="${C.head}"${r.revision ? html` data-wb-advisory="${String(r.revision)}"` : ''}>
     <header class="wb-pn-nh"><span class="wb-pn-nico">${icon('advisory', 'wb-i-sm')}</span><div class="wb-pn-ntt"><b>${C.head}</b><span>${sub}</span></div><span class="wb-pn-n">${counted(a.statements.length, C.count)}</span></header>
     ${shown.cohort === 'rehearsal' ? html`<p class="wb-pn-nf">${stateMark('rehearsal')}<span>${C.rehearsal}</span></p>` : ''}
     ${note}
     ${statements(a, shown.withheld, shown.truncated)}
-    <p class="wb-pn-nf">${icon('lock', 'wb-i-xs')}<span>${C.foot[r.when]}</span></p>
+    <p class="wb-pn-nf">${icon('lock', 'wb-i-xs')}<span>${fillHtml(C.foot[r.when], { time: time(shown.readAt) })}</span></p>
     <details class="wb-pn-ndata"><summary>${icon('database', 'wb-i-xs')}<span>${C.data}</span>${icon('chev-down', 'wb-i-xs wb-pn-chev')}</summary><div class="wb-pn-data">${dataPanel(JSON.stringify(a, null, 2), true)}</div></details>
   </section>`;
 }
 
 /**
- * A read that shows no advisory, as its 6.4 state (the person's words).
- * @param {string} state @param {boolean} [compact]
+ * A block that shows no advisory, as its 6.4 state (the person's words).
+ * @param {string} state @param {{title: string, text: string}} s
  */
-function absent(state, compact = true) {
-  const s = words().states[state];
-  const ic = state === 'not-published' ? 'eye-off' : state === 'none' ? 'list' : 'alert';
-  return html`<div class="${cx('wb-abs', `wb-abs-${state}`, compact && 'wb-pn-abs')}" role="note"><span class="wb-abs-ico">${icon(ic, 'wb-i-sm')}</span><div class="wb-abs-body"><p class="wb-abs-t"><b>${s.title}</b></p><p class="wb-abs-x">${s.text}</p></div></div>`;
+function absent(state, s) {
+  const ic = state === 'not-declared' ? 'gap' : 'alert';
+  return html`<div class="${cx('wb-abs', `wb-abs-${state}`, 'wb-pn-abs')}" role="note"><span class="wb-abs-ico">${icon(ic, 'wb-i-sm')}</span><div class="wb-abs-body"><p class="wb-abs-t"><b>${s.title}</b></p><p class="wb-abs-x">${s.text}</p></div></div>`;
 }
 
 /** The advisory at one of its three moments, or its state. @param {any} r workbench/operations/person read */
@@ -97,10 +97,17 @@ function readBlock(r) {
   if (r.state === 'unavailable' && r.lastRead) {
     const C = words();
     const note = html`<div class="wb-pn-last" role="note">${icon('alert', 'wb-i-xs')}<span><b>${C.states.lastRead.title}</b> ${fillHtml(C.states.lastRead.text, { time: time(r.lastRead.readAt) })}</span></div>`;
-    return card({ ...r, when: r.when === 'viewed' ? 'kept' : r.when }, r.lastRead, note);
+    return card(r, r.lastRead, note);
   }
-  return absent(r.state);
+  return absent(r.state, words().states[r.state]);
 }
+
+/**
+ * Screen 16: a fresh advisory after the run ended is an approved read-run-advisory query (U21): while it is not declared,
+ * said and never offered.
+ * @param {{state: string} | undefined} fresh
+ */
+const freshOf = (fresh) => (fresh && fresh.state === 'not-declared' ? absent('not-declared', words().ended.fresh) : '');
 
 /**
  * Screen 16: what exists and what is missing, as the turn's retained facts carry them.
@@ -128,14 +135,15 @@ function nextAction() {
 }
 
 /**
- * The advisory below a turn (15, 16) or inside its running card (14); for a turn whose run ended undelivered, the advisory
- * as read on viewing and its next action (what exists and what is missing is drawn inside the card: endedInCard).
+ * The advisory below a turn (15, 16) or inside its running card (14); for a turn whose run ended undelivered, its retained
+ * advisory, the fresh query's state and its next action (what exists and what is missing is drawn inside the card:
+ * endedInCard).
  * @param {any} a workbench/operations/person advisory (the view turn's), or undefined
  */
 export function advisoryBlock(a) {
   if (!a) return '';
   if (!a.ended) return a.read ? readBlock(a.read) : '';
-  return html`<div class="wb-pn-end">${a.read ? readBlock(a.read) : ''}${nextAction()}</div>`;
+  return html`<div class="wb-pn-end">${a.read ? readBlock(a.read) : ''}${freshOf(a.ended.fresh)}${nextAction()}</div>`;
 }
 
 /**

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/policy/workbench/v6.json",
+  "$id": "https://www.sidefx.io/contracts/policy/workbench/v7.json",
   "title": "Workbench policy",
   "description": "src/policy/workbench.json: the objective entry the workbench admits runs to (OV3), the declared actions it may admit, and the workbench's bounds (docs/workbench-plan.md, invariant W7; docs/outcome-views-plan.md, VD6 and the outcome bounds of 4.1 and 4.3; docs/gcp-integration-plan.md, invariant X4). The entry's and every action's fields are const, so pointing the workbench at another capability is a schema change (section 5.1). v4 (docs/capability-composer-plan.md 7.3): compose, the Capability Composer's bounds and the contract roles that are a card's inputs and products. v6 (docs/incident-operations-plan.md 4.2, 7.2, 7.8, 8): surfaces, the role each workbench surface needs (RI11), the operations bounds (RI16) and the run account's (7.8), and the OV3 entry's continuation input contract (4.5's last row, U23).",
   "type": "object",
@@ -816,7 +816,6 @@
       "additionalProperties": false,
       "required": [
         "pollSeconds",
-        "readCacheSeconds",
         "incidentsShown",
         "signalsShown",
         "rehearsalsShown",
@@ -826,21 +825,17 @@
         "timelineShown",
         "advisoryStatementsMax",
         "advisoryTextMaxChars",
-        "evidenceRefsMax"
+        "evidenceRefsMax",
+        "captureMaxBytes",
+        "advisoryContract"
       ],
-      "$comment": "v6, RI16 (docs/incident-operations-plan.md 4.2, 7.2, RD7, RD8): every interval and bound the incident, health and person tracks keep or show, each with a range within its contract's own bound, so a value here can only tighten them (X4).",
+      "$comment": "v6, RI16 (docs/incident-operations-plan.md 4.2, 7.2, RD7, RD8): every interval and bound the incident, health and person tracks keep or show, each with a range within its contract's own bound, so a value here can only tighten them (X4). v7: captureMaxBytes and advisoryContract; readCacheSeconds removed with the live reads it cached.",
       "properties": {
         "pollSeconds": {
           "type": "integer",
           "minimum": 1,
           "maximum": 60,
-          "$comment": "How often an active incident's page polls its content-free state answer (workbench/incident-state; RD7, GD9)."
-        },
-        "readCacheSeconds": {
-          "type": "integer",
-          "minimum": 1,
-          "maximum": 300,
-          "$comment": "RD7: an incident read with the viewer's own bearer is reused for that person only, for this long; never another person's read."
+          "$comment": "How often an incident's page polls its content-free state answer while its latest capture says it is open (workbench/incident-state; RD7, GD9): the answer reads the store only, so a poll observes a capture an approved run kept and never admits or reads anything (X2)."
         },
         "incidentsShown": {
           "type": "integer",
@@ -864,7 +859,7 @@
           "type": "integer",
           "minimum": 1,
           "maximum": 200,
-          "$comment": "Records one kept incident holds (workbench/incident-capture records maxItems 200); past it the capture says it was cut (truncated)."
+          "$comment": "Records an incident's page draws of its latest capture (workbench/query-capture incident records maxItems 200); past it the page says it was cut (truncated)."
         },
         "recordMaxBytes": {
           "type": "integer",
@@ -876,7 +871,7 @@
           "type": "integer",
           "minimum": 1,
           "maximum": 200,
-          "$comment": "Kept reads of one incident its page lists (each create-only, RI7); the page renders the latest."
+          "$comment": "Kept captures a surface lists over time (each create-only, RI7); the page renders the latest."
         },
         "timelineShown": {
           "type": "integer",
@@ -901,6 +896,16 @@
           "minimum": 1,
           "maximum": 10,
           "$comment": "Evidence references one statement or fact shows (operations-defs statement evidence maxItems 10)."
+        },
+        "captureMaxBytes": {
+          "type": "integer",
+          "minimum": 65536,
+          "maximum": 4194304,
+          "$comment": "X4, RD7: a declared query's outcome as read from its run's output, serialized: a larger one is not kept (workbench/query-capture), and the turn's own result says what it answered."
+        },
+        "advisoryContract": {
+          "const": "run-advisory.v1",
+          "$comment": "RD8, U21: the contract id the person's advisory names (the estate's run-advisory.v1, contracts/external/sfx-estate/run-advisory; operations-defs advisory contractId). The advisory is the record naming it in the person's own run's events (observed while the run is open) and output (read once at its end): found by this id, never by a literal in code, and never by a Host operation of its own (no /advisory read: docs/sfx-api-foundation-boundary.md)."
         }
       }
     },
@@ -1028,13 +1033,18 @@
           "$comment": "RI3, H8 (as surfaces): the role a viewer must hold for the action to be proposed or admitted for them; from the access contract's role list. The engine refuses a viewer without it: the propose and action posts answer 403, nothing is stored and nothing is admitted (X2)."
         },
         "keeps": {
-          "enum": [
-            "evaluation"
-          ],
-          "$comment": "H2: what the action's finished turn keeps its run's result as, once (absent: kept nowhere but the turn). evaluation: the run's output, the evaluation record as answered, in the collection evaluations (workbench/evaluation, the health track's conditions.keepEvaluation), as the person's own run; the service's finish reads this member through src/server/workbench/actions.js keepsOf, and admin.js hands the keeper in. A closed enum: a new kind of kept result is a schema version. No declared action keeps a result yet: the chain is observed when the first declared action whose result is an evaluation enters this contract (the evaluate act, once unit 9 declares its capability; the catalogue does not, FE1 2026-11-14)."
+          "$comment": "H2: what the action's finished turn keeps its run's result as, once (absent: kept nowhere but the turn). evaluation: the run's output, the evaluation record as answered, in the collection evaluations (workbench/evaluation, the health track's conditions.keepEvaluation). v7: or the surface a declared estate query capability answers (workbench/query-capture surface: service-conditions, incidents, incident, rehearsals, rehearsal; docs/incident-operations-plan.md 3.5, RD7): the run's outcome, kept in the collection captures with whose approved run it was, the run, when it was read and its digest, which that surface renders as its latest capture. The service's finish reads this member through src/server/workbench/actions.js keepsOf, and admin.js hands the keepers in. A closed set: a new kind of kept result is a schema version. No declared action keeps a result yet (no query capability of 3.5 is declared, the catalogue read of 2026-11-14; nor the evaluate act).",
+          "anyOf": [
+            {
+              "const": "evaluation"
+            },
+            {
+              "$ref": "https://www.sidefx.io/contracts/workbench/query-capture/v1.json#/$defs/surface"
+            }
+          ]
         }
       }
     }
   },
-  "$comment": "v6: surfaces (RI11: no role literal remains under src/server/workbench/), operations and runs (RI16, 7.8: every interval and bound with a range), ov3.continuationContract (U23 met: OV3's declaration names objective-pursuit-request.v1). actions declares none in the shipped file: no incident act is declared (the catalogue declares none of the plan's nine capabilities, 2026-11-13); the contract permits approve-plan (A1) and each entry names its role (RI3, $defs declaredAction)."
+  "$comment": "v6: surfaces (RI11: no role literal remains under src/server/workbench/), operations and runs (RI16, 7.8: every interval and bound with a range), ov3.continuationContract (U23 met: OV3's declaration names objective-pursuit-request.v1). actions declares none in the shipped file: no incident act is declared (the catalogue declares none of the plan's nine capabilities, 2026-11-13); the contract permits approve-plan (A1) and each entry names its role (RI3, $defs declaredAction). v7 (the boundary correction of 2026-11-14, docs/sfx-api-foundation-boundary.md): declaredAction keeps also names the surface a declared estate query capability answers (workbench/query-capture surface), so a query, once declared, is an action entry and nothing else; operations.advisoryContract pins the contract id of the advisory record found in the person's own run's events and output (RD8); operations.captureMaxBytes bounds a kept query outcome (X4); operations.readCacheSeconds, the cache of the removed live reads, is gone."
 }

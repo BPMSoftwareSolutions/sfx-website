@@ -551,6 +551,62 @@
         "occurredAt": "2026-11-09T00:19:48.017Z"
       },
       "rootExecutionId": "nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.intent-ask:1:cell:mechanic:ask-system-one.exchange:1"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:c4e1b7a2-58d3-4f09-9a6e-2b71d0f3e845:41",
+      "cursor": 41,
+      "at": "2026-12-03T19:16:44.402Z",
+      "kind": "execution-outcome-returned.v1",
+      "payload": {
+        "observationType": "execution-outcome-returned.v1",
+        "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.advise:1",
+        "disposition": "completed",
+        "outcomeVariant": "completed",
+        "kind": "return",
+        "occurredAt": "2026-12-03T19:16:44.402Z",
+        "result": {
+          "contractId": "run-advisory.v1",
+          "run": "c4e1b7a2-58d3-4f09-9a6e-2b71d0f3e845",
+          "cohort": "SERVICE",
+          "sentAt": "2026-12-03T19:16:44.316Z",
+          "statements": [
+            {
+              "kind": "DELAYED",
+              "text": "Your review is delayed.",
+              "evidence": [
+                {
+                  "kind": "run",
+                  "label": "Your run"
+                }
+              ]
+            },
+            {
+              "kind": "RETAINED",
+              "text": "Your request and completed analysis have been retained.",
+              "evidence": [
+                {
+                  "kind": "digest",
+                  "label": "Kept analysis",
+                  "value": "sha256:57dafa549e1a31709f24b1e1e6eec08e8c770a2a633478059938ffa478fef6d4"
+                }
+              ]
+            },
+            {
+              "kind": "WORKING",
+              "text": "We are working to restore report delivery.",
+              "evidence": [
+                {
+                  "kind": "state",
+                  "label": "The service",
+                  "value": "DEGRADED"
+                }
+              ]
+            }
+          ],
+          "digest": "sha256:562dc5570de0a4f45ec97196fe901e50698db76824983de9dc2c8efbe5d8a6de"
+        }
+      },
+      "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.advise:1"
     }
   ]
 }

@@ -351,7 +351,7 @@ export function createSfxApiClient({ origin, policy, logger, fetch: doFetch = gl
     open,
     /** @returns {LastOutcome} */
     last: () => last,
-    /** Whether the policy declares an operation (an optional one, readRunPage, only when a read exists). @param {OperationName} name */
+    /** Whether the policy declares an operation (v6 declares every operation it permits). @param {OperationName} name */
     declares: (name) => Boolean(policy.operations[name]),
   };
 }

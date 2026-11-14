@@ -29,9 +29,11 @@
  *
  * The incident operations (docs/incident-operations-plan.md 7.1, 7.2, 7.8): the network's Service levels, Incidents,
  * Rehearsals and Runs tabs, one signal, one incident (its sections, its state answer and its propose post), one rehearsal
- * and one run (its tabs and its continue post), each answered here and drawn from its track's module, which is handed
- * read functions only (X2): ./conditions.js and ./rehearsals.js (health), ./incidents.js (incident), ./runs.js (runs),
- * ./advisories.js (person). The propose and continue posts go through the same pipeline and only propose a turn; the
+ * and one run (its tabs and its continue post), each answered here and drawn from its track's module (X2): the
+ * business surfaces, ./conditions.js and ./rehearsals.js (health) and ./incidents.js (incident), render the kept outcomes
+ * of approved estate query runs (./captures.js: the store only, never the API; the boundary correction of 2026-11-14);
+ * ./runs.js (runs) is handed the run reads only; ./advisories.js (person) reads nothing, the advisory being the record the
+ * person's own run carries. The propose and continue posts go through the same pipeline and only propose a turn; the
  * approve post stays the only post that admits (W1).
  *
  * Outcome views (docs/outcome-views-plan.md): a finished turn's answer is drawn through the view published for its
@@ -70,6 +72,7 @@ import { createRehearsals } from './rehearsals.js';
 import { createIncidents } from './incidents.js';
 import { createRunsInspected } from './runs.js';
 import { createAdvisories } from './advisories.js';
+import { createCaptures } from './captures.js';
 
 /** @typedef {import('node:http').IncomingMessage} Req */
 /** @typedef {import('node:http').ServerResponse} Res */
@@ -87,12 +90,11 @@ import { createAdvisories } from './advisories.js';
  *   declarations: import('./declarations.js').DeclarationReads | null,
  *   review: import('./review.js').ReviewReads | null,
  *   admitAction: import('./actions.js').AdmitAction | null,
- *   operations?: import('../../sfx-api/operations.js').OperationsReads | null,
  *   runReads?: import('./runs.js').RunReads | null,
  * }} WorkbenchApi
- *   operations: the incident operations' six reads (src/sfx-api/operations.js), each not-published without a call while
- *   the policy declares it not (U19, U20, U21). runReads: the four published run reads for the person's own run pages
- *   (7.8). Read functions only (X2); each null while SideFX sign-in is off.
+ *   runReads: the four published run reads for the person's own run pages (7.8). Read functions only (X2); each null
+ *   while SideFX sign-in is off. No business read is a Host operation (architecture/sfx-api-boundary): the incident
+ *   operations' surfaces render kept query outcomes (./captures.js).
  */
 /**
  * What an incident operations module is handed for one request (docs/incident-operations-plan.md 7.1): the viewer, their
@@ -202,29 +204,32 @@ export function createWorkbenchAdmin(deps) {
   const lifecycle = createOutcomeViews({ store, policy: policy.outcomes, now, logger });
   /** @type {import('./service.js').AnswersOf} */
   const answersOf = (turns, principalId) => outcomesOf(turns, principalId, policy, lifecycle.published);
-  // The incident operations' modules (docs/incident-operations-plan.md 7.1), each handed read functions only (X2). The
-  // person's advisory is read with the run, through the service's seam (RD8).
-  const operationsReads = api.operations ?? null;
-  const advisories = createAdvisories({ reads: operationsReads, policy, logger, now });
+  // The incident operations' modules (docs/incident-operations-plan.md 7.1). The business surfaces render the kept
+  // outcomes of approved estate query runs (RD7: the store only, X2); the person's advisory is the record their own run
+  // carries, through the service's seam (RD8: nothing is read for it).
+  const captures = createCaptures({ store, policy, logger, now });
+  const advisories = createAdvisories({ policy, logger, now });
   // H2 (the person track): a finished action turn keeps its result where its declared action says (policy actions keeps):
-  // an evaluation in the health track's kept evaluations, as the person's own run (conditions is built below; called later).
+  // an evaluation in the health track's kept evaluations, or the outcome of a declared query in the kept query outcomes
+  // (v7), each as the person's own run (conditions is built below; called later).
   /** @type {import('./service.js').ResultsSeam} */
   const results = {
     keep: async (as, viewer, answer) => {
-      const evaluation = as === 'evaluation' ? evaluationOf(answer) : null;
+      if (as !== 'evaluation') return captures.keep(opsRequest(viewer, null, {}), /** @type {import('../../policy/workbench.js').QuerySurface} */ (as), answer);
+      const evaluation = evaluationOf(answer);
       return evaluation ? conditions.keepEvaluation(opsRequest(viewer, null, {}), evaluation) : 'not-an-evaluation';
     },
   };
   const service = createWorkbenchService({ store, runs, estate, openStream: api.openStream, review, actions, meaningOf: declarations.meaning, answersOf, advisories, results, policy, logger, now });
   // The health track (shared edit): the kept evaluations' store, and the published outcome views its records are drawn
   // through (RD5); both modules still hold read functions only (X2).
-  const conditions = createConditions({ reads: operationsReads, store, published: lifecycle.published, policy, logger, now });
-  const rehearsals = createRehearsals({ reads: operationsReads, published: lifecycle.published, policy, logger, now });
+  const conditions = createConditions({ captures, store, published: lifecycle.published, policy, logger, now });
+  const rehearsals = createRehearsals({ captures, published: lifecycle.published, policy, logger, now });
   const proposeTurn = service.proposeTurn.bind(service);
   // Shared edit (incident track): an incident's records are drawn through their published outcome views (RI12, W10).
   // Shared edit (incident track, fix pass): 6.7, the viewer's own conversations from an incident and the review's Timing
   // for their own request; the palette's latest rehearsal from their own last rehearsals read.
-  const incidents = createIncidents({ reads: operationsReads, store, proposeTurn, policy, logger, now, published: lifecycle.published, conversations: (principalId) => service.list(principalId), latestRehearsal: rehearsals.latestOf });
+  const incidents = createIncidents({ captures, proposeTurn, policy, logger, now, published: lifecycle.published, conversations: (principalId) => service.list(principalId), latestRehearsal: rehearsals.latestOf });
   // The runs track (shared edit): a run's outcome is drawn through the view published for its contract (W10).
   const runsInspected = createRunsInspected({ reads: api.runReads ?? null, store, conversations: (principalId) => service.list(principalId), proposeTurn, published: lifecycle.published, policy, logger, now });
   // Shared edit (views track, V8 as docs/incident-operations-plan.md 4.5 restates it; RI11): a kept incident's records are
@@ -425,9 +430,9 @@ export function createWorkbenchAdmin(deps) {
     const composition = doc.compositionId ? (await compositions.get(principal, doc.compositionId))?.doc : undefined;
     const conversation = conversationOf(doc, live, scopes, declarations.labels(principal), outcomes, composition ? { id: composition.compositionId, title: composition.title } : undefined);
     // The incident operations' members of each turn, from their tracks' modules (docs/incident-operations-plan.md 7.3):
-    // the advisory as read now with the run (RD8) or on viewing, else as kept; the run a turn continues (RN3); the
-    // incident an act is about (RD6); and the incident the conversation was started from.
-    const viewed = await advisories.onView({ principalId: principal, doc, token });
+    // the advisory the run carries while it is open (RD8), else as kept, and an undelivered turn's end; the run a turn
+    // continues (RN3); the incident an act is about (RD6); and the incident the conversation was started from.
+    const viewed = advisories.onView({ doc });
     for (const t of conversation.turns) {
       const stored = doc.turns.find((/** @type {any} */ x) => x.turnId === t.turnId);
       const advisory = refreshed.advisories.get(t.turnId) ?? viewed.get(t.turnId) ?? advisories.viewOf(stored);

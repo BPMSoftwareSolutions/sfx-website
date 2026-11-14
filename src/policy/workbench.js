@@ -14,11 +14,15 @@ import { loadData } from '../lib/data.js';
  *   A workbench surface whose role policy/workbench surfaces names (RI11): the admin gate reads it for every route.
  * @typedef {Readonly<Record<Surface, import('./access.js').Role>>} Surfaces
  * @typedef {{
- *   pollSeconds: number, readCacheSeconds: number, incidentsShown: number, signalsShown: number, rehearsalsShown: number,
+ *   pollSeconds: number, incidentsShown: number, signalsShown: number, rehearsalsShown: number,
  *   recordsKept: number, recordMaxBytes: number, capturesShown: number, timelineShown: number,
  *   advisoryStatementsMax: number, advisoryTextMaxChars: number, evidenceRefsMax: number,
+ *   captureMaxBytes: number, advisoryContract: string,
  * }} OperationsPolicy
- *   The incident operations' intervals and bounds (v6, RI16; docs/incident-operations-plan.md 7.2, RD7, RD8).
+ *   The incident operations' intervals and bounds (v6, RI16; docs/incident-operations-plan.md 7.2, RD7, RD8). v7: the
+ *   kept query outcome's bound and the contract id the person's advisory names in their own run's events and output.
+ * @typedef {'service-conditions'|'incidents'|'incident'|'rehearsals'|'rehearsal'} QuerySurface
+ *   The surface a declared estate query capability answers (workbench/query-capture surface; plan 3.5, RD7).
  * @typedef {{
  *   runsShown: number, accountsPerPrincipal: number, kindsMax: number, iterationsMax: number, invocationsMax: number,
  *   codesMax: number, digestsMax: number, spansMax: number, turnsMax: number, textMaxChars: number,
@@ -26,11 +30,12 @@ import { loadData } from '../lib/data.js';
  *   The run pages' and the kept run account's bounds (v6, docs/incident-operations-plan.md 7.8).
  * @typedef {{
  *   capability: string, namespace: string, inputContract: string,
- *   approval: 'card'|'send', about: 'required'|'none', role: import('./access.js').Role, keeps?: 'evaluation',
+ *   approval: 'card'|'send', about: 'required'|'none', role: import('./access.js').Role, keeps?: 'evaluation' | QuerySurface,
  * }} DeclaredAction
  *   A declared action (plan 6.8): the capability, namespace and input contract it admits (each const in the policy
  *   contract), how it is approved, whether it concerns an earlier delivered turn, the role a viewer must hold for it (RI3),
- *   and what its finished turn keeps its result as (keeps, H2: none declared yet).
+ *   and what its finished turn keeps its result as (keeps, H2: an evaluation, or v7 the surface a query answers; none
+ *   declared yet).
  * @typedef {{
  *   maxEventBytes: number, maxEvents: number, maxSeconds: number, keepaliveTimeoutSeconds: number, idleStopSeconds: number,
  *   progressWriteSeconds: number, stepsMax: number, keptMax: number, retrySeconds: number, reconnectDelaysMs: number[], maxFollowers: number,

@@ -9,6 +9,7 @@
  *   stateMark(state)                                 the same state as a small inline mark
  *   facts(f)                                         the three facts of 3.4, each from a member that is not a code
  *   asRead(a)                                        whose read a kept thing is and when (and "you" for the viewer's own)
+ *   queryNote(query, text)                           a surface's query act while it is not declared (U19 to U21): said, never offered
  *   sectionTabs(label, items)                        a tab bar: an ARIA tablist of plain links (6.7), the script moves it
  *   cohortMark(cohort), rehearsalBand(), kindMark(kind)
  *
@@ -88,6 +89,14 @@ export function asRead(a) {
   if (!a) return '';
   return html`<p class="wb-asread">${icon('eye', 'wb-i-xs')}<span>${fillHtml(F.asRead, { name: a.own ? F.you : a.capturedBy.name, time: time(a.readAt) })}</span><code title="${a.digest}">${shortDigest(a.digest)}</code></p>`;
 }
+
+/**
+ * A surface's query act (workbench/query-capture query): while no declared action keeps the surface, the region's words
+ * say so with its request (U19, U20, U21) and nothing is offered (X8). A fresh answer is a new approved run, never a read
+ * on viewing.
+ * @param {{state: string} | undefined} query @param {string} text the region's words
+ */
+export const queryNote = (query, text) => (query && query.state === 'not-declared' ? html`<p class="wbm-hint wbm-hint-row">${icon('gap', 'wb-i-xs')}<span>${text}</span></p>` : '');
 
 /**
  * A tab bar of the incident operations: an ARIA tablist of plain links (6.7). Without the script each tab is a link; with

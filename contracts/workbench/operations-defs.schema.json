@@ -53,7 +53,7 @@
     "incidentId": {
       "type": "string",
       "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$",
-      "$comment": "An incident's identity as the estate answers it, in the characters a path segment and a storage key share (no dot: a kept capture's key is <incident id>.<sequence>). policy/sfx-api pathParameters.incidentId is the same pattern."
+      "$comment": "An incident's identity as the estate answers it, in the characters a path segment and a storage key share (no dot: a kept capture's key is incident.<incident id>.<sequence>, and a kept record's reference <incident id>.<sequence>.r<n>; workbench/query-capture subject is the same pattern)."
     },
     "signalId": {
       "type": "string",
@@ -63,7 +63,7 @@
     "rehearsalId": {
       "type": "string",
       "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$",
-      "$comment": "A rehearsal's identity, as answered. policy/sfx-api pathParameters.rehearsalId is the same pattern."
+      "$comment": "A rehearsal's identity, as answered (workbench/query-capture subject is the same pattern)."
     },
     "scenarioId": {
       "type": "string",
@@ -171,7 +171,7 @@
       "$comment": "Who read a kept thing, when, and the SHA-256 of the answer's bytes (6.4 As read; GD10's capturedBy reused)."
     },
     "advisoryRef": {
-      "$comment": "PERSON TRACK (shared edit, this block only: advisoryRef, advisoryText, statement, advisory, keptAdvisory): mirrored from the estate's record run-advisory.v1 (contracts/external/sfx-estate/run-advisory, the evidence build b47b4fb, DS3), so the strict advisory read (external/sfx-api/advisory) accepts every record that contract accepts and refuses the rest (H4). RI10: a statement's fact is this run (a label and no value: the advisory names its run once, at its top), a kept digest or the service's state, each with the label the estate gave it (X1: the words are data), closed (additionalProperties false), with no member that could hold another run's or an incident's identity. A kept digest is shown only when the turn itself kept it (Ring 0, src/server/workbench/advisories.js). The state's value is a code shown as answered: no enum here, so a condition the estate adds needs no website version (invariant G).",
+      "$comment": "PERSON TRACK (shared edit, this block only: advisoryRef, advisoryText, statement, advisory, keptAdvisory): mirrored from the estate's record run-advisory.v1 (contracts/external/sfx-estate/run-advisory, the evidence build b47b4fb, DS3), so the advisory the person's own run carries (workbench/carried-advisory, which refers here) is used only when it holds this, and refused otherwise (H4). RI10: a statement's fact is this run (a label and no value: the advisory names its run once, at its top), a kept digest or the service's state, each with the label the estate gave it (X1: the words are data), closed (additionalProperties false), with no member that could hold another run's or an incident's identity. A kept digest is shown only when the turn itself kept it (Ring 0, src/server/workbench/advisories.js). The state's value is a code shown as answered: no enum here, so a condition the estate adds needs no website version (invariant G).",
       "oneOf": [
         {
           "type": "object",
@@ -297,7 +297,7 @@
         "mayRepeat": { "$ref": "#/$defs/label" },
         "planDigest": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/digest" }
       },
-      "$comment": "RI2, RI3, 7.5: the act an incident's act turn proposes, as the response plan answered it at the propose post (external/sfx-api/incident act), kept with the turn so its approval card names exactly what runs on what, under which authority (FE2: the accountable owner's decision; approve-flight-plan at planDigest when the act is its own flight), its expected effect and what may repeat. Nothing in it comes from the post."
+      "$comment": "RI2, RI3, 7.5: the act an incident's act turn proposes, as the response plan answered it at the propose post (workbench/query-capture act, the open incident's kept outcome), kept with the turn so its approval card names exactly what runs on what, under which authority (FE2: the accountable owner's decision; approve-flight-plan at planDigest when the act is its own flight), its expected effect and what may repeat. Nothing in it comes from the post."
     },
     "captureId": {
       "type": "string",

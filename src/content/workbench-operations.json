@@ -68,14 +68,12 @@
     },
     "sectionsLabel": "Service levels",
     "serviceLevels": "Service levels",
-    "services": "Services this read covers",
+    "services": "Services this capture covers",
     "serviceShown": "Shown for",
-    "noServices": "The condition read covers no service yet.",
-    "notPublishedTitle": "The service’s condition and signals are not published",
-    "notPublishedText": "The estate keeps them, and no read gives them to this consumer yet. Nothing is sampled, estimated or composed in their place.",
-    "readAt": "Read with your SideFX session {time}",
-    "lastRead": "As last read {time}: not current",
-    "lastReadLabel": "As last read",
+    "noServices": "The kept outcome covers no service.",
+    "notDeclaredTitle": "No condition read is declared",
+    "notDeclaredText": "The service’s condition and signals come from an approved run of read-service-conditions, an estate query capability not declared yet (U20). None is kept, so nothing is shown; nothing is read on viewing, sampled, estimated or composed in its place.",
+    "queryNotDeclared": "A fresh answer is a new approved run of read-service-conditions, an estate query capability not declared yet (U20): nothing is offered, and viewing reads nothing.",
     "recordTooLarge": "This record is larger than the workbench draws, so only its digest is shown.",
     "condition": "Condition",
     "restsOn": "Rests on",
@@ -84,7 +82,7 @@
     "toSignals": "Its signals",
     "noCondition": "No condition is classified for this service.",
     "conditionSection": "The service’s condition",
-    "conditionAside": "Read with the page",
+    "conditionAside": "As the capture answered it",
     "conditionRecord": "The condition’s record",
     "objectivesSection": "Objectives, counts first",
     "objectivesAside": "From the latest kept evaluation",
@@ -187,9 +185,10 @@
     "rehearsals": "Rehearsals",
     "rehearsal": "Rehearsal",
     "lede": "The scenarios the estate declares, and the rehearsals run of each: a disturbance admitted in confinement, the circuit it was predicted to produce and the circuit it did.",
-    "notPublishedTitle": "Scenarios and rehearsals are not published",
-    "notPublishedOneTitle": "This rehearsal is not published",
-    "notPublishedText": "The estate keeps them, and no read gives them to this consumer yet. Nothing is sampled or composed in their place.",
+    "notDeclaredTitle": "No rehearsals read is declared",
+    "notDeclaredOneTitle": "This rehearsal is not kept",
+    "notDeclaredText": "Scenarios and rehearsals come from approved runs of list-rehearsals and read-rehearsal, estate query capabilities not declared yet (U19). None is kept, so nothing is shown; nothing is read on viewing, sampled or composed in its place.",
+    "queryNotDeclared": "A fresh answer is a new approved run of list-rehearsals or read-rehearsal, estate query capabilities not declared yet (U19): nothing is offered, and viewing reads nothing.",
     "noScenariosTitle": "No scenario declared",
     "noScenarios": "No scenario is declared yet, so there is nothing to rehearse.",
     "noRehearsals": "No rehearsal has been run yet.",
@@ -248,12 +247,16 @@
       "data": "Data"
     },
     "sectionsLabel": "The incident",
-    "lede": "SideFX’s incidents for the services you operate. An active incident is read with your own session; a closed one was kept once, with whose read it was. Nothing here sets a state, a severity or an owner: each is the estate’s answer.",
-    "read": "Read {time} with your own session",
+    "lede": "SideFX’s incidents for the services you operate, each as the latest kept outcome of an approved query run, with whose run it was and how old. Nothing here reads the estate on viewing or sets a state, a severity or an owner: each is the estate’s answer.",
+    "notDeclared": {
+      "title": "No incident read is declared",
+      "text": "Incidents come from approved runs of list-incidents and read-incident, estate query capabilities not declared yet (U19). None is kept, so nothing is shown; nothing is read on viewing or composed in its place."
+    },
+    "queryNotDeclared": "A fresh answer is a new approved run of list-incidents or read-incident, estate query capabilities not declared yet (U19): nothing is offered, and viewing reads nothing.",
     "checkNow": "Check now",
-    "checkNowTitle": "One read with your own SideFX session. It admits nothing.",
+    "checkNowTitle": "Shows the latest kept capture again. It reads and admits nothing.",
     "following": "Following while open",
-    "followingTitle": "While this page is open it asks for the incident’s state only; the record is read again when the state changes.",
+    "followingTitle": "While this page is open it asks only whether a newer capture is kept; a fresh one comes only from an approved run.",
     "cohorts": {
       "service": "The service’s incidents",
       "rehearsal": "Rehearsals, counted apart"
@@ -263,25 +266,24 @@
       "closed": "Closed",
       "rehearsals": "In rehearsals"
     },
-    "active": "Active, as read",
-    "activeAside": "Each read again when you open it",
+    "active": "Active, as kept",
+    "activeAside": "As the latest capture answered",
     "closed": "Closed, as kept",
-    "closedAside": "Kept once, when the record said closed",
+    "closedAside": "As the latest capture answered",
     "rehearsals": "In rehearsals",
     "rehearsalsAside": "Confined, labeled, never counted with the service’s incidents",
     "noActive": {
       "title": "No active incident",
-      "text": "Observed, and none is active for the services you operate."
+      "text": "The kept outcome names no active incident for the services you operate."
     },
     "noClosed": {
       "title": "No closed incident",
-      "text": "None has closed and been kept yet."
+      "text": "No kept outcome names a closed incident."
     },
     "noRehearsals": {
       "title": "No rehearsal’s incident",
-      "text": "No rehearsal’s incident has been read. One would show here, apart."
+      "text": "No kept outcome names a rehearsal’s incident. One would show here, apart."
     },
-    "notKept": "Closed, as read now: opening it keeps it",
     "began": "Began {time}",
     "closedOn": "Closed {time}",
     "established": "Established {time}",
@@ -299,8 +301,7 @@
     "service": "Service",
     "serviceLevels": "Its service levels",
     "frameNote": "Drawn by the page from the read: the incident’s identity, title, service and times, its accountable owner and the three facts. Everything else is a record, drawn through its view.",
-    "kept": "Kept once, when its record said closed. What you see is that read, and it is never read again.",
-    "lastRead": "Your last read that held, from {time}: shown as last read, never as current.",
+    "kept": "The latest kept outcome of an approved run, shown as it was answered. A fresh one is a new approved run, never a read on viewing.",
     "truncated": "Some of this incident’s records were past their bound, and are not shown or kept.",
     "standing": "Where it stands",
     "obligations": "The obligations",
@@ -388,7 +389,7 @@
         "title": "Not declared",
         "text": "No declared action pins this act’s capability, so nothing can be proposed from here. Approving one act is the owner’s decision: record-owner-decision for a stage of a running response, or approve-flight-plan at the plan’s digest when the act is its own flight."
       },
-      "notCurrent": "Nothing is proposed from a read that is not current.",
+      "notCurrent": "Acts are offered only from an open incident’s own kept read-incident outcome.",
       "authorityFlight": "The accountable owner’s decision: {capability} at the plan’s digest",
       "authorityStage": "The accountable owner’s decision: {capability}, for a stage of the running response",
       "mayRepeat": "What may repeat",
@@ -421,14 +422,12 @@
       }
     },
     "data": {
-      "caption": "The incident record, exactly as your session read it",
-      "captionKept": "The incident record, exactly as kept: one read, kept when it said closed",
-      "captionLast": "The incident record, as your last read that held returned it",
-      "digest": "Digest of the answer"
+      "caption": "The incident record, exactly as the capture kept it",
+      "digest": "Digest of the run’s output"
     },
     "pill": "Incident",
-    "pillRead": "read {time}",
-    "pillTitle": "The incident as you last read it, {time}: a read, not a live probe. Open the incident.",
+    "pillRead": "kept {time}",
+    "pillTitle": "The incident as your own approved run kept it, {time}: a capture, not a live probe. Open the incident.",
     "palette": {
       "group": "Operations",
       "incident": "The active incident",
@@ -785,8 +784,7 @@
     "head": "Advisory",
     "sub": {
       "running": "From SideFX about this request · sent {time}",
-      "kept": "Its last state, kept with this turn · sent {time}",
-      "viewed": "As read when you opened this conversation · {time}"
+      "kept": "Its last state, kept with this turn · sent {time}"
     },
     "count": {
       "one": "1 statement",
@@ -799,11 +797,10 @@
       "state": "The service’s state, as answered"
     },
     "foot": {
-      "running": "Read with your own SideFX session, for this run only.",
-      "kept": "Read with your own SideFX session, for this run only, and kept with this turn when the run ended.",
-      "viewed": "Read when you opened this conversation, with your own SideFX session, for this run only. Your turn ended undelivered and is never rewritten, so the advisory is read on viewing, not kept with the turn."
+      "running": "Carried in your own run’s events, observed {time}, for this run only. Nothing is read for it.",
+      "kept": "Carried in your own run and kept with this turn when the run ended, observed {time}."
     },
-    "data": "The advisory as your run’s read answers it",
+    "data": "The advisory as your run carried it",
     "noStatement": "The advisory carries no statement.",
     "withheld": {
       "one": "One statement rests on a digest this turn did not keep, so it is not shown.",
@@ -814,24 +811,20 @@
     "states": {
       "unavailable": {
         "title": "Advisory unavailable",
-        "text": "The advisory read failed just now. Nothing is shown in its place."
+        "text": "Your run carried an advisory about another run, or outside its contract: it is not used, and nothing is shown in its place."
       },
       "lastRead": {
         "title": "Advisory unavailable just now",
-        "text": "The read failed. What follows was read {time}: shown as last read, not as current."
-      },
-      "none": {
-        "title": "No advisory",
-        "text": "SideFX has said nothing about this run."
-      },
-      "not-published": {
-        "title": "Advisory not published",
-        "text": "SideFX doesn’t publish a run’s advisory to the workbench yet, so none is shown and nothing is composed in its place."
+        "text": "Your run carried an advisory that is not used. What follows was observed {time}: shown as last read, not as current."
       }
     },
     "ended": {
       "head": "What exists and what is missing",
       "sub": "As far as this turn’s retained facts carry them: its admission, what its run kept and the steps its events showed.",
+      "fresh": {
+        "title": "A fresh advisory is not declared",
+        "text": "After your run ended, a fresh advisory would be an approved run of read-run-advisory, an estate query capability not declared yet (U21). Nothing is offered or read in its place."
+      },
       "request": "Your request",
       "requestText": "The objective you approved, admitted {time} as run {run}",
       "requestNoTime": "The objective you approved, admitted as run {run}",

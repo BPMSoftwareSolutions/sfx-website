@@ -13,7 +13,7 @@
  *                           the view's verbatim block), the signals it was correlated with side by side (an identity that
  *                           does not resolve is said, X8), the condition it was classified into, and what else was observed
  *                           (a provider-reported event "may affect", 3.3).
- *   Shared: section, recordCard, conditionStrip, readLine, lastReadWrap, counted.
+ *   Shared: section, recordCard, conditionStrip, readLine, counted.
  *
  * Every word about a signal, a condition or a state is its record's, through its view; the frame draws kinds, identities,
  * times, counts, links and the three facts (RI12). Words: src/content/workbench-operations.json health.
@@ -25,7 +25,7 @@ import { icon } from './icons.js';
 import { time, shortDigest } from './format.js';
 import { outcomeCard } from './outcome/index.js';
 import { displayValue } from './outcome/format.js';
-import { absence, facts, kindMark, opsCopy, stateMark } from './operations-frame.js';
+import { absence, asRead, facts, kindMark, opsCopy, queryNote, stateMark } from './operations-frame.js';
 import { crumb, pageTitle } from './shell.js';
 
 const C = () => opsCopy.health;
@@ -58,24 +58,12 @@ export function recordCard(model, nextId, o = {}) {
   </div>`;
 }
 
-/** The page's read, as the frame says it: when it was read, with the viewer's own session. @param {any} read */
-export const readLine = (read) =>
-  read && read.state === 'ok' && read.at ? html`<p class="wb-asread">${icon('eye', 'wb-i-xs')}<span>${fillHtml(C().readAt, { time: time(read.at) })}</span></p>` : '';
-
 /**
- * A page whose read failed (6.4 Unavailable): the absence, then what this person last read, said to be the last read and
- * when, never as current; or the read's state alone.
- * @param {any} read @param {() => unknown} body
+ * The capture a page draws, as the frame says it (workbench/query-capture shown): whose approved run it was and how old
+ * (RD7). Nothing is read on viewing.
+ * @param {any} read
  */
-export function lastReadWrap(read, body) {
-  if (!read || read.state !== 'unavailable') return body();
-  if (!read.lastReadAt) return absence('unavailable');
-  return html`${absence('unavailable')}
-    <div class="wb-hl-lastread" aria-label="${C().lastReadLabel}">
-      <p class="wb-hl-lastread-h">${stateMark('unavailable')}<span>${fillHtml(C().lastRead, { time: time(read.lastReadAt) })}</span></p>
-      ${body()}
-    </div>`;
-}
+export const readLine = (read) => (read && read.state === 'as-read' ? asRead(read.asRead) : '');
 
 /**
  * The service's condition as the frame draws it (3.4): its observed fact from the read's own member, the label and tone
@@ -155,7 +143,7 @@ export function signalBody(d) {
   if (!x.signal) {
     return html`<section class="wb-hl-sigpage" aria-label="${H.signal}">
       <p class="wb-kicker">${icon('signal', 'wb-i-xs')}${H.signal} <code class="wb-kick-id" title="${x.signalId}">${short(x.signalId)}</code></p>
-      ${x.state === 'unavailable' && x.read ? lastReadWrap(x.read, () => '') : absence(x.state, x.state === 'not-published' ? { title: H.notPublishedTitle, text: H.notPublishedText } : {})}
+      ${absence(x.state, x.state === 'not-declared' ? { title: H.notDeclaredTitle, text: H.notDeclaredText } : {})}
     </section>`;
   }
   const g = x.signal;
@@ -166,6 +154,7 @@ export function signalBody(d) {
     <div class="wb-hl-sigfacts">${kindMark(g.kind)}${g.status ? displayValue(g.status) : ''}<span class="wb-rc">${icon('clock', 'wb-i-xs')}${fillHtml(H.firstObserved, { time: time(g.observedAt) })}</span>${g.digest ? html`<span class="wb-rc">${icon('digest', 'wb-i-xs')}${H.payload} <code title="${g.digest}">${shortDigest(g.digest)}</code></span>` : ''}<span class="wb-rc" title="${g.sourceIdentity}">${icon('plug', 'wb-i-xs')}${H.sourceIdentity} <code>${g.sourceIdentity}</code></span>${g.incidentId ? html`<a class="wb-rc" href="${paths.networkIncident(g.incidentId)}">${icon('siren', 'wb-i-xs')}${H.partOfIncident} <code>${short(g.incidentId)}</code></a>` : ''}</div>
     ${facts(x.facts)}
     ${readLine(x.read)}
+    ${queryNote(x.query, H.queryNotDeclared)}
   </header>`;
   const reps = html`<div class="wb-hl-reps"><b>${n.toLocaleString('en-US')}</b><div><p><strong>${n > 1 ? H.repeatsHeadMany : H.repeatsHeadOne}</strong></p><p>${n > 1 && g.lastNotifiedAt ? fillHtml(H.repeatsText, { first: time(g.observedAt), last: time(g.lastNotifiedAt) }) : fillHtml(H.repeatsAt, { time: time(g.observedAt) })}</p></div></div>`;
   const pair = x.pair ?? [];
@@ -191,9 +180,8 @@ export function signalBody(d) {
     ${section(pair.length ? H.pairSection : H.asGivenSection, pairHtml, { aside: pair.length ? H.pairAside : '' })}
     ${section(H.classifiedSection, classified)}
     ${also.length ? section(H.alsoSection, alsoHtml, { aside: H.alsoAside }) : ''}`;
-  // A failed read: this person's last read, inside the frame that says it is the last read and not current (6.4).
   return html`<section class="wb-hl-sigpage" aria-label="${H.signal}">
-    ${x.state === 'unavailable' ? lastReadWrap(x.read, content) : content()}
+    ${content()}
     <p class="wbm-hint wbm-hint-row">${icon('lock', 'wb-i-xs')}<span>${H.signalHint}</span></p>
   </section>`;
 }

@@ -7,18 +7,21 @@
  *
  *   renderWorkbenchOperationsPages  every page state, through the real app, for G2 and the rendered-classes contract
  *                                   (real-app.js)
- *   observeWorkbenchOperations      for the contract crawl (observe.js): the page contexts (page-context v14), every post
+ *   observeWorkbenchOperations      for the contract crawl (observe.js): the page contexts (page-context v15), every post
  *                                   the pages' forms make, the workbench query on every redirect and link, every state
- *                                   answer (workbench/incident-state), every kept incident and run account and every
- *                                   stored conversation, every answer of the incident operations' reads the fake gave,
+ *                                   answer (workbench/incident-state), every kept query outcome (workbench/query-capture)
+ *                                   and run account and every stored conversation, every run read's answer the fake gave,
  *                                   and every log line
  *
  * The viewers: the owner (workbench, operations and views; the fake holds the owner's two retained runs, 82edb03d and
  * 5f9df689, as the run contracts' examples describe them), the pilot (workbench only: X7, every operations route answers
  * 403 but the Runs tab's, which needs only workbench; another principal's run answers 404), a viewer without a SideFX
- * session (break-glass), SideFX sign-in off, and the owner on an app whose policy declares none of the six reads, as the
- * shipped policy does (every operations page then says not published). The fake answers each read's contract examples
- * (test/helpers/sfx-api-fake.js setOperations picks another, a body or a refusal).
+ * session (break-glass), SideFX sign-in off, and the owner on the shipped workbench policy (no action declared).
+ *
+ * The business surfaces render kept outcomes of approved estate query runs (workbench/query-capture; the boundary
+ * correction of 2026-11-14): no query capability is declared, so no approved run keeps one, and the crawl seeds them in
+ * the store (capture) from the capture contract's own examples, whose records are the estate record contracts' examples.
+ * No fake Host operation serves any of them; the person's advisory rides in the run's own events (the fake's carries).
  *
  * Each track adds its states in its own file, called in this order by driveOperations:
  *   ./workbench-ops-runs.js      the Runs tab, a run's page and its tabs, Inspect by id, the kept account, Continue (23 to 29)
@@ -35,12 +38,14 @@ import path from 'node:path';
 import { ROOT_DIR } from '../../src/config.js';
 import { endpoints } from '../../src/policy/endpoints.js';
 import { sfxApiPolicy } from '../../src/policy/sfx-api.js';
+import { workbenchPolicy } from '../../src/policy/workbench.js';
 import { workbenchPaths } from '../../src/lib/workbench-paths.js';
 import { readQuery } from '../../src/lib/validate.js';
 import { schemas as querySchemas, validators as queryValidators } from '../../src/generated/query.js';
 import { contractId, contractValidator } from './contracts.js';
 import { BREAK_GLASS_PASSWORD, bootIdentity, breakGlassAuth, signIn } from './identity.js';
-import { OPERATIONS_READS, answerContract, testPolicy } from './sfx-api.js';
+import crypto from 'node:crypto';
+import { answerContract, testPolicy } from './sfx-api.js';
 import { startApp } from './server-harness.js';
 import { workbenchForm } from './workbench-forms.js';
 import { composeBrowser, composeViews, noticeIn } from './workbench-compose.js';
@@ -61,8 +66,11 @@ export const schemaOf = (file) => /** @type {any} */ (contractValidator().getSch
 /** The owner's two retained runs the run contracts' examples hold (docs/incident-operations-plan.md 7.8). */
 export const HELD_RUNS = Object.freeze(schemaOf('workbench/run-account.schema.json').examples.map((/** @type {any} */ e) => e.runId));
 
-/** The six reads' contracts, whose answers the crawl observes (and the run reads the run pages make). */
-const OBSERVED_ANSWERS = new Set(['conditions', 'incidents', 'incident', 'rehearsals', 'rehearsal', 'advisory', 'run', 'output', 'retained', 'events', 'refusal'].map((n) => `external/sfx-api/${n}.schema.json`));
+/** The run reads' contracts, whose answers the crawl observes (the run pages and the turns make them). */
+const OBSERVED_ANSWERS = new Set(['run', 'output', 'retained', 'events', 'refusal'].map((n) => `external/sfx-api/${n}.schema.json`));
+
+/** The capture contract's examples of a surface (workbench/query-capture). @param {string} surface */
+export const capturesOf = (surface) => schemaOf('workbench/query-capture.schema.json').examples.filter((/** @type {any} */ e) => e.surface === surface);
 
 /** @typedef {import('./server-harness.js').RequestOptions} RequestOptions */
 /** @typedef {{status: number, text: string, headers: import('node:http').IncomingHttpHeaders}} Response */
@@ -87,24 +95,20 @@ const OBSERVED_ANSWERS = new Set(['conditions', 'incidents', 'incident', 'rehear
  *   submit: (b: Browser, label: string, page: Response, action: string, match: Record<string, string>, opts?: {set?: Record<string, string>, status?: number, observe?: boolean}) => Promise<{fields: URLSearchParams, page: Response, location: string}>,
  *   postBody: (b: Browser, label: string, page: Response, action: string, body: Record<string, string>, opts?: {status?: number, observe?: boolean}) => Promise<{page: Response, location: string}>,
  *   state: (b: Browser, label: string, incidentId: string, status?: number) => Promise<any>,
- *   stored: (collection: 'incidents'|'run-accounts'|'workbench'|'evaluations') => Promise<any[]>,
- *   seed: (collection: 'incidents'|'run-accounts'|'workbench'|'evaluations', doc: any) => Promise<void>,
+ *   stored: (collection: 'captures'|'run-accounts'|'workbench'|'evaluations') => Promise<any[]>,
+ *   seed: (collection: 'captures'|'run-accounts'|'workbench'|'evaluations', doc: any) => Promise<void>,
+ *   capture: (surface: string, outcome: Record<string, any>, o?: {by?: {principalId: string, name: string}}) => Promise<any>,
  *   approved: () => void,
  *   heldRuns: readonly string[],
  *   bootViewer: (roles: string[]) => Promise<{app: any, fake: import('./sfx-api-fake.js').FakeSfxApi, principalId: string, browser: Browser}>,
  * }} OperationsDrive
  *   pb: the pilot (workbench only). glass: break-glass (every role, no SideFX session). off: SideFX sign-in off. shipped:
- *   the owner on an app whose policy declares none of the six reads, as the shipped policy does. state: GET an incident's
- *   state answer as JSON (observed against workbench/incident-state). seed: put a document in the store as it is (a state
- *   the crawl can't reach through the pages). approved: count an admission an approval made (X2).
+ *   the owner on the shipped workbench policy. state: GET an incident's state answer as JSON (observed against
+ *   workbench/incident-state). seed: put a document in the store as it is (a state the crawl can't reach through the
+ *   pages). capture: keep a query outcome in the owner's store as an approved run's would be kept (create-only, the next
+ *   sequence of its surface and subject; by default the owner's own run): no query capability is declared, so this is the
+ *   only way a capture exists. approved: count an admission an approval made (X2).
  */
-
-/** The policy/sfx-api operations without the six reads, as the shipped policy has them. */
-function shippedOperations() {
-  const ops = /** @type {Record<string, unknown>} */ ({ ...testPolicy().operations });
-  for (const name of Object.keys(OPERATIONS_READS)) delete ops[name];
-  return ops;
-}
 
 /**
  * Drive the incident operations through every state.
@@ -133,7 +137,7 @@ export async function driveOperations({ t, boot, bootOpts, views, fetchFor, onPo
   for (const runId of HELD_RUNS) owner.fake.holdRun(owner.principalId, runId);
   // The pilot's policy declares the actions too, so a workbench-only viewer meets their role check (RI3, the person track).
   const pilot = await bootIdentity(t, boot, { env, roles: /** @type {any} */ (['workbench']), now: () => clock.t, boot: { ...bootOpts, workbenchPolicy: crawlWorkbenchPolicy() } });
-  const shippedApp = await bootIdentity(t, boot, { env, roles: /** @type {any} */ (['workbench', 'operations', 'views']), now: () => clock.t, boot: bootOpts, policy: { operations: shippedOperations() } });
+  const shippedApp = await bootIdentity(t, boot, { env, roles: /** @type {any} */ (['workbench', 'operations', 'views']), now: () => clock.t, boot: bootOpts });
   /** @param {{app: any}} who */
   const signedIn = async (who) => {
     const { cookie } = await signIn(who.app);
@@ -195,11 +199,33 @@ export async function driveOperations({ t, boot, bootOpts, views, fetchFor, onPo
   const stored = async (collection) => (await owner.app.content.list(collection)).map((/** @type {any} */ r) => r.doc);
   /** @type {OperationsDrive['seed']} */
   const seed = async (collection, doc) => void (await owner.app.content.put(collection, doc.id, doc));
+  /** @type {OperationsDrive['capture']} */
+  const capture = async (surface, outcome, o = {}) => {
+    const subject = surface === 'incident' ? outcome.incidentId : surface === 'rehearsal' ? outcome.rehearsalId : undefined;
+    const prefix = subject ? `${surface}.${subject}.` : `${surface}.`;
+    const kept = (await stored('captures')).filter((x) => x.id.startsWith(prefix) && x.surface === surface);
+    const sequence = kept.reduce((n, x) => Math.max(n, x.sequence + 1), 0);
+    const doc = {
+      id: `${prefix}${sequence}`,
+      surface,
+      ...(subject ? { subject } : {}),
+      sequence,
+      runId: crypto.randomUUID(),
+      readAt: new Date(clock.t).toISOString(),
+      digest: `sha256:${crypto.createHash('sha256').update(JSON.stringify(outcome)).digest('hex')}`,
+      capturedBy: o.by ?? { principalId: owner.principalId.toLowerCase(), name: 'The owner' },
+      outcome,
+    };
+    await owner.app.content.put('captures', doc.id, doc, { ifMatch: null });
+    clock.t += 1000;
+    return doc;
+  };
 
   // ------------------------------------------------- the foundation's states: every route, every viewer
-  const incidentExample = schemaOf('external/sfx-api/incident.schema.json').examples[0];
-  const signalExample = schemaOf('external/sfx-api/conditions.schema.json').examples[0].services[0].signals[0];
-  const rehearsalExample = schemaOf('external/sfx-api/rehearsal.schema.json').examples[0];
+  // Before anything is kept: every surface says not declared (U19, U20), and none reads the API to say so (X2).
+  const incidentExample = capturesOf('incident')[0].outcome;
+  const signalExample = capturesOf('service-conditions')[0].outcome.services[0].signals[0];
+  const rehearsalExample = capturesOf('rehearsal')[0].outcome;
   const operationsPages = [
     ['service levels', paths.networkServiceLevels()],
     ['a signal', paths.networkSignal(signalExample.signalId)],
@@ -218,7 +244,7 @@ export async function driveOperations({ t, boot, bootOpts, views, fetchFor, onPo
   await expect(pb, 'pilot: an incident\'s state (403)', paths.networkIncidentState(incidentExample.incidentId), 403);
   await expect(pb, 'pilot: runs', paths.networkRuns(), 200);
   for (const runId of HELD_RUNS) await expect(pb, `pilot: the owner's run ${runId.slice(0, 8)} (404)`, paths.networkRun(runId), 404);
-  // No SideFX session, SideFX sign-in off, and the shipped policy (none of the six reads declared: not published).
+  // No SideFX session, SideFX sign-in off, and the shipped policy: nothing kept, each surface says not declared.
   for (const [who, br] of /** @type {const} */ ([['break-glass', glass], ['sign-in off', off], ['shipped policy', shipped]])) {
     for (const [label, p] of operationsPages) await expect(br, `${who}: ${label}`, p, 200);
     await expect(br, `${who}: runs`, paths.networkRuns(), 200);
@@ -241,7 +267,7 @@ export async function driveOperations({ t, boot, bootOpts, views, fetchFor, onPo
     return { ...who, browser: await signedIn(who) };
   };
   /** @type {OperationsDrive} */
-  const drive = { t, owner, pilot, clock, b, pb, glass, off, shipped, views, expect, submit, postBody, state, stored, seed, approved: () => void (approvals += 1), heldRuns: HELD_RUNS, bootViewer };
+  const drive = { t, owner, pilot, clock, b, pb, glass, off, shipped, views, expect, submit, postBody, state, stored, seed, capture, approved: () => void (approvals += 1), heldRuns: HELD_RUNS, bootViewer };
   await driveRuns(drive);
   await driveHealth(drive);
   await driveIncident(drive);
@@ -249,6 +275,8 @@ export async function driveOperations({ t, boot, bootOpts, views, fetchFor, onPo
   await drivePerson(drive);
 
   assert.equal(owner.fake.admissions.length, approvals, 'nothing in the incident operations admits a run but an approval, one run each (X2, W1, W2)');
+  // X4: every bound of policy/workbench holds on what was kept.
+  for (const doc of await stored('captures')) assert.ok(Buffer.byteLength(JSON.stringify(doc.outcome)) <= workbenchPolicy.operations.captureMaxBytes, `kept query outcome ${doc.id}: within policy/workbench operations.captureMaxBytes (X4)`);
   for (const fake of [pilot.fake, shippedApp.fake, ...extra.fakes]) assert.equal(fake.admissions.length, 0, 'no page, poll or read of the incident operations admits a run (X2)');
   return { apps: [owner.app, pilot.app, shippedApp.app, offApp, ...extra.apps], fakes: [owner.fake, pilot.fake, shippedApp.fake, ...extra.fakes] };
 }
@@ -274,7 +302,7 @@ export async function observeWorkbenchOperations({ t, add }) {
   const views = composeViews((key, ctx) => seen.push({ key, ctx }));
   /** Every distinct stored document of each collection during the crawl. @type {Record<string, Map<string, any>>} */
   // evaluations: the health track's kept evaluations (shared edit), observed against workbench/evaluation.
-  const kept = { incidents: new Map(), 'run-accounts': new Map(), workbench: new Map(), evaluations: new Map() };
+  const kept = { captures: new Map(), 'run-accounts': new Map(), workbench: new Map(), evaluations: new Map() };
   /** @param {string} label @param {string} location */
   const query = (label, location) =>
     add('query/workbench.schema.json', label, readQuery(/** @type {any} */ (querySchemas).workbench, /** @type {any} */ (queryValidators).workbench, new URL(location, 'http://redirect.invalid').searchParams));
@@ -288,7 +316,7 @@ export async function observeWorkbenchOperations({ t, add }) {
     views,
     fetchFor: (app) => {
       const snapshot = async () => {
-        for (const collection of /** @type {const} */ (['incidents', 'run-accounts', 'workbench', 'evaluations'])) for (const { doc } of await app.content.list(collection)) kept[collection].set(JSON.stringify(doc), doc);
+        for (const collection of /** @type {const} */ (['captures', 'run-accounts', 'workbench', 'evaluations'])) for (const { doc } of await app.content.list(collection)) kept[collection].set(JSON.stringify(doc), doc);
       };
       return async (label, req) => {
         await snapshot();
@@ -306,7 +334,7 @@ export async function observeWorkbenchOperations({ t, add }) {
     onState: (label, answer) => add('workbench/incident-state.schema.json', `workbench operations: ${label}`, answer),
   });
 
-  [...kept.incidents.values()].forEach((doc, i) => add('workbench/incident-capture.schema.json', `workbench operations: kept incident ${i + 1} (${doc.id})`, doc));
+  [...kept.captures.values()].forEach((doc, i) => add('workbench/query-capture.schema.json', `workbench operations: kept query outcome ${i + 1} (${doc.id})`, doc));
   [...kept['run-accounts'].values()].forEach((doc, i) => add('workbench/run-account.schema.json', `workbench operations: kept run account ${i + 1} (${doc.runId})`, doc));
   [...kept.workbench.values()].forEach((doc, i) => add('workbench/conversation.schema.json', `workbench operations: stored conversation ${i + 1} (${doc.conversationId})`, doc));
   [...kept.evaluations.values()].forEach((doc, i) => add('workbench/evaluation.schema.json', `workbench operations: kept evaluation ${i + 1} (${doc.id})`, doc));

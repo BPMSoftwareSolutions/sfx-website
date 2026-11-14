@@ -150,8 +150,8 @@ export function createRunEvidence({ client, maxDecodedBytes, logger }) {
      * @returns {Promise<PageRead>}
      */
     async readPage({ runId, token }) {
-      if (!client.declares('readRunPage')) return { kind: 'not-published' };
-      const outcome = await client.call('readRunPage', { answer: 'page', token, params: { runId } });
+      if (!client.declares(/** @type {any} */ ('readRunPage'))) return { kind: 'not-published' };
+      const outcome = await client.call(/** @type {any} */ ('readRunPage'), { answer: 'page', token, params: { runId } });
       if (outcome.kind !== 'answer') {
         if (outcome.kind === 'refused' && outcome.status === 501) return { kind: 'not-published' };
         return notRead(outcome);

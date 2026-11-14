@@ -37,19 +37,14 @@
  *   GET  /circuits/{id}/scenario   the scenario contract's example (with ?detailId= a contract's detail), else 404
  *   GET  /providers/{id}/inspection the inspection contract's example, with the sets the website must never keep (raw
  *                                  SQL, model prompts) and a set past the rows bound beside it
- * The incident operations' reads (docs/incident-operations-plan.md 7.4; U19, U20, U21: no such read is published, so only
- * this fake serves them, to a policy that declares them), each a live caller's only:
- *   GET  /service-conditions       the conditions contract's first example (setOperations names another, a body or a status)
- *   GET  /incidents                the incidents contract's first example, likewise
- *   GET  /incidents/{id}           the incident contract's first example naming that incident (or the one setOperations
- *                                  names for it), else 404 NOT_FOUND
- *   GET  /rehearsals, …/{id}       the rehearsals and rehearsal contracts' examples, likewise
- *   GET  /runs/{id}/advisory       for the caller's own run (admitted or held): the advisory contract's first example,
- *                                  naming that run; another caller's run or an unknown one, 404
- * Runs the API holds for a principal that this website never admitted (holdRun: the owner's runs 82edb03d and 5f9df689 as
+ * The incident operations add no operation (the boundary correction of 2026-11-14: their business reads are estate
+ * capabilities, and the person's advisory rides in the run's own events): a plan's `carries` puts the estate's records in
+ * the run's events, each in an outcome-returned event built from the event contract's example that carries one (its
+ * record naming the run), while it runs; carry(runId, record) adds one to a running run, as given.
+ * Runs the API holds for a principal * Runs the API holds for a principal that this website never admitted (holdRun: the owner's runs 82edb03d and 5f9df689 as
  * the run, output and retained contracts' examples hold them, docs/incident-operations-plan.md 7.8): their run, output,
- * retained-run, events (generated from the run-account contract's example of that run: its events counted by kind) and
- * advisory reads, to that principal only.
+ * retained-run and events (generated from the run-account contract's example of that run: its events counted by kind)
+ * reads, to that principal only.
  * Answers are built from the contracts' examples, as the catalog's is. A revoked session reads 401.
  *
  * Every request is recorded (method, path, query, headers, parsed body), and every JSON answer (with the mode it was
@@ -96,19 +91,12 @@ import { contractId, contractValidator } from './contracts.js';
  *   events: 'ok'|'none'|'digest'|'expand',
  *   graph: 'ok'|'unavailable',
  *   page: 'not-published'|'match'|'wrong'|'length'|'mislabeled',
+ *   carries?: Record<string, unknown>[],
  * }} RunPlan
+ *   carries: records the run's events carry while it runs (the estate's advisory, RD8), each naming this run.
  */
-/** @typedef {{runId: string, principalId: string, idempotencyKey: string | undefined, body: unknown, plan: RunPlan, reads: number, admittedAt: number, streams: number}} FakeRun */
+/** @typedef {{runId: string, principalId: string, idempotencyKey: string | undefined, body: unknown, plan: RunPlan, reads: number, admittedAt: number, streams: number, carried: Record<string, unknown>[]}} FakeRun */
 /** @typedef {{runId: string, kind: string, data: string, at: number}} FakeFrame */
-/**
- * What an operations read answers (setOperations): an example of its contract by index, a whole body, or a refusal status.
- * @typedef {number | {status: number} | Record<string, unknown>} OperationsAnswer
- * @typedef {{
- *   conditions?: OperationsAnswer, incidents?: OperationsAnswer, rehearsals?: OperationsAnswer, advisory?: OperationsAnswer,
- *   incident?: Record<string, OperationsAnswer>, rehearsal?: Record<string, OperationsAnswer>,
- * }} OperationsPlan
- *   incident, rehearsal: by the id asked for.
- */
 /** @typedef {{principalId: string, runId: string, run: any, output: any, retained: any, kinds: {kind: string, count: number}[], chunks?: any}} HeldRun */
 
 /** The run plan a fresh fake starts with: not written yet, then running, then completed. @returns {RunPlan} */
@@ -165,7 +153,15 @@ function scriptOf(run, state, endedAt) {
   returned.rootExecutionId = childRoot;
   const exited = state === 'completed' ? eventExample('run.exited', (e) => e.payload.state === 'completed') : eventExample('run.exited', (e) => e.payload.state === 'failed');
   exited.payload.endedAt = new Date(endedAt).toISOString();
-  const script = [admitted, started, phase, rootGraph, invocation, childGraph, testimony, returned, exited];
+  // The records the estate's capabilities return into the run while it runs (the advisory, RD8), in the running part.
+  const carried = run.carried.map((record, i) => {
+    const e = eventExample('execution-outcome-returned.v1', (x) => Boolean(x.payload.result));
+    const root = `${e.payload.rootExecutionId}:${i + 1}`;
+    Object.assign(e.payload, { rootExecutionId: root, result: record });
+    e.rootExecutionId = root;
+    return e;
+  });
+  const script = [admitted, started, phase, rootGraph, invocation, childGraph, ...carried, testimony, returned, exited];
   return script.map((e, i) => {
     const at = i === script.length - 1 ? endedAt : t0 + 100 * (i + 1);
     return { ...e, eventId: `urn:sfx-api:run-event:${run.runId}:${i + 1}`, cursor: i + 1, at: new Date(at).toISOString() };
@@ -205,8 +201,6 @@ export async function fakeSfxApi(t, opts = {}) {
   const answering = new WeakMap();
   /** Timers to clear when the fake closes. @type {Set<ReturnType<typeof setInterval>>} */
   const timers = new Set();
-  /** What the operations reads answer (setOperations). @type {OperationsPlan} */
-  let operationsPlan = {};
   /** Runs the API holds for a principal without this website having admitted them (holdRun). @type {Map<string, HeldRun>} */
   const held = new Map();
 
@@ -395,33 +389,6 @@ export async function fakeSfxApi(t, opts = {}) {
   const refusalBody = (status) => (status === 404 ? { status: 'NOT_FOUND' } : status === 501 ? { error: { code: 'OPERATION_DISPATCH_NOT_DECLARED' } } : status === 401 ? callerRequired : { error: { code: 'REQUEST_KERNEL_BUSY' } });
 
   /**
-   * An operations read's answer: what setOperations names, else its contract's first example (for one thing, the first
-   * naming it, else 404).
-   * @param {import('node:http').ServerResponse} res @param {string} name @param {string} [id]
-   */
-  const operationsAnswer = (res, name, id) => {
-    const plan = /** @type {any} */ (operationsPlan)[name];
-    const entry = id === undefined ? plan : plan?.[id];
-    if (entry && typeof entry === 'object' && typeof entry.status === 'number') return json(res, entry.status, refusalBody(entry.status));
-    if (entry && typeof entry === 'object') return json(res, 200, entry);
-    const examples = examplesOf(`external/sfx-api/${name}.schema.json`);
-    if (typeof entry === 'number') return json(res, 200, examples[entry]);
-    if (id === undefined) return json(res, 200, examples[0]);
-    const key = name === 'incident' ? 'incidentId' : 'rehearsalId';
-    const found = examples.find((/** @type {any} */ e) => e[key] === id);
-    return found ? json(res, 200, found) : json(res, 404, { status: 'NOT_FOUND' });
-  };
-
-  /** A run's advisory (the caller's own run): what setOperations names, else the contract's first example, for this run. @param {import('node:http').ServerResponse} res @param {string} runId */
-  const advisoryAnswer = (res, runId) => {
-    const entry = operationsPlan.advisory;
-    if (entry && typeof entry === 'object' && typeof entry.status === 'number') return json(res, entry.status, refusalBody(/** @type {number} */ (entry.status)));
-    const body = entry && typeof entry === 'object' ? entry : examplesOf('external/sfx-api/advisory.schema.json')[typeof entry === 'number' ? entry : 0];
-    // The record names its run too (run-advisory.v1 run, the person track): the asked one, unless a whole body was given.
-    return json(res, 200, { ...body, runId, advisory: body.advisory && !(entry && typeof entry === 'object') ? { ...body.advisory, run: runId } : body.advisory });
-  };
-
-  /**
    * A held run's retained events, generated from its account's counts by kind (the run-account contract's example of it):
    * admitted and started first, exited last, each kind's events from the event contract's example of that kind (or a
    * delivery phase's, renamed), brotli chunks of at most 500 events with their digests. Computed once, when the run is held (holdRun).
@@ -544,20 +511,15 @@ export async function fakeSfxApi(t, opts = {}) {
       if (!caller) return json(res, 401, callerRequired);
       const key = req.headers['idempotency-key'];
       /** @type {FakeRun} */
-      const run = { runId: crypto.randomUUID(), principalId: caller.session.principalId, idempotencyKey: typeof key === 'string' ? key : undefined, body, plan: structuredClone(runPlan), reads: 0, admittedAt: now(), streams: 0 };
+      const runId = crypto.randomUUID();
+      const plan = structuredClone(runPlan);
+      const run = { runId, principalId: caller.session.principalId, idempotencyKey: typeof key === 'string' ? key : undefined, body, plan, reads: 0, admittedAt: now(), streams: 0, carried: (plan.carries ?? []).map((r) => ({ ...r, run: runId })) };
       runs.set(run.runId, run);
       admissions.push(run);
       return json(res, 202, { runId: run.runId });
     }
-    // The incident operations' reads (only this fake serves them: no such read is published).
-    const opsPath = /^\/sfx\/v1\/(service-conditions|incidents|rehearsals)(?:\/([^/]+))?$/.exec(path);
-    if (req.method === 'GET' && opsPath && !(opsPath[1] === 'service-conditions' && opsPath[2])) {
-      if (!live(req)) return json(res, 401, callerRequired);
-      const name = opsPath[2] ? (opsPath[1] === 'incidents' ? 'incident' : 'rehearsal') : opsPath[1] === 'service-conditions' ? 'conditions' : opsPath[1];
-      return operationsAnswer(res, name, opsPath[2] ? decodeURIComponent(opsPath[2]) : undefined);
-    }
     // A run the API holds for a principal that this website never admitted: its reads, to that principal only.
-    const heldPath = /^\/sfx\/v1\/(?:retained-runs\/([^/]+)|runs\/([^/]+)(\/output|\/events|\/advisory|\/graph)?)$/.exec(path);
+    const heldPath = /^\/sfx\/v1\/(?:retained-runs\/([^/]+)|runs\/([^/]+)(\/output|\/events|\/graph)?)$/.exec(path);
     const heldRun = heldPath ? held.get(decodeURIComponent(heldPath[1] ?? heldPath[2])) : undefined;
     if (req.method === 'GET' && heldPath && heldRun) {
       const caller = live(req);
@@ -568,7 +530,6 @@ export async function fakeSfxApi(t, opts = {}) {
       if (!view) return json(res, 200, heldRun.run);
       if (view === '/output') return json(res, 200, heldRun.output);
       if (view === '/graph') return json(res, 200, { status: 'READ', runId: heldRun.runId, graphs: null });
-      if (view === '/advisory') return advisoryAnswer(res, heldRun.runId);
       return json(res, 200, heldChunks(heldRun));
     }
     const retained = /^\/sfx\/v1\/retained-runs\/([^/]+)$/.exec(path);
@@ -580,7 +541,7 @@ export async function fakeSfxApi(t, opts = {}) {
       const example = examplesOf('external/sfx-api/retained.schema.json')[run.plan.retained === 'complete' ? 1 : 0];
       return json(res, 200, { ...example, runId: run.runId, run: { ...example.run, runId: run.runId } });
     }
-    const runPath = /^\/sfx\/v1\/runs\/([^/]+)(\/output|\/events|\/events\/stream|\/graph|\/page|\/delivery|\/advisory)?$/.exec(path);
+    const runPath = /^\/sfx\/v1\/runs\/([^/]+)(\/output|\/events|\/events\/stream|\/graph|\/page|\/delivery)?$/.exec(path);
     if (req.method === 'GET' && runPath) {
       const caller = live(req);
       if (!caller) return json(res, 401, callerRequired);
@@ -593,7 +554,6 @@ export async function fakeSfxApi(t, opts = {}) {
       if (view === '/events/stream') return own ? stream(req, res, own, /** @type {string} */ (live(req)?.token)) : json(res, 404, { status: 'NOT_FOUND', runId });
       // The run's execution delivery: declared without a dispatch, so 501 for every caller (it is not the delivered page).
       if (view === '/delivery') return json(res, 501, { error: { code: 'OPERATION_DISPATCH_NOT_DECLARED' } });
-      if (view === '/advisory') return own ? advisoryAnswer(res, own.runId) : json(res, 404, notDeclared);
       if (!own) return json(res, 404, view === '/graph' ? { status: 'NOT_FOUND' } : notDeclared);
       if (view === '/graph') return own.plan.graph === 'ok' ? json(res, 200, { status: 'READ', runId, graphs: null }) : json(res, 503, { error: { code: 'REQUEST_KERNEL_BUSY' } });
       if (view === '/page') {
@@ -653,15 +613,18 @@ export async function fakeSfxApi(t, opts = {}) {
       runPlan = { ...defaultRunPlan(), ...plan };
     },
     /**
-     * What the incident operations' reads answer from now on (unset parts: their contract's first example).
-     * @param {OperationsPlan} [plan]
+     * A record the estate returns into a running run of this fake's, as given (its run member untouched): its events carry
+     * it next, after what they carried before (RD8).
+     * @param {string} runId @param {Record<string, unknown>} record
      */
-    setOperations(plan = {}) {
-      operationsPlan = plan;
+    carry(runId, record) {
+      const run = runs.get(runId);
+      if (!run) throw new Error(`no run ${runId}`);
+      run.carried.push(structuredClone(record));
     },
     /**
      * Hold one of the runs the run contracts' examples describe for a principal, as the API holds a run this website never
-     * admitted (the SideFX CLI's, another consumer's): its run, output, retained-run, events and advisory reads then answer
+     * admitted (the SideFX CLI's, another consumer's): its run, output, retained-run and events reads then answer
      * that principal, and anyone else 404 (docs/incident-operations-plan.md 7.8, U25).
      * @param {string} principalId @param {string} runId one of the run contract's examples' runs that the output, retained
      *   and run-account contracts' examples also hold

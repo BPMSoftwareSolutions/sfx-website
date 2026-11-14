@@ -21,10 +21,13 @@
  *       entry from the access contract's list): otherwise the propose and action posts answer 403, nothing is stored and
  *       nothing is admitted (forbids, admissible).
  *   H2  what a finished action turn keeps its result as is its declared action's `keeps` (keepsOf): the service's finish
- *       hands the run's output, once, to the keeper admin.js wires (evaluationOf, then the health track's
- *       conditions.keepEvaluation). No action or capability is named in code (X1). No declared action keeps a result yet:
- *       the chain is observed when the first declared action whose result is an evaluation enters the policy's contract
- *       (the evaluate act, once unit 9 declares its capability; the catalogue does not, FE1 2026-11-14).
+ *       hands the run's output, once, to the keeper admin.js wires: an evaluation (evaluationOf, then the health track's
+ *       conditions.keepEvaluation), or the surface a declared estate query capability answers (policy/workbench v7: the
+ *       kept query outcomes of ./captures.js, which the Service levels, Incidents and Rehearsals surfaces render; the
+ *       boundary correction of 2026-11-14). No action or capability is named in code (X1). No declared action keeps a
+ *       result yet: the chain is observed when the first declared action that keeps one enters the policy's contract (the
+ *       evaluate act once unit 9 declares its capability; a query capability of the incident plan's 3.5 once one is
+ *       declared: the catalogue declares none, 2026-11-14).
  *
  * proposedBy: the action a finished turn's outcome names as its next step (A2's render-page, A4's approve-plan). No outcome
  * names one yet: the route's outcome contract with its next action is U11 (prepare-executive-financial-review is not
@@ -99,7 +102,7 @@ export function createActions({ admitAction, policy, logger }) {
      * const per entry, a closed enum), when the policy declares the action as the turn ran it; otherwise nothing is kept.
      * No action or capability is named here (X1). No declared action keeps a result yet (FE1, 2026-11-14).
      * @param {Record<string, any>} turn the turn as stored
-     * @returns {'evaluation' | undefined}
+     * @returns {import('../../policy/workbench.js').DeclaredAction['keeps']}
      */
     keepsOf(turn) {
       if (turn.kind !== 'action' || !turn.action) return undefined;

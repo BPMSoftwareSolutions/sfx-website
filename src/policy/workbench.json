@@ -130,7 +130,6 @@
   },
   "operations": {
     "pollSeconds": 5,
-    "readCacheSeconds": 15,
     "incidentsShown": 100,
     "signalsShown": 100,
     "rehearsalsShown": 100,
@@ -140,7 +139,9 @@
     "timelineShown": 200,
     "advisoryStatementsMax": 20,
     "advisoryTextMaxChars": 600,
-    "evidenceRefsMax": 10
+    "evidenceRefsMax": 10,
+    "captureMaxBytes": 1048576,
+    "advisoryContract": "run-advisory.v1"
   },
   "runs": {
     "runsShown": 50,

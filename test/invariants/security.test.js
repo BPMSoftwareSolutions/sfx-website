@@ -26,7 +26,7 @@ import { sfxApiPolicy } from '../../src/policy/sfx-api.js';
 import { createSealer } from '../../src/lib/seal.js';
 import { EDITOR } from '../helpers/sfx-api.js';
 import { BREAK_GLASS_PASSWORD, FOREIGN_KEY, bootIdentity, breakGlassAuth, sealedValue, sessionCookie, signIn, signOutToken, unsealCookie } from '../helpers/identity.js';
-import { driveOperations, schemaOf } from '../helpers/workbench-ops.js';
+import { capturesOf, driveOperations, schemaOf } from '../helpers/workbench-ops.js';
 import { crawlWorkbenchPolicy } from '../helpers/workbench-ops-person.js';
 import { composeViews } from '../helpers/workbench-compose.js';
 
@@ -266,9 +266,10 @@ test('G7: failures never leak: error pages and readiness hide details, and logs 
     assert.ok(!asked.some((u) => u.includes(passage)), 'a page\'s bytes or a declaration\'s text reached a URL');
   }
 
-  // Incident operations (docs/incident-operations-plan.md section 10, approved 2026-11-14 with the plan; RI16): a signal's
-  // payload, a communication's text and an advisory never reach a log or a URL, through the operations crawl's whole drive
-  // (every page, section, poll, read and post of the incident operations, and the person's advisory in every state).
+  // Incident operations (docs/incident-operations-plan.md section 10, approved 2026-11-14 with the plan; RI16; rewritten
+  // with the boundary correction of 2026-11-14): a signal's payload, a communication's text and an advisory never reach a
+  // log or a URL, through the operations crawl's whole drive (every page, section, poll and post of the incident
+  // operations over kept query outcomes, and the person's advisory, carried in their own run's events, in every state).
   /** Every URL a viewer of the drive asked for or was sent to. @type {string[]} */
   const operationsUrls = [];
   const views = composeViews();
@@ -285,11 +286,11 @@ test('G7: failures never leak: error pages and readiness hide details, and logs 
   });
   /** A value's words: its string members that hold a space (an identifier holds none). @param {unknown} v @returns {string[]} */
   const words = (v) => (typeof v === 'string' ? (/\s/.test(v) ? [v] : []) : v && typeof v === 'object' ? Object.values(v).flatMap(words) : []);
-  const payloads = schemaOf('external/sfx-api/conditions.schema.json').examples.flatMap((/** @type {any} */ c) => c.services.flatMap((/** @type {any} */ s) => s.signals.map((/** @type {any} */ g) => g.record.asGiven).filter(Boolean)));
+  const payloads = capturesOf('service-conditions').flatMap((/** @type {any} */ c) => c.outcome.services.flatMap((/** @type {any} */ s) => s.signals.map((/** @type {any} */ g) => g.record.asGiven).filter(Boolean)));
   const said = [
     ...payloads.flatMap((/** @type {unknown} */ p) => [JSON.stringify(p), ...words(p)]),
-    ...schemaOf('external/sfx-api/incident.schema.json').examples.flatMap((/** @type {any} */ i) => i.records.filter((/** @type {any} */ r) => r.part === 'communication').flatMap((/** @type {any} */ r) => r.record.statements.map((/** @type {any} */ s) => s.text))),
-    ...schemaOf('external/sfx-api/advisory.schema.json').examples.flatMap((/** @type {any} */ a) => (a.advisory?.statements ?? []).map((/** @type {any} */ s) => s.text)),
+    ...capturesOf('incident').flatMap((/** @type {any} */ c) => c.outcome.records.filter((/** @type {any} */ r) => r.part === 'communication').flatMap((/** @type {any} */ r) => r.record.statements.map((/** @type {any} */ s) => s.text))),
+    ...schemaOf('external/sfx-estate/run-advisory.schema.json').examples.flatMap((/** @type {any} */ a) => a.statements.map((/** @type {any} */ s) => s.text)),
   ];
   assert.ok(payloads.length && said.length > payloads.length, 'the contracts\' examples give signal payloads, communications and advisories');
   const operationsLogged = JSON.stringify(drive.apps.flatMap((a) => a.logs()));
@@ -469,11 +470,13 @@ test('G3 (workbench): a cross-origin, cross-site, origin-less, tokenless, forged
   assert.equal(apiCalls(), calls, 'no refused post reached the API');
 
   // The propose post (an incident's act) and the continue post (a run's continuation) (docs/incident-operations-plan.md
-  // section 10, approved 2026-11-14 with the plan). The test policy declares the unpublished reads; the active incident the
-  // read answers offers the act its declared action pins, and a kept run account (the contract's example that kept a
-  // continuation, as this viewer's, its run held by the API) offers Continue. Refused the same ways, they store nothing,
-  // admit nothing, and nothing reaches the API.
-  const active = schemaOf('external/sfx-api/incident.schema.json').examples.find((/** @type {any} */ i) => !i.closed);
+  // section 10, approved 2026-11-14 with the plan; rewritten with the boundary correction of 2026-11-14). An open
+  // incident's kept query outcome (the capture contract's example) offers the act its declared action pins, and a kept run
+  // account (the contract's example that kept a continuation, as this viewer's, its run held by the API) offers Continue.
+  // Refused the same ways, they store nothing, admit nothing, and nothing reaches the API.
+  const kept = capturesOf('incident').find((/** @type {any} */ c) => c.outcome.closed === false && c.outcome.acts?.some((/** @type {any} */ a) => !a.delegated));
+  await app.content.put('captures', kept.id, kept);
+  const active = kept.outcome;
   const account = schemaOf('workbench/run-account.schema.json').examples.find((/** @type {any} */ a) => a.continuation);
   const accountId = `p${principalId.toLowerCase().replace(/-/g, '')}.${account.runId}`;
   await app.content.put('run-accounts', accountId, { ...account, id: accountId, principalId: principalId.toLowerCase() });
@@ -487,7 +490,7 @@ test('G3 (workbench): a cross-origin, cross-site, origin-less, tokenless, forged
     { path: wb.networkIncident(active.incidentId), token: response.token, body: { intent: 'propose', act: act.actId, action: act.action } },
     { path: wb.networkRun(account.runId), token: runPage.token, body: { intent: 'continue' } },
   ];
-  const operationsStored = async () => ({ ...(await stored()), incidents: (await app.content.list('incidents')).map((r) => r.doc), accounts: (await app.content.list('run-accounts')).map((r) => r.doc) });
+  const operationsStored = async () => ({ ...(await stored()), captures: (await app.content.list('captures')).map((r) => r.doc), accounts: (await app.content.list('run-accounts')).map((r) => r.doc) });
   const operationsHeld = await operationsStored();
   const operationsCalls = apiCalls();
   for (const p of operationsPosts) {
