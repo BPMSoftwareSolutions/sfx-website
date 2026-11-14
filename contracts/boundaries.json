@@ -2702,6 +2702,18 @@
           "enforcedBy": [
             "observed"
           ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/workbench/decision-case/v1.json",
+          "enforcedBy": [
+            "manifest-source"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/observed/consumer-decision-cases/v1.json",
+          "enforcedBy": [
+            "observed"
+          ]
         }
       ]
     }

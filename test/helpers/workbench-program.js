@@ -11,8 +11,10 @@
  *                                (query/workbench), every stored conversation (workbench/conversation) and kept
  *                                decision (workbench/query-capture), every admission body of the decision action and
  *                                every decision the fake API delivered, every board's claims (observed/consumer-
- *                                program-authority) and every receipt joined to its delivery (observed/consumer-
- *                                decision-delivery, test/helpers/consumer-delivery.js), and every log line
+ *                                program-authority), every claim proven in place against the delivery its binding
+ *                                names (observed/consumer-decision-delivery, test/helpers/consumer-delivery.js), every
+ *                                decision case joined to what the consumer kept and showed (observed/consumer-
+ *                                decision-cases), and every log line
  *
  * States: the network's tabs with and without the operations role; Providers not read yet (a viewer who can read),
  * and unreadable (needs-identity: a viewer without a SideFX session; disabled: SideFX sign-in off); Service levels
@@ -23,11 +25,13 @@
  * conversation contract's example), every unit of the second demonstration completed, and still nothing done or
  * answered (a completed run decides nothing). The estate's decisions arrive through the established transport: the
  * board asks (a proposed turn of the declared action program-decision, which the crawl's policy declares and the
- * shipped one does not), the person approves it on its card, the fake API admits it and its run delivers the estate
- * unit's answer (the read-program-decision outcome contract's examples, for this viewer: nothing issued, then a
- * revision that keeps the second demonstration in progress although every one of its runs completed, then one that
- * decides it done, answers its question and names the next unit), the service keeps it and the board displays it with
- * receipts; the composer then starts the estate's next unit. So units, demonstrations, questions and decisions show
+ * shipped one does not), the person approves it on its card, the fake API admits it and its run delivers the estate's
+ * answer, and the service keeps what it accepts and the board displays it with receipts and bindings. The answers are the
+ * JSON case documents of test/fixtures/decision-cases/ (workbench/decision-case), delivered in file order by one generic
+ * loop: nothing issued; a revision that keeps the second demonstration in progress although every one of its runs
+ * completed; the inspection's counterexample, an answer holding only unrelated diagnostic fields, which must be refused;
+ * and a revision that decides the demonstration done, answers its question and names the next unit, which the composer
+ * then starts. What each case must lead to is its own expect, decided by observed/consumer-decision-cases. So units, demonstrations, questions and decisions show
  * every state the view contract allows (the crawl asserts it). An owner's unit named (no composer); on the shipped
  * policy the decision is not declared and nothing is offered; a viewer who can't run (break-glass, sign-in off). After
  * the MVP; every other program's board and After tab, and a program that declares nothing after its first goal (PG1).
@@ -55,11 +59,12 @@ import { readQuery } from '../../src/lib/validate.js';
 import { schemas as querySchemas, validators as queryValidators } from '../../src/generated/query.js';
 import { workbenchProjects, workbenchPrograms, workbenchProviders } from '../../src/content/workbench.js';
 import { providersOf } from '../../src/server/workbench/machinery.js';
+import fs from 'node:fs';
 import { assertContract, contractId, contractValidator } from './contracts.js';
 import { BREAK_GLASS_PASSWORD, bootIdentity, breakGlassAuth, sessionCookie, signIn } from './identity.js';
 import { FORM_HEADERS, startApp } from './server-harness.js';
 import { workbenchForm, workbenchForms } from './workbench-forms.js';
-import { deliveryObservation } from './consumer-delivery.js';
+import { bindingObservation, valueAt } from './consumer-delivery.js';
 
 const PUBLIC_DIR = path.join(ROOT_DIR, 'public');
 const paths = workbenchPaths(endpoints.adminWorkbench);
@@ -87,8 +92,27 @@ const DECISION_ACTION = /** @type {string} */ (Object.keys(POLICY_ACTIONS).find(
 /** Its admission body contract, and the capability that body names. */
 const DECISION_BODY = `external/sfx-api/action-${DECISION_ACTION}.schema.json`;
 const DECISION_SUBJECT = schemaOf(DECISION_BODY).properties.subject.const;
-/** The estate unit's outcome contract: what an approved decision run delivers. */
+/** The estate unit's outcome contract: what an approved decision run delivers when a case expects it to be accepted. */
 const DECISION_READ = 'external/sfx-estate/program-decision-read.schema.json';
+/** Where a decision read carries its record (workbench/program-decision recordAt): the one place the consumer reads it. */
+const RECORD_AT = /** @type {string} */ (schemaOf('workbench/program-decision.schema.json').$defs.recordAt.const);
+/** Where the established output read's answer (external/sfx-api/output) names its run and carries the run's outcome. */
+const OUTPUT = schemaOf('external/sfx-api/output.schema.json');
+const [RUN_AT, OUTCOME_AT] = ['runId', 'output'].map((member) => {
+  assert.ok(OUTPUT.required?.includes(member), `the output read's answer contract requires ${member}`);
+  return `/${member}`;
+});
+/** The decision cases (workbench/decision-case), in file order: data, so a new case is a JSON file and no code. */
+const CASES_DIR = path.join(ROOT_DIR, 'test', 'fixtures', 'decision-cases');
+const DECISION_CASES = fs
+  .readdirSync(CASES_DIR)
+  .filter((f) => f.endsWith('.json'))
+  .sort()
+  .map((f) => {
+    const doc = JSON.parse(fs.readFileSync(path.join(CASES_DIR, f), 'utf8'));
+    assertContract(contractId('workbench/decision-case.schema.json'), doc, `decision case ${f}`);
+    return doc;
+  });
 /** The established admission and run output read (policy/sfx-api), where the receipts' deliveries are found. */
 const ADMISSION_PATH = sfxApiPolicy.prefix + sfxApiPolicy.operations.admitRun.path;
 const outputPath = (/** @type {string} */ runId) => sfxApiPolicy.prefix + sfxApiPolicy.operations.readRunOutput.path.replace('{runId}', runId);
@@ -240,7 +264,7 @@ function browser(app, fetch, who) {
  *   onPost?: (intent: string, label: string, body: Record<string, string>) => void,
  *   onRedirect?: (label: string, location: string) => void,
  * }} ctx
- * @returns {Promise<{apps: any[], fakes: import('./sfx-api-fake.js').FakeSfxApi[]}>}
+ * @returns {Promise<{apps: any[], fakes: import('./sfx-api-fake.js').FakeSfxApi[], delivered: {caseId: string, expect: string, runId: string}[]}>}
  */
 async function drive({ t, boot, bootOpts, views, fetchFor, onPost, onRedirect }) {
   assert.ok(PROJECT && PROGRAM && PROJECT.roles, 'a declared project runs a declared program and names the roles that see it');
@@ -363,58 +387,53 @@ async function drive({ t, boot, bootOpts, views, fetchFor, onPost, onRedirect })
   const ownersUnit = program.demonstrations.flatMap((d) => d.units.filter((u) => u.owner).map((u) => `${d.number}.${u.number}`))[0];
   if (ownersUnit) assert.equal(composerOn(await expect(b, "program board (an owner's unit named: no composer)", paths.withQuery(board, { unit: ownersUnit }), 200)), null, "an owner's unit has no composer, and the board picks none instead (C05)");
 
-  // ------------------------------------------------- the estate's decisions (track PA, C05/C09)
-  // Each is the estate unit's answer (the read-program-decision outcome contract's READ examples), for this viewer, in
-  // this program; the reference the examples cite first is this viewer's own run, so the board links it (W6).
+  // ------------------------------------------------- the estate's decisions (track PA, C05/C09): the JSON cases
+  // Each case's answer, for this viewer: the values that stand for the viewer and for one of the viewer's own runs (the
+  // conversation contract's example run, which the seeded conversations ran) put in their place, so receipts link it.
   const ownRun = /** @type {string} */ (CONVERSATION.examples[0].turns[0].runId);
-  const reads = schemaOf(DECISION_READ).examples.filter((/** @type {any} */ e) => e.status === 'READ');
-  /** @param {any} example */
-  const answerFor = (example) => {
-    const read = structuredClone(example);
-    read.principalId = principal;
-    read.programId = program.id;
-    if (read.decision) {
-      const record = read.decision.record;
-      record.principalId = principal;
-      record.programId = program.id;
-      const cited = [record.next, ...record.demonstrations, ...record.questions].flatMap((x) => x?.evidence ?? []);
-      const mine = cited[0];
-      for (const x of [record.next, ...record.demonstrations, ...record.questions]) if (x) x.evidence = x.evidence.map((/** @type {string} */ e) => (e === mine ? ownRun : e));
-    }
-    return read;
-  };
+  /** @param {any} c */
+  const answerFor = (c) => JSON.parse(JSON.stringify(c.delivered, (_key, v) => (v === c.stands.viewer ? principal : c.stands.viewerRun !== undefined && v === c.stands.viewerRun ? ownRun : v)));
+  /** Every case delivered, with the run that delivered it. @type {{caseId: string, expect: string, runId: string}[]} */
+  const delivered = [];
   /**
    * Ask the estate from the board, approve the proposed turn on its card, and follow its run to its end: the fake API
-   * admits it (the established admission) and delivers `read` as its output (the established output read); the board
-   * then draws what was kept.
-   * @param {string} label @param {Record<string, any>} read
+   * admits it (the established admission) and answers the case as its output (the established output read); the board
+   * then draws whatever the consumer kept.
+   * @param {any} c a decision case
    */
-  const ask = async (label, read) => {
+  const deliver = async (c) => {
+    const label = `decision case ${c.caseId}`;
     const shown = await expect(b, `${label}: the board`, board, 200);
     const asked = await submit(b, `${label}: ask the estate`, shown, board, { intent: 'program-decision' });
     assert.equal(noticeIn(asked.location), 'act-proposed', `${label}: asking proposes a turn and runs nothing (W1)`);
     const id = conversationIn(asked.location);
-    const proposed = (await owner.app.content.list('workbench')).find((/** @type {any} */ r) => r.doc.conversationId === id)?.doc;
+    const conversation = async () => (await owner.app.content.list('workbench')).find((/** @type {any} */ r) => r.doc.conversationId === id)?.doc;
+    const proposed = await conversation();
     const turn = proposed?.turns[proposed.turns.length - 1];
     assert.equal(proposed?.projectId, project.id, `${label}: the decision's conversation is in the board's project`);
     assert.ok(turn?.kind === 'action' && turn.phase === 'ready' && turn.action.capabilityId === DECISION_SUBJECT, `${label}: the proposed turn waits for its approval (W1)`);
-    owner.fake.planRuns({ given: read });
+    owner.fake.planRuns({ given: answerFor(c) });
     await submit(b, `${label}: approve it on its card`, asked.page, paths.conversation(id), { intent: 'action', turn: turn.turnId });
     approvals += 1;
     for (let i = 1; ; i++) {
       clock.t += 5000;
       await expect(b, `${label}: its run, read ${i}`, paths.conversation(id), 200);
-      const doc = (await owner.app.content.list('workbench')).find((/** @type {any} */ r) => r.doc.conversationId === id)?.doc;
-      if (doc && ['completed', 'failed'].includes(doc.turns[doc.turns.length - 1].phase)) break;
+      const doc = await conversation();
+      const last = doc?.turns[doc.turns.length - 1];
+      if (last && ['completed', 'failed'].includes(last.phase)) {
+        delivered.push({ caseId: c.caseId, expect: c.expect, runId: last.runId });
+        break;
+      }
       assert.ok(i < 8, `${label}: the run ends`);
     }
-    return expect(b, `${label}: the board draws the kept decision`, board, 200);
+    return expect(b, `${label}: the board draws what was kept`, board, 200);
   };
-  for (const [i, example] of reads.entries()) page = await ask(`decision ${i + 1}`, answerFor(example));
-  // The estate's next unit: the composer starts it, pre-filled; a unit the page names still comes first.
-  const next = reads[reads.length - 1].decision?.record.next?.unit;
-  assert.ok(next, "the last decision names the next unit");
-  assert.equal(composerOn(page)?.get('unit'), next, "the composer starts the unit the estate names next (C05)");
+  for (const c of DECISION_CASES) page = await deliver(c);
+  // The composer, with no unit named, starts the unit the latest kept decision names next, when it names one (the board
+  // never picks one itself, C05): read at the record's contract place in the latest case the consumer must issue.
+  const latest = [...DECISION_CASES].reverse().find((c) => c.expect === 'issued');
+  const named = latest ? valueAt(answerFor(latest), `${RECORD_AT}/next/unit`) : undefined;
+  if (named !== undefined) assert.equal(composerOn(page)?.get('unit'), named, 'the composer starts the unit the estate names next (C05)');
   if (later[1]) await expect(b, 'program board (a unit named while the estate names another)', paths.withQuery(board, { unit: later[1] }), 200);
 
   await expect(b, 'after the MVP', paths.projectAfter(project.id), 200);
@@ -491,7 +510,7 @@ async function drive({ t, boot, bootOpts, views, fetchFor, onPost, onRedirect })
   assert.ok(owner.fake.admissions.every((r) => /** @type {any} */ (r.body)?.subject === DECISION_SUBJECT), 'each admission is the declared decision action');
   for (const fake of [shipped.fake, pilot.fake]) assert.equal(fake.admissions.length, 0, 'nothing on these pages admits a run (X2)');
   assert.equal(inspectionReads(), 0, 'nothing on these pages read an inspection (GD10)');
-  return { apps: [owner.app, shipped.app, pilot.app, off], fakes: [owner.fake, shipped.fake, pilot.fake] };
+  return { apps: [owner.app, shipped.app, pilot.app, off], fakes: [owner.fake, shipped.fake, pilot.fake], delivered };
 }
 
 /**
@@ -524,7 +543,7 @@ export async function observeWorkbenchProgram({ t, add }) {
   const query = (label, location) =>
     add('query/workbench.schema.json', label, readQuery(/** @type {any} */ (querySchemas).workbench, /** @type {any} */ (queryValidators).workbench, new URL(location, 'http://redirect.invalid').searchParams));
 
-  const { apps, fakes } = await drive({
+  const { apps, fakes, delivered } = await drive({
     t,
     boot: startApp,
     bootOpts: { loadView: views.loadView, publicDir: PUBLIC_DIR, captureLogs: true },
@@ -554,9 +573,10 @@ export async function observeWorkbenchProgram({ t, add }) {
   // What left for the estate and what it delivered: every admission body of the decision action the fake recorded, and
   // every run output it delivered for those runs (the estate unit's outcome contract).
   const answers = fakes.flatMap((fake) => fake.answers);
-  for (const [i, run] of fakes.flatMap((fake) => fake.admissions).entries()) {
-    add(DECISION_BODY, `workbench program: admission ${i + 1}: the decision action's body`, run.body);
-    for (const a of answers.filter((x) => x.method === 'GET' && x.path === outputPath(run.runId) && x.status === 200)) add(DECISION_READ, `workbench program: admission ${i + 1}: the decision its run delivered`, /** @type {any} */ (a.body).output);
+  for (const [i, run] of fakes.flatMap((fake) => fake.admissions).entries()) add(DECISION_BODY, `workbench program: admission ${i + 1}: the decision action's body`, run.body);
+  // A case the consumer must accept is the estate unit's outcome as it would answer it.
+  for (const d of delivered.filter((x) => x.expect !== 'refused')) {
+    for (const a of answers.filter((x) => x.method === 'GET' && x.path === outputPath(d.runId) && x.status === 200)) add(DECISION_READ, `workbench program: decision case ${d.caseId}: what its run delivered`, /** @type {any} */ (a.body).output);
   }
   for (const [i, app] of apps.entries()) {
     app.logs().forEach((/** @type {any} */ record, /** @type {number} */ n) => add('observed/log-record.schema.json', `workbench program app ${i + 1} log line ${n + 1} ("${record.msg}")`, record));
@@ -570,15 +590,30 @@ export async function observeWorkbenchProgram({ t, add }) {
   // only provider views. The additional contract governs decision provenance,
   // while the existing page-context contract still governs the emitted shape.
   for (const board of boards) add('observed/consumer-program-authority.schema.json', `consumer authority: program ${board.id}`, board);
-  // Source verification (C05/C09): every receipt a board shows, joined by the run ids it names to what the API delivered
-  // for them (test/helpers/consumer-delivery.js measures; observed/consumer-decision-delivery decides).
+  // Source verification (C05/C09): every claim a board shows with a receipt, proven in place against the delivery its
+  // binding names (test/helpers/consumer-delivery.js measures; observed/consumer-decision-delivery decides).
+  /** Every claim of a board that carries a receipt: where it sits, what it shows, its receipt and its binding. @param {any} board */
+  const claimsOf = (board) =>
+    [
+      ...board.demonstrations.map((/** @type {any} */ d, /** @type {number} */ i) => ({ at: `/demonstrations/${i}`, shows: [d.number, d.state], receipt: d.authority, binding: d.binding })),
+      ...board.questions.map((/** @type {any} */ q, /** @type {number} */ i) => ({ at: `/questions/${i}`, shows: [q.id, q.state], receipt: q.authority, binding: q.binding })),
+      ...(board.next ? [{ at: '', shows: [board.next], receipt: board.authority, binding: board.binding }] : []),
+    ].filter((c) => c.receipt || c.binding);
   for (const [bi, board] of boards.entries()) {
-    const claims = [
-      ...board.demonstrations.map((/** @type {any} */ d, /** @type {number} */ i) => ({ at: `/demonstrations/${i}`, values: [d.number, d.state], receipt: d.authority })),
-      ...board.questions.map((/** @type {any} */ q, /** @type {number} */ i) => ({ at: `/questions/${i}`, values: [q.id, q.state], receipt: q.authority })),
-      ...(board.next ? [{ at: '', values: [board.next], receipt: board.authority }] : []),
-    ].filter((c) => c.receipt);
-    for (const { at, values, receipt } of claims) add('observed/consumer-decision-delivery.schema.json', `consumer decision delivery: board ${bi + 1} (${board.id}) claim ${at || '/next'}`, deliveryObservation({ claim: { at, values }, receipt, answers, admissionPath: ADMISSION_PATH, outputPath }));
+    for (const { at, shows, receipt, binding } of claimsOf(board)) {
+      add('observed/consumer-decision-delivery.schema.json', `consumer decision delivery: board ${bi + 1} (${board.id}) claim ${at || '/next'}`, bindingObservation({ claim: { at, shows }, receipt, binding, answers, admissionPath: ADMISSION_PATH, outputPath, outcomeAt: OUTCOME_AT, runAt: RUN_AT }));
+    }
+  }
+  // Every decision case delivered, joined by its run to what the consumer kept and every claim bound to it
+  // (observed/consumer-decision-cases decides from the case's own expect).
+  const admittedRuns = new Set(answers.filter((a) => a.method === 'POST' && a.path === ADMISSION_PATH && a.status >= 200 && a.status < 300).map((a) => /** @type {any} */ (a.body)?.runId));
+  for (const d of delivered) {
+    const kept = [...captures.values()].filter((doc) => doc.runId === d.runId).map((doc) => {
+      const record = valueAt(doc.outcome, RECORD_AT);
+      return { record: Boolean(record) && typeof record === 'object' && !Array.isArray(record) };
+    });
+    const claims = boards.flatMap((board, bi) => claimsOf(board).filter((c) => c.binding?.runId === d.runId).map((c) => ({ board: bi + 1, at: c.at })));
+    add('observed/consumer-decision-cases.schema.json', `consumer decision case ${d.caseId}`, { case: { caseId: d.caseId, expect: d.expect }, runId: d.runId, admitted: admittedRuns.has(d.runId), kept, claims });
   }
   const reached = (/** @type {(g: any) => string[]} */ states) => new Set(boards.flatMap(states));
   assert.deepEqual([...reached((g) => g.demonstrations.flatMap((d) => d.units.map((u) => u.state)))].sort(), [...UNIT_STATES].sort(), 'the crawl rendered a unit in every state');

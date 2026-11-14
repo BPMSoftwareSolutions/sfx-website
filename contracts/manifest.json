@@ -565,6 +565,12 @@
       "dir": "test/fixtures/authoring-cases",
       "match": "^[a-z0-9]+(-[a-z0-9]+)*\\.json$",
       "description": "The capability authoring conformance cases the generic driver submits through the consumer path (test/helpers/workbench-author.js): unrelated subjects, identities and profiles, and the assessment's adversarial cases (docs/capability-authoring-port-assessment.md). Fixtures: no case is shipped."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/workbench/decision-case/v1.json",
+      "dir": "test/fixtures/decision-cases",
+      "match": "^[a-z0-9]+(-[a-z0-9]+)*\\.json$",
+      "description": "The program decision cases the program crawl delivers through the established transport, in file order (test/helpers/workbench-program.js; track PA): estate answers that issue a decision, one that issues none, and the adverse counterexample of an answer holding only unrelated diagnostic fields, each with what the consumer must do with it. Fixtures: no case is shipped."
     }
   ],
   "enums": [
@@ -1517,7 +1523,7 @@
     },
     {
       "schema": "https://www.sidefx.io/contracts/observed/consumer-decision-delivery/v1.json",
-      "description": "Consumer Stability C05/C09 source verification (track PA, audit F02 migration step 2): every estate decision receipt an actual program model shows is joined, by the run ids among its evidence references, to the run outputs the fake API delivered for runs admitted through the established admission, with the exact JSON locations of every fact (test/helpers/consumer-delivery.js, in the program crawl)."
+      "description": "Consumer Stability C05/C09 source verification (track PA, audit F02 migration step 2): every claim an actual program model shows with a receipt, proven in place against the delivery its binding names (workbench/decision-binding): the run admitted through the established admission, its output digest, one whole valid decision record at the place its contract fixes, and the claim's subject, state, evidence, revision and contract identity at their bound places in that record; values elsewhere in an output count for nothing (test/helpers/consumer-delivery.js, in the program crawl)."
     },
     {
       "schema": "https://www.sidefx.io/contracts/external/sfx-api/action-program-decision/v1.json",
@@ -1530,6 +1536,10 @@
     {
       "schema": "https://www.sidefx.io/contracts/external/sfx-estate/program-decision-read/v1.json",
       "description": "Every decision read the fake API delivered as an approved program-decision run's output in the program crawl (test/helpers/workbench-program.js): the estate unit read-program-decision's outcome contract, its records each program-decision.v1."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/observed/consumer-decision-cases/v1.json",
+      "description": "Consumer Stability C05/C09/C11 (track PA, the inspection fix): every program decision case the program crawl delivered, joined by its run to what the consumer kept and every claim a board then bound to it, decided by the case's own expectation (issued, not issued, refused)."
     }
   ],
   "dispatches": [

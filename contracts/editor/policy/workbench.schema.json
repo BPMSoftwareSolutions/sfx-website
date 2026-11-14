@@ -8103,7 +8103,7 @@
     "bundled:workbench.program-decision.v1": {
       "title": "Program decision",
       "description": "The consumer's grammar of an estate decision about one person's progression through a program and its assessment (docs/consumer-stability-contract.md C05, C09, C10; docs/consumer-stability-audit.md F02, migration step 2): which unit comes next, which demonstrations are done and which questions are answered, each resting on the evidence the estate names. The workbench never computes any of these: it displays what an approved run of a declared estate capability delivered through the established transport (admitRun, then readRunOutput) and kept (workbench/query-capture surface program), with a receipt (#/$defs/receipt) built only from the delivered decision and the run that delivered it. The decision's own contract identity is the estate's (contractId: any code), so a revised estate grammar that keeps these members stays readable without a consumer release; members it adds are kept as answered and ignored. A run's completion is a transport fact, never a decision: the consumer's minimum is that a decision of done, answered or next names at least one evidence reference.",
-      "$comment": "New 2026-11-14 (track PA, audit F02). The estate's own record contract external/sfx-estate/program-decision (program-decision.v1, read by the estate unit read-program-decision) is authored to hold this grammar; a record that does not hold it is not kept (the capture store refuses it) and the board says nothing new. Evidence references are the estate's words for what a decision rests on (a run id, a record digest), shown as answered and linked when one is the viewer's own run. Reused by workbench/view (the board's receipts) and workbench/query-capture (the kept decision).",
+      "$comment": "New 2026-11-14 (track PA, audit F02). The estate's own record contract external/sfx-estate/program-decision (program-decision.v1, read by the estate unit read-program-decision) is authored to hold this grammar; a record that does not hold it is not kept (the capture store refuses it) and the board says nothing new. Evidence references are the estate's words for what a decision rests on (a run id, a record digest), shown as answered and linked when one is the viewer's own run. Reused by workbench/view (the board's receipts and bindings) and workbench/query-capture (the kept decision). recordAt fixes the one place a decision read carries its record (the inspection fix of 2026-11-14: nothing elsewhere in an outcome is a decision), and programBinding pins a board claim's binding (workbench/decision-binding) to it: the claim's object is a demonstration, a question or next of that record, its subject, state and evidence are that object's members, and the revision and contract identity are the record's.",
       "type": "object",
       "additionalProperties": true,
       "required": [
@@ -8184,6 +8184,7 @@
               }
             },
             "if": {
+              "type": "object",
               "properties": {
                 "state": {
                   "const": "done"
@@ -8194,6 +8195,7 @@
               ]
             },
             "then": {
+              "type": "object",
               "properties": {
                 "evidence": {
                   "type": "array",
@@ -8233,6 +8235,7 @@
               }
             },
             "if": {
+              "type": "object",
               "properties": {
                 "state": {
                   "const": "answered"
@@ -8243,6 +8246,7 @@
               ]
             },
             "then": {
+              "type": "object",
               "properties": {
                 "evidence": {
                   "type": "array",
@@ -8295,7 +8299,7 @@
             "revision",
             "evidenceRefs"
           ],
-          "$comment": "A decision's receipt on the board (observed/consumer-program-authority authorityReceipt, the same shape): built only from a kept decision, never from a local calculation. contractId and revision are the delivered decision's; evidenceRefs are the approved run that delivered it, the estate run whose outcome the decision is and the decision record's digest (as the estate's answer named them), then the claim's own evidence as the estate cited it, each once.",
+          "$comment": "A decision's receipt on the board (observed/consumer-program-authority authorityReceipt, the same shape): built only from a kept decision, never from a local calculation, beside its binding (programBinding). contractId and revision are the bound record's own members; evidenceRefs are the approved run that delivered the decision (the binding's run), then the evidence the bound claim's own evidence list names, each once.",
           "properties": {
             "owner": {
               "const": "estate"
@@ -8314,6 +8318,47 @@
               "items": {
                 "$ref": "#/$defs/bundled:workbench.program-decision.v1/$defs/evidenceRef"
               }
+            }
+          }
+        },
+        "recordAt": {
+          "const": "/decision/record",
+          "$comment": "Where a delivered decision read (its run's outcome; for program decisions, external/sfx-estate/program-decision-read) carries its decision record: the RFC 6901 pointer the consumer keeps it from (workbench/query-capture surface program) and binds every claim to. A record anywhere else is not a decision."
+        },
+        "programBinding": {
+          "type": "object",
+          "allOf": [
+            {
+              "$ref": "#/$defs/bundled:workbench.decision-binding.v1"
+            }
+          ],
+          "$comment": "A board claim's binding to its program decision (workbench/decision-binding), pinned to this grammar: the record at recordAt; the claim's object a demonstration, a question or next of that record; its subject the demonstration's number, the question's id or next's unit; its state the object's state (none for next); its evidence the object's evidence; the revision and contract identity the record's own.",
+          "properties": {
+            "record": {
+              "$ref": "#/$defs/bundled:workbench.program-decision.v1/$defs/recordAt"
+            },
+            "claim": {
+              "type": "string",
+              "pattern": "^/(?:(?:demonstrations|questions)/(?:0|[1-9][0-9]?)|next)$"
+            },
+            "subject": {
+              "enum": [
+                "/number",
+                "/id",
+                "/unit"
+              ]
+            },
+            "state": {
+              "const": "/state"
+            },
+            "evidence": {
+              "const": "/evidence"
+            },
+            "revision": {
+              "const": "/revision"
+            },
+            "contractId": {
+              "const": "/contractId"
             }
           }
         }
@@ -9512,6 +9557,82 @@
         }
       },
       "$comment": "v2 (docs/incident-operations-plan.md 13, the design's two findings for the view grammar): a verbatim format for one field (verbatimBinding, displayValue kind verbatim) and a list of evidence references in a table cell or a fact (referencesBinding, displayValue kind references with its references). Both widen the grammar: every view v1 accepted is accepted unchanged (X10)."
+    },
+    "bundled:workbench.decision-binding.v1": {
+      "title": "Decision binding",
+      "description": "Binds one claim the consumer shows to the one estate decision record it was read from (docs/consumer-stability-contract.md C05, C09, the receipt paragraph): the approved run whose output delivered it and the SHA-256 of that output as the consumer read it (identity of the delivery); where the decision record sits in that run's outcome (a pointer the decision's own contract fixes, never a search); and, by pointer into that one record, the claim's own object, its subject, its state and its evidence (members of the claim object) and the record's revision and contract identity (members of the record). Generic: a decision kind pins its record location and member pointers in its own contract (for a program: workbench/program-decision programBinding). A claim whose facts are not all at these places in that one record, of that one delivery, is not bound, whatever values appear elsewhere in an output.",
+      "$comment": "New 2026-11-14 (track PA, audit F02; the inspection of the first delivery observation, which matched values anywhere in an output and so accepted an output holding only unrelated diagnostic fields). Pointers are RFC 6901. record is read in the run's outcome (the established run output read's output member); claim and the record members are read in the record; subject, state and evidence in the claim's object. observed/consumer-decision-delivery resolves every pointer in the delivery the binding names and validates the record whole against its decision contract.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "runId",
+        "outputDigest",
+        "record",
+        "claim",
+        "subject",
+        "evidence",
+        "revision",
+        "contractId"
+      ],
+      "properties": {
+        "runId": {
+          "$ref": "#/$defs/bundled:workbench.defs.v2/$defs/runId",
+          "$comment": "The approved run whose output delivered the decision (admitted through the established admission, read through the established run output read)."
+        },
+        "outputDigest": {
+          "$ref": "#/$defs/bundled:workbench.defs.v2/$defs/digest",
+          "$comment": "The SHA-256 of that run's output read exactly as the consumer received and kept it."
+        },
+        "record": {
+          "$ref": "#/$defs/bundled:workbench.decision-binding.v1/$defs/pointer",
+          "$comment": "Where the decision record sits in the run's outcome, as the decision's contract fixes it."
+        },
+        "claim": {
+          "$ref": "#/$defs/bundled:workbench.decision-binding.v1/$defs/pointer",
+          "$comment": "The claim's own object, within the record."
+        },
+        "subject": {
+          "$ref": "#/$defs/bundled:workbench.decision-binding.v1/$defs/pointer",
+          "$comment": "The member naming what the claim is about, within the claim's object."
+        },
+        "state": {
+          "$ref": "#/$defs/bundled:workbench.decision-binding.v1/$defs/pointer",
+          "$comment": "The member holding the claim's state, within the claim's object; absent for a claim that has none."
+        },
+        "evidence": {
+          "$ref": "#/$defs/bundled:workbench.decision-binding.v1/$defs/pointer",
+          "$comment": "The claim's evidence list, within the claim's object."
+        },
+        "revision": {
+          "$ref": "#/$defs/bundled:workbench.decision-binding.v1/$defs/pointer",
+          "$comment": "The record's revision, within the record."
+        },
+        "contractId": {
+          "$ref": "#/$defs/bundled:workbench.decision-binding.v1/$defs/pointer",
+          "$comment": "The record's contract identity, within the record."
+        }
+      },
+      "$defs": {
+        "pointer": {
+          "type": "string",
+          "maxLength": 200,
+          "pattern": "^(?:/(?:[^~/]|~[01])*)+$",
+          "$comment": "An RFC 6901 JSON pointer naming a member below the document it is read in (never the whole document)."
+        }
+      },
+      "examples": [
+        {
+          "runId": "b5d7f9a1-3c5e-4a7b-8d0f-2a4c6e8b0d13",
+          "outputDigest": "sha256:191ea1b2e486385081327c631f37b7e71d59ed58e12533cef0acd1c01e391499",
+          "record": "/decision/record",
+          "claim": "/demonstrations/1",
+          "subject": "/number",
+          "state": "/state",
+          "evidence": "/evidence",
+          "revision": "/revision",
+          "contractId": "/contractId"
+        }
+      ]
     },
     "bundled:generated.outcome-primitives": {
       "$comment": "GENERATED by scripts/contracts/generate.mjs. Do not edit; edit the source and run: node scripts/contracts/generate.mjs",

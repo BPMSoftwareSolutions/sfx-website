@@ -1746,6 +1746,10 @@
               "authority": {
                 "$ref": "https://www.sidefx.io/contracts/workbench/program-decision/v1.json#/$defs/receipt",
                 "$comment": "The decision it rests on, as delivered (C05/C09)."
+              },
+              "binding": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/program-decision/v1.json#/$defs/programBinding",
+                "$comment": "Where the claim was read from: one record of one delivery, by pointer (the inspection fix of 2026-11-14)."
               }
             },
             "if": {
@@ -1760,14 +1764,24 @@
             },
             "then": {
               "not": {
-                "required": [
-                  "authority"
+                "anyOf": [
+                  {
+                    "required": [
+                      "authority"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "binding"
+                    ]
+                  }
                 ]
               }
             },
             "else": {
               "required": [
-                "authority"
+                "authority",
+                "binding"
               ]
             }
           }
@@ -1840,6 +1854,10 @@
               "authority": {
                 "$ref": "https://www.sidefx.io/contracts/workbench/program-decision/v1.json#/$defs/receipt",
                 "$comment": "The decision it rests on, as delivered (C05/C09)."
+              },
+              "binding": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/program-decision/v1.json#/$defs/programBinding",
+                "$comment": "Where the claim was read from: one record of one delivery, by pointer (the inspection fix of 2026-11-14)."
               }
             },
             "if": {
@@ -1854,14 +1872,24 @@
             },
             "then": {
               "not": {
-                "required": [
-                  "authority"
+                "anyOf": [
+                  {
+                    "required": [
+                      "authority"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "binding"
+                    ]
+                  }
                 ]
               }
             },
             "else": {
               "required": [
-                "authority"
+                "authority",
+                "binding"
               ]
             }
           }
@@ -1904,7 +1932,7 @@
         },
         "next": {
           "$ref": "https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/unitKey",
-          "$comment": "The unit the estate's latest decision for the viewer names as next (C05), with its receipt (authority); absent while no decision names one, and the board then chooses none: the composer starts only the unit the page names."
+          "$comment": "The unit the estate's latest decision for the viewer names as next (C05), with its receipt (authority) and its binding to that record (binding); absent while no decision names one, and the board then chooses none: the composer starts only the unit the page names."
         },
         "afterLabel": {
           "type": "string",
@@ -1939,13 +1967,21 @@
             }
           },
           "$comment": "The receipts' evidence references that are the viewer's own runs (a turn's runId), each with the conversation it ran in (W6): the board links them; any other reference is shown as the estate named it."
+        },
+        "binding": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/program-decision/v1.json#/$defs/programBinding",
+          "$comment": "next's binding: the record that names it, by pointer."
         }
       },
       "dependentRequired": {
         "next": [
-          "authority"
+          "authority",
+          "binding"
         ],
         "authority": [
+          "next"
+        ],
+        "binding": [
           "next"
         ]
       }

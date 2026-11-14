@@ -15,10 +15,13 @@
  *
  * The decision is what an approved run of the declared estate capability delivered through the established transport
  * (admitRun, then readRunOutput) and kept (workbench/query-capture surface program; ./captures.js): the consumer's grammar
- * of a decision is workbench/program-decision v1, so the estate's own contract identity and revision are carried as
- * delivered. A receipt (workbench/program-decision receipt) is built only from that kept decision: its contract identity
- * and revision, then the approved run that delivered it, the estate run whose outcome it is and the record's digest, then
- * the claim's own evidence as the estate cited it. Nothing here attaches estate metadata to a local calculation.
+ * of a decision is workbench/program-decision v1, read at the one place its contract fixes (recordAt) and nowhere else.
+ * Each claim carries a receipt (workbench/program-decision receipt: the record's own contract identity and revision, the
+ * approved run that delivered it, then the claim's own evidence as the estate cited it) and a binding to that record
+ * (programBinding, workbench/decision-binding: the run, the digest of its output as read, the record's place, and by
+ * pointer into that one record the claim's object, its subject, state and evidence, and the record's revision and contract
+ * identity), so a receipt can be proven against the delivery that carried it (observed/consumer-decision-delivery).
+ * Nothing here attaches estate metadata to a local calculation.
  *
  * Only the viewer's own decision is used (W6): a kept decision whose approved run was another person's, or that names
  * another person or program, is not. Conversations stay the viewer's own: the board only ever links the viewer's own. An
@@ -35,6 +38,29 @@ import { latestOf } from './service.js';
  * whether a declared action keeps program (the viewer can ask the estate).
  * @typedef {{kept?: Record<string, any>, asRead?: Record<string, any>, query: {state: 'not-declared'|'ok'}}} DecisionInput
  */
+
+/**
+ * Where a delivered decision read carries its decision record (workbench/program-decision recordAt, an RFC 6901 pointer):
+ * the consumer's own grammar, the one place a decision is read from; the view contract pins every binding to it.
+ */
+const RECORD_AT = '/decision/record';
+
+/** The value an RFC 6901 pointer names in a document, or undefined. @param {unknown} doc @param {string} pointer @returns {unknown} */
+function valueAt(doc, pointer) {
+  let node = doc;
+  for (const raw of pointer.split('/').slice(1)) {
+    const key = raw.replace(/~1/g, '/').replace(/~0/g, '~');
+    if (node === null || typeof node !== 'object' || !Object.hasOwn(node, key)) return undefined;
+    node = /** @type {Record<string, unknown>} */ (node)[key];
+  }
+  return node;
+}
+
+/** The decision record a kept decision read holds at its contract's place, or null. @param {Record<string, any> | undefined} read */
+function recordOf(read) {
+  const record = read ? valueAt(read, RECORD_AT) : undefined;
+  return record && typeof record === 'object' && !Array.isArray(record) ? /** @type {Record<string, any>} */ (record) : null;
+}
 
 /** A unit as a query, a post and a view name it. @param {number} d @param {number} u */
 export const unitKey = (d, u) => `${d}.${u}`;
@@ -74,7 +100,7 @@ export function ownDecision(kept, programId, principalId) {
   const me = principalId.toLowerCase();
   const about = (/** @type {any} */ x) => x.programId === programId && x.principalId === me;
   return kept
-    .filter((doc) => doc.surface === 'program' && doc.subject === programId && doc.capturedBy?.principalId === me && about(doc.outcome) && (doc.outcome.decision === null || about(doc.outcome.decision.record)))
+    .filter((doc) => doc.surface === 'program' && doc.subject === programId && doc.capturedBy?.principalId === me && about(doc.outcome) && (recordOf(doc.outcome) === null || about(recordOf(doc.outcome))))
     .reduce((/** @type {Record<string, any> | undefined} */ last, doc) => (!last || doc.sequence > last.sequence ? doc : last), undefined);
 }
 
@@ -98,26 +124,27 @@ export function payloadFor(members, about) {
 }
 
 /**
- * What the board says about the estate's decisions (view program decision), and the receipt each claim the decision
- * makes rests on: built only from the kept decision (C05/C09).
+ * What the board says about the estate's decisions (view program decision), and what each claim the decision makes rests
+ * on: its receipt and its binding to the one record it was read from, built only from the kept decision (C05/C09).
  * @param {DecisionInput} input
- * @returns {{view: Record<string, any>, record: Record<string, any> | null, receiptOf: (evidence: readonly string[]) => Record<string, any>}}
+ * @returns {{view: Record<string, any>, record: Record<string, any> | null, claimOf: (claim: string, subject: string, evidence: readonly string[], state?: string) => {authority: Record<string, any>, binding: Record<string, any>}}}
  */
 function decisionOf({ kept, asRead, query }) {
-  const read = kept?.outcome;
-  const delivered = read?.decision ?? null;
-  const record = delivered ? /** @type {Record<string, any>} */ (delivered.record) : null;
+  const record = recordOf(kept?.outcome);
   const view = {
     state: !kept ? 'none' : record ? 'issued' : 'not-issued',
     query: { state: query.state },
     ...(kept && asRead ? { asRead, runId: kept.runId } : {}),
     ...(record ? { contractId: record.contractId, revision: record.revision, issuedAt: record.issuedAt } : {}),
   };
-  const base = kept && delivered ? [kept.runId, delivered.run, delivered.recordDigest] : [];
   return {
     view,
     record,
-    receiptOf: (evidence) => ({ owner: 'estate', contractId: record?.contractId, revision: record?.revision, evidenceRefs: once([...base, ...evidence]) }),
+    // claim: the claim's object in the record; subject, state and evidence: its members; the rest, the record's own.
+    claimOf: (claim, subject, evidence, state) => ({
+      authority: { owner: 'estate', contractId: record?.contractId, revision: record?.revision, evidenceRefs: once([/** @type {string} */ (kept?.runId), ...evidence]) },
+      binding: { runId: kept?.runId, outputDigest: kept?.digest, record: RECORD_AT, claim, subject, ...(state ? { state } : {}), evidence: '/evidence', revision: '/revision', contractId: '/contractId' },
+    }),
   };
 }
 
@@ -143,20 +170,22 @@ export function boardOf(program, docs, decisionInput) {
       const state = doc ? latestOf(doc).phase : 'not-started';
       return { ...shown, request: /** @type {string} */ (u.request), state, ...(doc ? { conversationId: doc.conversationId } : {}) };
     });
-    const decided = record?.demonstrations.find((/** @type {any} */ x) => x.number === d.number);
+    const at = record ? record.demonstrations.findIndex((/** @type {any} */ x) => x.number === d.number) : -1;
+    const decided = at >= 0 ? /** @type {Record<string, any>} */ (record)?.demonstrations[at] : undefined;
     return {
       number: d.number,
       title: d.title,
       ...(d.detail ? { detail: d.detail } : {}),
       state: decided ? decided.state : 'not-issued',
-      ...(decided ? { authority: decision.receiptOf(decided.evidence) } : {}),
+      ...(decided ? decision.claimOf(`/demonstrations/${at}`, '/number', decided.evidence, '/state') : {}),
       depths: [...d.depths],
       ...(d.firstEvidence ? { firstEvidence: [...d.firstEvidence] } : {}),
       units,
     };
   });
   const questions = program.questions.map((q) => {
-    const decided = record?.questions.find((/** @type {any} */ x) => x.id === q.id);
+    const at = record ? record.questions.findIndex((/** @type {any} */ x) => x.id === q.id) : -1;
+    const decided = at >= 0 ? /** @type {Record<string, any>} */ (record)?.questions[at] : undefined;
     return {
       id: q.id,
       text: q.text,
@@ -164,13 +193,14 @@ export function boardOf(program, docs, decisionInput) {
       demonstration: q.demonstration,
       ...(q.onward ? { onward: q.onward } : {}),
       state: decided ? decided.state : 'not-issued',
-      ...(decided ? { authority: decision.receiptOf(decided.evidence) } : {}),
+      ...(decided ? decision.claimOf(`/questions/${at}`, '/id', decided.evidence, '/state') : {}),
     };
   });
   // next: the unit the estate names, when it is one of this program's units; the board presents nothing it can't show.
   const declared = new Set(demonstrations.flatMap((d) => d.units.map((u) => u.key)));
   const next = record?.next && declared.has(record.next.unit) ? record.next : undefined;
-  const receipts = [...demonstrations, ...questions].flatMap((x) => (x.authority ? [x.authority] : [])).concat(next ? [decision.receiptOf(next.evidence)] : []);
+  const nextClaim = next ? decision.claimOf('/next', '/unit', next.evidence) : undefined;
+  const receipts = [...demonstrations, ...questions, ...(nextClaim ? [nextClaim] : [])].flatMap((x) => (x.authority ? [x.authority] : []));
   return {
     id: program.id,
     title: program.title,
@@ -182,7 +212,7 @@ export function boardOf(program, docs, decisionInput) {
     inputs: program.inputs.map((i) => ({ title: i.title, ...(i.detail ? { detail: i.detail } : {}), state: i.state })),
     ...(program.inputsNote ? { inputsNote: program.inputsNote } : {}),
     decision: decision.view,
-    ...(next ? { next: next.unit, authority: decision.receiptOf(next.evidence) } : {}),
+    ...(next && nextClaim ? { next: next.unit, ...nextClaim } : {}),
     ...evidenceLinksOf(receipts, docs),
   };
 }

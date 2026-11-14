@@ -3,7 +3,7 @@
   "$id": "https://www.sidefx.io/contracts/workbench/program-decision/v1.json",
   "title": "Program decision",
   "description": "The consumer's grammar of an estate decision about one person's progression through a program and its assessment (docs/consumer-stability-contract.md C05, C09, C10; docs/consumer-stability-audit.md F02, migration step 2): which unit comes next, which demonstrations are done and which questions are answered, each resting on the evidence the estate names. The workbench never computes any of these: it displays what an approved run of a declared estate capability delivered through the established transport (admitRun, then readRunOutput) and kept (workbench/query-capture surface program), with a receipt (#/$defs/receipt) built only from the delivered decision and the run that delivered it. The decision's own contract identity is the estate's (contractId: any code), so a revised estate grammar that keeps these members stays readable without a consumer release; members it adds are kept as answered and ignored. A run's completion is a transport fact, never a decision: the consumer's minimum is that a decision of done, answered or next names at least one evidence reference.",
-  "$comment": "New 2026-11-14 (track PA, audit F02). The estate's own record contract external/sfx-estate/program-decision (program-decision.v1, read by the estate unit read-program-decision) is authored to hold this grammar; a record that does not hold it is not kept (the capture store refuses it) and the board says nothing new. Evidence references are the estate's words for what a decision rests on (a run id, a record digest), shown as answered and linked when one is the viewer's own run. Reused by workbench/view (the board's receipts) and workbench/query-capture (the kept decision).",
+  "$comment": "New 2026-11-14 (track PA, audit F02). The estate's own record contract external/sfx-estate/program-decision (program-decision.v1, read by the estate unit read-program-decision) is authored to hold this grammar; a record that does not hold it is not kept (the capture store refuses it) and the board says nothing new. Evidence references are the estate's words for what a decision rests on (a run id, a record digest), shown as answered and linked when one is the viewer's own run. Reused by workbench/view (the board's receipts and bindings) and workbench/query-capture (the kept decision). recordAt fixes the one place a decision read carries its record (the inspection fix of 2026-11-14: nothing elsewhere in an outcome is a decision), and programBinding pins a board claim's binding (workbench/decision-binding) to it: the claim's object is a demonstration, a question or next of that record, its subject, state and evidence are that object's members, and the revision and contract identity are the record's.",
   "type": "object",
   "additionalProperties": true,
   "required": [
@@ -84,6 +84,7 @@
           }
         },
         "if": {
+          "type": "object",
           "properties": {
             "state": {
               "const": "done"
@@ -94,6 +95,7 @@
           ]
         },
         "then": {
+          "type": "object",
           "properties": {
             "evidence": {
               "type": "array",
@@ -133,6 +135,7 @@
           }
         },
         "if": {
+          "type": "object",
           "properties": {
             "state": {
               "const": "answered"
@@ -143,6 +146,7 @@
           ]
         },
         "then": {
+          "type": "object",
           "properties": {
             "evidence": {
               "type": "array",
@@ -195,7 +199,7 @@
         "revision",
         "evidenceRefs"
       ],
-      "$comment": "A decision's receipt on the board (observed/consumer-program-authority authorityReceipt, the same shape): built only from a kept decision, never from a local calculation. contractId and revision are the delivered decision's; evidenceRefs are the approved run that delivered it, the estate run whose outcome the decision is and the decision record's digest (as the estate's answer named them), then the claim's own evidence as the estate cited it, each once.",
+      "$comment": "A decision's receipt on the board (observed/consumer-program-authority authorityReceipt, the same shape): built only from a kept decision, never from a local calculation, beside its binding (programBinding). contractId and revision are the bound record's own members; evidenceRefs are the approved run that delivered the decision (the binding's run), then the evidence the bound claim's own evidence list names, each once.",
       "properties": {
         "owner": {
           "const": "estate"
@@ -214,6 +218,47 @@
           "items": {
             "$ref": "#/$defs/evidenceRef"
           }
+        }
+      }
+    },
+    "recordAt": {
+      "const": "/decision/record",
+      "$comment": "Where a delivered decision read (its run's outcome; for program decisions, external/sfx-estate/program-decision-read) carries its decision record: the RFC 6901 pointer the consumer keeps it from (workbench/query-capture surface program) and binds every claim to. A record anywhere else is not a decision."
+    },
+    "programBinding": {
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "https://www.sidefx.io/contracts/workbench/decision-binding/v1.json"
+        }
+      ],
+      "$comment": "A board claim's binding to its program decision (workbench/decision-binding), pinned to this grammar: the record at recordAt; the claim's object a demonstration, a question or next of that record; its subject the demonstration's number, the question's id or next's unit; its state the object's state (none for next); its evidence the object's evidence; the revision and contract identity the record's own.",
+      "properties": {
+        "record": {
+          "$ref": "#/$defs/recordAt"
+        },
+        "claim": {
+          "type": "string",
+          "pattern": "^/(?:(?:demonstrations|questions)/(?:0|[1-9][0-9]?)|next)$"
+        },
+        "subject": {
+          "enum": [
+            "/number",
+            "/id",
+            "/unit"
+          ]
+        },
+        "state": {
+          "const": "/state"
+        },
+        "evidence": {
+          "const": "/evidence"
+        },
+        "revision": {
+          "const": "/revision"
+        },
+        "contractId": {
+          "const": "/contractId"
         }
       }
     }
