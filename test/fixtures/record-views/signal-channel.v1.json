@@ -1,0 +1,180 @@
+{
+  "contractId": "signal-channel.v1",
+  "name": "Signal channel",
+  "revision": 1,
+  "state": "draft",
+  "outcomeStatus": {
+    "pointer": "/state",
+    "map": "channelStates"
+  },
+  "blocks": [
+    {
+      "primitive": "headline",
+      "kicker": "Signal channel",
+      "title": {
+        "pointer": "/channelId",
+        "as": "id"
+      },
+      "subtitle": {
+        "pointer": "/service",
+        "as": "id"
+      },
+      "status": {
+        "pointer": "/state",
+        "as": "code",
+        "map": "channelStates"
+      }
+    },
+    {
+      "primitive": "status",
+      "items": [
+        {
+          "label": "State",
+          "value": {
+            "pointer": "/state",
+            "as": "code",
+            "map": "channelStates"
+          }
+        },
+        {
+          "label": "Medium",
+          "value": {
+            "pointer": "/medium",
+            "as": "code",
+            "map": "media"
+          }
+        },
+        {
+          "label": "Consumer",
+          "value": {
+            "pointer": "/consumer",
+            "as": "code",
+            "map": "consumers"
+          }
+        }
+      ]
+    },
+    {
+      "primitive": "facts",
+      "label": "Its delivery, as reported",
+      "rows": [
+        {
+          "label": "Backlog",
+          "value": {
+            "pointer": "/backlog",
+            "as": "integer",
+            "optional": true,
+            "absence": "Not reported for this medium"
+          }
+        },
+        {
+          "label": "Oldest unacknowledged message",
+          "value": {
+            "pointer": "/oldestUnackedMessageAgeSeconds",
+            "as": "duration",
+            "optional": true,
+            "absence": "Not reported for this medium"
+          }
+        },
+        {
+          "label": "Topic",
+          "value": {
+            "pointer": "/topic",
+            "as": "id",
+            "optional": true,
+            "absence": "No topic"
+          }
+        },
+        {
+          "label": "Last notification",
+          "value": {
+            "pointer": "/lastNotificationAt",
+            "as": "date-time",
+            "optional": true,
+            "absence": "None yet"
+          }
+        },
+        {
+          "label": "Verification",
+          "value": {
+            "pointer": "/verification",
+            "as": "code",
+            "map": "verifications",
+            "optional": true,
+            "absence": "Not reported"
+          }
+        },
+        {
+          "label": "Reported by",
+          "value": {
+            "pointer": "/reportedBy",
+            "as": "id"
+          }
+        },
+        {
+          "label": "Cohort",
+          "value": {
+            "pointer": "/cohort",
+            "as": "code",
+            "map": "cohort"
+          }
+        }
+      ]
+    }
+  ],
+  "omitted": [],
+  "maps": {
+    "channelStates": {
+      "DELIVERING": {
+        "label": "Delivering",
+        "tone": "neutral"
+      },
+      "ENABLED": {
+        "label": "Enabled",
+        "tone": "neutral"
+      },
+      "SILENT": {
+        "label": "Silent",
+        "tone": "caution"
+      },
+      "UNOBSERVED": {
+        "label": "Unobserved",
+        "tone": "caution"
+      }
+    },
+    "media": {
+      "PUBSUB": {
+        "label": "Pub/Sub"
+      },
+      "EMAIL": {
+        "label": "Email"
+      }
+    },
+    "consumers": {
+      "ESTATE": {
+        "label": "The estate’s receiver"
+      },
+      "OWNER": {
+        "label": "The owner"
+      }
+    },
+    "verifications": {
+      "VERIFIED": {
+        "label": "Verified",
+        "tone": "neutral"
+      },
+      "UNVERIFIED": {
+        "label": "Unverified",
+        "tone": "caution"
+      }
+    },
+    "cohort": {
+      "SERVICE": {
+        "label": "The service"
+      },
+      "REHEARSAL": {
+        "label": "A rehearsal"
+      }
+    }
+  }
+}

@@ -56,6 +56,22 @@ const EXPECTED = {
 const own = (object, key) => Object.hasOwn(object, key) ? object[key] : undefined;
 
 /**
+ * The pointer of the first null, or empty object or array, on a pointer's way into a value (the member itself, or what it
+ * would be inside), else undefined.
+ * @param {Json} data @param {string} pointer @returns {string | undefined}
+ */
+function emptyOn(data, pointer) {
+  const tokens = pointer.split('/').slice(1);
+  for (let i = 1; i <= tokens.length; i++) {
+    const at = `/${tokens.slice(0, i).join('/')}`;
+    const value = resolvePointer(data, at);
+    if (value === null || (typeof value === 'object' && Object.keys(value).length === 0)) return at;
+    if (value === undefined) return undefined;
+  }
+  return undefined;
+}
+
+/**
  * Cross-member checks and the injected bounds. The view already satisfies the structural contract.
  * @param {View} view @param {Bounds} bounds @returns {Issue[]}
  */
@@ -143,6 +159,14 @@ function resolveView(view, source, context, depth, syntax) {
     const pointer = base + binding.pointer;
     const raw = resolvePointer(data, binding.pointer);
     const invalidValue = () => invalid(binding, pointer, EXPECTED[format], typeName(raw));
+    // Shared edit (views track, docs/incident-operations-plan.md IN3): an optional binding whose member, or what it would
+    // be inside, is null or empty shows its absence, and so shows that null or that emptiness: it is accounted for (V5).
+    // Without it a record with a null member (an active incident's closedAt, an unnamed owner) or an empty one (a plan's
+    // diagnostics, {}) could never have a published view.
+    if (binding.optional && (raw === null || raw === undefined)) {
+      const at = emptyOn(data, binding.pointer);
+      if (at !== undefined) exact.add(base + at);
+    }
     if (raw === undefined) return invalidValue();
     /** @type {DisplayValue | undefined} */
     let value;

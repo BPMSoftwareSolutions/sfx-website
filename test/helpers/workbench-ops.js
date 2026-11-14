@@ -91,6 +91,7 @@ const OBSERVED_ANSWERS = new Set(['conditions', 'incidents', 'incident', 'rehear
  *   seed: (collection: 'incidents'|'run-accounts'|'workbench', doc: any) => Promise<void>,
  *   approved: () => void,
  *   heldRuns: readonly string[],
+ *   bootViewer: (roles: string[]) => Promise<{app: any, fake: import('./sfx-api-fake.js').FakeSfxApi, principalId: string, browser: Browser}>,
  * }} OperationsDrive
  *   pb: the pilot (workbench only). glass: break-glass (every role, no SideFX session). off: SideFX sign-in off. shipped:
  *   the owner on an app whose policy declares none of the six reads, as the shipped policy does. state: GET an incident's
@@ -225,8 +226,19 @@ export async function driveOperations({ t, boot, bootOpts, views, fetchFor, onPo
   await expect(b, 'owner: a malformed incident path (404)', `${paths.networkIncidents()}/a.b`, 404);
 
   // ------------------------------------------------- each track's states
+  // Shared edit (views track): another signed-in viewer with the roles a track needs, on an app of its own (the Views
+  // tab's kept-record preview needs an editor without operations: V8 as plan 4.5 restates it, RI11). Its app's logs and
+  // its fake's answers join the crawl's, and its fake must admit nothing (X2).
+  const extra = { apps: /** @type {any[]} */ ([]), fakes: /** @type {import('./sfx-api-fake.js').FakeSfxApi[]} */ ([]) };
+  /** @param {string[]} roles */
+  const bootViewer = async (roles) => {
+    const who = await bootIdentity(t, boot, { env, roles: /** @type {any} */ (roles), now: () => clock.t, boot: bootOpts });
+    extra.apps.push(who.app);
+    extra.fakes.push(who.fake);
+    return { ...who, browser: await signedIn(who) };
+  };
   /** @type {OperationsDrive} */
-  const drive = { t, owner, pilot, clock, b, pb, glass, off, shipped, views, expect, submit, postBody, state, stored, seed, approved: () => void (approvals += 1), heldRuns: HELD_RUNS };
+  const drive = { t, owner, pilot, clock, b, pb, glass, off, shipped, views, expect, submit, postBody, state, stored, seed, approved: () => void (approvals += 1), heldRuns: HELD_RUNS, bootViewer };
   await driveRuns(drive);
   await driveHealth(drive);
   await driveIncident(drive);
@@ -234,8 +246,8 @@ export async function driveOperations({ t, boot, bootOpts, views, fetchFor, onPo
   await drivePerson(drive);
 
   assert.equal(owner.fake.admissions.length, approvals, 'nothing in the incident operations admits a run but an approval, one run each (X2, W1, W2)');
-  for (const fake of [pilot.fake, shippedApp.fake]) assert.equal(fake.admissions.length, 0, 'no page, poll or read of the incident operations admits a run (X2)');
-  return { apps: [owner.app, pilot.app, shippedApp.app, offApp], fakes: [owner.fake, pilot.fake, shippedApp.fake] };
+  for (const fake of [pilot.fake, shippedApp.fake, ...extra.fakes]) assert.equal(fake.admissions.length, 0, 'no page, poll or read of the incident operations admits a run (X2)');
+  return { apps: [owner.app, pilot.app, shippedApp.app, offApp, ...extra.apps], fakes: [owner.fake, pilot.fake, shippedApp.fake, ...extra.fakes] };
 }
 
 /**

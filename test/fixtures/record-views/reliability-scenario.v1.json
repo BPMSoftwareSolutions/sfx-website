@@ -1,0 +1,115 @@
+{
+  "contractId": "reliability-scenario.v1",
+  "name": "Scenario",
+  "revision": 1,
+  "state": "draft",
+  "blocks": [
+    {
+      "primitive": "headline",
+      "kicker": "Scenario",
+      "title": {
+        "pointer": "/statement",
+        "as": "text"
+      },
+      "subtitle": {
+        "pointer": "/scenarioId",
+        "as": "id"
+      }
+    },
+    {
+      "primitive": "facts",
+      "rows": [
+        {
+          "label": "Revision",
+          "value": {
+            "pointer": "/revision",
+            "as": "integer"
+          }
+        },
+        {
+          "label": "Protocol",
+          "value": {
+            "pointer": "/protocol",
+            "as": "text",
+            "optional": true,
+            "absence": "No protocol declared yet"
+          }
+        },
+        {
+          "label": "Rehearsals",
+          "value": {
+            "pointer": "/rehearsals",
+            "as": "integer",
+            "optional": true,
+            "absence": "Not counted"
+          }
+        },
+        {
+          "label": "Waits on",
+          "value": {
+            "pointer": "/waits",
+            "as": "code",
+            "map": "waits",
+            "optional": true,
+            "absence": "Nothing"
+          }
+        }
+      ]
+    },
+    {
+      "primitive": "table",
+      "label": "The predicted circuit",
+      "rows": {
+        "pointer": "/predicted"
+      },
+      "columns": [
+        {
+          "label": "Step",
+          "value": {
+            "pointer": "/step",
+            "as": "code",
+            "map": "steps"
+          }
+        },
+        {
+          "label": "Predicted",
+          "value": {
+            "pointer": "/line",
+            "as": "text"
+          }
+        }
+      ]
+    }
+  ],
+  "omitted": [],
+  "maps": {
+    "steps": {
+      "SIGNAL": {
+        "label": "Signal"
+      },
+      "CONDITION": {
+        "label": "Condition"
+      },
+      "INCIDENT": {
+        "label": "Incident"
+      },
+      "RESPONSE": {
+        "label": "Response"
+      },
+      "ADVISORY": {
+        "label": "Advisory"
+      },
+      "RECOVERY": {
+        "label": "Recovery"
+      },
+      "RESTORATION": {
+        "label": "Restoration"
+      }
+    },
+    "waits": {
+      "LT1": {
+        "label": "Provider-reported events (LT1)"
+      }
+    }
+  }
+}

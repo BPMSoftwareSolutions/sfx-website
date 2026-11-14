@@ -1,0 +1,788 @@
+{
+  "contractId": "incident.v1",
+  "name": "Incident",
+  "revision": 1,
+  "state": "draft",
+  "outcomeStatus": {
+    "pointer": "/state",
+    "map": "states"
+  },
+  "omitted": [
+    {
+      "pointer": "/condition/observed",
+      "reason": "Drawn by the frame above every view, the same on every screen (3.4)"
+    },
+    {
+      "pointer": "/recovery/verified",
+      "reason": "Drawn by the frame above every view, the same on every screen (3.4)"
+    },
+    {
+      "pointer": "/active",
+      "reason": "Drawn by the frame above every view, the same on every screen (3.4)"
+    }
+  ],
+  "blocks": [
+    {
+      "primitive": "headline",
+      "kicker": "Incident",
+      "title": {
+        "pointer": "/title",
+        "as": "text"
+      },
+      "subtitle": {
+        "pointer": "/service",
+        "as": "id"
+      },
+      "status": {
+        "pointer": "/state",
+        "as": "code",
+        "map": "states"
+      }
+    },
+    {
+      "primitive": "status",
+      "items": [
+        {
+          "label": "Service",
+          "value": {
+            "pointer": "/condition/state",
+            "as": "code",
+            "map": "conditions"
+          }
+        },
+        {
+          "label": "Incident",
+          "value": {
+            "pointer": "/state",
+            "as": "code",
+            "map": "states"
+          }
+        },
+        {
+          "label": "Recovery",
+          "value": {
+            "pointer": "/recovery/state",
+            "as": "code",
+            "map": "recovery"
+          }
+        }
+      ]
+    },
+    {
+      "primitive": "facts",
+      "label": "How it began",
+      "rows": [
+        {
+          "label": "Begun by",
+          "value": {
+            "pointer": "/begunBy",
+            "as": "code",
+            "map": "begunBy"
+          }
+        },
+        {
+          "label": "Established",
+          "value": {
+            "pointer": "/establishedAt",
+            "as": "date-time"
+          }
+        },
+        {
+          "label": "Closed",
+          "value": {
+            "pointer": "/closedAt",
+            "as": "date-time",
+            "optional": true,
+            "absence": "Not closed"
+          }
+        },
+        {
+          "label": "Established by",
+          "value": {
+            "pointer": "/establishedBy/capability",
+            "as": "id",
+            "optional": true,
+            "absence": "Not named"
+          }
+        },
+        {
+          "label": "Its run",
+          "value": {
+            "pointer": "/establishedBy/run",
+            "as": "id",
+            "optional": true,
+            "absence": "Not named"
+          }
+        },
+        {
+          "label": "Condition at",
+          "value": {
+            "pointer": "/condition/at",
+            "as": "date-time"
+          }
+        },
+        {
+          "label": "Recovery at",
+          "value": {
+            "pointer": "/recovery/at",
+            "as": "date-time"
+          }
+        },
+        {
+          "label": "Cohort",
+          "value": {
+            "pointer": "/cohort",
+            "as": "code",
+            "map": "cohort"
+          }
+        },
+        {
+          "label": "Incident",
+          "value": {
+            "pointer": "/incidentId",
+            "as": "id"
+          }
+        }
+      ]
+    },
+    {
+      "primitive": "facts",
+      "label": "Severity",
+      "rows": [
+        {
+          "label": "Severity",
+          "value": {
+            "pointer": "/severity/code",
+            "as": "code",
+            "map": "severity"
+          }
+        }
+      ]
+    },
+    {
+      "primitive": "table",
+      "label": "The criteria that set it",
+      "rows": {
+        "pointer": "/severity/criteria"
+      },
+      "columns": [
+        {
+          "label": "Criterion",
+          "value": {
+            "pointer": "/criterion",
+            "as": "text"
+          }
+        },
+        {
+          "label": "Basis",
+          "value": {
+            "pointer": "/basis",
+            "as": "text"
+          }
+        }
+      ]
+    },
+    {
+      "primitive": "facts",
+      "label": "The accountable owner",
+      "rows": [
+        {
+          "label": "Owner",
+          "value": {
+            "pointer": "/owner/name",
+            "as": "text",
+            "optional": true,
+            "absence": "None named: a fault of the record"
+          }
+        },
+        {
+          "label": "Principal",
+          "value": {
+            "pointer": "/owner/principal",
+            "as": "principal",
+            "optional": true,
+            "absence": "None named"
+          }
+        },
+        {
+          "label": "By delegation",
+          "value": {
+            "pointer": "/owner/delegation",
+            "as": "text",
+            "optional": true,
+            "absence": "None named"
+          }
+        }
+      ]
+    },
+    {
+      "primitive": "table",
+      "label": "Who holds what",
+      "rows": {
+        "pointer": "/responsibilities"
+      },
+      "columns": [
+        {
+          "label": "Responsibility",
+          "value": {
+            "pointer": "/role",
+            "as": "code",
+            "map": "roles"
+          }
+        },
+        {
+          "label": "Held by",
+          "value": {
+            "pointer": "/holder",
+            "as": "text",
+            "optional": true,
+            "absence": "No one holds it"
+          }
+        },
+        {
+          "label": "By delegation",
+          "value": {
+            "pointer": "/delegation",
+            "as": "text",
+            "optional": true,
+            "absence": "None"
+          }
+        }
+      ]
+    },
+    {
+      "primitive": "table",
+      "label": "The four steps",
+      "rows": {
+        "pointer": "/steps"
+      },
+      "columns": [
+        {
+          "label": "Step",
+          "value": {
+            "pointer": "/step",
+            "as": "code",
+            "map": "steps"
+          }
+        },
+        {
+          "label": "State",
+          "value": {
+            "pointer": "/state",
+            "as": "code",
+            "map": "stepStates"
+          }
+        },
+        {
+          "label": "At",
+          "value": {
+            "pointer": "/at",
+            "as": "date-time",
+            "optional": true,
+            "absence": "Not yet"
+          }
+        }
+      ]
+    },
+    {
+      "primitive": "table",
+      "label": "Obligations",
+      "rows": {
+        "pointer": "/obligations"
+      },
+      "columns": [
+        {
+          "label": "Request",
+          "value": {
+            "pointer": "/run",
+            "as": "id"
+          }
+        },
+        {
+          "label": "State",
+          "value": {
+            "pointer": "/state",
+            "as": "code",
+            "map": "obligations"
+          }
+        },
+        {
+          "label": "Deadline",
+          "value": {
+            "pointer": "/deadline",
+            "as": "date-time"
+          }
+        },
+        {
+          "label": "Delivered",
+          "value": {
+            "pointer": "/deliveredAt",
+            "as": "date-time",
+            "optional": true,
+            "absence": "Not delivered"
+          }
+        },
+        {
+          "label": "Late by",
+          "value": {
+            "pointer": "/lateBySeconds",
+            "as": "duration",
+            "optional": true,
+            "absence": "Not late"
+          }
+        },
+        {
+          "label": "Whose",
+          "value": {
+            "pointer": "/owner",
+            "as": "principal"
+          }
+        }
+      ]
+    },
+    {
+      "primitive": "table",
+      "label": "Its states, in order",
+      "rows": {
+        "pointer": "/stateHistory"
+      },
+      "columns": [
+        {
+          "label": "State",
+          "value": {
+            "pointer": "/state",
+            "as": "code",
+            "map": "states"
+          }
+        },
+        {
+          "label": "At",
+          "value": {
+            "pointer": "/at",
+            "as": "date-time"
+          }
+        }
+      ]
+    },
+    {
+      "primitive": "list",
+      "label": "Conditions",
+      "items": {
+        "pointer": "/conditions"
+      },
+      "style": "chips"
+    },
+    {
+      "primitive": "list",
+      "label": "Signals, by their identities",
+      "items": {
+        "pointer": "/signals"
+      },
+      "style": "chips"
+    },
+    {
+      "primitive": "facts",
+      "label": "Its records",
+      "rows": [
+        {
+          "label": "Impact",
+          "value": {
+            "pointer": "/impactId",
+            "as": "id",
+            "optional": true,
+            "absence": "None yet"
+          }
+        },
+        {
+          "label": "Response plan",
+          "value": {
+            "pointer": "/responsePlanId",
+            "as": "id",
+            "optional": true,
+            "absence": "None yet"
+          }
+        },
+        {
+          "label": "Restoration",
+          "value": {
+            "pointer": "/restorationId",
+            "as": "id",
+            "optional": true,
+            "absence": "None yet"
+          }
+        },
+        {
+          "label": "Learning",
+          "value": {
+            "pointer": "/learningId",
+            "as": "id",
+            "optional": true,
+            "absence": "None yet"
+          }
+        },
+        {
+          "label": "Protocol",
+          "value": {
+            "pointer": "/protocol/id",
+            "as": "id",
+            "optional": true,
+            "absence": "No protocol applies"
+          }
+        },
+        {
+          "label": "Protocol revision",
+          "value": {
+            "pointer": "/protocol/revision",
+            "as": "integer",
+            "optional": true,
+            "absence": "No protocol applies"
+          }
+        },
+        {
+          "label": "Digest",
+          "value": {
+            "pointer": "/digest",
+            "as": "digest",
+            "optional": true,
+            "absence": "Not named"
+          }
+        }
+      ]
+    },
+    {
+      "primitive": "facts",
+      "label": "Times, counted",
+      "rows": [
+        {
+          "label": "Detection to recognition",
+          "value": {
+            "pointer": "/times/detectionToRecognition",
+            "as": "duration",
+            "optional": true,
+            "absence": "Not counted yet"
+          }
+        },
+        {
+          "label": "Response",
+          "value": {
+            "pointer": "/times/response",
+            "as": "duration",
+            "optional": true,
+            "absence": "Not counted yet"
+          }
+        },
+        {
+          "label": "Restoration",
+          "value": {
+            "pointer": "/times/restoration",
+            "as": "duration",
+            "optional": true,
+            "absence": "Not restored"
+          }
+        }
+      ]
+    },
+    {
+      "primitive": "facts",
+      "label": "Closed unresolved",
+      "rows": [
+        {
+          "label": "Why",
+          "value": {
+            "pointer": "/unresolved/statement",
+            "as": "text",
+            "optional": true,
+            "absence": "Not closed unresolved"
+          }
+        },
+        {
+          "label": "Handed to",
+          "value": {
+            "pointer": "/unresolved/handedTo",
+            "as": "text",
+            "optional": true,
+            "absence": "Not closed unresolved"
+          }
+        },
+        {
+          "label": "At",
+          "value": {
+            "pointer": "/unresolved/at",
+            "as": "date-time",
+            "optional": true,
+            "absence": "Not closed unresolved"
+          }
+        }
+      ]
+    },
+    {
+      "primitive": "facts",
+      "label": "The invariant violated",
+      "rows": [
+        {
+          "label": "Invariant",
+          "value": {
+            "pointer": "/invariant/code",
+            "as": "code",
+            "map": "invariants",
+            "optional": true,
+            "absence": "Not begun by an invariant"
+          }
+        },
+        {
+          "label": "What it says",
+          "value": {
+            "pointer": "/invariant/statement",
+            "as": "text",
+            "optional": true,
+            "absence": "Not begun by an invariant"
+          }
+        },
+        {
+          "label": "What was observed",
+          "value": {
+            "pointer": "/invariant/observed",
+            "as": "text",
+            "optional": true,
+            "absence": "Not begun by an invariant"
+          }
+        }
+      ]
+    },
+    {
+      "primitive": "timeline",
+      "label": "What happened, in order",
+      "entries": {
+        "pointer": "/timeline"
+      },
+      "at": {
+        "pointer": "/at",
+        "as": "date-time"
+      },
+      "actor": {
+        "pointer": "/actor",
+        "as": "text"
+      },
+      "kind": {
+        "pointer": "/kind",
+        "as": "code",
+        "map": "entryKinds"
+      },
+      "line": {
+        "pointer": "/line",
+        "as": "text"
+      },
+      "evidence": {
+        "pointer": "/evidence",
+        "as": "references",
+        "optional": true,
+        "absence": "No evidence named"
+      },
+      "empty": "Nothing has happened yet"
+    }
+  ],
+  "maps": {
+    "states": {
+      "NO_RESPONSE_REQUIRED": {
+        "label": "No response required",
+        "tone": "neutral"
+      },
+      "ESTABLISHED": {
+        "label": "Established",
+        "tone": "caution"
+      },
+      "RESPONDING": {
+        "label": "Responding",
+        "tone": "caution"
+      },
+      "RESTORATION_PENDING": {
+        "label": "Restoration pending",
+        "tone": "caution"
+      },
+      "CLOSED_RESTORED": {
+        "label": "Closed: restored",
+        "tone": "neutral"
+      },
+      "CLOSED_UNRESOLVED": {
+        "label": "Closed: unresolved",
+        "tone": "negative"
+      }
+    },
+    "conditions": {
+      "WITHIN_OBJECTIVE": {
+        "label": "Within objective",
+        "tone": "neutral"
+      },
+      "AT_RISK": {
+        "label": "At risk",
+        "tone": "caution"
+      },
+      "DEGRADED": {
+        "label": "Degraded",
+        "tone": "negative"
+      },
+      "UNAVAILABLE": {
+        "label": "Unavailable",
+        "tone": "negative"
+      },
+      "UNOBSERVED": {
+        "label": "Unobserved",
+        "tone": "caution"
+      }
+    },
+    "recovery": {
+      "UNVERIFIED": {
+        "label": "Unverified",
+        "tone": "caution"
+      },
+      "VERIFIED": {
+        "label": "Verified",
+        "tone": "positive"
+      },
+      "NOT_RESTORED": {
+        "label": "Not restored",
+        "tone": "negative"
+      }
+    },
+    "severity": {
+      "S1": {
+        "label": "Severity 1",
+        "tone": "negative"
+      },
+      "S2": {
+        "label": "Severity 2",
+        "tone": "negative"
+      },
+      "S3": {
+        "label": "Severity 3",
+        "tone": "caution"
+      },
+      "S4": {
+        "label": "Severity 4",
+        "tone": "neutral"
+      }
+    },
+    "obligations": {
+      "THREATENED": {
+        "label": "Threatened",
+        "tone": "caution"
+      },
+      "MISSED": {
+        "label": "Deadline missed",
+        "tone": "negative"
+      },
+      "LATE": {
+        "label": "Delivered late",
+        "tone": "caution"
+      },
+      "MET": {
+        "label": "Met",
+        "tone": "neutral"
+      }
+    },
+    "cohort": {
+      "SERVICE": {
+        "label": "The service"
+      },
+      "REHEARSAL": {
+        "label": "A rehearsal"
+      }
+    },
+    "steps": {
+      "SIGNAL_CORRELATED": {
+        "label": "Signal correlated"
+      },
+      "IMPACT_ESTABLISHED": {
+        "label": "Impact established"
+      },
+      "RESPONSE_IN_PROGRESS": {
+        "label": "Response in progress"
+      },
+      "RESTORATION_PENDING_VERIFICATION": {
+        "label": "Restoration pending verification"
+      }
+    },
+    "stepStates": {
+      "DONE": {
+        "label": "Done",
+        "tone": "neutral"
+      },
+      "CURRENT": {
+        "label": "Now",
+        "tone": "caution"
+      },
+      "WAITING": {
+        "label": "Waiting",
+        "tone": "neutral"
+      }
+    },
+    "roles": {
+      "COMMAND": {
+        "label": "Incident Commander"
+      },
+      "OPERATIONS": {
+        "label": "Operations Lead"
+      },
+      "COMMUNICATIONS": {
+        "label": "Communications Lead"
+      }
+    },
+    "begunBy": {
+      "CONDITION": {
+        "label": "A condition of the service"
+      },
+      "INVARIANT_VIOLATION": {
+        "label": "An invariant violated"
+      }
+    },
+    "invariants": {
+      "X3": {
+        "label": "X3: a document’s bytes match its digest"
+      }
+    },
+    "entryKinds": {
+      "SIGNAL": {
+        "label": "Signal"
+      },
+      "CONDITION": {
+        "label": "Condition"
+      },
+      "IMPACT": {
+        "label": "Impact"
+      },
+      "ESTABLISHED": {
+        "label": "Established"
+      },
+      "RESPONSE_RESOLVED": {
+        "label": "Response"
+      },
+      "APPROVAL_WAITING": {
+        "label": "Approval"
+      },
+      "ACT": {
+        "label": "Act"
+      },
+      "ACT_EFFECT": {
+        "label": "Effect"
+      },
+      "ROUTE_RECOVERY": {
+        "label": "The request’s own recovery"
+      },
+      "ADVISORY": {
+        "label": "Advisory"
+      },
+      "COMMUNICATION": {
+        "label": "Update"
+      },
+      "DELIVERED": {
+        "label": "Delivery"
+      },
+      "RESTORATION": {
+        "label": "Restoration"
+      },
+      "CLOSED": {
+        "label": "Closed"
+      }
+    }
+  }
+}

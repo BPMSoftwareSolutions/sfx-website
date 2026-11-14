@@ -1,0 +1,504 @@
+{
+  "contractId": "objective-pursuit.v1",
+  "name": "Objective pursuit",
+  "revision": 1,
+  "state": "draft",
+  "outcomeStatus": {
+    "pointer": "/objectiveFulfillment",
+    "map": "fulfillment"
+  },
+  "blocks": [
+    {
+      "primitive": "status",
+      "items": [
+        {
+          "label": "Objective",
+          "value": {
+            "pointer": "/objectiveFulfillment",
+            "as": "code",
+            "map": "fulfillment"
+          }
+        },
+        {
+          "label": "Disposition",
+          "value": {
+            "pointer": "/disposition",
+            "as": "code",
+            "map": "dispositions"
+          }
+        },
+        {
+          "label": "Pursuit",
+          "value": {
+            "pointer": "/pursuitDisposition",
+            "as": "code",
+            "map": "pursuit"
+          }
+        },
+        {
+          "label": "Summary",
+          "value": {
+            "pointer": "/summaryStatus",
+            "as": "code",
+            "map": "summary",
+            "optional": true,
+            "absence": "Not reported"
+          }
+        }
+      ]
+    },
+    {
+      "primitive": "facts",
+      "label": "Counted",
+      "rows": [
+        {
+          "label": "Turns",
+          "value": {
+            "pointer": "/turnCount",
+            "as": "integer"
+          }
+        },
+        {
+          "label": "Calls failed",
+          "value": {
+            "pointer": "/callsFailed",
+            "as": "integer"
+          }
+        },
+        {
+          "label": "Calls deviated",
+          "value": {
+            "pointer": "/callsDeviated",
+            "as": "integer"
+          }
+        }
+      ]
+    },
+    {
+      "primitive": "markdown",
+      "label": "Its reply",
+      "value": {
+        "pointer": "/reply",
+        "as": "text"
+      }
+    },
+    {
+      "primitive": "markdown",
+      "label": "Its summary",
+      "value": {
+        "pointer": "/summary",
+        "as": "text",
+        "optional": true,
+        "absence": "No summary"
+      }
+    },
+    {
+      "primitive": "facts",
+      "label": "The pursuit",
+      "rows": [
+        {
+          "label": "Objective",
+          "value": {
+            "pointer": "/objective",
+            "as": "text",
+            "optional": true,
+            "absence": "Not repeated in the answer"
+          }
+        },
+        {
+          "label": "Conversation",
+          "value": {
+            "pointer": "/conversationId",
+            "as": "id"
+          }
+        },
+        {
+          "label": "Status",
+          "value": {
+            "pointer": "/status",
+            "as": "code",
+            "map": "statuses",
+            "optional": true,
+            "absence": "Not reported"
+          }
+        },
+        {
+          "label": "Summary disposition",
+          "value": {
+            "pointer": "/summaryDisposition",
+            "as": "code",
+            "map": "pursuit",
+            "optional": true,
+            "absence": "Not reported"
+          }
+        },
+        {
+          "label": "Capability",
+          "value": {
+            "pointer": "/capabilityId",
+            "as": "id",
+            "optional": true,
+            "absence": "None called"
+          }
+        },
+        {
+          "label": "Invocation",
+          "value": {
+            "pointer": "/invocationDisposition",
+            "as": "text",
+            "optional": true,
+            "absence": "None"
+          }
+        },
+        {
+          "label": "Its child",
+          "value": {
+            "pointer": "/childStatus",
+            "as": "code",
+            "map": "statuses",
+            "optional": true,
+            "absence": "None"
+          }
+        },
+        {
+          "label": "Executed by",
+          "value": {
+            "pointer": "/invocationResult/executionTarget",
+            "as": "id",
+            "optional": true,
+            "absence": "None"
+          }
+        },
+        {
+          "label": "Its disposition",
+          "value": {
+            "pointer": "/invocationResult/disposition",
+            "as": "text",
+            "optional": true,
+            "absence": "None"
+          }
+        }
+      ]
+    },
+    {
+      "primitive": "timeline",
+      "label": "Turns, repeats counted",
+      "entries": {
+        "pointer": "/turns"
+      },
+      "kind": {
+        "pointer": "/action",
+        "as": "code",
+        "map": "actions"
+      },
+      "line": {
+        "pointer": "/detail",
+        "as": "code",
+        "map": "details",
+        "optional": true,
+        "absence": "No detail recorded"
+      },
+      "group": true,
+      "empty": "No turn was taken"
+    },
+    {
+      "primitive": "table",
+      "label": "Every turn",
+      "rows": {
+        "pointer": "/turns"
+      },
+      "columns": [
+        {
+          "label": "Turn",
+          "value": {
+            "pointer": "/turn",
+            "as": "integer"
+          }
+        },
+        {
+          "label": "Action",
+          "value": {
+            "pointer": "/action",
+            "as": "code",
+            "map": "actions"
+          }
+        },
+        {
+          "label": "Capability",
+          "value": {
+            "pointer": "/capability",
+            "as": "id",
+            "optional": true,
+            "absence": "None"
+          }
+        },
+        {
+          "label": "Disposition",
+          "value": {
+            "pointer": "/disposition",
+            "as": "code",
+            "map": "dispositions",
+            "optional": true,
+            "absence": "None"
+          }
+        },
+        {
+          "label": "Status",
+          "value": {
+            "pointer": "/status",
+            "as": "code",
+            "map": "statuses",
+            "optional": true,
+            "absence": "None"
+          }
+        },
+        {
+          "label": "Reason",
+          "value": {
+            "pointer": "/reason",
+            "as": "text",
+            "optional": true,
+            "absence": "None"
+          }
+        },
+        {
+          "label": "Detail",
+          "value": {
+            "pointer": "/detail",
+            "as": "code",
+            "map": "details",
+            "optional": true,
+            "absence": "None"
+          }
+        },
+        {
+          "label": "Input, as sent",
+          "value": {
+            "pointer": "/input",
+            "as": "verbatim",
+            "optional": true,
+            "absence": "None"
+          }
+        }
+      ]
+    },
+    {
+      "primitive": "table",
+      "label": "Capability calls",
+      "rows": {
+        "pointer": "/calls",
+        "optional": true,
+        "absence": "Not reported"
+      },
+      "columns": [
+        {
+          "label": "Turn",
+          "value": {
+            "pointer": "/turn",
+            "as": "integer"
+          }
+        },
+        {
+          "label": "Capability",
+          "value": {
+            "pointer": "/capabilityId",
+            "as": "id"
+          }
+        },
+        {
+          "label": "Status",
+          "value": {
+            "pointer": "/status",
+            "as": "code",
+            "map": "statuses"
+          }
+        },
+        {
+          "label": "Outcome",
+          "value": {
+            "pointer": "/outcome",
+            "as": "code",
+            "map": "dispositions"
+          }
+        }
+      ]
+    },
+    {
+      "primitive": "nested",
+      "label": "What the capability returned",
+      "pointer": "/invocationResult/result",
+      "optional": true,
+      "absence": "Nothing returned"
+    },
+    {
+      "primitive": "nested",
+      "label": "Continuation",
+      "pointer": "/continuation",
+      "optional": true,
+      "absence": "No continuation kept"
+    },
+    {
+      "primitive": "list",
+      "label": "Remembered",
+      "items": {
+        "pointer": "/remembered",
+        "optional": true,
+        "absence": "Not reported"
+      },
+      "style": "chips"
+    },
+    {
+      "primitive": "facts",
+      "label": "What was retained",
+      "rows": [
+        {
+          "label": "Memory",
+          "value": {
+            "pointer": "/retention/memoryKind",
+            "as": "text",
+            "optional": true,
+            "absence": "Not reported"
+          }
+        },
+        {
+          "label": "Facts added",
+          "value": {
+            "pointer": "/retention/memoryFactsAdded",
+            "as": "integer",
+            "optional": true,
+            "absence": "Not reported"
+          }
+        },
+        {
+          "label": "Record",
+          "value": {
+            "pointer": "/retention/recordKind",
+            "as": "text",
+            "optional": true,
+            "absence": "Not reported"
+          }
+        },
+        {
+          "label": "Its disposition",
+          "value": {
+            "pointer": "/retention/recordDisposition",
+            "as": "code",
+            "map": "retention",
+            "optional": true,
+            "absence": "Not reported"
+          }
+        },
+        {
+          "label": "Turns",
+          "value": {
+            "pointer": "/retention/turnKind",
+            "as": "text",
+            "optional": true,
+            "absence": "Not reported"
+          }
+        }
+      ]
+    }
+  ],
+  "omitted": [],
+  "maps": {
+    "fulfillment": {
+      "FULFILLED": {
+        "label": "Fulfilled",
+        "tone": "positive"
+      },
+      "NOT_FULFILLED": {
+        "label": "Not fulfilled",
+        "tone": "negative"
+      },
+      "PARTIALLY_FULFILLED": {
+        "label": "Partly fulfilled",
+        "tone": "caution"
+      }
+    },
+    "dispositions": {
+      "NO_DISPATCH_EVIDENCE": {
+        "label": "No capability was called",
+        "tone": "caution"
+      },
+      "RETURNED": {
+        "label": "Returned",
+        "tone": "neutral"
+      },
+      "terminated": {
+        "label": "Terminated",
+        "tone": "neutral"
+      }
+    },
+    "pursuit": {
+      "CONTINUATION_REQUIRED": {
+        "label": "Continuation required",
+        "tone": "caution"
+      },
+      "ANSWERED": {
+        "label": "Answered",
+        "tone": "neutral"
+      }
+    },
+    "summary": {
+      "UNAVAILABLE": {
+        "label": "Not available",
+        "tone": "caution"
+      },
+      "AVAILABLE": {
+        "label": "Available",
+        "tone": "neutral"
+      }
+    },
+    "statuses": {
+      "RETURNED": {
+        "label": "Returned",
+        "tone": "neutral"
+      },
+      "COMPLETE": {
+        "label": "Complete",
+        "tone": "neutral"
+      },
+      "SUCCEEDED": {
+        "label": "Succeeded",
+        "tone": "neutral"
+      }
+    },
+    "actions": {
+      "CONTROL": {
+        "label": "Control"
+      },
+      "CALL": {
+        "label": "Call"
+      },
+      "ANSWER": {
+        "label": "Answer"
+      }
+    },
+    "details": {
+      "INTERPRET_OBJECTIVE": {
+        "label": "Interpreted the objective"
+      },
+      "ADMIT_OBJECTIVE": {
+        "label": "Admitted the objective"
+      },
+      "NEXT_CATALOGUE_PAGE": {
+        "label": "Read the next catalogue page"
+      },
+      "ARGUMENT_EVIDENCE_REQUIRED": {
+        "label": "Argument evidence required",
+        "tone": "caution"
+      },
+      "SEGMENT_BUDGET_RETAINED_CONTINUATION": {
+        "label": "Turn budget reached: continuation kept",
+        "tone": "caution"
+      }
+    },
+    "retention": {
+      "COMMITTED": {
+        "label": "Committed",
+        "tone": "neutral"
+      }
+    }
+  }
+}

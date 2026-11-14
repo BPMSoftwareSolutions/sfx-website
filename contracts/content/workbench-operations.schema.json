@@ -1129,7 +1129,12 @@
       "additionalProperties": false,
       "required": [
         "keptRecord",
-        "keptRecordNote"
+        "keptRecordNote",
+        "openIncident",
+        "timeline",
+        "relations",
+        "comparison",
+        "references"
       ],
       "properties": {
         "keptRecord": {
@@ -1137,9 +1142,104 @@
         },
         "keptRecordNote": {
           "$ref": "#/$defs/text"
+        },
+        "openIncident": {
+          "$ref": "#/$defs/text"
+        },
+        "timeline": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "empty",
+            "repeats",
+            "repeatsTitle",
+            "repeatsLast",
+            "grouped"
+          ],
+          "properties": {
+            "empty": {
+              "$ref": "#/$defs/text"
+            },
+            "repeats": {
+              "$ref": "#/$defs/text"
+            },
+            "repeatsTitle": {
+              "$ref": "#/$defs/text"
+            },
+            "repeatsLast": {
+              "$ref": "#/$defs/text"
+            },
+            "grouped": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        "relations": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "empty",
+            "again",
+            "unresolved"
+          ],
+          "properties": {
+            "empty": {
+              "$ref": "#/$defs/text"
+            },
+            "again": {
+              "$ref": "#/$defs/text"
+            },
+            "unresolved": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        "comparison": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "empty",
+            "verdict",
+            "missing",
+            "missingTitle",
+            "noVerdict",
+            "notRecorded"
+          ],
+          "properties": {
+            "empty": {
+              "$ref": "#/$defs/text"
+            },
+            "verdict": {
+              "$ref": "#/$defs/text"
+            },
+            "missing": {
+              "$ref": "#/$defs/text"
+            },
+            "missingTitle": {
+              "$ref": "#/$defs/text"
+            },
+            "noVerdict": {
+              "$ref": "#/$defs/text"
+            },
+            "notRecorded": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        "references": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "copy"
+          ],
+          "properties": {
+            "copy": {
+              "$ref": "#/$defs/text"
+            }
+          }
         }
       },
-      "$comment": "Owned by the views track: its words change here only."
+      "$comment": "Owned by the views track: its words change here only. keptRecord and keptRecordNote name a kept incident's record as a view editor's preview sample (4.5, V8); timeline, relations and comparison are the frame's words around the three primitives (6.8): each empty state when the view gives none (4.3), a repeat counted once (RI13), a node drawn above or named but not among the nodes (RI1, X8), a side with no row for a key; references the copy button of an evidence reference (6.5)."
     }
   },
   "$defs": {

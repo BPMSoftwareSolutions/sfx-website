@@ -291,6 +291,30 @@
   },
   "views": {
     "keptRecord": "A kept incident’s record",
-    "keptRecordNote": "From a kept incident: shown because you also hold the operations role."
+    "keptRecordNote": "From a kept incident: shown because you also hold the operations role.",
+    "openIncident": "Open the incident",
+    "timeline": {
+      "empty": "No entries yet",
+      "repeats": "× {count}",
+      "repeatsTitle": "{count} entries alike, counted once",
+      "repeatsLast": "{count} entries alike, counted once; the last at {at}",
+      "grouped": "{total} entries in {rows} rows: repeats are counted, not multiplied"
+    },
+    "relations": {
+      "empty": "Nothing is related",
+      "again": "Drawn above",
+      "unresolved": "Named by an edge; no node has it"
+    },
+    "comparison": {
+      "empty": "Nothing to compare",
+      "verdict": "Verdict",
+      "missing": "Missing",
+      "missingTitle": "No row on the {side} side has this key",
+      "noVerdict": "No verdict",
+      "notRecorded": "Not recorded"
+    },
+    "references": {
+      "copy": "Copy {label}"
+    }
   }
 }

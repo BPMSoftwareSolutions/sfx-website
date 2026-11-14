@@ -1,0 +1,210 @@
+{
+  "contractId": "incident-response-profile.v1",
+  "name": "Response profile",
+  "revision": 1,
+  "state": "draft",
+  "outcomeStatus": {
+    "pointer": "/state",
+    "map": "protocolStates"
+  },
+  "blocks": [
+    {
+      "primitive": "headline",
+      "kicker": "Response profile",
+      "title": {
+        "pointer": "/profileId",
+        "as": "id"
+      },
+      "subtitle": {
+        "pointer": "/service",
+        "as": "id"
+      },
+      "status": {
+        "pointer": "/state",
+        "as": "code",
+        "map": "protocolStates"
+      }
+    },
+    {
+      "primitive": "facts",
+      "rows": [
+        {
+          "label": "Protocol",
+          "value": {
+            "pointer": "/protocol",
+            "as": "text"
+          }
+        },
+        {
+          "label": "Revision",
+          "value": {
+            "pointer": "/revision",
+            "as": "integer"
+          }
+        },
+        {
+          "label": "Admitted",
+          "value": {
+            "pointer": "/admittedAt",
+            "as": "date-time"
+          }
+        },
+        {
+          "label": "Admitted by",
+          "value": {
+            "pointer": "/admittedBy/capability",
+            "as": "id"
+          }
+        },
+        {
+          "label": "As approved",
+          "value": {
+            "pointer": "/admittedBy/statement",
+            "as": "text"
+          }
+        },
+        {
+          "label": "Digest",
+          "value": {
+            "pointer": "/digest",
+            "as": "digest"
+          }
+        }
+      ]
+    },
+    {
+      "primitive": "table",
+      "label": "Delegated in advance",
+      "rows": {
+        "pointer": "/delegations"
+      },
+      "columns": [
+        {
+          "label": "Act",
+          "value": {
+            "pointer": "/act",
+            "as": "text"
+          }
+        },
+        {
+          "label": "Kind",
+          "value": {
+            "pointer": "/kind",
+            "as": "code",
+            "map": "kinds"
+          }
+        },
+        {
+          "label": "To",
+          "value": {
+            "pointer": "/to/name",
+            "as": "text"
+          }
+        },
+        {
+          "label": "To what",
+          "value": {
+            "pointer": "/to/kind",
+            "as": "code",
+            "map": "authorKinds"
+          }
+        },
+        {
+          "label": "Within",
+          "value": {
+            "pointer": "/within",
+            "as": "text"
+          }
+        },
+        {
+          "label": "What may repeat",
+          "value": {
+            "pointer": "/mayRepeat",
+            "as": "text"
+          }
+        },
+        {
+          "label": "A person is required when",
+          "value": {
+            "pointer": "/personRequiredWhen",
+            "as": "verbatim",
+            "optional": true,
+            "absence": "Not named"
+          }
+        },
+        {
+          "label": "Operation",
+          "value": {
+            "pointer": "/operation",
+            "as": "text"
+          }
+        },
+        {
+          "label": "Capability",
+          "value": {
+            "pointer": "/capability",
+            "as": "id"
+          }
+        }
+      ]
+    },
+    {
+      "primitive": "table",
+      "label": "Not delegated",
+      "rows": {
+        "pointer": "/notDelegated"
+      },
+      "columns": [
+        {
+          "label": "Act",
+          "value": {
+            "pointer": "/act",
+            "as": "text"
+          }
+        },
+        {
+          "label": "Why",
+          "value": {
+            "pointer": "/why",
+            "as": "text"
+          }
+        }
+      ]
+    }
+  ],
+  "omitted": [],
+  "maps": {
+    "protocolStates": {
+      "ADMITTED": {
+        "label": "Admitted",
+        "tone": "neutral"
+      },
+      "PROPOSED": {
+        "label": "Proposed",
+        "tone": "neutral"
+      }
+    },
+    "kinds": {
+      "REPEAT_READ": {
+        "label": "Repeating a read"
+      },
+      "CONTINUE_RETAINED": {
+        "label": "Continuing retained work"
+      },
+      "NEW_EFFECT": {
+        "label": "Starting a new effect"
+      }
+    },
+    "authorKinds": {
+      "CAPABILITY": {
+        "label": "A capability"
+      },
+      "PERSON": {
+        "label": "A person"
+      },
+      "MODEL": {
+        "label": "A model: a proposal, never a decision"
+      }
+    }
+  }
+}

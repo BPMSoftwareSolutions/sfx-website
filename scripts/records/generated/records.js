@@ -3,21 +3,21 @@
 /* eslint-disable */
 "use strict";
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const validate_cli_session = validate1050;
-const schema1887 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/records/cli-session/v1.json","title":"The installed SideFX CLI's user session (P0.2 --cli-session)","description":"What scripts/records/p0-2-evidence.mjs takes from the installed SideFX CLI with --cli-session: the endpoint and the bearer of the user session the CLI holds, opened in the script's process from the module the `sfx-api` command on PATH launches (the established credential custody path). Both are validated before either is used: the endpoint by the environment contract's rules for SFX_API_ORIGIN (an origin with no path, https, never loopback, as in production), the bearer by the SideFX API's session bearer rule. A session that violates this contract is not used and nothing is run; the message names the rules broken, never a value.","type":"object","additionalProperties":false,"required":["endpoint","token"],"properties":{"endpoint":{"allOf":[{"$ref":"https://www.sidefx.io/contracts/env/v3.json#/$defs/appVars/properties/SFX_API_ORIGIN"},{"$ref":"https://www.sidefx.io/contracts/env/v3.json#/then/properties/SFX_API_ORIGIN"}],"$comment":"The API origin the session belongs to; the script reads the API there."},"token":{"$ref":"https://www.sidefx.io/contracts/external/sfx-api-defs/v1.json#/$defs/bearer","$comment":"The session's bearer: held in memory only, sent only in Authorization, never printed, logged or written."}}};
-const schema1888 = {"description":"v3: origin of the declared SideFX API (e.g. https://sfx-api-test.azurewebsites.net), no path. Setting it enables admin sign-in with a SideFX identity; unset, admin uses Basic authentication only, as before.","type":"string","pattern":"^https?://[A-Za-z0-9.-]+(?::[0-9]{1,5})?$"};
-const schema1889 = {"type":"string","pattern":"^https://","not":{"pattern":"^https://(?:localhost|127\\.)"},"$comment":"Production talks to the API over https only, never to a loopback stand-in."};
+export const validate_cli_session = validate1065;
+const schema1902 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/records/cli-session/v1.json","title":"The installed SideFX CLI's user session (P0.2 --cli-session)","description":"What scripts/records/p0-2-evidence.mjs takes from the installed SideFX CLI with --cli-session: the endpoint and the bearer of the user session the CLI holds, opened in the script's process from the module the `sfx-api` command on PATH launches (the established credential custody path). Both are validated before either is used: the endpoint by the environment contract's rules for SFX_API_ORIGIN (an origin with no path, https, never loopback, as in production), the bearer by the SideFX API's session bearer rule. A session that violates this contract is not used and nothing is run; the message names the rules broken, never a value.","type":"object","additionalProperties":false,"required":["endpoint","token"],"properties":{"endpoint":{"allOf":[{"$ref":"https://www.sidefx.io/contracts/env/v3.json#/$defs/appVars/properties/SFX_API_ORIGIN"},{"$ref":"https://www.sidefx.io/contracts/env/v3.json#/then/properties/SFX_API_ORIGIN"}],"$comment":"The API origin the session belongs to; the script reads the API there."},"token":{"$ref":"https://www.sidefx.io/contracts/external/sfx-api-defs/v1.json#/$defs/bearer","$comment":"The session's bearer: held in memory only, sent only in Authorization, never printed, logged or written."}}};
+const schema1903 = {"description":"v3: origin of the declared SideFX API (e.g. https://sfx-api-test.azurewebsites.net), no path. Setting it enables admin sign-in with a SideFX identity; unset, admin uses Basic authentication only, as before.","type":"string","pattern":"^https?://[A-Za-z0-9.-]+(?::[0-9]{1,5})?$"};
+const schema1904 = {"type":"string","pattern":"^https://","not":{"pattern":"^https://(?:localhost|127\\.)"},"$comment":"Production talks to the API over https only, never to a loopback stand-in."};
 const schema120 = {"type":"string","pattern":"^[A-Za-z0-9+/]{43}=$","$comment":"The session bearer: base64 of 32 random bytes. It is a credential: never logged, rendered or returned to a browser in the clear (plan H5).","examples":["AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="]};
 const pattern16 = new RegExp("^https?://[A-Za-z0-9.-]+(?::[0-9]{1,5})?$", "u");
 const pattern22 = new RegExp("^https://(?:localhost|127\\.)", "u");
 const pattern23 = new RegExp("^https://", "u");
 const pattern17 = new RegExp("^[A-Za-z0-9+/]{43}=$", "u");
 
-function validate1050(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1065(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/records/cli-session/v1.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1050.evaluated;
+const evaluated0 = validate1065.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -176,18 +176,18 @@ vErrors.push(err11);
 }
 errors++;
 }
-validate1050.errors = vErrors;
+validate1065.errors = vErrors;
 return errors === 0;
 }
-validate1050.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate1065.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const validate_compose_evidence = validate1051;
-const schema1891 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/records/compose-evidence/v1.json","title":"Capability Composer first evidence record","description":"docs/records/compose-evidence-<date>[-n].json (format 1, docs/records/README.md): the Capability Composer's first evidence (docs/capability-composer-plan.md section 9.2, EV1 to EV6), written by scripts/records/compose-evidence.mjs from GET reads of the declared SideFX API (the catalog, a bounded sample of capabilities' details and scenario reads, and at most a few contract details) through the installed SideFX CLI's user session, and validated before it is written. It holds counts, member, set, column and kind names, codes, string kinds and length ranges, published capability and contract ids with their digests, declared contracts' structure and every answer's contract verdict.","$comment":"Every member is closed, and a declaration's words (a name, a promise, a user story, an intent, a label, a description) enter only as a presence count, a string kind or a length range, never as text; the only values kept are the API's vocabulary (UPPER_SNAKE codes, namespaces, a member's values when every one is a code or an identifier and there are at most 8), published capability and contract ids, navigation and pk ids, and definition digests. No member can hold a token, a session, an endpoint's credentials or an objective.","type":"object","additionalProperties":false,"required":["record","format","recordedAt","api","website","signIn","signOut","bounds","sample","items","answers","contracts","seconds"],"properties":{"record":{"const":"compose-evidence"},"format":{"const":1},"recordedAt":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/scriptInstant","$comment":"When the run started, UTC."},"api":{"type":"string","maxLength":253,"pattern":"^[a-z0-9.-]+(?::[0-9]{1,5})?$","$comment":"The API's host (the CLI session's endpoint)."},"website":{"anyOf":[{"type":"string","pattern":"^[0-9a-f]{4,40}$"},{"type":"null"}],"$comment":"The website's commit the script ran from."},"signIn":{"type":"object","additionalProperties":false,"required":["disposition","exercised"],"properties":{"disposition":{"const":"cli-session"},"exercised":{"const":false}},"$comment":"The installed CLI's user session, opened in the script's process: sign-in is never exercised."},"signOut":{"type":"object","additionalProperties":false,"required":["disposition","reason"],"properties":{"disposition":{"const":"not-exercised"},"reason":{"type":"string","maxLength":200}},"$comment":"Sign-out is never exercised: the CLI stays signed in."},"bounds":{"type":"object","additionalProperties":false,"required":["across","contractDetails","matchesKept","idsPerTerm"],"properties":{"across":{"$ref":"#/$defs/count","$comment":"How many capabilities the sample takes across the namespaces, beside the named ones."},"contractDetails":{"$ref":"#/$defs/count","$comment":"At most how many ?detailId=contract:<pk> reads."},"matchesKept":{"$ref":"#/$defs/count","$comment":"At most how many EV1 matches are kept (the count is always whole)."},"idsPerTerm":{"$ref":"#/$defs/count","$comment":"At most how many capability ids EV5 keeps per term."}},"$comment":"The script's constants: how much it reads and keeps."},"sample":{"type":"object","additionalProperties":false,"required":["named","read"],"properties":{"named":{"type":"array","maxItems":20,"items":{"type":"object","additionalProperties":false,"required":["capabilityId","listed"],"properties":{"capabilityId":{"$ref":"#/$defs/id"},"listed":{"anyOf":[{"type":"boolean"},{"type":"null"}],"$comment":"Whether the catalog lists it; null when the catalog could not be read."}}},"$comment":"The capabilities read by name when the catalog lists them."},"read":{"type":"array","maxItems":60,"items":{"type":"object","additionalProperties":false,"required":["capabilityId","namespaceId","chosen"],"properties":{"capabilityId":{"$ref":"#/$defs/id"},"namespaceId":{"$ref":"#/$defs/maybeId"},"chosen":{"enum":["named","across"]}}},"$comment":"Every capability whose details and scenario were read, in order: the named ones, then the sample across namespaces (at least one per namespace, the rest by size, evenly spaced by id)."}}},"items":{"type":"object","additionalProperties":false,"required":["ev1","ev2","ev3","ev4","ev5","ev6"],"properties":{"ev1":{"$ref":"#/$defs/ev1"},"ev2":{"$ref":"#/$defs/ev2"},"ev3":{"$ref":"#/$defs/ev3"},"ev4":{"$ref":"#/$defs/ev4"},"ev5":{"$ref":"#/$defs/ev5"},"ev6":{"$ref":"#/$defs/ev6"}}},"answers":{"type":"array","maxItems":500,"items":{"$ref":"#/$defs/answer"},"$comment":"Every answer the client read, in order: operation (capability ids in the path, query keys only), status, milliseconds, bytes, the contract it was read with, whether it passed and the rules it broke. No answer's shape or content."},"contracts":{"type":"array","maxItems":20,"items":{"type":"object","additionalProperties":false,"required":["contract","answers","passed","failed","problems"],"properties":{"contract":{"type":"string","pattern":"^external/sfx-api/[a-z]+$"},"answers":{"$ref":"#/$defs/count"},"passed":{"$ref":"#/$defs/count"},"failed":{"$ref":"#/$defs/count"},"problems":{"type":"array","maxItems":20,"items":{"$ref":"#/$defs/problem"}}}},"$comment":"Per contract: how many answers it read, how many passed and failed, and the distinct rules broken."},"seconds":{"type":"number","minimum":0}},"$defs":{"count":{"type":"integer","minimum":0},"id":{"type":"string","maxLength":200,"pattern":"^[A-Za-z0-9][A-Za-z0-9._:/-]*$","$comment":"A capability, contract, namespace, kind or navigation id: the API's vocabulary, never anyone's words."},"maybeId":{"anyOf":[{"$ref":"#/$defs/id"},{"type":"null"}]},"name":{"type":"string","maxLength":100,"pattern":"^[A-Za-z0-9_$@][A-Za-z0-9_$@.:/-]*$","$comment":"A member, set, column or property name as the API answered it: its vocabulary."},"names":{"type":"array","maxItems":300,"items":{"$ref":"#/$defs/name"}},"code":{"type":"string","pattern":"^[A-Z][A-Z0-9_]{0,79}$","$comment":"An UPPER_SNAKE code: the API's vocabulary."},"maybeCode":{"anyOf":[{"$ref":"#/$defs/code"},{"type":"null"}]},"vocab":{"type":"string","maxLength":120,"pattern":"^(?:[A-Z][A-Z0-9_]{0,79}|[a-z][a-z0-9]*(?:[.:/_-][a-z0-9]+)*)$","$comment":"A code or a lower-case identifier: a vocabulary value, never text."},"maybeVocab":{"anyOf":[{"$ref":"#/$defs/vocab"},{"type":"null"}]},"digest":{"type":"string","pattern":"^(?:sha256:)?[0-9a-f]{64}$"},"status":{"anyOf":[{"type":"integer","minimum":100,"maximum":599},{"type":"null"}],"$comment":"The HTTP status the read ended with; null when nothing was sent."},"read":{"enum":["answer","not-found","ended","unavailable"],"$comment":"The website client's disposition of a read."},"readCounts":{"type":"object","additionalProperties":false,"properties":{"answer":{"$ref":"#/$defs/count"},"not-found":{"$ref":"#/$defs/count"},"ended":{"$ref":"#/$defs/count"},"unavailable":{"$ref":"#/$defs/count"}}},"counts":{"type":"object","maxProperties":500,"propertyNames":{"$ref":"#/$defs/name"},"additionalProperties":{"$ref":"#/$defs/count"},"$comment":"Names with how many times each was seen."},"codeCounts":{"type":"object","maxProperties":60,"propertyNames":{"$ref":"#/$defs/code"},"additionalProperties":{"$ref":"#/$defs/count"}},"codesByName":{"type":"object","maxProperties":300,"propertyNames":{"$ref":"#/$defs/name"},"additionalProperties":{"$ref":"#/$defs/codeCounts"},"$comment":"Per member or column whose every value is a code (at most 30 distinct): each code with its count."},"range":{"type":"object","additionalProperties":false,"required":["min","max"],"properties":{"min":{"type":"number"},"max":{"type":"number"}}},"maybeRange":{"anyOf":[{"$ref":"#/$defs/range"},{"type":"null"}]},"typeName":{"enum":["string","integer","number","boolean","null","object","array"]},"stringKind":{"enum":["sha256-digest","hex64","uuid","instant","code","identifier","json-object","json-array","text"],"$comment":"A string's kind: never its words. json-object and json-array are strings holding JSON."},"problem":{"type":"string","maxLength":400,"pattern":"^(?:\\(root\\)|/[^\\s]*) .+$","$comment":"A rule an answer broke: its place and the rule, never the value."},"termKey":{"type":"string","pattern":"^[a-z][a-z-]{0,39}$"},"term":{"type":"object","additionalProperties":false,"required":["term","pattern"],"properties":{"term":{"$ref":"#/$defs/termKey"},"pattern":{"type":"string","maxLength":200,"pattern":"^[^\\u0000-\\u001f\\u007f]+$","$comment":"The case-insensitive regular expression searched with."}}},"termCounts":{"type":"object","maxProperties":40,"propertyNames":{"$ref":"#/$defs/termKey"},"additionalProperties":{"$ref":"#/$defs/count"}},"field":{"enum":["capabilityId","name","promise","userStory"],"$comment":"A catalog row's member searched: its words are matched in the script, never kept."},"fieldCounts":{"type":"object","additionalProperties":false,"properties":{"capabilityId":{"$ref":"#/$defs/count"},"name":{"$ref":"#/$defs/count"},"promise":{"$ref":"#/$defs/count"},"userStory":{"$ref":"#/$defs/count"}}},"place":{"type":"string","maxLength":300,"pattern":"^(?:catalog\\.member|details\\.member|details\\.set|details\\.column|scenario\\.member|navigation\\.kind|navigation\\.member|link\\.kind|node\\.kind|node\\.member|edge\\.kind|edge\\.member):[A-Za-z0-9_$@.:/-]+$","$comment":"Where in the API's vocabulary (member, set, column or kind names) a term matched."},"vocabularyMatches":{"type":"array","maxItems":40,"items":{"type":"object","additionalProperties":false,"required":["term","places"],"properties":{"term":{"$ref":"#/$defs/termKey"},"places":{"type":"array","maxItems":50,"items":{"$ref":"#/$defs/place"}}}},"$comment":"Per term, the vocabulary names it matched among the catalog's members, the details' members, sets and columns, the scenario's members, and the navigation, link, node and edge kinds and members of the answers read."},"memberSummary":{"type":"object","additionalProperties":false,"required":["member","rows","types"],"properties":{"member":{"$ref":"#/$defs/name"},"rows":{"$ref":"#/$defs/count","$comment":"How many rows carry it."},"types":{"type":"object","maxProperties":7,"propertyNames":{"$ref":"#/$defs/typeName"},"additionalProperties":{"$ref":"#/$defs/count"},"$comment":"Its JSON types, each with how many rows."},"kinds":{"type":"object","maxProperties":9,"propertyNames":{"$ref":"#/$defs/stringKind"},"additionalProperties":{"$ref":"#/$defs/count"},"$comment":"For strings: their kinds, each with how many rows."},"length":{"$ref":"#/$defs/range","$comment":"For strings: the shortest and longest, in characters."},"range":{"$ref":"#/$defs/range","$comment":"For numbers: the smallest and largest."},"booleans":{"type":"object","additionalProperties":false,"required":["true","false"],"properties":{"true":{"$ref":"#/$defs/count"},"false":{"$ref":"#/$defs/count"}}},"distinct":{"$ref":"#/$defs/count","$comment":"How many distinct string or number values."},"equalsCapabilityId":{"$ref":"#/$defs/count","$comment":"For strings: how many equal the row's capabilityId."},"values":{"type":"object","maxProperties":8,"propertyNames":{"$ref":"#/$defs/vocab"},"additionalProperties":{"$ref":"#/$defs/count"},"$comment":"Only when every value is a code or an identifier and there are at most 8: the vocabulary, each value with its count."},"jsonMembers":{"$ref":"#/$defs/counts","$comment":"For strings holding a JSON object: its member names, never their values."},"objectMembers":{"$ref":"#/$defs/counts","$comment":"For object values: their member names."}}},"kindSummary":{"type":"object","additionalProperties":false,"required":["kind","items","capabilities","members","idForms","detailIdShaped","codes","labelLength","digestKinds"],"properties":{"kind":{"$ref":"#/$defs/maybeId","$comment":"The kind; null for elements that carry none."},"items":{"$ref":"#/$defs/count"},"capabilities":{"$ref":"#/$defs/count","$comment":"How many of the answers read carry this kind."},"members":{"$ref":"#/$defs/counts","$comment":"The member names elements of this kind carry, each with how many."},"idForms":{"type":"object","maxProperties":10,"propertyNames":{"type":"string","maxLength":200,"pattern":"^[A-Za-z0-9<>:._/-]+$"},"additionalProperties":{"$ref":"#/$defs/count"},"$comment":"The ids' forms (<n> a number, <capability> the capability read, <CODE> a code, <hex> a digest, <id> another identifier, <text> anything else; a leading lower-case word kept), at most 10."},"detailIdShaped":{"$ref":"#/$defs/count","$comment":"How many ids the website's detailId query pattern accepts (policy/sfx-api), so a ?detailId= read could open them."},"codes":{"$ref":"#/$defs/codesByName"},"labelLength":{"$ref":"#/$defs/maybeRange","$comment":"The labels' lengths: never their words."},"digestKinds":{"type":"object","maxProperties":9,"propertyNames":{"$ref":"#/$defs/stringKind"},"additionalProperties":{"$ref":"#/$defs/count"},"$comment":"The kinds of the definitionDigest members."}}},"kinds":{"type":"array","maxItems":100,"items":{"$ref":"#/$defs/kindSummary"}},"propertySummary":{"type":"object","additionalProperties":false,"required":["name","type","maxLength","minLength","format","enum","ref","variants","maxItems","items","members"],"properties":{"name":{"$ref":"#/$defs/name"},"type":{"anyOf":[{"$ref":"#/$defs/typeName"},{"type":"array","maxItems":7,"items":{"$ref":"#/$defs/typeName"}},{"type":"null"}]},"maxLength":{"anyOf":[{"$ref":"#/$defs/count"},{"type":"null"}]},"minLength":{"anyOf":[{"$ref":"#/$defs/count"},{"type":"null"}]},"format":{"anyOf":[{"type":"string","pattern":"^[a-z][a-z0-9-]{0,40}$"},{"type":"null"}]},"enum":{"anyOf":[{"$ref":"#/$defs/count"},{"type":"null"}],"$comment":"How many values an enum allows: never the values."},"ref":{"type":"boolean","$comment":"Whether it is (or a branch is) a $ref."},"variants":{"$ref":"#/$defs/count","$comment":"How many anyOf or oneOf branches."},"maxItems":{"anyOf":[{"$ref":"#/$defs/count"},{"type":"null"}]},"items":{"anyOf":[{"type":"object","additionalProperties":false,"required":["type","members","required"],"properties":{"type":{"anyOf":[{"$ref":"#/$defs/typeName"},{"type":"array","maxItems":7,"items":{"$ref":"#/$defs/typeName"}},{"type":"null"}]},"members":{"anyOf":[{"$ref":"#/$defs/names"},{"type":"null"}]},"required":{"$ref":"#/$defs/names"}}},{"type":"null"}],"$comment":"For an array: its items' type, property names and required names (a local $ref resolved once)."},"members":{"anyOf":[{"$ref":"#/$defs/names"},{"type":"null"}],"$comment":"For an object: its property names (a local $ref resolved once)."}}},"schemaSummary":{"type":"object","additionalProperties":false,"required":["id","type","properties","required","additionalProperties"],"properties":{"id":{"anyOf":[{"type":"string","maxLength":400,"pattern":"^[^\\s\\u0000-\\u001f]+$"},{"type":"null"}],"$comment":"The schema's $id, when it has one: a published name."},"type":{"anyOf":[{"$ref":"#/$defs/typeName"},{"type":"array","maxItems":7,"items":{"$ref":"#/$defs/typeName"}},{"type":"null"}]},"properties":{"type":"array","maxItems":200,"items":{"$ref":"#/$defs/propertySummary"}},"required":{"$ref":"#/$defs/names"},"additionalProperties":{"enum":[true,false,"schema",null],"$comment":"false when closed, true or null (absent) when open, schema when constrained by one."}},"$comment":"A declared contract's JSON Schema, as structure: its top-level properties with their types and bounds, its required names and whether it is closed. Never a description, a title or an example."},"contractDetail":{"type":"object","additionalProperties":false,"required":["capabilityId","itemId","contractId","role","why","disposition","status","members","detail","schema"],"properties":{"capabilityId":{"$ref":"#/$defs/id"},"itemId":{"$ref":"#/$defs/id","$comment":"The navigation item read with ?detailId=, contract:<pk>."},"contractId":{"$ref":"#/$defs/maybeId","$comment":"The item's label: the contract id."},"role":{"$ref":"#/$defs/maybeVocab","$comment":"The contract's role in the capability's details, when it is listed there."},"why":{"enum":["ov3-input","other"]},"disposition":{"$ref":"#/$defs/read"},"status":{"$ref":"#/$defs/status"},"members":{"$ref":"#/$defs/names","$comment":"The answer's top-level member names."},"detail":{"anyOf":[{"type":"object","additionalProperties":false,"required":["members","kind","idEchoed","body"],"properties":{"members":{"$ref":"#/$defs/names"},"kind":{"$ref":"#/$defs/maybeId"},"idEchoed":{"type":"boolean","$comment":"Whether detail.id is the item id asked for."},"body":{"type":"object","additionalProperties":false,"required":["type","inString","jsonSchema","dialect","members"],"properties":{"type":{"enum":["string","integer","number","boolean","null","object","array","absent"]},"inString":{"type":"boolean","$comment":"Whether the body is a string holding JSON."},"jsonSchema":{"type":"boolean","$comment":"Whether the body is a JSON Schema ($schema, type, properties, $defs, anyOf or oneOf at its top)."},"dialect":{"anyOf":[{"type":"string","maxLength":300,"pattern":"^https?://[^\\s]+$"},{"type":"null"}],"$comment":"Its $schema URI."},"members":{"$ref":"#/$defs/names"}}}}},{"type":"null"}],"$comment":"What the answer's detail holds; null when it has none."},"schema":{"anyOf":[{"$ref":"#/$defs/schemaSummary"},{"type":"null"}]}}},"answer":{"type":"object","additionalProperties":false,"required":["operation","status","ms","bytes","contract"],"properties":{"operation":{"type":"string","maxLength":400,"pattern":"^GET /[^\\s?]*(?: \\?[^\\s]*)?$","$comment":"GET and the path, query keys only: only reads are ever sent."},"status":{"type":"integer","minimum":100,"maximum":599},"ms":{"$ref":"#/$defs/count"},"bytes":{"$ref":"#/$defs/count"},"contract":{"anyOf":[{"type":"string","pattern":"^[a-z]+$"},{"type":"null"}],"$comment":"The website contract it was read with (external/sfx-api/<contract>), refusal for a 4xx or 5xx."},"passed":{"type":"boolean"},"problems":{"type":"array","maxItems":10,"items":{"$ref":"#/$defs/problem"}}}},"ev1":{"type":"object","additionalProperties":false,"required":["terms","fields","rows","perTerm","matched","truncated","matches","vocabulary"],"properties":{"terms":{"type":"array","maxItems":20,"items":{"$ref":"#/$defs/term"}},"fields":{"type":"array","maxItems":4,"items":{"$ref":"#/$defs/field"}},"rows":{"$ref":"#/$defs/count","$comment":"How many catalog rows were searched."},"perTerm":{"$ref":"#/$defs/termCounts","$comment":"Per term, how many rows matched it."},"matched":{"$ref":"#/$defs/count","$comment":"How many rows matched any term."},"truncated":{"type":"boolean","$comment":"Whether more rows matched than matches keeps."},"matches":{"type":"array","maxItems":400,"items":{"type":"object","additionalProperties":false,"required":["capabilityId","namespaceId","definitionDigest","terms","fields"],"properties":{"capabilityId":{"$ref":"#/$defs/id"},"namespaceId":{"$ref":"#/$defs/maybeId"},"definitionDigest":{"anyOf":[{"$ref":"#/$defs/digest"},{"type":"null"}]},"terms":{"type":"array","maxItems":20,"items":{"$ref":"#/$defs/termKey"}},"fields":{"type":"array","maxItems":4,"items":{"$ref":"#/$defs/field"}}}},"$comment":"Each matching row's published id, namespace and digest, with the terms and the members that matched: never the words."},"vocabulary":{"$ref":"#/$defs/vocabularyMatches"}},"$comment":"EV1, its cheap part: the whole catalog searched for assemblies, bindings, composition, validation of a candidate, projection or simulation, fixtures and change proposals."},"ev2":{"type":"object","additionalProperties":false,"required":["reads","dispositions","statuses","members","setsPerAnswer","sets","roles","sameContractSeveralRoles","chains","perCapability"],"properties":{"reads":{"$ref":"#/$defs/count"},"dispositions":{"$ref":"#/$defs/readCounts"},"statuses":{"$ref":"#/$defs/codeCounts","$comment":"The documents' status codes."},"members":{"$ref":"#/$defs/counts","$comment":"The documents' top-level member names."},"setsPerAnswer":{"$ref":"#/$defs/maybeRange","$comment":"How many named sets a document with sets carries."},"sets":{"type":"array","maxItems":100,"items":{"type":"object","additionalProperties":false,"required":["name","capabilities","rows","columns","contractColumns","portColumns","contractValued","codes"],"properties":{"name":{"$ref":"#/$defs/name"},"capabilities":{"$ref":"#/$defs/count","$comment":"How many documents carry a row in it (an EMPTY row is no row)."},"rows":{"$ref":"#/$defs/count"},"columns":{"$ref":"#/$defs/names"},"contractColumns":{"$ref":"#/$defs/names","$comment":"Columns whose name names a contract (contract or contracts as a word)."},"portColumns":{"$ref":"#/$defs/names","$comment":"Columns whose name names a port (port or ports as a word)."},"contractValued":{"$ref":"#/$defs/names","$comment":"Columns with a value that is one of the document's contract ids or a versioned id (<id>.v<n>)."},"codes":{"$ref":"#/$defs/codesByName"}}},"$comment":"Every set the documents carry: its column names and counts, never a value but a code."},"roles":{"type":"array","maxItems":30,"items":{"type":"object","additionalProperties":false,"required":["role","rows","capabilities","maxPerCapability","rootScenario","otherScenario","noScenario"],"properties":{"role":{"$ref":"#/$defs/maybeVocab"},"rows":{"$ref":"#/$defs/count"},"capabilities":{"$ref":"#/$defs/count"},"maxPerCapability":{"$ref":"#/$defs/count"},"rootScenario":{"$ref":"#/$defs/count","$comment":"Rows whose scenario_id is the catalog's declaredRootScenarioId."},"otherScenario":{"$ref":"#/$defs/count"},"noScenario":{"$ref":"#/$defs/count"}}},"$comment":"sets.contracts[].contract_role as answered: each role with its rows and capabilities."},"sameContractSeveralRoles":{"type":"object","additionalProperties":false,"required":["capabilities","pairs","examples"],"properties":{"capabilities":{"$ref":"#/$defs/count"},"pairs":{"type":"object","maxProperties":30,"propertyNames":{"type":"string","maxLength":200,"pattern":"^[A-Za-z0-9_-]+(?:\\+[A-Za-z0-9_-]+)+$"},"additionalProperties":{"$ref":"#/$defs/count"}},"examples":{"type":"array","maxItems":10,"items":{"$ref":"#/$defs/id"}}},"$comment":"Whether a capability lists one contract id under two roles or more: how many capabilities do, the role pairs, and up to 10 of them."},"chains":{"type":"array","maxItems":100,"items":{"type":"object","additionalProperties":false,"required":["from","to","contractId","fromRole"],"properties":{"from":{"$ref":"#/$defs/id"},"to":{"$ref":"#/$defs/id"},"contractId":{"$ref":"#/$defs/id"},"fromRole":{"$ref":"#/$defs/maybeVocab"}}},"$comment":"Among the capabilities read: a contract one lists under a role other than INPUT that another lists as INPUT (a binding the declarations would type)."},"perCapability":{"type":"array","maxItems":60,"items":{"type":"object","additionalProperties":false,"required":["capabilityId","disposition","status","contracts"],"properties":{"capabilityId":{"$ref":"#/$defs/id"},"disposition":{"$ref":"#/$defs/read"},"status":{"$ref":"#/$defs/maybeCode"},"contracts":{"type":"array","maxItems":60,"items":{"type":"object","additionalProperties":false,"required":["role","contractId","scenario"],"properties":{"role":{"$ref":"#/$defs/maybeVocab"},"contractId":{"$ref":"#/$defs/maybeId"},"scenario":{"enum":["root","other","none"]}}}}}},"$comment":"Each capability read: its document's status and its contracts rows (role, published contract id, and whether the row is the root scenario's)."}},"$comment":"EV2: what the details read says a capability takes and produces."},"ev3":{"type":"object","additionalProperties":false,"required":["reads","dispositions","statuses","members","navigation","nodes","edges","perCapability","contractDetails"],"properties":{"reads":{"$ref":"#/$defs/count"},"dispositions":{"$ref":"#/$defs/readCounts"},"statuses":{"$ref":"#/$defs/codeCounts"},"members":{"$ref":"#/$defs/counts","$comment":"The documents' top-level member names."},"navigation":{"type":"object","additionalProperties":false,"required":["members","items","kinds","links"],"properties":{"members":{"$ref":"#/$defs/counts"},"items":{"$ref":"#/$defs/count"},"kinds":{"$ref":"#/$defs/kinds"},"links":{"type":"object","additionalProperties":false,"required":["count","kinds"],"properties":{"count":{"$ref":"#/$defs/count"},"kinds":{"$ref":"#/$defs/kinds"}}}}},"nodes":{"type":"object","additionalProperties":false,"required":["count","kinds"],"properties":{"count":{"$ref":"#/$defs/count"},"kinds":{"$ref":"#/$defs/kinds"}}},"edges":{"type":"object","additionalProperties":false,"required":["count","kinds"],"properties":{"count":{"$ref":"#/$defs/count"},"kinds":{"$ref":"#/$defs/kinds"}}},"perCapability":{"type":"array","maxItems":60,"items":{"type":"object","additionalProperties":false,"required":["capabilityId","disposition","status","scenarioStatus","items","kinds"],"properties":{"capabilityId":{"$ref":"#/$defs/id"},"disposition":{"$ref":"#/$defs/read"},"status":{"$ref":"#/$defs/status"},"scenarioStatus":{"$ref":"#/$defs/maybeCode"},"items":{"$ref":"#/$defs/count"},"kinds":{"type":"object","maxProperties":100,"propertyNames":{"$ref":"#/$defs/id"},"additionalProperties":{"$ref":"#/$defs/count"}}}}},"contractDetails":{"type":"array","maxItems":10,"items":{"$ref":"#/$defs/contractDetail"}}},"$comment":"EV3: what the scenario read's navigation carries per kind (and its links, nodes and edges), and what a contract's ?detailId= answer holds."},"ev4":{"type":"object","additionalProperties":false,"required":["disposition","rows","sortedByCapabilityId","idsInSeveralNamespaces","idsOutsidePolicy","namespaces","members","documented","notCarried","undocumented"],"properties":{"disposition":{"$ref":"#/$defs/read"},"rows":{"$ref":"#/$defs/count"},"sortedByCapabilityId":{"type":"boolean"},"idsInSeveralNamespaces":{"$ref":"#/$defs/count","$comment":"How many capability ids more than one namespace lists."},"idsOutsidePolicy":{"$ref":"#/$defs/count","$comment":"How many capability ids the website's capabilityId path pattern (policy/sfx-api) refuses, so no details or scenario read can name them."},"namespaces":{"type":"array","maxItems":200,"items":{"type":"object","additionalProperties":false,"required":["namespaceId","rows"],"properties":{"namespaceId":{"$ref":"#/$defs/id"},"rows":{"$ref":"#/$defs/count"}}}},"members":{"type":"array","maxItems":200,"items":{"$ref":"#/$defs/memberSummary"}},"documented":{"$ref":"#/$defs/names","$comment":"The members circuits v1 documents (its example rows')."},"notCarried":{"$ref":"#/$defs/names","$comment":"Documented members no row carries."},"undocumented":{"$ref":"#/$defs/names","$comment":"Members rows carry that circuits v1 does not document."}},"$comment":"EV4: what a catalog row carries on the live API, over every row."},"ev5":{"type":"object","additionalProperties":false,"required":["terms","statedBy","cli"],"properties":{"terms":{"type":"array","maxItems":20,"items":{"$ref":"#/$defs/term"}},"statedBy":{"type":"array","maxItems":20,"items":{"type":"object","additionalProperties":false,"required":["term","catalog","vocabulary","cli"],"properties":{"term":{"$ref":"#/$defs/termKey"},"catalog":{"type":"object","additionalProperties":false,"required":["rows","fields","capabilities"],"properties":{"rows":{"$ref":"#/$defs/count"},"fields":{"$ref":"#/$defs/fieldCounts"},"capabilities":{"type":"array","maxItems":20,"items":{"$ref":"#/$defs/id"}}}},"vocabulary":{"type":"array","maxItems":50,"items":{"$ref":"#/$defs/place"}},"cli":{"$ref":"#/$defs/count","$comment":"How many times the CLI's help output states it."}}}},"cli":{"type":"object","additionalProperties":false,"required":["build","invocations"],"properties":{"build":{"anyOf":[{"type":"string","pattern":"^[0-9a-f]{16,64}$"},{"type":"null"}],"$comment":"The installed CLI's build directory (%LOCALAPPDATA%\\sfx\\api-client\\<hex>) its command launches."},"invocations":{"type":"array","maxItems":5,"items":{"type":"object","additionalProperties":false,"required":["args","exitCode","lines","usage","terms"],"properties":{"args":{"type":"array","maxItems":4,"items":{"type":"string","pattern":"^[a-z-]{1,40}$"}},"exitCode":{"anyOf":[{"type":"integer"},{"type":"null"}]},"lines":{"$ref":"#/$defs/count"},"usage":{"type":"array","maxItems":20,"items":{"type":"string","maxLength":100,"pattern":"^[a-z][a-z|-]*(?: [a-z][a-z|-]*)?$"},"$comment":"The commands its usage lines name."},"terms":{"$ref":"#/$defs/termCounts","$comment":"EV5's and EV1's terms, each with how many times the output states it."}}},"$comment":"Each help invocation of the installed sfx-api command: never its text."}}}},"$comment":"EV5: whether a published read or the installed CLI states the altitude names or assembly."},"ev6":{"type":"object","additionalProperties":false,"required":["capabilityId","listed","details","contracts","inputs"],"properties":{"capabilityId":{"$ref":"#/$defs/id"},"listed":{"anyOf":[{"type":"boolean"},{"type":"null"}]},"details":{"anyOf":[{"$ref":"#/$defs/read"},{"type":"null"}]},"contracts":{"type":"array","maxItems":60,"items":{"type":"object","additionalProperties":false,"required":["role","contractId"],"properties":{"role":{"$ref":"#/$defs/maybeVocab"},"contractId":{"$ref":"#/$defs/maybeId"}}}},"inputs":{"type":"array","maxItems":4,"items":{"type":"object","additionalProperties":false,"required":["contractId","itemId","disposition","schema"],"properties":{"contractId":{"$ref":"#/$defs/id"},"itemId":{"$ref":"#/$defs/maybeId"},"disposition":{"enum":["answer","not-found","ended","unavailable","no-item","not-read"]},"schema":{"anyOf":[{"$ref":"#/$defs/schemaSummary"},{"type":"null"}]}}},"$comment":"Each INPUT contract: its navigation item, and its JSON Schema's structure as the detail answered it (no-item when the scenario lists none for it)."}},"$comment":"EV6: what OV3's input accepts beyond an objective."}}};
-const schema1102 = {"type":"string","pattern":"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$","$comment":"An instant the tooling itself takes (Date.prototype.toISOString: UTC, milliseconds).","examples":["2026-11-12T14:28:08.982Z"]};
-const schema1893 = {"type":"integer","minimum":0};
-const schema1897 = {"type":"string","maxLength":200,"pattern":"^[A-Za-z0-9][A-Za-z0-9._:/-]*$","$comment":"A capability, contract, namespace, kind or navigation id: the API's vocabulary, never anyone's words."};
-const schema2037 = {"type":"string","maxLength":400,"pattern":"^(?:\\(root\\)|/[^\\s]*) .+$","$comment":"A rule an answer broke: its place and the rule, never the value."};
+export const validate_compose_evidence = validate1066;
+const schema1906 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/records/compose-evidence/v1.json","title":"Capability Composer first evidence record","description":"docs/records/compose-evidence-<date>[-n].json (format 1, docs/records/README.md): the Capability Composer's first evidence (docs/capability-composer-plan.md section 9.2, EV1 to EV6), written by scripts/records/compose-evidence.mjs from GET reads of the declared SideFX API (the catalog, a bounded sample of capabilities' details and scenario reads, and at most a few contract details) through the installed SideFX CLI's user session, and validated before it is written. It holds counts, member, set, column and kind names, codes, string kinds and length ranges, published capability and contract ids with their digests, declared contracts' structure and every answer's contract verdict.","$comment":"Every member is closed, and a declaration's words (a name, a promise, a user story, an intent, a label, a description) enter only as a presence count, a string kind or a length range, never as text; the only values kept are the API's vocabulary (UPPER_SNAKE codes, namespaces, a member's values when every one is a code or an identifier and there are at most 8), published capability and contract ids, navigation and pk ids, and definition digests. No member can hold a token, a session, an endpoint's credentials or an objective.","type":"object","additionalProperties":false,"required":["record","format","recordedAt","api","website","signIn","signOut","bounds","sample","items","answers","contracts","seconds"],"properties":{"record":{"const":"compose-evidence"},"format":{"const":1},"recordedAt":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/scriptInstant","$comment":"When the run started, UTC."},"api":{"type":"string","maxLength":253,"pattern":"^[a-z0-9.-]+(?::[0-9]{1,5})?$","$comment":"The API's host (the CLI session's endpoint)."},"website":{"anyOf":[{"type":"string","pattern":"^[0-9a-f]{4,40}$"},{"type":"null"}],"$comment":"The website's commit the script ran from."},"signIn":{"type":"object","additionalProperties":false,"required":["disposition","exercised"],"properties":{"disposition":{"const":"cli-session"},"exercised":{"const":false}},"$comment":"The installed CLI's user session, opened in the script's process: sign-in is never exercised."},"signOut":{"type":"object","additionalProperties":false,"required":["disposition","reason"],"properties":{"disposition":{"const":"not-exercised"},"reason":{"type":"string","maxLength":200}},"$comment":"Sign-out is never exercised: the CLI stays signed in."},"bounds":{"type":"object","additionalProperties":false,"required":["across","contractDetails","matchesKept","idsPerTerm"],"properties":{"across":{"$ref":"#/$defs/count","$comment":"How many capabilities the sample takes across the namespaces, beside the named ones."},"contractDetails":{"$ref":"#/$defs/count","$comment":"At most how many ?detailId=contract:<pk> reads."},"matchesKept":{"$ref":"#/$defs/count","$comment":"At most how many EV1 matches are kept (the count is always whole)."},"idsPerTerm":{"$ref":"#/$defs/count","$comment":"At most how many capability ids EV5 keeps per term."}},"$comment":"The script's constants: how much it reads and keeps."},"sample":{"type":"object","additionalProperties":false,"required":["named","read"],"properties":{"named":{"type":"array","maxItems":20,"items":{"type":"object","additionalProperties":false,"required":["capabilityId","listed"],"properties":{"capabilityId":{"$ref":"#/$defs/id"},"listed":{"anyOf":[{"type":"boolean"},{"type":"null"}],"$comment":"Whether the catalog lists it; null when the catalog could not be read."}}},"$comment":"The capabilities read by name when the catalog lists them."},"read":{"type":"array","maxItems":60,"items":{"type":"object","additionalProperties":false,"required":["capabilityId","namespaceId","chosen"],"properties":{"capabilityId":{"$ref":"#/$defs/id"},"namespaceId":{"$ref":"#/$defs/maybeId"},"chosen":{"enum":["named","across"]}}},"$comment":"Every capability whose details and scenario were read, in order: the named ones, then the sample across namespaces (at least one per namespace, the rest by size, evenly spaced by id)."}}},"items":{"type":"object","additionalProperties":false,"required":["ev1","ev2","ev3","ev4","ev5","ev6"],"properties":{"ev1":{"$ref":"#/$defs/ev1"},"ev2":{"$ref":"#/$defs/ev2"},"ev3":{"$ref":"#/$defs/ev3"},"ev4":{"$ref":"#/$defs/ev4"},"ev5":{"$ref":"#/$defs/ev5"},"ev6":{"$ref":"#/$defs/ev6"}}},"answers":{"type":"array","maxItems":500,"items":{"$ref":"#/$defs/answer"},"$comment":"Every answer the client read, in order: operation (capability ids in the path, query keys only), status, milliseconds, bytes, the contract it was read with, whether it passed and the rules it broke. No answer's shape or content."},"contracts":{"type":"array","maxItems":20,"items":{"type":"object","additionalProperties":false,"required":["contract","answers","passed","failed","problems"],"properties":{"contract":{"type":"string","pattern":"^external/sfx-api/[a-z]+$"},"answers":{"$ref":"#/$defs/count"},"passed":{"$ref":"#/$defs/count"},"failed":{"$ref":"#/$defs/count"},"problems":{"type":"array","maxItems":20,"items":{"$ref":"#/$defs/problem"}}}},"$comment":"Per contract: how many answers it read, how many passed and failed, and the distinct rules broken."},"seconds":{"type":"number","minimum":0}},"$defs":{"count":{"type":"integer","minimum":0},"id":{"type":"string","maxLength":200,"pattern":"^[A-Za-z0-9][A-Za-z0-9._:/-]*$","$comment":"A capability, contract, namespace, kind or navigation id: the API's vocabulary, never anyone's words."},"maybeId":{"anyOf":[{"$ref":"#/$defs/id"},{"type":"null"}]},"name":{"type":"string","maxLength":100,"pattern":"^[A-Za-z0-9_$@][A-Za-z0-9_$@.:/-]*$","$comment":"A member, set, column or property name as the API answered it: its vocabulary."},"names":{"type":"array","maxItems":300,"items":{"$ref":"#/$defs/name"}},"code":{"type":"string","pattern":"^[A-Z][A-Z0-9_]{0,79}$","$comment":"An UPPER_SNAKE code: the API's vocabulary."},"maybeCode":{"anyOf":[{"$ref":"#/$defs/code"},{"type":"null"}]},"vocab":{"type":"string","maxLength":120,"pattern":"^(?:[A-Z][A-Z0-9_]{0,79}|[a-z][a-z0-9]*(?:[.:/_-][a-z0-9]+)*)$","$comment":"A code or a lower-case identifier: a vocabulary value, never text."},"maybeVocab":{"anyOf":[{"$ref":"#/$defs/vocab"},{"type":"null"}]},"digest":{"type":"string","pattern":"^(?:sha256:)?[0-9a-f]{64}$"},"status":{"anyOf":[{"type":"integer","minimum":100,"maximum":599},{"type":"null"}],"$comment":"The HTTP status the read ended with; null when nothing was sent."},"read":{"enum":["answer","not-found","ended","unavailable"],"$comment":"The website client's disposition of a read."},"readCounts":{"type":"object","additionalProperties":false,"properties":{"answer":{"$ref":"#/$defs/count"},"not-found":{"$ref":"#/$defs/count"},"ended":{"$ref":"#/$defs/count"},"unavailable":{"$ref":"#/$defs/count"}}},"counts":{"type":"object","maxProperties":500,"propertyNames":{"$ref":"#/$defs/name"},"additionalProperties":{"$ref":"#/$defs/count"},"$comment":"Names with how many times each was seen."},"codeCounts":{"type":"object","maxProperties":60,"propertyNames":{"$ref":"#/$defs/code"},"additionalProperties":{"$ref":"#/$defs/count"}},"codesByName":{"type":"object","maxProperties":300,"propertyNames":{"$ref":"#/$defs/name"},"additionalProperties":{"$ref":"#/$defs/codeCounts"},"$comment":"Per member or column whose every value is a code (at most 30 distinct): each code with its count."},"range":{"type":"object","additionalProperties":false,"required":["min","max"],"properties":{"min":{"type":"number"},"max":{"type":"number"}}},"maybeRange":{"anyOf":[{"$ref":"#/$defs/range"},{"type":"null"}]},"typeName":{"enum":["string","integer","number","boolean","null","object","array"]},"stringKind":{"enum":["sha256-digest","hex64","uuid","instant","code","identifier","json-object","json-array","text"],"$comment":"A string's kind: never its words. json-object and json-array are strings holding JSON."},"problem":{"type":"string","maxLength":400,"pattern":"^(?:\\(root\\)|/[^\\s]*) .+$","$comment":"A rule an answer broke: its place and the rule, never the value."},"termKey":{"type":"string","pattern":"^[a-z][a-z-]{0,39}$"},"term":{"type":"object","additionalProperties":false,"required":["term","pattern"],"properties":{"term":{"$ref":"#/$defs/termKey"},"pattern":{"type":"string","maxLength":200,"pattern":"^[^\\u0000-\\u001f\\u007f]+$","$comment":"The case-insensitive regular expression searched with."}}},"termCounts":{"type":"object","maxProperties":40,"propertyNames":{"$ref":"#/$defs/termKey"},"additionalProperties":{"$ref":"#/$defs/count"}},"field":{"enum":["capabilityId","name","promise","userStory"],"$comment":"A catalog row's member searched: its words are matched in the script, never kept."},"fieldCounts":{"type":"object","additionalProperties":false,"properties":{"capabilityId":{"$ref":"#/$defs/count"},"name":{"$ref":"#/$defs/count"},"promise":{"$ref":"#/$defs/count"},"userStory":{"$ref":"#/$defs/count"}}},"place":{"type":"string","maxLength":300,"pattern":"^(?:catalog\\.member|details\\.member|details\\.set|details\\.column|scenario\\.member|navigation\\.kind|navigation\\.member|link\\.kind|node\\.kind|node\\.member|edge\\.kind|edge\\.member):[A-Za-z0-9_$@.:/-]+$","$comment":"Where in the API's vocabulary (member, set, column or kind names) a term matched."},"vocabularyMatches":{"type":"array","maxItems":40,"items":{"type":"object","additionalProperties":false,"required":["term","places"],"properties":{"term":{"$ref":"#/$defs/termKey"},"places":{"type":"array","maxItems":50,"items":{"$ref":"#/$defs/place"}}}},"$comment":"Per term, the vocabulary names it matched among the catalog's members, the details' members, sets and columns, the scenario's members, and the navigation, link, node and edge kinds and members of the answers read."},"memberSummary":{"type":"object","additionalProperties":false,"required":["member","rows","types"],"properties":{"member":{"$ref":"#/$defs/name"},"rows":{"$ref":"#/$defs/count","$comment":"How many rows carry it."},"types":{"type":"object","maxProperties":7,"propertyNames":{"$ref":"#/$defs/typeName"},"additionalProperties":{"$ref":"#/$defs/count"},"$comment":"Its JSON types, each with how many rows."},"kinds":{"type":"object","maxProperties":9,"propertyNames":{"$ref":"#/$defs/stringKind"},"additionalProperties":{"$ref":"#/$defs/count"},"$comment":"For strings: their kinds, each with how many rows."},"length":{"$ref":"#/$defs/range","$comment":"For strings: the shortest and longest, in characters."},"range":{"$ref":"#/$defs/range","$comment":"For numbers: the smallest and largest."},"booleans":{"type":"object","additionalProperties":false,"required":["true","false"],"properties":{"true":{"$ref":"#/$defs/count"},"false":{"$ref":"#/$defs/count"}}},"distinct":{"$ref":"#/$defs/count","$comment":"How many distinct string or number values."},"equalsCapabilityId":{"$ref":"#/$defs/count","$comment":"For strings: how many equal the row's capabilityId."},"values":{"type":"object","maxProperties":8,"propertyNames":{"$ref":"#/$defs/vocab"},"additionalProperties":{"$ref":"#/$defs/count"},"$comment":"Only when every value is a code or an identifier and there are at most 8: the vocabulary, each value with its count."},"jsonMembers":{"$ref":"#/$defs/counts","$comment":"For strings holding a JSON object: its member names, never their values."},"objectMembers":{"$ref":"#/$defs/counts","$comment":"For object values: their member names."}}},"kindSummary":{"type":"object","additionalProperties":false,"required":["kind","items","capabilities","members","idForms","detailIdShaped","codes","labelLength","digestKinds"],"properties":{"kind":{"$ref":"#/$defs/maybeId","$comment":"The kind; null for elements that carry none."},"items":{"$ref":"#/$defs/count"},"capabilities":{"$ref":"#/$defs/count","$comment":"How many of the answers read carry this kind."},"members":{"$ref":"#/$defs/counts","$comment":"The member names elements of this kind carry, each with how many."},"idForms":{"type":"object","maxProperties":10,"propertyNames":{"type":"string","maxLength":200,"pattern":"^[A-Za-z0-9<>:._/-]+$"},"additionalProperties":{"$ref":"#/$defs/count"},"$comment":"The ids' forms (<n> a number, <capability> the capability read, <CODE> a code, <hex> a digest, <id> another identifier, <text> anything else; a leading lower-case word kept), at most 10."},"detailIdShaped":{"$ref":"#/$defs/count","$comment":"How many ids the website's detailId query pattern accepts (policy/sfx-api), so a ?detailId= read could open them."},"codes":{"$ref":"#/$defs/codesByName"},"labelLength":{"$ref":"#/$defs/maybeRange","$comment":"The labels' lengths: never their words."},"digestKinds":{"type":"object","maxProperties":9,"propertyNames":{"$ref":"#/$defs/stringKind"},"additionalProperties":{"$ref":"#/$defs/count"},"$comment":"The kinds of the definitionDigest members."}}},"kinds":{"type":"array","maxItems":100,"items":{"$ref":"#/$defs/kindSummary"}},"propertySummary":{"type":"object","additionalProperties":false,"required":["name","type","maxLength","minLength","format","enum","ref","variants","maxItems","items","members"],"properties":{"name":{"$ref":"#/$defs/name"},"type":{"anyOf":[{"$ref":"#/$defs/typeName"},{"type":"array","maxItems":7,"items":{"$ref":"#/$defs/typeName"}},{"type":"null"}]},"maxLength":{"anyOf":[{"$ref":"#/$defs/count"},{"type":"null"}]},"minLength":{"anyOf":[{"$ref":"#/$defs/count"},{"type":"null"}]},"format":{"anyOf":[{"type":"string","pattern":"^[a-z][a-z0-9-]{0,40}$"},{"type":"null"}]},"enum":{"anyOf":[{"$ref":"#/$defs/count"},{"type":"null"}],"$comment":"How many values an enum allows: never the values."},"ref":{"type":"boolean","$comment":"Whether it is (or a branch is) a $ref."},"variants":{"$ref":"#/$defs/count","$comment":"How many anyOf or oneOf branches."},"maxItems":{"anyOf":[{"$ref":"#/$defs/count"},{"type":"null"}]},"items":{"anyOf":[{"type":"object","additionalProperties":false,"required":["type","members","required"],"properties":{"type":{"anyOf":[{"$ref":"#/$defs/typeName"},{"type":"array","maxItems":7,"items":{"$ref":"#/$defs/typeName"}},{"type":"null"}]},"members":{"anyOf":[{"$ref":"#/$defs/names"},{"type":"null"}]},"required":{"$ref":"#/$defs/names"}}},{"type":"null"}],"$comment":"For an array: its items' type, property names and required names (a local $ref resolved once)."},"members":{"anyOf":[{"$ref":"#/$defs/names"},{"type":"null"}],"$comment":"For an object: its property names (a local $ref resolved once)."}}},"schemaSummary":{"type":"object","additionalProperties":false,"required":["id","type","properties","required","additionalProperties"],"properties":{"id":{"anyOf":[{"type":"string","maxLength":400,"pattern":"^[^\\s\\u0000-\\u001f]+$"},{"type":"null"}],"$comment":"The schema's $id, when it has one: a published name."},"type":{"anyOf":[{"$ref":"#/$defs/typeName"},{"type":"array","maxItems":7,"items":{"$ref":"#/$defs/typeName"}},{"type":"null"}]},"properties":{"type":"array","maxItems":200,"items":{"$ref":"#/$defs/propertySummary"}},"required":{"$ref":"#/$defs/names"},"additionalProperties":{"enum":[true,false,"schema",null],"$comment":"false when closed, true or null (absent) when open, schema when constrained by one."}},"$comment":"A declared contract's JSON Schema, as structure: its top-level properties with their types and bounds, its required names and whether it is closed. Never a description, a title or an example."},"contractDetail":{"type":"object","additionalProperties":false,"required":["capabilityId","itemId","contractId","role","why","disposition","status","members","detail","schema"],"properties":{"capabilityId":{"$ref":"#/$defs/id"},"itemId":{"$ref":"#/$defs/id","$comment":"The navigation item read with ?detailId=, contract:<pk>."},"contractId":{"$ref":"#/$defs/maybeId","$comment":"The item's label: the contract id."},"role":{"$ref":"#/$defs/maybeVocab","$comment":"The contract's role in the capability's details, when it is listed there."},"why":{"enum":["ov3-input","other"]},"disposition":{"$ref":"#/$defs/read"},"status":{"$ref":"#/$defs/status"},"members":{"$ref":"#/$defs/names","$comment":"The answer's top-level member names."},"detail":{"anyOf":[{"type":"object","additionalProperties":false,"required":["members","kind","idEchoed","body"],"properties":{"members":{"$ref":"#/$defs/names"},"kind":{"$ref":"#/$defs/maybeId"},"idEchoed":{"type":"boolean","$comment":"Whether detail.id is the item id asked for."},"body":{"type":"object","additionalProperties":false,"required":["type","inString","jsonSchema","dialect","members"],"properties":{"type":{"enum":["string","integer","number","boolean","null","object","array","absent"]},"inString":{"type":"boolean","$comment":"Whether the body is a string holding JSON."},"jsonSchema":{"type":"boolean","$comment":"Whether the body is a JSON Schema ($schema, type, properties, $defs, anyOf or oneOf at its top)."},"dialect":{"anyOf":[{"type":"string","maxLength":300,"pattern":"^https?://[^\\s]+$"},{"type":"null"}],"$comment":"Its $schema URI."},"members":{"$ref":"#/$defs/names"}}}}},{"type":"null"}],"$comment":"What the answer's detail holds; null when it has none."},"schema":{"anyOf":[{"$ref":"#/$defs/schemaSummary"},{"type":"null"}]}}},"answer":{"type":"object","additionalProperties":false,"required":["operation","status","ms","bytes","contract"],"properties":{"operation":{"type":"string","maxLength":400,"pattern":"^GET /[^\\s?]*(?: \\?[^\\s]*)?$","$comment":"GET and the path, query keys only: only reads are ever sent."},"status":{"type":"integer","minimum":100,"maximum":599},"ms":{"$ref":"#/$defs/count"},"bytes":{"$ref":"#/$defs/count"},"contract":{"anyOf":[{"type":"string","pattern":"^[a-z]+$"},{"type":"null"}],"$comment":"The website contract it was read with (external/sfx-api/<contract>), refusal for a 4xx or 5xx."},"passed":{"type":"boolean"},"problems":{"type":"array","maxItems":10,"items":{"$ref":"#/$defs/problem"}}}},"ev1":{"type":"object","additionalProperties":false,"required":["terms","fields","rows","perTerm","matched","truncated","matches","vocabulary"],"properties":{"terms":{"type":"array","maxItems":20,"items":{"$ref":"#/$defs/term"}},"fields":{"type":"array","maxItems":4,"items":{"$ref":"#/$defs/field"}},"rows":{"$ref":"#/$defs/count","$comment":"How many catalog rows were searched."},"perTerm":{"$ref":"#/$defs/termCounts","$comment":"Per term, how many rows matched it."},"matched":{"$ref":"#/$defs/count","$comment":"How many rows matched any term."},"truncated":{"type":"boolean","$comment":"Whether more rows matched than matches keeps."},"matches":{"type":"array","maxItems":400,"items":{"type":"object","additionalProperties":false,"required":["capabilityId","namespaceId","definitionDigest","terms","fields"],"properties":{"capabilityId":{"$ref":"#/$defs/id"},"namespaceId":{"$ref":"#/$defs/maybeId"},"definitionDigest":{"anyOf":[{"$ref":"#/$defs/digest"},{"type":"null"}]},"terms":{"type":"array","maxItems":20,"items":{"$ref":"#/$defs/termKey"}},"fields":{"type":"array","maxItems":4,"items":{"$ref":"#/$defs/field"}}}},"$comment":"Each matching row's published id, namespace and digest, with the terms and the members that matched: never the words."},"vocabulary":{"$ref":"#/$defs/vocabularyMatches"}},"$comment":"EV1, its cheap part: the whole catalog searched for assemblies, bindings, composition, validation of a candidate, projection or simulation, fixtures and change proposals."},"ev2":{"type":"object","additionalProperties":false,"required":["reads","dispositions","statuses","members","setsPerAnswer","sets","roles","sameContractSeveralRoles","chains","perCapability"],"properties":{"reads":{"$ref":"#/$defs/count"},"dispositions":{"$ref":"#/$defs/readCounts"},"statuses":{"$ref":"#/$defs/codeCounts","$comment":"The documents' status codes."},"members":{"$ref":"#/$defs/counts","$comment":"The documents' top-level member names."},"setsPerAnswer":{"$ref":"#/$defs/maybeRange","$comment":"How many named sets a document with sets carries."},"sets":{"type":"array","maxItems":100,"items":{"type":"object","additionalProperties":false,"required":["name","capabilities","rows","columns","contractColumns","portColumns","contractValued","codes"],"properties":{"name":{"$ref":"#/$defs/name"},"capabilities":{"$ref":"#/$defs/count","$comment":"How many documents carry a row in it (an EMPTY row is no row)."},"rows":{"$ref":"#/$defs/count"},"columns":{"$ref":"#/$defs/names"},"contractColumns":{"$ref":"#/$defs/names","$comment":"Columns whose name names a contract (contract or contracts as a word)."},"portColumns":{"$ref":"#/$defs/names","$comment":"Columns whose name names a port (port or ports as a word)."},"contractValued":{"$ref":"#/$defs/names","$comment":"Columns with a value that is one of the document's contract ids or a versioned id (<id>.v<n>)."},"codes":{"$ref":"#/$defs/codesByName"}}},"$comment":"Every set the documents carry: its column names and counts, never a value but a code."},"roles":{"type":"array","maxItems":30,"items":{"type":"object","additionalProperties":false,"required":["role","rows","capabilities","maxPerCapability","rootScenario","otherScenario","noScenario"],"properties":{"role":{"$ref":"#/$defs/maybeVocab"},"rows":{"$ref":"#/$defs/count"},"capabilities":{"$ref":"#/$defs/count"},"maxPerCapability":{"$ref":"#/$defs/count"},"rootScenario":{"$ref":"#/$defs/count","$comment":"Rows whose scenario_id is the catalog's declaredRootScenarioId."},"otherScenario":{"$ref":"#/$defs/count"},"noScenario":{"$ref":"#/$defs/count"}}},"$comment":"sets.contracts[].contract_role as answered: each role with its rows and capabilities."},"sameContractSeveralRoles":{"type":"object","additionalProperties":false,"required":["capabilities","pairs","examples"],"properties":{"capabilities":{"$ref":"#/$defs/count"},"pairs":{"type":"object","maxProperties":30,"propertyNames":{"type":"string","maxLength":200,"pattern":"^[A-Za-z0-9_-]+(?:\\+[A-Za-z0-9_-]+)+$"},"additionalProperties":{"$ref":"#/$defs/count"}},"examples":{"type":"array","maxItems":10,"items":{"$ref":"#/$defs/id"}}},"$comment":"Whether a capability lists one contract id under two roles or more: how many capabilities do, the role pairs, and up to 10 of them."},"chains":{"type":"array","maxItems":100,"items":{"type":"object","additionalProperties":false,"required":["from","to","contractId","fromRole"],"properties":{"from":{"$ref":"#/$defs/id"},"to":{"$ref":"#/$defs/id"},"contractId":{"$ref":"#/$defs/id"},"fromRole":{"$ref":"#/$defs/maybeVocab"}}},"$comment":"Among the capabilities read: a contract one lists under a role other than INPUT that another lists as INPUT (a binding the declarations would type)."},"perCapability":{"type":"array","maxItems":60,"items":{"type":"object","additionalProperties":false,"required":["capabilityId","disposition","status","contracts"],"properties":{"capabilityId":{"$ref":"#/$defs/id"},"disposition":{"$ref":"#/$defs/read"},"status":{"$ref":"#/$defs/maybeCode"},"contracts":{"type":"array","maxItems":60,"items":{"type":"object","additionalProperties":false,"required":["role","contractId","scenario"],"properties":{"role":{"$ref":"#/$defs/maybeVocab"},"contractId":{"$ref":"#/$defs/maybeId"},"scenario":{"enum":["root","other","none"]}}}}}},"$comment":"Each capability read: its document's status and its contracts rows (role, published contract id, and whether the row is the root scenario's)."}},"$comment":"EV2: what the details read says a capability takes and produces."},"ev3":{"type":"object","additionalProperties":false,"required":["reads","dispositions","statuses","members","navigation","nodes","edges","perCapability","contractDetails"],"properties":{"reads":{"$ref":"#/$defs/count"},"dispositions":{"$ref":"#/$defs/readCounts"},"statuses":{"$ref":"#/$defs/codeCounts"},"members":{"$ref":"#/$defs/counts","$comment":"The documents' top-level member names."},"navigation":{"type":"object","additionalProperties":false,"required":["members","items","kinds","links"],"properties":{"members":{"$ref":"#/$defs/counts"},"items":{"$ref":"#/$defs/count"},"kinds":{"$ref":"#/$defs/kinds"},"links":{"type":"object","additionalProperties":false,"required":["count","kinds"],"properties":{"count":{"$ref":"#/$defs/count"},"kinds":{"$ref":"#/$defs/kinds"}}}}},"nodes":{"type":"object","additionalProperties":false,"required":["count","kinds"],"properties":{"count":{"$ref":"#/$defs/count"},"kinds":{"$ref":"#/$defs/kinds"}}},"edges":{"type":"object","additionalProperties":false,"required":["count","kinds"],"properties":{"count":{"$ref":"#/$defs/count"},"kinds":{"$ref":"#/$defs/kinds"}}},"perCapability":{"type":"array","maxItems":60,"items":{"type":"object","additionalProperties":false,"required":["capabilityId","disposition","status","scenarioStatus","items","kinds"],"properties":{"capabilityId":{"$ref":"#/$defs/id"},"disposition":{"$ref":"#/$defs/read"},"status":{"$ref":"#/$defs/status"},"scenarioStatus":{"$ref":"#/$defs/maybeCode"},"items":{"$ref":"#/$defs/count"},"kinds":{"type":"object","maxProperties":100,"propertyNames":{"$ref":"#/$defs/id"},"additionalProperties":{"$ref":"#/$defs/count"}}}}},"contractDetails":{"type":"array","maxItems":10,"items":{"$ref":"#/$defs/contractDetail"}}},"$comment":"EV3: what the scenario read's navigation carries per kind (and its links, nodes and edges), and what a contract's ?detailId= answer holds."},"ev4":{"type":"object","additionalProperties":false,"required":["disposition","rows","sortedByCapabilityId","idsInSeveralNamespaces","idsOutsidePolicy","namespaces","members","documented","notCarried","undocumented"],"properties":{"disposition":{"$ref":"#/$defs/read"},"rows":{"$ref":"#/$defs/count"},"sortedByCapabilityId":{"type":"boolean"},"idsInSeveralNamespaces":{"$ref":"#/$defs/count","$comment":"How many capability ids more than one namespace lists."},"idsOutsidePolicy":{"$ref":"#/$defs/count","$comment":"How many capability ids the website's capabilityId path pattern (policy/sfx-api) refuses, so no details or scenario read can name them."},"namespaces":{"type":"array","maxItems":200,"items":{"type":"object","additionalProperties":false,"required":["namespaceId","rows"],"properties":{"namespaceId":{"$ref":"#/$defs/id"},"rows":{"$ref":"#/$defs/count"}}}},"members":{"type":"array","maxItems":200,"items":{"$ref":"#/$defs/memberSummary"}},"documented":{"$ref":"#/$defs/names","$comment":"The members circuits v1 documents (its example rows')."},"notCarried":{"$ref":"#/$defs/names","$comment":"Documented members no row carries."},"undocumented":{"$ref":"#/$defs/names","$comment":"Members rows carry that circuits v1 does not document."}},"$comment":"EV4: what a catalog row carries on the live API, over every row."},"ev5":{"type":"object","additionalProperties":false,"required":["terms","statedBy","cli"],"properties":{"terms":{"type":"array","maxItems":20,"items":{"$ref":"#/$defs/term"}},"statedBy":{"type":"array","maxItems":20,"items":{"type":"object","additionalProperties":false,"required":["term","catalog","vocabulary","cli"],"properties":{"term":{"$ref":"#/$defs/termKey"},"catalog":{"type":"object","additionalProperties":false,"required":["rows","fields","capabilities"],"properties":{"rows":{"$ref":"#/$defs/count"},"fields":{"$ref":"#/$defs/fieldCounts"},"capabilities":{"type":"array","maxItems":20,"items":{"$ref":"#/$defs/id"}}}},"vocabulary":{"type":"array","maxItems":50,"items":{"$ref":"#/$defs/place"}},"cli":{"$ref":"#/$defs/count","$comment":"How many times the CLI's help output states it."}}}},"cli":{"type":"object","additionalProperties":false,"required":["build","invocations"],"properties":{"build":{"anyOf":[{"type":"string","pattern":"^[0-9a-f]{16,64}$"},{"type":"null"}],"$comment":"The installed CLI's build directory (%LOCALAPPDATA%\\sfx\\api-client\\<hex>) its command launches."},"invocations":{"type":"array","maxItems":5,"items":{"type":"object","additionalProperties":false,"required":["args","exitCode","lines","usage","terms"],"properties":{"args":{"type":"array","maxItems":4,"items":{"type":"string","pattern":"^[a-z-]{1,40}$"}},"exitCode":{"anyOf":[{"type":"integer"},{"type":"null"}]},"lines":{"$ref":"#/$defs/count"},"usage":{"type":"array","maxItems":20,"items":{"type":"string","maxLength":100,"pattern":"^[a-z][a-z|-]*(?: [a-z][a-z|-]*)?$"},"$comment":"The commands its usage lines name."},"terms":{"$ref":"#/$defs/termCounts","$comment":"EV5's and EV1's terms, each with how many times the output states it."}}},"$comment":"Each help invocation of the installed sfx-api command: never its text."}}}},"$comment":"EV5: whether a published read or the installed CLI states the altitude names or assembly."},"ev6":{"type":"object","additionalProperties":false,"required":["capabilityId","listed","details","contracts","inputs"],"properties":{"capabilityId":{"$ref":"#/$defs/id"},"listed":{"anyOf":[{"type":"boolean"},{"type":"null"}]},"details":{"anyOf":[{"$ref":"#/$defs/read"},{"type":"null"}]},"contracts":{"type":"array","maxItems":60,"items":{"type":"object","additionalProperties":false,"required":["role","contractId"],"properties":{"role":{"$ref":"#/$defs/maybeVocab"},"contractId":{"$ref":"#/$defs/maybeId"}}}},"inputs":{"type":"array","maxItems":4,"items":{"type":"object","additionalProperties":false,"required":["contractId","itemId","disposition","schema"],"properties":{"contractId":{"$ref":"#/$defs/id"},"itemId":{"$ref":"#/$defs/maybeId"},"disposition":{"enum":["answer","not-found","ended","unavailable","no-item","not-read"]},"schema":{"anyOf":[{"$ref":"#/$defs/schemaSummary"},{"type":"null"}]}}},"$comment":"Each INPUT contract: its navigation item, and its JSON Schema's structure as the detail answered it (no-item when the scenario lists none for it)."}},"$comment":"EV6: what OV3's input accepts beyond an objective."}}};
+const schema1117 = {"type":"string","pattern":"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$","$comment":"An instant the tooling itself takes (Date.prototype.toISOString: UTC, milliseconds).","examples":["2026-11-12T14:28:08.982Z"]};
+const schema1908 = {"type":"integer","minimum":0};
+const schema1912 = {"type":"string","maxLength":200,"pattern":"^[A-Za-z0-9][A-Za-z0-9._:/-]*$","$comment":"A capability, contract, namespace, kind or navigation id: the API's vocabulary, never anyone's words."};
+const schema2052 = {"type":"string","maxLength":400,"pattern":"^(?:\\(root\\)|/[^\\s]*) .+$","$comment":"A rule an answer broke: its place and the rule, never the value."};
 const func52 = Object.prototype.hasOwnProperty;
 const func1 = (function(str){let length=0;let pos=0;const len=str.length;let value;while(pos<len){length++;value=str.charCodeAt(pos++);if(value>=0xd800&&value<=0xdbff&&pos<len){value=str.charCodeAt(pos);if((value&0xfc00)===0xdc00)pos++;}}return length;});
 const pattern99 = new RegExp("^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$", "u");
@@ -196,12 +196,12 @@ const pattern1291 = new RegExp("^[0-9a-f]{4,40}$", "u");
 const pattern333 = new RegExp("^[A-Za-z0-9][A-Za-z0-9._:/-]*$", "u");
 const pattern1339 = new RegExp("^external/sfx-api/[a-z]+$", "u");
 const pattern1338 = new RegExp("^(?:\\(root\\)|/[^\\s]*) .+$", "u");
-const schema1899 = {"anyOf":[{"$ref":"#/$defs/id"},{"type":"null"}]};
+const schema1914 = {"anyOf":[{"$ref":"#/$defs/id"},{"type":"null"}]};
 
-function validate1052(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1067(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1052.evaluated;
+const evaluated0 = validate1067.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -279,23 +279,23 @@ vErrors = null;
 }
 }
 }
-validate1052.errors = vErrors;
+validate1067.errors = vErrors;
 return errors === 0;
 }
-validate1052.evaluated = {"dynamicProps":false,"dynamicItems":false};
+validate1067.evaluated = {"dynamicProps":false,"dynamicItems":false};
 
-const schema1901 = {"type":"object","additionalProperties":false,"required":["terms","fields","rows","perTerm","matched","truncated","matches","vocabulary"],"properties":{"terms":{"type":"array","maxItems":20,"items":{"$ref":"#/$defs/term"}},"fields":{"type":"array","maxItems":4,"items":{"$ref":"#/$defs/field"}},"rows":{"$ref":"#/$defs/count","$comment":"How many catalog rows were searched."},"perTerm":{"$ref":"#/$defs/termCounts","$comment":"Per term, how many rows matched it."},"matched":{"$ref":"#/$defs/count","$comment":"How many rows matched any term."},"truncated":{"type":"boolean","$comment":"Whether more rows matched than matches keeps."},"matches":{"type":"array","maxItems":400,"items":{"type":"object","additionalProperties":false,"required":["capabilityId","namespaceId","definitionDigest","terms","fields"],"properties":{"capabilityId":{"$ref":"#/$defs/id"},"namespaceId":{"$ref":"#/$defs/maybeId"},"definitionDigest":{"anyOf":[{"$ref":"#/$defs/digest"},{"type":"null"}]},"terms":{"type":"array","maxItems":20,"items":{"$ref":"#/$defs/termKey"}},"fields":{"type":"array","maxItems":4,"items":{"$ref":"#/$defs/field"}}}},"$comment":"Each matching row's published id, namespace and digest, with the terms and the members that matched: never the words."},"vocabulary":{"$ref":"#/$defs/vocabularyMatches"}},"$comment":"EV1, its cheap part: the whole catalog searched for assemblies, bindings, composition, validation of a candidate, projection or simulation, fixtures and change proposals."};
-const schema1904 = {"enum":["capabilityId","name","promise","userStory"],"$comment":"A catalog row's member searched: its words are matched in the script, never kept."};
-const schema1911 = {"type":"string","pattern":"^(?:sha256:)?[0-9a-f]{64}$"};
-const schema1903 = {"type":"string","pattern":"^[a-z][a-z-]{0,39}$"};
-const schema1902 = {"type":"object","additionalProperties":false,"required":["term","pattern"],"properties":{"term":{"$ref":"#/$defs/termKey"},"pattern":{"type":"string","maxLength":200,"pattern":"^[^\\u0000-\\u001f\\u007f]+$","$comment":"The case-insensitive regular expression searched with."}}};
+const schema1916 = {"type":"object","additionalProperties":false,"required":["terms","fields","rows","perTerm","matched","truncated","matches","vocabulary"],"properties":{"terms":{"type":"array","maxItems":20,"items":{"$ref":"#/$defs/term"}},"fields":{"type":"array","maxItems":4,"items":{"$ref":"#/$defs/field"}},"rows":{"$ref":"#/$defs/count","$comment":"How many catalog rows were searched."},"perTerm":{"$ref":"#/$defs/termCounts","$comment":"Per term, how many rows matched it."},"matched":{"$ref":"#/$defs/count","$comment":"How many rows matched any term."},"truncated":{"type":"boolean","$comment":"Whether more rows matched than matches keeps."},"matches":{"type":"array","maxItems":400,"items":{"type":"object","additionalProperties":false,"required":["capabilityId","namespaceId","definitionDigest","terms","fields"],"properties":{"capabilityId":{"$ref":"#/$defs/id"},"namespaceId":{"$ref":"#/$defs/maybeId"},"definitionDigest":{"anyOf":[{"$ref":"#/$defs/digest"},{"type":"null"}]},"terms":{"type":"array","maxItems":20,"items":{"$ref":"#/$defs/termKey"}},"fields":{"type":"array","maxItems":4,"items":{"$ref":"#/$defs/field"}}}},"$comment":"Each matching row's published id, namespace and digest, with the terms and the members that matched: never the words."},"vocabulary":{"$ref":"#/$defs/vocabularyMatches"}},"$comment":"EV1, its cheap part: the whole catalog searched for assemblies, bindings, composition, validation of a candidate, projection or simulation, fixtures and change proposals."};
+const schema1919 = {"enum":["capabilityId","name","promise","userStory"],"$comment":"A catalog row's member searched: its words are matched in the script, never kept."};
+const schema1926 = {"type":"string","pattern":"^(?:sha256:)?[0-9a-f]{64}$"};
+const schema1918 = {"type":"string","pattern":"^[a-z][a-z-]{0,39}$"};
+const schema1917 = {"type":"object","additionalProperties":false,"required":["term","pattern"],"properties":{"term":{"$ref":"#/$defs/termKey"},"pattern":{"type":"string","maxLength":200,"pattern":"^[^\\u0000-\\u001f\\u007f]+$","$comment":"The case-insensitive regular expression searched with."}}};
 const pattern273 = new RegExp("^[a-z][a-z-]{0,39}$", "u");
 const pattern57 = new RegExp("^[^\\u0000-\\u001f\\u007f]+$", "u");
 
-function validate1055(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1070(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1055.evaluated;
+const evaluated0 = validate1070.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -406,17 +406,17 @@ vErrors.push(err8);
 }
 errors++;
 }
-validate1055.errors = vErrors;
+validate1070.errors = vErrors;
 return errors === 0;
 }
-validate1055.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate1070.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema1906 = {"type":"object","maxProperties":40,"propertyNames":{"$ref":"#/$defs/termKey"},"additionalProperties":{"$ref":"#/$defs/count"}};
+const schema1921 = {"type":"object","maxProperties":40,"propertyNames":{"$ref":"#/$defs/termKey"},"additionalProperties":{"$ref":"#/$defs/count"}};
 
-function validate1057(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1072(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1057.evaluated;
+const evaluated0 = validate1072.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -506,19 +506,19 @@ vErrors.push(err6);
 }
 errors++;
 }
-validate1057.errors = vErrors;
+validate1072.errors = vErrors;
 return errors === 0;
 }
-validate1057.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate1072.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema1914 = {"type":"array","maxItems":40,"items":{"type":"object","additionalProperties":false,"required":["term","places"],"properties":{"term":{"$ref":"#/$defs/termKey"},"places":{"type":"array","maxItems":50,"items":{"$ref":"#/$defs/place"}}}},"$comment":"Per term, the vocabulary names it matched among the catalog's members, the details' members, sets and columns, the scenario's members, and the navigation, link, node and edge kinds and members of the answers read."};
-const schema1916 = {"type":"string","maxLength":300,"pattern":"^(?:catalog\\.member|details\\.member|details\\.set|details\\.column|scenario\\.member|navigation\\.kind|navigation\\.member|link\\.kind|node\\.kind|node\\.member|edge\\.kind|edge\\.member):[A-Za-z0-9_$@.:/-]+$","$comment":"Where in the API's vocabulary (member, set, column or kind names) a term matched."};
+const schema1929 = {"type":"array","maxItems":40,"items":{"type":"object","additionalProperties":false,"required":["term","places"],"properties":{"term":{"$ref":"#/$defs/termKey"},"places":{"type":"array","maxItems":50,"items":{"$ref":"#/$defs/place"}}}},"$comment":"Per term, the vocabulary names it matched among the catalog's members, the details' members, sets and columns, the scenario's members, and the navigation, link, node and edge kinds and members of the answers read."};
+const schema1931 = {"type":"string","maxLength":300,"pattern":"^(?:catalog\\.member|details\\.member|details\\.set|details\\.column|scenario\\.member|navigation\\.kind|navigation\\.member|link\\.kind|node\\.kind|node\\.member|edge\\.kind|edge\\.member):[A-Za-z0-9_$@.:/-]+$","$comment":"Where in the API's vocabulary (member, set, column or kind names) a term matched."};
 const pattern1302 = new RegExp("^(?:catalog\\.member|details\\.member|details\\.set|details\\.column|scenario\\.member|navigation\\.kind|navigation\\.member|link\\.kind|node\\.kind|node\\.member|edge\\.kind|edge\\.member):[A-Za-z0-9_$@.:/-]+$", "u");
 
-function validate1060(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1075(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1060.evaluated;
+const evaluated0 = validate1075.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -681,17 +681,17 @@ vErrors.push(err12);
 }
 errors++;
 }
-validate1060.errors = vErrors;
+validate1075.errors = vErrors;
 return errors === 0;
 }
-validate1060.evaluated = {"items":true,"dynamicProps":false,"dynamicItems":false};
+validate1075.evaluated = {"items":true,"dynamicProps":false,"dynamicItems":false};
 
 const pattern420 = new RegExp("^(?:sha256:)?[0-9a-f]{64}$", "u");
 
-function validate1054(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1069(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1054.evaluated;
+const evaluated0 = validate1069.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -806,8 +806,8 @@ errors++;
 }
 const len0 = data0.length;
 for(let i0=0; i0<len0; i0++){
-if(!(validate1055(data0[i0], {instancePath:instancePath+"/terms/" + i0,parentData:data0,parentDataProperty:i0,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1055.errors : vErrors.concat(validate1055.errors);
+if(!(validate1070(data0[i0], {instancePath:instancePath+"/terms/" + i0,parentData:data0,parentDataProperty:i0,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1070.errors : vErrors.concat(validate1070.errors);
 errors = vErrors.length;
 }
 }
@@ -840,7 +840,7 @@ const len1 = data2.length;
 for(let i1=0; i1<len1; i1++){
 let data3 = data2[i1];
 if(!((((data3 === "capabilityId") || (data3 === "name")) || (data3 === "promise")) || (data3 === "userStory"))){
-const err12 = {instancePath:instancePath+"/fields/" + i1,schemaPath:"#/$defs/field/enum",keyword:"enum",params:{allowedValues: schema1904.enum},message:"must be equal to one of the allowed values"};
+const err12 = {instancePath:instancePath+"/fields/" + i1,schemaPath:"#/$defs/field/enum",keyword:"enum",params:{allowedValues: schema1919.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err12];
 }
@@ -888,8 +888,8 @@ errors++;
 }
 }
 if(data.perTerm !== undefined){
-if(!(validate1057(data.perTerm, {instancePath:instancePath+"/perTerm",parentData:data,parentDataProperty:"perTerm",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1057.errors : vErrors.concat(validate1057.errors);
+if(!(validate1072(data.perTerm, {instancePath:instancePath+"/perTerm",parentData:data,parentDataProperty:"perTerm",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1072.errors : vErrors.concat(validate1072.errors);
 errors = vErrors.length;
 }
 }
@@ -1045,8 +1045,8 @@ errors++;
 }
 }
 if(data9.namespaceId !== undefined){
-if(!(validate1052(data9.namespaceId, {instancePath:instancePath+"/matches/" + i2+"/namespaceId",parentData:data9,parentDataProperty:"namespaceId",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1052.errors : vErrors.concat(validate1052.errors);
+if(!(validate1067(data9.namespaceId, {instancePath:instancePath+"/matches/" + i2+"/namespaceId",parentData:data9,parentDataProperty:"namespaceId",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1067.errors : vErrors.concat(validate1067.errors);
 errors = vErrors.length;
 }
 }
@@ -1182,7 +1182,7 @@ const len4 = data15.length;
 for(let i4=0; i4<len4; i4++){
 let data16 = data15[i4];
 if(!((((data16 === "capabilityId") || (data16 === "name")) || (data16 === "promise")) || (data16 === "userStory"))){
-const err38 = {instancePath:instancePath+"/matches/" + i2+"/fields/" + i4,schemaPath:"#/$defs/field/enum",keyword:"enum",params:{allowedValues: schema1904.enum},message:"must be equal to one of the allowed values"};
+const err38 = {instancePath:instancePath+"/matches/" + i2+"/fields/" + i4,schemaPath:"#/$defs/field/enum",keyword:"enum",params:{allowedValues: schema1919.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err38];
 }
@@ -1229,8 +1229,8 @@ errors++;
 }
 }
 if(data.vocabulary !== undefined){
-if(!(validate1060(data.vocabulary, {instancePath:instancePath+"/vocabulary",parentData:data,parentDataProperty:"vocabulary",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1060.errors : vErrors.concat(validate1060.errors);
+if(!(validate1075(data.vocabulary, {instancePath:instancePath+"/vocabulary",parentData:data,parentDataProperty:"vocabulary",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1075.errors : vErrors.concat(validate1075.errors);
 errors = vErrors.length;
 }
 }
@@ -1245,20 +1245,20 @@ vErrors.push(err42);
 }
 errors++;
 }
-validate1054.errors = vErrors;
+validate1069.errors = vErrors;
 return errors === 0;
 }
-validate1054.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate1069.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema1917 = {"type":"object","additionalProperties":false,"required":["reads","dispositions","statuses","members","setsPerAnswer","sets","roles","sameContractSeveralRoles","chains","perCapability"],"properties":{"reads":{"$ref":"#/$defs/count"},"dispositions":{"$ref":"#/$defs/readCounts"},"statuses":{"$ref":"#/$defs/codeCounts","$comment":"The documents' status codes."},"members":{"$ref":"#/$defs/counts","$comment":"The documents' top-level member names."},"setsPerAnswer":{"$ref":"#/$defs/maybeRange","$comment":"How many named sets a document with sets carries."},"sets":{"type":"array","maxItems":100,"items":{"type":"object","additionalProperties":false,"required":["name","capabilities","rows","columns","contractColumns","portColumns","contractValued","codes"],"properties":{"name":{"$ref":"#/$defs/name"},"capabilities":{"$ref":"#/$defs/count","$comment":"How many documents carry a row in it (an EMPTY row is no row)."},"rows":{"$ref":"#/$defs/count"},"columns":{"$ref":"#/$defs/names"},"contractColumns":{"$ref":"#/$defs/names","$comment":"Columns whose name names a contract (contract or contracts as a word)."},"portColumns":{"$ref":"#/$defs/names","$comment":"Columns whose name names a port (port or ports as a word)."},"contractValued":{"$ref":"#/$defs/names","$comment":"Columns with a value that is one of the document's contract ids or a versioned id (<id>.v<n>)."},"codes":{"$ref":"#/$defs/codesByName"}}},"$comment":"Every set the documents carry: its column names and counts, never a value but a code."},"roles":{"type":"array","maxItems":30,"items":{"type":"object","additionalProperties":false,"required":["role","rows","capabilities","maxPerCapability","rootScenario","otherScenario","noScenario"],"properties":{"role":{"$ref":"#/$defs/maybeVocab"},"rows":{"$ref":"#/$defs/count"},"capabilities":{"$ref":"#/$defs/count"},"maxPerCapability":{"$ref":"#/$defs/count"},"rootScenario":{"$ref":"#/$defs/count","$comment":"Rows whose scenario_id is the catalog's declaredRootScenarioId."},"otherScenario":{"$ref":"#/$defs/count"},"noScenario":{"$ref":"#/$defs/count"}}},"$comment":"sets.contracts[].contract_role as answered: each role with its rows and capabilities."},"sameContractSeveralRoles":{"type":"object","additionalProperties":false,"required":["capabilities","pairs","examples"],"properties":{"capabilities":{"$ref":"#/$defs/count"},"pairs":{"type":"object","maxProperties":30,"propertyNames":{"type":"string","maxLength":200,"pattern":"^[A-Za-z0-9_-]+(?:\\+[A-Za-z0-9_-]+)+$"},"additionalProperties":{"$ref":"#/$defs/count"}},"examples":{"type":"array","maxItems":10,"items":{"$ref":"#/$defs/id"}}},"$comment":"Whether a capability lists one contract id under two roles or more: how many capabilities do, the role pairs, and up to 10 of them."},"chains":{"type":"array","maxItems":100,"items":{"type":"object","additionalProperties":false,"required":["from","to","contractId","fromRole"],"properties":{"from":{"$ref":"#/$defs/id"},"to":{"$ref":"#/$defs/id"},"contractId":{"$ref":"#/$defs/id"},"fromRole":{"$ref":"#/$defs/maybeVocab"}}},"$comment":"Among the capabilities read: a contract one lists under a role other than INPUT that another lists as INPUT (a binding the declarations would type)."},"perCapability":{"type":"array","maxItems":60,"items":{"type":"object","additionalProperties":false,"required":["capabilityId","disposition","status","contracts"],"properties":{"capabilityId":{"$ref":"#/$defs/id"},"disposition":{"$ref":"#/$defs/read"},"status":{"$ref":"#/$defs/maybeCode"},"contracts":{"type":"array","maxItems":60,"items":{"type":"object","additionalProperties":false,"required":["role","contractId","scenario"],"properties":{"role":{"$ref":"#/$defs/maybeVocab"},"contractId":{"$ref":"#/$defs/maybeId"},"scenario":{"enum":["root","other","none"]}}}}}},"$comment":"Each capability read: its document's status and its contracts rows (role, published contract id, and whether the row is the root scenario's)."}},"$comment":"EV2: what the details read says a capability takes and produces."};
-const schema1928 = {"type":"string","maxLength":100,"pattern":"^[A-Za-z0-9_$@][A-Za-z0-9_$@.:/-]*$","$comment":"A member, set, column or property name as the API answered it: its vocabulary."};
-const schema1954 = {"enum":["answer","not-found","ended","unavailable"],"$comment":"The website client's disposition of a read."};
-const schema1919 = {"type":"object","additionalProperties":false,"properties":{"answer":{"$ref":"#/$defs/count"},"not-found":{"$ref":"#/$defs/count"},"ended":{"$ref":"#/$defs/count"},"unavailable":{"$ref":"#/$defs/count"}}};
+const schema1932 = {"type":"object","additionalProperties":false,"required":["reads","dispositions","statuses","members","setsPerAnswer","sets","roles","sameContractSeveralRoles","chains","perCapability"],"properties":{"reads":{"$ref":"#/$defs/count"},"dispositions":{"$ref":"#/$defs/readCounts"},"statuses":{"$ref":"#/$defs/codeCounts","$comment":"The documents' status codes."},"members":{"$ref":"#/$defs/counts","$comment":"The documents' top-level member names."},"setsPerAnswer":{"$ref":"#/$defs/maybeRange","$comment":"How many named sets a document with sets carries."},"sets":{"type":"array","maxItems":100,"items":{"type":"object","additionalProperties":false,"required":["name","capabilities","rows","columns","contractColumns","portColumns","contractValued","codes"],"properties":{"name":{"$ref":"#/$defs/name"},"capabilities":{"$ref":"#/$defs/count","$comment":"How many documents carry a row in it (an EMPTY row is no row)."},"rows":{"$ref":"#/$defs/count"},"columns":{"$ref":"#/$defs/names"},"contractColumns":{"$ref":"#/$defs/names","$comment":"Columns whose name names a contract (contract or contracts as a word)."},"portColumns":{"$ref":"#/$defs/names","$comment":"Columns whose name names a port (port or ports as a word)."},"contractValued":{"$ref":"#/$defs/names","$comment":"Columns with a value that is one of the document's contract ids or a versioned id (<id>.v<n>)."},"codes":{"$ref":"#/$defs/codesByName"}}},"$comment":"Every set the documents carry: its column names and counts, never a value but a code."},"roles":{"type":"array","maxItems":30,"items":{"type":"object","additionalProperties":false,"required":["role","rows","capabilities","maxPerCapability","rootScenario","otherScenario","noScenario"],"properties":{"role":{"$ref":"#/$defs/maybeVocab"},"rows":{"$ref":"#/$defs/count"},"capabilities":{"$ref":"#/$defs/count"},"maxPerCapability":{"$ref":"#/$defs/count"},"rootScenario":{"$ref":"#/$defs/count","$comment":"Rows whose scenario_id is the catalog's declaredRootScenarioId."},"otherScenario":{"$ref":"#/$defs/count"},"noScenario":{"$ref":"#/$defs/count"}}},"$comment":"sets.contracts[].contract_role as answered: each role with its rows and capabilities."},"sameContractSeveralRoles":{"type":"object","additionalProperties":false,"required":["capabilities","pairs","examples"],"properties":{"capabilities":{"$ref":"#/$defs/count"},"pairs":{"type":"object","maxProperties":30,"propertyNames":{"type":"string","maxLength":200,"pattern":"^[A-Za-z0-9_-]+(?:\\+[A-Za-z0-9_-]+)+$"},"additionalProperties":{"$ref":"#/$defs/count"}},"examples":{"type":"array","maxItems":10,"items":{"$ref":"#/$defs/id"}}},"$comment":"Whether a capability lists one contract id under two roles or more: how many capabilities do, the role pairs, and up to 10 of them."},"chains":{"type":"array","maxItems":100,"items":{"type":"object","additionalProperties":false,"required":["from","to","contractId","fromRole"],"properties":{"from":{"$ref":"#/$defs/id"},"to":{"$ref":"#/$defs/id"},"contractId":{"$ref":"#/$defs/id"},"fromRole":{"$ref":"#/$defs/maybeVocab"}}},"$comment":"Among the capabilities read: a contract one lists under a role other than INPUT that another lists as INPUT (a binding the declarations would type)."},"perCapability":{"type":"array","maxItems":60,"items":{"type":"object","additionalProperties":false,"required":["capabilityId","disposition","status","contracts"],"properties":{"capabilityId":{"$ref":"#/$defs/id"},"disposition":{"$ref":"#/$defs/read"},"status":{"$ref":"#/$defs/maybeCode"},"contracts":{"type":"array","maxItems":60,"items":{"type":"object","additionalProperties":false,"required":["role","contractId","scenario"],"properties":{"role":{"$ref":"#/$defs/maybeVocab"},"contractId":{"$ref":"#/$defs/maybeId"},"scenario":{"enum":["root","other","none"]}}}}}},"$comment":"Each capability read: its document's status and its contracts rows (role, published contract id, and whether the row is the root scenario's)."}},"$comment":"EV2: what the details read says a capability takes and produces."};
+const schema1943 = {"type":"string","maxLength":100,"pattern":"^[A-Za-z0-9_$@][A-Za-z0-9_$@.:/-]*$","$comment":"A member, set, column or property name as the API answered it: its vocabulary."};
+const schema1969 = {"enum":["answer","not-found","ended","unavailable"],"$comment":"The website client's disposition of a read."};
+const schema1934 = {"type":"object","additionalProperties":false,"properties":{"answer":{"$ref":"#/$defs/count"},"not-found":{"$ref":"#/$defs/count"},"ended":{"$ref":"#/$defs/count"},"unavailable":{"$ref":"#/$defs/count"}}};
 
-function validate1064(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1079(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1064.evaluated;
+const evaluated0 = validate1079.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -1389,19 +1389,19 @@ vErrors.push(err9);
 }
 errors++;
 }
-validate1064.errors = vErrors;
+validate1079.errors = vErrors;
 return errors === 0;
 }
-validate1064.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate1079.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema1924 = {"type":"object","maxProperties":60,"propertyNames":{"$ref":"#/$defs/code"},"additionalProperties":{"$ref":"#/$defs/count"}};
-const schema1925 = {"type":"string","pattern":"^[A-Z][A-Z0-9_]{0,79}$","$comment":"An UPPER_SNAKE code: the API's vocabulary."};
+const schema1939 = {"type":"object","maxProperties":60,"propertyNames":{"$ref":"#/$defs/code"},"additionalProperties":{"$ref":"#/$defs/count"}};
+const schema1940 = {"type":"string","pattern":"^[A-Z][A-Z0-9_]{0,79}$","$comment":"An UPPER_SNAKE code: the API's vocabulary."};
 const pattern519 = new RegExp("^[A-Z][A-Z0-9_]{0,79}$", "u");
 
-function validate1066(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1081(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1066.evaluated;
+const evaluated0 = validate1081.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -1491,18 +1491,18 @@ vErrors.push(err6);
 }
 errors++;
 }
-validate1066.errors = vErrors;
+validate1081.errors = vErrors;
 return errors === 0;
 }
-validate1066.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate1081.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema1927 = {"type":"object","maxProperties":500,"propertyNames":{"$ref":"#/$defs/name"},"additionalProperties":{"$ref":"#/$defs/count"},"$comment":"Names with how many times each was seen."};
+const schema1942 = {"type":"object","maxProperties":500,"propertyNames":{"$ref":"#/$defs/name"},"additionalProperties":{"$ref":"#/$defs/count"},"$comment":"Names with how many times each was seen."};
 const pattern1304 = new RegExp("^[A-Za-z0-9_$@][A-Za-z0-9_$@.:/-]*$", "u");
 
-function validate1068(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1083(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1068.evaluated;
+const evaluated0 = validate1083.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -1602,18 +1602,18 @@ vErrors.push(err7);
 }
 errors++;
 }
-validate1068.errors = vErrors;
+validate1083.errors = vErrors;
 return errors === 0;
 }
-validate1068.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate1083.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema1930 = {"anyOf":[{"$ref":"#/$defs/range"},{"type":"null"}]};
-const schema1931 = {"type":"object","additionalProperties":false,"required":["min","max"],"properties":{"min":{"type":"number"},"max":{"type":"number"}}};
+const schema1945 = {"anyOf":[{"$ref":"#/$defs/range"},{"type":"null"}]};
+const schema1946 = {"type":"object","additionalProperties":false,"required":["min","max"],"properties":{"min":{"type":"number"},"max":{"type":"number"}}};
 
-function validate1070(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1085(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1070.evaluated;
+const evaluated0 = validate1085.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -1732,18 +1732,18 @@ vErrors = null;
 }
 }
 }
-validate1070.errors = vErrors;
+validate1085.errors = vErrors;
 evaluated0.props = props0;
 return errors === 0;
 }
-validate1070.evaluated = {"dynamicProps":true,"dynamicItems":false};
+validate1085.evaluated = {"dynamicProps":true,"dynamicItems":false};
 
-const schema1935 = {"type":"array","maxItems":300,"items":{"$ref":"#/$defs/name"}};
+const schema1950 = {"type":"array","maxItems":300,"items":{"$ref":"#/$defs/name"}};
 
-function validate1072(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1087(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1072.evaluated;
+const evaluated0 = validate1087.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -1808,17 +1808,17 @@ vErrors.push(err4);
 }
 errors++;
 }
-validate1072.errors = vErrors;
+validate1087.errors = vErrors;
 return errors === 0;
 }
-validate1072.evaluated = {"items":true,"dynamicProps":false,"dynamicItems":false};
+validate1087.evaluated = {"items":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema1937 = {"type":"object","maxProperties":300,"propertyNames":{"$ref":"#/$defs/name"},"additionalProperties":{"$ref":"#/$defs/codeCounts"},"$comment":"Per member or column whose every value is a code (at most 30 distinct): each code with its count."};
+const schema1952 = {"type":"object","maxProperties":300,"propertyNames":{"$ref":"#/$defs/name"},"additionalProperties":{"$ref":"#/$defs/codeCounts"},"$comment":"Per member or column whose every value is a code (at most 30 distinct): each code with its count."};
 
-function validate1077(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1092(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1077.evaluated;
+const evaluated0 = validate1092.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -1883,8 +1883,8 @@ errors++;
 }
 }
 for(const key1 in data){
-if(!(validate1066(data[key1], {instancePath:instancePath+"/" + key1.replace(/~/g, "~0").replace(/\//g, "~1"),parentData:data,parentDataProperty:key1,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1066.errors : vErrors.concat(validate1066.errors);
+if(!(validate1081(data[key1], {instancePath:instancePath+"/" + key1.replace(/~/g, "~0").replace(/\//g, "~1"),parentData:data,parentDataProperty:key1,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1081.errors : vErrors.concat(validate1081.errors);
 errors = vErrors.length;
 }
 }
@@ -1899,19 +1899,19 @@ vErrors.push(err5);
 }
 errors++;
 }
-validate1077.errors = vErrors;
+validate1092.errors = vErrors;
 return errors === 0;
 }
-validate1077.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate1092.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema1939 = {"anyOf":[{"$ref":"#/$defs/vocab"},{"type":"null"}]};
-const schema1940 = {"type":"string","maxLength":120,"pattern":"^(?:[A-Z][A-Z0-9_]{0,79}|[a-z][a-z0-9]*(?:[.:/_-][a-z0-9]+)*)$","$comment":"A code or a lower-case identifier: a vocabulary value, never text."};
+const schema1954 = {"anyOf":[{"$ref":"#/$defs/vocab"},{"type":"null"}]};
+const schema1955 = {"type":"string","maxLength":120,"pattern":"^(?:[A-Z][A-Z0-9_]{0,79}|[a-z][a-z0-9]*(?:[.:/_-][a-z0-9]+)*)$","$comment":"A code or a lower-case identifier: a vocabulary value, never text."};
 const pattern1308 = new RegExp("^(?:[A-Z][A-Z0-9_]{0,79}|[a-z][a-z0-9]*(?:[.:/_-][a-z0-9]+)*)$", "u");
 
-function validate1080(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1095(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1080.evaluated;
+const evaluated0 = validate1095.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -1989,17 +1989,17 @@ vErrors = null;
 }
 }
 }
-validate1080.errors = vErrors;
+validate1095.errors = vErrors;
 return errors === 0;
 }
-validate1080.evaluated = {"dynamicProps":false,"dynamicItems":false};
+validate1095.evaluated = {"dynamicProps":false,"dynamicItems":false};
 
-const schema1955 = {"anyOf":[{"$ref":"#/$defs/code"},{"type":"null"}]};
+const schema1970 = {"anyOf":[{"$ref":"#/$defs/code"},{"type":"null"}]};
 
-function validate1083(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1098(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1083.evaluated;
+const evaluated0 = validate1098.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -2067,17 +2067,17 @@ vErrors = null;
 }
 }
 }
-validate1083.errors = vErrors;
+validate1098.errors = vErrors;
 return errors === 0;
 }
-validate1083.evaluated = {"dynamicProps":false,"dynamicItems":false};
+validate1098.evaluated = {"dynamicProps":false,"dynamicItems":false};
 
 const pattern1309 = new RegExp("^[A-Za-z0-9_-]+(?:\\+[A-Za-z0-9_-]+)+$", "u");
 
-function validate1063(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1078(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1063.evaluated;
+const evaluated0 = validate1078.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -2186,7 +2186,7 @@ vErrors.push(err9);
 errors++;
 }
 for(const key0 in data){
-if(!(func52.call(schema1917.properties, key0))){
+if(!(func52.call(schema1932.properties, key0))){
 const err10 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err10];
@@ -2223,26 +2223,26 @@ errors++;
 }
 }
 if(data.dispositions !== undefined){
-if(!(validate1064(data.dispositions, {instancePath:instancePath+"/dispositions",parentData:data,parentDataProperty:"dispositions",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1064.errors : vErrors.concat(validate1064.errors);
+if(!(validate1079(data.dispositions, {instancePath:instancePath+"/dispositions",parentData:data,parentDataProperty:"dispositions",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1079.errors : vErrors.concat(validate1079.errors);
 errors = vErrors.length;
 }
 }
 if(data.statuses !== undefined){
-if(!(validate1066(data.statuses, {instancePath:instancePath+"/statuses",parentData:data,parentDataProperty:"statuses",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1066.errors : vErrors.concat(validate1066.errors);
+if(!(validate1081(data.statuses, {instancePath:instancePath+"/statuses",parentData:data,parentDataProperty:"statuses",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1081.errors : vErrors.concat(validate1081.errors);
 errors = vErrors.length;
 }
 }
 if(data.members !== undefined){
-if(!(validate1068(data.members, {instancePath:instancePath+"/members",parentData:data,parentDataProperty:"members",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1068.errors : vErrors.concat(validate1068.errors);
+if(!(validate1083(data.members, {instancePath:instancePath+"/members",parentData:data,parentDataProperty:"members",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1083.errors : vErrors.concat(validate1083.errors);
 errors = vErrors.length;
 }
 }
 if(data.setsPerAnswer !== undefined){
-if(!(validate1070(data.setsPerAnswer, {instancePath:instancePath+"/setsPerAnswer",parentData:data,parentDataProperty:"setsPerAnswer",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1070.errors : vErrors.concat(validate1070.errors);
+if(!(validate1085(data.setsPerAnswer, {instancePath:instancePath+"/setsPerAnswer",parentData:data,parentDataProperty:"setsPerAnswer",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1085.errors : vErrors.concat(validate1085.errors);
 errors = vErrors.length;
 }
 }
@@ -2441,32 +2441,32 @@ errors++;
 }
 }
 if(data6.columns !== undefined){
-if(!(validate1072(data6.columns, {instancePath:instancePath+"/sets/" + i0+"/columns",parentData:data6,parentDataProperty:"columns",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1072.errors : vErrors.concat(validate1072.errors);
+if(!(validate1087(data6.columns, {instancePath:instancePath+"/sets/" + i0+"/columns",parentData:data6,parentDataProperty:"columns",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1087.errors : vErrors.concat(validate1087.errors);
 errors = vErrors.length;
 }
 }
 if(data6.contractColumns !== undefined){
-if(!(validate1072(data6.contractColumns, {instancePath:instancePath+"/sets/" + i0+"/contractColumns",parentData:data6,parentDataProperty:"contractColumns",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1072.errors : vErrors.concat(validate1072.errors);
+if(!(validate1087(data6.contractColumns, {instancePath:instancePath+"/sets/" + i0+"/contractColumns",parentData:data6,parentDataProperty:"contractColumns",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1087.errors : vErrors.concat(validate1087.errors);
 errors = vErrors.length;
 }
 }
 if(data6.portColumns !== undefined){
-if(!(validate1072(data6.portColumns, {instancePath:instancePath+"/sets/" + i0+"/portColumns",parentData:data6,parentDataProperty:"portColumns",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1072.errors : vErrors.concat(validate1072.errors);
+if(!(validate1087(data6.portColumns, {instancePath:instancePath+"/sets/" + i0+"/portColumns",parentData:data6,parentDataProperty:"portColumns",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1087.errors : vErrors.concat(validate1087.errors);
 errors = vErrors.length;
 }
 }
 if(data6.contractValued !== undefined){
-if(!(validate1072(data6.contractValued, {instancePath:instancePath+"/sets/" + i0+"/contractValued",parentData:data6,parentDataProperty:"contractValued",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1072.errors : vErrors.concat(validate1072.errors);
+if(!(validate1087(data6.contractValued, {instancePath:instancePath+"/sets/" + i0+"/contractValued",parentData:data6,parentDataProperty:"contractValued",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1087.errors : vErrors.concat(validate1087.errors);
 errors = vErrors.length;
 }
 }
 if(data6.codes !== undefined){
-if(!(validate1077(data6.codes, {instancePath:instancePath+"/sets/" + i0+"/codes",parentData:data6,parentDataProperty:"codes",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1077.errors : vErrors.concat(validate1077.errors);
+if(!(validate1092(data6.codes, {instancePath:instancePath+"/sets/" + i0+"/codes",parentData:data6,parentDataProperty:"codes",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1092.errors : vErrors.concat(validate1092.errors);
 errors = vErrors.length;
 }
 }
@@ -2594,8 +2594,8 @@ errors++;
 }
 }
 if(data16.role !== undefined){
-if(!(validate1080(data16.role, {instancePath:instancePath+"/roles/" + i1+"/role",parentData:data16,parentDataProperty:"role",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1080.errors : vErrors.concat(validate1080.errors);
+if(!(validate1095(data16.role, {instancePath:instancePath+"/roles/" + i1+"/role",parentData:data16,parentDataProperty:"role",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1095.errors : vErrors.concat(validate1095.errors);
 errors = vErrors.length;
 }
 }
@@ -3187,8 +3187,8 @@ errors++;
 }
 }
 if(data31.fromRole !== undefined){
-if(!(validate1080(data31.fromRole, {instancePath:instancePath+"/chains/" + i3+"/fromRole",parentData:data31,parentDataProperty:"fromRole",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1080.errors : vErrors.concat(validate1080.errors);
+if(!(validate1095(data31.fromRole, {instancePath:instancePath+"/chains/" + i3+"/fromRole",parentData:data31,parentDataProperty:"fromRole",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1095.errors : vErrors.concat(validate1095.errors);
 errors = vErrors.length;
 }
 }
@@ -3323,7 +3323,7 @@ errors++;
 if(data37.disposition !== undefined){
 let data39 = data37.disposition;
 if(!((((data39 === "answer") || (data39 === "not-found")) || (data39 === "ended")) || (data39 === "unavailable"))){
-const err101 = {instancePath:instancePath+"/perCapability/" + i4+"/disposition",schemaPath:"#/$defs/read/enum",keyword:"enum",params:{allowedValues: schema1954.enum},message:"must be equal to one of the allowed values"};
+const err101 = {instancePath:instancePath+"/perCapability/" + i4+"/disposition",schemaPath:"#/$defs/read/enum",keyword:"enum",params:{allowedValues: schema1969.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err101];
 }
@@ -3334,8 +3334,8 @@ errors++;
 }
 }
 if(data37.status !== undefined){
-if(!(validate1083(data37.status, {instancePath:instancePath+"/perCapability/" + i4+"/status",parentData:data37,parentDataProperty:"status",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1083.errors : vErrors.concat(validate1083.errors);
+if(!(validate1098(data37.status, {instancePath:instancePath+"/perCapability/" + i4+"/status",parentData:data37,parentDataProperty:"status",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1098.errors : vErrors.concat(validate1098.errors);
 errors = vErrors.length;
 }
 }
@@ -3399,21 +3399,21 @@ errors++;
 }
 }
 if(data42.role !== undefined){
-if(!(validate1080(data42.role, {instancePath:instancePath+"/perCapability/" + i4+"/contracts/" + i5+"/role",parentData:data42,parentDataProperty:"role",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1080.errors : vErrors.concat(validate1080.errors);
+if(!(validate1095(data42.role, {instancePath:instancePath+"/perCapability/" + i4+"/contracts/" + i5+"/role",parentData:data42,parentDataProperty:"role",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1095.errors : vErrors.concat(validate1095.errors);
 errors = vErrors.length;
 }
 }
 if(data42.contractId !== undefined){
-if(!(validate1052(data42.contractId, {instancePath:instancePath+"/perCapability/" + i4+"/contracts/" + i5+"/contractId",parentData:data42,parentDataProperty:"contractId",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1052.errors : vErrors.concat(validate1052.errors);
+if(!(validate1067(data42.contractId, {instancePath:instancePath+"/perCapability/" + i4+"/contracts/" + i5+"/contractId",parentData:data42,parentDataProperty:"contractId",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1067.errors : vErrors.concat(validate1067.errors);
 errors = vErrors.length;
 }
 }
 if(data42.scenario !== undefined){
 let data45 = data42.scenario;
 if(!(((data45 === "root") || (data45 === "other")) || (data45 === "none"))){
-const err107 = {instancePath:instancePath+"/perCapability/" + i4+"/contracts/" + i5+"/scenario",schemaPath:"#/properties/perCapability/items/properties/contracts/items/properties/scenario/enum",keyword:"enum",params:{allowedValues: schema1917.properties.perCapability.items.properties.contracts.items.properties.scenario.enum},message:"must be equal to one of the allowed values"};
+const err107 = {instancePath:instancePath+"/perCapability/" + i4+"/contracts/" + i5+"/scenario",schemaPath:"#/properties/perCapability/items/properties/contracts/items/properties/scenario/enum",keyword:"enum",params:{allowedValues: schema1932.properties.perCapability.items.properties.contracts.items.properties.scenario.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err107];
 }
@@ -3482,22 +3482,22 @@ vErrors.push(err112);
 }
 errors++;
 }
-validate1063.errors = vErrors;
+validate1078.errors = vErrors;
 return errors === 0;
 }
-validate1063.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate1078.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema1957 = {"type":"object","additionalProperties":false,"required":["reads","dispositions","statuses","members","navigation","nodes","edges","perCapability","contractDetails"],"properties":{"reads":{"$ref":"#/$defs/count"},"dispositions":{"$ref":"#/$defs/readCounts"},"statuses":{"$ref":"#/$defs/codeCounts"},"members":{"$ref":"#/$defs/counts","$comment":"The documents' top-level member names."},"navigation":{"type":"object","additionalProperties":false,"required":["members","items","kinds","links"],"properties":{"members":{"$ref":"#/$defs/counts"},"items":{"$ref":"#/$defs/count"},"kinds":{"$ref":"#/$defs/kinds"},"links":{"type":"object","additionalProperties":false,"required":["count","kinds"],"properties":{"count":{"$ref":"#/$defs/count"},"kinds":{"$ref":"#/$defs/kinds"}}}}},"nodes":{"type":"object","additionalProperties":false,"required":["count","kinds"],"properties":{"count":{"$ref":"#/$defs/count"},"kinds":{"$ref":"#/$defs/kinds"}}},"edges":{"type":"object","additionalProperties":false,"required":["count","kinds"],"properties":{"count":{"$ref":"#/$defs/count"},"kinds":{"$ref":"#/$defs/kinds"}}},"perCapability":{"type":"array","maxItems":60,"items":{"type":"object","additionalProperties":false,"required":["capabilityId","disposition","status","scenarioStatus","items","kinds"],"properties":{"capabilityId":{"$ref":"#/$defs/id"},"disposition":{"$ref":"#/$defs/read"},"status":{"$ref":"#/$defs/status"},"scenarioStatus":{"$ref":"#/$defs/maybeCode"},"items":{"$ref":"#/$defs/count"},"kinds":{"type":"object","maxProperties":100,"propertyNames":{"$ref":"#/$defs/id"},"additionalProperties":{"$ref":"#/$defs/count"}}}}},"contractDetails":{"type":"array","maxItems":10,"items":{"$ref":"#/$defs/contractDetail"}}},"$comment":"EV3: what the scenario read's navigation carries per kind (and its links, nodes and edges), and what a contract's ?detailId= answer holds."};
-const schema1973 = {"anyOf":[{"type":"integer","minimum":100,"maximum":599},{"type":"null"}],"$comment":"The HTTP status the read ended with; null when nothing was sent."};
-const schema1960 = {"type":"array","maxItems":100,"items":{"$ref":"#/$defs/kindSummary"}};
-const schema1961 = {"type":"object","additionalProperties":false,"required":["kind","items","capabilities","members","idForms","detailIdShaped","codes","labelLength","digestKinds"],"properties":{"kind":{"$ref":"#/$defs/maybeId","$comment":"The kind; null for elements that carry none."},"items":{"$ref":"#/$defs/count"},"capabilities":{"$ref":"#/$defs/count","$comment":"How many of the answers read carry this kind."},"members":{"$ref":"#/$defs/counts","$comment":"The member names elements of this kind carry, each with how many."},"idForms":{"type":"object","maxProperties":10,"propertyNames":{"type":"string","maxLength":200,"pattern":"^[A-Za-z0-9<>:._/-]+$"},"additionalProperties":{"$ref":"#/$defs/count"},"$comment":"The ids' forms (<n> a number, <capability> the capability read, <CODE> a code, <hex> a digest, <id> another identifier, <text> anything else; a leading lower-case word kept), at most 10."},"detailIdShaped":{"$ref":"#/$defs/count","$comment":"How many ids the website's detailId query pattern accepts (policy/sfx-api), so a ?detailId= read could open them."},"codes":{"$ref":"#/$defs/codesByName"},"labelLength":{"$ref":"#/$defs/maybeRange","$comment":"The labels' lengths: never their words."},"digestKinds":{"type":"object","maxProperties":9,"propertyNames":{"$ref":"#/$defs/stringKind"},"additionalProperties":{"$ref":"#/$defs/count"},"$comment":"The kinds of the definitionDigest members."}}};
-const schema1966 = {"enum":["sha256-digest","hex64","uuid","instant","code","identifier","json-object","json-array","text"],"$comment":"A string's kind: never its words. json-object and json-array are strings holding JSON."};
+const schema1972 = {"type":"object","additionalProperties":false,"required":["reads","dispositions","statuses","members","navigation","nodes","edges","perCapability","contractDetails"],"properties":{"reads":{"$ref":"#/$defs/count"},"dispositions":{"$ref":"#/$defs/readCounts"},"statuses":{"$ref":"#/$defs/codeCounts"},"members":{"$ref":"#/$defs/counts","$comment":"The documents' top-level member names."},"navigation":{"type":"object","additionalProperties":false,"required":["members","items","kinds","links"],"properties":{"members":{"$ref":"#/$defs/counts"},"items":{"$ref":"#/$defs/count"},"kinds":{"$ref":"#/$defs/kinds"},"links":{"type":"object","additionalProperties":false,"required":["count","kinds"],"properties":{"count":{"$ref":"#/$defs/count"},"kinds":{"$ref":"#/$defs/kinds"}}}}},"nodes":{"type":"object","additionalProperties":false,"required":["count","kinds"],"properties":{"count":{"$ref":"#/$defs/count"},"kinds":{"$ref":"#/$defs/kinds"}}},"edges":{"type":"object","additionalProperties":false,"required":["count","kinds"],"properties":{"count":{"$ref":"#/$defs/count"},"kinds":{"$ref":"#/$defs/kinds"}}},"perCapability":{"type":"array","maxItems":60,"items":{"type":"object","additionalProperties":false,"required":["capabilityId","disposition","status","scenarioStatus","items","kinds"],"properties":{"capabilityId":{"$ref":"#/$defs/id"},"disposition":{"$ref":"#/$defs/read"},"status":{"$ref":"#/$defs/status"},"scenarioStatus":{"$ref":"#/$defs/maybeCode"},"items":{"$ref":"#/$defs/count"},"kinds":{"type":"object","maxProperties":100,"propertyNames":{"$ref":"#/$defs/id"},"additionalProperties":{"$ref":"#/$defs/count"}}}}},"contractDetails":{"type":"array","maxItems":10,"items":{"$ref":"#/$defs/contractDetail"}}},"$comment":"EV3: what the scenario read's navigation carries per kind (and its links, nodes and edges), and what a contract's ?detailId= answer holds."};
+const schema1988 = {"anyOf":[{"type":"integer","minimum":100,"maximum":599},{"type":"null"}],"$comment":"The HTTP status the read ended with; null when nothing was sent."};
+const schema1975 = {"type":"array","maxItems":100,"items":{"$ref":"#/$defs/kindSummary"}};
+const schema1976 = {"type":"object","additionalProperties":false,"required":["kind","items","capabilities","members","idForms","detailIdShaped","codes","labelLength","digestKinds"],"properties":{"kind":{"$ref":"#/$defs/maybeId","$comment":"The kind; null for elements that carry none."},"items":{"$ref":"#/$defs/count"},"capabilities":{"$ref":"#/$defs/count","$comment":"How many of the answers read carry this kind."},"members":{"$ref":"#/$defs/counts","$comment":"The member names elements of this kind carry, each with how many."},"idForms":{"type":"object","maxProperties":10,"propertyNames":{"type":"string","maxLength":200,"pattern":"^[A-Za-z0-9<>:._/-]+$"},"additionalProperties":{"$ref":"#/$defs/count"},"$comment":"The ids' forms (<n> a number, <capability> the capability read, <CODE> a code, <hex> a digest, <id> another identifier, <text> anything else; a leading lower-case word kept), at most 10."},"detailIdShaped":{"$ref":"#/$defs/count","$comment":"How many ids the website's detailId query pattern accepts (policy/sfx-api), so a ?detailId= read could open them."},"codes":{"$ref":"#/$defs/codesByName"},"labelLength":{"$ref":"#/$defs/maybeRange","$comment":"The labels' lengths: never their words."},"digestKinds":{"type":"object","maxProperties":9,"propertyNames":{"$ref":"#/$defs/stringKind"},"additionalProperties":{"$ref":"#/$defs/count"},"$comment":"The kinds of the definitionDigest members."}}};
+const schema1981 = {"enum":["sha256-digest","hex64","uuid","instant","code","identifier","json-object","json-array","text"],"$comment":"A string's kind: never its words. json-object and json-array are strings holding JSON."};
 const pattern1316 = new RegExp("^[A-Za-z0-9<>:._/-]+$", "u");
 
-function validate1094(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1109(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1094.evaluated;
+const evaluated0 = validate1109.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -3596,7 +3596,7 @@ vErrors.push(err8);
 errors++;
 }
 for(const key0 in data){
-if(!(func52.call(schema1961.properties, key0))){
+if(!(func52.call(schema1976.properties, key0))){
 const err9 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err9];
@@ -3608,8 +3608,8 @@ errors++;
 }
 }
 if(data.kind !== undefined){
-if(!(validate1052(data.kind, {instancePath:instancePath+"/kind",parentData:data,parentDataProperty:"kind",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1052.errors : vErrors.concat(validate1052.errors);
+if(!(validate1067(data.kind, {instancePath:instancePath+"/kind",parentData:data,parentDataProperty:"kind",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1067.errors : vErrors.concat(validate1067.errors);
 errors = vErrors.length;
 }
 }
@@ -3664,8 +3664,8 @@ errors++;
 }
 }
 if(data.members !== undefined){
-if(!(validate1068(data.members, {instancePath:instancePath+"/members",parentData:data,parentDataProperty:"members",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1068.errors : vErrors.concat(validate1068.errors);
+if(!(validate1083(data.members, {instancePath:instancePath+"/members",parentData:data,parentDataProperty:"members",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1083.errors : vErrors.concat(validate1083.errors);
 errors = vErrors.length;
 }
 }
@@ -3791,14 +3791,14 @@ errors++;
 }
 }
 if(data.codes !== undefined){
-if(!(validate1077(data.codes, {instancePath:instancePath+"/codes",parentData:data,parentDataProperty:"codes",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1077.errors : vErrors.concat(validate1077.errors);
+if(!(validate1092(data.codes, {instancePath:instancePath+"/codes",parentData:data,parentDataProperty:"codes",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1092.errors : vErrors.concat(validate1092.errors);
 errors = vErrors.length;
 }
 }
 if(data.labelLength !== undefined){
-if(!(validate1070(data.labelLength, {instancePath:instancePath+"/labelLength",parentData:data,parentDataProperty:"labelLength",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1070.errors : vErrors.concat(validate1070.errors);
+if(!(validate1085(data.labelLength, {instancePath:instancePath+"/labelLength",parentData:data,parentDataProperty:"labelLength",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1085.errors : vErrors.concat(validate1085.errors);
 errors = vErrors.length;
 }
 }
@@ -3818,7 +3818,7 @@ errors++;
 for(const key3 in data9){
 const _errs32 = errors;
 if(!(((((((((key3 === "sha256-digest") || (key3 === "hex64")) || (key3 === "uuid")) || (key3 === "instant")) || (key3 === "code")) || (key3 === "identifier")) || (key3 === "json-object")) || (key3 === "json-array")) || (key3 === "text"))){
-const err25 = {instancePath:instancePath+"/digestKinds",schemaPath:"#/$defs/stringKind/enum",keyword:"enum",params:{allowedValues: schema1966.enum},message:"must be equal to one of the allowed values",propertyName:key3};
+const err25 = {instancePath:instancePath+"/digestKinds",schemaPath:"#/$defs/stringKind/enum",keyword:"enum",params:{allowedValues: schema1981.enum},message:"must be equal to one of the allowed values",propertyName:key3};
 if(vErrors === null){
 vErrors = [err25];
 }
@@ -3887,16 +3887,16 @@ vErrors.push(err30);
 }
 errors++;
 }
-validate1094.errors = vErrors;
+validate1109.errors = vErrors;
 return errors === 0;
 }
-validate1094.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate1109.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 
-function validate1093(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1108(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1093.evaluated;
+const evaluated0 = validate1108.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -3916,8 +3916,8 @@ errors++;
 }
 const len0 = data.length;
 for(let i0=0; i0<len0; i0++){
-if(!(validate1094(data[i0], {instancePath:instancePath+"/" + i0,parentData:data,parentDataProperty:i0,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1094.errors : vErrors.concat(validate1094.errors);
+if(!(validate1109(data[i0], {instancePath:instancePath+"/" + i0,parentData:data,parentDataProperty:i0,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1109.errors : vErrors.concat(validate1109.errors);
 errors = vErrors.length;
 }
 }
@@ -3932,23 +3932,23 @@ vErrors.push(err1);
 }
 errors++;
 }
-validate1093.errors = vErrors;
+validate1108.errors = vErrors;
 return errors === 0;
 }
-validate1093.evaluated = {"items":true,"dynamicProps":false,"dynamicItems":false};
+validate1108.evaluated = {"items":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema1977 = {"type":"object","additionalProperties":false,"required":["capabilityId","itemId","contractId","role","why","disposition","status","members","detail","schema"],"properties":{"capabilityId":{"$ref":"#/$defs/id"},"itemId":{"$ref":"#/$defs/id","$comment":"The navigation item read with ?detailId=, contract:<pk>."},"contractId":{"$ref":"#/$defs/maybeId","$comment":"The item's label: the contract id."},"role":{"$ref":"#/$defs/maybeVocab","$comment":"The contract's role in the capability's details, when it is listed there."},"why":{"enum":["ov3-input","other"]},"disposition":{"$ref":"#/$defs/read"},"status":{"$ref":"#/$defs/status"},"members":{"$ref":"#/$defs/names","$comment":"The answer's top-level member names."},"detail":{"anyOf":[{"type":"object","additionalProperties":false,"required":["members","kind","idEchoed","body"],"properties":{"members":{"$ref":"#/$defs/names"},"kind":{"$ref":"#/$defs/maybeId"},"idEchoed":{"type":"boolean","$comment":"Whether detail.id is the item id asked for."},"body":{"type":"object","additionalProperties":false,"required":["type","inString","jsonSchema","dialect","members"],"properties":{"type":{"enum":["string","integer","number","boolean","null","object","array","absent"]},"inString":{"type":"boolean","$comment":"Whether the body is a string holding JSON."},"jsonSchema":{"type":"boolean","$comment":"Whether the body is a JSON Schema ($schema, type, properties, $defs, anyOf or oneOf at its top)."},"dialect":{"anyOf":[{"type":"string","maxLength":300,"pattern":"^https?://[^\\s]+$"},{"type":"null"}],"$comment":"Its $schema URI."},"members":{"$ref":"#/$defs/names"}}}}},{"type":"null"}],"$comment":"What the answer's detail holds; null when it has none."},"schema":{"anyOf":[{"$ref":"#/$defs/schemaSummary"},{"type":"null"}]}}};
+const schema1992 = {"type":"object","additionalProperties":false,"required":["capabilityId","itemId","contractId","role","why","disposition","status","members","detail","schema"],"properties":{"capabilityId":{"$ref":"#/$defs/id"},"itemId":{"$ref":"#/$defs/id","$comment":"The navigation item read with ?detailId=, contract:<pk>."},"contractId":{"$ref":"#/$defs/maybeId","$comment":"The item's label: the contract id."},"role":{"$ref":"#/$defs/maybeVocab","$comment":"The contract's role in the capability's details, when it is listed there."},"why":{"enum":["ov3-input","other"]},"disposition":{"$ref":"#/$defs/read"},"status":{"$ref":"#/$defs/status"},"members":{"$ref":"#/$defs/names","$comment":"The answer's top-level member names."},"detail":{"anyOf":[{"type":"object","additionalProperties":false,"required":["members","kind","idEchoed","body"],"properties":{"members":{"$ref":"#/$defs/names"},"kind":{"$ref":"#/$defs/maybeId"},"idEchoed":{"type":"boolean","$comment":"Whether detail.id is the item id asked for."},"body":{"type":"object","additionalProperties":false,"required":["type","inString","jsonSchema","dialect","members"],"properties":{"type":{"enum":["string","integer","number","boolean","null","object","array","absent"]},"inString":{"type":"boolean","$comment":"Whether the body is a string holding JSON."},"jsonSchema":{"type":"boolean","$comment":"Whether the body is a JSON Schema ($schema, type, properties, $defs, anyOf or oneOf at its top)."},"dialect":{"anyOf":[{"type":"string","maxLength":300,"pattern":"^https?://[^\\s]+$"},{"type":"null"}],"$comment":"Its $schema URI."},"members":{"$ref":"#/$defs/names"}}}}},{"type":"null"}],"$comment":"What the answer's detail holds; null when it has none."},"schema":{"anyOf":[{"$ref":"#/$defs/schemaSummary"},{"type":"null"}]}}};
 const pattern1321 = new RegExp("^https?://[^\\s]+$", "u");
-const schema1982 = {"type":"object","additionalProperties":false,"required":["id","type","properties","required","additionalProperties"],"properties":{"id":{"anyOf":[{"type":"string","maxLength":400,"pattern":"^[^\\s\\u0000-\\u001f]+$"},{"type":"null"}],"$comment":"The schema's $id, when it has one: a published name."},"type":{"anyOf":[{"$ref":"#/$defs/typeName"},{"type":"array","maxItems":7,"items":{"$ref":"#/$defs/typeName"}},{"type":"null"}]},"properties":{"type":"array","maxItems":200,"items":{"$ref":"#/$defs/propertySummary"}},"required":{"$ref":"#/$defs/names"},"additionalProperties":{"enum":[true,false,"schema",null],"$comment":"false when closed, true or null (absent) when open, schema when constrained by one."}},"$comment":"A declared contract's JSON Schema, as structure: its top-level properties with their types and bounds, its required names and whether it is closed. Never a description, a title or an example."};
-const schema1983 = {"enum":["string","integer","number","boolean","null","object","array"]};
+const schema1997 = {"type":"object","additionalProperties":false,"required":["id","type","properties","required","additionalProperties"],"properties":{"id":{"anyOf":[{"type":"string","maxLength":400,"pattern":"^[^\\s\\u0000-\\u001f]+$"},{"type":"null"}],"$comment":"The schema's $id, when it has one: a published name."},"type":{"anyOf":[{"$ref":"#/$defs/typeName"},{"type":"array","maxItems":7,"items":{"$ref":"#/$defs/typeName"}},{"type":"null"}]},"properties":{"type":"array","maxItems":200,"items":{"$ref":"#/$defs/propertySummary"}},"required":{"$ref":"#/$defs/names"},"additionalProperties":{"enum":[true,false,"schema",null],"$comment":"false when closed, true or null (absent) when open, schema when constrained by one."}},"$comment":"A declared contract's JSON Schema, as structure: its top-level properties with their types and bounds, its required names and whether it is closed. Never a description, a title or an example."};
+const schema1998 = {"enum":["string","integer","number","boolean","null","object","array"]};
 const pattern1322 = new RegExp("^[^\\s\\u0000-\\u001f]+$", "u");
-const schema1985 = {"type":"object","additionalProperties":false,"required":["name","type","maxLength","minLength","format","enum","ref","variants","maxItems","items","members"],"properties":{"name":{"$ref":"#/$defs/name"},"type":{"anyOf":[{"$ref":"#/$defs/typeName"},{"type":"array","maxItems":7,"items":{"$ref":"#/$defs/typeName"}},{"type":"null"}]},"maxLength":{"anyOf":[{"$ref":"#/$defs/count"},{"type":"null"}]},"minLength":{"anyOf":[{"$ref":"#/$defs/count"},{"type":"null"}]},"format":{"anyOf":[{"type":"string","pattern":"^[a-z][a-z0-9-]{0,40}$"},{"type":"null"}]},"enum":{"anyOf":[{"$ref":"#/$defs/count"},{"type":"null"}],"$comment":"How many values an enum allows: never the values."},"ref":{"type":"boolean","$comment":"Whether it is (or a branch is) a $ref."},"variants":{"$ref":"#/$defs/count","$comment":"How many anyOf or oneOf branches."},"maxItems":{"anyOf":[{"$ref":"#/$defs/count"},{"type":"null"}]},"items":{"anyOf":[{"type":"object","additionalProperties":false,"required":["type","members","required"],"properties":{"type":{"anyOf":[{"$ref":"#/$defs/typeName"},{"type":"array","maxItems":7,"items":{"$ref":"#/$defs/typeName"}},{"type":"null"}]},"members":{"anyOf":[{"$ref":"#/$defs/names"},{"type":"null"}]},"required":{"$ref":"#/$defs/names"}}},{"type":"null"}],"$comment":"For an array: its items' type, property names and required names (a local $ref resolved once)."},"members":{"anyOf":[{"$ref":"#/$defs/names"},{"type":"null"}],"$comment":"For an object: its property names (a local $ref resolved once)."}}};
+const schema2000 = {"type":"object","additionalProperties":false,"required":["name","type","maxLength","minLength","format","enum","ref","variants","maxItems","items","members"],"properties":{"name":{"$ref":"#/$defs/name"},"type":{"anyOf":[{"$ref":"#/$defs/typeName"},{"type":"array","maxItems":7,"items":{"$ref":"#/$defs/typeName"}},{"type":"null"}]},"maxLength":{"anyOf":[{"$ref":"#/$defs/count"},{"type":"null"}]},"minLength":{"anyOf":[{"$ref":"#/$defs/count"},{"type":"null"}]},"format":{"anyOf":[{"type":"string","pattern":"^[a-z][a-z0-9-]{0,40}$"},{"type":"null"}]},"enum":{"anyOf":[{"$ref":"#/$defs/count"},{"type":"null"}],"$comment":"How many values an enum allows: never the values."},"ref":{"type":"boolean","$comment":"Whether it is (or a branch is) a $ref."},"variants":{"$ref":"#/$defs/count","$comment":"How many anyOf or oneOf branches."},"maxItems":{"anyOf":[{"$ref":"#/$defs/count"},{"type":"null"}]},"items":{"anyOf":[{"type":"object","additionalProperties":false,"required":["type","members","required"],"properties":{"type":{"anyOf":[{"$ref":"#/$defs/typeName"},{"type":"array","maxItems":7,"items":{"$ref":"#/$defs/typeName"}},{"type":"null"}]},"members":{"anyOf":[{"$ref":"#/$defs/names"},{"type":"null"}]},"required":{"$ref":"#/$defs/names"}}},{"type":"null"}],"$comment":"For an array: its items' type, property names and required names (a local $ref resolved once)."},"members":{"anyOf":[{"$ref":"#/$defs/names"},{"type":"null"}],"$comment":"For an object: its property names (a local $ref resolved once)."}}};
 const pattern1324 = new RegExp("^[a-z][a-z0-9-]{0,40}$", "u");
 
-function validate1113(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1128(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1113.evaluated;
+const evaluated0 = validate1128.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -4067,7 +4067,7 @@ vErrors.push(err10);
 errors++;
 }
 for(const key0 in data){
-if(!(func52.call(schema1985.properties, key0))){
+if(!(func52.call(schema2000.properties, key0))){
 const err11 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err11];
@@ -4119,7 +4119,7 @@ const _errs7 = errors;
 let valid2 = false;
 const _errs8 = errors;
 if(!(((((((data1 === "string") || (data1 === "integer")) || (data1 === "number")) || (data1 === "boolean")) || (data1 === "null")) || (data1 === "object")) || (data1 === "array"))){
-const err15 = {instancePath:instancePath+"/type",schemaPath:"#/$defs/typeName/enum",keyword:"enum",params:{allowedValues: schema1983.enum},message:"must be equal to one of the allowed values"};
+const err15 = {instancePath:instancePath+"/type",schemaPath:"#/$defs/typeName/enum",keyword:"enum",params:{allowedValues: schema1998.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err15];
 }
@@ -4146,7 +4146,7 @@ const len0 = data1.length;
 for(let i0=0; i0<len0; i0++){
 let data2 = data1[i0];
 if(!(((((((data2 === "string") || (data2 === "integer")) || (data2 === "number")) || (data2 === "boolean")) || (data2 === "null")) || (data2 === "object")) || (data2 === "array"))){
-const err17 = {instancePath:instancePath+"/type/" + i0,schemaPath:"#/$defs/typeName/enum",keyword:"enum",params:{allowedValues: schema1983.enum},message:"must be equal to one of the allowed values"};
+const err17 = {instancePath:instancePath+"/type/" + i0,schemaPath:"#/$defs/typeName/enum",keyword:"enum",params:{allowedValues: schema1998.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err17];
 }
@@ -4615,7 +4615,7 @@ const _errs65 = errors;
 let valid19 = false;
 const _errs66 = errors;
 if(!(((((((data11 === "string") || (data11 === "integer")) || (data11 === "number")) || (data11 === "boolean")) || (data11 === "null")) || (data11 === "object")) || (data11 === "array"))){
-const err48 = {instancePath:instancePath+"/items/type",schemaPath:"#/$defs/typeName/enum",keyword:"enum",params:{allowedValues: schema1983.enum},message:"must be equal to one of the allowed values"};
+const err48 = {instancePath:instancePath+"/items/type",schemaPath:"#/$defs/typeName/enum",keyword:"enum",params:{allowedValues: schema1998.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err48];
 }
@@ -4642,7 +4642,7 @@ const len1 = data11.length;
 for(let i1=0; i1<len1; i1++){
 let data12 = data11[i1];
 if(!(((((((data12 === "string") || (data12 === "integer")) || (data12 === "number")) || (data12 === "boolean")) || (data12 === "null")) || (data12 === "object")) || (data12 === "array"))){
-const err50 = {instancePath:instancePath+"/items/type/" + i1,schemaPath:"#/$defs/typeName/enum",keyword:"enum",params:{allowedValues: schema1983.enum},message:"must be equal to one of the allowed values"};
+const err50 = {instancePath:instancePath+"/items/type/" + i1,schemaPath:"#/$defs/typeName/enum",keyword:"enum",params:{allowedValues: schema1998.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err50];
 }
@@ -4705,8 +4705,8 @@ let data13 = data10.members;
 const _errs75 = errors;
 let valid24 = false;
 const _errs76 = errors;
-if(!(validate1072(data13, {instancePath:instancePath+"/items/members",parentData:data10,parentDataProperty:"members",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1072.errors : vErrors.concat(validate1072.errors);
+if(!(validate1087(data13, {instancePath:instancePath+"/items/members",parentData:data10,parentDataProperty:"members",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1087.errors : vErrors.concat(validate1087.errors);
 errors = vErrors.length;
 }
 var _valid8 = _errs76 === errors;
@@ -4747,8 +4747,8 @@ vErrors = null;
 }
 }
 if(data10.required !== undefined){
-if(!(validate1072(data10.required, {instancePath:instancePath+"/items/required",parentData:data10,parentDataProperty:"required",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1072.errors : vErrors.concat(validate1072.errors);
+if(!(validate1087(data10.required, {instancePath:instancePath+"/items/required",parentData:data10,parentDataProperty:"required",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1087.errors : vErrors.concat(validate1087.errors);
 errors = vErrors.length;
 }
 }
@@ -4805,8 +4805,8 @@ let data15 = data.members;
 const _errs84 = errors;
 let valid25 = false;
 const _errs85 = errors;
-if(!(validate1072(data15, {instancePath:instancePath+"/members",parentData:data,parentDataProperty:"members",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1072.errors : vErrors.concat(validate1072.errors);
+if(!(validate1087(data15, {instancePath:instancePath+"/members",parentData:data,parentDataProperty:"members",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1087.errors : vErrors.concat(validate1087.errors);
 errors = vErrors.length;
 }
 var _valid9 = _errs85 === errors;
@@ -4857,16 +4857,16 @@ vErrors.push(err61);
 }
 errors++;
 }
-validate1113.errors = vErrors;
+validate1128.errors = vErrors;
 return errors === 0;
 }
-validate1113.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate1128.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 
-function validate1112(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1127(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1112.evaluated;
+const evaluated0 = validate1127.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -5016,7 +5016,7 @@ const _errs11 = errors;
 let valid2 = false;
 const _errs12 = errors;
 if(!(((((((data1 === "string") || (data1 === "integer")) || (data1 === "number")) || (data1 === "boolean")) || (data1 === "null")) || (data1 === "object")) || (data1 === "array"))){
-const err11 = {instancePath:instancePath+"/type",schemaPath:"#/$defs/typeName/enum",keyword:"enum",params:{allowedValues: schema1983.enum},message:"must be equal to one of the allowed values"};
+const err11 = {instancePath:instancePath+"/type",schemaPath:"#/$defs/typeName/enum",keyword:"enum",params:{allowedValues: schema1998.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err11];
 }
@@ -5043,7 +5043,7 @@ const len0 = data1.length;
 for(let i0=0; i0<len0; i0++){
 let data2 = data1[i0];
 if(!(((((((data2 === "string") || (data2 === "integer")) || (data2 === "number")) || (data2 === "boolean")) || (data2 === "null")) || (data2 === "object")) || (data2 === "array"))){
-const err13 = {instancePath:instancePath+"/type/" + i0,schemaPath:"#/$defs/typeName/enum",keyword:"enum",params:{allowedValues: schema1983.enum},message:"must be equal to one of the allowed values"};
+const err13 = {instancePath:instancePath+"/type/" + i0,schemaPath:"#/$defs/typeName/enum",keyword:"enum",params:{allowedValues: schema1998.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err13];
 }
@@ -5116,8 +5116,8 @@ errors++;
 }
 const len1 = data3.length;
 for(let i1=0; i1<len1; i1++){
-if(!(validate1113(data3[i1], {instancePath:instancePath+"/properties/" + i1,parentData:data3,parentDataProperty:i1,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1113.errors : vErrors.concat(validate1113.errors);
+if(!(validate1128(data3[i1], {instancePath:instancePath+"/properties/" + i1,parentData:data3,parentDataProperty:i1,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1128.errors : vErrors.concat(validate1128.errors);
 errors = vErrors.length;
 }
 }
@@ -5134,15 +5134,15 @@ errors++;
 }
 }
 if(data.required !== undefined){
-if(!(validate1072(data.required, {instancePath:instancePath+"/required",parentData:data,parentDataProperty:"required",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1072.errors : vErrors.concat(validate1072.errors);
+if(!(validate1087(data.required, {instancePath:instancePath+"/required",parentData:data,parentDataProperty:"required",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1087.errors : vErrors.concat(validate1087.errors);
 errors = vErrors.length;
 }
 }
 if(data.additionalProperties !== undefined){
 let data6 = data.additionalProperties;
 if(!((((data6 === true) || (data6 === false)) || (data6 === "schema")) || (data6 === null))){
-const err19 = {instancePath:instancePath+"/additionalProperties",schemaPath:"#/properties/additionalProperties/enum",keyword:"enum",params:{allowedValues: schema1982.properties.additionalProperties.enum},message:"must be equal to one of the allowed values"};
+const err19 = {instancePath:instancePath+"/additionalProperties",schemaPath:"#/properties/additionalProperties/enum",keyword:"enum",params:{allowedValues: schema1997.properties.additionalProperties.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err19];
 }
@@ -5163,16 +5163,16 @@ vErrors.push(err20);
 }
 errors++;
 }
-validate1112.errors = vErrors;
+validate1127.errors = vErrors;
 return errors === 0;
 }
-validate1112.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate1127.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 
-function validate1105(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1120(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1105.evaluated;
+const evaluated0 = validate1120.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -5281,7 +5281,7 @@ vErrors.push(err9);
 errors++;
 }
 for(const key0 in data){
-if(!(func52.call(schema1977.properties, key0))){
+if(!(func52.call(schema1992.properties, key0))){
 const err10 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err10];
@@ -5363,21 +5363,21 @@ errors++;
 }
 }
 if(data.contractId !== undefined){
-if(!(validate1052(data.contractId, {instancePath:instancePath+"/contractId",parentData:data,parentDataProperty:"contractId",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1052.errors : vErrors.concat(validate1052.errors);
+if(!(validate1067(data.contractId, {instancePath:instancePath+"/contractId",parentData:data,parentDataProperty:"contractId",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1067.errors : vErrors.concat(validate1067.errors);
 errors = vErrors.length;
 }
 }
 if(data.role !== undefined){
-if(!(validate1080(data.role, {instancePath:instancePath+"/role",parentData:data,parentDataProperty:"role",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1080.errors : vErrors.concat(validate1080.errors);
+if(!(validate1095(data.role, {instancePath:instancePath+"/role",parentData:data,parentDataProperty:"role",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1095.errors : vErrors.concat(validate1095.errors);
 errors = vErrors.length;
 }
 }
 if(data.why !== undefined){
 let data4 = data.why;
 if(!((data4 === "ov3-input") || (data4 === "other"))){
-const err17 = {instancePath:instancePath+"/why",schemaPath:"#/properties/why/enum",keyword:"enum",params:{allowedValues: schema1977.properties.why.enum},message:"must be equal to one of the allowed values"};
+const err17 = {instancePath:instancePath+"/why",schemaPath:"#/properties/why/enum",keyword:"enum",params:{allowedValues: schema1992.properties.why.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err17];
 }
@@ -5390,7 +5390,7 @@ errors++;
 if(data.disposition !== undefined){
 let data5 = data.disposition;
 if(!((((data5 === "answer") || (data5 === "not-found")) || (data5 === "ended")) || (data5 === "unavailable"))){
-const err18 = {instancePath:instancePath+"/disposition",schemaPath:"#/$defs/read/enum",keyword:"enum",params:{allowedValues: schema1954.enum},message:"must be equal to one of the allowed values"};
+const err18 = {instancePath:instancePath+"/disposition",schemaPath:"#/$defs/read/enum",keyword:"enum",params:{allowedValues: schema1969.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err18];
 }
@@ -5475,8 +5475,8 @@ vErrors = null;
 }
 }
 if(data.members !== undefined){
-if(!(validate1072(data.members, {instancePath:instancePath+"/members",parentData:data,parentDataProperty:"members",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1072.errors : vErrors.concat(validate1072.errors);
+if(!(validate1087(data.members, {instancePath:instancePath+"/members",parentData:data,parentDataProperty:"members",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1087.errors : vErrors.concat(validate1087.errors);
 errors = vErrors.length;
 }
 }
@@ -5539,14 +5539,14 @@ errors++;
 }
 }
 if(data8.members !== undefined){
-if(!(validate1072(data8.members, {instancePath:instancePath+"/detail/members",parentData:data8,parentDataProperty:"members",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1072.errors : vErrors.concat(validate1072.errors);
+if(!(validate1087(data8.members, {instancePath:instancePath+"/detail/members",parentData:data8,parentDataProperty:"members",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1087.errors : vErrors.concat(validate1087.errors);
 errors = vErrors.length;
 }
 }
 if(data8.kind !== undefined){
-if(!(validate1052(data8.kind, {instancePath:instancePath+"/detail/kind",parentData:data8,parentDataProperty:"kind",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1052.errors : vErrors.concat(validate1052.errors);
+if(!(validate1067(data8.kind, {instancePath:instancePath+"/detail/kind",parentData:data8,parentDataProperty:"kind",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1067.errors : vErrors.concat(validate1067.errors);
 errors = vErrors.length;
 }
 }
@@ -5630,7 +5630,7 @@ errors++;
 if(data12.type !== undefined){
 let data13 = data12.type;
 if(!((((((((data13 === "string") || (data13 === "integer")) || (data13 === "number")) || (data13 === "boolean")) || (data13 === "null")) || (data13 === "object")) || (data13 === "array")) || (data13 === "absent"))){
-const err36 = {instancePath:instancePath+"/detail/body/type",schemaPath:"#/properties/detail/anyOf/0/properties/body/properties/type/enum",keyword:"enum",params:{allowedValues: schema1977.properties.detail.anyOf[0].properties.body.properties.type.enum},message:"must be equal to one of the allowed values"};
+const err36 = {instancePath:instancePath+"/detail/body/type",schemaPath:"#/properties/detail/anyOf/0/properties/body/properties/type/enum",keyword:"enum",params:{allowedValues: schema1992.properties.detail.anyOf[0].properties.body.properties.type.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err36];
 }
@@ -5739,8 +5739,8 @@ vErrors = null;
 }
 }
 if(data12.members !== undefined){
-if(!(validate1072(data12.members, {instancePath:instancePath+"/detail/body/members",parentData:data12,parentDataProperty:"members",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1072.errors : vErrors.concat(validate1072.errors);
+if(!(validate1087(data12.members, {instancePath:instancePath+"/detail/body/members",parentData:data12,parentDataProperty:"members",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1087.errors : vErrors.concat(validate1087.errors);
 errors = vErrors.length;
 }
 }
@@ -5809,8 +5809,8 @@ let data18 = data.schema;
 const _errs61 = errors;
 let valid10 = false;
 const _errs62 = errors;
-if(!(validate1112(data18, {instancePath:instancePath+"/schema",parentData:data,parentDataProperty:"schema",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1112.errors : vErrors.concat(validate1112.errors);
+if(!(validate1127(data18, {instancePath:instancePath+"/schema",parentData:data,parentDataProperty:"schema",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1127.errors : vErrors.concat(validate1127.errors);
 errors = vErrors.length;
 }
 var _valid3 = _errs62 === errors;
@@ -5861,16 +5861,16 @@ vErrors.push(err50);
 }
 errors++;
 }
-validate1105.errors = vErrors;
+validate1120.errors = vErrors;
 return errors === 0;
 }
-validate1105.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate1120.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 
-function validate1088(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1103(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1088.evaluated;
+const evaluated0 = validate1103.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -5969,7 +5969,7 @@ vErrors.push(err8);
 errors++;
 }
 for(const key0 in data){
-if(!(func52.call(schema1957.properties, key0))){
+if(!(func52.call(schema1972.properties, key0))){
 const err9 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err9];
@@ -6006,20 +6006,20 @@ errors++;
 }
 }
 if(data.dispositions !== undefined){
-if(!(validate1064(data.dispositions, {instancePath:instancePath+"/dispositions",parentData:data,parentDataProperty:"dispositions",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1064.errors : vErrors.concat(validate1064.errors);
+if(!(validate1079(data.dispositions, {instancePath:instancePath+"/dispositions",parentData:data,parentDataProperty:"dispositions",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1079.errors : vErrors.concat(validate1079.errors);
 errors = vErrors.length;
 }
 }
 if(data.statuses !== undefined){
-if(!(validate1066(data.statuses, {instancePath:instancePath+"/statuses",parentData:data,parentDataProperty:"statuses",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1066.errors : vErrors.concat(validate1066.errors);
+if(!(validate1081(data.statuses, {instancePath:instancePath+"/statuses",parentData:data,parentDataProperty:"statuses",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1081.errors : vErrors.concat(validate1081.errors);
 errors = vErrors.length;
 }
 }
 if(data.members !== undefined){
-if(!(validate1068(data.members, {instancePath:instancePath+"/members",parentData:data,parentDataProperty:"members",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1068.errors : vErrors.concat(validate1068.errors);
+if(!(validate1083(data.members, {instancePath:instancePath+"/members",parentData:data,parentDataProperty:"members",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1083.errors : vErrors.concat(validate1083.errors);
 errors = vErrors.length;
 }
 }
@@ -6079,8 +6079,8 @@ errors++;
 }
 }
 if(data4.members !== undefined){
-if(!(validate1068(data4.members, {instancePath:instancePath+"/navigation/members",parentData:data4,parentDataProperty:"members",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1068.errors : vErrors.concat(validate1068.errors);
+if(!(validate1083(data4.members, {instancePath:instancePath+"/navigation/members",parentData:data4,parentDataProperty:"members",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1083.errors : vErrors.concat(validate1083.errors);
 errors = vErrors.length;
 }
 }
@@ -6110,8 +6110,8 @@ errors++;
 }
 }
 if(data4.kinds !== undefined){
-if(!(validate1093(data4.kinds, {instancePath:instancePath+"/navigation/kinds",parentData:data4,parentDataProperty:"kinds",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1093.errors : vErrors.concat(validate1093.errors);
+if(!(validate1108(data4.kinds, {instancePath:instancePath+"/navigation/kinds",parentData:data4,parentDataProperty:"kinds",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1108.errors : vErrors.concat(validate1108.errors);
 errors = vErrors.length;
 }
 }
@@ -6176,8 +6176,8 @@ errors++;
 }
 }
 if(data8.kinds !== undefined){
-if(!(validate1093(data8.kinds, {instancePath:instancePath+"/navigation/links/kinds",parentData:data8,parentDataProperty:"kinds",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1093.errors : vErrors.concat(validate1093.errors);
+if(!(validate1108(data8.kinds, {instancePath:instancePath+"/navigation/links/kinds",parentData:data8,parentDataProperty:"kinds",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1108.errors : vErrors.concat(validate1108.errors);
 errors = vErrors.length;
 }
 }
@@ -6266,8 +6266,8 @@ errors++;
 }
 }
 if(data11.kinds !== undefined){
-if(!(validate1093(data11.kinds, {instancePath:instancePath+"/nodes/kinds",parentData:data11,parentDataProperty:"kinds",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1093.errors : vErrors.concat(validate1093.errors);
+if(!(validate1108(data11.kinds, {instancePath:instancePath+"/nodes/kinds",parentData:data11,parentDataProperty:"kinds",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1108.errors : vErrors.concat(validate1108.errors);
 errors = vErrors.length;
 }
 }
@@ -6344,8 +6344,8 @@ errors++;
 }
 }
 if(data14.kinds !== undefined){
-if(!(validate1093(data14.kinds, {instancePath:instancePath+"/edges/kinds",parentData:data14,parentDataProperty:"kinds",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1093.errors : vErrors.concat(validate1093.errors);
+if(!(validate1108(data14.kinds, {instancePath:instancePath+"/edges/kinds",parentData:data14,parentDataProperty:"kinds",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1108.errors : vErrors.concat(validate1108.errors);
 errors = vErrors.length;
 }
 }
@@ -6488,7 +6488,7 @@ errors++;
 if(data18.disposition !== undefined){
 let data20 = data18.disposition;
 if(!((((data20 === "answer") || (data20 === "not-found")) || (data20 === "ended")) || (data20 === "unavailable"))){
-const err49 = {instancePath:instancePath+"/perCapability/" + i0+"/disposition",schemaPath:"#/$defs/read/enum",keyword:"enum",params:{allowedValues: schema1954.enum},message:"must be equal to one of the allowed values"};
+const err49 = {instancePath:instancePath+"/perCapability/" + i0+"/disposition",schemaPath:"#/$defs/read/enum",keyword:"enum",params:{allowedValues: schema1969.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err49];
 }
@@ -6573,8 +6573,8 @@ vErrors = null;
 }
 }
 if(data18.scenarioStatus !== undefined){
-if(!(validate1083(data18.scenarioStatus, {instancePath:instancePath+"/perCapability/" + i0+"/scenarioStatus",parentData:data18,parentDataProperty:"scenarioStatus",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1083.errors : vErrors.concat(validate1083.errors);
+if(!(validate1098(data18.scenarioStatus, {instancePath:instancePath+"/perCapability/" + i0+"/scenarioStatus",parentData:data18,parentDataProperty:"scenarioStatus",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1098.errors : vErrors.concat(validate1098.errors);
 errors = vErrors.length;
 }
 }
@@ -6738,8 +6738,8 @@ errors++;
 }
 const len1 = data26.length;
 for(let i1=0; i1<len1; i1++){
-if(!(validate1105(data26[i1], {instancePath:instancePath+"/contractDetails/" + i1,parentData:data26,parentDataProperty:i1,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1105.errors : vErrors.concat(validate1105.errors);
+if(!(validate1120(data26[i1], {instancePath:instancePath+"/contractDetails/" + i1,parentData:data26,parentDataProperty:i1,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1120.errors : vErrors.concat(validate1120.errors);
 errors = vErrors.length;
 }
 }
@@ -6766,18 +6766,18 @@ vErrors.push(err69);
 }
 errors++;
 }
-validate1088.errors = vErrors;
+validate1103.errors = vErrors;
 return errors === 0;
 }
-validate1088.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate1103.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema1996 = {"type":"object","additionalProperties":false,"required":["disposition","rows","sortedByCapabilityId","idsInSeveralNamespaces","idsOutsidePolicy","namespaces","members","documented","notCarried","undocumented"],"properties":{"disposition":{"$ref":"#/$defs/read"},"rows":{"$ref":"#/$defs/count"},"sortedByCapabilityId":{"type":"boolean"},"idsInSeveralNamespaces":{"$ref":"#/$defs/count","$comment":"How many capability ids more than one namespace lists."},"idsOutsidePolicy":{"$ref":"#/$defs/count","$comment":"How many capability ids the website's capabilityId path pattern (policy/sfx-api) refuses, so no details or scenario read can name them."},"namespaces":{"type":"array","maxItems":200,"items":{"type":"object","additionalProperties":false,"required":["namespaceId","rows"],"properties":{"namespaceId":{"$ref":"#/$defs/id"},"rows":{"$ref":"#/$defs/count"}}}},"members":{"type":"array","maxItems":200,"items":{"$ref":"#/$defs/memberSummary"}},"documented":{"$ref":"#/$defs/names","$comment":"The members circuits v1 documents (its example rows')."},"notCarried":{"$ref":"#/$defs/names","$comment":"Documented members no row carries."},"undocumented":{"$ref":"#/$defs/names","$comment":"Members rows carry that circuits v1 does not document."}},"$comment":"EV4: what a catalog row carries on the live API, over every row."};
-const schema2003 = {"type":"object","additionalProperties":false,"required":["member","rows","types"],"properties":{"member":{"$ref":"#/$defs/name"},"rows":{"$ref":"#/$defs/count","$comment":"How many rows carry it."},"types":{"type":"object","maxProperties":7,"propertyNames":{"$ref":"#/$defs/typeName"},"additionalProperties":{"$ref":"#/$defs/count"},"$comment":"Its JSON types, each with how many rows."},"kinds":{"type":"object","maxProperties":9,"propertyNames":{"$ref":"#/$defs/stringKind"},"additionalProperties":{"$ref":"#/$defs/count"},"$comment":"For strings: their kinds, each with how many rows."},"length":{"$ref":"#/$defs/range","$comment":"For strings: the shortest and longest, in characters."},"range":{"$ref":"#/$defs/range","$comment":"For numbers: the smallest and largest."},"booleans":{"type":"object","additionalProperties":false,"required":["true","false"],"properties":{"true":{"$ref":"#/$defs/count"},"false":{"$ref":"#/$defs/count"}}},"distinct":{"$ref":"#/$defs/count","$comment":"How many distinct string or number values."},"equalsCapabilityId":{"$ref":"#/$defs/count","$comment":"For strings: how many equal the row's capabilityId."},"values":{"type":"object","maxProperties":8,"propertyNames":{"$ref":"#/$defs/vocab"},"additionalProperties":{"$ref":"#/$defs/count"},"$comment":"Only when every value is a code or an identifier and there are at most 8: the vocabulary, each value with its count."},"jsonMembers":{"$ref":"#/$defs/counts","$comment":"For strings holding a JSON object: its member names, never their values."},"objectMembers":{"$ref":"#/$defs/counts","$comment":"For object values: their member names."}}};
+const schema2011 = {"type":"object","additionalProperties":false,"required":["disposition","rows","sortedByCapabilityId","idsInSeveralNamespaces","idsOutsidePolicy","namespaces","members","documented","notCarried","undocumented"],"properties":{"disposition":{"$ref":"#/$defs/read"},"rows":{"$ref":"#/$defs/count"},"sortedByCapabilityId":{"type":"boolean"},"idsInSeveralNamespaces":{"$ref":"#/$defs/count","$comment":"How many capability ids more than one namespace lists."},"idsOutsidePolicy":{"$ref":"#/$defs/count","$comment":"How many capability ids the website's capabilityId path pattern (policy/sfx-api) refuses, so no details or scenario read can name them."},"namespaces":{"type":"array","maxItems":200,"items":{"type":"object","additionalProperties":false,"required":["namespaceId","rows"],"properties":{"namespaceId":{"$ref":"#/$defs/id"},"rows":{"$ref":"#/$defs/count"}}}},"members":{"type":"array","maxItems":200,"items":{"$ref":"#/$defs/memberSummary"}},"documented":{"$ref":"#/$defs/names","$comment":"The members circuits v1 documents (its example rows')."},"notCarried":{"$ref":"#/$defs/names","$comment":"Documented members no row carries."},"undocumented":{"$ref":"#/$defs/names","$comment":"Members rows carry that circuits v1 does not document."}},"$comment":"EV4: what a catalog row carries on the live API, over every row."};
+const schema2018 = {"type":"object","additionalProperties":false,"required":["member","rows","types"],"properties":{"member":{"$ref":"#/$defs/name"},"rows":{"$ref":"#/$defs/count","$comment":"How many rows carry it."},"types":{"type":"object","maxProperties":7,"propertyNames":{"$ref":"#/$defs/typeName"},"additionalProperties":{"$ref":"#/$defs/count"},"$comment":"Its JSON types, each with how many rows."},"kinds":{"type":"object","maxProperties":9,"propertyNames":{"$ref":"#/$defs/stringKind"},"additionalProperties":{"$ref":"#/$defs/count"},"$comment":"For strings: their kinds, each with how many rows."},"length":{"$ref":"#/$defs/range","$comment":"For strings: the shortest and longest, in characters."},"range":{"$ref":"#/$defs/range","$comment":"For numbers: the smallest and largest."},"booleans":{"type":"object","additionalProperties":false,"required":["true","false"],"properties":{"true":{"$ref":"#/$defs/count"},"false":{"$ref":"#/$defs/count"}}},"distinct":{"$ref":"#/$defs/count","$comment":"How many distinct string or number values."},"equalsCapabilityId":{"$ref":"#/$defs/count","$comment":"For strings: how many equal the row's capabilityId."},"values":{"type":"object","maxProperties":8,"propertyNames":{"$ref":"#/$defs/vocab"},"additionalProperties":{"$ref":"#/$defs/count"},"$comment":"Only when every value is a code or an identifier and there are at most 8: the vocabulary, each value with its count."},"jsonMembers":{"$ref":"#/$defs/counts","$comment":"For strings holding a JSON object: its member names, never their values."},"objectMembers":{"$ref":"#/$defs/counts","$comment":"For object values: their member names."}}};
 
-function validate1123(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1138(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1123.evaluated;
+const evaluated0 = validate1138.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -6816,7 +6816,7 @@ vErrors.push(err2);
 errors++;
 }
 for(const key0 in data){
-if(!(func52.call(schema2003.properties, key0))){
+if(!(func52.call(schema2018.properties, key0))){
 const err3 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err3];
@@ -6903,7 +6903,7 @@ errors++;
 for(const key1 in data2){
 const _errs13 = errors;
 if(!(((((((key1 === "string") || (key1 === "integer")) || (key1 === "number")) || (key1 === "boolean")) || (key1 === "null")) || (key1 === "object")) || (key1 === "array"))){
-const err10 = {instancePath:instancePath+"/types",schemaPath:"#/$defs/typeName/enum",keyword:"enum",params:{allowedValues: schema1983.enum},message:"must be equal to one of the allowed values",propertyName:key1};
+const err10 = {instancePath:instancePath+"/types",schemaPath:"#/$defs/typeName/enum",keyword:"enum",params:{allowedValues: schema1998.enum},message:"must be equal to one of the allowed values",propertyName:key1};
 if(vErrors === null){
 vErrors = [err10];
 }
@@ -6977,7 +6977,7 @@ errors++;
 for(const key3 in data4){
 const _errs22 = errors;
 if(!(((((((((key3 === "sha256-digest") || (key3 === "hex64")) || (key3 === "uuid")) || (key3 === "instant")) || (key3 === "code")) || (key3 === "identifier")) || (key3 === "json-object")) || (key3 === "json-array")) || (key3 === "text"))){
-const err16 = {instancePath:instancePath+"/kinds",schemaPath:"#/$defs/stringKind/enum",keyword:"enum",params:{allowedValues: schema1966.enum},message:"must be equal to one of the allowed values",propertyName:key3};
+const err16 = {instancePath:instancePath+"/kinds",schemaPath:"#/$defs/stringKind/enum",keyword:"enum",params:{allowedValues: schema1981.enum},message:"must be equal to one of the allowed values",propertyName:key3};
 if(vErrors === null){
 vErrors = [err16];
 }
@@ -7425,14 +7425,14 @@ errors++;
 }
 }
 if(data.jsonMembers !== undefined){
-if(!(validate1068(data.jsonMembers, {instancePath:instancePath+"/jsonMembers",parentData:data,parentDataProperty:"jsonMembers",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1068.errors : vErrors.concat(validate1068.errors);
+if(!(validate1083(data.jsonMembers, {instancePath:instancePath+"/jsonMembers",parentData:data,parentDataProperty:"jsonMembers",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1083.errors : vErrors.concat(validate1083.errors);
 errors = vErrors.length;
 }
 }
 if(data.objectMembers !== undefined){
-if(!(validate1068(data.objectMembers, {instancePath:instancePath+"/objectMembers",parentData:data,parentDataProperty:"objectMembers",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1068.errors : vErrors.concat(validate1068.errors);
+if(!(validate1083(data.objectMembers, {instancePath:instancePath+"/objectMembers",parentData:data,parentDataProperty:"objectMembers",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1083.errors : vErrors.concat(validate1083.errors);
 errors = vErrors.length;
 }
 }
@@ -7447,16 +7447,16 @@ vErrors.push(err53);
 }
 errors++;
 }
-validate1123.errors = vErrors;
+validate1138.errors = vErrors;
 return errors === 0;
 }
-validate1123.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate1138.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 
-function validate1122(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1137(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1122.evaluated;
+const evaluated0 = validate1137.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -7565,7 +7565,7 @@ vErrors.push(err9);
 errors++;
 }
 for(const key0 in data){
-if(!(func52.call(schema1996.properties, key0))){
+if(!(func52.call(schema2011.properties, key0))){
 const err10 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err10];
@@ -7579,7 +7579,7 @@ errors++;
 if(data.disposition !== undefined){
 let data0 = data.disposition;
 if(!((((data0 === "answer") || (data0 === "not-found")) || (data0 === "ended")) || (data0 === "unavailable"))){
-const err11 = {instancePath:instancePath+"/disposition",schemaPath:"#/$defs/read/enum",keyword:"enum",params:{allowedValues: schema1954.enum},message:"must be equal to one of the allowed values"};
+const err11 = {instancePath:instancePath+"/disposition",schemaPath:"#/$defs/read/enum",keyword:"enum",params:{allowedValues: schema1969.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err11];
 }
@@ -7824,8 +7824,8 @@ errors++;
 }
 const len1 = data9.length;
 for(let i1=0; i1<len1; i1++){
-if(!(validate1123(data9[i1], {instancePath:instancePath+"/members/" + i1,parentData:data9,parentDataProperty:i1,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1123.errors : vErrors.concat(validate1123.errors);
+if(!(validate1138(data9[i1], {instancePath:instancePath+"/members/" + i1,parentData:data9,parentDataProperty:i1,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1138.errors : vErrors.concat(validate1138.errors);
 errors = vErrors.length;
 }
 }
@@ -7842,20 +7842,20 @@ errors++;
 }
 }
 if(data.documented !== undefined){
-if(!(validate1072(data.documented, {instancePath:instancePath+"/documented",parentData:data,parentDataProperty:"documented",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1072.errors : vErrors.concat(validate1072.errors);
+if(!(validate1087(data.documented, {instancePath:instancePath+"/documented",parentData:data,parentDataProperty:"documented",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1087.errors : vErrors.concat(validate1087.errors);
 errors = vErrors.length;
 }
 }
 if(data.notCarried !== undefined){
-if(!(validate1072(data.notCarried, {instancePath:instancePath+"/notCarried",parentData:data,parentDataProperty:"notCarried",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1072.errors : vErrors.concat(validate1072.errors);
+if(!(validate1087(data.notCarried, {instancePath:instancePath+"/notCarried",parentData:data,parentDataProperty:"notCarried",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1087.errors : vErrors.concat(validate1087.errors);
 errors = vErrors.length;
 }
 }
 if(data.undocumented !== undefined){
-if(!(validate1072(data.undocumented, {instancePath:instancePath+"/undocumented",parentData:data,parentDataProperty:"undocumented",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1072.errors : vErrors.concat(validate1072.errors);
+if(!(validate1087(data.undocumented, {instancePath:instancePath+"/undocumented",parentData:data,parentDataProperty:"undocumented",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1087.errors : vErrors.concat(validate1087.errors);
 errors = vErrors.length;
 }
 }
@@ -7870,18 +7870,18 @@ vErrors.push(err32);
 }
 errors++;
 }
-validate1122.errors = vErrors;
+validate1137.errors = vErrors;
 return errors === 0;
 }
-validate1122.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate1137.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema2018 = {"type":"object","additionalProperties":false,"required":["terms","statedBy","cli"],"properties":{"terms":{"type":"array","maxItems":20,"items":{"$ref":"#/$defs/term"}},"statedBy":{"type":"array","maxItems":20,"items":{"type":"object","additionalProperties":false,"required":["term","catalog","vocabulary","cli"],"properties":{"term":{"$ref":"#/$defs/termKey"},"catalog":{"type":"object","additionalProperties":false,"required":["rows","fields","capabilities"],"properties":{"rows":{"$ref":"#/$defs/count"},"fields":{"$ref":"#/$defs/fieldCounts"},"capabilities":{"type":"array","maxItems":20,"items":{"$ref":"#/$defs/id"}}}},"vocabulary":{"type":"array","maxItems":50,"items":{"$ref":"#/$defs/place"}},"cli":{"$ref":"#/$defs/count","$comment":"How many times the CLI's help output states it."}}}},"cli":{"type":"object","additionalProperties":false,"required":["build","invocations"],"properties":{"build":{"anyOf":[{"type":"string","pattern":"^[0-9a-f]{16,64}$"},{"type":"null"}],"$comment":"The installed CLI's build directory (%LOCALAPPDATA%\\sfx\\api-client\\<hex>) its command launches."},"invocations":{"type":"array","maxItems":5,"items":{"type":"object","additionalProperties":false,"required":["args","exitCode","lines","usage","terms"],"properties":{"args":{"type":"array","maxItems":4,"items":{"type":"string","pattern":"^[a-z-]{1,40}$"}},"exitCode":{"anyOf":[{"type":"integer"},{"type":"null"}]},"lines":{"$ref":"#/$defs/count"},"usage":{"type":"array","maxItems":20,"items":{"type":"string","maxLength":100,"pattern":"^[a-z][a-z|-]*(?: [a-z][a-z|-]*)?$"},"$comment":"The commands its usage lines name."},"terms":{"$ref":"#/$defs/termCounts","$comment":"EV5's and EV1's terms, each with how many times the output states it."}}},"$comment":"Each help invocation of the installed sfx-api command: never its text."}}}},"$comment":"EV5: whether a published read or the installed CLI states the altitude names or assembly."};
-const schema2021 = {"type":"object","additionalProperties":false,"properties":{"capabilityId":{"$ref":"#/$defs/count"},"name":{"$ref":"#/$defs/count"},"promise":{"$ref":"#/$defs/count"},"userStory":{"$ref":"#/$defs/count"}}};
+const schema2033 = {"type":"object","additionalProperties":false,"required":["terms","statedBy","cli"],"properties":{"terms":{"type":"array","maxItems":20,"items":{"$ref":"#/$defs/term"}},"statedBy":{"type":"array","maxItems":20,"items":{"type":"object","additionalProperties":false,"required":["term","catalog","vocabulary","cli"],"properties":{"term":{"$ref":"#/$defs/termKey"},"catalog":{"type":"object","additionalProperties":false,"required":["rows","fields","capabilities"],"properties":{"rows":{"$ref":"#/$defs/count"},"fields":{"$ref":"#/$defs/fieldCounts"},"capabilities":{"type":"array","maxItems":20,"items":{"$ref":"#/$defs/id"}}}},"vocabulary":{"type":"array","maxItems":50,"items":{"$ref":"#/$defs/place"}},"cli":{"$ref":"#/$defs/count","$comment":"How many times the CLI's help output states it."}}}},"cli":{"type":"object","additionalProperties":false,"required":["build","invocations"],"properties":{"build":{"anyOf":[{"type":"string","pattern":"^[0-9a-f]{16,64}$"},{"type":"null"}],"$comment":"The installed CLI's build directory (%LOCALAPPDATA%\\sfx\\api-client\\<hex>) its command launches."},"invocations":{"type":"array","maxItems":5,"items":{"type":"object","additionalProperties":false,"required":["args","exitCode","lines","usage","terms"],"properties":{"args":{"type":"array","maxItems":4,"items":{"type":"string","pattern":"^[a-z-]{1,40}$"}},"exitCode":{"anyOf":[{"type":"integer"},{"type":"null"}]},"lines":{"$ref":"#/$defs/count"},"usage":{"type":"array","maxItems":20,"items":{"type":"string","maxLength":100,"pattern":"^[a-z][a-z|-]*(?: [a-z][a-z|-]*)?$"},"$comment":"The commands its usage lines name."},"terms":{"$ref":"#/$defs/termCounts","$comment":"EV5's and EV1's terms, each with how many times the output states it."}}},"$comment":"Each help invocation of the installed sfx-api command: never its text."}}}},"$comment":"EV5: whether a published read or the installed CLI states the altitude names or assembly."};
+const schema2036 = {"type":"object","additionalProperties":false,"properties":{"capabilityId":{"$ref":"#/$defs/count"},"name":{"$ref":"#/$defs/count"},"promise":{"$ref":"#/$defs/count"},"userStory":{"$ref":"#/$defs/count"}}};
 
-function validate1133(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1148(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1133.evaluated;
+const evaluated0 = validate1148.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -8012,19 +8012,19 @@ vErrors.push(err9);
 }
 errors++;
 }
-validate1133.errors = vErrors;
+validate1148.errors = vErrors;
 return errors === 0;
 }
-validate1133.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate1148.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 const pattern1331 = new RegExp("^[0-9a-f]{16,64}$", "u");
 const pattern1332 = new RegExp("^[a-z-]{1,40}$", "u");
 const pattern1333 = new RegExp("^[a-z][a-z|-]*(?: [a-z][a-z|-]*)?$", "u");
 
-function validate1131(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1146(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1131.evaluated;
+const evaluated0 = validate1146.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -8089,8 +8089,8 @@ errors++;
 }
 const len0 = data0.length;
 for(let i0=0; i0<len0; i0++){
-if(!(validate1055(data0[i0], {instancePath:instancePath+"/terms/" + i0,parentData:data0,parentDataProperty:i0,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1055.errors : vErrors.concat(validate1055.errors);
+if(!(validate1070(data0[i0], {instancePath:instancePath+"/terms/" + i0,parentData:data0,parentDataProperty:i0,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1070.errors : vErrors.concat(validate1070.errors);
 errors = vErrors.length;
 }
 }
@@ -8271,8 +8271,8 @@ errors++;
 }
 }
 if(data5.fields !== undefined){
-if(!(validate1133(data5.fields, {instancePath:instancePath+"/statedBy/" + i1+"/catalog/fields",parentData:data5,parentDataProperty:"fields",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1133.errors : vErrors.concat(validate1133.errors);
+if(!(validate1148(data5.fields, {instancePath:instancePath+"/statedBy/" + i1+"/catalog/fields",parentData:data5,parentDataProperty:"fields",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1148.errors : vErrors.concat(validate1148.errors);
 errors = vErrors.length;
 }
 }
@@ -8827,8 +8827,8 @@ errors++;
 }
 }
 if(data16.terms !== undefined){
-if(!(validate1057(data16.terms, {instancePath:instancePath+"/cli/invocations/" + i4+"/terms",parentData:data16,parentDataProperty:"terms",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1057.errors : vErrors.concat(validate1057.errors);
+if(!(validate1072(data16.terms, {instancePath:instancePath+"/cli/invocations/" + i4+"/terms",parentData:data16,parentDataProperty:"terms",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1072.errors : vErrors.concat(validate1072.errors);
 errors = vErrors.length;
 }
 }
@@ -8879,17 +8879,17 @@ vErrors.push(err66);
 }
 errors++;
 }
-validate1131.errors = vErrors;
+validate1146.errors = vErrors;
 return errors === 0;
 }
-validate1131.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate1146.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema2030 = {"type":"object","additionalProperties":false,"required":["capabilityId","listed","details","contracts","inputs"],"properties":{"capabilityId":{"$ref":"#/$defs/id"},"listed":{"anyOf":[{"type":"boolean"},{"type":"null"}]},"details":{"anyOf":[{"$ref":"#/$defs/read"},{"type":"null"}]},"contracts":{"type":"array","maxItems":60,"items":{"type":"object","additionalProperties":false,"required":["role","contractId"],"properties":{"role":{"$ref":"#/$defs/maybeVocab"},"contractId":{"$ref":"#/$defs/maybeId"}}}},"inputs":{"type":"array","maxItems":4,"items":{"type":"object","additionalProperties":false,"required":["contractId","itemId","disposition","schema"],"properties":{"contractId":{"$ref":"#/$defs/id"},"itemId":{"$ref":"#/$defs/maybeId"},"disposition":{"enum":["answer","not-found","ended","unavailable","no-item","not-read"]},"schema":{"anyOf":[{"$ref":"#/$defs/schemaSummary"},{"type":"null"}]}}},"$comment":"Each INPUT contract: its navigation item, and its JSON Schema's structure as the detail answered it (no-item when the scenario lists none for it)."}},"$comment":"EV6: what OV3's input accepts beyond an objective."};
+const schema2045 = {"type":"object","additionalProperties":false,"required":["capabilityId","listed","details","contracts","inputs"],"properties":{"capabilityId":{"$ref":"#/$defs/id"},"listed":{"anyOf":[{"type":"boolean"},{"type":"null"}]},"details":{"anyOf":[{"$ref":"#/$defs/read"},{"type":"null"}]},"contracts":{"type":"array","maxItems":60,"items":{"type":"object","additionalProperties":false,"required":["role","contractId"],"properties":{"role":{"$ref":"#/$defs/maybeVocab"},"contractId":{"$ref":"#/$defs/maybeId"}}}},"inputs":{"type":"array","maxItems":4,"items":{"type":"object","additionalProperties":false,"required":["contractId","itemId","disposition","schema"],"properties":{"contractId":{"$ref":"#/$defs/id"},"itemId":{"$ref":"#/$defs/maybeId"},"disposition":{"enum":["answer","not-found","ended","unavailable","no-item","not-read"]},"schema":{"anyOf":[{"$ref":"#/$defs/schemaSummary"},{"type":"null"}]}}},"$comment":"Each INPUT contract: its navigation item, and its JSON Schema's structure as the detail answered it (no-item when the scenario lists none for it)."}},"$comment":"EV6: what OV3's input accepts beyond an objective."};
 
-function validate1137(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1152(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1137.evaluated;
+const evaluated0 = validate1152.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -9052,7 +9052,7 @@ const _errs14 = errors;
 let valid3 = false;
 const _errs15 = errors;
 if(!((((data2 === "answer") || (data2 === "not-found")) || (data2 === "ended")) || (data2 === "unavailable"))){
-const err12 = {instancePath:instancePath+"/details",schemaPath:"#/$defs/read/enum",keyword:"enum",params:{allowedValues: schema1954.enum},message:"must be equal to one of the allowed values"};
+const err12 = {instancePath:instancePath+"/details",schemaPath:"#/$defs/read/enum",keyword:"enum",params:{allowedValues: schema1969.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err12];
 }
@@ -9148,14 +9148,14 @@ errors++;
 }
 }
 if(data4.role !== undefined){
-if(!(validate1080(data4.role, {instancePath:instancePath+"/contracts/" + i0+"/role",parentData:data4,parentDataProperty:"role",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1080.errors : vErrors.concat(validate1080.errors);
+if(!(validate1095(data4.role, {instancePath:instancePath+"/contracts/" + i0+"/role",parentData:data4,parentDataProperty:"role",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1095.errors : vErrors.concat(validate1095.errors);
 errors = vErrors.length;
 }
 }
 if(data4.contractId !== undefined){
-if(!(validate1052(data4.contractId, {instancePath:instancePath+"/contracts/" + i0+"/contractId",parentData:data4,parentDataProperty:"contractId",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1052.errors : vErrors.concat(validate1052.errors);
+if(!(validate1067(data4.contractId, {instancePath:instancePath+"/contracts/" + i0+"/contractId",parentData:data4,parentDataProperty:"contractId",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1067.errors : vErrors.concat(validate1067.errors);
 errors = vErrors.length;
 }
 }
@@ -9288,15 +9288,15 @@ errors++;
 }
 }
 if(data8.itemId !== undefined){
-if(!(validate1052(data8.itemId, {instancePath:instancePath+"/inputs/" + i1+"/itemId",parentData:data8,parentDataProperty:"itemId",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1052.errors : vErrors.concat(validate1052.errors);
+if(!(validate1067(data8.itemId, {instancePath:instancePath+"/inputs/" + i1+"/itemId",parentData:data8,parentDataProperty:"itemId",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1067.errors : vErrors.concat(validate1067.errors);
 errors = vErrors.length;
 }
 }
 if(data8.disposition !== undefined){
 let data11 = data8.disposition;
 if(!((((((data11 === "answer") || (data11 === "not-found")) || (data11 === "ended")) || (data11 === "unavailable")) || (data11 === "no-item")) || (data11 === "not-read"))){
-const err30 = {instancePath:instancePath+"/inputs/" + i1+"/disposition",schemaPath:"#/properties/inputs/items/properties/disposition/enum",keyword:"enum",params:{allowedValues: schema2030.properties.inputs.items.properties.disposition.enum},message:"must be equal to one of the allowed values"};
+const err30 = {instancePath:instancePath+"/inputs/" + i1+"/disposition",schemaPath:"#/properties/inputs/items/properties/disposition/enum",keyword:"enum",params:{allowedValues: schema2045.properties.inputs.items.properties.disposition.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err30];
 }
@@ -9311,8 +9311,8 @@ let data12 = data8.schema;
 const _errs40 = errors;
 let valid12 = false;
 const _errs41 = errors;
-if(!(validate1112(data12, {instancePath:instancePath+"/inputs/" + i1+"/schema",parentData:data8,parentDataProperty:"schema",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1112.errors : vErrors.concat(validate1112.errors);
+if(!(validate1127(data12, {instancePath:instancePath+"/inputs/" + i1+"/schema",parentData:data8,parentDataProperty:"schema",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1127.errors : vErrors.concat(validate1127.errors);
 errors = vErrors.length;
 }
 var _valid2 = _errs41 === errors;
@@ -9387,19 +9387,19 @@ vErrors.push(err35);
 }
 errors++;
 }
-validate1137.errors = vErrors;
+validate1152.errors = vErrors;
 return errors === 0;
 }
-validate1137.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate1152.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema2034 = {"type":"object","additionalProperties":false,"required":["operation","status","ms","bytes","contract"],"properties":{"operation":{"type":"string","maxLength":400,"pattern":"^GET /[^\\s?]*(?: \\?[^\\s]*)?$","$comment":"GET and the path, query keys only: only reads are ever sent."},"status":{"type":"integer","minimum":100,"maximum":599},"ms":{"$ref":"#/$defs/count"},"bytes":{"$ref":"#/$defs/count"},"contract":{"anyOf":[{"type":"string","pattern":"^[a-z]+$"},{"type":"null"}],"$comment":"The website contract it was read with (external/sfx-api/<contract>), refusal for a 4xx or 5xx."},"passed":{"type":"boolean"},"problems":{"type":"array","maxItems":10,"items":{"$ref":"#/$defs/problem"}}}};
+const schema2049 = {"type":"object","additionalProperties":false,"required":["operation","status","ms","bytes","contract"],"properties":{"operation":{"type":"string","maxLength":400,"pattern":"^GET /[^\\s?]*(?: \\?[^\\s]*)?$","$comment":"GET and the path, query keys only: only reads are ever sent."},"status":{"type":"integer","minimum":100,"maximum":599},"ms":{"$ref":"#/$defs/count"},"bytes":{"$ref":"#/$defs/count"},"contract":{"anyOf":[{"type":"string","pattern":"^[a-z]+$"},{"type":"null"}],"$comment":"The website contract it was read with (external/sfx-api/<contract>), refusal for a 4xx or 5xx."},"passed":{"type":"boolean"},"problems":{"type":"array","maxItems":10,"items":{"$ref":"#/$defs/problem"}}}};
 const pattern1336 = new RegExp("^GET /[^\\s?]*(?: \\?[^\\s]*)?$", "u");
 const pattern927 = new RegExp("^[a-z]+$", "u");
 
-function validate1143(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1158(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1143.evaluated;
+const evaluated0 = validate1158.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -9737,17 +9737,17 @@ vErrors.push(err26);
 }
 errors++;
 }
-validate1143.errors = vErrors;
+validate1158.errors = vErrors;
 return errors === 0;
 }
-validate1143.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate1158.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 
-function validate1051(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1066(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/records/compose-evidence/v1.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1051.evaluated;
+const evaluated0 = validate1066.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -9886,7 +9886,7 @@ vErrors.push(err12);
 errors++;
 }
 for(const key0 in data){
-if(!(func52.call(schema1891.properties, key0))){
+if(!(func52.call(schema1906.properties, key0))){
 const err13 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err13];
@@ -10657,15 +10657,15 @@ errors++;
 }
 }
 if(data22.namespaceId !== undefined){
-if(!(validate1052(data22.namespaceId, {instancePath:instancePath+"/sample/read/" + i1+"/namespaceId",parentData:data22,parentDataProperty:"namespaceId",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1052.errors : vErrors.concat(validate1052.errors);
+if(!(validate1067(data22.namespaceId, {instancePath:instancePath+"/sample/read/" + i1+"/namespaceId",parentData:data22,parentDataProperty:"namespaceId",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1067.errors : vErrors.concat(validate1067.errors);
 errors = vErrors.length;
 }
 }
 if(data22.chosen !== undefined){
 let data25 = data22.chosen;
 if(!((data25 === "named") || (data25 === "across"))){
-const err75 = {instancePath:instancePath+"/sample/read/" + i1+"/chosen",schemaPath:"#/properties/sample/properties/read/items/properties/chosen/enum",keyword:"enum",params:{allowedValues: schema1891.properties.sample.properties.read.items.properties.chosen.enum},message:"must be equal to one of the allowed values"};
+const err75 = {instancePath:instancePath+"/sample/read/" + i1+"/chosen",schemaPath:"#/properties/sample/properties/read/items/properties/chosen/enum",keyword:"enum",params:{allowedValues: schema1906.properties.sample.properties.read.items.properties.chosen.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err75];
 }
@@ -10787,38 +10787,38 @@ errors++;
 }
 }
 if(data26.ev1 !== undefined){
-if(!(validate1054(data26.ev1, {instancePath:instancePath+"/items/ev1",parentData:data26,parentDataProperty:"ev1",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1054.errors : vErrors.concat(validate1054.errors);
+if(!(validate1069(data26.ev1, {instancePath:instancePath+"/items/ev1",parentData:data26,parentDataProperty:"ev1",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1069.errors : vErrors.concat(validate1069.errors);
 errors = vErrors.length;
 }
 }
 if(data26.ev2 !== undefined){
-if(!(validate1063(data26.ev2, {instancePath:instancePath+"/items/ev2",parentData:data26,parentDataProperty:"ev2",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1063.errors : vErrors.concat(validate1063.errors);
+if(!(validate1078(data26.ev2, {instancePath:instancePath+"/items/ev2",parentData:data26,parentDataProperty:"ev2",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1078.errors : vErrors.concat(validate1078.errors);
 errors = vErrors.length;
 }
 }
 if(data26.ev3 !== undefined){
-if(!(validate1088(data26.ev3, {instancePath:instancePath+"/items/ev3",parentData:data26,parentDataProperty:"ev3",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1088.errors : vErrors.concat(validate1088.errors);
+if(!(validate1103(data26.ev3, {instancePath:instancePath+"/items/ev3",parentData:data26,parentDataProperty:"ev3",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1103.errors : vErrors.concat(validate1103.errors);
 errors = vErrors.length;
 }
 }
 if(data26.ev4 !== undefined){
-if(!(validate1122(data26.ev4, {instancePath:instancePath+"/items/ev4",parentData:data26,parentDataProperty:"ev4",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1122.errors : vErrors.concat(validate1122.errors);
+if(!(validate1137(data26.ev4, {instancePath:instancePath+"/items/ev4",parentData:data26,parentDataProperty:"ev4",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1137.errors : vErrors.concat(validate1137.errors);
 errors = vErrors.length;
 }
 }
 if(data26.ev5 !== undefined){
-if(!(validate1131(data26.ev5, {instancePath:instancePath+"/items/ev5",parentData:data26,parentDataProperty:"ev5",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1131.errors : vErrors.concat(validate1131.errors);
+if(!(validate1146(data26.ev5, {instancePath:instancePath+"/items/ev5",parentData:data26,parentDataProperty:"ev5",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1146.errors : vErrors.concat(validate1146.errors);
 errors = vErrors.length;
 }
 }
 if(data26.ev6 !== undefined){
-if(!(validate1137(data26.ev6, {instancePath:instancePath+"/items/ev6",parentData:data26,parentDataProperty:"ev6",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1137.errors : vErrors.concat(validate1137.errors);
+if(!(validate1152(data26.ev6, {instancePath:instancePath+"/items/ev6",parentData:data26,parentDataProperty:"ev6",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1152.errors : vErrors.concat(validate1152.errors);
 errors = vErrors.length;
 }
 }
@@ -10849,8 +10849,8 @@ errors++;
 }
 const len2 = data33.length;
 for(let i2=0; i2<len2; i2++){
-if(!(validate1143(data33[i2], {instancePath:instancePath+"/answers/" + i2,parentData:data33,parentDataProperty:i2,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1143.errors : vErrors.concat(validate1143.errors);
+if(!(validate1158(data33[i2], {instancePath:instancePath+"/answers/" + i2,parentData:data33,parentDataProperty:i2,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1158.errors : vErrors.concat(validate1158.errors);
 errors = vErrors.length;
 }
 }
@@ -11166,30 +11166,30 @@ vErrors.push(err113);
 }
 errors++;
 }
-validate1051.errors = vErrors;
+validate1066.errors = vErrors;
 return errors === 0;
 }
-validate1051.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate1066.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const validate_incident_evidence_config = validate1145;
-const schema2042 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/records/incident-evidence-config/v1.json","title":"Incident operations first evidence: what the script reads and what it holds to","description":"scripts/records/incident-evidence.config.json: the inputs of scripts/records/incident-evidence.mjs (docs/incident-operations-plan.md 9.2, FE1, FE2 and FE7, and the GCP plan's P0.2(j)), as data with a contract, never literals in code (architecture.md section 3). It names what is read (the declared capabilities the plan names, the candidates of each of the nine proposed identities, the flight chain FE2 asks about, the declared actions P0.2(j) pins), the terms the whole catalogue is searched for, and the judgments the record keeps beside what was read: each row's resolution with its basis, each search match's review, FE2's answers with the declared facts each rests on, and FE7's statement from the readable sources. The script checks every judgment against what it read (a resolution's candidates are declared, a new identity is not; each basis names a declared capability, contract, member, value or variant that the read shows) and records whether it held. The script validates the file before anything is read.","type":"object","additionalProperties":false,"required":["$schema","named","rows","terms","matchesKept","reviews","fe2","fe7","p02j"],"properties":{"$schema":{"const":"../../contracts/editor/records/incident-evidence-config.schema.json"},"$comment":{"type":"string","minLength":1,"maxLength":2000},"named":{"type":"array","minItems":1,"maxItems":40,"uniqueItems":true,"items":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId"},"$comment":"The declared capabilities the plan names (3.5, 2.3): each is read whether or not a row names it."},"rows":{"type":"array","minItems":1,"maxItems":20,"x-uniqueBy":"proposed","items":{"$ref":"#/$defs/row"},"$comment":"Plan 3.5: the nine proposed identities."},"terms":{"type":"array","minItems":1,"maxItems":30,"x-uniqueBy":"term","items":{"type":"object","additionalProperties":false,"required":["term","pattern"],"properties":{"term":{"$ref":"#/$defs/key"},"pattern":{"type":"string","minLength":1,"maxLength":400,"$comment":"A regular expression, compiled case-insensitive with the u flag, matched against a member's words (hyphens and underscores read as spaces, camelCase split)."}}}},"matchesKept":{"type":"integer","minimum":1,"maximum":1000,"$comment":"At most how many search matches the record keeps (their count is always whole)."},"reviews":{"type":"array","maxItems":200,"x-uniqueBy":"capabilityId","items":{"type":"object","additionalProperties":false,"required":["capabilityId","disposition","basis"],"properties":{"capabilityId":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId"},"disposition":{"enum":["NEAREST","NOT_INCIDENT_SHAPED"],"$comment":"NEAREST: shaped like a responsibility of the nine, so its details are read and a row names it. NOT_INCIDENT_SHAPED: a term matched words about something else."},"basis":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose"}}},"$comment":"Every search match, reviewed by a person after reading it; a match with no review is recorded UNREVIEWED."},"fe2":{"type":"object","additionalProperties":false,"required":["capabilities","answers"],"properties":{"capabilities":{"type":"array","minItems":1,"maxItems":30,"uniqueItems":true,"items":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId"}},"answers":{"type":"array","minItems":4,"maxItems":4,"x-uniqueBy":"question","items":{"type":"object","additionalProperties":false,"required":["question","answer","statement","corrects","basis"],"properties":{"question":{"$ref":"#/$defs/question"},"answer":{"$ref":"#/$defs/answer"},"statement":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose"},"corrects":{"type":"array","maxItems":10,"items":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose"},"$comment":"The correction each plan section needs, as text."},"basis":{"type":"array","minItems":1,"maxItems":20,"items":{"$ref":"#/$defs/basis"}}}}}}},"fe7":{"$ref":"#/$defs/fe7"},"p02j":{"type":"object","additionalProperties":false,"required":["actions","byId"],"properties":{"actions":{"type":"array","minItems":1,"maxItems":20,"x-uniqueBy":"action","items":{"type":"object","additionalProperties":false,"required":["action","capabilityId"],"properties":{"action":{"$ref":"#/$defs/key"},"capabilityId":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId"}}},"$comment":"The GCP plan's declared actions (6.8) and the flight chain's review and approval, each by the capability it would admit."},"byId":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose","$comment":"U17: whether a contract's schema is readable by its id anywhere, from sfx-api's published operations."}}}},"$defs":{"key":{"type":"string","minLength":1,"maxLength":60,"pattern":"^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"},"resolution":{"enum":["reuse","revise","new"],"$comment":"reuse: declared capabilities take the row's whole responsibility, so no identity is added. revise: an identity is still needed, narrowed because declared capabilities take part of the responsibility. new: an identity as proposed; the declared ones named are at most evidence it uses."},"question":{"enum":["work-class","step-recovery","standing-clearance","person-step"],"$comment":"FE2's four: a work class that is not a capability build; a step's recovery; a standing clearance for a class of act; a step assigned to a person."},"answer":{"enum":["DECLARED","DECLARED_IN_PART","NOT_DECLARED"]},"row":{"type":"object","additionalProperties":false,"required":["proposed","alternatives","resolution","candidates","basis"],"properties":{"proposed":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId"},"alternatives":{"type":"array","maxItems":5,"uniqueItems":true,"items":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId"},"$comment":"Other names the plan set gives the same identity (unit 9's evaluate-review-service-levels)."},"resolution":{"$ref":"#/$defs/resolution"},"candidates":{"type":"array","maxItems":12,"uniqueItems":true,"items":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId"},"$comment":"The declared capabilities nearest the row, read in full."},"basis":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose"}},"if":{"properties":{"resolution":{"enum":["reuse","revise"]}}},"then":{"properties":{"candidates":{"type":"array","minItems":1}},"$comment":"A reuse or a revision names the declared capabilities it rests on."}},"basis":{"type":"object","additionalProperties":false,"required":["capabilityId"],"properties":{"capabilityId":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId"},"contractId":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/estateContractId"},"member":{"type":"string","minLength":1,"maxLength":100,"pattern":"^[A-Za-z_][A-Za-z0-9_]*$"},"value":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/code"},"variant":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/code"},"absent":{"const":true,"$comment":"The member is named because the contract does not have it: the basis holds when the read schema has no such member."}},"dependentRequired":{"member":["contractId"],"value":["member"],"absent":["member"]},"not":{"required":["value","absent"]},"$comment":"A declared fact an answer rests on: a capability (declared), one of its contracts (in its details), a member of that contract's schema, one of the member's enum or const values, or a variant of its scenarios."},"keywordState":{"enum":["ENFORCED","ACCEPTED_UNCHECKED","REFUSED","UNKNOWN"],"$comment":"What the estate's validator does with the keyword when it checks a value: enforces it, accepts it without checking it (annotations, format), or refuses the value outright (a keyword outside its vocabulary)."},"fe7":{"type":"object","additionalProperties":false,"required":["statement","validator","keywords","declaration","admission","outcomes","unitCheck","remains","sources"],"properties":{"statement":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose"},"validator":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose"},"keywords":{"type":"array","minItems":1,"maxItems":60,"x-uniqueBy":"keyword","items":{"type":"object","additionalProperties":false,"required":["keyword","state"],"properties":{"keyword":{"type":"string","minLength":1,"maxLength":40,"pattern":"^[$A-Za-z][A-Za-z0-9-]*$"},"state":{"$ref":"#/$defs/keywordState"}}}},"declaration":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose"},"admission":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose"},"outcomes":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose"},"unitCheck":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose"},"remains":{"type":"array","minItems":1,"maxItems":10,"items":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose"}},"sources":{"type":"array","minItems":1,"maxItems":30,"uniqueItems":true,"items":{"type":"string","minLength":1,"maxLength":300,"pattern":"^[^\\u0000-\\u001f\\u007f]+$"},"$comment":"Where each fact was read: a file and lines, in a repository of the estate's own sources (never sfx-platform)."}},"$comment":"FE7 from the readable sources, kept with the record; the script adds what the declared contracts it read use."}}};
-const schema1110 = {"type":"string","minLength":1,"maxLength":120,"pattern":"^[a-z0-9][a-z0-9:.-]*$","$comment":"An estate identity (a declared id, a namespace, a capability or a provider): the plain id rule build.mjs checks before it digests an envelope.","examples":["opentofu-plan-vault-google-port.v1"]};
-const schema2050 = {"type":"string","minLength":1,"maxLength":60,"pattern":"^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"};
-const schema1115 = {"type":"string","minLength":1,"maxLength":8000,"pattern":"^[^\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f\\u007f]*$","$comment":"Sentences this tooling writes for a person or an estate declaration: no control characters but tabs and line breaks."};
-const schema2054 = {"enum":["work-class","step-recovery","standing-clearance","person-step"],"$comment":"FE2's four: a work class that is not a capability build; a step's recovery; a standing clearance for a class of act; a step assigned to a person."};
-const schema2055 = {"enum":["DECLARED","DECLARED_IN_PART","NOT_DECLARED"]};
+export const validate_incident_evidence_config = validate1160;
+const schema2057 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/records/incident-evidence-config/v1.json","title":"Incident operations first evidence: what the script reads and what it holds to","description":"scripts/records/incident-evidence.config.json: the inputs of scripts/records/incident-evidence.mjs (docs/incident-operations-plan.md 9.2, FE1, FE2 and FE7, and the GCP plan's P0.2(j)), as data with a contract, never literals in code (architecture.md section 3). It names what is read (the declared capabilities the plan names, the candidates of each of the nine proposed identities, the flight chain FE2 asks about, the declared actions P0.2(j) pins), the terms the whole catalogue is searched for, and the judgments the record keeps beside what was read: each row's resolution with its basis, each search match's review, FE2's answers with the declared facts each rests on, and FE7's statement from the readable sources. The script checks every judgment against what it read (a resolution's candidates are declared, a new identity is not; each basis names a declared capability, contract, member, value or variant that the read shows) and records whether it held. The script validates the file before anything is read.","type":"object","additionalProperties":false,"required":["$schema","named","rows","terms","matchesKept","reviews","fe2","fe7","p02j"],"properties":{"$schema":{"const":"../../contracts/editor/records/incident-evidence-config.schema.json"},"$comment":{"type":"string","minLength":1,"maxLength":2000},"named":{"type":"array","minItems":1,"maxItems":40,"uniqueItems":true,"items":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId"},"$comment":"The declared capabilities the plan names (3.5, 2.3): each is read whether or not a row names it."},"rows":{"type":"array","minItems":1,"maxItems":20,"x-uniqueBy":"proposed","items":{"$ref":"#/$defs/row"},"$comment":"Plan 3.5: the nine proposed identities."},"terms":{"type":"array","minItems":1,"maxItems":30,"x-uniqueBy":"term","items":{"type":"object","additionalProperties":false,"required":["term","pattern"],"properties":{"term":{"$ref":"#/$defs/key"},"pattern":{"type":"string","minLength":1,"maxLength":400,"$comment":"A regular expression, compiled case-insensitive with the u flag, matched against a member's words (hyphens and underscores read as spaces, camelCase split)."}}}},"matchesKept":{"type":"integer","minimum":1,"maximum":1000,"$comment":"At most how many search matches the record keeps (their count is always whole)."},"reviews":{"type":"array","maxItems":200,"x-uniqueBy":"capabilityId","items":{"type":"object","additionalProperties":false,"required":["capabilityId","disposition","basis"],"properties":{"capabilityId":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId"},"disposition":{"enum":["NEAREST","NOT_INCIDENT_SHAPED"],"$comment":"NEAREST: shaped like a responsibility of the nine, so its details are read and a row names it. NOT_INCIDENT_SHAPED: a term matched words about something else."},"basis":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose"}}},"$comment":"Every search match, reviewed by a person after reading it; a match with no review is recorded UNREVIEWED."},"fe2":{"type":"object","additionalProperties":false,"required":["capabilities","answers"],"properties":{"capabilities":{"type":"array","minItems":1,"maxItems":30,"uniqueItems":true,"items":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId"}},"answers":{"type":"array","minItems":4,"maxItems":4,"x-uniqueBy":"question","items":{"type":"object","additionalProperties":false,"required":["question","answer","statement","corrects","basis"],"properties":{"question":{"$ref":"#/$defs/question"},"answer":{"$ref":"#/$defs/answer"},"statement":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose"},"corrects":{"type":"array","maxItems":10,"items":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose"},"$comment":"The correction each plan section needs, as text."},"basis":{"type":"array","minItems":1,"maxItems":20,"items":{"$ref":"#/$defs/basis"}}}}}}},"fe7":{"$ref":"#/$defs/fe7"},"p02j":{"type":"object","additionalProperties":false,"required":["actions","byId"],"properties":{"actions":{"type":"array","minItems":1,"maxItems":20,"x-uniqueBy":"action","items":{"type":"object","additionalProperties":false,"required":["action","capabilityId"],"properties":{"action":{"$ref":"#/$defs/key"},"capabilityId":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId"}}},"$comment":"The GCP plan's declared actions (6.8) and the flight chain's review and approval, each by the capability it would admit."},"byId":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose","$comment":"U17: whether a contract's schema is readable by its id anywhere, from sfx-api's published operations."}}}},"$defs":{"key":{"type":"string","minLength":1,"maxLength":60,"pattern":"^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"},"resolution":{"enum":["reuse","revise","new"],"$comment":"reuse: declared capabilities take the row's whole responsibility, so no identity is added. revise: an identity is still needed, narrowed because declared capabilities take part of the responsibility. new: an identity as proposed; the declared ones named are at most evidence it uses."},"question":{"enum":["work-class","step-recovery","standing-clearance","person-step"],"$comment":"FE2's four: a work class that is not a capability build; a step's recovery; a standing clearance for a class of act; a step assigned to a person."},"answer":{"enum":["DECLARED","DECLARED_IN_PART","NOT_DECLARED"]},"row":{"type":"object","additionalProperties":false,"required":["proposed","alternatives","resolution","candidates","basis"],"properties":{"proposed":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId"},"alternatives":{"type":"array","maxItems":5,"uniqueItems":true,"items":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId"},"$comment":"Other names the plan set gives the same identity (unit 9's evaluate-review-service-levels)."},"resolution":{"$ref":"#/$defs/resolution"},"candidates":{"type":"array","maxItems":12,"uniqueItems":true,"items":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId"},"$comment":"The declared capabilities nearest the row, read in full."},"basis":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose"}},"if":{"properties":{"resolution":{"enum":["reuse","revise"]}}},"then":{"properties":{"candidates":{"type":"array","minItems":1}},"$comment":"A reuse or a revision names the declared capabilities it rests on."}},"basis":{"type":"object","additionalProperties":false,"required":["capabilityId"],"properties":{"capabilityId":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId"},"contractId":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/estateContractId"},"member":{"type":"string","minLength":1,"maxLength":100,"pattern":"^[A-Za-z_][A-Za-z0-9_]*$"},"value":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/code"},"variant":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/code"},"absent":{"const":true,"$comment":"The member is named because the contract does not have it: the basis holds when the read schema has no such member."}},"dependentRequired":{"member":["contractId"],"value":["member"],"absent":["member"]},"not":{"required":["value","absent"]},"$comment":"A declared fact an answer rests on: a capability (declared), one of its contracts (in its details), a member of that contract's schema, one of the member's enum or const values, or a variant of its scenarios."},"keywordState":{"enum":["ENFORCED","ACCEPTED_UNCHECKED","REFUSED","UNKNOWN"],"$comment":"What the estate's validator does with the keyword when it checks a value: enforces it, accepts it without checking it (annotations, format), or refuses the value outright (a keyword outside its vocabulary)."},"fe7":{"type":"object","additionalProperties":false,"required":["statement","validator","keywords","declaration","admission","outcomes","unitCheck","remains","sources"],"properties":{"statement":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose"},"validator":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose"},"keywords":{"type":"array","minItems":1,"maxItems":60,"x-uniqueBy":"keyword","items":{"type":"object","additionalProperties":false,"required":["keyword","state"],"properties":{"keyword":{"type":"string","minLength":1,"maxLength":40,"pattern":"^[$A-Za-z][A-Za-z0-9-]*$"},"state":{"$ref":"#/$defs/keywordState"}}}},"declaration":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose"},"admission":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose"},"outcomes":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose"},"unitCheck":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose"},"remains":{"type":"array","minItems":1,"maxItems":10,"items":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose"}},"sources":{"type":"array","minItems":1,"maxItems":30,"uniqueItems":true,"items":{"type":"string","minLength":1,"maxLength":300,"pattern":"^[^\\u0000-\\u001f\\u007f]+$"},"$comment":"Where each fact was read: a file and lines, in a repository of the estate's own sources (never sfx-platform)."}},"$comment":"FE7 from the readable sources, kept with the record; the script adds what the declared contracts it read use."}}};
+const schema1125 = {"type":"string","minLength":1,"maxLength":120,"pattern":"^[a-z0-9][a-z0-9:.-]*$","$comment":"An estate identity (a declared id, a namespace, a capability or a provider): the plain id rule build.mjs checks before it digests an envelope.","examples":["opentofu-plan-vault-google-port.v1"]};
+const schema2065 = {"type":"string","minLength":1,"maxLength":60,"pattern":"^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"};
+const schema1130 = {"type":"string","minLength":1,"maxLength":8000,"pattern":"^[^\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f\\u007f]*$","$comment":"Sentences this tooling writes for a person or an estate declaration: no control characters but tabs and line breaks."};
+const schema2069 = {"enum":["work-class","step-recovery","standing-clearance","person-step"],"$comment":"FE2's four: a work class that is not a capability build; a step's recovery; a standing clearance for a class of act; a step assigned to a person."};
+const schema2070 = {"enum":["DECLARED","DECLARED_IN_PART","NOT_DECLARED"]};
 const func0 = (function equal(a,b){if(a===b)return true;if(a&&b&&typeof a=="object"&&typeof b=="object"){if(a.constructor!==b.constructor)return false;var length,i,keys;if(Array.isArray(a)){length=a.length;if(length!=b.length)return false;for(i=length;i--!==0;)if(!equal(a[i],b[i]))return false;return true;}if(a.constructor===RegExp)return a.source===b.source&&a.flags===b.flags;if(a.valueOf!==Object.prototype.valueOf)return a.valueOf()===b.valueOf();if(a.toString!==Object.prototype.toString)return a.toString()===b.toString();keys=Object.keys(a);length=keys.length;if(length!==Object.keys(b).length)return false;for(i=length;i--!==0;)if(!Object.prototype.hasOwnProperty.call(b,keys[i]))return false;for(i=length;i--!==0;){var key=keys[i];if(!equal(a[key],b[key]))return false;}return true;}return a!==a&&b!==b;});
 const pattern621 = new RegExp("^[a-z0-9][a-z0-9:.-]*$", "u");
 const pattern105 = new RegExp("^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$", "u");
 const pattern44 = new RegExp("^[^\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f\\u007f]*$", "u");
-const schema2044 = {"type":"object","additionalProperties":false,"required":["proposed","alternatives","resolution","candidates","basis"],"properties":{"proposed":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId"},"alternatives":{"type":"array","maxItems":5,"uniqueItems":true,"items":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId"},"$comment":"Other names the plan set gives the same identity (unit 9's evaluate-review-service-levels)."},"resolution":{"$ref":"#/$defs/resolution"},"candidates":{"type":"array","maxItems":12,"uniqueItems":true,"items":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId"},"$comment":"The declared capabilities nearest the row, read in full."},"basis":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose"}},"if":{"properties":{"resolution":{"enum":["reuse","revise"]}}},"then":{"properties":{"candidates":{"type":"array","minItems":1}},"$comment":"A reuse or a revision names the declared capabilities it rests on."}};
-const schema2047 = {"enum":["reuse","revise","new"],"$comment":"reuse: declared capabilities take the row's whole responsibility, so no identity is added. revise: an identity is still needed, narrowed because declared capabilities take part of the responsibility. new: an identity as proposed; the declared ones named are at most evidence it uses."};
+const schema2059 = {"type":"object","additionalProperties":false,"required":["proposed","alternatives","resolution","candidates","basis"],"properties":{"proposed":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId"},"alternatives":{"type":"array","maxItems":5,"uniqueItems":true,"items":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId"},"$comment":"Other names the plan set gives the same identity (unit 9's evaluate-review-service-levels)."},"resolution":{"$ref":"#/$defs/resolution"},"candidates":{"type":"array","maxItems":12,"uniqueItems":true,"items":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId"},"$comment":"The declared capabilities nearest the row, read in full."},"basis":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose"}},"if":{"properties":{"resolution":{"enum":["reuse","revise"]}}},"then":{"properties":{"candidates":{"type":"array","minItems":1}},"$comment":"A reuse or a revision names the declared capabilities it rests on."}};
+const schema2062 = {"enum":["reuse","revise","new"],"$comment":"reuse: declared capabilities take the row's whole responsibility, so no identity is added. revise: an identity is still needed, narrowed because declared capabilities take part of the responsibility. new: an identity as proposed; the declared ones named are at most evidence it uses."};
 
-function validate1146(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1161(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1146.evaluated;
+const evaluated0 = validate1161.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -11473,7 +11473,7 @@ errors++;
 if(data.resolution !== undefined){
 let data5 = data.resolution;
 if(!(((data5 === "reuse") || (data5 === "revise")) || (data5 === "new"))){
-const err21 = {instancePath:instancePath+"/resolution",schemaPath:"#/$defs/resolution/enum",keyword:"enum",params:{allowedValues: schema2047.enum},message:"must be equal to one of the allowed values"};
+const err21 = {instancePath:instancePath+"/resolution",schemaPath:"#/$defs/resolution/enum",keyword:"enum",params:{allowedValues: schema2062.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err21];
 }
@@ -11630,21 +11630,21 @@ vErrors.push(err33);
 }
 errors++;
 }
-validate1146.errors = vErrors;
+validate1161.errors = vErrors;
 return errors === 0;
 }
-validate1146.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate1161.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema2058 = {"type":"object","additionalProperties":false,"required":["capabilityId"],"properties":{"capabilityId":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId"},"contractId":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/estateContractId"},"member":{"type":"string","minLength":1,"maxLength":100,"pattern":"^[A-Za-z_][A-Za-z0-9_]*$"},"value":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/code"},"variant":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/code"},"absent":{"const":true,"$comment":"The member is named because the contract does not have it: the basis holds when the read schema has no such member."}},"dependentRequired":{"member":["contractId"],"value":["member"],"absent":["member"]},"not":{"required":["value","absent"]},"$comment":"A declared fact an answer rests on: a capability (declared), one of its contracts (in its details), a member of that contract's schema, one of the member's enum or const values, or a variant of its scenarios."};
-const schema1128 = {"type":"string","maxLength":120,"pattern":"^[a-z0-9][a-z0-9.-]*\\.v[1-9][0-9]*$","$comment":"A contract as the estate names it: an id and its version.","examples":["gcp-infrastructure-plan-request.v1"]};
-const schema1135 = {"type":"string","pattern":"^[A-Z][A-Z0-9_]{0,79}$","$comment":"An UPPER_SNAKE code of the estate's vocabulary: a disposition, a status, a variant.","examples":["CREDENTIAL_STORED"]};
+const schema2073 = {"type":"object","additionalProperties":false,"required":["capabilityId"],"properties":{"capabilityId":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId"},"contractId":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/estateContractId"},"member":{"type":"string","minLength":1,"maxLength":100,"pattern":"^[A-Za-z_][A-Za-z0-9_]*$"},"value":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/code"},"variant":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/code"},"absent":{"const":true,"$comment":"The member is named because the contract does not have it: the basis holds when the read schema has no such member."}},"dependentRequired":{"member":["contractId"],"value":["member"],"absent":["member"]},"not":{"required":["value","absent"]},"$comment":"A declared fact an answer rests on: a capability (declared), one of its contracts (in its details), a member of that contract's schema, one of the member's enum or const values, or a variant of its scenarios."};
+const schema1143 = {"type":"string","maxLength":120,"pattern":"^[a-z0-9][a-z0-9.-]*\\.v[1-9][0-9]*$","$comment":"A contract as the estate names it: an id and its version.","examples":["gcp-infrastructure-plan-request.v1"]};
+const schema1150 = {"type":"string","pattern":"^[A-Z][A-Z0-9_]{0,79}$","$comment":"An UPPER_SNAKE code of the estate's vocabulary: a disposition, a status, a variant.","examples":["CREDENTIAL_STORED"]};
 const pattern639 = new RegExp("^[a-z0-9][a-z0-9.-]*\\.v[1-9][0-9]*$", "u");
 const pattern813 = new RegExp("^[A-Za-z_][A-Za-z0-9_]*$", "u");
 
-function validate1148(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1163(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1148.evaluated;
+const evaluated0 = validate1163.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -11954,19 +11954,19 @@ vErrors.push(err23);
 }
 errors++;
 }
-validate1148.errors = vErrors;
+validate1163.errors = vErrors;
 return errors === 0;
 }
-validate1148.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate1163.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema2063 = {"type":"object","additionalProperties":false,"required":["statement","validator","keywords","declaration","admission","outcomes","unitCheck","remains","sources"],"properties":{"statement":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose"},"validator":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose"},"keywords":{"type":"array","minItems":1,"maxItems":60,"x-uniqueBy":"keyword","items":{"type":"object","additionalProperties":false,"required":["keyword","state"],"properties":{"keyword":{"type":"string","minLength":1,"maxLength":40,"pattern":"^[$A-Za-z][A-Za-z0-9-]*$"},"state":{"$ref":"#/$defs/keywordState"}}}},"declaration":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose"},"admission":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose"},"outcomes":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose"},"unitCheck":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose"},"remains":{"type":"array","minItems":1,"maxItems":10,"items":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose"}},"sources":{"type":"array","minItems":1,"maxItems":30,"uniqueItems":true,"items":{"type":"string","minLength":1,"maxLength":300,"pattern":"^[^\\u0000-\\u001f\\u007f]+$"},"$comment":"Where each fact was read: a file and lines, in a repository of the estate's own sources (never sfx-platform)."}},"$comment":"FE7 from the readable sources, kept with the record; the script adds what the declared contracts it read use."};
-const schema2066 = {"enum":["ENFORCED","ACCEPTED_UNCHECKED","REFUSED","UNKNOWN"],"$comment":"What the estate's validator does with the keyword when it checks a value: enforces it, accepts it without checking it (annotations, format), or refuses the value outright (a keyword outside its vocabulary)."};
+const schema2078 = {"type":"object","additionalProperties":false,"required":["statement","validator","keywords","declaration","admission","outcomes","unitCheck","remains","sources"],"properties":{"statement":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose"},"validator":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose"},"keywords":{"type":"array","minItems":1,"maxItems":60,"x-uniqueBy":"keyword","items":{"type":"object","additionalProperties":false,"required":["keyword","state"],"properties":{"keyword":{"type":"string","minLength":1,"maxLength":40,"pattern":"^[$A-Za-z][A-Za-z0-9-]*$"},"state":{"$ref":"#/$defs/keywordState"}}}},"declaration":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose"},"admission":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose"},"outcomes":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose"},"unitCheck":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose"},"remains":{"type":"array","minItems":1,"maxItems":10,"items":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose"}},"sources":{"type":"array","minItems":1,"maxItems":30,"uniqueItems":true,"items":{"type":"string","minLength":1,"maxLength":300,"pattern":"^[^\\u0000-\\u001f\\u007f]+$"},"$comment":"Where each fact was read: a file and lines, in a repository of the estate's own sources (never sfx-platform)."}},"$comment":"FE7 from the readable sources, kept with the record; the script adds what the declared contracts it read use."};
+const schema2081 = {"enum":["ENFORCED","ACCEPTED_UNCHECKED","REFUSED","UNKNOWN"],"$comment":"What the estate's validator does with the keyword when it checks a value: enforces it, accepts it without checking it (annotations, format), or refuses the value outright (a keyword outside its vocabulary)."};
 const pattern1359 = new RegExp("^[$A-Za-z][A-Za-z0-9-]*$", "u");
 
-function validate1150(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1165(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1150.evaluated;
+const evaluated0 = validate1165.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -12065,7 +12065,7 @@ vErrors.push(err8);
 errors++;
 }
 for(const key0 in data){
-if(!(func52.call(schema2063.properties, key0))){
+if(!(func52.call(schema2078.properties, key0))){
 const err9 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err9];
@@ -12273,7 +12273,7 @@ errors++;
 if(data3.state !== undefined){
 let data5 = data3.state;
 if(!((((data5 === "ENFORCED") || (data5 === "ACCEPTED_UNCHECKED")) || (data5 === "REFUSED")) || (data5 === "UNKNOWN"))){
-const err27 = {instancePath:instancePath+"/keywords/" + i0+"/state",schemaPath:"#/$defs/keywordState/enum",keyword:"enum",params:{allowedValues: schema2066.enum},message:"must be equal to one of the allowed values"};
+const err27 = {instancePath:instancePath+"/keywords/" + i0+"/state",schemaPath:"#/$defs/keywordState/enum",keyword:"enum",params:{allowedValues: schema2081.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err27];
 }
@@ -12694,17 +12694,17 @@ vErrors.push(err62);
 }
 errors++;
 }
-validate1150.errors = vErrors;
+validate1165.errors = vErrors;
 return errors === 0;
 }
-validate1150.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate1165.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 
-function validate1145(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1160(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/records/incident-evidence-config/v1.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1145.evaluated;
+const evaluated0 = validate1160.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -12803,7 +12803,7 @@ vErrors.push(err8);
 errors++;
 }
 for(const key0 in data){
-if(!(func52.call(schema2042.properties, key0))){
+if(!(func52.call(schema2057.properties, key0))){
 const err9 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err9];
@@ -12987,8 +12987,8 @@ errors++;
 }
 const len1 = data4.length;
 for(let i2=0; i2<len1; i2++){
-if(!(validate1146(data4[i2], {instancePath:instancePath+"/rows/" + i2,parentData:data4,parentDataProperty:i2,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1146.errors : vErrors.concat(validate1146.errors);
+if(!(validate1161(data4[i2], {instancePath:instancePath+"/rows/" + i2,parentData:data4,parentDataProperty:i2,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1161.errors : vErrors.concat(validate1161.errors);
 errors = vErrors.length;
 }
 }
@@ -13329,7 +13329,7 @@ errors++;
 if(data12.disposition !== undefined){
 let data14 = data12.disposition;
 if(!((data14 === "NEAREST") || (data14 === "NOT_INCIDENT_SHAPED"))){
-const err53 = {instancePath:instancePath+"/reviews/" + i4+"/disposition",schemaPath:"#/properties/reviews/items/properties/disposition/enum",keyword:"enum",params:{allowedValues: schema2042.properties.reviews.items.properties.disposition.enum},message:"must be equal to one of the allowed values"};
+const err53 = {instancePath:instancePath+"/reviews/" + i4+"/disposition",schemaPath:"#/properties/reviews/items/properties/disposition/enum",keyword:"enum",params:{allowedValues: schema2057.properties.reviews.items.properties.disposition.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err53];
 }
@@ -13646,7 +13646,7 @@ errors++;
 if(data20.question !== undefined){
 let data21 = data20.question;
 if(!((((data21 === "work-class") || (data21 === "step-recovery")) || (data21 === "standing-clearance")) || (data21 === "person-step"))){
-const err80 = {instancePath:instancePath+"/fe2/answers/" + i7+"/question",schemaPath:"#/$defs/question/enum",keyword:"enum",params:{allowedValues: schema2054.enum},message:"must be equal to one of the allowed values"};
+const err80 = {instancePath:instancePath+"/fe2/answers/" + i7+"/question",schemaPath:"#/$defs/question/enum",keyword:"enum",params:{allowedValues: schema2069.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err80];
 }
@@ -13659,7 +13659,7 @@ errors++;
 if(data20.answer !== undefined){
 let data22 = data20.answer;
 if(!(((data22 === "DECLARED") || (data22 === "DECLARED_IN_PART")) || (data22 === "NOT_DECLARED"))){
-const err81 = {instancePath:instancePath+"/fe2/answers/" + i7+"/answer",schemaPath:"#/$defs/answer/enum",keyword:"enum",params:{allowedValues: schema2055.enum},message:"must be equal to one of the allowed values"};
+const err81 = {instancePath:instancePath+"/fe2/answers/" + i7+"/answer",schemaPath:"#/$defs/answer/enum",keyword:"enum",params:{allowedValues: schema2070.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err81];
 }
@@ -13810,8 +13810,8 @@ errors++;
 }
 const len7 = data26.length;
 for(let i9=0; i9<len7; i9++){
-if(!(validate1148(data26[i9], {instancePath:instancePath+"/fe2/answers/" + i7+"/basis/" + i9,parentData:data26,parentDataProperty:i9,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1148.errors : vErrors.concat(validate1148.errors);
+if(!(validate1163(data26[i9], {instancePath:instancePath+"/fe2/answers/" + i7+"/basis/" + i9,parentData:data26,parentDataProperty:i9,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1163.errors : vErrors.concat(validate1163.errors);
 errors = vErrors.length;
 }
 }
@@ -13874,8 +13874,8 @@ errors++;
 }
 }
 if(data.fe7 !== undefined){
-if(!(validate1150(data.fe7, {instancePath:instancePath+"/fe7",parentData:data,parentDataProperty:"fe7",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1150.errors : vErrors.concat(validate1150.errors);
+if(!(validate1165(data.fe7, {instancePath:instancePath+"/fe7",parentData:data,parentDataProperty:"fe7",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1165.errors : vErrors.concat(validate1165.errors);
 errors = vErrors.length;
 }
 }
@@ -14165,32 +14165,32 @@ vErrors.push(err123);
 }
 errors++;
 }
-validate1145.errors = vErrors;
+validate1160.errors = vErrors;
 return errors === 0;
 }
-validate1145.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate1160.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const validate_incident_evidence = validate1152;
-const schema2075 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/records/incident-evidence/v1.json","title":"Incident operations first evidence record","description":"docs/records/incident-evidence-<date>[-n].json, written by scripts/records/incident-evidence.mjs (docs/incident-operations-plan.md 9.2: FE1, FE2 and FE7; the GCP plan's P0.2(j)) from GET reads through the installed SideFX CLI's session: nothing admitted, run or changed. FE1: the whole catalogue searched, and the nine proposed identities resolved against it (reuse, revise or new), each with the definition digests of the declared capabilities it names. FE2: what a flight plan, a clearance and a flight recording can carry, each answer with the declared facts it rests on and whether the read shows them. FE7: which keywords the estate's validation of a declared contract enforces, from the estate's readable sources, and which keywords the declared contracts read today use. P0.2(j): whether each declared action's input contract can be read and checked against its schema digest. The record keeps published capability, contract and navigation ids, codes, member names, digests, counts and the judgments' own sentences; never a token, a session, an objective or a declaration's words (a name, a promise, a user story or a schema's descriptions are matched and measured, never kept). gcp-integration/catalogue-baseline cannot hold it: it has no member for a proposed identity, a resolution, a search's matches or an answer, and it keeps declarations' words. The script validates the record against this contract before it writes it; one that violates it is not written.","type":"object","additionalProperties":false,"required":["record","format","recordedAt","api","website","signIn","signOut","admittedRuns","configDigest","catalog","capabilities","schemas","fe1","fe2","fe7","p02j","answers","contracts","seconds"],"properties":{"record":{"const":"incident-evidence"},"format":{"const":1},"recordedAt":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/scriptInstant","$comment":"When the run started, UTC."},"api":{"type":"string","maxLength":253,"pattern":"^[a-z0-9.-]+(?::[0-9]{1,5})?$","$comment":"The API's host (the CLI session's endpoint)."},"website":{"anyOf":[{"type":"string","pattern":"^[0-9a-f]{4,40}$"},{"type":"null"}],"$comment":"The website's commit the script ran from."},"signIn":{"const":"cli-session"},"signOut":{"const":"not-exercised"},"admittedRuns":{"const":0,"$comment":"GET reads only: no run was admitted."},"configDigest":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Digest","$comment":"The SHA-256 of scripts/records/incident-evidence.config.json as the script read it: the judgments the record keeps are that file's."},"catalog":{"type":"object","additionalProperties":false,"required":["route","disposition","rows","digest","namespaces"],"properties":{"route":{"const":"GET /sfx/v1/circuits"},"disposition":{"$ref":"#/$defs/disposition"},"rows":{"$ref":"#/$defs/count"},"digest":{"anyOf":[{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Digest"},{"type":"null"}],"$comment":"The SHA-256 of the answer's bytes."},"namespaces":{"$ref":"#/$defs/count"}}},"capabilities":{"type":"array","maxItems":100,"x-uniqueBy":"capabilityId","items":{"$ref":"#/$defs/capability"},"$comment":"Every capability the record names, as the catalogue lists it and as its details read answered."},"schemas":{"type":"array","maxItems":300,"items":{"$ref":"#/$defs/schemaRead"},"$comment":"Every declared contract whose schema was read through the scenario read's ?detailId=contract:<pk>: its structure, and whether its digest is the one the details declare."},"fe1":{"type":"object","additionalProperties":false,"required":["rows","search","reviews"],"properties":{"rows":{"type":"array","maxItems":20,"x-uniqueBy":"proposed","items":{"$ref":"#/$defs/row"}},"search":{"type":"object","additionalProperties":false,"required":["members","rows","terms","matches","matchesKept"],"properties":{"members":{"type":"array","minItems":1,"maxItems":10,"items":{"enum":["capabilityId","name","promise","userStory"]}},"rows":{"$ref":"#/$defs/count"},"terms":{"type":"array","maxItems":30,"items":{"type":"object","additionalProperties":false,"required":["term","pattern","rows"],"properties":{"term":{"$ref":"#/$defs/key"},"pattern":{"type":"string","minLength":1,"maxLength":400},"rows":{"$ref":"#/$defs/count"}}}},"matches":{"type":"array","maxItems":1000,"x-uniqueBy":"capabilityId","items":{"type":"object","additionalProperties":false,"required":["capabilityId","definitionDigest","terms","members"],"properties":{"capabilityId":{"$ref":"#/$defs/id"},"definitionDigest":{"anyOf":[{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Digest"},{"type":"null"}]},"terms":{"type":"array","minItems":1,"maxItems":30,"uniqueItems":true,"items":{"$ref":"#/$defs/key"}},"members":{"type":"array","minItems":1,"maxItems":4,"uniqueItems":true,"items":{"enum":["capabilityId","name","promise","userStory"]}}}}},"matchesKept":{"$ref":"#/$defs/count"}}},"reviews":{"type":"array","maxItems":1000,"x-uniqueBy":"capabilityId","items":{"type":"object","additionalProperties":false,"required":["capabilityId","disposition","basis"],"properties":{"capabilityId":{"$ref":"#/$defs/id"},"disposition":{"enum":["NEAREST","NOT_INCIDENT_SHAPED","UNREVIEWED"]},"basis":{"anyOf":[{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose"},{"type":"null"}]}},"if":{"properties":{"disposition":{"const":"UNREVIEWED"}}},"then":{"properties":{"basis":{"type":"null"}}},"else":{"properties":{"basis":{"type":"string"}}}},"$comment":"One per match: the configuration's review, or UNREVIEWED."}}},"fe2":{"type":"object","additionalProperties":false,"required":["answers"],"properties":{"answers":{"type":"array","maxItems":4,"x-uniqueBy":"question","items":{"type":"object","additionalProperties":false,"required":["question","answer","statement","corrects","basis","held"],"properties":{"question":{"$ref":"https://www.sidefx.io/contracts/records/incident-evidence-config/v1.json#/$defs/question"},"answer":{"$ref":"https://www.sidefx.io/contracts/records/incident-evidence-config/v1.json#/$defs/answer"},"statement":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose"},"corrects":{"type":"array","maxItems":10,"items":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose"}},"basis":{"type":"array","minItems":1,"maxItems":20,"items":{"type":"object","additionalProperties":false,"required":["capabilityId","contractId","member","value","variant","absent","definitionDigest","held"],"properties":{"capabilityId":{"$ref":"#/$defs/id"},"contractId":{"anyOf":[{"$ref":"#/$defs/id"},{"type":"null"}]},"member":{"anyOf":[{"type":"string","maxLength":100,"pattern":"^[A-Za-z_][A-Za-z0-9_]*$"},{"type":"null"}]},"value":{"anyOf":[{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/code"},{"type":"null"}]},"variant":{"anyOf":[{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/code"},{"type":"null"}]},"absent":{"type":"boolean"},"definitionDigest":{"anyOf":[{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Digest"},{"type":"null"}]},"held":{"type":"boolean","$comment":"Whether the read shows the fact: the capability listed, the contract in its details, the member in (or, when absent, not in) its schema, the value in the member's enum or const, the variant in its scenarios."}}}},"held":{"type":"boolean","$comment":"Every basis held."}}}}}},"fe7":{"type":"object","additionalProperties":false,"required":["sources","census"],"properties":{"sources":{"$ref":"https://www.sidefx.io/contracts/records/incident-evidence-config/v1.json#/$defs/fe7"},"census":{"type":"object","additionalProperties":false,"required":["schemas","dialects","keywords"],"properties":{"schemas":{"$ref":"#/$defs/count","$comment":"Distinct declared schemas read (by schema digest)."},"dialects":{"type":"array","maxItems":10,"items":{"type":"object","additionalProperties":false,"required":["dialect","schemas"],"properties":{"dialect":{"anyOf":[{"type":"string","maxLength":200,"pattern":"^https?://[A-Za-z0-9./_#-]+$"},{"type":"null"}]},"schemas":{"$ref":"#/$defs/count"}}},"$comment":"The $schema each declared schema names, or null."},"keywords":{"type":"array","maxItems":80,"x-uniqueBy":"keyword","items":{"type":"object","additionalProperties":false,"required":["keyword","schemas","state"],"properties":{"keyword":{"type":"string","minLength":1,"maxLength":40,"pattern":"^[$A-Za-z][A-Za-z0-9-]*$"},"schemas":{"$ref":"#/$defs/count"},"state":{"anyOf":[{"$ref":"https://www.sidefx.io/contracts/records/incident-evidence-config/v1.json#/$defs/keywordState"},{"const":"NOT_LISTED"}],"$comment":"The keyword's state in the sources' table, or NOT_LISTED."}}},"$comment":"Every keyword the declared schemas read use, in schema positions, with how many schemas use it."}}}}},"p02j":{"type":"object","additionalProperties":false,"required":["actions","byId"],"properties":{"actions":{"type":"array","maxItems":20,"items":{"type":"object","additionalProperties":false,"required":["action","capabilityId","listed","definitionDigest","inputs"],"properties":{"action":{"$ref":"#/$defs/key"},"capabilityId":{"$ref":"#/$defs/id"},"listed":{"type":"boolean"},"definitionDigest":{"anyOf":[{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Digest"},{"type":"null"}]},"inputs":{"type":"array","maxItems":10,"items":{"type":"object","additionalProperties":false,"required":["contractId","itemId","disposition","schemaDigest","digestMatches"],"properties":{"contractId":{"$ref":"#/$defs/id"},"itemId":{"anyOf":[{"type":"string","pattern":"^contract:[0-9]{1,18}$"},{"type":"null"}]},"disposition":{"anyOf":[{"$ref":"#/$defs/disposition"},{"const":"no-item"}]},"schemaDigest":{"anyOf":[{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Hex"},{"type":"null"}]},"digestMatches":{"anyOf":[{"type":"boolean"},{"type":"null"}],"$comment":"Whether the SHA-256 of the schema as answered (serialized compactly, members in the answer's order) is the details' schema digest; null when no schema was read."}}}}}}},"byId":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose"}}},"answers":{"type":"array","maxItems":400,"items":{"$ref":"#/$defs/answer"},"$comment":"Every answer the client read, in order: operation (capability ids in the path, query keys only), status, milliseconds, bytes, the contract it was read with, whether it passed and the rules it broke. No answer's content."},"contracts":{"type":"array","maxItems":20,"items":{"type":"object","additionalProperties":false,"required":["contract","answers","passed","failed","problems"],"properties":{"contract":{"type":"string","pattern":"^external/sfx-api/[a-z-]+$"},"answers":{"$ref":"#/$defs/count"},"passed":{"$ref":"#/$defs/count"},"failed":{"$ref":"#/$defs/count"},"problems":{"type":"array","maxItems":20,"items":{"$ref":"#/$defs/problem"}}}}},"seconds":{"type":"number","minimum":0}},"$defs":{"count":{"type":"integer","minimum":0},"key":{"type":"string","minLength":1,"maxLength":60,"pattern":"^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"},"id":{"type":"string","minLength":1,"maxLength":200,"pattern":"^[A-Za-z0-9][A-Za-z0-9._:/-]*$","$comment":"A capability, contract, namespace or navigation id: the API's vocabulary."},"name":{"type":"string","minLength":1,"maxLength":100,"pattern":"^[A-Za-z0-9_$@][A-Za-z0-9_$@.:/-]*$"},"disposition":{"enum":["answer","not-found","ended","unavailable","not-read"]},"problem":{"type":"string","minLength":1,"maxLength":300,"pattern":"^[^\\u0000-\\u001f\\u007f]+$"},"capability":{"type":"object","additionalProperties":false,"required":["capabilityId","why","listed","namespaceId","definitionDigest","details"],"properties":{"capabilityId":{"$ref":"#/$defs/id"},"why":{"type":"array","minItems":1,"maxItems":6,"uniqueItems":true,"items":{"enum":["named","proposed","candidate","nearest","fe2","p02j"]}},"listed":{"type":"boolean"},"namespaceId":{"anyOf":[{"$ref":"#/$defs/id"},{"type":"null"}]},"definitionDigest":{"anyOf":[{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Digest"},{"type":"null"}]},"details":{"anyOf":[{"type":"null"},{"type":"object","additionalProperties":false,"required":["disposition","status","scenarios","variants","contracts"],"properties":{"disposition":{"$ref":"#/$defs/disposition"},"status":{"anyOf":[{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/code"},{"type":"null"}]},"scenarios":{"$ref":"#/$defs/count"},"variants":{"type":"array","maxItems":40,"uniqueItems":true,"items":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/code"},"$comment":"Every outcome variant its scenarios declare."},"contracts":{"type":"array","maxItems":40,"items":{"type":"object","additionalProperties":false,"required":["scenarioId","role","contractId","versionPk","definitionDigest","schemaDigest"],"properties":{"scenarioId":{"anyOf":[{"$ref":"#/$defs/id"},{"type":"null"}]},"role":{"anyOf":[{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/code"},{"type":"null"}]},"contractId":{"anyOf":[{"$ref":"#/$defs/id"},{"type":"null"}]},"versionPk":{"anyOf":[{"type":"integer","minimum":1},{"type":"null"}]},"definitionDigest":{"anyOf":[{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Hex"},{"type":"null"}]},"schemaDigest":{"anyOf":[{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Hex"},{"type":"null"}]}}}}}}],"$comment":"null when the capability is not listed, so nothing was read."}}},"schemaRead":{"type":"object","additionalProperties":false,"required":["capabilityId","contractId","role","itemId","disposition","status","schemaDigest","digestMatches","dialect","closed","required","properties","keywords"],"properties":{"capabilityId":{"$ref":"#/$defs/id"},"contractId":{"$ref":"#/$defs/id"},"role":{"anyOf":[{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/code"},{"type":"null"}]},"itemId":{"type":"string","pattern":"^contract:[0-9]{1,18}$"},"disposition":{"$ref":"#/$defs/disposition"},"status":{"anyOf":[{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/code"},{"type":"null"}],"$comment":"The detail's own status (DECLARED)."},"schemaDigest":{"anyOf":[{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Hex"},{"type":"null"}],"$comment":"The schema digest the details declare for the contract."},"digestMatches":{"anyOf":[{"type":"boolean"},{"type":"null"}]},"dialect":{"anyOf":[{"type":"string","maxLength":200,"pattern":"^https?://[A-Za-z0-9./_#-]+$"},{"type":"null"}]},"closed":{"anyOf":[{"type":"boolean"},{"type":"null"}],"$comment":"Whether its top level is additionalProperties false."},"required":{"type":"array","maxItems":100,"items":{"$ref":"#/$defs/name"}},"properties":{"type":"array","maxItems":200,"items":{"type":"object","additionalProperties":false,"required":["name","types","values"],"properties":{"name":{"$ref":"#/$defs/name"},"types":{"type":"array","maxItems":7,"items":{"enum":["string","integer","number","boolean","null","object","array"]}},"values":{"type":"array","maxItems":40,"items":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/code"},"$comment":"Its enum or const values when every one is a code."}}},"$comment":"Its top-level members."},"keywords":{"type":"array","maxItems":80,"uniqueItems":true,"items":{"type":"string","minLength":1,"maxLength":40,"pattern":"^[$A-Za-z][A-Za-z0-9-]*$"},"$comment":"Every keyword it uses in schema positions."}}},"row":{"type":"object","additionalProperties":false,"required":["proposed","alternatives","listed","resolution","candidates","basis","held","failures"],"properties":{"proposed":{"$ref":"#/$defs/id"},"alternatives":{"type":"array","maxItems":5,"items":{"$ref":"#/$defs/id"}},"listed":{"type":"boolean","$comment":"Whether the catalogue lists the proposed identity or an alternative name."},"resolution":{"$ref":"https://www.sidefx.io/contracts/records/incident-evidence-config/v1.json#/$defs/resolution"},"candidates":{"type":"array","maxItems":12,"items":{"type":"object","additionalProperties":false,"required":["capabilityId","definitionDigest"],"properties":{"capabilityId":{"$ref":"#/$defs/id"},"definitionDigest":{"anyOf":[{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Digest"},{"type":"null"}],"$comment":"null when the catalogue does not list it."}}}},"basis":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose"},"held":{"type":"boolean"},"failures":{"type":"array","maxItems":10,"uniqueItems":true,"items":{"enum":["PROPOSED_DECLARED","CANDIDATE_NOT_DECLARED"]},"$comment":"Why the resolution does not hold against the read: a new or revised identity the catalogue already lists, or a candidate it does not."}},"if":{"properties":{"held":{"const":true}}},"then":{"properties":{"failures":{"type":"array","maxItems":0}}},"else":{"properties":{"failures":{"type":"array","minItems":1}}}},"answer":{"type":"object","additionalProperties":false,"required":["operation","status","ms","bytes","contract"],"properties":{"operation":{"type":"string","maxLength":300,"pattern":"^GET /[A-Za-z0-9._:/{}-]*(?: \\?[A-Za-z0-9&]+)?$"},"status":{"type":"integer","minimum":100,"maximum":599},"ms":{"$ref":"#/$defs/count"},"bytes":{"$ref":"#/$defs/count"},"contract":{"anyOf":[{"type":"string","pattern":"^(?:circuits|details|scenario|refusal)$"},{"type":"null"}]},"passed":{"type":"boolean"},"problems":{"type":"array","maxItems":10,"items":{"$ref":"#/$defs/problem"}}}}}};
-const schema1199 = {"type":"string","pattern":"^sha256:[0-9a-f]{64}$","$comment":"A SHA-256 with its algorithm: a resource read back, a billing account, an estate definition named by digest."};
-const schema2078 = {"enum":["answer","not-found","ended","unavailable","not-read"]};
-const schema2079 = {"type":"integer","minimum":0};
-const schema2113 = {"type":"string","minLength":1,"maxLength":60,"pattern":"^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"};
-const schema2083 = {"type":"string","minLength":1,"maxLength":200,"pattern":"^[A-Za-z0-9][A-Za-z0-9._:/-]*$","$comment":"A capability, contract, namespace or navigation id: the API's vocabulary."};
-const schema1104 = {"type":"string","pattern":"^[0-9a-f]{64}$","$comment":"A SHA-256 in lower-case hex: an estate definition or schema digest, or a marker's digest."};
-const schema2153 = {"type":"string","minLength":1,"maxLength":300,"pattern":"^[^\\u0000-\\u001f\\u007f]+$"};
+export const validate_incident_evidence = validate1167;
+const schema2090 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/records/incident-evidence/v1.json","title":"Incident operations first evidence record","description":"docs/records/incident-evidence-<date>[-n].json, written by scripts/records/incident-evidence.mjs (docs/incident-operations-plan.md 9.2: FE1, FE2 and FE7; the GCP plan's P0.2(j)) from GET reads through the installed SideFX CLI's session: nothing admitted, run or changed. FE1: the whole catalogue searched, and the nine proposed identities resolved against it (reuse, revise or new), each with the definition digests of the declared capabilities it names. FE2: what a flight plan, a clearance and a flight recording can carry, each answer with the declared facts it rests on and whether the read shows them. FE7: which keywords the estate's validation of a declared contract enforces, from the estate's readable sources, and which keywords the declared contracts read today use. P0.2(j): whether each declared action's input contract can be read and checked against its schema digest. The record keeps published capability, contract and navigation ids, codes, member names, digests, counts and the judgments' own sentences; never a token, a session, an objective or a declaration's words (a name, a promise, a user story or a schema's descriptions are matched and measured, never kept). gcp-integration/catalogue-baseline cannot hold it: it has no member for a proposed identity, a resolution, a search's matches or an answer, and it keeps declarations' words. The script validates the record against this contract before it writes it; one that violates it is not written.","type":"object","additionalProperties":false,"required":["record","format","recordedAt","api","website","signIn","signOut","admittedRuns","configDigest","catalog","capabilities","schemas","fe1","fe2","fe7","p02j","answers","contracts","seconds"],"properties":{"record":{"const":"incident-evidence"},"format":{"const":1},"recordedAt":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/scriptInstant","$comment":"When the run started, UTC."},"api":{"type":"string","maxLength":253,"pattern":"^[a-z0-9.-]+(?::[0-9]{1,5})?$","$comment":"The API's host (the CLI session's endpoint)."},"website":{"anyOf":[{"type":"string","pattern":"^[0-9a-f]{4,40}$"},{"type":"null"}],"$comment":"The website's commit the script ran from."},"signIn":{"const":"cli-session"},"signOut":{"const":"not-exercised"},"admittedRuns":{"const":0,"$comment":"GET reads only: no run was admitted."},"configDigest":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Digest","$comment":"The SHA-256 of scripts/records/incident-evidence.config.json as the script read it: the judgments the record keeps are that file's."},"catalog":{"type":"object","additionalProperties":false,"required":["route","disposition","rows","digest","namespaces"],"properties":{"route":{"const":"GET /sfx/v1/circuits"},"disposition":{"$ref":"#/$defs/disposition"},"rows":{"$ref":"#/$defs/count"},"digest":{"anyOf":[{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Digest"},{"type":"null"}],"$comment":"The SHA-256 of the answer's bytes."},"namespaces":{"$ref":"#/$defs/count"}}},"capabilities":{"type":"array","maxItems":100,"x-uniqueBy":"capabilityId","items":{"$ref":"#/$defs/capability"},"$comment":"Every capability the record names, as the catalogue lists it and as its details read answered."},"schemas":{"type":"array","maxItems":300,"items":{"$ref":"#/$defs/schemaRead"},"$comment":"Every declared contract whose schema was read through the scenario read's ?detailId=contract:<pk>: its structure, and whether its digest is the one the details declare."},"fe1":{"type":"object","additionalProperties":false,"required":["rows","search","reviews"],"properties":{"rows":{"type":"array","maxItems":20,"x-uniqueBy":"proposed","items":{"$ref":"#/$defs/row"}},"search":{"type":"object","additionalProperties":false,"required":["members","rows","terms","matches","matchesKept"],"properties":{"members":{"type":"array","minItems":1,"maxItems":10,"items":{"enum":["capabilityId","name","promise","userStory"]}},"rows":{"$ref":"#/$defs/count"},"terms":{"type":"array","maxItems":30,"items":{"type":"object","additionalProperties":false,"required":["term","pattern","rows"],"properties":{"term":{"$ref":"#/$defs/key"},"pattern":{"type":"string","minLength":1,"maxLength":400},"rows":{"$ref":"#/$defs/count"}}}},"matches":{"type":"array","maxItems":1000,"x-uniqueBy":"capabilityId","items":{"type":"object","additionalProperties":false,"required":["capabilityId","definitionDigest","terms","members"],"properties":{"capabilityId":{"$ref":"#/$defs/id"},"definitionDigest":{"anyOf":[{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Digest"},{"type":"null"}]},"terms":{"type":"array","minItems":1,"maxItems":30,"uniqueItems":true,"items":{"$ref":"#/$defs/key"}},"members":{"type":"array","minItems":1,"maxItems":4,"uniqueItems":true,"items":{"enum":["capabilityId","name","promise","userStory"]}}}}},"matchesKept":{"$ref":"#/$defs/count"}}},"reviews":{"type":"array","maxItems":1000,"x-uniqueBy":"capabilityId","items":{"type":"object","additionalProperties":false,"required":["capabilityId","disposition","basis"],"properties":{"capabilityId":{"$ref":"#/$defs/id"},"disposition":{"enum":["NEAREST","NOT_INCIDENT_SHAPED","UNREVIEWED"]},"basis":{"anyOf":[{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose"},{"type":"null"}]}},"if":{"properties":{"disposition":{"const":"UNREVIEWED"}}},"then":{"properties":{"basis":{"type":"null"}}},"else":{"properties":{"basis":{"type":"string"}}}},"$comment":"One per match: the configuration's review, or UNREVIEWED."}}},"fe2":{"type":"object","additionalProperties":false,"required":["answers"],"properties":{"answers":{"type":"array","maxItems":4,"x-uniqueBy":"question","items":{"type":"object","additionalProperties":false,"required":["question","answer","statement","corrects","basis","held"],"properties":{"question":{"$ref":"https://www.sidefx.io/contracts/records/incident-evidence-config/v1.json#/$defs/question"},"answer":{"$ref":"https://www.sidefx.io/contracts/records/incident-evidence-config/v1.json#/$defs/answer"},"statement":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose"},"corrects":{"type":"array","maxItems":10,"items":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose"}},"basis":{"type":"array","minItems":1,"maxItems":20,"items":{"type":"object","additionalProperties":false,"required":["capabilityId","contractId","member","value","variant","absent","definitionDigest","held"],"properties":{"capabilityId":{"$ref":"#/$defs/id"},"contractId":{"anyOf":[{"$ref":"#/$defs/id"},{"type":"null"}]},"member":{"anyOf":[{"type":"string","maxLength":100,"pattern":"^[A-Za-z_][A-Za-z0-9_]*$"},{"type":"null"}]},"value":{"anyOf":[{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/code"},{"type":"null"}]},"variant":{"anyOf":[{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/code"},{"type":"null"}]},"absent":{"type":"boolean"},"definitionDigest":{"anyOf":[{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Digest"},{"type":"null"}]},"held":{"type":"boolean","$comment":"Whether the read shows the fact: the capability listed, the contract in its details, the member in (or, when absent, not in) its schema, the value in the member's enum or const, the variant in its scenarios."}}}},"held":{"type":"boolean","$comment":"Every basis held."}}}}}},"fe7":{"type":"object","additionalProperties":false,"required":["sources","census"],"properties":{"sources":{"$ref":"https://www.sidefx.io/contracts/records/incident-evidence-config/v1.json#/$defs/fe7"},"census":{"type":"object","additionalProperties":false,"required":["schemas","dialects","keywords"],"properties":{"schemas":{"$ref":"#/$defs/count","$comment":"Distinct declared schemas read (by schema digest)."},"dialects":{"type":"array","maxItems":10,"items":{"type":"object","additionalProperties":false,"required":["dialect","schemas"],"properties":{"dialect":{"anyOf":[{"type":"string","maxLength":200,"pattern":"^https?://[A-Za-z0-9./_#-]+$"},{"type":"null"}]},"schemas":{"$ref":"#/$defs/count"}}},"$comment":"The $schema each declared schema names, or null."},"keywords":{"type":"array","maxItems":80,"x-uniqueBy":"keyword","items":{"type":"object","additionalProperties":false,"required":["keyword","schemas","state"],"properties":{"keyword":{"type":"string","minLength":1,"maxLength":40,"pattern":"^[$A-Za-z][A-Za-z0-9-]*$"},"schemas":{"$ref":"#/$defs/count"},"state":{"anyOf":[{"$ref":"https://www.sidefx.io/contracts/records/incident-evidence-config/v1.json#/$defs/keywordState"},{"const":"NOT_LISTED"}],"$comment":"The keyword's state in the sources' table, or NOT_LISTED."}}},"$comment":"Every keyword the declared schemas read use, in schema positions, with how many schemas use it."}}}}},"p02j":{"type":"object","additionalProperties":false,"required":["actions","byId"],"properties":{"actions":{"type":"array","maxItems":20,"items":{"type":"object","additionalProperties":false,"required":["action","capabilityId","listed","definitionDigest","inputs"],"properties":{"action":{"$ref":"#/$defs/key"},"capabilityId":{"$ref":"#/$defs/id"},"listed":{"type":"boolean"},"definitionDigest":{"anyOf":[{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Digest"},{"type":"null"}]},"inputs":{"type":"array","maxItems":10,"items":{"type":"object","additionalProperties":false,"required":["contractId","itemId","disposition","schemaDigest","digestMatches"],"properties":{"contractId":{"$ref":"#/$defs/id"},"itemId":{"anyOf":[{"type":"string","pattern":"^contract:[0-9]{1,18}$"},{"type":"null"}]},"disposition":{"anyOf":[{"$ref":"#/$defs/disposition"},{"const":"no-item"}]},"schemaDigest":{"anyOf":[{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Hex"},{"type":"null"}]},"digestMatches":{"anyOf":[{"type":"boolean"},{"type":"null"}],"$comment":"Whether the SHA-256 of the schema as answered (serialized compactly, members in the answer's order) is the details' schema digest; null when no schema was read."}}}}}}},"byId":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose"}}},"answers":{"type":"array","maxItems":400,"items":{"$ref":"#/$defs/answer"},"$comment":"Every answer the client read, in order: operation (capability ids in the path, query keys only), status, milliseconds, bytes, the contract it was read with, whether it passed and the rules it broke. No answer's content."},"contracts":{"type":"array","maxItems":20,"items":{"type":"object","additionalProperties":false,"required":["contract","answers","passed","failed","problems"],"properties":{"contract":{"type":"string","pattern":"^external/sfx-api/[a-z-]+$"},"answers":{"$ref":"#/$defs/count"},"passed":{"$ref":"#/$defs/count"},"failed":{"$ref":"#/$defs/count"},"problems":{"type":"array","maxItems":20,"items":{"$ref":"#/$defs/problem"}}}}},"seconds":{"type":"number","minimum":0}},"$defs":{"count":{"type":"integer","minimum":0},"key":{"type":"string","minLength":1,"maxLength":60,"pattern":"^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"},"id":{"type":"string","minLength":1,"maxLength":200,"pattern":"^[A-Za-z0-9][A-Za-z0-9._:/-]*$","$comment":"A capability, contract, namespace or navigation id: the API's vocabulary."},"name":{"type":"string","minLength":1,"maxLength":100,"pattern":"^[A-Za-z0-9_$@][A-Za-z0-9_$@.:/-]*$"},"disposition":{"enum":["answer","not-found","ended","unavailable","not-read"]},"problem":{"type":"string","minLength":1,"maxLength":300,"pattern":"^[^\\u0000-\\u001f\\u007f]+$"},"capability":{"type":"object","additionalProperties":false,"required":["capabilityId","why","listed","namespaceId","definitionDigest","details"],"properties":{"capabilityId":{"$ref":"#/$defs/id"},"why":{"type":"array","minItems":1,"maxItems":6,"uniqueItems":true,"items":{"enum":["named","proposed","candidate","nearest","fe2","p02j"]}},"listed":{"type":"boolean"},"namespaceId":{"anyOf":[{"$ref":"#/$defs/id"},{"type":"null"}]},"definitionDigest":{"anyOf":[{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Digest"},{"type":"null"}]},"details":{"anyOf":[{"type":"null"},{"type":"object","additionalProperties":false,"required":["disposition","status","scenarios","variants","contracts"],"properties":{"disposition":{"$ref":"#/$defs/disposition"},"status":{"anyOf":[{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/code"},{"type":"null"}]},"scenarios":{"$ref":"#/$defs/count"},"variants":{"type":"array","maxItems":40,"uniqueItems":true,"items":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/code"},"$comment":"Every outcome variant its scenarios declare."},"contracts":{"type":"array","maxItems":40,"items":{"type":"object","additionalProperties":false,"required":["scenarioId","role","contractId","versionPk","definitionDigest","schemaDigest"],"properties":{"scenarioId":{"anyOf":[{"$ref":"#/$defs/id"},{"type":"null"}]},"role":{"anyOf":[{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/code"},{"type":"null"}]},"contractId":{"anyOf":[{"$ref":"#/$defs/id"},{"type":"null"}]},"versionPk":{"anyOf":[{"type":"integer","minimum":1},{"type":"null"}]},"definitionDigest":{"anyOf":[{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Hex"},{"type":"null"}]},"schemaDigest":{"anyOf":[{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Hex"},{"type":"null"}]}}}}}}],"$comment":"null when the capability is not listed, so nothing was read."}}},"schemaRead":{"type":"object","additionalProperties":false,"required":["capabilityId","contractId","role","itemId","disposition","status","schemaDigest","digestMatches","dialect","closed","required","properties","keywords"],"properties":{"capabilityId":{"$ref":"#/$defs/id"},"contractId":{"$ref":"#/$defs/id"},"role":{"anyOf":[{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/code"},{"type":"null"}]},"itemId":{"type":"string","pattern":"^contract:[0-9]{1,18}$"},"disposition":{"$ref":"#/$defs/disposition"},"status":{"anyOf":[{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/code"},{"type":"null"}],"$comment":"The detail's own status (DECLARED)."},"schemaDigest":{"anyOf":[{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Hex"},{"type":"null"}],"$comment":"The schema digest the details declare for the contract."},"digestMatches":{"anyOf":[{"type":"boolean"},{"type":"null"}]},"dialect":{"anyOf":[{"type":"string","maxLength":200,"pattern":"^https?://[A-Za-z0-9./_#-]+$"},{"type":"null"}]},"closed":{"anyOf":[{"type":"boolean"},{"type":"null"}],"$comment":"Whether its top level is additionalProperties false."},"required":{"type":"array","maxItems":100,"items":{"$ref":"#/$defs/name"}},"properties":{"type":"array","maxItems":200,"items":{"type":"object","additionalProperties":false,"required":["name","types","values"],"properties":{"name":{"$ref":"#/$defs/name"},"types":{"type":"array","maxItems":7,"items":{"enum":["string","integer","number","boolean","null","object","array"]}},"values":{"type":"array","maxItems":40,"items":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/code"},"$comment":"Its enum or const values when every one is a code."}}},"$comment":"Its top-level members."},"keywords":{"type":"array","maxItems":80,"uniqueItems":true,"items":{"type":"string","minLength":1,"maxLength":40,"pattern":"^[$A-Za-z][A-Za-z0-9-]*$"},"$comment":"Every keyword it uses in schema positions."}}},"row":{"type":"object","additionalProperties":false,"required":["proposed","alternatives","listed","resolution","candidates","basis","held","failures"],"properties":{"proposed":{"$ref":"#/$defs/id"},"alternatives":{"type":"array","maxItems":5,"items":{"$ref":"#/$defs/id"}},"listed":{"type":"boolean","$comment":"Whether the catalogue lists the proposed identity or an alternative name."},"resolution":{"$ref":"https://www.sidefx.io/contracts/records/incident-evidence-config/v1.json#/$defs/resolution"},"candidates":{"type":"array","maxItems":12,"items":{"type":"object","additionalProperties":false,"required":["capabilityId","definitionDigest"],"properties":{"capabilityId":{"$ref":"#/$defs/id"},"definitionDigest":{"anyOf":[{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Digest"},{"type":"null"}],"$comment":"null when the catalogue does not list it."}}}},"basis":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose"},"held":{"type":"boolean"},"failures":{"type":"array","maxItems":10,"uniqueItems":true,"items":{"enum":["PROPOSED_DECLARED","CANDIDATE_NOT_DECLARED"]},"$comment":"Why the resolution does not hold against the read: a new or revised identity the catalogue already lists, or a candidate it does not."}},"if":{"properties":{"held":{"const":true}}},"then":{"properties":{"failures":{"type":"array","maxItems":0}}},"else":{"properties":{"failures":{"type":"array","minItems":1}}}},"answer":{"type":"object","additionalProperties":false,"required":["operation","status","ms","bytes","contract"],"properties":{"operation":{"type":"string","maxLength":300,"pattern":"^GET /[A-Za-z0-9._:/{}-]*(?: \\?[A-Za-z0-9&]+)?$"},"status":{"type":"integer","minimum":100,"maximum":599},"ms":{"$ref":"#/$defs/count"},"bytes":{"$ref":"#/$defs/count"},"contract":{"anyOf":[{"type":"string","pattern":"^(?:circuits|details|scenario|refusal)$"},{"type":"null"}]},"passed":{"type":"boolean"},"problems":{"type":"array","maxItems":10,"items":{"$ref":"#/$defs/problem"}}}}}};
+const schema1214 = {"type":"string","pattern":"^sha256:[0-9a-f]{64}$","$comment":"A SHA-256 with its algorithm: a resource read back, a billing account, an estate definition named by digest."};
+const schema2093 = {"enum":["answer","not-found","ended","unavailable","not-read"]};
+const schema2094 = {"type":"integer","minimum":0};
+const schema2128 = {"type":"string","minLength":1,"maxLength":60,"pattern":"^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"};
+const schema2098 = {"type":"string","minLength":1,"maxLength":200,"pattern":"^[A-Za-z0-9][A-Za-z0-9._:/-]*$","$comment":"A capability, contract, namespace or navigation id: the API's vocabulary."};
+const schema1119 = {"type":"string","pattern":"^[0-9a-f]{64}$","$comment":"A SHA-256 in lower-case hex: an estate definition or schema digest, or a marker's digest."};
+const schema2168 = {"type":"string","minLength":1,"maxLength":300,"pattern":"^[^\\u0000-\\u001f\\u007f]+$"};
 const pattern112 = new RegExp("^sha256:[0-9a-f]{64}$", "u");
 const pattern1390 = new RegExp("^https?://[A-Za-z0-9./_#-]+$", "u");
 const pattern1387 = new RegExp("^contract:[0-9]{1,18}$", "u");
 const pattern504 = new RegExp("^[0-9a-f]{64}$", "u");
 const pattern1435 = new RegExp("^external/sfx-api/[a-z-]+$", "u");
-const schema2082 = {"type":"object","additionalProperties":false,"required":["capabilityId","why","listed","namespaceId","definitionDigest","details"],"properties":{"capabilityId":{"$ref":"#/$defs/id"},"why":{"type":"array","minItems":1,"maxItems":6,"uniqueItems":true,"items":{"enum":["named","proposed","candidate","nearest","fe2","p02j"]}},"listed":{"type":"boolean"},"namespaceId":{"anyOf":[{"$ref":"#/$defs/id"},{"type":"null"}]},"definitionDigest":{"anyOf":[{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Digest"},{"type":"null"}]},"details":{"anyOf":[{"type":"null"},{"type":"object","additionalProperties":false,"required":["disposition","status","scenarios","variants","contracts"],"properties":{"disposition":{"$ref":"#/$defs/disposition"},"status":{"anyOf":[{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/code"},{"type":"null"}]},"scenarios":{"$ref":"#/$defs/count"},"variants":{"type":"array","maxItems":40,"uniqueItems":true,"items":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/code"},"$comment":"Every outcome variant its scenarios declare."},"contracts":{"type":"array","maxItems":40,"items":{"type":"object","additionalProperties":false,"required":["scenarioId","role","contractId","versionPk","definitionDigest","schemaDigest"],"properties":{"scenarioId":{"anyOf":[{"$ref":"#/$defs/id"},{"type":"null"}]},"role":{"anyOf":[{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/code"},{"type":"null"}]},"contractId":{"anyOf":[{"$ref":"#/$defs/id"},{"type":"null"}]},"versionPk":{"anyOf":[{"type":"integer","minimum":1},{"type":"null"}]},"definitionDigest":{"anyOf":[{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Hex"},{"type":"null"}]},"schemaDigest":{"anyOf":[{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Hex"},{"type":"null"}]}}}}}}],"$comment":"null when the capability is not listed, so nothing was read."}}};
+const schema2097 = {"type":"object","additionalProperties":false,"required":["capabilityId","why","listed","namespaceId","definitionDigest","details"],"properties":{"capabilityId":{"$ref":"#/$defs/id"},"why":{"type":"array","minItems":1,"maxItems":6,"uniqueItems":true,"items":{"enum":["named","proposed","candidate","nearest","fe2","p02j"]}},"listed":{"type":"boolean"},"namespaceId":{"anyOf":[{"$ref":"#/$defs/id"},{"type":"null"}]},"definitionDigest":{"anyOf":[{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Digest"},{"type":"null"}]},"details":{"anyOf":[{"type":"null"},{"type":"object","additionalProperties":false,"required":["disposition","status","scenarios","variants","contracts"],"properties":{"disposition":{"$ref":"#/$defs/disposition"},"status":{"anyOf":[{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/code"},{"type":"null"}]},"scenarios":{"$ref":"#/$defs/count"},"variants":{"type":"array","maxItems":40,"uniqueItems":true,"items":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/code"},"$comment":"Every outcome variant its scenarios declare."},"contracts":{"type":"array","maxItems":40,"items":{"type":"object","additionalProperties":false,"required":["scenarioId","role","contractId","versionPk","definitionDigest","schemaDigest"],"properties":{"scenarioId":{"anyOf":[{"$ref":"#/$defs/id"},{"type":"null"}]},"role":{"anyOf":[{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/code"},{"type":"null"}]},"contractId":{"anyOf":[{"$ref":"#/$defs/id"},{"type":"null"}]},"versionPk":{"anyOf":[{"type":"integer","minimum":1},{"type":"null"}]},"definitionDigest":{"anyOf":[{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Hex"},{"type":"null"}]},"schemaDigest":{"anyOf":[{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Hex"},{"type":"null"}]}}}}}}],"$comment":"null when the capability is not listed, so nothing was read."}}};
 
-function validate1153(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1168(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1153.evaluated;
+const evaluated0 = validate1168.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -14342,7 +14342,7 @@ const len0 = data1.length;
 for(let i0=0; i0<len0; i0++){
 let data2 = data1[i0];
 if(!((((((data2 === "named") || (data2 === "proposed")) || (data2 === "candidate")) || (data2 === "nearest")) || (data2 === "fe2")) || (data2 === "p02j"))){
-const err13 = {instancePath:instancePath+"/why/" + i0,schemaPath:"#/properties/why/items/enum",keyword:"enum",params:{allowedValues: schema2082.properties.why.items.enum},message:"must be equal to one of the allowed values"};
+const err13 = {instancePath:instancePath+"/why/" + i0,schemaPath:"#/properties/why/items/enum",keyword:"enum",params:{allowedValues: schema2097.properties.why.items.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err13];
 }
@@ -14628,7 +14628,7 @@ errors++;
 if(data6.disposition !== undefined){
 let data7 = data6.disposition;
 if(!(((((data7 === "answer") || (data7 === "not-found")) || (data7 === "ended")) || (data7 === "unavailable")) || (data7 === "not-read"))){
-const err34 = {instancePath:instancePath+"/details/disposition",schemaPath:"#/$defs/disposition/enum",keyword:"enum",params:{allowedValues: schema2078.enum},message:"must be equal to one of the allowed values"};
+const err34 = {instancePath:instancePath+"/details/disposition",schemaPath:"#/$defs/disposition/enum",keyword:"enum",params:{allowedValues: schema2093.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err34];
 }
@@ -15381,18 +15381,18 @@ vErrors.push(err86);
 }
 errors++;
 }
-validate1153.errors = vErrors;
+validate1168.errors = vErrors;
 return errors === 0;
 }
-validate1153.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate1168.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema2095 = {"type":"object","additionalProperties":false,"required":["capabilityId","contractId","role","itemId","disposition","status","schemaDigest","digestMatches","dialect","closed","required","properties","keywords"],"properties":{"capabilityId":{"$ref":"#/$defs/id"},"contractId":{"$ref":"#/$defs/id"},"role":{"anyOf":[{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/code"},{"type":"null"}]},"itemId":{"type":"string","pattern":"^contract:[0-9]{1,18}$"},"disposition":{"$ref":"#/$defs/disposition"},"status":{"anyOf":[{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/code"},{"type":"null"}],"$comment":"The detail's own status (DECLARED)."},"schemaDigest":{"anyOf":[{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Hex"},{"type":"null"}],"$comment":"The schema digest the details declare for the contract."},"digestMatches":{"anyOf":[{"type":"boolean"},{"type":"null"}]},"dialect":{"anyOf":[{"type":"string","maxLength":200,"pattern":"^https?://[A-Za-z0-9./_#-]+$"},{"type":"null"}]},"closed":{"anyOf":[{"type":"boolean"},{"type":"null"}],"$comment":"Whether its top level is additionalProperties false."},"required":{"type":"array","maxItems":100,"items":{"$ref":"#/$defs/name"}},"properties":{"type":"array","maxItems":200,"items":{"type":"object","additionalProperties":false,"required":["name","types","values"],"properties":{"name":{"$ref":"#/$defs/name"},"types":{"type":"array","maxItems":7,"items":{"enum":["string","integer","number","boolean","null","object","array"]}},"values":{"type":"array","maxItems":40,"items":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/code"},"$comment":"Its enum or const values when every one is a code."}}},"$comment":"Its top-level members."},"keywords":{"type":"array","maxItems":80,"uniqueItems":true,"items":{"type":"string","minLength":1,"maxLength":40,"pattern":"^[$A-Za-z][A-Za-z0-9-]*$"},"$comment":"Every keyword it uses in schema positions."}}};
-const schema2102 = {"type":"string","minLength":1,"maxLength":100,"pattern":"^[A-Za-z0-9_$@][A-Za-z0-9_$@.:/-]*$"};
+const schema2110 = {"type":"object","additionalProperties":false,"required":["capabilityId","contractId","role","itemId","disposition","status","schemaDigest","digestMatches","dialect","closed","required","properties","keywords"],"properties":{"capabilityId":{"$ref":"#/$defs/id"},"contractId":{"$ref":"#/$defs/id"},"role":{"anyOf":[{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/code"},{"type":"null"}]},"itemId":{"type":"string","pattern":"^contract:[0-9]{1,18}$"},"disposition":{"$ref":"#/$defs/disposition"},"status":{"anyOf":[{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/code"},{"type":"null"}],"$comment":"The detail's own status (DECLARED)."},"schemaDigest":{"anyOf":[{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Hex"},{"type":"null"}],"$comment":"The schema digest the details declare for the contract."},"digestMatches":{"anyOf":[{"type":"boolean"},{"type":"null"}]},"dialect":{"anyOf":[{"type":"string","maxLength":200,"pattern":"^https?://[A-Za-z0-9./_#-]+$"},{"type":"null"}]},"closed":{"anyOf":[{"type":"boolean"},{"type":"null"}],"$comment":"Whether its top level is additionalProperties false."},"required":{"type":"array","maxItems":100,"items":{"$ref":"#/$defs/name"}},"properties":{"type":"array","maxItems":200,"items":{"type":"object","additionalProperties":false,"required":["name","types","values"],"properties":{"name":{"$ref":"#/$defs/name"},"types":{"type":"array","maxItems":7,"items":{"enum":["string","integer","number","boolean","null","object","array"]}},"values":{"type":"array","maxItems":40,"items":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/code"},"$comment":"Its enum or const values when every one is a code."}}},"$comment":"Its top-level members."},"keywords":{"type":"array","maxItems":80,"uniqueItems":true,"items":{"type":"string","minLength":1,"maxLength":40,"pattern":"^[$A-Za-z][A-Za-z0-9-]*$"},"$comment":"Every keyword it uses in schema positions."}}};
+const schema2117 = {"type":"string","minLength":1,"maxLength":100,"pattern":"^[A-Za-z0-9_$@][A-Za-z0-9_$@.:/-]*$"};
 
-function validate1155(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1170(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1155.evaluated;
+const evaluated0 = validate1170.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -15531,7 +15531,7 @@ vErrors.push(err12);
 errors++;
 }
 for(const key0 in data){
-if(!(func52.call(schema2095.properties, key0))){
+if(!(func52.call(schema2110.properties, key0))){
 const err13 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err13];
@@ -15724,7 +15724,7 @@ errors++;
 if(data.disposition !== undefined){
 let data4 = data.disposition;
 if(!(((((data4 === "answer") || (data4 === "not-found")) || (data4 === "ended")) || (data4 === "unavailable")) || (data4 === "not-read"))){
-const err28 = {instancePath:instancePath+"/disposition",schemaPath:"#/$defs/disposition/enum",keyword:"enum",params:{allowedValues: schema2078.enum},message:"must be equal to one of the allowed values"};
+const err28 = {instancePath:instancePath+"/disposition",schemaPath:"#/$defs/disposition/enum",keyword:"enum",params:{allowedValues: schema2093.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err28];
 }
@@ -16232,7 +16232,7 @@ const len2 = data15.length;
 for(let i2=0; i2<len2; i2++){
 let data16 = data15[i2];
 if(!(((((((data16 === "string") || (data16 === "integer")) || (data16 === "number")) || (data16 === "boolean")) || (data16 === "null")) || (data16 === "object")) || (data16 === "array"))){
-const err64 = {instancePath:instancePath+"/properties/" + i1+"/types/" + i2,schemaPath:"#/properties/properties/items/properties/types/items/enum",keyword:"enum",params:{allowedValues: schema2095.properties.properties.items.properties.types.items.enum},message:"must be equal to one of the allowed values"};
+const err64 = {instancePath:instancePath+"/properties/" + i1+"/types/" + i2,schemaPath:"#/properties/properties/items/properties/types/items/enum",keyword:"enum",params:{allowedValues: schema2110.properties.properties.items.properties.types.items.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err64];
 }
@@ -16435,17 +16435,17 @@ vErrors.push(err79);
 }
 errors++;
 }
-validate1155.errors = vErrors;
+validate1170.errors = vErrors;
 return errors === 0;
 }
-validate1155.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate1170.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema2105 = {"type":"object","additionalProperties":false,"required":["proposed","alternatives","listed","resolution","candidates","basis","held","failures"],"properties":{"proposed":{"$ref":"#/$defs/id"},"alternatives":{"type":"array","maxItems":5,"items":{"$ref":"#/$defs/id"}},"listed":{"type":"boolean","$comment":"Whether the catalogue lists the proposed identity or an alternative name."},"resolution":{"$ref":"https://www.sidefx.io/contracts/records/incident-evidence-config/v1.json#/$defs/resolution"},"candidates":{"type":"array","maxItems":12,"items":{"type":"object","additionalProperties":false,"required":["capabilityId","definitionDigest"],"properties":{"capabilityId":{"$ref":"#/$defs/id"},"definitionDigest":{"anyOf":[{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Digest"},{"type":"null"}],"$comment":"null when the catalogue does not list it."}}}},"basis":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose"},"held":{"type":"boolean"},"failures":{"type":"array","maxItems":10,"uniqueItems":true,"items":{"enum":["PROPOSED_DECLARED","CANDIDATE_NOT_DECLARED"]},"$comment":"Why the resolution does not hold against the read: a new or revised identity the catalogue already lists, or a candidate it does not."}},"if":{"properties":{"held":{"const":true}}},"then":{"properties":{"failures":{"type":"array","maxItems":0}}},"else":{"properties":{"failures":{"type":"array","minItems":1}}}};
+const schema2120 = {"type":"object","additionalProperties":false,"required":["proposed","alternatives","listed","resolution","candidates","basis","held","failures"],"properties":{"proposed":{"$ref":"#/$defs/id"},"alternatives":{"type":"array","maxItems":5,"items":{"$ref":"#/$defs/id"}},"listed":{"type":"boolean","$comment":"Whether the catalogue lists the proposed identity or an alternative name."},"resolution":{"$ref":"https://www.sidefx.io/contracts/records/incident-evidence-config/v1.json#/$defs/resolution"},"candidates":{"type":"array","maxItems":12,"items":{"type":"object","additionalProperties":false,"required":["capabilityId","definitionDigest"],"properties":{"capabilityId":{"$ref":"#/$defs/id"},"definitionDigest":{"anyOf":[{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Digest"},{"type":"null"}],"$comment":"null when the catalogue does not list it."}}}},"basis":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose"},"held":{"type":"boolean"},"failures":{"type":"array","maxItems":10,"uniqueItems":true,"items":{"enum":["PROPOSED_DECLARED","CANDIDATE_NOT_DECLARED"]},"$comment":"Why the resolution does not hold against the read: a new or revised identity the catalogue already lists, or a candidate it does not."}},"if":{"properties":{"held":{"const":true}}},"then":{"properties":{"failures":{"type":"array","maxItems":0}}},"else":{"properties":{"failures":{"type":"array","minItems":1}}}};
 
-function validate1157(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1172(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1157.evaluated;
+const evaluated0 = validate1172.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -16791,7 +16791,7 @@ errors++;
 if(data.resolution !== undefined){
 let data7 = data.resolution;
 if(!(((data7 === "reuse") || (data7 === "revise")) || (data7 === "new"))){
-const err26 = {instancePath:instancePath+"/resolution",schemaPath:"https://www.sidefx.io/contracts/records/incident-evidence-config/v1.json#/$defs/resolution/enum",keyword:"enum",params:{allowedValues: schema2047.enum},message:"must be equal to one of the allowed values"};
+const err26 = {instancePath:instancePath+"/resolution",schemaPath:"https://www.sidefx.io/contracts/records/incident-evidence-config/v1.json#/$defs/resolution/enum",keyword:"enum",params:{allowedValues: schema2062.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err26];
 }
@@ -17057,7 +17057,7 @@ const len2 = data14.length;
 for(let i2=0; i2<len2; i2++){
 let data15 = data14[i2];
 if(!((data15 === "PROPOSED_DECLARED") || (data15 === "CANDIDATE_NOT_DECLARED"))){
-const err47 = {instancePath:instancePath+"/failures/" + i2,schemaPath:"#/properties/failures/items/enum",keyword:"enum",params:{allowedValues: schema2105.properties.failures.items.enum},message:"must be equal to one of the allowed values"};
+const err47 = {instancePath:instancePath+"/failures/" + i2,schemaPath:"#/properties/failures/items/enum",keyword:"enum",params:{allowedValues: schema2120.properties.failures.items.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err47];
 }
@@ -17110,16 +17110,16 @@ vErrors.push(err50);
 }
 errors++;
 }
-validate1157.errors = vErrors;
+validate1172.errors = vErrors;
 return errors === 0;
 }
-validate1157.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate1172.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 
-function validate1159(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1174(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1159.evaluated;
+const evaluated0 = validate1174.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -17218,7 +17218,7 @@ vErrors.push(err8);
 errors++;
 }
 for(const key0 in data){
-if(!(func52.call(schema2063.properties, key0))){
+if(!(func52.call(schema2078.properties, key0))){
 const err9 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err9];
@@ -17426,7 +17426,7 @@ errors++;
 if(data3.state !== undefined){
 let data5 = data3.state;
 if(!((((data5 === "ENFORCED") || (data5 === "ACCEPTED_UNCHECKED")) || (data5 === "REFUSED")) || (data5 === "UNKNOWN"))){
-const err27 = {instancePath:instancePath+"/keywords/" + i0+"/state",schemaPath:"#/$defs/keywordState/enum",keyword:"enum",params:{allowedValues: schema2066.enum},message:"must be equal to one of the allowed values"};
+const err27 = {instancePath:instancePath+"/keywords/" + i0+"/state",schemaPath:"#/$defs/keywordState/enum",keyword:"enum",params:{allowedValues: schema2081.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err27];
 }
@@ -17847,19 +17847,19 @@ vErrors.push(err62);
 }
 errors++;
 }
-validate1159.errors = vErrors;
+validate1174.errors = vErrors;
 return errors === 0;
 }
-validate1159.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate1174.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema2150 = {"type":"object","additionalProperties":false,"required":["operation","status","ms","bytes","contract"],"properties":{"operation":{"type":"string","maxLength":300,"pattern":"^GET /[A-Za-z0-9._:/{}-]*(?: \\?[A-Za-z0-9&]+)?$"},"status":{"type":"integer","minimum":100,"maximum":599},"ms":{"$ref":"#/$defs/count"},"bytes":{"$ref":"#/$defs/count"},"contract":{"anyOf":[{"type":"string","pattern":"^(?:circuits|details|scenario|refusal)$"},{"type":"null"}]},"passed":{"type":"boolean"},"problems":{"type":"array","maxItems":10,"items":{"$ref":"#/$defs/problem"}}}};
+const schema2165 = {"type":"object","additionalProperties":false,"required":["operation","status","ms","bytes","contract"],"properties":{"operation":{"type":"string","maxLength":300,"pattern":"^GET /[A-Za-z0-9._:/{}-]*(?: \\?[A-Za-z0-9&]+)?$"},"status":{"type":"integer","minimum":100,"maximum":599},"ms":{"$ref":"#/$defs/count"},"bytes":{"$ref":"#/$defs/count"},"contract":{"anyOf":[{"type":"string","pattern":"^(?:circuits|details|scenario|refusal)$"},{"type":"null"}]},"passed":{"type":"boolean"},"problems":{"type":"array","maxItems":10,"items":{"$ref":"#/$defs/problem"}}}};
 const pattern1432 = new RegExp("^GET /[A-Za-z0-9._:/{}-]*(?: \\?[A-Za-z0-9&]+)?$", "u");
 const pattern1433 = new RegExp("^(?:circuits|details|scenario|refusal)$", "u");
 
-function validate1161(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1176(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1161.evaluated;
+const evaluated0 = validate1176.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -18207,17 +18207,17 @@ vErrors.push(err27);
 }
 errors++;
 }
-validate1161.errors = vErrors;
+validate1176.errors = vErrors;
 return errors === 0;
 }
-validate1161.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate1176.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 
-function validate1152(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1167(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/records/incident-evidence/v1.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1152.evaluated;
+const evaluated0 = validate1167.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -18416,7 +18416,7 @@ vErrors.push(err18);
 errors++;
 }
 for(const key0 in data){
-if(!(func52.call(schema2075.properties, key0))){
+if(!(func52.call(schema2090.properties, key0))){
 const err19 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err19];
@@ -18716,7 +18716,7 @@ errors++;
 if(data9.disposition !== undefined){
 let data11 = data9.disposition;
 if(!(((((data11 === "answer") || (data11 === "not-found")) || (data11 === "ended")) || (data11 === "unavailable")) || (data11 === "not-read"))){
-const err43 = {instancePath:instancePath+"/catalog/disposition",schemaPath:"#/$defs/disposition/enum",keyword:"enum",params:{allowedValues: schema2078.enum},message:"must be equal to one of the allowed values"};
+const err43 = {instancePath:instancePath+"/catalog/disposition",schemaPath:"#/$defs/disposition/enum",keyword:"enum",params:{allowedValues: schema2093.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err43];
 }
@@ -18867,8 +18867,8 @@ errors++;
 }
 const len0 = data15.length;
 for(let i0=0; i0<len0; i0++){
-if(!(validate1153(data15[i0], {instancePath:instancePath+"/capabilities/" + i0,parentData:data15,parentDataProperty:i0,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1153.errors : vErrors.concat(validate1153.errors);
+if(!(validate1168(data15[i0], {instancePath:instancePath+"/capabilities/" + i0,parentData:data15,parentDataProperty:i0,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1168.errors : vErrors.concat(validate1168.errors);
 errors = vErrors.length;
 }
 }
@@ -18909,8 +18909,8 @@ errors++;
 }
 const len1 = data17.length;
 for(let i1=0; i1<len1; i1++){
-if(!(validate1155(data17[i1], {instancePath:instancePath+"/schemas/" + i1,parentData:data17,parentDataProperty:i1,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1155.errors : vErrors.concat(validate1155.errors);
+if(!(validate1170(data17[i1], {instancePath:instancePath+"/schemas/" + i1,parentData:data17,parentDataProperty:i1,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1170.errors : vErrors.concat(validate1170.errors);
 errors = vErrors.length;
 }
 }
@@ -18986,8 +18986,8 @@ errors++;
 }
 const len2 = data20.length;
 for(let i2=0; i2<len2; i2++){
-if(!(validate1157(data20[i2], {instancePath:instancePath+"/fe1/rows/" + i2,parentData:data20,parentDataProperty:i2,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1157.errors : vErrors.concat(validate1157.errors);
+if(!(validate1172(data20[i2], {instancePath:instancePath+"/fe1/rows/" + i2,parentData:data20,parentDataProperty:i2,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1172.errors : vErrors.concat(validate1172.errors);
 errors = vErrors.length;
 }
 }
@@ -19105,7 +19105,7 @@ const len3 = data23.length;
 for(let i3=0; i3<len3; i3++){
 let data24 = data23[i3];
 if(!((((data24 === "capabilityId") || (data24 === "name")) || (data24 === "promise")) || (data24 === "userStory"))){
-const err73 = {instancePath:instancePath+"/fe1/search/members/" + i3,schemaPath:"#/properties/fe1/properties/search/properties/members/items/enum",keyword:"enum",params:{allowedValues: schema2075.properties.fe1.properties.search.properties.members.items.enum},message:"must be equal to one of the allowed values"};
+const err73 = {instancePath:instancePath+"/fe1/search/members/" + i3,schemaPath:"#/properties/fe1/properties/search/properties/members/items/enum",keyword:"enum",params:{allowedValues: schema2090.properties.fe1.properties.search.properties.members.items.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err73];
 }
@@ -19646,7 +19646,7 @@ const len7 = data37.length;
 for(let i8=0; i8<len7; i8++){
 let data38 = data37[i8];
 if(!((((data38 === "capabilityId") || (data38 === "name")) || (data38 === "promise")) || (data38 === "userStory"))){
-const err117 = {instancePath:instancePath+"/fe1/search/matches/" + i5+"/members/" + i8,schemaPath:"#/properties/fe1/properties/search/properties/matches/items/properties/members/items/enum",keyword:"enum",params:{allowedValues: schema2075.properties.fe1.properties.search.properties.matches.items.properties.members.items.enum},message:"must be equal to one of the allowed values"};
+const err117 = {instancePath:instancePath+"/fe1/search/matches/" + i5+"/members/" + i8,schemaPath:"#/properties/fe1/properties/search/properties/matches/items/properties/members/items/enum",keyword:"enum",params:{allowedValues: schema2090.properties.fe1.properties.search.properties.matches.items.properties.members.items.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err117];
 }
@@ -19955,7 +19955,7 @@ errors++;
 if(data41.disposition !== undefined){
 let data46 = data41.disposition;
 if(!(((data46 === "NEAREST") || (data46 === "NOT_INCIDENT_SHAPED")) || (data46 === "UNREVIEWED"))){
-const err139 = {instancePath:instancePath+"/fe1/reviews/" + i10+"/disposition",schemaPath:"#/properties/fe1/properties/reviews/items/properties/disposition/enum",keyword:"enum",params:{allowedValues: schema2075.properties.fe1.properties.reviews.items.properties.disposition.enum},message:"must be equal to one of the allowed values"};
+const err139 = {instancePath:instancePath+"/fe1/reviews/" + i10+"/disposition",schemaPath:"#/properties/fe1/properties/reviews/items/properties/disposition/enum",keyword:"enum",params:{allowedValues: schema2090.properties.fe1.properties.reviews.items.properties.disposition.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err139];
 }
@@ -20212,7 +20212,7 @@ errors++;
 if(data50.question !== undefined){
 let data51 = data50.question;
 if(!((((data51 === "work-class") || (data51 === "step-recovery")) || (data51 === "standing-clearance")) || (data51 === "person-step"))){
-const err160 = {instancePath:instancePath+"/fe2/answers/" + i11+"/question",schemaPath:"https://www.sidefx.io/contracts/records/incident-evidence-config/v1.json#/$defs/question/enum",keyword:"enum",params:{allowedValues: schema2054.enum},message:"must be equal to one of the allowed values"};
+const err160 = {instancePath:instancePath+"/fe2/answers/" + i11+"/question",schemaPath:"https://www.sidefx.io/contracts/records/incident-evidence-config/v1.json#/$defs/question/enum",keyword:"enum",params:{allowedValues: schema2069.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err160];
 }
@@ -20225,7 +20225,7 @@ errors++;
 if(data50.answer !== undefined){
 let data52 = data50.answer;
 if(!(((data52 === "DECLARED") || (data52 === "DECLARED_IN_PART")) || (data52 === "NOT_DECLARED"))){
-const err161 = {instancePath:instancePath+"/fe2/answers/" + i11+"/answer",schemaPath:"https://www.sidefx.io/contracts/records/incident-evidence-config/v1.json#/$defs/answer/enum",keyword:"enum",params:{allowedValues: schema2055.enum},message:"must be equal to one of the allowed values"};
+const err161 = {instancePath:instancePath+"/fe2/answers/" + i11+"/answer",schemaPath:"https://www.sidefx.io/contracts/records/incident-evidence-config/v1.json#/$defs/answer/enum",keyword:"enum",params:{allowedValues: schema2070.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err161];
 }
@@ -21007,8 +21007,8 @@ errors++;
 }
 }
 if(data67.sources !== undefined){
-if(!(validate1159(data67.sources, {instancePath:instancePath+"/fe7/sources",parentData:data67,parentDataProperty:"sources",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1159.errors : vErrors.concat(validate1159.errors);
+if(!(validate1174(data67.sources, {instancePath:instancePath+"/fe7/sources",parentData:data67,parentDataProperty:"sources",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1174.errors : vErrors.concat(validate1174.errors);
 errors = vErrors.length;
 }
 }
@@ -21389,7 +21389,7 @@ const _errs258 = errors;
 let valid85 = false;
 const _errs259 = errors;
 if(!((((data79 === "ENFORCED") || (data79 === "ACCEPTED_UNCHECKED")) || (data79 === "REFUSED")) || (data79 === "UNKNOWN"))){
-const err252 = {instancePath:instancePath+"/fe7/census/keywords/" + i15+"/state",schemaPath:"https://www.sidefx.io/contracts/records/incident-evidence-config/v1.json#/$defs/keywordState/enum",keyword:"enum",params:{allowedValues: schema2066.enum},message:"must be equal to one of the allowed values"};
+const err252 = {instancePath:instancePath+"/fe7/census/keywords/" + i15+"/state",schemaPath:"https://www.sidefx.io/contracts/records/incident-evidence-config/v1.json#/$defs/keywordState/enum",keyword:"enum",params:{allowedValues: schema2081.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err252];
 }
@@ -21967,7 +21967,7 @@ const _errs304 = errors;
 let valid100 = false;
 const _errs305 = errors;
 if(!(((((data91 === "answer") || (data91 === "not-found")) || (data91 === "ended")) || (data91 === "unavailable")) || (data91 === "not-read"))){
-const err298 = {instancePath:instancePath+"/p02j/actions/" + i16+"/inputs/" + i17+"/disposition",schemaPath:"#/$defs/disposition/enum",keyword:"enum",params:{allowedValues: schema2078.enum},message:"must be equal to one of the allowed values"};
+const err298 = {instancePath:instancePath+"/p02j/actions/" + i16+"/inputs/" + i17+"/disposition",schemaPath:"#/$defs/disposition/enum",keyword:"enum",params:{allowedValues: schema2093.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err298];
 }
@@ -22249,8 +22249,8 @@ errors++;
 }
 const len16 = data95.length;
 for(let i18=0; i18<len16; i18++){
-if(!(validate1161(data95[i18], {instancePath:instancePath+"/answers/" + i18,parentData:data95,parentDataProperty:i18,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1161.errors : vErrors.concat(validate1161.errors);
+if(!(validate1176(data95[i18], {instancePath:instancePath+"/answers/" + i18,parentData:data95,parentDataProperty:i18,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1176.errors : vErrors.concat(validate1176.errors);
 errors = vErrors.length;
 }
 }
@@ -22576,20 +22576,20 @@ vErrors.push(err344);
 }
 errors++;
 }
-validate1152.errors = vErrors;
+validate1167.errors = vErrors;
 return errors === 0;
 }
-validate1152.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate1167.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const validate_p0_2_evidence_config = validate1163;
-const schema2158 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/records/p0-2-evidence-config/v1.json","title":"P0.2 evidence script: its waits and thresholds","description":"scripts/records/p0-2-evidence.config.json: the P0.2 evidence script's own bounds, as data with a contract, never literals in code (architecture.md section 3): how long it follows the run's stream before it reads the run instead, how often it then reads the run until it ends, and after how many events it drops the stream to prove a resume (P0.2 a). The script validates the file before anything is read or run. Every other bound it applies is the website's own policy (policy/sfx-api, policy/workbench), as its client runs with it.","type":"object","additionalProperties":false,"required":["$schema","followSeconds","runPollSeconds","dropAfterEvents"],"properties":{"$schema":{"const":"../../contracts/editor/records/p0-2-evidence-config.schema.json"},"$comment":{"type":"string","minLength":1,"maxLength":2000},"followSeconds":{"type":"integer","minimum":60,"maximum":3600,"$comment":"The longest the stream is followed, and then the longest the run is read until it ends."},"runPollSeconds":{"type":"integer","minimum":1,"maximum":60,"$comment":"How often the run is read while waiting for it to end."},"dropAfterEvents":{"type":"integer","minimum":1,"maximum":1000,"$comment":"How many events the first connection lets through before it drops, so the second can resume after the last cursor."}}};
+export const validate_p0_2_evidence_config = validate1178;
+const schema2173 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/records/p0-2-evidence-config/v1.json","title":"P0.2 evidence script: its waits and thresholds","description":"scripts/records/p0-2-evidence.config.json: the P0.2 evidence script's own bounds, as data with a contract, never literals in code (architecture.md section 3): how long it follows the run's stream before it reads the run instead, how often it then reads the run until it ends, and after how many events it drops the stream to prove a resume (P0.2 a). The script validates the file before anything is read or run. Every other bound it applies is the website's own policy (policy/sfx-api, policy/workbench), as its client runs with it.","type":"object","additionalProperties":false,"required":["$schema","followSeconds","runPollSeconds","dropAfterEvents"],"properties":{"$schema":{"const":"../../contracts/editor/records/p0-2-evidence-config.schema.json"},"$comment":{"type":"string","minLength":1,"maxLength":2000},"followSeconds":{"type":"integer","minimum":60,"maximum":3600,"$comment":"The longest the stream is followed, and then the longest the run is read until it ends."},"runPollSeconds":{"type":"integer","minimum":1,"maximum":60,"$comment":"How often the run is read while waiting for it to end."},"dropAfterEvents":{"type":"integer","minimum":1,"maximum":1000,"$comment":"How many events the first connection lets through before it drops, so the second can resume after the last cursor."}}};
 
-function validate1163(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1178(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/records/p0-2-evidence-config/v1.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1163.evaluated;
+const evaluated0 = validate1178.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -22812,31 +22812,31 @@ vErrors.push(err18);
 }
 errors++;
 }
-validate1163.errors = vErrors;
+validate1178.errors = vErrors;
 return errors === 0;
 }
-validate1163.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate1178.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const validate_p0_2_evidence = validate1164;
-const schema2159 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/records/p0-2-evidence/v1.json","title":"P0.2 evidence record","description":"docs/records/p0-2-evidence-<date>[-n].json (format 1, docs/records/README.md): the first evidence against the declared SideFX API, written by scripts/records/p0-2-evidence.mjs and validated before it is written. It holds shapes, codes, counts, cursors, timings, capability and contract ids, the declared actions' contract schemas and every answer's contract verdict. A shape is a value's structure with every scalar reduced to its kind, so no member can hold a token, a session id, a password, an identifier typed in or an objective's text.","type":"object","additionalProperties":false,"required":["record","format","recordedAt","api","website","items","answers","signIn","signOut","seconds","contracts"],"properties":{"record":{"const":"p0-2-evidence"},"format":{"const":1},"recordedAt":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/scriptInstant","$comment":"When the run started, UTC."},"api":{"type":"string","maxLength":253,"pattern":"^[a-z0-9.-]+(?::[0-9]{1,5})?$","$comment":"The API's host."},"website":{"anyOf":[{"type":"string","pattern":"^[0-9a-f]{4,40}$"},{"type":"null"}],"$comment":"The website's commit the script ran from."},"items":{"$ref":"#/$defs/items"},"answers":{"type":"array","maxItems":5000,"items":{"$ref":"#/$defs/answer"}},"signIn":{"oneOf":[{"type":"object","additionalProperties":false,"required":["disposition","exercised"],"properties":{"disposition":{"const":"cli-session"},"exercised":{"const":false}}},{"type":"object","additionalProperties":false,"required":["disposition"],"properties":{"disposition":{"const":"signed-in"}}}]},"admission":{"type":"object","additionalProperties":false,"required":["disposition"],"properties":{"disposition":{"enum":["admitted","refused","ended","uncertain","invalid-request"]},"status":{"type":"integer","minimum":100,"maximum":599},"code":{"type":"string","maxLength":100}}},"run":{"type":"object","additionalProperties":false,"required":["state"],"properties":{"state":{"anyOf":[{"type":"string","pattern":"^[a-z][a-z_-]{0,30}$"},{"type":"null"}],"$comment":"The run's end state, or why it could not be read."}}},"signOut":{"oneOf":[{"type":"object","additionalProperties":false,"required":["disposition","reason"],"properties":{"disposition":{"const":"not-exercised"},"reason":{"type":"string","maxLength":200}}},{"type":"object","additionalProperties":false,"required":["disposition"],"properties":{"disposition":{"enum":["revoked","ended","unconfirmed"]}}}]},"seconds":{"type":"number","minimum":0},"contracts":{"type":"array","maxItems":100,"items":{"type":"object","additionalProperties":false,"required":["contract","answers","passed","failed","problems"],"properties":{"contract":{"type":"string","pattern":"^external/sfx-api/[a-z]+$"},"answers":{"$ref":"#/$defs/count"},"passed":{"$ref":"#/$defs/count"},"failed":{"$ref":"#/$defs/count"},"problems":{"type":"array","maxItems":20,"items":{"$ref":"#/$defs/problem"}}}},"$comment":"Per contract: how many answers it read, how many passed and failed, and the distinct rules broken."}},"$defs":{"count":{"type":"integer","minimum":0},"id":{"type":"string","maxLength":200,"pattern":"^[A-Za-z0-9][A-Za-z0-9._:/-]*$","$comment":"A capability, contract, provider, event kind or navigation id: the API's vocabulary, never anyone's words."},"maybeId":{"anyOf":[{"$ref":"#/$defs/id"},{"type":"null"}]},"label":{"type":"string","maxLength":1000,"pattern":"^[^\\u0000-\\u001f\\u007f]*$","$comment":"A navigation item's label as the scenario read answered it: a declared name, at the API's own bound."},"problem":{"type":"string","maxLength":400,"pattern":"^(?:\\(root\\)|/[^\\s]*) .+$","$comment":"A rule an answer broke: its place and the rule, never the value."},"read":{"enum":["answer","not-found","ended","unavailable"]},"shape":{"anyOf":[{"type":"string","pattern":"^(?:null|boolean|integer|number|uuid|instant|sha256-digest|hex64|event-id|identifier|undefined|array\\(…\\)|object\\(…\\)|text\\([0-9]+\\)|code:[A-Z][A-Z0-9_]{0,79}|not JSON \\([0-9]+ characters\\))$","$comment":"A scalar's kind: an UPPER_SNAKE code is kept (the API's vocabulary); any other text is only its length."},{"type":"object","additionalProperties":false,"required":["array","items"],"properties":{"array":{"$ref":"#/$defs/count"},"items":{"type":"array","maxItems":3,"items":{"$ref":"#/$defs/shape"}}},"$comment":"An array: its length and up to three distinct item shapes."},{"type":"object","maxProperties":500,"propertyNames":{"maxLength":200},"additionalProperties":{"$ref":"#/$defs/shape"},"$comment":"An object: its member names, each with its value's shape."}]},"answer":{"type":"object","additionalProperties":false,"required":["operation","status","ms","contract"],"properties":{"operation":{"type":"string","maxLength":400,"pattern":"^[A-Z]+ /[^\\s?]*(?: \\?[^\\s]*)?$","$comment":"Method and path, run ids as {runId}, query keys only."},"status":{"type":"integer","minimum":100,"maximum":599},"ms":{"$ref":"#/$defs/count"},"bytes":{"$ref":"#/$defs/count"},"contract":{"anyOf":[{"type":"string","pattern":"^[a-z]+$"},{"type":"null"}],"$comment":"The website contract it was read with (external/sfx-api/<contract>), stream for a stream, refusal for a 4xx or 5xx."},"passed":{"type":"boolean"},"problems":{"type":"array","maxItems":10,"items":{"$ref":"#/$defs/problem"}},"shape":{"$ref":"#/$defs/shape"}},"allOf":[{"$comment":"A session or sign-out answer carries credentials: nothing of it but its status is kept.","if":{"properties":{"contract":{"enum":["session","signout"]}}},"then":{"not":{"required":["shape"]}}}]},"kindCounts":{"type":"object","maxProperties":200,"propertyNames":{"$ref":"#/$defs/id"},"additionalProperties":{"$ref":"#/$defs/count"}},"skipped":{"type":"object","additionalProperties":false,"required":["skipped"],"properties":{"skipped":{"const":"not confirmed"}}},"items":{"type":"object","additionalProperties":false,"required":["d","e"],"properties":{"d":{"$ref":"#/$defs/declarations"},"e":{"$ref":"#/$defs/inspection"},"a":{"oneOf":[{"$ref":"#/$defs/skipped"},{"$ref":"#/$defs/stream"}]},"b":{"$ref":"#/$defs/retainedEvents"},"c":{"type":"object","additionalProperties":false,"required":["disposition","graphs"],"properties":{"disposition":{"enum":["graph","not-found","ended","unavailable"]},"graphs":{"anyOf":[{"const":"null"},{"$ref":"#/$defs/count"},{"type":"null"}],"$comment":"\"null\" when the answer's graphs were null; their number otherwise."}}},"f":{"type":"object","additionalProperties":false,"required":["status","code"],"properties":{"status":{"type":"integer","minimum":100,"maximum":599},"code":{"anyOf":[{"type":"string","maxLength":100},{"type":"null"}]}}},"g":{"type":"object","additionalProperties":false,"required":["disposition"],"properties":{"disposition":{"enum":["retained","not-found","ended","unavailable"]},"captureStatus":{"anyOf":[{"enum":["capturing","complete","incomplete"]},{"type":"null"}]},"traceComplete":{"anyOf":[{"type":"boolean"},{"type":"null"}]},"latestCursor":{"anyOf":[{"$ref":"#/$defs/count"},{"type":"null"}]}}},"h":{"oneOf":[{"$ref":"#/$defs/skipped"},{"type":"object","additionalProperties":false,"required":["disposition","sameRun","shape"],"properties":{"disposition":{"enum":["admitted","refused","ended","uncertain","invalid-request"]},"sameRun":{"anyOf":[{"type":"boolean"},{"type":"null"}]},"shape":{"anyOf":[{"$ref":"#/$defs/shape"},{"type":"null"}]}}}]},"i":{"type":"object","additionalProperties":false,"required":["output","outputShape","finalOutcome","inEvents","inGraph"],"properties":{"output":{"enum":["output","not-found","ended","unavailable"]},"outputShape":{"anyOf":[{"$ref":"#/$defs/shape"},{"type":"null"}]},"finalOutcome":{"anyOf":[{"type":"object","additionalProperties":false,"required":["contractId","status","digestMembers"],"properties":{"contractId":{"$ref":"#/$defs/maybeId"},"status":{"anyOf":[{"type":"string","maxLength":80,"pattern":"^[A-Za-z][A-Za-z0-9_.-]*$"},{"type":"null"}]},"digestMembers":{"type":"array","maxItems":50,"items":{"type":"string","maxLength":200}}}},{"type":"null"}]},"inEvents":{"type":"object","additionalProperties":false,"required":["returns","outcomeShapes"],"properties":{"returns":{"$ref":"#/$defs/count"},"outcomeShapes":{"$ref":"#/$defs/count"}}},"inGraph":{"type":"boolean"}}}},"$comment":"d and e always; a, then (when the run was admitted) b, c, f, g, h and i."},"declarations":{"type":"object","additionalProperties":false,"required":["declarations","actionContracts"],"properties":{"declarations":{"type":"object","maxProperties":20,"propertyNames":{"$ref":"#/$defs/id"},"additionalProperties":{"type":"object","additionalProperties":false,"required":["details","members","scenario"],"properties":{"details":{"type":"object","additionalProperties":false,"required":["disposition","status","sets"],"properties":{"disposition":{"$ref":"#/$defs/read"},"status":{"anyOf":[{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/code"},{"type":"null"}]},"sets":{"anyOf":[{"type":"object","maxProperties":100,"propertyNames":{"$ref":"#/$defs/id"},"additionalProperties":{"anyOf":[{"$ref":"#/$defs/count"},{"const":"not an array"}]}},{"type":"null"}],"$comment":"Each result set's row count."}}},"members":{"anyOf":[{"type":"object","additionalProperties":false,"required":["name","promise","userStory","inputs","outcomes","scenarios","steps","variants","meanings"],"properties":{"name":{"type":"boolean"},"promise":{"type":"boolean"},"userStory":{"type":"boolean"},"inputs":{"type":"array","maxItems":50,"items":{"$ref":"#/$defs/maybeId"}},"outcomes":{"type":"array","maxItems":50,"items":{"$ref":"#/$defs/maybeId"}},"scenarios":{"$ref":"#/$defs/count"},"steps":{"$ref":"#/$defs/count"},"variants":{"type":"array","maxItems":100,"items":{"type":"object","additionalProperties":false,"required":["variant","classification"],"properties":{"variant":{"$ref":"#/$defs/maybeId"},"classification":{"$ref":"#/$defs/maybeId"}}}},"meanings":{"$ref":"#/$defs/count"}},"$comment":"Which members the declaration has, never their words."},{"type":"null"}]},"scenario":{"type":"object","additionalProperties":false,"required":["disposition","status","contracts"],"properties":{"disposition":{"$ref":"#/$defs/read"},"status":{"anyOf":[{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/code"},{"type":"null"}]},"contracts":{"type":"array","maxItems":100,"items":{"type":"object","additionalProperties":false,"required":["id"],"properties":{"id":{"$ref":"#/$defs/id"},"label":{"$ref":"#/$defs/label"}}}}}}}}},"actionContracts":{"type":"object","maxProperties":20,"propertyNames":{"$ref":"#/$defs/id"},"additionalProperties":{"type":"object","additionalProperties":false,"required":["disposition","contracts"],"properties":{"disposition":{"$ref":"#/$defs/read"},"contracts":{"type":"array","maxItems":12,"items":{"type":"object","additionalProperties":false,"required":["id","disposition","definitionDigest","schema"],"properties":{"id":{"$ref":"#/$defs/id"},"contract":{"$ref":"#/$defs/label"},"definitionDigest":{"anyOf":[{"type":"string","maxLength":200,"pattern":"^[A-Za-z0-9:+/=_-]*$"},{"type":"null"}]},"disposition":{"$ref":"#/$defs/read"},"schema":{"$comment":"The declared contract's JSON Schema as the scenario's detail answered it: a declaration, not anyone's content."}}}}}},"$comment":"The declared actions' contracts, so a later round can pin those actions in policy/workbench."}}},"inspection":{"type":"object","additionalProperties":false,"required":["provider","disposition","ms","resultSets"],"properties":{"provider":{"$ref":"#/$defs/id"},"disposition":{"$ref":"#/$defs/read"},"ms":{"$ref":"#/$defs/count"},"resultSets":{"anyOf":[{"type":"array","maxItems":100,"items":{"type":"object","additionalProperties":false,"required":["name","columns","rows"],"properties":{"name":{"type":"string","pattern":"^[A-Za-z][A-Za-z0-9_.-]{0,63}$"},"columns":{"type":"array","maxItems":200,"items":{"type":"string","minLength":1,"maxLength":200}},"rows":{"$ref":"#/$defs/count","$comment":"How many rows: never a value."}}}},{"type":"null"}]}}},"stream":{"type":"object","additionalProperties":false,"required":["events","kinds","cursors","closing","drop","seconds","connections"],"properties":{"events":{"$ref":"#/$defs/count"},"kinds":{"$ref":"#/$defs/kindCounts"},"cursors":{"type":"object","additionalProperties":false,"required":["first","last","contiguous"],"properties":{"first":{"anyOf":[{"$ref":"#/$defs/cursor"},{"type":"null"}]},"last":{"anyOf":[{"$ref":"#/$defs/cursor"},{"type":"null"}]},"contiguous":{"type":"boolean"}}},"closing":{"type":"object","additionalProperties":false,"required":["type"],"properties":{"type":{"enum":["end","session-ended","dropped","none within the bound"]},"state":{"type":"string","maxLength":40},"reason":{"enum":["network","timeout","idle","status","ended","not-found","refused","invalid","contract","too-large","limit"]}}},"drop":{"anyOf":[{"type":"object","additionalProperties":false,"required":["afterCursor","resumedAt","resumedOnNext"],"properties":{"afterCursor":{"$ref":"#/$defs/cursor"},"resumedAt":{"anyOf":[{"$ref":"#/$defs/cursor"},{"type":"null"}]},"resumedOnNext":{"type":"boolean"}}},{"type":"null"}]},"seconds":{"type":"number","minimum":0},"connections":{"type":"array","maxItems":20,"items":{"type":"object","additionalProperties":false,"required":["frames","keepalives","firstFrameMs","gapsMs","framesWithoutId","endData","sessionEndedData","eventShapes","passedEventContract"],"properties":{"frames":{"$ref":"#/$defs/count"},"keepalives":{"$ref":"#/$defs/count"},"firstFrameMs":{"anyOf":[{"$ref":"#/$defs/count"},{"type":"null"}]},"gapsMs":{"type":"array","maxItems":200,"items":{"$ref":"#/$defs/count"}},"framesWithoutId":{"type":"array","items":{"type":"string","maxLength":100}},"endData":{"$ref":"#/$defs/shape"},"sessionEndedData":{"$ref":"#/$defs/shape"},"eventShapes":{"type":"object","maxProperties":30,"propertyNames":{"maxLength":100},"additionalProperties":{"$ref":"#/$defs/shape"}},"passedEventContract":{"type":"boolean"}}}}}},"cursor":{"type":"string","maxLength":40,"pattern":"^[0-9]+$"},"retainedEvents":{"type":"object","additionalProperties":false,"required":["disposition","events","kinds","nestedExecutions","sameAsStream"],"properties":{"disposition":{"enum":["events","not-found","ended","unavailable"]},"events":{"$ref":"#/$defs/count"},"kinds":{"$ref":"#/$defs/kindCounts"},"nestedExecutions":{"type":"object","additionalProperties":false,"required":["appear","capabilities","carryCapability","carryMessage","digests","returns","payloadMembers"],"properties":{"appear":{"type":"boolean"},"capabilities":{"type":"array","maxItems":200,"items":{"$ref":"#/$defs/maybeId"}},"carryCapability":{"type":"boolean"},"carryMessage":{"type":"boolean"},"digests":{"$ref":"#/$defs/kindCounts"},"returns":{"type":"array","maxItems":500,"items":{"type":"object","additionalProperties":false,"required":["outcomeContractId","outcomeVariant","disposition"],"properties":{"outcomeContractId":{"$ref":"#/$defs/maybeId"},"outcomeVariant":{"$ref":"#/$defs/maybeId"},"disposition":{"$ref":"#/$defs/maybeId"}}}},"payloadMembers":{"type":"object","maxProperties":200,"propertyNames":{"$ref":"#/$defs/id"},"additionalProperties":{"type":"array","maxItems":200,"items":{"type":"string","maxLength":200}},"$comment":"Per event kind, the names of the payload members it carries: never their values."}}},"sameAsStream":{"type":"boolean"}}}}};
-const schema2167 = {"type":"integer","minimum":0};
-const schema2214 = {"type":"string","maxLength":400,"pattern":"^(?:\\(root\\)|/[^\\s]*) .+$","$comment":"A rule an answer broke: its place and the rule, never the value."};
+export const validate_p0_2_evidence = validate1179;
+const schema2174 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/records/p0-2-evidence/v1.json","title":"P0.2 evidence record","description":"docs/records/p0-2-evidence-<date>[-n].json (format 1, docs/records/README.md): the first evidence against the declared SideFX API, written by scripts/records/p0-2-evidence.mjs and validated before it is written. It holds shapes, codes, counts, cursors, timings, capability and contract ids, the declared actions' contract schemas and every answer's contract verdict. A shape is a value's structure with every scalar reduced to its kind, so no member can hold a token, a session id, a password, an identifier typed in or an objective's text.","type":"object","additionalProperties":false,"required":["record","format","recordedAt","api","website","items","answers","signIn","signOut","seconds","contracts"],"properties":{"record":{"const":"p0-2-evidence"},"format":{"const":1},"recordedAt":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/scriptInstant","$comment":"When the run started, UTC."},"api":{"type":"string","maxLength":253,"pattern":"^[a-z0-9.-]+(?::[0-9]{1,5})?$","$comment":"The API's host."},"website":{"anyOf":[{"type":"string","pattern":"^[0-9a-f]{4,40}$"},{"type":"null"}],"$comment":"The website's commit the script ran from."},"items":{"$ref":"#/$defs/items"},"answers":{"type":"array","maxItems":5000,"items":{"$ref":"#/$defs/answer"}},"signIn":{"oneOf":[{"type":"object","additionalProperties":false,"required":["disposition","exercised"],"properties":{"disposition":{"const":"cli-session"},"exercised":{"const":false}}},{"type":"object","additionalProperties":false,"required":["disposition"],"properties":{"disposition":{"const":"signed-in"}}}]},"admission":{"type":"object","additionalProperties":false,"required":["disposition"],"properties":{"disposition":{"enum":["admitted","refused","ended","uncertain","invalid-request"]},"status":{"type":"integer","minimum":100,"maximum":599},"code":{"type":"string","maxLength":100}}},"run":{"type":"object","additionalProperties":false,"required":["state"],"properties":{"state":{"anyOf":[{"type":"string","pattern":"^[a-z][a-z_-]{0,30}$"},{"type":"null"}],"$comment":"The run's end state, or why it could not be read."}}},"signOut":{"oneOf":[{"type":"object","additionalProperties":false,"required":["disposition","reason"],"properties":{"disposition":{"const":"not-exercised"},"reason":{"type":"string","maxLength":200}}},{"type":"object","additionalProperties":false,"required":["disposition"],"properties":{"disposition":{"enum":["revoked","ended","unconfirmed"]}}}]},"seconds":{"type":"number","minimum":0},"contracts":{"type":"array","maxItems":100,"items":{"type":"object","additionalProperties":false,"required":["contract","answers","passed","failed","problems"],"properties":{"contract":{"type":"string","pattern":"^external/sfx-api/[a-z]+$"},"answers":{"$ref":"#/$defs/count"},"passed":{"$ref":"#/$defs/count"},"failed":{"$ref":"#/$defs/count"},"problems":{"type":"array","maxItems":20,"items":{"$ref":"#/$defs/problem"}}}},"$comment":"Per contract: how many answers it read, how many passed and failed, and the distinct rules broken."}},"$defs":{"count":{"type":"integer","minimum":0},"id":{"type":"string","maxLength":200,"pattern":"^[A-Za-z0-9][A-Za-z0-9._:/-]*$","$comment":"A capability, contract, provider, event kind or navigation id: the API's vocabulary, never anyone's words."},"maybeId":{"anyOf":[{"$ref":"#/$defs/id"},{"type":"null"}]},"label":{"type":"string","maxLength":1000,"pattern":"^[^\\u0000-\\u001f\\u007f]*$","$comment":"A navigation item's label as the scenario read answered it: a declared name, at the API's own bound."},"problem":{"type":"string","maxLength":400,"pattern":"^(?:\\(root\\)|/[^\\s]*) .+$","$comment":"A rule an answer broke: its place and the rule, never the value."},"read":{"enum":["answer","not-found","ended","unavailable"]},"shape":{"anyOf":[{"type":"string","pattern":"^(?:null|boolean|integer|number|uuid|instant|sha256-digest|hex64|event-id|identifier|undefined|array\\(…\\)|object\\(…\\)|text\\([0-9]+\\)|code:[A-Z][A-Z0-9_]{0,79}|not JSON \\([0-9]+ characters\\))$","$comment":"A scalar's kind: an UPPER_SNAKE code is kept (the API's vocabulary); any other text is only its length."},{"type":"object","additionalProperties":false,"required":["array","items"],"properties":{"array":{"$ref":"#/$defs/count"},"items":{"type":"array","maxItems":3,"items":{"$ref":"#/$defs/shape"}}},"$comment":"An array: its length and up to three distinct item shapes."},{"type":"object","maxProperties":500,"propertyNames":{"maxLength":200},"additionalProperties":{"$ref":"#/$defs/shape"},"$comment":"An object: its member names, each with its value's shape."}]},"answer":{"type":"object","additionalProperties":false,"required":["operation","status","ms","contract"],"properties":{"operation":{"type":"string","maxLength":400,"pattern":"^[A-Z]+ /[^\\s?]*(?: \\?[^\\s]*)?$","$comment":"Method and path, run ids as {runId}, query keys only."},"status":{"type":"integer","minimum":100,"maximum":599},"ms":{"$ref":"#/$defs/count"},"bytes":{"$ref":"#/$defs/count"},"contract":{"anyOf":[{"type":"string","pattern":"^[a-z]+$"},{"type":"null"}],"$comment":"The website contract it was read with (external/sfx-api/<contract>), stream for a stream, refusal for a 4xx or 5xx."},"passed":{"type":"boolean"},"problems":{"type":"array","maxItems":10,"items":{"$ref":"#/$defs/problem"}},"shape":{"$ref":"#/$defs/shape"}},"allOf":[{"$comment":"A session or sign-out answer carries credentials: nothing of it but its status is kept.","if":{"properties":{"contract":{"enum":["session","signout"]}}},"then":{"not":{"required":["shape"]}}}]},"kindCounts":{"type":"object","maxProperties":200,"propertyNames":{"$ref":"#/$defs/id"},"additionalProperties":{"$ref":"#/$defs/count"}},"skipped":{"type":"object","additionalProperties":false,"required":["skipped"],"properties":{"skipped":{"const":"not confirmed"}}},"items":{"type":"object","additionalProperties":false,"required":["d","e"],"properties":{"d":{"$ref":"#/$defs/declarations"},"e":{"$ref":"#/$defs/inspection"},"a":{"oneOf":[{"$ref":"#/$defs/skipped"},{"$ref":"#/$defs/stream"}]},"b":{"$ref":"#/$defs/retainedEvents"},"c":{"type":"object","additionalProperties":false,"required":["disposition","graphs"],"properties":{"disposition":{"enum":["graph","not-found","ended","unavailable"]},"graphs":{"anyOf":[{"const":"null"},{"$ref":"#/$defs/count"},{"type":"null"}],"$comment":"\"null\" when the answer's graphs were null; their number otherwise."}}},"f":{"type":"object","additionalProperties":false,"required":["status","code"],"properties":{"status":{"type":"integer","minimum":100,"maximum":599},"code":{"anyOf":[{"type":"string","maxLength":100},{"type":"null"}]}}},"g":{"type":"object","additionalProperties":false,"required":["disposition"],"properties":{"disposition":{"enum":["retained","not-found","ended","unavailable"]},"captureStatus":{"anyOf":[{"enum":["capturing","complete","incomplete"]},{"type":"null"}]},"traceComplete":{"anyOf":[{"type":"boolean"},{"type":"null"}]},"latestCursor":{"anyOf":[{"$ref":"#/$defs/count"},{"type":"null"}]}}},"h":{"oneOf":[{"$ref":"#/$defs/skipped"},{"type":"object","additionalProperties":false,"required":["disposition","sameRun","shape"],"properties":{"disposition":{"enum":["admitted","refused","ended","uncertain","invalid-request"]},"sameRun":{"anyOf":[{"type":"boolean"},{"type":"null"}]},"shape":{"anyOf":[{"$ref":"#/$defs/shape"},{"type":"null"}]}}}]},"i":{"type":"object","additionalProperties":false,"required":["output","outputShape","finalOutcome","inEvents","inGraph"],"properties":{"output":{"enum":["output","not-found","ended","unavailable"]},"outputShape":{"anyOf":[{"$ref":"#/$defs/shape"},{"type":"null"}]},"finalOutcome":{"anyOf":[{"type":"object","additionalProperties":false,"required":["contractId","status","digestMembers"],"properties":{"contractId":{"$ref":"#/$defs/maybeId"},"status":{"anyOf":[{"type":"string","maxLength":80,"pattern":"^[A-Za-z][A-Za-z0-9_.-]*$"},{"type":"null"}]},"digestMembers":{"type":"array","maxItems":50,"items":{"type":"string","maxLength":200}}}},{"type":"null"}]},"inEvents":{"type":"object","additionalProperties":false,"required":["returns","outcomeShapes"],"properties":{"returns":{"$ref":"#/$defs/count"},"outcomeShapes":{"$ref":"#/$defs/count"}}},"inGraph":{"type":"boolean"}}}},"$comment":"d and e always; a, then (when the run was admitted) b, c, f, g, h and i."},"declarations":{"type":"object","additionalProperties":false,"required":["declarations","actionContracts"],"properties":{"declarations":{"type":"object","maxProperties":20,"propertyNames":{"$ref":"#/$defs/id"},"additionalProperties":{"type":"object","additionalProperties":false,"required":["details","members","scenario"],"properties":{"details":{"type":"object","additionalProperties":false,"required":["disposition","status","sets"],"properties":{"disposition":{"$ref":"#/$defs/read"},"status":{"anyOf":[{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/code"},{"type":"null"}]},"sets":{"anyOf":[{"type":"object","maxProperties":100,"propertyNames":{"$ref":"#/$defs/id"},"additionalProperties":{"anyOf":[{"$ref":"#/$defs/count"},{"const":"not an array"}]}},{"type":"null"}],"$comment":"Each result set's row count."}}},"members":{"anyOf":[{"type":"object","additionalProperties":false,"required":["name","promise","userStory","inputs","outcomes","scenarios","steps","variants","meanings"],"properties":{"name":{"type":"boolean"},"promise":{"type":"boolean"},"userStory":{"type":"boolean"},"inputs":{"type":"array","maxItems":50,"items":{"$ref":"#/$defs/maybeId"}},"outcomes":{"type":"array","maxItems":50,"items":{"$ref":"#/$defs/maybeId"}},"scenarios":{"$ref":"#/$defs/count"},"steps":{"$ref":"#/$defs/count"},"variants":{"type":"array","maxItems":100,"items":{"type":"object","additionalProperties":false,"required":["variant","classification"],"properties":{"variant":{"$ref":"#/$defs/maybeId"},"classification":{"$ref":"#/$defs/maybeId"}}}},"meanings":{"$ref":"#/$defs/count"}},"$comment":"Which members the declaration has, never their words."},{"type":"null"}]},"scenario":{"type":"object","additionalProperties":false,"required":["disposition","status","contracts"],"properties":{"disposition":{"$ref":"#/$defs/read"},"status":{"anyOf":[{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/code"},{"type":"null"}]},"contracts":{"type":"array","maxItems":100,"items":{"type":"object","additionalProperties":false,"required":["id"],"properties":{"id":{"$ref":"#/$defs/id"},"label":{"$ref":"#/$defs/label"}}}}}}}}},"actionContracts":{"type":"object","maxProperties":20,"propertyNames":{"$ref":"#/$defs/id"},"additionalProperties":{"type":"object","additionalProperties":false,"required":["disposition","contracts"],"properties":{"disposition":{"$ref":"#/$defs/read"},"contracts":{"type":"array","maxItems":12,"items":{"type":"object","additionalProperties":false,"required":["id","disposition","definitionDigest","schema"],"properties":{"id":{"$ref":"#/$defs/id"},"contract":{"$ref":"#/$defs/label"},"definitionDigest":{"anyOf":[{"type":"string","maxLength":200,"pattern":"^[A-Za-z0-9:+/=_-]*$"},{"type":"null"}]},"disposition":{"$ref":"#/$defs/read"},"schema":{"$comment":"The declared contract's JSON Schema as the scenario's detail answered it: a declaration, not anyone's content."}}}}}},"$comment":"The declared actions' contracts, so a later round can pin those actions in policy/workbench."}}},"inspection":{"type":"object","additionalProperties":false,"required":["provider","disposition","ms","resultSets"],"properties":{"provider":{"$ref":"#/$defs/id"},"disposition":{"$ref":"#/$defs/read"},"ms":{"$ref":"#/$defs/count"},"resultSets":{"anyOf":[{"type":"array","maxItems":100,"items":{"type":"object","additionalProperties":false,"required":["name","columns","rows"],"properties":{"name":{"type":"string","pattern":"^[A-Za-z][A-Za-z0-9_.-]{0,63}$"},"columns":{"type":"array","maxItems":200,"items":{"type":"string","minLength":1,"maxLength":200}},"rows":{"$ref":"#/$defs/count","$comment":"How many rows: never a value."}}}},{"type":"null"}]}}},"stream":{"type":"object","additionalProperties":false,"required":["events","kinds","cursors","closing","drop","seconds","connections"],"properties":{"events":{"$ref":"#/$defs/count"},"kinds":{"$ref":"#/$defs/kindCounts"},"cursors":{"type":"object","additionalProperties":false,"required":["first","last","contiguous"],"properties":{"first":{"anyOf":[{"$ref":"#/$defs/cursor"},{"type":"null"}]},"last":{"anyOf":[{"$ref":"#/$defs/cursor"},{"type":"null"}]},"contiguous":{"type":"boolean"}}},"closing":{"type":"object","additionalProperties":false,"required":["type"],"properties":{"type":{"enum":["end","session-ended","dropped","none within the bound"]},"state":{"type":"string","maxLength":40},"reason":{"enum":["network","timeout","idle","status","ended","not-found","refused","invalid","contract","too-large","limit"]}}},"drop":{"anyOf":[{"type":"object","additionalProperties":false,"required":["afterCursor","resumedAt","resumedOnNext"],"properties":{"afterCursor":{"$ref":"#/$defs/cursor"},"resumedAt":{"anyOf":[{"$ref":"#/$defs/cursor"},{"type":"null"}]},"resumedOnNext":{"type":"boolean"}}},{"type":"null"}]},"seconds":{"type":"number","minimum":0},"connections":{"type":"array","maxItems":20,"items":{"type":"object","additionalProperties":false,"required":["frames","keepalives","firstFrameMs","gapsMs","framesWithoutId","endData","sessionEndedData","eventShapes","passedEventContract"],"properties":{"frames":{"$ref":"#/$defs/count"},"keepalives":{"$ref":"#/$defs/count"},"firstFrameMs":{"anyOf":[{"$ref":"#/$defs/count"},{"type":"null"}]},"gapsMs":{"type":"array","maxItems":200,"items":{"$ref":"#/$defs/count"}},"framesWithoutId":{"type":"array","items":{"type":"string","maxLength":100}},"endData":{"$ref":"#/$defs/shape"},"sessionEndedData":{"$ref":"#/$defs/shape"},"eventShapes":{"type":"object","maxProperties":30,"propertyNames":{"maxLength":100},"additionalProperties":{"$ref":"#/$defs/shape"}},"passedEventContract":{"type":"boolean"}}}}}},"cursor":{"type":"string","maxLength":40,"pattern":"^[0-9]+$"},"retainedEvents":{"type":"object","additionalProperties":false,"required":["disposition","events","kinds","nestedExecutions","sameAsStream"],"properties":{"disposition":{"enum":["events","not-found","ended","unavailable"]},"events":{"$ref":"#/$defs/count"},"kinds":{"$ref":"#/$defs/kindCounts"},"nestedExecutions":{"type":"object","additionalProperties":false,"required":["appear","capabilities","carryCapability","carryMessage","digests","returns","payloadMembers"],"properties":{"appear":{"type":"boolean"},"capabilities":{"type":"array","maxItems":200,"items":{"$ref":"#/$defs/maybeId"}},"carryCapability":{"type":"boolean"},"carryMessage":{"type":"boolean"},"digests":{"$ref":"#/$defs/kindCounts"},"returns":{"type":"array","maxItems":500,"items":{"type":"object","additionalProperties":false,"required":["outcomeContractId","outcomeVariant","disposition"],"properties":{"outcomeContractId":{"$ref":"#/$defs/maybeId"},"outcomeVariant":{"$ref":"#/$defs/maybeId"},"disposition":{"$ref":"#/$defs/maybeId"}}}},"payloadMembers":{"type":"object","maxProperties":200,"propertyNames":{"$ref":"#/$defs/id"},"additionalProperties":{"type":"array","maxItems":200,"items":{"type":"string","maxLength":200}},"$comment":"Per event kind, the names of the payload members it carries: never their values."}}},"sameAsStream":{"type":"boolean"}}}}};
+const schema2182 = {"type":"integer","minimum":0};
+const schema2229 = {"type":"string","maxLength":400,"pattern":"^(?:\\(root\\)|/[^\\s]*) .+$","$comment":"A rule an answer broke: its place and the rule, never the value."};
 const pattern307 = new RegExp("^[a-z][a-z_-]{0,30}$", "u");
-const schema2161 = {"type":"object","additionalProperties":false,"required":["d","e"],"properties":{"d":{"$ref":"#/$defs/declarations"},"e":{"$ref":"#/$defs/inspection"},"a":{"oneOf":[{"$ref":"#/$defs/skipped"},{"$ref":"#/$defs/stream"}]},"b":{"$ref":"#/$defs/retainedEvents"},"c":{"type":"object","additionalProperties":false,"required":["disposition","graphs"],"properties":{"disposition":{"enum":["graph","not-found","ended","unavailable"]},"graphs":{"anyOf":[{"const":"null"},{"$ref":"#/$defs/count"},{"type":"null"}],"$comment":"\"null\" when the answer's graphs were null; their number otherwise."}}},"f":{"type":"object","additionalProperties":false,"required":["status","code"],"properties":{"status":{"type":"integer","minimum":100,"maximum":599},"code":{"anyOf":[{"type":"string","maxLength":100},{"type":"null"}]}}},"g":{"type":"object","additionalProperties":false,"required":["disposition"],"properties":{"disposition":{"enum":["retained","not-found","ended","unavailable"]},"captureStatus":{"anyOf":[{"enum":["capturing","complete","incomplete"]},{"type":"null"}]},"traceComplete":{"anyOf":[{"type":"boolean"},{"type":"null"}]},"latestCursor":{"anyOf":[{"$ref":"#/$defs/count"},{"type":"null"}]}}},"h":{"oneOf":[{"$ref":"#/$defs/skipped"},{"type":"object","additionalProperties":false,"required":["disposition","sameRun","shape"],"properties":{"disposition":{"enum":["admitted","refused","ended","uncertain","invalid-request"]},"sameRun":{"anyOf":[{"type":"boolean"},{"type":"null"}]},"shape":{"anyOf":[{"$ref":"#/$defs/shape"},{"type":"null"}]}}}]},"i":{"type":"object","additionalProperties":false,"required":["output","outputShape","finalOutcome","inEvents","inGraph"],"properties":{"output":{"enum":["output","not-found","ended","unavailable"]},"outputShape":{"anyOf":[{"$ref":"#/$defs/shape"},{"type":"null"}]},"finalOutcome":{"anyOf":[{"type":"object","additionalProperties":false,"required":["contractId","status","digestMembers"],"properties":{"contractId":{"$ref":"#/$defs/maybeId"},"status":{"anyOf":[{"type":"string","maxLength":80,"pattern":"^[A-Za-z][A-Za-z0-9_.-]*$"},{"type":"null"}]},"digestMembers":{"type":"array","maxItems":50,"items":{"type":"string","maxLength":200}}}},{"type":"null"}]},"inEvents":{"type":"object","additionalProperties":false,"required":["returns","outcomeShapes"],"properties":{"returns":{"$ref":"#/$defs/count"},"outcomeShapes":{"$ref":"#/$defs/count"}}},"inGraph":{"type":"boolean"}}}},"$comment":"d and e always; a, then (when the run was admitted) b, c, f, g, h and i."};
-const schema2187 = {"type":"object","additionalProperties":false,"required":["skipped"],"properties":{"skipped":{"const":"not confirmed"}}};
-const schema2162 = {"type":"object","additionalProperties":false,"required":["declarations","actionContracts"],"properties":{"declarations":{"type":"object","maxProperties":20,"propertyNames":{"$ref":"#/$defs/id"},"additionalProperties":{"type":"object","additionalProperties":false,"required":["details","members","scenario"],"properties":{"details":{"type":"object","additionalProperties":false,"required":["disposition","status","sets"],"properties":{"disposition":{"$ref":"#/$defs/read"},"status":{"anyOf":[{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/code"},{"type":"null"}]},"sets":{"anyOf":[{"type":"object","maxProperties":100,"propertyNames":{"$ref":"#/$defs/id"},"additionalProperties":{"anyOf":[{"$ref":"#/$defs/count"},{"const":"not an array"}]}},{"type":"null"}],"$comment":"Each result set's row count."}}},"members":{"anyOf":[{"type":"object","additionalProperties":false,"required":["name","promise","userStory","inputs","outcomes","scenarios","steps","variants","meanings"],"properties":{"name":{"type":"boolean"},"promise":{"type":"boolean"},"userStory":{"type":"boolean"},"inputs":{"type":"array","maxItems":50,"items":{"$ref":"#/$defs/maybeId"}},"outcomes":{"type":"array","maxItems":50,"items":{"$ref":"#/$defs/maybeId"}},"scenarios":{"$ref":"#/$defs/count"},"steps":{"$ref":"#/$defs/count"},"variants":{"type":"array","maxItems":100,"items":{"type":"object","additionalProperties":false,"required":["variant","classification"],"properties":{"variant":{"$ref":"#/$defs/maybeId"},"classification":{"$ref":"#/$defs/maybeId"}}}},"meanings":{"$ref":"#/$defs/count"}},"$comment":"Which members the declaration has, never their words."},{"type":"null"}]},"scenario":{"type":"object","additionalProperties":false,"required":["disposition","status","contracts"],"properties":{"disposition":{"$ref":"#/$defs/read"},"status":{"anyOf":[{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/code"},{"type":"null"}]},"contracts":{"type":"array","maxItems":100,"items":{"type":"object","additionalProperties":false,"required":["id"],"properties":{"id":{"$ref":"#/$defs/id"},"label":{"$ref":"#/$defs/label"}}}}}}}}},"actionContracts":{"type":"object","maxProperties":20,"propertyNames":{"$ref":"#/$defs/id"},"additionalProperties":{"type":"object","additionalProperties":false,"required":["disposition","contracts"],"properties":{"disposition":{"$ref":"#/$defs/read"},"contracts":{"type":"array","maxItems":12,"items":{"type":"object","additionalProperties":false,"required":["id","disposition","definitionDigest","schema"],"properties":{"id":{"$ref":"#/$defs/id"},"contract":{"$ref":"#/$defs/label"},"definitionDigest":{"anyOf":[{"type":"string","maxLength":200,"pattern":"^[A-Za-z0-9:+/=_-]*$"},{"type":"null"}]},"disposition":{"$ref":"#/$defs/read"},"schema":{"$comment":"The declared contract's JSON Schema as the scenario's detail answered it: a declaration, not anyone's content."}}}}}},"$comment":"The declared actions' contracts, so a later round can pin those actions in policy/workbench."}}};
-const schema2163 = {"type":"string","maxLength":200,"pattern":"^[A-Za-z0-9][A-Za-z0-9._:/-]*$","$comment":"A capability, contract, provider, event kind or navigation id: the API's vocabulary, never anyone's words."};
-const schema2164 = {"enum":["answer","not-found","ended","unavailable"]};
-const schema2176 = {"type":"string","maxLength":1000,"pattern":"^[^\\u0000-\\u001f\\u007f]*$","$comment":"A navigation item's label as the scenario read answered it: a declared name, at the API's own bound."};
+const schema2176 = {"type":"object","additionalProperties":false,"required":["d","e"],"properties":{"d":{"$ref":"#/$defs/declarations"},"e":{"$ref":"#/$defs/inspection"},"a":{"oneOf":[{"$ref":"#/$defs/skipped"},{"$ref":"#/$defs/stream"}]},"b":{"$ref":"#/$defs/retainedEvents"},"c":{"type":"object","additionalProperties":false,"required":["disposition","graphs"],"properties":{"disposition":{"enum":["graph","not-found","ended","unavailable"]},"graphs":{"anyOf":[{"const":"null"},{"$ref":"#/$defs/count"},{"type":"null"}],"$comment":"\"null\" when the answer's graphs were null; their number otherwise."}}},"f":{"type":"object","additionalProperties":false,"required":["status","code"],"properties":{"status":{"type":"integer","minimum":100,"maximum":599},"code":{"anyOf":[{"type":"string","maxLength":100},{"type":"null"}]}}},"g":{"type":"object","additionalProperties":false,"required":["disposition"],"properties":{"disposition":{"enum":["retained","not-found","ended","unavailable"]},"captureStatus":{"anyOf":[{"enum":["capturing","complete","incomplete"]},{"type":"null"}]},"traceComplete":{"anyOf":[{"type":"boolean"},{"type":"null"}]},"latestCursor":{"anyOf":[{"$ref":"#/$defs/count"},{"type":"null"}]}}},"h":{"oneOf":[{"$ref":"#/$defs/skipped"},{"type":"object","additionalProperties":false,"required":["disposition","sameRun","shape"],"properties":{"disposition":{"enum":["admitted","refused","ended","uncertain","invalid-request"]},"sameRun":{"anyOf":[{"type":"boolean"},{"type":"null"}]},"shape":{"anyOf":[{"$ref":"#/$defs/shape"},{"type":"null"}]}}}]},"i":{"type":"object","additionalProperties":false,"required":["output","outputShape","finalOutcome","inEvents","inGraph"],"properties":{"output":{"enum":["output","not-found","ended","unavailable"]},"outputShape":{"anyOf":[{"$ref":"#/$defs/shape"},{"type":"null"}]},"finalOutcome":{"anyOf":[{"type":"object","additionalProperties":false,"required":["contractId","status","digestMembers"],"properties":{"contractId":{"$ref":"#/$defs/maybeId"},"status":{"anyOf":[{"type":"string","maxLength":80,"pattern":"^[A-Za-z][A-Za-z0-9_.-]*$"},{"type":"null"}]},"digestMembers":{"type":"array","maxItems":50,"items":{"type":"string","maxLength":200}}}},{"type":"null"}]},"inEvents":{"type":"object","additionalProperties":false,"required":["returns","outcomeShapes"],"properties":{"returns":{"$ref":"#/$defs/count"},"outcomeShapes":{"$ref":"#/$defs/count"}}},"inGraph":{"type":"boolean"}}}},"$comment":"d and e always; a, then (when the run was admitted) b, c, f, g, h and i."};
+const schema2202 = {"type":"object","additionalProperties":false,"required":["skipped"],"properties":{"skipped":{"const":"not confirmed"}}};
+const schema2177 = {"type":"object","additionalProperties":false,"required":["declarations","actionContracts"],"properties":{"declarations":{"type":"object","maxProperties":20,"propertyNames":{"$ref":"#/$defs/id"},"additionalProperties":{"type":"object","additionalProperties":false,"required":["details","members","scenario"],"properties":{"details":{"type":"object","additionalProperties":false,"required":["disposition","status","sets"],"properties":{"disposition":{"$ref":"#/$defs/read"},"status":{"anyOf":[{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/code"},{"type":"null"}]},"sets":{"anyOf":[{"type":"object","maxProperties":100,"propertyNames":{"$ref":"#/$defs/id"},"additionalProperties":{"anyOf":[{"$ref":"#/$defs/count"},{"const":"not an array"}]}},{"type":"null"}],"$comment":"Each result set's row count."}}},"members":{"anyOf":[{"type":"object","additionalProperties":false,"required":["name","promise","userStory","inputs","outcomes","scenarios","steps","variants","meanings"],"properties":{"name":{"type":"boolean"},"promise":{"type":"boolean"},"userStory":{"type":"boolean"},"inputs":{"type":"array","maxItems":50,"items":{"$ref":"#/$defs/maybeId"}},"outcomes":{"type":"array","maxItems":50,"items":{"$ref":"#/$defs/maybeId"}},"scenarios":{"$ref":"#/$defs/count"},"steps":{"$ref":"#/$defs/count"},"variants":{"type":"array","maxItems":100,"items":{"type":"object","additionalProperties":false,"required":["variant","classification"],"properties":{"variant":{"$ref":"#/$defs/maybeId"},"classification":{"$ref":"#/$defs/maybeId"}}}},"meanings":{"$ref":"#/$defs/count"}},"$comment":"Which members the declaration has, never their words."},{"type":"null"}]},"scenario":{"type":"object","additionalProperties":false,"required":["disposition","status","contracts"],"properties":{"disposition":{"$ref":"#/$defs/read"},"status":{"anyOf":[{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/code"},{"type":"null"}]},"contracts":{"type":"array","maxItems":100,"items":{"type":"object","additionalProperties":false,"required":["id"],"properties":{"id":{"$ref":"#/$defs/id"},"label":{"$ref":"#/$defs/label"}}}}}}}}},"actionContracts":{"type":"object","maxProperties":20,"propertyNames":{"$ref":"#/$defs/id"},"additionalProperties":{"type":"object","additionalProperties":false,"required":["disposition","contracts"],"properties":{"disposition":{"$ref":"#/$defs/read"},"contracts":{"type":"array","maxItems":12,"items":{"type":"object","additionalProperties":false,"required":["id","disposition","definitionDigest","schema"],"properties":{"id":{"$ref":"#/$defs/id"},"contract":{"$ref":"#/$defs/label"},"definitionDigest":{"anyOf":[{"type":"string","maxLength":200,"pattern":"^[A-Za-z0-9:+/=_-]*$"},{"type":"null"}]},"disposition":{"$ref":"#/$defs/read"},"schema":{"$comment":"The declared contract's JSON Schema as the scenario's detail answered it: a declaration, not anyone's content."}}}}}},"$comment":"The declared actions' contracts, so a later round can pin those actions in policy/workbench."}}};
+const schema2178 = {"type":"string","maxLength":200,"pattern":"^[A-Za-z0-9][A-Za-z0-9._:/-]*$","$comment":"A capability, contract, provider, event kind or navigation id: the API's vocabulary, never anyone's words."};
+const schema2179 = {"enum":["answer","not-found","ended","unavailable"]};
+const schema2191 = {"type":"string","maxLength":1000,"pattern":"^[^\\u0000-\\u001f\\u007f]*$","$comment":"A navigation item's label as the scenario read answered it: a declared name, at the API's own bound."};
 const pattern124 = new RegExp("^[^\\u0000-\\u001f\\u007f]*$", "u");
 const pattern1450 = new RegExp("^[A-Za-z0-9:+/=_-]*$", "u");
-const schema2168 = {"anyOf":[{"$ref":"#/$defs/id"},{"type":"null"}]};
+const schema2183 = {"anyOf":[{"$ref":"#/$defs/id"},{"type":"null"}]};
 
-function validate1167(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1182(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1167.evaluated;
+const evaluated0 = validate1182.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -22914,16 +22914,16 @@ vErrors = null;
 }
 }
 }
-validate1167.errors = vErrors;
+validate1182.errors = vErrors;
 return errors === 0;
 }
-validate1167.evaluated = {"dynamicProps":false,"dynamicItems":false};
+validate1182.evaluated = {"dynamicProps":false,"dynamicItems":false};
 
 
-function validate1166(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1181(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1166.evaluated;
+const evaluated0 = validate1181.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -23115,7 +23115,7 @@ errors++;
 if(data2.disposition !== undefined){
 let data3 = data2.disposition;
 if(!((((data3 === "answer") || (data3 === "not-found")) || (data3 === "ended")) || (data3 === "unavailable"))){
-const err16 = {instancePath:instancePath+"/declarations/" + key2.replace(/~/g, "~0").replace(/\//g, "~1")+"/details/disposition",schemaPath:"#/$defs/read/enum",keyword:"enum",params:{allowedValues: schema2164.enum},message:"must be equal to one of the allowed values"};
+const err16 = {instancePath:instancePath+"/declarations/" + key2.replace(/~/g, "~0").replace(/\//g, "~1")+"/details/disposition",schemaPath:"#/$defs/read/enum",keyword:"enum",params:{allowedValues: schema2179.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err16];
 }
@@ -23472,7 +23472,7 @@ vErrors.push(err42);
 errors++;
 }
 for(const key7 in data7){
-if(!(func52.call(schema2162.properties.declarations.additionalProperties.properties.members.anyOf[0].properties, key7))){
+if(!(func52.call(schema2177.properties.declarations.additionalProperties.properties.members.anyOf[0].properties, key7))){
 const err43 = {instancePath:instancePath+"/declarations/" + key2.replace(/~/g, "~0").replace(/\//g, "~1")+"/members",schemaPath:"#/properties/declarations/additionalProperties/properties/members/anyOf/0/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key7},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err43];
@@ -23534,8 +23534,8 @@ errors++;
 }
 const len0 = data11.length;
 for(let i0=0; i0<len0; i0++){
-if(!(validate1167(data11[i0], {instancePath:instancePath+"/declarations/" + key2.replace(/~/g, "~0").replace(/\//g, "~1")+"/members/inputs/" + i0,parentData:data11,parentDataProperty:i0,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1167.errors : vErrors.concat(validate1167.errors);
+if(!(validate1182(data11[i0], {instancePath:instancePath+"/declarations/" + key2.replace(/~/g, "~0").replace(/\//g, "~1")+"/members/inputs/" + i0,parentData:data11,parentDataProperty:i0,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1182.errors : vErrors.concat(validate1182.errors);
 errors = vErrors.length;
 }
 }
@@ -23566,8 +23566,8 @@ errors++;
 }
 const len1 = data13.length;
 for(let i1=0; i1<len1; i1++){
-if(!(validate1167(data13[i1], {instancePath:instancePath+"/declarations/" + key2.replace(/~/g, "~0").replace(/\//g, "~1")+"/members/outcomes/" + i1,parentData:data13,parentDataProperty:i1,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1167.errors : vErrors.concat(validate1167.errors);
+if(!(validate1182(data13[i1], {instancePath:instancePath+"/declarations/" + key2.replace(/~/g, "~0").replace(/\//g, "~1")+"/members/outcomes/" + i1,parentData:data13,parentDataProperty:i1,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1182.errors : vErrors.concat(validate1182.errors);
 errors = vErrors.length;
 }
 }
@@ -23683,14 +23683,14 @@ errors++;
 }
 }
 if(data18.variant !== undefined){
-if(!(validate1167(data18.variant, {instancePath:instancePath+"/declarations/" + key2.replace(/~/g, "~0").replace(/\//g, "~1")+"/members/variants/" + i2+"/variant",parentData:data18,parentDataProperty:"variant",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1167.errors : vErrors.concat(validate1167.errors);
+if(!(validate1182(data18.variant, {instancePath:instancePath+"/declarations/" + key2.replace(/~/g, "~0").replace(/\//g, "~1")+"/members/variants/" + i2+"/variant",parentData:data18,parentDataProperty:"variant",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1182.errors : vErrors.concat(validate1182.errors);
 errors = vErrors.length;
 }
 }
 if(data18.classification !== undefined){
-if(!(validate1167(data18.classification, {instancePath:instancePath+"/declarations/" + key2.replace(/~/g, "~0").replace(/\//g, "~1")+"/members/variants/" + i2+"/classification",parentData:data18,parentDataProperty:"classification",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1167.errors : vErrors.concat(validate1167.errors);
+if(!(validate1182(data18.classification, {instancePath:instancePath+"/declarations/" + key2.replace(/~/g, "~0").replace(/\//g, "~1")+"/members/variants/" + i2+"/classification",parentData:data18,parentDataProperty:"classification",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1182.errors : vErrors.concat(validate1182.errors);
 errors = vErrors.length;
 }
 }
@@ -23839,7 +23839,7 @@ errors++;
 if(data22.disposition !== undefined){
 let data23 = data22.disposition;
 if(!((((data23 === "answer") || (data23 === "not-found")) || (data23 === "ended")) || (data23 === "unavailable"))){
-const err70 = {instancePath:instancePath+"/declarations/" + key2.replace(/~/g, "~0").replace(/\//g, "~1")+"/scenario/disposition",schemaPath:"#/$defs/read/enum",keyword:"enum",params:{allowedValues: schema2164.enum},message:"must be equal to one of the allowed values"};
+const err70 = {instancePath:instancePath+"/declarations/" + key2.replace(/~/g, "~0").replace(/\//g, "~1")+"/scenario/disposition",schemaPath:"#/$defs/read/enum",keyword:"enum",params:{allowedValues: schema2179.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err70];
 }
@@ -24179,7 +24179,7 @@ errors++;
 if(data30.disposition !== undefined){
 let data31 = data30.disposition;
 if(!((((data31 === "answer") || (data31 === "not-found")) || (data31 === "ended")) || (data31 === "unavailable"))){
-const err97 = {instancePath:instancePath+"/actionContracts/" + key12.replace(/~/g, "~0").replace(/\//g, "~1")+"/disposition",schemaPath:"#/$defs/read/enum",keyword:"enum",params:{allowedValues: schema2164.enum},message:"must be equal to one of the allowed values"};
+const err97 = {instancePath:instancePath+"/actionContracts/" + key12.replace(/~/g, "~0").replace(/\//g, "~1")+"/disposition",schemaPath:"#/$defs/read/enum",keyword:"enum",params:{allowedValues: schema2179.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err97];
 }
@@ -24405,7 +24405,7 @@ vErrors = null;
 if(data33.disposition !== undefined){
 let data37 = data33.disposition;
 if(!((((data37 === "answer") || (data37 === "not-found")) || (data37 === "ended")) || (data37 === "unavailable"))){
-const err115 = {instancePath:instancePath+"/actionContracts/" + key12.replace(/~/g, "~0").replace(/\//g, "~1")+"/contracts/" + i4+"/disposition",schemaPath:"#/$defs/read/enum",keyword:"enum",params:{allowedValues: schema2164.enum},message:"must be equal to one of the allowed values"};
+const err115 = {instancePath:instancePath+"/actionContracts/" + key12.replace(/~/g, "~0").replace(/\//g, "~1")+"/contracts/" + i4+"/disposition",schemaPath:"#/$defs/read/enum",keyword:"enum",params:{allowedValues: schema2179.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err115];
 }
@@ -24474,18 +24474,18 @@ vErrors.push(err120);
 }
 errors++;
 }
-validate1166.errors = vErrors;
+validate1181.errors = vErrors;
 return errors === 0;
 }
-validate1166.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate1181.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema2182 = {"type":"object","additionalProperties":false,"required":["provider","disposition","ms","resultSets"],"properties":{"provider":{"$ref":"#/$defs/id"},"disposition":{"$ref":"#/$defs/read"},"ms":{"$ref":"#/$defs/count"},"resultSets":{"anyOf":[{"type":"array","maxItems":100,"items":{"type":"object","additionalProperties":false,"required":["name","columns","rows"],"properties":{"name":{"type":"string","pattern":"^[A-Za-z][A-Za-z0-9_.-]{0,63}$"},"columns":{"type":"array","maxItems":200,"items":{"type":"string","minLength":1,"maxLength":200}},"rows":{"$ref":"#/$defs/count","$comment":"How many rows: never a value."}}}},{"type":"null"}]}}};
+const schema2197 = {"type":"object","additionalProperties":false,"required":["provider","disposition","ms","resultSets"],"properties":{"provider":{"$ref":"#/$defs/id"},"disposition":{"$ref":"#/$defs/read"},"ms":{"$ref":"#/$defs/count"},"resultSets":{"anyOf":[{"type":"array","maxItems":100,"items":{"type":"object","additionalProperties":false,"required":["name","columns","rows"],"properties":{"name":{"type":"string","pattern":"^[A-Za-z][A-Za-z0-9_.-]{0,63}$"},"columns":{"type":"array","maxItems":200,"items":{"type":"string","minLength":1,"maxLength":200}},"rows":{"$ref":"#/$defs/count","$comment":"How many rows: never a value."}}}},{"type":"null"}]}}};
 const pattern178 = new RegExp("^[A-Za-z][A-Za-z0-9_.-]{0,63}$", "u");
 
-function validate1173(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1188(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1173.evaluated;
+const evaluated0 = validate1188.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -24583,7 +24583,7 @@ errors++;
 if(data.disposition !== undefined){
 let data1 = data.disposition;
 if(!((((data1 === "answer") || (data1 === "not-found")) || (data1 === "ended")) || (data1 === "unavailable"))){
-const err8 = {instancePath:instancePath+"/disposition",schemaPath:"#/$defs/read/enum",keyword:"enum",params:{allowedValues: schema2164.enum},message:"must be equal to one of the allowed values"};
+const err8 = {instancePath:instancePath+"/disposition",schemaPath:"#/$defs/read/enum",keyword:"enum",params:{allowedValues: schema2179.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err8];
 }
@@ -24862,19 +24862,19 @@ vErrors.push(err29);
 }
 errors++;
 }
-validate1173.errors = vErrors;
+validate1188.errors = vErrors;
 return errors === 0;
 }
-validate1173.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate1188.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema2188 = {"type":"object","additionalProperties":false,"required":["events","kinds","cursors","closing","drop","seconds","connections"],"properties":{"events":{"$ref":"#/$defs/count"},"kinds":{"$ref":"#/$defs/kindCounts"},"cursors":{"type":"object","additionalProperties":false,"required":["first","last","contiguous"],"properties":{"first":{"anyOf":[{"$ref":"#/$defs/cursor"},{"type":"null"}]},"last":{"anyOf":[{"$ref":"#/$defs/cursor"},{"type":"null"}]},"contiguous":{"type":"boolean"}}},"closing":{"type":"object","additionalProperties":false,"required":["type"],"properties":{"type":{"enum":["end","session-ended","dropped","none within the bound"]},"state":{"type":"string","maxLength":40},"reason":{"enum":["network","timeout","idle","status","ended","not-found","refused","invalid","contract","too-large","limit"]}}},"drop":{"anyOf":[{"type":"object","additionalProperties":false,"required":["afterCursor","resumedAt","resumedOnNext"],"properties":{"afterCursor":{"$ref":"#/$defs/cursor"},"resumedAt":{"anyOf":[{"$ref":"#/$defs/cursor"},{"type":"null"}]},"resumedOnNext":{"type":"boolean"}}},{"type":"null"}]},"seconds":{"type":"number","minimum":0},"connections":{"type":"array","maxItems":20,"items":{"type":"object","additionalProperties":false,"required":["frames","keepalives","firstFrameMs","gapsMs","framesWithoutId","endData","sessionEndedData","eventShapes","passedEventContract"],"properties":{"frames":{"$ref":"#/$defs/count"},"keepalives":{"$ref":"#/$defs/count"},"firstFrameMs":{"anyOf":[{"$ref":"#/$defs/count"},{"type":"null"}]},"gapsMs":{"type":"array","maxItems":200,"items":{"$ref":"#/$defs/count"}},"framesWithoutId":{"type":"array","items":{"type":"string","maxLength":100}},"endData":{"$ref":"#/$defs/shape"},"sessionEndedData":{"$ref":"#/$defs/shape"},"eventShapes":{"type":"object","maxProperties":30,"propertyNames":{"maxLength":100},"additionalProperties":{"$ref":"#/$defs/shape"}},"passedEventContract":{"type":"boolean"}}}}}};
-const schema2193 = {"type":"string","maxLength":40,"pattern":"^[0-9]+$"};
-const schema2190 = {"type":"object","maxProperties":200,"propertyNames":{"$ref":"#/$defs/id"},"additionalProperties":{"$ref":"#/$defs/count"}};
+const schema2203 = {"type":"object","additionalProperties":false,"required":["events","kinds","cursors","closing","drop","seconds","connections"],"properties":{"events":{"$ref":"#/$defs/count"},"kinds":{"$ref":"#/$defs/kindCounts"},"cursors":{"type":"object","additionalProperties":false,"required":["first","last","contiguous"],"properties":{"first":{"anyOf":[{"$ref":"#/$defs/cursor"},{"type":"null"}]},"last":{"anyOf":[{"$ref":"#/$defs/cursor"},{"type":"null"}]},"contiguous":{"type":"boolean"}}},"closing":{"type":"object","additionalProperties":false,"required":["type"],"properties":{"type":{"enum":["end","session-ended","dropped","none within the bound"]},"state":{"type":"string","maxLength":40},"reason":{"enum":["network","timeout","idle","status","ended","not-found","refused","invalid","contract","too-large","limit"]}}},"drop":{"anyOf":[{"type":"object","additionalProperties":false,"required":["afterCursor","resumedAt","resumedOnNext"],"properties":{"afterCursor":{"$ref":"#/$defs/cursor"},"resumedAt":{"anyOf":[{"$ref":"#/$defs/cursor"},{"type":"null"}]},"resumedOnNext":{"type":"boolean"}}},{"type":"null"}]},"seconds":{"type":"number","minimum":0},"connections":{"type":"array","maxItems":20,"items":{"type":"object","additionalProperties":false,"required":["frames","keepalives","firstFrameMs","gapsMs","framesWithoutId","endData","sessionEndedData","eventShapes","passedEventContract"],"properties":{"frames":{"$ref":"#/$defs/count"},"keepalives":{"$ref":"#/$defs/count"},"firstFrameMs":{"anyOf":[{"$ref":"#/$defs/count"},{"type":"null"}]},"gapsMs":{"type":"array","maxItems":200,"items":{"$ref":"#/$defs/count"}},"framesWithoutId":{"type":"array","items":{"type":"string","maxLength":100}},"endData":{"$ref":"#/$defs/shape"},"sessionEndedData":{"$ref":"#/$defs/shape"},"eventShapes":{"type":"object","maxProperties":30,"propertyNames":{"maxLength":100},"additionalProperties":{"$ref":"#/$defs/shape"}},"passedEventContract":{"type":"boolean"}}}}}};
+const schema2208 = {"type":"string","maxLength":40,"pattern":"^[0-9]+$"};
+const schema2205 = {"type":"object","maxProperties":200,"propertyNames":{"$ref":"#/$defs/id"},"additionalProperties":{"$ref":"#/$defs/count"}};
 
-function validate1176(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1191(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1176.evaluated;
+const evaluated0 = validate1191.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -24974,19 +24974,19 @@ vErrors.push(err7);
 }
 errors++;
 }
-validate1176.errors = vErrors;
+validate1191.errors = vErrors;
 return errors === 0;
 }
-validate1176.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate1191.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema2201 = {"anyOf":[{"type":"string","pattern":"^(?:null|boolean|integer|number|uuid|instant|sha256-digest|hex64|event-id|identifier|undefined|array\\(…\\)|object\\(…\\)|text\\([0-9]+\\)|code:[A-Z][A-Z0-9_]{0,79}|not JSON \\([0-9]+ characters\\))$","$comment":"A scalar's kind: an UPPER_SNAKE code is kept (the API's vocabulary); any other text is only its length."},{"type":"object","additionalProperties":false,"required":["array","items"],"properties":{"array":{"$ref":"#/$defs/count"},"items":{"type":"array","maxItems":3,"items":{"$ref":"#/$defs/shape"}}},"$comment":"An array: its length and up to three distinct item shapes."},{"type":"object","maxProperties":500,"propertyNames":{"maxLength":200},"additionalProperties":{"$ref":"#/$defs/shape"},"$comment":"An object: its member names, each with its value's shape."}]};
+const schema2216 = {"anyOf":[{"type":"string","pattern":"^(?:null|boolean|integer|number|uuid|instant|sha256-digest|hex64|event-id|identifier|undefined|array\\(…\\)|object\\(…\\)|text\\([0-9]+\\)|code:[A-Z][A-Z0-9_]{0,79}|not JSON \\([0-9]+ characters\\))$","$comment":"A scalar's kind: an UPPER_SNAKE code is kept (the API's vocabulary); any other text is only its length."},{"type":"object","additionalProperties":false,"required":["array","items"],"properties":{"array":{"$ref":"#/$defs/count"},"items":{"type":"array","maxItems":3,"items":{"$ref":"#/$defs/shape"}}},"$comment":"An array: its length and up to three distinct item shapes."},{"type":"object","maxProperties":500,"propertyNames":{"maxLength":200},"additionalProperties":{"$ref":"#/$defs/shape"},"$comment":"An object: its member names, each with its value's shape."}]};
 const pattern1458 = new RegExp("^(?:null|boolean|integer|number|uuid|instant|sha256-digest|hex64|event-id|identifier|undefined|array\\(…\\)|object\\(…\\)|text\\([0-9]+\\)|code:[A-Z][A-Z0-9_]{0,79}|not JSON \\([0-9]+ characters\\))$", "u");
-const wrapper8 = {validate: validate1178};
+const wrapper8 = {validate: validate1193};
 
-function validate1178(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1193(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1178.evaluated;
+const evaluated0 = validate1193.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -25210,18 +25210,18 @@ vErrors = null;
 }
 }
 }
-validate1178.errors = vErrors;
+validate1193.errors = vErrors;
 evaluated0.props = props1;
 return errors === 0;
 }
-validate1178.evaluated = {"dynamicProps":true,"dynamicItems":false};
+validate1193.evaluated = {"dynamicProps":true,"dynamicItems":false};
 
 const pattern8 = new RegExp("^[0-9]+$", "u");
 
-function validate1175(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1190(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1175.evaluated;
+const evaluated0 = validate1190.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -25337,8 +25337,8 @@ errors++;
 }
 }
 if(data.kinds !== undefined){
-if(!(validate1176(data.kinds, {instancePath:instancePath+"/kinds",parentData:data,parentDataProperty:"kinds",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1176.errors : vErrors.concat(validate1176.errors);
+if(!(validate1191(data.kinds, {instancePath:instancePath+"/kinds",parentData:data,parentDataProperty:"kinds",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1191.errors : vErrors.concat(validate1191.errors);
 errors = vErrors.length;
 }
 }
@@ -25587,7 +25587,7 @@ errors++;
 if(data6.type !== undefined){
 let data7 = data6.type;
 if(!((((data7 === "end") || (data7 === "session-ended")) || (data7 === "dropped")) || (data7 === "none within the bound"))){
-const err28 = {instancePath:instancePath+"/closing/type",schemaPath:"#/properties/closing/properties/type/enum",keyword:"enum",params:{allowedValues: schema2188.properties.closing.properties.type.enum},message:"must be equal to one of the allowed values"};
+const err28 = {instancePath:instancePath+"/closing/type",schemaPath:"#/properties/closing/properties/type/enum",keyword:"enum",params:{allowedValues: schema2203.properties.closing.properties.type.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err28];
 }
@@ -25625,7 +25625,7 @@ errors++;
 if(data6.reason !== undefined){
 let data9 = data6.reason;
 if(!(((((((((((data9 === "network") || (data9 === "timeout")) || (data9 === "idle")) || (data9 === "status")) || (data9 === "ended")) || (data9 === "not-found")) || (data9 === "refused")) || (data9 === "invalid")) || (data9 === "contract")) || (data9 === "too-large")) || (data9 === "limit"))){
-const err31 = {instancePath:instancePath+"/closing/reason",schemaPath:"#/properties/closing/properties/reason/enum",keyword:"enum",params:{allowedValues: schema2188.properties.closing.properties.reason.enum},message:"must be equal to one of the allowed values"};
+const err31 = {instancePath:instancePath+"/closing/reason",schemaPath:"#/properties/closing/properties/reason/enum",keyword:"enum",params:{allowedValues: schema2203.properties.closing.properties.reason.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err31];
 }
@@ -25997,7 +25997,7 @@ vErrors.push(err60);
 errors++;
 }
 for(const key4 in data16){
-if(!(func52.call(schema2188.properties.connections.items.properties, key4))){
+if(!(func52.call(schema2203.properties.connections.items.properties, key4))){
 const err61 = {instancePath:instancePath+"/connections/" + i0,schemaPath:"#/properties/connections/items/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key4},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err61];
@@ -26215,14 +26215,14 @@ errors++;
 }
 }
 if(data16.endData !== undefined){
-if(!(validate1178(data16.endData, {instancePath:instancePath+"/connections/" + i0+"/endData",parentData:data16,parentDataProperty:"endData",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1178.errors : vErrors.concat(validate1178.errors);
+if(!(validate1193(data16.endData, {instancePath:instancePath+"/connections/" + i0+"/endData",parentData:data16,parentDataProperty:"endData",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1193.errors : vErrors.concat(validate1193.errors);
 errors = vErrors.length;
 }
 }
 if(data16.sessionEndedData !== undefined){
-if(!(validate1178(data16.sessionEndedData, {instancePath:instancePath+"/connections/" + i0+"/sessionEndedData",parentData:data16,parentDataProperty:"sessionEndedData",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1178.errors : vErrors.concat(validate1178.errors);
+if(!(validate1193(data16.sessionEndedData, {instancePath:instancePath+"/connections/" + i0+"/sessionEndedData",parentData:data16,parentDataProperty:"sessionEndedData",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1193.errors : vErrors.concat(validate1193.errors);
 errors = vErrors.length;
 }
 }
@@ -26266,8 +26266,8 @@ errors++;
 }
 }
 for(const key6 in data26){
-if(!(validate1178(data26[key6], {instancePath:instancePath+"/connections/" + i0+"/eventShapes/" + key6.replace(/~/g, "~0").replace(/\//g, "~1"),parentData:data26,parentDataProperty:key6,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1178.errors : vErrors.concat(validate1178.errors);
+if(!(validate1193(data26[key6], {instancePath:instancePath+"/connections/" + i0+"/eventShapes/" + key6.replace(/~/g, "~0").replace(/\//g, "~1"),parentData:data26,parentDataProperty:key6,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1193.errors : vErrors.concat(validate1193.errors);
 errors = vErrors.length;
 }
 }
@@ -26330,17 +26330,17 @@ vErrors.push(err84);
 }
 errors++;
 }
-validate1175.errors = vErrors;
+validate1190.errors = vErrors;
 return errors === 0;
 }
-validate1175.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate1190.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema2203 = {"type":"object","additionalProperties":false,"required":["disposition","events","kinds","nestedExecutions","sameAsStream"],"properties":{"disposition":{"enum":["events","not-found","ended","unavailable"]},"events":{"$ref":"#/$defs/count"},"kinds":{"$ref":"#/$defs/kindCounts"},"nestedExecutions":{"type":"object","additionalProperties":false,"required":["appear","capabilities","carryCapability","carryMessage","digests","returns","payloadMembers"],"properties":{"appear":{"type":"boolean"},"capabilities":{"type":"array","maxItems":200,"items":{"$ref":"#/$defs/maybeId"}},"carryCapability":{"type":"boolean"},"carryMessage":{"type":"boolean"},"digests":{"$ref":"#/$defs/kindCounts"},"returns":{"type":"array","maxItems":500,"items":{"type":"object","additionalProperties":false,"required":["outcomeContractId","outcomeVariant","disposition"],"properties":{"outcomeContractId":{"$ref":"#/$defs/maybeId"},"outcomeVariant":{"$ref":"#/$defs/maybeId"},"disposition":{"$ref":"#/$defs/maybeId"}}}},"payloadMembers":{"type":"object","maxProperties":200,"propertyNames":{"$ref":"#/$defs/id"},"additionalProperties":{"type":"array","maxItems":200,"items":{"type":"string","maxLength":200}},"$comment":"Per event kind, the names of the payload members it carries: never their values."}}},"sameAsStream":{"type":"boolean"}}};
+const schema2218 = {"type":"object","additionalProperties":false,"required":["disposition","events","kinds","nestedExecutions","sameAsStream"],"properties":{"disposition":{"enum":["events","not-found","ended","unavailable"]},"events":{"$ref":"#/$defs/count"},"kinds":{"$ref":"#/$defs/kindCounts"},"nestedExecutions":{"type":"object","additionalProperties":false,"required":["appear","capabilities","carryCapability","carryMessage","digests","returns","payloadMembers"],"properties":{"appear":{"type":"boolean"},"capabilities":{"type":"array","maxItems":200,"items":{"$ref":"#/$defs/maybeId"}},"carryCapability":{"type":"boolean"},"carryMessage":{"type":"boolean"},"digests":{"$ref":"#/$defs/kindCounts"},"returns":{"type":"array","maxItems":500,"items":{"type":"object","additionalProperties":false,"required":["outcomeContractId","outcomeVariant","disposition"],"properties":{"outcomeContractId":{"$ref":"#/$defs/maybeId"},"outcomeVariant":{"$ref":"#/$defs/maybeId"},"disposition":{"$ref":"#/$defs/maybeId"}}}},"payloadMembers":{"type":"object","maxProperties":200,"propertyNames":{"$ref":"#/$defs/id"},"additionalProperties":{"type":"array","maxItems":200,"items":{"type":"string","maxLength":200}},"$comment":"Per event kind, the names of the payload members it carries: never their values."}}},"sameAsStream":{"type":"boolean"}}};
 
-function validate1183(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1198(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1183.evaluated;
+const evaluated0 = validate1198.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -26413,7 +26413,7 @@ errors++;
 if(data.disposition !== undefined){
 let data0 = data.disposition;
 if(!((((data0 === "events") || (data0 === "not-found")) || (data0 === "ended")) || (data0 === "unavailable"))){
-const err6 = {instancePath:instancePath+"/disposition",schemaPath:"#/properties/disposition/enum",keyword:"enum",params:{allowedValues: schema2203.properties.disposition.enum},message:"must be equal to one of the allowed values"};
+const err6 = {instancePath:instancePath+"/disposition",schemaPath:"#/properties/disposition/enum",keyword:"enum",params:{allowedValues: schema2218.properties.disposition.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err6];
 }
@@ -26449,8 +26449,8 @@ errors++;
 }
 }
 if(data.kinds !== undefined){
-if(!(validate1176(data.kinds, {instancePath:instancePath+"/kinds",parentData:data,parentDataProperty:"kinds",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1176.errors : vErrors.concat(validate1176.errors);
+if(!(validate1191(data.kinds, {instancePath:instancePath+"/kinds",parentData:data,parentDataProperty:"kinds",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1191.errors : vErrors.concat(validate1191.errors);
 errors = vErrors.length;
 }
 }
@@ -26566,8 +26566,8 @@ errors++;
 }
 const len0 = data5.length;
 for(let i0=0; i0<len0; i0++){
-if(!(validate1167(data5[i0], {instancePath:instancePath+"/nestedExecutions/capabilities/" + i0,parentData:data5,parentDataProperty:i0,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1167.errors : vErrors.concat(validate1167.errors);
+if(!(validate1182(data5[i0], {instancePath:instancePath+"/nestedExecutions/capabilities/" + i0,parentData:data5,parentDataProperty:i0,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1182.errors : vErrors.concat(validate1182.errors);
 errors = vErrors.length;
 }
 }
@@ -26608,8 +26608,8 @@ errors++;
 }
 }
 if(data3.digests !== undefined){
-if(!(validate1176(data3.digests, {instancePath:instancePath+"/nestedExecutions/digests",parentData:data3,parentDataProperty:"digests",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1176.errors : vErrors.concat(validate1176.errors);
+if(!(validate1191(data3.digests, {instancePath:instancePath+"/nestedExecutions/digests",parentData:data3,parentDataProperty:"digests",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1191.errors : vErrors.concat(validate1191.errors);
 errors = vErrors.length;
 }
 }
@@ -26673,20 +26673,20 @@ errors++;
 }
 }
 if(data11.outcomeContractId !== undefined){
-if(!(validate1167(data11.outcomeContractId, {instancePath:instancePath+"/nestedExecutions/returns/" + i1+"/outcomeContractId",parentData:data11,parentDataProperty:"outcomeContractId",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1167.errors : vErrors.concat(validate1167.errors);
+if(!(validate1182(data11.outcomeContractId, {instancePath:instancePath+"/nestedExecutions/returns/" + i1+"/outcomeContractId",parentData:data11,parentDataProperty:"outcomeContractId",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1182.errors : vErrors.concat(validate1182.errors);
 errors = vErrors.length;
 }
 }
 if(data11.outcomeVariant !== undefined){
-if(!(validate1167(data11.outcomeVariant, {instancePath:instancePath+"/nestedExecutions/returns/" + i1+"/outcomeVariant",parentData:data11,parentDataProperty:"outcomeVariant",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1167.errors : vErrors.concat(validate1167.errors);
+if(!(validate1182(data11.outcomeVariant, {instancePath:instancePath+"/nestedExecutions/returns/" + i1+"/outcomeVariant",parentData:data11,parentDataProperty:"outcomeVariant",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1182.errors : vErrors.concat(validate1182.errors);
 errors = vErrors.length;
 }
 }
 if(data11.disposition !== undefined){
-if(!(validate1167(data11.disposition, {instancePath:instancePath+"/nestedExecutions/returns/" + i1+"/disposition",parentData:data11,parentDataProperty:"disposition",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1167.errors : vErrors.concat(validate1167.errors);
+if(!(validate1182(data11.disposition, {instancePath:instancePath+"/nestedExecutions/returns/" + i1+"/disposition",parentData:data11,parentDataProperty:"disposition",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1182.errors : vErrors.concat(validate1182.errors);
 errors = vErrors.length;
 }
 }
@@ -26871,17 +26871,17 @@ vErrors.push(err41);
 }
 errors++;
 }
-validate1183.errors = vErrors;
+validate1198.errors = vErrors;
 return errors === 0;
 }
-validate1183.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate1198.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 const pattern1460 = new RegExp("^[A-Za-z][A-Za-z0-9_.-]*$", "u");
 
-function validate1165(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1180(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1165.evaluated;
+const evaluated0 = validate1180.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -26910,7 +26910,7 @@ vErrors.push(err1);
 errors++;
 }
 for(const key0 in data){
-if(!(func52.call(schema2161.properties, key0))){
+if(!(func52.call(schema2176.properties, key0))){
 const err2 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err2];
@@ -26922,14 +26922,14 @@ errors++;
 }
 }
 if(data.d !== undefined){
-if(!(validate1166(data.d, {instancePath:instancePath+"/d",parentData:data,parentDataProperty:"d",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1166.errors : vErrors.concat(validate1166.errors);
+if(!(validate1181(data.d, {instancePath:instancePath+"/d",parentData:data,parentDataProperty:"d",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1181.errors : vErrors.concat(validate1181.errors);
 errors = vErrors.length;
 }
 }
 if(data.e !== undefined){
-if(!(validate1173(data.e, {instancePath:instancePath+"/e",parentData:data,parentDataProperty:"e",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1173.errors : vErrors.concat(validate1173.errors);
+if(!(validate1188(data.e, {instancePath:instancePath+"/e",parentData:data,parentDataProperty:"e",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1188.errors : vErrors.concat(validate1188.errors);
 errors = vErrors.length;
 }
 }
@@ -26992,8 +26992,8 @@ passing0 = 0;
 var props0 = true;
 }
 const _errs12 = errors;
-if(!(validate1175(data2, {instancePath:instancePath+"/a",parentData:data,parentDataProperty:"a",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1175.errors : vErrors.concat(validate1175.errors);
+if(!(validate1190(data2, {instancePath:instancePath+"/a",parentData:data,parentDataProperty:"a",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1190.errors : vErrors.concat(validate1190.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs12 === errors;
@@ -27033,8 +27033,8 @@ vErrors = null;
 }
 }
 if(data.b !== undefined){
-if(!(validate1183(data.b, {instancePath:instancePath+"/b",parentData:data,parentDataProperty:"b",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1183.errors : vErrors.concat(validate1183.errors);
+if(!(validate1198(data.b, {instancePath:instancePath+"/b",parentData:data,parentDataProperty:"b",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1198.errors : vErrors.concat(validate1198.errors);
 errors = vErrors.length;
 }
 }
@@ -27076,7 +27076,7 @@ errors++;
 if(data5.disposition !== undefined){
 let data6 = data5.disposition;
 if(!((((data6 === "graph") || (data6 === "not-found")) || (data6 === "ended")) || (data6 === "unavailable"))){
-const err11 = {instancePath:instancePath+"/c/disposition",schemaPath:"#/properties/c/properties/disposition/enum",keyword:"enum",params:{allowedValues: schema2161.properties.c.properties.disposition.enum},message:"must be equal to one of the allowed values"};
+const err11 = {instancePath:instancePath+"/c/disposition",schemaPath:"#/properties/c/properties/disposition/enum",keyword:"enum",params:{allowedValues: schema2176.properties.c.properties.disposition.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err11];
 }
@@ -27349,7 +27349,7 @@ errors++;
 if(data11.disposition !== undefined){
 let data12 = data11.disposition;
 if(!((((data12 === "retained") || (data12 === "not-found")) || (data12 === "ended")) || (data12 === "unavailable"))){
-const err31 = {instancePath:instancePath+"/g/disposition",schemaPath:"#/properties/g/properties/disposition/enum",keyword:"enum",params:{allowedValues: schema2161.properties.g.properties.disposition.enum},message:"must be equal to one of the allowed values"};
+const err31 = {instancePath:instancePath+"/g/disposition",schemaPath:"#/properties/g/properties/disposition/enum",keyword:"enum",params:{allowedValues: schema2176.properties.g.properties.disposition.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err31];
 }
@@ -27365,7 +27365,7 @@ const _errs43 = errors;
 let valid10 = false;
 const _errs44 = errors;
 if(!(((data13 === "capturing") || (data13 === "complete")) || (data13 === "incomplete"))){
-const err32 = {instancePath:instancePath+"/g/captureStatus",schemaPath:"#/properties/g/properties/captureStatus/anyOf/0/enum",keyword:"enum",params:{allowedValues: schema2161.properties.g.properties.captureStatus.anyOf[0].enum},message:"must be equal to one of the allowed values"};
+const err32 = {instancePath:instancePath+"/g/captureStatus",schemaPath:"#/properties/g/properties/captureStatus/anyOf/0/enum",keyword:"enum",params:{allowedValues: schema2176.properties.g.properties.captureStatus.anyOf[0].enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err32];
 }
@@ -27644,7 +27644,7 @@ errors++;
 if(data16.disposition !== undefined){
 let data18 = data16.disposition;
 if(!(((((data18 === "admitted") || (data18 === "refused")) || (data18 === "ended")) || (data18 === "uncertain")) || (data18 === "invalid-request"))){
-const err51 = {instancePath:instancePath+"/h/disposition",schemaPath:"#/properties/h/oneOf/1/properties/disposition/enum",keyword:"enum",params:{allowedValues: schema2161.properties.h.oneOf[1].properties.disposition.enum},message:"must be equal to one of the allowed values"};
+const err51 = {instancePath:instancePath+"/h/disposition",schemaPath:"#/properties/h/oneOf/1/properties/disposition/enum",keyword:"enum",params:{allowedValues: schema2176.properties.h.oneOf[1].properties.disposition.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err51];
 }
@@ -27711,8 +27711,8 @@ let data20 = data16.shape;
 const _errs78 = errors;
 let valid19 = false;
 const _errs79 = errors;
-if(!(validate1178(data20, {instancePath:instancePath+"/h/shape",parentData:data16,parentDataProperty:"shape",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1178.errors : vErrors.concat(validate1178.errors);
+if(!(validate1193(data20, {instancePath:instancePath+"/h/shape",parentData:data16,parentDataProperty:"shape",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1193.errors : vErrors.concat(validate1193.errors);
 errors = vErrors.length;
 }
 var _valid8 = _errs79 === errors;
@@ -27867,7 +27867,7 @@ errors++;
 if(data21.output !== undefined){
 let data22 = data21.output;
 if(!((((data22 === "output") || (data22 === "not-found")) || (data22 === "ended")) || (data22 === "unavailable"))){
-const err65 = {instancePath:instancePath+"/i/output",schemaPath:"#/properties/i/properties/output/enum",keyword:"enum",params:{allowedValues: schema2161.properties.i.properties.output.enum},message:"must be equal to one of the allowed values"};
+const err65 = {instancePath:instancePath+"/i/output",schemaPath:"#/properties/i/properties/output/enum",keyword:"enum",params:{allowedValues: schema2176.properties.i.properties.output.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err65];
 }
@@ -27882,8 +27882,8 @@ let data23 = data21.outputShape;
 const _errs87 = errors;
 let valid21 = false;
 const _errs88 = errors;
-if(!(validate1178(data23, {instancePath:instancePath+"/i/outputShape",parentData:data21,parentDataProperty:"outputShape",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1178.errors : vErrors.concat(validate1178.errors);
+if(!(validate1193(data23, {instancePath:instancePath+"/i/outputShape",parentData:data21,parentDataProperty:"outputShape",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1193.errors : vErrors.concat(validate1193.errors);
 errors = vErrors.length;
 }
 var _valid9 = _errs88 === errors;
@@ -27972,8 +27972,8 @@ errors++;
 }
 }
 if(data24.contractId !== undefined){
-if(!(validate1167(data24.contractId, {instancePath:instancePath+"/i/finalOutcome/contractId",parentData:data24,parentDataProperty:"contractId",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1167.errors : vErrors.concat(validate1167.errors);
+if(!(validate1182(data24.contractId, {instancePath:instancePath+"/i/finalOutcome/contractId",parentData:data24,parentDataProperty:"contractId",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1182.errors : vErrors.concat(validate1182.errors);
 errors = vErrors.length;
 }
 }
@@ -28282,18 +28282,18 @@ vErrors.push(err94);
 }
 errors++;
 }
-validate1165.errors = vErrors;
+validate1180.errors = vErrors;
 return errors === 0;
 }
-validate1165.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate1180.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema2211 = {"type":"object","additionalProperties":false,"required":["operation","status","ms","contract"],"properties":{"operation":{"type":"string","maxLength":400,"pattern":"^[A-Z]+ /[^\\s?]*(?: \\?[^\\s]*)?$","$comment":"Method and path, run ids as {runId}, query keys only."},"status":{"type":"integer","minimum":100,"maximum":599},"ms":{"$ref":"#/$defs/count"},"bytes":{"$ref":"#/$defs/count"},"contract":{"anyOf":[{"type":"string","pattern":"^[a-z]+$"},{"type":"null"}],"$comment":"The website contract it was read with (external/sfx-api/<contract>), stream for a stream, refusal for a 4xx or 5xx."},"passed":{"type":"boolean"},"problems":{"type":"array","maxItems":10,"items":{"$ref":"#/$defs/problem"}},"shape":{"$ref":"#/$defs/shape"}},"allOf":[{"$comment":"A session or sign-out answer carries credentials: nothing of it but its status is kept.","if":{"properties":{"contract":{"enum":["session","signout"]}}},"then":{"not":{"required":["shape"]}}}]};
+const schema2226 = {"type":"object","additionalProperties":false,"required":["operation","status","ms","contract"],"properties":{"operation":{"type":"string","maxLength":400,"pattern":"^[A-Z]+ /[^\\s?]*(?: \\?[^\\s]*)?$","$comment":"Method and path, run ids as {runId}, query keys only."},"status":{"type":"integer","minimum":100,"maximum":599},"ms":{"$ref":"#/$defs/count"},"bytes":{"$ref":"#/$defs/count"},"contract":{"anyOf":[{"type":"string","pattern":"^[a-z]+$"},{"type":"null"}],"$comment":"The website contract it was read with (external/sfx-api/<contract>), stream for a stream, refusal for a 4xx or 5xx."},"passed":{"type":"boolean"},"problems":{"type":"array","maxItems":10,"items":{"$ref":"#/$defs/problem"}},"shape":{"$ref":"#/$defs/shape"}},"allOf":[{"$comment":"A session or sign-out answer carries credentials: nothing of it but its status is kept.","if":{"properties":{"contract":{"enum":["session","signout"]}}},"then":{"not":{"required":["shape"]}}}]};
 const pattern1461 = new RegExp("^[A-Z]+ /[^\\s?]*(?: \\?[^\\s]*)?$", "u");
 
-function validate1195(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1210(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1195.evaluated;
+const evaluated0 = validate1210.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -28691,8 +28691,8 @@ errors++;
 }
 }
 if(data.shape !== undefined){
-if(!(validate1178(data.shape, {instancePath:instancePath+"/shape",parentData:data,parentDataProperty:"shape",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1178.errors : vErrors.concat(validate1178.errors);
+if(!(validate1193(data.shape, {instancePath:instancePath+"/shape",parentData:data,parentDataProperty:"shape",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1193.errors : vErrors.concat(validate1193.errors);
 errors = vErrors.length;
 }
 }
@@ -28707,17 +28707,17 @@ vErrors.push(err29);
 }
 errors++;
 }
-validate1195.errors = vErrors;
+validate1210.errors = vErrors;
 return errors === 0;
 }
-validate1195.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate1210.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 
-function validate1164(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1179(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/records/p0-2-evidence/v1.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1164.evaluated;
+const evaluated0 = validate1179.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -28836,7 +28836,7 @@ vErrors.push(err10);
 errors++;
 }
 for(const key0 in data){
-if(!(func52.call(schema2159.properties, key0))){
+if(!(func52.call(schema2174.properties, key0))){
 const err11 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err11];
@@ -28996,8 +28996,8 @@ vErrors = null;
 }
 }
 if(data.items !== undefined){
-if(!(validate1165(data.items, {instancePath:instancePath+"/items",parentData:data,parentDataProperty:"items",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1165.errors : vErrors.concat(validate1165.errors);
+if(!(validate1180(data.items, {instancePath:instancePath+"/items",parentData:data,parentDataProperty:"items",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1180.errors : vErrors.concat(validate1180.errors);
 errors = vErrors.length;
 }
 }
@@ -29016,8 +29016,8 @@ errors++;
 }
 const len0 = data6.length;
 for(let i0=0; i0<len0; i0++){
-if(!(validate1195(data6[i0], {instancePath:instancePath+"/answers/" + i0,parentData:data6,parentDataProperty:i0,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1195.errors : vErrors.concat(validate1195.errors);
+if(!(validate1210(data6[i0], {instancePath:instancePath+"/answers/" + i0,parentData:data6,parentDataProperty:i0,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1210.errors : vErrors.concat(validate1210.errors);
 errors = vErrors.length;
 }
 }
@@ -29224,7 +29224,7 @@ errors++;
 if(data12.disposition !== undefined){
 let data13 = data12.disposition;
 if(!(((((data13 === "admitted") || (data13 === "refused")) || (data13 === "ended")) || (data13 === "uncertain")) || (data13 === "invalid-request"))){
-const err38 = {instancePath:instancePath+"/admission/disposition",schemaPath:"#/properties/admission/properties/disposition/enum",keyword:"enum",params:{allowedValues: schema2159.properties.admission.properties.disposition.enum},message:"must be equal to one of the allowed values"};
+const err38 = {instancePath:instancePath+"/admission/disposition",schemaPath:"#/properties/admission/properties/disposition/enum",keyword:"enum",params:{allowedValues: schema2174.properties.admission.properties.disposition.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err38];
 }
@@ -29527,7 +29527,7 @@ errors++;
 if(data18.disposition !== undefined){
 let data21 = data18.disposition;
 if(!(((data21 === "revoked") || (data21 === "ended")) || (data21 === "unconfirmed"))){
-const err61 = {instancePath:instancePath+"/signOut/disposition",schemaPath:"#/properties/signOut/oneOf/1/properties/disposition/enum",keyword:"enum",params:{allowedValues: schema2159.properties.signOut.oneOf[1].properties.disposition.enum},message:"must be equal to one of the allowed values"};
+const err61 = {instancePath:instancePath+"/signOut/disposition",schemaPath:"#/properties/signOut/oneOf/1/properties/disposition/enum",keyword:"enum",params:{allowedValues: schema2174.properties.signOut.oneOf[1].properties.disposition.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err61];
 }
@@ -29884,10 +29884,10 @@ vErrors.push(err88);
 }
 errors++;
 }
-validate1164.errors = vErrors;
+validate1179.errors = vErrors;
 return errors === 0;
 }
-validate1164.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate1179.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 /** Schema documents by name (base name of the file in contracts/records). */
 export const schemas = {

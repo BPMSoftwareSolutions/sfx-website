@@ -1,0 +1,304 @@
+{
+  "contractId": "incident-learning.v1",
+  "name": "Learning",
+  "revision": 1,
+  "state": "draft",
+  "blocks": [
+    {
+      "primitive": "table",
+      "label": "Findings: the contributing factors",
+      "rows": {
+        "pointer": "/findings"
+      },
+      "columns": [
+        {
+          "label": "Finding",
+          "value": {
+            "pointer": "/statement",
+            "as": "text"
+          }
+        },
+        {
+          "label": "Layer",
+          "value": {
+            "pointer": "/layer",
+            "as": "text"
+          }
+        },
+        {
+          "label": "Evidence",
+          "value": {
+            "pointer": "/evidence",
+            "as": "references"
+          }
+        },
+        {
+          "label": "Seen in",
+          "value": {
+            "pointer": "/seenIn",
+            "as": "verbatim"
+          }
+        },
+        {
+          "label": "Id",
+          "value": {
+            "pointer": "/findingId",
+            "as": "id"
+          }
+        },
+        {
+          "label": "Digest",
+          "value": {
+            "pointer": "/digest",
+            "as": "digest"
+          }
+        }
+      ]
+    },
+    {
+      "primitive": "table",
+      "label": "Hypotheses: corrective actions, each rehearsed",
+      "rows": {
+        "pointer": "/hypotheses"
+      },
+      "columns": [
+        {
+          "label": "Hypothesis",
+          "value": {
+            "pointer": "/statement",
+            "as": "text"
+          }
+        },
+        {
+          "label": "State",
+          "value": {
+            "pointer": "/state",
+            "as": "code",
+            "map": "hypotheses"
+          }
+        },
+        {
+          "label": "In rehearsal",
+          "value": {
+            "pointer": "/result",
+            "as": "text"
+          }
+        },
+        {
+          "label": "Its change",
+          "value": {
+            "pointer": "/change/closure",
+            "as": "code",
+            "map": "verdicts",
+            "optional": true,
+            "absence": "No change"
+          }
+        },
+        {
+          "label": "By",
+          "value": {
+            "pointer": "/author/name",
+            "as": "text"
+          }
+        },
+        {
+          "label": "Author",
+          "value": {
+            "pointer": "/author/kind",
+            "as": "code",
+            "map": "authorKinds"
+          }
+        },
+        {
+          "label": "Rehearsal",
+          "value": {
+            "pointer": "/rehearsal",
+            "as": "id"
+          }
+        },
+        {
+          "label": "The change, as answered",
+          "value": {
+            "pointer": "/change",
+            "as": "verbatim",
+            "optional": true,
+            "absence": "No change"
+          }
+        },
+        {
+          "label": "Id",
+          "value": {
+            "pointer": "/hypothesisId",
+            "as": "id"
+          }
+        },
+        {
+          "label": "Digest",
+          "value": {
+            "pointer": "/digest",
+            "as": "digest"
+          }
+        }
+      ]
+    },
+    {
+      "primitive": "list",
+      "label": "Candidate corrections",
+      "items": {
+        "pointer": "/candidateCorrections",
+        "optional": true,
+        "absence": "None"
+      },
+      "style": "bullets"
+    },
+    {
+      "primitive": "facts",
+      "label": "The next flight",
+      "rows": [
+        {
+          "label": "Starts with",
+          "value": {
+            "pointer": "/nextFlight/statement",
+            "as": "text",
+            "optional": true,
+            "absence": "Not named"
+          }
+        },
+        {
+          "label": "Profile",
+          "value": {
+            "pointer": "/nextFlight/profile",
+            "as": "digest",
+            "optional": true,
+            "absence": "Not named"
+          }
+        }
+      ]
+    },
+    {
+      "primitive": "list",
+      "label": "Incidents",
+      "items": {
+        "pointer": "/incidents"
+      },
+      "style": "chips"
+    },
+    {
+      "primitive": "evidence",
+      "label": "Resolved by",
+      "items": [
+        {
+          "label": "Capability",
+          "value": {
+            "pointer": "/resolvedBy/capability",
+            "as": "id"
+          }
+        },
+        {
+          "label": "Run",
+          "value": {
+            "pointer": "/resolvedBy/run",
+            "as": "id"
+          }
+        },
+        {
+          "label": "At",
+          "value": {
+            "pointer": "/resolvedAt",
+            "as": "date-time"
+          }
+        },
+        {
+          "label": "Learning",
+          "value": {
+            "pointer": "/learningId",
+            "as": "id"
+          }
+        },
+        {
+          "label": "Cohort",
+          "value": {
+            "pointer": "/cohort",
+            "as": "code",
+            "map": "cohort"
+          }
+        },
+        {
+          "label": "Digest",
+          "value": {
+            "pointer": "/digest",
+            "as": "digest",
+            "optional": true,
+            "absence": "Not named"
+          }
+        }
+      ]
+    }
+  ],
+  "omitted": [],
+  "maps": {
+    "hypotheses": {
+      "PROPOSED": {
+        "label": "Proposed",
+        "tone": "neutral"
+      },
+      "REHEARSING": {
+        "label": "In rehearsal",
+        "tone": "caution"
+      },
+      "HELD": {
+        "label": "Held",
+        "tone": "neutral"
+      },
+      "NOT_HELD": {
+        "label": "Did not hold",
+        "tone": "caution"
+      },
+      "PROMOTED": {
+        "label": "Promoted: promise closed",
+        "tone": "neutral"
+      }
+    },
+    "verdicts": {
+      "CLEARED": {
+        "label": "Cleared",
+        "tone": "neutral"
+      },
+      "COMPLETE": {
+        "label": "Complete",
+        "tone": "neutral"
+      },
+      "DEVIATED": {
+        "label": "Deviated",
+        "tone": "caution"
+      },
+      "NOT_CLEARED": {
+        "label": "Not cleared",
+        "tone": "negative"
+      },
+      "PROMISE_CLOSED": {
+        "label": "Promise closed",
+        "tone": "neutral"
+      }
+    },
+    "authorKinds": {
+      "CAPABILITY": {
+        "label": "A capability"
+      },
+      "PERSON": {
+        "label": "A person"
+      },
+      "MODEL": {
+        "label": "A model: a proposal, never a decision"
+      }
+    },
+    "cohort": {
+      "SERVICE": {
+        "label": "The service"
+      },
+      "REHEARSAL": {
+        "label": "A rehearsal"
+      }
+    }
+  }
+}

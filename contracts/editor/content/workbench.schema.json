@@ -14631,12 +14631,12 @@
     },
     "bundled:workbench.primitives.comparison.v1": {
       "title": "Comparison outcome primitive",
-      "$comment": "A rehearsal's prediction beside its recording: two arrays matched by a key, with a verdict per row (6.8). A scaffold at the incident operations' foundation (docs/incident-operations-plan.md 6.8, V3: a new primitive is code, a contract and a review): registered in the generated primitive enum and dispatches, with a working resolver (src/lib/outcome-primitives/) and renderer (src/views/workbench/outcome/), which the views track completes (IN3). New in this build, so it changes freely until it merges (v1).",
+      "$comment": "A rehearsal's prediction beside its recording: two bound arrays matched by a key, with a verdict per row (docs/incident-operations-plan.md 6.8, used as specified, 13). V3: a new primitive is code (src/lib/outcome-primitives/comparison.js, src/views/workbench/outcome/comparison.js), this contract and a review. Rows keep the left side's order, then the right side's own; a key repeated on one side is matched in order. A row on one side only is drawn as missing on the other, never dropped. The verdict is read from the right-hand row, else from the left; a row with neither says so. New in this build (v1).",
       "$ref": "#/$defs/bundled:workbench.primitives.comparison.v1/$defs/declaration",
       "examples": [
         {
           "primitive": "comparison",
-          "label": "Predicted and recorded",
+          "label": "The predicted circuit beside the recording",
           "left": {
             "label": "Predicted",
             "rows": {
@@ -14649,7 +14649,10 @@
               "pointer": "/recorded"
             }
           },
-          "key": "/step",
+          "key": {
+            "pointer": "/step",
+            "label": "Step"
+          },
           "line": {
             "pointer": "/line",
             "as": "text"
@@ -14657,11 +14660,30 @@
           "verdict": {
             "pointer": "/verdict",
             "as": "code",
-            "map": "verdicts"
-          }
+            "map": "stepVerdicts"
+          },
+          "verdictLabel": "Verdict",
+          "empty": "Nothing was predicted or recorded"
         }
       ],
       "$defs": {
+        "side": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "label",
+            "rows"
+          ],
+          "properties": {
+            "label": {
+              "$ref": "#/$defs/bundled:workbench.outcome-defs.v2/$defs/label"
+            },
+            "rows": {
+              "$ref": "#/$defs/bundled:workbench.outcome-defs.v2/$defs/pointerBinding",
+              "$comment": "An array of objects, one per row of this side."
+            }
+          }
+        },
         "declaration": {
           "type": "object",
           "additionalProperties": false,
@@ -14680,53 +14702,59 @@
               "$ref": "#/$defs/bundled:workbench.outcome-defs.v2/$defs/label"
             },
             "left": {
-              "type": "object",
-              "additionalProperties": false,
-              "required": [
-                "label",
-                "rows"
-              ],
-              "properties": {
-                "label": {
-                  "$ref": "#/$defs/bundled:workbench.outcome-defs.v2/$defs/label"
-                },
-                "rows": {
-                  "$ref": "#/$defs/bundled:workbench.outcome-defs.v2/$defs/pointerBinding"
-                }
-              }
+              "$ref": "#/$defs/bundled:workbench.primitives.comparison.v1/$defs/side"
             },
             "right": {
+              "$ref": "#/$defs/bundled:workbench.primitives.comparison.v1/$defs/side"
+            },
+            "key": {
               "type": "object",
               "additionalProperties": false,
               "required": [
-                "label",
-                "rows"
+                "pointer",
+                "label"
               ],
               "properties": {
-                "label": {
-                  "$ref": "#/$defs/bundled:workbench.outcome-defs.v2/$defs/label"
+                "pointer": {
+                  "$ref": "#/$defs/bundled:workbench.outcome-defs.v2/$defs/pointer",
+                  "$comment": "Relative to a row of either side: the member (a string) the two sides are matched by."
                 },
-                "rows": {
-                  "$ref": "#/$defs/bundled:workbench.outcome-defs.v2/$defs/pointerBinding"
+                "label": {
+                  "$ref": "#/$defs/bundled:workbench.outcome-defs.v2/$defs/label",
+                  "$comment": "The key column's heading."
                 }
               }
             },
-            "key": {
-              "$ref": "#/$defs/bundled:workbench.outcome-defs.v2/$defs/pointer",
-              "$comment": "Relative to a row of either side: the member the two sides are matched by."
-            },
             "line": {
-              "$ref": "#/$defs/bundled:workbench.outcome-defs.v2/$defs/binding"
+              "$ref": "#/$defs/bundled:workbench.outcome-defs.v2/$defs/binding",
+              "$comment": "Relative to a row of either side."
+            },
+            "at": {
+              "$ref": "#/$defs/bundled:workbench.outcome-defs.v2/$defs/binding",
+              "$comment": "Relative to a row of either side, where it is present: when that side's row happened (a recording's time), drawn under its line."
             },
             "verdict": {
               "$ref": "#/$defs/bundled:workbench.outcome-defs.v2/$defs/binding",
-              "$comment": "Relative to a right-hand row."
+              "$comment": "Relative to a row: read from the right-hand row, else the left-hand one, where it is present."
+            },
+            "verdictLabel": {
+              "$ref": "#/$defs/bundled:workbench.outcome-defs.v2/$defs/label",
+              "$comment": "The verdict column's heading. Without it, the frame's word."
+            },
+            "empty": {
+              "$ref": "#/$defs/bundled:workbench.outcome-defs.v2/$defs/label",
+              "$comment": "What two empty sides say (4.3). Without it, the frame's words."
             }
+          },
+          "dependentRequired": {
+            "verdictLabel": [
+              "verdict"
+            ]
           },
           "examples": [
             {
               "primitive": "comparison",
-              "label": "Predicted and recorded",
+              "label": "The predicted circuit beside the recording",
               "left": {
                 "label": "Predicted",
                 "rows": {
@@ -14739,7 +14767,10 @@
                   "pointer": "/recorded"
                 }
               },
-              "key": "/step",
+              "key": {
+                "pointer": "/step",
+                "label": "Step"
+              },
               "line": {
                 "pointer": "/line",
                 "as": "text"
@@ -14747,8 +14778,10 @@
               "verdict": {
                 "pointer": "/verdict",
                 "as": "code",
-                "map": "verdicts"
-              }
+                "map": "stepVerdicts"
+              },
+              "verdictLabel": "Verdict",
+              "empty": "Nothing was predicted or recorded"
             }
           ]
         },
@@ -14757,6 +14790,7 @@
           "additionalProperties": false,
           "required": [
             "primitive",
+            "keyLabel",
             "columns",
             "rows",
             "remaining"
@@ -14768,13 +14802,24 @@
             "label": {
               "$ref": "#/$defs/bundled:workbench.outcome-defs.v2/$defs/label"
             },
+            "keyLabel": {
+              "$ref": "#/$defs/bundled:workbench.outcome-defs.v2/$defs/label"
+            },
             "columns": {
               "type": "array",
               "minItems": 2,
               "maxItems": 2,
               "items": {
                 "$ref": "#/$defs/bundled:workbench.outcome-defs.v2/$defs/label"
-              }
+              },
+              "$comment": "The left side's label, then the right side's."
+            },
+            "verdict": {
+              "type": "boolean",
+              "$comment": "Whether the view declares a verdict: the column is drawn, and a row without one says so."
+            },
+            "verdictLabel": {
+              "$ref": "#/$defs/bundled:workbench.outcome-defs.v2/$defs/label"
             },
             "rows": {
               "type": "array",
@@ -14785,11 +14830,22 @@
                 "required": [
                   "key"
                 ],
+                "anyOf": [
+                  {
+                    "required": [
+                      "left"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "right"
+                    ]
+                  }
+                ],
                 "properties": {
                   "key": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 200
+                    "$ref": "#/$defs/bundled:workbench.outcome-defs.v2/$defs/displayValue",
+                    "$comment": "The value both sides are matched by, as read."
                   },
                   "left": {
                     "$ref": "#/$defs/bundled:workbench.outcome-defs.v2/$defs/displayValue"
@@ -14797,46 +14853,181 @@
                   "right": {
                     "$ref": "#/$defs/bundled:workbench.outcome-defs.v2/$defs/displayValue"
                   },
+                  "leftAt": {
+                    "$ref": "#/$defs/bundled:workbench.outcome-defs.v2/$defs/displayValue"
+                  },
+                  "rightAt": {
+                    "$ref": "#/$defs/bundled:workbench.outcome-defs.v2/$defs/displayValue"
+                  },
                   "verdict": {
                     "$ref": "#/$defs/bundled:workbench.outcome-defs.v2/$defs/displayValue"
                   }
+                },
+                "dependentRequired": {
+                  "leftAt": [
+                    "left"
+                  ],
+                  "rightAt": [
+                    "right"
+                  ]
                 }
               }
             },
             "remaining": {
               "type": "integer",
               "minimum": 0,
-              "maximum": 2000
+              "maximum": 100000
+            },
+            "empty": {
+              "$ref": "#/$defs/bundled:workbench.outcome-defs.v2/$defs/label"
             },
             "absence": {
               "$ref": "#/$defs/bundled:workbench.outcome-defs.v2/$defs/displayValue"
             }
           },
+          "dependentRequired": {
+            "verdictLabel": [
+              "verdict"
+            ]
+          },
+          "if": {
+            "type": "object",
+            "required": [
+              "absence"
+            ]
+          },
+          "then": {
+            "properties": {
+              "rows": {
+                "type": "array",
+                "maxItems": 0
+              }
+            }
+          },
           "examples": [
             {
               "primitive": "comparison",
-              "label": "Predicted and recorded",
+              "label": "The predicted circuit beside the recording",
+              "keyLabel": "Step",
               "columns": [
                 "Predicted",
                 "Recorded"
               ],
+              "verdict": true,
+              "verdictLabel": "Verdict",
               "rows": [
                 {
-                  "key": "SIGNAL",
+                  "key": {
+                    "text": "SIGNAL"
+                  },
                   "left": {
-                    "text": "A Cloud Monitoring alert opens"
+                    "text": "A Cloud Monitoring alert opens on the renderer's workload"
                   },
                   "right": {
-                    "text": "A Cloud Monitoring alert opened"
+                    "text": "A Cloud Monitoring alert opened on the renderer's workload"
+                  },
+                  "rightAt": {
+                    "text": "+70 s"
                   },
                   "verdict": {
                     "text": "As predicted",
                     "kind": "code",
-                    "tone": "neutral"
+                    "tone": "neutral",
+                    "detail": "AS_PREDICTED"
+                  }
+                },
+                {
+                  "key": {
+                    "text": "RESTORATION"
+                  },
+                  "left": {
+                    "text": "The renderer serves the page again within its objective"
+                  },
+                  "right": {
+                    "text": "The page rendered after 165 s, past its objective"
+                  },
+                  "verdict": {
+                    "text": "Deviated",
+                    "kind": "code",
+                    "tone": "caution",
+                    "detail": "DEVIATED"
+                  }
+                },
+                {
+                  "key": {
+                    "text": "CLOSURE"
+                  },
+                  "left": {
+                    "text": "The incident closes restored"
+                  },
+                  "verdict": {
+                    "text": "Not reached",
+                    "kind": "code",
+                    "tone": "caution",
+                    "detail": "NOT_REACHED"
+                  }
+                },
+                {
+                  "key": {
+                    "text": "HANDOVER"
+                  },
+                  "right": {
+                    "text": "A person was paged"
                   }
                 }
               ],
               "remaining": 0
+            },
+            {
+              "primitive": "comparison",
+              "label": "Expected and observed",
+              "keyLabel": "Check",
+              "columns": [
+                "Expected",
+                "Observed"
+              ],
+              "rows": [
+                {
+                  "key": {
+                    "text": "pages"
+                  },
+                  "left": {
+                    "text": "7"
+                  },
+                  "right": {
+                    "text": "7"
+                  }
+                }
+              ],
+              "remaining": 3
+            },
+            {
+              "primitive": "comparison",
+              "label": "Predicted and recorded",
+              "keyLabel": "Step",
+              "columns": [
+                "Predicted",
+                "Recorded"
+              ],
+              "verdict": true,
+              "rows": [],
+              "remaining": 0,
+              "empty": "Nothing was predicted or recorded"
+            },
+            {
+              "primitive": "comparison",
+              "label": "Predicted and recorded, as read",
+              "keyLabel": "Step",
+              "columns": [
+                "Predicted",
+                "Recorded"
+              ],
+              "rows": [],
+              "remaining": 0,
+              "absence": {
+                "text": "Not reported",
+                "kind": "absent"
+              }
             }
           ]
         }
@@ -15772,12 +15963,12 @@
     },
     "bundled:workbench.primitives.relations.v1": {
       "title": "Relations outcome primitive",
-      "$comment": "The affected capabilities, from the service down to the workload: nodes with a label and a state, and edges, with a list form for phones (6.8). A scaffold at the incident operations' foundation (docs/incident-operations-plan.md 6.8, V3: a new primitive is code, a contract and a review): registered in the generated primitive enum and dispatches, with a working resolver (src/lib/outcome-primitives/) and renderer (src/views/workbench/outcome/), which the views track completes (IN3). New in this build, so it changes freely until it merges (v1).",
+      "$comment": "What depends on what, from the service down to the workload: nodes (an identity, a name, a kind, a state) and edges between their identities (docs/incident-operations-plan.md 6.8; the design found it needed, 13). V3: a new primitive is code (src/lib/outcome-primitives/relations.js, src/views/workbench/outcome/relations.js), this contract and a review. The resolver lays the graph out on the server as rows in levels from the roots, so the page needs no script: connected cards on a wide container and the same nested list, indented, on a phone (6.7: the graph has a list form). A node reached a second time is drawn once and referred to after (again); an identity an edge names that no node has is shown as unresolved (RI1, X8), never dropped. New in this build (v1).",
       "$ref": "#/$defs/bundled:workbench.primitives.relations.v1/$defs/declaration",
       "examples": [
         {
           "primitive": "relations",
-          "label": "Affected",
+          "label": "From the service down to the workload",
           "nodes": {
             "pointer": "/graph/nodes"
           },
@@ -15786,13 +15977,18 @@
             "as": "id"
           },
           "name": {
-            "pointer": "/name",
+            "pointer": "/label",
             "as": "text"
+          },
+          "kind": {
+            "pointer": "/kind",
+            "as": "code",
+            "map": "nodeKinds"
           },
           "state": {
             "pointer": "/state",
             "as": "code",
-            "map": "states"
+            "map": "nodeStates"
           },
           "edges": {
             "pointer": "/graph/edges"
@@ -15804,7 +16000,8 @@
           "to": {
             "pointer": "/to",
             "as": "id"
-          }
+          },
+          "empty": "Nothing is affected"
         }
       ],
       "$defs": {
@@ -15828,33 +16025,46 @@
               "$ref": "#/$defs/bundled:workbench.outcome-defs.v2/$defs/label"
             },
             "nodes": {
-              "$ref": "#/$defs/bundled:workbench.outcome-defs.v2/$defs/pointerBinding"
+              "$ref": "#/$defs/bundled:workbench.outcome-defs.v2/$defs/pointerBinding",
+              "$comment": "An array of objects, one per node."
             },
             "id": {
               "$ref": "#/$defs/bundled:workbench.outcome-defs.v2/$defs/binding",
-              "$comment": "Relative to a node: its identity, which edges name."
+              "$comment": "Relative to a node: its identity, which the edges name."
             },
             "name": {
-              "$ref": "#/$defs/bundled:workbench.outcome-defs.v2/$defs/binding"
+              "$ref": "#/$defs/bundled:workbench.outcome-defs.v2/$defs/binding",
+              "$comment": "Relative to a node."
+            },
+            "kind": {
+              "$ref": "#/$defs/bundled:workbench.outcome-defs.v2/$defs/binding",
+              "$comment": "Relative to a node: what it is (a service, a capability, a provider, a workload), a code through the view's map."
             },
             "state": {
-              "$ref": "#/$defs/bundled:workbench.outcome-defs.v2/$defs/binding"
+              "$ref": "#/$defs/bundled:workbench.outcome-defs.v2/$defs/binding",
+              "$comment": "Relative to a node: a code through the view's map, whose tone also marks the node's card."
             },
             "edges": {
-              "$ref": "#/$defs/bundled:workbench.outcome-defs.v2/$defs/pointerBinding"
+              "$ref": "#/$defs/bundled:workbench.outcome-defs.v2/$defs/pointerBinding",
+              "$comment": "An array of objects, one per edge. Optional (with its absence) when a record may name no edges: the nodes are then drawn as roots."
             },
             "from": {
               "$ref": "#/$defs/bundled:workbench.outcome-defs.v2/$defs/binding",
               "$comment": "Relative to an edge: a node's identity."
             },
             "to": {
-              "$ref": "#/$defs/bundled:workbench.outcome-defs.v2/$defs/binding"
+              "$ref": "#/$defs/bundled:workbench.outcome-defs.v2/$defs/binding",
+              "$comment": "Relative to an edge: a node's identity."
+            },
+            "empty": {
+              "$ref": "#/$defs/bundled:workbench.outcome-defs.v2/$defs/label",
+              "$comment": "What no nodes says (4.3). Without it, the frame's words."
             }
           },
           "examples": [
             {
               "primitive": "relations",
-              "label": "Affected",
+              "label": "From the service down to the workload",
               "nodes": {
                 "pointer": "/graph/nodes"
               },
@@ -15863,13 +16073,18 @@
                 "as": "id"
               },
               "name": {
-                "pointer": "/name",
+                "pointer": "/label",
                 "as": "text"
+              },
+              "kind": {
+                "pointer": "/kind",
+                "as": "code",
+                "map": "nodeKinds"
               },
               "state": {
                 "pointer": "/state",
                 "as": "code",
-                "map": "states"
+                "map": "nodeStates"
               },
               "edges": {
                 "pointer": "/graph/edges"
@@ -15881,17 +16096,57 @@
               "to": {
                 "pointer": "/to",
                 "as": "id"
-              }
+              },
+              "empty": "Nothing is affected"
             }
           ]
+        },
+        "row": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "name",
+            "depth"
+          ],
+          "properties": {
+            "name": {
+              "$ref": "#/$defs/bundled:workbench.outcome-defs.v2/$defs/displayValue"
+            },
+            "kind": {
+              "$ref": "#/$defs/bundled:workbench.outcome-defs.v2/$defs/displayValue"
+            },
+            "state": {
+              "$ref": "#/$defs/bundled:workbench.outcome-defs.v2/$defs/displayValue"
+            },
+            "depth": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 12,
+              "$comment": "Its level from a root: a row is a child of the nearest row above it one level up."
+            },
+            "again": {
+              "const": true,
+              "$comment": "A node already drawn above (reached by a second edge, or deeper than the bound): referred to, not drawn twice."
+            },
+            "unresolved": {
+              "const": true,
+              "$comment": "An identity an edge names that no node of the record has (RI1, X8): shown, never dropped."
+            }
+          },
+          "not": {
+            "required": [
+              "again",
+              "unresolved"
+            ]
+          }
         },
         "model": {
           "type": "object",
           "additionalProperties": false,
           "required": [
             "primitive",
-            "nodes",
-            "edges"
+            "rows",
+            "remaining"
           ],
           "properties": {
             "primitive": {
@@ -15900,93 +16155,158 @@
             "label": {
               "$ref": "#/$defs/bundled:workbench.outcome-defs.v2/$defs/label"
             },
-            "nodes": {
+            "rows": {
               "type": "array",
-              "maxItems": 100,
+              "maxItems": 400,
               "items": {
-                "type": "object",
-                "additionalProperties": false,
-                "required": [
-                  "id",
-                  "name"
-                ],
-                "properties": {
-                  "id": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 200
-                  },
-                  "name": {
-                    "$ref": "#/$defs/bundled:workbench.outcome-defs.v2/$defs/displayValue"
-                  },
-                  "state": {
-                    "$ref": "#/$defs/bundled:workbench.outcome-defs.v2/$defs/displayValue"
-                  }
-                }
-              }
+                "$ref": "#/$defs/bundled:workbench.primitives.relations.v1/$defs/row"
+              },
+              "$comment": "The graph in drawing order: each root, then its children depth first."
             },
-            "edges": {
-              "type": "array",
-              "maxItems": 200,
-              "items": {
-                "type": "object",
-                "additionalProperties": false,
-                "required": [
-                  "from",
-                  "to"
-                ],
-                "properties": {
-                  "from": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 200
-                  },
-                  "to": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 200
-                  }
-                }
-              }
+            "remaining": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100000,
+              "$comment": "Rows beyond policy/workbench outcomes.maxTableRows (in drawing order), left to the Data tab."
+            },
+            "empty": {
+              "$ref": "#/$defs/bundled:workbench.outcome-defs.v2/$defs/label"
             },
             "absence": {
               "$ref": "#/$defs/bundled:workbench.outcome-defs.v2/$defs/displayValue"
             }
           },
+          "if": {
+            "type": "object",
+            "required": [
+              "absence"
+            ]
+          },
+          "then": {
+            "properties": {
+              "rows": {
+                "type": "array",
+                "maxItems": 0
+              }
+            }
+          },
           "examples": [
             {
               "primitive": "relations",
-              "label": "Affected",
-              "nodes": [
+              "label": "From the service down to the workload",
+              "rows": [
                 {
-                  "id": "executive-financial-review",
                   "name": {
                     "text": "Executive financial review"
                   },
-                  "state": {
-                    "text": "Threatened",
+                  "kind": {
+                    "text": "Service",
                     "kind": "code",
-                    "tone": "caution"
-                  }
+                    "tone": "neutral",
+                    "detail": "SERVICE"
+                  },
+                  "state": {
+                    "text": "Affected",
+                    "kind": "code",
+                    "tone": "caution",
+                    "detail": "AFFECTED"
+                  },
+                  "depth": 0
                 },
                 {
-                  "id": "sfx-renderer",
                   "name": {
-                    "text": "The page renderer"
+                    "text": "Render the review's page"
+                  },
+                  "kind": {
+                    "text": "Capability",
+                    "kind": "code",
+                    "tone": "neutral",
+                    "detail": "CAPABILITY"
+                  },
+                  "state": {
+                    "text": "Affected",
+                    "kind": "code",
+                    "tone": "caution",
+                    "detail": "AFFECTED"
+                  },
+                  "depth": 1
+                },
+                {
+                  "name": {
+                    "text": "The renderer on GKE"
+                  },
+                  "kind": {
+                    "text": "Workload",
+                    "kind": "code",
+                    "tone": "neutral",
+                    "detail": "WORKLOAD"
                   },
                   "state": {
                     "text": "Unavailable",
                     "kind": "code",
-                    "tone": "negative"
-                  }
+                    "tone": "negative",
+                    "detail": "UNAVAILABLE"
+                  },
+                  "depth": 2
+                },
+                {
+                  "name": {
+                    "text": "Resolve the financial analysis"
+                  },
+                  "kind": {
+                    "text": "Capability",
+                    "kind": "code",
+                    "tone": "neutral",
+                    "detail": "CAPABILITY"
+                  },
+                  "state": {
+                    "text": "Not affected",
+                    "kind": "code",
+                    "tone": "neutral",
+                    "detail": "NOT_AFFECTED"
+                  },
+                  "depth": 1
+                },
+                {
+                  "name": {
+                    "text": "The renderer on GKE"
+                  },
+                  "depth": 2,
+                  "again": true
+                },
+                {
+                  "name": {
+                    "text": "gke-node-pool",
+                    "kind": "id"
+                  },
+                  "depth": 2,
+                  "unresolved": true
                 }
               ],
-              "edges": [
-                {
-                  "from": "executive-financial-review",
-                  "to": "sfx-renderer"
-                }
-              ]
+              "remaining": 0
+            },
+            {
+              "primitive": "relations",
+              "label": "Affected",
+              "rows": [],
+              "remaining": 0,
+              "empty": "Nothing is affected"
+            },
+            {
+              "primitive": "relations",
+              "label": "Depends on",
+              "rows": [],
+              "remaining": 0
+            },
+            {
+              "primitive": "relations",
+              "label": "Affected, as read",
+              "rows": [],
+              "remaining": 0,
+              "absence": {
+                "text": "Not reported",
+                "kind": "absent"
+              }
             }
           ]
         }
@@ -16575,12 +16895,12 @@
     },
     "bundled:workbench.primitives.timeline.v1": {
       "title": "Timeline outcome primitive",
-      "$comment": "An incident's history, a response's acts: an array of entries, each a time, an actor, a kind, a line and its evidence (6.8; the design found it needed). A scaffold at the incident operations' foundation (docs/incident-operations-plan.md 6.8, V3: a new primitive is code, a contract and a review): registered in the generated primitive enum and dispatches, with a working resolver (src/lib/outcome-primitives/) and renderer (src/views/workbench/outcome/), which the views track completes (IN3). New in this build, so it changes freely until it merges (v1).",
+      "$comment": "An incident's history, a response's acts, a run's turns: one entry per object of the bound array, each a time, an actor, a kind, a line and its evidence (docs/incident-operations-plan.md 6.8; the design found it needed, 13). V3: a new primitive is code (src/lib/outcome-primitives/timeline.js, src/views/workbench/outcome/timeline.js), this contract and a review. With group, consecutive entries whose kind and line read the same are drawn once with how many (RI13: repeats are counted, never multiplied); every entry is still read and accounted for (V5). The empty state is the view's words, else the frame's (4.3). New in this build (v1).",
       "$ref": "#/$defs/bundled:workbench.primitives.timeline.v1/$defs/declaration",
       "examples": [
         {
           "primitive": "timeline",
-          "label": "Timeline",
+          "label": "What happened, in order",
           "entries": {
             "pointer": "/timeline"
           },
@@ -16603,8 +16923,11 @@
           },
           "evidence": {
             "pointer": "/evidence",
-            "as": "references"
-          }
+            "as": "references",
+            "optional": true,
+            "absence": "No evidence named"
+          },
+          "empty": "Nothing has happened yet"
         }
       ],
       "$defs": {
@@ -16614,7 +16937,6 @@
           "required": [
             "primitive",
             "entries",
-            "at",
             "line"
           ],
           "properties": {
@@ -16625,29 +16947,42 @@
               "$ref": "#/$defs/bundled:workbench.outcome-defs.v2/$defs/label"
             },
             "entries": {
-              "$ref": "#/$defs/bundled:workbench.outcome-defs.v2/$defs/pointerBinding"
+              "$ref": "#/$defs/bundled:workbench.outcome-defs.v2/$defs/pointerBinding",
+              "$comment": "An array of objects, one per entry, in the order the record gives them (never reordered)."
             },
             "at": {
               "$ref": "#/$defs/bundled:workbench.outcome-defs.v2/$defs/binding",
-              "$comment": "Relative to an entry."
+              "$comment": "Relative to an entry. Without it, the entries are an order with no times (a run's turns)."
             },
             "actor": {
-              "$ref": "#/$defs/bundled:workbench.outcome-defs.v2/$defs/binding"
+              "$ref": "#/$defs/bundled:workbench.outcome-defs.v2/$defs/binding",
+              "$comment": "Relative to an entry."
             },
             "kind": {
-              "$ref": "#/$defs/bundled:workbench.outcome-defs.v2/$defs/binding"
+              "$ref": "#/$defs/bundled:workbench.outcome-defs.v2/$defs/binding",
+              "$comment": "Relative to an entry: a code through the view's map."
             },
             "line": {
-              "$ref": "#/$defs/bundled:workbench.outcome-defs.v2/$defs/binding"
+              "$ref": "#/$defs/bundled:workbench.outcome-defs.v2/$defs/binding",
+              "$comment": "Relative to an entry."
             },
             "evidence": {
-              "$ref": "#/$defs/bundled:workbench.outcome-defs.v2/$defs/binding"
+              "$ref": "#/$defs/bundled:workbench.outcome-defs.v2/$defs/binding",
+              "$comment": "Relative to an entry: usually a list of evidence references (as references), one step away (6.5)."
+            },
+            "group": {
+              "type": "boolean",
+              "$comment": "RI13: consecutive entries whose kind and line read the same are drawn as one, with how many and when the last was."
+            },
+            "empty": {
+              "$ref": "#/$defs/bundled:workbench.outcome-defs.v2/$defs/label",
+              "$comment": "What an empty array says (4.3: every list has its empty state, as data). Without it, the frame's words."
             }
           },
           "examples": [
             {
               "primitive": "timeline",
-              "label": "Timeline",
+              "label": "What happened, in order",
               "entries": {
                 "pointer": "/timeline"
               },
@@ -16670,10 +17005,70 @@
               },
               "evidence": {
                 "pointer": "/evidence",
-                "as": "references"
-              }
+                "as": "references",
+                "optional": true,
+                "absence": "No evidence named"
+              },
+              "empty": "Nothing has happened yet"
+            },
+            {
+              "primitive": "timeline",
+              "label": "Turns, repeats counted",
+              "entries": {
+                "pointer": "/turns"
+              },
+              "kind": {
+                "pointer": "/action",
+                "as": "code",
+                "map": "actions"
+              },
+              "line": {
+                "pointer": "/detail",
+                "as": "code",
+                "map": "details"
+              },
+              "group": true
             }
           ]
+        },
+        "entry": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "line"
+          ],
+          "properties": {
+            "at": {
+              "$ref": "#/$defs/bundled:workbench.outcome-defs.v2/$defs/displayValue"
+            },
+            "actor": {
+              "$ref": "#/$defs/bundled:workbench.outcome-defs.v2/$defs/displayValue"
+            },
+            "kind": {
+              "$ref": "#/$defs/bundled:workbench.outcome-defs.v2/$defs/displayValue"
+            },
+            "line": {
+              "$ref": "#/$defs/bundled:workbench.outcome-defs.v2/$defs/displayValue"
+            },
+            "evidence": {
+              "$ref": "#/$defs/bundled:workbench.outcome-defs.v2/$defs/displayValue"
+            },
+            "count": {
+              "type": "integer",
+              "minimum": 2,
+              "maximum": 100000,
+              "$comment": "With group: how many consecutive entries this one row stands for (RI13). Absent for a single entry."
+            },
+            "lastAt": {
+              "$ref": "#/$defs/bundled:workbench.outcome-defs.v2/$defs/displayValue",
+              "$comment": "With count: when the last of them was."
+            }
+          },
+          "dependentRequired": {
+            "lastAt": [
+              "count"
+            ]
+          }
         },
         "model": {
           "type": "object",
@@ -16681,6 +17076,7 @@
           "required": [
             "primitive",
             "entries",
+            "total",
             "remaining"
           ],
           "properties": {
@@ -16690,52 +17086,64 @@
             "label": {
               "$ref": "#/$defs/bundled:workbench.outcome-defs.v2/$defs/label"
             },
+            "day": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40,
+              "$comment": "When every time falls on one day (UTC): that day, said once, and each entry shows its time only."
+            },
             "entries": {
               "type": "array",
               "maxItems": 100,
               "items": {
-                "type": "object",
-                "additionalProperties": false,
-                "required": [
-                  "at",
-                  "line"
-                ],
-                "properties": {
-                  "at": {
-                    "$ref": "#/$defs/bundled:workbench.outcome-defs.v2/$defs/displayValue"
-                  },
-                  "actor": {
-                    "$ref": "#/$defs/bundled:workbench.outcome-defs.v2/$defs/displayValue"
-                  },
-                  "kind": {
-                    "$ref": "#/$defs/bundled:workbench.outcome-defs.v2/$defs/displayValue"
-                  },
-                  "line": {
-                    "$ref": "#/$defs/bundled:workbench.outcome-defs.v2/$defs/displayValue"
-                  },
-                  "evidence": {
-                    "$ref": "#/$defs/bundled:workbench.outcome-defs.v2/$defs/displayValue"
-                  }
-                }
+                "$ref": "#/$defs/bundled:workbench.primitives.timeline.v1/$defs/entry"
               }
+            },
+            "total": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100000,
+              "$comment": "How many entries the array holds, before grouping and the row bound."
             },
             "remaining": {
               "type": "integer",
               "minimum": 0,
-              "maximum": 2000
+              "maximum": 100000,
+              "$comment": "Rows beyond policy/workbench outcomes.maxTableRows, left to the Data tab."
+            },
+            "empty": {
+              "$ref": "#/$defs/bundled:workbench.outcome-defs.v2/$defs/label"
             },
             "absence": {
               "$ref": "#/$defs/bundled:workbench.outcome-defs.v2/$defs/displayValue"
             }
           },
+          "if": {
+            "type": "object",
+            "required": [
+              "absence"
+            ]
+          },
+          "then": {
+            "properties": {
+              "entries": {
+                "type": "array",
+                "maxItems": 0
+              },
+              "total": {
+                "const": 0
+              }
+            }
+          },
           "examples": [
             {
               "primitive": "timeline",
-              "label": "Timeline",
+              "label": "What happened, in order",
+              "day": "Dec 3, 2026",
               "entries": [
                 {
                   "at": {
-                    "text": "Dec 3, 2026, 7:15:40 PM",
+                    "text": "7:15:40 PM UTC",
                     "kind": "date-time",
                     "detail": "2026-12-03T19:15:40.000Z"
                   },
@@ -16745,25 +17153,131 @@
                   "kind": {
                     "text": "Signal",
                     "kind": "code",
-                    "tone": "neutral"
+                    "tone": "neutral",
+                    "detail": "SIGNAL"
                   },
                   "line": {
                     "text": "Cloud Monitoring alert opened: Renderer workload unavailable"
                   },
                   "evidence": {
-                    "text": "1",
+                    "text": "2",
                     "kind": "references",
                     "references": [
                       {
                         "kind": "signal",
                         "label": "Alert",
                         "value": "0.nf2k7c4r1x9d"
+                      },
+                      {
+                        "kind": "digest",
+                        "label": "Payload",
+                        "value": "sha256:3f6a2c9e1b4d7085e2a9c6f13b8d4e7a0c5f9b2d6e1a8c3f7b0d4e9a2c6f1b8d"
                       }
                     ]
                   }
+                },
+                {
+                  "at": {
+                    "text": "7:16:20 PM UTC",
+                    "kind": "date-time",
+                    "detail": "2026-12-03T19:16:20.000Z"
+                  },
+                  "actor": {
+                    "text": "resolve-incident-impact"
+                  },
+                  "kind": {
+                    "text": "Impact",
+                    "kind": "code",
+                    "tone": "neutral",
+                    "detail": "IMPACT"
+                  },
+                  "line": {
+                    "text": "One review is threatened: its deadline is 7:18 PM"
+                  },
+                  "evidence": {
+                    "text": "No evidence named",
+                    "kind": "absent"
+                  }
                 }
               ],
+              "total": 2,
               "remaining": 0
+            },
+            {
+              "primitive": "timeline",
+              "label": "Turns, repeats counted",
+              "entries": [
+                {
+                  "kind": {
+                    "text": "Control",
+                    "kind": "code",
+                    "tone": "neutral",
+                    "detail": "CONTROL"
+                  },
+                  "line": {
+                    "text": "Interpreted the objective",
+                    "kind": "code",
+                    "tone": "neutral",
+                    "detail": "INTERPRET_OBJECTIVE"
+                  }
+                },
+                {
+                  "kind": {
+                    "text": "Control",
+                    "kind": "code",
+                    "tone": "neutral",
+                    "detail": "CONTROL"
+                  },
+                  "line": {
+                    "text": "Read the next catalogue page",
+                    "kind": "code",
+                    "tone": "neutral",
+                    "detail": "NEXT_CATALOGUE_PAGE"
+                  },
+                  "count": 28
+                },
+                {
+                  "kind": {
+                    "text": "Control",
+                    "kind": "code",
+                    "tone": "neutral",
+                    "detail": "CONTROL"
+                  },
+                  "line": {
+                    "text": "SEGMENT_BUDGET_RETAINED_CONTINUATION",
+                    "kind": "code",
+                    "tone": "neutral"
+                  }
+                }
+              ],
+              "total": 30,
+              "remaining": 0
+            },
+            {
+              "primitive": "timeline",
+              "label": "Acts",
+              "entries": [],
+              "total": 0,
+              "remaining": 0,
+              "empty": "No act has run yet"
+            },
+            {
+              "primitive": "timeline",
+              "label": "History",
+              "entries": [],
+              "total": 0,
+              "remaining": 0
+            },
+            {
+              "primitive": "timeline",
+              "label": "Earlier reads",
+              "entries": [],
+              "total": 0,
+              "remaining": 0,
+              "absence": {
+                "text": "Not reported",
+                "kind": "absent"
+              }
             }
           ]
         }
