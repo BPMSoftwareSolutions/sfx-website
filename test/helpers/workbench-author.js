@@ -262,7 +262,7 @@ export async function driveAuthoring({ t, boot, bootOpts, fetchFor, lastData, ob
         { ...boundaryContract(c.caseId, 'result', /** @type {any} */ (k).resultContract, check.evidence.result), rendered: view.state });
     }
     observe('observed/authoring-verification.schema.json', `${c.caseId}: ${k.concern} verification (${view.state})`,
-      verificationFacts({ caseId: c.caseId, check, view, candidate: doc.candidate, delivered,
+      await verificationFacts({ caseId: c.caseId, check, view, candidate: doc.candidate, delivered,
         producer: /** @type {any} */ (k).estate.producerContract, profile: /** @type {any} */ (k).estate.profile,
         runIds, reads, answers: owner.fake.answers, checks: doc.checks, readRuns }));
     {

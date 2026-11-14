@@ -201,7 +201,14 @@
         "conforms": "The request matches the form's declared schema.",
         "violates": "The request does not match the form's declared schema. It is shown as projected, never repaired.",
         "error": "at {pointer}, keyword {keyword}",
-        "unavailable": "The website could not judge the request against the form's declared schema."
+        "unavailable": "The website could not judge the request against the form's declared schema.",
+        "reasons": {
+          "schema-unsupported": "The form's declared schema names another dialect than the website evaluates, so the request was not judged.",
+          "schema-invalid": "The form's declared schema is not a valid schema (or refers outside itself), so the request was not judged.",
+          "time": "Judging the request ran past its time bound.",
+          "depth": "Judging the request ran past its depth bound.",
+          "error": "Judging the request failed unexpectedly; it was not judged either way."
+        }
       }
     },
     "checks": {

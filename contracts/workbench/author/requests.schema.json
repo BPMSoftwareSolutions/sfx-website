@@ -110,9 +110,10 @@
             "schema-unsupported",
             "schema-invalid",
             "time",
-            "depth"
+            "depth",
+            "error"
           ],
-          "$comment": "Why it could not be judged: the schema is outside the vocabulary the website evaluates, it does not compile, or the evaluation passed its time or depth bound."
+          "$comment": "Why it could not be judged: the schema is outside the vocabulary the website evaluates, it does not compile, the evaluation passed its time or depth bound, or it failed unexpectedly (error)."
         },
         "errors": {
           "type": "array",

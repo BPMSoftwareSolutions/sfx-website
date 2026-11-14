@@ -845,7 +845,8 @@
                 "conforms",
                 "violates",
                 "error",
-                "unavailable"
+                "unavailable",
+                "reasons"
               ],
               "properties": {
                 "conforms": {
@@ -859,6 +860,35 @@
                 },
                 "unavailable": {
                   "$ref": "#/$defs/words"
+                },
+                "reasons": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "schema-unsupported",
+                    "schema-invalid",
+                    "time",
+                    "depth",
+                    "error"
+                  ],
+                  "properties": {
+                    "schema-unsupported": {
+                      "$ref": "#/$defs/words"
+                    },
+                    "schema-invalid": {
+                      "$ref": "#/$defs/words"
+                    },
+                    "time": {
+                      "$ref": "#/$defs/words"
+                    },
+                    "depth": {
+                      "$ref": "#/$defs/words"
+                    },
+                    "error": {
+                      "$ref": "#/$defs/words"
+                    }
+                  },
+                  "$comment": "Why the request could not be judged (workbench/author/requests conformance reason): one statement each."
                 }
               }
             }
