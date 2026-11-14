@@ -1,0 +1,271 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/program-decision/v1.json",
+  "title": "Program decision",
+  "description": "The consumer's grammar of an estate decision about one person's progression through a program and its assessment (docs/consumer-stability-contract.md C05, C09, C10; docs/consumer-stability-audit.md F02, migration step 2): which unit comes next, which demonstrations are done and which questions are answered, each resting on the evidence the estate names. The workbench never computes any of these: it displays what an approved run of a declared estate capability delivered through the established transport (admitRun, then readRunOutput) and kept (workbench/query-capture surface program), with a receipt (#/$defs/receipt) built only from the delivered decision and the run that delivered it. The decision's own contract identity is the estate's (contractId: any code), so a revised estate grammar that keeps these members stays readable without a consumer release; members it adds are kept as answered and ignored. A run's completion is a transport fact, never a decision: the consumer's minimum is that a decision of done, answered or next names at least one evidence reference.",
+  "$comment": "New 2026-11-14 (track PA, audit F02). The estate's own record contract external/sfx-estate/program-decision (program-decision.v1, read by the estate unit read-program-decision) is authored to hold this grammar; a record that does not hold it is not kept (the capture store refuses it) and the board says nothing new. Evidence references are the estate's words for what a decision rests on (a run id, a record digest), shown as answered and linked when one is the viewer's own run. Reused by workbench/view (the board's receipts) and workbench/query-capture (the kept decision).",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "contractId",
+    "programId",
+    "principalId",
+    "revision",
+    "issuedAt",
+    "demonstrations",
+    "questions"
+  ],
+  "properties": {
+    "contractId": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/code",
+      "$comment": "The estate's contract identity of the decision as answered: the receipt names it."
+    },
+    "programId": {
+      "$ref": "#/$defs/programId"
+    },
+    "principalId": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/principalId",
+      "$comment": "Whose progression it decides: the board uses a decision only for the person it names."
+    },
+    "revision": {
+      "$ref": "#/$defs/revision"
+    },
+    "issuedAt": {
+      "$ref": "#/$defs/instant",
+      "$comment": "When the estate issued the decision."
+    },
+    "next": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "unit",
+        "evidence"
+      ],
+      "properties": {
+        "unit": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/unitKey",
+          "$comment": "The unit the estate says comes next for this person."
+        },
+        "evidence": {
+          "$ref": "#/$defs/evidence",
+          "type": "array",
+          "minItems": 1
+        }
+      },
+      "$comment": "C05: the next unit is the estate's progression; absent, the board chooses none."
+    },
+    "demonstrations": {
+      "type": "array",
+      "maxItems": 20,
+      "items": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": [
+          "number",
+          "state",
+          "evidence"
+        ],
+        "properties": {
+          "number": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20
+          },
+          "state": {
+            "enum": [
+              "not-started",
+              "in-progress",
+              "done"
+            ],
+            "$comment": "The estate's assessment: done only when the estate decided it, never because runs completed."
+          },
+          "evidence": {
+            "$ref": "#/$defs/evidence"
+          }
+        },
+        "if": {
+          "properties": {
+            "state": {
+              "const": "done"
+            }
+          },
+          "required": [
+            "state"
+          ]
+        },
+        "then": {
+          "properties": {
+            "evidence": {
+              "type": "array",
+              "minItems": 1
+            }
+          }
+        }
+      }
+    },
+    "questions": {
+      "type": "array",
+      "maxItems": 12,
+      "items": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": [
+          "id",
+          "state",
+          "evidence"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,59}$"
+          },
+          "state": {
+            "enum": [
+              "open",
+              "answered"
+            ],
+            "$comment": "The estate's answer state: answered only when the estate decided it."
+          },
+          "evidence": {
+            "$ref": "#/$defs/evidence"
+          }
+        },
+        "if": {
+          "properties": {
+            "state": {
+              "const": "answered"
+            }
+          },
+          "required": [
+            "state"
+          ]
+        },
+        "then": {
+          "properties": {
+            "evidence": {
+              "type": "array",
+              "minItems": 1
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "programId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$",
+      "$comment": "A program as the decision names it (a capture subject, workbench/query-capture subject): the board uses a decision only for its own program."
+    },
+    "revision": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+      "$comment": "The decision's revision as the estate issued it."
+    },
+    "instant": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{1,9})?Z$",
+      "$comment": "An instant in UTC as the estate writes it."
+    },
+    "evidenceRef": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/@+-]{0,199}$",
+      "$comment": "One reference to what a decision rests on, as the estate names it (a run id, a record digest)."
+    },
+    "evidence": {
+      "type": "array",
+      "maxItems": 20,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/evidenceRef"
+      }
+    },
+    "receipt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "owner",
+        "contractId",
+        "revision",
+        "evidenceRefs"
+      ],
+      "$comment": "A decision's receipt on the board (observed/consumer-program-authority authorityReceipt, the same shape): built only from a kept decision, never from a local calculation. contractId and revision are the delivered decision's; evidenceRefs are the approved run that delivered it, the estate run whose outcome the decision is and the decision record's digest (as the estate's answer named them), then the claim's own evidence as the estate cited it, each once.",
+      "properties": {
+        "owner": {
+          "const": "estate"
+        },
+        "contractId": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/code"
+        },
+        "revision": {
+          "$ref": "#/$defs/revision"
+        },
+        "evidenceRefs": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 30,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/evidenceRef"
+          }
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "contractId": "program-decision.v1",
+      "programId": "gcp-integration",
+      "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+      "revision": "r2",
+      "issuedAt": "2026-11-14T15:20:00.000Z",
+      "next": {
+        "unit": "3.1",
+        "evidence": [
+          "9d1c2b7e-5a3f-4e60-8b21-7c4d9e0f1a32"
+        ]
+      },
+      "demonstrations": [
+        {
+          "number": 1,
+          "state": "in-progress",
+          "evidence": [
+            "9d1c2b7e-5a3f-4e60-8b21-7c4d9e0f1a32"
+          ]
+        },
+        {
+          "number": 2,
+          "state": "done",
+          "evidence": [
+            "4f6a8c2e-1b3d-4e5f-9a7b-8c9d0e1f2a3b"
+          ]
+        },
+        {
+          "number": 3,
+          "state": "not-started",
+          "evidence": []
+        }
+      ],
+      "questions": [
+        {
+          "id": "which-provider",
+          "state": "open",
+          "evidence": []
+        },
+        {
+          "id": "disturbance",
+          "state": "answered",
+          "evidence": [
+            "4f6a8c2e-1b3d-4e5f-9a7b-8c9d0e1f2a3b"
+          ]
+        }
+      ]
+    }
+  ]
+}

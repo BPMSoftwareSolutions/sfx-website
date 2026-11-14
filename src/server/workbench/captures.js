@@ -6,14 +6,20 @@
  * is admitted once (the actions engine's admitAction over admitRun), its run is followed with the established run reads,
  * and its outcome is kept here, with whose approved run it was, the run, when its output was read and the output's
  * digest (workbench/query-capture, collection `captures`, create-only under <surface>.<sequence> or
- * <surface>.<subject>.<sequence>). Each surface renders the latest capture and says whose it is and how old.
+ * <surface>.<subject>.<sequence>). Each surface renders the latest capture and says whose it is and how old. Track PA
+ * (2026-11-14, docs/consumer-stability-audit.md F02): the surface program keeps an estate decision about one person's
+ * progression through a program (subject: the program it names, workbench/program-decision), which the program board
+ * displays with receipts for that person only (./programs.js ownDecision).
  *
  *   X2   nothing here reads the API or admits anything: viewing and polling read the store only. A capture is written
  *        only by keep, which the service's finish calls once, for an approved action turn whose declared action keeps
  *        the surface (policy/workbench declaredAction keeps; src/server/workbench/actions.js keepsOf).
  *   X8   a surface's query is offered only when a declared action keeps it. None is declared (the catalogue read of
  *        2026-11-14 declares none of 3.5's query capabilities), so every surface says not declared with its request
- *        (U19, U20) and nothing is offered, in production or in a crawl.
+ *        (U19, U20) and nothing is offered, in production or in a crawl. The program surface's action (program-decision,
+ *        the estate unit read-program-decision authored for the owner's approval) is permitted by policy/workbench but
+ *        declared by no shipped policy: only the program crawl's policy declares it, so its decisions arrive there
+ *        through an approved run against the fake API and are kept here by the service's finish (track PA).
  *   RI7  create-only: the next sequence, a key taken meanwhile tried again; a capture is never updated.
  *   X4   an outcome past policy/workbench operations.captureMaxBytes is not kept (too-large); one whose members do not hold
  *        the surface's outcome in workbench/query-capture is not kept either (the store refuses it). The run's own turn
@@ -44,7 +50,7 @@ import { ContentConflictError, ContentContractError } from '../../store/content/
 
 const COLLECTION = /** @type {const} */ ('captures');
 /** The member of an outcome that names its subject, for the surfaces about one thing (workbench/query-capture subject). */
-const SUBJECT_OF = /** @type {Readonly<Partial<Record<QuerySurface, string>>>} */ (Object.freeze({ incident: 'incidentId', rehearsal: 'rehearsalId' }));
+const SUBJECT_OF = /** @type {Readonly<Partial<Record<QuerySurface, string>>>} */ (Object.freeze({ incident: 'incidentId', rehearsal: 'rehearsalId', program: 'programId' }));
 /** A subject as a key segment (workbench/query-capture subject). */
 const SUBJECT = /^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/;
 

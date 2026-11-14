@@ -4710,7 +4710,7 @@
             "superseded",
             "owner"
           ],
-          "$comment": "A unit's state: its conversation's latest turn phase, never typed (GD7); owner when the owner does it outside the workbench."
+          "$comment": "A unit's run progress: its conversation's latest turn phase, never typed (GD7) and never an assessment (C05, C10); owner when the owner does it outside the workbench."
         },
         "programUnit": {
           "type": "object",
@@ -4721,7 +4721,7 @@
             "title",
             "state"
           ],
-          "$comment": "One unit of a demonstration, as the program declares it, with its state derived from the viewer's own conversations (src/server/workbench/programs.js). A unit the plan has the owner do outside the workbench is marked owner: its state is owner and it carries no request, since no composer starts it.",
+          "$comment": "One unit of a demonstration, as the program declares it, with its own run's progress: its newest conversation's latest turn phase (src/server/workbench/programs.js), local state that decides nothing (C10, track PA). A unit the plan has the owner do outside the workbench is marked owner: its state is owner and it carries no request, since no composer starts it.",
           "properties": {
             "key": {
               "$ref": "#/$defs/bundled:workbench.journey.v1/$defs/unitKey"
@@ -4865,9 +4865,10 @@
             "questions",
             "demonstrations",
             "inputs",
-            "afterLabel"
+            "afterLabel",
+            "decision"
           ],
-          "$comment": "A project's program board (6.10): the program's declared data with each unit's, demonstration's and question's state derived from the viewer's conversations (src/server/workbench/programs.js), never typed (GD7).",
+          "$comment": "A project's program board (6.10): the program's declared data; each unit with its own run's progress (its conversation's latest turn phase, local and never an assessment); and the estate's decisions, as the viewer's latest kept decision for the program delivered them (workbench/query-capture surface program, an approved read-program-decision run; src/server/workbench/programs.js). Track PA (2026-11-14, docs/consumer-stability-audit.md F02; C05, C09, C10): the board computes no progression and no assessment. A demonstration's or a question's state is the estate's, with its receipt (authority, workbench/program-decision receipt) built only from the delivered decision, or not-issued while no decision covers it; next is the estate's, with its receipt, or absent. A run's completion never makes anything done or answered.",
           "properties": {
             "id": {
               "$ref": "#/$defs/bundled:workbench.journey.v1/$defs/programId"
@@ -4895,8 +4896,7 @@
                   "id",
                   "text",
                   "demonstration",
-                  "state",
-                  "answeredBy"
+                  "state"
                 ],
                 "properties": {
                   "id": {
@@ -4926,19 +4926,38 @@
                   },
                   "state": {
                     "enum": [
-                      "answered",
-                      "open"
+                      "not-issued",
+                      "open",
+                      "answered"
                     ],
-                    "$comment": "answered once the demonstration that answers it is done: every unit the workbench starts for it completed. open otherwise (\"No answer yet\", X8)."
+                    "$comment": "The estate's answer state of the question, as its latest decision for the viewer names it: answered or open (\"No answer yet\", X8), with its receipt; not-issued while no decision names the question. Never derived from runs (C05, C09)."
                   },
-                  "answeredBy": {
-                    "type": "array",
-                    "maxItems": 50,
-                    "items": {
-                      "$ref": "#/$defs/bundled:workbench.journey.v1/$defs/unitKey"
-                    },
-                    "$comment": "The units whose completed conversations answer it: the workbench's units of that demonstration."
+                  "authority": {
+                    "$ref": "#/$defs/bundled:workbench.program-decision.v1/$defs/receipt",
+                    "$comment": "The decision it rests on, as delivered (C05/C09)."
                   }
+                },
+                "if": {
+                  "properties": {
+                    "state": {
+                      "const": "not-issued"
+                    }
+                  },
+                  "required": [
+                    "state"
+                  ]
+                },
+                "then": {
+                  "not": {
+                    "required": [
+                      "authority"
+                    ]
+                  }
+                },
+                "else": {
+                  "required": [
+                    "authority"
+                  ]
                 }
               }
             },
@@ -4973,11 +4992,12 @@
                   },
                   "state": {
                     "enum": [
+                      "not-issued",
                       "not-started",
                       "in-progress",
                       "done"
                     ],
-                    "$comment": "The aggregate of its units the workbench starts: done when every one completed, in progress once any has a conversation. The owner's units are outside the workbench, so they don't count either way."
+                    "$comment": "The estate's assessment of the demonstration, as its latest decision for the viewer names it, with its receipt; not-issued while no decision names it. Never the aggregate of its units' runs (C05, C10)."
                   },
                   "depths": {
                     "type": "array",
@@ -5005,7 +5025,33 @@
                     "items": {
                       "$ref": "#/$defs/bundled:workbench.view.v7/$defs/programUnit"
                     }
+                  },
+                  "authority": {
+                    "$ref": "#/$defs/bundled:workbench.program-decision.v1/$defs/receipt",
+                    "$comment": "The decision it rests on, as delivered (C05/C09)."
                   }
+                },
+                "if": {
+                  "properties": {
+                    "state": {
+                      "const": "not-issued"
+                    }
+                  },
+                  "required": [
+                    "state"
+                  ]
+                },
+                "then": {
+                  "not": {
+                    "required": [
+                      "authority"
+                    ]
+                  }
+                },
+                "else": {
+                  "required": [
+                    "authority"
+                  ]
                 }
               }
             },
@@ -5047,14 +5093,50 @@
             },
             "next": {
               "$ref": "#/$defs/bundled:workbench.journey.v1/$defs/unitKey",
-              "$comment": "The first unit, in order, that the workbench can start and nobody has started: the composer starts it unless the page names another (?unit=)."
+              "$comment": "The unit the estate's latest decision for the viewer names as next (C05), with its receipt (authority); absent while no decision names one, and the board then chooses none: the composer starts only the unit the page names."
             },
             "afterLabel": {
               "type": "string",
               "minLength": 1,
               "maxLength": 200,
               "$comment": "PG1: the After tab’s name in the program’s own words (content/workbench-programs v2 after.label)."
+            },
+            "authority": {
+              "$ref": "#/$defs/bundled:workbench.program-decision.v1/$defs/receipt",
+              "$comment": "next's receipt: the decision that names it, as delivered."
+            },
+            "decision": {
+              "$ref": "#/$defs/bundled:workbench.view.v7/$defs/programDecision"
+            },
+            "evidenceLinks": {
+              "type": "array",
+              "maxItems": 60,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "ref",
+                  "conversationId"
+                ],
+                "properties": {
+                  "ref": {
+                    "$ref": "#/$defs/bundled:workbench.program-decision.v1/$defs/evidenceRef"
+                  },
+                  "conversationId": {
+                    "$ref": "#/$defs/bundled:workbench.defs.v2/$defs/conversationId"
+                  }
+                }
+              },
+              "$comment": "The receipts' evidence references that are the viewer's own runs (a turn's runId), each with the conversation it ran in (W6): the board links them; any other reference is shown as the estate named it."
             }
+          },
+          "dependentRequired": {
+            "next": [
+              "authority"
+            ],
+            "authority": [
+              "next"
+            ]
           }
         },
         "after": {
@@ -5420,6 +5502,131 @@
         },
         "view-history": {
           "$ref": "#/$defs/bundled:workbench.views-page.v6/$defs/view-history"
+        },
+        "programDecision": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "state",
+            "query"
+          ],
+          "$comment": "What the board says about the estate's decisions (track PA; C05): none while no decision about the viewer is kept for the program; not-issued when the latest the estate answered was that it retained none; issued with its contract, revision and when the estate issued it. asRead and runId: whose approved run delivered it and when it was read (W6, GD10). query: whether the viewer can ask the estate (a declared action keeps program: policy/workbench declaredAction keeps); not-declared offers nothing (X8). Asking is a proposed turn of that action, approved on its card (W1): viewing the board reads nothing from the API and admits nothing (X2).",
+          "properties": {
+            "state": {
+              "enum": [
+                "none",
+                "not-issued",
+                "issued"
+              ]
+            },
+            "query": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "state"
+              ],
+              "properties": {
+                "state": {
+                  "enum": [
+                    "not-declared",
+                    "ok"
+                  ]
+                }
+              }
+            },
+            "asRead": {
+              "$ref": "#/$defs/bundled:workbench.operations-defs.v1/$defs/asRead"
+            },
+            "runId": {
+              "$ref": "#/$defs/bundled:workbench.defs.v2/$defs/runId",
+              "$comment": "The approved run that delivered it."
+            },
+            "contractId": {
+              "$ref": "#/$defs/bundled:workbench.defs.v2/$defs/code"
+            },
+            "revision": {
+              "$ref": "#/$defs/bundled:workbench.program-decision.v1/$defs/revision"
+            },
+            "issuedAt": {
+              "$ref": "#/$defs/bundled:workbench.program-decision.v1/$defs/instant"
+            }
+          },
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "none"
+                  }
+                },
+                "required": [
+                  "state"
+                ]
+              },
+              "then": {
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "asRead"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "runId"
+                      ]
+                    }
+                  ]
+                }
+              },
+              "else": {
+                "required": [
+                  "asRead",
+                  "runId"
+                ]
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "issued"
+                  }
+                },
+                "required": [
+                  "state"
+                ]
+              },
+              "then": {
+                "required": [
+                  "contractId",
+                  "revision",
+                  "issuedAt"
+                ]
+              },
+              "else": {
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "contractId"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "revision"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "issuedAt"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          ]
         }
       },
       "$comment": "X1: every word about a service, a step, an outcome, a basis row or a provider fact reaches a view through these definitions, read from a declaration or a retained answer; the copy file holds the chrome's words only. X8: every optional block has an explicit state, and the views render each state (\"not declared\", \"not published to this consumer\", \"no answer yet\"). v4 (docs/capability-composer-plan.md 6.8, CD8): a conversation started from a composition links back to it, and an objective composed from one shows its instruction and the candidate revision it carried. v5: references the notice codes of query/workbench v5 (the Capability Composer's proposal notices, CC9). v6 (docs/incident-operations-plan.md 6.7, 7.2, 7.8, 8): the network's tab bar is one data-driven list (networkTabs items, from policy/workbench surfaces); the Service levels tab's data moved to the health part (workbench/operations/health, through workbench/operations-view); nav carries the incident pill and the palette's operations entries (operations); a turn carries its advisory (person part), the run it continues (runs part) and the incident an act is about (incident part); a conversation names the incident it was started from. References query/workbench v6, workbench/conversation v5, workbench/views-page v5 and workbench/outcome-model v2."
@@ -11355,6 +11562,275 @@
         }
       }
     },
+    "bundled:workbench.program-decision.v1": {
+      "title": "Program decision",
+      "description": "The consumer's grammar of an estate decision about one person's progression through a program and its assessment (docs/consumer-stability-contract.md C05, C09, C10; docs/consumer-stability-audit.md F02, migration step 2): which unit comes next, which demonstrations are done and which questions are answered, each resting on the evidence the estate names. The workbench never computes any of these: it displays what an approved run of a declared estate capability delivered through the established transport (admitRun, then readRunOutput) and kept (workbench/query-capture surface program), with a receipt (#/$defs/receipt) built only from the delivered decision and the run that delivered it. The decision's own contract identity is the estate's (contractId: any code), so a revised estate grammar that keeps these members stays readable without a consumer release; members it adds are kept as answered and ignored. A run's completion is a transport fact, never a decision: the consumer's minimum is that a decision of done, answered or next names at least one evidence reference.",
+      "$comment": "New 2026-11-14 (track PA, audit F02). The estate's own record contract external/sfx-estate/program-decision (program-decision.v1, read by the estate unit read-program-decision) is authored to hold this grammar; a record that does not hold it is not kept (the capture store refuses it) and the board says nothing new. Evidence references are the estate's words for what a decision rests on (a run id, a record digest), shown as answered and linked when one is the viewer's own run. Reused by workbench/view (the board's receipts) and workbench/query-capture (the kept decision).",
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "contractId",
+        "programId",
+        "principalId",
+        "revision",
+        "issuedAt",
+        "demonstrations",
+        "questions"
+      ],
+      "properties": {
+        "contractId": {
+          "$ref": "#/$defs/bundled:workbench.defs.v2/$defs/code",
+          "$comment": "The estate's contract identity of the decision as answered: the receipt names it."
+        },
+        "programId": {
+          "$ref": "#/$defs/bundled:workbench.program-decision.v1/$defs/programId"
+        },
+        "principalId": {
+          "$ref": "#/$defs/bundled:workbench.defs.v2/$defs/principalId",
+          "$comment": "Whose progression it decides: the board uses a decision only for the person it names."
+        },
+        "revision": {
+          "$ref": "#/$defs/bundled:workbench.program-decision.v1/$defs/revision"
+        },
+        "issuedAt": {
+          "$ref": "#/$defs/bundled:workbench.program-decision.v1/$defs/instant",
+          "$comment": "When the estate issued the decision."
+        },
+        "next": {
+          "type": "object",
+          "additionalProperties": true,
+          "required": [
+            "unit",
+            "evidence"
+          ],
+          "properties": {
+            "unit": {
+              "$ref": "#/$defs/bundled:workbench.journey.v1/$defs/unitKey",
+              "$comment": "The unit the estate says comes next for this person."
+            },
+            "evidence": {
+              "$ref": "#/$defs/bundled:workbench.program-decision.v1/$defs/evidence",
+              "type": "array",
+              "minItems": 1
+            }
+          },
+          "$comment": "C05: the next unit is the estate's progression; absent, the board chooses none."
+        },
+        "demonstrations": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "type": "object",
+            "additionalProperties": true,
+            "required": [
+              "number",
+              "state",
+              "evidence"
+            ],
+            "properties": {
+              "number": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 20
+              },
+              "state": {
+                "enum": [
+                  "not-started",
+                  "in-progress",
+                  "done"
+                ],
+                "$comment": "The estate's assessment: done only when the estate decided it, never because runs completed."
+              },
+              "evidence": {
+                "$ref": "#/$defs/bundled:workbench.program-decision.v1/$defs/evidence"
+              }
+            },
+            "if": {
+              "properties": {
+                "state": {
+                  "const": "done"
+                }
+              },
+              "required": [
+                "state"
+              ]
+            },
+            "then": {
+              "properties": {
+                "evidence": {
+                  "type": "array",
+                  "minItems": 1
+                }
+              }
+            }
+          }
+        },
+        "questions": {
+          "type": "array",
+          "maxItems": 12,
+          "items": {
+            "type": "object",
+            "additionalProperties": true,
+            "required": [
+              "id",
+              "state",
+              "evidence"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 60,
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,59}$"
+              },
+              "state": {
+                "enum": [
+                  "open",
+                  "answered"
+                ],
+                "$comment": "The estate's answer state: answered only when the estate decided it."
+              },
+              "evidence": {
+                "$ref": "#/$defs/bundled:workbench.program-decision.v1/$defs/evidence"
+              }
+            },
+            "if": {
+              "properties": {
+                "state": {
+                  "const": "answered"
+                }
+              },
+              "required": [
+                "state"
+              ]
+            },
+            "then": {
+              "properties": {
+                "evidence": {
+                  "type": "array",
+                  "minItems": 1
+                }
+              }
+            }
+          }
+        }
+      },
+      "$defs": {
+        "programId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$",
+          "$comment": "A program as the decision names it (a capture subject, workbench/query-capture subject): the board uses a decision only for its own program."
+        },
+        "revision": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+          "$comment": "The decision's revision as the estate issued it."
+        },
+        "instant": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{1,9})?Z$",
+          "$comment": "An instant in UTC as the estate writes it."
+        },
+        "evidenceRef": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/@+-]{0,199}$",
+          "$comment": "One reference to what a decision rests on, as the estate names it (a run id, a record digest)."
+        },
+        "evidence": {
+          "type": "array",
+          "maxItems": 20,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/bundled:workbench.program-decision.v1/$defs/evidenceRef"
+          }
+        },
+        "receipt": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "owner",
+            "contractId",
+            "revision",
+            "evidenceRefs"
+          ],
+          "$comment": "A decision's receipt on the board (observed/consumer-program-authority authorityReceipt, the same shape): built only from a kept decision, never from a local calculation. contractId and revision are the delivered decision's; evidenceRefs are the approved run that delivered it, the estate run whose outcome the decision is and the decision record's digest (as the estate's answer named them), then the claim's own evidence as the estate cited it, each once.",
+          "properties": {
+            "owner": {
+              "const": "estate"
+            },
+            "contractId": {
+              "$ref": "#/$defs/bundled:workbench.defs.v2/$defs/code"
+            },
+            "revision": {
+              "$ref": "#/$defs/bundled:workbench.program-decision.v1/$defs/revision"
+            },
+            "evidenceRefs": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 30,
+              "uniqueItems": true,
+              "items": {
+                "$ref": "#/$defs/bundled:workbench.program-decision.v1/$defs/evidenceRef"
+              }
+            }
+          }
+        }
+      },
+      "examples": [
+        {
+          "contractId": "program-decision.v1",
+          "programId": "gcp-integration",
+          "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+          "revision": "r2",
+          "issuedAt": "2026-11-14T15:20:00.000Z",
+          "next": {
+            "unit": "3.1",
+            "evidence": [
+              "9d1c2b7e-5a3f-4e60-8b21-7c4d9e0f1a32"
+            ]
+          },
+          "demonstrations": [
+            {
+              "number": 1,
+              "state": "in-progress",
+              "evidence": [
+                "9d1c2b7e-5a3f-4e60-8b21-7c4d9e0f1a32"
+              ]
+            },
+            {
+              "number": 2,
+              "state": "done",
+              "evidence": [
+                "4f6a8c2e-1b3d-4e5f-9a7b-8c9d0e1f2a3b"
+              ]
+            },
+            {
+              "number": 3,
+              "state": "not-started",
+              "evidence": []
+            }
+          ],
+          "questions": [
+            {
+              "id": "which-provider",
+              "state": "open",
+              "evidence": []
+            },
+            {
+              "id": "disturbance",
+              "state": "answered",
+              "evidence": [
+                "4f6a8c2e-1b3d-4e5f-9a7b-8c9d0e1f2a3b"
+              ]
+            }
+          ]
+        }
+      ]
+    },
     "bundled:workbench.views-page.v6": {
       "title": "Outcome view editor page data",
       "description": "The Views index, editor preview, checks and history. Sample ids and preview data belong to the viewing editor's retained turns.",
@@ -11873,7 +12349,8 @@
       "type": "string",
       "enum": [
         "approve-plan",
-        "retrieve-page"
+        "retrieve-page",
+        "program-decision"
       ]
     },
     "bundled:generated.workbench-program-ids": {
@@ -14291,8 +14768,8 @@
     },
     "bundled:workbench.query-capture.v1": {
       "title": "Kept query outcome",
-      "description": "What an approved run of a declared estate query capability answered, as the content store keeps it (collection `captures`, key `<surface>.<sequence>`, or `<surface>.<subject>.<sequence>` for one incident or one rehearsal; docs/incident-operations-plan.md 3.5, 7.3, RD7): the run's outcome as its run's output answered it, whose approved run it was (capturedBy), the run, when it was read at the run's end, and the SHA-256 of the output's bytes. The surfaces render the latest capture and say whose it is and how old; viewing or polling reads the store only, and refreshing is a new approved run. Validated before every write and after every read (src/store/content/documents.js).",
-      "$comment": "The boundary correction of 2026-11-14 (docs/sfx-api-foundation-boundary.md): the business reads are estate capabilities, never Host operations, so nothing here is an answer of the Host: it is the consumer's own storage of an outcome the established run reads (readRunOutput) delivered. RI2: what is kept is always someone's approved run (capturedBy, runId, readAt and digest required); the workbench keeps no incident, condition or rehearsal of its own. RI7: create-only, never updated (a second write of a key fails and changes nothing). Kept by the results seam (src/server/workbench/captures.js) when a declared action's keeps names the surface (policy/workbench declaredAction keeps; none is declared: the catalogue declares none of 3.5's query capabilities, 2026-11-14), from the run's output when its members hold the surface's outcome here and its bytes are within policy/workbench operations.captureMaxBytes (X4); otherwise nothing is kept. X10: each record is kept as answered and never validated against its record contract (invariant G), so a record's new version never makes a capture unreadable; this contract changes only additively, or with a declared migration on read. The examples' records are the estate's record contracts' own examples (contracts/external/sfx-estate/), as the crawls seed them.",
+      "description": "What an approved run of a declared estate query capability answered, as the content store keeps it (collection `captures`, key `<surface>.<sequence>`, or `<surface>.<subject>.<sequence>` for one incident, one rehearsal or one program's decision; docs/incident-operations-plan.md 3.5, 7.3, RD7): the run's outcome as its run's output answered it, whose approved run it was (capturedBy), the run, when it was read at the run's end, and the SHA-256 of the output's bytes. The surfaces render the latest capture and say whose it is and how old; viewing or polling reads the store only, and refreshing is a new approved run. Validated before every write and after every read (src/store/content/documents.js).",
+      "$comment": "The boundary correction of 2026-11-14 (docs/sfx-api-foundation-boundary.md): the business reads are estate capabilities, never Host operations, so nothing here is an answer of the Host: it is the consumer's own storage of an outcome the established run reads (readRunOutput) delivered. RI2: what is kept is always someone's approved run (capturedBy, runId, readAt and digest required); the workbench keeps no incident, condition or rehearsal of its own. RI7: create-only, never updated (a second write of a key fails and changes nothing). Kept by the results seam (src/server/workbench/captures.js) when a declared action's keeps names the surface (policy/workbench declaredAction keeps; none is declared: the catalogue declares none of 3.5's query capabilities, 2026-11-14), from the run's output when its members hold the surface's outcome here and its bytes are within policy/workbench operations.captureMaxBytes (X4); otherwise nothing is kept. X10: each record is kept as answered and never validated against its record contract (invariant G), so a record's new version never makes a capture unreadable; this contract changes only additively, or with a declared migration on read. The examples' records are the estate's record contracts' own examples (contracts/external/sfx-estate/), as the crawls seed them. Track PA (2026-11-14, docs/consumer-stability-audit.md F02, migration step 2; an additive change of v1 before it is released): the surface program keeps an estate decision about one person's progression through a program and its assessment, as an approved read-program-decision run answered it (external/sfx-estate/program-decision-read: READ with the latest decision retained for the caller, or null when none was), its subject the program it names. The decision itself holds the consumer's grammar (workbench/program-decision v1): a decision that does not is not kept, so the board never displays a claim it could not verify against what was delivered. The board renders the viewer's own latest decision for its program with receipts built from it (src/server/workbench/programs.js); nothing on the board computes progression or assessment (C05, C10).",
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -14309,8 +14786,8 @@
         "id": {
           "type": "string",
           "maxLength": 84,
-          "pattern": "^(?:(?:service-conditions|incidents|rehearsals)|(?:incident|rehearsal)\\.[A-Za-z0-9][A-Za-z0-9_-]{0,63})\\.(?:0|[1-9][0-9]{0,8})$",
-          "$comment": "The storage key: the surface, the subject for one incident or one rehearsal, then the sequence."
+          "pattern": "^(?:(?:service-conditions|incidents|rehearsals)|(?:incident|rehearsal|program)\\.[A-Za-z0-9][A-Za-z0-9_-]{0,63})\\.(?:0|[1-9][0-9]{0,8})$",
+          "$comment": "The storage key: the surface, the subject for one incident, one rehearsal or one program, then the sequence."
         },
         "surface": {
           "$ref": "#/$defs/bundled:workbench.query-capture.v1/$defs/surface"
@@ -14318,7 +14795,7 @@
         "subject": {
           "type": "string",
           "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$",
-          "$comment": "The incident or rehearsal the outcome is about (its incidentId or rehearsalId, as answered): required for those two surfaces, absent for the lists."
+          "$comment": "The incident, rehearsal or program the outcome is about (its incidentId, rehearsalId or programId, as answered): required for those three surfaces, absent for the lists."
         },
         "sequence": {
           "type": "integer",
@@ -14469,6 +14946,29 @@
               }
             }
           }
+        },
+        {
+          "if": {
+            "type": "object",
+            "required": [
+              "surface"
+            ],
+            "properties": {
+              "surface": {
+                "const": "program"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "subject"
+            ],
+            "properties": {
+              "outcome": {
+                "$ref": "#/$defs/bundled:workbench.query-capture.v1/$defs/programDecision"
+              }
+            }
+          }
         }
       ],
       "$defs": {
@@ -14478,9 +14978,10 @@
             "incidents",
             "incident",
             "rehearsals",
-            "rehearsal"
+            "rehearsal",
+            "program"
           ],
-          "$comment": "The surface a declared estate query answers, and what its kept outcome is (docs/incident-operations-plan.md 3.5, RD7): service-conditions (read-service-conditions, U20: Service levels and each signal), incidents (list-incidents, U19), incident (read-incident, U19), rehearsals (list-rehearsals, U19), rehearsal (read-rehearsal, U19). Declared once: policy/workbench declaredAction keeps refers here, so a declared query capability is a policy entry whose keeps names its surface. A new surface is a version and a review."
+          "$comment": "The surface a declared estate query answers, and what its kept outcome is (docs/incident-operations-plan.md 3.5, RD7): service-conditions (read-service-conditions, U20: Service levels and each signal), incidents (list-incidents, U19), incident (read-incident, U19), rehearsals (list-rehearsals, U19), rehearsal (read-rehearsal, U19). program (read-program-decision, track PA: a program's estate decision about one person, the board's progression and assessment; docs/consumer-stability-audit.md F02). Declared once: policy/workbench declaredAction keeps refers here, so a declared query capability is a policy entry whose keeps names its surface. A new surface is a version and a review."
         },
         "part": {
           "enum": [
@@ -15151,6 +15652,75 @@
             }
           },
           "$comment": "The surface's query act: a fresh outcome is a new approved run of a declared estate query capability (3.5), never a read on viewing or polling (X2). None is declared (the catalogue read of 2026-11-14): each surface says not declared with its request (U19, U20; the person's fresh advisory, U21). Declared once: workbench/operations/{health,rehearsals,incident,person} refer here."
+        },
+        "programDecision": {
+          "type": "object",
+          "additionalProperties": true,
+          "required": [
+            "contractId",
+            "status",
+            "principalId",
+            "programId",
+            "readAt",
+            "decision"
+          ],
+          "$comment": "read-program-decision (track PA; docs/consumer-stability-audit.md F02, migration step 2): the latest decision the estate retained about the caller's progression through one program, as the approved run's output answered it (external/sfx-estate/program-decision-read READ), or null when none was retained (nothing issued). The decision's record holds the consumer's grammar (workbench/program-decision v1) whatever its own contract identity, so the board can display it with receipts; the run, its completion and the record's digest are the estate's, kept as answered. Only READ is kept: any other answer is not an outcome here, and the run's own turn says what it answered.",
+          "properties": {
+            "contractId": {
+              "$ref": "#/$defs/bundled:workbench.defs.v2/$defs/code",
+              "$comment": "The read's contract identity, as answered."
+            },
+            "status": {
+              "const": "READ"
+            },
+            "principalId": {
+              "$ref": "#/$defs/bundled:workbench.defs.v2/$defs/principalId",
+              "$comment": "Whose progression was read: the board uses only the viewer's own."
+            },
+            "programId": {
+              "$ref": "#/$defs/bundled:workbench.program-decision.v1/$defs/programId",
+              "$comment": "The program it is about: the capture's subject."
+            },
+            "readAt": {
+              "$ref": "#/$defs/bundled:workbench.program-decision.v1/$defs/instant",
+              "$comment": "When the estate read it."
+            },
+            "decision": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": [
+                    "run",
+                    "retainedAt",
+                    "recordDigest",
+                    "record"
+                  ],
+                  "properties": {
+                    "run": {
+                      "$ref": "#/$defs/bundled:workbench.defs.v2/$defs/runId",
+                      "$comment": "The estate run whose outcome the decision is."
+                    },
+                    "retainedAt": {
+                      "$ref": "#/$defs/bundled:workbench.program-decision.v1/$defs/instant",
+                      "$comment": "When that run completed."
+                    },
+                    "recordDigest": {
+                      "$ref": "#/$defs/bundled:workbench.defs.v2/$defs/digest",
+                      "$comment": "The record's SHA-256 as the estate retains it."
+                    },
+                    "record": {
+                      "$ref": "#/$defs/bundled:workbench.program-decision.v1"
+                    }
+                  }
+                }
+              ],
+              "$comment": "The latest decision retained, or null: nothing issued, and nothing is composed in its place."
+            }
+          }
         }
       },
       "examples": [
@@ -19299,6 +19869,89 @@
               }
             },
             "records": []
+          }
+        },
+        {
+          "id": "program.gcp-integration.0",
+          "surface": "program",
+          "subject": "gcp-integration",
+          "sequence": 0,
+          "runId": "3c8e1a5f-7b2d-4f60-9e1c-5a7b9d2f4e61",
+          "readAt": "2026-11-14T15:00:01.000Z",
+          "digest": "sha256:083ca8591b25664d926fcb08258cb3a540b54bd613bd65e66286ad9b4dddf54c",
+          "capturedBy": {
+            "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+            "name": "On-call operator"
+          },
+          "outcome": {
+            "contractId": "program-decision-read.v1",
+            "status": "READ",
+            "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+            "programId": "gcp-integration",
+            "readAt": "2026-11-14T15:00:00.000Z",
+            "decision": null
+          }
+        },
+        {
+          "id": "program.gcp-integration.1",
+          "surface": "program",
+          "subject": "gcp-integration",
+          "sequence": 1,
+          "runId": "b5d7f9a1-3c5e-4a7b-8d0f-2a4c6e8b0d13",
+          "readAt": "2026-11-14T15:10:01.000Z",
+          "digest": "sha256:9f157fec5f770917ab08676031b515a331ab581a5b5977507ef63e0dcf2605ef",
+          "capturedBy": {
+            "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+            "name": "On-call operator"
+          },
+          "outcome": {
+            "contractId": "program-decision-read.v1",
+            "status": "READ",
+            "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+            "programId": "gcp-integration",
+            "readAt": "2026-11-14T15:10:00.000Z",
+            "decision": {
+              "run": "6b0e3f1a-2c4d-4e8f-a1b3-5c7d9e2f4a60",
+              "retainedAt": "2026-11-14T15:05:02.000Z",
+              "recordDigest": "sha256:40923b2cbb3cd1a52a5ef7b7ed4f9ef73cb257d2a43f7c3be427902a6d80a4ca",
+              "record": {
+                "contractId": "program-decision.v1",
+                "programId": "gcp-integration",
+                "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+                "revision": "r1",
+                "issuedAt": "2026-11-14T15:05:00.000Z",
+                "demonstrations": [
+                  {
+                    "number": 1,
+                    "state": "in-progress",
+                    "evidence": [
+                      "9d1c2b7e-5a3f-4e60-8b21-7c4d9e0f1a32"
+                    ]
+                  },
+                  {
+                    "number": 2,
+                    "state": "in-progress",
+                    "evidence": [
+                      "4f6a8c2e-1b3d-4e5f-9a7b-8c9d0e1f2a3b"
+                    ]
+                  }
+                ],
+                "questions": [
+                  {
+                    "id": "which-provider",
+                    "state": "open",
+                    "evidence": []
+                  },
+                  {
+                    "id": "disturbance",
+                    "state": "open",
+                    "evidence": [
+                      "4f6a8c2e-1b3d-4e5f-9a7b-8c9d0e1f2a3b"
+                    ]
+                  }
+                ]
+              }
+            }
           }
         }
       ]

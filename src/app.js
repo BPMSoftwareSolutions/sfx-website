@@ -46,7 +46,7 @@ import { sfxApiPolicy } from './policy/sfx-api.js';
 import { accessPolicy } from './policy/access.js';
 import { estateReadingsPolicy } from './policy/estate-readings.js';
 import { workbenchPolicy } from './policy/workbench.js';
-import { workbenchCopy, workbenchProjects, workbenchServices, workbenchProviders, workbenchPrograms, composeCopy, authorCopy } from './content/workbench.js';
+import { workbenchCopy, workbenchProjects, workbenchServices, workbenchProviders, workbenchPrograms, composeCopy, authorCopy, machineryCopy } from './content/workbench.js';
 import { createSfxApiClient } from './sfx-api/client.js';
 import { createIdentity } from './sfx-api/identity.js';
 import { createEstate, estateExample } from './sfx-api/estate.js';
@@ -395,6 +395,8 @@ export function createApp(opts) {
     services: workbenchServices,
     providers: workbenchProviders,
     programs: workbenchPrograms,
+    // Track PA: the words a program decision's conversation is titled with (content/workbench-machinery program.decision).
+    programWords: machineryCopy.program.decision,
     renderer,
     http,
     respond,

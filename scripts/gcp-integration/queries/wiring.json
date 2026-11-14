@@ -1,6 +1,6 @@
 {
   "$schema": "../../../contracts/editor/gcp-integration/query-wiring.schema.json",
-  "$comment": "The query capabilities incident operations declares to the estate (docs/incident-operations-plan.md 3.5, U19 to U21), built offline by queries.mjs. None was declared when the whole catalogue (840 entries) was read on 2026-11-14, and no declared capability fulfils one of their responsibilities: read-violation-ledger, read-principal-html-receipts, list-principal-runs, read-run-evidence and read-run-output read other records or one run by id. Each reads the caller's retained runs' outcomes in the run evidence store through sql-database-reader on sfx-identity-database, as read-principal-html-receipts reads its receipts, and writes nothing. One flight per capability (7.6: each is approved at its own digest).",
+  "$comment": "The query capabilities incident operations declares to the estate (docs/incident-operations-plan.md 3.5, U19 to U21), built offline by queries.mjs; and the program board's decision query (track PA, docs/consumer-stability-audit.md F02: read-program-decision, flight Q7), which no declared capability fulfils either: read-project-tracker, read-task-priority-queue and read-task-disposition read the estate's own project tracker's tasks, read-flight-progress and read-flight-closure an agent's flight, and verify-objective-fulfillment one published artifact (the catalogue read again on 2026-11-14, 840 entries, GET only). None was declared when the whole catalogue (840 entries) was read on 2026-11-14, and no declared capability fulfils one of their responsibilities: read-violation-ledger, read-principal-html-receipts, list-principal-runs, read-run-evidence and read-run-output read other records or one run by id. Each reads the caller's retained runs' outcomes in the run evidence store through sql-database-reader on sfx-identity-database, as read-principal-html-receipts reads its receipts, and writes nothing. One flight per capability (7.6: each is approved at its own digest).",
   "owner": "565de6d4-ebcd-408b-9359-04d21dc62183",
   "tag": "r1",
   "reader": {
@@ -165,6 +165,31 @@
         "input": { "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183", "runId": "82edb03d-1f36-41c2-aa2b-80e132a90051" },
         "expect": "READ",
         "basis": "run 82edb03d is the owner's (GET /runs and /retained-runs answered it for the owner's session on 2026-11-14) and no advisory capability is declared, so the truthful answer is READ with a count of 0"
+      }
+    },
+    {
+      "capabilityId": "read-program-decision",
+      "flight": "Q7",
+      "request": "F02",
+      "family": "program-decision",
+      "dsl": "read-program-decision.dsl",
+      "statement": "sql/read-program-decision.sql",
+      "intent": "Answer the latest decision the estate retained about the caller's progression through one program, as program-decision.v1: the unit that comes next, the demonstrations it assessed and the questions it answered, each with the evidence it rests on, with the run whose outcome it is, when that run completed and the record's digest. The decision is the newest program-decision.v1 outcome, of the caller's own runs in the run evidence store of the sfx-identity database (evidence.run with evidence.run_completion), that names the caller and the program, read through the native provider chain: sql-database-reader on the declared DATA_SOURCE sfx-identity-database. Invoked only on the person's approval, from their program board. It writes nothing, starts no run and decides nothing itself",
+      "outcome": "program-decision-read.v1 READ with the decision as program-decision.v1, or with null when none was retained; INVALID_REQUEST for a request the statement cannot read; a reader failure is the runtime's named refusal",
+      "inquiries": ["Which unit comes next for me in this program?","Which demonstrations of this program are done, and which questions are answered?"],
+      "given": "sql-database-reader is bound to the provider port read-program-decision-store with the DATA_SOURCE sfx-identity-database",
+      "when": "the caller's newest retained program-decision.v1 outcome naming the caller and the program is read",
+      "then": "the decision returns READ with its run, its retention and its digest, or READ with null when none was retained",
+      "inputContract": { "id": "program-decision-request.v1", "schema": "https://www.sidefx.io/contracts/external/sfx-estate/program-decision-request/v1.json" },
+      "outputContract": { "id": "program-decision-read.v1", "schema": "https://www.sidefx.io/contracts/external/sfx-estate/program-decision-read/v1.json" },
+      "variants": [
+        { "variantId": "READ", "classification": "success", "terminal": true },
+        { "variantId": "INVALID_REQUEST", "classification": "failure", "terminal": true }
+      ],
+      "firstCall": {
+        "input": { "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183", "programId": "gcp-integration" },
+        "expect": "READ",
+        "basis": "no capability that issues a program-decision.v1 is declared (catalogue read 2026-11-14), so the owner's runs retain no decision and the truthful answer is READ with null"
       }
     }
   ]

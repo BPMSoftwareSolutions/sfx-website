@@ -1,0 +1,207 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/external/sfx-estate/program-decision-read/v1.json",
+  "title": "Estate contract program-decision-read.v1",
+  "description": "The outcome of read-program-decision (docs/consumer-stability-audit.md F02, migration step 2; docs/consumer-stability-contract.md C05, C09): the latest decision the estate retained about the caller's progression through one program, as its own contract (program-decision.v1), with the run whose outcome it is, when that run completed and the record's digest; null when none was retained (nothing issued: no decision, nothing composed in its place). The decision is read from the run evidence store of the sfx-identity database (the caller's runs, evidence.run; their outcomes, evidence.run_completion), never computed here. A proposal authored by the website for the estate (track PA, 2026-11-14), not declared to the estate yet: its capability is declared from DSL by scripts/gcp-integration/queries/queries.mjs, whose declared text is this schema without $schema, $id and annotations, with every $ref inlined and the record contract named by its identity (the estate checks that a record names its contract; the record's own laws are enforced where it is written and again at this read-back, tool-validator, 7.6). The workbench keeps a READ answer as its program's decision (workbench/query-capture surface program) and displays it with receipts.",
+  "examples": [
+    {
+      "contractId": "program-decision-read.v1",
+      "status": "READ",
+      "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+      "programId": "gcp-integration",
+      "readAt": "2026-11-14T15:00:00.000Z",
+      "decision": null
+    },
+    {
+      "contractId": "program-decision-read.v1",
+      "status": "READ",
+      "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+      "programId": "gcp-integration",
+      "readAt": "2026-11-14T15:10:00.000Z",
+      "decision": {
+        "run": "6b0e3f1a-2c4d-4e8f-a1b3-5c7d9e2f4a60",
+        "retainedAt": "2026-11-14T15:05:02.000Z",
+        "recordDigest": "sha256:40923b2cbb3cd1a52a5ef7b7ed4f9ef73cb257d2a43f7c3be427902a6d80a4ca",
+        "record": {
+          "contractId": "program-decision.v1",
+          "programId": "gcp-integration",
+          "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+          "revision": "r1",
+          "issuedAt": "2026-11-14T15:05:00.000Z",
+          "demonstrations": [
+            {
+              "number": 1,
+              "state": "in-progress",
+              "evidence": [
+                "9d1c2b7e-5a3f-4e60-8b21-7c4d9e0f1a32"
+              ]
+            },
+            {
+              "number": 2,
+              "state": "in-progress",
+              "evidence": [
+                "4f6a8c2e-1b3d-4e5f-9a7b-8c9d0e1f2a3b"
+              ]
+            }
+          ],
+          "questions": [
+            {
+              "id": "which-provider",
+              "state": "open",
+              "evidence": []
+            },
+            {
+              "id": "disturbance",
+              "state": "open",
+              "evidence": [
+                "4f6a8c2e-1b3d-4e5f-9a7b-8c9d0e1f2a3b"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "contractId": "program-decision-read.v1",
+      "status": "READ",
+      "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+      "programId": "gcp-integration",
+      "readAt": "2026-11-14T15:25:00.000Z",
+      "decision": {
+        "run": "e2a4c6b8-0d1f-4a3c-9e5b-7d9f1b3d5e70",
+        "retainedAt": "2026-11-14T15:20:03.000Z",
+        "recordDigest": "sha256:191ea1b2e486385081327c631f37b7e71d59ed58e12533cef0acd1c01e391499",
+        "record": {
+          "contractId": "program-decision.v1",
+          "programId": "gcp-integration",
+          "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+          "revision": "r2",
+          "issuedAt": "2026-11-14T15:20:00.000Z",
+          "next": {
+            "unit": "3.1",
+            "evidence": [
+              "9d1c2b7e-5a3f-4e60-8b21-7c4d9e0f1a32"
+            ]
+          },
+          "demonstrations": [
+            {
+              "number": 1,
+              "state": "in-progress",
+              "evidence": [
+                "9d1c2b7e-5a3f-4e60-8b21-7c4d9e0f1a32"
+              ]
+            },
+            {
+              "number": 2,
+              "state": "done",
+              "evidence": [
+                "4f6a8c2e-1b3d-4e5f-9a7b-8c9d0e1f2a3b"
+              ]
+            },
+            {
+              "number": 3,
+              "state": "not-started",
+              "evidence": []
+            }
+          ],
+          "questions": [
+            {
+              "id": "which-provider",
+              "state": "open",
+              "evidence": []
+            },
+            {
+              "id": "disturbance",
+              "state": "answered",
+              "evidence": [
+                "4f6a8c2e-1b3d-4e5f-9a7b-8c9d0e1f2a3b"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "contractId": "program-decision-read.v1",
+      "status": "INVALID_REQUEST"
+    }
+  ],
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contractId",
+    "status"
+  ],
+  "properties": {
+    "contractId": {
+      "const": "program-decision-read.v1"
+    },
+    "status": {
+      "enum": [
+        "READ",
+        "INVALID_REQUEST"
+      ]
+    },
+    "principalId": {
+      "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-query-defs/v1.json#/$defs/principalId"
+    },
+    "programId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+    },
+    "readAt": {
+      "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-query-defs/v1.json#/$defs/readAt"
+    },
+    "decision": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "run",
+            "retainedAt",
+            "recordDigest",
+            "record"
+          ],
+          "properties": {
+            "run": {
+              "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-query-defs/v1.json#/$defs/runId",
+              "$comment": "The estate run whose outcome the decision is."
+            },
+            "retainedAt": {
+              "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-query-defs/v1.json#/$defs/retainedAt"
+            },
+            "recordDigest": {
+              "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-query-defs/v1.json#/$defs/recordDigest"
+            },
+            "record": {
+              "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/program-decision/v1.json"
+            }
+          }
+        }
+      ],
+      "$comment": "The latest decision retained for the caller and the program, or null when none was."
+    }
+  },
+  "if": {
+    "properties": {
+      "status": {
+        "const": "READ"
+      }
+    }
+  },
+  "then": {
+    "required": [
+      "principalId",
+      "programId",
+      "readAt",
+      "decision"
+    ]
+  },
+  "else": {
+    "maxProperties": 2
+  }
+}

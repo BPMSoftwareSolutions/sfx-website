@@ -8,18 +8,30 @@
  *                                (real-app.js)
  *   observeWorkbenchProgram      for the contract crawl (observe.js): the page contexts, every post the rendered
  *                                forms make (workbench/input/*), the workbench query on every redirect and link
- *                                (query/workbench), every stored conversation (workbench/conversation) and every
- *                                log line
+ *                                (query/workbench), every stored conversation (workbench/conversation) and kept
+ *                                decision (workbench/query-capture), every admission body of the decision action and
+ *                                every decision the fake API delivered, every board's claims (observed/consumer-
+ *                                program-authority) and every receipt joined to its delivery (observed/consumer-
+ *                                decision-delivery, test/helpers/consumer-delivery.js), and every log line
  *
  * States: the network's tabs with and without the operations role; Providers not read yet (a viewer who can read),
  * and unreadable (needs-identity: a viewer without a SideFX session; disabled: SideFX sign-in off); Service levels
- * (no-capability) and its 403. The program's board: nothing started; a unit started from the board's own composer
- * (its refusals too: blank, too long, a form left open too long); then the viewer's own conversations for units in
- * every phase (from the conversation contract's example), so units, demonstrations and questions show every state
- * the view contract allows (the crawl asserts it); a unit the page names (?unit=), and an owner's unit named (the
- * next unit instead); a viewer who can't run (break-glass, sign-in off). After the MVP; every other program's board and
- * After tab, and a program that declares nothing after its first goal (PG1). A viewer without the project's roles: 404
- * on the project's routes, and a move into it refused.
+ * (no-capability) and its 403. The program's board (track PA, docs/consumer-stability-audit.md F02, C05/C09/C10): the
+ * board computes no progression and no assessment. Nothing started and no decision: no unit is chosen and no composer
+ * is offered; a unit chosen by its Start link (?unit=) is started from the board's composer (its refusals too: blank,
+ * too long, a form left open too long); then the viewer's own conversations for units in every phase (from the
+ * conversation contract's example), every unit of the second demonstration completed, and still nothing done or
+ * answered (a completed run decides nothing). The estate's decisions arrive through the established transport: the
+ * board asks (a proposed turn of the declared action program-decision, which the crawl's policy declares and the
+ * shipped one does not), the person approves it on its card, the fake API admits it and its run delivers the estate
+ * unit's answer (the read-program-decision outcome contract's examples, for this viewer: nothing issued, then a
+ * revision that keeps the second demonstration in progress although every one of its runs completed, then one that
+ * decides it done, answers its question and names the next unit), the service keeps it and the board displays it with
+ * receipts; the composer then starts the estate's next unit. So units, demonstrations, questions and decisions show
+ * every state the view contract allows (the crawl asserts it). An owner's unit named (no composer); on the shipped
+ * policy the decision is not declared and nothing is offered; a viewer who can't run (break-glass, sign-in off). After
+ * the MVP; every other program's board and After tab, and a program that declares nothing after its first goal (PG1).
+ * A viewer without the project's roles: 404 on the project's routes, and a move into it refused.
  *
  * Provider states that need a stored inspection (read by the viewer, by someone else, kept truncated, an empty
  * result set, no result sets) render from fixtures: the real app's own page context for the Providers tab, with its
@@ -27,7 +39,8 @@
  * inspections once the capture lands, agent A), asserted against page-context before it renders.
  *
  * Inputs come from contract examples, content, policy and the rendered forms, never typed by hand. Nothing these
- * pages do admits a run or reads an inspection (GD10, X2); the crawl asserts it against the fake API.
+ * pages do admits a run but an approval on a card, and nothing reads an inspection (GD10, X2); the crawl asserts it
+ * against the fake API.
  */
 import assert from 'node:assert/strict';
 import path from 'node:path';
@@ -46,6 +59,7 @@ import { assertContract, contractId, contractValidator } from './contracts.js';
 import { BREAK_GLASS_PASSWORD, bootIdentity, breakGlassAuth, sessionCookie, signIn } from './identity.js';
 import { FORM_HEADERS, startApp } from './server-harness.js';
 import { workbenchForm, workbenchForms } from './workbench-forms.js';
+import { deliveryObservation } from './consumer-delivery.js';
 
 const PUBLIC_DIR = path.join(ROOT_DIR, 'public');
 const paths = workbenchPaths(endpoints.adminWorkbench);
@@ -64,6 +78,33 @@ const PROGRAM_VIEW = schemaOf('workbench/view.schema.json').$defs.program.proper
 /** @type {string[]} */ const UNIT_STATES = schemaOf('workbench/view.schema.json').$defs.unitState.enum;
 /** @type {string[]} */ const DEMONSTRATION_STATES = PROGRAM_VIEW.demonstrations.items.properties.state.enum;
 /** @type {string[]} */ const QUESTION_STATES = PROGRAM_VIEW.questions.items.properties.state.enum;
+const DECISION_VIEW = schemaOf('workbench/view.schema.json').$defs.programDecision.properties;
+/** @type {string[]} */ const DECISION_STATES = DECISION_VIEW.state.enum;
+/** @type {string[]} */ const QUERY_STATES = DECISION_VIEW.query.properties.state.enum;
+/** The declared action that asks the estate for a program's decision: the one the policy contract permits keeping program. */
+const POLICY_ACTIONS = schemaOf('policy/workbench.schema.json').properties.actions.properties;
+const DECISION_ACTION = /** @type {string} */ (Object.keys(POLICY_ACTIONS).find((id) => POLICY_ACTIONS[id].properties.keeps?.const === 'program'));
+/** Its admission body contract, and the capability that body names. */
+const DECISION_BODY = `external/sfx-api/action-${DECISION_ACTION}.schema.json`;
+const DECISION_SUBJECT = schemaOf(DECISION_BODY).properties.subject.const;
+/** The estate unit's outcome contract: what an approved decision run delivers. */
+const DECISION_READ = 'external/sfx-estate/program-decision-read.schema.json';
+/** The established admission and run output read (policy/sfx-api), where the receipts' deliveries are found. */
+const ADMISSION_PATH = sfxApiPolicy.prefix + sfxApiPolicy.operations.admitRun.path;
+const outputPath = (/** @type {string} */ runId) => sfxApiPolicy.prefix + sfxApiPolicy.operations.readRunOutput.path.replace('{runId}', runId);
+
+/**
+ * The owner's workbench policy in this crawl: the shipped file with the decision action declared as the policy contract
+ * pins it (each member const; the U8 precedent), proven against the policy contract like the shipped file. The shipped
+ * file declares none, so on it every board says not declared.
+ * @returns {import('../../src/policy/workbench.js').WorkbenchPolicy}
+ */
+function decisionPolicy() {
+  const pinned = Object.fromEntries(Object.entries(POLICY_ACTIONS[DECISION_ACTION].properties).map(([k, v]) => [k, /** @type {any} */ (v).const]));
+  const policy = { ...structuredClone(workbenchPolicy), actions: { ...workbenchPolicy.actions, [DECISION_ACTION]: /** @type {any} */ (pinned) } };
+  assertContract(contractId('policy/workbench.schema.json'), { $schema: '../../contracts/editor/policy/workbench.schema.json', ...policy }, "the program crawl's workbench policy (the decision action declared)");
+  return policy;
+}
 
 /** The declared project that runs a program and names the roles that see it (GD15), and its program. */
 const PROJECT = workbenchProjects.find((p) => p.program && p.roles);
@@ -199,10 +240,11 @@ function browser(app, fetch, who) {
  *   onPost?: (intent: string, label: string, body: Record<string, string>) => void,
  *   onRedirect?: (label: string, location: string) => void,
  * }} ctx
- * @returns {Promise<{apps: any[]}>}
+ * @returns {Promise<{apps: any[], fakes: import('./sfx-api-fake.js').FakeSfxApi[]}>}
  */
 async function drive({ t, boot, bootOpts, views, fetchFor, onPost, onRedirect }) {
   assert.ok(PROJECT && PROGRAM && PROJECT.roles, 'a declared project runs a declared program and names the roles that see it');
+  assert.ok(DECISION_ACTION, 'the policy contract permits an action that keeps a program decision');
   const project = PROJECT;
   const program = PROGRAM;
   const clock = { t: START };
@@ -234,8 +276,14 @@ async function drive({ t, boot, bootOpts, views, fetchFor, onPost, onRedirect })
     return res;
   };
 
+  /** The board's unit composer, when it renders one. @param {Response} page */
+  const composerOn = (page) => workbenchForm(page.text, board, { intent: 'objective' });
+  /** The first unit Start link the board renders (a unit chosen: ?unit=). @param {Response} page */
+  const startLinkOn = (page) => decode(/href="([^"]*\?unit=[^"#]*)#wbm-start"/.exec(page.text)?.[1] ?? '');
+
   // ------------------------------------------------- the owner: the workbench role and the project's roles
-  const owner = await bootIdentity(t, boot, { env: { ADMIN_PASSWORD: BREAK_GLASS_PASSWORD }, roles: /** @type {any} */ (['workbench', ...project.roles]), now: () => clock.t, boot: bootOpts });
+  // The owner's policy declares the decision action (the shipped one does not: see "the shipped policy" below).
+  const owner = await bootIdentity(t, boot, { env: { ADMIN_PASSWORD: BREAK_GLASS_PASSWORD }, roles: /** @type {any} */ (['workbench', ...project.roles]), now: () => clock.t, boot: { ...bootOpts, workbenchPolicy: decisionPolicy() } });
   const fetch = fetchFor(owner.app);
   const signedIn = async () => {
     const { cookie } = await signIn(owner.app);
@@ -243,6 +291,8 @@ async function drive({ t, boot, bootOpts, views, fetchFor, onPost, onRedirect })
     return browser(owner.app, fetch, { cookie: /** @type {string} */ (cookie) });
   };
   const inspectionReads = () => owner.fake.requests.filter((r) => r.path.includes('/providers/')).length;
+  /** Admissions an approval made: the only way anything on these pages admits a run (X2). */
+  let approvals = 0;
   let b = await signedIn();
 
   // The network's tabs; Providers, not read yet, which the owner can read; Service levels. Viewing reads nothing.
@@ -257,14 +307,19 @@ async function drive({ t, boot, bootOpts, views, fetchFor, onPost, onRedirect })
   }
   views.set(null);
 
-  // The board, nothing started: its composer starts the first unit the workbench can start, pre-filled.
+  // The board, nothing started and no decision: it picks no unit (C05), so it offers no composer; the person chooses a
+  // unit by its Start link, and the composer starts that one, pre-filled.
   let page = await expect(b, 'program board (nothing started)', board, 200);
-  const composer = workbenchForm(page.text, board, { intent: 'objective' });
+  assert.equal(composerOn(page), null, 'with no unit named and no decision, the board chooses no unit and offers no composer (C05)');
+  const firstLink = startLinkOn(page);
+  assert.ok(firstLink, "the board links each unit's Start");
+  page = await expect(b, 'program board (a unit chosen by its Start link)', firstLink, 200);
+  const composer = composerOn(page);
   const firstKey = String(composer?.get('unit') ?? '');
-  assert.ok(firstKey && composer?.get('objective'), "the board's composer starts a unit with its request");
+  assert.ok(firstKey && composer?.get('objective'), "the board's composer starts the chosen unit with its request");
   await submit(b, 'board composer (blank)', page, board, { intent: 'objective' }, { set: { objective: ' \n\t ' }, status: 422, observe: false });
   await submit(b, 'board composer (too long)', page, board, { intent: 'objective' }, { set: { objective: 'x'.repeat(workbenchPolicy.limits.objectiveMaxChars + 1) }, status: 422 });
-  const { location } = await submit(b, 'board: start the next unit', page, board, { intent: 'objective' });
+  const { location } = await submit(b, 'board: start the chosen unit', page, board, { intent: 'objective' });
   assert.equal(noticeIn(location), 'created', 'starting a unit proposes its conversation (nothing runs, W1)');
   const started = (await owner.app.content.list('workbench')).find((/** @type {any} */ r) => r.doc.conversationId === conversationIn(location))?.doc;
   assert.deepEqual(started?.unit, unitRefOf(firstKey), 'a conversation started from the board records its unit');
@@ -302,11 +357,66 @@ async function drive({ t, boot, bootOpts, views, fetchFor, onPost, onRedirect })
   for (const [i, phase] of phases.entries()) await seed(first.number, firstUnits[i].number, phase);
   for (const u of open(second)) await seed(second.number, u.number, 'completed');
   await seed(second.number, open(second)[0].number, 'failed', { minutesAgo: 600, archived: true });
-  page = await expect(b, 'program board (units in every state)', board, 200);
+  page = await expect(b, 'program board (units in every state, no decision)', board, 200);
   const later = program.demonstrations.slice(2).flatMap((d) => open(d).map((u) => `${d.number}.${u.number}`));
   if (later[1]) await expect(b, 'program board (a unit named)', paths.withQuery(board, { unit: later[1] }), 200);
   const ownersUnit = program.demonstrations.flatMap((d) => d.units.filter((u) => u.owner).map((u) => `${d.number}.${u.number}`))[0];
-  if (ownersUnit) await expect(b, "program board (an owner's unit named: the next one instead)", paths.withQuery(board, { unit: ownersUnit }), 200);
+  if (ownersUnit) assert.equal(composerOn(await expect(b, "program board (an owner's unit named: no composer)", paths.withQuery(board, { unit: ownersUnit }), 200)), null, "an owner's unit has no composer, and the board picks none instead (C05)");
+
+  // ------------------------------------------------- the estate's decisions (track PA, C05/C09)
+  // Each is the estate unit's answer (the read-program-decision outcome contract's READ examples), for this viewer, in
+  // this program; the reference the examples cite first is this viewer's own run, so the board links it (W6).
+  const ownRun = /** @type {string} */ (CONVERSATION.examples[0].turns[0].runId);
+  const reads = schemaOf(DECISION_READ).examples.filter((/** @type {any} */ e) => e.status === 'READ');
+  /** @param {any} example */
+  const answerFor = (example) => {
+    const read = structuredClone(example);
+    read.principalId = principal;
+    read.programId = program.id;
+    if (read.decision) {
+      const record = read.decision.record;
+      record.principalId = principal;
+      record.programId = program.id;
+      const cited = [record.next, ...record.demonstrations, ...record.questions].flatMap((x) => x?.evidence ?? []);
+      const mine = cited[0];
+      for (const x of [record.next, ...record.demonstrations, ...record.questions]) if (x) x.evidence = x.evidence.map((/** @type {string} */ e) => (e === mine ? ownRun : e));
+    }
+    return read;
+  };
+  /**
+   * Ask the estate from the board, approve the proposed turn on its card, and follow its run to its end: the fake API
+   * admits it (the established admission) and delivers `read` as its output (the established output read); the board
+   * then draws what was kept.
+   * @param {string} label @param {Record<string, any>} read
+   */
+  const ask = async (label, read) => {
+    const shown = await expect(b, `${label}: the board`, board, 200);
+    const asked = await submit(b, `${label}: ask the estate`, shown, board, { intent: 'program-decision' });
+    assert.equal(noticeIn(asked.location), 'act-proposed', `${label}: asking proposes a turn and runs nothing (W1)`);
+    const id = conversationIn(asked.location);
+    const proposed = (await owner.app.content.list('workbench')).find((/** @type {any} */ r) => r.doc.conversationId === id)?.doc;
+    const turn = proposed?.turns[proposed.turns.length - 1];
+    assert.equal(proposed?.projectId, project.id, `${label}: the decision's conversation is in the board's project`);
+    assert.ok(turn?.kind === 'action' && turn.phase === 'ready' && turn.action.capabilityId === DECISION_SUBJECT, `${label}: the proposed turn waits for its approval (W1)`);
+    owner.fake.planRuns({ given: read });
+    await submit(b, `${label}: approve it on its card`, asked.page, paths.conversation(id), { intent: 'action', turn: turn.turnId });
+    approvals += 1;
+    for (let i = 1; ; i++) {
+      clock.t += 5000;
+      await expect(b, `${label}: its run, read ${i}`, paths.conversation(id), 200);
+      const doc = (await owner.app.content.list('workbench')).find((/** @type {any} */ r) => r.doc.conversationId === id)?.doc;
+      if (doc && ['completed', 'failed'].includes(doc.turns[doc.turns.length - 1].phase)) break;
+      assert.ok(i < 8, `${label}: the run ends`);
+    }
+    return expect(b, `${label}: the board draws the kept decision`, board, 200);
+  };
+  for (const [i, example] of reads.entries()) page = await ask(`decision ${i + 1}`, answerFor(example));
+  // The estate's next unit: the composer starts it, pre-filled; a unit the page names still comes first.
+  const next = reads[reads.length - 1].decision?.record.next?.unit;
+  assert.ok(next, "the last decision names the next unit");
+  assert.equal(composerOn(page)?.get('unit'), next, "the composer starts the unit the estate names next (C05)");
+  if (later[1]) await expect(b, 'program board (a unit named while the estate names another)', paths.withQuery(board, { unit: later[1] }), 200);
+
   await expect(b, 'after the MVP', paths.projectAfter(project.id), 200);
   // PG1: every other declared program is a data edit: its board (its units' plan items, kinds and waits) and its After
   // tab under its own name; and a program that declares nothing after its first goal (a fixture of the real page).
@@ -327,12 +437,21 @@ async function drive({ t, boot, bootOpts, views, fetchFor, onPost, onRedirect })
   await submit(b, 'board composer (form left open too long)', stale, board, { intent: 'objective' }, { status: 422 });
   assert.equal((await owner.app.content.list('workbench')).length, before, 'an expired board form starts nothing');
 
-  // A viewer without a SideFX session (break-glass): the tabs, but nothing can be read or started.
+  // A viewer without a SideFX session (break-glass): the tabs, but nothing can be read, asked or started.
   const glass = browser(owner.app, fetch, { auth: breakGlassAuth(owner.app) });
   await expect(glass, 'break-glass: providers (needs a SideFX session)', paths.networkProviders(), 200);
   const glassBoard = await expect(glass, 'break-glass: program board', board, 200);
-  const refused = await submit(glass, 'break-glass: start a unit', glassBoard, board, { intent: 'objective' });
+  const glassAsk = await submit(glass, 'break-glass: ask the estate', glassBoard, board, { intent: 'program-decision' });
+  assert.equal(noticeIn(glassAsk.location), 'needs-identity', 'a viewer without a SideFX session asks nothing');
+  const glassUnit = await expect(glass, 'break-glass: program board (a unit chosen)', paths.withQuery(board, { unit: firstKey }), 200);
+  const refused = await submit(glass, 'break-glass: start a unit', glassUnit, board, { intent: 'objective' });
   assert.equal(noticeIn(refused.location), 'needs-identity', 'a viewer without a SideFX session starts nothing');
+
+  // ------------------------------------------------- the shipped policy: the decision action is not declared
+  const shipped = await bootIdentity(t, boot, { env: { ADMIN_PASSWORD: BREAK_GLASS_PASSWORD }, roles: /** @type {any} */ (['workbench', ...project.roles]), now: () => clock.t, boot: bootOpts });
+  const sb = browser(shipped.app, fetchFor(shipped.app), { cookie: /** @type {string} */ ((await signIn(shipped.app)).cookie) });
+  const shippedBoard = await expect(sb, 'shipped policy: program board (decision not declared)', board, 200);
+  assert.equal(workbenchForm(shippedBoard.text, board, { intent: 'program-decision' }), null, 'while no declared action keeps a program decision, nothing is offered (X8)');
 
   // ------------------------------------------------- the pilot: the workbench role, none of the project's roles
   const pilot = await bootIdentity(t, boot, { env: { ADMIN_PASSWORD: BREAK_GLASS_PASSWORD }, roles: /** @type {any} */ (['workbench']), now: () => clock.t, boot: bootOpts });
@@ -361,14 +480,18 @@ async function drive({ t, boot, bootOpts, views, fetchFor, onPost, onRedirect })
   await expect(og, 'sign-in off: network', paths.network(), 200);
   await expect(og, 'sign-in off: providers (disabled)', paths.networkProviders(), 200);
   await expect(og, 'sign-in off: service levels', paths.networkServiceLevels(), 200);
-  const offBoard = await expect(og, 'sign-in off: program board', board, 200);
-  const disabled = await submit(og, 'sign-in off: start a unit', offBoard, board, { intent: 'objective' });
+  await expect(og, 'sign-in off: program board', board, 200);
+  const offUnit = await expect(og, 'sign-in off: program board (a unit chosen)', paths.withQuery(board, { unit: firstKey }), 200);
+  const disabled = await submit(og, 'sign-in off: start a unit', offUnit, board, { intent: 'objective' });
   assert.equal(noticeIn(disabled.location), 'disabled', 'with sign-in off nothing starts');
   await expect(og, 'sign-in off: after the MVP', paths.projectAfter(project.id), 200);
 
-  for (const fake of [owner.fake, pilot.fake]) assert.equal(fake.admissions.length, 0, 'nothing on these pages admits a run (X2)');
+  // X2: only the approvals admitted; each admission is the decision action's, through the established admission.
+  assert.equal(owner.fake.admissions.length, approvals, 'nothing on these pages admits a run but an approval on its card (X2)');
+  assert.ok(owner.fake.admissions.every((r) => /** @type {any} */ (r.body)?.subject === DECISION_SUBJECT), 'each admission is the declared decision action');
+  for (const fake of [shipped.fake, pilot.fake]) assert.equal(fake.admissions.length, 0, 'nothing on these pages admits a run (X2)');
   assert.equal(inspectionReads(), 0, 'nothing on these pages read an inspection (GD10)');
-  return { apps: [owner.app, pilot.app, off] };
+  return { apps: [owner.app, shipped.app, pilot.app, off], fakes: [owner.fake, shipped.fake, pilot.fake] };
 }
 
 /**
@@ -395,11 +518,13 @@ export async function observeWorkbenchProgram({ t, add }) {
   const views = programViews((key, ctx) => seen.push({ key, ctx }));
   /** Every distinct conversation document the stores held during the crawl. @type {Map<string, any>} */
   const stored = new Map();
+  /** Every distinct kept decision the stores held (workbench/query-capture). @type {Map<string, any>} */
+  const captures = new Map();
   /** @param {string} label @param {string} location */
   const query = (label, location) =>
     add('query/workbench.schema.json', label, readQuery(/** @type {any} */ (querySchemas).workbench, /** @type {any} */ (queryValidators).workbench, new URL(location, 'http://redirect.invalid').searchParams));
 
-  const { apps } = await drive({
+  const { apps, fakes } = await drive({
     t,
     boot: startApp,
     bootOpts: { loadView: views.loadView, publicDir: PUBLIC_DIR, captureLogs: true },
@@ -407,6 +532,7 @@ export async function observeWorkbenchProgram({ t, add }) {
     fetchFor: (app) => {
       const snapshot = async () => {
         for (const { doc } of await app.content.list('workbench')) stored.set(JSON.stringify(doc), doc);
+        for (const { doc } of await app.content.list('captures')) captures.set(JSON.stringify(doc), doc);
       };
       return async (label, req) => {
         await snapshot();
@@ -424,6 +550,14 @@ export async function observeWorkbenchProgram({ t, add }) {
   });
 
   [...stored.values()].forEach((doc, i) => add('workbench/conversation.schema.json', `workbench program: stored conversation ${i + 1} (${doc.conversationId}${doc.unit ? `, unit ${doc.unit.demonstration}.${doc.unit.unit}` : ''})`, doc));
+  [...captures.values()].forEach((doc, i) => add('workbench/query-capture.schema.json', `workbench program: kept decision ${i + 1} (${doc.id})`, doc));
+  // What left for the estate and what it delivered: every admission body of the decision action the fake recorded, and
+  // every run output it delivered for those runs (the estate unit's outcome contract).
+  const answers = fakes.flatMap((fake) => fake.answers);
+  for (const [i, run] of fakes.flatMap((fake) => fake.admissions).entries()) {
+    add(DECISION_BODY, `workbench program: admission ${i + 1}: the decision action's body`, run.body);
+    for (const a of answers.filter((x) => x.method === 'GET' && x.path === outputPath(run.runId) && x.status === 200)) add(DECISION_READ, `workbench program: admission ${i + 1}: the decision its run delivered`, /** @type {any} */ (a.body).output);
+  }
   for (const [i, app] of apps.entries()) {
     app.logs().forEach((/** @type {any} */ record, /** @type {number} */ n) => add('observed/log-record.schema.json', `workbench program app ${i + 1} log line ${n + 1} ("${record.msg}")`, record));
   }
@@ -436,9 +570,21 @@ export async function observeWorkbenchProgram({ t, add }) {
   // only provider views. The additional contract governs decision provenance,
   // while the existing page-context contract still governs the emitted shape.
   for (const board of boards) add('observed/consumer-program-authority.schema.json', `consumer authority: program ${board.id}`, board);
+  // Source verification (C05/C09): every receipt a board shows, joined by the run ids it names to what the API delivered
+  // for them (test/helpers/consumer-delivery.js measures; observed/consumer-decision-delivery decides).
+  for (const [bi, board] of boards.entries()) {
+    const claims = [
+      ...board.demonstrations.map((/** @type {any} */ d, /** @type {number} */ i) => ({ at: `/demonstrations/${i}`, values: [d.number, d.state], receipt: d.authority })),
+      ...board.questions.map((/** @type {any} */ q, /** @type {number} */ i) => ({ at: `/questions/${i}`, values: [q.id, q.state], receipt: q.authority })),
+      ...(board.next ? [{ at: '', values: [board.next], receipt: board.authority }] : []),
+    ].filter((c) => c.receipt);
+    for (const { at, values, receipt } of claims) add('observed/consumer-decision-delivery.schema.json', `consumer decision delivery: board ${bi + 1} (${board.id}) claim ${at || '/next'}`, deliveryObservation({ claim: { at, values }, receipt, answers, admissionPath: ADMISSION_PATH, outputPath }));
+  }
   const reached = (/** @type {(g: any) => string[]} */ states) => new Set(boards.flatMap(states));
   assert.deepEqual([...reached((g) => g.demonstrations.flatMap((d) => d.units.map((u) => u.state)))].sort(), [...UNIT_STATES].sort(), 'the crawl rendered a unit in every state');
   assert.deepEqual([...reached((g) => g.demonstrations.map((d) => d.state))].sort(), [...DEMONSTRATION_STATES].sort(), 'the crawl rendered a demonstration in every state');
   assert.deepEqual([...reached((g) => g.questions.map((q) => q.state))].sort(), [...QUESTION_STATES].sort(), 'the crawl rendered a question in every state');
+  assert.deepEqual([...reached((g) => [g.decision.state])].sort(), [...DECISION_STATES].sort(), "the crawl rendered the estate's decision in every state");
+  assert.deepEqual([...reached((g) => [g.decision.query.state])].sort(), [...QUERY_STATES].sort(), 'the crawl rendered asking the estate declared and not declared');
   for (const { key, ctx } of seen) add('page-context.schema.json', `workbench program: ctx for view "${key}" at ${ctx.path}`, ctx);
 }

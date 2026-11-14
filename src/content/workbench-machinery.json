@@ -45,17 +45,19 @@
     "questions": "Questions that need retained answers",
     "questionState": {
       "answered": "Answered",
-      "open": "No answer yet"
+      "open": "No answer yet",
+      "not-issued": "Not decided"
     },
     "questionFrom": "From demonstration {number}",
     "questionFromOnward": "From demonstration {number} onward",
     "demonstrations": "Demonstrations",
-    "statesHint": "Each state comes from the conversations started for its units",
+    "statesHint": "Each unit shows its own run; demonstrations and questions show the estate’s decision",
     "demonstration": "Demonstration {number}",
     "demonstrationState": {
       "not-started": "Not started",
       "in-progress": "In progress",
-      "done": "Done"
+      "done": "Done",
+      "not-issued": "Not decided"
     },
     "depths": "Depths it examines",
     "firstEvidence": "First evidence",
@@ -85,7 +87,7 @@
       "default": "Default",
       "provided": "Provided"
     },
-    "startNext": "Start the next unit",
+    "startNext": "Start the unit the estate names next",
     "startChosen": "Start this unit",
     "startFor": "Demonstration {demonstration} · unit {unit}",
     "composerLabel": "The request this unit’s conversation starts with",
@@ -115,7 +117,29 @@
       "G": "a revision of the environment",
       "W": "the website’s work"
     },
-    "waits": "Waits on"
+    "waits": "Waits on",
+    "runState": "Your run",
+    "noUnit": "Choose a unit to start",
+    "noUnitText": "Each unit’s Start opens it here. The estate names the next unit when it decides; the workbench never picks one for you.",
+    "decision": {
+      "heading": "The estate’s decision",
+      "hint": "Done, answered and what comes next are the estate’s decisions about your progress. Each unit shows only how its own run went: a completed run decides nothing.",
+      "none": "Not asked yet",
+      "noneText": "The estate hasn’t been asked for its decision about your progress in this program, so nothing is marked done or answered and no unit is chosen for you.",
+      "notDeclared": "Not declared",
+      "notDeclaredText": "No estate capability is declared to decide this program’s progress, so nothing is marked done or answered here and no unit is chosen for you.",
+      "notIssued": "No decision issued",
+      "notIssuedText": "The estate has retained no decision about your progress in this program yet.",
+      "issued": "Revision {revision}",
+      "issuedText": "Issued by the estate {time}.",
+      "ask": "Ask the estate",
+      "askAgain": "Ask the estate again",
+      "askHint": "Proposes one read of the estate’s decision in a conversation of its own. Nothing runs until you approve it there.",
+      "conversationTitle": "The estate’s decision: {program}",
+      "receipt": "Decided by the estate",
+      "receiptText": "{contract}, revision {revision}",
+      "evidence": "Rests on"
+    }
   },
   "after": {
     "from": "From {title}, {revision}",

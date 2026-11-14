@@ -1,0 +1,193 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/observed/consumer-decision-delivery/v1.json",
+  "title": "Consumer decision receipts are backed by observed estate delivery",
+  "description": "C05/C09, the source verification docs/consumer-stability-contract.md requires beside the structural gate (observed/consumer-program-authority): \"Receipt identity, revision and evidence references must be checked against actual estate delivery; a source-verified observation must accompany that migration.\" One observation per receipt an actual program model emitted by the running server shows (a demonstration's or a question's state, or next). The observer joins the receipt, by the run ids among its evidence references, to every run output the API delivered for those runs (GET /runs/{runId}/output, 200), as the API answered it, and says whether the API recorded that run's admission through the established admission (POST /runs). For each delivery it reports the JSON pointers at which each fact appears exactly: the claim (an object holding every value the board shows for it among its own members), the receipt's contract identity, its revision, and each evidence reference. It knows no domain, member name or vocabulary, and decides nothing: acceptance is this schema's. A receipt passes only when at least one delivery of an admitted run holds every fact; a receipt the consumer composed itself, or a claim the estate did not deliver, has none.",
+  "$comment": "New 2026-11-14 (track PA, docs/consumer-stability-audit.md F02, migration step 2: \"Provenance schema green and evidence references verified against delivered estate decisions; completed-but-unfulfilled case cannot become answered\"). Measured by test/helpers/consumer-delivery.js in the program crawl (test/helpers/workbench-program.js), whose decisions arrive through approved runs of the declared action program-decision against the fake API. Reuses the authority receipt of observed/consumer-program-authority v1 unchanged. An observer must produce at least one value or the generic suite fails, so an empty crawl cannot turn it green.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "claim",
+    "receipt",
+    "deliveries"
+  ],
+  "properties": {
+    "claim": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "at",
+        "values"
+      ],
+      "properties": {
+        "at": {
+          "type": "string",
+          "$comment": "Where the claim sits in the program model (a JSON pointer; empty for next)."
+        },
+        "values": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              }
+            ]
+          },
+          "$comment": "What the board shows for it: the demonstration's number or the question's id and its state; next's unit."
+        }
+      }
+    },
+    "receipt": {
+      "$ref": "https://www.sidefx.io/contracts/observed/consumer-program-authority/v1.json#/$defs/authorityReceipt"
+    },
+    "deliveries": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/delivery"
+      },
+      "contains": {
+        "$ref": "#/$defs/holds"
+      },
+      "$comment": "Every delivered run output of a run the receipt names. At least one must hold every fact."
+    }
+  },
+  "$defs": {
+    "locations": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string"
+      }
+    },
+    "delivery": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "runId",
+        "admitted",
+        "claim",
+        "contractId",
+        "revision",
+        "evidenceRefs"
+      ],
+      "properties": {
+        "runId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "admitted": {
+          "type": "boolean",
+          "$comment": "Whether the API recorded this run's admission through the established admission (POST /runs answered with this run id)."
+        },
+        "claim": {
+          "$ref": "#/$defs/locations"
+        },
+        "contractId": {
+          "$ref": "#/$defs/locations"
+        },
+        "revision": {
+          "$ref": "#/$defs/locations"
+        },
+        "evidenceRefs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/locations"
+          },
+          "$comment": "One location list per evidence reference of the receipt, in its order."
+        }
+      }
+    },
+    "holds": {
+      "$comment": "A delivery that holds every fact of the receipt and its claim, from a run admitted through the established admission.",
+      "type": "object",
+      "required": [
+        "admitted",
+        "claim",
+        "contractId",
+        "revision",
+        "evidenceRefs"
+      ],
+      "properties": {
+        "admitted": {
+          "const": true
+        },
+        "claim": {
+          "type": "array",
+          "minItems": 1
+        },
+        "contractId": {
+          "type": "array",
+          "minItems": 1
+        },
+        "revision": {
+          "type": "array",
+          "minItems": 1
+        },
+        "evidenceRefs": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "array",
+            "minItems": 1
+          }
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "claim": {
+        "at": "/questions/3",
+        "values": [
+          "disturbance",
+          "answered"
+        ]
+      },
+      "receipt": {
+        "owner": "estate",
+        "contractId": "program-decision.v1",
+        "revision": "r2",
+        "evidenceRefs": [
+          "b5d7f9a1-3c5e-4a7b-8d0f-2a4c6e8b0d13",
+          "e2a4c6b8-0d1f-4a3c-9e5b-7d9f1b3d5e70",
+          "sha256:191ea1b2e486385081327c631f37b7e71d59ed58e12533cef0acd1c01e391499",
+          "4f6a8c2e-1b3d-4e5f-9a7b-8c9d0e1f2a3b"
+        ]
+      },
+      "deliveries": [
+        {
+          "runId": "b5d7f9a1-3c5e-4a7b-8d0f-2a4c6e8b0d13",
+          "admitted": true,
+          "claim": [
+            "/output/decision/record/questions/1"
+          ],
+          "contractId": [
+            "/output/decision/record/contractId"
+          ],
+          "revision": [
+            "/output/decision/record/revision"
+          ],
+          "evidenceRefs": [
+            [
+              "/runId"
+            ],
+            [
+              "/output/decision/run"
+            ],
+            [
+              "/output/decision/recordDigest"
+            ],
+            [
+              "/output/decision/record/demonstrations/1/evidence/0",
+              "/output/decision/record/questions/1/evidence/0"
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

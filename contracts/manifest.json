@@ -411,7 +411,7 @@
       "description": "What public/js/workbench-door.js relies on in the public workbench page's markup and styles."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/workbench-machinery/v2.json",
+      "schema": "https://www.sidefx.io/contracts/content/workbench-machinery/v3.json",
       "file": "src/content/workbench-machinery.json",
       "description": "The workbench's machinery and program views' copy (src/content/workbench.js): the network page's tabs, the Providers and Service levels tabs, a program's board and its After the MVP tab (docs/gcp-integration-plan.md M1, M2, R1, R2)."
     },
@@ -1514,6 +1514,22 @@
     {
       "schema": "https://www.sidefx.io/contracts/external/sfx-estate/retained-artifact/v1.json",
       "description": "Every outcome of a read-retained-artifact run the review read through the run output read during the workbench crawl (test/helpers/workbench-admin.js): the delivered page as the estate answers it (matching, wrong, mis-sized and mislabeled bytes) and the explicit NOT_FOUND"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/observed/consumer-decision-delivery/v1.json",
+      "description": "Consumer Stability C05/C09 source verification (track PA, audit F02 migration step 2): every estate decision receipt an actual program model shows is joined, by the run ids among its evidence references, to the run outputs the fake API delivered for runs admitted through the established admission, with the exact JSON locations of every fact (test/helpers/consumer-delivery.js, in the program crawl)."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/external/sfx-api/action-program-decision/v1.json",
+      "description": "Every admission body of the declared action program-decision the website sent to the fake API (test/helpers/workbench-program.js: a program board asking the estate for its decision; a crawl policy declares the action, the shipped one does not)"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/workbench/input/program-decision/v1.json",
+      "description": "The program-decision post (a program board asking the estate for its decision, track PA), exercised by the program crawl (test/helpers/workbench-program.js)"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/external/sfx-estate/program-decision-read/v1.json",
+      "description": "Every decision read the fake API delivered as an approved program-decision run's output in the program crawl (test/helpers/workbench-program.js): the estate unit read-program-decision's outcome contract, its records each program-decision.v1."
     }
   ],
   "dispatches": [
