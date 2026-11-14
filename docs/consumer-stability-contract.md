@@ -34,6 +34,8 @@ flowchart LR
 
 The consumer can author drafts and render editors. Domain compatibility judgments, executable meaning, simulation results and admission remain estate-owned. A local canonical layout, selection or undo operation is different from a verdict about whether the experience works.
 
+Generic local authoring includes deterministic construction of unadmitted candidates from typed declarations, with immutable revisions and artifact digests. Its mechanisms must be independent of business subject, capability identity, provider and language under the supported grammar. The [authoring component port assessment](capability-authoring-port-assessment.md) defines what can be adapted from the platform components and what remains estate/kernel behavior. Its proposed authoring conformance observations are not yet implemented; the existing observations below do not establish that coverage.
+
 This contract does not invent a Host API operation or redesign its boundary. Names such as `getExperience`, and the illustrative primitive names in the supplied text, are conceptual examples. Published operations and admitted schemas must be established before integration. Repository references to unavailable operations describe this checkout's evidence, not all live estate capabilities.
 
 ## Invariants

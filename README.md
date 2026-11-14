@@ -48,6 +48,8 @@ All configuration is via environment variables. See [.env.example](.env.example)
 
 The [Consumer Stability Contract](docs/consumer-stability-contract.md) defines the target boundary for the consumer app. The [implementation gap audit](docs/consumer-stability-audit.md) records what is already reusable, where estate decisions and release coupling remain in the consumer, and the initially red schema-driven conformance observations.
 
+The [capability authoring port assessment](docs/capability-authoring-port-assessment.md) identifies which platform composition mechanisms can become the website's generic authoring foundation, which must stay outside the consumer, and the contract-driven qualification still needed.
+
 These rules are mandatory, and tests and CI enforce them. The model behind them is in [docs/architecture.md](docs/architecture.md): Ring 0 holds the foundational invariants, Ring 1 the contracts (JSON Schemas), and Ring 2 the variability (content). Variability depends on invariants, never the reverse.
 
 1. **Every boundary has a JSON Schema contract. No exceptions.** This covers:
