@@ -91,20 +91,173 @@
       "data": "Data"
     },
     "sectionsLabel": "The incident",
-    "active": "Active",
-    "closed": "Closed",
-    "noActive": "No active incidents.",
-    "noClosed": "No closed incidents kept yet.",
-    "incident": "Incident",
+    "lede": "SideFX’s incidents for the services you operate. An active incident is read with your own session; a closed one was kept once, with whose read it was. Nothing here sets a state, a severity or an owner: each is the estate’s answer.",
+    "read": "Read {time} with your own session",
+    "checkNow": "Check now",
+    "checkNowTitle": "One read with your own SideFX session. It admits nothing.",
     "following": "Following while open",
+    "followingTitle": "While this page is open it asks for the incident’s state only; the record is read again when the state changes.",
+    "cohorts": {
+      "service": "The service’s incidents",
+      "rehearsal": "Rehearsals, counted apart"
+    },
+    "tiles": {
+      "active": "Active",
+      "closed": "Closed",
+      "rehearsals": "In rehearsals"
+    },
+    "active": "Active, as read",
+    "activeAside": "Each read again when you open it",
+    "closed": "Closed, as kept",
+    "closedAside": "Kept once, when the record said closed",
+    "rehearsals": "In rehearsals",
+    "rehearsalsAside": "Confined, labeled, never counted with the service’s incidents",
+    "noActive": {
+      "title": "No active incident",
+      "text": "Observed, and none is active for the services you operate."
+    },
+    "noClosed": {
+      "title": "No closed incident",
+      "text": "None has closed and been kept yet."
+    },
+    "noRehearsals": {
+      "title": "No rehearsal’s incident",
+      "text": "No rehearsal’s incident has been read. One would show here, apart."
+    },
+    "notKept": "Closed, as read now: opening it keeps it",
+    "began": "Began {time}",
+    "closedOn": "Closed {time}",
+    "established": "Established {time}",
+    "owner": "Accountable owner",
+    "ownerNone": {
+      "title": "None named",
+      "text": "The record names no accountable owner."
+    },
+    "ownerFault": "Every active incident shows the accountable owner its record names. This record names none, and the page says so rather than leave a blank. Nothing here assigns anyone: handing the incident over is an act, approved on its card.",
+    "states": "Its states, as its view draws them",
+    "noView": "No view for this record yet: its page draws it from its field names.",
+    "incident": "Incident",
+    "untitled": "Incident {id}",
+    "record": "The incident record",
+    "service": "Service",
+    "serviceLevels": "Its service levels",
+    "frameNote": "Drawn by the page from the read: the incident’s identity, title, service and times, its accountable owner and the three facts. Everything else is a record, drawn through its view.",
+    "kept": "Kept once, when its record said closed. What you see is that read, and it is never read again.",
+    "lastRead": "Your last read that held, from {time}: shown as last read, never as current.",
+    "truncated": "Some of this incident’s records were past their bound, and are not shown or kept.",
+    "standing": "Where it stands",
+    "openSignal": "Open the signal",
+    "parts": {
+      "condition": "The condition",
+      "signal": "A signal",
+      "impact": "The impact assessment",
+      "protocol": "The protocol",
+      "plan": "The response plan",
+      "act": "An act",
+      "communication": "A communication",
+      "restoration": "The restoration assessment",
+      "learning": "The learning record"
+    },
+    "ledes": {
+      "overview": "The incident record as answered, through its view, beside the condition and the signals it stands on.",
+      "impact": "What the condition affects, as the impact assessment answered: the capabilities from the service down to the workload, the obligations and the consumers, and the severity with the criteria that set it. The workbench draws the answer; it assesses nothing.",
+      "response": "The protocol that applies and the plan the estate resolved from it. A delegated act is run by the estate under its response profile and shown as run under it; an act that needs a person is proposed into that person’s own conversation and waits there for their approval. Nothing on this page runs anything.",
+      "communications": "Each update the response sent, who it reached and when, and each statement with the evidence it rests on. A drafted update is a proposal: nothing is sent until its exact text is approved.",
+      "recovery": "Recovery is the physical result of the acts; restoration is the promised experience observed again. They are kept apart: a ready workload is not a restored service, and only a verified restoration shows as one.",
+      "learning": "What was learned from this incident’s retained evidence, as answered. Each hypothesis keeps its author and its result; a correction enters only through the governed change.",
+      "data": "The exact JSON, pretty-printed: nothing of a view and nothing of the workbench’s own. The workbench keeps no incident of its own; what it shows is always someone’s read of the estate’s record."
+    },
+    "empty": {
+      "overview": {
+        "title": "Nothing more read",
+        "text": "The read names no condition or signal for this incident."
+      },
+      "impact": {
+        "title": "No impact assessed",
+        "text": "The read holds no impact assessment for this incident yet."
+      },
+      "response": {
+        "title": "No response record",
+        "text": "The read holds no protocol, plan or act for this incident yet."
+      },
+      "communications": {
+        "title": "No update yet",
+        "text": "No update has been sent or drafted for this incident."
+      },
+      "recovery": {
+        "title": "No act yet",
+        "text": "No act has run for this incident, so there is no physical result to show."
+      },
+      "restoration": {
+        "title": "Not observed yet",
+        "text": "No restoration assessment yet. A ready workload is recovery, not restoration."
+      },
+      "learning": {
+        "title": "No learning yet",
+        "text": "Nothing was learned from this incident’s retained evidence yet."
+      }
+    },
+    "columns": {
+      "recovery": {
+        "title": "Recovery",
+        "text": "The physical result of the acts"
+      },
+      "restoration": {
+        "title": "Restoration",
+        "text": "The promised experience, observed again"
+      }
+    },
+    "acts": {
+      "head": "The acts of this incident’s plan",
+      "none": {
+        "title": "No act is offered",
+        "text": "The plan permits no act: a person is required."
+      },
+      "delegated": "Run by the estate under its delegation. There is nothing to approve here.",
+      "approval": "Needs a person’s approval",
+      "delegatedKind": "Delegated in advance",
+      "propose": "Propose this act",
+      "proposeHint": "Puts it in your own conversation, waiting for your approval there. Proposing runs nothing.",
+      "notDeclared": {
+        "title": "Not declared",
+        "text": "No declared action pins this act’s capability, so nothing can be proposed from here."
+      },
+      "notCurrent": "Nothing is proposed from a read that is not current."
+    },
+    "undeclared": {
+      "communications": {
+        "title": "Send an update",
+        "text": "An act whose capability is not declared yet. Once it is, a drafted update is approved on its card with its exact text and recipients; nothing is sent from this page."
+      },
+      "recovery": {
+        "title": "Verify restoration",
+        "text": "An act whose capability is not declared yet. Once it is, it puts an approval card in your own conversation naming exactly what runs; nothing runs from this page."
+      },
+      "learning": {
+        "title": "Promote a correction",
+        "text": "An act whose capability is not declared yet: a correction enters only through the governed change, approved on its card."
+      },
+      "handover": {
+        "title": "Hand the incident to an accountable owner",
+        "text": "An act whose capability is not declared yet. Once it is, its card names the person; nothing here assigns anyone."
+      }
+    },
+    "data": {
+      "caption": "The incident record, exactly as your session read it",
+      "captionKept": "The incident record, exactly as kept: one read, kept when it said closed",
+      "captionLast": "The incident record, as your last read that held returned it",
+      "digest": "Digest of the answer"
+    },
     "pill": "Incident",
+    "pillRead": "read {time}",
+    "pillTitle": "The incident as you last read it, {time}: a read, not a live probe. Open the incident.",
     "palette": {
       "group": "Operations",
       "incident": "The active incident",
       "serviceLevels": "Service levels",
       "rehearsal": "The latest rehearsal"
     },
-    "about": "About an incident"
+    "about": "From the incident"
   },
   "runs": {
     "tabs": {

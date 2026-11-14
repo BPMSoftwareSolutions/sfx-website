@@ -40,6 +40,23 @@
     "cohort": {
       "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/cohort"
     },
+    "title": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/label",
+      "$comment": "The title as answered, kept for the page's head."
+    },
+    "owner": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name"
+      ],
+      "properties": {
+        "name": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/label"
+        }
+      },
+      "$comment": "RI8: the accountable owner as answered; absent when the read named none (the page then says so)."
+    },
     "observed": {
       "type": "boolean",
       "$comment": "RI5, as read."
@@ -54,6 +71,12 @@
     "restorationVerified": {
       "type": "boolean",
       "$comment": "RI6, as read: a closed incident may be unresolved (CLOSED_UNRESOLVED, restoration not verified)."
+    },
+    "establishedAt": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"
+    },
+    "closedAt": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"
     },
     "readAt": {
       "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"
@@ -77,13 +100,61 @@
       "type": "array",
       "maxItems": 200,
       "items": {
-        "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/keptRecord"
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "part",
+          "record"
+        ],
+        "properties": {
+          "part": {
+            "$ref": "https://www.sidefx.io/contracts/external/sfx-api/incident/v1.json#/$defs/part"
+          },
+          "id": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/signalId"
+          },
+          "digest": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/digest"
+          },
+          "record": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/record"
+          }
+        }
       },
-      "$comment": "Its records, as answered (0..n)."
+      "$comment": "Its records as answered, each with its part of the circuit (0..n), bounded by policy/workbench operations.recordsKept and recordMaxBytes."
     },
     "truncated": {
       "const": true,
       "$comment": "A bound of policy/workbench operations was reached (X4): what was cut is said."
+    },
+    "acts": {
+      "type": "array",
+      "maxItems": 50,
+      "x-uniqueBy": "actId",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "actId",
+          "capability",
+          "delegated"
+        ],
+        "properties": {
+          "actId": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/actId"
+          },
+          "label": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/label"
+          },
+          "capability": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/capabilityId"
+          },
+          "delegated": {
+            "type": "boolean"
+          }
+        }
+      },
+      "$comment": "The acts the plan permitted, as answered (external/sfx-api/incident act, kept closed): a closed incident offers none to propose, and its Response section shows them as they stood."
     }
   },
   "if": {
@@ -109,9 +180,15 @@
       "sequence": 0,
       "service": "executive-financial-review",
       "cohort": "service",
+      "title": "Executive reviews can’t render: the page renderer on GKE is unavailable",
+      "owner": {
+        "name": "Sidney Jones"
+      },
       "observed": true,
       "closed": true,
       "restorationVerified": true,
+      "establishedAt": "2026-12-03T19:16:20.155Z",
+      "closedAt": "2026-12-03T19:24:10.336Z",
       "readAt": "2026-12-03T19:24:12.900Z",
       "digest": "sha256:83d6e892b014b5a180cd2d4cfb6b327e49b0be86c787676bb7dc1e245743370b",
       "capturedBy": {
@@ -487,6 +564,8 @@
       },
       "records": [
         {
+          "part": "condition",
+          "id": "4c8e1f3a-6b2d-4d97-a0e5-9f7c3b1d5e28",
           "digest": "sha256:3ddcd0d807f5c6bfa9567b74da94f4ccea4ba0225b4baf7ace965c46560cbac5",
           "record": {
             "contractId": "service-condition.v1",
@@ -519,6 +598,8 @@
           }
         },
         {
+          "part": "impact",
+          "id": "4c8e1f3a-6b2d-4d97-a0e5-9f7c3b1d5e28",
           "digest": "sha256:669d6d1217b5807f342b6319f1086f42cbaecc3d6852aa05e00a0eaf7027a919",
           "record": {
             "contractId": "incident-impact.v1",
@@ -621,6 +702,8 @@
           }
         },
         {
+          "part": "plan",
+          "id": "0f3c7a8e-2d6b-4e15-9a4c-7b8e1d0f5c93",
           "record": {
             "contractId": "incident-response-plan.v1",
             "planId": "0f3c7a8e-2d6b-4e15-9a4c-7b8e1d0f5c93",
@@ -690,6 +773,8 @@
           }
         },
         {
+          "part": "act",
+          "id": "act-restart-5b2d8e40",
           "record": {
             "contractId": "incident-response-act.v1",
             "actId": "act-restart-5b2d8e40",
@@ -741,6 +826,8 @@
           }
         },
         {
+          "part": "communication",
+          "id": "com-1-5b2d8e40",
           "digest": "sha256:0d4e7a91c3b5f28e6a1d9c0b4f7e2a5d8c1b3e6f9a0d2c5b8e1f4a7d0c3b6e95",
           "record": {
             "contractId": "incident-communication.v1",
@@ -794,6 +881,71 @@
           }
         },
         {
+          "part": "communication",
+          "id": "com-2-5b2d8e40",
+          "digest": "sha256:562dc5570de0a4f45ec97196fe901e50698db76824983de9dc2c8efbe5d8a6de",
+          "record": {
+            "contractId": "incident-communication.v1",
+            "communicationId": "com-2-5b2d8e40",
+            "incidentId": "5b2d8e40-71c3-4a96-b0f7-3c9e1a6d2f58",
+            "cohort": "SERVICE",
+            "audience": "AFFECTED",
+            "author": {
+              "kind": "CAPABILITY",
+              "name": "coordinate-incident-response"
+            },
+            "state": "SENT",
+            "sentAt": "2026-12-03T19:16:44.316Z",
+            "carrier": "The person’s own run (U21)",
+            "reached": [
+              {
+                "who": "The person whose request is affected",
+                "at": "2026-12-03T19:16:44.316Z",
+                "channel": "Their own conversation"
+              }
+            ],
+            "statements": [
+              {
+                "kind": "DELAYED",
+                "text": "Your review is delayed.",
+                "evidence": [
+                  {
+                    "kind": "run",
+                    "label": "Your run",
+                    "value": "c4e1b7a2-58d3-4f09-9a6e-2b71d0f3e845",
+                    "owner": "8c2f5e17-4b90-4d3a-a6e1-0f7d9b2c5e48"
+                  }
+                ]
+              },
+              {
+                "kind": "RETAINED",
+                "text": "Your request and completed analysis have been retained.",
+                "evidence": [
+                  {
+                    "kind": "digest",
+                    "label": "Kept analysis",
+                    "value": "sha256:57dafa549e1a31709f24b1e1e6eec08e8c770a2a633478059938ffa478fef6d4"
+                  }
+                ]
+              },
+              {
+                "kind": "WORKING",
+                "text": "We are working to restore report delivery.",
+                "evidence": [
+                  {
+                    "kind": "state",
+                    "label": "The service",
+                    "value": "DEGRADED"
+                  }
+                ]
+              }
+            ],
+            "digest": "sha256:562dc5570de0a4f45ec97196fe901e50698db76824983de9dc2c8efbe5d8a6de"
+          }
+        },
+        {
+          "part": "communication",
+          "id": "com-3-5b2d8e40",
           "digest": "sha256:8b119aa28b4903a38cecbc9f06b1f167cab47b0203ce2cff0dc907c80f9a9ed6",
           "record": {
             "contractId": "incident-communication.v1",
@@ -838,6 +990,8 @@
           }
         },
         {
+          "part": "restoration",
+          "id": "e5c2a8d1-3f9b-4e70-a4c6-b1d8e3f7a092",
           "digest": "sha256:ec113bf8edc09673b993d63ea63e7ce3c9adacf5befc5f70527f89cdd1a33c23",
           "record": {
             "contractId": "service-restoration-assessment.v1",
@@ -870,106 +1024,20 @@
             "digest": "sha256:ec113bf8edc09673b993d63ea63e7ce3c9adacf5befc5f70527f89cdd1a33c23",
             "verified": true
           }
+        }
+      ],
+      "acts": [
+        {
+          "actId": "act-restart-5b2d8e40",
+          "label": "Restart the renderer’s workload",
+          "capability": "coordinate-incident-response",
+          "delegated": true
         },
         {
-          "digest": "sha256:3bc5bbe60d3a6bf00b804f648faaa5bd4f348496cdb7207bc40e7d2f0ea1d668",
-          "record": {
-            "contractId": "incident-learning.v1",
-            "learningId": "c1e7f3a9-5b2d-4c86-9e0a-d4b8f2c6e173",
-            "cohort": "SERVICE",
-            "incidents": [
-              "5b2d8e40-71c3-4a96-b0f7-3c9e1a6d2f58"
-            ],
-            "resolvedAt": "2026-12-10T15:40:00.000Z",
-            "resolvedBy": {
-              "capability": "resolve-incident-learning",
-              "run": "4a7d0c3f-6e9b-4b25-8d1f-c3e6a9d2f580"
-            },
-            "findings": [
-              {
-                "findingId": "F1",
-                "statement": "The renderer becomes unavailable when concurrent renders pass its tested envelope (4 per process): the JVM heap reaches the container’s memory limit and the container is OOMKilled.",
-                "layer": "The provider’s operating envelope",
-                "seenIn": [
-                  {
-                    "kind": "INCIDENT",
-                    "id": "5b2d8e40-71c3-4a96-b0f7-3c9e1a6d2f58"
-                  },
-                  {
-                    "kind": "REHEARSAL",
-                    "id": "f9c1e7a3-2d5b-4e80-b6c4-a8e3d1f7c529"
-                  }
-                ],
-                "evidence": [
-                  {
-                    "kind": "trace",
-                    "label": "Cloud Logging · LogEntry",
-                    "value": "Pod sfx-renderer-7d9c5b-x2kq8 · container sfx-renderer · OOMKilled · insertId 1x9k3a7f2b8c"
-                  },
-                  {
-                    "kind": "trace",
-                    "label": "Cloud Trace",
-                    "value": "trace projects/sidefx-514513/traces/4bf92f3577b34da6a3ce929d0e0e4736 · span 00f067aa0ba902b7"
-                  },
-                  {
-                    "kind": "digest",
-                    "label": "JVM capture",
-                    "value": "sha256:6a1d4f7b0e3c9a2d5f8b1e4c7a0d3f6b9e2c5a8d1f4b7e0c3a6d9f2b5e8c1a47"
-                  },
-                  {
-                    "kind": "digest",
-                    "label": "Tested profile",
-                    "value": "sha256:cf4fa1c4d0ae7db9ec485a1d474858474f449eb23d2efe9367378d132484a390"
-                  }
-                ],
-                "digest": "sha256:c37e1c08fb1b63f375a35f96dda57fe605b5944934830fa799ce2cef4915ada3"
-              }
-            ],
-            "hypotheses": [
-              {
-                "hypothesisId": "H1",
-                "statement": "Raise the heap share from 60% to 75% of the container limit",
-                "author": {
-                  "kind": "MODEL",
-                  "name": "A model (ask-model)"
-                },
-                "state": "NOT_HELD",
-                "rehearsal": "4e8a2c6f-9b1d-4f37-a5e0-c3d7b9f1e286",
-                "result": "Still unavailable at 6 concurrent renders: the heap reached its new limit 40 s later",
-                "digest": "sha256:8ea26a19102ee0b5ecc258db7a5c3bb77bf4ad252ab52ffe2498c75ec08e6b91"
-              },
-              {
-                "hypothesisId": "H2",
-                "statement": "Refuse renders past 4 per process by name (RENDER_CAPACITY_EXCEEDED), so the route waits instead of the process failing",
-                "author": {
-                  "kind": "PERSON",
-                  "name": "Sidney Jones"
-                },
-                "state": "PROMOTED",
-                "rehearsal": "7b3f9d1e-6c4a-4a52-8e07-f1c5a3e9d640",
-                "result": "At 6 concurrent renders: 2 refused by name and repeated by the route, 0 unavailable, every page delivered within its deadline",
-                "change": {
-                  "planDigest": "sha256:de9030b8d8822bdedf65471bd0731eec093d0946de1ce10659557341a6ebc489",
-                  "approvedBy": "Sidney Jones",
-                  "statement": "Approve the renderer profile change at this digest.",
-                  "run": "2c6e9a3f-d1b7-4e85-9f02-b8a4e6c1d357",
-                  "closure": "PROMISE_CLOSED",
-                  "closureDigest": "sha256:1df5ac472115e2f0de6803ed659d50d784c1f25ab8efc82745df56a4bb95dc33",
-                  "at": "2026-12-10T14:12:44.000Z",
-                  "profile": "sha256:764b8de7e82d762c80373bdabce39ff2c94291fa70d2d158be7cfb5fd16b1001"
-                },
-                "digest": "sha256:e68db31f86663e14079d581076205c714b2d9f00f880c2add65cabfd48a5e94e"
-              }
-            ],
-            "candidateCorrections": [
-              "Refuse renders past the tested envelope by name (H2)"
-            ],
-            "nextFlight": {
-              "profile": "sha256:764b8de7e82d762c80373bdabce39ff2c94291fa70d2d158be7cfb5fd16b1001",
-              "statement": "The next flight starts with renderer profile r3: renders past 4 per process are refused by name"
-            },
-            "digest": "sha256:3bc5bbe60d3a6bf00b804f648faaa5bd4f348496cdb7207bc40e7d2f0ea1d668"
-          }
+          "actId": "act-switch-5b2d8e40",
+          "label": "Switch the page capability to the in-kernel renderer",
+          "capability": "approve-flight-plan",
+          "delegated": false
         }
       ]
     }

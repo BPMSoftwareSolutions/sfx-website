@@ -30,6 +30,13 @@
     "cohort": {
       "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/cohort"
     },
+    "title": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/label",
+      "$comment": "The incident's title as answered: the breadcrumb's last step and the page's head (6.7). Optional: a page without it names the incident by its identity."
+    },
+    "owner": {
+      "$ref": "#/$defs/owner"
+    },
     "observed": {
       "type": "boolean",
       "$comment": "RI5, 3.4: whether the service has a current observation; false requires since. A member of its own, never a code."
@@ -66,9 +73,18 @@
       "type": "array",
       "maxItems": 200,
       "items": {
-        "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/keptRecord"
+        "$ref": "#/$defs/partRecord"
       },
-      "$comment": "The incident's records, each as answered (0..n: an incident with no response yet has none)."
+      "$comment": "The incident's records, each as answered with the part of the circuit it is (U19: its conditions, impact, response plan, acts, communications, restoration and learning), 0..n: an incident with no response yet has none."
+    },
+    "acts": {
+      "type": "array",
+      "maxItems": 50,
+      "x-uniqueBy": "actId",
+      "items": {
+        "$ref": "#/$defs/act"
+      },
+      "$comment": "RI2, RI3: the acts the incident's response plan permits, by identity, each with its capability and whether a response profile delegated it in advance (a member of its own, never a code). The propose post names one of these by its identity; what it runs comes from the policy and this answer, never from the post. 0..n: an incident no protocol covers has none."
     }
   },
   "if": {
@@ -93,6 +109,10 @@
       "incidentId": "5b2d8e40-71c3-4a96-b0f7-3c9e1a6d2f58",
       "service": "executive-financial-review",
       "cohort": "service",
+      "title": "Executive reviews can’t render: the page renderer on GKE is unavailable",
+      "owner": {
+        "name": "Sidney Jones"
+      },
       "observed": true,
       "closed": false,
       "restorationVerified": false,
@@ -360,6 +380,8 @@
       "revision": 4,
       "records": [
         {
+          "part": "condition",
+          "id": "4c8e1f3a-6b2d-4d97-a0e5-9f7c3b1d5e28",
           "digest": "sha256:3ddcd0d807f5c6bfa9567b74da94f4ccea4ba0225b4baf7ace965c46560cbac5",
           "record": {
             "contractId": "service-condition.v1",
@@ -392,6 +414,8 @@
           }
         },
         {
+          "part": "signal",
+          "id": "2a7d9e51-6c04-4f3b-9d82-b1e5a07c3f16",
           "record": {
             "contractId": "service-signal.v1",
             "signalId": "2a7d9e51-6c04-4f3b-9d82-b1e5a07c3f16",
@@ -460,6 +484,8 @@
           }
         },
         {
+          "part": "signal",
+          "id": "9f6c2a14-3d7e-4b81-a5c0-8e2f1d6b4a79",
           "record": {
             "contractId": "service-signal.v1",
             "signalId": "9f6c2a14-3d7e-4b81-a5c0-8e2f1d6b4a79",
@@ -492,6 +518,8 @@
           }
         },
         {
+          "part": "impact",
+          "id": "4c8e1f3a-6b2d-4d97-a0e5-9f7c3b1d5e28",
           "digest": "sha256:669d6d1217b5807f342b6319f1086f42cbaecc3d6852aa05e00a0eaf7027a919",
           "record": {
             "contractId": "incident-impact.v1",
@@ -594,6 +622,8 @@
           }
         },
         {
+          "part": "plan",
+          "id": "0f3c7a8e-2d6b-4e15-9a4c-7b8e1d0f5c93",
           "record": {
             "contractId": "incident-response-plan.v1",
             "planId": "0f3c7a8e-2d6b-4e15-9a4c-7b8e1d0f5c93",
@@ -663,6 +693,8 @@
           }
         },
         {
+          "part": "act",
+          "id": "act-restart-5b2d8e40",
           "record": {
             "contractId": "incident-response-act.v1",
             "actId": "act-restart-5b2d8e40",
@@ -709,6 +741,8 @@
           }
         },
         {
+          "part": "communication",
+          "id": "com-1-5b2d8e40",
           "digest": "sha256:0d4e7a91c3b5f28e6a1d9c0b4f7e2a5d8c1b3e6f9a0d2c5b8e1f4a7d0c3b6e95",
           "record": {
             "contractId": "incident-communication.v1",
@@ -762,6 +796,8 @@
           }
         },
         {
+          "part": "communication",
+          "id": "com-2-5b2d8e40",
           "digest": "sha256:562dc5570de0a4f45ec97196fe901e50698db76824983de9dc2c8efbe5d8a6de",
           "record": {
             "contractId": "incident-communication.v1",
@@ -822,6 +858,20 @@
             "digest": "sha256:562dc5570de0a4f45ec97196fe901e50698db76824983de9dc2c8efbe5d8a6de"
           }
         }
+      ],
+      "acts": [
+        {
+          "actId": "act-restart-5b2d8e40",
+          "label": "Restart the renderer’s workload",
+          "capability": "coordinate-incident-response",
+          "delegated": true
+        },
+        {
+          "actId": "act-switch-5b2d8e40",
+          "label": "Switch the page capability to the in-kernel renderer",
+          "capability": "approve-flight-plan",
+          "delegated": false
+        }
       ]
     },
     {
@@ -829,6 +879,10 @@
       "incidentId": "5b2d8e40-71c3-4a96-b0f7-3c9e1a6d2f58",
       "service": "executive-financial-review",
       "cohort": "service",
+      "title": "Executive reviews can’t render: the page renderer on GKE is unavailable",
+      "owner": {
+        "name": "Sidney Jones"
+      },
       "observed": true,
       "closed": true,
       "restorationVerified": true,
@@ -1204,6 +1258,8 @@
       "revision": 9,
       "records": [
         {
+          "part": "condition",
+          "id": "4c8e1f3a-6b2d-4d97-a0e5-9f7c3b1d5e28",
           "digest": "sha256:3ddcd0d807f5c6bfa9567b74da94f4ccea4ba0225b4baf7ace965c46560cbac5",
           "record": {
             "contractId": "service-condition.v1",
@@ -1236,6 +1292,8 @@
           }
         },
         {
+          "part": "impact",
+          "id": "4c8e1f3a-6b2d-4d97-a0e5-9f7c3b1d5e28",
           "digest": "sha256:669d6d1217b5807f342b6319f1086f42cbaecc3d6852aa05e00a0eaf7027a919",
           "record": {
             "contractId": "incident-impact.v1",
@@ -1338,6 +1396,8 @@
           }
         },
         {
+          "part": "plan",
+          "id": "0f3c7a8e-2d6b-4e15-9a4c-7b8e1d0f5c93",
           "record": {
             "contractId": "incident-response-plan.v1",
             "planId": "0f3c7a8e-2d6b-4e15-9a4c-7b8e1d0f5c93",
@@ -1407,6 +1467,8 @@
           }
         },
         {
+          "part": "act",
+          "id": "act-restart-5b2d8e40",
           "record": {
             "contractId": "incident-response-act.v1",
             "actId": "act-restart-5b2d8e40",
@@ -1458,6 +1520,8 @@
           }
         },
         {
+          "part": "communication",
+          "id": "com-1-5b2d8e40",
           "digest": "sha256:0d4e7a91c3b5f28e6a1d9c0b4f7e2a5d8c1b3e6f9a0d2c5b8e1f4a7d0c3b6e95",
           "record": {
             "contractId": "incident-communication.v1",
@@ -1511,6 +1575,8 @@
           }
         },
         {
+          "part": "communication",
+          "id": "com-2-5b2d8e40",
           "digest": "sha256:562dc5570de0a4f45ec97196fe901e50698db76824983de9dc2c8efbe5d8a6de",
           "record": {
             "contractId": "incident-communication.v1",
@@ -1572,6 +1638,8 @@
           }
         },
         {
+          "part": "communication",
+          "id": "com-3-5b2d8e40",
           "digest": "sha256:8b119aa28b4903a38cecbc9f06b1f167cab47b0203ce2cff0dc907c80f9a9ed6",
           "record": {
             "contractId": "incident-communication.v1",
@@ -1616,6 +1684,8 @@
           }
         },
         {
+          "part": "restoration",
+          "id": "e5c2a8d1-3f9b-4e70-a4c6-b1d8e3f7a092",
           "digest": "sha256:ec113bf8edc09673b993d63ea63e7ce3c9adacf5befc5f70527f89cdd1a33c23",
           "record": {
             "contractId": "service-restoration-assessment.v1",
@@ -1650,6 +1720,8 @@
           }
         },
         {
+          "part": "learning",
+          "id": "c1e7f3a9-5b2d-4c86-9e0a-d4b8f2c6e173",
           "digest": "sha256:3bc5bbe60d3a6bf00b804f648faaa5bd4f348496cdb7207bc40e7d2f0ea1d668",
           "record": {
             "contractId": "incident-learning.v1",
@@ -1749,6 +1821,20 @@
             "digest": "sha256:3bc5bbe60d3a6bf00b804f648faaa5bd4f348496cdb7207bc40e7d2f0ea1d668"
           }
         }
+      ],
+      "acts": [
+        {
+          "actId": "act-restart-5b2d8e40",
+          "label": "Restart the renderer’s workload",
+          "capability": "coordinate-incident-response",
+          "delegated": true
+        },
+        {
+          "actId": "act-switch-5b2d8e40",
+          "label": "Switch the page capability to the in-kernel renderer",
+          "capability": "approve-flight-plan",
+          "delegated": false
+        }
       ]
     },
     {
@@ -1756,6 +1842,7 @@
       "incidentId": "a83f0d2c-5e71-4b96-8c04-2d9e6f1a7b35",
       "service": "executive-financial-review",
       "cohort": "service",
+      "title": "The renderer’s workload refuses its own image: the image digest is not admitted",
       "observed": true,
       "closed": false,
       "restorationVerified": false,
@@ -1899,6 +1986,8 @@
       "revision": 2,
       "records": [
         {
+          "part": "plan",
+          "id": "e7a3c9f1-2b5d-4e86-9c04-d1f8b6a2e359",
           "record": {
             "contractId": "incident-response-plan.v1",
             "planId": "e7a3c9f1-2b5d-4e86-9c04-d1f8b6a2e359",
@@ -1927,7 +2016,88 @@
             "proposals": []
           }
         }
-      ]
+      ],
+      "acts": []
     }
-  ]
+  ],
+  "$defs": {
+    "part": {
+      "enum": [
+        "condition",
+        "signal",
+        "impact",
+        "protocol",
+        "plan",
+        "act",
+        "communication",
+        "restoration",
+        "learning"
+      ],
+      "$comment": "Which part of the circuit a record of an incident is (3.3; U19 groups an incident's records so): the page places each record in its section by this member, never by its contract id (RI12). Declared once: workbench/incident-capture and workbench/operations/incident refer here. A new part is a version and a review."
+    },
+    "partRecord": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "part",
+        "record"
+      ],
+      "properties": {
+        "part": {
+          "$ref": "#/$defs/part"
+        },
+        "id": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/signalId",
+          "$comment": "The record's own identity as answered, where it has one: a signal's links to its page (6.7: from an incident to each signal)."
+        },
+        "digest": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/digest"
+        },
+        "record": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/record"
+        }
+      },
+      "$comment": "One of the incident's records: strict on the link members the frame reads (its part, its identity, its digest), the record itself handed to its outcome view as answered (4.2, invariant G)."
+    },
+    "owner": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "name"
+      ],
+      "properties": {
+        "name": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/label",
+          "$comment": "The accountable owner the incident's record names, as answered."
+        }
+      },
+      "$comment": "RI8: every active incident shows the accountable owner its record names. The read leaves it optional, so an incident that reaches the workbench without one is drawn as that fault (\"none named\"), never hidden as an unavailable read."
+    },
+    "act": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "actId",
+        "capability",
+        "delegated"
+      ],
+      "properties": {
+        "actId": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/actId"
+        },
+        "label": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/label",
+          "$comment": "The act as the plan words it."
+        },
+        "capability": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/capabilityId",
+          "$comment": "The capability the act runs: a declared action (policy/workbench actions) that pins the same capability is what a proposal of it admits (RI3)."
+        },
+        "delegated": {
+          "type": "boolean",
+          "$comment": "RI3: true when a response profile delegated it in advance: the estate executes it and the page shows it executed under that delegation, with nothing to propose. false: it needs a person's approval."
+        }
+      }
+    }
+  }
 }

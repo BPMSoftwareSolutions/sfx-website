@@ -40,6 +40,13 @@
           "cohort": {
             "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/cohort"
           },
+          "title": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/label",
+            "$comment": "The incident's title as answered."
+          },
+          "owner": {
+            "$ref": "https://www.sidefx.io/contracts/external/sfx-api/incident/v1.json#/$defs/owner"
+          },
           "observed": {
             "type": "boolean",
             "$comment": "RI5, 3.4: whether the service has a current observation; false requires since. A member of its own, never a code."
@@ -112,6 +119,13 @@
         "cohort": {
           "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/cohort"
         },
+        "title": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/label",
+          "$comment": "The incident's title as answered."
+        },
+        "owner": {
+          "$ref": "https://www.sidefx.io/contracts/external/sfx-api/incident/v1.json#/$defs/owner"
+        },
         "observed": {
           "type": "boolean",
           "$comment": "RI5, 3.4: whether the service has a current observation; false requires since. A member of its own, never a code."
@@ -168,6 +182,10 @@
           "incidentId": "5b2d8e40-71c3-4a96-b0f7-3c9e1a6d2f58",
           "service": "executive-financial-review",
           "cohort": "service",
+          "title": "Executive reviews can’t render: the page renderer on GKE is unavailable",
+          "owner": {
+            "name": "Sidney Jones"
+          },
           "observed": true,
           "closed": false,
           "restorationVerified": false,
@@ -437,6 +455,7 @@
           "incidentId": "a83f0d2c-5e71-4b96-8c04-2d9e6f1a7b35",
           "service": "executive-financial-review",
           "cohort": "service",
+          "title": "The renderer’s workload refuses its own image: the image digest is not admitted",
           "observed": true,
           "closed": false,
           "restorationVerified": false,
@@ -587,6 +606,10 @@
           "incidentId": "5b2d8e40-71c3-4a96-b0f7-3c9e1a6d2f58",
           "service": "executive-financial-review",
           "cohort": "service",
+          "title": "Executive reviews can’t render: the page renderer on GKE is unavailable",
+          "owner": {
+            "name": "Sidney Jones"
+          },
           "observed": true,
           "closed": true,
           "restorationVerified": true,
@@ -964,6 +987,7 @@
           "incidentId": "a83f0d2c-5e71-4b96-8c04-2d9e6f1a7b35",
           "service": "executive-financial-review",
           "cohort": "service",
+          "title": "The renderer’s workload refuses its own image: the image digest is not admitted",
           "observed": true,
           "closed": false,
           "restorationVerified": false,
