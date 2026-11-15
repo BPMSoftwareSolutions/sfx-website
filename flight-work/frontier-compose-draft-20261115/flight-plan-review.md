@@ -1,6 +1,6 @@
 # Composition draft flight — review
 
-**Status: revision 3 recorded, composed by the flight foundation v2. Estate review: CONFORMANT (0 findings). Execution awaits the owner's authorization.**
+**Status: revision 3 LANDED (recording `987f47b2-97f3-4385-aa22-9b675e0332fb`): approved "approved", all four steps passed, every obligation established. Two saved drafts, `mrlnix4d1ejn6` and `mww2eo4tdw6xg`, are the outputs for Compose promotion. See [Landing](#landing).**
 
 | Field | Value |
 |---|---|
@@ -59,3 +59,30 @@ Create saved, principal-owned Capability Composer drafts from declared capabilit
 Verdict **CONFORMANT**.
 
 No findings.
+
+## Landing
+
+**LANDED**, 2026-11-15 21:56:48Z–21:58Z, by `work/fly/fly.mjs` from commit `9504a73907713ff93d5ebee88ff48c4784094ae1`.
+
+| Part | Run |
+|---|---|
+| Read the plan (revision 3, digest verified) | `8b032db9-dfdc-e31e-7614-295e28697d7f` |
+| Approve ("approved"; clearance CLEARED) | `57fc711d-8327-761b-3266-9dc0e30df170` |
+| Begin recording `987f47b2-97f3-4385-aa22-9b675e0332fb` | `1638aa83-7323-0fc6-3fe1-d87a781098b1` |
+| Retain local work (`local-c75e323f-8aaa-4e77-8498-2bea59022b61`, material `b1d70302e1c50cbdd98ad5dcb362d04849a6a4bb74c538718ead47c6a2512362`, verified; 15 runs attached) | register `0a299458-16dd-006a-2f0c-d80fcbe74078`, append `d20f2f44-909c-0ef3-cac6-fdc1d92c54f3`, complete `3a1d36a4-31ff-eaa9-bc2f-3caf1e7a096d`, read `9ae08904-b6a6-28b8-f806-8708356086b5` |
+| Complete the recording (COMPLETED) | `416758d1-a469-955a-ff25-42c49d8c72ab` |
+| Read it back | `d73ee581-0daa-ac32-c4ac-3dff79ec529f` |
+
+| Step | State | Result |
+|---|---|---|
+| `grant-store-access` | passed | Answered the owner's assignment `7408c6d3-86bc-4fbf-9faa-0af647451f9a` at the container scope |
+| `prove-store-access` | passed | Listing `ok`; one composition existed before the drafts |
+| `create-draft-financial` | passed | Draft `mrlnix4d1ejn6`, candidate revision 1, digest recomputed, source lossless (declaration read `b01710ba-1847-929c-8c5f-80f9c98941e9`, pins `6498cc0b-f7c6-6a3c-4030-49fb19f87f55`) |
+| `create-draft-unrelated` | passed | Draft `mww2eo4tdw6xg`, candidate revision 1, digest recomputed, source lossless (declaration read `98b2d452-b85d-456d-a5a2-78e3f5c74ee8`, pins `be97de86-8511-0cc4-6579-3f192ecc42b3`) |
+
+Outputs for `frontier-compose-promotion-20261115`:
+
+- `financial-draft` (deploy-and-prove-reuse 5.2): `mrlnix4d1ejn6`, `/admin/workbench/compose/mrlnix4d1ejn6`, candidate `sha256:2eb161a960e84f7c4e3f95fe26be6cca66f374bc270da215e9be6a390ac377d7`, document `sha256:d175f47dce28d15ecfad476209a76f134c030e399daaa17e019e5509a701cad4`
+- `unrelated-draft` (deploy-and-prove-reuse 5.7): `mww2eo4tdw6xg`, `/admin/workbench/compose/mww2eo4tdw6xg`, candidate `sha256:f730925a66022d8cbe30a2255743ee9f98e93a368a3b22d4f26fe15e500cf12a`, document `sha256:2cbb84ed5164976afbf31a9b6bf1708dc94ff8d7cbe93ade68f79133610df52f`
+
+Deviations, retained in the landing: D1, revision 2 was superseded before approval (the role-name split); D2, the owner made the role assignment after the executor's attempt was refused by its tool policy; D3, the owner-allowed pre-open reads and probes, each an event of the local-work run.
