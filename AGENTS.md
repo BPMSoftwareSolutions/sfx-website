@@ -4,6 +4,7 @@ This repository is worked on by people and by several agentic coding platforms. 
 
 ## Read first
 
+- **Frontier execution:** [flight-work/README.md](flight-work/README.md). The Frontier model executes the same approved estate flight plan through existing estate and local tools, checks each step's acceptance, and lands actual results. The tracked per-flight directory holds working files only. Evidence is retained in the identity database (`sfx-identity-database`) and referenced by run/artifact identity and digest. Models/tools are variable metadata. No separate local workflow or framework.
 - **Critical product foundation:** [docs/authoring-flight-foundation.md](docs/authoring-flight-foundation.md). OV3 and the estate are primary. The consumer is a generic, contract-driven DR backup for estate repairs and outages OV3 cannot yet fulfill; it must never contain bespoke capability or repair behavior. Shared qualified contracts govern both paths. Normal authoring must not require a frontier model or an external coding agent.
 - [README, Architecture rules](README.md#architecture-rules) and [docs/architecture.md](docs/architecture.md): the target model (invariant core, variability shell, contracts between them).
 - [docs/sfx-api-foundation-boundary.md](docs/sfx-api-foundation-boundary.md): sfx-api is a stable foundation, never a feature backlog.

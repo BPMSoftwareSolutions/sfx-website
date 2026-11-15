@@ -12,6 +12,16 @@ Documentation is not executable enforcement. Existing authoring editors, success
 
 ## Implementation scope: the smallest composition invariant
 
+### Frontier local work and model variability
+
+**Owner clarification, 2026-11-15:** the retained plan → authorized execution → truthful landing process is the standard for all Frontier model work. Every local action supporting a flight belongs to that plan, including discovery, inline commands, scripts, drafts, generated artifacts, failed attempts and verification. Temporary location does not exempt work from accounting. Earlier untracked work is a disclosed deviation, never retrospectively relabeled as planned execution.
+
+Use the tracked [flight-work/](../flight-work/README.md) directory in this consumer repository for working source, scripts, draft schemas and declarations, organized by flight and step. The same estate flight plan captures all execution steps, including local actions, inputs, outputs, locations and expected results. **Receipts, evidence and transactional data are stored in the identity database (`sfx-identity-database`), not on disk.** Existing API runs retain their evidence; additional local-work evidence uses existing identity run-evidence and flight-recording capabilities. The estate declaration store retains declared authority, not execution evidence. The flight references database run/artifact identities and digests. Verify retention before removing local evidence duplicates. New work outside scope requires a recorded successor plan before execution.
+
+**The Frontier model is the executor of a Frontier flight.** It reads the approved plan snapshot, executes dependency-ordered steps through existing admitted estate capabilities and local coding tools, checks the declared acceptance before advancing, and lands the actual outcomes with database evidence and deviations. `begin-flight-recording` snapshots the plan and `complete-flight-recording` retains the Frontier response; neither executes or independently verifies local commands. Execution and verification remain the Frontier executor's responsibility. Beginning or closing a recording is not proof that the mission was fulfilled.
+
+Frontier models, vendors and coding tools are variability. Their identities are record data; none defines the workflow, authority or acceptance. Reuse the existing estate plan, approval, execution and landing contracts. This directory requires no separate tracking framework, checker or runtime.
+
 **Owner clarification, 2026-11-15:** implementation must remain simple and limited to the deterministic foundational invariant that streamlines flight-plan composition. The owner set a ten-minute total timebox for the current implementation task. That is a work constraint, not permission to weaken acceptance or claim unfinished work is complete.
 
 Reuse the existing authoring grammar, schema evaluation, projection, revision storage, authorization, invocation and flight-execution machinery. Add only the missing generic composition mechanism and the contracts/shared observations that govern it. Every addition must address an observed composition gap and a required contract. Broader lifecycle, recovery, autonomy and scale requirements below describe obligations to preserve and integrate; they are not authorization to rebuild their existing owners.
