@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/authoring-flight-case/v1.json",
+  "title": "Data-only flight composition case",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "caseId",
+    "description",
+    "request",
+    "principalId",
+    "expected",
+    "alternateDocument"
+  ],
+  "properties": {
+    "caseId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "request": {},
+    "principalId": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/principalId"
+    },
+    "expected": {
+      "enum": [
+        "composed",
+        "invalid",
+        "incomplete",
+        "incompatible",
+        "too-large"
+      ]
+    },
+    "alternateDocument": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/authoring-document/v1.json"
+    }
+  }
+}

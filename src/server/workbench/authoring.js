@@ -39,6 +39,7 @@ import { validate as validateProposal } from '../../generated/validators/workben
 import { resolvePointer } from '../../lib/projection.js';
 import { project } from '../../lib/authoring-projection.js';
 import { createAuthoringStore } from './authoring-store.js';
+import { composeAuthoringFlight } from '../../lib/authoring-flight.js';
 import { createEvidence } from './authoring-evidence.js';
 import { createProfiles } from './authoring-profiles.js';
 import { createRequests } from './authoring-requests.js';
@@ -225,6 +226,19 @@ export function createAuthoring({ store, policy, proposeTurn, conversation, conv
     requests,
     evidence,
     profiles,
+
+    /** Headless composition from the owner's retained revision. Preparation grants no
+     * execution authority; the existing invocation/approval path remains mandatory.
+     * @param {string} principalId @param {string} draftId @param {number} revision @param {any} selection
+     */
+    async composeFlight(principalId, draftId, revision, selection) {
+      const row = await docs.get(principalId, draftId);
+      if (!row) return { disposition: 'not-found', diagnostics: ['draft'] };
+      if (row.doc.revision !== revision) return { disposition: 'stale', diagnostics: ['revision'] };
+      return composeAuthoringFlight({ ...selection, document: row.doc.document, candidateRevision: revision }, {
+        principalId: principalOf(principalId), judges, projection: bounds.projection, maxBytes: bounds.delivery.admissionMaxBytes,
+      });
+    },
 
     /** The whole authorized catalogue supplies selection data. Reading it authorizes no execution.
      * @param {string} principalId @param {string | null} token

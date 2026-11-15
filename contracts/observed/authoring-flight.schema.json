@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/observed/authoring-flight/v1.json",
+  "title": "Independent flight composition observations",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "caseId",
+    "expectationMet",
+    "semanticDigests",
+    "inputUnchanged",
+    "minimumPreserved",
+    "stagesPreserved",
+    "completeInputs",
+    "pinsPreserved",
+    "identityIndependent",
+    "semanticChangeDetected",
+    "externalCalls"
+  ],
+  "properties": {
+    "caseId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "expectationMet": {
+      "const": true
+    },
+    "semanticDigests": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/digest"
+      }
+    },
+    "inputUnchanged": {
+      "const": true
+    },
+    "minimumPreserved": {
+      "const": true
+    },
+    "stagesPreserved": {
+      "const": true
+    },
+    "completeInputs": {
+      "const": true
+    },
+    "pinsPreserved": {
+      "const": true
+    },
+    "identityIndependent": {
+      "const": true
+    },
+    "semanticChangeDetected": {
+      "const": true
+    },
+    "externalCalls": {
+      "const": 0
+    }
+  }
+}

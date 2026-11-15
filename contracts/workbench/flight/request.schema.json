@@ -1,0 +1,167 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/flight/request/v1.json",
+  "title": "Consumer flight composition: request",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "requestId",
+    "entry",
+    "parent",
+    "candidateRevision",
+    "document",
+    "recipe",
+    "profile",
+    "view"
+  ],
+  "properties": {
+    "requestId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "entry": {
+      "enum": [
+        "new",
+        "revise",
+        "clone",
+        "inspect"
+      ]
+    },
+    "parent": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "candidateRevision": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "document": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/authoring-document/v1.json"
+    },
+    "recipe": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "revision",
+        "grammar",
+        "version",
+        "roles",
+        "digest"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "revision": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "grammar": {
+          "const": "sidefx-authoring-flight"
+        },
+        "version": {
+          "const": 1
+        },
+        "roles": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "entry",
+            "candidate",
+            "validate",
+            "prove",
+            "admit",
+            "publish",
+            "discover",
+            "return"
+          ],
+          "properties": {
+            "entry": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/flight/grammar/v1.json#/$defs/bound"
+            },
+            "candidate": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/flight/grammar/v1.json#/$defs/bound"
+            },
+            "validate": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/flight/grammar/v1.json#/$defs/bound"
+            },
+            "prove": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/flight/grammar/v1.json#/$defs/bound"
+            },
+            "admit": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/flight/grammar/v1.json#/$defs/bound"
+            },
+            "publish": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/flight/grammar/v1.json#/$defs/bound"
+            },
+            "discover": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/flight/grammar/v1.json#/$defs/bound"
+            },
+            "return": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/flight/grammar/v1.json#/$defs/bound"
+            }
+          }
+        },
+        "digest": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/digest"
+        }
+      }
+    },
+    "profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pin",
+        "definition"
+      ],
+      "properties": {
+        "pin": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/flight/grammar/v1.json#/$defs/pin"
+        },
+        "definition": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "revision",
+            "obligations"
+          ],
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "revision": {
+              "type": "string"
+            },
+            "obligations": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "uniqueItems": true
+            }
+          }
+        }
+      }
+    },
+    "view": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-view/v2.json"
+        }
+      ]
+    }
+  }
+}

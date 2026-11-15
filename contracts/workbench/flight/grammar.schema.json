@@ -1,0 +1,224 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/flight/grammar/v1.json",
+  "title": "Consumer flight composition: grammar",
+  "$defs": {
+    "pin": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "revision",
+        "digest"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "revision": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]*$"
+        },
+        "digest": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/digest"
+        }
+      }
+    },
+    "snapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "revision",
+        "digest",
+        "schemaText"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "revision": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]*$"
+        },
+        "digest": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/digest"
+        },
+        "schemaText": {
+          "type": "string",
+          "minLength": 2
+        }
+      }
+    },
+    "bound": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "capability",
+        "namespace",
+        "execution",
+        "input",
+        "output",
+        "projection",
+        "bindings"
+      ],
+      "properties": {
+        "capability": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/flight/grammar/v1.json#/$defs/pin"
+        },
+        "namespace": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "execution": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/flight/grammar/v1.json#/$defs/pin"
+        },
+        "input": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/flight/grammar/v1.json#/$defs/snapshot"
+        },
+        "output": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/flight/grammar/v1.json#/$defs/snapshot"
+        },
+        "projection": {
+          "type": "array",
+          "items": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/authoring-profile/v2.json#/$defs/rule"
+          }
+        },
+        "bindings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "step",
+              "from",
+              "to"
+            ],
+            "properties": {
+              "step": {
+                "enum": [
+                  "entry",
+                  "candidate",
+                  "validate",
+                  "prove",
+                  "admit",
+                  "publish",
+                  "discover",
+                  "return"
+                ]
+              },
+              "from": {
+                "type": "string",
+                "pattern": "^(?:/(?:[^~/]|~[01])*)*$"
+              },
+              "to": {
+                "type": "string",
+                "pattern": "^(?:/(?:[^~/]|~[01])*)*$"
+              }
+            }
+          }
+        },
+        "inference": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "role",
+            "provider",
+            "frontierRequired"
+          ],
+          "properties": {
+            "role": {
+              "enum": [
+                "generate",
+                "repair",
+                "judge",
+                "explain"
+              ]
+            },
+            "provider": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/flight/grammar/v1.json#/$defs/pin"
+            },
+            "frontierRequired": {
+              "const": false
+            }
+          }
+        }
+      }
+    },
+    "stages": {
+      "const": [
+        {
+          "id": "entry",
+          "dependsOn": [],
+          "obligation": "entry-material"
+        },
+        {
+          "id": "candidate",
+          "dependsOn": [
+            "entry"
+          ],
+          "obligation": "candidate-lineage"
+        },
+        {
+          "id": "validate",
+          "dependsOn": [
+            "candidate"
+          ],
+          "obligation": "consumer-validation"
+        },
+        {
+          "id": "prove",
+          "dependsOn": [
+            "validate"
+          ],
+          "obligation": "actual-proof-execution"
+        },
+        {
+          "id": "admit",
+          "dependsOn": [
+            "prove"
+          ],
+          "obligation": "proven-candidate-admission"
+        },
+        {
+          "id": "publish",
+          "dependsOn": [
+            "admit"
+          ],
+          "obligation": "requested-products-publication"
+        },
+        {
+          "id": "discover",
+          "dependsOn": [
+            "publish"
+          ],
+          "obligation": "revision-rediscovery"
+        },
+        {
+          "id": "return",
+          "dependsOn": [
+            "discover"
+          ],
+          "obligation": "complete-retained-result"
+        }
+      ]
+    },
+    "minimum": {
+      "const": {
+        "authorization": "existing-approval-required",
+        "evidence": "execution-pinned",
+        "proof": "actual-cases-required",
+        "repair": "new-candidate-revision",
+        "completion": "all-obligations-and-full-result",
+        "inputValidation": "complete-bound-payload-before-invocation"
+      }
+    }
+  },
+  "description": "The consumer stage sequence and acceptance minimum are constants. Estate recipes select bindings only. This composition grammar introduces no executor or workflow language."
+}

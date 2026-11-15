@@ -748,6 +748,8 @@ export async function renderWorkbenchAuthorPages({ t, grab, bootReal }) {
  * @param {{t: import('node:test').TestContext, add: (file: string, label: string, value: unknown) => void}} ctx
  */
 export async function observeWorkbenchAuthor({ t, add }) {
+  const { observeAuthoringFlights } = await import('./authoring-flight.js');
+  observeAuthoringFlights(add);
   /** @type {{key: string, ctx: any}[]} */
   const seen = [];
   /** @type {Map<string, any>} */

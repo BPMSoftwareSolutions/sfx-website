@@ -581,6 +581,12 @@
       "schema": "https://www.sidefx.io/contracts/workbench/authoring/validation-corpus/v2.json",
       "file": "test/fixtures/authoring-validation-corpus.json",
       "description": "The required cases of the validation qualification, listed independently of the case documents (observed/authoring-validation-corpus). Fixture: not shipped."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/workbench/authoring-flight-case/v1.json",
+      "dir": "test/fixtures/authoring-flight-cases",
+      "description": "Deterministic flight composition cases driven by the shared authoring observation suite.",
+      "match": "^[a-z0-9]+(-[a-z0-9]+)*\\.json$"
     }
   ],
   "enums": [
@@ -1611,6 +1617,10 @@
     {
       "schema": "https://www.sidefx.io/contracts/observed/authoring-invocations/v2.json",
       "description": "The existing authoring crawl measures generic authorized invocation preparation and approval against complete declared reads."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/observed/authoring-flight/v1.json",
+      "description": "Shared authoring crawl independently measures the pure composer over JSON cases; no new executor or test runner."
     }
   ],
   "dispatches": [
@@ -1771,6 +1781,14 @@
       },
       "out": "src/generated/workbench-authoring.js",
       "description": "The capability drafts' supported declared-schema vocabulary, schema and compiled validator: src/server/workbench/authoring.js holds every declared schema to it, and hands its keyword list to the evaluator (src/lib/json-schema.js), so the contract is the one statement of what is evaluated"
+    },
+    {
+      "from": {
+        "dir": "contracts/workbench/flight",
+        "suffix": ".schema.json"
+      },
+      "out": "src/generated/authoring-flight.js",
+      "description": "Consumer-owned deterministic flight composition inputs, required stages, pinned plans and results."
     }
   ],
   "tokens": [

@@ -2835,6 +2835,50 @@
           ]
         }
       ]
+    },
+    {
+      "id": "consumer-authoring-flight",
+      "from": "server",
+      "to": "server",
+      "carries": "Headless deterministic authoring composition: candidate, pinned recipe, fixed stages and evidence obligations. Existing invocation and execution mechanisms retain authority.",
+      "contracts": [
+        {
+          "schema": "https://www.sidefx.io/contracts/workbench/flight/grammar/v1.json",
+          "enforcedBy": [
+            "runtime-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/workbench/flight/request/v1.json",
+          "enforcedBy": [
+            "runtime-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/workbench/flight/plan/v1.json",
+          "enforcedBy": [
+            "runtime-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/workbench/flight/response/v1.json",
+          "enforcedBy": [
+            "runtime-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/workbench/authoring-flight-case/v1.json",
+          "enforcedBy": [
+            "manifest-source"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/observed/authoring-flight/v1.json",
+          "enforcedBy": [
+            "observed"
+          ]
+        }
+      ]
     }
   ]
 }
