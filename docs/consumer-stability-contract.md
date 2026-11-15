@@ -2,6 +2,8 @@
 
 **Decision date:** 2026-11-14. **Status:** target architecture; migration required. The [gap audit](consumer-stability-audit.md) records the current implementation and executable coverage. Existing architecture documentation describes the system as built, not proof of compliance with this stronger contract.
 
+**Authoring-flight addendum, 2026-11-14:** [consumer-owned authoring flights and autonomous OV3](authoring-flight-foundation.md) governs flight composition/control, consumer-first implementation, declaration of the qualified foundation and frontier-independent operation. It clarifies C05/C10 and adds target requirement C13 below. Its executable enforcement remains open; this prose addendum is not a schema implementation.
+
 This record normalizes the owner's supplied “SideFX — Consumer Stability Contract v1” and the instruction to establish initially red, JSON Schema contract-driven tests. It excludes the pasted renderer/CSS debris. Source attachment: `Pasted text.txt`, SHA-256 `1736647b8766a5a2b0b2acbe7cca9069e405369f146ea6d695e9c7c362bc4f24`.
 
 ## Governing law
@@ -18,7 +20,7 @@ A new reusable interaction primitive can justify a consumer release. Security, a
 
 | Owner | Responsibilities |
 |---|---|
-| Consumer | Generic rendering, interaction and authoring foundation; versioned verification minimum; candidate-scoped evidence acceptance; local presentation state; accessibility; honest unavailable/unsupported states |
+| Consumer | Generic rendering, interaction and authoring foundation, including flight composition and control semantics; versioned verification minimum; candidate/flight-scoped evidence acceptance and durable state; accessibility; honest unavailable/unsupported states |
 | Established Host API | Transport, identity, authorization, supported operations, and evidence delivery across the existing external boundary |
 | Estate | Experience declarations, courses, scenarios, progression, simulations, providers, fixtures, assessments, lifecycle and evidence |
 
@@ -34,7 +36,7 @@ flowchart LR
 
 The consumer can author drafts and render editors. Domain compatibility judgments, executable meaning, simulation results and admission remain estate-owned. A local canonical layout, selection or undo operation is different from a verdict about whether the experience works.
 
-The consumer owns the stable authoring foundation: generic grammar, local schema evaluation, deterministic construction, projection, immutable revisions and evidence acceptance. Those mechanisms must survive changes or absence in estate declarations without a consumer release for supported variation. The [component port](capability-authoring-port-assessment.md) is partial; the [conformance plan](authoring-conformance-plan.md) and [governance record](authoring-governance.md) define the remaining work.
+The consumer owns the stable authoring foundation: generic grammar, local schema evaluation, deterministic candidate and flight-plan construction, typed bindings, control transitions, projection, immutable revisions, durable recovery and evidence acceptance. Those mechanisms must survive changes or absence in estate declarations without a consumer release for supported variation. Implement and qualify this foundation in the consumer before declaring its executable form in the estate. OV3 operates that qualified foundation; estate recipes and provider defaults cannot redefine it. The [component port](capability-authoring-port-assessment.md) is partial; the [conformance plan](authoring-conformance-plan.md) and [governance record](authoring-governance.md) define the remaining work.
 
 The [authoring lifecycle decision](capability-authoring-lifecycle.md) applies this ownership through proposal, candidate construction, approved checking, governed admission, discovery and subsequent reuse. Human and OV3-produced authoring data enter the same foundation. Completion requires two real cycles with the same consumer artifact and established Host operation surface; a local candidate, a successful check or a deployed editor alone cannot establish an admitted, reusable capability.
 
@@ -50,14 +52,15 @@ This contract does not invent a Host API operation or redesign its boundary. Nam
 | C02 | Data-owned variability | Load admitted declarations at runtime | Add a bundled registry entry, generated identity enum or page module for each experience |
 | C03 | Stable interaction grammar | Reuse bounded, typed inputs, actions, navigation and evidence primitives | Build an interaction handler for each scenario |
 | C04 | Declarative presentation | Resolve declared bindings, formatting, ordering and semantic mappings through shared primitives | Copy resolvers or hard-code a domain's fields and meanings in a view |
-| C05 | No workflow ownership | Present estate-issued progression and available actions | Select the next lesson/unit, infer prerequisites, or compute completion locally |
+| C05 | No domain workflow ownership | Present estate-issued business progression and actions; use the consumer-owned generic authoring-flight foundation for authoring | Select the next lesson/unit, infer domain prerequisites, compute business completion locally, or misread this rule as delegating the authoring foundation to mutable estate workflows |
 | C06 | No simulation ownership | Request and display estate simulation evidence | Execute a scenario simulator or manufacture its results in the website |
 | C07 | No provider ownership | Invoke an authorized operation through the Host API | Embed provider operational behavior, credentials or provider-specific orchestration in consumer UI code |
 | C08 | Lifecycle independence | Admit, revise and retire supported experiences without consumer deployment | Require a consumer image rebuild for estate variability |
 | C09 | Evidence fidelity | Preserve structured evidence and distinguish transport completion from domain success | Discard outcome fields, infer an answer from a completed run, or hide an incompatible binding |
-| C10 | Generic local state only | Keep selection, filtering, layout, drafts and presentation preferences | Maintain authoritative progression, assessments or execution state locally |
+| C10 | Generic consumer state only | Keep selection, layout, drafts, authoring plans and durable orchestration records with verified external evidence | Manufacture domain progression, assessments, external execution outcomes or admission authority from local state |
 | C11 | Versioned compatibility | Explicitly report unsupported versions/primitives, preserve readable evidence, use a documented generic fallback | Guess domain behavior, silently execute arbitrary code, or label an unsupported experience compatible |
 | C12 | Consumer growth gate | Require an observed no-consumer-change proof for additions using supported grammar | Treat a green shape check or a new JSON file in this repository as release independence |
+| C13 | Consumer-owned autonomous authoring | Implement/qualify generic flight composition and control in the consumer, declare its qualified form, and have OV3 operate it without a required frontier model | Let estate changes rewrite authoring rules, maintain an independent workflow fork, or depend on an external agent/manual operator to complete normal authoring |
 
 C07 does not forbid infrastructure code for the website's own storage. Azure Table/Blob adapters are not evidence that the UI owns an estate lesson provider. C09 does not require retaining arbitrary unbounded payloads: bounds, truncation and retrievable artifact references must be explicit contracts, with observed evidence that the source remains available.
 

@@ -5,7 +5,7 @@
 
 **How to read it.** For the design pass: sections 1, 3, 4, 5 and 6. For the build: sections 7 to 11. Section 2 is the evidence both rest on.
 
-**Lifecycle clarification, 2026-11-14:** the [capability authoring lifecycle and flywheel](capability-authoring-lifecycle.md) governs users, OV3's role and completion across both surfaces. This graph composer connects existing declared capabilities; `/admin/workbench/author` constructs a new capability declaration. OV3 proposes, the person reviews/applies changes and approves execution, and declared estate operations supply authoritative checks and admission. The original first-slice criteria below remain required for this composer; the complete lifecycle additionally requires two real cycles proving subsequent reuse without consumer or Host surface changes. Historical discovery below is not current availability evidence.
+**Lifecycle clarification, 2026-11-14:** the [capability authoring lifecycle and flywheel](capability-authoring-lifecycle.md) governs both surfaces. This graph composer connects existing declarations; `/admin/workbench/author` constructs a capability candidate. The [authoring-flight foundation](authoring-flight-foundation.md) additionally requires consumer-owned generic flight composition/control, qualified before declaration in the estate. OV3 operates it within valid authorization without a required frontier model or manual operator. The canvas is still a projection, not an arbitrary execution engine. Restrictions below on the canvas ordering business capabilities do not prohibit the consumer's generic authoring-flight foundation. Two autonomous cycles must prove subsequent reuse without consumer/Host changes; historical discovery and first-slice acceptance do not establish that qualification.
 
 ## 1. Goal
 
@@ -24,7 +24,7 @@ The shift is from invoking one capability at a time to authoring networks of cap
 **What this plan is not.**
 - **Not a workflow engine.** No execution engine behind the canvas, no provider framework, no second orchestration runtime (the source, 7). Nothing on the canvas can run.
 - **Not a second graph vocabulary.** The estate has circuit assemblies and typed bindings; the canvas draws those and adds no node or edge kind of its own (the source, 1).
-- **Not a validator.** The website never judges whether two capabilities connect, and never orders their execution (CC4, CC8).
+- **Not a domain compatibility authority.** The canvas presents estate judgments about whether business capabilities connect and how their assembly executes (CC4, CC8). The consumer's generic authoring-flight foundation separately owns plan composition, control semantics and its validation minimum; see the governing lifecycle clarification above.
 - **Not an estate write.** A composition is a person's document. An assembly changes only by a declared action the person approves (CC10).
 - **Not a diagramming tool.** A card is always a declared capability at a revision. There are no free shapes.
 - **Not the capability groups page.** That "coming soon" page is a different idea (a reviewed set of capabilities an objective may use) and stays as it is (CD15).
@@ -239,6 +239,8 @@ The target model of [architecture.md](architecture.md) (section 3) applies to al
 | The running card: one server renderer, swapped in by the script | The canvas: one server renderer, swapped in after each edit |
 
 ### 4.2 The invariants, as constraints
+
+**Scope of the historical first slice:** CC9's person-applies interaction remains the manual canvas flow. It does not require a person to apply every internal proposal in an authorized autonomous authoring flight. That path must use the same grammar, conditional edits, provenance and evidence minimum through the [consumer-owned flight foundation](authoring-flight-foundation.md), with authorization measured rather than inferred from an AI answer. CC4/CC8 likewise protect estate domain authority; they do not transfer the authoring foundation's control semantics to the estate.
 
 These come on top of the invariants the status line names. Each is stated in a schema wherever a schema can state it. What no schema can express is Ring 0 structure, and is named as such. The constraints are proposals until the contracts are written.
 

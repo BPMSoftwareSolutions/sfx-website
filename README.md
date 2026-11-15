@@ -2,6 +2,8 @@
 
 Marketing site and lead-capture service for **SideFX — the product development system for teams and agents**, built to run on **Azure App Service (Linux, Node 24 LTS)**.
 
+**Critical product requirement: [consumer-owned authoring flights and autonomous OV3](docs/authoring-flight-foundation.md).** The consumer must implement and qualify the generic authoring process, including flight-plan composition, before its executable foundation is declared in the estate. OV3 operates that foundation without a required frontier model or external coding agent. Estate variability cannot redefine the process. This is a governing requirement with implementation/qualification still open, not a claim that the deployed editor completes it.
+
 - **Zero runtime dependencies.** Plain Node.js (ESM). Running the site needs no `npm install` and no build step. Development tooling (Ajv, TypeScript) is dev-only and never ships.
 - **Every boundary has a JSON Schema contract. No exceptions.** Inputs, outputs, policy, content, storage, external services and delivery settings are all governed by versioned schemas in `contracts/`. The editor validates data as you type, the server validates at runtime with generated validators, and CI validates everything else. Read [Architecture rules](#architecture-rules) before changing anything, and [docs/architecture.md](docs/architecture.md) for the full model.
 - **Server-rendered pages** with a tiny escaped-by-default `html` template helper (`src/lib/html.js`).
@@ -50,7 +52,9 @@ The [Consumer Stability Contract](docs/consumer-stability-contract.md) defines t
 
 The [capability authoring port assessment](docs/capability-authoring-port-assessment.md) identifies which platform composition mechanisms became the website's generic authoring foundation (capability drafts, `/admin/workbench/author`, built 2026-11-14), which stay outside the consumer, and the six contract-driven observations that qualify it.
 
-The [capability authoring lifecycle and flywheel](docs/capability-authoring-lifecycle.md) governs who uses authoring and composition, OV3's role, the four open integration connections and the two real cycles required to prove reusable capability delivery without a consumer change.
+The [capability authoring lifecycle and flywheel](docs/capability-authoring-lifecycle.md) governs who uses authoring and composition, OV3's role, the open foundation/integration connections and the two real cycles required to prove reusable capability delivery without a consumer change.
+
+The [authoring-flight foundation decision](docs/authoring-flight-foundation.md) governs the process those connections must implement: plan structure, deterministic composition/control, inference roles, estate declaration fidelity, durable recovery, outcome-view authoring and independent OV3 operation. The [conformance plan, section 8.2](docs/authoring-conformance-plan.md#82-consumer-owned-flight-foundation) fixes the consumer-first delivery order. Historical deployment and suite results do not qualify these new requirements.
 
 These rules are mandatory, and tests and CI enforce them. The model behind them is in [docs/architecture.md](docs/architecture.md): Ring 0 holds the foundational invariants, Ring 1 the contracts (JSON Schemas), and Ring 2 the variability (content). Variability depends on invariants, never the reverse.
 

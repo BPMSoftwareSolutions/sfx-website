@@ -1,5 +1,7 @@
 # Capability authoring: component port assessment
 
+**Expanded governing requirement, 2026-11-14:** the [authoring-flight foundation](authoring-flight-foundation.md) protects the full generic authoring process, including deterministic flight-plan composition/control. Implement and qualify it in the consumer before declaring its executable form in the estate for autonomous OV3 operation. This component assessment and its historical port do not qualify that requirement. No SQL profile, mutable estate workflow or frontier-model operator defines the foundation.
+
 **Decision date:** 2026-11-14. **Status:** source assessment and partial port, built on branch `authoring-port`; **the consumer-owned foundational invariant is not yet conformant**. The [historical as-built record](#as-built-2026-11-14) describes the port, not completion. The [conformance plan](authoring-conformance-plan.md) and [governance gates](authoring-governance.md) supersede its completion implications. No live estate qualification is claimed.
 
 Source: `C:\lab\repos\sfx-platform\tools\capability-composition\components`, at platform revision `1b56b2a92592085f5d3e81bfa19891bb918081f0`. Website baseline: `85f30b06b6b91e023ff1f640e7371f4637025566`. Component paths and line numbers below refer to that source revision. The platform's governing `docs/sla/authoring-sla.md`, especially its authoring invariants, supplies the ownership and deterministic-construction requirements; the component README is implementation evidence, not governing authority.
