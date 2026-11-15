@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/observed/authoring-flight/v1.json",
+  "$id": "https://www.sidefx.io/contracts/observed/authoring-flight/v2.json",
   "title": "Independent flight composition observations",
   "type": "object",
   "additionalProperties": false,
@@ -15,7 +15,12 @@
     "pinsPreserved",
     "identityIndependent",
     "semanticChangeDetected",
-    "externalCalls"
+    "externalCalls",
+    "serializedAcceptancePreserved",
+    "promiseCoveragePreserved",
+    "executionPinsPreserved",
+    "bindingsPreserved",
+    "acceptanceChangeDetected"
   ],
   "properties": {
     "caseId": {
@@ -58,6 +63,21 @@
     },
     "externalCalls": {
       "const": 0
+    },
+    "serializedAcceptancePreserved": {
+      "const": true
+    },
+    "promiseCoveragePreserved": {
+      "const": true
+    },
+    "executionPinsPreserved": {
+      "const": true
+    },
+    "bindingsPreserved": {
+      "const": true
+    },
+    "acceptanceChangeDetected": {
+      "const": true
     }
   }
 }

@@ -1,0 +1,289 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/flight/executor-plan/v1.json",
+  "title": "Consumer projection into the existing estate flight recording format",
+  "description": "Local output contract for the existing header-plus-steps recording. This is not a new Host API operation or estate answer contract.",
+  "type": "array",
+  "minItems": 9,
+  "maxItems": 9,
+  "prefixItems": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "stepId",
+        "contractId",
+        "promiseId",
+        "flightType",
+        "workClass",
+        "unknowns",
+        "foundation"
+      ],
+      "properties": {
+        "stepId": {
+          "const": "plan-header"
+        },
+        "contractId": {
+          "const": "estate-flight-plan.v1"
+        },
+        "promiseId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "flightType": {
+          "const": "execution"
+        },
+        "workClass": {
+          "type": "string",
+          "minLength": 1
+        },
+        "unknowns": {
+          "const": []
+        },
+        "foundation": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "planDigest",
+            "grammarDigest",
+            "recipe",
+            "profile",
+            "bindings"
+          ],
+          "properties": {
+            "planDigest": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/digest"
+            },
+            "grammarDigest": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/digest"
+            },
+            "recipe": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json#/$defs/pin"
+            },
+            "profile": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json#/$defs/pin"
+            },
+            "bindings": {
+              "type": "array",
+              "minItems": 8,
+              "maxItems": 8,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "stepId",
+                  "capability",
+                  "execution",
+                  "input",
+                  "output"
+                ],
+                "properties": {
+                  "stepId": {
+                    "enum": [
+                      "entry",
+                      "candidate",
+                      "validate",
+                      "prove",
+                      "admit",
+                      "publish",
+                      "discover",
+                      "return"
+                    ]
+                  },
+                  "capability": {
+                    "$ref": "https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json#/$defs/pin"
+                  },
+                  "execution": {
+                    "$ref": "https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json#/$defs/pin"
+                  },
+                  "input": {
+                    "$ref": "https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json#/$defs/pin"
+                  },
+                  "output": {
+                    "$ref": "https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json#/$defs/pin"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "$ref": "#/$defs/step"
+    },
+    {
+      "$ref": "#/$defs/step"
+    },
+    {
+      "$ref": "#/$defs/step"
+    },
+    {
+      "$ref": "#/$defs/step"
+    },
+    {
+      "$ref": "#/$defs/step"
+    },
+    {
+      "$ref": "#/$defs/step"
+    },
+    {
+      "$ref": "#/$defs/step"
+    },
+    {
+      "$ref": "#/$defs/step"
+    }
+  ],
+  "items": false,
+  "$defs": {
+    "namespace": {
+      "const": "sidefx:capabilities",
+      "description": "The existing executor dispatches this namespace only. Other namespaces must not be silently redirected."
+    },
+    "step": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "stepId",
+        "capabilityId",
+        "input",
+        "bindingMode",
+        "bind",
+        "pins",
+        "obligationIds",
+        "expect"
+      ],
+      "properties": {
+        "stepId": {
+          "enum": [
+            "entry",
+            "candidate",
+            "validate",
+            "prove",
+            "admit",
+            "publish",
+            "discover",
+            "return"
+          ]
+        },
+        "capabilityId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "input": {
+          "type": "object"
+        },
+        "bindingMode": {
+          "const": "typed-json-v1"
+        },
+        "bind": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "fromStep",
+              "path",
+              "target",
+              "valueType",
+              "encoding"
+            ],
+            "properties": {
+              "fromStep": {
+                "enum": [
+                  "entry",
+                  "candidate",
+                  "validate",
+                  "prove",
+                  "admit",
+                  "publish",
+                  "discover",
+                  "return"
+                ]
+              },
+              "path": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json#/$defs/jsonPath"
+              },
+              "target": {
+                "type": "string",
+                "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+                "maxLength": 400
+              },
+              "valueType": {
+                "enum": [
+                  "null",
+                  "boolean",
+                  "number",
+                  "string",
+                  "array",
+                  "object"
+                ]
+              },
+              "encoding": {
+                "enum": [
+                  "json",
+                  "json-text"
+                ]
+              }
+            }
+          }
+        },
+        "pins": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "capabilityRevision",
+            "inputContractRevision",
+            "outputContractRevision"
+          ],
+          "properties": {
+            "capabilityRevision": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]*$"
+            },
+            "inputContractRevision": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]*$"
+            },
+            "outputContractRevision": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]*$"
+            }
+          }
+        },
+        "obligationIds": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "minItems": 1
+        },
+        "expect": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "path",
+            "equals",
+            "comparison"
+          ],
+          "properties": {
+            "path": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json#/$defs/jsonPath"
+            },
+            "equals": true,
+            "jsonPath": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json#/$defs/jsonPath"
+            },
+            "comparison": {
+              "const": "typed-json-v1"
+            }
+          }
+        }
+      }
+    }
+  }
+}

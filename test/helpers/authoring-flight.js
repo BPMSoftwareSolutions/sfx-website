@@ -22,7 +22,7 @@ export function observeAuthoringFlights(add) {
     let externalCalls = 0;
     const fetch = globalThis.fetch;
     globalThis.fetch = async () => { externalCalls++; throw new Error('estate unavailable during local composition'); };
-    let first, second, changed, renamed;
+    let first, second, changed, renamed, acceptanceChanged;
     try {
       first = composeAuthoringFlight(c.request, context);
       second = composeAuthoringFlight(JSON.parse(before), context);
@@ -34,11 +34,20 @@ export function observeAuthoringFlights(add) {
       const { digest, ...recipe } = rename.recipe;
       rename.recipe.digest = canonicalDigest(recipe);
       renamed = composeAuthoringFlight(rename, context);
+      const acceptance = structuredClone(c.request);
+      const role = Object.values(acceptance.recipe.roles)[0];
+      role.acceptance.expect = c.alternateAcceptance;
+      const { digest: previous, ...body } = acceptance.recipe;
+      acceptance.recipe.digest = canonicalDigest(body);
+      acceptanceChanged = composeAuthoringFlight(acceptance, context);
     } finally { globalThis.fetch = fetch; }
     const plan = first.plan;
     const { digest, ...semantic } = plan ?? {};
     const independent = plan ? canonicalDigest(semantic) : canonicalDigest(first);
     const inputs = plan?.steps.map((s) => ({ actual: s.input, expected: projectedRequest({ document: c.request.document, candidate: plan.candidate }, s.binding.projection) })) ?? [];
+    const execution = first.execution;
+    const [header, ...steps] = execution ? JSON.parse(execution.record.stepsJson) : [];
+    const obligations = [...new Set([...grammar.$defs.stages.const.map((s) => s.obligation), ...c.request.profile.definition.obligations])].sort();
     add('observed/authoring-flight.schema.json', c.caseId, {
       caseId: c.caseId, expectationMet: first.disposition === c.expected,
       semanticDigests: [...new Set([plan?.digest ?? canonicalDigest(first), second.plan?.digest ?? canonicalDigest(second), independent])],
@@ -49,6 +58,24 @@ export function observeAuthoringFlights(add) {
       pinsPreserved: !plan || plan.steps.every((s) => canonical(s.binding) === canonical(c.request.recipe.roles[s.id])),
       identityIndependent: !plan || renamed.disposition === first.disposition,
       semanticChangeDetected: !plan || (changed.disposition === 'composed' && changed.plan.candidate.digest !== plan.candidate.digest && changed.plan.digest !== plan.digest && renamed.plan?.digest !== plan.digest),
+      serializedAcceptancePreserved: !plan || (!!execution && steps.length === plan.steps.length && steps.every((s) => {
+        const { comparison, ...expect } = s.expect;
+        return canonical(expect) === canonical(c.request.recipe.roles[s.stepId].acceptance.expect);
+      })),
+      promiseCoveragePreserved: !plan || (!!execution &&
+        canonical(execution.promise.obligations.map((o) => o.obligationId).sort()) === canonical(obligations) &&
+        canonical([...new Set(steps.flatMap((s) => s.obligationIds))].sort()) === canonical(obligations) &&
+        execution.promise.obligations.every((o) => canonical(JSON.parse(o.evidence)) === canonical(steps.filter((s) => s.obligationIds.includes(o.obligationId)).map((s) => ({ stepId: s.stepId, expect: s.expect }))))),
+      executionPinsPreserved: !plan || (!!execution && execution.planDigest === plan.digest && header.foundation.planDigest === plan.digest &&
+        header.foundation.grammarDigest === plan.grammarDigest && steps.every((s) => {
+          const binding = c.request.recipe.roles[s.stepId], retained = header.foundation.bindings.find((b) => b.stepId === s.stepId);
+          return s.capabilityId === binding.capability.id && s.pins.capabilityRevision === binding.capability.revision &&
+            s.pins.inputContractRevision === binding.input.revision && s.pins.outputContractRevision === binding.output.revision &&
+            canonical(retained.capability) === canonical(binding.capability) && canonical(retained.execution) === canonical(binding.execution) &&
+            ['input', 'output'].every((key) => ['id', 'revision', 'digest'].every((field) => retained[key][field] === binding[key][field]));
+        })),
+      bindingsPreserved: !plan || (!!execution && steps.every((s) => canonical(s.bind.map((b) => ({ step: b.fromStep, from: b.path, to: b.target, valueType: b.valueType, encoding: b.encoding }))) === canonical(c.request.recipe.roles[s.stepId].bindings))),
+      acceptanceChangeDetected: !plan || (acceptanceChanged.disposition === 'composed' && acceptanceChanged.plan.digest !== plan.digest && acceptanceChanged.execution.record.stepsJson !== execution?.record.stepsJson),
       externalCalls,
     });
   }

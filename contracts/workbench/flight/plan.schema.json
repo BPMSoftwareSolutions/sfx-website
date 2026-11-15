@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/workbench/flight/plan/v1.json",
+  "$id": "https://www.sidefx.io/contracts/workbench/flight/plan/v2.json",
   "title": "Consumer flight composition: plan",
   "type": "object",
   "additionalProperties": false,
@@ -21,22 +21,22 @@
       "const": "sidefx-authoring-flight"
     },
     "version": {
-      "const": 1
+      "const": 2
     },
     "principalId": {
       "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/principalId"
     },
     "request": {
-      "$ref": "https://www.sidefx.io/contracts/workbench/flight/request/v1.json"
+      "$ref": "https://www.sidefx.io/contracts/workbench/flight/request/v2.json"
     },
     "candidate": {
       "$ref": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/candidate"
     },
     "minimum": {
-      "$ref": "https://www.sidefx.io/contracts/workbench/flight/grammar/v1.json#/$defs/minimum"
+      "$ref": "https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json#/$defs/minimum"
     },
     "stages": {
-      "$ref": "https://www.sidefx.io/contracts/workbench/flight/grammar/v1.json#/$defs/stages"
+      "$ref": "https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json#/$defs/stages"
     },
     "steps": {
       "type": "array",
@@ -66,7 +66,7 @@
             ]
           },
           "binding": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/flight/grammar/v1.json#/$defs/bound"
+            "$ref": "https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json#/$defs/bound"
           },
           "input": {
             "type": "object"

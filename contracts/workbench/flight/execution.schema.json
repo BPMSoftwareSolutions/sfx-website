@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/flight/execution/v1.json",
+  "title": "Consumer flight promise and recording request",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "planDigest",
+    "promise",
+    "record"
+  ],
+  "properties": {
+    "planDigest": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/digest"
+    },
+    "promise": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contractId",
+        "promiseId",
+        "workClass",
+        "statement",
+        "obligations"
+      ],
+      "properties": {
+        "contractId": {
+          "const": "flight-promise.v1"
+        },
+        "promiseId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "workClass": {
+          "type": "string",
+          "minLength": 1
+        },
+        "statement": {
+          "type": "string",
+          "minLength": 1
+        },
+        "obligations": {
+          "type": "array",
+          "minItems": 8,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "obligationId",
+              "statement",
+              "evidence"
+            ],
+            "properties": {
+              "obligationId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "statement": {
+                "type": "string",
+                "minLength": 1
+              },
+              "evidence": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "principalId",
+        "agentId",
+        "objective",
+        "stepsJson"
+      ],
+      "properties": {
+        "principalId": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/principalId"
+        },
+        "agentId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255
+        },
+        "objective": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "stepsJson": {
+          "type": "string",
+          "minLength": 2
+        }
+      }
+    }
+  }
+}

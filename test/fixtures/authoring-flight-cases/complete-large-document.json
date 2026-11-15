@@ -145,7 +145,7 @@
       "id": "authoring-sequence",
       "revision": "1",
       "grammar": "sidefx-authoring-flight",
-      "version": 1,
+      "version": 2,
       "roles": {
         "entry": {
           "capability": {
@@ -153,7 +153,7 @@
             "revision": "1",
             "digest": "sha256:0161c79441096c6f9177c362a16bd9f842576fbc1adad846134daede05434980"
           },
-          "namespace": "qualification",
+          "namespace": "sidefx:capabilities",
           "execution": {
             "id": "entry-executor",
             "revision": "1",
@@ -181,7 +181,14 @@
               "to": "/candidateDigest"
             }
           ],
-          "bindings": []
+          "bindings": [],
+          "acceptance": {
+            "expect": {
+              "path": "$.status",
+              "equals": "ACCEPTED"
+            },
+            "obligations": []
+          }
         },
         "candidate": {
           "capability": {
@@ -189,7 +196,7 @@
             "revision": "1",
             "digest": "sha256:a13cd8b5f11af976b71098a602448741dfd07536cba855b1c418db0754922d0a"
           },
-          "namespace": "qualification",
+          "namespace": "sidefx:capabilities",
           "execution": {
             "id": "candidate-executor",
             "revision": "1",
@@ -217,7 +224,14 @@
               "to": "/candidateDigest"
             }
           ],
-          "bindings": []
+          "bindings": [],
+          "acceptance": {
+            "expect": {
+              "path": "$.status",
+              "equals": "ACCEPTED"
+            },
+            "obligations": []
+          }
         },
         "validate": {
           "capability": {
@@ -225,7 +239,7 @@
             "revision": "1",
             "digest": "sha256:494b7cc785941d64aaba3d5d3f0f478178e5235dc64a00ec27ed9d63d1895def"
           },
-          "namespace": "qualification",
+          "namespace": "sidefx:capabilities",
           "execution": {
             "id": "validate-executor",
             "revision": "1",
@@ -253,7 +267,14 @@
               "to": "/candidateDigest"
             }
           ],
-          "bindings": []
+          "bindings": [],
+          "acceptance": {
+            "expect": {
+              "path": "$.status",
+              "equals": "ACCEPTED"
+            },
+            "obligations": []
+          }
         },
         "prove": {
           "capability": {
@@ -261,7 +282,7 @@
             "revision": "1",
             "digest": "sha256:aac885acc859bcce49806268378824bf1efc2ceadf83338342b6ce3e997afa34"
           },
-          "namespace": "qualification",
+          "namespace": "sidefx:capabilities",
           "execution": {
             "id": "prove-executor",
             "revision": "1",
@@ -289,7 +310,16 @@
               "to": "/candidateDigest"
             }
           ],
-          "bindings": []
+          "bindings": [],
+          "acceptance": {
+            "expect": {
+              "path": "$.status",
+              "equals": "ACCEPTED"
+            },
+            "obligations": [
+              "complete-case-evidence"
+            ]
+          }
         },
         "admit": {
           "capability": {
@@ -297,7 +327,7 @@
             "revision": "1",
             "digest": "sha256:2323d4e71462a1d54fa3f60d1d54df3e4c5a3e6303276027296ed67adc56da4e"
           },
-          "namespace": "qualification",
+          "namespace": "sidefx:capabilities",
           "execution": {
             "id": "admit-executor",
             "revision": "1",
@@ -325,7 +355,14 @@
               "to": "/candidateDigest"
             }
           ],
-          "bindings": []
+          "bindings": [],
+          "acceptance": {
+            "expect": {
+              "path": "$.status",
+              "equals": "ACCEPTED"
+            },
+            "obligations": []
+          }
         },
         "publish": {
           "capability": {
@@ -333,7 +370,7 @@
             "revision": "1",
             "digest": "sha256:4c0e00a5301ea00ec5e802d12eaf79ce00642774830151ddf84b1fa2344ee01b"
           },
-          "namespace": "qualification",
+          "namespace": "sidefx:capabilities",
           "execution": {
             "id": "publish-executor",
             "revision": "1",
@@ -361,7 +398,14 @@
               "to": "/candidateDigest"
             }
           ],
-          "bindings": []
+          "bindings": [],
+          "acceptance": {
+            "expect": {
+              "path": "$.status",
+              "equals": "ACCEPTED"
+            },
+            "obligations": []
+          }
         },
         "discover": {
           "capability": {
@@ -369,7 +413,7 @@
             "revision": "1",
             "digest": "sha256:49d2d50f8cbcd047452d6bebd2c3a190fb0b50ea53eb48d48335255b5dd2c8a3"
           },
-          "namespace": "qualification",
+          "namespace": "sidefx:capabilities",
           "execution": {
             "id": "discover-executor",
             "revision": "1",
@@ -397,7 +441,14 @@
               "to": "/candidateDigest"
             }
           ],
-          "bindings": []
+          "bindings": [],
+          "acceptance": {
+            "expect": {
+              "path": "$.status",
+              "equals": "ACCEPTED"
+            },
+            "obligations": []
+          }
         },
         "return": {
           "capability": {
@@ -405,7 +456,7 @@
             "revision": "1",
             "digest": "sha256:caf37dcddacc1e6e9c958ec8951c5e972caab315325fe9108526088f3eec13e6"
           },
-          "namespace": "qualification",
+          "namespace": "sidefx:capabilities",
           "execution": {
             "id": "return-executor",
             "revision": "1",
@@ -433,10 +484,17 @@
               "to": "/candidateDigest"
             }
           ],
-          "bindings": []
+          "bindings": [],
+          "acceptance": {
+            "expect": {
+              "path": "$.status",
+              "equals": "ACCEPTED"
+            },
+            "obligations": []
+          }
         }
       },
-      "digest": "sha256:fe28d8a19dac6467ab8f1dc002b9077c32f0b92ef41bde4faf1f36c068b4e3f4"
+      "digest": "sha256:75ed78a9ac8206d1c837239df087f7e09afe7897650dbfb33d2102e64c601b8b"
     },
     "profile": {
       "pin": {
@@ -452,7 +510,13 @@
         ]
       }
     },
-    "view": null
+    "view": null,
+    "flight": {
+      "agentId": "qualification-agent",
+      "promiseId": "qualification-promise",
+      "objective": "Qualify generic authoring projection",
+      "workClass": "qualification"
+    }
   },
   "principalId": "11111111-2222-3333-4444-555555555555",
   "expected": "composed",
@@ -590,5 +654,9 @@
         }
       ]
     }
+  },
+  "alternateAcceptance": {
+    "path": "$.status",
+    "equals": "OTHER"
   }
 }

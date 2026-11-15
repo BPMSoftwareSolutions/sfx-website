@@ -1,10 +1,10 @@
-# Consumer-owned authoring flights and autonomous OV3
+# Estate-primary authoring, autonomous OV3 and generic consumer DR
 
-**Owner decision: 2026-11-14. Status: governing product requirement; flight-foundation implementation and qualification are open.** This is the authoritative decision for authoring-flight ownership, composition, execution semantics and autonomous operation. Read it before changing authoring, flight planning, OV3 integration, composition profiles or their acceptance contracts.
+**Owner decisions: 2026-11-14 and 2026-11-15. Status: governing product requirement; flight-foundation implementation and qualification are open.** This is the authoritative decision for authoring-flight ownership, composition, execution semantics and autonomous operation. Read it before changing authoring, flight planning, OV3 integration, composition profiles or their acceptance contracts.
 
-The owner identified authoring as a critical product foundation: the application must stand alone, OV3 must operate the authoring network without depending on a frontier model, and the high-change estate must not inadvertently change the process by which deterministic capabilities are created. This decision extends the [consumer stability contract](consumer-stability-contract.md) and [authoring lifecycle](capability-authoring-lifecycle.md). It supersedes an estate-first authoring-workflow design and any reading of older documents that limits OV3 to proposing work for an external agent to finish.
+The owner identified authoring as a critical product foundation: the application must stand alone, OV3 must operate the authoring network without depending on a frontier model, and the high-change estate must not inadvertently change the process by which deterministic capabilities are created. This decision extends the [consumer stability contract](consumer-stability-contract.md) and [authoring lifecycle](capability-authoring-lifecycle.md). It does not limit OV3 to proposing work for an external agent to finish.
 
-**The rule is: implement and qualify the generic authoring-flight foundation in the consumer first; declare that qualified foundation in the estate; let OV3 operate it. Estate declarations provide permitted variation, not authority to rewrite the foundation. Flight-plan composition is part of that foundation.**
+**Owner clarification, 2026-11-15: OV3 and the estate are the primary authoring and repair path. The consumer is a disaster-recovery backup for estate repairs and outages that OV3 cannot yet fulfill. The consumer must never be bespoke: it uses generic, contract-driven mechanisms and the same qualified semantics, with capability identities, repair details, providers and outcome meanings supplied as declaration data. This supersedes consumer-primary ownership and a mandatory consumer-first delivery order.**
 
 Documentation is not executable enforcement. Existing authoring editors, successful capability invocations, a deployed consumer, an estate flight recorder or a passing historical suite do not establish this expanded invariant. The [implementation plan](authoring-conformance-plan.md#82-consumer-owned-flight-foundation) tracks the work. Historical implementation claims in linked documents retain their original scope.
 
@@ -22,27 +22,27 @@ The protected product capability is the complete authoring process: accepting a 
 
 | Layer | Owner and allowed contents | Prohibited authority |
 |---|---|---|
-| Ring 0 mechanisms | Consumer: generic authoring and flight composition, validation, binding, deterministic state reduction, revision handling, retention and evidence acceptance | Capability-, business-, SQL- or cloud-specific branches in the foundation |
-| Ring 1 contracts | Consumer: versioned document and flight grammar, required stage obligations, transition semantics, supported inference roles, authorization requirements and qualification minimum | An estate-selected schema replacing or weakening these rules |
+| Ring 0 mechanisms | Shared generic composition, validation, binding, revision handling, retention and evidence acceptance; the consumer uses them for DR | Capability-, business-, SQL- or cloud-specific branches in the foundation |
+| Ring 1 contracts | Versioned document and flight grammar, required stage obligations, transition semantics, supported inference roles, authorization requirements and qualification minimum, shared by primary operation and DR | An estate-selected schema replacing or weakening these rules |
 | Ring 2 variation | Admitted declarations: candidate contents, compatible recipes, profiles, capability/provider bindings, schemas, view declarations and policy values within the foundation's contracts | Changing stage obligations, transition meaning, permissible effects or the verification minimum through a data edit |
-| OV3 operation | Discover, compose through the foundation, bind, initiate, supervise, resume, repair candidates within declared rules and return results under valid authorization | Inventing a workflow, granting itself authority, bypassing proof or silently changing an executing plan |
-| Estate execution | Execute admitted capabilities, access providers, retain authoritative outcomes and make governed admission/publication decisions | Redefining the consumer-owned authoring process because the executor or its declarations changed |
+| OV3 operation | Primary owner: discover, compose through the foundation, bind, initiate, supervise, resume, repair candidates within declared rules and return results under valid authorization | Inventing a workflow, granting itself authority, bypassing proof or silently changing an executing plan |
+| Estate execution | Execute admitted capabilities, access providers, retain authoritative outcomes and make governed admission/publication decisions | Redefining qualified authoring semantics through an unqualified executor or declaration change |
 
-Consumer ownership does not move SQL execution or cloud-provider mechanics into the browser. The application supplies and protects the generic process. Declared estate execution performs its effects through the established Host API. The same foundation must be callable by OV3 without a person keeping an editor open; a UI-only implementation is insufficient.
+OV3 and the estate operate the normal process without the consumer being in the execution path. The consumer retains generic local construction, inspection and contract enforcement for DR. It invokes repair effects through existing authorized estate mechanisms when those are available; it cannot repair an unavailable dependency by inventing an endpoint, executing SQL itself or manufacturing a receipt. The same qualified semantics apply to both paths.
 
-“No workflow ownership” in the stability contract concerns variable business workflows, such as lesson progression. It does not exclude the consumer's ownership of its own generic authoring workflow. Similarly, a composition canvas remains a projection, not a second arbitrary workflow engine. It uses the authoring foundation where authoring is required.
+“No workflow ownership” includes repair-specific behavior in the consumer. A composition canvas and DR composition remain generic projections, not a second workflow engine. The existing authoring stage grammar expresses shared lifecycle obligations; no capability identity, repair sequence or domain verdict is hard-coded into consumer behavior.
 
-## 2. One authority, implemented before declaration
+## 2. One qualified foundation, primary operation and DR
 
-The required delivery order is fixed:
+Qualification precedes reliance on a release; it does not make the consumer the primary runtime:
 
-1. Define versioned consumer contracts for authoring requests, flight composition, plans, execution records, evidence and acceptance.
-2. Implement those generic mechanisms in the consumer and qualify them through the existing schema-driven observation suite.
+1. Maintain versioned shared contracts for authoring requests, flight composition, plans, execution records, evidence and acceptance.
+2. Qualify the shared generic mechanisms through the existing schema-driven observation suite; maintain consumer compatibility for DR.
 3. Produce a release record that identifies the exact foundation, contracts, implementation and qualification evidence.
-4. Declare an executable estate binding to that qualified foundation. Qualify its behavior against the same contracts and cases before OV3 relies on it.
+4. Bind the qualified foundation through established estate mechanisms. Qualify its actual behavior against the same contracts and cases before OV3 relies on a new binding.
 5. Let OV3 operate that admitted binding for normal authoring requests, with every flight retaining the foundation version it uses.
 
-There is one normative implementation and contract source. A separately maintained estate procedure that merely resembles the consumer workflow is a fork, not this foundation. If deployment needs another executable form, it must be a reproducible release projection of that source with measured behavioral conformance. A consumer digest copied into an unrelated procedure's metadata proves nothing.
+There is one normative implementation and contract source. An independently maintained consumer repair workflow is a fork, not a DR path. If deployment needs another executable form, it must be a reproducible release projection of that source with measured behavioral conformance. A consumer digest copied into an unrelated procedure's metadata proves nothing.
 
 The estate declaration must identify the foundation release, grammar and contract digests, executable binding revision, supported profile/recipe revisions and qualification evidence. Execution must establish which binding actually ran. A mutable name or “latest” alias cannot substitute for those pins. Use the existing declaration, admission and evidence surfaces; this requirement does not authorize a new Host endpoint.
 
@@ -50,7 +50,7 @@ A consumer rejects unqualified substitutions even if the estate reports success.
 
 ## 3. What an authoring flight plan contains
 
-The following is the required logical plan model, not a claim that an existing `stepsJson` wire format implements it. The implementation must map it to established execution machinery without losing its semantics. Schema identifiers and wire spelling are established during consumer contract implementation; illustrative names here are not published API contracts.
+The following is the required logical plan model shared by primary operation and DR, not a claim that an existing `stepsJson` wire format implements it. The implementation must map it to established execution machinery without losing its semantics. Schema identifiers and wire spelling are established during consumer contract implementation; illustrative names here are not published API contracts.
 
 | Plan part | Required content and meaning |
 |---|---|
@@ -63,7 +63,7 @@ The following is the required logical plan model, not a claim that an existing `
 | Steps and dependencies | Stable step identities, declared role/primitive, dependency edges and deterministic ordering rules; no hidden planner or free-text instruction chooses the next fixed step |
 | Inputs and outputs | Typed literals or explicit bindings to request/candidate/prior-step products, with complete bytes or retrievable digest-bound artifacts and declared output contracts |
 | Inference | Where needed: admitted inference role, provider selection snapshot, request/output schemas and response acceptance; model output is a retained proposal or judgment |
-| Acceptance and proof | Consumer minimum plus profile obligations; required proof cases, actual execution evidence and declared interpretation of their outcomes |
+| Acceptance and proof | Shared verification minimum plus profile obligations; required proof cases, actual execution evidence and declared interpretation of their outcomes |
 | Transitions | Contracted conditions for advancing, candidate revision, retry, waiting, refusal, cancellation and completion; failure cannot take an undeclared success edge |
 | Recovery | Idempotency/correlation keys, retained attempt identity, effect reconciliation and resumption rules; uncertainty is an explicit state |
 | Products and completion | Candidate and admitted artifacts, outcome schema and any requested view declaration, publication/discovery receipts and the result contract returned to the caller |
@@ -80,7 +80,7 @@ The following stages define the generic responsibilities. They do not hard-code 
 
 ```mermaid
 flowchart TD
-  R[Typed authoring request and authorization] --> C[Consumer foundation composes and pins flight]
+  R[Typed authoring request and authorization] --> C[OV3 composes and pins through the shared foundation]
   C --> E[Resolve reuse or entry material]
   E --> P[Produce or revise candidate data]
   P --> V[Validate and construct through foundation]
@@ -98,7 +98,7 @@ flowchart TD
 | Accept and compose | Validate typed intent, authorization and subject; select a compatible recipe under declared rules; pin the full plan | OV3 can interpret natural language into a typed proposal. Ambiguity is retained and resolved under the request contract; inference cannot waive missing requirements |
 | Resolve entry/reuse | Bind existing declarations and retained source at exact revisions; choose the declared new/revise/clone/decompose path | Existing scaffold, clone and decompose capabilities are candidates for these roles, subject to qualification |
 | Produce candidate | Supply feature, input/outcome schemas, mechanic, proof cases and requested outcome-view declaration | `ask-model` may generate or repair the missing data. Existing feature, contracts, mechanic and proof components construct/check their respective parts |
-| Validate and assemble | Apply consumer grammar/evaluation, profile obligations, complete binding checks and canonical construction | Typed semantic review may contribute evidence through `ask-system-one`; assemble and draft components may supply qualified products |
+| Validate and assemble | Apply shared grammar/evaluation, profile obligations, complete binding checks and canonical construction | Typed semantic review may contribute evidence through `ask-system-one`; assemble and draft components may supply qualified products |
 | Prove | Execute the declared cases against the pinned candidate through admitted mechanisms; retain inputs, outputs and expected/actual comparisons | Preparing proof inputs or obtaining model confidence does not execute a proof |
 | Admit and publish | Submit exactly the proven artifacts, verify the authoritative admission, publish requested products and rediscover the resulting revision | Estate lifecycle capabilities retain their authority; model text cannot manufacture receipts |
 | Return and reuse | Return the complete contracted result with lineage; expose the admitted capability to a later authorized objective | Optional explanation through `ask-model` cannot change the evidence or fulfillment decision |
@@ -194,7 +194,7 @@ Capacity, quotas, latency, retry/backoff and delivery bounds must be explicit po
 |---|---|
 | New business capability, compatible view or supported profile/recipe values | Data/declaration change under the existing foundation; no consumer release |
 | New permitted provider binding | Qualify its contracts and actual behavior, retain its identity/revision and use it only under declared selection rules |
-| Change to stage obligations, plan composition semantics, transition grammar or evidence minimum | Consumer foundation revision first, with contract cases and qualification; then an explicitly admitted estate declaration |
+| Change to stage obligations, plan composition semantics, transition grammar or evidence minimum | Versioned shared foundation revision with contract cases and qualification before adoption; preserve primary/DR compatibility and explicitly admit estate changes |
 | Discovered foundation defect | Reproducible generic case, shared repair and versioned release; frontier assistance may help maintainers here |
 | Estate executor changes or disappears | Existing authoring/history remain intact; affected remote effects are explicitly incompatible/unavailable until a qualified binding is available |
 
@@ -202,9 +202,9 @@ An estate update cannot auto-upgrade an active flight. Old release evidence and 
 
 ## 11. Implementation order and completion evidence
 
-1. **Protect the consumer boundary.** Register consumer-owned schemas and generic case/observation requirements for the model above. Expose current failures honestly.
-2. **Implement composition and control.** Build the generic consumer mechanisms, headless entry and durable records. Reuse existing authoring, projection, storage and Host adapters; no second identity-specific workflow engine.
-3. **Qualify the consumer foundation.** Demonstrate local stability, deterministic composition, acceptance, recovery and adversarial estate-change resistance using the shared suite.
+1. **Protect the shared boundary.** Register schemas and generic case/observation requirements for the model above. Expose current failures honestly.
+2. **Repair the observed gap.** Reuse existing composition, execution, storage and Host mechanisms. Consumer changes are generic DR support only; no capability-specific handler or second runtime.
+3. **Qualify primary and DR behavior.** Demonstrate generic deterministic composition, acceptance, local stability during outage and compatibility with existing execution/recovery using the shared suite.
 4. **Declare the qualified foundation.** Bind the exact release through existing estate mechanisms and prove executable/declaration fidelity. Earlier remote experiments are supporting evidence, not the foundation's source of authority.
 5. **Qualify autonomous flights.** Exercise real OV3 authoring and subsequent reuse, including inference, proof, admission, requested publication/views and complete result return. Preserve unchanged consumer and Host artifacts throughout those cycles.
 6. **Qualify operational scale.** Retain real concurrency, recovery, tenant isolation and workload/SLO evidence for the intended deployment strategy; report achieved scope accurately.
@@ -213,6 +213,6 @@ Completion evidence must identify the consumer release, contract/recipe/profile 
 
 ## 12. Reading rule for future people and agents
 
-Before proposing an authoring change, establish whether it changes the stable process or only permitted data. A design that makes an estate procedure, prompt, provider default, mutable recipe or external agent the authority over that process violates this decision. Correct that boundary before implementation. Do not interpret “OV3 owns responsibility” as “the estate may redefine the rules.”
+Before proposing an authoring change, establish whether it changes the stable process or only permitted data. A design that permits a prompt, provider default, mutable recipe or external agent to bypass qualified contracts violates this decision. A consumer implementation that becomes the primary authoring runtime or contains repair-specific behavior also violates it.
 
-**Consumer owns and protects the authoring foundation. The estate declares its qualified executable form. OV3 operates it autonomously. Frontier assistance repairs actual foundation defects. Every normal authoring request follows this same governed path.**
+**OV3 and the estate are primary. The consumer is generic DR for repairs and outages OV3 cannot yet fulfill. Both use qualified contracts and existing execution mechanisms. Frontier assistance is not a normal authoring dependency.**

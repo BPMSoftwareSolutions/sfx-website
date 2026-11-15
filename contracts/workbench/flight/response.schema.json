@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/workbench/flight/response/v1.json",
+  "$id": "https://www.sidefx.io/contracts/workbench/flight/response/v2.json",
   "title": "Consumer flight composition: response",
   "oneOf": [
     {
@@ -8,14 +8,18 @@
       "additionalProperties": false,
       "required": [
         "disposition",
-        "plan"
+        "plan",
+        "execution"
       ],
       "properties": {
         "disposition": {
           "const": "composed"
         },
         "plan": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/flight/plan/v1.json"
+          "$ref": "https://www.sidefx.io/contracts/workbench/flight/plan/v2.json"
+        },
+        "execution": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/flight/execution/v1.json"
         }
       }
     },

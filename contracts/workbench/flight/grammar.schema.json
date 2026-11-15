@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/workbench/flight/grammar/v1.json",
+  "$id": "https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json",
   "title": "Consumer flight composition: grammar",
   "$defs": {
     "pin": {
@@ -64,11 +64,12 @@
         "input",
         "output",
         "projection",
-        "bindings"
+        "bindings",
+        "acceptance"
       ],
       "properties": {
         "capability": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/flight/grammar/v1.json#/$defs/pin"
+          "$ref": "https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json#/$defs/pin"
         },
         "namespace": {
           "type": "string",
@@ -76,13 +77,13 @@
           "maxLength": 200
         },
         "execution": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/flight/grammar/v1.json#/$defs/pin"
+          "$ref": "https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json#/$defs/pin"
         },
         "input": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/flight/grammar/v1.json#/$defs/snapshot"
+          "$ref": "https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json#/$defs/snapshot"
         },
         "output": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/flight/grammar/v1.json#/$defs/snapshot"
+          "$ref": "https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json#/$defs/snapshot"
         },
         "projection": {
           "type": "array",
@@ -98,7 +99,9 @@
             "required": [
               "step",
               "from",
-              "to"
+              "to",
+              "valueType",
+              "encoding"
             ],
             "properties": {
               "step": {
@@ -114,12 +117,28 @@
                 ]
               },
               "from": {
-                "type": "string",
-                "pattern": "^(?:/(?:[^~/]|~[01])*)*$"
+                "$ref": "https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json#/$defs/jsonPath"
               },
               "to": {
                 "type": "string",
-                "pattern": "^(?:/(?:[^~/]|~[01])*)*$"
+                "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+                "maxLength": 400
+              },
+              "valueType": {
+                "enum": [
+                  "null",
+                  "boolean",
+                  "number",
+                  "string",
+                  "array",
+                  "object"
+                ]
+              },
+              "encoding": {
+                "enum": [
+                  "json",
+                  "json-text"
+                ]
               }
             }
           }
@@ -142,10 +161,26 @@
               ]
             },
             "provider": {
-              "$ref": "https://www.sidefx.io/contracts/workbench/flight/grammar/v1.json#/$defs/pin"
+              "$ref": "https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json#/$defs/pin"
             },
             "frontierRequired": {
               "const": false
+            }
+          }
+        },
+        "acceptance": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "expect",
+            "obligations"
+          ],
+          "properties": {
+            "expect": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json#/$defs/expectation"
+            },
+            "obligations": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json#/$defs/obligationIds"
             }
           }
         }
@@ -216,9 +251,41 @@
         "proof": "actual-cases-required",
         "repair": "new-candidate-revision",
         "completion": "all-obligations-and-full-result",
-        "inputValidation": "complete-bound-payload-before-invocation"
+        "inputValidation": "complete-bound-payload-before-invocation",
+        "acceptance": "explicit-stage-expectation-and-obligation-coverage"
+      }
+    },
+    "jsonPath": {
+      "type": "string",
+      "maxLength": 4000,
+      "pattern": "^\\$(?:\\.[A-Za-z_][A-Za-z0-9_-]*|\\.\"(?:[^\"\\\\\\u0000-\\u001f]|\\\\[\"\\\\/bfnrt]|\\\\u[0-9a-fA-F]{4})*\"|\\[(?:0|[1-9][0-9]*)\\])*$"
+    },
+    "expectation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "equals"
+      ],
+      "properties": {
+        "path": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json#/$defs/jsonPath"
+        },
+        "equals": true,
+        "jsonPath": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json#/$defs/jsonPath"
+        }
+      }
+    },
+    "obligationIds": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
       }
     }
   },
-  "description": "The consumer stage sequence and acceptance minimum are constants. Estate recipes select bindings only. This composition grammar introduces no executor or workflow language."
+  "description": "Version 2 pins explicit stage acceptance and maps typed product bindings directly to the existing executor JSON-path grammar. Composition and projection perform no effects; execution and recovery remain with their existing owners."
 }

@@ -1,0 +1,644 @@
+{
+  "caseId": "unsupported-executor-namespace",
+  "description": "A namespace cannot be silently discarded by projection into an executor.",
+  "request": {
+    "requestId": "request-1",
+    "entry": "new",
+    "parent": null,
+    "candidateRevision": 1,
+    "document": {
+      "grammar": {
+        "id": "sidefx-capability-authoring",
+        "version": 1
+      },
+      "profile": {
+        "id": "germination-trial-profile.v1"
+      },
+      "feature": {
+        "capabilityId": "score-germination-trial",
+        "intent": "Score a germination trial of one seed lot in a growth chamber",
+        "outcome": "Whether the lot is viable, with its germination rate",
+        "inquiries": [
+          "How many seeds germinated?",
+          "Was the chamber within its temperature band?",
+          "Is the lot viable?"
+        ],
+        "scenario": {
+          "given": "a lot of one hundred seeds sown at twenty degrees",
+          "when": "its trial is scored",
+          "then": "the lot is viable with its germination rate"
+        }
+      },
+      "contracts": {
+        "input": {
+          "contractId": "score-germination-trial-request.v1",
+          "schema": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "lotId",
+              "seeds"
+            ],
+            "properties": {
+              "lotId": {
+                "type": "string",
+                "pattern": "^LOT-[0-9]{3}$"
+              },
+              "seeds": {
+                "type": "integer",
+                "minimum": 10,
+                "maximum": 400
+              },
+              "chamber": {
+                "type": "object",
+                "required": [
+                  "celsius"
+                ],
+                "properties": {
+                  "celsius": {
+                    "type": "number",
+                    "minimum": 5,
+                    "maximum": 35
+                  }
+                }
+              }
+            }
+          }
+        },
+        "output": {
+          "contractId": "score-germination-trial.v1",
+          "schema": {
+            "type": "object",
+            "required": [
+              "status",
+              "rate"
+            ],
+            "properties": {
+              "status": {
+                "enum": [
+                  "VIABLE",
+                  "DORMANT"
+                ]
+              },
+              "rate": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            }
+          }
+        },
+        "variants": [
+          {
+            "variantId": "VIABLE",
+            "classification": "success"
+          },
+          {
+            "variantId": "DORMANT",
+            "classification": "failure"
+          }
+        ]
+      },
+      "mechanic": {
+        "language": "sql",
+        "provider": "seed-bank-ledger",
+        "source": {
+          "mediaType": "text/plain",
+          "text": "select germinated, sown from trial_counts where lot_id = @lotId"
+        },
+        "references": [
+          {
+            "role": "database",
+            "ref": "seed-bank-ledger"
+          }
+        ]
+      },
+      "proof": {
+        "cases": [
+          {
+            "name": "one hundred seeds at twenty degrees",
+            "input": {
+              "lotId": "LOT-118",
+              "seeds": 100,
+              "chamber": {
+                "celsius": 20
+              }
+            },
+            "expect": {
+              "path": "$.status",
+              "equals": "VIABLE"
+            }
+          }
+        ]
+      }
+    },
+    "recipe": {
+      "id": "authoring-sequence",
+      "revision": "1",
+      "grammar": "sidefx-authoring-flight",
+      "version": 2,
+      "roles": {
+        "entry": {
+          "capability": {
+            "id": "entry-capability",
+            "revision": "1",
+            "digest": "sha256:0161c79441096c6f9177c362a16bd9f842576fbc1adad846134daede05434980"
+          },
+          "namespace": "another-estate",
+          "execution": {
+            "id": "entry-executor",
+            "revision": "1",
+            "digest": "sha256:b12cb0b76321297d5579d31ab31a8e6d49b7b527ee600515d1ea95c9aece7e4f"
+          },
+          "input": {
+            "id": "entry-input",
+            "revision": "1",
+            "digest": "sha256:af408afc119c84655b8d4b73e242287e66ba81537d82bb8937069cfb595556ed",
+            "schemaText": "{\"type\":\"object\",\"required\":[\"document\"],\"properties\":{\"document\":{\"type\":\"object\"}}}"
+          },
+          "output": {
+            "id": "entry-output",
+            "revision": "1",
+            "digest": "sha256:a2c799262a3ce3c19ef5cdd983bf3d12b43ab3c426227091b909dcb7054738c0",
+            "schemaText": "{\"type\":\"object\"}"
+          },
+          "projection": [
+            {
+              "from": "/document",
+              "to": "/document"
+            },
+            {
+              "from": "/candidate/digest",
+              "to": "/candidateDigest"
+            }
+          ],
+          "bindings": [],
+          "acceptance": {
+            "expect": {
+              "path": "$.status",
+              "equals": "ACCEPTED"
+            },
+            "obligations": []
+          }
+        },
+        "candidate": {
+          "capability": {
+            "id": "candidate-capability",
+            "revision": "1",
+            "digest": "sha256:a13cd8b5f11af976b71098a602448741dfd07536cba855b1c418db0754922d0a"
+          },
+          "namespace": "sidefx:capabilities",
+          "execution": {
+            "id": "candidate-executor",
+            "revision": "1",
+            "digest": "sha256:fe86bf5a8616542c7fc7c796e2a4a8d32c0a228385f7c0348bf7e85bc6bbdc54"
+          },
+          "input": {
+            "id": "candidate-input",
+            "revision": "1",
+            "digest": "sha256:af408afc119c84655b8d4b73e242287e66ba81537d82bb8937069cfb595556ed",
+            "schemaText": "{\"type\":\"object\",\"required\":[\"document\"],\"properties\":{\"document\":{\"type\":\"object\"}}}"
+          },
+          "output": {
+            "id": "candidate-output",
+            "revision": "1",
+            "digest": "sha256:a2c799262a3ce3c19ef5cdd983bf3d12b43ab3c426227091b909dcb7054738c0",
+            "schemaText": "{\"type\":\"object\"}"
+          },
+          "projection": [
+            {
+              "from": "/document",
+              "to": "/document"
+            },
+            {
+              "from": "/candidate/digest",
+              "to": "/candidateDigest"
+            }
+          ],
+          "bindings": [],
+          "acceptance": {
+            "expect": {
+              "path": "$.status",
+              "equals": "ACCEPTED"
+            },
+            "obligations": []
+          }
+        },
+        "validate": {
+          "capability": {
+            "id": "validate-capability",
+            "revision": "1",
+            "digest": "sha256:494b7cc785941d64aaba3d5d3f0f478178e5235dc64a00ec27ed9d63d1895def"
+          },
+          "namespace": "sidefx:capabilities",
+          "execution": {
+            "id": "validate-executor",
+            "revision": "1",
+            "digest": "sha256:bb2736a87ffcc00128e0a3e8cca3c7952a981ea54b70393f828aa7f514de76eb"
+          },
+          "input": {
+            "id": "validate-input",
+            "revision": "1",
+            "digest": "sha256:af408afc119c84655b8d4b73e242287e66ba81537d82bb8937069cfb595556ed",
+            "schemaText": "{\"type\":\"object\",\"required\":[\"document\"],\"properties\":{\"document\":{\"type\":\"object\"}}}"
+          },
+          "output": {
+            "id": "validate-output",
+            "revision": "1",
+            "digest": "sha256:a2c799262a3ce3c19ef5cdd983bf3d12b43ab3c426227091b909dcb7054738c0",
+            "schemaText": "{\"type\":\"object\"}"
+          },
+          "projection": [
+            {
+              "from": "/document",
+              "to": "/document"
+            },
+            {
+              "from": "/candidate/digest",
+              "to": "/candidateDigest"
+            }
+          ],
+          "bindings": [],
+          "acceptance": {
+            "expect": {
+              "path": "$.status",
+              "equals": "ACCEPTED"
+            },
+            "obligations": []
+          }
+        },
+        "prove": {
+          "capability": {
+            "id": "prove-capability",
+            "revision": "1",
+            "digest": "sha256:aac885acc859bcce49806268378824bf1efc2ceadf83338342b6ce3e997afa34"
+          },
+          "namespace": "sidefx:capabilities",
+          "execution": {
+            "id": "prove-executor",
+            "revision": "1",
+            "digest": "sha256:8e389eb32be2f23a7379947f7586ceb098b42415b6acfe388563a77b9ebd36cf"
+          },
+          "input": {
+            "id": "prove-input",
+            "revision": "1",
+            "digest": "sha256:af408afc119c84655b8d4b73e242287e66ba81537d82bb8937069cfb595556ed",
+            "schemaText": "{\"type\":\"object\",\"required\":[\"document\"],\"properties\":{\"document\":{\"type\":\"object\"}}}"
+          },
+          "output": {
+            "id": "prove-output",
+            "revision": "1",
+            "digest": "sha256:a2c799262a3ce3c19ef5cdd983bf3d12b43ab3c426227091b909dcb7054738c0",
+            "schemaText": "{\"type\":\"object\"}"
+          },
+          "projection": [
+            {
+              "from": "/document",
+              "to": "/document"
+            },
+            {
+              "from": "/candidate/digest",
+              "to": "/candidateDigest"
+            }
+          ],
+          "bindings": [],
+          "acceptance": {
+            "expect": {
+              "path": "$.status",
+              "equals": "ACCEPTED"
+            },
+            "obligations": [
+              "complete-case-evidence"
+            ]
+          }
+        },
+        "admit": {
+          "capability": {
+            "id": "admit-capability",
+            "revision": "1",
+            "digest": "sha256:2323d4e71462a1d54fa3f60d1d54df3e4c5a3e6303276027296ed67adc56da4e"
+          },
+          "namespace": "sidefx:capabilities",
+          "execution": {
+            "id": "admit-executor",
+            "revision": "1",
+            "digest": "sha256:79910fce55dda745d068d5ced3de64800383d976a7eda9d17d9f43eb4f4c5816"
+          },
+          "input": {
+            "id": "admit-input",
+            "revision": "1",
+            "digest": "sha256:af408afc119c84655b8d4b73e242287e66ba81537d82bb8937069cfb595556ed",
+            "schemaText": "{\"type\":\"object\",\"required\":[\"document\"],\"properties\":{\"document\":{\"type\":\"object\"}}}"
+          },
+          "output": {
+            "id": "admit-output",
+            "revision": "1",
+            "digest": "sha256:a2c799262a3ce3c19ef5cdd983bf3d12b43ab3c426227091b909dcb7054738c0",
+            "schemaText": "{\"type\":\"object\"}"
+          },
+          "projection": [
+            {
+              "from": "/document",
+              "to": "/document"
+            },
+            {
+              "from": "/candidate/digest",
+              "to": "/candidateDigest"
+            }
+          ],
+          "bindings": [],
+          "acceptance": {
+            "expect": {
+              "path": "$.status",
+              "equals": "ACCEPTED"
+            },
+            "obligations": []
+          }
+        },
+        "publish": {
+          "capability": {
+            "id": "publish-capability",
+            "revision": "1",
+            "digest": "sha256:4c0e00a5301ea00ec5e802d12eaf79ce00642774830151ddf84b1fa2344ee01b"
+          },
+          "namespace": "sidefx:capabilities",
+          "execution": {
+            "id": "publish-executor",
+            "revision": "1",
+            "digest": "sha256:c626716cc264dfe4034c0700964a444bbda5d83fcfe3fd611bb80cb445f8badc"
+          },
+          "input": {
+            "id": "publish-input",
+            "revision": "1",
+            "digest": "sha256:af408afc119c84655b8d4b73e242287e66ba81537d82bb8937069cfb595556ed",
+            "schemaText": "{\"type\":\"object\",\"required\":[\"document\"],\"properties\":{\"document\":{\"type\":\"object\"}}}"
+          },
+          "output": {
+            "id": "publish-output",
+            "revision": "1",
+            "digest": "sha256:a2c799262a3ce3c19ef5cdd983bf3d12b43ab3c426227091b909dcb7054738c0",
+            "schemaText": "{\"type\":\"object\"}"
+          },
+          "projection": [
+            {
+              "from": "/document",
+              "to": "/document"
+            },
+            {
+              "from": "/candidate/digest",
+              "to": "/candidateDigest"
+            }
+          ],
+          "bindings": [],
+          "acceptance": {
+            "expect": {
+              "path": "$.status",
+              "equals": "ACCEPTED"
+            },
+            "obligations": []
+          }
+        },
+        "discover": {
+          "capability": {
+            "id": "discover-capability",
+            "revision": "1",
+            "digest": "sha256:49d2d50f8cbcd047452d6bebd2c3a190fb0b50ea53eb48d48335255b5dd2c8a3"
+          },
+          "namespace": "sidefx:capabilities",
+          "execution": {
+            "id": "discover-executor",
+            "revision": "1",
+            "digest": "sha256:7c58511d5c4ba9a1ec48641ce356c8a80cbbb4d347b085eed0553c3c5c7e6a9d"
+          },
+          "input": {
+            "id": "discover-input",
+            "revision": "1",
+            "digest": "sha256:af408afc119c84655b8d4b73e242287e66ba81537d82bb8937069cfb595556ed",
+            "schemaText": "{\"type\":\"object\",\"required\":[\"document\"],\"properties\":{\"document\":{\"type\":\"object\"}}}"
+          },
+          "output": {
+            "id": "discover-output",
+            "revision": "1",
+            "digest": "sha256:a2c799262a3ce3c19ef5cdd983bf3d12b43ab3c426227091b909dcb7054738c0",
+            "schemaText": "{\"type\":\"object\"}"
+          },
+          "projection": [
+            {
+              "from": "/document",
+              "to": "/document"
+            },
+            {
+              "from": "/candidate/digest",
+              "to": "/candidateDigest"
+            }
+          ],
+          "bindings": [],
+          "acceptance": {
+            "expect": {
+              "path": "$.status",
+              "equals": "ACCEPTED"
+            },
+            "obligations": []
+          }
+        },
+        "return": {
+          "capability": {
+            "id": "return-capability",
+            "revision": "1",
+            "digest": "sha256:caf37dcddacc1e6e9c958ec8951c5e972caab315325fe9108526088f3eec13e6"
+          },
+          "namespace": "sidefx:capabilities",
+          "execution": {
+            "id": "return-executor",
+            "revision": "1",
+            "digest": "sha256:da297ba4d4a22aae935aa468f193903e5096840ea2eab9b3d17c56cca480c531"
+          },
+          "input": {
+            "id": "return-input",
+            "revision": "1",
+            "digest": "sha256:af408afc119c84655b8d4b73e242287e66ba81537d82bb8937069cfb595556ed",
+            "schemaText": "{\"type\":\"object\",\"required\":[\"document\"],\"properties\":{\"document\":{\"type\":\"object\"}}}"
+          },
+          "output": {
+            "id": "return-output",
+            "revision": "1",
+            "digest": "sha256:a2c799262a3ce3c19ef5cdd983bf3d12b43ab3c426227091b909dcb7054738c0",
+            "schemaText": "{\"type\":\"object\"}"
+          },
+          "projection": [
+            {
+              "from": "/document",
+              "to": "/document"
+            },
+            {
+              "from": "/candidate/digest",
+              "to": "/candidateDigest"
+            }
+          ],
+          "bindings": [],
+          "acceptance": {
+            "expect": {
+              "path": "$.status",
+              "equals": "ACCEPTED"
+            },
+            "obligations": []
+          }
+        }
+      },
+      "digest": "sha256:b8e823d2d9557d2fa10f2bfb3528f10c8f807db66146b526ca24e1e902112127"
+    },
+    "profile": {
+      "pin": {
+        "id": "germination-trial-profile.v1",
+        "revision": "1",
+        "digest": "sha256:790eee9973d8e19193ef4ce76e897931f0855569684249476e77f68be362a5d2"
+      },
+      "definition": {
+        "id": "germination-trial-profile.v1",
+        "revision": "1",
+        "obligations": [
+          "complete-case-evidence"
+        ]
+      }
+    },
+    "view": null,
+    "flight": {
+      "agentId": "qualification-agent",
+      "promiseId": "qualification-promise",
+      "objective": "Qualify generic authoring projection",
+      "workClass": "qualification"
+    }
+  },
+  "principalId": "11111111-2222-3333-4444-555555555555",
+  "expected": "incompatible",
+  "alternateDocument": {
+    "grammar": {
+      "id": "sidefx-capability-authoring",
+      "version": 1
+    },
+    "profile": {
+      "id": "germination-trial-profile.v1"
+    },
+    "feature": {
+      "capabilityId": "score-germination-trial",
+      "intent": "Score a germination trial of one seed lot in a growth chamber with a revised retained explanation",
+      "outcome": "Whether the lot is viable, with its germination rate",
+      "inquiries": [
+        "How many seeds germinated?",
+        "Was the chamber within its temperature band?",
+        "Is the lot viable?"
+      ],
+      "scenario": {
+        "given": "a lot of one hundred seeds sown at twenty degrees",
+        "when": "its trial is scored",
+        "then": "the lot is viable with its germination rate"
+      }
+    },
+    "contracts": {
+      "input": {
+        "contractId": "score-germination-trial-request.v1",
+        "schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "lotId",
+            "seeds"
+          ],
+          "properties": {
+            "lotId": {
+              "type": "string",
+              "pattern": "^LOT-[0-9]{3}$"
+            },
+            "seeds": {
+              "type": "integer",
+              "minimum": 10,
+              "maximum": 400
+            },
+            "chamber": {
+              "type": "object",
+              "required": [
+                "celsius"
+              ],
+              "properties": {
+                "celsius": {
+                  "type": "number",
+                  "minimum": 5,
+                  "maximum": 35
+                }
+              }
+            }
+          }
+        }
+      },
+      "output": {
+        "contractId": "score-germination-trial.v1",
+        "schema": {
+          "type": "object",
+          "required": [
+            "status",
+            "rate"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "VIABLE",
+                "DORMANT"
+              ]
+            },
+            "rate": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          }
+        }
+      },
+      "variants": [
+        {
+          "variantId": "VIABLE",
+          "classification": "success"
+        },
+        {
+          "variantId": "DORMANT",
+          "classification": "failure"
+        }
+      ]
+    },
+    "mechanic": {
+      "language": "sql",
+      "provider": "seed-bank-ledger",
+      "source": {
+        "mediaType": "text/plain",
+        "text": "select germinated, sown from trial_counts where lot_id = @lotId"
+      },
+      "references": [
+        {
+          "role": "database",
+          "ref": "seed-bank-ledger"
+        }
+      ]
+    },
+    "proof": {
+      "cases": [
+        {
+          "name": "one hundred seeds at twenty degrees",
+          "input": {
+            "lotId": "LOT-118",
+            "seeds": 100,
+            "chamber": {
+              "celsius": 20
+            }
+          },
+          "expect": {
+            "path": "$.status",
+            "equals": "VIABLE"
+          }
+        }
+      ]
+    }
+  },
+  "alternateAcceptance": {
+    "path": "$.status",
+    "equals": "OTHER"
+  }
+}

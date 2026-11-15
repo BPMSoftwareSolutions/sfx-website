@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/workbench/flight/request/v1.json",
+  "$id": "https://www.sidefx.io/contracts/workbench/flight/request/v2.json",
   "title": "Consumer flight composition: request",
   "type": "object",
   "additionalProperties": false,
@@ -12,7 +12,8 @@
     "document",
     "recipe",
     "profile",
-    "view"
+    "view",
+    "flight"
   ],
   "properties": {
     "requestId": {
@@ -61,13 +62,14 @@
         "revision": {
           "type": "string",
           "minLength": 1,
-          "maxLength": 200
+          "maxLength": 200,
+          "pattern": "^[1-9][0-9]*$"
         },
         "grammar": {
           "const": "sidefx-authoring-flight"
         },
         "version": {
-          "const": 1
+          "const": 2
         },
         "roles": {
           "type": "object",
@@ -84,28 +86,28 @@
           ],
           "properties": {
             "entry": {
-              "$ref": "https://www.sidefx.io/contracts/workbench/flight/grammar/v1.json#/$defs/bound"
+              "$ref": "https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json#/$defs/bound"
             },
             "candidate": {
-              "$ref": "https://www.sidefx.io/contracts/workbench/flight/grammar/v1.json#/$defs/bound"
+              "$ref": "https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json#/$defs/bound"
             },
             "validate": {
-              "$ref": "https://www.sidefx.io/contracts/workbench/flight/grammar/v1.json#/$defs/bound"
+              "$ref": "https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json#/$defs/bound"
             },
             "prove": {
-              "$ref": "https://www.sidefx.io/contracts/workbench/flight/grammar/v1.json#/$defs/bound"
+              "$ref": "https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json#/$defs/bound"
             },
             "admit": {
-              "$ref": "https://www.sidefx.io/contracts/workbench/flight/grammar/v1.json#/$defs/bound"
+              "$ref": "https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json#/$defs/bound"
             },
             "publish": {
-              "$ref": "https://www.sidefx.io/contracts/workbench/flight/grammar/v1.json#/$defs/bound"
+              "$ref": "https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json#/$defs/bound"
             },
             "discover": {
-              "$ref": "https://www.sidefx.io/contracts/workbench/flight/grammar/v1.json#/$defs/bound"
+              "$ref": "https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json#/$defs/bound"
             },
             "return": {
-              "$ref": "https://www.sidefx.io/contracts/workbench/flight/grammar/v1.json#/$defs/bound"
+              "$ref": "https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json#/$defs/bound"
             }
           }
         },
@@ -123,7 +125,7 @@
       ],
       "properties": {
         "pin": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/flight/grammar/v1.json#/$defs/pin"
+          "$ref": "https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json#/$defs/pin"
         },
         "definition": {
           "type": "object",
@@ -162,6 +164,38 @@
           "$ref": "https://www.sidefx.io/contracts/workbench/outcome-view/v2.json"
         }
       ]
+    },
+    "flight": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "agentId",
+        "promiseId",
+        "objective",
+        "workClass"
+      ],
+      "properties": {
+        "agentId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255
+        },
+        "promiseId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "objective": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "workClass": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      }
     }
   }
 }
