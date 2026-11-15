@@ -66,8 +66,11 @@ export function observeAuthoringFlights(add) {
         canonical(execution.promise.obligations.map((o) => o.obligationId).sort()) === canonical(obligations) &&
         canonical([...new Set(steps.flatMap((s) => s.obligationIds))].sort()) === canonical(obligations) &&
         execution.promise.obligations.every((o) => canonical(JSON.parse(o.evidence)) === canonical(steps.filter((s) => s.obligationIds.includes(o.obligationId)).map((s) => ({ stepId: s.stepId, expect: s.expect }))))),
-      executionPinsPreserved: !plan || (!!execution && execution.planDigest === plan.digest && header.foundation.planDigest === plan.digest &&
-        header.foundation.grammarDigest === plan.grammarDigest && steps.every((s) => {
+      // The authoring flight is the foundation's authoring class: the execution pins the composed flight plan, whose
+      // header subject pins this authoring plan and its grammar (src/lib/authoring-flight.js, src/lib/flight.js).
+      executionPinsPreserved: !plan || (!!execution && !!first.flight && execution.planDigest === first.flight.digest && header.foundation.planDigest === first.flight.digest &&
+        first.flight.mission.subject.planDigest === plan.digest && header.foundation.subject.planDigest === plan.digest &&
+        header.foundation.subject.grammarDigest === plan.grammarDigest && steps.every((s) => {
           const binding = c.request.recipe.roles[s.stepId], retained = header.foundation.bindings.find((b) => b.stepId === s.stepId);
           return s.capabilityId === binding.capability.id && s.pins.capabilityRevision === binding.capability.revision &&
             s.pins.inputContractRevision === binding.input.revision && s.pins.outputContractRevision === binding.output.revision &&

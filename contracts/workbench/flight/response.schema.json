@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/workbench/flight/response/v2.json",
+  "$id": "https://www.sidefx.io/contracts/workbench/flight/response/v3.json",
   "title": "Consumer flight composition: response",
   "oneOf": [
     {
@@ -9,6 +9,7 @@
       "required": [
         "disposition",
         "plan",
+        "flight",
         "execution"
       ],
       "properties": {
@@ -19,7 +20,10 @@
           "$ref": "https://www.sidefx.io/contracts/workbench/flight/plan/v2.json"
         },
         "execution": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/flight/execution/v1.json"
+          "$ref": "https://www.sidefx.io/contracts/flight/execution/v1.json"
+        },
+        "flight": {
+          "$ref": "https://www.sidefx.io/contracts/flight/plan/v1.json"
         }
       }
     },
@@ -51,5 +55,6 @@
         }
       }
     }
-  ]
+  ],
+  "description": "v3 (flight frontier-flight-foundation-consumer-20261115): the authoring flight is the authoring class of the flight foundation. A composed response carries the authoring plan (the class subject), the generic flight plan src/lib/flight.js composeFlight made from it, and that plan's execution in the existing estate recording format."
 }

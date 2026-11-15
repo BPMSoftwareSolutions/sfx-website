@@ -16,4 +16,6 @@ Use the existing estate plan, approval, execution and landing contracts. This fo
 
 At landing, retain the actual outcomes, database evidence references, errors, deviations, remaining work and exact repository commit through the existing estate recording capability. Claim completion only when the plan's acceptance conditions are met.
 
+A plan is composed by the flight foundation, never written by hand: the mission (objective, identities, inputs, steps, contracts, acceptance, outputs) is the flight's own data, and the foundation it pins supplies the open, the step obligations, the transitions and the close. There are no fallbacks, alternate read paths, recovery routes or retries; a step that does not meet its acceptance stops the flight with its actual state. See [Flights: foundation invariant, mission variability](../docs/architecture.md#flights-foundation-invariant-mission-variability).
+
 Governing decision: [authoring flight foundation](../docs/authoring-flight-foundation.md#frontier-local-work-and-model-variability).

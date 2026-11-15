@@ -14,6 +14,8 @@ Documentation is not executable enforcement. Existing authoring editors, success
 
 ### Frontier local work and model variability
 
+**Flight foundation (owner decision, 2026-11-15):** every flight, authoring or not, is composed from a versioned foundation (open, step obligations, closed transitions, close) and a mission that carries only the flight's variability. The authoring flight is the foundation's `authoring` class. There are no fallbacks, alternate read paths, recovery routes or retries. The rules are in [Flights: foundation invariant, mission variability](architecture.md#flights-foundation-invariant-mission-variability).
+
 **Owner clarification, 2026-11-15:** the retained plan → authorized execution → truthful landing process is the standard for all Frontier model work. Every local action supporting a flight belongs to that plan, including discovery, inline commands, scripts, drafts, generated artifacts, failed attempts and verification. Temporary location does not exempt work from accounting. Earlier untracked work is a disclosed deviation, never retrospectively relabeled as planned execution.
 
 Use the tracked [flight-work/](../flight-work/README.md) directory in this consumer repository for working source, scripts, draft schemas and declarations, organized by flight and step. The same estate flight plan captures all execution steps, including local actions, inputs, outputs, locations and expected results. **Receipts, evidence and transactional data are stored in the identity database (`sfx-identity-database`), not on disk.** Existing API runs retain their evidence; additional local-work evidence uses existing identity run-evidence and flight-recording capabilities. The estate declaration store retains declared authority, not execution evidence. The flight references database run/artifact identities and digests. Verify retention before removing local evidence duplicates. New work outside scope requires a recorded successor plan before execution.
@@ -76,8 +78,8 @@ The following is the required logical plan model shared by primary operation and
 | Inputs and outputs | Typed literals or explicit bindings to request/candidate/prior-step products, with complete bytes or retrievable digest-bound artifacts and declared output contracts |
 | Inference | Where needed: admitted inference role, provider selection snapshot, request/output schemas and response acceptance; model output is a retained proposal or judgment |
 | Acceptance and proof | Shared verification minimum plus profile obligations; required proof cases, actual execution evidence and declared interpretation of their outcomes |
-| Transitions | Contracted conditions for advancing, candidate revision, retry, waiting, refusal, cancellation and completion; failure cannot take an undeclared success edge |
-| Recovery | Idempotency/correlation keys, retained attempt identity, effect reconciliation and resumption rules; uncertainty is an explicit state |
+| Transitions | The foundation's closed set: a step runs after its dependencies passed and passes only when its acceptance is met; otherwise the flight stops with the step's actual state retained. A candidate revision is a successor plan revision. There is no retry, waiting route, repair route or undeclared success edge ([rule 3](architecture.md#flights-foundation-invariant-mission-variability)) |
+| Effects | Idempotency/correlation keys, retained attempt identity and effect reconciliation; an uncertain effect is an explicit, retained state that stops the flight, never a retry |
 | Products and completion | Candidate and admitted artifacts, outcome schema and any requested view declaration, publication/discovery receipts and the result contract returned to the caller |
 
 The generic composer expands a compatible recipe, resolves typed roles against authorized declaration snapshots, validates all bindings and required obligations, and retains the resulting plan before effects. A recipe can add profile obligations and select supported paths. It cannot omit foundation obligations. A required obligation satisfied by reuse needs evidence for that reuse; deleting its step is not satisfaction.
@@ -132,7 +134,7 @@ These descriptions come from the test estate's inspected declarations on 2026-11
 
 Model responses may vary. Determinism means fixed control semantics over retained, validated inputs and outcomes, not a promise that repeated inference produces identical text. Downstream steps consume the accepted proposal's exact revision/digest. A new proposal or semantic repair creates a new candidate revision and invalidates affected evidence; it cannot alter earlier records or silently rewrite an approved flight.
 
-Refusal, overload, timeout, malformed output or provider unavailability follows a declared transition. An authorized fallback must itself be a qualified, explicit binding with retained provenance. No silent provider substitution or automatic confidence-threshold reduction is allowed. A typed answer and a high confidence score are evidence, not admission, proof or permission.
+Refusal, overload, timeout, malformed output or provider unavailability stops the flight with the step's actual state retained. There is no fallback provider: a different provider binding is a successor plan revision, qualified and pinned like the first. No silent provider substitution or automatic confidence-threshold reduction is allowed. A typed answer and a high confidence score are evidence, not admission, proof or permission.
 
 Existing database-access and inference capabilities own their credential resolution inside their circuits. Callers supply published business inputs. They do not duplicate credential access or pass vault reference names to capabilities that already resolve them. Creating a genuinely new credential-owning capability is a separate declared concern.
 
@@ -146,12 +148,12 @@ The state contract must distinguish at least these meanings; names may be mapped
 |---|---|
 | Prepared | Validated and retained plan; no implied effect or external success |
 | Running | Declared step/attempt is in progress with its exact bindings and authorization |
-| Waiting | Explicit missing authorization, dependency, information or uncertain effect; retained reason and permitted continuation |
-| Refused or failed | Required input or obligation was not satisfied; retained diagnostics and any declared repair path |
+| Uncertain | Authorization, a dependency, information or an effect's outcome could not be established; the flight stops with the reason retained, and continuing is a successor plan revision |
+| Refused or failed | Required input or obligation was not satisfied; the flight stops with retained diagnostics, and a repair is a successor plan revision |
 | Cancelled | Further dispatch is stopped; already completed or uncertain effects remain recorded |
 | Completed | Every required obligation is supported by accepted evidence and the full result is retained/returned |
 
-Retry and resume use durable records, conditional state transitions and correlation to the request, plan, candidate and step attempt. Duplicate delivery or concurrent workers must not duplicate a proven completed effect. If an executor cannot establish idempotence or whether an effect occurred, reconcile it or retain uncertainty; do not claim exactly-once execution from a client-generated key alone. Completion remains observable after a browser closes or a worker restarts.
+Durable records, conditional state transitions and correlation to the request, plan, candidate and step attempt keep each step's state exact. A flight is never retried or resumed past a stop; different work is a successor plan revision. Duplicate delivery or concurrent workers must not duplicate a proven completed effect. If an executor cannot establish idempotence or whether an effect occurred, reconcile it or retain uncertainty; do not claim exactly-once execution from a client-generated key alone. Completion remains observable after a browser closes or a worker restarts.
 
 A capability's domain outcome and the flight's execution state are different. For example, a requested summary correctly reporting failed release checks may satisfy its contract with `BLOCKED`. Completion follows the declared obligations and actual evidence, not a global interpretation of a word such as `READY`, `SUCCESS` or `BLOCKED`.
 

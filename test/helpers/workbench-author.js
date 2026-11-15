@@ -750,6 +750,9 @@ export async function renderWorkbenchAuthorPages({ t, grab, bootReal }) {
 export async function observeWorkbenchAuthor({ t, add }) {
   const { observeAuthoringFlights } = await import('./authoring-flight.js');
   observeAuthoringFlights(add);
+  // The flight foundation every flight composes from (docs/architecture.md, Flights: foundation invariant, mission variability).
+  const { observeFlightFoundation } = await import('./flight-foundation.js');
+  observeFlightFoundation(add);
   /** @type {{key: string, ctx: any}[]} */
   const seen = [];
   /** @type {Map<string, any>} */

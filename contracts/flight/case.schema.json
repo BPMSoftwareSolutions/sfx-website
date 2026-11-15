@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/flight/case/v1.json",
+  "title": "Flight foundation case",
+  "description": "One mission the shared observation composes (test/fixtures/flight-missions): the mission as given (deliberately invalid for a refusal case) and the expected disposition, with the refusal code for a refusal case. Everything else the observation measures is derived from the mission and the foundation.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "caseId",
+    "description",
+    "mission",
+    "expect"
+  ],
+  "properties": {
+    "caseId": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 400
+    },
+    "mission": {
+      "type": "object"
+    },
+    "expect": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "disposition"
+          ],
+          "properties": {
+            "disposition": {
+              "const": "composed"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "disposition",
+            "code"
+          ],
+          "properties": {
+            "disposition": {
+              "const": "refused"
+            },
+            "code": {
+              "$ref": "https://www.sidefx.io/contracts/flight/foundation/v1.json#/$defs/refusal"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

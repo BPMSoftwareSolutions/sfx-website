@@ -3,7 +3,8 @@
 // Azure CLI authentication; every document validated against workbench/composition v4 and composition-revision v2 on write
 // and read). The source is imported from the declaration read run under the flight's authenticated session and pinned at
 // the source's current revision and definition digest (plan section 3).
-//   node compose-draft.mjs <caseId>     (the source's pinned case in test/fixtures/composition-promotion-cases)
+//   node compose-draft.mjs '{"caseId":"<source>"}'   (the foundation's Frontier invocation: the step input as one JSON argument;
+//   the source's pinned case in test/fixtures/composition-promotion-cases)
 // Prints a JSON summary. Run outputs stay in the identity database (their runs), never on disk.
 import fs from 'node:fs';
 import { createContentStore } from '../../../../src/store/content/index.js';
@@ -13,7 +14,7 @@ import { workbenchPolicy } from '../../../../src/policy/workbench.js';
 import { validate as validateImported } from '../../../../src/generated/validators/workbench-compose-imported-declaration.js';
 import { observe } from '../../../frontier-compose-promotion-20261115/work/pin-inputs-and-reuse/estate.mjs';
 
-const [caseId] = process.argv.slice(2);
+const { caseId } = JSON.parse(process.argv[2]);
 const c = JSON.parse(fs.readFileSync(new URL(`../../../../test/fixtures/composition-promotion-cases/${caseId}.json`, import.meta.url), 'utf8'));
 const principal = '565de6d4-ebcd-408b-9359-04d21dc62183';
 const policy = workbenchPolicy.compose;

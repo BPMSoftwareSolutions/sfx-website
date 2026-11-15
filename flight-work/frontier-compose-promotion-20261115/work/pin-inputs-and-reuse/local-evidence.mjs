@@ -14,6 +14,8 @@ export const FLIGHT = Object.freeze({
   flightRecordingId: '640e2446-c193-448f-b004-6cea208d977e',
   agentId: 'frontier-compose-promotion-20261115',
   writerId: 'frontier',
+  planRevision: 10,
+  planDigest: '6e645b0a340d89c1ddabae96390fb7834f467528b3ebe41630522bfa6eab195f',
 });
 const CHUNK_MAX = 900 * 1024;
 
@@ -47,23 +49,25 @@ function chunksOf(events) {
  * @param {{stepId: string, title: string, events: any[], output: any, state?: 'completed'|'failed', attachRuns?: string[], startedAt?: string, endedAt?: string}} e
  */
 export async function retainLocalWork(e) {
+  // The flight this work belongs to (its agent, recording and plan pin); the promotion flight's when none is named.
+  const F = { ...FLIGHT, ...(e.flight ?? {}) };
   const runId = `local-${crypto.randomUUID()}`;
   const ledger = [];
-  const reg = await must('register-run-evidence', { runId, principalId: FLIGHT.principalId, sessionId: FLIGHT.sessionId, capabilityId: FLIGHT.agentId, namespaceId: 'frontier:local-work', writerId: FLIGHT.writerId }, ['REGISTERED']);
+  const reg = await must('register-run-evidence', { runId, principalId: F.principalId, sessionId: F.sessionId, capabilityId: F.agentId, namespaceId: 'frontier:local-work', writerId: F.writerId }, ['REGISTERED']);
   ledger.push(reg.runId);
-  const events = e.events.map((ev, i) => ({ cursor: i + 1, flight: FLIGHT.agentId, planRevision: 10, planDigest: '6e645b0a340d89c1ddabae96390fb7834f467528b3ebe41630522bfa6eab195f', stepId: e.stepId, ...ev }));
+  const events = e.events.map((ev, i) => ({ cursor: i + 1, flight: F.agentId, planRevision: F.planRevision, planDigest: F.planDigest, stepId: e.stepId, ...ev }));
   const chunks = chunksOf(events);
-  const app = await must('append-run-trace-chunks', { runId, writerId: FLIGHT.writerId, chunks }, ['STORED']);
+  const app = await must('append-run-trace-chunks', { runId, writerId: F.writerId, chunks }, ['STORED']);
   ledger.push(app.runId);
   const runJson = JSON.stringify({ runId, kind: 'frontier:local-work', stepId: e.stepId, title: e.title, state: e.state ?? 'completed', startedAt: e.startedAt ?? events[0]?.at, endedAt: e.endedAt ?? new Date().toISOString(), eventCount: events.length, executor: 'frontier', model: 'claude-opus-5-5', tool: 'claude-code' });
-  const done = await must('complete-run-evidence', { runId, writerId: FLIGHT.writerId, runJson, outputJson: JSON.stringify(e.output), latestCursor: events.length }, ['STORED']);
+  const done = await must('complete-run-evidence', { runId, writerId: F.writerId, runJson, outputJson: JSON.stringify(e.output), latestCursor: events.length }, ['STORED']);
   ledger.push(done.runId);
   const attached = [];
   for (const id of [runId, ...(e.attachRuns ?? []), ...ledger]) {
-    const a = await must('attach-run-to-recording', { principalId: FLIGHT.principalId, runId: id, flightRecordingId: FLIGHT.flightRecordingId }, ['ATTACHED']);
+    const a = await must('attach-run-to-recording', { principalId: F.principalId, runId: id, flightRecordingId: F.flightRecordingId }, ['ATTACHED']);
     attached.push({ runId: id, attachRun: a.runId });
   }
-  const read = await must('read-run-evidence', { principalId: FLIGHT.principalId, runId }, ['READ']);
+  const read = await must('read-run-evidence', { principalId: F.principalId, runId }, ['READ']);
   const verified = read.output.captureStatus === 'complete' && read.output.traceComplete === true && read.output.latestCursor === events.length;
   return { runId, verified, materialDigest: done.output.materialDigest, captureStatus: read.output.captureStatus, latestCursor: read.output.latestCursor, attached: attached.length, evidenceRuns: { register: reg.runId, append: app.runId, complete: done.runId, read: read.runId } };
 }

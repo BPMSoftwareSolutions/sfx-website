@@ -593,6 +593,12 @@
       "dir": "test/fixtures/composition-promotion-cases",
       "description": "Composition promotion cases (pinned sources and targets) driven by the Capability Composer crawl.",
       "match": "^[a-z0-9]+(-[a-z0-9]+)*\\.json$"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/flight/case/v1.json",
+      "dir": "test/fixtures/flight-missions",
+      "description": "Flight foundation cases (missions and expected dispositions) driven by the shared observation suite.",
+      "match": "^[a-z0-9]+(-[a-z0-9]+)*\\.json$"
     }
   ],
   "enums": [
@@ -1670,6 +1676,10 @@
     {
       "schema": "https://www.sidefx.io/contracts/observed/composition-promotion/v1.json",
       "description": "Every composition-promotion case the Capability Composer crawl drives through import and promotion (test/helpers/workbench-compose-promotion.js)"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/observed/flight-foundation/v1.json",
+      "description": "The shared crawl composes every flight foundation case with the pure composer and measures it independently (test/helpers/flight-foundation.js)."
     }
   ],
   "dispatches": [
@@ -1838,6 +1848,14 @@
       },
       "out": "src/generated/authoring-flight.js",
       "description": "Consumer-owned deterministic flight composition inputs, required stages, pinned plans and results."
+    },
+    {
+      "from": {
+        "dir": "contracts/flight",
+        "suffix": ".schema.json"
+      },
+      "out": "src/generated/flight.js",
+      "description": "The flight foundation: the invariant, the mission (variability), the composed plan and its projection into the existing estate recording format (src/lib/flight.js composeFlight)."
     }
   ],
   "tokens": [

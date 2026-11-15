@@ -1,0 +1,111 @@
+{
+ "flight": {
+  "agentId": "frontier-flight-foundation-consumer-20261115",
+  "flightRecordingId": "6687dc95-899a-43db-b555-43058ecf86f6",
+  "planRevision": 1,
+  "planDigest": "6dce6b0887326093f5960efc50b10f869938153aafef8880061c7ae7ab945b5b"
+ },
+ "stepId": "pin-inputs",
+ "title": "Pin the plan, the source baseline and the estate flight vocabulary",
+ "since": "2026-11-15T18:00:30Z",
+ "until": "2026-11-15T18:04:00Z",
+ "events": [
+  {
+   "at": "2026-11-15T18:00:38Z",
+   "kind": "estate.call",
+   "capabilityId": "read-flight-plan",
+   "runId": "1d5edf77-0c57-329d-1f81-f4ee298c4194",
+   "result": "revision 1 read; SHA-256(objective NUL stepsJson) recomputed equal to the recorded 6dce6b0887326093f5960efc50b10f869938153aafef8880061c7ae7ab945b5b"
+  },
+  {
+   "at": "2026-11-15T18:00:43Z",
+   "kind": "estate.call",
+   "capabilityId": "approve-flight-plan",
+   "runId": "d31bec70-4157-4887-582e-b9f3082bce41",
+   "result": "revision 1 approved at that digest with the owner statement \"fly it\""
+  },
+  {
+   "at": "2026-11-15T18:00:57Z",
+   "kind": "estate.call",
+   "capabilityId": "begin-flight-recording",
+   "runId": "3a4f48db-87bb-9311-e678-423b075a5ab1",
+   "result": "recording 6687dc95-899a-43db-b555-43058ecf86f6 begun"
+  },
+  {
+   "within": [
+    "2026-11-15T18:00:57Z",
+    "2026-11-15T18:01:22Z"
+   ],
+   "kind": "local.git",
+   "command": "git status -sb; git log -4; git rev-parse HEAD origin/main",
+   "result": "main clean at b3f5349647c9b7a34bfc3019a728e061cc286e23 (= origin/main), the source baseline for the schema version gate"
+  },
+  {
+   "at": "2026-11-15T18:01:22Z",
+   "kind": "estate.call",
+   "capabilityId": "sql-database-reader",
+   "runId": "de874af3-9003-d15d-5680-10ecc78338ce",
+   "result": "the analysis flight procedures listed by name and size"
+  },
+  {
+   "at": "2026-11-15T18:01:37Z",
+   "kind": "estate.call",
+   "capabilityId": "sql-database-reader",
+   "runId": "547f55fa-1577-9466-21e1-a216788f4bbc",
+   "result": "six flight procedures read (review_flight_plan_step, fly_flight_step_cell, flight_step_pin_findings, flight_json_expectation_matches, flight_json_equal, fly_flight_plan_step) and kept as working snapshots in pin-inputs/ until retention: the review checks header estate-flight-plan.v1, the flight-promise coverage, capabilities of the current model, typed pins, binds and typed-json-v1 expectations; the step runner supports recover (repair and retry) and waitWhen routes"
+  },
+  {
+   "at": "2026-11-15T18:03:03Z",
+   "kind": "estate.call",
+   "capabilityId": "sql-database-reader",
+   "runId": "52fd7b29-7a71-0914-12f0-cba1e12e9d81",
+   "state": "failed",
+   "result": "RED: a read of retained flight executions failed (CELL_EXECUTION_FAILED: The node must be of type JsonValue); corrected in the next read"
+  },
+  {
+   "at": "2026-11-15T18:03:16Z",
+   "kind": "estate.call",
+   "capabilityId": "sql-database-reader",
+   "runId": "27fd400a-53ac-afde-c81e-baea498fe4f8",
+   "result": "retained flight executions listed (for example flight-execution:cap-summarize-release-checks-build-c26e115c COMPLETE)"
+  },
+  {
+   "at": "2026-11-15T18:03:35Z",
+   "kind": "estate.call",
+   "capabilityId": "read-flight-plan",
+   "runId": "3d1b9e18-0c61-7f0f-938d-38aacfca46ba",
+   "result": "a flown plan read as the recorder and executor vocabulary: authoring-release-checks-20261115 revision 3, header plus 5 typed steps"
+  },
+  {
+   "at": "2026-11-15T18:03:59Z",
+   "kind": "local.write",
+   "paths": [
+    "flight-work/frontier-compose-promotion-20261115/work/pin-inputs-and-reuse/local-evidence.mjs",
+    "flight-work/frontier-compose-promotion-20261115/work/pin-inputs-and-reuse/step-evidence.mjs"
+   ],
+   "result": "the evidence helpers take the flight they retain for (agent, recording, plan revision and digest) instead of the promotion flight pin only"
+  },
+  {
+   "within": [
+    "2026-11-15T18:03:35Z",
+    "2026-11-15T18:04:20Z"
+   ],
+   "kind": "local.read",
+   "paths": [
+    "src/lib/authoring-flight.js",
+    "contracts/workbench/flight/*.schema.json"
+   ],
+   "result": "composeAuthoringFlight holds the generic parts (pins, snapshot digests, forward-binding refusal, input validation before invocation, obligation coverage, projection) beside its authoring-only stages: the foundation to extract"
+  }
+ ],
+ "output": {
+  "contractId": "frontier-step-result.v1",
+  "stepId": "pin-inputs",
+  "acceptance": "MET: baseline, vocabulary and capability revisions retained by run id",
+  "baseline": "b3f5349647c9b7a34bfc3019a728e061cc286e23",
+  "recording": "6687dc95-899a-43db-b555-43058ecf86f6",
+  "red": [
+   "52fd7b29: CELL_EXECUTION_FAILED, corrected in 27fd400a"
+  ]
+ }
+}

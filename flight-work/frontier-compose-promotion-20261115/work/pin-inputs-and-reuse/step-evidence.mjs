@@ -12,5 +12,5 @@ const until = account.until ?? new Date().toISOString();
 const runs = listed.output.runs
   .filter((r) => r.admittedAt >= account.since && r.admittedAt <= until && r.capabilityId !== 'attach-run-to-recording' && r.sessionId === FLIGHT.sessionId)
   .map((r) => r.runId);
-const r = await retainLocalWork({ stepId: account.stepId, title: account.title, events: account.events, output: { ...account.output, attachedRunCount: runs.length, window: { since: account.since, until } }, attachRuns: [...runs, listed.runId], startedAt: account.since, endedAt: until });
+const r = await retainLocalWork({ ...(account.flight ? { flight: account.flight } : {}), stepId: account.stepId, title: account.title, events: account.events, output: { ...account.output, attachedRunCount: runs.length, window: { since: account.since, until } }, attachRuns: [...runs, listed.runId], startedAt: account.since, endedAt: until });
 console.log(JSON.stringify({ ...r, windowRuns: runs.length }));

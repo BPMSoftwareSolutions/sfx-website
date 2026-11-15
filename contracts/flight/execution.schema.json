@@ -1,7 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/workbench/flight/execution/v1.json",
-  "title": "Consumer flight promise and recording request",
+  "$id": "https://www.sidefx.io/contracts/flight/execution/v1.json",
+  "title": "Flight promise and recording request",
+  "description": "What a composed plan is recorded with through the existing estate capabilities: the flight-promise.v1 promise (retained through content-artifact-change as flight-promise:<promiseId>; every obligation with the steps whose expectations establish it) and the record-flight-plan request (principal, agent, objective, stepsJson: canonical JSON of flight/executor-plan v1).",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -11,7 +12,7 @@
   ],
   "properties": {
     "planDigest": {
-      "$ref": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/digest"
+      "$ref": "https://www.sidefx.io/contracts/flight/foundation/v1.json#/$defs/digest"
     },
     "promise": {
       "type": "object",
@@ -42,7 +43,7 @@
         },
         "obligations": {
           "type": "array",
-          "minItems": 8,
+          "minItems": 1,
           "items": {
             "type": "object",
             "additionalProperties": false,
@@ -53,8 +54,7 @@
             ],
             "properties": {
               "obligationId": {
-                "type": "string",
-                "minLength": 1
+                "$ref": "https://www.sidefx.io/contracts/flight/foundation/v1.json#/$defs/obligationId"
               },
               "statement": {
                 "type": "string",
@@ -80,7 +80,8 @@
       ],
       "properties": {
         "principalId": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/principalId"
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
         },
         "agentId": {
           "type": "string",
