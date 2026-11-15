@@ -1,22 +1,21 @@
 {
   "promiseId": "flight-foundation-estate-20261115",
   "workClass": "owner-authorized-build-and-invoke",
-  "objective": "Declare the generic deterministic flight foundation in the estate (primary): the consumer release's own entry point declared as compose-flight-plan, a Node module invocation through the admitted module invocation port; a foundation plan composed by the estate and flown to COMPLETE (the happy path first); byte-identical answers on the release corpus; review-flight-plan held to the foundation; the release document retained and the landing truthful.",
+  "objective": "Declare the generic deterministic flight foundation in the estate (primary) through the existing estate flight capabilities and the normal authoring path: the consumer release retained as the declared release, the existing review-flight-plan held to it through one engineering-change, and a foundation-composed plan reviewed CONFORMANT and flown to COMPLETE by the existing flight capabilities.",
   "stepIds": [
     "pin-revision",
-    "declare-estate-composer",
-    "prove-primary-flight",
-    "qualify-conformance",
+    "declare-release",
     "hold-review-to-foundation",
+    "prove-primary-flight",
+    "qualify-review",
     "land-estate-declaration"
   ],
-  "authorization": "Recorded for the owner as the successor of revision 3, declaring the composer through C# as the owner directed. Approval of this revision authorizes its steps, including the exact declaration requests of step 2, the engineering change to the review, the proof records, the proof flight and the push it names.",
+  "authorization": "Recorded for the owner as the successor of revision 4 (stopped). Approval of this revision authorizes its steps: the release record, the engineering-change of review-flight-plan, the proof and qualification records, the proof flight and the push.",
   "constraints": [
-    "One implementation: the estate runs the release entry point and its modules at their release digests; no SQL or other re-implementation of the composer or its schema evaluator.",
-    "No fallbacks, defensive branches, recovery routes or retries; foundation plans never declare a forbidden transition.",
-    "Inexpensive execution: one bounded attempt per estate call, unanswered calls recorded and never waited on, independent calls concurrent, evidence retained once at landing.",
+    "Use the existing estate flight capabilities and the normal authoring path; build no new estate composer, binding, provider or runtime.",
+    "No fallbacks, defensive branches, recovery routes or retries.",
     "Plans without a foundation pin are reviewed exactly as before.",
-    "No new Host API operation, framework, runtime, scheduler or sfx-platform dependency; recording, approval, clearance, execution and evidence stay with their existing owners."
+    "Inexpensive execution: one bounded attempt per estate call; evidence referenced by run ID."
   ],
   "dependsOnFlights": [
     {
@@ -24,10 +23,10 @@
       "requires": "the foundation v2 release of commit 5111a03552b28bd4e7b1468c56ed5b12c8c89bb9"
     }
   ],
-  "completion": "compose-flight-plan runs the consumer release entry point in the estate; a foundation plan composed by the estate is recorded, reviewed, cleared and flown to COMPLETE by the estate; every corpus answer is byte-identical to the DR tool; review-flight-plan holds foundation plans to the foundation; the release document is retained; the landing is retained.",
+  "completion": "The foundation release is declared in the estate; review-flight-plan holds foundation-pinned plans to it; a foundation-composed plan is reviewed CONFORMANT and flown to COMPLETE by the existing flight capabilities; the composition-draft plan reviews CONFORMANT; the landing is retained.",
   "supersedes": {
-    "revision": 3,
-    "planDigest": "b62b4e1f5f28a8ddcadc94cabf848522a9fd85a4aa252f43410b2d971179d251",
-    "flightRecordingId": "80d5556d-66e9-4a5a-90ba-3ddd4435e2cb"
+    "revision": 4,
+    "planDigest": "920eae3f57a1492016ecafe3c8590eeab183797f47a5bcc833aa56b1c1dcd6be",
+    "flightRecordingId": "5e82930b-bff9-403c-88b5-f453e8054ad4"
   }
 }
