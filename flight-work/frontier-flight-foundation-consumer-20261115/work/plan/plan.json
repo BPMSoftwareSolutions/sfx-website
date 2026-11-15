@@ -1,0 +1,16 @@
+{
+  "promiseId": "flight-foundation-consumer-20261115",
+  "workClass": "owner-authorized-build-and-invoke",
+  "objective": "Build the generic deterministic flight foundation in the consumer (normative source and DR backup): one versioned foundation contract and one pure composer turning a mission (variability only) into a deterministic plan in the existing estate recording format, authoring as its first class, qualified by shared JSON cases, deployed, and proven by a consumer-composed flight flown to COMPLETE by the existing estate executor.",
+  "stepIds": ["pin-inputs", "establish-policy", "contracts-first", "implement-composer", "qualify", "deploy-and-prove-dr", "land-foundation-release"],
+  "authorization": "Recorded for the owner. Approval of this revision authorizes its steps, including the push of step 6 and the proof records and proof flight it names.",
+  "constraints": [
+    "No fallbacks, defensive branches, recovery routes or retries in the foundation or in any plan it composes.",
+    "One composer: the authoring flight composes through the generic foundation; no parallel composition mechanism.",
+    "No new Host API operation, framework, runtime, scheduler or sfx-platform dependency; recording, review, approval, execution and evidence stay with their existing owners.",
+    "Contracts first; every changed contract is a new version; no check is weakened.",
+    "Mission identities and values are data; no capability-specific code."
+  ],
+  "consumers": [{ "flight": "frontier-flight-foundation-estate-20261115", "consumes": "the landed foundation release" }, { "flight": "frontier-compose-draft-20261115", "consumes": "revision 2 composed by the foundation" }],
+  "completion": "The foundation is the normative consumer source: policy in docs/architecture.md, versioned contracts, one pure composer (authoring as a class), qualified by shared cases, deployed; a consumer-composed plan reviewed CONFORMANT and flown COMPLETE by the existing estate executor; the release landed for the estate declaration."
+}

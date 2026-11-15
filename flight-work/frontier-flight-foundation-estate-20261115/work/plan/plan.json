@@ -1,0 +1,15 @@
+{
+  "promiseId": "flight-foundation-estate-20261115",
+  "workClass": "owner-authorized-build-and-invoke",
+  "objective": "Declare the generic deterministic flight foundation in the estate (primary): the consumer's landed release retained, a conforming compose-flight-plan with byte-identical plans on the release's cases, review-flight-plan held to the foundation, and a foundation-composed flight composed, recorded, reviewed, cleared and flown to COMPLETE entirely by the estate.",
+  "stepIds": ["pin-release-and-estate", "retain-foundation-release", "implement-estate-composer", "hold-review-to-foundation", "qualify-conformance", "prove-primary-flight", "land-estate-declaration"],
+  "authorization": "Recorded for the owner. Execution begins after the consumer flight has landed its release. Approval of this revision authorizes its steps, including the proof records and proof flight it names.",
+  "constraints": [
+    "The release, contracts and semantics are the consumer flight's, unchanged; the estate composer is a projection measured byte-identical on the release's cases.",
+    "No fallbacks, defensive branches, recovery routes or retries; foundation plans never declare recover.",
+    "Plans without a foundation pin are reviewed exactly as before.",
+    "No new Host API operation, framework, runtime, scheduler or sfx-platform dependency; recording, approval, clearance, execution and evidence stay with their existing owners."
+  ],
+  "dependsOnFlights": [{ "flight": "frontier-flight-foundation-consumer-20261115", "requires": "landed foundation release" }],
+  "completion": "The consumer's foundation release is declared in the estate; compose-flight-plan conforms byte-for-byte on every case; review-flight-plan holds foundation plans to the foundation; a foundation-composed flight is composed, recorded, reviewed, cleared and flown to COMPLETE by the estate; the landing is retained."
+}

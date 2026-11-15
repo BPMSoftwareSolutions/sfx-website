@@ -1,0 +1,24 @@
+{
+  "stepId": "qualify-promotion",
+  "title": "Qualify Compose import and promotion through the shared case runner and release checks",
+  "since": "2026-11-15T16:20:00Z",
+  "events": [
+    { "at": "2026-11-15T16:22:00Z", "kind": "local.write", "paths": ["test/helpers/composition-promotion.js", "test/helpers/workbench-compose-promotion.js", "test/helpers/workbench-compose.js", "contracts/observed/composition-promotion.schema.json", "contracts/workbench/composition-promotion-case.schema.json", "test/fixtures/composition-promotion-cases/*.json"], "result": "one generic comparison (identity mapping, inverse, key-canonical equality, shared dependencies); the crawl stage drives every case through the rendered forms; observed/composition-promotion facts all required true; case files carry the pinned source, target, live inputs and comparison rules" },
+    { "at": "2026-11-15T16:24:00Z", "kind": "local.verify", "command": "node -e (identityMapping/mapAuthority/compareAuthorities over both cases)", "result": "financial 33 identifiers mapped, unrelated 10; inverse restores each source exactly; shared dependencies unchanged" },
+    { "at": "2026-11-15T16:30:00Z", "kind": "local.test", "command": "node --test test/contracts/observed.test.js", "result": "RED: rendered-classes v1, 19 violations (new classes wb-cc-import, wb-pm-promote not in the stylesheet); every other observed contract green, including observed/composition-promotion for both cases" },
+    { "at": "2026-11-15T16:33:00Z", "kind": "local.test", "command": "node --test test/contracts/observed.test.js (after using existing classes)", "result": "GREEN: 169 tests, 169 pass" },
+    { "at": "2026-11-15T16:35:00Z", "kind": "local.check", "command": "node scripts/contracts/generate.mjs --check; npm run typecheck (tsc -p .); node scripts/contracts/compat.mjs --base c82dac3da71d907320d19d2d1db10f2cfb4cf867 --require-base; git diff --check", "result": "all exit 0; schema version gate: 452 authored contracts, every change a new version" },
+    { "at": "2026-11-15T17:00:00Z", "kind": "local.test", "command": "$testFiles = @(Get-ChildItem test/*/*.test.js | ForEach-Object FullName); node --test $testFiles", "result": "RED: 687 tests, 686 pass, 1 fail: contracts.test.js 'every example a contract declares satisfies the schema it annotates' (content/workbench-compose v4 example lacked the new required promotion words)" },
+    { "at": "2026-11-15T17:05:00Z", "kind": "local.fix", "paths": ["contracts/content/workbench-compose.schema.json"], "result": "the example carries the promotion words" },
+    { "at": "2026-11-15T17:30:00Z", "kind": "local.check", "command": "generate --check; tsc -p .; compat --base c82dac3 --require-base; node --test (all test/*/*.test.js, NODE_OPTIONS=--max-old-space-size=4096); git diff --check", "result": "GREEN: generate-check 0, typecheck 0, compat 0 (452 contracts), tests 687/687 pass 0 fail 0 skipped, diff-check 0" }
+  ],
+  "output": {
+    "contractId": "frontier-step-result.v1",
+    "stepId": "qualify-promotion",
+    "acceptance": "MET: the integrated implementation passes the registered contract observations and the existing release checks; the case's source identity selects only data",
+    "observations": { "observedContractTests": 169, "cases": ["generate-executive-financial-report (primary)", "analysis-read-estate-model-identity (unrelated)"], "facts": ["importProposed", "importApplied", "sourceLossless", "sourcePinned", "digestCoversSource", "layoutPreserves", "requestCarriesCandidate", "requestConforms", "semanticEditInvalidates", "reproposed", "promotionAdmitted", "duplicateSingle", "resultDrawn", "mappingComplete", "identityNormalizedEqual", "sharedDependenciesUnchanged"] },
+    "releaseChecks": { "generateCheck": 0, "typecheck": 0, "compat": 0, "tests": { "total": 687, "pass": 687, "fail": 0, "skipped": 0 }, "diffCheck": 0 },
+    "redThenGreen": ["rendered-classes (19) -> fixed by existing classes", "contract example (content/workbench-compose v4) -> example completed"],
+    "estateRefusals": "measured in implement-estate-promotion (runs 4fb41305, 176fc205, eaaa58e0, 5327aae8, c20ccfda, e3dc8839, 00d599aa)"
+  }
+}
