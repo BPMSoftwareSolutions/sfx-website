@@ -27520,13 +27520,15 @@ export const validate_request = validate1643;
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
 export const validate_response = validate1686;
-const schema2818 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/flight/response/v3.json","title":"Consumer flight composition: response","oneOf":[{"type":"object","additionalProperties":false,"required":["disposition","plan","flight","execution"],"properties":{"disposition":{"const":"composed"},"plan":{"$ref":"https://www.sidefx.io/contracts/workbench/flight/plan/v2.json"},"execution":{"$ref":"https://www.sidefx.io/contracts/flight/execution/v1.json"},"flight":{"$ref":"https://www.sidefx.io/contracts/flight/plan/v1.json"}}},{"type":"object","additionalProperties":false,"required":["disposition","diagnostics"],"properties":{"disposition":{"enum":["invalid","incomplete","incompatible","not-found","stale","too-large"]},"diagnostics":{"type":"array","items":{"type":"string","minLength":1,"maxLength":200}}}}],"description":"v3 (flight frontier-flight-foundation-consumer-20261115): the authoring flight is the authoring class of the flight foundation. A composed response carries the authoring plan (the class subject), the generic flight plan src/lib/flight.js composeFlight made from it, and that plan's execution in the existing estate recording format."};
-const schema2819 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/flight/execution/v1.json","title":"Flight promise and recording request","description":"What a composed plan is recorded with through the existing estate capabilities: the flight-promise.v1 promise (retained through content-artifact-change as flight-promise:<promiseId>; every obligation with the steps whose expectations establish it) and the record-flight-plan request (principal, agent, objective, stepsJson: canonical JSON of flight/executor-plan v1).","type":"object","additionalProperties":false,"required":["planDigest","promise","record"],"properties":{"planDigest":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v1.json#/$defs/digest"},"promise":{"type":"object","additionalProperties":false,"required":["contractId","promiseId","workClass","statement","obligations"],"properties":{"contractId":{"const":"flight-promise.v1"},"promiseId":{"type":"string","minLength":1,"maxLength":60},"workClass":{"type":"string","minLength":1},"statement":{"type":"string","minLength":1},"obligations":{"type":"array","minItems":1,"items":{"type":"object","additionalProperties":false,"required":["obligationId","statement","evidence"],"properties":{"obligationId":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v1.json#/$defs/obligationId"},"statement":{"type":"string","minLength":1},"evidence":{"type":"string","minLength":1}}}}}},"record":{"type":"object","additionalProperties":false,"required":["principalId","agentId","objective","stepsJson"],"properties":{"principalId":{"type":"string","pattern":"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"},"agentId":{"type":"string","minLength":1,"maxLength":255},"objective":{"type":"string","minLength":1,"maxLength":2000},"stepsJson":{"type":"string","minLength":2}}}}};
+const schema2818 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/flight/response/v4.json","title":"Consumer flight composition: response","oneOf":[{"type":"object","additionalProperties":false,"required":["disposition","plan","flight","execution"],"properties":{"disposition":{"const":"composed"},"plan":{"$ref":"https://www.sidefx.io/contracts/workbench/flight/plan/v2.json"},"execution":{"$ref":"https://www.sidefx.io/contracts/flight/execution/v2.json"},"flight":{"$ref":"https://www.sidefx.io/contracts/flight/plan/v2.json"}}},{"type":"object","additionalProperties":false,"required":["disposition","diagnostics"],"properties":{"disposition":{"enum":["invalid","incomplete","incompatible","not-found","stale","too-large","unavailable"]},"diagnostics":{"type":"array","items":{"type":"string","minLength":1,"maxLength":200}}}}],"description":"v4 (flight frontier-flight-foundation-consumer-20261115, plan revision 2): the authoring flight is the authoring class of the flight foundation v2. A composed response carries the authoring plan (the class subject), the generic flight plan composeFlight made from it, and that plan's exact estate inputs. unavailable: a schema judge could not finish; no plan and no claim about the request."};
+const schema2819 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/flight/execution/v2.json","title":"Flight promise and recording request","description":"The exact estate inputs a composed plan is recorded with through the existing estate capabilities: the flight-promise.v1 promise (every obligation with the steps whose expectations establish it), promiseChange (the apply-declared-change request that retains it as flight-promise:<promiseId>, its text the canonical promise, its retention fields the foundation projection data), the record-flight-plan request (principal, agent, objective, stepsJson: canonical JSON of flight/executor-plan v2) and recordDigest (SHA-256 of objective + NUL + stepsJson, the digest the estate retains and the open verifies).","type":"object","additionalProperties":false,"required":["planDigest","recordDigest","promise","promiseChange","record"],"properties":{"planDigest":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/digest"},"recordDigest":{"type":"string","pattern":"^[0-9a-f]{64}$"},"promiseChange":{"type":"object","additionalProperties":false,"required":["contractId","changeKind","payload"],"properties":{"contractId":{"const":"declared-change.v1"},"changeKind":{"const":"content-artifact-change"},"payload":{"type":"object","additionalProperties":false,"required":["contractId","artifactKind","text","verificationCapabilityId","preflight","route"],"properties":{"contractId":{"const":"content-artifact-change.v1"},"artifactKind":{"type":"string","pattern":"^flight-promise:[A-Za-z0-9][A-Za-z0-9._-]{0,59}$"},"text":{"type":"string","minLength":2},"verificationCapabilityId":{"type":"string","minLength":1},"preflight":{"type":"object"},"route":{"type":"object"}}}}},"promise":{"type":"object","additionalProperties":false,"required":["contractId","promiseId","workClass","statement","obligations"],"properties":{"contractId":{"const":"flight-promise.v1"},"promiseId":{"type":"string","minLength":1,"maxLength":60},"workClass":{"type":"string","minLength":1},"statement":{"type":"string","minLength":1},"obligations":{"type":"array","minItems":1,"items":{"type":"object","additionalProperties":false,"required":["obligationId","statement","evidence"],"properties":{"obligationId":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/obligationId"},"statement":{"type":"string","minLength":1},"evidence":{"type":"string","minLength":1}}}}}},"record":{"type":"object","additionalProperties":false,"required":["principalId","agentId","objective","stepsJson"],"properties":{"principalId":{"type":"string","pattern":"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"},"agentId":{"type":"string","minLength":1,"maxLength":255},"objective":{"type":"string","minLength":1,"maxLength":2000},"stepsJson":{"type":"string","minLength":2}}}}};
 const schema2822 = {"type":"string","pattern":"^sha256:[0-9a-f]{64}$"};
 const schema2823 = {"type":"string","minLength":1,"maxLength":200};
+const pattern718 = new RegExp("^[0-9a-f]{64}$", "u");
+const pattern1880 = new RegExp("^flight-promise:[A-Za-z0-9][A-Za-z0-9._-]{0,59}$", "u");
 
 function validate1688(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
-/*# sourceURL="https://www.sidefx.io/contracts/flight/execution/v1.json" */;
+/*# sourceURL="https://www.sidefx.io/contracts/flight/execution/v2.json" */;
 let vErrors = null;
 let errors = 0;
 const evaluated0 = validate1688.evaluated;
@@ -27547,8 +27549,8 @@ vErrors.push(err0);
 }
 errors++;
 }
-if(data.promise === undefined){
-const err1 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "promise"},message:"must have required property '"+"promise"+"'"};
+if(data.recordDigest === undefined){
+const err1 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "recordDigest"},message:"must have required property '"+"recordDigest"+"'"};
 if(vErrors === null){
 vErrors = [err1];
 }
@@ -27557,8 +27559,8 @@ vErrors.push(err1);
 }
 errors++;
 }
-if(data.record === undefined){
-const err2 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "record"},message:"must have required property '"+"record"+"'"};
+if(data.promise === undefined){
+const err2 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "promise"},message:"must have required property '"+"promise"+"'"};
 if(vErrors === null){
 vErrors = [err2];
 }
@@ -27567,9 +27569,8 @@ vErrors.push(err2);
 }
 errors++;
 }
-for(const key0 in data){
-if(!(((key0 === "planDigest") || (key0 === "promise")) || (key0 === "record"))){
-const err3 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
+if(data.promiseChange === undefined){
+const err3 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "promiseChange"},message:"must have required property '"+"promiseChange"+"'"};
 if(vErrors === null){
 vErrors = [err3];
 }
@@ -27578,12 +27579,8 @@ vErrors.push(err3);
 }
 errors++;
 }
-}
-if(data.planDigest !== undefined){
-let data0 = data.planDigest;
-if(typeof data0 === "string"){
-if(!pattern112.test(data0)){
-const err4 = {instancePath:instancePath+"/planDigest",schemaPath:"https://www.sidefx.io/contracts/flight/foundation/v1.json#/$defs/digest/pattern",keyword:"pattern",params:{pattern: "^sha256:[0-9a-f]{64}$"},message:"must match pattern \""+"^sha256:[0-9a-f]{64}$"+"\""};
+if(data.record === undefined){
+const err4 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "record"},message:"must have required property '"+"record"+"'"};
 if(vErrors === null){
 vErrors = [err4];
 }
@@ -27592,9 +27589,9 @@ vErrors.push(err4);
 }
 errors++;
 }
-}
-else {
-const err5 = {instancePath:instancePath+"/planDigest",schemaPath:"https://www.sidefx.io/contracts/flight/foundation/v1.json#/$defs/digest/type",keyword:"type",params:{type: "string"},message:"must be string"};
+for(const key0 in data){
+if(!(((((key0 === "planDigest") || (key0 === "recordDigest")) || (key0 === "promiseChange")) || (key0 === "promise")) || (key0 === "record"))){
+const err5 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err5];
 }
@@ -27604,11 +27601,11 @@ vErrors.push(err5);
 errors++;
 }
 }
-if(data.promise !== undefined){
-let data1 = data.promise;
-if(data1 && typeof data1 == "object" && !Array.isArray(data1)){
-if(data1.contractId === undefined){
-const err6 = {instancePath:instancePath+"/promise",schemaPath:"#/properties/promise/required",keyword:"required",params:{missingProperty: "contractId"},message:"must have required property '"+"contractId"+"'"};
+if(data.planDigest !== undefined){
+let data0 = data.planDigest;
+if(typeof data0 === "string"){
+if(!pattern112.test(data0)){
+const err6 = {instancePath:instancePath+"/planDigest",schemaPath:"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/digest/pattern",keyword:"pattern",params:{pattern: "^sha256:[0-9a-f]{64}$"},message:"must match pattern \""+"^sha256:[0-9a-f]{64}$"+"\""};
 if(vErrors === null){
 vErrors = [err6];
 }
@@ -27617,8 +27614,9 @@ vErrors.push(err6);
 }
 errors++;
 }
-if(data1.promiseId === undefined){
-const err7 = {instancePath:instancePath+"/promise",schemaPath:"#/properties/promise/required",keyword:"required",params:{missingProperty: "promiseId"},message:"must have required property '"+"promiseId"+"'"};
+}
+else {
+const err7 = {instancePath:instancePath+"/planDigest",schemaPath:"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/digest/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err7];
 }
@@ -27627,8 +27625,12 @@ vErrors.push(err7);
 }
 errors++;
 }
-if(data1.workClass === undefined){
-const err8 = {instancePath:instancePath+"/promise",schemaPath:"#/properties/promise/required",keyword:"required",params:{missingProperty: "workClass"},message:"must have required property '"+"workClass"+"'"};
+}
+if(data.recordDigest !== undefined){
+let data1 = data.recordDigest;
+if(typeof data1 === "string"){
+if(!pattern718.test(data1)){
+const err8 = {instancePath:instancePath+"/recordDigest",schemaPath:"#/properties/recordDigest/pattern",keyword:"pattern",params:{pattern: "^[0-9a-f]{64}$"},message:"must match pattern \""+"^[0-9a-f]{64}$"+"\""};
 if(vErrors === null){
 vErrors = [err8];
 }
@@ -27637,8 +27639,9 @@ vErrors.push(err8);
 }
 errors++;
 }
-if(data1.statement === undefined){
-const err9 = {instancePath:instancePath+"/promise",schemaPath:"#/properties/promise/required",keyword:"required",params:{missingProperty: "statement"},message:"must have required property '"+"statement"+"'"};
+}
+else {
+const err9 = {instancePath:instancePath+"/recordDigest",schemaPath:"#/properties/recordDigest/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err9];
 }
@@ -27647,8 +27650,12 @@ vErrors.push(err9);
 }
 errors++;
 }
-if(data1.obligations === undefined){
-const err10 = {instancePath:instancePath+"/promise",schemaPath:"#/properties/promise/required",keyword:"required",params:{missingProperty: "obligations"},message:"must have required property '"+"obligations"+"'"};
+}
+if(data.promiseChange !== undefined){
+let data2 = data.promiseChange;
+if(data2 && typeof data2 == "object" && !Array.isArray(data2)){
+if(data2.contractId === undefined){
+const err10 = {instancePath:instancePath+"/promiseChange",schemaPath:"#/properties/promiseChange/required",keyword:"required",params:{missingProperty: "contractId"},message:"must have required property '"+"contractId"+"'"};
 if(vErrors === null){
 vErrors = [err10];
 }
@@ -27657,9 +27664,8 @@ vErrors.push(err10);
 }
 errors++;
 }
-for(const key1 in data1){
-if(!(((((key1 === "contractId") || (key1 === "promiseId")) || (key1 === "workClass")) || (key1 === "statement")) || (key1 === "obligations"))){
-const err11 = {instancePath:instancePath+"/promise",schemaPath:"#/properties/promise/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key1},message:"must NOT have additional properties"};
+if(data2.changeKind === undefined){
+const err11 = {instancePath:instancePath+"/promiseChange",schemaPath:"#/properties/promiseChange/required",keyword:"required",params:{missingProperty: "changeKind"},message:"must have required property '"+"changeKind"+"'"};
 if(vErrors === null){
 vErrors = [err11];
 }
@@ -27668,10 +27674,8 @@ vErrors.push(err11);
 }
 errors++;
 }
-}
-if(data1.contractId !== undefined){
-if("flight-promise.v1" !== data1.contractId){
-const err12 = {instancePath:instancePath+"/promise/contractId",schemaPath:"#/properties/promise/properties/contractId/const",keyword:"const",params:{allowedValue: "flight-promise.v1"},message:"must be equal to constant"};
+if(data2.payload === undefined){
+const err12 = {instancePath:instancePath+"/promiseChange",schemaPath:"#/properties/promiseChange/required",keyword:"required",params:{missingProperty: "payload"},message:"must have required property '"+"payload"+"'"};
 if(vErrors === null){
 vErrors = [err12];
 }
@@ -27680,12 +27684,9 @@ vErrors.push(err12);
 }
 errors++;
 }
-}
-if(data1.promiseId !== undefined){
-let data3 = data1.promiseId;
-if(typeof data3 === "string"){
-if(func1(data3) > 60){
-const err13 = {instancePath:instancePath+"/promise/promiseId",schemaPath:"#/properties/promise/properties/promiseId/maxLength",keyword:"maxLength",params:{limit: 60},message:"must NOT have more than 60 characters"};
+for(const key1 in data2){
+if(!(((key1 === "contractId") || (key1 === "changeKind")) || (key1 === "payload"))){
+const err13 = {instancePath:instancePath+"/promiseChange",schemaPath:"#/properties/promiseChange/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key1},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err13];
 }
@@ -27694,8 +27695,10 @@ vErrors.push(err13);
 }
 errors++;
 }
-if(func1(data3) < 1){
-const err14 = {instancePath:instancePath+"/promise/promiseId",schemaPath:"#/properties/promise/properties/promiseId/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"};
+}
+if(data2.contractId !== undefined){
+if("declared-change.v1" !== data2.contractId){
+const err14 = {instancePath:instancePath+"/promiseChange/contractId",schemaPath:"#/properties/promiseChange/properties/contractId/const",keyword:"const",params:{allowedValue: "declared-change.v1"},message:"must be equal to constant"};
 if(vErrors === null){
 vErrors = [err14];
 }
@@ -27705,8 +27708,9 @@ vErrors.push(err14);
 errors++;
 }
 }
-else {
-const err15 = {instancePath:instancePath+"/promise/promiseId",schemaPath:"#/properties/promise/properties/promiseId/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(data2.changeKind !== undefined){
+if("content-artifact-change" !== data2.changeKind){
+const err15 = {instancePath:instancePath+"/promiseChange/changeKind",schemaPath:"#/properties/promiseChange/properties/changeKind/const",keyword:"const",params:{allowedValue: "content-artifact-change"},message:"must be equal to constant"};
 if(vErrors === null){
 vErrors = [err15];
 }
@@ -27716,11 +27720,11 @@ vErrors.push(err15);
 errors++;
 }
 }
-if(data1.workClass !== undefined){
-let data4 = data1.workClass;
-if(typeof data4 === "string"){
-if(func1(data4) < 1){
-const err16 = {instancePath:instancePath+"/promise/workClass",schemaPath:"#/properties/promise/properties/workClass/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"};
+if(data2.payload !== undefined){
+let data5 = data2.payload;
+if(data5 && typeof data5 == "object" && !Array.isArray(data5)){
+if(data5.contractId === undefined){
+const err16 = {instancePath:instancePath+"/promiseChange/payload",schemaPath:"#/properties/promiseChange/properties/payload/required",keyword:"required",params:{missingProperty: "contractId"},message:"must have required property '"+"contractId"+"'"};
 if(vErrors === null){
 vErrors = [err16];
 }
@@ -27729,9 +27733,8 @@ vErrors.push(err16);
 }
 errors++;
 }
-}
-else {
-const err17 = {instancePath:instancePath+"/promise/workClass",schemaPath:"#/properties/promise/properties/workClass/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(data5.artifactKind === undefined){
+const err17 = {instancePath:instancePath+"/promiseChange/payload",schemaPath:"#/properties/promiseChange/properties/payload/required",keyword:"required",params:{missingProperty: "artifactKind"},message:"must have required property '"+"artifactKind"+"'"};
 if(vErrors === null){
 vErrors = [err17];
 }
@@ -27740,12 +27743,8 @@ vErrors.push(err17);
 }
 errors++;
 }
-}
-if(data1.statement !== undefined){
-let data5 = data1.statement;
-if(typeof data5 === "string"){
-if(func1(data5) < 1){
-const err18 = {instancePath:instancePath+"/promise/statement",schemaPath:"#/properties/promise/properties/statement/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"};
+if(data5.text === undefined){
+const err18 = {instancePath:instancePath+"/promiseChange/payload",schemaPath:"#/properties/promiseChange/properties/payload/required",keyword:"required",params:{missingProperty: "text"},message:"must have required property '"+"text"+"'"};
 if(vErrors === null){
 vErrors = [err18];
 }
@@ -27754,9 +27753,8 @@ vErrors.push(err18);
 }
 errors++;
 }
-}
-else {
-const err19 = {instancePath:instancePath+"/promise/statement",schemaPath:"#/properties/promise/properties/statement/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(data5.verificationCapabilityId === undefined){
+const err19 = {instancePath:instancePath+"/promiseChange/payload",schemaPath:"#/properties/promiseChange/properties/payload/required",keyword:"required",params:{missingProperty: "verificationCapabilityId"},message:"must have required property '"+"verificationCapabilityId"+"'"};
 if(vErrors === null){
 vErrors = [err19];
 }
@@ -27765,12 +27763,8 @@ vErrors.push(err19);
 }
 errors++;
 }
-}
-if(data1.obligations !== undefined){
-let data6 = data1.obligations;
-if(Array.isArray(data6)){
-if(data6.length < 1){
-const err20 = {instancePath:instancePath+"/promise/obligations",schemaPath:"#/properties/promise/properties/obligations/minItems",keyword:"minItems",params:{limit: 1},message:"must NOT have fewer than 1 items"};
+if(data5.preflight === undefined){
+const err20 = {instancePath:instancePath+"/promiseChange/payload",schemaPath:"#/properties/promiseChange/properties/payload/required",keyword:"required",params:{missingProperty: "preflight"},message:"must have required property '"+"preflight"+"'"};
 if(vErrors === null){
 vErrors = [err20];
 }
@@ -27779,12 +27773,8 @@ vErrors.push(err20);
 }
 errors++;
 }
-const len0 = data6.length;
-for(let i0=0; i0<len0; i0++){
-let data7 = data6[i0];
-if(data7 && typeof data7 == "object" && !Array.isArray(data7)){
-if(data7.obligationId === undefined){
-const err21 = {instancePath:instancePath+"/promise/obligations/" + i0,schemaPath:"#/properties/promise/properties/obligations/items/required",keyword:"required",params:{missingProperty: "obligationId"},message:"must have required property '"+"obligationId"+"'"};
+if(data5.route === undefined){
+const err21 = {instancePath:instancePath+"/promiseChange/payload",schemaPath:"#/properties/promiseChange/properties/payload/required",keyword:"required",params:{missingProperty: "route"},message:"must have required property '"+"route"+"'"};
 if(vErrors === null){
 vErrors = [err21];
 }
@@ -27793,8 +27783,9 @@ vErrors.push(err21);
 }
 errors++;
 }
-if(data7.statement === undefined){
-const err22 = {instancePath:instancePath+"/promise/obligations/" + i0,schemaPath:"#/properties/promise/properties/obligations/items/required",keyword:"required",params:{missingProperty: "statement"},message:"must have required property '"+"statement"+"'"};
+for(const key2 in data5){
+if(!((((((key2 === "contractId") || (key2 === "artifactKind")) || (key2 === "text")) || (key2 === "verificationCapabilityId")) || (key2 === "preflight")) || (key2 === "route"))){
+const err22 = {instancePath:instancePath+"/promiseChange/payload",schemaPath:"#/properties/promiseChange/properties/payload/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key2},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err22];
 }
@@ -27803,8 +27794,10 @@ vErrors.push(err22);
 }
 errors++;
 }
-if(data7.evidence === undefined){
-const err23 = {instancePath:instancePath+"/promise/obligations/" + i0,schemaPath:"#/properties/promise/properties/obligations/items/required",keyword:"required",params:{missingProperty: "evidence"},message:"must have required property '"+"evidence"+"'"};
+}
+if(data5.contractId !== undefined){
+if("content-artifact-change.v1" !== data5.contractId){
+const err23 = {instancePath:instancePath+"/promiseChange/payload/contractId",schemaPath:"#/properties/promiseChange/properties/payload/properties/contractId/const",keyword:"const",params:{allowedValue: "content-artifact-change.v1"},message:"must be equal to constant"};
 if(vErrors === null){
 vErrors = [err23];
 }
@@ -27813,9 +27806,12 @@ vErrors.push(err23);
 }
 errors++;
 }
-for(const key2 in data7){
-if(!(((key2 === "obligationId") || (key2 === "statement")) || (key2 === "evidence"))){
-const err24 = {instancePath:instancePath+"/promise/obligations/" + i0,schemaPath:"#/properties/promise/properties/obligations/items/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key2},message:"must NOT have additional properties"};
+}
+if(data5.artifactKind !== undefined){
+let data7 = data5.artifactKind;
+if(typeof data7 === "string"){
+if(!pattern1880.test(data7)){
+const err24 = {instancePath:instancePath+"/promiseChange/payload/artifactKind",schemaPath:"#/properties/promiseChange/properties/payload/properties/artifactKind/pattern",keyword:"pattern",params:{pattern: "^flight-promise:[A-Za-z0-9][A-Za-z0-9._-]{0,59}$"},message:"must match pattern \""+"^flight-promise:[A-Za-z0-9][A-Za-z0-9._-]{0,59}$"+"\""};
 if(vErrors === null){
 vErrors = [err24];
 }
@@ -27825,11 +27821,8 @@ vErrors.push(err24);
 errors++;
 }
 }
-if(data7.obligationId !== undefined){
-let data8 = data7.obligationId;
-if(typeof data8 === "string"){
-if(func1(data8) > 200){
-const err25 = {instancePath:instancePath+"/promise/obligations/" + i0+"/obligationId",schemaPath:"https://www.sidefx.io/contracts/flight/foundation/v1.json#/$defs/obligationId/maxLength",keyword:"maxLength",params:{limit: 200},message:"must NOT have more than 200 characters"};
+else {
+const err25 = {instancePath:instancePath+"/promiseChange/payload/artifactKind",schemaPath:"#/properties/promiseChange/properties/payload/properties/artifactKind/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err25];
 }
@@ -27838,8 +27831,12 @@ vErrors.push(err25);
 }
 errors++;
 }
-if(func1(data8) < 1){
-const err26 = {instancePath:instancePath+"/promise/obligations/" + i0+"/obligationId",schemaPath:"https://www.sidefx.io/contracts/flight/foundation/v1.json#/$defs/obligationId/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"};
+}
+if(data5.text !== undefined){
+let data8 = data5.text;
+if(typeof data8 === "string"){
+if(func1(data8) < 2){
+const err26 = {instancePath:instancePath+"/promiseChange/payload/text",schemaPath:"#/properties/promiseChange/properties/payload/properties/text/minLength",keyword:"minLength",params:{limit: 2},message:"must NOT have fewer than 2 characters"};
 if(vErrors === null){
 vErrors = [err26];
 }
@@ -27850,7 +27847,7 @@ errors++;
 }
 }
 else {
-const err27 = {instancePath:instancePath+"/promise/obligations/" + i0+"/obligationId",schemaPath:"https://www.sidefx.io/contracts/flight/foundation/v1.json#/$defs/obligationId/type",keyword:"type",params:{type: "string"},message:"must be string"};
+const err27 = {instancePath:instancePath+"/promiseChange/payload/text",schemaPath:"#/properties/promiseChange/properties/payload/properties/text/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err27];
 }
@@ -27860,11 +27857,11 @@ vErrors.push(err27);
 errors++;
 }
 }
-if(data7.statement !== undefined){
-let data9 = data7.statement;
+if(data5.verificationCapabilityId !== undefined){
+let data9 = data5.verificationCapabilityId;
 if(typeof data9 === "string"){
 if(func1(data9) < 1){
-const err28 = {instancePath:instancePath+"/promise/obligations/" + i0+"/statement",schemaPath:"#/properties/promise/properties/obligations/items/properties/statement/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"};
+const err28 = {instancePath:instancePath+"/promiseChange/payload/verificationCapabilityId",schemaPath:"#/properties/promiseChange/properties/payload/properties/verificationCapabilityId/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"};
 if(vErrors === null){
 vErrors = [err28];
 }
@@ -27875,7 +27872,7 @@ errors++;
 }
 }
 else {
-const err29 = {instancePath:instancePath+"/promise/obligations/" + i0+"/statement",schemaPath:"#/properties/promise/properties/obligations/items/properties/statement/type",keyword:"type",params:{type: "string"},message:"must be string"};
+const err29 = {instancePath:instancePath+"/promiseChange/payload/verificationCapabilityId",schemaPath:"#/properties/promiseChange/properties/payload/properties/verificationCapabilityId/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err29];
 }
@@ -27885,11 +27882,10 @@ vErrors.push(err29);
 errors++;
 }
 }
-if(data7.evidence !== undefined){
-let data10 = data7.evidence;
-if(typeof data10 === "string"){
-if(func1(data10) < 1){
-const err30 = {instancePath:instancePath+"/promise/obligations/" + i0+"/evidence",schemaPath:"#/properties/promise/properties/obligations/items/properties/evidence/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"};
+if(data5.preflight !== undefined){
+let data10 = data5.preflight;
+if(!(data10 && typeof data10 == "object" && !Array.isArray(data10))){
+const err30 = {instancePath:instancePath+"/promiseChange/payload/preflight",schemaPath:"#/properties/promiseChange/properties/payload/properties/preflight/type",keyword:"type",params:{type: "object"},message:"must be object"};
 if(vErrors === null){
 vErrors = [err30];
 }
@@ -27899,8 +27895,10 @@ vErrors.push(err30);
 errors++;
 }
 }
-else {
-const err31 = {instancePath:instancePath+"/promise/obligations/" + i0+"/evidence",schemaPath:"#/properties/promise/properties/obligations/items/properties/evidence/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(data5.route !== undefined){
+let data11 = data5.route;
+if(!(data11 && typeof data11 == "object" && !Array.isArray(data11))){
+const err31 = {instancePath:instancePath+"/promiseChange/payload/route",schemaPath:"#/properties/promiseChange/properties/payload/properties/route/type",keyword:"type",params:{type: "object"},message:"must be object"};
 if(vErrors === null){
 vErrors = [err31];
 }
@@ -27912,7 +27910,7 @@ errors++;
 }
 }
 else {
-const err32 = {instancePath:instancePath+"/promise/obligations/" + i0,schemaPath:"#/properties/promise/properties/obligations/items/type",keyword:"type",params:{type: "object"},message:"must be object"};
+const err32 = {instancePath:instancePath+"/promiseChange/payload",schemaPath:"#/properties/promiseChange/properties/payload/type",keyword:"type",params:{type: "object"},message:"must be object"};
 if(vErrors === null){
 vErrors = [err32];
 }
@@ -27924,7 +27922,7 @@ errors++;
 }
 }
 else {
-const err33 = {instancePath:instancePath+"/promise/obligations",schemaPath:"#/properties/promise/properties/obligations/type",keyword:"type",params:{type: "array"},message:"must be array"};
+const err33 = {instancePath:instancePath+"/promiseChange",schemaPath:"#/properties/promiseChange/type",keyword:"type",params:{type: "object"},message:"must be object"};
 if(vErrors === null){
 vErrors = [err33];
 }
@@ -27934,9 +27932,11 @@ vErrors.push(err33);
 errors++;
 }
 }
-}
-else {
-const err34 = {instancePath:instancePath+"/promise",schemaPath:"#/properties/promise/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(data.promise !== undefined){
+let data12 = data.promise;
+if(data12 && typeof data12 == "object" && !Array.isArray(data12)){
+if(data12.contractId === undefined){
+const err34 = {instancePath:instancePath+"/promise",schemaPath:"#/properties/promise/required",keyword:"required",params:{missingProperty: "contractId"},message:"must have required property '"+"contractId"+"'"};
 if(vErrors === null){
 vErrors = [err34];
 }
@@ -27945,12 +27945,8 @@ vErrors.push(err34);
 }
 errors++;
 }
-}
-if(data.record !== undefined){
-let data11 = data.record;
-if(data11 && typeof data11 == "object" && !Array.isArray(data11)){
-if(data11.principalId === undefined){
-const err35 = {instancePath:instancePath+"/record",schemaPath:"#/properties/record/required",keyword:"required",params:{missingProperty: "principalId"},message:"must have required property '"+"principalId"+"'"};
+if(data12.promiseId === undefined){
+const err35 = {instancePath:instancePath+"/promise",schemaPath:"#/properties/promise/required",keyword:"required",params:{missingProperty: "promiseId"},message:"must have required property '"+"promiseId"+"'"};
 if(vErrors === null){
 vErrors = [err35];
 }
@@ -27959,8 +27955,8 @@ vErrors.push(err35);
 }
 errors++;
 }
-if(data11.agentId === undefined){
-const err36 = {instancePath:instancePath+"/record",schemaPath:"#/properties/record/required",keyword:"required",params:{missingProperty: "agentId"},message:"must have required property '"+"agentId"+"'"};
+if(data12.workClass === undefined){
+const err36 = {instancePath:instancePath+"/promise",schemaPath:"#/properties/promise/required",keyword:"required",params:{missingProperty: "workClass"},message:"must have required property '"+"workClass"+"'"};
 if(vErrors === null){
 vErrors = [err36];
 }
@@ -27969,8 +27965,8 @@ vErrors.push(err36);
 }
 errors++;
 }
-if(data11.objective === undefined){
-const err37 = {instancePath:instancePath+"/record",schemaPath:"#/properties/record/required",keyword:"required",params:{missingProperty: "objective"},message:"must have required property '"+"objective"+"'"};
+if(data12.statement === undefined){
+const err37 = {instancePath:instancePath+"/promise",schemaPath:"#/properties/promise/required",keyword:"required",params:{missingProperty: "statement"},message:"must have required property '"+"statement"+"'"};
 if(vErrors === null){
 vErrors = [err37];
 }
@@ -27979,8 +27975,8 @@ vErrors.push(err37);
 }
 errors++;
 }
-if(data11.stepsJson === undefined){
-const err38 = {instancePath:instancePath+"/record",schemaPath:"#/properties/record/required",keyword:"required",params:{missingProperty: "stepsJson"},message:"must have required property '"+"stepsJson"+"'"};
+if(data12.obligations === undefined){
+const err38 = {instancePath:instancePath+"/promise",schemaPath:"#/properties/promise/required",keyword:"required",params:{missingProperty: "obligations"},message:"must have required property '"+"obligations"+"'"};
 if(vErrors === null){
 vErrors = [err38];
 }
@@ -27989,9 +27985,9 @@ vErrors.push(err38);
 }
 errors++;
 }
-for(const key3 in data11){
-if(!((((key3 === "principalId") || (key3 === "agentId")) || (key3 === "objective")) || (key3 === "stepsJson"))){
-const err39 = {instancePath:instancePath+"/record",schemaPath:"#/properties/record/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key3},message:"must NOT have additional properties"};
+for(const key3 in data12){
+if(!(((((key3 === "contractId") || (key3 === "promiseId")) || (key3 === "workClass")) || (key3 === "statement")) || (key3 === "obligations"))){
+const err39 = {instancePath:instancePath+"/promise",schemaPath:"#/properties/promise/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key3},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err39];
 }
@@ -28001,11 +27997,9 @@ vErrors.push(err39);
 errors++;
 }
 }
-if(data11.principalId !== undefined){
-let data12 = data11.principalId;
-if(typeof data12 === "string"){
-if(!pattern121.test(data12)){
-const err40 = {instancePath:instancePath+"/record/principalId",schemaPath:"#/properties/record/properties/principalId/pattern",keyword:"pattern",params:{pattern: "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"},message:"must match pattern \""+"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"+"\""};
+if(data12.contractId !== undefined){
+if("flight-promise.v1" !== data12.contractId){
+const err40 = {instancePath:instancePath+"/promise/contractId",schemaPath:"#/properties/promise/properties/contractId/const",keyword:"const",params:{allowedValue: "flight-promise.v1"},message:"must be equal to constant"};
 if(vErrors === null){
 vErrors = [err40];
 }
@@ -28015,8 +28009,11 @@ vErrors.push(err40);
 errors++;
 }
 }
-else {
-const err41 = {instancePath:instancePath+"/record/principalId",schemaPath:"#/properties/record/properties/principalId/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(data12.promiseId !== undefined){
+let data14 = data12.promiseId;
+if(typeof data14 === "string"){
+if(func1(data14) > 60){
+const err41 = {instancePath:instancePath+"/promise/promiseId",schemaPath:"#/properties/promise/properties/promiseId/maxLength",keyword:"maxLength",params:{limit: 60},message:"must NOT have more than 60 characters"};
 if(vErrors === null){
 vErrors = [err41];
 }
@@ -28025,12 +28022,8 @@ vErrors.push(err41);
 }
 errors++;
 }
-}
-if(data11.agentId !== undefined){
-let data13 = data11.agentId;
-if(typeof data13 === "string"){
-if(func1(data13) > 255){
-const err42 = {instancePath:instancePath+"/record/agentId",schemaPath:"#/properties/record/properties/agentId/maxLength",keyword:"maxLength",params:{limit: 255},message:"must NOT have more than 255 characters"};
+if(func1(data14) < 1){
+const err42 = {instancePath:instancePath+"/promise/promiseId",schemaPath:"#/properties/promise/properties/promiseId/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"};
 if(vErrors === null){
 vErrors = [err42];
 }
@@ -28039,8 +28032,9 @@ vErrors.push(err42);
 }
 errors++;
 }
-if(func1(data13) < 1){
-const err43 = {instancePath:instancePath+"/record/agentId",schemaPath:"#/properties/record/properties/agentId/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"};
+}
+else {
+const err43 = {instancePath:instancePath+"/promise/promiseId",schemaPath:"#/properties/promise/properties/promiseId/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err43];
 }
@@ -28050,8 +28044,11 @@ vErrors.push(err43);
 errors++;
 }
 }
-else {
-const err44 = {instancePath:instancePath+"/record/agentId",schemaPath:"#/properties/record/properties/agentId/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(data12.workClass !== undefined){
+let data15 = data12.workClass;
+if(typeof data15 === "string"){
+if(func1(data15) < 1){
+const err44 = {instancePath:instancePath+"/promise/workClass",schemaPath:"#/properties/promise/properties/workClass/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"};
 if(vErrors === null){
 vErrors = [err44];
 }
@@ -28061,11 +28058,8 @@ vErrors.push(err44);
 errors++;
 }
 }
-if(data11.objective !== undefined){
-let data14 = data11.objective;
-if(typeof data14 === "string"){
-if(func1(data14) > 2000){
-const err45 = {instancePath:instancePath+"/record/objective",schemaPath:"#/properties/record/properties/objective/maxLength",keyword:"maxLength",params:{limit: 2000},message:"must NOT have more than 2000 characters"};
+else {
+const err45 = {instancePath:instancePath+"/promise/workClass",schemaPath:"#/properties/promise/properties/workClass/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err45];
 }
@@ -28074,8 +28068,12 @@ vErrors.push(err45);
 }
 errors++;
 }
-if(func1(data14) < 1){
-const err46 = {instancePath:instancePath+"/record/objective",schemaPath:"#/properties/record/properties/objective/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"};
+}
+if(data12.statement !== undefined){
+let data16 = data12.statement;
+if(typeof data16 === "string"){
+if(func1(data16) < 1){
+const err46 = {instancePath:instancePath+"/promise/statement",schemaPath:"#/properties/promise/properties/statement/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"};
 if(vErrors === null){
 vErrors = [err46];
 }
@@ -28086,7 +28084,7 @@ errors++;
 }
 }
 else {
-const err47 = {instancePath:instancePath+"/record/objective",schemaPath:"#/properties/record/properties/objective/type",keyword:"type",params:{type: "string"},message:"must be string"};
+const err47 = {instancePath:instancePath+"/promise/statement",schemaPath:"#/properties/promise/properties/statement/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err47];
 }
@@ -28096,11 +28094,11 @@ vErrors.push(err47);
 errors++;
 }
 }
-if(data11.stepsJson !== undefined){
-let data15 = data11.stepsJson;
-if(typeof data15 === "string"){
-if(func1(data15) < 2){
-const err48 = {instancePath:instancePath+"/record/stepsJson",schemaPath:"#/properties/record/properties/stepsJson/minLength",keyword:"minLength",params:{limit: 2},message:"must NOT have fewer than 2 characters"};
+if(data12.obligations !== undefined){
+let data17 = data12.obligations;
+if(Array.isArray(data17)){
+if(data17.length < 1){
+const err48 = {instancePath:instancePath+"/promise/obligations",schemaPath:"#/properties/promise/properties/obligations/minItems",keyword:"minItems",params:{limit: 1},message:"must NOT have fewer than 1 items"};
 if(vErrors === null){
 vErrors = [err48];
 }
@@ -28109,9 +28107,12 @@ vErrors.push(err48);
 }
 errors++;
 }
-}
-else {
-const err49 = {instancePath:instancePath+"/record/stepsJson",schemaPath:"#/properties/record/properties/stepsJson/type",keyword:"type",params:{type: "string"},message:"must be string"};
+const len0 = data17.length;
+for(let i0=0; i0<len0; i0++){
+let data18 = data17[i0];
+if(data18 && typeof data18 == "object" && !Array.isArray(data18)){
+if(data18.obligationId === undefined){
+const err49 = {instancePath:instancePath+"/promise/obligations/" + i0,schemaPath:"#/properties/promise/properties/obligations/items/required",keyword:"required",params:{missingProperty: "obligationId"},message:"must have required property '"+"obligationId"+"'"};
 if(vErrors === null){
 vErrors = [err49];
 }
@@ -28120,10 +28121,8 @@ vErrors.push(err49);
 }
 errors++;
 }
-}
-}
-else {
-const err50 = {instancePath:instancePath+"/record",schemaPath:"#/properties/record/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(data18.statement === undefined){
+const err50 = {instancePath:instancePath+"/promise/obligations/" + i0,schemaPath:"#/properties/promise/properties/obligations/items/required",keyword:"required",params:{missingProperty: "statement"},message:"must have required property '"+"statement"+"'"};
 if(vErrors === null){
 vErrors = [err50];
 }
@@ -28132,10 +28131,8 @@ vErrors.push(err50);
 }
 errors++;
 }
-}
-}
-else {
-const err51 = {instancePath,schemaPath:"#/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(data18.evidence === undefined){
+const err51 = {instancePath:instancePath+"/promise/obligations/" + i0,schemaPath:"#/properties/promise/properties/obligations/items/required",keyword:"required",params:{missingProperty: "evidence"},message:"must have required property '"+"evidence"+"'"};
 if(vErrors === null){
 vErrors = [err51];
 }
@@ -28144,19 +28141,350 @@ vErrors.push(err51);
 }
 errors++;
 }
+for(const key4 in data18){
+if(!(((key4 === "obligationId") || (key4 === "statement")) || (key4 === "evidence"))){
+const err52 = {instancePath:instancePath+"/promise/obligations/" + i0,schemaPath:"#/properties/promise/properties/obligations/items/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key4},message:"must NOT have additional properties"};
+if(vErrors === null){
+vErrors = [err52];
+}
+else {
+vErrors.push(err52);
+}
+errors++;
+}
+}
+if(data18.obligationId !== undefined){
+let data19 = data18.obligationId;
+if(typeof data19 === "string"){
+if(func1(data19) > 200){
+const err53 = {instancePath:instancePath+"/promise/obligations/" + i0+"/obligationId",schemaPath:"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/obligationId/maxLength",keyword:"maxLength",params:{limit: 200},message:"must NOT have more than 200 characters"};
+if(vErrors === null){
+vErrors = [err53];
+}
+else {
+vErrors.push(err53);
+}
+errors++;
+}
+if(func1(data19) < 1){
+const err54 = {instancePath:instancePath+"/promise/obligations/" + i0+"/obligationId",schemaPath:"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/obligationId/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"};
+if(vErrors === null){
+vErrors = [err54];
+}
+else {
+vErrors.push(err54);
+}
+errors++;
+}
+}
+else {
+const err55 = {instancePath:instancePath+"/promise/obligations/" + i0+"/obligationId",schemaPath:"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/obligationId/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err55];
+}
+else {
+vErrors.push(err55);
+}
+errors++;
+}
+}
+if(data18.statement !== undefined){
+let data20 = data18.statement;
+if(typeof data20 === "string"){
+if(func1(data20) < 1){
+const err56 = {instancePath:instancePath+"/promise/obligations/" + i0+"/statement",schemaPath:"#/properties/promise/properties/obligations/items/properties/statement/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"};
+if(vErrors === null){
+vErrors = [err56];
+}
+else {
+vErrors.push(err56);
+}
+errors++;
+}
+}
+else {
+const err57 = {instancePath:instancePath+"/promise/obligations/" + i0+"/statement",schemaPath:"#/properties/promise/properties/obligations/items/properties/statement/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err57];
+}
+else {
+vErrors.push(err57);
+}
+errors++;
+}
+}
+if(data18.evidence !== undefined){
+let data21 = data18.evidence;
+if(typeof data21 === "string"){
+if(func1(data21) < 1){
+const err58 = {instancePath:instancePath+"/promise/obligations/" + i0+"/evidence",schemaPath:"#/properties/promise/properties/obligations/items/properties/evidence/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"};
+if(vErrors === null){
+vErrors = [err58];
+}
+else {
+vErrors.push(err58);
+}
+errors++;
+}
+}
+else {
+const err59 = {instancePath:instancePath+"/promise/obligations/" + i0+"/evidence",schemaPath:"#/properties/promise/properties/obligations/items/properties/evidence/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err59];
+}
+else {
+vErrors.push(err59);
+}
+errors++;
+}
+}
+}
+else {
+const err60 = {instancePath:instancePath+"/promise/obligations/" + i0,schemaPath:"#/properties/promise/properties/obligations/items/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err60];
+}
+else {
+vErrors.push(err60);
+}
+errors++;
+}
+}
+}
+else {
+const err61 = {instancePath:instancePath+"/promise/obligations",schemaPath:"#/properties/promise/properties/obligations/type",keyword:"type",params:{type: "array"},message:"must be array"};
+if(vErrors === null){
+vErrors = [err61];
+}
+else {
+vErrors.push(err61);
+}
+errors++;
+}
+}
+}
+else {
+const err62 = {instancePath:instancePath+"/promise",schemaPath:"#/properties/promise/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err62];
+}
+else {
+vErrors.push(err62);
+}
+errors++;
+}
+}
+if(data.record !== undefined){
+let data22 = data.record;
+if(data22 && typeof data22 == "object" && !Array.isArray(data22)){
+if(data22.principalId === undefined){
+const err63 = {instancePath:instancePath+"/record",schemaPath:"#/properties/record/required",keyword:"required",params:{missingProperty: "principalId"},message:"must have required property '"+"principalId"+"'"};
+if(vErrors === null){
+vErrors = [err63];
+}
+else {
+vErrors.push(err63);
+}
+errors++;
+}
+if(data22.agentId === undefined){
+const err64 = {instancePath:instancePath+"/record",schemaPath:"#/properties/record/required",keyword:"required",params:{missingProperty: "agentId"},message:"must have required property '"+"agentId"+"'"};
+if(vErrors === null){
+vErrors = [err64];
+}
+else {
+vErrors.push(err64);
+}
+errors++;
+}
+if(data22.objective === undefined){
+const err65 = {instancePath:instancePath+"/record",schemaPath:"#/properties/record/required",keyword:"required",params:{missingProperty: "objective"},message:"must have required property '"+"objective"+"'"};
+if(vErrors === null){
+vErrors = [err65];
+}
+else {
+vErrors.push(err65);
+}
+errors++;
+}
+if(data22.stepsJson === undefined){
+const err66 = {instancePath:instancePath+"/record",schemaPath:"#/properties/record/required",keyword:"required",params:{missingProperty: "stepsJson"},message:"must have required property '"+"stepsJson"+"'"};
+if(vErrors === null){
+vErrors = [err66];
+}
+else {
+vErrors.push(err66);
+}
+errors++;
+}
+for(const key5 in data22){
+if(!((((key5 === "principalId") || (key5 === "agentId")) || (key5 === "objective")) || (key5 === "stepsJson"))){
+const err67 = {instancePath:instancePath+"/record",schemaPath:"#/properties/record/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key5},message:"must NOT have additional properties"};
+if(vErrors === null){
+vErrors = [err67];
+}
+else {
+vErrors.push(err67);
+}
+errors++;
+}
+}
+if(data22.principalId !== undefined){
+let data23 = data22.principalId;
+if(typeof data23 === "string"){
+if(!pattern121.test(data23)){
+const err68 = {instancePath:instancePath+"/record/principalId",schemaPath:"#/properties/record/properties/principalId/pattern",keyword:"pattern",params:{pattern: "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"},message:"must match pattern \""+"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"+"\""};
+if(vErrors === null){
+vErrors = [err68];
+}
+else {
+vErrors.push(err68);
+}
+errors++;
+}
+}
+else {
+const err69 = {instancePath:instancePath+"/record/principalId",schemaPath:"#/properties/record/properties/principalId/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err69];
+}
+else {
+vErrors.push(err69);
+}
+errors++;
+}
+}
+if(data22.agentId !== undefined){
+let data24 = data22.agentId;
+if(typeof data24 === "string"){
+if(func1(data24) > 255){
+const err70 = {instancePath:instancePath+"/record/agentId",schemaPath:"#/properties/record/properties/agentId/maxLength",keyword:"maxLength",params:{limit: 255},message:"must NOT have more than 255 characters"};
+if(vErrors === null){
+vErrors = [err70];
+}
+else {
+vErrors.push(err70);
+}
+errors++;
+}
+if(func1(data24) < 1){
+const err71 = {instancePath:instancePath+"/record/agentId",schemaPath:"#/properties/record/properties/agentId/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"};
+if(vErrors === null){
+vErrors = [err71];
+}
+else {
+vErrors.push(err71);
+}
+errors++;
+}
+}
+else {
+const err72 = {instancePath:instancePath+"/record/agentId",schemaPath:"#/properties/record/properties/agentId/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err72];
+}
+else {
+vErrors.push(err72);
+}
+errors++;
+}
+}
+if(data22.objective !== undefined){
+let data25 = data22.objective;
+if(typeof data25 === "string"){
+if(func1(data25) > 2000){
+const err73 = {instancePath:instancePath+"/record/objective",schemaPath:"#/properties/record/properties/objective/maxLength",keyword:"maxLength",params:{limit: 2000},message:"must NOT have more than 2000 characters"};
+if(vErrors === null){
+vErrors = [err73];
+}
+else {
+vErrors.push(err73);
+}
+errors++;
+}
+if(func1(data25) < 1){
+const err74 = {instancePath:instancePath+"/record/objective",schemaPath:"#/properties/record/properties/objective/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"};
+if(vErrors === null){
+vErrors = [err74];
+}
+else {
+vErrors.push(err74);
+}
+errors++;
+}
+}
+else {
+const err75 = {instancePath:instancePath+"/record/objective",schemaPath:"#/properties/record/properties/objective/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err75];
+}
+else {
+vErrors.push(err75);
+}
+errors++;
+}
+}
+if(data22.stepsJson !== undefined){
+let data26 = data22.stepsJson;
+if(typeof data26 === "string"){
+if(func1(data26) < 2){
+const err76 = {instancePath:instancePath+"/record/stepsJson",schemaPath:"#/properties/record/properties/stepsJson/minLength",keyword:"minLength",params:{limit: 2},message:"must NOT have fewer than 2 characters"};
+if(vErrors === null){
+vErrors = [err76];
+}
+else {
+vErrors.push(err76);
+}
+errors++;
+}
+}
+else {
+const err77 = {instancePath:instancePath+"/record/stepsJson",schemaPath:"#/properties/record/properties/stepsJson/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err77];
+}
+else {
+vErrors.push(err77);
+}
+errors++;
+}
+}
+}
+else {
+const err78 = {instancePath:instancePath+"/record",schemaPath:"#/properties/record/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err78];
+}
+else {
+vErrors.push(err78);
+}
+errors++;
+}
+}
+}
+else {
+const err79 = {instancePath,schemaPath:"#/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err79];
+}
+else {
+vErrors.push(err79);
+}
+errors++;
+}
 validate1688.errors = vErrors;
 return errors === 0;
 }
 validate1688.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema2824 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/flight/plan/v1.json","title":"Flight plan (flight-plan.v1): a mission composed with the pinned foundation","description":"The deterministic plan src/lib/flight.js composeFlight returns: the foundation pin, the mission as given with its digest, each step as planned (its input digest, whether its input is complete or awaits an earlier product, and the obligations it establishes), the promise obligations, and the canonical digest of all of it. The same mission and foundation give the same plan bytes.","type":"object","additionalProperties":false,"required":["contractId","foundation","missionDigest","mission","steps","obligations","digest"],"properties":{"contractId":{"const":"flight-plan.v1"},"foundation":{"type":"object","additionalProperties":false,"required":["id","version","digest"],"properties":{"id":{"const":"sidefx-flight-foundation"},"version":{"const":1},"digest":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v1.json#/$defs/digest"}}},"missionDigest":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v1.json#/$defs/digest"},"mission":{"$ref":"https://www.sidefx.io/contracts/flight/mission/v1.json"},"steps":{"type":"array","minItems":1,"items":{"type":"object","additionalProperties":false,"required":["stepId","executor","dependsOn","action","input","inputDigest","inputState","bind","acceptance","obligationIds"],"properties":{"stepId":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v1.json#/$defs/id"},"executor":{"enum":["estate","frontier"]},"dependsOn":{"type":"array","items":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v1.json#/$defs/id"}},"action":{"oneOf":[{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v1.json#/$defs/estateAction"},{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v1.json#/$defs/frontierAction"}]},"input":{"type":"object"},"inputDigest":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v1.json#/$defs/digest"},"inputState":{"enum":["complete","awaiting-products"]},"bind":{"type":"array","items":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v1.json#/$defs/bind"}},"acceptance":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v1.json#/$defs/expectation"},"obligationIds":{"type":"array","minItems":1,"uniqueItems":true,"items":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v1.json#/$defs/obligationId"}}}}},"obligations":{"type":"array","minItems":1,"items":{"type":"object","additionalProperties":false,"required":["obligationId","statement"],"properties":{"obligationId":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v1.json#/$defs/obligationId"},"statement":{"type":"string","minLength":1}}}},"digest":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v1.json#/$defs/digest"}}};
+const schema2824 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/flight/plan/v2.json","title":"Flight plan (flight-plan.v1): a mission composed with the pinned foundation","description":"The deterministic plan src/lib/flight.js composeFlight returns: the foundation pin, the mission as given with its digest, each step as planned (its input digest, whether its input is complete or awaits an earlier product, and the obligations it establishes), the promise obligations, and the canonical digest of all of it. The same mission and foundation give the same plan bytes.","type":"object","additionalProperties":false,"required":["contractId","foundation","missionDigest","mission","steps","obligations","digest"],"properties":{"contractId":{"const":"flight-plan.v2"},"foundation":{"type":"object","additionalProperties":false,"required":["id","version","digest"],"properties":{"id":{"const":"sidefx-flight-foundation"},"version":{"const":2},"digest":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/digest"}}},"missionDigest":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/digest"},"mission":{"$ref":"https://www.sidefx.io/contracts/flight/mission/v2.json"},"steps":{"type":"array","minItems":1,"items":{"type":"object","additionalProperties":false,"required":["stepId","executor","dependsOn","action","input","inputDigest","inputState","bind","acceptance","obligationIds"],"properties":{"stepId":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/id"},"executor":{"enum":["estate","frontier"]},"dependsOn":{"type":"array","items":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/id"}},"action":{"oneOf":[{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/estateAction"},{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/frontierAction"}]},"input":{"type":"object"},"inputDigest":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/digest"},"inputState":{"enum":["complete","awaiting-products"]},"bind":{"type":"array","items":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/bind"}},"acceptance":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/expectation"},"obligationIds":{"type":"array","minItems":1,"uniqueItems":true,"items":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/obligationId"}}}}},"obligations":{"type":"array","minItems":1,"items":{"type":"object","additionalProperties":false,"required":["obligationId","statement"],"properties":{"obligationId":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/obligationId"},"statement":{"type":"string","minLength":1}}}},"digest":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/digest"}}};
 const schema2830 = {"type":"string","pattern":"^[a-z0-9][a-z0-9-]{0,63}$"};
 const pattern653 = new RegExp("^[a-z0-9][a-z0-9-]{0,63}$", "u");
-const schema2827 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/flight/mission/v1.json","title":"Flight mission (flight-mission.v1): the variability of one flight","description":"Everything that makes a flight this flight, and nothing else: its identities, objective, obligations, steps (purpose, dependencies, executor, pinned action, typed input, typed bindings, acceptance and the obligations it establishes), optional inputs, outputs, constraints and the class subject. Open, close, step obligations and transitions are the foundation's: a mission naming them is refused (ENVELOPE_OVERRIDE), and a step naming a route (recover, retry, fallback, waitWhen, alternate, skip) is refused (ROUTE_NOT_PERMITTED).","$comment":"v1. Steps run in the order listed; a step depends only on steps listed before it. subject: the class subject's pins (the authoring class carries its authoring plan digest, grammar digest, recipe and profile pins), carried into the projection header unchanged.","type":"object","additionalProperties":false,"required":["contractId","class","principalId","agentId","promiseId","workClass","objective","obligations","steps"],"properties":{"contractId":{"const":"flight-mission.v1"},"class":{"enum":["general","authoring"]},"principalId":{"type":"string","pattern":"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"},"agentId":{"type":"string","minLength":1,"maxLength":255,"pattern":"^[A-Za-z0-9][A-Za-z0-9._-]*$"},"promiseId":{"type":"string","minLength":1,"maxLength":60,"pattern":"^[A-Za-z0-9][A-Za-z0-9._-]*$"},"workClass":{"type":"string","minLength":1,"maxLength":100,"pattern":"^[a-z0-9][a-z0-9-]*$"},"objective":{"type":"string","minLength":1,"maxLength":2000},"subject":{"type":"object","maxProperties":20},"inputs":{"type":"object"},"obligations":{"type":"array","minItems":1,"maxItems":200,"items":{"type":"object","additionalProperties":false,"required":["obligationId","statement"],"properties":{"obligationId":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v1.json#/$defs/obligationId"},"statement":{"type":"string","minLength":1,"maxLength":400}}}},"steps":{"type":"array","minItems":1,"maxItems":100,"items":{"$ref":"#/$defs/step"}},"outputs":{"type":"array","maxItems":100,"items":{"type":"object","additionalProperties":false,"required":["name","fromStep","path"],"properties":{"name":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v1.json#/$defs/id"},"fromStep":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v1.json#/$defs/id"},"path":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v1.json#/$defs/jsonPath"},"consumers":{"type":"array","items":{"type":"string","minLength":1,"maxLength":200}}}}},"constraints":{"type":"array","maxItems":50,"items":{"type":"string","minLength":1,"maxLength":400}}},"$defs":{"step":{"type":"object","additionalProperties":false,"required":["stepId","purpose","dependsOn","executor","action","input","acceptance","establishes"],"properties":{"stepId":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v1.json#/$defs/id"},"purpose":{"type":"string","minLength":1,"maxLength":400},"dependsOn":{"type":"array","uniqueItems":true,"maxItems":100,"items":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v1.json#/$defs/id"}},"executor":{"enum":["estate","frontier"]},"action":{"oneOf":[{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v1.json#/$defs/estateAction"},{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v1.json#/$defs/frontierAction"}]},"input":{"type":"object"},"bind":{"type":"array","maxItems":100,"items":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v1.json#/$defs/bind"}},"acceptance":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v1.json#/$defs/expectation"},"establishes":{"type":"array","minItems":1,"uniqueItems":true,"items":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v1.json#/$defs/obligationId"}}}}},"examples":[{"contractId":"flight-mission.v1","class":"general","principalId":"565de6d4-ebcd-408b-9359-04d21dc62183","agentId":"example-read-flight","promiseId":"example-read-flight","workClass":"flight-foundation-proof","objective":"Read one capability declaration and hold its digest.","obligations":[{"obligationId":"declaration-read","statement":"The declaration is read at its pinned digest."}],"steps":[{"stepId":"read-declaration","purpose":"Read the declaration.","dependsOn":[],"executor":"estate","action":{"capability":{"id":"read-declared-capability-document","revision":"1","digest":"sha256:0000000000000000000000000000000000000000000000000000000000000000"},"namespace":"sidefx:capabilities","input":{"id":"read-declared-capability-document-request.v1","revision":"2","digest":"sha256:1111111111111111111111111111111111111111111111111111111111111111","schemaText":"{\"type\":\"object\"}"},"output":{"id":"declared-capability-document.v1","revision":"3","digest":"sha256:2222222222222222222222222222222222222222222222222222222222222222","schemaText":"{\"type\":\"object\"}"}},"input":{"capabilityId":"read-widget-state","namespaceId":"sidefx:capabilities"},"acceptance":{"path":"$.documentInstalled","equals":true},"establishes":["declaration-read"]}]}]};
-const schema2841 = {"type":"string","maxLength":4000,"pattern":"^\\$(?:\\.[A-Za-z_][A-Za-z0-9_-]*|\\.\"(?:[^\"\\\\\\u0000-\\u001f]|\\\\[\"\\\\/bfnrt]|\\\\u[0-9a-fA-F]{4})*\"|\\[(?:0|[1-9][0-9]*)\\])*$"};
+const schema2827 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/flight/mission/v2.json","title":"Flight mission (flight-mission.v1): the variability of one flight","description":"Everything that makes a flight this flight, and nothing else: its identities, objective, obligations, steps (purpose, dependencies, executor, pinned action, typed input, typed bindings, acceptance and the obligations it establishes), optional inputs, outputs, constraints and the class subject. Open, close, step obligations and transitions are the foundation's: a mission naming them is refused (ENVELOPE_OVERRIDE), and a step naming a route (recover, retry, fallback, waitWhen, alternate, skip) is refused (ROUTE_NOT_PERMITTED).","$comment":"v1. Steps run in the order listed; a step depends only on steps listed before it. subject: the class subject's pins (the authoring class carries its authoring plan digest, grammar digest, recipe and profile pins), carried into the projection header unchanged.","type":"object","additionalProperties":false,"required":["contractId","class","principalId","agentId","promiseId","workClass","objective","obligations","steps"],"properties":{"contractId":{"const":"flight-mission.v2"},"class":{"enum":["general","authoring"]},"principalId":{"type":"string","pattern":"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"},"agentId":{"type":"string","minLength":1,"maxLength":255,"pattern":"^[A-Za-z0-9][A-Za-z0-9._-]*$"},"promiseId":{"type":"string","minLength":1,"maxLength":60,"pattern":"^[A-Za-z0-9][A-Za-z0-9._-]*$"},"workClass":{"type":"string","minLength":1,"maxLength":100,"pattern":"^[a-z0-9][a-z0-9-]*$"},"objective":{"type":"string","minLength":1,"maxLength":2000},"subject":{"type":"object","maxProperties":20},"inputs":{"type":"object"},"obligations":{"type":"array","minItems":1,"maxItems":200,"items":{"type":"object","additionalProperties":false,"required":["obligationId","statement"],"properties":{"obligationId":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/obligationId"},"statement":{"type":"string","minLength":1,"maxLength":400}}}},"steps":{"type":"array","minItems":1,"maxItems":100,"items":{"$ref":"#/$defs/step"}},"outputs":{"type":"array","maxItems":100,"items":{"type":"object","additionalProperties":false,"required":["name","fromStep","path"],"properties":{"name":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/id"},"fromStep":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/id"},"path":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/jsonPath"},"consumers":{"type":"array","items":{"type":"string","minLength":1,"maxLength":200}}}}},"constraints":{"type":"array","maxItems":50,"items":{"type":"string","minLength":1,"maxLength":400}}},"$defs":{"step":{"type":"object","additionalProperties":false,"required":["stepId","purpose","dependsOn","executor","action","input","acceptance","establishes"],"properties":{"stepId":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/id"},"purpose":{"type":"string","minLength":1,"maxLength":400},"dependsOn":{"type":"array","uniqueItems":true,"maxItems":100,"items":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/id"}},"executor":{"enum":["estate","frontier"]},"action":{"oneOf":[{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/estateAction"},{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/frontierAction"}]},"input":{"type":"object"},"bind":{"type":"array","maxItems":100,"items":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/bind"}},"acceptance":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/expectation"},"establishes":{"type":"array","minItems":1,"uniqueItems":true,"items":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/obligationId"}}}}},"examples":[{"contractId":"flight-mission.v2","class":"general","principalId":"565de6d4-ebcd-408b-9359-04d21dc62183","agentId":"example-read-flight","promiseId":"example-read-flight","workClass":"flight-foundation-proof","objective":"Read one capability declaration and hold its digest.","obligations":[{"obligationId":"declaration-read","statement":"The declaration is read at its pinned digest."}],"steps":[{"stepId":"read-declaration","purpose":"Read the declaration.","dependsOn":[],"executor":"estate","action":{"capability":{"id":"read-declared-capability-document","revision":"1","digest":"sha256:0000000000000000000000000000000000000000000000000000000000000000"},"namespace":"sidefx:capabilities","input":{"id":"read-declared-capability-document-request.v1","revision":"2","digest":"sha256:1111111111111111111111111111111111111111111111111111111111111111","schemaText":"{\"type\":\"object\"}"},"output":{"id":"declared-capability-document.v1","revision":"3","digest":"sha256:2222222222222222222222222222222222222222222222222222222222222222","schemaText":"{\"type\":\"object\"}"}},"input":{"capabilityId":"read-widget-state","namespaceId":"sidefx:capabilities"},"acceptance":{"path":"$.documentInstalled","equals":true},"establishes":["declaration-read"]}]}]};
+const schema2843 = {"type":"string","maxLength":4000,"pattern":"^\\$(?:\\.[A-Za-z_][A-Za-z0-9_-]*|\\.\"(?:[^\"\\\\\\u0000-\\u001f]|\\\\[\"\\\\/bfnrt]|\\\\u[0-9a-fA-F]{4})*\"|\\[(?:0|[1-9][0-9]*)\\])*$"};
 const pattern908 = new RegExp("^[A-Za-z0-9][A-Za-z0-9._-]*$", "u");
 const pattern871 = new RegExp("^[a-z0-9][a-z0-9-]*$", "u");
-const schema2829 = {"type":"object","additionalProperties":false,"required":["stepId","purpose","dependsOn","executor","action","input","acceptance","establishes"],"properties":{"stepId":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v1.json#/$defs/id"},"purpose":{"type":"string","minLength":1,"maxLength":400},"dependsOn":{"type":"array","uniqueItems":true,"maxItems":100,"items":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v1.json#/$defs/id"}},"executor":{"enum":["estate","frontier"]},"action":{"oneOf":[{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v1.json#/$defs/estateAction"},{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v1.json#/$defs/frontierAction"}]},"input":{"type":"object"},"bind":{"type":"array","maxItems":100,"items":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v1.json#/$defs/bind"}},"acceptance":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v1.json#/$defs/expectation"},"establishes":{"type":"array","minItems":1,"uniqueItems":true,"items":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v1.json#/$defs/obligationId"}}}};
+const schema2829 = {"type":"object","additionalProperties":false,"required":["stepId","purpose","dependsOn","executor","action","input","acceptance","establishes"],"properties":{"stepId":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/id"},"purpose":{"type":"string","minLength":1,"maxLength":400},"dependsOn":{"type":"array","uniqueItems":true,"maxItems":100,"items":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/id"}},"executor":{"enum":["estate","frontier"]},"action":{"oneOf":[{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/estateAction"},{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/frontierAction"}]},"input":{"type":"object"},"bind":{"type":"array","maxItems":100,"items":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/bind"}},"acceptance":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/expectation"},"establishes":{"type":"array","minItems":1,"uniqueItems":true,"items":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/obligationId"}}}};
 const schema2832 = {"type":"object","additionalProperties":false,"required":["capability","namespace","input","output"],"properties":{"capability":{"$ref":"#/$defs/pin"},"namespace":{"type":"string","minLength":1,"maxLength":200},"execution":{"$ref":"#/$defs/pin"},"input":{"$ref":"#/$defs/snapshot"},"output":{"$ref":"#/$defs/snapshot"}}};
 const schema2833 = {"type":"object","additionalProperties":false,"required":["id","revision","digest"],"properties":{"id":{"type":"string","minLength":1,"maxLength":200},"revision":{"type":"string","pattern":"^[1-9][0-9]*$"},"digest":{"type":"string","pattern":"^sha256:[0-9a-f]{64}$"}}};
 const schema2835 = {"type":"object","additionalProperties":false,"required":["id","revision","digest","schemaText"],"properties":{"id":{"type":"string","minLength":1,"maxLength":200},"revision":{"type":"string","pattern":"^[1-9][0-9]*$"},"digest":{"type":"string","pattern":"^sha256:[0-9a-f]{64}$"},"schemaText":{"type":"string","minLength":2}}};
@@ -28913,8 +29241,8 @@ return errors === 0;
 }
 validate1694.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema2837 = {"type":"object","additionalProperties":false,"required":["script","scriptDigest","cwd"],"properties":{"script":{"type":"string","pattern":"^[A-Za-z0-9_][A-Za-z0-9_./-]{0,399}$"},"scriptDigest":{"$ref":"#/$defs/digest"},"cwd":{"type":"string","minLength":1,"maxLength":400}}};
-const pattern1896 = new RegExp("^[A-Za-z0-9_][A-Za-z0-9_./-]{0,399}$", "u");
+const schema2837 = {"type":"object","additionalProperties":false,"required":["script","scriptDigest","cwd","input","output"],"properties":{"script":{"type":"string","pattern":"^[A-Za-z0-9_][A-Za-z0-9_./-]{0,399}$"},"scriptDigest":{"$ref":"#/$defs/digest"},"cwd":{"type":"string","minLength":1,"maxLength":400},"input":{"$ref":"#/$defs/snapshot"},"output":{"$ref":"#/$defs/snapshot"}}};
+const pattern1898 = new RegExp("^[A-Za-z0-9_][A-Za-z0-9_./-]{0,399}$", "u");
 
 function validate1696(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -28957,9 +29285,8 @@ vErrors.push(err2);
 }
 errors++;
 }
-for(const key0 in data){
-if(!(((key0 === "script") || (key0 === "scriptDigest")) || (key0 === "cwd"))){
-const err3 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
+if(data.input === undefined){
+const err3 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "input"},message:"must have required property '"+"input"+"'"};
 if(vErrors === null){
 vErrors = [err3];
 }
@@ -28968,12 +29295,8 @@ vErrors.push(err3);
 }
 errors++;
 }
-}
-if(data.script !== undefined){
-let data0 = data.script;
-if(typeof data0 === "string"){
-if(!pattern1896.test(data0)){
-const err4 = {instancePath:instancePath+"/script",schemaPath:"#/properties/script/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9_][A-Za-z0-9_./-]{0,399}$"},message:"must match pattern \""+"^[A-Za-z0-9_][A-Za-z0-9_./-]{0,399}$"+"\""};
+if(data.output === undefined){
+const err4 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "output"},message:"must have required property '"+"output"+"'"};
 if(vErrors === null){
 vErrors = [err4];
 }
@@ -28982,9 +29305,9 @@ vErrors.push(err4);
 }
 errors++;
 }
-}
-else {
-const err5 = {instancePath:instancePath+"/script",schemaPath:"#/properties/script/type",keyword:"type",params:{type: "string"},message:"must be string"};
+for(const key0 in data){
+if(!(((((key0 === "script") || (key0 === "scriptDigest")) || (key0 === "cwd")) || (key0 === "input")) || (key0 === "output"))){
+const err5 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err5];
 }
@@ -28994,11 +29317,11 @@ vErrors.push(err5);
 errors++;
 }
 }
-if(data.scriptDigest !== undefined){
-let data1 = data.scriptDigest;
-if(typeof data1 === "string"){
-if(!pattern112.test(data1)){
-const err6 = {instancePath:instancePath+"/scriptDigest",schemaPath:"#/$defs/digest/pattern",keyword:"pattern",params:{pattern: "^sha256:[0-9a-f]{64}$"},message:"must match pattern \""+"^sha256:[0-9a-f]{64}$"+"\""};
+if(data.script !== undefined){
+let data0 = data.script;
+if(typeof data0 === "string"){
+if(!pattern1898.test(data0)){
+const err6 = {instancePath:instancePath+"/script",schemaPath:"#/properties/script/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9_][A-Za-z0-9_./-]{0,399}$"},message:"must match pattern \""+"^[A-Za-z0-9_][A-Za-z0-9_./-]{0,399}$"+"\""};
 if(vErrors === null){
 vErrors = [err6];
 }
@@ -29009,7 +29332,7 @@ errors++;
 }
 }
 else {
-const err7 = {instancePath:instancePath+"/scriptDigest",schemaPath:"#/$defs/digest/type",keyword:"type",params:{type: "string"},message:"must be string"};
+const err7 = {instancePath:instancePath+"/script",schemaPath:"#/properties/script/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err7];
 }
@@ -29019,11 +29342,11 @@ vErrors.push(err7);
 errors++;
 }
 }
-if(data.cwd !== undefined){
-let data2 = data.cwd;
-if(typeof data2 === "string"){
-if(func1(data2) > 400){
-const err8 = {instancePath:instancePath+"/cwd",schemaPath:"#/properties/cwd/maxLength",keyword:"maxLength",params:{limit: 400},message:"must NOT have more than 400 characters"};
+if(data.scriptDigest !== undefined){
+let data1 = data.scriptDigest;
+if(typeof data1 === "string"){
+if(!pattern112.test(data1)){
+const err8 = {instancePath:instancePath+"/scriptDigest",schemaPath:"#/$defs/digest/pattern",keyword:"pattern",params:{pattern: "^sha256:[0-9a-f]{64}$"},message:"must match pattern \""+"^sha256:[0-9a-f]{64}$"+"\""};
 if(vErrors === null){
 vErrors = [err8];
 }
@@ -29032,8 +29355,9 @@ vErrors.push(err8);
 }
 errors++;
 }
-if(func1(data2) < 1){
-const err9 = {instancePath:instancePath+"/cwd",schemaPath:"#/properties/cwd/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"};
+}
+else {
+const err9 = {instancePath:instancePath+"/scriptDigest",schemaPath:"#/$defs/digest/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err9];
 }
@@ -29043,8 +29367,11 @@ vErrors.push(err9);
 errors++;
 }
 }
-else {
-const err10 = {instancePath:instancePath+"/cwd",schemaPath:"#/properties/cwd/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(data.cwd !== undefined){
+let data2 = data.cwd;
+if(typeof data2 === "string"){
+if(func1(data2) > 400){
+const err10 = {instancePath:instancePath+"/cwd",schemaPath:"#/properties/cwd/maxLength",keyword:"maxLength",params:{limit: 400},message:"must NOT have more than 400 characters"};
 if(vErrors === null){
 vErrors = [err10];
 }
@@ -29053,10 +29380,8 @@ vErrors.push(err10);
 }
 errors++;
 }
-}
-}
-else {
-const err11 = {instancePath,schemaPath:"#/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(func1(data2) < 1){
+const err11 = {instancePath:instancePath+"/cwd",schemaPath:"#/properties/cwd/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"};
 if(vErrors === null){
 vErrors = [err11];
 }
@@ -29065,12 +29390,389 @@ vErrors.push(err11);
 }
 errors++;
 }
+}
+else {
+const err12 = {instancePath:instancePath+"/cwd",schemaPath:"#/properties/cwd/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err12];
+}
+else {
+vErrors.push(err12);
+}
+errors++;
+}
+}
+if(data.input !== undefined){
+let data3 = data.input;
+if(data3 && typeof data3 == "object" && !Array.isArray(data3)){
+if(data3.id === undefined){
+const err13 = {instancePath:instancePath+"/input",schemaPath:"#/$defs/snapshot/required",keyword:"required",params:{missingProperty: "id"},message:"must have required property '"+"id"+"'"};
+if(vErrors === null){
+vErrors = [err13];
+}
+else {
+vErrors.push(err13);
+}
+errors++;
+}
+if(data3.revision === undefined){
+const err14 = {instancePath:instancePath+"/input",schemaPath:"#/$defs/snapshot/required",keyword:"required",params:{missingProperty: "revision"},message:"must have required property '"+"revision"+"'"};
+if(vErrors === null){
+vErrors = [err14];
+}
+else {
+vErrors.push(err14);
+}
+errors++;
+}
+if(data3.digest === undefined){
+const err15 = {instancePath:instancePath+"/input",schemaPath:"#/$defs/snapshot/required",keyword:"required",params:{missingProperty: "digest"},message:"must have required property '"+"digest"+"'"};
+if(vErrors === null){
+vErrors = [err15];
+}
+else {
+vErrors.push(err15);
+}
+errors++;
+}
+if(data3.schemaText === undefined){
+const err16 = {instancePath:instancePath+"/input",schemaPath:"#/$defs/snapshot/required",keyword:"required",params:{missingProperty: "schemaText"},message:"must have required property '"+"schemaText"+"'"};
+if(vErrors === null){
+vErrors = [err16];
+}
+else {
+vErrors.push(err16);
+}
+errors++;
+}
+for(const key1 in data3){
+if(!((((key1 === "id") || (key1 === "revision")) || (key1 === "digest")) || (key1 === "schemaText"))){
+const err17 = {instancePath:instancePath+"/input",schemaPath:"#/$defs/snapshot/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key1},message:"must NOT have additional properties"};
+if(vErrors === null){
+vErrors = [err17];
+}
+else {
+vErrors.push(err17);
+}
+errors++;
+}
+}
+if(data3.id !== undefined){
+let data4 = data3.id;
+if(typeof data4 === "string"){
+if(func1(data4) > 200){
+const err18 = {instancePath:instancePath+"/input/id",schemaPath:"#/$defs/snapshot/properties/id/maxLength",keyword:"maxLength",params:{limit: 200},message:"must NOT have more than 200 characters"};
+if(vErrors === null){
+vErrors = [err18];
+}
+else {
+vErrors.push(err18);
+}
+errors++;
+}
+if(func1(data4) < 1){
+const err19 = {instancePath:instancePath+"/input/id",schemaPath:"#/$defs/snapshot/properties/id/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"};
+if(vErrors === null){
+vErrors = [err19];
+}
+else {
+vErrors.push(err19);
+}
+errors++;
+}
+}
+else {
+const err20 = {instancePath:instancePath+"/input/id",schemaPath:"#/$defs/snapshot/properties/id/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err20];
+}
+else {
+vErrors.push(err20);
+}
+errors++;
+}
+}
+if(data3.revision !== undefined){
+let data5 = data3.revision;
+if(typeof data5 === "string"){
+if(!pattern1858.test(data5)){
+const err21 = {instancePath:instancePath+"/input/revision",schemaPath:"#/$defs/snapshot/properties/revision/pattern",keyword:"pattern",params:{pattern: "^[1-9][0-9]*$"},message:"must match pattern \""+"^[1-9][0-9]*$"+"\""};
+if(vErrors === null){
+vErrors = [err21];
+}
+else {
+vErrors.push(err21);
+}
+errors++;
+}
+}
+else {
+const err22 = {instancePath:instancePath+"/input/revision",schemaPath:"#/$defs/snapshot/properties/revision/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err22];
+}
+else {
+vErrors.push(err22);
+}
+errors++;
+}
+}
+if(data3.digest !== undefined){
+let data6 = data3.digest;
+if(typeof data6 === "string"){
+if(!pattern112.test(data6)){
+const err23 = {instancePath:instancePath+"/input/digest",schemaPath:"#/$defs/snapshot/properties/digest/pattern",keyword:"pattern",params:{pattern: "^sha256:[0-9a-f]{64}$"},message:"must match pattern \""+"^sha256:[0-9a-f]{64}$"+"\""};
+if(vErrors === null){
+vErrors = [err23];
+}
+else {
+vErrors.push(err23);
+}
+errors++;
+}
+}
+else {
+const err24 = {instancePath:instancePath+"/input/digest",schemaPath:"#/$defs/snapshot/properties/digest/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err24];
+}
+else {
+vErrors.push(err24);
+}
+errors++;
+}
+}
+if(data3.schemaText !== undefined){
+let data7 = data3.schemaText;
+if(typeof data7 === "string"){
+if(func1(data7) < 2){
+const err25 = {instancePath:instancePath+"/input/schemaText",schemaPath:"#/$defs/snapshot/properties/schemaText/minLength",keyword:"minLength",params:{limit: 2},message:"must NOT have fewer than 2 characters"};
+if(vErrors === null){
+vErrors = [err25];
+}
+else {
+vErrors.push(err25);
+}
+errors++;
+}
+}
+else {
+const err26 = {instancePath:instancePath+"/input/schemaText",schemaPath:"#/$defs/snapshot/properties/schemaText/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err26];
+}
+else {
+vErrors.push(err26);
+}
+errors++;
+}
+}
+}
+else {
+const err27 = {instancePath:instancePath+"/input",schemaPath:"#/$defs/snapshot/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err27];
+}
+else {
+vErrors.push(err27);
+}
+errors++;
+}
+}
+if(data.output !== undefined){
+let data8 = data.output;
+if(data8 && typeof data8 == "object" && !Array.isArray(data8)){
+if(data8.id === undefined){
+const err28 = {instancePath:instancePath+"/output",schemaPath:"#/$defs/snapshot/required",keyword:"required",params:{missingProperty: "id"},message:"must have required property '"+"id"+"'"};
+if(vErrors === null){
+vErrors = [err28];
+}
+else {
+vErrors.push(err28);
+}
+errors++;
+}
+if(data8.revision === undefined){
+const err29 = {instancePath:instancePath+"/output",schemaPath:"#/$defs/snapshot/required",keyword:"required",params:{missingProperty: "revision"},message:"must have required property '"+"revision"+"'"};
+if(vErrors === null){
+vErrors = [err29];
+}
+else {
+vErrors.push(err29);
+}
+errors++;
+}
+if(data8.digest === undefined){
+const err30 = {instancePath:instancePath+"/output",schemaPath:"#/$defs/snapshot/required",keyword:"required",params:{missingProperty: "digest"},message:"must have required property '"+"digest"+"'"};
+if(vErrors === null){
+vErrors = [err30];
+}
+else {
+vErrors.push(err30);
+}
+errors++;
+}
+if(data8.schemaText === undefined){
+const err31 = {instancePath:instancePath+"/output",schemaPath:"#/$defs/snapshot/required",keyword:"required",params:{missingProperty: "schemaText"},message:"must have required property '"+"schemaText"+"'"};
+if(vErrors === null){
+vErrors = [err31];
+}
+else {
+vErrors.push(err31);
+}
+errors++;
+}
+for(const key2 in data8){
+if(!((((key2 === "id") || (key2 === "revision")) || (key2 === "digest")) || (key2 === "schemaText"))){
+const err32 = {instancePath:instancePath+"/output",schemaPath:"#/$defs/snapshot/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key2},message:"must NOT have additional properties"};
+if(vErrors === null){
+vErrors = [err32];
+}
+else {
+vErrors.push(err32);
+}
+errors++;
+}
+}
+if(data8.id !== undefined){
+let data9 = data8.id;
+if(typeof data9 === "string"){
+if(func1(data9) > 200){
+const err33 = {instancePath:instancePath+"/output/id",schemaPath:"#/$defs/snapshot/properties/id/maxLength",keyword:"maxLength",params:{limit: 200},message:"must NOT have more than 200 characters"};
+if(vErrors === null){
+vErrors = [err33];
+}
+else {
+vErrors.push(err33);
+}
+errors++;
+}
+if(func1(data9) < 1){
+const err34 = {instancePath:instancePath+"/output/id",schemaPath:"#/$defs/snapshot/properties/id/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"};
+if(vErrors === null){
+vErrors = [err34];
+}
+else {
+vErrors.push(err34);
+}
+errors++;
+}
+}
+else {
+const err35 = {instancePath:instancePath+"/output/id",schemaPath:"#/$defs/snapshot/properties/id/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err35];
+}
+else {
+vErrors.push(err35);
+}
+errors++;
+}
+}
+if(data8.revision !== undefined){
+let data10 = data8.revision;
+if(typeof data10 === "string"){
+if(!pattern1858.test(data10)){
+const err36 = {instancePath:instancePath+"/output/revision",schemaPath:"#/$defs/snapshot/properties/revision/pattern",keyword:"pattern",params:{pattern: "^[1-9][0-9]*$"},message:"must match pattern \""+"^[1-9][0-9]*$"+"\""};
+if(vErrors === null){
+vErrors = [err36];
+}
+else {
+vErrors.push(err36);
+}
+errors++;
+}
+}
+else {
+const err37 = {instancePath:instancePath+"/output/revision",schemaPath:"#/$defs/snapshot/properties/revision/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err37];
+}
+else {
+vErrors.push(err37);
+}
+errors++;
+}
+}
+if(data8.digest !== undefined){
+let data11 = data8.digest;
+if(typeof data11 === "string"){
+if(!pattern112.test(data11)){
+const err38 = {instancePath:instancePath+"/output/digest",schemaPath:"#/$defs/snapshot/properties/digest/pattern",keyword:"pattern",params:{pattern: "^sha256:[0-9a-f]{64}$"},message:"must match pattern \""+"^sha256:[0-9a-f]{64}$"+"\""};
+if(vErrors === null){
+vErrors = [err38];
+}
+else {
+vErrors.push(err38);
+}
+errors++;
+}
+}
+else {
+const err39 = {instancePath:instancePath+"/output/digest",schemaPath:"#/$defs/snapshot/properties/digest/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err39];
+}
+else {
+vErrors.push(err39);
+}
+errors++;
+}
+}
+if(data8.schemaText !== undefined){
+let data12 = data8.schemaText;
+if(typeof data12 === "string"){
+if(func1(data12) < 2){
+const err40 = {instancePath:instancePath+"/output/schemaText",schemaPath:"#/$defs/snapshot/properties/schemaText/minLength",keyword:"minLength",params:{limit: 2},message:"must NOT have fewer than 2 characters"};
+if(vErrors === null){
+vErrors = [err40];
+}
+else {
+vErrors.push(err40);
+}
+errors++;
+}
+}
+else {
+const err41 = {instancePath:instancePath+"/output/schemaText",schemaPath:"#/$defs/snapshot/properties/schemaText/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err41];
+}
+else {
+vErrors.push(err41);
+}
+errors++;
+}
+}
+}
+else {
+const err42 = {instancePath:instancePath+"/output",schemaPath:"#/$defs/snapshot/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err42];
+}
+else {
+vErrors.push(err42);
+}
+errors++;
+}
+}
+}
+else {
+const err43 = {instancePath,schemaPath:"#/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err43];
+}
+else {
+vErrors.push(err43);
+}
+errors++;
+}
 validate1696.errors = vErrors;
 return errors === 0;
 }
 validate1696.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema2839 = {"type":"object","additionalProperties":false,"required":["fromStep","path","target","valueType"],"properties":{"fromStep":{"$ref":"#/$defs/id"},"path":{"$ref":"#/$defs/jsonPath"},"target":{"type":"string","pattern":"^[A-Za-z_][A-Za-z0-9_]*$","maxLength":400},"valueType":{"enum":["null","boolean","number","string","array","object"]},"encoding":{"enum":["json","json-text"]}}};
+const schema2841 = {"type":"object","additionalProperties":false,"required":["fromStep","path","target","valueType"],"properties":{"fromStep":{"$ref":"#/$defs/id"},"path":{"$ref":"#/$defs/jsonPath"},"target":{"type":"string","pattern":"^[A-Za-z_][A-Za-z0-9_]*$","maxLength":400},"valueType":{"enum":["null","boolean","number","string","array","object"]},"encoding":{"enum":["json","json-text"]}}};
 
 function validate1698(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -29233,7 +29935,7 @@ errors++;
 if(data.valueType !== undefined){
 let data3 = data.valueType;
 if(!((((((data3 === "null") || (data3 === "boolean")) || (data3 === "number")) || (data3 === "string")) || (data3 === "array")) || (data3 === "object"))){
-const err13 = {instancePath:instancePath+"/valueType",schemaPath:"#/properties/valueType/enum",keyword:"enum",params:{allowedValues: schema2839.properties.valueType.enum},message:"must be equal to one of the allowed values"};
+const err13 = {instancePath:instancePath+"/valueType",schemaPath:"#/properties/valueType/enum",keyword:"enum",params:{allowedValues: schema2841.properties.valueType.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err13];
 }
@@ -29246,7 +29948,7 @@ errors++;
 if(data.encoding !== undefined){
 let data4 = data.encoding;
 if(!((data4 === "json") || (data4 === "json-text"))){
-const err14 = {instancePath:instancePath+"/encoding",schemaPath:"#/properties/encoding/enum",keyword:"enum",params:{allowedValues: schema2839.properties.encoding.enum},message:"must be equal to one of the allowed values"};
+const err14 = {instancePath:instancePath+"/encoding",schemaPath:"#/properties/encoding/enum",keyword:"enum",params:{allowedValues: schema2841.properties.encoding.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err14];
 }
@@ -29272,7 +29974,7 @@ return errors === 0;
 }
 validate1698.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema2842 = {"type":"object","additionalProperties":false,"required":["path","equals"],"properties":{"path":{"$ref":"#/$defs/jsonPath"},"equals":true,"jsonPath":{"$ref":"#/$defs/jsonPath"}}};
+const schema2844 = {"type":"object","additionalProperties":false,"required":["path","equals"],"properties":{"path":{"$ref":"#/$defs/jsonPath"},"equals":true,"jsonPath":{"$ref":"#/$defs/jsonPath"}}};
 
 function validate1700(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -29511,7 +30213,7 @@ if(data.stepId !== undefined){
 let data0 = data.stepId;
 if(typeof data0 === "string"){
 if(!pattern653.test(data0)){
-const err9 = {instancePath:instancePath+"/stepId",schemaPath:"https://www.sidefx.io/contracts/flight/foundation/v1.json#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]{0,63}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]{0,63}$"+"\""};
+const err9 = {instancePath:instancePath+"/stepId",schemaPath:"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]{0,63}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]{0,63}$"+"\""};
 if(vErrors === null){
 vErrors = [err9];
 }
@@ -29522,7 +30224,7 @@ errors++;
 }
 }
 else {
-const err10 = {instancePath:instancePath+"/stepId",schemaPath:"https://www.sidefx.io/contracts/flight/foundation/v1.json#/$defs/id/type",keyword:"type",params:{type: "string"},message:"must be string"};
+const err10 = {instancePath:instancePath+"/stepId",schemaPath:"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/id/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err10];
 }
@@ -29585,7 +30287,7 @@ for(let i0=0; i0<len0; i0++){
 let data3 = data2[i0];
 if(typeof data3 === "string"){
 if(!pattern653.test(data3)){
-const err15 = {instancePath:instancePath+"/dependsOn/" + i0,schemaPath:"https://www.sidefx.io/contracts/flight/foundation/v1.json#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]{0,63}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]{0,63}$"+"\""};
+const err15 = {instancePath:instancePath+"/dependsOn/" + i0,schemaPath:"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]{0,63}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]{0,63}$"+"\""};
 if(vErrors === null){
 vErrors = [err15];
 }
@@ -29596,7 +30298,7 @@ errors++;
 }
 }
 else {
-const err16 = {instancePath:instancePath+"/dependsOn/" + i0,schemaPath:"https://www.sidefx.io/contracts/flight/foundation/v1.json#/$defs/id/type",keyword:"type",params:{type: "string"},message:"must be string"};
+const err16 = {instancePath:instancePath+"/dependsOn/" + i0,schemaPath:"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/id/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err16];
 }
@@ -29777,7 +30479,7 @@ for(let i3=0; i3<len2; i3++){
 let data11 = data10[i3];
 if(typeof data11 === "string"){
 if(func1(data11) > 200){
-const err25 = {instancePath:instancePath+"/establishes/" + i3,schemaPath:"https://www.sidefx.io/contracts/flight/foundation/v1.json#/$defs/obligationId/maxLength",keyword:"maxLength",params:{limit: 200},message:"must NOT have more than 200 characters"};
+const err25 = {instancePath:instancePath+"/establishes/" + i3,schemaPath:"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/obligationId/maxLength",keyword:"maxLength",params:{limit: 200},message:"must NOT have more than 200 characters"};
 if(vErrors === null){
 vErrors = [err25];
 }
@@ -29787,7 +30489,7 @@ vErrors.push(err25);
 errors++;
 }
 if(func1(data11) < 1){
-const err26 = {instancePath:instancePath+"/establishes/" + i3,schemaPath:"https://www.sidefx.io/contracts/flight/foundation/v1.json#/$defs/obligationId/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"};
+const err26 = {instancePath:instancePath+"/establishes/" + i3,schemaPath:"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/obligationId/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"};
 if(vErrors === null){
 vErrors = [err26];
 }
@@ -29798,7 +30500,7 @@ errors++;
 }
 }
 else {
-const err27 = {instancePath:instancePath+"/establishes/" + i3,schemaPath:"https://www.sidefx.io/contracts/flight/foundation/v1.json#/$defs/obligationId/type",keyword:"type",params:{type: "string"},message:"must be string"};
+const err27 = {instancePath:instancePath+"/establishes/" + i3,schemaPath:"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/obligationId/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err27];
 }
@@ -29858,7 +30560,7 @@ validate1693.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false
 
 
 function validate1692(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
-/*# sourceURL="https://www.sidefx.io/contracts/flight/mission/v1.json" */;
+/*# sourceURL="https://www.sidefx.io/contracts/flight/mission/v2.json" */;
 let vErrors = null;
 let errors = 0;
 const evaluated0 = validate1692.evaluated;
@@ -29972,8 +30674,8 @@ errors++;
 }
 }
 if(data.contractId !== undefined){
-if("flight-mission.v1" !== data.contractId){
-const err10 = {instancePath:instancePath+"/contractId",schemaPath:"#/properties/contractId/const",keyword:"const",params:{allowedValue: "flight-mission.v1"},message:"must be equal to constant"};
+if("flight-mission.v2" !== data.contractId){
+const err10 = {instancePath:instancePath+"/contractId",schemaPath:"#/properties/contractId/const",keyword:"const",params:{allowedValue: "flight-mission.v2"},message:"must be equal to constant"};
 if(vErrors === null){
 vErrors = [err10];
 }
@@ -30292,7 +30994,7 @@ if(data10.obligationId !== undefined){
 let data11 = data10.obligationId;
 if(typeof data11 === "string"){
 if(func1(data11) > 200){
-const err37 = {instancePath:instancePath+"/obligations/" + i0+"/obligationId",schemaPath:"https://www.sidefx.io/contracts/flight/foundation/v1.json#/$defs/obligationId/maxLength",keyword:"maxLength",params:{limit: 200},message:"must NOT have more than 200 characters"};
+const err37 = {instancePath:instancePath+"/obligations/" + i0+"/obligationId",schemaPath:"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/obligationId/maxLength",keyword:"maxLength",params:{limit: 200},message:"must NOT have more than 200 characters"};
 if(vErrors === null){
 vErrors = [err37];
 }
@@ -30302,7 +31004,7 @@ vErrors.push(err37);
 errors++;
 }
 if(func1(data11) < 1){
-const err38 = {instancePath:instancePath+"/obligations/" + i0+"/obligationId",schemaPath:"https://www.sidefx.io/contracts/flight/foundation/v1.json#/$defs/obligationId/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"};
+const err38 = {instancePath:instancePath+"/obligations/" + i0+"/obligationId",schemaPath:"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/obligationId/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"};
 if(vErrors === null){
 vErrors = [err38];
 }
@@ -30313,7 +31015,7 @@ errors++;
 }
 }
 else {
-const err39 = {instancePath:instancePath+"/obligations/" + i0+"/obligationId",schemaPath:"https://www.sidefx.io/contracts/flight/foundation/v1.json#/$defs/obligationId/type",keyword:"type",params:{type: "string"},message:"must be string"};
+const err39 = {instancePath:instancePath+"/obligations/" + i0+"/obligationId",schemaPath:"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/obligationId/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err39];
 }
@@ -30487,7 +31189,7 @@ if(data16.name !== undefined){
 let data17 = data16.name;
 if(typeof data17 === "string"){
 if(!pattern653.test(data17)){
-const err53 = {instancePath:instancePath+"/outputs/" + i2+"/name",schemaPath:"https://www.sidefx.io/contracts/flight/foundation/v1.json#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]{0,63}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]{0,63}$"+"\""};
+const err53 = {instancePath:instancePath+"/outputs/" + i2+"/name",schemaPath:"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]{0,63}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]{0,63}$"+"\""};
 if(vErrors === null){
 vErrors = [err53];
 }
@@ -30498,7 +31200,7 @@ errors++;
 }
 }
 else {
-const err54 = {instancePath:instancePath+"/outputs/" + i2+"/name",schemaPath:"https://www.sidefx.io/contracts/flight/foundation/v1.json#/$defs/id/type",keyword:"type",params:{type: "string"},message:"must be string"};
+const err54 = {instancePath:instancePath+"/outputs/" + i2+"/name",schemaPath:"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/id/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err54];
 }
@@ -30512,7 +31214,7 @@ if(data16.fromStep !== undefined){
 let data18 = data16.fromStep;
 if(typeof data18 === "string"){
 if(!pattern653.test(data18)){
-const err55 = {instancePath:instancePath+"/outputs/" + i2+"/fromStep",schemaPath:"https://www.sidefx.io/contracts/flight/foundation/v1.json#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]{0,63}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]{0,63}$"+"\""};
+const err55 = {instancePath:instancePath+"/outputs/" + i2+"/fromStep",schemaPath:"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]{0,63}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]{0,63}$"+"\""};
 if(vErrors === null){
 vErrors = [err55];
 }
@@ -30523,7 +31225,7 @@ errors++;
 }
 }
 else {
-const err56 = {instancePath:instancePath+"/outputs/" + i2+"/fromStep",schemaPath:"https://www.sidefx.io/contracts/flight/foundation/v1.json#/$defs/id/type",keyword:"type",params:{type: "string"},message:"must be string"};
+const err56 = {instancePath:instancePath+"/outputs/" + i2+"/fromStep",schemaPath:"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/id/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err56];
 }
@@ -30537,7 +31239,7 @@ if(data16.path !== undefined){
 let data19 = data16.path;
 if(typeof data19 === "string"){
 if(func1(data19) > 4000){
-const err57 = {instancePath:instancePath+"/outputs/" + i2+"/path",schemaPath:"https://www.sidefx.io/contracts/flight/foundation/v1.json#/$defs/jsonPath/maxLength",keyword:"maxLength",params:{limit: 4000},message:"must NOT have more than 4000 characters"};
+const err57 = {instancePath:instancePath+"/outputs/" + i2+"/path",schemaPath:"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/jsonPath/maxLength",keyword:"maxLength",params:{limit: 4000},message:"must NOT have more than 4000 characters"};
 if(vErrors === null){
 vErrors = [err57];
 }
@@ -30547,7 +31249,7 @@ vErrors.push(err57);
 errors++;
 }
 if(!pattern1865.test(data19)){
-const err58 = {instancePath:instancePath+"/outputs/" + i2+"/path",schemaPath:"https://www.sidefx.io/contracts/flight/foundation/v1.json#/$defs/jsonPath/pattern",keyword:"pattern",params:{pattern: "^\\$(?:\\.[A-Za-z_][A-Za-z0-9_-]*|\\.\"(?:[^\"\\\\\\u0000-\\u001f]|\\\\[\"\\\\/bfnrt]|\\\\u[0-9a-fA-F]{4})*\"|\\[(?:0|[1-9][0-9]*)\\])*$"},message:"must match pattern \""+"^\\$(?:\\.[A-Za-z_][A-Za-z0-9_-]*|\\.\"(?:[^\"\\\\\\u0000-\\u001f]|\\\\[\"\\\\/bfnrt]|\\\\u[0-9a-fA-F]{4})*\"|\\[(?:0|[1-9][0-9]*)\\])*$"+"\""};
+const err58 = {instancePath:instancePath+"/outputs/" + i2+"/path",schemaPath:"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/jsonPath/pattern",keyword:"pattern",params:{pattern: "^\\$(?:\\.[A-Za-z_][A-Za-z0-9_-]*|\\.\"(?:[^\"\\\\\\u0000-\\u001f]|\\\\[\"\\\\/bfnrt]|\\\\u[0-9a-fA-F]{4})*\"|\\[(?:0|[1-9][0-9]*)\\])*$"},message:"must match pattern \""+"^\\$(?:\\.[A-Za-z_][A-Za-z0-9_-]*|\\.\"(?:[^\"\\\\\\u0000-\\u001f]|\\\\[\"\\\\/bfnrt]|\\\\u[0-9a-fA-F]{4})*\"|\\[(?:0|[1-9][0-9]*)\\])*$"+"\""};
 if(vErrors === null){
 vErrors = [err58];
 }
@@ -30558,7 +31260,7 @@ errors++;
 }
 }
 else {
-const err59 = {instancePath:instancePath+"/outputs/" + i2+"/path",schemaPath:"https://www.sidefx.io/contracts/flight/foundation/v1.json#/$defs/jsonPath/type",keyword:"type",params:{type: "string"},message:"must be string"};
+const err59 = {instancePath:instancePath+"/outputs/" + i2+"/path",schemaPath:"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/jsonPath/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err59];
 }
@@ -31515,9 +32217,8 @@ vErrors.push(err2);
 }
 errors++;
 }
-for(const key0 in data){
-if(!(((key0 === "script") || (key0 === "scriptDigest")) || (key0 === "cwd"))){
-const err3 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
+if(data.input === undefined){
+const err3 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "input"},message:"must have required property '"+"input"+"'"};
 if(vErrors === null){
 vErrors = [err3];
 }
@@ -31526,12 +32227,8 @@ vErrors.push(err3);
 }
 errors++;
 }
-}
-if(data.script !== undefined){
-let data0 = data.script;
-if(typeof data0 === "string"){
-if(!pattern1896.test(data0)){
-const err4 = {instancePath:instancePath+"/script",schemaPath:"#/properties/script/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9_][A-Za-z0-9_./-]{0,399}$"},message:"must match pattern \""+"^[A-Za-z0-9_][A-Za-z0-9_./-]{0,399}$"+"\""};
+if(data.output === undefined){
+const err4 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "output"},message:"must have required property '"+"output"+"'"};
 if(vErrors === null){
 vErrors = [err4];
 }
@@ -31540,9 +32237,9 @@ vErrors.push(err4);
 }
 errors++;
 }
-}
-else {
-const err5 = {instancePath:instancePath+"/script",schemaPath:"#/properties/script/type",keyword:"type",params:{type: "string"},message:"must be string"};
+for(const key0 in data){
+if(!(((((key0 === "script") || (key0 === "scriptDigest")) || (key0 === "cwd")) || (key0 === "input")) || (key0 === "output"))){
+const err5 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err5];
 }
@@ -31552,11 +32249,11 @@ vErrors.push(err5);
 errors++;
 }
 }
-if(data.scriptDigest !== undefined){
-let data1 = data.scriptDigest;
-if(typeof data1 === "string"){
-if(!pattern112.test(data1)){
-const err6 = {instancePath:instancePath+"/scriptDigest",schemaPath:"#/$defs/digest/pattern",keyword:"pattern",params:{pattern: "^sha256:[0-9a-f]{64}$"},message:"must match pattern \""+"^sha256:[0-9a-f]{64}$"+"\""};
+if(data.script !== undefined){
+let data0 = data.script;
+if(typeof data0 === "string"){
+if(!pattern1898.test(data0)){
+const err6 = {instancePath:instancePath+"/script",schemaPath:"#/properties/script/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9_][A-Za-z0-9_./-]{0,399}$"},message:"must match pattern \""+"^[A-Za-z0-9_][A-Za-z0-9_./-]{0,399}$"+"\""};
 if(vErrors === null){
 vErrors = [err6];
 }
@@ -31567,7 +32264,7 @@ errors++;
 }
 }
 else {
-const err7 = {instancePath:instancePath+"/scriptDigest",schemaPath:"#/$defs/digest/type",keyword:"type",params:{type: "string"},message:"must be string"};
+const err7 = {instancePath:instancePath+"/script",schemaPath:"#/properties/script/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err7];
 }
@@ -31577,11 +32274,11 @@ vErrors.push(err7);
 errors++;
 }
 }
-if(data.cwd !== undefined){
-let data2 = data.cwd;
-if(typeof data2 === "string"){
-if(func1(data2) > 400){
-const err8 = {instancePath:instancePath+"/cwd",schemaPath:"#/properties/cwd/maxLength",keyword:"maxLength",params:{limit: 400},message:"must NOT have more than 400 characters"};
+if(data.scriptDigest !== undefined){
+let data1 = data.scriptDigest;
+if(typeof data1 === "string"){
+if(!pattern112.test(data1)){
+const err8 = {instancePath:instancePath+"/scriptDigest",schemaPath:"#/$defs/digest/pattern",keyword:"pattern",params:{pattern: "^sha256:[0-9a-f]{64}$"},message:"must match pattern \""+"^sha256:[0-9a-f]{64}$"+"\""};
 if(vErrors === null){
 vErrors = [err8];
 }
@@ -31590,8 +32287,9 @@ vErrors.push(err8);
 }
 errors++;
 }
-if(func1(data2) < 1){
-const err9 = {instancePath:instancePath+"/cwd",schemaPath:"#/properties/cwd/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"};
+}
+else {
+const err9 = {instancePath:instancePath+"/scriptDigest",schemaPath:"#/$defs/digest/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err9];
 }
@@ -31601,8 +32299,11 @@ vErrors.push(err9);
 errors++;
 }
 }
-else {
-const err10 = {instancePath:instancePath+"/cwd",schemaPath:"#/properties/cwd/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(data.cwd !== undefined){
+let data2 = data.cwd;
+if(typeof data2 === "string"){
+if(func1(data2) > 400){
+const err10 = {instancePath:instancePath+"/cwd",schemaPath:"#/properties/cwd/maxLength",keyword:"maxLength",params:{limit: 400},message:"must NOT have more than 400 characters"};
 if(vErrors === null){
 vErrors = [err10];
 }
@@ -31611,15 +32312,390 @@ vErrors.push(err10);
 }
 errors++;
 }
-}
-}
-else {
-const err11 = {instancePath,schemaPath:"#/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(func1(data2) < 1){
+const err11 = {instancePath:instancePath+"/cwd",schemaPath:"#/properties/cwd/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"};
 if(vErrors === null){
 vErrors = [err11];
 }
 else {
 vErrors.push(err11);
+}
+errors++;
+}
+}
+else {
+const err12 = {instancePath:instancePath+"/cwd",schemaPath:"#/properties/cwd/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err12];
+}
+else {
+vErrors.push(err12);
+}
+errors++;
+}
+}
+if(data.input !== undefined){
+let data3 = data.input;
+if(data3 && typeof data3 == "object" && !Array.isArray(data3)){
+if(data3.id === undefined){
+const err13 = {instancePath:instancePath+"/input",schemaPath:"#/$defs/snapshot/required",keyword:"required",params:{missingProperty: "id"},message:"must have required property '"+"id"+"'"};
+if(vErrors === null){
+vErrors = [err13];
+}
+else {
+vErrors.push(err13);
+}
+errors++;
+}
+if(data3.revision === undefined){
+const err14 = {instancePath:instancePath+"/input",schemaPath:"#/$defs/snapshot/required",keyword:"required",params:{missingProperty: "revision"},message:"must have required property '"+"revision"+"'"};
+if(vErrors === null){
+vErrors = [err14];
+}
+else {
+vErrors.push(err14);
+}
+errors++;
+}
+if(data3.digest === undefined){
+const err15 = {instancePath:instancePath+"/input",schemaPath:"#/$defs/snapshot/required",keyword:"required",params:{missingProperty: "digest"},message:"must have required property '"+"digest"+"'"};
+if(vErrors === null){
+vErrors = [err15];
+}
+else {
+vErrors.push(err15);
+}
+errors++;
+}
+if(data3.schemaText === undefined){
+const err16 = {instancePath:instancePath+"/input",schemaPath:"#/$defs/snapshot/required",keyword:"required",params:{missingProperty: "schemaText"},message:"must have required property '"+"schemaText"+"'"};
+if(vErrors === null){
+vErrors = [err16];
+}
+else {
+vErrors.push(err16);
+}
+errors++;
+}
+for(const key1 in data3){
+if(!((((key1 === "id") || (key1 === "revision")) || (key1 === "digest")) || (key1 === "schemaText"))){
+const err17 = {instancePath:instancePath+"/input",schemaPath:"#/$defs/snapshot/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key1},message:"must NOT have additional properties"};
+if(vErrors === null){
+vErrors = [err17];
+}
+else {
+vErrors.push(err17);
+}
+errors++;
+}
+}
+if(data3.id !== undefined){
+let data4 = data3.id;
+if(typeof data4 === "string"){
+if(func1(data4) > 200){
+const err18 = {instancePath:instancePath+"/input/id",schemaPath:"#/$defs/snapshot/properties/id/maxLength",keyword:"maxLength",params:{limit: 200},message:"must NOT have more than 200 characters"};
+if(vErrors === null){
+vErrors = [err18];
+}
+else {
+vErrors.push(err18);
+}
+errors++;
+}
+if(func1(data4) < 1){
+const err19 = {instancePath:instancePath+"/input/id",schemaPath:"#/$defs/snapshot/properties/id/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"};
+if(vErrors === null){
+vErrors = [err19];
+}
+else {
+vErrors.push(err19);
+}
+errors++;
+}
+}
+else {
+const err20 = {instancePath:instancePath+"/input/id",schemaPath:"#/$defs/snapshot/properties/id/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err20];
+}
+else {
+vErrors.push(err20);
+}
+errors++;
+}
+}
+if(data3.revision !== undefined){
+let data5 = data3.revision;
+if(typeof data5 === "string"){
+if(!pattern1858.test(data5)){
+const err21 = {instancePath:instancePath+"/input/revision",schemaPath:"#/$defs/snapshot/properties/revision/pattern",keyword:"pattern",params:{pattern: "^[1-9][0-9]*$"},message:"must match pattern \""+"^[1-9][0-9]*$"+"\""};
+if(vErrors === null){
+vErrors = [err21];
+}
+else {
+vErrors.push(err21);
+}
+errors++;
+}
+}
+else {
+const err22 = {instancePath:instancePath+"/input/revision",schemaPath:"#/$defs/snapshot/properties/revision/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err22];
+}
+else {
+vErrors.push(err22);
+}
+errors++;
+}
+}
+if(data3.digest !== undefined){
+let data6 = data3.digest;
+if(typeof data6 === "string"){
+if(!pattern112.test(data6)){
+const err23 = {instancePath:instancePath+"/input/digest",schemaPath:"#/$defs/snapshot/properties/digest/pattern",keyword:"pattern",params:{pattern: "^sha256:[0-9a-f]{64}$"},message:"must match pattern \""+"^sha256:[0-9a-f]{64}$"+"\""};
+if(vErrors === null){
+vErrors = [err23];
+}
+else {
+vErrors.push(err23);
+}
+errors++;
+}
+}
+else {
+const err24 = {instancePath:instancePath+"/input/digest",schemaPath:"#/$defs/snapshot/properties/digest/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err24];
+}
+else {
+vErrors.push(err24);
+}
+errors++;
+}
+}
+if(data3.schemaText !== undefined){
+let data7 = data3.schemaText;
+if(typeof data7 === "string"){
+if(func1(data7) < 2){
+const err25 = {instancePath:instancePath+"/input/schemaText",schemaPath:"#/$defs/snapshot/properties/schemaText/minLength",keyword:"minLength",params:{limit: 2},message:"must NOT have fewer than 2 characters"};
+if(vErrors === null){
+vErrors = [err25];
+}
+else {
+vErrors.push(err25);
+}
+errors++;
+}
+}
+else {
+const err26 = {instancePath:instancePath+"/input/schemaText",schemaPath:"#/$defs/snapshot/properties/schemaText/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err26];
+}
+else {
+vErrors.push(err26);
+}
+errors++;
+}
+}
+}
+else {
+const err27 = {instancePath:instancePath+"/input",schemaPath:"#/$defs/snapshot/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err27];
+}
+else {
+vErrors.push(err27);
+}
+errors++;
+}
+}
+if(data.output !== undefined){
+let data8 = data.output;
+if(data8 && typeof data8 == "object" && !Array.isArray(data8)){
+if(data8.id === undefined){
+const err28 = {instancePath:instancePath+"/output",schemaPath:"#/$defs/snapshot/required",keyword:"required",params:{missingProperty: "id"},message:"must have required property '"+"id"+"'"};
+if(vErrors === null){
+vErrors = [err28];
+}
+else {
+vErrors.push(err28);
+}
+errors++;
+}
+if(data8.revision === undefined){
+const err29 = {instancePath:instancePath+"/output",schemaPath:"#/$defs/snapshot/required",keyword:"required",params:{missingProperty: "revision"},message:"must have required property '"+"revision"+"'"};
+if(vErrors === null){
+vErrors = [err29];
+}
+else {
+vErrors.push(err29);
+}
+errors++;
+}
+if(data8.digest === undefined){
+const err30 = {instancePath:instancePath+"/output",schemaPath:"#/$defs/snapshot/required",keyword:"required",params:{missingProperty: "digest"},message:"must have required property '"+"digest"+"'"};
+if(vErrors === null){
+vErrors = [err30];
+}
+else {
+vErrors.push(err30);
+}
+errors++;
+}
+if(data8.schemaText === undefined){
+const err31 = {instancePath:instancePath+"/output",schemaPath:"#/$defs/snapshot/required",keyword:"required",params:{missingProperty: "schemaText"},message:"must have required property '"+"schemaText"+"'"};
+if(vErrors === null){
+vErrors = [err31];
+}
+else {
+vErrors.push(err31);
+}
+errors++;
+}
+for(const key2 in data8){
+if(!((((key2 === "id") || (key2 === "revision")) || (key2 === "digest")) || (key2 === "schemaText"))){
+const err32 = {instancePath:instancePath+"/output",schemaPath:"#/$defs/snapshot/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key2},message:"must NOT have additional properties"};
+if(vErrors === null){
+vErrors = [err32];
+}
+else {
+vErrors.push(err32);
+}
+errors++;
+}
+}
+if(data8.id !== undefined){
+let data9 = data8.id;
+if(typeof data9 === "string"){
+if(func1(data9) > 200){
+const err33 = {instancePath:instancePath+"/output/id",schemaPath:"#/$defs/snapshot/properties/id/maxLength",keyword:"maxLength",params:{limit: 200},message:"must NOT have more than 200 characters"};
+if(vErrors === null){
+vErrors = [err33];
+}
+else {
+vErrors.push(err33);
+}
+errors++;
+}
+if(func1(data9) < 1){
+const err34 = {instancePath:instancePath+"/output/id",schemaPath:"#/$defs/snapshot/properties/id/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"};
+if(vErrors === null){
+vErrors = [err34];
+}
+else {
+vErrors.push(err34);
+}
+errors++;
+}
+}
+else {
+const err35 = {instancePath:instancePath+"/output/id",schemaPath:"#/$defs/snapshot/properties/id/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err35];
+}
+else {
+vErrors.push(err35);
+}
+errors++;
+}
+}
+if(data8.revision !== undefined){
+let data10 = data8.revision;
+if(typeof data10 === "string"){
+if(!pattern1858.test(data10)){
+const err36 = {instancePath:instancePath+"/output/revision",schemaPath:"#/$defs/snapshot/properties/revision/pattern",keyword:"pattern",params:{pattern: "^[1-9][0-9]*$"},message:"must match pattern \""+"^[1-9][0-9]*$"+"\""};
+if(vErrors === null){
+vErrors = [err36];
+}
+else {
+vErrors.push(err36);
+}
+errors++;
+}
+}
+else {
+const err37 = {instancePath:instancePath+"/output/revision",schemaPath:"#/$defs/snapshot/properties/revision/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err37];
+}
+else {
+vErrors.push(err37);
+}
+errors++;
+}
+}
+if(data8.digest !== undefined){
+let data11 = data8.digest;
+if(typeof data11 === "string"){
+if(!pattern112.test(data11)){
+const err38 = {instancePath:instancePath+"/output/digest",schemaPath:"#/$defs/snapshot/properties/digest/pattern",keyword:"pattern",params:{pattern: "^sha256:[0-9a-f]{64}$"},message:"must match pattern \""+"^sha256:[0-9a-f]{64}$"+"\""};
+if(vErrors === null){
+vErrors = [err38];
+}
+else {
+vErrors.push(err38);
+}
+errors++;
+}
+}
+else {
+const err39 = {instancePath:instancePath+"/output/digest",schemaPath:"#/$defs/snapshot/properties/digest/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err39];
+}
+else {
+vErrors.push(err39);
+}
+errors++;
+}
+}
+if(data8.schemaText !== undefined){
+let data12 = data8.schemaText;
+if(typeof data12 === "string"){
+if(func1(data12) < 2){
+const err40 = {instancePath:instancePath+"/output/schemaText",schemaPath:"#/$defs/snapshot/properties/schemaText/minLength",keyword:"minLength",params:{limit: 2},message:"must NOT have fewer than 2 characters"};
+if(vErrors === null){
+vErrors = [err40];
+}
+else {
+vErrors.push(err40);
+}
+errors++;
+}
+}
+else {
+const err41 = {instancePath:instancePath+"/output/schemaText",schemaPath:"#/$defs/snapshot/properties/schemaText/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err41];
+}
+else {
+vErrors.push(err41);
+}
+errors++;
+}
+}
+}
+else {
+const err42 = {instancePath:instancePath+"/output",schemaPath:"#/$defs/snapshot/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err42];
+}
+else {
+vErrors.push(err42);
+}
+errors++;
+}
+}
+}
+else {
+const err43 = {instancePath,schemaPath:"#/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err43];
+}
+else {
+vErrors.push(err43);
 }
 errors++;
 }
@@ -31790,7 +32866,7 @@ errors++;
 if(data.valueType !== undefined){
 let data3 = data.valueType;
 if(!((((((data3 === "null") || (data3 === "boolean")) || (data3 === "number")) || (data3 === "string")) || (data3 === "array")) || (data3 === "object"))){
-const err13 = {instancePath:instancePath+"/valueType",schemaPath:"#/properties/valueType/enum",keyword:"enum",params:{allowedValues: schema2839.properties.valueType.enum},message:"must be equal to one of the allowed values"};
+const err13 = {instancePath:instancePath+"/valueType",schemaPath:"#/properties/valueType/enum",keyword:"enum",params:{allowedValues: schema2841.properties.valueType.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err13];
 }
@@ -31803,7 +32879,7 @@ errors++;
 if(data.encoding !== undefined){
 let data4 = data.encoding;
 if(!((data4 === "json") || (data4 === "json-text"))){
-const err14 = {instancePath:instancePath+"/encoding",schemaPath:"#/properties/encoding/enum",keyword:"enum",params:{allowedValues: schema2839.properties.encoding.enum},message:"must be equal to one of the allowed values"};
+const err14 = {instancePath:instancePath+"/encoding",schemaPath:"#/properties/encoding/enum",keyword:"enum",params:{allowedValues: schema2841.properties.encoding.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err14];
 }
@@ -31961,7 +33037,7 @@ validate1710.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false
 
 
 function validate1691(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
-/*# sourceURL="https://www.sidefx.io/contracts/flight/plan/v1.json" */;
+/*# sourceURL="https://www.sidefx.io/contracts/flight/plan/v2.json" */;
 let vErrors = null;
 let errors = 0;
 const evaluated0 = validate1691.evaluated;
@@ -32055,8 +33131,8 @@ errors++;
 }
 }
 if(data.contractId !== undefined){
-if("flight-plan.v1" !== data.contractId){
-const err8 = {instancePath:instancePath+"/contractId",schemaPath:"#/properties/contractId/const",keyword:"const",params:{allowedValue: "flight-plan.v1"},message:"must be equal to constant"};
+if("flight-plan.v2" !== data.contractId){
+const err8 = {instancePath:instancePath+"/contractId",schemaPath:"#/properties/contractId/const",keyword:"const",params:{allowedValue: "flight-plan.v2"},message:"must be equal to constant"};
 if(vErrors === null){
 vErrors = [err8];
 }
@@ -32124,8 +33200,8 @@ errors++;
 }
 }
 if(data1.version !== undefined){
-if(1 !== data1.version){
-const err14 = {instancePath:instancePath+"/foundation/version",schemaPath:"#/properties/foundation/properties/version/const",keyword:"const",params:{allowedValue: 1},message:"must be equal to constant"};
+if(2 !== data1.version){
+const err14 = {instancePath:instancePath+"/foundation/version",schemaPath:"#/properties/foundation/properties/version/const",keyword:"const",params:{allowedValue: 2},message:"must be equal to constant"};
 if(vErrors === null){
 vErrors = [err14];
 }
@@ -32139,7 +33215,7 @@ if(data1.digest !== undefined){
 let data4 = data1.digest;
 if(typeof data4 === "string"){
 if(!pattern112.test(data4)){
-const err15 = {instancePath:instancePath+"/foundation/digest",schemaPath:"https://www.sidefx.io/contracts/flight/foundation/v1.json#/$defs/digest/pattern",keyword:"pattern",params:{pattern: "^sha256:[0-9a-f]{64}$"},message:"must match pattern \""+"^sha256:[0-9a-f]{64}$"+"\""};
+const err15 = {instancePath:instancePath+"/foundation/digest",schemaPath:"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/digest/pattern",keyword:"pattern",params:{pattern: "^sha256:[0-9a-f]{64}$"},message:"must match pattern \""+"^sha256:[0-9a-f]{64}$"+"\""};
 if(vErrors === null){
 vErrors = [err15];
 }
@@ -32150,7 +33226,7 @@ errors++;
 }
 }
 else {
-const err16 = {instancePath:instancePath+"/foundation/digest",schemaPath:"https://www.sidefx.io/contracts/flight/foundation/v1.json#/$defs/digest/type",keyword:"type",params:{type: "string"},message:"must be string"};
+const err16 = {instancePath:instancePath+"/foundation/digest",schemaPath:"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/digest/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err16];
 }
@@ -32176,7 +33252,7 @@ if(data.missionDigest !== undefined){
 let data5 = data.missionDigest;
 if(typeof data5 === "string"){
 if(!pattern112.test(data5)){
-const err18 = {instancePath:instancePath+"/missionDigest",schemaPath:"https://www.sidefx.io/contracts/flight/foundation/v1.json#/$defs/digest/pattern",keyword:"pattern",params:{pattern: "^sha256:[0-9a-f]{64}$"},message:"must match pattern \""+"^sha256:[0-9a-f]{64}$"+"\""};
+const err18 = {instancePath:instancePath+"/missionDigest",schemaPath:"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/digest/pattern",keyword:"pattern",params:{pattern: "^sha256:[0-9a-f]{64}$"},message:"must match pattern \""+"^sha256:[0-9a-f]{64}$"+"\""};
 if(vErrors === null){
 vErrors = [err18];
 }
@@ -32187,7 +33263,7 @@ errors++;
 }
 }
 else {
-const err19 = {instancePath:instancePath+"/missionDigest",schemaPath:"https://www.sidefx.io/contracts/flight/foundation/v1.json#/$defs/digest/type",keyword:"type",params:{type: "string"},message:"must be string"};
+const err19 = {instancePath:instancePath+"/missionDigest",schemaPath:"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/digest/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err19];
 }
@@ -32336,7 +33412,7 @@ if(data8.stepId !== undefined){
 let data9 = data8.stepId;
 if(typeof data9 === "string"){
 if(!pattern653.test(data9)){
-const err32 = {instancePath:instancePath+"/steps/" + i0+"/stepId",schemaPath:"https://www.sidefx.io/contracts/flight/foundation/v1.json#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]{0,63}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]{0,63}$"+"\""};
+const err32 = {instancePath:instancePath+"/steps/" + i0+"/stepId",schemaPath:"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]{0,63}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]{0,63}$"+"\""};
 if(vErrors === null){
 vErrors = [err32];
 }
@@ -32347,7 +33423,7 @@ errors++;
 }
 }
 else {
-const err33 = {instancePath:instancePath+"/steps/" + i0+"/stepId",schemaPath:"https://www.sidefx.io/contracts/flight/foundation/v1.json#/$defs/id/type",keyword:"type",params:{type: "string"},message:"must be string"};
+const err33 = {instancePath:instancePath+"/steps/" + i0+"/stepId",schemaPath:"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/id/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err33];
 }
@@ -32378,7 +33454,7 @@ for(let i1=0; i1<len1; i1++){
 let data12 = data11[i1];
 if(typeof data12 === "string"){
 if(!pattern653.test(data12)){
-const err35 = {instancePath:instancePath+"/steps/" + i0+"/dependsOn/" + i1,schemaPath:"https://www.sidefx.io/contracts/flight/foundation/v1.json#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]{0,63}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]{0,63}$"+"\""};
+const err35 = {instancePath:instancePath+"/steps/" + i0+"/dependsOn/" + i1,schemaPath:"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]{0,63}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]{0,63}$"+"\""};
 if(vErrors === null){
 vErrors = [err35];
 }
@@ -32389,7 +33465,7 @@ errors++;
 }
 }
 else {
-const err36 = {instancePath:instancePath+"/steps/" + i0+"/dependsOn/" + i1,schemaPath:"https://www.sidefx.io/contracts/flight/foundation/v1.json#/$defs/id/type",keyword:"type",params:{type: "string"},message:"must be string"};
+const err36 = {instancePath:instancePath+"/steps/" + i0+"/dependsOn/" + i1,schemaPath:"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/id/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err36];
 }
@@ -32485,7 +33561,7 @@ if(data8.inputDigest !== undefined){
 let data15 = data8.inputDigest;
 if(typeof data15 === "string"){
 if(!pattern112.test(data15)){
-const err40 = {instancePath:instancePath+"/steps/" + i0+"/inputDigest",schemaPath:"https://www.sidefx.io/contracts/flight/foundation/v1.json#/$defs/digest/pattern",keyword:"pattern",params:{pattern: "^sha256:[0-9a-f]{64}$"},message:"must match pattern \""+"^sha256:[0-9a-f]{64}$"+"\""};
+const err40 = {instancePath:instancePath+"/steps/" + i0+"/inputDigest",schemaPath:"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/digest/pattern",keyword:"pattern",params:{pattern: "^sha256:[0-9a-f]{64}$"},message:"must match pattern \""+"^sha256:[0-9a-f]{64}$"+"\""};
 if(vErrors === null){
 vErrors = [err40];
 }
@@ -32496,7 +33572,7 @@ errors++;
 }
 }
 else {
-const err41 = {instancePath:instancePath+"/steps/" + i0+"/inputDigest",schemaPath:"https://www.sidefx.io/contracts/flight/foundation/v1.json#/$defs/digest/type",keyword:"type",params:{type: "string"},message:"must be string"};
+const err41 = {instancePath:instancePath+"/steps/" + i0+"/inputDigest",schemaPath:"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/digest/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err41];
 }
@@ -32565,7 +33641,7 @@ for(let i3=0; i3<len3; i3++){
 let data21 = data20[i3];
 if(typeof data21 === "string"){
 if(func1(data21) > 200){
-const err45 = {instancePath:instancePath+"/steps/" + i0+"/obligationIds/" + i3,schemaPath:"https://www.sidefx.io/contracts/flight/foundation/v1.json#/$defs/obligationId/maxLength",keyword:"maxLength",params:{limit: 200},message:"must NOT have more than 200 characters"};
+const err45 = {instancePath:instancePath+"/steps/" + i0+"/obligationIds/" + i3,schemaPath:"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/obligationId/maxLength",keyword:"maxLength",params:{limit: 200},message:"must NOT have more than 200 characters"};
 if(vErrors === null){
 vErrors = [err45];
 }
@@ -32575,7 +33651,7 @@ vErrors.push(err45);
 errors++;
 }
 if(func1(data21) < 1){
-const err46 = {instancePath:instancePath+"/steps/" + i0+"/obligationIds/" + i3,schemaPath:"https://www.sidefx.io/contracts/flight/foundation/v1.json#/$defs/obligationId/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"};
+const err46 = {instancePath:instancePath+"/steps/" + i0+"/obligationIds/" + i3,schemaPath:"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/obligationId/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"};
 if(vErrors === null){
 vErrors = [err46];
 }
@@ -32586,7 +33662,7 @@ errors++;
 }
 }
 else {
-const err47 = {instancePath:instancePath+"/steps/" + i0+"/obligationIds/" + i3,schemaPath:"https://www.sidefx.io/contracts/flight/foundation/v1.json#/$defs/obligationId/type",keyword:"type",params:{type: "string"},message:"must be string"};
+const err47 = {instancePath:instancePath+"/steps/" + i0+"/obligationIds/" + i3,schemaPath:"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/obligationId/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err47];
 }
@@ -32705,7 +33781,7 @@ if(data23.obligationId !== undefined){
 let data24 = data23.obligationId;
 if(typeof data24 === "string"){
 if(func1(data24) > 200){
-const err56 = {instancePath:instancePath+"/obligations/" + i5+"/obligationId",schemaPath:"https://www.sidefx.io/contracts/flight/foundation/v1.json#/$defs/obligationId/maxLength",keyword:"maxLength",params:{limit: 200},message:"must NOT have more than 200 characters"};
+const err56 = {instancePath:instancePath+"/obligations/" + i5+"/obligationId",schemaPath:"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/obligationId/maxLength",keyword:"maxLength",params:{limit: 200},message:"must NOT have more than 200 characters"};
 if(vErrors === null){
 vErrors = [err56];
 }
@@ -32715,7 +33791,7 @@ vErrors.push(err56);
 errors++;
 }
 if(func1(data24) < 1){
-const err57 = {instancePath:instancePath+"/obligations/" + i5+"/obligationId",schemaPath:"https://www.sidefx.io/contracts/flight/foundation/v1.json#/$defs/obligationId/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"};
+const err57 = {instancePath:instancePath+"/obligations/" + i5+"/obligationId",schemaPath:"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/obligationId/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"};
 if(vErrors === null){
 vErrors = [err57];
 }
@@ -32726,7 +33802,7 @@ errors++;
 }
 }
 else {
-const err58 = {instancePath:instancePath+"/obligations/" + i5+"/obligationId",schemaPath:"https://www.sidefx.io/contracts/flight/foundation/v1.json#/$defs/obligationId/type",keyword:"type",params:{type: "string"},message:"must be string"};
+const err58 = {instancePath:instancePath+"/obligations/" + i5+"/obligationId",schemaPath:"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/obligationId/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err58];
 }
@@ -32789,7 +33865,7 @@ if(data.digest !== undefined){
 let data26 = data.digest;
 if(typeof data26 === "string"){
 if(!pattern112.test(data26)){
-const err63 = {instancePath:instancePath+"/digest",schemaPath:"https://www.sidefx.io/contracts/flight/foundation/v1.json#/$defs/digest/pattern",keyword:"pattern",params:{pattern: "^sha256:[0-9a-f]{64}$"},message:"must match pattern \""+"^sha256:[0-9a-f]{64}$"+"\""};
+const err63 = {instancePath:instancePath+"/digest",schemaPath:"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/digest/pattern",keyword:"pattern",params:{pattern: "^sha256:[0-9a-f]{64}$"},message:"must match pattern \""+"^sha256:[0-9a-f]{64}$"+"\""};
 if(vErrors === null){
 vErrors = [err63];
 }
@@ -32800,7 +33876,7 @@ errors++;
 }
 }
 else {
-const err64 = {instancePath:instancePath+"/digest",schemaPath:"https://www.sidefx.io/contracts/flight/foundation/v1.json#/$defs/digest/type",keyword:"type",params:{type: "string"},message:"must be string"};
+const err64 = {instancePath:instancePath+"/digest",schemaPath:"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/digest/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err64];
 }
@@ -32828,7 +33904,7 @@ validate1691.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false
 
 
 function validate1686(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
-/*# sourceURL="https://www.sidefx.io/contracts/workbench/flight/response/v3.json" */;
+/*# sourceURL="https://www.sidefx.io/contracts/workbench/flight/response/v4.json" */;
 let vErrors = null;
 let errors = 0;
 const evaluated0 = validate1686.evaluated;
@@ -32978,7 +34054,7 @@ errors++;
 }
 if(data.disposition !== undefined){
 let data4 = data.disposition;
-if(!((((((data4 === "invalid") || (data4 === "incomplete")) || (data4 === "incompatible")) || (data4 === "not-found")) || (data4 === "stale")) || (data4 === "too-large"))){
+if(!(((((((data4 === "invalid") || (data4 === "incomplete")) || (data4 === "incompatible")) || (data4 === "not-found")) || (data4 === "stale")) || (data4 === "too-large")) || (data4 === "unavailable"))){
 const err10 = {instancePath:instancePath+"/disposition",schemaPath:"#/oneOf/1/properties/disposition/enum",keyword:"enum",params:{allowedValues: schema2818.oneOf[1].properties.disposition.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err10];
@@ -33712,7 +34788,7 @@ export const schemas = {
   },
   "response": {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
-    "$id": "https://www.sidefx.io/contracts/workbench/flight/response/v3.json",
+    "$id": "https://www.sidefx.io/contracts/workbench/flight/response/v4.json",
     "title": "Consumer flight composition: response",
     "oneOf": [
       {
@@ -33732,10 +34808,10 @@ export const schemas = {
             "$ref": "https://www.sidefx.io/contracts/workbench/flight/plan/v2.json"
           },
           "execution": {
-            "$ref": "https://www.sidefx.io/contracts/flight/execution/v1.json"
+            "$ref": "https://www.sidefx.io/contracts/flight/execution/v2.json"
           },
           "flight": {
-            "$ref": "https://www.sidefx.io/contracts/flight/plan/v1.json"
+            "$ref": "https://www.sidefx.io/contracts/flight/plan/v2.json"
           }
         }
       },
@@ -33754,7 +34830,8 @@ export const schemas = {
               "incompatible",
               "not-found",
               "stale",
-              "too-large"
+              "too-large",
+              "unavailable"
             ]
           },
           "diagnostics": {
@@ -33768,7 +34845,7 @@ export const schemas = {
         }
       }
     ],
-    "description": "v3 (flight frontier-flight-foundation-consumer-20261115): the authoring flight is the authoring class of the flight foundation. A composed response carries the authoring plan (the class subject), the generic flight plan src/lib/flight.js composeFlight made from it, and that plan's execution in the existing estate recording format."
+    "description": "v4 (flight frontier-flight-foundation-consumer-20261115, plan revision 2): the authoring flight is the authoring class of the flight foundation v2. A composed response carries the authoring plan (the class subject), the generic flight plan composeFlight made from it, and that plan's exact estate inputs. unavailable: a schema judge could not finish; no plan and no claim about the request."
   }
 };
 

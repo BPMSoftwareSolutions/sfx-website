@@ -2903,7 +2903,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/workbench/flight/response/v3.json",
+          "schema": "https://www.sidefx.io/contracts/workbench/flight/response/v4.json",
           "enforcedBy": [
             "runtime-validator"
           ]
@@ -2933,37 +2933,55 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/flight/foundation/v1.json",
+          "schema": "https://www.sidefx.io/contracts/flight/foundation/v2.json",
           "enforcedBy": [
             "runtime-validator"
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/flight/mission/v1.json",
+          "schema": "https://www.sidefx.io/contracts/flight/mission/v2.json",
           "enforcedBy": [
             "runtime-validator"
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/flight/plan/v1.json",
+          "schema": "https://www.sidefx.io/contracts/flight/plan/v2.json",
           "enforcedBy": [
             "runtime-validator"
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/flight/execution/v1.json",
+          "schema": "https://www.sidefx.io/contracts/flight/execution/v2.json",
           "enforcedBy": [
             "runtime-validator"
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/flight/executor-plan/v1.json",
+          "schema": "https://www.sidefx.io/contracts/flight/executor-plan/v2.json",
           "enforcedBy": [
             "runtime-validator"
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/flight/case/v1.json",
+          "schema": "https://www.sidefx.io/contracts/flight/composition-request/v1.json",
+          "enforcedBy": [
+            "runtime-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/flight/composition/v1.json",
+          "enforcedBy": [
+            "runtime-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/flight/release/v1.json",
+          "enforcedBy": [
+            "runtime-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/flight/case/v2.json",
           "enforcedBy": [
             "manifest-source"
           ]

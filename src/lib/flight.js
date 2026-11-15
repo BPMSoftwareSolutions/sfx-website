@@ -60,11 +60,14 @@ function shapeRefusal(m) {
  * Compose a mission with the foundation.
  * @param {unknown} input the mission (contracts/flight/mission v1)
  * @param {{judges: Judges, maxBytes: number}} context
- * @returns {{disposition: 'composed', plan: any, execution: any} | {disposition: 'refused', diagnostics: Refusal[]}}
+ * @returns {{disposition: 'composed', plan: any, execution: any} | {disposition: 'refused', diagnostics: Refusal[]} | {disposition: 'unavailable', diagnostics: (Refusal & {problem: string})[]}}
+ *   held to contracts/flight/composition v1; unavailable: a judge could not finish, so no plan and no claim about the mission
  */
 export function composeFlight(input, { judges, maxBytes }) {
   /** @param {string} code @param {string} subject */
   const refuse = (code, subject) => ({ disposition: /** @type {const} */ ('refused'), diagnostics: [{ code, subject }] });
+  /** A judge that could not finish: no plan, no refusal, no claim about the mission. @param {string} subject @param {any} verdict */
+  const unavailable = (subject, verdict) => ({ disposition: /** @type {const} */ ('unavailable'), diagnostics: [{ code: foundation.unavailable.code, subject, problem: verdict.problem }] });
   if (!isObject(input)) return refuse('MISSION_INVALID', 'mission');
   const shape = shapeRefusal(input);
   if (shape) return refuse(shape.code, shape.subject);
@@ -93,19 +96,24 @@ export function composeFlight(input, { judges, maxBytes }) {
       if (!s.dependsOn.includes(b.fromStep)) return refuse('BINDING_FORWARD', `${s.stepId}:${b.target}`);
     }
     if ((s.executor === 'estate') !== ('capability' in s.action)) return refuse('STEP_ACTION_UNPINNED', s.stepId);
-    if (s.executor === 'estate') {
-      for (const snapshot of [s.action.input, s.action.output]) {
-        if (sha256(snapshot.schemaText) !== snapshot.digest) return refuse('STEP_ACTION_UNPINNED', `${s.stepId}:${snapshot.id}`);
-        let schema;
-        try { schema = JSON.parse(snapshot.schemaText); } catch { return refuse('STEP_ACTION_UNPINNED', `${s.stepId}:${snapshot.id}`); }
-        if (!judges.vocabulary(schema).ok || judges.evaluate(schema, []).state !== 'supported') return refuse('STEP_ACTION_UNPINNED', `${s.stepId}:${snapshot.id}`);
-      }
-      // Validated before effect: a literal input is held to its pinned contract here; an input awaiting an earlier
-      // product is held to it in full by the existing invocation when it is bound.
-      if (!(s.bind ?? []).length) {
-        const verdict = judges.evaluate(JSON.parse(s.action.input.schemaText), [s.input]);
-        if (verdict.state !== 'supported' || verdict.results?.[0]?.valid !== true) return refuse('STEP_INPUT_INVALID', s.stepId);
-      }
+    // Every action, estate or Frontier, pins its input and output contracts: each snapshot answers its digest and is a
+    // schema the judges support.
+    for (const snapshot of [s.action.input, s.action.output]) {
+      const subject = `${s.stepId}:${snapshot.id}`;
+      if (sha256(snapshot.schemaText) !== snapshot.digest) return refuse('STEP_ACTION_UNPINNED', subject);
+      let schema;
+      try { schema = JSON.parse(snapshot.schemaText); } catch { return refuse('STEP_ACTION_UNPINNED', subject); }
+      if (!judges.vocabulary(schema).ok) return refuse('STEP_ACTION_UNPINNED', subject);
+      const verdict = judges.evaluate(schema, []);
+      if (verdict.state === 'unavailable') return unavailable(subject, verdict);
+      if (verdict.state !== 'supported') return refuse('STEP_ACTION_UNPINNED', subject);
+    }
+    // Validated before effect: a literal input is held to its pinned contract here; an input awaiting an earlier product
+    // is held to it in full by its executor when it is bound.
+    if (!(s.bind ?? []).length) {
+      const verdict = judges.evaluate(JSON.parse(s.action.input.schemaText), [s.input]);
+      if (verdict.state === 'unavailable') return unavailable(s.stepId, verdict);
+      if (verdict.state !== 'supported' || verdict.results?.[0]?.valid !== true) return refuse('STEP_INPUT_INVALID', s.stepId);
     }
     for (const o of s.establishes) {
       if (!declared.has(o)) return refuse('MISSION_INVALID', `${s.stepId}:${o}`);
@@ -120,13 +128,15 @@ export function composeFlight(input, { judges, maxBytes }) {
   const uncovered = [...declared].find((o) => !established.has(o));
   if (uncovered) return refuse('MISSION_INVALID', `obligation:${uncovered}`);
   const obligations = mission.obligations.map((/** @type {any} */ o) => ({ obligationId: o.obligationId, statement: o.statement }));
-  const semantic = { contractId: 'flight-plan.v1', foundation: { ...foundationPin }, missionDigest: canonicalDigest(mission), mission, steps, obligations };
+  const semantic = { contractId: 'flight-plan.v2', foundation: { ...foundationPin }, missionDigest: canonicalDigest(mission), mission, steps, obligations };
   const plan = { ...semantic, digest: canonicalDigest(semantic) };
   if (!checks.plan(plan)) return refuse('MISSION_INVALID', 'plan');
   const execution = executionOf(plan);
   if (!checks.execution(execution) || !checks['executor-plan'](JSON.parse(execution.record.stepsJson))) return refuse('MISSION_INVALID', 'projection');
   if (Buffer.byteLength(canonicalJson({ plan, execution })) > maxBytes) return refuse('MISSION_INVALID', 'size');
-  return { disposition: 'composed', plan, execution };
+  const answer = { disposition: /** @type {const} */ ('composed'), plan, execution };
+  if (!checks.composition(answer)) return refuse('MISSION_INVALID', 'composition');
+  return answer;
 }
 
 /** A pin without its schema text. @param {any} p */
@@ -155,16 +165,23 @@ export function executionOf(plan) {
     ? { stepId: s.stepId, capabilityId: s.action.capability.id, input: s.input, bindingMode: P.bindingMode,
       pins: { capabilityRevision: s.action.capability.revision, inputContractRevision: s.action.input.revision, outputContractRevision: s.action.output.revision },
       bind: s.bind, obligationIds: s.obligationIds, expect: expect(s.acceptance) }
-    : { stepId: s.stepId, executor: 'frontier', action: s.action, input: s.input, bind: s.bind, obligationIds: s.obligationIds, expect: expect(s.acceptance) }));
+    : { stepId: s.stepId, executor: 'frontier', action: { script: s.action.script, scriptDigest: s.action.scriptDigest, cwd: s.action.cwd, input: pinOf(s.action.input), output: pinOf(s.action.output) },
+      input: s.input, bind: s.bind, obligationIds: s.obligationIds, expect: expect(s.acceptance) }));
+  const promise = {
+    contractId: P.promise, promiseId: m.promiseId, workClass: m.workClass, statement: m.objective,
+    obligations: plan.obligations.map((/** @type {any} */ o) => ({
+      obligationId: o.obligationId, statement: o.statement,
+      evidence: canonicalJson(projected.filter((/** @type {any} */ s) => s.obligationIds.includes(o.obligationId)).map((/** @type {any} */ s) => ({ stepId: s.stepId, expect: s.expect }))),
+    })),
+  };
+  const R = P.promiseRetention;
+  const record = { principalId: m.principalId, agentId: m.agentId, objective: m.objective, stepsJson: canonicalJson([header, ...projected]) };
   return {
     planDigest: plan.digest,
-    promise: {
-      contractId: P.promise, promiseId: m.promiseId, workClass: m.workClass, statement: m.objective,
-      obligations: plan.obligations.map((/** @type {any} */ o) => ({
-        obligationId: o.obligationId, statement: o.statement,
-        evidence: canonicalJson(projected.filter((/** @type {any} */ s) => s.obligationIds.includes(o.obligationId)).map((/** @type {any} */ s) => ({ stepId: s.stepId, expect: s.expect }))),
-      })),
-    },
-    record: { principalId: m.principalId, agentId: m.agentId, objective: m.objective, stepsJson: canonicalJson([header, ...projected]) },
+    // The digest the estate retains for the record and the open verifies: SHA-256 of objective + NUL + stepsJson.
+    recordDigest: sha256(`${record.objective}\u0000${record.stepsJson}`).slice('sha256:'.length),
+    promise,
+    promiseChange: { contractId: R.requestContract, changeKind: R.changeKind, payload: { contractId: R.payloadContract, artifactKind: `${R.artifactKindPrefix}${m.promiseId}`, text: canonicalJson(promise), ...R.verification } },
+    record,
   };
 }

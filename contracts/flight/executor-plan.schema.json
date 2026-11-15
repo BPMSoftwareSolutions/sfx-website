@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/flight/executor-plan/v1.json",
+  "$id": "https://www.sidefx.io/contracts/flight/executor-plan/v2.json",
   "title": "Flight projection into the existing estate recording format",
   "description": "The parsed stepsJson a composed plan is recorded with: the estate-flight-plan.v1 header carrying the foundation pin, the plan and mission digests, the class, every estate step's full pins and the class subject; then one entry per step. Estate steps use the existing typed executor vocabulary (bindingMode typed-json-v1, exact pins, typed binds, typed-json-v1 expectations) and carry no recover or waitWhen; Frontier steps carry their pinned local action. Not a new Host API operation or estate answer contract.",
   "type": "array",
@@ -63,16 +63,16 @@
               "const": "sidefx-flight-foundation"
             },
             "version": {
-              "const": 1
+              "const": 2
             },
             "digest": {
-              "$ref": "https://www.sidefx.io/contracts/flight/foundation/v1.json#/$defs/digest"
+              "$ref": "https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/digest"
             },
             "planDigest": {
-              "$ref": "https://www.sidefx.io/contracts/flight/foundation/v1.json#/$defs/digest"
+              "$ref": "https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/digest"
             },
             "missionDigest": {
-              "$ref": "https://www.sidefx.io/contracts/flight/foundation/v1.json#/$defs/digest"
+              "$ref": "https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/digest"
             },
             "class": {
               "enum": [
@@ -93,19 +93,19 @@
                 ],
                 "properties": {
                   "stepId": {
-                    "$ref": "https://www.sidefx.io/contracts/flight/foundation/v1.json#/$defs/id"
+                    "$ref": "https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/id"
                   },
                   "capability": {
-                    "$ref": "https://www.sidefx.io/contracts/flight/foundation/v1.json#/$defs/pin"
+                    "$ref": "https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/pin"
                   },
                   "execution": {
-                    "$ref": "https://www.sidefx.io/contracts/flight/foundation/v1.json#/$defs/pin"
+                    "$ref": "https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/pin"
                   },
                   "input": {
-                    "$ref": "https://www.sidefx.io/contracts/flight/foundation/v1.json#/$defs/pin"
+                    "$ref": "https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/pin"
                   },
                   "output": {
-                    "$ref": "https://www.sidefx.io/contracts/flight/foundation/v1.json#/$defs/pin"
+                    "$ref": "https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/pin"
                   }
                 }
               }
@@ -138,7 +138,7 @@
         ],
         "properties": {
           "stepId": {
-            "$ref": "https://www.sidefx.io/contracts/flight/foundation/v1.json#/$defs/id"
+            "$ref": "https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/id"
           },
           "capabilityId": {
             "type": "string",
@@ -160,20 +160,20 @@
             ],
             "properties": {
               "capabilityRevision": {
-                "$ref": "https://www.sidefx.io/contracts/flight/foundation/v1.json#/$defs/revision"
+                "$ref": "https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/revision"
               },
               "inputContractRevision": {
-                "$ref": "https://www.sidefx.io/contracts/flight/foundation/v1.json#/$defs/revision"
+                "$ref": "https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/revision"
               },
               "outputContractRevision": {
-                "$ref": "https://www.sidefx.io/contracts/flight/foundation/v1.json#/$defs/revision"
+                "$ref": "https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/revision"
               }
             }
           },
           "bind": {
             "type": "array",
             "items": {
-              "$ref": "https://www.sidefx.io/contracts/flight/foundation/v1.json#/$defs/bind"
+              "$ref": "https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/bind"
             }
           },
           "obligationIds": {
@@ -181,7 +181,7 @@
             "minItems": 1,
             "uniqueItems": true,
             "items": {
-              "$ref": "https://www.sidefx.io/contracts/flight/foundation/v1.json#/$defs/obligationId"
+              "$ref": "https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/obligationId"
             }
           },
           "expect": {
@@ -194,11 +194,11 @@
             ],
             "properties": {
               "path": {
-                "$ref": "https://www.sidefx.io/contracts/flight/foundation/v1.json#/$defs/jsonPath"
+                "$ref": "https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/jsonPath"
               },
               "equals": true,
               "jsonPath": {
-                "$ref": "https://www.sidefx.io/contracts/flight/foundation/v1.json#/$defs/jsonPath"
+                "$ref": "https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/jsonPath"
               },
               "comparison": {
                 "const": "typed-json-v1"
@@ -221,13 +221,13 @@
         ],
         "properties": {
           "stepId": {
-            "$ref": "https://www.sidefx.io/contracts/flight/foundation/v1.json#/$defs/id"
+            "$ref": "https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/id"
           },
           "executor": {
             "const": "frontier"
           },
           "action": {
-            "$ref": "https://www.sidefx.io/contracts/flight/foundation/v1.json#/$defs/frontierAction"
+            "$ref": "https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/frontierPin"
           },
           "input": {
             "type": "object"
@@ -235,7 +235,7 @@
           "bind": {
             "type": "array",
             "items": {
-              "$ref": "https://www.sidefx.io/contracts/flight/foundation/v1.json#/$defs/bind"
+              "$ref": "https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/bind"
             }
           },
           "obligationIds": {
@@ -243,7 +243,7 @@
             "minItems": 1,
             "uniqueItems": true,
             "items": {
-              "$ref": "https://www.sidefx.io/contracts/flight/foundation/v1.json#/$defs/obligationId"
+              "$ref": "https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/obligationId"
             }
           },
           "expect": {
@@ -256,11 +256,11 @@
             ],
             "properties": {
               "path": {
-                "$ref": "https://www.sidefx.io/contracts/flight/foundation/v1.json#/$defs/jsonPath"
+                "$ref": "https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/jsonPath"
               },
               "equals": true,
               "jsonPath": {
-                "$ref": "https://www.sidefx.io/contracts/flight/foundation/v1.json#/$defs/jsonPath"
+                "$ref": "https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/jsonPath"
               },
               "comparison": {
                 "const": "typed-json-v1"

@@ -2,7 +2,7 @@
   "caseId": "estate-read-pinned-declaration",
   "description": "Estate steps only, read only: the DR proof flight (consumer-composed, flown by fly-flight-plan) and the primary proof flight.",
   "mission": {
-    "contractId": "flight-mission.v1",
+    "contractId": "flight-mission.v2",
     "class": "general",
     "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
     "agentId": "frontier-flight-foundation-dr-proof-20261115",

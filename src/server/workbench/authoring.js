@@ -33,12 +33,12 @@ import { ContentConflictError, ContentContractError } from '../../store/content/
 import { CHECK_CONCERNS, canonicalDigest, canonicalJson, construct, emptyDocument, namesSupportedGrammar } from '../../lib/authoring.js';
 import { evaluateDeclared } from '../../lib/json-schema.js';
 import { evaluationProfile } from '../../policy/authoring-evaluation.js';
-import { validators as authoringValidators } from '../../generated/workbench-authoring.js';
 import { validate as validateDocument } from '../../generated/validators/workbench-authoring-document.js';
 import { validate as validateProposal } from '../../generated/validators/workbench-authoring-proposal.js';
 import { resolvePointer } from '../../lib/projection.js';
 import { project } from '../../lib/authoring-projection.js';
 import { createAuthoringStore } from './authoring-store.js';
+import { vocabularyOf } from '../../lib/schema-vocabulary.js';
 import { composeAuthoringFlight } from '../../lib/authoring-flight.js';
 import { createEvidence } from './authoring-evidence.js';
 import { createProfiles } from './authoring-profiles.js';
@@ -76,7 +76,6 @@ import { principalOf } from './store.js';
  * @typedef {{conversationId?: string, objective: string, title?: string, attachment?: import('./authoring-requests.js').Attachment, invocation?: any}} TurnRequest
  */
 
-const vocabularyValidator = /** @type {any} */ (authoringValidators).vocabulary;
 
 /** A draft id: a and 12 random base-36 characters (authoring-defs draftId). */
 export function newDraftId() {
@@ -91,29 +90,8 @@ function randomId(prefix, n) {
 /** Write attempts when a check's evidence or a rename races another write of the same draft. */
 const ATTEMPTS = 4;
 
-/**
- * A declared schema held to the vocabulary contract (its generated validator): the places and keywords it refused.
- * An additionalProperties refusal names an unsupported keyword; any other names a supported keyword used wrongly.
- * @param {unknown} schema
- * @returns {import('../../lib/authoring.js').VocabularyVerdict}
- */
-export function vocabularyOf(schema) {
-  if (vocabularyValidator(schema)) return { ok: true };
-  /** @type {Map<string, {pointer: string, keyword: string}>} */
-  const found = new Map();
-  for (const e of /** @type {any[]} */ (vocabularyValidator.errors ?? [])) {
-    if (e.keyword === 'additionalProperties' && e.params?.additionalProperty !== undefined) {
-      const u = { pointer: e.instancePath, keyword: String(e.params.additionalProperty).slice(0, 100) };
-      found.set(`${u.pointer}|${u.keyword}`, u);
-    } else if (e.keyword !== 'anyOf' && e.keyword !== 'type' && e.keyword !== '$ref') {
-      const parts = String(e.instancePath).split('/');
-      const u = { pointer: parts.slice(0, -1).join('/'), keyword: (parts.at(-1) ?? '').replace(/~1/g, '/').replace(/~0/g, '~').slice(0, 100) };
-      found.set(`${u.pointer}|${u.keyword}`, u);
-    }
-  }
-  if (!found.size) found.set('|', { pointer: '', keyword: '' });
-  return { ok: false, unsupported: [...found.values()].slice(0, 50) };
-}
+/** The schema vocabulary judge (src/lib/schema-vocabulary.js), re-exported for this module's existing importers. */
+export { vocabularyOf };
 
 /**
  * @param {{

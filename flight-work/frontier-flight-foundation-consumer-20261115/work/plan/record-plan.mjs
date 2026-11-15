@@ -30,6 +30,7 @@ const header = {
   constraints: cfg.constraints,
   ...(cfg.dependsOnFlights ? { dependsOnFlights: cfg.dependsOnFlights } : {}),
   ...(cfg.consumers ? { consumers: cfg.consumers } : {}),
+  ...(cfg.supersedes ? { supersedes: cfg.supersedes } : {}),
   completion: cfg.completion,
   executionBriefDigest: `sha256:${sha(body)}`,
   executionBriefMarkdown: body,

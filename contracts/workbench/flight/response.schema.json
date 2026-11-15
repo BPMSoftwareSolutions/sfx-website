@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/workbench/flight/response/v3.json",
+  "$id": "https://www.sidefx.io/contracts/workbench/flight/response/v4.json",
   "title": "Consumer flight composition: response",
   "oneOf": [
     {
@@ -20,10 +20,10 @@
           "$ref": "https://www.sidefx.io/contracts/workbench/flight/plan/v2.json"
         },
         "execution": {
-          "$ref": "https://www.sidefx.io/contracts/flight/execution/v1.json"
+          "$ref": "https://www.sidefx.io/contracts/flight/execution/v2.json"
         },
         "flight": {
-          "$ref": "https://www.sidefx.io/contracts/flight/plan/v1.json"
+          "$ref": "https://www.sidefx.io/contracts/flight/plan/v2.json"
         }
       }
     },
@@ -42,7 +42,8 @@
             "incompatible",
             "not-found",
             "stale",
-            "too-large"
+            "too-large",
+            "unavailable"
           ]
         },
         "diagnostics": {
@@ -56,5 +57,5 @@
       }
     }
   ],
-  "description": "v3 (flight frontier-flight-foundation-consumer-20261115): the authoring flight is the authoring class of the flight foundation. A composed response carries the authoring plan (the class subject), the generic flight plan src/lib/flight.js composeFlight made from it, and that plan's execution in the existing estate recording format."
+  "description": "v4 (flight frontier-flight-foundation-consumer-20261115, plan revision 2): the authoring flight is the authoring class of the flight foundation v2. A composed response carries the authoring plan (the class subject), the generic flight plan composeFlight made from it, and that plan's exact estate inputs. unavailable: a schema judge could not finish; no plan and no claim about the request."
 }

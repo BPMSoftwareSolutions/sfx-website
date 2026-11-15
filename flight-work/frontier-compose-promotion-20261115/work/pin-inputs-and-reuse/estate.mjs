@@ -12,10 +12,13 @@ const CLIENT_DIR = path.join(os.homedir(), 'AppData', 'Local', 'sfx', 'api-clien
 const CLIENT = path.join(CLIENT_DIR, '2d41ff928c0c3bcca3e41d6f7d8526e6bb3fb9c7582b885fd1b520a6c29d190a', 'sfx-api.mjs');
 const CONFIG = process.env.SFX_API_CONFIG || path.join(CLIENT_DIR, 'config.json');
 
-/** @param {string[]} argv @param {string | null} stdin */
+/** One CLI call; a call that outlives its timeout by 30 s is ended and answers nothing (exit null). @param {string[]} argv @param {string | null} stdin */
 function client(argv, stdin) {
   return new Promise((resolve) => {
     const child = spawn(process.execPath, [CLIENT, '--argv-stdin'], { env: { ...process.env, SFX_API_CONFIG: CONFIG, SFX_API_ARGV_B64: '' } });
+    const seconds = Number(argv[argv.indexOf('--timeout') + 1]) || 600;
+    const limit = setTimeout(() => child.kill(), (seconds + 30) * 1000);
+    child.on('close', () => clearTimeout(limit));
     let out = '', err = '';
     child.stdout.on('data', (d) => (out += d));
     child.stderr.on('data', (d) => (err += d));

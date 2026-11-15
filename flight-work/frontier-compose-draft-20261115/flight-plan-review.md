@@ -1,121 +1,56 @@
-# Composition draft flight — execution handoff
+# Composition draft flight — review
 
-**Status: recorded (revision 1). Execution awaits the owner's authorization.**
+**Status: revision 2 recorded, composed by the flight foundation v2. Estate review: NOT_CONFORMANT (4 findings). Execution awaits the owner's authorization.**
 
 | Field | Value |
 |---|---|
 | Estate plan / agent ID | `frontier-compose-draft-20261115` |
 | Principal | `565de6d4-ebcd-408b-9359-04d21dc62183` |
 | Promise | `compose-draft-20261115` |
-| Recorded revision | **1** (run `8af0618c-8cc1-2fcc-883e-75cb69329bb2`, 2026-11-15T17:21:22Z) |
-| Recorded digest | `122f0c735bbdc592f0549d1afe70ad62b098a146a699ab6e151a645a4942261a` (SHA-256 of `objective + NUL + stepsJson`, verified locally) |
-| Brief digest | `sha256:4719cdc9145942cf11b4b9f9f67d384657d575b5fb96ebc579cc8e9eebda83c4` |
-| Executor | One Frontier agent, using existing estate capabilities and the website's own Compose code |
-| Workspace | `C:\lab\repos\sfx-website`, branch `main` |
-| Local working source | `flight-work/frontier-compose-draft-20261115/work/<step-id>/` |
+| Recorded revision | **2** (record run `47a21613-47de-e3ea-18b2-1a2997141b7a`; read back in `011ead04-9173-b915-20cc-7d841ae3b0f2`) |
+| Recorded digest | `adbecde9331dc2dc8038b52e6ac66fa10034aa42b37ed512eb1b1b5c93451515` (SHA-256 of `objective + NUL + stepsJson`; equal to the composer's `execution.recordDigest`) |
+| Composition | Mission `test/fixtures/flight-missions/composition-draft.json`, composed by `scripts/flight/compose.mjs`; foundation `sidefx-flight-foundation` v2 `sha256:0e7d45740f3564ce7ea7ff17bcf380a7d8557953bc0dc66cd2c949a91f9e6d97`; plan `sha256:4670ab773e36cf41782bda6e22eb56397364183b75d22326a2d1c7d51eff1b92` |
+| Review | run `76072957-2fb0-5ecf-41c9-7aa95470c7b9` |
 | Receipts, evidence and transactional data | `sfx-identity-database` |
 
-The body below is retained verbatim in this estate plan, together with its SHA-256. This Markdown is the owner's review document. The retained plan and its authorization govern execution.
+Revision 2 is composed, not written: the estate retains its projection (`stepsJson`) at the digest above, and this document is generated from the same mission. Revision 1 (digest `122f0c735bbdc592f0549d1afe70ad62b098a146a699ab6e151a645a4942261a`) was written by hand and is superseded.
 
-<!-- estate-plan-body:start -->
+## Objective
 
-## 1. Mission and proof
+Create saved, principal-owned Capability Composer drafts from declared capabilities through the website's own Compose code and the existing declaration read, verified by read-back, as the input of Compose promotion.
 
-Create a saved, principal-owned Capability Composer draft from a declared capability, deterministically and repeatably:
+## Steps
 
-**Read the declared capability → hold its answer to the imported-declaration contract → create the composition → apply the import as its next revision → read the saved draft back and verify it.**
+| Step | Executor and action | Input | Acceptance | Establishes |
+|---|---|---|---|---|
+| `grant-store-access` (after none) | frontier: `flight-work/frontier-compose-draft-20261115/work/create-draft/grant-store-access.mjs` at `sha256:186c619a0319…`, input `grant-store-access-input.v1`, output `grant-store-access-output.v1` | `{"assignee":"sjones@bpmsoftwaresolutions.com","role":"Storage Blob Data Contributor","scope":"/subscriptions/878efc24-f06f-4255-83c0-2d38e71dc51c/resourceGroups/sidefx_group/providers/Microsoft.Storage/storageAccounts/sfxweb878efc24/blobServices/default/containers/content"}` | `$.scope` equals `/subscriptions/878efc24-f06f-4255-83c0-2d38e71dc51c/resourceGroups/sidefx_group/providers/Microsoft.Storage/storageAccounts/sfxweb878efc24/blobServices/default/containers/content` | `store-access-granted` |
+| `prove-store-access` (after `grant-store-access`) | frontier: `flight-work/frontier-compose-draft-20261115/work/create-draft/prove-store-access.mjs` at `sha256:86a72a25b6c6…`, input `prove-store-access-input.v1`, output `prove-store-access-output.v1` | `{"blobEndpoint":"https://sfxweb878efc24.blob.core.windows.net","container":"content","principalKey":"p565de6d4ebcd408b935904d21dc62183"}` | `$.listing` equals `ok` | `store-access-proven` |
+| `create-draft-financial` (after `prove-store-access`) | frontier: `flight-work/frontier-compose-draft-20261115/work/create-draft/compose-draft.mjs` at `sha256:549e73b399c6…`, input `compose-draft-input.v1`, output `compose-draft-output.v1` | `{"caseId":"generate-executive-financial-report"}` | `$.state` equals `DRAFT_CREATED` | `financial-draft-created` |
+| `create-draft-unrelated` (after `prove-store-access`) | frontier: `flight-work/frontier-compose-draft-20261115/work/create-draft/compose-draft.mjs` at `sha256:549e73b399c6…`, input `compose-draft-input.v1`, output `compose-draft-output.v1` | `{"caseId":"analysis-read-estate-model-identity"}` | `$.state` equals `DRAFT_CREATED` | `unrelated-draft-created` |
 
-The flight creates one draft for each source listed in section 2. Each draft is the input of the promotion flight `frontier-compose-promotion-20261115` (revision 10, steps 5.2–5.3 and 5.7), which promotes the saved draft. This flight creates drafts only: it admits no promotion, declares nothing in the estate and changes no consumer code.
+## Obligations
 
-The workflow is fixed here. Variable values are data: the source identities, the principal and the draft titles. Run IDs, composition IDs, timestamps and digests are outputs.
+- `store-access-granted`: The executor holds Storage Blob Data Contributor on the live content container.
+- `store-access-proven`: The executor lists the principal's compositions in the live content store.
+- `financial-draft-created`: A saved draft carries the complete imported authority of generate-executive-financial-report, verified by read-back.
+- `unrelated-draft-created`: A saved draft carries the complete imported authority of analysis-read-estate-model-identity, verified by read-back.
 
-## 2. Sources and bindings
+## Outputs
 
-| Source capability | Namespace | Draft title | Consumed by |
-|---|---|---|---|
-| `generate-executive-financial-report` | `sidefx:capabilities` | `Import generate-executive-financial-report` | Promotion flight step 5.2 (target `generate-executive-financial-report-compose-clone`) |
-| `analysis-read-estate-model-identity` | `sidefx:capabilities` | `Import analysis-read-estate-model-identity` | Promotion flight step 5.7 (target `analysis-read-estate-model-identity-compose-clone`) |
+- `financial-draft` from `create-draft-financial` `$.draft`, for frontier-compose-promotion-20261115 deploy-and-prove-reuse 5.2
+- `unrelated-draft` from `create-draft-unrelated` `$.draft`, for frontier-compose-promotion-20261115 deploy-and-prove-reuse 5.7
 
-| Item | Binding |
-|---|---|
-| Declaration read | `read-declared-capability-document` `{capabilityId, namespaceId}`, the import the policy declares (`policy/workbench` `compose.promotion.import`) |
-| Answer contract | `workbench/compose/imported-declaration` v1 |
-| Card pins | `sql-database-reader` on `sfx-estate-database`: the source's newest `model.capability_version` (revision, definition digest, name) |
-| Draft writer | The website's Compose code at the deployed commit: `src/server/workbench/compositions.js` (`create`, `changeMeaning` with intent `import`) and `src/lib/composition.js` (`place`, `revised`, `moveTo`, `candidateDigest`) |
-| Store | The live consumer content store `https://sfxweb878efc24.blob.core.windows.net`, container `content`, through `src/store/content` with Azure CLI authentication. Every document is validated against `workbench/composition` v4 and `workbench/composition-revision` v2 on write and on read |
-| Storage | `compositions/p565de6d4ebcd408b935904d21dc62183.<compositionId>.json` and `composition-revisions/…<compositionId>.<revision>.json` |
-| Store access | The executor's Azure CLI identity `sjones@bpmsoftwaresolutions.com` holds `Storage Blob Data Contributor` on the container `content` of `sfxweb878efc24`. This plan's approval authorizes the assignment if it is missing |
-| Estate session | The installed `sfx-api` CLI, authenticated as the principal |
-| Script | `flight-work/frontier-compose-draft-20261115/work/create-draft/compose-draft.mjs <source>` |
+## Constraints
 
-## 3. Draft contract
+- Creates drafts only: no promotion, no estate declaration, no consumer code change.
 
-A draft holds:
+## Estate review of revision 2
 
-- the candidate at revision 1;
-- the source capability placed as card `c1` at the grid origin, pinned at the source's current revision and definition digest, with its root scenario's input and outcome contracts;
-- `candidate.source`, the complete authority as the read answered it, with its capability ID, namespace, revision, document digest, read run, read time and reader.
+Verdict **NOT_CONFORMANT**. These findings are the input of the estate foundation flight (`frontier-flight-foundation-estate-20261115`), which holds the review to the foundation.
 
-`canonicalCandidate` covers the source's identity, revision, digests and whole document. Its provenance stays outside the digest. The kept revision records intent `import`.
-
-A read whose answer fails the contract, names another capability, or reports an uninstalled document creates no draft. A pin whose revision differs from the read's current revision creates no draft. Neither is retried silently.
-
-## 4. Execution sequence
-
-### Step 1 — pin-plan-and-access
-
-**Inputs:** the authorized revision of this plan, the authenticated session, section 2.
-
-1. Read this plan with `read-flight-plan` and verify SHA-256 of UTF-8 `objective + NUL + stepsJson` against its retained digest. If a `read-flight-plan` run is admitted but never dispatched, read the same `evidence.flight_plan` row through `sql-database-reader` on `sfx-identity-database` in bounded chunks and verify the same digest. Obtain approval for that revision and begin its recording.
-2. Check store access: list `compositions` with the principal's prefix through `src/store/content`. If the store answers 403, run `az role assignment create --assignee sjones@bpmsoftwaresolutions.com --role "Storage Blob Data Contributor" --scope /subscriptions/878efc24-f06f-4255-83c0-2d38e71dc51c/resourceGroups/sidefx_group/providers/Microsoft.Storage/storageAccounts/sfxweb878efc24/blobServices/default/containers/content`. Then repeat the listing every 30 seconds, at most 20 times, until it succeeds.
-
-**Output and acceptance:** the plan digest is verified, the recording has begun, and the listing succeeds. The assignment, if made, is retained with its ID. No document is written in this step.
-
-### Step 2 — read-sources
-
-**Inputs:** step 1, the sources in section 2.
-
-For each source:
-
-1. Run `read-declared-capability-document` `{capabilityId, namespaceId}`. Hold the answer to `workbench/compose/imported-declaration` v1 and require `capabilityId` and `document.capabilityId` to equal the source.
-2. Read the card pins with `sql-database-reader`.
-
-**Output and acceptance:** each answer and its pins are retained by their run IDs, with the document digest and the current revision.
-
-### Step 3 — create-drafts
-
-**Inputs:** the answers and pins from step 2.
-
-For each source, run `compose-draft.mjs <source>`:
-
-1. Create the composition with `compositions.create(principal, title)`.
-2. Apply the import with `compositions.changeMeaning(principal, id, 0, …)` and intent `import`, as section 3 specifies.
-3. Read the draft back from the store.
-
-**Output and acceptance:**
-
-- The draft exists under the principal at candidate revision 1, with its revision kept.
-- `candidateDigest` recomputed from the read-back candidate equals its stored digest.
-- `candidate.source.document` is byte-equal (JSON) to the read answer's document.
-- `candidate.source.documentDigest` and `capabilityRevision` equal the read's answer and pins.
-- The draft's review page is `/admin/workbench/compose/<compositionId>/review`.
-
-### Step 4 — land-drafts
-
-**Inputs:** steps 1–3 and the identity-database references.
-
-1. Retain local work through `register-run-evidence`, `append-run-trace-chunks` and `complete-run-evidence` (namespace `frontier:local-work`), and attach every run to the recording.
-2. Complete the recording with:
-   - the plan revision and digest;
-   - the store-access disposition;
-   - each draft's composition ID, revision, candidate digest, source document digest, source revision and read run;
-   - the runs and deviations.
-3. Read the recording back and verify it retains these results.
-
-**Output and acceptance:** a truthful landing retains each draft's identity, which the promotion flight consumes. A source without a draft is reported with its actual reason.
-
-## 5. Execution tools
-
-Estate calls go through the installed CLI with JSON built in memory and a fresh idempotency key per call. Local work runs the scripts named in section 2 from the repository at the deployed commit. Outputs are not saved on disk; their runs retain them.
-
-<!-- estate-plan-body:end -->
+| Step | Code | Detail |
+|---|---|---|
+| `grant-store-access` | `STEP_CAPABILITY_UNKNOWN` | (none) |
+| `prove-store-access` | `STEP_CAPABILITY_UNKNOWN` | (none) |
+| `create-draft-financial` | `STEP_CAPABILITY_UNKNOWN` | (none) |
+| `create-draft-unrelated` | `STEP_CAPABILITY_UNKNOWN` | (none) |

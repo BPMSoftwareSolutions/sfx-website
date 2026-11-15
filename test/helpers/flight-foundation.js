@@ -2,11 +2,10 @@
 /** The flight foundation concern of the shared crawl (contracts/observed/flight-foundation v1): every case in
  * test/fixtures/flight-missions is composed by the pure composer and measured here with an independent canonicalization
  * (./authoring-measure.js), never by restating a schema rule. Cases are data; the same observations evaluate every case. */
+import crypto from 'node:crypto';
 import fs from 'node:fs';
-import { composeFlight } from '../../src/lib/flight.js';
+import { composeRequest } from '../../src/lib/flight-release.js';
 import { schemas, validators } from '../../src/generated/flight.js';
-import { vocabularyOf } from '../../src/server/workbench/authoring.js';
-import { evaluateDeclared } from '../../src/lib/json-schema.js';
 import { evaluationProfile } from '../../src/policy/authoring-evaluation.js';
 import { workbenchPolicy } from '../../src/policy/workbench.js';
 import { canonical, canonicalDigest } from './authoring-measure.js';
@@ -16,6 +15,9 @@ const checks = /** @type {Record<string, (v: unknown) => boolean>} */ (validator
 
 /** A deep copy with every object's keys in reverse order: the same meaning, other bytes. @param {unknown} v @returns {unknown} */
 const reordered = (v) => (Array.isArray(v) ? v.map(reordered) : v !== null && typeof v === 'object' ? Object.fromEntries(Object.keys(v).reverse().map((k) => [k, reordered(/** @type {any} */ (v)[k])])) : v);
+
+/** A contract snapshot's pin. @param {any} x */
+const pinOnly = (x) => ({ id: x.id, revision: x.revision, digest: x.digest });
 
 /** Every key anywhere in a value. @param {unknown} v @param {Set<string>} [out] */
 const keysOf = (v, out = new Set()) => {
@@ -27,11 +29,13 @@ const keysOf = (v, out = new Set()) => {
 /** @param {(file: string, label: string, value: unknown) => void} add */
 export function observeFlightFoundation(add) {
   const policy = workbenchPolicy.authoring;
-  const judges = { vocabulary: vocabularyOf, evaluate: (/** @type {unknown} */ schema, /** @type {unknown[]} */ values) => evaluateDeclared(schema, values, { profile: evaluationProfile, timeoutMs: policy.evaluationMs }) };
-  const context = { judges, maxBytes: policy.delivery.admissionMaxBytes };
+  // Every case goes through the release entry point the DR tool and the estate binding call.
+  const context = { maxBytes: policy.delivery.admissionMaxBytes, evaluationMs: policy.evaluationMs, profile: evaluationProfile };
+  const composeFlight = (/** @type {unknown} */ mission, /** @type {any} */ ctx) => composeRequest({ mission }, ctx);
   const constFoundation = contracts.foundation.$defs.foundation.const;
   const pin = { id: constFoundation.id, version: constFoundation.version, digest: canonicalDigest(constFoundation) };
   const forbidden = new Set(constFoundation.transitions.forbidden);
+  const retention = constFoundation.projection.promiseRetention;
   const directory = new URL('../fixtures/flight-missions/', import.meta.url);
   for (const name of fs.readdirSync(directory).filter((n) => n.endsWith('.json')).sort()) {
     const c = JSON.parse(fs.readFileSync(new URL(name, directory), 'utf8'));
@@ -55,7 +59,7 @@ export function observeFlightFoundation(add) {
         foundationPinned: !('plan' in first),
         envelopeInvariant: !('execution' in first),
         variabilityIsolated: true,
-        refusalExact: first.disposition === 'refused' && first.diagnostics.length === 1 && first.diagnostics[0].code === c.expect.code && !('plan' in first) && !('execution' in first),
+        refusalExact: checks.composition(first) && first.disposition === 'refused' && first.diagnostics.length === 1 && first.diagnostics[0].code === c.expect.code && !('plan' in first) && !('execution' in first),
         projectionFaithful: true,
         noRoutes: true,
       });
@@ -95,11 +99,14 @@ export function observeFlightFoundation(add) {
         return m.executor === 'estate'
           ? common && s.capabilityId === m.action.capability.id && s.bindingMode === 'typed-json-v1' && s.pins.capabilityRevision === m.action.capability.revision &&
             s.pins.inputContractRevision === m.action.input.revision && s.pins.outputContractRevision === m.action.output.revision
-          : common && s.executor === 'frontier' && canonical(s.action) === canonical(m.action);
+          : common && s.executor === 'frontier' && canonical(s.action) === canonical({ script: m.action.script, scriptDigest: m.action.scriptDigest, cwd: m.action.cwd, input: pinOnly(m.action.input), output: pinOnly(m.action.output) });
       }) &&
       canonical(execution.promise.obligations.map((/** @type {any} */ x) => x.obligationId)) === canonical(mission.obligations.map((/** @type {any} */ x) => x.obligationId)) &&
       execution.promise.obligations.every((/** @type {any} */ x) => canonical(JSON.parse(x.evidence)) === canonical(steps.filter((/** @type {any} */ s) => s.obligationIds.includes(x.obligationId)).map((/** @type {any} */ s) => ({ stepId: s.stepId, expect: s.expect })))) &&
-      execution.record.principalId === mission.principalId && execution.record.agentId === mission.agentId && execution.record.objective === mission.objective && execution.planDigest === plan.digest;
+      execution.record.principalId === mission.principalId && execution.record.agentId === mission.agentId && execution.record.objective === mission.objective && execution.planDigest === plan.digest &&
+      checks.composition(first) &&
+      execution.recordDigest === crypto.createHash('sha256').update(`${execution.record.objective} ${execution.record.stepsJson}`, 'utf8').digest('hex') &&
+      canonical(execution.promiseChange) === canonical({ contractId: retention.requestContract, changeKind: retention.changeKind, payload: { contractId: retention.payloadContract, artifactKind: `${retention.artifactKindPrefix}${mission.promiseId}`, text: canonical(execution.promise), ...retention.verification } });
     add('observed/flight-foundation.schema.json', c.caseId, {
       ...fact,
       expectationMet: want === 'composed',

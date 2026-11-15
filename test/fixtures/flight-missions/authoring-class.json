@@ -2,7 +2,7 @@
   "caseId": "authoring-class",
   "description": "The authoring class: the eight stages of an existing authoring case, as its rebased composer expresses them.",
   "mission": {
-    "contractId": "flight-mission.v1",
+    "contractId": "flight-mission.v2",
     "class": "authoring",
     "principalId": "11111111-2222-3333-4444-555555555555",
     "agentId": "qualification-agent",
@@ -10,8 +10,8 @@
     "workClass": "qualification",
     "objective": "Qualify generic authoring projection",
     "subject": {
-      "planDigest": "sha256:82d87c97f8e86fb35e2b95558857b74a93c42155c862315da014af41c6596b40",
-      "grammarDigest": "sha256:95d1eadc73849acbb1c0affe3a47f2f6dc9d9e6788cfedbacbea97844d48d59f",
+      "planDigest": "sha256:d752aa85bf6ae31bcfe6a3d6ab8b93642e3e5c15df92874425ac04d552c3933c",
+      "grammarDigest": "sha256:45baec0032829a72fc2a61579ed12dcb157709ed90877d124c122c6c0947de13",
       "recipe": {
         "id": "authoring-sequence",
         "revision": "1",

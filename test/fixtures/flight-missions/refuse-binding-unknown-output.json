@@ -2,7 +2,7 @@
   "caseId": "refuse-binding-unknown-output",
   "description": "A binding consumes a step the mission does not declare.",
   "mission": {
-    "contractId": "flight-mission.v1",
+    "contractId": "flight-mission.v2",
     "class": "general",
     "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
     "agentId": "frontier-flight-foundation-dr-proof-20261115",

@@ -8,20 +8,23 @@ import { vocabularyOf } from '../../../../src/server/workbench/authoring.js';
 import { evaluateDeclared } from '../../../../src/lib/json-schema.js';
 import { evaluationProfile } from '../../../../src/policy/authoring-evaluation.js';
 import { workbenchPolicy } from '../../../../src/policy/workbench.js';
+import { canonicalJson } from '../../../../src/lib/composition.js';
 
 const root = new URL('../../../../', import.meta.url);
 const out = new URL('test/fixtures/flight-missions/', root);
 const owner = '565de6d4-ebcd-408b-9359-04d21dc62183';
-const pins = JSON.parse(fs.readFileSync(new URL('./pins.json', import.meta.url), 'utf8'));
-const pinOf = (id) => pins.find((p) => p.capabilityId === id);
+// The estate pins as the committed DR proof case holds them (read by read-pins.mjs in revision 1, run 696bc7e1).
+const pinned = JSON.parse(fs.readFileSync(new URL('test/fixtures/flight-missions/estate-read-pinned-declaration.json', root), 'utf8')).mission.steps;
 const fileDigest = (rel) => `sha256:${crypto.createHash('sha256').update(fs.readFileSync(new URL(rel, root))).digest('hex')}`;
-const estate = (id) => { const p = pinOf(id); return { capability: { id, revision: p.capabilityRevision, digest: p.capabilityDigest }, namespace: 'sidefx:capabilities', input: p.input, output: p.output }; };
+const estate = (id) => structuredClone(pinned.find((x) => x.action.capability.id === id).action);
+// A local contract snapshot of a Frontier script's input or output: canonical schema text pinned by its digest.
+const snap = (id, schema) => { const schemaText = canonicalJson({ $schema: 'https://json-schema.org/draft/2020-12/schema', ...schema }); return { id, revision: '1', digest: `sha256:${crypto.createHash('sha256').update(schemaText, 'utf8').digest('hex')}`, schemaText }; };
 const write = (c) => fs.writeFileSync(new URL(`${c.caseId}.json`, out), `${JSON.stringify(c, null, 2)}\n`);
 fs.mkdirSync(out, { recursive: true });
 
 // The DR and primary proof mission: estate steps only, read only, each held to its pinned digest.
 const proof = {
-  contractId: 'flight-mission.v1', class: 'general', principalId: owner,
+  contractId: 'flight-mission.v2', class: 'general', principalId: owner,
   agentId: 'frontier-flight-foundation-dr-proof-20261115', promiseId: 'flight-foundation-dr-proof-20261115', workClass: 'flight-foundation-proof',
   objective: 'Read the declaration of generate-executive-financial-report and its retained DSL pin, each held to the digest the promotion flight pinned.',
   obligations: [
@@ -43,10 +46,25 @@ write({ caseId: 'estate-read-pinned-declaration', description: 'Estate steps onl
 
 // The composition-draft flight (frontier-compose-draft-20261115) as mission data: its revision 2.
 const draft = (rel) => `flight-work/frontier-compose-draft-20261115/work/create-draft/${rel}`;
-const frontier = (rel) => ({ script: draft(rel), scriptDigest: fileDigest(draft(rel)), cwd: 'C:/lab/repos/sfx-website' });
+const str = { type: 'string', minLength: 1 };
+const contractsOf = {
+  'grant-store-access.mjs': [
+    { type: 'object', additionalProperties: false, required: ['assignee', 'role', 'scope'], properties: { assignee: str, role: str, scope: { type: 'string', pattern: '^/subscriptions/' } } },
+    { type: 'object', additionalProperties: false, required: ['assignment', 'role', 'scope'], properties: { assignment: str, role: str, scope: str } },
+  ],
+  'prove-store-access.mjs': [
+    { type: 'object', additionalProperties: false, required: ['blobEndpoint', 'container', 'principalKey'], properties: { blobEndpoint: { type: 'string', pattern: '^https://' }, container: str, principalKey: { type: 'string', pattern: '^p[0-9a-f]{32}$' } } },
+    { type: 'object', additionalProperties: false, required: ['listing', 'compositions'], properties: { listing: { const: 'ok' }, compositions: { type: 'integer', minimum: 0 } } },
+  ],
+  'compose-draft.mjs': [
+    { type: 'object', additionalProperties: false, required: ['caseId'], properties: { caseId: { type: 'string', pattern: '^[a-z0-9]+(-[a-z0-9]+)*$' } } },
+    { type: 'object', required: ['caseId', 'state', 'runs'], properties: { caseId: str, state: str, runs: { type: 'object' }, draft: { type: 'object', required: ['compositionId'], properties: { compositionId: str } } } },
+  ],
+};
+const frontier = (rel) => { const name = rel.replace(/.mjs$/, ''); const [i, o] = contractsOf[rel]; return { script: draft(rel), scriptDigest: fileDigest(draft(rel)), cwd: 'C:/lab/repos/sfx-website', input: snap(`${name}-input.v1`, i), output: snap(`${name}-output.v1`, o) }; };
 const scope = '/subscriptions/878efc24-f06f-4255-83c0-2d38e71dc51c/resourceGroups/sidefx_group/providers/Microsoft.Storage/storageAccounts/sfxweb878efc24/blobServices/default/containers/content';
 const draftMission = {
-  contractId: 'flight-mission.v1', class: 'general', principalId: owner,
+  contractId: 'flight-mission.v2', class: 'general', principalId: owner,
   agentId: 'frontier-compose-draft-20261115', promiseId: 'compose-draft-20261115', workClass: 'owner-authorized-build-and-invoke',
   objective: 'Create saved, principal-owned Capability Composer drafts from declared capabilities through the website\'s own Compose code and the existing declaration read, verified by read-back, as the input of Compose promotion.',
   obligations: [
@@ -71,7 +89,12 @@ const draftMission = {
   ],
   constraints: ['Creates drafts only: no promotion, no estate declaration, no consumer code change.'],
 };
-write({ caseId: 'composition-draft', description: 'The composition-draft flight as mission data (its revision 2): Frontier steps with pinned scripts.', mission: draftMission, expect: { disposition: 'composed' } });
+write({ caseId: 'composition-draft', description: 'The composition-draft flight as mission data (its revision 2): Frontier steps with pinned scripts and their input and output contracts.', mission: draftMission, expect: { disposition: 'composed' } });
+{
+  const m = structuredClone(draftMission);
+  m.steps[2].input = { caseId: 'Not A Case' };
+  write({ caseId: 'refuse-step-input-invalid-frontier', description: 'A Frontier step whose literal input its pinned input contract refuses.', mission: m, expect: { disposition: 'refused', code: 'STEP_INPUT_INVALID' } });
+}
 
 // The authoring class: an existing authoring case composed by the rebased authoring composer.
 const a = JSON.parse(fs.readFileSync(new URL('test/fixtures/authoring-flight-cases/typed-acceptance-and-bindings.json', root), 'utf8'));

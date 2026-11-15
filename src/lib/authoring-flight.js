@@ -62,6 +62,8 @@ export function composeAuthoringFlight(input, { principalId, judges, projection,
   if (!checks.plan(plan)) return refuse('invalid', 'plan');
   // The stages as an authoring-class mission of the flight foundation; the foundation's refusals are incompatibilities.
   const composed = composeFlight(missionOf(plan), { judges, maxBytes });
+  // A judge that could not finish is no claim about the request: unavailable, never an incompatibility.
+  if (composed.disposition === 'unavailable') return refuse('unavailable', composed.diagnostics.map((d) => `${d.subject}:${d.code}`).join(' '));
   if (composed.disposition !== 'composed') return refuse('incompatible', composed.diagnostics.map((d) => `${d.subject}:${d.code}`).join(' '));
   const result = { disposition: 'composed', plan, flight: composed.plan, execution: composed.execution };
   if (Buffer.byteLength(canonicalJson(result)) > maxBytes) return refuse('too-large', 'execution');
@@ -82,7 +84,7 @@ function missionOf(plan) {
   const { flight, recipe, profile } = plan.request;
   const obligations = [...new Set([...stages.map((/** @type {any} */ s) => s.obligation), ...profile.definition.obligations])];
   return {
-    contractId: 'flight-mission.v1', class: 'authoring', principalId: plan.principalId, agentId: flight.agentId, promiseId: flight.promiseId,
+    contractId: 'flight-mission.v2', class: 'authoring', principalId: plan.principalId, agentId: flight.agentId, promiseId: flight.promiseId,
     workClass: flight.workClass, objective: flight.objective,
     subject: { planDigest: plan.digest, grammarDigest: plan.grammarDigest, recipe: pin(recipe), profile: profile.pin },
     obligations: obligations.map((id) => ({ obligationId: id, statement: id })),

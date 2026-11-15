@@ -1,18 +1,76 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/flight/execution/v1.json",
+  "$id": "https://www.sidefx.io/contracts/flight/execution/v2.json",
   "title": "Flight promise and recording request",
-  "description": "What a composed plan is recorded with through the existing estate capabilities: the flight-promise.v1 promise (retained through content-artifact-change as flight-promise:<promiseId>; every obligation with the steps whose expectations establish it) and the record-flight-plan request (principal, agent, objective, stepsJson: canonical JSON of flight/executor-plan v1).",
+  "description": "The exact estate inputs a composed plan is recorded with through the existing estate capabilities: the flight-promise.v1 promise (every obligation with the steps whose expectations establish it), promiseChange (the apply-declared-change request that retains it as flight-promise:<promiseId>, its text the canonical promise, its retention fields the foundation projection data), the record-flight-plan request (principal, agent, objective, stepsJson: canonical JSON of flight/executor-plan v2) and recordDigest (SHA-256 of objective + NUL + stepsJson, the digest the estate retains and the open verifies).",
   "type": "object",
   "additionalProperties": false,
   "required": [
     "planDigest",
+    "recordDigest",
     "promise",
+    "promiseChange",
     "record"
   ],
   "properties": {
     "planDigest": {
-      "$ref": "https://www.sidefx.io/contracts/flight/foundation/v1.json#/$defs/digest"
+      "$ref": "https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/digest"
+    },
+    "recordDigest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "promiseChange": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contractId",
+        "changeKind",
+        "payload"
+      ],
+      "properties": {
+        "contractId": {
+          "const": "declared-change.v1"
+        },
+        "changeKind": {
+          "const": "content-artifact-change"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "contractId",
+            "artifactKind",
+            "text",
+            "verificationCapabilityId",
+            "preflight",
+            "route"
+          ],
+          "properties": {
+            "contractId": {
+              "const": "content-artifact-change.v1"
+            },
+            "artifactKind": {
+              "type": "string",
+              "pattern": "^flight-promise:[A-Za-z0-9][A-Za-z0-9._-]{0,59}$"
+            },
+            "text": {
+              "type": "string",
+              "minLength": 2
+            },
+            "verificationCapabilityId": {
+              "type": "string",
+              "minLength": 1
+            },
+            "preflight": {
+              "type": "object"
+            },
+            "route": {
+              "type": "object"
+            }
+          }
+        }
+      }
     },
     "promise": {
       "type": "object",
@@ -54,7 +112,7 @@
             ],
             "properties": {
               "obligationId": {
-                "$ref": "https://www.sidefx.io/contracts/flight/foundation/v1.json#/$defs/obligationId"
+                "$ref": "https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/obligationId"
               },
               "statement": {
                 "type": "string",

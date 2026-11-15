@@ -595,7 +595,7 @@
       "match": "^[a-z0-9]+(-[a-z0-9]+)*\\.json$"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/flight/case/v1.json",
+      "schema": "https://www.sidefx.io/contracts/flight/case/v2.json",
       "dir": "test/fixtures/flight-missions",
       "description": "Flight foundation cases (missions and expected dispositions) driven by the shared observation suite.",
       "match": "^[a-z0-9]+(-[a-z0-9]+)*\\.json$"

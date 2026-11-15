@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/flight/mission/v1.json",
+  "$id": "https://www.sidefx.io/contracts/flight/mission/v2.json",
   "title": "Flight mission (flight-mission.v1): the variability of one flight",
   "description": "Everything that makes a flight this flight, and nothing else: its identities, objective, obligations, steps (purpose, dependencies, executor, pinned action, typed input, typed bindings, acceptance and the obligations it establishes), optional inputs, outputs, constraints and the class subject. Open, close, step obligations and transitions are the foundation's: a mission naming them is refused (ENVELOPE_OVERRIDE), and a step naming a route (recover, retry, fallback, waitWhen, alternate, skip) is refused (ROUTE_NOT_PERMITTED).",
   "$comment": "v1. Steps run in the order listed; a step depends only on steps listed before it. subject: the class subject's pins (the authoring class carries its authoring plan digest, grammar digest, recipe and profile pins), carried into the projection header unchanged.",
@@ -19,7 +19,7 @@
   ],
   "properties": {
     "contractId": {
-      "const": "flight-mission.v1"
+      "const": "flight-mission.v2"
     },
     "class": {
       "enum": [
@@ -74,7 +74,7 @@
         ],
         "properties": {
           "obligationId": {
-            "$ref": "https://www.sidefx.io/contracts/flight/foundation/v1.json#/$defs/obligationId"
+            "$ref": "https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/obligationId"
           },
           "statement": {
             "type": "string",
@@ -105,13 +105,13 @@
         ],
         "properties": {
           "name": {
-            "$ref": "https://www.sidefx.io/contracts/flight/foundation/v1.json#/$defs/id"
+            "$ref": "https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/id"
           },
           "fromStep": {
-            "$ref": "https://www.sidefx.io/contracts/flight/foundation/v1.json#/$defs/id"
+            "$ref": "https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/id"
           },
           "path": {
-            "$ref": "https://www.sidefx.io/contracts/flight/foundation/v1.json#/$defs/jsonPath"
+            "$ref": "https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/jsonPath"
           },
           "consumers": {
             "type": "array",
@@ -150,7 +150,7 @@
       ],
       "properties": {
         "stepId": {
-          "$ref": "https://www.sidefx.io/contracts/flight/foundation/v1.json#/$defs/id"
+          "$ref": "https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/id"
         },
         "purpose": {
           "type": "string",
@@ -162,7 +162,7 @@
           "uniqueItems": true,
           "maxItems": 100,
           "items": {
-            "$ref": "https://www.sidefx.io/contracts/flight/foundation/v1.json#/$defs/id"
+            "$ref": "https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/id"
           }
         },
         "executor": {
@@ -174,10 +174,10 @@
         "action": {
           "oneOf": [
             {
-              "$ref": "https://www.sidefx.io/contracts/flight/foundation/v1.json#/$defs/estateAction"
+              "$ref": "https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/estateAction"
             },
             {
-              "$ref": "https://www.sidefx.io/contracts/flight/foundation/v1.json#/$defs/frontierAction"
+              "$ref": "https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/frontierAction"
             }
           ]
         },
@@ -188,18 +188,18 @@
           "type": "array",
           "maxItems": 100,
           "items": {
-            "$ref": "https://www.sidefx.io/contracts/flight/foundation/v1.json#/$defs/bind"
+            "$ref": "https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/bind"
           }
         },
         "acceptance": {
-          "$ref": "https://www.sidefx.io/contracts/flight/foundation/v1.json#/$defs/expectation"
+          "$ref": "https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/expectation"
         },
         "establishes": {
           "type": "array",
           "minItems": 1,
           "uniqueItems": true,
           "items": {
-            "$ref": "https://www.sidefx.io/contracts/flight/foundation/v1.json#/$defs/obligationId"
+            "$ref": "https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/obligationId"
           }
         }
       }
@@ -207,7 +207,7 @@
   },
   "examples": [
     {
-      "contractId": "flight-mission.v1",
+      "contractId": "flight-mission.v2",
       "class": "general",
       "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
       "agentId": "example-read-flight",

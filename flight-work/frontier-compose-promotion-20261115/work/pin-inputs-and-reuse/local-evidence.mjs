@@ -62,10 +62,11 @@ export async function retainLocalWork(e) {
   const runJson = JSON.stringify({ runId, kind: 'frontier:local-work', stepId: e.stepId, title: e.title, state: e.state ?? 'completed', startedAt: e.startedAt ?? events[0]?.at, endedAt: e.endedAt ?? new Date().toISOString(), eventCount: events.length, executor: 'frontier', model: 'claude-opus-5-5', tool: 'claude-code' });
   const done = await must('complete-run-evidence', { runId, writerId: F.writerId, runJson, outputJson: JSON.stringify(e.output), latestCursor: events.length }, ['STORED']);
   ledger.push(done.runId);
+  // Attach calls are independent: eight at a time instead of one after another.
+  const ids = [...new Set([runId, ...(e.attachRuns ?? []), ...ledger])];
   const attached = [];
-  for (const id of [runId, ...(e.attachRuns ?? []), ...ledger]) {
-    const a = await must('attach-run-to-recording', { principalId: F.principalId, runId: id, flightRecordingId: F.flightRecordingId }, ['ATTACHED']);
-    attached.push({ runId: id, attachRun: a.runId });
+  for (let i = 0; i < ids.length; i += 8) {
+    attached.push(...await Promise.all(ids.slice(i, i + 8).map(async (id) => ({ runId: id, attachRun: (await must('attach-run-to-recording', { principalId: F.principalId, runId: id, flightRecordingId: F.flightRecordingId }, ['ATTACHED'])).runId }))));
   }
   const read = await must('read-run-evidence', { principalId: F.principalId, runId }, ['READ']);
   const verified = read.output.captureStatus === 'complete' && read.output.traceComplete === true && read.output.latestCursor === events.length;

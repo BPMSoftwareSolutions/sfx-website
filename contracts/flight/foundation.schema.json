@@ -1,15 +1,15 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/flight/foundation/v1.json",
+  "$id": "https://www.sidefx.io/contracts/flight/foundation/v2.json",
   "title": "Flight foundation (the invariant every flight inherits)",
   "description": "The versioned flight foundation: how every flight opens, the obligations every step carries, the closed set of transitions, how every flight closes, the canonical serialization, the projection into the existing estate recording format, the executors and the classes. A plan pins it by id, version and digest; a mission cannot declare or change any of it. docs/architecture.md, Flights: foundation invariant, mission variability.",
-  "$comment": "v1 (flight frontier-flight-foundation-consumer-20261115). No fallbacks, defensive branches, recovery routes or retries: transitions.forbidden lists the step members a mission may not declare. A change here is a new foundation version, qualified on the shared case corpus before adoption.",
+  "$comment": "v2 (flight frontier-flight-foundation-consumer-20261115, plan revision 2): Frontier actions pin input and output contracts; the serialization rule states the implemented key order; the projection carries the record digest and the promise retention request; a judge that cannot finish answers unavailable, never a refusal. No fallbacks, defensive branches, recovery routes or retries: transitions.forbidden lists the step members a mission may not declare. A change here is a new foundation version, qualified on the shared case corpus before adoption.",
   "$ref": "#/$defs/foundation",
   "$defs": {
     "foundation": {
       "const": {
         "id": "sidefx-flight-foundation",
-        "version": 1,
+        "version": 2,
         "open": [
           {
             "id": "read-plan",
@@ -74,15 +74,41 @@
           "estate": "fly-flight-plan flies a plan whose steps are all estate steps",
           "frontier": "a plan with any frontier step is flown by its Frontier executor under the same foundation"
         },
-        "frontierInvocation": "node <script> <the step input as one canonical JSON argument>, run from cwd with the script at its pinned digest; its standard output is one JSON document, the step output the acceptance reads",
-        "serialization": "canonical-json: object keys in code-point order, arrays in order, JSON.stringify string escaping, no whitespace",
+        "frontierInvocation": "node <script> <the step input as one canonical JSON argument>, run from cwd with the script at its pinned digest; the complete input is held to the pinned input contract before the run, and the standard output, one JSON document, to the pinned output contract; that output is what the acceptance reads",
+        "serialization": "canonical-json: object keys sorted by UTF-16 code units (JavaScript Array.prototype.sort), arrays in order, strings and numbers as JSON.stringify writes them (no escaped solidus), no whitespace; digests are SHA-256 of the canonical UTF-8 bytes, never of bytes as received",
         "projection": {
           "header": "estate-flight-plan.v1",
           "promise": "flight-promise.v1",
           "flightType": "execution",
           "namespace": "sidefx:capabilities",
           "bindingMode": "typed-json-v1",
-          "comparison": "typed-json-v1"
+          "comparison": "typed-json-v1",
+          "recordDigest": "SHA-256 of UTF-8 objective + NUL + stepsJson, lowercase hex",
+          "promiseRetention": {
+            "requestContract": "declared-change.v1",
+            "changeKind": "content-artifact-change",
+            "payloadContract": "content-artifact-change.v1",
+            "artifactKindPrefix": "flight-promise:",
+            "verification": {
+              "verificationCapabilityId": "read-harness-authoring-state",
+              "preflight": {
+                "input": {
+                  "changeKind": "content-artifact-change",
+                  "includeDefinitions": true
+                },
+                "expected": {
+                  "disposition": "terminated"
+                }
+              },
+              "route": {
+                "resolvedDisposition": "terminated"
+              }
+            }
+          }
+        },
+        "unavailable": {
+          "code": "EVALUATION_UNAVAILABLE",
+          "meaning": "a schema judge could not finish (time, depth or error): the answer is unavailable, with no plan and no refusal, and makes no claim about the mission"
         },
         "classes": {
           "general": {
@@ -280,7 +306,9 @@
       "required": [
         "script",
         "scriptDigest",
-        "cwd"
+        "cwd",
+        "input",
+        "output"
       ],
       "properties": {
         "script": {
@@ -294,6 +322,43 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 400
+        },
+        "input": {
+          "$ref": "#/$defs/snapshot"
+        },
+        "output": {
+          "$ref": "#/$defs/snapshot"
+        }
+      }
+    },
+    "frontierPin": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "script",
+        "scriptDigest",
+        "cwd",
+        "input",
+        "output"
+      ],
+      "properties": {
+        "script": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_][A-Za-z0-9_./-]{0,399}$"
+        },
+        "scriptDigest": {
+          "$ref": "#/$defs/digest"
+        },
+        "cwd": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "input": {
+          "$ref": "#/$defs/pin"
+        },
+        "output": {
+          "$ref": "#/$defs/pin"
         }
       }
     },
@@ -323,7 +388,7 @@
   "examples": [
     {
       "id": "sidefx-flight-foundation",
-      "version": 1,
+      "version": 2,
       "open": [
         {
           "id": "read-plan",
@@ -388,15 +453,41 @@
         "estate": "fly-flight-plan flies a plan whose steps are all estate steps",
         "frontier": "a plan with any frontier step is flown by its Frontier executor under the same foundation"
       },
-      "frontierInvocation": "node <script> <the step input as one canonical JSON argument>, run from cwd with the script at its pinned digest; its standard output is one JSON document, the step output the acceptance reads",
-      "serialization": "canonical-json: object keys in code-point order, arrays in order, JSON.stringify string escaping, no whitespace",
+      "frontierInvocation": "node <script> <the step input as one canonical JSON argument>, run from cwd with the script at its pinned digest; the complete input is held to the pinned input contract before the run, and the standard output, one JSON document, to the pinned output contract; that output is what the acceptance reads",
+      "serialization": "canonical-json: object keys sorted by UTF-16 code units (JavaScript Array.prototype.sort), arrays in order, strings and numbers as JSON.stringify writes them (no escaped solidus), no whitespace; digests are SHA-256 of the canonical UTF-8 bytes, never of bytes as received",
       "projection": {
         "header": "estate-flight-plan.v1",
         "promise": "flight-promise.v1",
         "flightType": "execution",
         "namespace": "sidefx:capabilities",
         "bindingMode": "typed-json-v1",
-        "comparison": "typed-json-v1"
+        "comparison": "typed-json-v1",
+        "recordDigest": "SHA-256 of UTF-8 objective + NUL + stepsJson, lowercase hex",
+        "promiseRetention": {
+          "requestContract": "declared-change.v1",
+          "changeKind": "content-artifact-change",
+          "payloadContract": "content-artifact-change.v1",
+          "artifactKindPrefix": "flight-promise:",
+          "verification": {
+            "verificationCapabilityId": "read-harness-authoring-state",
+            "preflight": {
+              "input": {
+                "changeKind": "content-artifact-change",
+                "includeDefinitions": true
+              },
+              "expected": {
+                "disposition": "terminated"
+              }
+            },
+            "route": {
+              "resolvedDisposition": "terminated"
+            }
+          }
+        }
+      },
+      "unavailable": {
+        "code": "EVALUATION_UNAVAILABLE",
+        "meaning": "a schema judge could not finish (time, depth or error): the answer is unavailable, with no plan and no refusal, and makes no claim about the mission"
       },
       "classes": {
         "general": {

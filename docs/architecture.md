@@ -234,21 +234,21 @@ Some Ring 2 data records facts about the world: releases, open roles, integratio
 
 - **The flight foundation** is the invariant. It is versioned, contracted (`contracts/flight/foundation`) and identical for every flight:
   - **Open:** read the exact plan revision, verify SHA-256 of `objective + NUL + stepsJson`, approve that digest, begin the recording.
-  - **Step obligations:** every step has a typed input, a pinned action, validation of its complete bound input before any effect, explicit acceptance, and its runs retained.
+  - **Step obligations:** every step has a typed input, a pinned action with its input and output contracts (an estate capability, or a Frontier script at its digest), validation of its complete bound input before any effect, explicit acceptance, and its runs retained.
   - **Transitions:** a closed set.
   - **Close:** retain local work, attach every run, complete the recording with actual outcomes and deviations, read it back.
-  - **Determinism:** canonical serialization.
+  - **Determinism:** canonical serialization (object keys by UTF-16 code units, strings and numbers as `JSON.stringify` writes them, digests over the canonical bytes). A schema judge that cannot finish makes no claim: the answer is `unavailable`, never a refusal.
   - **Executors:** a plan whose steps are all estate steps is flown by `fly-flight-plan`; any other plan is flown by its Frontier executor under the same foundation.
   - **Classes:** each class fixes required steps; `authoring` fixes the eight authoring stages.
 - **The mission** is the variability. It carries only what makes this flight this flight: objective, identities, inputs, steps (purpose, dependencies, executor, pinned action, input, output contract, acceptance), obligations and outputs (`contracts/flight/mission`). Identities and values are data.
 
 **The rules:**
-1. **A plan is composed, never hand-written.** `src/lib/flight.js` `composeFlight` composes the mission and the pinned foundation into a plan with a canonical digest, and projects it into the existing estate recording format (`estate-flight-plan.v1` header and steps, the `flight-promise.v1` promise). The same mission and foundation give the same bytes. The authoring flight is the `authoring` class of the same composer; there is no second composer.
+1. **A plan is composed, never hand-written.** `src/lib/flight.js` `composeFlight` composes the mission and the pinned foundation into a plan with a canonical digest, and projects it into the existing estate recording format (`estate-flight-plan.v1` header and steps, the `flight-promise.v1` promise). The same mission and foundation give the same bytes. The authoring flight is the `authoring` class of the same composer; there is no second composer. Its answer holds to `contracts/flight/composition`, and its one entry point (`src/lib/flight-release.js` `composeRequest`) is what the DR tool and the estate call. The two foundation flights that build and declare the first release are recorded by the existing recorder, because the release they build does not exist until they land; every plan recorded after that is composed.
 2. **A plan carries only its variability.** The foundation appears in a plan only as its pin (id, version, digest). A mission cannot declare or change open, close, step obligations or transitions; the composer refuses it (`ENVELOPE_OVERRIDE`).
 3. **No fallbacks, defensive branches, recovery routes or retries.** A step meets its acceptance, or the flight stops with the step's actual state (failed, refused, uncertain) retained. `recover`, `retry`, `fallback`, `waitWhen` and alternate routes are refused at composition (`ROUTE_NOT_PERMITTED`). There are no alternate read paths. Different work is a successor revision of the plan.
 4. **Refusal is exact.** A mission that misses an obligation yields its refusal code and no plan. Each code is listed in the foundation contract.
 5. **Changing the foundation is a release.** An envelope or obligation change is a new foundation version, qualified on the shared case corpus before adoption, then declared in the estate. An active plan keeps the foundation it pinned.
-6. **One release, two places.** The consumer is the normative source and the DR backup. The estate declares the same release as the primary path, and its composer is measured byte-identical on the release's cases (flight `frontier-flight-foundation-estate-20261115`).
+6. **One release, two places.** The consumer is the normative source and the DR backup. A release is identified by its release document (`contracts/flight/release`, `scripts/flight/release.mjs`): the foundation pin, the contracts, the entry point and every module it loads, the case corpus and the composition context, all by digest at one commit. The estate declares the same release as the primary path by running that same entry point, and is measured byte-identical on the release's cases (flight `frontier-flight-foundation-estate-20261115`).
 
 ---
 
