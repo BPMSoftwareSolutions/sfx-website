@@ -8,6 +8,14 @@ The owner identified authoring as a critical product foundation: the application
 
 Documentation is not executable enforcement. Existing authoring editors, successful capability invocations, a deployed consumer, an estate flight recorder or a passing historical suite do not establish this expanded invariant. The [implementation plan](authoring-conformance-plan.md#82-consumer-owned-flight-foundation) tracks the work. Historical implementation claims in linked documents retain their original scope.
 
+## Implementation scope: the smallest composition invariant
+
+**Owner clarification, 2026-11-15:** implementation must remain simple and limited to the deterministic foundational invariant that streamlines flight-plan composition. The owner set a ten-minute total timebox for the current implementation task. That is a work constraint, not permission to weaken acceptance or claim unfinished work is complete.
+
+Reuse the existing authoring grammar, schema evaluation, projection, revision storage, authorization, invocation and flight-execution machinery. Add only the missing generic composition mechanism and the contracts/shared observations that govern it. Every addition must address an observed composition gap and a required contract. Broader lifecycle, recovery, autonomy and scale requirements below describe obligations to preserve and integrate; they are not authorization to rebuild their existing owners.
+
+Do not add speculative defensive conditionals, duplicate validation layers, catch-all recovery, compatibility shims, silent fallbacks, a replacement runtime, workflow language, scheduler, queue/recovery framework, provider framework or cloud provisioning. Required invalid-input and failure handling uses the existing contracted boundaries. If an actual defect prevents composition, make the smallest shared correction needed, with contract-derived evidence. No bespoke guardrails or unrelated hardening. Work that exceeds the agreed timebox is reported with its exact remaining gap, not silently expanded.
+
 ## 1. What must remain stable
 
 The protected product capability is the complete authoring process: accepting a typed request, composing its flight, producing a candidate, checking it, executing proof, submitting it for admission, publishing its products and returning evidence that supports subsequent reuse. A changing estate must not be able to remove a required stage, insert arbitrary executable behavior, reinterpret a retained result or lower an acceptance rule.

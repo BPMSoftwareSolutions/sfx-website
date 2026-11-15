@@ -234,6 +234,8 @@ The complete authorized catalogue was reread and still contained 840 entries at 
 
 ### 8.2 Consumer-owned flight foundation
 
+**Implementation scope, owner clarification 2026-11-15:** deliver the smallest deterministic contract-driven composition change by reusing existing mechanisms. The current task has a ten-minute total timebox, including verification. AF1–AF6 describe product obligations, not permission to build new defensive layers or subsystems. In particular, reuse existing state/recovery/execution mechanisms for AF2; AF6 capacity work is outside this composition task. Preserve all acceptance and report unfinished work honestly. The [scope rule](authoring-flight-foundation.md#implementation-scope-the-smallest-composition-invariant) governs this plan.
+
 **Owner decision, 2026-11-14.** The authoring process, including flight-plan composition, is a critical product invariant. The [governing decision](authoring-flight-foundation.md) defines the plan model, stage structure, inference boundaries, durable execution and change protection. This is required scope, not an optional later enhancement. LC0 is open until the foundation and its estate declaration are qualified; LC1–LC4 must run through it to establish completion.
 
 | ID | Deliverable and responsible owner | Acceptance evidence | Status |
