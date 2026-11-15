@@ -27,6 +27,7 @@ import { time, seconds, shortDigest } from '../format.js';
 import { copyButton } from '../outcome.js';
 import { outcomeCard } from '../outcome/index.js';
 import { absence, cc, paths, ui } from './frame.js';
+import { post } from '../forms.js';
 import { bindingChip, canvasSvg, declarationChip, simulationChip, viewToolbar } from './canvas.js';
 import { outlineView } from './outline.js';
 
@@ -347,7 +348,7 @@ function blocks(d) {
       ? html`<li>${bindingChip({ state: 'stale' })}<div><p>${fill(B.candidateStale, { revision: ck.revision, now: cand.revision })}</p></div></li>`
       : html`<li>${bindingChip({ state: 'not-published' })}<div><p>${B.candidateNotPublished}</p></div></li>`);
   }
-  items.push(html`<li><span class="wb-fact wb-pm-nd">${icon('gap', 'wb-i-xs')}${stateWord(d.review.admission.state)}</span><div><p>${B.notDeclared}</p></div></li>`);
+  if (d.review.admission.state === 'no-source') items.push(html`<li><span class="wb-fact wb-pm-nd">${icon('gap', 'wb-i-xs')}${cc.promotion.sourceTitle}</span><div><p>${cc.promotion.noSource}</p></div></li>`);
   return html`<section class="wb-pm-card wb-pm-blocks" aria-labelledby="pm-bl-h">
     <h3 class="wb-pm-h3" id="pm-bl-h">${icon('lock', 'wb-i-xs')}${B.title}</h3>
     <ul class="wb-pm-bl">${items}</ul>
@@ -411,18 +412,75 @@ function aboutWhole(d) {
   return html`<section class="wb-pm-sec" aria-labelledby="pm-whole-h"><div class="wb-pm-sech"><h3 class="wb-pm-h3" id="pm-whole-h">${icon('finding', 'wb-i-xs')}${W.title}</h3></div><div class="wb-pm-whole-list">${body}</div></section>`;
 }
 
-/** Proposing for admission (28) and the change followed (29): not declared, so nothing is offered or runs (CC10). @param {any} d */
+/** The imported declaration under review: identity, revision, digest and its operations in order. @param {any} d */
+function sourceSection(d) {
+  const P = cc.promotion;
+  const s = d.review.source;
+  if (!s) return '';
+  return html`<section class="wb-pm-sec" aria-labelledby="pm-src-h"><div class="wb-pm-sech"><h3 class="wb-pm-h3" id="pm-src-h">${icon('card', 'wb-i-xs')}${P.sourceTitle}</h3><span>${fill(P.sourceCounts, { scenarios: s.scenarios, operations: s.operations, ports: s.ports })}</span></div>
+    <dl class="wb-pm-kv">
+      <div><dt>${P.sourceCapability}</dt><dd><code>${s.capabilityId}</code> <code class="wb-pm-ns">${s.namespaceId}</code></dd></div>
+      <div><dt>${P.sourceRevision}</dt><dd><code>${s.capabilityRevision}</code></dd></div>
+      <div><dt>${P.sourceDigest}</dt><dd>${digestCode(s.documentDigest, P.sourceDigest)}</dd></div>
+      ${s.readRunId ? html`<div><dt>${P.sourceRun}</dt><dd><code>${s.readRunId}</code></dd></div>` : ''}
+      <div><dt>${P.sourceContracts}</dt><dd>${s.contracts.map((/** @type {string} */ c, /** @type {number} */ i) => html`${i ? ' ' : ''}<code>${c}</code>`)}</dd></div>
+    </dl>
+    <details class="wb-pm-bd"><summary>${P.sourceSteps} <span>${String(s.steps.length)}</span></summary><ol class="wb-pm-steps">${s.steps.map((/** @type {any} */ st) => html`<li><code>${st.operation}</code> <span class="wb-muted">${st.kind}</span>${st.port ? html` <code>${st.port}</code>` : ''}${st.platform ? html` <span class="wb-muted">${st.platform}</span>` : ''}</li>`)}</ol></details>
+  </section>`;
+}
+
+/** The latest promotion: its target and turn, and once its run finished, the answer as received or the run's failure. @param {any} a */
+function promotionState(a) {
+  const P = cc.promotion;
+  const p = a.promotion;
+  if (!p) return '';
+  const r = a.result;
+  const result = r
+    ? html`<div class="wb-pm-card"><h4 class="wb-pm-h3">${P.resultTitle}</h4><dl class="wb-pm-kv wb-pm-kv-sm">
+      <div><dt>${P.status}</dt><dd><b>${r.status}</b></dd></div>
+      <div><dt>${P.target}</dt><dd><code>${r.target?.capabilityId ?? p.target.capabilityId}</code></dd></div>
+      ${r.disposition ? html`<div><dt>${P.disposition}</dt><dd>${r.disposition}</dd></div>` : ''}
+      ${Array.isArray(r.mapping) ? html`<div><dt>${P.mapping}</dt><dd>${fill(P.mappingCount, { count: r.mapping.length })}</dd></div>` : ''}
+      ${Array.isArray(r.proof) ? html`<div><dt>${P.proof}</dt><dd>${r.proof.map((/** @type {any} */ c, /** @type {number} */ i) => html`${i ? ' · ' : ''}${c.kind} ${c.passed ? P.passed : P.failed}`)}</dd></div>` : ''}
+      ${r.installed?.documentDigest ? html`<div><dt>${P.installed}</dt><dd>${digestCode(r.installed.documentDigest, P.installed)}${r.installed.capabilityRevision ? html` <span>${P.installedRevision} <code>${r.installed.capabilityRevision}</code></span>` : ''}</dd></div>` : ''}
+      ${r.dsl?.digest ? html`<div><dt>${P.dsl}</dt><dd>${digestCode(r.dsl.digest, P.dsl)} ${fill(P.dslBytes, { bytes: r.dsl.bytes ?? 0 })}</dd></div>` : ''}
+    </dl></div>`
+    : a.failure
+      ? absence({ icon: 'gap', title: P.failureTitle, text: [a.failure.code, a.failure.message].filter(Boolean).join(': ') || P.failed, tone: 'warn' })
+      : '';
+  return html`<div class="wb-pm-card"><h4 class="wb-pm-h3">${P.proposedTitle}</h4>
+    <p>${fill(P.proposedText, { target: p.target.capabilityId, revision: p.revision })}</p>
+    <p class="wb-muted">${fill(P.phase, { phase: a.phase ?? 'gone' })}</p>
+    ${a.stale ? absence({ icon: 'stale', title: P.proposedTitle, text: P.staleText, tone: 'warn' }) : ''}
+    <a class="wb-btn wb-btn-ghost wb-btn-sm" href="${paths.conversation(p.conversationId)}">${icon('chat', 'wb-i-sm')}${P.proposedApprove}</a>
+    ${result}
+  </div>`;
+}
+
+/**
+ * Proposing for admission (28) and the change followed (29): the promotion of an imported candidate under a target
+ * identity (the capability policy/workbench compose.promotion declares). Proposing prepares the exact request in the
+ * person's conversation; only its approval there admits it (CC10, CD10).
+ * @param {any} d
+ */
 function admission(d) {
   const A = C.review.act;
+  const P = cc.promotion;
   const cand = d.composition.candidate;
-  const ck = d.review.check;
+  const a = d.review.admission;
+  const form = a.state === 'no-source'
+    ? absence({ icon: 'gap', title: P.sourceTitle, text: P.noSource })
+    : html`<p>${P.promoteLede}</p>
+    <p class="wb-muted">${fill(P.promoteCapability, { capability: a.capability })}</p>
+    <p class="wb-muted">${P.proofCases}: ${(a.proofCases ?? []).map((/** @type {any} */ c, /** @type {number} */ i) => html`${i ? ', ' : ''}<code>${c.kind}</code>`)}</p>
+    ${post({ cls: 'wb-row', action: paths.composition(d.composition.id), intent: 'compose-promote', token: d.token, fields: { at: String(cand.revision), digest: cand.digest }, body: html`<label class="wb-field"><span>${P.targetLabel}</span><input name="target" required maxlength="200" autocomplete="off" spellcheck="false"></label><button class="wb-btn wb-btn-primary wb-btn-sm" type="submit">${icon('admission', 'wb-i-sm')}${P.promoteAction}</button>` })}`;
   return html`<section class="wb-pm-act">
-    <div class="wb-pm-act-h"><span class="wb-pm-act-ico" aria-hidden="true">${icon('admission', 'wb-i-sm')}</span><div><h3 id="pm-act-h">${A.title}</h3><span>${A.sub}</span></div></div>
+    <div class="wb-pm-act-h"><span class="wb-pm-act-ico" aria-hidden="true">${icon('admission', 'wb-i-sm')}</span><div><h3 id="pm-act-h">${P.promoteTitle}</h3><span>${A.sub}</span></div></div>
     <dl class="wb-pm-kv wb-pm-kv-sm">
       <div><dt>${A.candidate}</dt><dd>r${String(cand.revision)} ${digestCode(cand.digest, C.review.candidate.digest)}</dd></div>
-      <div><dt>${A.check}</dt><dd>${ck.state === 'ok' && ck.current ? digestCode(ck.answerDigest, C.review.check.answerDigest) : html`<span class="wb-muted">${A.noCheck}</span>`}</dd></div>
     </dl>
-    ${absence({ icon: 'gap', title: stateWord(d.review.admission.state), text: A.absentText })}
+    ${form}
+    ${promotionState(a)}
   </section>`;
 }
 
@@ -441,6 +499,7 @@ export function reviewBody(d) {
       <div class="wb-pm-grid">
         <div class="wb-pm-main">
           ${candidateCard(d)}
+          ${sourceSection(d)}
           ${blocks(d)}
           ${capabilities(d)}
           ${bindings(d)}

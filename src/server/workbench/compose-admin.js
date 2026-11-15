@@ -28,6 +28,7 @@ import { createComposeCanvas } from './compose-canvas.js';
 import { createComposeSimulate } from './compose-simulate.js';
 import { createComposeAsk } from './compose-ask.js';
 import { createComposeProposals } from './compose-proposals.js';
+import { createComposePromotion, sourceSummary } from './compose-promotion.js';
 
 /** @typedef {import('node:http').IncomingMessage} Req */
 /** @typedef {import('node:http').ServerResponse} Res */
@@ -62,13 +63,14 @@ import { createComposeProposals } from './compose-proposals.js';
 
 /** The intents each composer route accepts (plan 7.5). */
 export const COMPOSE_INTENTS = Object.freeze({
-  compose: ['compose-new'],
+  compose: ['compose-new', 'compose-import'],
   composition: [
     'compose-rename', 'compose-duplicate', 'compose-delete',
     'compose-place', 'compose-move', 'compose-arrange', 'compose-expand', 'compose-bind', 'compose-unbind', 'compose-remove', 'compose-repin',
     'compose-undo', 'compose-redo', 'compose-restore',
     'compose-ask',
     'compose-apply', 'compose-dismiss',
+    'compose-import-apply', 'compose-promote',
   ],
 });
 
@@ -79,6 +81,7 @@ const OWNER = Object.freeze({
   'compose-unbind': 'edits', 'compose-remove': 'edits', 'compose-repin': 'edits', 'compose-undo': 'edits', 'compose-redo': 'edits', 'compose-restore': 'edits',
   'compose-ask': 'ask',
   'compose-apply': 'proposals', 'compose-dismiss': 'proposals',
+  'compose-import': 'promotion', 'compose-import-apply': 'promotion', 'compose-promote': 'promotion',
 });
 
 /**
@@ -111,6 +114,9 @@ export const isComposeRoute = (route) => ['compose', 'compose-latest', 'composit
  *   logger: import('../../lib/logger.js').Logger,
  *   now: () => number,
  *   published?: (contractId: string) => Promise<any>,
+ *   invocations?: import('./invocations.js').Invocations,
+ *   readOutput?: ((req: {runId: string, token: string}) => Promise<{kind: string, output?: any, digest?: string}>) | null,
+ *   conversation?: (principalId: string, conversationId: string, token: string | null) => Promise<any | null>,
  * }} deps
  *   published: the outcome view published for a contract id (./views.js), so a record inside a kept answer (a finding)
  *   is drawn through its view, and generically without one (W10, CD12). redirect: a 303 with no notice (the latest
@@ -133,6 +139,7 @@ export function createComposeAdmin(deps) {
     candidate: { revision: doc.candidate.revision, digest: doc.candidate.digest, cards: doc.candidate.cards.length, bindings: doc.candidate.bindings.length },
     layout: { revision: doc.layout.revision },
     ...(doc.candidate.basis ? { basis: doc.candidate.basis } : {}),
+    ...(doc.candidate.source ? { source: sourceSummary(doc) } : {}),
     canUndo: doc.history.undo.length > 0,
     canRedo: doc.history.redo.length > 0,
   });
@@ -151,6 +158,8 @@ export function createComposeAdmin(deps) {
     // The composition's own conversation, read once: the OV3 panel draws it, and OV3's proposals are recognized in it.
     const read = await ask.threadOf(ctx, doc);
     const proposal = await proposals.proposalsOf(ctx, doc, read, query.turn);
+    // A proposed import, with its read's phase (./compose-promotion.js).
+    const pending = await promotion.importOf(ctx, doc);
     // A proposal's meaning part is inspected by its turn, while that turn carries one (?inspect=proposal&turn=).
     const inspected = query.inspect === 'proposal'
       ? (proposal.items ?? []).some((/** @type {any} */ i) => i.turn === query.turn) ? { inspect: 'proposal', turn: query.turn } : {}
@@ -172,7 +181,7 @@ export function createComposeAdmin(deps) {
         ...ctx.base,
         ...(state.notice ? { notice: state.notice } : {}),
         run: ctx.run,
-        composition: summaryOf(doc),
+        composition: { ...summaryOf(doc), ...(pending ? { import: pending } : {}) },
         ...view,
         outline: query.outline === '1',
         ...(query.panel ? { panel: /** @type {'catalog'|'inspector'|'ov3'} */ (query.panel) } : {}),
@@ -218,14 +227,16 @@ export function createComposeAdmin(deps) {
     return deps.done(res, path, notice, kept && kept.path === path ? { ...kept.view, ...more } : more);
   };
   const shared = { ...deps, done: keepingDone, summaryOf, showComposer };
+  // Import and promotion (./compose-promotion.js): the review page draws its state too.
+  const promotion = createComposePromotion(/** @type {any} */ (shared));
   const documents = createComposeDocuments(shared);
   const edits = createComposeEdits(shared);
   const canvas = createComposeCanvas(shared);
   // The simulate, review and assembly pages draw the canvas too (with a simulation's overlay), from the same builders.
-  const simulate = createComposeSimulate({ ...shared, canvasOf: canvas.canvasOf, statusOf: canvas.statusOf, driftOf: edits.driftOf, outlineOf: edits.outlineOf });
+  const simulate = createComposeSimulate({ ...shared, canvasOf: canvas.canvasOf, statusOf: canvas.statusOf, driftOf: edits.driftOf, outlineOf: edits.outlineOf, promotion });
   const ask = createComposeAsk(shared);
   const proposals = createComposeProposals(shared);
-  const handlers = { documents, edits, ask, proposals };
+  const handlers = { documents, edits, ask, proposals, promotion };
 
   /**
    * One composer request: the pipeline has run; route and post are the composer's.

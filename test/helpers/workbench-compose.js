@@ -47,6 +47,7 @@ import { driveSimulate } from './workbench-compose-simulate.js';
 import { driveAsk } from './workbench-compose-ask.js';
 import { driveProposals } from './workbench-compose-proposals.js';
 import { driveProposalViews } from './workbench-compose-proposal-views.js';
+import { driveImportPromotion } from './workbench-compose-promotion.js';
 
 const PUBLIC_DIR = path.join(ROOT_DIR, 'public');
 const paths = workbenchPaths(endpoints.adminWorkbench);
@@ -319,9 +320,11 @@ export async function driveCompose({ t, boot, bootOpts, views, fetchFor, onPost,
   await driveAsk(drive);
   await driveProposals(drive);
   await driveProposalViews(drive);
+  // Import and promotion (flight frontier-compose-promotion-20261115): every composition-promotion case, the same path.
+  const promotionFacts = await driveImportPromotion(/** @type {any} */ (drive));
 
   assert.equal(owner.fake.admissions.length, approvals, 'nothing in the Capability Composer admits a run but an approval, one run each (X2, W1, W2, CC1)');
-  return { apps: [owner.app, offApp] };
+  return { apps: [owner.app, offApp], promotionFacts };
 }
 
 /**
@@ -349,7 +352,7 @@ export async function observeWorkbenchCompose({ t, add }) {
   const query = (label, location) =>
     add('query/workbench.schema.json', label, readQuery(/** @type {any} */ (querySchemas).workbench, /** @type {any} */ (queryValidators).workbench, new URL(location, 'http://redirect.invalid').searchParams));
 
-  const { apps } = await driveCompose({
+  const { apps, promotionFacts } = await driveCompose({
     t,
     boot: startApp,
     bootOpts: { loadView: views.loadView, publicDir: PUBLIC_DIR, captureLogs: true },
@@ -373,6 +376,18 @@ export async function observeWorkbenchCompose({ t, add }) {
     onRedirect: (label, location) => query(`${location} (redirect after workbench compose: ${label})`, location),
   });
 
+  // Import and promotion: the measured facts per case, every promotion request prepared, every imported declaration applied,
+  // every promotion answer the review drew.
+  for (const fact of promotionFacts) add('observed/composition-promotion.schema.json', `workbench compose: promotion case ${fact.caseId}`, fact);
+  const requests = new Map();
+  for (const conv of kept.workbench.values()) for (const turn of conv.turns) if (turn.invocation?.body.input?.contractId === 'composition-promotion-request.v1') requests.set(JSON.stringify(turn.invocation.body.input), turn.invocation.body.input);
+  [...requests.values()].forEach((r, i) => add('workbench/compose/promotion-request.schema.json', `workbench compose: promotion request ${i + 1} (${r.compositionId} r${r.candidate.revision})`, r));
+  const imported = new Map();
+  for (const doc of kept.compositions.values()) if (doc.candidate.source) { const s = doc.candidate.source; imported.set(s.readRunId, { capabilityId: s.capabilityId, documentInstalled: true, documentDigest: s.documentDigest, document: s.document }); }
+  [...imported.values()].forEach((a, i) => add('workbench/compose/imported-declaration.schema.json', `workbench compose: imported declaration ${i + 1} (${a.capabilityId})`, a));
+  const drawn = new Map();
+  for (const { ctx } of seen) { const r = ctx.data?.review?.admission?.result; if (r) drawn.set(JSON.stringify(r), r); }
+  [...drawn.values()].forEach((r, i) => add('workbench/compose/promotion-result.schema.json', `workbench compose: promotion result ${i + 1} as drawn (${r.target?.capabilityId})`, r));
   [...kept.compositions.values()].forEach((doc, i) => add('workbench/composition.schema.json', `workbench compose: stored composition ${i + 1} (${doc.compositionId} r${doc.candidate.revision})`, doc));
   [...kept.workbench.values()].forEach((doc, i) => add('workbench/conversation.schema.json', `workbench compose: stored conversation ${i + 1} (${doc.conversationId}${doc.compositionId ? `, composition ${doc.compositionId}` : ''})`, doc));
   [...kept['composition-revisions'].values()].forEach((doc, i) => add('workbench/composition-revision.schema.json', `workbench compose: kept revision ${i + 1} (${doc.id})`, doc));

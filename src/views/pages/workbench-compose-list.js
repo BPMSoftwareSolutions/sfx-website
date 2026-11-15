@@ -49,6 +49,16 @@ export default function render(ctx) {
     token: d.token,
     body: html`<label class="wb-field"><span>${L.titleLabel}</span><input id="${NEW_ID}" name="title" value="${cc.frame.defaultTitle}" maxlength="${TITLE_MAX}" required autocomplete="off"${off}></label><button class="wb-btn wb-btn-primary" type="submit"${off}>${icon('plus', 'wb-i-sm')}${cc.frame.newComposition}</button>`,
   });
+  // Import a declared capability (./compose-promotion.js): a new composition whose candidate carries the capability's
+  // complete authority once the person approves the declaration read in its conversation and applies the answer.
+  const P = cc.promotion;
+  const importForm = html`<section class="wb-pm-card" aria-labelledby="wb-cc-import-h"><h2 id="wb-cc-import-h">${icon('card', 'wb-i-xs')}${P.importTitle}</h2><p class="wb-muted">${P.importLede}</p>${post({
+    cls: 'wb-row',
+    action: paths.compose(),
+    intent: 'compose-import',
+    token: d.token,
+    body: html`<label class="wb-field"><span>${P.importTitleLabel}</span><input name="title" maxlength="${TITLE_MAX}" required autocomplete="off"${off}></label><label class="wb-field"><span>${P.importCapabilityLabel}</span><input name="capabilityId" maxlength="200" required autocomplete="off" spellcheck="false"${off}></label><button class="wb-btn wb-btn-ghost" type="submit"${off}>${icon('plus', 'wb-i-sm')}${P.importAction}</button>`,
+  })}</section>`;
   const yours = list.state === 'needs-identity' ? '' : html`<span class="wb-muted">${fill(L.count, { count: list.items.length, limit: list.limit })}</span>`;
   return composePage(ctx, {
     title: `${L.title} · ${cc.frame.surface}`,
@@ -57,6 +67,7 @@ export default function render(ctx) {
     body: html`<div class="wb-page">
       <div class="wb-page-head"><div><p class="wb-kicker">${icon('canvas', 'wb-i-xs')}${cc.frame.surface}</p><h1>${L.title}</h1><p class="wb-lede">${L.lede}</p></div><div class="wb-row">${create}</div></div>
       ${sessionNote(d.run)}
+      ${list.state === 'needs-identity' ? '' : importForm}
       <div class="wb-section-h"><h2>${L.yours}</h2>${yours}</div>
       ${full ? absence({ icon: 'alert', title: fill(L.limit, { limit: list.limit }), text: L.limitText, tone: 'warn' }) : ''}
       ${list.state === 'ok'

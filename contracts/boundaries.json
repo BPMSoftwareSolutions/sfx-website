@@ -154,7 +154,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/page-context/v19.json",
+          "schema": "https://www.sidefx.io/contracts/page-context/v20.json",
           "enforcedBy": [
             "observed"
           ]
@@ -437,14 +437,14 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/workbench/composition/v3.json",
+          "schema": "https://www.sidefx.io/contracts/workbench/composition/v4.json",
           "enforcedBy": [
             "runtime-validator",
             "observed"
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/workbench/composition-revision/v1.json",
+          "schema": "https://www.sidefx.io/contracts/workbench/composition-revision/v2.json",
           "enforcedBy": [
             "runtime-validator",
             "observed"
@@ -571,14 +571,14 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/workbench/composition/v3.json",
+          "schema": "https://www.sidefx.io/contracts/workbench/composition/v4.json",
           "enforcedBy": [
             "runtime-validator",
             "observed"
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/workbench/composition-revision/v1.json",
+          "schema": "https://www.sidefx.io/contracts/workbench/composition-revision/v2.json",
           "enforcedBy": [
             "runtime-validator",
             "observed"
@@ -897,7 +897,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/content/workbench-compose/v3.json",
+          "schema": "https://www.sidefx.io/contracts/content/workbench-compose/v4.json",
           "enforcedBy": [
             "runtime-data",
             "manifest-source",
@@ -1656,6 +1656,27 @@
             "runtime-validator",
             "observed"
           ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/workbench/input/compose-import/v1.json",
+          "enforcedBy": [
+            "runtime-validator",
+            "observed"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/workbench/input/compose-import-apply/v1.json",
+          "enforcedBy": [
+            "runtime-validator",
+            "observed"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/workbench/input/compose-promote/v1.json",
+          "enforcedBy": [
+            "runtime-validator",
+            "observed"
+          ]
         }
       ]
     },
@@ -1746,7 +1767,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/policy/workbench/v10.json",
+          "schema": "https://www.sidefx.io/contracts/policy/workbench/v11.json",
           "enforcedBy": [
             "runtime-data",
             "manifest-source",
@@ -1771,6 +1792,27 @@
           "schema": "https://www.sidefx.io/contracts/external/sfx-api/declared-admission/v1.json",
           "enforcedBy": [
             "runtime-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/workbench/compose/promotion-request/v1.json",
+          "enforcedBy": [
+            "runtime-validator",
+            "observed"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/workbench/compose/promotion-result/v1.json",
+          "enforcedBy": [
+            "runtime-validator",
+            "observed"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/workbench/compose/imported-declaration/v1.json",
+          "enforcedBy": [
+            "runtime-validator",
+            "observed"
           ]
         }
       ]
@@ -2888,6 +2930,18 @@
           "schema": "https://www.sidefx.io/contracts/workbench/flight/executor-plan/v1.json",
           "enforcedBy": [
             "runtime-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/workbench/composition-promotion-case/v1.json",
+          "enforcedBy": [
+            "manifest-source"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/observed/composition-promotion/v1.json",
+          "enforcedBy": [
+            "observed"
           ]
         }
       ]

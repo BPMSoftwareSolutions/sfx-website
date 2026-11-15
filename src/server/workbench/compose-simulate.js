@@ -40,12 +40,13 @@ const principalOf = (p) => p.toLowerCase();
  *   statusOf: ReturnType<typeof import('./compose-canvas.js').createComposeCanvas>['statusOf'],
  *   driftOf: ReturnType<typeof import('./compose-edits.js').createComposeEdits>['driftOf'],
  *   outlineOf: ReturnType<typeof import('./compose-edits.js').createComposeEdits>['outlineOf'],
+ *   promotion: ReturnType<typeof import('./compose-promotion.js').createComposePromotion>,
  * }} deps
  *   canvasOf, statusOf, driftOf, outlineOf: the canvas's, the status strip's and the outline's data and each card's
  *   drift, built as the composer page builds them, so each has one renderer on every page (7.7).
  */
 export function createComposeSimulate(deps) {
-  const { compositions, service, policy, renderer, render, summaryOf, canvasOf, statusOf, driftOf, outlineOf } = deps;
+  const { compositions, service, policy, renderer, render, summaryOf, canvasOf, statusOf, driftOf, outlineOf, promotion } = deps;
   /** The finished runs a replay lists (policy/workbench compose.replayRunsShown, CC15). */
   const runsShown = policy.compose.replayRunsShown;
   /** A kept check's records, each through its published outcome view or generically (./compose-records.js). */
@@ -232,7 +233,6 @@ export function createComposeSimulate(deps) {
       }),
       bindings,
       graph: { state: 'not-published' },
-      admission: { state: 'not-declared' },
     };
   }
 
@@ -279,7 +279,9 @@ export function createComposeSimulate(deps) {
       const { req, res, url, viewer } = ctx;
       const doc = await own(ctx);
       if (!doc) return renderer.notFound(req, res, url);
-      const review = { ...(await reviewOf(/** @type {string} */ (ctx.principal), doc, await driftOf(ctx, doc))), status: statusOf(ctx, doc) };
+      // Proposing for admission (screens 28, 29): the promotion of an imported candidate (./compose-promotion.js).
+      const source = promotion.sourceOf(doc);
+      const review = { ...(await reviewOf(/** @type {string} */ (ctx.principal), doc, await driftOf(ctx, doc))), status: statusOf(ctx, doc), admission: await promotion.admissionOf(ctx, doc), ...(source ? { source } : {}) };
       return render(req, res, url, viewer, 'compose-review', { ...ctx.base, run: ctx.run, composition: summaryOf(doc), review }, { title: doc.title });
     },
 

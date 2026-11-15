@@ -171,6 +171,7 @@ export const normalizeObjective = (raw) => raw.replace(/\r\n?/g, '\n').trim();
  *   review?: import('./review.js').Review,
  *   actions?: import('./actions.js').Actions,
  *   invocations?: import('./invocations.js').Invocations,
+ *   approvalGuard?: ((principalId: string, conversationId: string, turnId: string) => Promise<boolean>) | null,
  *   meaningOf?: MeaningOf,
  *   answersOf?: AnswersOf,
  *   advisories?: AdvisorySeam | null,
@@ -188,7 +189,7 @@ export const normalizeObjective = (raw) => raw.replace(/\r\n?/g, '\n').trim();
  *   person's advisory seam (AdvisorySeam; null: nothing is read). retained: where a finished turn's structured outcome is
  *   kept whole, apart from the conversation (./retained-outcomes.js; C09): without it, nothing of one is kept or referenced.
  */
-export function createWorkbenchService({ store: content, runs, estate, openStream = null, review, actions, invocations, meaningOf, answersOf, advisories = null, results = null, retained: retainedOutcomes, policy, logger, now }) {
+export function createWorkbenchService({ store: content, runs, estate, openStream = null, review, actions, invocations, meaningOf, answersOf, advisories = null, results = null, retained: retainedOutcomes, policy, logger, now, approvalGuard = null }) {
   const store = createWorkbenchStore({ store: content });
   // The follower of running turns (6.5): it writes the progress it reduces through this service only.
   const observer = createObserver({ openStream, writeProgress: (p, c, t, progress) => writeProgress(p, c, t, progress), policy, logger, now });
@@ -763,6 +764,9 @@ export function createWorkbenchService({ store: content, runs, estate, openStrea
       if (IN_FLIGHT.has(turn.phase)) return 'busy';
       if (turn.phase !== 'ready') return 'conflict';
       if (turn.invocation && (!invocations || !(await invocations.current(turn.invocation, token)))) return 'conflict';
+      // A declared invocation prepared from a subject that has changed since (a composition's candidate, for one) is not
+      // admitted: the approval guard says whether the subject still holds what the prepared request carries.
+      if (turn.invocation && approvalGuard && !(await approvalGuard(principalId, conversationId, turnId))) return 'conflict';
       // A1 (docs/gcp-integration-plan.md 6.8): an action turn is admitted only as the action the policy declares now, exactly as
       // its card showed it, and only by the post its approval names (card: this one). One the policy no longer declares is
       // not offered (X8): nothing is sent.

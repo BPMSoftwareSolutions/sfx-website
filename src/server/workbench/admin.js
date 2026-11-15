@@ -83,7 +83,7 @@ import { createCaptures } from './captures.js';
 /** @typedef {import('../viewer.js').Viewer} Viewer */
 /** @typedef {import('../../lib/workbench-paths.js').WorkbenchRoute} WorkbenchRoute */
 /** @typedef {import('../../content/workbench.js').WorkbenchProject} WorkbenchProject */
-/** @typedef {'objective'|'service'|'approve'|'action'|'cancel'|'restore'|'rename'|'move'|'pin'|'archive'|'delete'|'inspect'|'view-save'|'view-publish'|'view-restore'|'view-archive'|'compose-new'|'compose-rename'|'compose-duplicate'|'compose-delete'|'compose-place'|'compose-move'|'compose-arrange'|'compose-expand'|'compose-bind'|'compose-unbind'|'compose-remove'|'compose-repin'|'compose-undo'|'compose-redo'|'compose-restore'|'compose-ask'|'propose'|'continue'|'retrieve'|'author-new'|'author-import'|'author-rename'|'author-delete'|'author-feature'|'author-contracts'|'author-mechanic'|'author-case'|'author-case-remove'|'author-restore'|'author-copy'|'author-check'|'author-forms'|'program-decision'} Intent */
+/** @typedef {'objective'|'service'|'approve'|'action'|'cancel'|'restore'|'rename'|'move'|'pin'|'archive'|'delete'|'inspect'|'view-save'|'view-publish'|'view-restore'|'view-archive'|'compose-new'|'compose-rename'|'compose-duplicate'|'compose-delete'|'compose-place'|'compose-move'|'compose-arrange'|'compose-expand'|'compose-bind'|'compose-unbind'|'compose-remove'|'compose-repin'|'compose-undo'|'compose-redo'|'compose-restore'|'compose-ask'|'compose-import'|'compose-import-apply'|'compose-promote'|'propose'|'continue'|'retrieve'|'author-new'|'author-import'|'author-rename'|'author-delete'|'author-feature'|'author-contracts'|'author-mechanic'|'author-case'|'author-case-remove'|'author-restore'|'author-copy'|'author-check'|'author-forms'|'program-decision'} Intent */
 /** @typedef {'empty'|'too-long'|'limit-conversations'|'limit-turns'|'busy'|'input'|'not-declared'} ComposerError */
 /** @typedef {{objective?: string, error?: ComposerError, service?: string, input?: string, unit?: string}} ComposerState */
 /**
@@ -236,7 +236,10 @@ export function createWorkbenchAdmin(deps) {
       return evaluation ? conditions.keepEvaluation(opsRequest(viewer, null, {}), evaluation) : 'not-an-evaluation';
     },
   };
-  const service = createWorkbenchService({ store, runs, estate, openStream: api.openStream, review, actions, invocations, meaningOf: declarations.meaning, answersOf, advisories, results, retained, policy, logger, now });
+  // The Capability Composer (docs/capability-composer-plan.md): the person's compositions, handed reads only (CC1).
+  const compositions = createCompositions({ store, declarations, policy: policy.compose, logger, now });
+  // A promotion prepared from a composition is admitted only while its candidate is the one the request carries.
+  const service = createWorkbenchService({ store, runs, estate, openStream: api.openStream, review, actions, invocations, meaningOf: declarations.meaning, answersOf, advisories, results, retained, policy, logger, now, approvalGuard: (principalId, conversationId, turnId) => compositions.approvalCurrent(principalId, conversationId, turnId) });
   // The health track (shared edit): the kept evaluations' store, and the published outcome views its records are drawn
   // through (RD5); both modules still hold read functions only (X2).
   const conditions = createConditions({ captures, store, published: lifecycle.published, policy, logger, now });
@@ -252,8 +255,6 @@ export function createWorkbenchAdmin(deps) {
   // preview samples only for an editor who also holds the incidents surface's role.
   const viewAdmin = createOutcomeViewsAdmin({ paths, lifecycle, policy: policy.outcomes, answerBounds: answerBounds(policy), retained, renderer, render, done, keptRecords: async (viewer) => (holds(viewer, 'incidents') ? incidents.keptRecords(opsRequest(viewer, null, {})) : []) });
   const privateHeaders = () => ({ 'Cache-Control': http.cacheControl.private });
-  // The Capability Composer (docs/capability-composer-plan.md): the person's compositions, handed reads only (CC1).
-  const compositions = createCompositions({ store, declarations, policy: policy.compose, logger, now });
   // Capability drafts (docs/capability-authoring-port-assessment.md): the person's authoring documents, handed the
   // service's proposeTurn (a check is a proposed turn, admitted only by the person's approval: W1) and read functions:
   // the run's output, and the established scenario read an execution-pinned contract's snapshot is taken with
@@ -281,7 +282,13 @@ export function createWorkbenchAdmin(deps) {
     notFound: (req, res, url) => renderer.notFound(req, res, url),
     published: lifecycle.published,
   });
-  const composeAdmin = createComposeAdmin({ paths, compositions, declarations, reads: api.declarations, service, policy, copy, composeCopy, renderer, render, done, redirect: (res, path) => http.redirect(res, 303, path), services, logger, now, published: lifecycle.published });
+  const composeAdmin = createComposeAdmin({ paths, compositions, declarations, reads: api.declarations, service, policy, copy, composeCopy, renderer, render, done, redirect: (res, path) => http.redirect(res, 303, path), services, logger, now, published: lifecycle.published,
+    // Import and promotion (./compose-promotion.js): the generic invocation preparation, the finished run's output read with
+    // the person's bearer, and the person's conversation as it stands.
+    invocations,
+    readOutput: runs ? (req) => runs.readOutput(req) : null,
+    conversation: async (principalId, conversationId, token) => (token ? (await service.refresh(principalId, conversationId, token, null, { follow: false }))?.doc ?? null : service.get(principalId, conversationId)),
+  });
 
   /** Form tokens are bound to the viewer who rendered the form. @param {Viewer} viewer */
   const formId = (viewer) => `workbench|${viewerKey(viewer)}`;

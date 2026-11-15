@@ -1,0 +1,155 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/composition-promotion-case/v1.json",
+  "title": "Composition promotion case",
+  "description": "One source the shared crawl imports and promotes through the Capability Composer (test/fixtures/composition-promotion-cases): the source capability pinned as the estate answered it (identity, revision, document digest, the complete authority and its retained DSL pins) and the target identity. Expected contracts and topology are derived from the pinned source by the observation, never restated here.",
+  "$comment": "v1 (flight frontier-compose-promotion-20261115). Pins read in step pin-inputs-and-reuse: read-declared-capability-document runs 10ecf1dc and 2ee96ecc, DSL by digest through sql-database-reader 5727d4fd and 145997fa, capability versions ef31dd0e.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "caseId",
+    "role",
+    "source",
+    "target",
+    "invocations",
+    "comparison"
+  ],
+  "properties": {
+    "caseId": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "role": {
+      "enum": [
+        "primary",
+        "unrelated"
+      ]
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "capabilityId",
+        "namespaceId",
+        "capabilityRevision",
+        "documentDigest",
+        "document",
+        "dsl"
+      ],
+      "properties": {
+        "capabilityId": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/capabilityId"
+        },
+        "namespaceId": {
+          "const": "sidefx:capabilities"
+        },
+        "capabilityRevision": {
+          "type": "string",
+          "pattern": "^[0-9]{1,18}$"
+        },
+        "documentDigest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "document": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose/promotion-defs/v1.json#/$defs/authority"
+        },
+        "dsl": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "digest",
+            "bytes"
+          ],
+          "properties": {
+            "digest": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            },
+            "bytes": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        }
+      }
+    },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "capabilityId",
+        "namespaceId"
+      ],
+      "properties": {
+        "capabilityId": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/capabilityId"
+        },
+        "namespaceId": {
+          "const": "sidefx:capabilities"
+        }
+      }
+    },
+    "invocations": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 8,
+      "$comment": "The live inputs the original and the promoted capability are each invoked with (deploy-and-prove-reuse), each through the API with its own run id and idempotency key.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "label",
+          "input"
+        ],
+        "properties": {
+          "label": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+          },
+          "input": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    "comparison": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "expect",
+        "equal",
+        "present",
+        "varies"
+      ],
+      "$comment": "How an original and a promoted run of the same input are compared: expect, pointer to the value each run must answer; equal, pointers whose values the two runs must share; present, pointers each run must answer; varies, pointers whose live values may differ (recorded, never judged). Members not named are recorded as observed.",
+      "properties": {
+        "expect": {
+          "type": "object",
+          "additionalProperties": true
+        },
+        "equal": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^(/[^/]*)*$"
+          }
+        },
+        "present": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^(/[^/]*)*$"
+          }
+        },
+        "varies": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^(/[^/]*)*$"
+          }
+        }
+      }
+    }
+  }
+}

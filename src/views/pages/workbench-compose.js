@@ -27,8 +27,33 @@ import { outlineForm } from '../workbench/compose/outline.js';
 import { ov3Panel } from '../workbench/compose/ov3.js';
 import { proposalInspector } from '../workbench/compose/proposal.js';
 import { icon } from '../workbench/icons.js';
+import { post } from '../workbench/forms.js';
+import { fill } from '../workbench/copy.js';
 
 /** @typedef {'catalog'|'inspector'|'ov3'} Panel */
+
+/**
+ * The composition's import (./compose-promotion.js), above the canvas: a proposed declaration read with its phase, the
+ * link to approve it and, once its run completed, the post that applies its answer; or the imported declaration the
+ * candidate carries, with the way to review and promote it.
+ * @param {any} d
+ */
+function importBand(d) {
+  const P = cc.promotion;
+  const c = d.composition;
+  if (c.import) {
+    const apply = c.import.phase === 'completed'
+      ? post({ cls: 'wb-inline-form', action: paths.composition(c.id), intent: 'compose-import-apply', token: d.token, fields: { at: String(c.candidate.revision) }, body: html`<button class="wb-btn wb-btn-primary wb-btn-sm" type="submit">${icon('plus', 'wb-i-sm')}${P.importApply}</button>` })
+      : html`<span class="wb-muted">${P.importWaiting}</span>`;
+    return html`<div class="wb-pm-card" role="region" aria-label="${fill(P.importPending, { capability: c.import.capabilityId })}"><b>${fill(P.importPending, { capability: c.import.capabilityId })}</b> <span class="wb-muted">${fill(P.importPhase, { phase: c.import.phase })}</span>
+      <a class="wb-btn wb-btn-ghost wb-btn-sm" href="${paths.conversation(c.import.conversationId)}">${icon('chat', 'wb-i-sm')}${P.importApprove}</a> ${apply}</div>`;
+  }
+  if (c.source) {
+    return html`<div class="wb-pm-card" role="region" aria-label="${P.sourceTitle}"><b>${P.sourceTitle}</b> <code>${c.source.capabilityId}</code> <span class="wb-muted">${P.sourceRevision} ${c.source.capabilityRevision} · ${fill(P.sourceCounts, { scenarios: c.source.scenarios, operations: c.source.operations, ports: c.source.ports })}</span>
+      <a class="wb-btn wb-btn-ghost wb-btn-sm" href="${paths.composeReview(c.id)}">${icon('admission', 'wb-i-sm')}${P.sourceReview}</a></div>`;
+  }
+  return '';
+}
 
 /** @param {import('../layout.js').PageContext} ctx */
 export default function render(ctx) {
@@ -60,7 +85,7 @@ export default function render(ctx) {
       <div class="wb-cc-work">
         <section class="${cx('wb-cc-stage', d.outline && 'is-outline')}" aria-label="${R.canvas}">
           ${canvasToolbar(d)}
-          ${deleteConfirm(d)}${sessionNote(d.run)}
+          ${deleteConfirm(d)}${sessionNote(d.run)}${importBand(d)}
           <div class="wb-cc-canvas">${canvasSvg(d.canvas, { proposal: d.proposal })}</div>
           ${outlineForm(d)}
         </section>

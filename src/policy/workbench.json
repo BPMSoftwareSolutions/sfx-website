@@ -128,7 +128,28 @@
     "circuitItemsShown": 12,
     "replayRunsShown": 20,
     "proposal": "composition-change-proposal.v1",
-    "proposalsKept": 20
+    "proposalsKept": 20,
+    "promotion": {
+      "import": {
+        "capability": "read-declared-capability-document",
+        "namespace": "sidefx:capabilities"
+      },
+      "promote": {
+        "capability": "promote-capability-composition",
+        "namespace": "sidefx:capabilities",
+        "inputContract": "composition-promotion-request.v1"
+      },
+      "proofCases": [
+        {
+          "caseId": "compiled",
+          "kind": "compiled-equivalence"
+        },
+        {
+          "caseId": "installed",
+          "kind": "installed-equivalence"
+        }
+      ]
+    }
   },
   "surfaces": {
     "workbench": "workbench",

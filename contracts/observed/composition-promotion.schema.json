@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/observed/composition-promotion/v1.json",
+  "title": "Independent Compose import and promotion observations",
+  "description": "What the shared crawl measures for every composition-promotion case (test/helpers/workbench-compose-promotion.js, flight frontier-compose-promotion-20261115): the source imported through an approved read and applied losslessly into the saved candidate (its digest covering it), layout edits preserving meaning, the promotion request carrying exactly the saved candidate and conforming to the declared input, a change of meaning refusing the earlier preparation at approval, one admission per approval, the result drawn, and the generic identity mapping, inverse comparison and shared-dependency measurement over the case's pinned source. Every fact is required true: a fact the implementation does not meet is red.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "caseId",
+    "importProposed",
+    "importApplied",
+    "sourceLossless",
+    "sourcePinned",
+    "digestCoversSource",
+    "layoutPreserves",
+    "requestCarriesCandidate",
+    "requestConforms",
+    "semanticEditInvalidates",
+    "reproposed",
+    "promotionAdmitted",
+    "duplicateSingle",
+    "resultDrawn",
+    "mappingComplete",
+    "identityNormalizedEqual",
+    "sharedDependenciesUnchanged"
+  ],
+  "properties": {
+    "caseId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "importProposed": {
+      "const": true
+    },
+    "importApplied": {
+      "const": true
+    },
+    "sourceLossless": {
+      "const": true
+    },
+    "sourcePinned": {
+      "const": true
+    },
+    "digestCoversSource": {
+      "const": true
+    },
+    "layoutPreserves": {
+      "const": true
+    },
+    "requestCarriesCandidate": {
+      "const": true
+    },
+    "requestConforms": {
+      "const": true
+    },
+    "semanticEditInvalidates": {
+      "const": true
+    },
+    "reproposed": {
+      "const": true
+    },
+    "promotionAdmitted": {
+      "const": true
+    },
+    "duplicateSingle": {
+      "const": true
+    },
+    "resultDrawn": {
+      "const": true
+    },
+    "mappingComplete": {
+      "const": true
+    },
+    "identityNormalizedEqual": {
+      "const": true
+    },
+    "sharedDependenciesUnchanged": {
+      "const": true
+    }
+  }
+}

@@ -25,7 +25,10 @@ import crypto from 'node:crypto';
  * @typedef {{id: string, kind: 'capability', capability: CapabilityAsRead, contracts: Contract[]}} Card
  * @typedef {{id: string, from: End, to: End}} Binding
  * @typedef {{assemblyId: string, name?: string, revision: number, digest: string, readBy: string, readAt: string}} Basis
- * @typedef {{revision: number, digest: string, basis?: Basis, cards: Card[], bindings: Binding[]}} Candidate
+ * @typedef {{capabilityId: string, namespaceId: string, capabilityRevision: string, documentDigest: string, document: Record<string, unknown>, readRunId: string, readAt: string, readBy: string}} Source
+ *   An imported declaration (contracts/workbench/compose/promotion-defs source): the complete authority as answered, with its
+ *   identity, revision and digests (meaning) and the read that answered it (provenance).
+ * @typedef {{revision: number, digest: string, basis?: Basis, source?: Source, cards: Card[], bindings: Binding[]}} Candidate
  * @typedef {{revision: number, positions: {card: string, x: number, y: number}[], expanded: string[]}} Layout
  * @typedef {{card: number, binding: number}} Counters
  * @typedef {{inputs: readonly string[], products: readonly string[]}} Roles
@@ -83,11 +86,14 @@ export function canonicalJson(value) {
  * definition digest) and its contracts as answered; each binding by id with its two ends; the basis when derived. Who
  * read a declaration, when, and the words it carried are provenance, not meaning, so they are left out: two people
  * placing the same capability revisions and bindings make the same candidate. Nothing of the layout is here.
- * @param {Pick<Candidate, 'cards'|'bindings'|'basis'>} candidate
+ * @param {Pick<Candidate, 'cards'|'bindings'|'basis'|'source'>} candidate
  */
 export function canonicalCandidate(candidate) {
   return canonicalJson({
     ...(candidate.basis ? { basis: { assemblyId: candidate.basis.assemblyId, revision: candidate.basis.revision, digest: candidate.basis.digest } } : {}),
+    // An imported declaration is meaning, whole (its identity, revision, digests and every member of its document); the
+    // read that answered it is provenance, as a card's is.
+    ...(candidate.source ? { source: sourceMeaning(candidate.source) } : {}),
     cards: [...candidate.cards].sort(byId).map((c) => ({
       id: c.id,
       kind: c.kind,
@@ -98,7 +104,10 @@ export function canonicalCandidate(candidate) {
   });
 }
 
-/** The SHA-256 of a candidate's canonical form, as sha256:<hex>. @param {Pick<Candidate, 'cards'|'bindings'|'basis'>} candidate */
+/** An imported source's meaning: what a promotion is made from. @param {Source} source */
+export const sourceMeaning = (source) => ({ capabilityId: source.capabilityId, namespaceId: source.namespaceId, capabilityRevision: source.capabilityRevision, documentDigest: source.documentDigest, document: source.document });
+
+/** The SHA-256 of a candidate's canonical form, as sha256:<hex>. @param {Pick<Candidate, 'cards'|'bindings'|'basis'|'source'>} candidate */
 export function candidateDigest(candidate) {
   return `sha256:${crypto.createHash('sha256').update(canonicalCandidate(candidate), 'utf8').digest('hex')}`;
 }
@@ -106,11 +115,11 @@ export function candidateDigest(candidate) {
 /**
  * The candidate at its next revision: the same meaning, re-digested. Every change of meaning goes through this, so no
  * candidate is ever stored with a digest of another.
- * @param {Pick<Candidate, 'cards'|'bindings'|'basis'>} next @param {number} revision
+ * @param {Pick<Candidate, 'cards'|'bindings'|'basis'|'source'>} next @param {number} revision
  * @returns {Candidate}
  */
 export function revised(next, revision) {
-  const candidate = { revision, digest: '', ...(next.basis ? { basis: next.basis } : {}), cards: next.cards, bindings: next.bindings };
+  const candidate = { revision, digest: '', ...(next.basis ? { basis: next.basis } : {}), ...(next.source ? { source: next.source } : {}), cards: next.cards, bindings: next.bindings };
   candidate.digest = candidateDigest(candidate);
   return candidate;
 }
@@ -171,7 +180,7 @@ export function integrityProblems(candidate, layout, roles) {
 export function place(candidate, card, bounds) {
   if (candidate.cards.length >= bounds.cardsMax) return { error: 'limit-cards' };
   if (candidate.cards.some((c) => c.id === card.id)) return { error: 'duplicate' };
-  return revised({ basis: candidate.basis, cards: [...candidate.cards, card], bindings: candidate.bindings }, candidate.revision + 1);
+  return revised({ basis: candidate.basis, source: candidate.source, cards: [...candidate.cards, card], bindings: candidate.bindings }, candidate.revision + 1);
 }
 
 /**
@@ -187,7 +196,7 @@ export function bind(candidate, binding, roles, bounds) {
   if (binding.from.card === binding.to.card) return { error: 'same-card' };
   if (!declares(cards.get(binding.from.card), binding.from, roles.products) || !declares(cards.get(binding.to.card), binding.to, roles.inputs)) return { error: 'no-port' };
   if (candidate.bindings.some((b) => b.id === binding.id || (sameEnd(b.from, binding.from) && sameEnd(b.to, binding.to)))) return { error: 'duplicate' };
-  return revised({ basis: candidate.basis, cards: candidate.cards, bindings: [...candidate.bindings, binding] }, candidate.revision + 1);
+  return revised({ basis: candidate.basis, source: candidate.source, cards: candidate.cards, bindings: [...candidate.bindings, binding] }, candidate.revision + 1);
 }
 
 /**
@@ -197,7 +206,7 @@ export function bind(candidate, binding, roles, bounds) {
  */
 export function unbind(candidate, bindingId) {
   if (!candidate.bindings.some((b) => b.id === bindingId)) return { error: 'not-found' };
-  return revised({ basis: candidate.basis, cards: candidate.cards, bindings: candidate.bindings.filter((b) => b.id !== bindingId) }, candidate.revision + 1);
+  return revised({ basis: candidate.basis, source: candidate.source, cards: candidate.cards, bindings: candidate.bindings.filter((b) => b.id !== bindingId) }, candidate.revision + 1);
 }
 
 /**
@@ -210,6 +219,7 @@ export function remove(candidate, cardId) {
   return revised(
     {
       basis: candidate.basis,
+      source: candidate.source,
       cards: candidate.cards.filter((c) => c.id !== cardId),
       bindings: candidate.bindings.filter((b) => b.from.card !== cardId && b.to.card !== cardId),
     },
@@ -232,15 +242,15 @@ export function repin(candidate, card, roles) {
   const byCard = new Map(cards.map((c) => [c.id, c]));
   const kept = candidate.bindings.filter((b) => declares(byCard.get(b.from.card), b.from, roles.products) && declares(byCard.get(b.to.card), b.to, roles.inputs));
   const dropped = candidate.bindings.filter((b) => !kept.includes(b)).map((b) => b.id);
-  return { candidate: revised({ basis: candidate.basis, cards, bindings: kept }, candidate.revision + 1), dropped };
+  return { candidate: revised({ basis: candidate.basis, source: candidate.source, cards, bindings: kept }, candidate.revision + 1), dropped };
 }
 
 /**
  * A kept candidate as the next revision (undo, redo, restore): the same meaning, a new revision number. A finished
  * revision is never rewritten.
- * @param {Pick<Candidate, 'cards'|'bindings'|'basis'>} kept @param {number} revision
+ * @param {Pick<Candidate, 'cards'|'bindings'|'basis'|'source'>} kept @param {number} revision
  */
-export const restored = (kept, revision) => revised({ basis: kept.basis, cards: kept.cards, bindings: kept.bindings }, revision);
+export const restored = (kept, revision) => revised({ basis: kept.basis, source: kept.source, cards: kept.cards, bindings: kept.bindings }, revision);
 
 // ------------------------------------------------------------------ the undo history (CD18)
 

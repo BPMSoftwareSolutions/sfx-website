@@ -3,25 +3,25 @@
 /* eslint-disable */
 "use strict";
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const validate = validate707;
-const schema874 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/run-account/v1.json","title":"Kept run account","description":"The account of one of the person's own runs, reduced once from its four reads (readRun, readRunOutput, readRunEvents, readRetainedRun) and kept by the content store (collection `run-accounts`, key `p<principal>.<runId>`; docs/incident-operations-plan.md 7.8, RN2): generic over the evidence (X1): the run store's facet, the outcome's codes and counts, and the evidence apart; events counted by kind with their contiguity and drops; where payloads were kept; the root's nested invocations counted by capability; the outcome's own turns (iterations) by their codes; the spans of time the events name; digests. Validated before every write and after every read (src/store/content/documents.js).","$comment":"7.8: kept only when the retained run says its capture is complete and its trace complete (both const true here), so an incomplete run is never kept: Check now reads it again and nothing is retried on its own (X5). Create-only: a second write of a key fails and changes nothing. No member for a payload or a text: counts, codes, times, digests and spans only (RI16), each list bounded by policy/workbench runs (X4) within this contract's own maxItems, and truncated says a bound was reached. A failure's text, the reply and a continuation's words are the outcome's, read again when the page is viewed and never kept here (policy/workbench runs.textMaxChars). Repeats are counted, never interpreted (RI13): the workbench diagnoses nothing. The reduction (src/server/workbench/runs.js) is generic: a code is any member whose value is shaped like one (upper case and underscores), a count any integer member or the length of an array member, the iterations the outcome's array of objects that each name an integer turn, a nested invocation a nested-capability-invocation.v1 event whose parent is the run's own root, a cell a testimony of the root, a kept payload a testimony whose outcome shape names a payloadRef. New in this build (v1): it changes freely until it merges.","type":"object","additionalProperties":false,"required":["id","principalId","runId","readAt","captureStatus","traceComplete","run","events","nested","iterations","spans","digests"],"properties":{"id":{"$ref":"https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/runAccountId"},"principalId":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/principalId"},"runId":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId"},"readAt":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp","$comment":"When the four reads were made, with the person's own session: the page says whose read it is (\"you\") and when (6.4 As read)."},"captureStatus":{"const":"complete"},"traceComplete":{"const":true},"run":{"$ref":"#/$defs/run"},"retained":{"$ref":"#/$defs/retained"},"events":{"$ref":"#/$defs/events"},"payloads":{"$ref":"#/$defs/payloads"},"outputDigest":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/digest","$comment":"The SHA-256 of the output read's bytes as received."},"outcome":{"$ref":"#/$defs/outcome"},"nested":{"$ref":"#/$defs/nested"},"iterations":{"$ref":"#/$defs/iterations"},"spans":{"$ref":"#/$defs/spans"},"continuation":{"$ref":"#/$defs/continuation"},"digests":{"type":"array","maxItems":100,"x-uniqueBy":"name","items":{"type":"object","additionalProperties":false,"required":["name","digest"],"properties":{"name":{"$ref":"#/$defs/name"},"digest":{"$ref":"#/$defs/hexDigest"}}},"$comment":"The digests the reads answered (the retained run's material, the output's, the events read's): policy/workbench runs.digestsMax."},"truncated":{"const":true,"$comment":"A bound of policy/workbench runs was reached while reducing: what was kept is shown, and says so (X4)."}},"$defs":{"name":{"type":"string","pattern":"^[A-Za-z][A-Za-z0-9_.-]{0,63}$","$comment":"A member's name in the outcome as answered (status, objectiveFulfillment, turnCount, calls)."},"hexDigest":{"type":"string","pattern":"^(?:sha256:)?[0-9a-f]{64}$","$comment":"A SHA-256, with or without its prefix, as the read answered it."},"named":{"type":"object","additionalProperties":false,"required":["name","code"],"properties":{"name":{"$ref":"#/$defs/name"},"code":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/code"}},"$comment":"A code as answered, by the member that holds it: the outcome's view gives its words (W10), never the website."},"run":{"type":"object","additionalProperties":false,"required":["state"],"$comment":"The run store's facet (readRun): its state and exit code, apart from the outcome and the evidence (7.8: \"completed\" never reads as success).","properties":{"capabilityId":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/capabilityId"},"namespaceId":{"$ref":"https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/namespaceId"},"state":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/code"},"exitCode":{"anyOf":[{"type":"null"},{"type":"integer"}]},"partial":{"type":"boolean"},"admittedAt":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"},"startedAt":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"},"endedAt":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"}}},"retained":{"type":"object","additionalProperties":false,"$comment":"What the retained-run read answered beside its two flags (readRetainedRun).","properties":{"latestCursor":{"type":"integer","minimum":0},"materialDigest":{"$ref":"#/$defs/hexDigest"},"trust":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/code"},"graph":{"enum":["none","kept"],"$comment":"none: the read answered graph null, which it does for every run the declared API executes (an answer, not a failure)."}}},"events":{"type":"object","additionalProperties":false,"required":["count","gaps","dropped","kinds"],"$comment":"The events read (readRunEvents) counted by kind. gaps: the read refuses chunks that are not contiguous from cursor 1, so an answered read has none. dropped and captureRecords: what the run's exit event says of its capture.","properties":{"count":{"type":"integer","minimum":0},"firstCursor":{"type":"integer","minimum":0},"lastCursor":{"type":"integer","minimum":0},"gaps":{"type":"integer","minimum":0},"dropped":{"type":"integer","minimum":0},"captureRecords":{"type":"integer","minimum":0},"kinds":{"type":"array","maxItems":100,"x-uniqueBy":"kind","items":{"type":"object","additionalProperties":false,"required":["kind","count"],"properties":{"kind":{"type":"string","pattern":"^[A-Za-z][A-Za-z0-9_.:-]{0,79}$"},"count":{"type":"integer","minimum":0}}}},"otherKinds":{"type":"integer","minimum":0,"$comment":"Events of kinds past policy/workbench runs.kindsMax, counted together."}}},"payloads":{"type":"object","additionalProperties":false,"required":["testimonies","kept","without"],"properties":{"testimonies":{"type":"integer","minimum":0},"kept":{"type":"integer","minimum":0},"without":{"type":"integer","minimum":0},"from":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"},"to":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"}},"$comment":"Where payloads were kept: how many testimonies carry a kept payload (a payloadRef) and how many carry none, and the span of time of those that do. Never a payload."},"outcome":{"type":"object","additionalProperties":false,"required":["codes","counts"],"$comment":"The outcome's facet (readRunOutput): its contract and its codes and counts as answered; words for them come from the outcome's view (W10). policy/workbench runs.codesMax bounds both lists.","properties":{"contractId":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/code"},"codes":{"type":"array","maxItems":100,"x-uniqueBy":"name","items":{"$ref":"#/$defs/named"}},"counts":{"type":"array","maxItems":100,"x-uniqueBy":"name","items":{"type":"object","additionalProperties":false,"required":["name","count"],"properties":{"name":{"$ref":"#/$defs/name"},"count":{"type":"integer","minimum":0},"items":{"const":true,"$comment":"The count is an array member's length (calls: 0), not an integer member's value."}}}}}},"nested":{"type":"array","maxItems":100,"x-uniqueBy":"capabilityId","items":{"type":"object","additionalProperties":false,"required":["capabilityId","count"],"properties":{"capabilityId":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/capabilityId"},"count":{"type":"integer","minimum":1}}},"$comment":"The run's own nested invocations (each nested-capability-invocation.v1 event whose parent is the run's root), counted by capability, in the order each first appeared (RI13: repeats counted, never multiplied). policy/workbench runs.invocationsMax."},"iterations":{"type":"array","maxItems":500,"items":{"type":"object","additionalProperties":false,"required":["turn","codes"],"properties":{"turn":{"type":"integer","minimum":0},"codes":{"type":"array","maxItems":20,"x-uniqueBy":"name","items":{"$ref":"#/$defs/named"}}}},"$comment":"The outcome's own turns, in order, each by its codes as answered (objective-pursuit.v1 turns: action, detail, disposition, status): the order with repeats counted is drawn from these (RI13), never interpreted. Which events belong to which turn the evidence does not say, so none is paired here. policy/workbench runs.iterationsMax."},"spans":{"type":"array","maxItems":500,"items":{"type":"object","additionalProperties":false,"required":["kind","name","from","to"],"properties":{"kind":{"enum":["execution","cell"],"$comment":"execution: one of the root's nested executions, from its admission to its returned outcome (name: its capability). cell: one testimony of the root's own cells, from its start to its completion (name: the cell)."},"name":{"type":"string","pattern":"^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"},"from":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"},"to":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"},"altitude":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/code"},"variant":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/code","$comment":"The cell's outcome variant as its testimony answered it."},"payloadKept":{"type":"boolean","$comment":"Whether the cell's testimony kept its payload (a payloadRef)."}}},"$comment":"Spans of time the events name, in the order they began: the root's nested executions first, then its cells. policy/workbench runs.spansMax."},"continuation":{"type":"object","additionalProperties":false,"required":["contractId","reason","conversationId"],"properties":{"contractId":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/code"},"reason":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/code"},"conversationId":{"$ref":"https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/continues/properties/conversationId"}},"$comment":"A kept continuation (objective-loop-continuation.v1): its reason code and OV3's conversation id from its resumeInput, which a continuation turn resumes (RN3). Its next obligation's words are the outcome's, never kept here."}},"examples":[{"id":"p565de6d4ebcd408b935904d21dc62183.82edb03d-1f36-41c2-aa2b-80e132a90051","principalId":"565de6d4-ebcd-408b-9359-04d21dc62183","runId":"82edb03d-1f36-41c2-aa2b-80e132a90051","readAt":"2026-11-12T22:41:07.000Z","captureStatus":"complete","traceComplete":true,"run":{"capabilityId":"request-capability-from-objective-v3","namespaceId":"sidefx:capabilities","state":"completed","exitCode":0,"partial":false,"admittedAt":"2026-11-12T20:10:10.210Z","startedAt":"2026-11-12T20:10:10.293Z","endedAt":"2026-11-12T20:11:28.342Z"},"retained":{"latestCursor":5567,"materialDigest":"sha256:e4cfe5b97ef513cba1188801a19f75819b411a1faae105f7456ffa2a533bbc08","trust":"NOT_EVALUATED","graph":"none"},"events":{"count":5567,"firstCursor":1,"lastCursor":5567,"gaps":0,"dropped":0,"captureRecords":5564,"kinds":[{"kind":"run.admitted","count":1},{"kind":"run.started","count":1},{"kind":"delivery-phase","count":1354},{"kind":"execution-ingress-capture.v1","count":1},{"kind":"execution-graph-captured.v1","count":169},{"kind":"observation","count":3703},{"kind":"nested-capability-invocation.v1","count":168},{"kind":"execution-outcome-returned.v1","count":169},{"kind":"run.exited","count":1}]},"payloads":{"testimonies":3703,"kept":161,"without":3542,"from":"2026-11-12T20:10:12.014Z","to":"2026-11-12T20:10:23.458Z"},"outputDigest":"sha256:f16e12384ac7abc6beddd47fd19ed2b3823eb0bce1340be128a52f0d97216cdf","outcome":{"contractId":"objective-pursuit.v1","codes":[{"name":"status","code":"RETURNED"},{"name":"pursuitDisposition","code":"CONTINUATION_REQUIRED"},{"name":"disposition","code":"NO_DISPATCH_EVIDENCE"},{"name":"objectiveFulfillment","code":"NOT_FULFILLED"},{"name":"summaryStatus","code":"UNAVAILABLE"},{"name":"summaryDisposition","code":"CONTINUATION_REQUIRED"}],"counts":[{"name":"callsFailed","count":0},{"name":"callsDeviated","count":0},{"name":"calls","count":0,"items":true},{"name":"turnCount","count":32},{"name":"remembered","count":0,"items":true},{"name":"turns","count":32,"items":true}]},"nested":[{"capabilityId":"ask-system-one","count":32},{"capabilityId":"ask-model","count":6},{"capabilityId":"read-dsl-authoring-fingerprint","count":59},{"capabilityId":"apply-declared-change","count":33}],"iterations":[{"turn":1,"codes":[{"name":"action","code":"CONTROL"},{"name":"detail","code":"INTERPRET_OBJECTIVE"}]},{"turn":2,"codes":[{"name":"action","code":"CONTROL"},{"name":"detail","code":"ADMIT_OBJECTIVE"}]},{"turn":3,"codes":[{"name":"action","code":"CONTROL"},{"name":"detail","code":"NEXT_CATALOGUE_PAGE"}]},{"turn":4,"codes":[{"name":"action","code":"CONTROL"},{"name":"detail","code":"NEXT_CATALOGUE_PAGE"}]},{"turn":5,"codes":[{"name":"action","code":"CONTROL"},{"name":"detail","code":"NEXT_CATALOGUE_PAGE"}]},{"turn":6,"codes":[{"name":"action","code":"CONTROL"},{"name":"detail","code":"NEXT_CATALOGUE_PAGE"}]},{"turn":7,"codes":[{"name":"action","code":"CONTROL"},{"name":"detail","code":"ARGUMENT_EVIDENCE_REQUIRED"}]},{"turn":8,"codes":[{"name":"action","code":"CONTROL"},{"name":"detail","code":"NEXT_CATALOGUE_PAGE"}]},{"turn":9,"codes":[{"name":"action","code":"CONTROL"},{"name":"detail","code":"NEXT_CATALOGUE_PAGE"}]},{"turn":10,"codes":[{"name":"action","code":"CONTROL"},{"name":"detail","code":"NEXT_CATALOGUE_PAGE"}]},{"turn":11,"codes":[{"name":"action","code":"CONTROL"},{"name":"detail","code":"NEXT_CATALOGUE_PAGE"}]},{"turn":12,"codes":[{"name":"action","code":"CONTROL"},{"name":"detail","code":"ARGUMENT_EVIDENCE_REQUIRED"}]},{"turn":13,"codes":[{"name":"action","code":"CONTROL"},{"name":"detail","code":"NEXT_CATALOGUE_PAGE"}]},{"turn":14,"codes":[{"name":"action","code":"CONTROL"},{"name":"detail","code":"NEXT_CATALOGUE_PAGE"}]},{"turn":15,"codes":[{"name":"action","code":"CONTROL"},{"name":"detail","code":"NEXT_CATALOGUE_PAGE"}]},{"turn":16,"codes":[{"name":"action","code":"CONTROL"},{"name":"detail","code":"NEXT_CATALOGUE_PAGE"}]},{"turn":17,"codes":[{"name":"action","code":"CONTROL"},{"name":"detail","code":"ARGUMENT_EVIDENCE_REQUIRED"}]},{"turn":18,"codes":[{"name":"action","code":"CONTROL"},{"name":"detail","code":"NEXT_CATALOGUE_PAGE"}]},{"turn":19,"codes":[{"name":"action","code":"CONTROL"},{"name":"detail","code":"NEXT_CATALOGUE_PAGE"}]},{"turn":20,"codes":[{"name":"action","code":"CONTROL"},{"name":"detail","code":"NEXT_CATALOGUE_PAGE"}]},{"turn":21,"codes":[{"name":"action","code":"CONTROL"},{"name":"detail","code":"NEXT_CATALOGUE_PAGE"}]},{"turn":22,"codes":[{"name":"action","code":"CONTROL"},{"name":"detail","code":"ARGUMENT_EVIDENCE_REQUIRED"}]},{"turn":23,"codes":[{"name":"action","code":"CONTROL"},{"name":"detail","code":"NEXT_CATALOGUE_PAGE"}]},{"turn":24,"codes":[{"name":"action","code":"CONTROL"},{"name":"detail","code":"NEXT_CATALOGUE_PAGE"}]},{"turn":25,"codes":[{"name":"action","code":"CONTROL"},{"name":"detail","code":"NEXT_CATALOGUE_PAGE"}]},{"turn":26,"codes":[{"name":"action","code":"CONTROL"},{"name":"detail","code":"NEXT_CATALOGUE_PAGE"}]},{"turn":27,"codes":[{"name":"action","code":"CONTROL"},{"name":"detail","code":"ARGUMENT_EVIDENCE_REQUIRED"}]},{"turn":28,"codes":[{"name":"action","code":"CONTROL"},{"name":"detail","code":"NEXT_CATALOGUE_PAGE"}]},{"turn":29,"codes":[{"name":"action","code":"CONTROL"},{"name":"detail","code":"NEXT_CATALOGUE_PAGE"}]},{"turn":30,"codes":[{"name":"action","code":"CONTROL"},{"name":"detail","code":"NEXT_CATALOGUE_PAGE"}]},{"turn":31,"codes":[{"name":"action","code":"CONTROL"},{"name":"detail","code":"NEXT_CATALOGUE_PAGE"}]},{"turn":32,"codes":[{"name":"action","code":"CONTROL"},{"name":"detail","code":"SEGMENT_BUDGET_RETAINED_CONTINUATION"}]}],"spans":[],"continuation":{"contractId":"objective-loop-continuation.v1","reason":"SEGMENT_BUDGET_RETAINED_CONTINUATION","conversationId":"4c4d2509-2ae4-406f-98ce-4d08afeb7015"},"digests":[{"name":"materialDigest","digest":"sha256:e4cfe5b97ef513cba1188801a19f75819b411a1faae105f7456ffa2a533bbc08"},{"name":"outputDigest","digest":"sha256:f16e12384ac7abc6beddd47fd19ed2b3823eb0bce1340be128a52f0d97216cdf"}]},{"id":"p565de6d4ebcd408b935904d21dc62183.5f9df689-cb27-3654-1e40-336d7ea741c1","principalId":"565de6d4-ebcd-408b-9359-04d21dc62183","runId":"5f9df689-cb27-3654-1e40-336d7ea741c1","readAt":"2026-11-12T22:44:52.000Z","captureStatus":"complete","traceComplete":true,"run":{"capabilityId":"plan-gcp-infrastructure","namespaceId":"sidefx:capabilities","state":"completed","exitCode":0,"partial":false,"admittedAt":"2026-11-12T17:42:07.351Z","startedAt":"2026-11-12T17:42:07.444Z","endedAt":"2026-11-12T17:42:13.260Z"},"retained":{"latestCursor":23,"materialDigest":"sha256:e36dd42ac270d110a1ff00ede703445457c239d7803b10c5294e85ac586eb911","trust":"NOT_EVALUATED","graph":"none"},"events":{"count":23,"firstCursor":1,"lastCursor":23,"gaps":0,"dropped":0,"captureRecords":20,"kinds":[{"kind":"run.admitted","count":1},{"kind":"run.started","count":1},{"kind":"delivery-phase","count":10},{"kind":"execution-ingress-capture.v1","count":1},{"kind":"execution-graph-captured.v1","count":1},{"kind":"observation","count":7},{"kind":"execution-outcome-returned.v1","count":1},{"kind":"run.exited","count":1}]},"payloads":{"testimonies":7,"kept":4,"without":3,"from":"2026-11-12T17:42:09.800Z","to":"2026-11-12T17:42:12.577Z"},"outputDigest":"sha256:9d19a6a818500a75c5c6791c6e52ffb5c282cf450da572a597f886eb5dfab0e6","outcome":{"contractId":"infrastructure-plan.v1","codes":[{"name":"status","code":"PLAN_FAILED"}],"counts":[]},"nested":[],"iterations":[],"spans":[],"digests":[{"name":"materialDigest","digest":"sha256:e36dd42ac270d110a1ff00ede703445457c239d7803b10c5294e85ac586eb911"},{"name":"outputDigest","digest":"sha256:9d19a6a818500a75c5c6791c6e52ffb5c282cf450da572a597f886eb5dfab0e6"}]},{"id":"p565de6d4ebcd408b935904d21dc62183.a1f4c9e2-7b3d-4e58-9c06-d2e8b4f1a735","principalId":"565de6d4-ebcd-408b-9359-04d21dc62183","runId":"a1f4c9e2-7b3d-4e58-9c06-d2e8b4f1a735","readAt":"2026-12-03T19:20:02.000Z","captureStatus":"complete","traceComplete":true,"run":{"capabilityId":"fly-flight-plan","namespaceId":"sidefx:capabilities","state":"completed","exitCode":0,"partial":false,"admittedAt":"2026-12-03T19:16:58.740Z","startedAt":"2026-12-03T19:16:58.740Z","endedAt":"2026-12-03T19:19:12.604Z"},"retained":{"latestCursor":96,"materialDigest":"0f5b8e2d7a1c4f9e3b6d0a5c8f2e7b1d4a9c6e3f0b8d5a2c7e1f4b9d6a3c0e85","trust":"NOT_EVALUATED","graph":"none"},"events":{"count":96,"firstCursor":1,"lastCursor":96,"gaps":0,"dropped":0,"captureRecords":93,"kinds":[{"kind":"run.admitted","count":1},{"kind":"run.started","count":1},{"kind":"delivery-phase","count":30},{"kind":"execution-ingress-capture.v1","count":1},{"kind":"execution-graph-captured.v1","count":2},{"kind":"nested-capability-invocation.v1","count":1},{"kind":"observation","count":57},{"kind":"execution-outcome-returned.v1","count":2},{"kind":"run.exited","count":1}]},"payloads":{"testimonies":57,"kept":57,"without":0,"from":"2026-12-03T19:16:58.740Z","to":"2026-12-03T19:19:12.604Z"},"outputDigest":"sha256:3c9e1f7a5b2d8e4c6a0f9b3d7e1c5a8f2b6d0e4a9c3f7b1e5d8a2c6f0b4e9d37","outcome":{"contractId":"flight-plan-closure.v1","codes":[{"name":"verdict","code":"COMPLETE"},{"name":"closure","code":"PROMISE_CLOSED"}],"counts":[{"name":"obligations","count":3,"items":true},{"name":"steps","count":4,"items":true}]},"nested":[{"capabilityId":"fly-flight-step","count":1}],"iterations":[],"spans":[],"digests":[{"name":"materialDigest","digest":"0f5b8e2d7a1c4f9e3b6d0a5c8f2e7b1d4a9c6e3f0b8d5a2c7e1f4b9d6a3c0e85"},{"name":"outputDigest","digest":"sha256:3c9e1f7a5b2d8e4c6a0f9b3d7e1c5a8f2b6d0e4a9c3f7b1e5d8a2c6f0b4e9d37"}]}]};
-const schema875 = {"type":"string","pattern":"^p[0-9a-f]{32}\\.[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$","$comment":"A kept run account's storage key: p and the principal id without dashes, then the run id (7.8). The prefix comes from the session, never the request (W6)."};
+export const validate = validate717;
+const schema899 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/run-account/v1.json","title":"Kept run account","description":"The account of one of the person's own runs, reduced once from its four reads (readRun, readRunOutput, readRunEvents, readRetainedRun) and kept by the content store (collection `run-accounts`, key `p<principal>.<runId>`; docs/incident-operations-plan.md 7.8, RN2): generic over the evidence (X1): the run store's facet, the outcome's codes and counts, and the evidence apart; events counted by kind with their contiguity and drops; where payloads were kept; the root's nested invocations counted by capability; the outcome's own turns (iterations) by their codes; the spans of time the events name; digests. Validated before every write and after every read (src/store/content/documents.js).","$comment":"7.8: kept only when the retained run says its capture is complete and its trace complete (both const true here), so an incomplete run is never kept: Check now reads it again and nothing is retried on its own (X5). Create-only: a second write of a key fails and changes nothing. No member for a payload or a text: counts, codes, times, digests and spans only (RI16), each list bounded by policy/workbench runs (X4) within this contract's own maxItems, and truncated says a bound was reached. A failure's text, the reply and a continuation's words are the outcome's, read again when the page is viewed and never kept here (policy/workbench runs.textMaxChars). Repeats are counted, never interpreted (RI13): the workbench diagnoses nothing. The reduction (src/server/workbench/runs.js) is generic: a code is any member whose value is shaped like one (upper case and underscores), a count any integer member or the length of an array member, the iterations the outcome's array of objects that each name an integer turn, a nested invocation a nested-capability-invocation.v1 event whose parent is the run's own root, a cell a testimony of the root, a kept payload a testimony whose outcome shape names a payloadRef. New in this build (v1): it changes freely until it merges.","type":"object","additionalProperties":false,"required":["id","principalId","runId","readAt","captureStatus","traceComplete","run","events","nested","iterations","spans","digests"],"properties":{"id":{"$ref":"https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/runAccountId"},"principalId":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/principalId"},"runId":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId"},"readAt":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp","$comment":"When the four reads were made, with the person's own session: the page says whose read it is (\"you\") and when (6.4 As read)."},"captureStatus":{"const":"complete"},"traceComplete":{"const":true},"run":{"$ref":"#/$defs/run"},"retained":{"$ref":"#/$defs/retained"},"events":{"$ref":"#/$defs/events"},"payloads":{"$ref":"#/$defs/payloads"},"outputDigest":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/digest","$comment":"The SHA-256 of the output read's bytes as received."},"outcome":{"$ref":"#/$defs/outcome"},"nested":{"$ref":"#/$defs/nested"},"iterations":{"$ref":"#/$defs/iterations"},"spans":{"$ref":"#/$defs/spans"},"continuation":{"$ref":"#/$defs/continuation"},"digests":{"type":"array","maxItems":100,"x-uniqueBy":"name","items":{"type":"object","additionalProperties":false,"required":["name","digest"],"properties":{"name":{"$ref":"#/$defs/name"},"digest":{"$ref":"#/$defs/hexDigest"}}},"$comment":"The digests the reads answered (the retained run's material, the output's, the events read's): policy/workbench runs.digestsMax."},"truncated":{"const":true,"$comment":"A bound of policy/workbench runs was reached while reducing: what was kept is shown, and says so (X4)."}},"$defs":{"name":{"type":"string","pattern":"^[A-Za-z][A-Za-z0-9_.-]{0,63}$","$comment":"A member's name in the outcome as answered (status, objectiveFulfillment, turnCount, calls)."},"hexDigest":{"type":"string","pattern":"^(?:sha256:)?[0-9a-f]{64}$","$comment":"A SHA-256, with or without its prefix, as the read answered it."},"named":{"type":"object","additionalProperties":false,"required":["name","code"],"properties":{"name":{"$ref":"#/$defs/name"},"code":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/code"}},"$comment":"A code as answered, by the member that holds it: the outcome's view gives its words (W10), never the website."},"run":{"type":"object","additionalProperties":false,"required":["state"],"$comment":"The run store's facet (readRun): its state and exit code, apart from the outcome and the evidence (7.8: \"completed\" never reads as success).","properties":{"capabilityId":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/capabilityId"},"namespaceId":{"$ref":"https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/namespaceId"},"state":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/code"},"exitCode":{"anyOf":[{"type":"null"},{"type":"integer"}]},"partial":{"type":"boolean"},"admittedAt":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"},"startedAt":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"},"endedAt":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"}}},"retained":{"type":"object","additionalProperties":false,"$comment":"What the retained-run read answered beside its two flags (readRetainedRun).","properties":{"latestCursor":{"type":"integer","minimum":0},"materialDigest":{"$ref":"#/$defs/hexDigest"},"trust":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/code"},"graph":{"enum":["none","kept"],"$comment":"none: the read answered graph null, which it does for every run the declared API executes (an answer, not a failure)."}}},"events":{"type":"object","additionalProperties":false,"required":["count","gaps","dropped","kinds"],"$comment":"The events read (readRunEvents) counted by kind. gaps: the read refuses chunks that are not contiguous from cursor 1, so an answered read has none. dropped and captureRecords: what the run's exit event says of its capture.","properties":{"count":{"type":"integer","minimum":0},"firstCursor":{"type":"integer","minimum":0},"lastCursor":{"type":"integer","minimum":0},"gaps":{"type":"integer","minimum":0},"dropped":{"type":"integer","minimum":0},"captureRecords":{"type":"integer","minimum":0},"kinds":{"type":"array","maxItems":100,"x-uniqueBy":"kind","items":{"type":"object","additionalProperties":false,"required":["kind","count"],"properties":{"kind":{"type":"string","pattern":"^[A-Za-z][A-Za-z0-9_.:-]{0,79}$"},"count":{"type":"integer","minimum":0}}}},"otherKinds":{"type":"integer","minimum":0,"$comment":"Events of kinds past policy/workbench runs.kindsMax, counted together."}}},"payloads":{"type":"object","additionalProperties":false,"required":["testimonies","kept","without"],"properties":{"testimonies":{"type":"integer","minimum":0},"kept":{"type":"integer","minimum":0},"without":{"type":"integer","minimum":0},"from":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"},"to":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"}},"$comment":"Where payloads were kept: how many testimonies carry a kept payload (a payloadRef) and how many carry none, and the span of time of those that do. Never a payload."},"outcome":{"type":"object","additionalProperties":false,"required":["codes","counts"],"$comment":"The outcome's facet (readRunOutput): its contract and its codes and counts as answered; words for them come from the outcome's view (W10). policy/workbench runs.codesMax bounds both lists.","properties":{"contractId":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/code"},"codes":{"type":"array","maxItems":100,"x-uniqueBy":"name","items":{"$ref":"#/$defs/named"}},"counts":{"type":"array","maxItems":100,"x-uniqueBy":"name","items":{"type":"object","additionalProperties":false,"required":["name","count"],"properties":{"name":{"$ref":"#/$defs/name"},"count":{"type":"integer","minimum":0},"items":{"const":true,"$comment":"The count is an array member's length (calls: 0), not an integer member's value."}}}}}},"nested":{"type":"array","maxItems":100,"x-uniqueBy":"capabilityId","items":{"type":"object","additionalProperties":false,"required":["capabilityId","count"],"properties":{"capabilityId":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/capabilityId"},"count":{"type":"integer","minimum":1}}},"$comment":"The run's own nested invocations (each nested-capability-invocation.v1 event whose parent is the run's root), counted by capability, in the order each first appeared (RI13: repeats counted, never multiplied). policy/workbench runs.invocationsMax."},"iterations":{"type":"array","maxItems":500,"items":{"type":"object","additionalProperties":false,"required":["turn","codes"],"properties":{"turn":{"type":"integer","minimum":0},"codes":{"type":"array","maxItems":20,"x-uniqueBy":"name","items":{"$ref":"#/$defs/named"}}}},"$comment":"The outcome's own turns, in order, each by its codes as answered (objective-pursuit.v1 turns: action, detail, disposition, status): the order with repeats counted is drawn from these (RI13), never interpreted. Which events belong to which turn the evidence does not say, so none is paired here. policy/workbench runs.iterationsMax."},"spans":{"type":"array","maxItems":500,"items":{"type":"object","additionalProperties":false,"required":["kind","name","from","to"],"properties":{"kind":{"enum":["execution","cell"],"$comment":"execution: one of the root's nested executions, from its admission to its returned outcome (name: its capability). cell: one testimony of the root's own cells, from its start to its completion (name: the cell)."},"name":{"type":"string","pattern":"^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"},"from":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"},"to":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"},"altitude":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/code"},"variant":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/code","$comment":"The cell's outcome variant as its testimony answered it."},"payloadKept":{"type":"boolean","$comment":"Whether the cell's testimony kept its payload (a payloadRef)."}}},"$comment":"Spans of time the events name, in the order they began: the root's nested executions first, then its cells. policy/workbench runs.spansMax."},"continuation":{"type":"object","additionalProperties":false,"required":["contractId","reason","conversationId"],"properties":{"contractId":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/code"},"reason":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/code"},"conversationId":{"$ref":"https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/continues/properties/conversationId"}},"$comment":"A kept continuation (objective-loop-continuation.v1): its reason code and OV3's conversation id from its resumeInput, which a continuation turn resumes (RN3). Its next obligation's words are the outcome's, never kept here."}},"examples":[{"id":"p565de6d4ebcd408b935904d21dc62183.82edb03d-1f36-41c2-aa2b-80e132a90051","principalId":"565de6d4-ebcd-408b-9359-04d21dc62183","runId":"82edb03d-1f36-41c2-aa2b-80e132a90051","readAt":"2026-11-12T22:41:07.000Z","captureStatus":"complete","traceComplete":true,"run":{"capabilityId":"request-capability-from-objective-v3","namespaceId":"sidefx:capabilities","state":"completed","exitCode":0,"partial":false,"admittedAt":"2026-11-12T20:10:10.210Z","startedAt":"2026-11-12T20:10:10.293Z","endedAt":"2026-11-12T20:11:28.342Z"},"retained":{"latestCursor":5567,"materialDigest":"sha256:e4cfe5b97ef513cba1188801a19f75819b411a1faae105f7456ffa2a533bbc08","trust":"NOT_EVALUATED","graph":"none"},"events":{"count":5567,"firstCursor":1,"lastCursor":5567,"gaps":0,"dropped":0,"captureRecords":5564,"kinds":[{"kind":"run.admitted","count":1},{"kind":"run.started","count":1},{"kind":"delivery-phase","count":1354},{"kind":"execution-ingress-capture.v1","count":1},{"kind":"execution-graph-captured.v1","count":169},{"kind":"observation","count":3703},{"kind":"nested-capability-invocation.v1","count":168},{"kind":"execution-outcome-returned.v1","count":169},{"kind":"run.exited","count":1}]},"payloads":{"testimonies":3703,"kept":161,"without":3542,"from":"2026-11-12T20:10:12.014Z","to":"2026-11-12T20:10:23.458Z"},"outputDigest":"sha256:f16e12384ac7abc6beddd47fd19ed2b3823eb0bce1340be128a52f0d97216cdf","outcome":{"contractId":"objective-pursuit.v1","codes":[{"name":"status","code":"RETURNED"},{"name":"pursuitDisposition","code":"CONTINUATION_REQUIRED"},{"name":"disposition","code":"NO_DISPATCH_EVIDENCE"},{"name":"objectiveFulfillment","code":"NOT_FULFILLED"},{"name":"summaryStatus","code":"UNAVAILABLE"},{"name":"summaryDisposition","code":"CONTINUATION_REQUIRED"}],"counts":[{"name":"callsFailed","count":0},{"name":"callsDeviated","count":0},{"name":"calls","count":0,"items":true},{"name":"turnCount","count":32},{"name":"remembered","count":0,"items":true},{"name":"turns","count":32,"items":true}]},"nested":[{"capabilityId":"ask-system-one","count":32},{"capabilityId":"ask-model","count":6},{"capabilityId":"read-dsl-authoring-fingerprint","count":59},{"capabilityId":"apply-declared-change","count":33}],"iterations":[{"turn":1,"codes":[{"name":"action","code":"CONTROL"},{"name":"detail","code":"INTERPRET_OBJECTIVE"}]},{"turn":2,"codes":[{"name":"action","code":"CONTROL"},{"name":"detail","code":"ADMIT_OBJECTIVE"}]},{"turn":3,"codes":[{"name":"action","code":"CONTROL"},{"name":"detail","code":"NEXT_CATALOGUE_PAGE"}]},{"turn":4,"codes":[{"name":"action","code":"CONTROL"},{"name":"detail","code":"NEXT_CATALOGUE_PAGE"}]},{"turn":5,"codes":[{"name":"action","code":"CONTROL"},{"name":"detail","code":"NEXT_CATALOGUE_PAGE"}]},{"turn":6,"codes":[{"name":"action","code":"CONTROL"},{"name":"detail","code":"NEXT_CATALOGUE_PAGE"}]},{"turn":7,"codes":[{"name":"action","code":"CONTROL"},{"name":"detail","code":"ARGUMENT_EVIDENCE_REQUIRED"}]},{"turn":8,"codes":[{"name":"action","code":"CONTROL"},{"name":"detail","code":"NEXT_CATALOGUE_PAGE"}]},{"turn":9,"codes":[{"name":"action","code":"CONTROL"},{"name":"detail","code":"NEXT_CATALOGUE_PAGE"}]},{"turn":10,"codes":[{"name":"action","code":"CONTROL"},{"name":"detail","code":"NEXT_CATALOGUE_PAGE"}]},{"turn":11,"codes":[{"name":"action","code":"CONTROL"},{"name":"detail","code":"NEXT_CATALOGUE_PAGE"}]},{"turn":12,"codes":[{"name":"action","code":"CONTROL"},{"name":"detail","code":"ARGUMENT_EVIDENCE_REQUIRED"}]},{"turn":13,"codes":[{"name":"action","code":"CONTROL"},{"name":"detail","code":"NEXT_CATALOGUE_PAGE"}]},{"turn":14,"codes":[{"name":"action","code":"CONTROL"},{"name":"detail","code":"NEXT_CATALOGUE_PAGE"}]},{"turn":15,"codes":[{"name":"action","code":"CONTROL"},{"name":"detail","code":"NEXT_CATALOGUE_PAGE"}]},{"turn":16,"codes":[{"name":"action","code":"CONTROL"},{"name":"detail","code":"NEXT_CATALOGUE_PAGE"}]},{"turn":17,"codes":[{"name":"action","code":"CONTROL"},{"name":"detail","code":"ARGUMENT_EVIDENCE_REQUIRED"}]},{"turn":18,"codes":[{"name":"action","code":"CONTROL"},{"name":"detail","code":"NEXT_CATALOGUE_PAGE"}]},{"turn":19,"codes":[{"name":"action","code":"CONTROL"},{"name":"detail","code":"NEXT_CATALOGUE_PAGE"}]},{"turn":20,"codes":[{"name":"action","code":"CONTROL"},{"name":"detail","code":"NEXT_CATALOGUE_PAGE"}]},{"turn":21,"codes":[{"name":"action","code":"CONTROL"},{"name":"detail","code":"NEXT_CATALOGUE_PAGE"}]},{"turn":22,"codes":[{"name":"action","code":"CONTROL"},{"name":"detail","code":"ARGUMENT_EVIDENCE_REQUIRED"}]},{"turn":23,"codes":[{"name":"action","code":"CONTROL"},{"name":"detail","code":"NEXT_CATALOGUE_PAGE"}]},{"turn":24,"codes":[{"name":"action","code":"CONTROL"},{"name":"detail","code":"NEXT_CATALOGUE_PAGE"}]},{"turn":25,"codes":[{"name":"action","code":"CONTROL"},{"name":"detail","code":"NEXT_CATALOGUE_PAGE"}]},{"turn":26,"codes":[{"name":"action","code":"CONTROL"},{"name":"detail","code":"NEXT_CATALOGUE_PAGE"}]},{"turn":27,"codes":[{"name":"action","code":"CONTROL"},{"name":"detail","code":"ARGUMENT_EVIDENCE_REQUIRED"}]},{"turn":28,"codes":[{"name":"action","code":"CONTROL"},{"name":"detail","code":"NEXT_CATALOGUE_PAGE"}]},{"turn":29,"codes":[{"name":"action","code":"CONTROL"},{"name":"detail","code":"NEXT_CATALOGUE_PAGE"}]},{"turn":30,"codes":[{"name":"action","code":"CONTROL"},{"name":"detail","code":"NEXT_CATALOGUE_PAGE"}]},{"turn":31,"codes":[{"name":"action","code":"CONTROL"},{"name":"detail","code":"NEXT_CATALOGUE_PAGE"}]},{"turn":32,"codes":[{"name":"action","code":"CONTROL"},{"name":"detail","code":"SEGMENT_BUDGET_RETAINED_CONTINUATION"}]}],"spans":[],"continuation":{"contractId":"objective-loop-continuation.v1","reason":"SEGMENT_BUDGET_RETAINED_CONTINUATION","conversationId":"4c4d2509-2ae4-406f-98ce-4d08afeb7015"},"digests":[{"name":"materialDigest","digest":"sha256:e4cfe5b97ef513cba1188801a19f75819b411a1faae105f7456ffa2a533bbc08"},{"name":"outputDigest","digest":"sha256:f16e12384ac7abc6beddd47fd19ed2b3823eb0bce1340be128a52f0d97216cdf"}]},{"id":"p565de6d4ebcd408b935904d21dc62183.5f9df689-cb27-3654-1e40-336d7ea741c1","principalId":"565de6d4-ebcd-408b-9359-04d21dc62183","runId":"5f9df689-cb27-3654-1e40-336d7ea741c1","readAt":"2026-11-12T22:44:52.000Z","captureStatus":"complete","traceComplete":true,"run":{"capabilityId":"plan-gcp-infrastructure","namespaceId":"sidefx:capabilities","state":"completed","exitCode":0,"partial":false,"admittedAt":"2026-11-12T17:42:07.351Z","startedAt":"2026-11-12T17:42:07.444Z","endedAt":"2026-11-12T17:42:13.260Z"},"retained":{"latestCursor":23,"materialDigest":"sha256:e36dd42ac270d110a1ff00ede703445457c239d7803b10c5294e85ac586eb911","trust":"NOT_EVALUATED","graph":"none"},"events":{"count":23,"firstCursor":1,"lastCursor":23,"gaps":0,"dropped":0,"captureRecords":20,"kinds":[{"kind":"run.admitted","count":1},{"kind":"run.started","count":1},{"kind":"delivery-phase","count":10},{"kind":"execution-ingress-capture.v1","count":1},{"kind":"execution-graph-captured.v1","count":1},{"kind":"observation","count":7},{"kind":"execution-outcome-returned.v1","count":1},{"kind":"run.exited","count":1}]},"payloads":{"testimonies":7,"kept":4,"without":3,"from":"2026-11-12T17:42:09.800Z","to":"2026-11-12T17:42:12.577Z"},"outputDigest":"sha256:9d19a6a818500a75c5c6791c6e52ffb5c282cf450da572a597f886eb5dfab0e6","outcome":{"contractId":"infrastructure-plan.v1","codes":[{"name":"status","code":"PLAN_FAILED"}],"counts":[]},"nested":[],"iterations":[],"spans":[],"digests":[{"name":"materialDigest","digest":"sha256:e36dd42ac270d110a1ff00ede703445457c239d7803b10c5294e85ac586eb911"},{"name":"outputDigest","digest":"sha256:9d19a6a818500a75c5c6791c6e52ffb5c282cf450da572a597f886eb5dfab0e6"}]},{"id":"p565de6d4ebcd408b935904d21dc62183.a1f4c9e2-7b3d-4e58-9c06-d2e8b4f1a735","principalId":"565de6d4-ebcd-408b-9359-04d21dc62183","runId":"a1f4c9e2-7b3d-4e58-9c06-d2e8b4f1a735","readAt":"2026-12-03T19:20:02.000Z","captureStatus":"complete","traceComplete":true,"run":{"capabilityId":"fly-flight-plan","namespaceId":"sidefx:capabilities","state":"completed","exitCode":0,"partial":false,"admittedAt":"2026-12-03T19:16:58.740Z","startedAt":"2026-12-03T19:16:58.740Z","endedAt":"2026-12-03T19:19:12.604Z"},"retained":{"latestCursor":96,"materialDigest":"0f5b8e2d7a1c4f9e3b6d0a5c8f2e7b1d4a9c6e3f0b8d5a2c7e1f4b9d6a3c0e85","trust":"NOT_EVALUATED","graph":"none"},"events":{"count":96,"firstCursor":1,"lastCursor":96,"gaps":0,"dropped":0,"captureRecords":93,"kinds":[{"kind":"run.admitted","count":1},{"kind":"run.started","count":1},{"kind":"delivery-phase","count":30},{"kind":"execution-ingress-capture.v1","count":1},{"kind":"execution-graph-captured.v1","count":2},{"kind":"nested-capability-invocation.v1","count":1},{"kind":"observation","count":57},{"kind":"execution-outcome-returned.v1","count":2},{"kind":"run.exited","count":1}]},"payloads":{"testimonies":57,"kept":57,"without":0,"from":"2026-12-03T19:16:58.740Z","to":"2026-12-03T19:19:12.604Z"},"outputDigest":"sha256:3c9e1f7a5b2d8e4c6a0f9b3d7e1c5a8f2b6d0e4a9c3f7b1e5d8a2c6f0b4e9d37","outcome":{"contractId":"flight-plan-closure.v1","codes":[{"name":"verdict","code":"COMPLETE"},{"name":"closure","code":"PROMISE_CLOSED"}],"counts":[{"name":"obligations","count":3,"items":true},{"name":"steps","count":4,"items":true}]},"nested":[{"capabilityId":"fly-flight-step","count":1}],"iterations":[],"spans":[],"digests":[{"name":"materialDigest","digest":"0f5b8e2d7a1c4f9e3b6d0a5c8f2e7b1d4a9c6e3f0b8d5a2c7e1f4b9d6a3c0e85"},{"name":"outputDigest","digest":"sha256:3c9e1f7a5b2d8e4c6a0f9b3d7e1c5a8f2b6d0e4a9c3f7b1e5d8a2c6f0b4e9d37"}]}]};
+const schema900 = {"type":"string","pattern":"^p[0-9a-f]{32}\\.[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$","$comment":"A kept run account's storage key: p and the principal id without dashes, then the run id (7.8). The prefix comes from the session, never the request (W6)."};
 const schema146 = {"type":"string","pattern":"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$","$comment":"The viewer's SideFX principal, lower case: whose conversation this is (W6)."};
 const schema161 = {"type":"string","pattern":"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$","$comment":"An API run id (sfx-api mints them; observed as UUID-shaped)."};
 const schema151 = {"type":"string","pattern":"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$","$comment":"UTC, as Date.prototype.toISOString writes it. The service normalizes the API's instants to this form before storing them.","examples":["2026-11-11T18:08:47.848Z"]};
-const schema889 = {"type":"object","additionalProperties":false,"required":["count","gaps","dropped","kinds"],"$comment":"The events read (readRunEvents) counted by kind. gaps: the read refuses chunks that are not contiguous from cursor 1, so an answered read has none. dropped and captureRecords: what the run's exit event says of its capture.","properties":{"count":{"type":"integer","minimum":0},"firstCursor":{"type":"integer","minimum":0},"lastCursor":{"type":"integer","minimum":0},"gaps":{"type":"integer","minimum":0},"dropped":{"type":"integer","minimum":0},"captureRecords":{"type":"integer","minimum":0},"kinds":{"type":"array","maxItems":100,"x-uniqueBy":"kind","items":{"type":"object","additionalProperties":false,"required":["kind","count"],"properties":{"kind":{"type":"string","pattern":"^[A-Za-z][A-Za-z0-9_.:-]{0,79}$"},"count":{"type":"integer","minimum":0}}}},"otherKinds":{"type":"integer","minimum":0,"$comment":"Events of kinds past policy/workbench runs.kindsMax, counted together."}}};
+const schema914 = {"type":"object","additionalProperties":false,"required":["count","gaps","dropped","kinds"],"$comment":"The events read (readRunEvents) counted by kind. gaps: the read refuses chunks that are not contiguous from cursor 1, so an answered read has none. dropped and captureRecords: what the run's exit event says of its capture.","properties":{"count":{"type":"integer","minimum":0},"firstCursor":{"type":"integer","minimum":0},"lastCursor":{"type":"integer","minimum":0},"gaps":{"type":"integer","minimum":0},"dropped":{"type":"integer","minimum":0},"captureRecords":{"type":"integer","minimum":0},"kinds":{"type":"array","maxItems":100,"x-uniqueBy":"kind","items":{"type":"object","additionalProperties":false,"required":["kind","count"],"properties":{"kind":{"type":"string","pattern":"^[A-Za-z][A-Za-z0-9_.:-]{0,79}$"},"count":{"type":"integer","minimum":0}}}},"otherKinds":{"type":"integer","minimum":0,"$comment":"Events of kinds past policy/workbench runs.kindsMax, counted together."}}};
 const schema165 = {"type":"string","pattern":"^sha256:[0-9a-f]{64}$","$comment":"The SHA-256 of an API answer's bytes exactly as received."};
-const schema897 = {"type":"string","pattern":"^[A-Za-z][A-Za-z0-9_.-]{0,63}$","$comment":"A member's name in the outcome as answered (status, objectiveFulfillment, turnCount, calls)."};
-const schema887 = {"type":"string","pattern":"^(?:sha256:)?[0-9a-f]{64}$","$comment":"A SHA-256, with or without its prefix, as the read answered it."};
+const schema922 = {"type":"string","pattern":"^[A-Za-z][A-Za-z0-9_.-]{0,63}$","$comment":"A member's name in the outcome as answered (status, objectiveFulfillment, turnCount, calls)."};
+const schema912 = {"type":"string","pattern":"^(?:sha256:)?[0-9a-f]{64}$","$comment":"A SHA-256, with or without its prefix, as the read answered it."};
 const func52 = Object.prototype.hasOwnProperty;
-const pattern480 = new RegExp("^p[0-9a-f]{32}\\.[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$", "u");
+const pattern500 = new RegExp("^p[0-9a-f]{32}\\.[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$", "u");
 const pattern121 = new RegExp("^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$", "u");
 const pattern99 = new RegExp("^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$", "u");
-const pattern492 = new RegExp("^[A-Za-z][A-Za-z0-9_.:-]{0,79}$", "u");
+const pattern512 = new RegExp("^[A-Za-z][A-Za-z0-9_.:-]{0,79}$", "u");
 const pattern112 = new RegExp("^sha256:[0-9a-f]{64}$", "u");
 const pattern180 = new RegExp("^[A-Za-z][A-Za-z0-9_.-]{0,63}$", "u");
-const pattern490 = new RegExp("^(?:sha256:)?[0-9a-f]{64}$", "u");
-const schema879 = {"type":"object","additionalProperties":false,"required":["state"],"$comment":"The run store's facet (readRun): its state and exit code, apart from the outcome and the evidence (7.8: \"completed\" never reads as success).","properties":{"capabilityId":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/capabilityId"},"namespaceId":{"$ref":"https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/namespaceId"},"state":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/code"},"exitCode":{"anyOf":[{"type":"null"},{"type":"integer"}]},"partial":{"type":"boolean"},"admittedAt":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"},"startedAt":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"},"endedAt":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"}}};
+const pattern510 = new RegExp("^(?:sha256:)?[0-9a-f]{64}$", "u");
+const schema904 = {"type":"object","additionalProperties":false,"required":["state"],"$comment":"The run store's facet (readRun): its state and exit code, apart from the outcome and the evidence (7.8: \"completed\" never reads as success).","properties":{"capabilityId":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/capabilityId"},"namespaceId":{"$ref":"https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/namespaceId"},"state":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/code"},"exitCode":{"anyOf":[{"type":"null"},{"type":"integer"}]},"partial":{"type":"boolean"},"admittedAt":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"},"startedAt":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"},"endedAt":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"}}};
 const schema175 = {"type":"string","pattern":"^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"};
 const schema188 = {"type":"string","pattern":"^[A-Za-z0-9][A-Za-z0-9._:/-]{0,99}$","$comment":"An estate namespace as the API names it, e.g. sidefx:capabilities."};
 const schema162 = {"type":"string","pattern":"^[A-Za-z][A-Za-z0-9_.:-]{0,63}$","$comment":"An API or OV3 code, shown as answered (OI-11)."};
@@ -29,10 +29,10 @@ const pattern147 = new RegExp("^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$", "u");
 const pattern153 = new RegExp("^[A-Za-z0-9][A-Za-z0-9._:/-]{0,99}$", "u");
 const pattern135 = new RegExp("^[A-Za-z][A-Za-z0-9_.:-]{0,63}$", "u");
 
-function validate708(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate718(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate708.evaluated;
+const evaluated0 = validate718.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -287,17 +287,17 @@ vErrors.push(err18);
 }
 errors++;
 }
-validate708.errors = vErrors;
+validate718.errors = vErrors;
 return errors === 0;
 }
-validate708.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate718.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema886 = {"type":"object","additionalProperties":false,"$comment":"What the retained-run read answered beside its two flags (readRetainedRun).","properties":{"latestCursor":{"type":"integer","minimum":0},"materialDigest":{"$ref":"#/$defs/hexDigest"},"trust":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/code"},"graph":{"enum":["none","kept"],"$comment":"none: the read answered graph null, which it does for every run the declared API executes (an answer, not a failure)."}}};
+const schema911 = {"type":"object","additionalProperties":false,"$comment":"What the retained-run read answered beside its two flags (readRetainedRun).","properties":{"latestCursor":{"type":"integer","minimum":0},"materialDigest":{"$ref":"#/$defs/hexDigest"},"trust":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/code"},"graph":{"enum":["none","kept"],"$comment":"none: the read answered graph null, which it does for every run the declared API executes (an answer, not a failure)."}}};
 
-function validate710(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate720(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate710.evaluated;
+const evaluated0 = validate720.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -345,7 +345,7 @@ errors++;
 if(data.materialDigest !== undefined){
 let data1 = data.materialDigest;
 if(typeof data1 === "string"){
-if(!pattern490.test(data1)){
+if(!pattern510.test(data1)){
 const err3 = {instancePath:instancePath+"/materialDigest",schemaPath:"#/$defs/hexDigest/pattern",keyword:"pattern",params:{pattern: "^(?:sha256:)?[0-9a-f]{64}$"},message:"must match pattern \""+"^(?:sha256:)?[0-9a-f]{64}$"+"\""};
 if(vErrors === null){
 vErrors = [err3];
@@ -395,7 +395,7 @@ errors++;
 if(data.graph !== undefined){
 let data3 = data.graph;
 if(!((data3 === "none") || (data3 === "kept"))){
-const err7 = {instancePath:instancePath+"/graph",schemaPath:"#/properties/graph/enum",keyword:"enum",params:{allowedValues: schema886.properties.graph.enum},message:"must be equal to one of the allowed values"};
+const err7 = {instancePath:instancePath+"/graph",schemaPath:"#/properties/graph/enum",keyword:"enum",params:{allowedValues: schema911.properties.graph.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err7];
 }
@@ -416,17 +416,17 @@ vErrors.push(err8);
 }
 errors++;
 }
-validate710.errors = vErrors;
+validate720.errors = vErrors;
 return errors === 0;
 }
-validate710.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate720.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema890 = {"type":"object","additionalProperties":false,"required":["testimonies","kept","without"],"properties":{"testimonies":{"type":"integer","minimum":0},"kept":{"type":"integer","minimum":0},"without":{"type":"integer","minimum":0},"from":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"},"to":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"}},"$comment":"Where payloads were kept: how many testimonies carry a kept payload (a payloadRef) and how many carry none, and the span of time of those that do. Never a payload."};
+const schema915 = {"type":"object","additionalProperties":false,"required":["testimonies","kept","without"],"properties":{"testimonies":{"type":"integer","minimum":0},"kept":{"type":"integer","minimum":0},"without":{"type":"integer","minimum":0},"from":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"},"to":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"}},"$comment":"Where payloads were kept: how many testimonies carry a kept payload (a payloadRef) and how many carry none, and the span of time of those that do. Never a payload."};
 
-function validate712(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate722(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate712.evaluated;
+const evaluated0 = validate722.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -612,18 +612,18 @@ vErrors.push(err14);
 }
 errors++;
 }
-validate712.errors = vErrors;
+validate722.errors = vErrors;
 return errors === 0;
 }
-validate712.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate722.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema894 = {"type":"object","additionalProperties":false,"required":["codes","counts"],"$comment":"The outcome's facet (readRunOutput): its contract and its codes and counts as answered; words for them come from the outcome's view (W10). policy/workbench runs.codesMax bounds both lists.","properties":{"contractId":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/code"},"codes":{"type":"array","maxItems":100,"x-uniqueBy":"name","items":{"$ref":"#/$defs/named"}},"counts":{"type":"array","maxItems":100,"x-uniqueBy":"name","items":{"type":"object","additionalProperties":false,"required":["name","count"],"properties":{"name":{"$ref":"#/$defs/name"},"count":{"type":"integer","minimum":0},"items":{"const":true,"$comment":"The count is an array member's length (calls: 0), not an integer member's value."}}}}}};
-const schema896 = {"type":"object","additionalProperties":false,"required":["name","code"],"properties":{"name":{"$ref":"#/$defs/name"},"code":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/code"}},"$comment":"A code as answered, by the member that holds it: the outcome's view gives its words (W10), never the website."};
+const schema919 = {"type":"object","additionalProperties":false,"required":["codes","counts"],"$comment":"The outcome's facet (readRunOutput): its contract and its codes and counts as answered; words for them come from the outcome's view (W10). policy/workbench runs.codesMax bounds both lists.","properties":{"contractId":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/code"},"codes":{"type":"array","maxItems":100,"x-uniqueBy":"name","items":{"$ref":"#/$defs/named"}},"counts":{"type":"array","maxItems":100,"x-uniqueBy":"name","items":{"type":"object","additionalProperties":false,"required":["name","count"],"properties":{"name":{"$ref":"#/$defs/name"},"count":{"type":"integer","minimum":0},"items":{"const":true,"$comment":"The count is an array member's length (calls: 0), not an integer member's value."}}}}}};
+const schema921 = {"type":"object","additionalProperties":false,"required":["name","code"],"properties":{"name":{"$ref":"#/$defs/name"},"code":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/code"}},"$comment":"A code as answered, by the member that holds it: the outcome's view gives its words (W10), never the website."};
 
-function validate715(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate725(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate715.evaluated;
+const evaluated0 = validate725.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -724,16 +724,16 @@ vErrors.push(err7);
 }
 errors++;
 }
-validate715.errors = vErrors;
+validate725.errors = vErrors;
 return errors === 0;
 }
-validate715.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate725.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 
-function validate714(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate724(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate714.evaluated;
+const evaluated0 = validate724.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -813,8 +813,8 @@ errors++;
 }
 const len0 = data1.length;
 for(let i0=0; i0<len0; i0++){
-if(!(validate715(data1[i0], {instancePath:instancePath+"/codes/" + i0,parentData:data1,parentDataProperty:i0,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate715.errors : vErrors.concat(validate715.errors);
+if(!(validate725(data1[i0], {instancePath:instancePath+"/codes/" + i0,parentData:data1,parentDataProperty:i0,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate725.errors : vErrors.concat(validate725.errors);
 errors = vErrors.length;
 }
 }
@@ -996,17 +996,17 @@ vErrors.push(err20);
 }
 errors++;
 }
-validate714.errors = vErrors;
+validate724.errors = vErrors;
 return errors === 0;
 }
-validate714.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate724.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema900 = {"type":"array","maxItems":100,"x-uniqueBy":"capabilityId","items":{"type":"object","additionalProperties":false,"required":["capabilityId","count"],"properties":{"capabilityId":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/capabilityId"},"count":{"type":"integer","minimum":1}}},"$comment":"The run's own nested invocations (each nested-capability-invocation.v1 event whose parent is the run's root), counted by capability, in the order each first appeared (RI13: repeats counted, never multiplied). policy/workbench runs.invocationsMax."};
+const schema925 = {"type":"array","maxItems":100,"x-uniqueBy":"capabilityId","items":{"type":"object","additionalProperties":false,"required":["capabilityId","count"],"properties":{"capabilityId":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/capabilityId"},"count":{"type":"integer","minimum":1}}},"$comment":"The run's own nested invocations (each nested-capability-invocation.v1 event whose parent is the run's root), counted by capability, in the order each first appeared (RI13: repeats counted, never multiplied). policy/workbench runs.invocationsMax."};
 
-function validate718(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate728(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate718.evaluated;
+const evaluated0 = validate728.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -1143,17 +1143,17 @@ vErrors.push(err10);
 }
 errors++;
 }
-validate718.errors = vErrors;
+validate728.errors = vErrors;
 return errors === 0;
 }
-validate718.evaluated = {"items":true,"dynamicProps":false,"dynamicItems":false};
+validate728.evaluated = {"items":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema902 = {"type":"array","maxItems":500,"items":{"type":"object","additionalProperties":false,"required":["turn","codes"],"properties":{"turn":{"type":"integer","minimum":0},"codes":{"type":"array","maxItems":20,"x-uniqueBy":"name","items":{"$ref":"#/$defs/named"}}}},"$comment":"The outcome's own turns, in order, each by its codes as answered (objective-pursuit.v1 turns: action, detail, disposition, status): the order with repeats counted is drawn from these (RI13), never interpreted. Which events belong to which turn the evidence does not say, so none is paired here. policy/workbench runs.iterationsMax."};
+const schema927 = {"type":"array","maxItems":500,"items":{"type":"object","additionalProperties":false,"required":["turn","codes"],"properties":{"turn":{"type":"integer","minimum":0},"codes":{"type":"array","maxItems":20,"x-uniqueBy":"name","items":{"$ref":"#/$defs/named"}}}},"$comment":"The outcome's own turns, in order, each by its codes as answered (objective-pursuit.v1 turns: action, detail, disposition, status): the order with repeats counted is drawn from these (RI13), never interpreted. Which events belong to which turn the evidence does not say, so none is paired here. policy/workbench runs.iterationsMax."};
 
-function validate720(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate730(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate720.evaluated;
+const evaluated0 = validate730.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -1247,8 +1247,8 @@ errors++;
 }
 const len1 = data2.length;
 for(let i1=0; i1<len1; i1++){
-if(!(validate715(data2[i1], {instancePath:instancePath+"/" + i0+"/codes/" + i1,parentData:data2,parentDataProperty:i1,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate715.errors : vErrors.concat(validate715.errors);
+if(!(validate725(data2[i1], {instancePath:instancePath+"/" + i0+"/codes/" + i1,parentData:data2,parentDataProperty:i1,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate725.errors : vErrors.concat(validate725.errors);
 errors = vErrors.length;
 }
 }
@@ -1297,17 +1297,17 @@ vErrors.push(err10);
 }
 errors++;
 }
-validate720.errors = vErrors;
+validate730.errors = vErrors;
 return errors === 0;
 }
-validate720.evaluated = {"items":true,"dynamicProps":false,"dynamicItems":false};
+validate730.evaluated = {"items":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema903 = {"type":"array","maxItems":500,"items":{"type":"object","additionalProperties":false,"required":["kind","name","from","to"],"properties":{"kind":{"enum":["execution","cell"],"$comment":"execution: one of the root's nested executions, from its admission to its returned outcome (name: its capability). cell: one testimony of the root's own cells, from its start to its completion (name: the cell)."},"name":{"type":"string","pattern":"^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"},"from":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"},"to":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"},"altitude":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/code"},"variant":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/code","$comment":"The cell's outcome variant as its testimony answered it."},"payloadKept":{"type":"boolean","$comment":"Whether the cell's testimony kept its payload (a payloadRef)."}}},"$comment":"Spans of time the events name, in the order they began: the root's nested executions first, then its cells. policy/workbench runs.spansMax."};
+const schema928 = {"type":"array","maxItems":500,"items":{"type":"object","additionalProperties":false,"required":["kind","name","from","to"],"properties":{"kind":{"enum":["execution","cell"],"$comment":"execution: one of the root's nested executions, from its admission to its returned outcome (name: its capability). cell: one testimony of the root's own cells, from its start to its completion (name: the cell)."},"name":{"type":"string","pattern":"^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"},"from":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"},"to":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"},"altitude":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/code"},"variant":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/code","$comment":"The cell's outcome variant as its testimony answered it."},"payloadKept":{"type":"boolean","$comment":"Whether the cell's testimony kept its payload (a payloadRef)."}}},"$comment":"Spans of time the events name, in the order they began: the root's nested executions first, then its cells. policy/workbench runs.spansMax."};
 
-function validate723(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate733(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate723.evaluated;
+const evaluated0 = validate733.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -1384,7 +1384,7 @@ errors++;
 if(data0.kind !== undefined){
 let data1 = data0.kind;
 if(!((data1 === "execution") || (data1 === "cell"))){
-const err6 = {instancePath:instancePath+"/" + i0+"/kind",schemaPath:"#/items/properties/kind/enum",keyword:"enum",params:{allowedValues: schema903.items.properties.kind.enum},message:"must be equal to one of the allowed values"};
+const err6 = {instancePath:instancePath+"/" + i0+"/kind",schemaPath:"#/items/properties/kind/enum",keyword:"enum",params:{allowedValues: schema928.items.properties.kind.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err6];
 }
@@ -1554,18 +1554,18 @@ vErrors.push(err19);
 }
 errors++;
 }
-validate723.errors = vErrors;
+validate733.errors = vErrors;
 return errors === 0;
 }
-validate723.evaluated = {"items":true,"dynamicProps":false,"dynamicItems":false};
+validate733.evaluated = {"items":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema908 = {"type":"object","additionalProperties":false,"required":["contractId","reason","conversationId"],"properties":{"contractId":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/code"},"reason":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/code"},"conversationId":{"$ref":"https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/continues/properties/conversationId"}},"$comment":"A kept continuation (objective-loop-continuation.v1): its reason code and OV3's conversation id from its resumeInput, which a continuation turn resumes (RN3). Its next obligation's words are the outcome's, never kept here."};
-const schema911 = {"type":"string","pattern":"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$","$comment":"OV3's own conversation id, from the kept continuation's resumeInput (objective-loop-continuation.v1), sent as objective-pursuit-request.v1 conversationId (U23, met). Never the workbench's conversation id."};
+const schema933 = {"type":"object","additionalProperties":false,"required":["contractId","reason","conversationId"],"properties":{"contractId":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/code"},"reason":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/code"},"conversationId":{"$ref":"https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/continues/properties/conversationId"}},"$comment":"A kept continuation (objective-loop-continuation.v1): its reason code and OV3's conversation id from its resumeInput, which a continuation turn resumes (RN3). Its next obligation's words are the outcome's, never kept here."};
+const schema936 = {"type":"string","pattern":"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$","$comment":"OV3's own conversation id, from the kept continuation's resumeInput (objective-loop-continuation.v1), sent as objective-pursuit-request.v1 conversationId (U23, met). Never the workbench's conversation id."};
 
-function validate725(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate735(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate725.evaluated;
+const evaluated0 = validate735.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -1701,17 +1701,17 @@ vErrors.push(err10);
 }
 errors++;
 }
-validate725.errors = vErrors;
+validate735.errors = vErrors;
 return errors === 0;
 }
-validate725.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate735.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 
-function validate707(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate717(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/workbench/run-account/v1.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate707.evaluated;
+const evaluated0 = validate717.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -1840,7 +1840,7 @@ vErrors.push(err11);
 errors++;
 }
 for(const key0 in data){
-if(!(func52.call(schema874.properties, key0))){
+if(!(func52.call(schema899.properties, key0))){
 const err12 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err12];
@@ -1854,7 +1854,7 @@ errors++;
 if(data.id !== undefined){
 let data0 = data.id;
 if(typeof data0 === "string"){
-if(!pattern480.test(data0)){
+if(!pattern500.test(data0)){
 const err13 = {instancePath:instancePath+"/id",schemaPath:"https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/runAccountId/pattern",keyword:"pattern",params:{pattern: "^p[0-9a-f]{32}\\.[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"},message:"must match pattern \""+"^p[0-9a-f]{32}\\.[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"+"\""};
 if(vErrors === null){
 vErrors = [err13];
@@ -1976,14 +1976,14 @@ errors++;
 }
 }
 if(data.run !== undefined){
-if(!(validate708(data.run, {instancePath:instancePath+"/run",parentData:data,parentDataProperty:"run",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate708.errors : vErrors.concat(validate708.errors);
+if(!(validate718(data.run, {instancePath:instancePath+"/run",parentData:data,parentDataProperty:"run",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate718.errors : vErrors.concat(validate718.errors);
 errors = vErrors.length;
 }
 }
 if(data.retained !== undefined){
-if(!(validate710(data.retained, {instancePath:instancePath+"/retained",parentData:data,parentDataProperty:"retained",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate710.errors : vErrors.concat(validate710.errors);
+if(!(validate720(data.retained, {instancePath:instancePath+"/retained",parentData:data,parentDataProperty:"retained",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate720.errors : vErrors.concat(validate720.errors);
 errors = vErrors.length;
 }
 }
@@ -2244,7 +2244,7 @@ errors++;
 if(data16.kind !== undefined){
 let data17 = data16.kind;
 if(typeof data17 === "string"){
-if(!pattern492.test(data17)){
+if(!pattern512.test(data17)){
 const err44 = {instancePath:instancePath+"/events/kinds/" + i0+"/kind",schemaPath:"#/$defs/events/properties/kinds/items/properties/kind/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z][A-Za-z0-9_.:-]{0,79}$"},message:"must match pattern \""+"^[A-Za-z][A-Za-z0-9_.:-]{0,79}$"+"\""};
 if(vErrors === null){
 vErrors = [err44];
@@ -2363,8 +2363,8 @@ errors++;
 }
 }
 if(data.payloads !== undefined){
-if(!(validate712(data.payloads, {instancePath:instancePath+"/payloads",parentData:data,parentDataProperty:"payloads",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate712.errors : vErrors.concat(validate712.errors);
+if(!(validate722(data.payloads, {instancePath:instancePath+"/payloads",parentData:data,parentDataProperty:"payloads",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate722.errors : vErrors.concat(validate722.errors);
 errors = vErrors.length;
 }
 }
@@ -2394,32 +2394,32 @@ errors++;
 }
 }
 if(data.outcome !== undefined){
-if(!(validate714(data.outcome, {instancePath:instancePath+"/outcome",parentData:data,parentDataProperty:"outcome",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate714.errors : vErrors.concat(validate714.errors);
+if(!(validate724(data.outcome, {instancePath:instancePath+"/outcome",parentData:data,parentDataProperty:"outcome",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate724.errors : vErrors.concat(validate724.errors);
 errors = vErrors.length;
 }
 }
 if(data.nested !== undefined){
-if(!(validate718(data.nested, {instancePath:instancePath+"/nested",parentData:data,parentDataProperty:"nested",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate718.errors : vErrors.concat(validate718.errors);
+if(!(validate728(data.nested, {instancePath:instancePath+"/nested",parentData:data,parentDataProperty:"nested",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate728.errors : vErrors.concat(validate728.errors);
 errors = vErrors.length;
 }
 }
 if(data.iterations !== undefined){
-if(!(validate720(data.iterations, {instancePath:instancePath+"/iterations",parentData:data,parentDataProperty:"iterations",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate720.errors : vErrors.concat(validate720.errors);
+if(!(validate730(data.iterations, {instancePath:instancePath+"/iterations",parentData:data,parentDataProperty:"iterations",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate730.errors : vErrors.concat(validate730.errors);
 errors = vErrors.length;
 }
 }
 if(data.spans !== undefined){
-if(!(validate723(data.spans, {instancePath:instancePath+"/spans",parentData:data,parentDataProperty:"spans",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate723.errors : vErrors.concat(validate723.errors);
+if(!(validate733(data.spans, {instancePath:instancePath+"/spans",parentData:data,parentDataProperty:"spans",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate733.errors : vErrors.concat(validate733.errors);
 errors = vErrors.length;
 }
 }
 if(data.continuation !== undefined){
-if(!(validate725(data.continuation, {instancePath:instancePath+"/continuation",parentData:data,parentDataProperty:"continuation",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate725.errors : vErrors.concat(validate725.errors);
+if(!(validate735(data.continuation, {instancePath:instancePath+"/continuation",parentData:data,parentDataProperty:"continuation",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate735.errors : vErrors.concat(validate735.errors);
 errors = vErrors.length;
 }
 }
@@ -2500,7 +2500,7 @@ errors++;
 if(data28.digest !== undefined){
 let data30 = data28.digest;
 if(typeof data30 === "string"){
-if(!pattern490.test(data30)){
+if(!pattern510.test(data30)){
 const err62 = {instancePath:instancePath+"/digests/" + i1+"/digest",schemaPath:"#/$defs/hexDigest/pattern",keyword:"pattern",params:{pattern: "^(?:sha256:)?[0-9a-f]{64}$"},message:"must match pattern \""+"^(?:sha256:)?[0-9a-f]{64}$"+"\""};
 if(vErrors === null){
 vErrors = [err62];
@@ -2579,7 +2579,7 @@ vErrors.push(err68);
 }
 errors++;
 }
-validate707.errors = vErrors;
+validate717.errors = vErrors;
 return errors === 0;
 }
-validate707.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate717.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};

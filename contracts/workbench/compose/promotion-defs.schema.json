@@ -1,0 +1,434 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/compose/promotion-defs/v1.json",
+  "title": "Capability Composer: import and promotion definitions",
+  "description": "What the Capability Composer keeps and draws for importing a declared capability into a saved composition and promoting that composition into a new admitted capability (flight frontier-compose-promotion-20261115): the candidate with its imported source, the pending import and promotion references a composition keeps, the declaration read's answer an import applies, and the review's promotion state.",
+  "$comment": "v1. The candidate is workbench/compose-defs v1's candidate with one more member, source: the complete authority of the imported capability as the estate answered it (read-declared-capability-document, an approved run), with its identity, revision and digests. It is meaning: src/lib/composition.js canonicalCandidate covers source (identity, revision, digests and the whole document) and leaves its provenance (the read run, when and by whom) out, as it does a card's. A source carries its document whole; nothing is cut or summarized. The capability identities are data (policy/workbench compose.promotion); no module names one.",
+  "$defs": {
+    "candidate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "revision",
+        "digest",
+        "cards",
+        "bindings"
+      ],
+      "$comment": "workbench/compose-defs v1 candidate plus source (an imported declaration). Cards and bindings are 0..n; an imported candidate carries its source card.",
+      "properties": {
+        "revision": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/revision"
+        },
+        "digest": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/digest"
+        },
+        "basis": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/basis"
+        },
+        "source": {
+          "$ref": "#/$defs/source"
+        },
+        "cards": {
+          "type": "array",
+          "maxItems": 200,
+          "x-uniqueBy": "id",
+          "items": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/card"
+          }
+        },
+        "bindings": {
+          "type": "array",
+          "maxItems": 400,
+          "x-uniqueBy": "id",
+          "items": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/binding"
+          }
+        }
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "capabilityId",
+        "namespaceId",
+        "capabilityRevision",
+        "documentDigest",
+        "document",
+        "readRunId",
+        "readAt",
+        "readBy"
+      ],
+      "$comment": "The imported declaration: the capability, its revision as the details read answered it, the document digest and the complete document as read-declared-capability-document answered them in the person's approved run (readRunId).",
+      "properties": {
+        "capabilityId": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/capabilityId"
+        },
+        "namespaceId": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/namespaceId"
+        },
+        "capabilityRevision": {
+          "type": "string",
+          "pattern": "^[0-9]{1,18}$"
+        },
+        "documentDigest": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/digest"
+        },
+        "document": {
+          "$ref": "#/$defs/authority"
+        },
+        "readRunId": {
+          "$ref": "#/$defs/runId"
+        },
+        "readAt": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"
+        },
+        "readBy": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/principalId"
+        }
+      }
+    },
+    "authority": {
+      "type": "object",
+      "required": [
+        "document",
+        "capabilityId",
+        "scenarios"
+      ],
+      "$comment": "A capability authority (sidefx-capability-authority.v1) as answered, kept whole: its members are the estate's; only the grammar, the identity and that it has scenarios are held here.",
+      "properties": {
+        "document": {
+          "const": "sidefx-capability-authority.v1"
+        },
+        "capabilityId": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/capabilityId"
+        },
+        "scenarios": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 200,
+          "items": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    "runId": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId"
+    },
+    "turnRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "conversationId",
+        "turnId"
+      ],
+      "properties": {
+        "conversationId": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/conversationId"
+        },
+        "turnId": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/turnId"
+        }
+      }
+    },
+    "importRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "capabilityId",
+        "namespaceId",
+        "conversationId",
+        "turnId",
+        "requestedAt"
+      ],
+      "$comment": "An import proposed and not yet applied: the declaration read proposed as a turn in the composition's conversation. Applying it reads that turn's run output; nothing here is an answer.",
+      "properties": {
+        "capabilityId": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/capabilityId"
+        },
+        "namespaceId": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/namespaceId"
+        },
+        "conversationId": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/conversationId"
+        },
+        "turnId": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/turnId"
+        },
+        "requestedAt": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"
+        }
+      }
+    },
+    "promotionRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "target",
+        "revision",
+        "digest",
+        "requestDigest",
+        "conversationId",
+        "turnId",
+        "requestedAt"
+      ],
+      "$comment": "The latest promotion proposed from this composition: the target identity, the candidate revision and digest the prepared request carries, the request body's digest, and its turn. Approval admits it only while the candidate is still that revision and digest (src/server/workbench/compositions.js approvalCurrent).",
+      "properties": {
+        "target": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "capabilityId",
+            "namespaceId"
+          ],
+          "properties": {
+            "capabilityId": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/capabilityId"
+            },
+            "namespaceId": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/namespaceId"
+            }
+          }
+        },
+        "revision": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/revision"
+        },
+        "digest": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/digest"
+        },
+        "requestDigest": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/digest"
+        },
+        "conversationId": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/conversationId"
+        },
+        "turnId": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/turnId"
+        },
+        "requestedAt": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"
+        }
+      }
+    },
+    "answer": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "capabilityId",
+        "documentInstalled",
+        "documentDigest",
+        "document"
+      ],
+      "$comment": "The declaration read's answer an import applies (read-declared-capability-document's output for an installed document). An answer for another capability, an uninstalled document or one without its digest is not applied.",
+      "properties": {
+        "capabilityId": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/capabilityId"
+        },
+        "documentInstalled": {
+          "const": true
+        },
+        "documentDigest": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/digest"
+        },
+        "document": {
+          "$ref": "#/$defs/authority"
+        }
+      }
+    },
+    "phase": {
+      "anyOf": [
+        {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/phase"
+        },
+        {
+          "const": "gone"
+        }
+      ],
+      "$comment": "The proposed turn's phase as the person's conversation keeps it (workbench/defs phase); gone when the turn is no longer there."
+    },
+    "sourceSummary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "capabilityId",
+        "namespaceId",
+        "capabilityRevision",
+        "documentDigest",
+        "scenarios",
+        "operations",
+        "ports",
+        "contracts"
+      ],
+      "$comment": "The imported source as a frame draws it: identity, revision, digest and counts derived from the kept document.",
+      "properties": {
+        "capabilityId": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/capabilityId"
+        },
+        "namespaceId": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/namespaceId"
+        },
+        "capabilityRevision": {
+          "type": "string",
+          "pattern": "^[0-9]{1,18}$"
+        },
+        "documentDigest": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/digest"
+        },
+        "readRunId": {
+          "$ref": "#/$defs/runId"
+        },
+        "scenarios": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "operations": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "ports": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "contracts": {
+          "type": "array",
+          "maxItems": 200,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "steps": {
+          "type": "array",
+          "maxItems": 2000,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "scenario",
+              "operation",
+              "kind"
+            ],
+            "properties": {
+              "scenario": {
+                "type": "string"
+              },
+              "operation": {
+                "type": "string"
+              },
+              "kind": {
+                "type": "string"
+              },
+              "port": {
+                "type": "string"
+              },
+              "platform": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "importSummary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "capabilityId",
+        "namespaceId",
+        "conversationId",
+        "turnId",
+        "phase"
+      ],
+      "$comment": "A proposed import as a frame draws it: the turn to approve, its phase, and whether it can be applied now (its run completed).",
+      "properties": {
+        "capabilityId": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/capabilityId"
+        },
+        "namespaceId": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/namespaceId"
+        },
+        "conversationId": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/conversationId"
+        },
+        "turnId": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/turnId"
+        },
+        "phase": {
+          "$ref": "#/$defs/phase"
+        }
+      }
+    },
+    "admission": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state"
+      ],
+      "$comment": "Review before admission, the proposal for admission and the change followed (screens 27 to 29), for an imported candidate: no-source while the candidate carries no imported declaration; ready: the target form, with the declared promotion capability and its proof cases; proposed: the latest promotion and its turn's phase, stale when the candidate changed since (approval is then refused); finished: its run's answer held to workbench/compose/promotion-result, or the run's failure.",
+      "properties": {
+        "state": {
+          "enum": [
+            "no-source",
+            "ready",
+            "proposed",
+            "finished"
+          ]
+        },
+        "capability": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/capabilityId"
+        },
+        "proofCases": {
+          "type": "array",
+          "maxItems": 4,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "caseId",
+              "kind"
+            ],
+            "properties": {
+              "caseId": {
+                "type": "string"
+              },
+              "kind": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "promotion": {
+          "$ref": "#/$defs/promotionRef"
+        },
+        "phase": {
+          "$ref": "#/$defs/phase"
+        },
+        "stale": {
+          "type": "boolean"
+        },
+        "runId": {
+          "$ref": "#/$defs/runId"
+        },
+        "result": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose/promotion-result/v1.json"
+        },
+        "failure": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "code": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "message": {
+              "type": "string",
+              "maxLength": 2000
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/content/workbench-compose/v3.json",
+  "$id": "https://www.sidefx.io/contracts/content/workbench-compose/v4.json",
   "title": "Capability Composer copy",
   "description": "src/content/workbench-compose.json: the Capability Composer's own words (docs/capability-composer-plan.md 6.6 and 8): the frame's, and each region's (the compositions page, the catalog panel, the canvas and its status strip, the inspector and the outline, the simulate and review pages, the OV3 panel), every empty state, and the template that composes an ask. Page titles and notices are content/workbench's. v2: the frame's facts worded once (frame.facts).",
   "$comment": "CC14 (X1, V1): the frame's words only. Every word about a capability, a port, a contract, a finding or a step is data from a read or a kept answer, so no string here may be shaped like a capability id or a contract id ($defs/text). Words of 6.6: \"Composer\" alone is the objective's text box, never this surface (CD16). v3: ask.format and the template that asks for a proposal; the proposal's words (CC9).",
@@ -15,7 +15,8 @@
     "edits",
     "simulate",
     "ask",
-    "proposal"
+    "proposal",
+    "promotion"
   ],
   "properties": {
     "$schema": {
@@ -3776,6 +3777,291 @@
         }
       },
       "$comment": "v3 (CC9; screens 22 to 24, 26; designs/capability-composer collaborate.js W): the proposal tray in the OV3 panel (made for which revision, the author, the layout part and the meaning part each with its Apply, Dismiss, the record as answered), the meaning part in the inspector (each operation, each capability resolved against the catalog, the contracts involved), why a part cannot be applied, a violation worded from its keyword and what was received, the ghosted proposal's labels on the canvas and in the outline, and the trail's entry. The frame's words only (CC14)."
+    },
+    "promotion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "importTitle",
+        "importLede",
+        "importTitleLabel",
+        "importCapabilityLabel",
+        "importAction",
+        "importPending",
+        "importPhase",
+        "importApprove",
+        "importApply",
+        "importWaiting",
+        "sourceTitle",
+        "sourceCapability",
+        "sourceRevision",
+        "sourceDigest",
+        "sourceCounts",
+        "sourceContracts",
+        "sourceSteps",
+        "sourceRun",
+        "sourceReview",
+        "promoteTitle",
+        "promoteLede",
+        "promoteCapability",
+        "targetLabel",
+        "promoteAction",
+        "proofCases",
+        "noSource",
+        "proposedTitle",
+        "proposedText",
+        "proposedApprove",
+        "staleText",
+        "phase",
+        "resultTitle",
+        "status",
+        "target",
+        "mapping",
+        "mappingCount",
+        "proof",
+        "passed",
+        "failed",
+        "installed",
+        "installedRevision",
+        "dsl",
+        "dslBytes",
+        "disposition",
+        "failureTitle",
+        "runLink"
+      ],
+      "$comment": "v4: the import and promotion words (flight frontier-compose-promotion-20261115).",
+      "properties": {
+        "importTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        },
+        "importLede": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        },
+        "importTitleLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        },
+        "importCapabilityLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        },
+        "importAction": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        },
+        "importPending": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        },
+        "importPhase": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        },
+        "importApprove": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        },
+        "importApply": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        },
+        "importWaiting": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        },
+        "sourceTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        },
+        "sourceCapability": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        },
+        "sourceRevision": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        },
+        "sourceDigest": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        },
+        "sourceCounts": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        },
+        "sourceContracts": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        },
+        "sourceSteps": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        },
+        "sourceRun": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        },
+        "sourceReview": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        },
+        "promoteTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        },
+        "promoteLede": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        },
+        "promoteCapability": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        },
+        "targetLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        },
+        "promoteAction": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        },
+        "proofCases": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        },
+        "noSource": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        },
+        "proposedTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        },
+        "proposedText": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        },
+        "proposedApprove": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        },
+        "staleText": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        },
+        "phase": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        },
+        "resultTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        },
+        "status": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        },
+        "target": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        },
+        "mapping": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        },
+        "mappingCount": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        },
+        "proof": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        },
+        "passed": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        },
+        "failed": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        },
+        "installed": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        },
+        "installedRevision": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        },
+        "dsl": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        },
+        "dslBytes": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        },
+        "disposition": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        },
+        "failureTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        },
+        "runLink": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        }
+      }
     }
   },
   "$defs": {

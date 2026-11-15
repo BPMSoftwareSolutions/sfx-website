@@ -1,9 +1,9 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/workbench/composition-revision/v1.json",
+  "$id": "https://www.sidefx.io/contracts/workbench/composition-revision/v2.json",
   "title": "Composition revision",
   "description": "One kept revision of a composition's candidate (collection `composition-revisions`, key p<principal>.<composition id>.<revision>; docs/capability-composer-plan.md 7.3): the candidate as it stood, what made it and when. Immutable: written once, create-only, one per change of meaning; undo, redo and restore write a new revision from a kept one. The newest policy/workbench compose.revisionsKept are kept.",
-  "$comment": "CC6: `by` says what made the revision (the person's edit, a remedy the estate named, or a proposal's meaning part), and a remedy or a proposal requires its reference: the finding's check and remedy, or the turn and its part. Only a post changes a candidate (Ring 0 structure), so `by` is never set from an answer alone. The layout has no revisions here: its revision is a number on the composition (CC2).",
+  "$comment": "CC6: `by` says what made the revision (the person's edit, a remedy the estate named, or a proposal's meaning part), and a remedy or a proposal requires its reference: the finding's check and remedy, or the turn and its part. Only a post changes a candidate (Ring 0 structure), so `by` is never set from an answer alone. The layout has no revisions here: its revision is a number on the composition (CC2). v2: the candidate is compose/promotion-defs candidate (its imported source kept with each revision); intent import.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -36,7 +36,15 @@
       ]
     },
     "intent": {
-      "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/meaningIntent"
+      "anyOf": [
+        {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/meaningIntent"
+        },
+        {
+          "const": "import"
+        }
+      ],
+      "$comment": "v2: import, the imported declaration applied as the candidate's source."
     },
     "subject": {
       "anyOf": [
@@ -86,7 +94,7 @@
       }
     },
     "candidate": {
-      "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/candidate"
+      "$ref": "https://www.sidefx.io/contracts/workbench/compose/promotion-defs/v1.json#/$defs/candidate"
     }
   },
   "allOf": [

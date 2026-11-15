@@ -20,7 +20,7 @@
  */
 import crypto from 'node:crypto';
 import { ContentConflictError } from '../../store/content/documents.js';
-import { emptyCandidate, emptyLayout, integrityProblems, pruned, refused } from '../../lib/composition.js';
+import { emptyCandidate, emptyLayout, integrityProblems, moveTo, nextIds, place, pruned, refused, revised } from '../../lib/composition.js';
 import { createComposeStore } from './compose-store.js';
 import { principalOf } from './store.js';
 
@@ -367,6 +367,74 @@ export function createCompositions({ store, declarations, policy, logger, now })
           contracts: d.contracts,
         },
       };
+    },
+
+    /**
+     * Record (or clear, with null) one of the composition's turn references: a pending import or the latest promotion
+     * (contracts/workbench/compose/promotion-defs importRef, promotionRef). A document edit; the candidate is untouched.
+     * Conditional, retried on the fresh document when another change got there first.
+     * @param {string} principalId @param {string} compositionId @param {'import'|'promotion'} member @param {any | null} ref
+     * @returns {Promise<'ok'|'not-found'|'conflict'>}
+     */
+    async setReference(principalId, compositionId, member, ref) {
+      for (let attempt = 1; ; attempt++) {
+        const row = await docs.get(principalId, compositionId);
+        if (!row) return 'not-found';
+        const { [member]: _was, ...rest } = row.doc;
+        try {
+          await docs.replace({ ...rest, ...(ref ? { [member]: ref } : {}), updatedAt: iso() }, row.etag);
+          return 'ok';
+        } catch (err) {
+          if (!(err instanceof ContentConflictError)) throw err;
+          if (attempt >= ATTEMPTS) return 'conflict';
+        }
+      }
+    },
+
+    /**
+     * Apply an imported declaration (an approved read's answer) as the candidate's next revision: the candidate carries it
+     * as its source, and the source capability is placed as a card, as the person's reads resolved it (resolveCard), at
+     * the grid's origin. The pending import is cleared in the same write. Refused (conflict) for a form rendered at
+     * another revision.
+     * @param {string} principalId @param {string} compositionId @param {number} at
+     * @param {import('../../lib/composition.js').Source} source @param {(cardId: string) => Promise<{card: Card} | {error: string}>} cardOf
+     * @param {{conversationId: string, turnId: string}} turn the approved read's turn
+     */
+    async applySource(principalId, compositionId, at, source, cardOf, turn) {
+      return this.changeMeaning(
+        principalId,
+        compositionId,
+        at,
+        async (doc) => {
+          const { card: cardId } = nextIds(doc.counters);
+          const resolved = await cardOf(cardId);
+          if ('error' in resolved) return { error: /** @type {any} */ (resolved.error) };
+          const placed = place(doc.candidate, resolved.card, bounds);
+          if (refused(placed)) return placed;
+          const p = /** @type {import('../../lib/composition.js').Candidate} */ (placed);
+          const candidate = revised({ basis: p.basis, source, cards: p.cards, bindings: p.bindings }, p.revision);
+          const moved = moveTo(doc.layout, cardId, 0, 0, layoutBounds);
+          return { candidate, counters: { ...doc.counters, card: doc.counters.card + 1 }, ...(refused(moved) ? {} : { layout: /** @type {Layout} */ (moved) }), subject: cardId };
+        },
+        { by: 'edit', intent: /** @type {any} */ ('import'), ref: { conversationId: turn.conversationId, turn: turn.turnId } }
+      ).then(async (made) => {
+        if (made.disposition === 'ok') await this.setReference(principalId, compositionId, 'import', null);
+        return made;
+      });
+    },
+
+    /**
+     * Whether a turn may be admitted as far as a composition is concerned (the service's approval guard): a promotion turn
+     * is admitted only while the composition it was prepared from still holds the candidate revision and digest its
+     * request carries. A turn no composition references is not the compositions' to judge.
+     * @param {string} principalId @param {string} conversationId @param {string} turnId
+     */
+    async approvalCurrent(principalId, conversationId, turnId) {
+      for (const row of await docs.list(principalId)) {
+        const p = row.doc.promotion;
+        if (p && p.conversationId === conversationId && p.turnId === turnId) return row.doc.candidate.revision === p.revision && row.doc.candidate.digest === p.digest;
+      }
+      return true;
     },
 
     /** The layout bounds the geometry needs (policy compose.grid and card). */
