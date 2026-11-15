@@ -69,8 +69,8 @@ export const COLLECTIONS = Object.freeze({
   evaluations: { contract: 'https://www.sidefx.io/contracts/workbench/evaluation/v1.json', validate: /** @type {Validator} */ (validateEvaluation) },
   // One person's capability drafts and their kept revisions (docs/capability-authoring-port-assessment.md), keyed by
   // principal (W6). A revision is written once, create-only.
-  'authoring-drafts': { contract: 'https://www.sidefx.io/contracts/workbench/authoring-draft/v3.json', validate: /** @type {Validator} */ (validateAuthoringDraft) },
-  'authoring-revisions': { contract: 'https://www.sidefx.io/contracts/workbench/authoring-revision/v2.json', validate: /** @type {Validator} */ (validateAuthoringRevision) },
+  'authoring-drafts': { contract: 'https://www.sidefx.io/contracts/workbench/authoring-draft/v4.json', validate: /** @type {Validator} */ (validateAuthoringDraft) },
+  'authoring-revisions': { contract: 'https://www.sidefx.io/contracts/workbench/authoring-revision/v3.json', validate: /** @type {Validator} */ (validateAuthoringRevision) },
   // One person's retained profile definitions (docs/authoring-conformance-plan.md 6.5), keyed by principal (W6), each
   // written once, create-only, and reusable by all their drafts.
   'authoring-profiles': { contract: 'https://www.sidefx.io/contracts/workbench/authoring-profile/v2.json', validate: /** @type {Validator} */ (validateAuthoringProfile) },

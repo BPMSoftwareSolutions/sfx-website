@@ -328,7 +328,7 @@ export function createAuthorAdmin({ paths, authoring, policy, authorCopy, render
     const { input, intent } = post;
     const revision = Number(input.revision);
     if (intent === 'author-proposal') {
-      const r = await authoring.reviewProposal(ctx.principal, draftId, revision, { conversationId: input.conversationId, turnId: input.turnId, pointer: input.pointer }, ctx.token);
+      const r = await authoring.reviewProposal(ctx.principal, draftId, revision, { conversationId: input.conversationId, turnId: input.turnId, pointer: input.pointer, ...(input.encoding ? { encoding: input.encoding } : {}) }, ctx.token);
       return done(ctx.res, at, r.disposition);
     }
     if (intent === 'author-apply') {

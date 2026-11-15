@@ -556,12 +556,12 @@
       "description": "One outcome view per record contract of the incident operations (docs/incident-operations-plan.md IN3, from the design's views in designs/incident-operations/js/records.js), as drafts the crawl saves and publishes through the Views editor and draws every record sample through (test/helpers/workbench-ops-views.js). Fixtures: no view is shipped; a view is the owner's data, published on the Views tab."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/workbench-author/v3.json",
+      "schema": "https://www.sidefx.io/contracts/content/workbench-author/v4.json",
       "file": "src/content/workbench-author.json",
       "description": "The capability drafts' own words (src/content/workbench.js authorCopy; docs/capability-authoring-port-assessment.md): navigation, labels, states, one message per diagnostic and notice code, and the check objective template. The chrome's words only."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/workbench/authoring-case/v6.json",
+      "schema": "https://www.sidefx.io/contracts/workbench/authoring-case/v7.json",
       "dir": "test/fixtures/authoring-cases",
       "match": "^[a-z0-9]+(-[a-z0-9]+)*\\.json$",
       "description": "The capability authoring conformance cases the generic driver submits through the consumer path (test/helpers/workbench-author.js): unrelated subjects, identities and profiles, and the assessment's adversarial cases (docs/capability-authoring-port-assessment.md). Fixtures: no case is shipped."
@@ -931,12 +931,12 @@
       "description": "Every kept evaluation (collection evaluations, create-only) is validated before the workbench writes it and after any store reads it (src/store/content/documents.js)"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/workbench/authoring-draft/v3.json",
+      "schema": "https://www.sidefx.io/contracts/workbench/authoring-draft/v4.json",
       "out": "src/generated/validators/workbench-authoring-draft.js",
       "description": "Every capability draft is validated before the workbench writes it and after any store reads it (src/store/content/documents.js)"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/workbench/authoring-revision/v2.json",
+      "schema": "https://www.sidefx.io/contracts/workbench/authoring-revision/v3.json",
       "out": "src/generated/validators/workbench-authoring-revision.js",
       "description": "Every kept draft revision is validated before the workbench writes it and after any store reads it (src/store/content/documents.js)"
     },
@@ -961,7 +961,7 @@
       "description": "The consumer verification minimum: every verification record is built from a check's kept evidence and held to it before the evidence keeps it (src/server/workbench/authoring-evidence.js); a record it refuses is the minimum violated, never kept"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/workbench/authoring-proposal/v1.json",
+      "schema": "https://www.sidefx.io/contracts/workbench/authoring-proposal/v2.json",
       "out": "src/generated/validators/workbench-authoring-proposal.js",
       "description": "Every staged proposal is validated before storage and before application by authoring.js."
     },
@@ -1001,7 +1001,7 @@
       "description": "GET /healthz/ready responses, healthy and degraded (test/contracts/observed.test.js)"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/page-context/v18.json",
+      "schema": "https://www.sidefx.io/contracts/page-context/v19.json",
       "description": "Every ctx the server passes to a view while the site is crawled: all routes, prefill links, both forms (GET, failed and successful POST), admin, 404 and 500 (test/contracts/observed.test.js)"
     },
     {
@@ -1441,11 +1441,11 @@
       "description": "The action post (approving one proposed action turn on its card, A1), exercised by the incident operations' crawl under a policy that declares an action (test/helpers/workbench-ops-person.js)"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/workbench/authoring-draft/v3.json",
+      "schema": "https://www.sidefx.io/contracts/workbench/authoring-draft/v4.json",
       "description": "Every capability draft the content store holds after each request of the authoring crawl (test/helpers/workbench-author.js)"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/workbench/authoring-revision/v2.json",
+      "schema": "https://www.sidefx.io/contracts/workbench/authoring-revision/v3.json",
       "description": "Every kept draft revision the content store holds after the authoring crawl (test/helpers/workbench-author.js)"
     },
     {
@@ -1505,7 +1505,7 @@
       "description": "Supported grammar: every case document imported through the consumer path (test/helpers/workbench-author.js)"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/observed/authoring-validation/v5.json",
+      "schema": "https://www.sidefx.io/contracts/observed/authoring-validation/v6.json",
       "description": "Validation fidelity: every proof case's verdict beside the reference implementation's (configured by the evaluation profile) and the expectation its case document states with provenance (test/helpers/workbench-author.js, test/helpers/authoring-measure.js)"
     },
     {
@@ -1593,7 +1593,7 @@
       "description": "Every retained structured outcome the content store held during the workbench crawl (test/helpers/workbench-admin.js): the final capability's whole outcome a finished turn keeps apart from its conversation, among them the 59,714-byte outcome past the members the views draw and the outcome at the API's delivery bound (Consumer Stability C09)."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/workbench/input/author-proposal/v1.json",
+      "schema": "https://www.sidefx.io/contracts/workbench/input/author-proposal/v2.json",
       "description": "Authoring proposal posts through the existing signed-in HTTP crawl."
     },
     {
@@ -1601,7 +1601,7 @@
       "description": "Authoring proposal posts through the existing signed-in HTTP crawl."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/observed/authoring-proposals/v1.json",
+      "schema": "https://www.sidefx.io/contracts/observed/authoring-proposals/v2.json",
       "description": "The generic authoring crawl measures reviewed proposal staging, application, stale refusal and immutable provenance over unrelated JSON cases."
     },
     {
@@ -1609,7 +1609,7 @@
       "description": "Direct invocation proposals through the existing authoring crawl."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/observed/authoring-invocations/v1.json",
+      "schema": "https://www.sidefx.io/contracts/observed/authoring-invocations/v2.json",
       "description": "The existing authoring crawl measures generic authorized invocation preparation and approval against complete declared reads."
     }
   ],

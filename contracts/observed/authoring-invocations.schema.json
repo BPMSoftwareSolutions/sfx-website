@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/observed/authoring-invocations/v1.json",
+  "$id": "https://www.sidefx.io/contracts/observed/authoring-invocations/v2.json",
   "title": "Authorized declaration invocation and complete approval",
   "description": "Shared HTTP cases measure the reviewed declaration, complete wire payload, fresh approval read, no admission on preparation/refusal, duplicate approval, and whole unverified direct results. Controlled transport evidence is not live execution proof.",
   "type": "object",
@@ -11,7 +11,7 @@
   "properties": {
     "cases": {
       "type": "array",
-      "minItems": 7,
+      "minItems": 9,
       "items": {
         "type": "object",
         "additionalProperties": false,
@@ -29,7 +29,11 @@
           "duplicateUnchanged",
           "resultPreservedUnverified",
           "consumerUnchanged",
-          "wireInputConforms"
+          "wireInputConforms",
+          "documentBytes",
+          "requestBytes",
+          "wireBytes",
+          "expanded"
         ],
         "properties": {
           "caseId": {
@@ -91,6 +95,21 @@
           },
           "wireInputConforms": {
             "const": true
+          },
+          "documentBytes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "requestBytes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "wireBytes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "expanded": {
+            "type": "boolean"
           }
         }
       },
@@ -175,6 +194,35 @@
                 "contains": {
                   "const": "invocation-unavailable"
                 }
+              }
+            }
+          },
+          "minContains": 1
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": [
+              "wireBytes"
+            ],
+            "properties": {
+              "wireBytes": {
+                "minimum": 4001,
+                "type": "integer"
+              }
+            }
+          },
+          "minContains": 2
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": [
+              "expanded"
+            ],
+            "properties": {
+              "expanded": {
+                "const": true
               }
             }
           },

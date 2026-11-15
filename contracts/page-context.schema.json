@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/page-context/v18.json",
+  "$id": "https://www.sidefx.io/contracts/page-context/v19.json",
   "title": "Page context passed to views",
   "description": "What src/app.js hands every view's render(ctx) (PageContext in src/views/layout.js). Enforced on the contexts the real server produces while the test suite crawls the site (test/contracts/observed.test.js).",
   "type": "object",
@@ -1625,7 +1625,7 @@
         ],
         "properties": {
           "data": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/author-view/v4.json#/$defs/list"
+            "$ref": "https://www.sidefx.io/contracts/workbench/author-view/v5.json#/$defs/list"
           }
         }
       }
@@ -1657,7 +1657,7 @@
         ],
         "properties": {
           "data": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/author-view/v4.json#/$defs/draft"
+            "$ref": "https://www.sidefx.io/contracts/workbench/author-view/v5.json#/$defs/draft"
           }
         }
       }

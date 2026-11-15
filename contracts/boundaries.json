@@ -154,7 +154,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/page-context/v18.json",
+          "schema": "https://www.sidefx.io/contracts/page-context/v19.json",
           "enforcedBy": [
             "observed"
           ]
@@ -913,7 +913,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/content/workbench-author/v3.json",
+          "schema": "https://www.sidefx.io/contracts/content/workbench-author/v4.json",
           "enforcedBy": [
             "runtime-data",
             "editor-bundle"
@@ -1637,7 +1637,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/workbench/input/author-proposal/v1.json",
+          "schema": "https://www.sidefx.io/contracts/workbench/input/author-proposal/v2.json",
           "enforcedBy": [
             "runtime-validator",
             "observed"
@@ -2497,14 +2497,14 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/workbench/authoring-draft/v3.json",
+          "schema": "https://www.sidefx.io/contracts/workbench/authoring-draft/v4.json",
           "enforcedBy": [
             "runtime-validator",
             "observed"
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/workbench/authoring-revision/v2.json",
+          "schema": "https://www.sidefx.io/contracts/workbench/authoring-revision/v3.json",
           "enforcedBy": [
             "runtime-validator",
             "observed"
@@ -2538,7 +2538,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/workbench/authoring-proposal/v1.json",
+          "schema": "https://www.sidefx.io/contracts/workbench/authoring-proposal/v2.json",
           "enforcedBy": [
             "runtime-validator"
           ]
@@ -2558,7 +2558,7 @@
       "carries": "The authoring observations (grammar, validation fidelity, determinism, evidence binding, revisions, consumer independence) over contracted case documents through the real path",
       "contracts": [
         {
-          "schema": "https://www.sidefx.io/contracts/workbench/authoring-case/v6.json",
+          "schema": "https://www.sidefx.io/contracts/workbench/authoring-case/v7.json",
           "enforcedBy": [
             "manifest-source"
           ]
@@ -2570,7 +2570,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/observed/authoring-validation/v5.json",
+          "schema": "https://www.sidefx.io/contracts/observed/authoring-validation/v6.json",
           "enforcedBy": [
             "observed"
           ]
@@ -2642,13 +2642,13 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/observed/authoring-proposals/v1.json",
+          "schema": "https://www.sidefx.io/contracts/observed/authoring-proposals/v2.json",
           "enforcedBy": [
             "observed"
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/observed/authoring-invocations/v1.json",
+          "schema": "https://www.sidefx.io/contracts/observed/authoring-invocations/v2.json",
           "enforcedBy": [
             "observed"
           ]

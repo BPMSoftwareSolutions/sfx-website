@@ -381,7 +381,7 @@ export function createAuthoring({ store, policy, proposeTurn, conversation, conv
      * Read a delivered document from an owned, explicitly approved run. Staging changes no meaning and admits nothing.
      * The pointer selects data, never executable code. Provenance comes from the authorized read, not the payload.
      * @param {string} principalId @param {string} draftId @param {number} revision
-     * @param {{conversationId: string, turnId: string, pointer: string}} source @param {string | null} token
+     * @param {{conversationId: string, turnId: string, pointer: string, encoding?: string}} source @param {string | null} token
      */
     async reviewProposal(principalId, draftId, revision, source, token) {
       const row = await docs.get(principalId, draftId);
@@ -393,7 +393,11 @@ export function createAuthoring({ store, policy, proposeTurn, conversation, conv
       if (!turn?.approvedAt || !turn.runId || turn.phase !== 'completed') return { disposition: 'proposal-unavailable' };
       const read = await readOutput({ runId: turn.runId, token });
       if (read.kind !== 'output' || !read.output || !read.digest) return { disposition: 'proposal-unavailable' };
-      const document = resolvePointer(read.output, source.pointer);
+      let document = resolvePointer(read.output, source.pointer);
+      if (source.encoding === 'json') {
+        if (typeof document !== 'string') return { disposition: 'proposal-invalid' };
+        try { document = JSON.parse(document); } catch { return { disposition: 'proposal-invalid' }; }
+      }
       if (!validateDocument(document)) return { disposition: 'proposal-invalid' };
       const proposed = /** @type {AuthoringDocument} */ (document);
       if (!fits(proposed) || !withinPolicy(proposed)) return { disposition: 'too-large' };

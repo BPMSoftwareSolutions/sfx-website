@@ -80,7 +80,9 @@ function proposalSection(d, readOnly) {
       <p><a href="${paths.conversation(source.conversationId)}">${P.source}</a> <code>${source.turnId}</code></p>
       ${post({ cls: 'wb-au-form', action: paths.authorDraft(d.draft.id), intent: 'author-proposal', token: d.token,
         fields: { revision: String(d.draft.revision), conversationId: source.conversationId, turnId: source.turnId },
-        body: html`${field({ id: `wb-au-proposal-pointer-${i}`, name: 'pointer', label: P.pointer, hint: P.pointerHint, value: '', mono: true })}<button class="wb-btn" type="submit">${P.review}</button>` })}</details>`)}
+        body: html`${field({ id: `wb-au-proposal-pointer-${i}`, name: 'pointer', label: P.pointer, hint: P.pointerHint, value: '', mono: true })}
+          <div class="wb-au-field"><label for="wb-au-proposal-encoding-${i}">${P.encoding}</label><select class="wb-au-input" id="wb-au-proposal-encoding-${i}" name="encoding"><option value="object">${P.object}</option><option value="json">${P.json}</option></select></div>
+          <button class="wb-btn" type="submit">${P.review}</button>` })}</details>`)}
     ${record ? html`<p><a href="${paths.conversation(record.source.conversationId)}">${P.source}</a> <code>${record.source.turnId}</code></p>
       <p class="wb-au-meta"><code>${record.digest}</code><span>${fill(au.draft.revision, { revision: record.target.revision })}</span></p>
       <h3>${P.document}</h3><pre class="wb-au-pre">${JSON.stringify(record.document, null, 2)}</pre>

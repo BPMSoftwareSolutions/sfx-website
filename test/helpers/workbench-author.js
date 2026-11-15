@@ -582,6 +582,10 @@ export async function driveAuthoring({ t, boot, bootOpts, fetchFor, lastData, ob
       const wireVerdict = actual ? await reference(schema, [JSON.parse(wire.raw).input]) : null;
       invocationFacts.push({
         caseId: c.caseId, target,
+        documentBytes: Buffer.byteLength(canonical((await draftDoc(id)).document)),
+        requestBytes: Buffer.byteLength(request?.text ?? ''),
+        wireBytes: actual ? Buffer.byteLength(wire.raw) : 0,
+        expanded: Buffer.byteLength(request?.text ?? '') > Buffer.byteLength(canonical((await draftDoc(id)).document)),
         preparation: unique([spec.expect.prepared ? 'prepared' : spec.expect.notice, conversationId ? 'prepared' : noticeIn(prepared.location) ?? 'no-notice']),
         approval: unique([spec.expect.approval ?? 'not-offered', approval]), admissions: unique([spec.expect.admissions, admissions.length]), preparationAdmissions,
         approvalMatches: !actual || (canonical(actual) === canonical(invocation?.body) && invocation.bodyDigest === canonicalDigest(actual) && Buffer.byteLength(wire.raw) <= workbenchPolicy.authoring.delivery.admissionMaxBytes),
@@ -606,11 +610,14 @@ export async function driveAuthoring({ t, boot, bootOpts, fetchFor, lastData, ob
       const historyBefore = await revisionsOf(id);
       const page = (await draftPage(`${c.caseId}: review source`, id)).page;
       const reviewed = await send(`${c.caseId}: stage proposal`, page, at,
-        { intent: 'author-proposal', conversationId: check.conversationId, turnId: check.turnId }, { pointer: spec.pointer });
+        { intent: 'author-proposal', conversationId: check.conversationId, turnId: check.turnId }, { pointer: spec.pointer, encoding: spec.encoding ?? 'object' });
       const staged = await draftDoc(id);
       const stageData = lastData('workbench-author');
       const source = owner.fake.answers.filter((a) => a.path === `/sfx/v1/runs/${turn.runId}/output` && a.status === 200).at(-1);
-      const deliveredDocument = atPointer(source?.body?.output, spec.pointer);
+      let deliveredDocument = atPointer(source?.body?.output, spec.pointer);
+      if (spec.encoding === 'json') {
+        try { deliveredDocument = JSON.parse(deliveredDocument); } catch { deliveredDocument = undefined; }
+      }
       const applyForm = workbenchForm(reviewed.page.text, at, { intent: 'author-apply' });
       if (spec.edit) await edit(c, id, spec.edit);
       const preApply = await draftDoc(id);
@@ -627,7 +634,7 @@ export async function driveAuthoring({ t, boot, bootOpts, fetchFor, lastData, ob
         duplicateUnchanged = canonical(await draftDoc(id)) === canonical(after) && canonical(await revisionsOf(id)) === canonical(historyAfter);
       }
       proposalFacts.push({
-        caseId: c.caseId, review: unique([spec.review, noticeIn(reviewed.location)]),
+        caseId: c.caseId, encoding: spec.encoding ?? 'object', review: unique([spec.review, noticeIn(reviewed.location)]),
         ...(spec.apply ? { apply: unique([spec.apply, actualApply ?? 'not-offered']) } : {}),
         stagingUnchanged: canonical(before.document) === canonical(staged.document) && before.revision === staged.revision,
         admissions: owner.fake.admissions.length - admissionsBefore,

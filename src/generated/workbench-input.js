@@ -4743,12 +4743,12 @@ validate929.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false}
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
 export const validate_author_proposal = validate930;
-const schema1275 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/input/author-proposal/v1.json","title":"Review a delivered authoring proposal","type":"object","additionalProperties":false,"required":["_token","intent","revision","conversationId","turnId","pointer"],"properties":{"_token":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/formToken"},"intent":{"const":"author-proposal"},"revision":{"type":"string","pattern":"^(?:0|[1-9][0-9]{0,5})$"},"conversationId":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/conversationId"},"turnId":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/turnId"},"pointer":{"type":"string","maxLength":2000,"pattern":"^(?:/(?:[^~/]|~[01])*)*$"}}};
+const schema1275 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/input/author-proposal/v2.json","title":"Review a delivered authoring proposal","type":"object","additionalProperties":false,"required":["_token","intent","revision","conversationId","turnId","pointer"],"properties":{"_token":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/formToken"},"intent":{"const":"author-proposal"},"revision":{"type":"string","pattern":"^(?:0|[1-9][0-9]{0,5})$"},"conversationId":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/conversationId"},"turnId":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/turnId"},"pointer":{"type":"string","maxLength":2000,"pattern":"^(?:/(?:[^~/]|~[01])*)*$"},"encoding":{"enum":["object","json"]}}};
 const schema147 = {"type":"string","pattern":"^c[0-9a-z]{12}$","$comment":"c and 12 random base-36 characters; part of the conversation's URL."};
 const pattern122 = new RegExp("^c[0-9a-z]{12}$", "u");
 
 function validate930(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
-/*# sourceURL="https://www.sidefx.io/contracts/workbench/input/author-proposal/v1.json" */;
+/*# sourceURL="https://www.sidefx.io/contracts/workbench/input/author-proposal/v2.json" */;
 let vErrors = null;
 let errors = 0;
 const evaluated0 = validate930.evaluated;
@@ -4820,7 +4820,7 @@ vErrors.push(err5);
 errors++;
 }
 for(const key0 in data){
-if(!((((((key0 === "_token") || (key0 === "intent")) || (key0 === "revision")) || (key0 === "conversationId")) || (key0 === "turnId")) || (key0 === "pointer"))){
+if(!(((((((key0 === "_token") || (key0 === "intent")) || (key0 === "revision")) || (key0 === "conversationId")) || (key0 === "turnId")) || (key0 === "pointer")) || (key0 === "encoding"))){
 const err6 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err6];
@@ -4978,14 +4978,27 @@ vErrors.push(err18);
 errors++;
 }
 }
-}
-else {
-const err19 = {instancePath,schemaPath:"#/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(data.encoding !== undefined){
+let data6 = data.encoding;
+if(!((data6 === "object") || (data6 === "json"))){
+const err19 = {instancePath:instancePath+"/encoding",schemaPath:"#/properties/encoding/enum",keyword:"enum",params:{allowedValues: schema1275.properties.encoding.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err19];
 }
 else {
 vErrors.push(err19);
+}
+errors++;
+}
+}
+}
+else {
+const err20 = {instancePath,schemaPath:"#/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err20];
+}
+else {
+vErrors.push(err20);
 }
 errors++;
 }
@@ -12485,7 +12498,7 @@ export const schemas = {
   },
   "author-proposal": {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
-    "$id": "https://www.sidefx.io/contracts/workbench/input/author-proposal/v1.json",
+    "$id": "https://www.sidefx.io/contracts/workbench/input/author-proposal/v2.json",
     "title": "Review a delivered authoring proposal",
     "type": "object",
     "additionalProperties": false,
@@ -12518,6 +12531,12 @@ export const schemas = {
         "type": "string",
         "maxLength": 2000,
         "pattern": "^(?:/(?:[^~/]|~[01])*)*$"
+      },
+      "encoding": {
+        "enum": [
+          "object",
+          "json"
+        ]
       }
     }
   },

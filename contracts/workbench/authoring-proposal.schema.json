@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/workbench/authoring-proposal/v1.json",
+  "$id": "https://www.sidefx.io/contracts/workbench/authoring-proposal/v2.json",
   "title": "Reviewed authoring proposal from an approved run",
   "description": "Consumer-owned handoff record, never an invented estate answer. The document is read with the owner session from an approved conversation run, held whole to the authoring grammar, and staged for explicit application to the captured revision.",
   "type": "object",
@@ -65,6 +65,12 @@
           "type": "string",
           "maxLength": 2000,
           "pattern": "^(?:/(?:[^~/]|~[01])*)*$"
+        },
+        "encoding": {
+          "enum": [
+            "object",
+            "json"
+          ]
         }
       }
     }

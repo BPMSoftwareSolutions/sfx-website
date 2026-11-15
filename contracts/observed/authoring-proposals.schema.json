@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/observed/authoring-proposals/v1.json",
+  "$id": "https://www.sidefx.io/contracts/observed/authoring-proposals/v2.json",
   "title": "Reviewed proposal handoff and revision fidelity",
   "description": "Measured through the existing authoring HTTP crawl. Approved output data is preserved whole, reviewed before applying, and refused when malformed or stale. No proposal post admits a run. Historical revisions and authenticated read provenance remain exact.",
   "type": "object",
@@ -11,7 +11,7 @@
   "properties": {
     "cases": {
       "type": "array",
-      "minItems": 5,
+      "minItems": 7,
       "items": {
         "type": "object",
         "additionalProperties": false,
@@ -25,7 +25,8 @@
           "applied",
           "currentMatches",
           "provenanceMatches",
-          "duplicateUnchanged"
+          "duplicateUnchanged",
+          "encoding"
         ],
         "properties": {
           "caseId": {
@@ -72,6 +73,12 @@
           },
           "duplicateUnchanged": {
             "const": true
+          },
+          "encoding": {
+            "enum": [
+              "object",
+              "json"
+            ]
           }
         }
       },
@@ -121,6 +128,20 @@
             ],
             "type": "object"
           }
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": [
+              "encoding"
+            ],
+            "properties": {
+              "encoding": {
+                "const": "json"
+              }
+            }
+          },
+          "minContains": 2
         }
       ]
     }

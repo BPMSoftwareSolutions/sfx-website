@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/workbench/input/author-proposal/v1.json",
+  "$id": "https://www.sidefx.io/contracts/workbench/input/author-proposal/v2.json",
   "title": "Review a delivered authoring proposal",
   "type": "object",
   "additionalProperties": false,
@@ -33,6 +33,12 @@
       "type": "string",
       "maxLength": 2000,
       "pattern": "^(?:/(?:[^~/]|~[01])*)*$"
+    },
+    "encoding": {
+      "enum": [
+        "object",
+        "json"
+      ]
     }
   }
 }

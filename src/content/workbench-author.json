@@ -410,7 +410,10 @@
       "document": "Proposed document",
       "source": "Source conversation",
       "stale": "This proposal targets an earlier revision. Review a new proposal before applying changes.",
-      "empty": "No proposal has been reviewed for this draft."
+      "empty": "No proposal has been reviewed for this draft.",
+      "encoding": "Document representation",
+      "object": "JSON object",
+      "json": "JSON encoded text"
     },
     "invocation": {
       "heading": "Invoke a declared checker directly",
