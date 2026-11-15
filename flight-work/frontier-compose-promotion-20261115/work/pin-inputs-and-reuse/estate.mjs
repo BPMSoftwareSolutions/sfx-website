@@ -48,6 +48,12 @@ export async function failureOf(runId) {
   }
 }
 
+/** A finished run's retained events (sfx-api-run-evidence.v1 envelope), or null. @param {string} runId */
+export async function eventsOf(runId) {
+  const r = await client(['run', runId, '--events', '--timeout', '300'], null);
+  try { return JSON.parse(r.out); } catch { return null; }
+}
+
 /** The retained output of a run by id. @param {string} runId */
 export async function runOutput(runId, opts = {}) {
   const r = await client(['run', runId, '--json', '--timeout', String(opts.timeout ?? 120)], null);
