@@ -14,6 +14,8 @@ The consumer must remain structurally independent of the number, identity, compl
 
 A new reusable interaction primitive can justify a consumer release. Security, accessibility and maintenance fixes can also require releases; they must not become a route for adding domain semantics to the consumer.
 
+The [planned work invariant](architecture.md#3-target-model-invariant-core-variability-shell) governs all foundational mechanisms used for variable work. Primary OV3/estate operation and generic consumer DR both retain declared intent and authorization, a deterministic plan, actual execution and a truthful landing. Qualifying landed work can be promoted through governance into a reusable workflow/composed capability; neither planning nor a success claim performs that promotion. Failed/unresolved landings and deviations remain visible. Unplanned work is an unaudited vulnerability, not a workflow that may be reconstructed after the fact.
+
 ## Ownership boundary
 
 **sfx-api itself is a foundational invariant.** Consumer features do not change its established transport surface. New reads of the estate, identity data and providers are declared estate capabilities invoked through existing authorized operations. Optional, “not published” and fake-only operations are subject to the same rule. This is stated directly in [architecture section 3](architecture.md#3-target-model-invariant-core-variability-shell), with independent [JSON Schema enforcement](sfx-api-foundation-boundary.md), not merely implied by this target contract.
