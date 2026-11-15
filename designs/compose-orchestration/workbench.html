@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<!--
+  Compose orchestrations: the interactive design prototype. Sample data, no network calls, dark only. Open this file
+  directly in a browser; the review page, index.html, frames every screen. Screens are hash routes (#orchestration,
+  #operations, #derive, #composition, #call, #step, #review, #promoted, #states, #outline); "+still" stops motion and
+  "+embed" hides the prototype's own controls. An empty or unknown key shows the screen index.
+  Files:
+    ../capability-composer/css/*.css   the Capability Composer design's snapshots of the live stylesheets
+    css/orchestration.css              this design's components (oc-) and the prototype's controls (gx-)
+    ../capability-composer/js/art.js   the snapshot of the live icon sprite
+    js/data.js                         every record the screens draw: real reads of 2026-11-15, and labelled samples
+    js/app.js                          the shell, the one canvas renderer, the screens and the router
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Prototype · Compose orchestrations</title>
+<meta name="description" content="The Capability Composer drawing compositions the way the estate composes them: operations in order, steps and calls, run-time names resolved by a planned run, then promotion. A design prototype with sample data.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#08090a">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='9' fill='none' stroke='%238b93f0' stroke-width='1.6'/%3E%3Ccircle cx='12' cy='12' r='3.4' fill='%238b93f0'/%3E%3Ccircle cx='12' cy='3' r='1.6' fill='%23e2b53e'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../capability-composer/css/site.css">
+<link rel="stylesheet" href="../capability-composer/css/workbench.css">
+<link rel="stylesheet" href="../capability-composer/css/workbench-views.css">
+<link rel="stylesheet" href="../capability-composer/css/workbench-machinery.css">
+<link rel="stylesheet" href="../capability-composer/css/compose.css">
+<link rel="stylesheet" href="css/orchestration.css">
+</head>
+<body class="wb-body">
+<main id="main" tabindex="-1"></main>
+<script src="../capability-composer/js/art.js"></script>
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
