@@ -194,7 +194,9 @@ export function applyMeaning(doc, proposal, resolved, roles, bounds, layoutBound
   if (order.length === 0) return { error: 'unchanged' };
   const placed = Object.keys(minted.cards).length > 0;
   return {
-    candidate: revised({ basis: candidate.basis, cards: candidate.cards, bindings: candidate.bindings }, doc.candidate.revision + 1),
+    // The whole meaning carried: the basis, the imported source and the scenario stay as they were (a proposal places,
+    // binds and unbinds only).
+    candidate: revised({ basis: candidate.basis, source: candidate.source, scenario: candidate.scenario, cards: candidate.cards, bindings: candidate.bindings }, doc.candidate.revision + 1),
     layout: placed ? { revision: doc.layout.revision + 1, positions, expanded: doc.layout.expanded } : doc.layout,
     counters,
     minted,

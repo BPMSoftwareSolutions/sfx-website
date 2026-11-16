@@ -15,6 +15,9 @@
  * it; nothing is edited while simulating): the cards, their inputs, products and bindings, and what the simulation
  * lights, as the design draws it (core.js CC.outline readonly, CC.simOutline): a lit card, and its badge.
  *
+ * A derived composition's operations (docs/compose-orchestration-plan.md 7.4) are listed above its cards, each a link to
+ * inspect it (./scenario.js scenarioOutline); a card a claim names offers no Remove (its segment goes as one).
+ *
  * The frame's two facts here (a binding's, a card's declaration) are drawn by the frame's own chips, in the words the
  * frame words them once (src/views/workbench/compose/canvas.js bindingChip, declarationChip; 3.4, 6.5).
  *
@@ -33,6 +36,7 @@ import { cc } from './frame.js';
 import { keys } from '../shell.js';
 import { bindingChip, declarationChip, OUTLINE_ID, pendingParts, shownProposal } from './canvas.js';
 import { composeForm, counts, digestCode, here, rev, undoRedo } from './inspector.js';
+import { claimedBy, scenarioOutline } from './scenario.js';
 
 /** The edits region's words (content/workbench-compose edits). */
 const E = cc.edits;
@@ -72,8 +76,9 @@ function cardItem(d, o, c, v = EDITING) {
     )}
     ${composeForm(d, 'compose-expand', { card: c.id, expanded: c.expanded ? 'false' : 'true' }, html`<button class="wb-mi" type="submit">${icon(c.expanded ? 'collapse' : 'expand', 'wb-i-sm')}<span class="wb-mi-text">${c.expanded ? O.collapse : O.expand}</span></button>`, { cls: 'wb-mform', meaning: false })}
     ${c.declaration.state === 'newer' ? composeForm(d, 'compose-repin', { card: c.id }, html`<button class="wb-mi" type="submit">${icon('decl-newer', 'wb-i-sm')}<span class="wb-mi-text">${O.repin}</span></button>`, { cls: 'wb-mform' }) : ''}
-    <div class="wb-msep" role="separator"></div>
-    ${composeForm(d, 'compose-remove', { card: c.id }, html`<button class="wb-mi wb-mi-danger" type="submit">${icon('trash', 'wb-i-sm')}<span class="wb-mi-text">${O.remove}</span></button>`, { cls: 'wb-mform' })}`;
+    ${claimedBy(d, c.id).length
+      ? '' /* a card a claim names stays while its segment does (card-called): the inspector says why */
+      : html`<div class="wb-msep" role="separator"></div>${composeForm(d, 'compose-remove', { card: c.id }, html`<button class="wb-mi wb-mi-danger" type="submit">${icon('trash', 'wb-i-sm')}<span class="wb-mi-text">${O.remove}</span></button>`, { cls: 'wb-mform' })}`}`;
 
   /** @param {any} b @param {'in'|'out'} dir */
   const bindRow = (b, dir) => {
@@ -230,6 +235,7 @@ export function outlineForm(d) {
       <header class="wb-ol-top"><h2 id="wb-ol-h">${icon('outline', 'wb-i-sm')}${O.title}</h2><span class="wb-ol-counts">${counts(n, nb)}</span><span class="wb-ol-rev">${rev(comp.candidate.revision)} ${digestCode(comp.candidate.digest)}</span></header>
       ${tools}
       ${item ? proposalSection(d, item) : ''}
+      ${scenarioOutline(d)}
       ${cards}
       <p class="wb-ol-place"><a class="wb-ol-pl" href="#wb-cc-cat">${icon('place', 'wb-i-sm')}<span>${O.place}<small>${O.placeNote}</small></span></a></p>
     </section></div>`;

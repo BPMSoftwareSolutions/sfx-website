@@ -47,6 +47,7 @@ import { observeWorkbenchAdmin } from './workbench-admin.js';
 import { observeWorkbenchPublic } from './workbench-public.js';
 import { observeWorkbenchProgram } from './workbench-program.js';
 import { observeWorkbenchCompose } from './workbench-compose.js';
+import { observeComposeOrchestration } from './compose-orchestration.js';
 import { observeWorkbenchOperations } from './workbench-ops.js';
 import { observeWorkbenchAuthor } from './workbench-author.js';
 import { FORM_HEADERS, formBody, startApp } from './server-harness.js';
@@ -264,7 +265,10 @@ export async function observeSite(t) {
   // The workbench's machinery tabs and programs (docs/gcp-integration-plan.md M1, M2, R1-R3).
   await observeWorkbenchProgram({ t, add });
   // The Capability Composer (docs/capability-composer-plan.md section 10).
-  await observeWorkbenchCompose({ t, add });
+  const composed = await observeWorkbenchCompose({ t, add });
+  // Compose orchestrations (docs/compose-orchestration-plan.md 7.2, 9): the foundation's Ring 0 over every derivation case,
+  // and each case's screens, driven through the compose crawl's rendered forms.
+  observeComposeOrchestration(add, composed.orchestration);
   // The incident operations (docs/incident-operations-plan.md section 10): the foundation's driver and its five track files.
   await observeWorkbenchOperations({ t, add });
   // The capability drafts (docs/capability-authoring-port-assessment.md): the generic authoring driver over every case document.

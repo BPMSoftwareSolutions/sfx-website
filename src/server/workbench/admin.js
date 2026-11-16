@@ -83,7 +83,7 @@ import { createCaptures } from './captures.js';
 /** @typedef {import('../viewer.js').Viewer} Viewer */
 /** @typedef {import('../../lib/workbench-paths.js').WorkbenchRoute} WorkbenchRoute */
 /** @typedef {import('../../content/workbench.js').WorkbenchProject} WorkbenchProject */
-/** @typedef {'objective'|'service'|'approve'|'action'|'cancel'|'restore'|'rename'|'move'|'pin'|'archive'|'delete'|'inspect'|'view-save'|'view-publish'|'view-restore'|'view-archive'|'compose-new'|'compose-rename'|'compose-duplicate'|'compose-delete'|'compose-place'|'compose-move'|'compose-arrange'|'compose-expand'|'compose-bind'|'compose-unbind'|'compose-remove'|'compose-repin'|'compose-undo'|'compose-redo'|'compose-restore'|'compose-ask'|'compose-import'|'compose-import-apply'|'compose-promote'|'propose'|'continue'|'retrieve'|'author-new'|'author-import'|'author-rename'|'author-delete'|'author-feature'|'author-contracts'|'author-mechanic'|'author-case'|'author-case-remove'|'author-restore'|'author-copy'|'author-check'|'author-forms'|'program-decision'} Intent */
+/** @typedef {'objective'|'service'|'approve'|'action'|'cancel'|'restore'|'rename'|'move'|'pin'|'archive'|'delete'|'inspect'|'view-save'|'view-publish'|'view-restore'|'view-archive'|'compose-new'|'compose-rename'|'compose-duplicate'|'compose-delete'|'compose-place'|'compose-move'|'compose-arrange'|'compose-expand'|'compose-bind'|'compose-unbind'|'compose-remove'|'compose-repin'|'compose-undo'|'compose-redo'|'compose-restore'|'compose-ask'|'compose-import'|'compose-import-apply'|'compose-promote'|'compose-derive'|'compose-derive-apply'|'compose-segment-remove'|'propose'|'continue'|'retrieve'|'author-new'|'author-import'|'author-rename'|'author-delete'|'author-feature'|'author-contracts'|'author-mechanic'|'author-case'|'author-case-remove'|'author-restore'|'author-copy'|'author-check'|'author-forms'|'program-decision'} Intent */
 /** @typedef {'empty'|'too-long'|'limit-conversations'|'limit-turns'|'busy'|'input'|'not-declared'} ComposerError */
 /** @typedef {{objective?: string, error?: ComposerError, service?: string, input?: string, unit?: string}} ComposerState */
 /**
@@ -288,6 +288,9 @@ export function createWorkbenchAdmin(deps) {
     invocations,
     readOutput: runs ? (req) => runs.readOutput(req) : null,
     conversation: async (principalId, conversationId, token) => (token ? (await service.refresh(principalId, conversationId, token, null, { follow: false }))?.doc ?? null : service.get(principalId, conversationId)),
+    // Compose orchestrations (docs/compose-orchestration-plan.md 7.3, OD11): a run's retained events, read with the person's
+    // own bearer, to derive a composition from one of its calls and to compare its claims with a run. A read (X2).
+    readEvents: api.runReads ? (req) => /** @type {NonNullable<typeof api.runReads>} */ (api.runReads).readEvents(req) : null,
   });
 
   /** Form tokens are bound to the viewer who rendered the form. @param {Viewer} viewer */
@@ -744,7 +747,10 @@ export function createWorkbenchAdmin(deps) {
         return page('network-runs', 'runs', { runs: await runsInspected.list(r, query.run ? { state: 'invalid' } : undefined) });
       }
       case 'network-run': {
-        const run = await runsInspected.page(r, route.id, /** @type {any} */ (tab(RUN_TABS, 'summary')));
+        // The Orchestration tab's URL state (query/workbench v7; docs/compose-orchestration-plan.md 7.4): each read through
+        // the query contract, so an invalid value is ignored.
+        const view = { ...(query.open ? { open: query.open } : {}), ...(query.steps ? { steps: query.steps } : {}), ...(query.derive ? { derive: query.derive } : {}), ...(query.outline === '1' ? { outline: true } : {}) };
+        const run = await runsInspected.page(r, route.id, /** @type {any} */ (tab(RUN_TABS, 'summary')), view);
         // Not one of the person's runs (the API answered 404, as it does for another principal's, W6): the Runs tab says
         // so, answering 404 (the runs track's shared edit).
         return run ? page('network-run', 'runs', { run }) : page('network-runs', 'runs', { runs: await runsInspected.list(r, { state: 'not-found', runId: route.id }) }, undefined, 404);

@@ -3,19 +3,19 @@
 /* eslint-disable */
 "use strict";
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const validate = validate879;
-const schema1112 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/compose/imported-declaration/v1.json","title":"An imported declaration, as answered","description":"The answer of the declared read an import applies (policy/workbench compose.promotion.import; today read-declared-capability-document): an installed capability authority with its identity and document digest. The Capability Composer holds every answer to this before applying it (src/server/workbench/compose-promotion.js).","$comment":"v1 (flight frontier-compose-promotion-20261115): the shape is compose/promotion-defs answer.","$ref":"https://www.sidefx.io/contracts/workbench/compose/promotion-defs/v1.json#/$defs/answer","examples":[{"capabilityId":"read-widget-state","documentInstalled":true,"documentDigest":"sha256:1111111111111111111111111111111111111111111111111111111111111111","document":{"document":"sidefx-capability-authority.v1","capabilityId":"read-widget-state","scenarios":[{"scenarioId":"read-widget-state"}]}}]};
-const schema1113 = {"type":"object","additionalProperties":true,"required":["capabilityId","documentInstalled","documentDigest","document"],"$comment":"The declaration read's answer an import applies (read-declared-capability-document's output for an installed document). An answer for another capability, an uninstalled document or one without its digest is not applied.","properties":{"capabilityId":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/capabilityId"},"documentInstalled":{"const":true},"documentDigest":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/digest"},"document":{"$ref":"#/$defs/authority"}}};
-const schema697 = {"type":"string","pattern":"^[a-z0-9][a-z0-9.-]{0,199}$","$comment":"A capability id, by the pattern policy/sfx-api gives the capabilityId path parameter (CC3): a card's capability can always be read again by its details read."};
+export const validate = validate893;
+const schema1136 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/compose/imported-declaration/v1.json","title":"An imported declaration, as answered","description":"The answer of the declared read an import applies (policy/workbench compose.promotion.import; today read-declared-capability-document): an installed capability authority with its identity and document digest. The Capability Composer holds every answer to this before applying it (src/server/workbench/compose-promotion.js).","$comment":"v1 (flight frontier-compose-promotion-20261115): the shape is compose/promotion-defs answer.","$ref":"https://www.sidefx.io/contracts/workbench/compose/promotion-defs/v1.json#/$defs/answer","examples":[{"capabilityId":"read-widget-state","documentInstalled":true,"documentDigest":"sha256:1111111111111111111111111111111111111111111111111111111111111111","document":{"document":"sidefx-capability-authority.v1","capabilityId":"read-widget-state","scenarios":[{"scenarioId":"read-widget-state"}]}}]};
+const schema1137 = {"type":"object","additionalProperties":true,"required":["capabilityId","documentInstalled","documentDigest","document"],"$comment":"The declaration read's answer an import applies (read-declared-capability-document's output for an installed document). An answer for another capability, an uninstalled document or one without its digest is not applied.","properties":{"capabilityId":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/capabilityId"},"documentInstalled":{"const":true},"documentDigest":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/digest"},"document":{"$ref":"#/$defs/authority"}}};
+const schema698 = {"type":"string","pattern":"^[a-z0-9][a-z0-9.-]{0,199}$","$comment":"A capability id, by the pattern policy/sfx-api gives the capabilityId path parameter (CC3): a card's capability can always be read again by its details read."};
 const schema243 = {"type":"string","pattern":"^sha256:[0-9a-f]{64}$","$comment":"A SHA-256 digest: of a candidate's canonical form (src/lib/composition.js), or of an answer's bytes as received."};
 const pattern225 = new RegExp("^[a-z0-9][a-z0-9.-]{0,199}$", "u");
 const pattern112 = new RegExp("^sha256:[0-9a-f]{64}$", "u");
-const schema700 = {"type":"object","required":["document","capabilityId","scenarios"],"$comment":"A capability authority (sidefx-capability-authority.v1) as answered, kept whole: its members are the estate's; only the grammar, the identity and that it has scenarios are held here.","properties":{"document":{"const":"sidefx-capability-authority.v1"},"capabilityId":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/capabilityId"},"scenarios":{"type":"array","minItems":1,"maxItems":200,"items":{"type":"object"}}}};
+const schema701 = {"type":"object","required":["document","capabilityId","scenarios"],"$comment":"A capability authority (sidefx-capability-authority.v1) as answered, kept whole: its members are the estate's; only the grammar, the identity and that it has scenarios are held here.","properties":{"document":{"const":"sidefx-capability-authority.v1"},"capabilityId":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/capabilityId"},"scenarios":{"type":"array","minItems":1,"maxItems":200,"items":{"type":"object"}}}};
 
-function validate612(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate613(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate612.evaluated;
+const evaluated0 = validate613.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -150,16 +150,16 @@ vErrors.push(err10);
 }
 errors++;
 }
-validate612.errors = vErrors;
+validate613.errors = vErrors;
 return errors === 0;
 }
-validate612.evaluated = {"props":{"document":true,"capabilityId":true,"scenarios":true},"dynamicProps":false,"dynamicItems":false};
+validate613.evaluated = {"props":{"document":true,"capabilityId":true,"scenarios":true},"dynamicProps":false,"dynamicItems":false};
 
 
-function validate880(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate894(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate880.evaluated;
+const evaluated0 = validate894.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -270,8 +270,8 @@ errors++;
 }
 }
 if(data.document !== undefined){
-if(!(validate612(data.document, {instancePath:instancePath+"/document",parentData:data,parentDataProperty:"document",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate612.errors : vErrors.concat(validate612.errors);
+if(!(validate613(data.document, {instancePath:instancePath+"/document",parentData:data,parentDataProperty:"document",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate613.errors : vErrors.concat(validate613.errors);
 errors = vErrors.length;
 }
 }
@@ -286,28 +286,28 @@ vErrors.push(err9);
 }
 errors++;
 }
-validate880.errors = vErrors;
+validate894.errors = vErrors;
 return errors === 0;
 }
-validate880.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate894.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 
-function validate879(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate893(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/workbench/compose/imported-declaration/v1.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate879.evaluated;
+const evaluated0 = validate893.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
 if(evaluated0.dynamicItems){
 evaluated0.items = undefined;
 }
-if(!(validate880(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate880.errors : vErrors.concat(validate880.errors);
+if(!(validate894(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate894.errors : vErrors.concat(validate894.errors);
 errors = vErrors.length;
 }
-validate879.errors = vErrors;
+validate893.errors = vErrors;
 return errors === 0;
 }
-validate879.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate893.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};

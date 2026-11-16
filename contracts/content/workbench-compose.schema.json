@@ -1,9 +1,9 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/content/workbench-compose/v4.json",
+  "$id": "https://www.sidefx.io/contracts/content/workbench-compose/v5.json",
   "title": "Capability Composer copy",
   "description": "src/content/workbench-compose.json: the Capability Composer's own words (docs/capability-composer-plan.md 6.6 and 8): the frame's, and each region's (the compositions page, the catalog panel, the canvas and its status strip, the inspector and the outline, the simulate and review pages, the OV3 panel), every empty state, and the template that composes an ask. Page titles and notices are content/workbench's. v2: the frame's facts worded once (frame.facts).",
-  "$comment": "CC14 (X1, V1): the frame's words only. Every word about a capability, a port, a contract, a finding or a step is data from a read or a kept answer, so no string here may be shaped like a capability id or a contract id ($defs/text). Words of 6.6: \"Composer\" alone is the objective's text box, never this surface (CD16). v3: ask.format and the template that asks for a proposal; the proposal's words (CC9).",
+  "$comment": "CC14 (X1, V1): the frame's words only. Every word about a capability, a port, a contract, a finding or a step is data from a read or a kept answer, so no string here may be shaped like a capability id or a contract id ($defs/text). Words of 6.6: \"Composer\" alone is the objective's text box, never this surface (CD16). v3: ask.format and the template that asks for a proposal; the proposal's words (CC9). v5 (flight frontier-compose-orchestration-f1-20261115, docs/compose-orchestration-plan.md 7.1): the scenario's words (scenario).",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -16,7 +16,8 @@
     "simulate",
     "ask",
     "proposal",
-    "promotion"
+    "promotion",
+    "scenario"
   ],
   "properties": {
     "$schema": {
@@ -4062,6 +4063,217 @@
           "maxLength": 600
         }
       }
+    },
+    "scenario": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "label",
+        "derivedFrom",
+        "derivedCall",
+        "read",
+        "you",
+        "openRun",
+        "segment",
+        "segmentCounts",
+        "position",
+        "step",
+        "call",
+        "stepNote",
+        "claimed",
+        "claimNote",
+        "shownBy",
+        "port",
+        "kind",
+        "calls",
+        "inside",
+        "insideOne",
+        "atRunTime",
+        "removeSegment",
+        "removeSegmentNote",
+        "counts",
+        "reviewCheck",
+        "reviewCheckCounts",
+        "derivation",
+        "compare"
+      ],
+      "properties": {
+        "title": {
+          "$ref": "#/$defs/text"
+        },
+        "label": {
+          "$ref": "#/$defs/text"
+        },
+        "derivedFrom": {
+          "$ref": "#/$defs/text"
+        },
+        "derivedCall": {
+          "$ref": "#/$defs/text"
+        },
+        "read": {
+          "$ref": "#/$defs/text"
+        },
+        "you": {
+          "$ref": "#/$defs/text"
+        },
+        "openRun": {
+          "$ref": "#/$defs/text"
+        },
+        "segment": {
+          "$ref": "#/$defs/text"
+        },
+        "segmentCounts": {
+          "$ref": "#/$defs/text"
+        },
+        "position": {
+          "$ref": "#/$defs/text"
+        },
+        "step": {
+          "$ref": "#/$defs/text"
+        },
+        "call": {
+          "$ref": "#/$defs/text"
+        },
+        "stepNote": {
+          "$ref": "#/$defs/text"
+        },
+        "claimed": {
+          "$ref": "#/$defs/text"
+        },
+        "claimNote": {
+          "$ref": "#/$defs/text"
+        },
+        "shownBy": {
+          "$ref": "#/$defs/text"
+        },
+        "port": {
+          "$ref": "#/$defs/text"
+        },
+        "kind": {
+          "$ref": "#/$defs/text"
+        },
+        "calls": {
+          "$ref": "#/$defs/text"
+        },
+        "inside": {
+          "$ref": "#/$defs/text"
+        },
+        "insideOne": {
+          "$ref": "#/$defs/text"
+        },
+        "atRunTime": {
+          "$ref": "#/$defs/text"
+        },
+        "removeSegment": {
+          "$ref": "#/$defs/text"
+        },
+        "removeSegmentNote": {
+          "$ref": "#/$defs/text"
+        },
+        "counts": {
+          "$ref": "#/$defs/text"
+        },
+        "reviewCheck": {
+          "$ref": "#/$defs/text"
+        },
+        "reviewCheckCounts": {
+          "$ref": "#/$defs/text"
+        },
+        "derivation": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "pending",
+            "apply",
+            "waiting"
+          ],
+          "properties": {
+            "pending": {
+              "$ref": "#/$defs/text"
+            },
+            "apply": {
+              "$ref": "#/$defs/text"
+            },
+            "waiting": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        "compare": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "title",
+            "action",
+            "field",
+            "submit",
+            "execution",
+            "calledInstead",
+            "unclaimed",
+            "counts",
+            "none",
+            "unavailable",
+            "needsIdentity",
+            "disabled",
+            "states"
+          ],
+          "properties": {
+            "title": {
+              "$ref": "#/$defs/text"
+            },
+            "action": {
+              "$ref": "#/$defs/text"
+            },
+            "field": {
+              "$ref": "#/$defs/text"
+            },
+            "submit": {
+              "$ref": "#/$defs/text"
+            },
+            "execution": {
+              "$ref": "#/$defs/text"
+            },
+            "calledInstead": {
+              "$ref": "#/$defs/text"
+            },
+            "unclaimed": {
+              "$ref": "#/$defs/text"
+            },
+            "counts": {
+              "$ref": "#/$defs/text"
+            },
+            "none": {
+              "$ref": "#/$defs/text"
+            },
+            "unavailable": {
+              "$ref": "#/$defs/text"
+            },
+            "needsIdentity": {
+              "$ref": "#/$defs/text"
+            },
+            "disabled": {
+              "$ref": "#/$defs/text"
+            },
+            "states": {
+              "type": "object",
+              "required": [
+                "equal",
+                "differs",
+                "missing"
+              ],
+              "propertyNames": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v1.json#/$defs/comparison/properties/claims/items/properties/state"
+              },
+              "additionalProperties": {
+                "$ref": "#/$defs/text"
+              },
+              "$comment": "Exactly one entry per state a compared claim takes (compose/orchestration-defs comparison)."
+            }
+          }
+        }
+      },
+      "$comment": "v5 (docs/compose-orchestration-plan.md 7.4): the scenario's words: the frame only; every capability, operation, port and kind word arrives as data (the candidate, policy/workbench compose.callKinds)."
     }
   },
   "$defs": {
@@ -5094,6 +5306,59 @@
         "disposition": "Declared change",
         "failureTitle": "The promotion was refused before anything was declared",
         "runLink": "Open the run"
+      },
+      "scenario": {
+        "title": "Operations",
+        "label": "The composition’s operations",
+        "derivedFrom": "Derived from run {run}",
+        "derivedCall": "What {operation} called",
+        "read": "Read {time} by {who}",
+        "you": "you",
+        "openRun": "Its orchestration",
+        "segment": "Copied from {capability} r{revision}",
+        "segmentCounts": "{operations} operations: {steps} steps, {calls} calls",
+        "position": "Operation {position} of {total}",
+        "step": "Step",
+        "call": "Call",
+        "stepNote": "A step is its source’s own work, carried with its segment. The workbench never writes one.",
+        "claimed": "Claimed",
+        "claimNote": "What the run called from this operation. The step before it names the capability; the promoted capability’s own run verifies the claim.",
+        "shownBy": "Shown by run {run}, call {call}",
+        "port": "Port",
+        "kind": "Kind",
+        "calls": "Calls",
+        "inside": "{count} calls inside · read-only",
+        "insideOne": "1 call inside · read-only",
+        "atRunTime": "At run time a call reaches its capability’s current revision.",
+        "removeSegment": "Remove the segment",
+        "removeSegmentNote": "A segment’s operations share their state in order, so they go as one. Its cards stay on the canvas.",
+        "counts": "{claims} of {calls} calls claimed",
+        "reviewCheck": "Every call claimed from a run",
+        "reviewCheckCounts": "{claims} of {calls}; verified by the promoted capability’s run",
+        "derivation": {
+          "pending": "Deriving from run {run}: approve the declaration read in this composition’s conversation, then apply it.",
+          "apply": "Apply the derivation",
+          "waiting": "The declaration read hasn’t finished yet."
+        },
+        "compare": {
+          "title": "Claims beside run {run}",
+          "action": "Compare with a run",
+          "field": "Run id",
+          "submit": "Compare",
+          "execution": "Its run of {capability}",
+          "states": {
+            "equal": "Equal",
+            "differs": "Differs",
+            "missing": "Not called"
+          },
+          "calledInstead": "Called {capability}",
+          "unclaimed": "Calls no claim names",
+          "counts": "{equal} equal, {differs} differ, {missing} not called",
+          "none": "That run executed neither this composition’s capability nor its promotion.",
+          "unavailable": "That run’s evidence couldn’t be read just now, so nothing is compared.",
+          "needsIdentity": "Sign in with SideFX to read that run.",
+          "disabled": "SideFX sign-in is off, so that run can’t be read."
+        }
       }
     }
   ]

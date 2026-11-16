@@ -9,6 +9,10 @@
  * edge (public/css/workbench-compose.css). Each region is drawn by its own module (src/views/workbench/compose/) from its
  * own part of ctx.data (contracts/workbench/compose-view.schema.json composer). Nothing on the page runs anything (CC1, CC7).
  *
+ * A derived composition (docs/compose-orchestration-plan.md 7.4) draws its scenario above the canvas (its operations in
+ * order, each call claimed; ./compose/scenario.js), lists it at the top of the outline, and inspects an operation in the
+ * inspector (?inspect=operation&op=), the OV3 panel beside it as always.
+ *
  * On a phone the canvas gives way to the outline form and each panel is a sheet (6.7, 6.8): the one ?panel= names, else
  * the inspector while something is selected; the panel bar switches between them with links, so it works without a
  * script, and its OV3 link is always there.
@@ -26,6 +30,7 @@ import { inspectorPanel } from '../workbench/compose/inspector.js';
 import { outlineForm } from '../workbench/compose/outline.js';
 import { ov3Panel } from '../workbench/compose/ov3.js';
 import { proposalInspector } from '../workbench/compose/proposal.js';
+import { derivationBand, operationInspector, scenarioPanel } from '../workbench/compose/scenario.js';
 import { icon } from '../workbench/icons.js';
 import { post } from '../workbench/forms.js';
 import { fill } from '../workbench/copy.js';
@@ -41,6 +46,8 @@ import { fill } from '../workbench/copy.js';
 function importBand(d) {
   const P = cc.promotion;
   const c = d.composition;
+  // A derivation's import read is applied with its scenario (docs/compose-orchestration-plan.md OD11).
+  if (c.derivation) return derivationBand(d);
   if (c.import) {
     const apply = c.import.phase === 'completed'
       ? post({ cls: 'wb-inline-form', action: paths.composition(c.id), intent: 'compose-import-apply', token: d.token, fields: { at: String(c.candidate.revision) }, body: html`<button class="wb-btn wb-btn-primary wb-btn-sm" type="submit">${icon('plus', 'wb-i-sm')}${P.importApply}</button>` })
@@ -86,10 +93,10 @@ export default function render(ctx) {
         <section class="${cx('wb-cc-stage', d.outline && 'is-outline')}" aria-label="${R.canvas}">
           ${canvasToolbar(d)}
           ${deleteConfirm(d)}${sessionNote(d.run)}${importBand(d)}
-          <div class="wb-cc-canvas">${canvasSvg(d.canvas, { proposal: d.proposal })}</div>
+          <div class="wb-cc-canvas">${scenarioPanel(d)}${canvasSvg(d.canvas, { proposal: d.proposal })}</div>
           ${outlineForm(d)}
         </section>
-        ${inspector ? (d.selection.inspect === 'proposal' ? proposalInspector : inspectorPanel)(d, { sheet: sheet === 'inspector' }) : ''}
+        ${inspector ? (d.selection.inspect === 'proposal' ? proposalInspector : d.selection.inspect === 'operation' ? operationInspector : inspectorPanel)(d, { sheet: sheet === 'inspector' }) : ''}
       </div>
       ${ov3Panel(d, ctx, { sheet: sheet === 'ov3', close: at })}
     </div>

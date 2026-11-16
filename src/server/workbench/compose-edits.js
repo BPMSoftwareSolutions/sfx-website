@@ -12,6 +12,9 @@
  *   undo, redo, restore            a kept revision's candidate as the next revision (CD18): undo and redo walk the
  *                                  composition's history, restore takes any revision the trail keeps; a finished
  *                                  revision is never rewritten, and an entry no longer kept is dropped
+ *   segment-remove                 the scenario's segment removed as one (docs/compose-orchestration-plan.md 4, 7.3: its
+ *                                  operations share their state in order); its cards and the imported source stay. A card
+ *                                  a claim names is never removed alone (card-called)
  *
  * Also here, as the page's regions receive them (contracts/workbench/compose/edits.schema.json): each card's drift (the
  * digest it pins against the digest the person's catalog answers now: one capability against itself over time, X6),
@@ -21,7 +24,7 @@
  * say whether it holds; a finding is drawn through its outcome view as answered. A card is placed or re-pinned only as
  * the person's own validated reads resolve it (CC3), and only the person's post removes one (CC13): no read does.
  */
-import { bind, bindingFacts, declarationFact, historyRestored, historyStep, moveTo, nextIds, place, portsOf, refused, remove, repin, restored, setExpanded, unbind } from '../../lib/composition.js';
+import { bind, bindingFacts, declarationFact, historyRestored, historyStep, moveTo, nextIds, place, portsOf, refused, remove, removeSegment, repin, restored, setExpanded, unbind } from '../../lib/composition.js';
 import { arrange, freeSpot } from '../../lib/canvas-layout.js';
 import { createComposeRecords } from './compose-records.js';
 import { principalOf } from './store.js';
@@ -52,6 +55,7 @@ const REFUSAL_NOTICE = Object.freeze({
   'not-found': 'conflict',
   conflict: 'conflict',
   empty: 'conflict',
+  'card-called': 'card-called',
 });
 
 /** A binding end as a form posts it: card|role|contractId. @param {string} field */
@@ -464,6 +468,11 @@ export function createComposeEdits(deps) {
             const candidate = remove(doc.candidate, input.card);
             return refused(candidate) ? candidate : { candidate };
           }, { by: 'edit', intent: 'remove', subject: input.card }), 'card-removed');
+        case 'compose-segment-remove':
+          return answer(ctx, await compositions.changeMeaning(principal, id, revision, (doc) => {
+            const candidate = removeSegment(doc.candidate);
+            return refused(candidate) ? candidate : { candidate };
+          }, { by: 'edit', intent: /** @type {any} */ ('remove-segment') }), 'segment-removed', /** @type {any} */ ({ inspect: undefined, op: undefined, compare: undefined }));
         case 'compose-move':
           return answer(ctx, await compositions.changeLayout(principal, id, (layout, doc) => (doc.candidate.cards.some((/** @type {any} */ c) => c.id === input.card) ? moveTo(layout, input.card, int(input.x), int(input.y), layoutBounds) : { error: 'not-found' }), 'move'), 'card-moved', { card: input.card });
         case 'compose-arrange':

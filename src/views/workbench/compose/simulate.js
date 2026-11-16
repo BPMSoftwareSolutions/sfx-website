@@ -30,6 +30,7 @@ import { absence, cc, paths, ui } from './frame.js';
 import { post } from '../forms.js';
 import { bindingChip, canvasSvg, declarationChip, simulationChip, viewToolbar } from './canvas.js';
 import { outlineView } from './outline.js';
+import { scenarioReview } from './scenario.js';
 
 /** @typedef {'walkthrough'|'fixtures'|'replay'} Kind */
 
@@ -500,6 +501,7 @@ export function reviewBody(d) {
         <div class="wb-pm-main">
           ${candidateCard(d)}
           ${sourceSection(d)}
+          ${scenarioReview(d)}
           ${blocks(d)}
           ${capabilities(d)}
           ${bindings(d)}

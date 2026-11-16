@@ -149,6 +149,8 @@ export function createComposePromotion(deps) {
       if (intent === 'compose-import-apply') {
         const ref = doc.import;
         if (!ref) return done(res, here, 'unchanged');
+        // A derivation's import read is applied with its scenario (./compose-derive.js compose-derive-apply), never alone.
+        if (doc.derivation) return done(res, here, 'conflict');
         const turn = await turnOf(ctx, ref);
         if (!turn || turn.phase !== 'completed' || typeof turn.runId !== 'string' || !readOutput) return done(res, here, 'busy');
         const read = await readOutput({ runId: turn.runId, token });

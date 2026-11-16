@@ -26,14 +26,17 @@ const paths = workbenchPaths(endpoints.adminWorkbench);
 const declared = workbenchPolicy.compose.promotion;
 const sha = (/** @type {string} */ t) => crypto.createHash('sha256').update(t, 'utf8').digest('hex');
 
-/** The pinned cases. */
+/**
+ * The pinned clone cases (workbench/composition-promotion-case v2's first form). A derivation case (its second form: a
+ * run's events and the call derived from) is measured by ./compose-orchestration.js (observed/compose-orchestration).
+ */
 export const promotionCases = () => {
   const dir = new URL('../fixtures/composition-promotion-cases/', import.meta.url);
-  return fs.readdirSync(dir).filter((n) => n.endsWith('.json')).sort().map((n) => JSON.parse(fs.readFileSync(new URL(n, dir), 'utf8')));
+  return fs.readdirSync(dir).filter((n) => n.endsWith('.json')).sort().map((n) => JSON.parse(fs.readFileSync(new URL(n, dir), 'utf8'))).filter((c) => !('events' in c));
 };
 
 /** A declared capability's reads, in the details and scenario contracts' shapes: one root scenario, its input contract. */
-function readsFor(/** @type {string} */ capabilityId, /** @type {number} */ revision, /** @type {{id: string, schema: any}} */ input, /** @type {{id: string} | null} */ outcome) {
+export function readsFor(/** @type {string} */ capabilityId, /** @type {number} */ revision, /** @type {{id: string, schema: any}} */ input, /** @type {{id: string} | null} */ outcome) {
   const pk = revision + 1;
   const contracts = [{ result_set: 'contracts', row_state: 'ROW', capability_id: capabilityId, contract_role: 'INPUT', contract_id: input.id, contract_version_pk: pk, definition_digest: 'a'.repeat(64), schema_digest: sha(JSON.stringify(input.schema)), scenario_id: capabilityId }];
   if (outcome) contracts.push({ result_set: 'contracts', row_state: 'ROW', capability_id: capabilityId, contract_role: 'OUTCOME', contract_id: outcome.id, contract_version_pk: pk + 1, definition_digest: 'b'.repeat(64), schema_digest: 'c'.repeat(64), scenario_id: capabilityId });
@@ -45,7 +48,7 @@ function readsFor(/** @type {string} */ capabilityId, /** @type {number} */ revi
 }
 
 /** A contract file as the estate declares it inline: without its metadata. @param {string} file */
-const inline = (file) => { const { $schema, $id, title, description, $comment, examples, ...s } = schemaOf(file); return s; };
+export const inline = (file) => { const { $schema, $id, title, description, $comment, examples, ...s } = schemaOf(file); return s; };
 
 /**
  * @param {import('./workbench-compose.js').ComposeDrive & {facts?: any[]}} drive

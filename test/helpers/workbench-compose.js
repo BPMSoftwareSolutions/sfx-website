@@ -22,6 +22,9 @@
  *   ./workbench-compose-proposals.js  OV3's proposals: the tray, the meaning part inspected, each part applied, stale,
  *                                     dismissed, and an answer that violates the proposal contract (22 to 24, 26)
  *   ./workbench-compose-proposal-views.js  OV3's proposal ghosted on the canvas and listed in the outline (22 to 24)
+ *   ./workbench-compose-promotion.js  import and promotion, every clone case of test/fixtures/composition-promotion-cases
+ *   ./workbench-compose-orchestration.js  compose orchestrations, every derivation case: a run's Orchestration tab, Derive,
+ *                                     the derived composition, its operations, claims, comparison, review and promotion
  *
  * The catalog the fake answers is derived from the contracts' own examples (the circuits example, and the capabilities
  * the stored composition's example pins), so no capability is typed here. The crawls assert X2 (nothing on these pages
@@ -39,6 +42,7 @@ import { schemas as querySchemas, validators as queryValidators } from '../../sr
 import { assertContract, contractId, contractValidator } from './contracts.js';
 import { BREAK_GLASS_PASSWORD, bootIdentity, breakGlassAuth, sessionCookie, signIn } from './identity.js';
 import { FORM_HEADERS, startApp } from './server-harness.js';
+import { testPolicy } from './sfx-api.js';
 import { workbenchForm } from './workbench-forms.js';
 import { driveDocuments } from './workbench-compose-documents.js';
 import { driveEdits } from './workbench-compose-edits.js';
@@ -48,6 +52,7 @@ import { driveAsk } from './workbench-compose-ask.js';
 import { driveProposals } from './workbench-compose-proposals.js';
 import { driveProposalViews } from './workbench-compose-proposal-views.js';
 import { driveImportPromotion } from './workbench-compose-promotion.js';
+import { driveOrchestration } from './workbench-compose-orchestration.js';
 
 const PUBLIC_DIR = path.join(ROOT_DIR, 'public');
 const paths = workbenchPaths(endpoints.adminWorkbench);
@@ -102,6 +107,8 @@ export function composeViews(record) {
   const real = defaultViewLoader();
   /** @type {Patch | null} */
   let patch = null;
+  /** The last page drawn: its view and the context it was drawn from. @type {{key: string, ctx: any} | null} */
+  let last = null;
   /** @param {string} key */
   const loadView = async (key) => {
     const mod = /** @type {{default: (ctx: any) => unknown}} */ (await real(key));
@@ -110,11 +117,12 @@ export function composeViews(record) {
         const shown = patch && patch.key === key ? { ...ctx, data: { ...ctx.data, ...patch.data } } : ctx;
         if (shown !== ctx) assertContract(contractId('page-context.schema.json'), shown, `workbench compose fixture "${patch?.label}"`);
         record?.(key, shown);
+        last = { key, ctx: shown };
         return mod.default(shown);
       },
     };
   };
-  return { loadView, /** @param {Patch | null} p */ set: (p) => void (patch = p) };
+  return { loadView, /** @param {Patch | null} p */ set: (p) => void (patch = p), /** The last page drawn (its view key and context), or null. */ last: () => last };
 }
 
 /**
@@ -184,7 +192,10 @@ export async function driveCompose({ t, boot, bootOpts, views, fetchFor, onPost,
   const clock = { t: START };
   /** Runs admitted by an approval the crawl posted through a rendered form: the only admissions X2 allows. */
   let approvals = 0;
-  const owner = await bootIdentity(t, boot, { env: { ADMIN_PASSWORD: BREAK_GLASS_PASSWORD }, roles: /** @type {any} */ (['workbench']), now: () => clock.t, boot: bootOpts });
+  // The events read at its shipped decoded bound: compose orchestrations read a real run's whole events (the derivation
+  // cases' 94573e62, test/fixtures/composition-promotion-cases), past the test policy's small bound for the API crawl.
+  const events = testPolicy().operations;
+  const owner = await bootIdentity(t, boot, { env: { ADMIN_PASSWORD: BREAK_GLASS_PASSWORD }, roles: /** @type {any} */ (['workbench']), now: () => clock.t, boot: bootOpts, policy: { operations: { ...events, readRunEvents: { ...events.readRunEvents, maxDecodedBytes: sfxApiPolicy.operations.readRunEvents.maxDecodedBytes } } } });
   owner.fake.setCatalog(composeCatalog());
   const fetch = fetchFor(owner.app);
   const signedIn = async () => {
@@ -322,9 +333,11 @@ export async function driveCompose({ t, boot, bootOpts, views, fetchFor, onPost,
   await driveProposalViews(drive);
   // Import and promotion (flight frontier-compose-promotion-20261115): every composition-promotion case, the same path.
   const promotionFacts = await driveImportPromotion(/** @type {any} */ (drive));
+  // Compose orchestrations (flight frontier-compose-orchestration-f1-20261115): every derivation case, through its screens.
+  const orchestrationFacts = await driveOrchestration(/** @type {any} */ (drive));
 
   assert.equal(owner.fake.admissions.length, approvals, 'nothing in the Capability Composer admits a run but an approval, one run each (X2, W1, W2, CC1)');
-  return { apps: [owner.app, offApp], promotionFacts };
+  return { apps: [owner.app, offApp], promotionFacts, orchestrationFacts };
 }
 
 /**
@@ -341,6 +354,7 @@ export async function renderWorkbenchComposePages({ t, grab, bootReal }) {
 
 /**
  * @param {{t: import('node:test').TestContext, add: (file: string, label: string, value: unknown) => void}} ctx
+ * @returns {Promise<{orchestration: Map<string, Record<string, any>>}>} each derivation case's screen facts, by its id
  */
 export async function observeWorkbenchCompose({ t, add }) {
   /** @type {{key: string, ctx: any}[]} */
@@ -352,7 +366,7 @@ export async function observeWorkbenchCompose({ t, add }) {
   const query = (label, location) =>
     add('query/workbench.schema.json', label, readQuery(/** @type {any} */ (querySchemas).workbench, /** @type {any} */ (queryValidators).workbench, new URL(location, 'http://redirect.invalid').searchParams));
 
-  const { apps, promotionFacts } = await driveCompose({
+  const { apps, promotionFacts, orchestrationFacts } = await driveCompose({
     t,
     boot: startApp,
     bootOpts: { loadView: views.loadView, publicDir: PUBLIC_DIR, captureLogs: true },
@@ -401,4 +415,6 @@ export async function observeWorkbenchCompose({ t, add }) {
   const proposals = new Map();
   for (const { ctx } of seen) for (const item of ctx.data?.proposal?.items ?? []) if (item.record) proposals.set(JSON.stringify(item.record), item.record);
   [...proposals.values()].forEach((record, i) => add('workbench/composition-proposal.schema.json', `workbench compose: proposal ${i + 1}, as recognized`, record));
+  // Compose orchestrations: each derivation case's screen facts, for the case's record (./compose-orchestration.js).
+  return { orchestration: orchestrationFacts };
 }

@@ -11,6 +11,13 @@
  * verdict), order execution (CC8), invent a conversion (CC6), or read the layout for meaning (CC2): the digest covers
  * the candidate's cards and bindings and its basis, never a position.
  *
+ * A derived candidate also carries a scenario (docs/compose-orchestration-plan.md 3, 7.2; compose/orchestration-defs):
+ * the operations of one source capability in their order, each a step or a call, every call claimed as what a run
+ * called. The digest covers the operations' meaning in their order; where the scenario was derived from and which run
+ * showed each claim are provenance and stay out (OD8, as a source's read does). Every edit carries the scenario; a card a
+ * claim names cannot be removed (card-called); removing the segment clears the scenario (slice 1: one segment, the
+ * source capability's operations, moved and removed as one).
+ *
  * Every operation returns a new value, or {error} with a code the composer's notices name; nothing is mutated.
  */
 import crypto from 'node:crypto';
@@ -28,7 +35,19 @@ import crypto from 'node:crypto';
  * @typedef {{capabilityId: string, namespaceId: string, capabilityRevision: string, documentDigest: string, document: Record<string, unknown>, readRunId: string, readAt: string, readBy: string}} Source
  *   An imported declaration (contracts/workbench/compose/promotion-defs source): the complete authority as answered, with its
  *   identity, revision and digests (meaning) and the read that answered it (provenance).
- * @typedef {{revision: number, digest: string, basis?: Basis, source?: Source, cards: Card[], bindings: Binding[]}} Candidate
+ * @typedef {{runId: string, call: number}} ShownBy
+ *   The run and the call (its nested invocation's cursor) that showed a claim: provenance.
+ * @typedef {{card: string, capabilityId: string, shownBy: ShownBy}} Claim
+ *   A claimed call: the card of the capability the run called from the operation, and the call that showed it.
+ * @typedef {{id: string, operationId: string, role: 'step'|'call', port: string, claim?: Claim}} ScenarioOperation
+ *   One operation of the scenario, in order: its own id (o1, o2, ...), the source operation's id, a step or a call, its
+ *   port's platform, and for a call its claim.
+ * @typedef {{runId: string, call: number, capabilityId: string, readAt: string, readBy: string}} DerivedFrom
+ *   The run and call the scenario was derived from, the capability that call reached, and whose read of the run's
+ *   evidence it was and when: provenance.
+ * @typedef {{derivedFrom: DerivedFrom, operations: ScenarioOperation[]}} Scenario
+ *   compose/orchestration-defs scenario: one segment, the source capability's operations in their order.
+ * @typedef {{revision: number, digest: string, basis?: Basis, source?: Source, scenario?: Scenario, cards: Card[], bindings: Binding[]}} Candidate
  * @typedef {{revision: number, positions: {card: string, x: number, y: number}[], expanded: string[]}} Layout
  * @typedef {{card: number, binding: number}} Counters
  * @typedef {{inputs: readonly string[], products: readonly string[]}} Roles
@@ -38,8 +57,8 @@ import crypto from 'node:crypto';
  * @typedef {{columns: number, rows: number}} Extent
  * @typedef {{grid: Extent, card: Extent}} LayoutBounds
  *   grid: the canvas's extent in grid units; card: a card's footprint in grid units (policy/workbench compose).
- * @typedef {{error: 'not-found'|'limit-cards'|'limit-bindings'|'no-port'|'same-card'|'duplicate'|'out-of-bounds'|'unchanged'|'empty'}} Refusal
- *   empty: undo or redo with nothing kept to return to.
+ * @typedef {{error: 'not-found'|'limit-cards'|'limit-bindings'|'no-port'|'same-card'|'duplicate'|'out-of-bounds'|'unchanged'|'empty'|'card-called'}} Refusal
+ *   empty: undo or redo with nothing kept to return to. card-called: a claim of the scenario names the card.
  * @typedef {{undo: number[], redo: number[]}} History
  *   The candidate revisions undo and redo return to (CD18), newest last.
  * @typedef {{candidateDigest: string, candidateRevision: number, answer: {candidateDigest?: string, bindings: {id: string, holds: boolean}[]}}} KeptCheck
@@ -86,7 +105,7 @@ export function canonicalJson(value) {
  * definition digest) and its contracts as answered; each binding by id with its two ends; the basis when derived. Who
  * read a declaration, when, and the words it carried are provenance, not meaning, so they are left out: two people
  * placing the same capability revisions and bindings make the same candidate. Nothing of the layout is here.
- * @param {Pick<Candidate, 'cards'|'bindings'|'basis'|'source'>} candidate
+ * @param {Pick<Candidate, 'cards'|'bindings'|'basis'|'source'|'scenario'>} candidate
  */
 export function canonicalCandidate(candidate) {
   return canonicalJson({
@@ -94,6 +113,9 @@ export function canonicalCandidate(candidate) {
     // An imported declaration is meaning, whole (its identity, revision, digests and every member of its document); the
     // read that answered it is provenance, as a card's is.
     ...(candidate.source ? { source: sourceMeaning(candidate.source) } : {}),
+    // A scenario's operations are meaning, in their order (CC8: never sorted); where it was derived from and which run
+    // showed each claim are provenance (OD8).
+    ...(candidate.scenario ? { scenario: scenarioMeaning(candidate.scenario) } : {}),
     cards: [...candidate.cards].sort(byId).map((c) => ({
       id: c.id,
       kind: c.kind,
@@ -107,7 +129,16 @@ export function canonicalCandidate(candidate) {
 /** An imported source's meaning: what a promotion is made from. @param {Source} source */
 export const sourceMeaning = (source) => ({ capabilityId: source.capabilityId, namespaceId: source.namespaceId, capabilityRevision: source.capabilityRevision, documentDigest: source.documentDigest, document: source.document });
 
-/** The SHA-256 of a candidate's canonical form, as sha256:<hex>. @param {Pick<Candidate, 'cards'|'bindings'|'basis'|'source'>} candidate */
+/**
+ * A scenario's meaning: its operations in their order, each with its id, the source operation, its role, its port and,
+ * for a call, the card and capability it claims. derivedFrom and each claim's shownBy are provenance, left out.
+ * @param {Scenario} scenario
+ */
+export const scenarioMeaning = (scenario) => ({
+  operations: scenario.operations.map((o) => ({ id: o.id, operationId: o.operationId, role: o.role, port: o.port, ...(o.claim ? { claim: { card: o.claim.card, capabilityId: o.claim.capabilityId } } : {}) })),
+});
+
+/** The SHA-256 of a candidate's canonical form, as sha256:<hex>. @param {Pick<Candidate, 'cards'|'bindings'|'basis'|'source'|'scenario'>} candidate */
 export function candidateDigest(candidate) {
   return `sha256:${crypto.createHash('sha256').update(canonicalCandidate(candidate), 'utf8').digest('hex')}`;
 }
@@ -115,14 +146,28 @@ export function candidateDigest(candidate) {
 /**
  * The candidate at its next revision: the same meaning, re-digested. Every change of meaning goes through this, so no
  * candidate is ever stored with a digest of another.
- * @param {Pick<Candidate, 'cards'|'bindings'|'basis'|'source'>} next @param {number} revision
+ * @param {Pick<Candidate, 'cards'|'bindings'|'basis'|'source'|'scenario'>} next @param {number} revision
  * @returns {Candidate}
  */
 export function revised(next, revision) {
-  const candidate = { revision, digest: '', ...(next.basis ? { basis: next.basis } : {}), ...(next.source ? { source: next.source } : {}), cards: next.cards, bindings: next.bindings };
+  const candidate = {
+    revision,
+    digest: '',
+    ...(next.basis ? { basis: next.basis } : {}),
+    ...(next.source ? { source: next.source } : {}),
+    ...(next.scenario ? { scenario: next.scenario } : {}),
+    cards: next.cards,
+    bindings: next.bindings,
+  };
   candidate.digest = candidateDigest(candidate);
   return candidate;
 }
+
+/** What every edit carries over unchanged: the basis, the imported source and the scenario. @param {Pick<Candidate, 'basis'|'source'|'scenario'>} c */
+const carried = (c) => ({ basis: c.basis, source: c.source, scenario: c.scenario });
+
+/** The cards the scenario's claims name. @param {Pick<Candidate, 'scenario'>} candidate @returns {Set<string>} */
+export const claimedCards = (candidate) => new Set((candidate.scenario?.operations ?? []).flatMap((o) => (o.claim ? [o.claim.card] : [])));
 
 /** An empty candidate, at revision 0 (an empty composition is a composition: 4.3). @returns {Candidate} */
 export const emptyCandidate = () => revised({ cards: [], bindings: [] }, 0);
@@ -152,8 +197,9 @@ const declares = (card, end, roles) => !!card && roles.includes(end.role) && car
 
 /**
  * What the stored contract cannot state, as problems (empty when whole): every binding's ends name cards of the
- * candidate and ports those cards declare; every position and expanded card names a card of the candidate. The
- * service refuses to write a composition with any (Ring 0 structure).
+ * candidate and ports those cards declare; every claim of the scenario names a card of the candidate, holding the
+ * capability it claims; the scenario's segment is the imported source's own operations, each once; every position and
+ * expanded card names a card of the candidate. The service refuses to write a composition with any (Ring 0 structure).
  * @param {Candidate} candidate @param {Layout} layout @param {Roles} roles
  * @returns {string[]}
  */
@@ -164,6 +210,19 @@ export function integrityProblems(candidate, layout, roles) {
   for (const b of candidate.bindings) {
     if (!declares(cards.get(b.from.card), b.from, roles.products)) problems.push(`binding ${b.id}: its product is no port of ${b.from.card}`);
     if (!declares(cards.get(b.to.card), b.to, roles.inputs)) problems.push(`binding ${b.id}: its input is no port of ${b.to.card}`);
+  }
+  const scenario = candidate.scenario;
+  if (scenario) {
+    if (scenario.derivedFrom.capabilityId !== candidate.source?.capabilityId) problems.push(`scenario: derived from ${scenario.derivedFrom.capabilityId}, which is not the imported source`);
+    const seen = new Set();
+    for (const o of scenario.operations) {
+      if (seen.has(o.operationId)) problems.push(`scenario: ${o.id} repeats the operation ${o.operationId}`);
+      seen.add(o.operationId);
+      if (!o.claim) continue;
+      const card = cards.get(o.claim.card);
+      if (!card) problems.push(`scenario: ${o.id} claims ${o.claim.card}, which is not on the canvas`);
+      else if (card.capability.capabilityId !== o.claim.capabilityId) problems.push(`scenario: ${o.id} claims ${o.claim.capabilityId} on ${o.claim.card}, which holds another capability`);
+    }
   }
   for (const p of layout.positions) if (!cards.has(p.card)) problems.push(`layout: a position for ${p.card}, which is not on the canvas`);
   for (const id of layout.expanded) if (!cards.has(id)) problems.push(`layout: ${id} expanded, which is not on the canvas`);
@@ -180,7 +239,7 @@ export function integrityProblems(candidate, layout, roles) {
 export function place(candidate, card, bounds) {
   if (candidate.cards.length >= bounds.cardsMax) return { error: 'limit-cards' };
   if (candidate.cards.some((c) => c.id === card.id)) return { error: 'duplicate' };
-  return revised({ basis: candidate.basis, source: candidate.source, cards: [...candidate.cards, card], bindings: candidate.bindings }, candidate.revision + 1);
+  return revised({ ...carried(candidate), cards: [...candidate.cards, card], bindings: candidate.bindings }, candidate.revision + 1);
 }
 
 /**
@@ -196,7 +255,7 @@ export function bind(candidate, binding, roles, bounds) {
   if (binding.from.card === binding.to.card) return { error: 'same-card' };
   if (!declares(cards.get(binding.from.card), binding.from, roles.products) || !declares(cards.get(binding.to.card), binding.to, roles.inputs)) return { error: 'no-port' };
   if (candidate.bindings.some((b) => b.id === binding.id || (sameEnd(b.from, binding.from) && sameEnd(b.to, binding.to)))) return { error: 'duplicate' };
-  return revised({ basis: candidate.basis, source: candidate.source, cards: candidate.cards, bindings: [...candidate.bindings, binding] }, candidate.revision + 1);
+  return revised({ ...carried(candidate), cards: candidate.cards, bindings: [...candidate.bindings, binding] }, candidate.revision + 1);
 }
 
 /**
@@ -206,25 +265,38 @@ export function bind(candidate, binding, roles, bounds) {
  */
 export function unbind(candidate, bindingId) {
   if (!candidate.bindings.some((b) => b.id === bindingId)) return { error: 'not-found' };
-  return revised({ basis: candidate.basis, source: candidate.source, cards: candidate.cards, bindings: candidate.bindings.filter((b) => b.id !== bindingId) }, candidate.revision + 1);
+  return revised({ ...carried(candidate), cards: candidate.cards, bindings: candidate.bindings.filter((b) => b.id !== bindingId) }, candidate.revision + 1);
 }
 
 /**
- * Remove a card and every binding that names it. Only the person's post removes a card (CC13).
+ * Remove a card and every binding that names it. Only the person's post removes a card (CC13). Refused (card-called)
+ * while a claim of the scenario names it: a claimed call keeps its card until its segment is removed.
  * @param {Candidate} candidate @param {string} cardId
  * @returns {Candidate | Refusal}
  */
 export function remove(candidate, cardId) {
   if (!candidate.cards.some((c) => c.id === cardId)) return { error: 'not-found' };
+  if (claimedCards(candidate).has(cardId)) return { error: 'card-called' };
   return revised(
     {
-      basis: candidate.basis,
-      source: candidate.source,
+      ...carried(candidate),
       cards: candidate.cards.filter((c) => c.id !== cardId),
       bindings: candidate.bindings.filter((b) => b.from.card !== cardId && b.to.card !== cardId),
     },
     candidate.revision + 1
   );
+}
+
+/**
+ * Remove the scenario's segment (slice 1: its one segment, the source capability's operations, removed as one): the
+ * scenario is cleared; the cards its claims named stay on the canvas, and so does the imported source. Refused
+ * (not-found) when the candidate carries no scenario.
+ * @param {Candidate} candidate
+ * @returns {Candidate | Refusal}
+ */
+export function removeSegment(candidate) {
+  if (!candidate.scenario) return { error: 'not-found' };
+  return revised({ basis: candidate.basis, source: candidate.source, cards: candidate.cards, bindings: candidate.bindings }, candidate.revision + 1);
 }
 
 /**
@@ -242,15 +314,15 @@ export function repin(candidate, card, roles) {
   const byCard = new Map(cards.map((c) => [c.id, c]));
   const kept = candidate.bindings.filter((b) => declares(byCard.get(b.from.card), b.from, roles.products) && declares(byCard.get(b.to.card), b.to, roles.inputs));
   const dropped = candidate.bindings.filter((b) => !kept.includes(b)).map((b) => b.id);
-  return { candidate: revised({ basis: candidate.basis, source: candidate.source, cards, bindings: kept }, candidate.revision + 1), dropped };
+  return { candidate: revised({ ...carried(candidate), cards, bindings: kept }, candidate.revision + 1), dropped };
 }
 
 /**
  * A kept candidate as the next revision (undo, redo, restore): the same meaning, a new revision number. A finished
  * revision is never rewritten.
- * @param {Pick<Candidate, 'cards'|'bindings'|'basis'|'source'>} kept @param {number} revision
+ * @param {Pick<Candidate, 'cards'|'bindings'|'basis'|'source'|'scenario'>} kept @param {number} revision
  */
-export const restored = (kept, revision) => revised({ basis: kept.basis, source: kept.source, cards: kept.cards, bindings: kept.bindings }, revision);
+export const restored = (kept, revision) => revised({ ...carried(kept), cards: kept.cards, bindings: kept.bindings }, revision);
 
 // ------------------------------------------------------------------ the undo history (CD18)
 

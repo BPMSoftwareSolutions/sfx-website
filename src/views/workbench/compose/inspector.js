@@ -10,7 +10,7 @@
  *                variants with their meanings), or what the card kept when that can't be read (CC13); its contracts by
  *                role with what each is bound to; Take the newer revision when one is declared (what differs, and the
  *                bindings it removes); expand or collapse, and the declared service that offers it, when one does (6.8);
- *                Remove
+ *                Remove, or, for a card a claim of the scenario names, why it stays and the calls that claim it
  *   a binding    its two ends side by side, as declared and unjudged (CC4); what drew it; the frame's fact and the
  *                estate's finding through its outcome view with its Data tab, or the absence that stands for one;
  *                Ask OV3 why (inference, apart from the finding: CC9); Remove
@@ -31,7 +31,7 @@ import { html, cx } from '../../../lib/html.js';
 import { icon } from '../icons.js';
 import { post } from '../forms.js';
 import { time, shortDigest } from '../format.js';
-import { fill, fillHtml } from '../copy.js';
+import { fill, fillHtml, notices } from '../copy.js';
 import { outcomeCard } from '../outcome/index.js';
 import { absence, cc, paths } from './frame.js';
 
@@ -218,7 +218,12 @@ function cardPanel(d, c) {
     : '';
   const expand = html`<section class="wb-cc-section">${composeForm(d, 'compose-expand', { card: c.id, expanded: c.expanded ? 'false' : 'true' }, html`<button class="wb-ci-link" type="submit">${icon(c.expanded ? 'collapse' : 'expand', 'wb-i-sm')}<span>${c.expanded ? C.collapse : C.expand}</span>${icon('chev-right', 'wb-i-xs')}</button>`, { cls: 'wb-mform', meaning: false })}${service}</section>`;
 
-  const foot = html`<div class="wb-ci-foot">${composeForm(d, 'compose-remove', { card: c.id }, html`<button class="wb-btn wb-btn-ghost wb-btn-sm wb-ci-del" type="submit">${icon('trash', 'wb-i-sm')}${C.remove}</button>`)}<span class="wb-ci-undo">${C.undoNote}</span></div>`;
+  // A card a claim of the scenario names stays while its segment does (card-called; docs/compose-orchestration-plan.md 4):
+  // in Remove's place, why, and the calls that claim it.
+  const claims = (d.scenario?.operations ?? []).filter((/** @type {any} */ o) => o.claim?.card === c.id);
+  const foot = claims.length
+    ? html`<div class="wb-ci-foot wb-sc-kept"><p>${icon('lock', 'wb-i-xs')} ${notices['card-called']}</p><p>${claims.map((/** @type {any} */ o, /** @type {number} */ n) => html`${n ? ', ' : ''}<a href="${here(d, { inspect: 'operation', op: o.id })}"><code>${o.local}</code></a>`)}</p></div>`
+    : html`<div class="wb-ci-foot">${composeForm(d, 'compose-remove', { card: c.id }, html`<button class="wb-btn wb-btn-ghost wb-btn-sm wb-ci-del" type="submit">${icon('trash', 'wb-i-sm')}${C.remove}</button>`)}<span class="wb-ci-undo">${C.undoNote}</span></div>`;
   return panel(d, {
     ic: 'card',
     title: cap.name ?? cap.capabilityId,

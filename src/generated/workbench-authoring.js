@@ -3,17 +3,17 @@
 /* eslint-disable */
 "use strict";
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const validate_validation_corpus = validate1637;
-const schema2780 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/authoring/validation-corpus/v2.json","title":"Validation qualification corpus","description":"The cases a qualification of the declared-schema evaluation (docs/authoring-conformance-plan.md 6.1) requires, listed independently of the case documents and of both implementations (test/fixtures/authoring-validation-corpus.json, a manifest source). Each entry names a case document of test/fixtures/authoring-cases and the proof cases it must evaluate. observed/authoring-validation-corpus fails when a listed case is missing, not imported, skipped, unevaluated, without an expectation or its provenance, or unexpectedly unsupported. The pinned corpus revision is the commit the evaluation profile names (policy/authoring-evaluation corpus.commit): the manifest states the same commit and the observation fails when they differ. The manifest is generated from the pinned corpus by scripts/authoring/import-validation-suite.mjs for the suite-derived cases; the specification-derived adversarial cases are listed by hand.","type":"object","additionalProperties":false,"required":["corpus","cases","id"],"properties":{"$schema":{"type":"string"},"corpus":{"type":"object","additionalProperties":false,"required":["name","commit"],"properties":{"name":{"const":"JSON-Schema-Test-Suite"},"commit":{"type":"string","pattern":"^[0-9a-f]{40}$"}}},"cases":{"type":"array","minItems":1,"x-uniqueBy":"caseId","items":{"type":"object","additionalProperties":false,"required":["caseId","proofs"],"properties":{"caseId":{"type":"string","pattern":"^[a-z0-9]+(?:-[a-z0-9]+)*$"},"proofs":{"type":"array","uniqueItems":true,"items":{"type":"string","minLength":1,"maxLength":200},"$comment":"The proof case names the case document must evaluate (workbench/authoring-defs case name)."}}}},"id":{"type":"string","minLength":1,"description":"Identity referenced by each member case in corpora. Membership is checked in both directions."}}};
-const pattern1205 = new RegExp("^[0-9a-f]{40}$", "u");
+export const validate_validation_corpus = validate1656;
+const schema2821 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/authoring/validation-corpus/v2.json","title":"Validation qualification corpus","description":"The cases a qualification of the declared-schema evaluation (docs/authoring-conformance-plan.md 6.1) requires, listed independently of the case documents and of both implementations (test/fixtures/authoring-validation-corpus.json, a manifest source). Each entry names a case document of test/fixtures/authoring-cases and the proof cases it must evaluate. observed/authoring-validation-corpus fails when a listed case is missing, not imported, skipped, unevaluated, without an expectation or its provenance, or unexpectedly unsupported. The pinned corpus revision is the commit the evaluation profile names (policy/authoring-evaluation corpus.commit): the manifest states the same commit and the observation fails when they differ. The manifest is generated from the pinned corpus by scripts/authoring/import-validation-suite.mjs for the suite-derived cases; the specification-derived adversarial cases are listed by hand.","type":"object","additionalProperties":false,"required":["corpus","cases","id"],"properties":{"$schema":{"type":"string"},"corpus":{"type":"object","additionalProperties":false,"required":["name","commit"],"properties":{"name":{"const":"JSON-Schema-Test-Suite"},"commit":{"type":"string","pattern":"^[0-9a-f]{40}$"}}},"cases":{"type":"array","minItems":1,"x-uniqueBy":"caseId","items":{"type":"object","additionalProperties":false,"required":["caseId","proofs"],"properties":{"caseId":{"type":"string","pattern":"^[a-z0-9]+(?:-[a-z0-9]+)*$"},"proofs":{"type":"array","uniqueItems":true,"items":{"type":"string","minLength":1,"maxLength":200},"$comment":"The proof case names the case document must evaluate (workbench/authoring-defs case name)."}}}},"id":{"type":"string","minLength":1,"description":"Identity referenced by each member case in corpora. Membership is checked in both directions."}}};
+const pattern1229 = new RegExp("^[0-9a-f]{40}$", "u");
 const pattern25 = new RegExp("^[a-z0-9]+(?:-[a-z0-9]+)*$", "u");
 const func1 = (function(str){let length=0;let pos=0;const len=str.length;let value;while(pos<len){length++;value=str.charCodeAt(pos++);if(value>=0xd800&&value<=0xdbff&&pos<len){value=str.charCodeAt(pos);if((value&0xfc00)===0xdc00)pos++;}}return length;});
 
-function validate1637(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1656(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/workbench/authoring/validation-corpus/v2.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1637.evaluated;
+const evaluated0 = validate1656.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -125,7 +125,7 @@ errors++;
 if(data1.commit !== undefined){
 let data3 = data1.commit;
 if(typeof data3 === "string"){
-if(!pattern1205.test(data3)){
+if(!pattern1229.test(data3)){
 const err9 = {instancePath:instancePath+"/corpus/commit",schemaPath:"#/properties/corpus/properties/commit/pattern",keyword:"pattern",params:{pattern: "^[0-9a-f]{40}$"},message:"must match pattern \""+"^[0-9a-f]{40}$"+"\""};
 if(vErrors === null){
 vErrors = [err9];
@@ -378,21 +378,21 @@ vErrors.push(err28);
 }
 errors++;
 }
-validate1637.errors = vErrors;
+validate1656.errors = vErrors;
 return errors === 0;
 }
-validate1637.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate1656.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const validate_vocabulary = validate1638;
-const schema2781 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/authoring/vocabulary/v2.json","title":"Declared-schema vocabulary","description":"What a capability draft's declared input or outcome contract may be (docs/capability-authoring-port-assessment.md P01; docs/authoring-conformance-plan.md 6.1): a JSON Schema of the dialect the evaluation profile names (policy/authoring-evaluation, Draft 2020-12), a boolean or an object. Every keyword of that dialect is evaluated by src/lib/json-schema.js under the profile, and every other keyword (a vendor extension, a keyword of an earlier draft, a keyword nobody defined) is an annotation, accepted and never asserted. The only thing this contract refuses is a root $schema that names another dialect, which the draft reports as schema-unsupported (the draft says where) and against which no proof input is called valid. v2: the v1 allowlist of keywords is gone: it refused schemas the independent reference compiles and judges (identifiers, anchors, dynamic references, unevaluated* locations, format and content annotations, definitions), so a valid contract could not be proved. This contract now holds reusable semantics only (the dialect gate and the shape of what may be declared); case-specific qualification lives in the corpus manifest and the case documents.","$comment":"Runtime-validated (src/generated/validators/workbench-authoring-vocabulary.js) before any evaluation. The evaluator takes the dialect and every keyword it applies from the evaluation profile (policy/authoring-evaluation); a root $schema may name the dialect with or without its empty fragment (Core 8.1.1). Malformed keyword values, unresolved references and the other states of an evaluable schema are the evaluator's, not this gate's: they are schema-invalid, never unsupported.","$ref":"#/$defs/schema","$defs":{"schema":{"anyOf":[{"type":"boolean"},{"$ref":"#/$defs/object"}]},"object":{"type":"object","properties":{"$schema":{"enum":["https://json-schema.org/draft/2020-12/schema","https://json-schema.org/draft/2020-12/schema#"]}}}},"examples":[{"type":"object","required":["sku"],"properties":{"sku":{"type":"string","nullable":true}},"unevaluatedProperties":false},{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"urn:example:request","$defs":{"line":{"$anchor":"line","type":"integer"}},"properties":{"quantity":{"$ref":"#line"}}},true]};
-const schema2782 = {"anyOf":[{"type":"boolean"},{"$ref":"#/$defs/object"}]};
-const schema2783 = {"type":"object","properties":{"$schema":{"enum":["https://json-schema.org/draft/2020-12/schema","https://json-schema.org/draft/2020-12/schema#"]}}};
+export const validate_vocabulary = validate1657;
+const schema2822 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/authoring/vocabulary/v2.json","title":"Declared-schema vocabulary","description":"What a capability draft's declared input or outcome contract may be (docs/capability-authoring-port-assessment.md P01; docs/authoring-conformance-plan.md 6.1): a JSON Schema of the dialect the evaluation profile names (policy/authoring-evaluation, Draft 2020-12), a boolean or an object. Every keyword of that dialect is evaluated by src/lib/json-schema.js under the profile, and every other keyword (a vendor extension, a keyword of an earlier draft, a keyword nobody defined) is an annotation, accepted and never asserted. The only thing this contract refuses is a root $schema that names another dialect, which the draft reports as schema-unsupported (the draft says where) and against which no proof input is called valid. v2: the v1 allowlist of keywords is gone: it refused schemas the independent reference compiles and judges (identifiers, anchors, dynamic references, unevaluated* locations, format and content annotations, definitions), so a valid contract could not be proved. This contract now holds reusable semantics only (the dialect gate and the shape of what may be declared); case-specific qualification lives in the corpus manifest and the case documents.","$comment":"Runtime-validated (src/generated/validators/workbench-authoring-vocabulary.js) before any evaluation. The evaluator takes the dialect and every keyword it applies from the evaluation profile (policy/authoring-evaluation); a root $schema may name the dialect with or without its empty fragment (Core 8.1.1). Malformed keyword values, unresolved references and the other states of an evaluable schema are the evaluator's, not this gate's: they are schema-invalid, never unsupported.","$ref":"#/$defs/schema","$defs":{"schema":{"anyOf":[{"type":"boolean"},{"$ref":"#/$defs/object"}]},"object":{"type":"object","properties":{"$schema":{"enum":["https://json-schema.org/draft/2020-12/schema","https://json-schema.org/draft/2020-12/schema#"]}}}},"examples":[{"type":"object","required":["sku"],"properties":{"sku":{"type":"string","nullable":true}},"unevaluatedProperties":false},{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"urn:example:request","$defs":{"line":{"$anchor":"line","type":"integer"}},"properties":{"quantity":{"$ref":"#line"}}},true]};
+const schema2823 = {"anyOf":[{"type":"boolean"},{"$ref":"#/$defs/object"}]};
+const schema2824 = {"type":"object","properties":{"$schema":{"enum":["https://json-schema.org/draft/2020-12/schema","https://json-schema.org/draft/2020-12/schema#"]}}};
 
-function validate1639(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1658(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1639.evaluated;
+const evaluated0 = validate1658.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -419,7 +419,7 @@ if(data && typeof data == "object" && !Array.isArray(data)){
 if(data.$schema !== undefined){
 let data0 = data.$schema;
 if(!((data0 === "https://json-schema.org/draft/2020-12/schema") || (data0 === "https://json-schema.org/draft/2020-12/schema#"))){
-const err1 = {instancePath:instancePath+"/$schema",schemaPath:"#/$defs/object/properties/%24schema/enum",keyword:"enum",params:{allowedValues: schema2783.properties.$schema.enum},message:"must be equal to one of the allowed values"};
+const err1 = {instancePath:instancePath+"/$schema",schemaPath:"#/$defs/object/properties/%24schema/enum",keyword:"enum",params:{allowedValues: schema2824.properties.$schema.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err1];
 }
@@ -467,36 +467,36 @@ vErrors = null;
 }
 }
 }
-validate1639.errors = vErrors;
+validate1658.errors = vErrors;
 evaluated0.props = props0;
 return errors === 0;
 }
-validate1639.evaluated = {"dynamicProps":true,"dynamicItems":false};
+validate1658.evaluated = {"dynamicProps":true,"dynamicItems":false};
 
 
-function validate1638(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1657(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/workbench/authoring/vocabulary/v2.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1638.evaluated;
+const evaluated0 = validate1657.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
 if(evaluated0.dynamicItems){
 evaluated0.items = undefined;
 }
-if(!(validate1639(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1639.errors : vErrors.concat(validate1639.errors);
+if(!(validate1658(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1658.errors : vErrors.concat(validate1658.errors);
 errors = vErrors.length;
 }
 else {
-var props0 = validate1639.evaluated.props;
+var props0 = validate1658.evaluated.props;
 }
-validate1638.errors = vErrors;
+validate1657.errors = vErrors;
 evaluated0.props = props0;
 return errors === 0;
 }
-validate1638.evaluated = {"dynamicProps":true,"dynamicItems":false};
+validate1657.evaluated = {"dynamicProps":true,"dynamicItems":false};
 
 /** Schema documents by name (base name of the file in contracts/workbench/authoring). */
 export const schemas = {

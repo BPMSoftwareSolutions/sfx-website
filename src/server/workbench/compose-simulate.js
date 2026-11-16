@@ -41,12 +41,13 @@ const principalOf = (p) => p.toLowerCase();
  *   driftOf: ReturnType<typeof import('./compose-edits.js').createComposeEdits>['driftOf'],
  *   outlineOf: ReturnType<typeof import('./compose-edits.js').createComposeEdits>['outlineOf'],
  *   promotion: ReturnType<typeof import('./compose-promotion.js').createComposePromotion>,
+ *   derive: ReturnType<typeof import('./compose-derive.js').createComposeDerive>,
  * }} deps
  *   canvasOf, statusOf, driftOf, outlineOf: the canvas's, the status strip's and the outline's data and each card's
  *   drift, built as the composer page builds them, so each has one renderer on every page (7.7).
  */
 export function createComposeSimulate(deps) {
-  const { compositions, service, policy, renderer, render, summaryOf, canvasOf, statusOf, driftOf, outlineOf, promotion } = deps;
+  const { compositions, service, policy, renderer, render, summaryOf, canvasOf, statusOf, driftOf, outlineOf, promotion, derive } = deps;
   /** The finished runs a replay lists (policy/workbench compose.replayRunsShown, CC15). */
   const runsShown = policy.compose.replayRunsShown;
   /** A kept check's records, each through its published outcome view or generically (./compose-records.js). */
@@ -282,7 +283,9 @@ export function createComposeSimulate(deps) {
       // Proposing for admission (screens 28, 29): the promotion of an imported candidate (./compose-promotion.js).
       const source = promotion.sourceOf(doc);
       const review = { ...(await reviewOf(/** @type {string} */ (ctx.principal), doc, await driftOf(ctx, doc))), status: statusOf(ctx, doc), admission: await promotion.admissionOf(ctx, doc), ...(source ? { source } : {}) };
-      return render(req, res, url, viewer, 'compose-review', { ...ctx.base, run: ctx.run, composition: summaryOf(doc), review }, { title: doc.title });
+      // A derived composition's scenario as it would be proposed: every operation and claim (compose-view v9 review scenario).
+      const scenario = derive.reviewOf(ctx, doc);
+      return render(req, res, url, viewer, 'compose-review', { ...ctx.base, run: ctx.run, composition: summaryOf(doc), review, ...(scenario ? { scenario } : {}) }, { title: doc.title });
     },
 
     /** An admitted assembly (screens 30, 31): not published (U30). @param {ComposeCtx} ctx */

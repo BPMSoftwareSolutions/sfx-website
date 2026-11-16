@@ -1,9 +1,9 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/content/workbench-operations/v2.json",
+  "$id": "https://www.sidefx.io/contracts/content/workbench-operations/v3.json",
   "title": "Incident operations copy",
   "description": "src/content/workbench-operations.json: the incident operations' own words (docs/incident-operations-plan.md 6.6, 4.4 \"The frame's words\"): the frame's (the network's tabs, the absence states of 6.4, the three facts, the cohorts, the signal kinds, whose read it is) and each region's (health, rehearsals, incident, runs, person, views), every empty state as data (4.3 rule 1). Page titles and notices are content/workbench's.",
-  "$comment": "RI12 (X1, V1): the frame's words only. Every word about a service, a step, a state or a record arrives as data from a read or a kept record and its outcome view, so no string here may be shaped like a capability id or a contract id ($defs/text). Words of 6.6: an advisory is never a \"notice\" or a \"status update\"; unobserved is never \"healthy\". Each keyed map words exactly the list workbench/operations-defs declares, and nothing else. v2 (the boundary correction of 2026-11-14, docs/sfx-api-foundation-boundary.md): the words of the surfaces that render kept outcomes of approved estate query runs (whose and how old) and of their query acts, not declared with their requests (U19, U20, U21); the words of the removed live reads (read now, last read, not published, read on viewing) are gone. The incident's part refers to workbench/query-capture part.",
+  "$comment": "RI12 (X1, V1): the frame's words only. Every word about a service, a step, a state or a record arrives as data from a read or a kept record and its outcome view, so no string here may be shaped like a capability id or a contract id ($defs/text). Words of 6.6: an advisory is never a \"notice\" or a \"status update\"; unobserved is never \"healthy\". Each keyed map words exactly the list workbench/operations-defs declares, and nothing else. v2 (the boundary correction of 2026-11-14, docs/sfx-api-foundation-boundary.md): the words of the surfaces that render kept outcomes of approved estate query runs (whose and how old) and of their query acts, not declared with their requests (U19, U20, U21); the words of the removed live reads (read now, last read, not published, read on viewing) are gone. The incident's part refers to workbench/query-capture part. v3 (flight frontier-compose-orchestration-f1-20261115, docs/compose-orchestration-plan.md 7.1): the Orchestration tab's words (runs.tabs.orchestration, runs.orchestration); its references at workbench/operations/runs v2.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -1758,7 +1758,8 @@
         "turns",
         "ledger",
         "timing",
-        "data"
+        "data",
+        "orchestration"
       ],
       "properties": {
         "tabs": {
@@ -1768,10 +1769,11 @@
             "turns",
             "evidence",
             "timing",
-            "data"
+            "data",
+            "orchestration"
           ],
           "propertyNames": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/runTab"
+            "$ref": "https://www.sidefx.io/contracts/workbench/operations/runs/v2.json#/$defs/tab"
           },
           "additionalProperties": {
             "$ref": "#/$defs/text"
@@ -1834,7 +1836,7 @@
             "running"
           ],
           "propertyNames": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/operations/runs/v1.json#/$defs/filter"
+            "$ref": "https://www.sidefx.io/contracts/workbench/operations/runs/v2.json#/$defs/filter"
           },
           "additionalProperties": {
             "$ref": "#/$defs/text"
@@ -1851,7 +1853,7 @@
             "running"
           ],
           "propertyNames": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/operations/runs/v1.json#/$defs/filter"
+            "$ref": "https://www.sidefx.io/contracts/workbench/operations/runs/v2.json#/$defs/filter"
           },
           "additionalProperties": {
             "$ref": "#/$defs/text"
@@ -1914,7 +1916,7 @@
             "inspected"
           ],
           "propertyNames": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/operations/runs/v1.json#/$defs/origin/properties/kind"
+            "$ref": "https://www.sidefx.io/contracts/workbench/operations/runs/v2.json#/$defs/origin/properties/kind"
           },
           "additionalProperties": {
             "$ref": "#/$defs/text"
@@ -1971,7 +1973,7 @@
             "bound"
           ],
           "propertyNames": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/operations/runs/v1.json#/$defs/run/properties/reads/items/properties/cause"
+            "$ref": "https://www.sidefx.io/contracts/workbench/operations/runs/v2.json#/$defs/run/properties/reads/items/properties/cause"
           },
           "additionalProperties": {
             "$ref": "#/$defs/text"
@@ -1988,7 +1990,7 @@
             "not-read"
           ],
           "propertyNames": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/operations/runs/v1.json#/$defs/run/properties/reads/items/properties/state"
+            "$ref": "https://www.sidefx.io/contracts/workbench/operations/runs/v2.json#/$defs/run/properties/reads/items/properties/state"
           },
           "additionalProperties": {
             "$ref": "#/$defs/text"
@@ -3044,6 +3046,220 @@
               "$ref": "#/$defs/text"
             }
           }
+        },
+        "orchestration": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "label",
+            "lede",
+            "source",
+            "counts",
+            "countsOne",
+            "noCalls",
+            "started",
+            "offset",
+            "open",
+            "fold",
+            "showSteps",
+            "hideSteps",
+            "inside",
+            "insideOne",
+            "steps",
+            "stepsOne",
+            "step",
+            "stepNote",
+            "operation",
+            "noGraph",
+            "returned",
+            "kinds",
+            "kindsNote",
+            "outline",
+            "canvas",
+            "truncated",
+            "partial",
+            "none",
+            "unavailable",
+            "needsIdentity",
+            "disabled",
+            "derive"
+          ],
+          "properties": {
+            "label": {
+              "$ref": "#/$defs/text"
+            },
+            "lede": {
+              "$ref": "#/$defs/text"
+            },
+            "source": {
+              "$ref": "#/$defs/text"
+            },
+            "counts": {
+              "$ref": "#/$defs/text"
+            },
+            "countsOne": {
+              "$ref": "#/$defs/text"
+            },
+            "noCalls": {
+              "$ref": "#/$defs/text"
+            },
+            "started": {
+              "$ref": "#/$defs/text"
+            },
+            "offset": {
+              "$ref": "#/$defs/text"
+            },
+            "open": {
+              "$ref": "#/$defs/text"
+            },
+            "fold": {
+              "$ref": "#/$defs/text"
+            },
+            "showSteps": {
+              "$ref": "#/$defs/text"
+            },
+            "hideSteps": {
+              "$ref": "#/$defs/text"
+            },
+            "inside": {
+              "$ref": "#/$defs/text"
+            },
+            "insideOne": {
+              "$ref": "#/$defs/text"
+            },
+            "steps": {
+              "$ref": "#/$defs/text"
+            },
+            "stepsOne": {
+              "$ref": "#/$defs/text"
+            },
+            "step": {
+              "$ref": "#/$defs/text"
+            },
+            "stepNote": {
+              "$ref": "#/$defs/text"
+            },
+            "operation": {
+              "$ref": "#/$defs/text"
+            },
+            "noGraph": {
+              "$ref": "#/$defs/text"
+            },
+            "returned": {
+              "$ref": "#/$defs/text"
+            },
+            "kinds": {
+              "$ref": "#/$defs/text"
+            },
+            "kindsNote": {
+              "$ref": "#/$defs/text"
+            },
+            "outline": {
+              "$ref": "#/$defs/text"
+            },
+            "canvas": {
+              "$ref": "#/$defs/text"
+            },
+            "truncated": {
+              "$ref": "#/$defs/text"
+            },
+            "partial": {
+              "$ref": "#/$defs/text"
+            },
+            "none": {
+              "$ref": "#/$defs/text"
+            },
+            "unavailable": {
+              "$ref": "#/$defs/text"
+            },
+            "needsIdentity": {
+              "$ref": "#/$defs/text"
+            },
+            "disabled": {
+              "$ref": "#/$defs/text"
+            },
+            "derive": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "action",
+                "title",
+                "from",
+                "fromCall",
+                "fromNote",
+                "another",
+                "carries",
+                "operations",
+                "steps",
+                "calls",
+                "titleLabel",
+                "note",
+                "submit",
+                "cancel",
+                "refusals"
+              ],
+              "properties": {
+                "action": {
+                  "$ref": "#/$defs/text"
+                },
+                "title": {
+                  "$ref": "#/$defs/text"
+                },
+                "from": {
+                  "$ref": "#/$defs/text"
+                },
+                "fromCall": {
+                  "$ref": "#/$defs/text"
+                },
+                "fromNote": {
+                  "$ref": "#/$defs/text"
+                },
+                "another": {
+                  "$ref": "#/$defs/text"
+                },
+                "carries": {
+                  "$ref": "#/$defs/text"
+                },
+                "operations": {
+                  "$ref": "#/$defs/text"
+                },
+                "steps": {
+                  "$ref": "#/$defs/text"
+                },
+                "calls": {
+                  "$ref": "#/$defs/text"
+                },
+                "titleLabel": {
+                  "$ref": "#/$defs/text"
+                },
+                "note": {
+                  "$ref": "#/$defs/text"
+                },
+                "submit": {
+                  "$ref": "#/$defs/text"
+                },
+                "cancel": {
+                  "$ref": "#/$defs/text"
+                },
+                "refusals": {
+                  "type": "object",
+                  "required": [
+                    "not-found",
+                    "no-graph",
+                    "calls-differ"
+                  ],
+                  "propertyNames": {
+                    "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v1.json#/$defs/deriveSheet/properties/refusal"
+                  },
+                  "additionalProperties": {
+                    "$ref": "#/$defs/text"
+                  },
+                  "$comment": "Exactly one entry per refusal the derive sheet names (compose/orchestration-defs deriveSheet refusal)."
+                }
+              }
+            }
+          },
+          "$comment": "v3 (docs/compose-orchestration-plan.md 7.4): the Orchestration tab's words: the frame only; every capability, operation, port and kind word arrives as data (the run's evidence, policy/workbench compose.callKinds)."
         }
       },
       "$comment": "Owned by the runs track: its words change here only. The frame’s words of the Runs tab and a run’s page (screens 23 to 29); every word about a run’s outcome comes from its published view (W10), never from here."

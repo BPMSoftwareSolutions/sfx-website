@@ -1,9 +1,9 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/external/sfx-api/event/v1.json",
+  "$id": "https://www.sidefx.io/contracts/external/sfx-api/event/v2.json",
   "title": "Run event",
   "description": "One event of a run: the data of an event frame of GET /sfx/v1/runs/{runId}/events/stream (operation streamRunEvents), and each element a chunk of GET …/events decodes to (operation readRunEvents). sfx-api's projection project-api-run-events (api-run-events.v1) shapes every one: the lifecycle kinds run.admitted, run.started and run.exited are the facade's; observation.malformed is a line that was not JSON; every other kind is the kernel's observationType passed through verbatim, or observation for a cell or edge testimony (docs/gcp-integration-plan.md section 3.1).",
-  "$comment": "Strict on what the follower and the evidence read (src/server/workbench/observe.js and review.js): the envelope (eventId names the run and the cursor, which counts from 1), the lifecycle payloads (6.5 rule 1), and the members of a nested capability's admission and return that open and close a step (6.5 rule 2), each typed where it is present. Tolerant of everything else, because the kernel's records change with its declarations: kind is a pattern, not an enum, since every new observationType passes through, and payloads keep their other members. There is no runId member: the run is in eventId. No event carries a step message (the telemetry allowlist strips failureMessage), so none is read (6.5 rule 4). Sources: sfx-api declarations/26-project-api-run-events.dsl (the envelope and the lifecycle kinds) and host/serve.py (the frames); the SDA kernel at 29355da (nested-capability-invocation.v1, execution-outcome-returned.v1, execution-failure-testimony.v1); the recorded trace of OV3 run 709daa0e (sfx-platform docs/sla/agent-loop-verifications/2026-11-08-entry-recovery-resumed/msft-events.json), from which the examples are taken: the graph capture is trimmed to one cell (its digest recomputed over what is kept) and the provider testimony is assembled from the declared telemetry allowlist (providerEvidence), since no recorded sfx-api trace carries one; the completed run.exited is run a6d41ad0 (…/2026-11-08-msft-ev2-regression).",
+  "$comment": "Strict on what the follower and the evidence read (src/server/workbench/observe.js and review.js): the envelope (eventId names the run and the cursor, which counts from 1), the lifecycle payloads (6.5 rule 1), and the members of a nested capability's admission and return that open and close a step (6.5 rule 2), each typed where it is present. Tolerant of everything else, because the kernel's records change with its declarations: kind is a pattern, not an enum, since every new observationType passes through, and payloads keep their other members. There is no runId member: the run is in eventId. No event carries a step message (the telemetry allowlist strips failureMessage), so none is read (6.5 rule 4). Sources: sfx-api declarations/26-project-api-run-events.dsl (the envelope and the lifecycle kinds) and host/serve.py (the frames); the SDA kernel at 29355da (nested-capability-invocation.v1, execution-outcome-returned.v1, execution-failure-testimony.v1); the recorded trace of OV3 run 709daa0e (sfx-platform docs/sla/agent-loop-verifications/2026-11-08-entry-recovery-resumed/msft-events.json), from which the examples are taken: the graph capture is trimmed to one cell (its digest recomputed over what is kept) and the provider testimony is assembled from the declared telemetry allowlist (providerEvidence), since no recorded sfx-api trace carries one; the completed run.exited is run a6d41ad0 (…/2026-11-08-msft-ev2-regression). v2 (flight frontier-compose-orchestration-f1-20261115, docs/compose-orchestration-plan.md 7.1): the nested invocation's invokingCellId and scenarioId typed; the members of execution-graph-captured.v1 derive reads (cells, edges) and run.admitted's capability subject and namespace typed.",
   "type": "object",
   "additionalProperties": true,
   "required": [
@@ -66,7 +66,20 @@
                 "$ref": "#/$defs/instant"
               },
               "capability": {
-                "type": "object"
+                "type": "object",
+                "properties": {
+                  "subject": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "namespace": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  }
+                },
+                "$comment": "v2: the admitted capability (subject) and its namespace, read as the run's own capability (src/lib/run-calls.js); its other members are tolerated."
               }
             }
           }
@@ -215,6 +228,123 @@
                 "type": "string",
                 "minLength": 1,
                 "maxLength": 4000
+              },
+              "scenarioId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200,
+                "$comment": "v2: the scenario the call entered: its graph's operations are ordered from it (src/lib/run-calls.js)."
+              },
+              "invokingCellId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 400,
+                "$comment": "v2: the cell that made the call (cell:<altitude>:<operation id>): the operation a call is drawn from (slice 1, decision 1). Not patterned: its form is the kernel's, and the reader strips the prefix only when present."
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "$comment": "v2: an executed capability's graph (docs/compose-orchestration-plan.md 2): its cells (each operation is a cell whose parent is a scenario cell; its port is its authority) and its edges (sequence and selection give the order), matched to the call that reached it by rootExecutionId. Typed only in what src/lib/run-calls.js reads; every other member of a cell, an edge or the payload is tolerated.",
+      "if": {
+        "type": "object",
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "execution-graph-captured.v1"
+          }
+        }
+      },
+      "then": {
+        "type": "object",
+        "properties": {
+          "payload": {
+            "type": "object",
+            "required": [
+              "rootExecutionId",
+              "cells",
+              "edges"
+            ],
+            "properties": {
+              "rootExecutionId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4000
+              },
+              "canonicalGraphDigest": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "cells": {
+                "type": "array",
+                "maxItems": 20000,
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "cellId"
+                  ],
+                  "properties": {
+                    "cellId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 400
+                    },
+                    "kind": {
+                      "type": "string",
+                      "maxLength": 64
+                    },
+                    "authorityId": {
+                      "type": "string",
+                      "maxLength": 400
+                    },
+                    "parentCellId": {
+                      "anyOf": [
+                        {
+                          "type": "null"
+                        },
+                        {
+                          "type": "string",
+                          "maxLength": 400
+                        }
+                      ]
+                    }
+                  }
+                }
+              },
+              "edges": {
+                "type": "array",
+                "maxItems": 20000,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "maxLength": 64
+                    },
+                    "from": {
+                      "type": "object",
+                      "properties": {
+                        "cellId": {
+                          "type": "string",
+                          "maxLength": 400
+                        }
+                      }
+                    },
+                    "to": {
+                      "type": "object",
+                      "properties": {
+                        "cellId": {
+                          "type": "string",
+                          "maxLength": 400
+                        }
+                      }
+                    }
+                  }
+                }
               }
             }
           }
@@ -607,6 +737,171 @@
         }
       },
       "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.advise:1"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:94573e62-be18-41c2-e323-8a39bb79d7a6:1",
+      "cursor": 1,
+      "at": "2026-11-12T16:18:25.388Z",
+      "kind": "run.admitted",
+      "payload": {
+        "capability": {
+          "object": "capability",
+          "operation": "observe",
+          "subject": "request-capability-from-objective-v3",
+          "namespace": "sidefx:capabilities",
+          "probeInput": null
+        },
+        "admittedAt": "2026-11-12T16:18:25.2778478Z"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:94573e62-be18-41c2-e323-8a39bb79d7a6:150",
+      "cursor": 150,
+      "at": "2026-11-12T16:18:34.586Z",
+      "kind": "nested-capability-invocation.v1",
+      "payload": {
+        "observationType": "nested-capability-invocation.v1",
+        "observedAt": "2026-11-12T16:18:34.584Z",
+        "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:1",
+        "scenarioId": "generate-executive-financial-report",
+        "capabilityId": "generate-executive-financial-report",
+        "namespaceId": "sidefx:capabilities",
+        "parentRootExecutionId": "execution:graph:request-capability-from-objective-v3",
+        "invokingCellId": "cell:mechanic:request-capability-from-objective-v3.act",
+        "invokingCellExecutionId": "execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:1",
+        "kind": "admission",
+        "occurredAt": "2026-11-12T16:18:34.584Z"
+      },
+      "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:1"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:94573e62-be18-41c2-e323-8a39bb79d7a6:1612",
+      "cursor": 1612,
+      "at": "2026-11-12T16:19:23.094Z",
+      "kind": "execution-graph-captured.v1",
+      "payload": {
+        "observationType": "execution-graph-captured.v1",
+        "graphId": "graph:deliver-estate-artifact",
+        "canonicalGraphDigest": "sha256:87e2c4cea767e12aed13b0bb106aac8990a6a98939b258418f102415e29c5e02",
+        "cells": [
+          {
+            "cellId": "cell:mechanic:deliver-estate-artifact.build",
+            "altitude": "mechanic",
+            "kind": "mechanic",
+            "authorityId": "operation:sda-embodiment-plan-port.v1",
+            "parentCellId": "cell:scenario:deliver-estate-artifact",
+            "semanticAddress": "deliver-estate-artifact/scenario/deliver-estate-artifact/operation/deliver-estate-artifact.build",
+            "ports": {
+              "input": {
+                "portId": "cell:mechanic:deliver-estate-artifact.build:input",
+                "contractId": "artifact-delivery-request.v1"
+              },
+              "outcome": {
+                "portId": "cell:mechanic:deliver-estate-artifact.build:outcome",
+                "contractId": "semantic-value.v1",
+                "variants": [
+                  "CANCELLED",
+                  "FAILURE",
+                  "SUCCESS"
+                ]
+              }
+            }
+          },
+          {
+            "cellId": "cell:mechanic:deliver-estate-artifact.deliver",
+            "altitude": "mechanic",
+            "kind": "mechanic",
+            "authorityId": "operation:sda-embodiment-plan-port.v1",
+            "parentCellId": "cell:scenario:deliver-estate-artifact",
+            "semanticAddress": "deliver-estate-artifact/scenario/deliver-estate-artifact/operation/deliver-estate-artifact.deliver",
+            "ports": {
+              "input": {
+                "portId": "cell:mechanic:deliver-estate-artifact.deliver:input",
+                "contractId": "semantic-value.v1"
+              },
+              "outcome": {
+                "portId": "cell:mechanic:deliver-estate-artifact.deliver:outcome",
+                "contractId": "artifact-delivery-receipt.v1",
+                "variants": [
+                  "CANCELLED",
+                  "FAILURE",
+                  "SUCCESS"
+                ]
+              }
+            }
+          },
+          {
+            "cellId": "cell:scenario:deliver-estate-artifact",
+            "altitude": "scenario",
+            "kind": "scenario",
+            "authorityId": "deliver-estate-artifact.v1",
+            "parentCellId": null,
+            "semanticAddress": "deliver-estate-artifact/scenario/deliver-estate-artifact",
+            "ports": {
+              "input": {
+                "portId": "cell:scenario:deliver-estate-artifact:input",
+                "contractId": "artifact-delivery-request.v1"
+              },
+              "outcome": {
+                "portId": "cell:scenario:deliver-estate-artifact:outcome",
+                "contractId": "artifact-delivery-receipt.v1",
+                "variants": [
+                  "RETURNED"
+                ],
+                "variantClassifications": {
+                  "RETURNED": "success"
+                }
+              }
+            }
+          }
+        ],
+        "edges": [
+          {
+            "edgeId": "edge:return:deliver-estate-artifact",
+            "kind": "return",
+            "from": {
+              "cellId": "cell:mechanic:deliver-estate-artifact.deliver",
+              "portId": "cell:mechanic:deliver-estate-artifact.deliver:outcome"
+            },
+            "to": {
+              "cellId": "cell:scenario:deliver-estate-artifact",
+              "portId": "cell:scenario:deliver-estate-artifact:outcome"
+            }
+          },
+          {
+            "edgeId": "edge:sequence:deliver-estate-artifact:1",
+            "kind": "sequence",
+            "from": {
+              "cellId": "cell:mechanic:deliver-estate-artifact.build",
+              "portId": "cell:mechanic:deliver-estate-artifact.build:outcome"
+            },
+            "to": {
+              "cellId": "cell:mechanic:deliver-estate-artifact.deliver",
+              "portId": "cell:mechanic:deliver-estate-artifact.deliver:input"
+            }
+          }
+        ],
+        "rootExecutionId": "nested:nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:1:cell:mechanic:generate-executive-financial-report.deliver:1:cell:mechanic:download-artifact.deliver:1",
+        "kind": "activity",
+        "occurredAt": "2026-11-12T16:19:23.092Z"
+      },
+      "rootExecutionId": "nested:nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:1:cell:mechanic:generate-executive-financial-report.deliver:1:cell:mechanic:download-artifact.deliver:1"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:94573e62-be18-41c2-e323-8a39bb79d7a6:1639",
+      "cursor": 1639,
+      "at": "2026-11-12T16:19:23.244Z",
+      "kind": "execution-outcome-returned.v1",
+      "payload": {
+        "observationType": "execution-outcome-returned.v1",
+        "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:1",
+        "outcomeContractId": "executive-financial-report.v1",
+        "disposition": "completed",
+        "outcomeVariant": "GENERATED",
+        "kind": "return",
+        "occurredAt": "2026-11-12T16:19:23.241Z"
+      },
+      "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:1"
     }
   ]
 }

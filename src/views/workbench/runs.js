@@ -6,9 +6,10 @@
  *   runsBody(d)        the Runs tab (23): the person's own runs, newest first, each with its three facets apart (the run
  *                      store's state, the outcome, the evidence) and where it started; the filters as links; "Inspect a
  *                      run by its id" as a GET form (its notice when the id is not one, or not one of theirs)
- *   runBody(d)         a run's page (24 to 29): its head, its tabs (summary, turns, evidence, timing, data) as a tablist of
- *                      links, its state (as read from the kept account, partial with Check now, unavailable saying which
- *                      read), and the tab's body
+ *   runBody(d)         a run's page (24 to 29): its head, its tabs (summary, turns, evidence, timing, data, and the
+ *                      Orchestration tab of docs/compose-orchestration-plan.md 7.4, drawn by ./orchestration.js) as a
+ *                      tablist of links, its state (as read from the kept account, partial with Check now, unavailable
+ *                      saying which read), and the tab's body
  *   continuesChip(c)   a turn that continues a kept continuation (src/views/workbench/turns.js)
  *
  * The frame draws the three facets apart and never colors "completed" as success (7.8). Every code is shown as answered,
@@ -26,6 +27,7 @@ import { time, seconds, exactSecondsBetween, shortDigest } from './format.js';
 import { copyButton } from './outcome.js';
 import { outcomeCard, dataPanel } from './outcome/index.js';
 import { absence, opsCopy, sectionTabs, stateMark } from './operations-frame.js';
+import { orchestrationTab } from './orchestration.js';
 
 /** @typedef {{code: string, label?: string, tone?: string}} Word */
 /** @typedef {{name: string, word: Word}} Named */
@@ -650,9 +652,11 @@ export function runBody(d) {
   const x = d.run;
   const tabs = /** @type {string[]} */ (Object.keys(C.tabs)).map((key) => ({ key, label: C.tabs[key], href: key === 'summary' ? paths.networkRun(x.runId) : paths.withQuery(paths.networkRun(x.runId), { tab: key }), selected: key === x.tab }));
   if (!x.facets) {
-    return html`<section class="wb-stack wb-rn" aria-label="${C.run}">${head(x, d)}${sectionTabs(C.tabsLabel, tabs)}${absence(x.state)}</section>`;
+    // The Orchestration tab says its own state (docs/compose-orchestration-plan.md 7.4); every other tab the frame's.
+    const unread = x.tab === 'orchestration' ? orchestrationTab(x, d) : absence(x.state);
+    return html`<section class="wb-stack wb-rn" aria-label="${C.run}">${head(x, d)}${sectionTabs(C.tabsLabel, tabs)}${unread}</section>`;
   }
-  const body = x.tab === 'turns' ? turnsTab(x) : x.tab === 'evidence' ? evidenceTab(x) : x.tab === 'timing' ? timingTab(x) : x.tab === 'data' ? dataTab(x) : summary(x, d);
+  const body = x.tab === 'turns' ? turnsTab(x) : x.tab === 'evidence' ? evidenceTab(x) : x.tab === 'timing' ? timingTab(x) : x.tab === 'data' ? dataTab(x) : x.tab === 'orchestration' ? orchestrationTab(x, d) : summary(x, d);
   return html`<section class="wb-stack wb-rn" aria-label="${C.run}">
     ${head(x, d)}
     ${sectionTabs(C.tabsLabel, tabs)}

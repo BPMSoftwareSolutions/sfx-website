@@ -53,6 +53,7 @@ import { isViewContractId } from '../../lib/outcome.js';
 import { cc } from './compose/frame.js';
 import { advisoryBlock, endedInCard } from './advisory.js';
 import { continuesChip } from './runs.js';
+import { orchestrationLink } from './orchestration.js';
 import { aboutChip } from './incidents.js';
 
 /** @typedef {import('../layout.js').PageContext} PageContext */
@@ -239,7 +240,7 @@ function runLive(d, turn, action, o) {
     ${advisoryBlock(turn.advisory)}
     ${turn.phase === 'running' ? html`<p class="wb-leave">${icon('check-circle', 'wb-i-xs')}<span>${ui.progress.leave}</span></p>` : ''}
     <div class="wb-run-foot">
-      ${turn.runId ? html`<span class="wb-rc">${icon('receipt', 'wb-i-xs')}${ui.turn.runId} <code>${turn.runId}</code>${copyButton(turn.runId, ui.turn.runId)}</span>` : ''}
+      ${turn.runId ? html`<span class="wb-rc">${icon('receipt', 'wb-i-xs')}${ui.turn.runId} <code>${turn.runId}</code>${copyButton(turn.runId, ui.turn.runId)}</span>${orchestrationLink(turn.runId)}` : ''}
       ${checkNow(d, action, o)}
     </div>
     ${p ? html`<p class="visually-hidden" data-wb-announce>${announcement(p)}</p>` : ''}
@@ -352,6 +353,7 @@ function runResult(ctx, d, turn, o) {
       <div class="wb-run-head">
         <span class="wb-run-ico">${runIcon(turn)}</span>
         <div class="wb-run-ttl"><b id="${id}">${runTitle(turn, failed ? 'failed' : 'completed')}</b><span class="wb-run-id">${turn.runId ?? ''}</span></div>
+        ${turn.runId ? orchestrationLink(turn.runId, 'wb-run-oc') : ''}
         ${phasePill(r.runState)}
         ${took !== null ? html`<span class="wb-run-elapsed" title="${ui.turn.duration}">${duration(took)}</span>` : ''}
       </div>

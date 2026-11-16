@@ -3,14 +3,14 @@
 /* eslint-disable */
 "use strict";
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const validate = validate878;
-const schema1111 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/compose/promotion-result/v1.json","title":"Composition promotion result (composition-promotion-result.v1)","description":"The outcome of the declared estate capability promote-capability-composition as its run returns it: the candidate it promoted, the source it read, the target identity, the identity mapping it applied, the projected DSL (digest, bytes and text), the compile answer, each proof case's measured result, the declared change's disposition and receipt as the lifecycle answered it, and the installed declaration read back. PROMOTED when the change committed and the installed declaration equals the identity-mapped source; NOT_ADMITTED when the change did not commit; NOT_EQUIVALENT when it committed and the installed declaration differs. A request the projection cannot express, a stale source pin or a failed compiled-equivalence proof is the run's named refusal before anything is declared, never a result.","$comment":"v1 (flight frontier-compose-promotion-20261115). The Capability Composer draws it as answered and holds it to this contract before drawing; the estate declares the same schema inline. admission and installed are the lifecycle's own answers, kept open.","type":"object","additionalProperties":true,"required":["contractId","status"],"properties":{"contractId":{"const":"composition-promotion-result.v1"},"status":{"enum":["PROMOTED","NOT_ADMITTED","NOT_EQUIVALENT"]},"principalId":{"type":["string","null"]},"compositionId":{"type":["string","null"]},"candidate":{"type":["object","null"],"properties":{"revision":{"type":["integer","null"]},"digest":{"type":["string","null"]}}},"source":{"type":["object","null"],"properties":{"capabilityId":{"type":"string"},"namespaceId":{"type":"string"},"capabilityRevision":{"type":["string","null"]},"documentDigest":{"type":["string","null"]}}},"target":{"type":["object","null"],"properties":{"capabilityId":{"type":"string"},"namespaceId":{"type":"string"}}},"mapping":{"type":["array","null"],"items":{"type":"object","required":["kind","source","target"],"properties":{"kind":{"enum":["capability","scenario","operation","port"]},"source":{"type":"string"},"target":{"type":"string"}}}},"dsl":{"type":["object","null"],"properties":{"digest":{"type":["string","null"]},"bytes":{"type":["integer","null"]},"text":{"type":["string","null"]}}},"compiled":{"type":["object","null"]},"proof":{"type":["array","null"],"items":{"type":"object","required":["kind","passed"],"properties":{"kind":{"enum":["compiled-equivalence","installed-equivalence"]},"passed":{"type":"boolean"},"comparedNodes":{"type":["integer","null"]},"differences":{"type":["string","null"]}}}},"proofCases":{"type":["array","null"]},"disposition":{"type":["string","null"]},"admission":{"$comment":"The declared change receipt as the lifecycle answered it, kept open."},"installed":{"type":["object","null"],"properties":{"documentInstalled":{"type":"boolean"},"documentDigest":{"type":["string","null"]},"capabilityRevision":{"type":["string","null"]}}},"isMcpTooling":{"type":["boolean","null"]}},"examples":[{"contractId":"composition-promotion-result.v1","status":"PROMOTED","principalId":"565de6d4-ebcd-408b-9359-04d21dc62183","compositionId":"m0a1b2c3d4e5f","candidate":{"revision":1,"digest":"sha256:0000000000000000000000000000000000000000000000000000000000000000"},"source":{"capabilityId":"read-widget-state","namespaceId":"sidefx:capabilities","capabilityRevision":"12","documentDigest":"sha256:1111111111111111111111111111111111111111111111111111111111111111"},"target":{"capabilityId":"read-widget-state-copy","namespaceId":"sidefx:capabilities"},"mapping":[{"kind":"capability","source":"read-widget-state","target":"read-widget-state-copy"}],"dsl":{"digest":"sha256:2222222222222222222222222222222222222222222222222222222222222222","bytes":512,"text":"capability read-widget-state-copy"},"compiled":{"status":"COMPILED","documentDigest":"sha256:3333333333333333333333333333333333333333333333333333333333333333"},"proof":[{"kind":"compiled-equivalence","passed":true,"comparedNodes":40,"differences":null},{"kind":"installed-equivalence","passed":true,"comparedNodes":40,"differences":null}],"proofCases":[{"caseId":"compiled","kind":"compiled-equivalence"}],"disposition":"COMMITTED","admission":{"disposition":"COMMITTED"},"installed":{"documentInstalled":true,"documentDigest":"sha256:4444444444444444444444444444444444444444444444444444444444444444","capabilityRevision":"13"},"isMcpTooling":true}]};
+export const validate = validate892;
+const schema1135 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/compose/promotion-result/v1.json","title":"Composition promotion result (composition-promotion-result.v1)","description":"The outcome of the declared estate capability promote-capability-composition as its run returns it: the candidate it promoted, the source it read, the target identity, the identity mapping it applied, the projected DSL (digest, bytes and text), the compile answer, each proof case's measured result, the declared change's disposition and receipt as the lifecycle answered it, and the installed declaration read back. PROMOTED when the change committed and the installed declaration equals the identity-mapped source; NOT_ADMITTED when the change did not commit; NOT_EQUIVALENT when it committed and the installed declaration differs. A request the projection cannot express, a stale source pin or a failed compiled-equivalence proof is the run's named refusal before anything is declared, never a result.","$comment":"v1 (flight frontier-compose-promotion-20261115). The Capability Composer draws it as answered and holds it to this contract before drawing; the estate declares the same schema inline. admission and installed are the lifecycle's own answers, kept open.","type":"object","additionalProperties":true,"required":["contractId","status"],"properties":{"contractId":{"const":"composition-promotion-result.v1"},"status":{"enum":["PROMOTED","NOT_ADMITTED","NOT_EQUIVALENT"]},"principalId":{"type":["string","null"]},"compositionId":{"type":["string","null"]},"candidate":{"type":["object","null"],"properties":{"revision":{"type":["integer","null"]},"digest":{"type":["string","null"]}}},"source":{"type":["object","null"],"properties":{"capabilityId":{"type":"string"},"namespaceId":{"type":"string"},"capabilityRevision":{"type":["string","null"]},"documentDigest":{"type":["string","null"]}}},"target":{"type":["object","null"],"properties":{"capabilityId":{"type":"string"},"namespaceId":{"type":"string"}}},"mapping":{"type":["array","null"],"items":{"type":"object","required":["kind","source","target"],"properties":{"kind":{"enum":["capability","scenario","operation","port"]},"source":{"type":"string"},"target":{"type":"string"}}}},"dsl":{"type":["object","null"],"properties":{"digest":{"type":["string","null"]},"bytes":{"type":["integer","null"]},"text":{"type":["string","null"]}}},"compiled":{"type":["object","null"]},"proof":{"type":["array","null"],"items":{"type":"object","required":["kind","passed"],"properties":{"kind":{"enum":["compiled-equivalence","installed-equivalence"]},"passed":{"type":"boolean"},"comparedNodes":{"type":["integer","null"]},"differences":{"type":["string","null"]}}}},"proofCases":{"type":["array","null"]},"disposition":{"type":["string","null"]},"admission":{"$comment":"The declared change receipt as the lifecycle answered it, kept open."},"installed":{"type":["object","null"],"properties":{"documentInstalled":{"type":"boolean"},"documentDigest":{"type":["string","null"]},"capabilityRevision":{"type":["string","null"]}}},"isMcpTooling":{"type":["boolean","null"]}},"examples":[{"contractId":"composition-promotion-result.v1","status":"PROMOTED","principalId":"565de6d4-ebcd-408b-9359-04d21dc62183","compositionId":"m0a1b2c3d4e5f","candidate":{"revision":1,"digest":"sha256:0000000000000000000000000000000000000000000000000000000000000000"},"source":{"capabilityId":"read-widget-state","namespaceId":"sidefx:capabilities","capabilityRevision":"12","documentDigest":"sha256:1111111111111111111111111111111111111111111111111111111111111111"},"target":{"capabilityId":"read-widget-state-copy","namespaceId":"sidefx:capabilities"},"mapping":[{"kind":"capability","source":"read-widget-state","target":"read-widget-state-copy"}],"dsl":{"digest":"sha256:2222222222222222222222222222222222222222222222222222222222222222","bytes":512,"text":"capability read-widget-state-copy"},"compiled":{"status":"COMPILED","documentDigest":"sha256:3333333333333333333333333333333333333333333333333333333333333333"},"proof":[{"kind":"compiled-equivalence","passed":true,"comparedNodes":40,"differences":null},{"kind":"installed-equivalence","passed":true,"comparedNodes":40,"differences":null}],"proofCases":[{"caseId":"compiled","kind":"compiled-equivalence"}],"disposition":"COMMITTED","admission":{"disposition":"COMMITTED"},"installed":{"documentInstalled":true,"documentDigest":"sha256:4444444444444444444444444444444444444444444444444444444444444444","capabilityRevision":"13"},"isMcpTooling":true}]};
 
-function validate878(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate892(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/workbench/compose/promotion-result/v1.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate878.evaluated;
+const evaluated0 = validate892.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -53,7 +53,7 @@ errors++;
 if(data.status !== undefined){
 let data1 = data.status;
 if(!(((data1 === "PROMOTED") || (data1 === "NOT_ADMITTED")) || (data1 === "NOT_EQUIVALENT"))){
-const err3 = {instancePath:instancePath+"/status",schemaPath:"#/properties/status/enum",keyword:"enum",params:{allowedValues: schema1111.properties.status.enum},message:"must be equal to one of the allowed values"};
+const err3 = {instancePath:instancePath+"/status",schemaPath:"#/properties/status/enum",keyword:"enum",params:{allowedValues: schema1135.properties.status.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err3];
 }
@@ -66,7 +66,7 @@ errors++;
 if(data.principalId !== undefined){
 let data2 = data.principalId;
 if((typeof data2 !== "string") && (data2 !== null)){
-const err4 = {instancePath:instancePath+"/principalId",schemaPath:"#/properties/principalId/type",keyword:"type",params:{type: schema1111.properties.principalId.type},message:"must be string,null"};
+const err4 = {instancePath:instancePath+"/principalId",schemaPath:"#/properties/principalId/type",keyword:"type",params:{type: schema1135.properties.principalId.type},message:"must be string,null"};
 if(vErrors === null){
 vErrors = [err4];
 }
@@ -79,7 +79,7 @@ errors++;
 if(data.compositionId !== undefined){
 let data3 = data.compositionId;
 if((typeof data3 !== "string") && (data3 !== null)){
-const err5 = {instancePath:instancePath+"/compositionId",schemaPath:"#/properties/compositionId/type",keyword:"type",params:{type: schema1111.properties.compositionId.type},message:"must be string,null"};
+const err5 = {instancePath:instancePath+"/compositionId",schemaPath:"#/properties/compositionId/type",keyword:"type",params:{type: schema1135.properties.compositionId.type},message:"must be string,null"};
 if(vErrors === null){
 vErrors = [err5];
 }
@@ -92,7 +92,7 @@ errors++;
 if(data.candidate !== undefined){
 let data4 = data.candidate;
 if((!(data4 && typeof data4 == "object" && !Array.isArray(data4))) && (data4 !== null)){
-const err6 = {instancePath:instancePath+"/candidate",schemaPath:"#/properties/candidate/type",keyword:"type",params:{type: schema1111.properties.candidate.type},message:"must be object,null"};
+const err6 = {instancePath:instancePath+"/candidate",schemaPath:"#/properties/candidate/type",keyword:"type",params:{type: schema1135.properties.candidate.type},message:"must be object,null"};
 if(vErrors === null){
 vErrors = [err6];
 }
@@ -105,7 +105,7 @@ if(data4 && typeof data4 == "object" && !Array.isArray(data4)){
 if(data4.revision !== undefined){
 let data5 = data4.revision;
 if((!(((typeof data5 == "number") && (!(data5 % 1) && !isNaN(data5))) && (isFinite(data5)))) && (data5 !== null)){
-const err7 = {instancePath:instancePath+"/candidate/revision",schemaPath:"#/properties/candidate/properties/revision/type",keyword:"type",params:{type: schema1111.properties.candidate.properties.revision.type},message:"must be integer,null"};
+const err7 = {instancePath:instancePath+"/candidate/revision",schemaPath:"#/properties/candidate/properties/revision/type",keyword:"type",params:{type: schema1135.properties.candidate.properties.revision.type},message:"must be integer,null"};
 if(vErrors === null){
 vErrors = [err7];
 }
@@ -118,7 +118,7 @@ errors++;
 if(data4.digest !== undefined){
 let data6 = data4.digest;
 if((typeof data6 !== "string") && (data6 !== null)){
-const err8 = {instancePath:instancePath+"/candidate/digest",schemaPath:"#/properties/candidate/properties/digest/type",keyword:"type",params:{type: schema1111.properties.candidate.properties.digest.type},message:"must be string,null"};
+const err8 = {instancePath:instancePath+"/candidate/digest",schemaPath:"#/properties/candidate/properties/digest/type",keyword:"type",params:{type: schema1135.properties.candidate.properties.digest.type},message:"must be string,null"};
 if(vErrors === null){
 vErrors = [err8];
 }
@@ -133,7 +133,7 @@ errors++;
 if(data.source !== undefined){
 let data7 = data.source;
 if((!(data7 && typeof data7 == "object" && !Array.isArray(data7))) && (data7 !== null)){
-const err9 = {instancePath:instancePath+"/source",schemaPath:"#/properties/source/type",keyword:"type",params:{type: schema1111.properties.source.type},message:"must be object,null"};
+const err9 = {instancePath:instancePath+"/source",schemaPath:"#/properties/source/type",keyword:"type",params:{type: schema1135.properties.source.type},message:"must be object,null"};
 if(vErrors === null){
 vErrors = [err9];
 }
@@ -170,7 +170,7 @@ errors++;
 if(data7.capabilityRevision !== undefined){
 let data10 = data7.capabilityRevision;
 if((typeof data10 !== "string") && (data10 !== null)){
-const err12 = {instancePath:instancePath+"/source/capabilityRevision",schemaPath:"#/properties/source/properties/capabilityRevision/type",keyword:"type",params:{type: schema1111.properties.source.properties.capabilityRevision.type},message:"must be string,null"};
+const err12 = {instancePath:instancePath+"/source/capabilityRevision",schemaPath:"#/properties/source/properties/capabilityRevision/type",keyword:"type",params:{type: schema1135.properties.source.properties.capabilityRevision.type},message:"must be string,null"};
 if(vErrors === null){
 vErrors = [err12];
 }
@@ -183,7 +183,7 @@ errors++;
 if(data7.documentDigest !== undefined){
 let data11 = data7.documentDigest;
 if((typeof data11 !== "string") && (data11 !== null)){
-const err13 = {instancePath:instancePath+"/source/documentDigest",schemaPath:"#/properties/source/properties/documentDigest/type",keyword:"type",params:{type: schema1111.properties.source.properties.documentDigest.type},message:"must be string,null"};
+const err13 = {instancePath:instancePath+"/source/documentDigest",schemaPath:"#/properties/source/properties/documentDigest/type",keyword:"type",params:{type: schema1135.properties.source.properties.documentDigest.type},message:"must be string,null"};
 if(vErrors === null){
 vErrors = [err13];
 }
@@ -198,7 +198,7 @@ errors++;
 if(data.target !== undefined){
 let data12 = data.target;
 if((!(data12 && typeof data12 == "object" && !Array.isArray(data12))) && (data12 !== null)){
-const err14 = {instancePath:instancePath+"/target",schemaPath:"#/properties/target/type",keyword:"type",params:{type: schema1111.properties.target.type},message:"must be object,null"};
+const err14 = {instancePath:instancePath+"/target",schemaPath:"#/properties/target/type",keyword:"type",params:{type: schema1135.properties.target.type},message:"must be object,null"};
 if(vErrors === null){
 vErrors = [err14];
 }
@@ -237,7 +237,7 @@ errors++;
 if(data.mapping !== undefined){
 let data15 = data.mapping;
 if((!(Array.isArray(data15))) && (data15 !== null)){
-const err17 = {instancePath:instancePath+"/mapping",schemaPath:"#/properties/mapping/type",keyword:"type",params:{type: schema1111.properties.mapping.type},message:"must be array,null"};
+const err17 = {instancePath:instancePath+"/mapping",schemaPath:"#/properties/mapping/type",keyword:"type",params:{type: schema1135.properties.mapping.type},message:"must be array,null"};
 if(vErrors === null){
 vErrors = [err17];
 }
@@ -284,7 +284,7 @@ errors++;
 if(data16.kind !== undefined){
 let data17 = data16.kind;
 if(!((((data17 === "capability") || (data17 === "scenario")) || (data17 === "operation")) || (data17 === "port"))){
-const err21 = {instancePath:instancePath+"/mapping/" + i0+"/kind",schemaPath:"#/properties/mapping/items/properties/kind/enum",keyword:"enum",params:{allowedValues: schema1111.properties.mapping.items.properties.kind.enum},message:"must be equal to one of the allowed values"};
+const err21 = {instancePath:instancePath+"/mapping/" + i0+"/kind",schemaPath:"#/properties/mapping/items/properties/kind/enum",keyword:"enum",params:{allowedValues: schema1135.properties.mapping.items.properties.kind.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err21];
 }
@@ -335,7 +335,7 @@ errors++;
 if(data.dsl !== undefined){
 let data20 = data.dsl;
 if((!(data20 && typeof data20 == "object" && !Array.isArray(data20))) && (data20 !== null)){
-const err25 = {instancePath:instancePath+"/dsl",schemaPath:"#/properties/dsl/type",keyword:"type",params:{type: schema1111.properties.dsl.type},message:"must be object,null"};
+const err25 = {instancePath:instancePath+"/dsl",schemaPath:"#/properties/dsl/type",keyword:"type",params:{type: schema1135.properties.dsl.type},message:"must be object,null"};
 if(vErrors === null){
 vErrors = [err25];
 }
@@ -348,7 +348,7 @@ if(data20 && typeof data20 == "object" && !Array.isArray(data20)){
 if(data20.digest !== undefined){
 let data21 = data20.digest;
 if((typeof data21 !== "string") && (data21 !== null)){
-const err26 = {instancePath:instancePath+"/dsl/digest",schemaPath:"#/properties/dsl/properties/digest/type",keyword:"type",params:{type: schema1111.properties.dsl.properties.digest.type},message:"must be string,null"};
+const err26 = {instancePath:instancePath+"/dsl/digest",schemaPath:"#/properties/dsl/properties/digest/type",keyword:"type",params:{type: schema1135.properties.dsl.properties.digest.type},message:"must be string,null"};
 if(vErrors === null){
 vErrors = [err26];
 }
@@ -361,7 +361,7 @@ errors++;
 if(data20.bytes !== undefined){
 let data22 = data20.bytes;
 if((!(((typeof data22 == "number") && (!(data22 % 1) && !isNaN(data22))) && (isFinite(data22)))) && (data22 !== null)){
-const err27 = {instancePath:instancePath+"/dsl/bytes",schemaPath:"#/properties/dsl/properties/bytes/type",keyword:"type",params:{type: schema1111.properties.dsl.properties.bytes.type},message:"must be integer,null"};
+const err27 = {instancePath:instancePath+"/dsl/bytes",schemaPath:"#/properties/dsl/properties/bytes/type",keyword:"type",params:{type: schema1135.properties.dsl.properties.bytes.type},message:"must be integer,null"};
 if(vErrors === null){
 vErrors = [err27];
 }
@@ -374,7 +374,7 @@ errors++;
 if(data20.text !== undefined){
 let data23 = data20.text;
 if((typeof data23 !== "string") && (data23 !== null)){
-const err28 = {instancePath:instancePath+"/dsl/text",schemaPath:"#/properties/dsl/properties/text/type",keyword:"type",params:{type: schema1111.properties.dsl.properties.text.type},message:"must be string,null"};
+const err28 = {instancePath:instancePath+"/dsl/text",schemaPath:"#/properties/dsl/properties/text/type",keyword:"type",params:{type: schema1135.properties.dsl.properties.text.type},message:"must be string,null"};
 if(vErrors === null){
 vErrors = [err28];
 }
@@ -389,7 +389,7 @@ errors++;
 if(data.compiled !== undefined){
 let data24 = data.compiled;
 if((!(data24 && typeof data24 == "object" && !Array.isArray(data24))) && (data24 !== null)){
-const err29 = {instancePath:instancePath+"/compiled",schemaPath:"#/properties/compiled/type",keyword:"type",params:{type: schema1111.properties.compiled.type},message:"must be object,null"};
+const err29 = {instancePath:instancePath+"/compiled",schemaPath:"#/properties/compiled/type",keyword:"type",params:{type: schema1135.properties.compiled.type},message:"must be object,null"};
 if(vErrors === null){
 vErrors = [err29];
 }
@@ -402,7 +402,7 @@ errors++;
 if(data.proof !== undefined){
 let data25 = data.proof;
 if((!(Array.isArray(data25))) && (data25 !== null)){
-const err30 = {instancePath:instancePath+"/proof",schemaPath:"#/properties/proof/type",keyword:"type",params:{type: schema1111.properties.proof.type},message:"must be array,null"};
+const err30 = {instancePath:instancePath+"/proof",schemaPath:"#/properties/proof/type",keyword:"type",params:{type: schema1135.properties.proof.type},message:"must be array,null"};
 if(vErrors === null){
 vErrors = [err30];
 }
@@ -439,7 +439,7 @@ errors++;
 if(data26.kind !== undefined){
 let data27 = data26.kind;
 if(!((data27 === "compiled-equivalence") || (data27 === "installed-equivalence"))){
-const err33 = {instancePath:instancePath+"/proof/" + i1+"/kind",schemaPath:"#/properties/proof/items/properties/kind/enum",keyword:"enum",params:{allowedValues: schema1111.properties.proof.items.properties.kind.enum},message:"must be equal to one of the allowed values"};
+const err33 = {instancePath:instancePath+"/proof/" + i1+"/kind",schemaPath:"#/properties/proof/items/properties/kind/enum",keyword:"enum",params:{allowedValues: schema1135.properties.proof.items.properties.kind.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err33];
 }
@@ -464,7 +464,7 @@ errors++;
 if(data26.comparedNodes !== undefined){
 let data29 = data26.comparedNodes;
 if((!(((typeof data29 == "number") && (!(data29 % 1) && !isNaN(data29))) && (isFinite(data29)))) && (data29 !== null)){
-const err35 = {instancePath:instancePath+"/proof/" + i1+"/comparedNodes",schemaPath:"#/properties/proof/items/properties/comparedNodes/type",keyword:"type",params:{type: schema1111.properties.proof.items.properties.comparedNodes.type},message:"must be integer,null"};
+const err35 = {instancePath:instancePath+"/proof/" + i1+"/comparedNodes",schemaPath:"#/properties/proof/items/properties/comparedNodes/type",keyword:"type",params:{type: schema1135.properties.proof.items.properties.comparedNodes.type},message:"must be integer,null"};
 if(vErrors === null){
 vErrors = [err35];
 }
@@ -477,7 +477,7 @@ errors++;
 if(data26.differences !== undefined){
 let data30 = data26.differences;
 if((typeof data30 !== "string") && (data30 !== null)){
-const err36 = {instancePath:instancePath+"/proof/" + i1+"/differences",schemaPath:"#/properties/proof/items/properties/differences/type",keyword:"type",params:{type: schema1111.properties.proof.items.properties.differences.type},message:"must be string,null"};
+const err36 = {instancePath:instancePath+"/proof/" + i1+"/differences",schemaPath:"#/properties/proof/items/properties/differences/type",keyword:"type",params:{type: schema1135.properties.proof.items.properties.differences.type},message:"must be string,null"};
 if(vErrors === null){
 vErrors = [err36];
 }
@@ -504,7 +504,7 @@ errors++;
 if(data.proofCases !== undefined){
 let data31 = data.proofCases;
 if((!(Array.isArray(data31))) && (data31 !== null)){
-const err38 = {instancePath:instancePath+"/proofCases",schemaPath:"#/properties/proofCases/type",keyword:"type",params:{type: schema1111.properties.proofCases.type},message:"must be array,null"};
+const err38 = {instancePath:instancePath+"/proofCases",schemaPath:"#/properties/proofCases/type",keyword:"type",params:{type: schema1135.properties.proofCases.type},message:"must be array,null"};
 if(vErrors === null){
 vErrors = [err38];
 }
@@ -517,7 +517,7 @@ errors++;
 if(data.disposition !== undefined){
 let data32 = data.disposition;
 if((typeof data32 !== "string") && (data32 !== null)){
-const err39 = {instancePath:instancePath+"/disposition",schemaPath:"#/properties/disposition/type",keyword:"type",params:{type: schema1111.properties.disposition.type},message:"must be string,null"};
+const err39 = {instancePath:instancePath+"/disposition",schemaPath:"#/properties/disposition/type",keyword:"type",params:{type: schema1135.properties.disposition.type},message:"must be string,null"};
 if(vErrors === null){
 vErrors = [err39];
 }
@@ -530,7 +530,7 @@ errors++;
 if(data.installed !== undefined){
 let data34 = data.installed;
 if((!(data34 && typeof data34 == "object" && !Array.isArray(data34))) && (data34 !== null)){
-const err40 = {instancePath:instancePath+"/installed",schemaPath:"#/properties/installed/type",keyword:"type",params:{type: schema1111.properties.installed.type},message:"must be object,null"};
+const err40 = {instancePath:instancePath+"/installed",schemaPath:"#/properties/installed/type",keyword:"type",params:{type: schema1135.properties.installed.type},message:"must be object,null"};
 if(vErrors === null){
 vErrors = [err40];
 }
@@ -555,7 +555,7 @@ errors++;
 if(data34.documentDigest !== undefined){
 let data36 = data34.documentDigest;
 if((typeof data36 !== "string") && (data36 !== null)){
-const err42 = {instancePath:instancePath+"/installed/documentDigest",schemaPath:"#/properties/installed/properties/documentDigest/type",keyword:"type",params:{type: schema1111.properties.installed.properties.documentDigest.type},message:"must be string,null"};
+const err42 = {instancePath:instancePath+"/installed/documentDigest",schemaPath:"#/properties/installed/properties/documentDigest/type",keyword:"type",params:{type: schema1135.properties.installed.properties.documentDigest.type},message:"must be string,null"};
 if(vErrors === null){
 vErrors = [err42];
 }
@@ -568,7 +568,7 @@ errors++;
 if(data34.capabilityRevision !== undefined){
 let data37 = data34.capabilityRevision;
 if((typeof data37 !== "string") && (data37 !== null)){
-const err43 = {instancePath:instancePath+"/installed/capabilityRevision",schemaPath:"#/properties/installed/properties/capabilityRevision/type",keyword:"type",params:{type: schema1111.properties.installed.properties.capabilityRevision.type},message:"must be string,null"};
+const err43 = {instancePath:instancePath+"/installed/capabilityRevision",schemaPath:"#/properties/installed/properties/capabilityRevision/type",keyword:"type",params:{type: schema1135.properties.installed.properties.capabilityRevision.type},message:"must be string,null"};
 if(vErrors === null){
 vErrors = [err43];
 }
@@ -583,7 +583,7 @@ errors++;
 if(data.isMcpTooling !== undefined){
 let data38 = data.isMcpTooling;
 if((typeof data38 !== "boolean") && (data38 !== null)){
-const err44 = {instancePath:instancePath+"/isMcpTooling",schemaPath:"#/properties/isMcpTooling/type",keyword:"type",params:{type: schema1111.properties.isMcpTooling.type},message:"must be boolean,null"};
+const err44 = {instancePath:instancePath+"/isMcpTooling",schemaPath:"#/properties/isMcpTooling/type",keyword:"type",params:{type: schema1135.properties.isMcpTooling.type},message:"must be boolean,null"};
 if(vErrors === null){
 vErrors = [err44];
 }
@@ -604,7 +604,7 @@ vErrors.push(err45);
 }
 errors++;
 }
-validate878.errors = vErrors;
+validate892.errors = vErrors;
 return errors === 0;
 }
-validate878.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate892.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};

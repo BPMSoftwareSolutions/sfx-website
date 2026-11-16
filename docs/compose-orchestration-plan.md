@@ -41,7 +41,8 @@ Reads only, each a retained run; the design’s section 10 and the plan’s flig
 | The compiler accepts `operation <id> uses provider <capability>` with `config:` and `input <member> from <operation> <$path>`, and `outcome from <operation> <$path>`; 31 retained DSLs use it; the published DSL spec (`capability-dsl-specification.v1`, `sha256:1b0abc59…`) does not document it | `analysis.compile_capability_dsl`; `generate-python-library-report` | The estate’s own dataflow composition: the form slice 2 uses, once the spec documents it |
 | The existing promotion re-expresses an imported authority as DSL (`prepare`), compiles and proves it equal (`admit`), declares it, reads it back (`discover`, `return`); installed at r5253218; it has never run live end to end | `analysis.compose_promotion_step`; flight `frontier-compose-promotion-20261115` | Slice 1 promotes through it; its first live run is a step of the proof |
 | A port definition digest includes the port’s address; identical configurations get different digests | the estate model | A copied step is pinned by its source’s port digest and proven by configuration equality |
-| The composition read omits calls through `sda-projected-capability-invocation-port.v2` (`model`, `review-model` → `ask-model`) | `read-declared-composition` against run `94573e62` | Such calls are drawn “shown by the run” |
+| The composition read omits calls through `sda-projected-capability-invocation-port.v2` (`model`, `review-model` → `ask-model`), and each use of it is a capability run the person approves | `read-declared-composition` against run `94573e62`; GD14 | Slice 1 draws the run’s own evidence: each call’s kind comes from its calling cell’s port, as the run’s execution graph names it. Comparing with the declared composition (and marking “shown by the run”) is OE2’s, later |
+| A run’s execution graph names every cell of every capability it ran (`execution-graph-captured.v1`: cell id `cell:mechanic:<operationId>`, its port as `authorityId`, sequence edges) | run `94573e62`’s events | A capability’s operations, in order, steps and calls, are read from the run; no capability read is needed to draw an orchestration |
 | Both kept MSFT pursuits are ad hoc (`flight_recording_id` null) | `evidence.run` | The proof pursues the objective as a flight |
 
 **The consumer**
@@ -66,7 +67,7 @@ Reads only, each a retained run; the design’s section 10 and the plan’s flig
 | **Composed call** (slice 2) | `uses provider`: a call to a declared capability, with static `config` and inputs mapped from the scenario or an earlier operation’s output path. The composition names its callee |
 | **Scenario** | The candidate’s operations in order, what it was derived from, and its claims |
 
-A card stays a capability (CD3); a binding stays a claim (CC4). Where the run and a declaration differ, both are drawn and the difference is named.
+A card stays a capability (CD3); a binding stays a claim (CC4). Slice 1 draws a run’s own evidence; where it later meets a declaration that differs (OE2), both are drawn and the difference is named.
 
 ## 4. What the evidence corrects in the design
 
@@ -80,6 +81,8 @@ The design was approved before the estate discovery. These corrections hold to i
 | A step’s identity is a configuration hash | Slice 1: the operation within the source’s pinned document. Slice 2: the source’s port definition digest, proven by configuration equality | Port digests include the address |
 | Review: “Every call names its capability: 6 of 6 pinned” (screen 7) | “Every call claimed from a planned run: 6 of 6; verified by the promoted capability’s run” | Same as the first row |
 | Pins hold | Pins are checked at promotion; at run time a call reaches its callee’s current revision, and the canvas says so | `generic-capability-invocation.v1` and `uses provider` run the current declaration |
+| `model` and `review-model` drawn “Through a port” / “Shown by the run” (screens 2, 9) | Drawn as the run’s graph names their calling cells: `generic-capability-invocation.v1`, so “Named at run time” | Run `94573e62`’s graph (F1 foundation) |
+| Derive from OV3’s whole pursuit (screen 3) | Slice 1 derives from a call: any call card offers Derive, the `act` call by default | `derivedFrom.call` is a call’s cursor |
 
 ## 5. Statements this plan changes
 
@@ -106,7 +109,9 @@ No guard, ring rule or Host API operation changes. Nothing reads or links sfx-pl
 | OD1 | Derive from what OV3’s `act` called, by default | OV3’s declaration: its own operations are its pursuit for any objective |
 | OD2 | A derived composition carries the act capability’s authority as `source` (the import read) and the run’s claims in `scenario` | Slice 1 promotes through the existing source form; the claims are what the proof verifies |
 | OD3 | Calls inside a segment are claims; composed calls name their callee | Section 4 |
-| OD4 | Every source is drawn; differences are named (“shown by the run”) | The composer plan: only what the estate declared, answered or kept |
+| OD4 | Slice 1 draws the run’s own evidence, kinds by the calling cell’s port (policy maps the port to the estate’s kind and its words); the declared composition and its differences are drawn when OE2 lands | The composer plan: only what the estate declared, answered or kept; GD14 (a capability read is an approved run, too costly per view) |
+| OD11 | Derive reuses the import flow: the import read of the derived call’s capability is proposed as a turn and approved, then applied with the scenario | CD8 and the import of 2026-11-15: one way in for an authority |
+| OD12 | A call is identified by the cursor of its `nested-capability-invocation.v1` event | Operation ids repeat across a run (`exchange`, `deliver`); a cursor is unique and kept |
 | OD5 | Steps hidden on the orchestration; shown in a capability’s operations and a composition | CC2 |
 | OD6 | Call kinds, words, icons and tones are policy data, tones from `outcome-defs` v2 (positive, neutral, caution, negative); the design’s orchid becomes **neutral**, told apart by icon and dotted line | Consumer stability C02 |
 | OD7 | New definitions in `compose/orchestration-defs` v1 | The cascade; the precedent of `promotion-defs` |
@@ -120,14 +125,14 @@ No guard, ring rule or Host API operation changes. Nothing reads or links sfx-pl
 
 | Contract | Version | Change |
 |---|---|---|
-| `workbench/compose/orchestration-defs` | new, v1 | `scenario` (`derivedFrom`; `operations`: `id`, the source `operationId`, `role` step or call, and for a call: `card`, the declared kind and path, `shownBy`), and the v5 `candidate` (v1’s members plus optional `scenario`) |
+| `workbench/compose/orchestration-defs` | new, v1 | `scenario` (`derivedFrom` {run, call cursor, capability, read}; `operations`: `id`, the source `operationId`, `role` step or call, its `port`, and for a call its `claim` {card, capability, `shownBy` {run, call cursor}}), and the v5 `candidate` (v1’s members plus optional `scenario`) |
 | `workbench/composition` | v4 → v5 | Candidate from `orchestration-defs`; keeps every v4 example and adds the derived composition |
 | `workbench/composition-revision` | v2 → v3 | Candidate from `orchestration-defs`; intent gains `derive` |
 | `workbench/compose/edits` · `simulate` · `compose-view` · `page-context` | v4→v5 · v4→v5 · v8→v9 · v20→v21 | Their refs; `compose-view` the orchestration and the call kinds |
-| `workbench/input/compose-derive` | new, v1 | Derive from a run’s operation (`runId`, `operationId`) or a capability (`capabilityId`) |
-| `workbench/compose/declared-composition` | new, v1 | The answer of `read-declared-composition` as the website holds it |
-| `external/sfx-api/event` | v1 → v2 | Types `invokingCellId`, `scenarioId` |
-| `policy/workbench` | v11 → v12 | `compose.callKinds`; `compose.derive` (the declared-composition read’s identity) |
+| `workbench/input/compose-derive`, `compose-derive-apply` | new, v1 | Derive from a run’s call (`runId`, `call` cursor), and apply it once the import read is approved |
+| `external/sfx-api/event` | v1 → v2 | Types `invokingCellId`, `scenarioId` on the nested invocation, and the members of `execution-graph-captured.v1` derive reads |
+| `workbench/operations/runs` | its next version | The run page’s `orchestration` tab and its view data |
+| `policy/workbench` | v11 → v12 | `compose.callKinds`: the calling cell’s port → the estate’s kind, and each kind’s word, icon and tone |
 | `workbench/composition-promotion-case` | v1 → v2 | `oneOf` the clone case or a derivation case (section 9) |
 | `observed/composition-promotion` | v1 → v2 | The derivation facts (section 9) |
 
@@ -135,17 +140,20 @@ The promotion request and result stay v1 in slice 1. The request is built from t
 
 ### 7.2 Ring 0 and store
 
-- `composition.js`: `canonicalCandidate` covers the scenario’s meaning in its order (OD8 keeps provenance out); `revised`, `place`, `bind`, `unbind`, `remove`, `repin`, `restored` carry `scenario`; `integrityProblems`: every call names a card; `remove` refuses a card a call names (`card-called`); `moveSegment`, `removeSegment`.
+- `composition.js`: `canonicalCandidate` covers the scenario’s meaning in its order (OD8 keeps provenance out); `revised`, `place`, `bind`, `unbind`, `remove`, `repin`, `restored` carry `scenario`; `integrityProblems`: every claim names a card; `remove` refuses a card a claim names (`card-called`); `removeSegment` (slice 1 has one segment).
 - `composition-proposal.js:197` carries `source` and `scenario`.
-- New `run-calls.js`: events (v2) → the call tree in cursor order (capability, namespace, operation from `invokingCellId`, parent, disposition).
-- New `composition-derive.js`: declaration answer + declared-composition answer + call tree + catalog pins + root → `source`, `scenario`, cards; a call the run did not make stays “named at run time”, drawn and named.
+- New `run-calls.js`: events (v2) → the call tree in cursor order (capability, namespace, operation from `invokingCellId`, parent, disposition) and each executed capability’s operations in graph order (step or call, port).
+- New `composition-derive.js`: call tree + the derived call’s cursor + the callee cards’ pins → `scenario` and callee cards; `compareClaims` matches a run’s calls to the claims by the operation’s local name (a promoted capability’s operation ids are identity-mapped).
+- A pure tidy-tree layout for the orchestration and the scenario, so views only draw.
 - Store: `documents.js:59-60` to composition v5 and composition-revision v3; no migration.
 
 ### 7.3 Server
 
-- `compose-admin.js`: the `compose-derive` intent; `admin.js:285-291` gives the composer `readEvents`.
-- `compositions.js`: `applyDerivation` beside `applySource` (the import read, proposed and approved like the import, then the scenario); `:415` keeps the scenario.
-- `compose-edits.js`: segment moves and removals as posts.
+- `runs.js`: the `orchestration` tab, from the run’s events (`readEvents`) through `run-calls.js`.
+- `compose-admin.js`: the `compose-derive` and `compose-derive-apply` intents (OD11); `admin.js:285-291` gives the composer `readEvents`.
+- `compositions.js`: `applyDerivation` beside `applySource`; `:415` keeps the scenario.
+- `compose-edits.js`: removing the segment as a post.
+- The composition page’s `?compare={run}`: that run’s events through `run-calls.js` and `compareClaims`.
 - `compose-promotion.js`: unchanged in slice 1 apart from keeping the scenario through revisions.
 
 ### 7.4 Screens
@@ -160,9 +168,9 @@ From the design, with section 4’s corrections; every action a form post or lin
 | The composition, a claimed call, a step | `/admin/workbench/compose/{id}`, `?inspect=operation&op={operation}` |
 | Claims against a run: each claim beside the call the run made at that operation, equal or the first difference | `/admin/workbench/compose/{id}?compare={run}` |
 | Review (source form, with the claims) | `/admin/workbench/compose/{id}/review` |
-| The outline | `?view=outline` |
+| The outline | the composer’s existing `?outline=1` (one mechanism, AGENTS rule 11) |
 
-The run page’s view contract (`workbench/operations/runs`) gains the orchestration tab and `compose-view` the comparison, each with the version the compat gate requires.
+The run page’s view contract (`workbench/operations/runs` v2) gains the orchestration tab and `compose-view` v9 the scenario, the operation inspector and the comparison. As built by the F1 foundation, the version gate also moved, by reference: `query/workbench` v7 (the new query members), the content contracts `workbench` v10, `workbench-operations` v3 and `workbench-compose` v5 (the words), `view` v10, `views-page` v9, `operations-view` v5, `author-view` v6, `compose/ask` v7, `compose/catalog` v5 and `input/compose-place` v4; new: `input/compose-segment-remove` v1 and `observed/compose-orchestration` v1. `workbench/composition` v5 keeps the derivation’s provenance in a `derivation` member beside `import`, which it requires.
 
 ## 8. Slice 2: changeable compositions
 
@@ -182,7 +190,7 @@ Held to [testing.md](testing.md): contracts are the authority, no test restates 
 
 - **Contract examples:** composition v5 keeps v4’s and adds the derived composition; revision v3, compose-derive v1, declared-composition v1 and event v2 each carry real examples (the MSFT run’s answers, abridged).
 - **Derivation cases** (case v2 in `test/fixtures/composition-promotion-cases`): the run’s events as answered, the declaration and declared-composition answers, the catalog pins, the operation derived from, the target. Primary: the MSFT run `94573e62`; the unrelated clone case stays.
-- **Observed facts** (`observed/composition-promotion` v2, through rendered forms only): `derived`, `operationsInOrder`, `claimsFromRun`, `runOnlyMarked`, `segmentsWhole`, `digestCoversScenario`, `semanticEditInvalidates`, `promotionAdmitted`, `resultDrawn`, with v1’s facts for the clone. Slice 2 adds `composedCallMapped`, `requestCarriesOperations`, `adHocRefused`.
+- **Observed facts** (`observed/composition-promotion` v2, through rendered forms only): `orchestrationDrawn`, `derived`, `operationsInOrder`, `claimsFromRun`, `claimsCompared`, `segmentsWhole`, `digestCoversScenario`, `semanticEditInvalidates`, `promotionAdmitted`, `resultDrawn`, with v1’s facts for the clone. Slice 2 adds `composedCallMapped`, `requestCarriesOperations`, `adHocRefused`.
 - **The fake API** serves a whole call tree from case data (`test/helpers/sfx-api-fake.js`).
 
 No new guard; the register in testing.md moves the suite to v2.

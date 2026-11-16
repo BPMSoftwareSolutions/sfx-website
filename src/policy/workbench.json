@@ -149,6 +149,47 @@
           "kind": "installed-equivalence"
         }
       ]
+    },
+    "callKinds": {
+      "platforms": {
+        "generic-capability-invocation.v1": "REQUEST_NAMED",
+        "sda-node-consumer-runtime.v1": "REQUEST_NAMED",
+        "sda-projected-capability-invocation-port.v2": "PORT_MECHANIC"
+      },
+      "kinds": {
+        "REQUEST_NAMED": {
+          "word": "Named at run time",
+          "icon": "question",
+          "tone": "caution"
+        },
+        "SCENARIO_CHILD": {
+          "word": "Declared child",
+          "icon": "link",
+          "tone": "positive"
+        },
+        "PORT_MECHANIC": {
+          "word": "Through a port",
+          "icon": "plug",
+          "tone": "neutral"
+        }
+      },
+      "unmapped": {
+        "icon": "route",
+        "tone": "neutral"
+      }
+    },
+    "tree": {
+      "width": 300,
+      "gap": 76,
+      "head": 46,
+      "row": 26,
+      "foot": 24,
+      "vgap": 18,
+      "callsMax": 200,
+      "operationsMax": 200
+    },
+    "derive": {
+      "operation": "act"
     }
   },
   "surfaces": {

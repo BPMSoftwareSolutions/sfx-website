@@ -21,6 +21,8 @@
 import crypto from 'node:crypto';
 import { ContentConflictError } from '../../store/content/documents.js';
 import { emptyCandidate, emptyLayout, integrityProblems, moveTo, nextIds, place, pruned, refused, revised } from '../../lib/composition.js';
+import { applyDerivation as deriveInto } from '../../lib/composition-derive.js';
+import { freeSpot } from '../../lib/canvas-layout.js';
 import { createComposeStore } from './compose-store.js';
 import { principalOf } from './store.js';
 
@@ -35,7 +37,9 @@ import { principalOf } from './store.js';
  * to keep (undo, redo and restore keep their own), the subject and reference the kept revision names when only the
  * change knows them (the card or binding it minted; the kept revision undo or redo returned to), and anything the caller
  * wants back (dropped bindings).
- * @typedef {{candidate: Candidate, layout?: Layout, counters?: {card: number, binding: number}, history?: {undo: number[], redo: number[]}, subject?: string, ref?: Record<string, unknown>, extra?: Record<string, unknown>}} MeaningChange
+ * @typedef {{candidate: Candidate, layout?: Layout, counters?: {card: number, binding: number}, history?: {undo: number[], redo: number[]}, subject?: string, ref?: Record<string, unknown>, extra?: Record<string, unknown>, clear?: ('import'|'derivation')[]}} MeaningChange
+ *   clear: the composition's references the change settles, removed in the same write (a derivation applied clears its
+ *   pending derivation and its import read: workbench/composition v5 keeps no derivation without its import).
  * @typedef {{by: 'edit'|'remedy'|'proposal', intent: string, subject?: string, ref?: Record<string, unknown>}} RevisionMeta
  */
 
@@ -228,7 +232,8 @@ export function createCompositions({ store, declarations, policy, logger, now })
         const history = m.history ?? { undo: [...doc.history.undo, doc.candidate.revision].slice(-policy.historyMax), redo: [] };
         const updatedAt = iso();
         const proposals = turn ? { proposals: disposed(doc.proposals, turn, { meaning: { at: updatedAt, revision } }) } : {};
-        return { ...doc, updatedAt, counters: m.counters ?? doc.counters, history, candidate: m.candidate, layout, ...proposals };
+        const kept = Object.fromEntries(Object.entries(doc).filter(([k]) => !(m.clear ?? []).includes(/** @type {any} */ (k))));
+        return { ...kept, updatedAt, counters: m.counters ?? doc.counters, history, candidate: m.candidate, layout, ...proposals };
       };
       let doc = next(row.doc);
       const problems = integrityProblems(doc.candidate, doc.layout, policy.roles);
@@ -371,9 +376,9 @@ export function createCompositions({ store, declarations, policy, logger, now })
 
     /**
      * Record (or clear, with null) one of the composition's turn references: a pending import or the latest promotion
-     * (contracts/workbench/compose/promotion-defs importRef, promotionRef). A document edit; the candidate is untouched.
+     * (contracts/workbench/compose/promotion-defs importRef, promotionRef; compose/orchestration-defs derivationRef: a derivation proposed, written after its import and cleared before it). A document edit; the candidate is untouched.
      * Conditional, retried on the fresh document when another change got there first.
-     * @param {string} principalId @param {string} compositionId @param {'import'|'promotion'} member @param {any | null} ref
+     * @param {string} principalId @param {string} compositionId @param {'import'|'promotion'|'derivation'} member @param {any | null} ref
      * @returns {Promise<'ok'|'not-found'|'conflict'>}
      */
     async setReference(principalId, compositionId, member, ref) {
@@ -412,7 +417,8 @@ export function createCompositions({ store, declarations, policy, logger, now })
           const placed = place(doc.candidate, resolved.card, bounds);
           if (refused(placed)) return placed;
           const p = /** @type {import('../../lib/composition.js').Candidate} */ (placed);
-          const candidate = revised({ basis: p.basis, source, cards: p.cards, bindings: p.bindings }, p.revision);
+          // The whole meaning carried: a scenario stays with the source it was copied from (Ring 0 integrity holds them together).
+          const candidate = revised({ basis: p.basis, source, scenario: p.scenario, cards: p.cards, bindings: p.bindings }, p.revision);
           const moved = moveTo(doc.layout, cardId, 0, 0, layoutBounds);
           return { candidate, counters: { ...doc.counters, card: doc.counters.card + 1 }, ...(refused(moved) ? {} : { layout: /** @type {Layout} */ (moved) }), subject: cardId };
         },
@@ -421,6 +427,43 @@ export function createCompositions({ store, declarations, policy, logger, now })
         if (made.disposition === 'ok') await this.setReference(principalId, compositionId, 'import', null);
         return made;
       });
+    },
+
+    /**
+     * Apply a derivation (docs/compose-orchestration-plan.md OD11, 7.3; src/lib/composition-derive.js) as the candidate's
+     * next revision: the cards the person's own reads resolved (the source capability's first, then each capability its
+     * operations called; CC3), each minted an id and placed at the first free spot, the imported source, and the scenario
+     * the run's evidence gives those cards (scenarioOf: its claims name them). The pending derivation and its import read
+     * are cleared in the same write. Refused (conflict) for a form rendered at another revision; the scenario's own refusal
+     * (not-found, no-graph, calls-differ, limit-operations) and the candidate's (limit-cards) as they are.
+     * @param {string} principalId @param {string} compositionId @param {number} at
+     * @param {{source: import('../../lib/composition.js').Source, cards: Omit<Card, 'id'>[], scenarioOf: (cardOf: ReadonlyMap<string, string>) => {scenario: import('../../lib/composition.js').Scenario} | {error: string}}} derivation
+     *   cards: the source capability's card first
+     * @param {{conversationId: string, turnId: string}} turn the approved declaration read's turn
+     */
+    async applyDerivation(principalId, compositionId, at, derivation, turn) {
+      return this.changeMeaning(
+        principalId,
+        compositionId,
+        at,
+        (doc) => {
+          let counter = doc.counters.card;
+          const cards = derivation.cards.map((card) => ({ ...card, id: nextIds({ card: counter++, binding: 0 }).card }));
+          const cardOf = new Map(cards.map((c) => [c.capability.capabilityId, c.id]));
+          const derived = derivation.scenarioOf(cardOf);
+          if ('error' in derived) return /** @type {any} */ ({ error: derived.error });
+          const candidate = deriveInto(doc.candidate, { source: derivation.source, cards, scenario: derived.scenario }, bounds);
+          if ('error' in candidate) return candidate;
+          let layout = doc.layout;
+          for (const c of cards) {
+            const spot = freeSpot(layout, layoutBounds);
+            const moved = spot ? moveTo(layout, c.id, spot.x, spot.y, layoutBounds) : null;
+            if (moved && !refused(moved)) layout = /** @type {Layout} */ (moved);
+          }
+          return { candidate, layout, counters: { ...doc.counters, card: counter }, subject: cards[0]?.id, clear: ['derivation', 'import'] };
+        },
+        { by: 'edit', intent: 'derive', ref: { conversationId: turn.conversationId, turn: turn.turnId } }
+      );
     },
 
     /**

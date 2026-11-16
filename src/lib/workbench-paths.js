@@ -25,8 +25,8 @@ export const RUN_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]
 export const INCIDENT_SECTIONS = Object.freeze(['overview', 'impact', 'response', 'communications', 'recovery', 'learning', 'data']);
 /** The Service levels tab's sections (operations-defs serviceLevelsTab). */
 export const SERVICE_LEVELS_TABS = Object.freeze(['objectives', 'signals', 'measures']);
-/** A run page's tabs (operations-defs runTab). */
-export const RUN_TABS = Object.freeze(['summary', 'turns', 'evidence', 'timing', 'data']);
+/** A run page's tabs (workbench/operations/runs v2 tab: operations-defs runTab and the Orchestration tab, docs/compose-orchestration-plan.md 7.4). */
+export const RUN_TABS = Object.freeze(['summary', 'turns', 'evidence', 'timing', 'data', 'orchestration']);
 /** A project id (contracts/content/workbench-projects.schema.json). */
 export const PROJECT_ID = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
 

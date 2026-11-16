@@ -24,6 +24,12 @@
  *   never interpreted. Every code is shown as answered, with words only from the outcome's published view; the workbench
  *   diagnoses nothing. No module names a record's contract, a capability or a state code (RI12).
  *
+ *   The Orchestration tab (docs/compose-orchestration-plan.md 7.3, 7.4): the run's calls as a tree, from its retained
+ *   events read with the person's own bearer when the tab is viewed (an account keeps no event, so a kept run's are read
+ *   again), through src/lib/run-calls.js and src/lib/orchestration-view.js (Ring 0: every box placed there, the call
+ *   kinds as policy/workbench compose.callKinds words them). Viewing reads only; it admits nothing (X2). A read that
+ *   failed, broke its contract or passed its bound draws nothing of the run (H4).
+ *
  * Interface (src/server/workbench/admin.js calls it):
  *   createRunsInspected({reads, store, conversations, proposeTurn, published, policy, logger, now}) -> RunsInspected
  *     reads          {readRun, readOutput, readEvents, readRetainedRun} | null: read functions only (X2), null while
@@ -34,7 +40,8 @@
  *     published      the outcome view published for a contract id (src/server/workbench/views.js published)
  *   runs.inspected(value) -> the run id ?run= names, or null when it is not one (policy/sfx-api's runId pattern)
  *   runs.list(r, inspect?) -> workbench/operations/runs#/$defs/runs
- *   runs.page(r, runId, tab) -> workbench/operations/runs#/$defs/run, or null (404: not one of the person's runs)
+ *   runs.page(r, runId, tab, view?) -> workbench/operations/runs#/$defs/run, or null (404: not one of the person's runs);
+ *                  view: the Orchestration tab's URL state (open, steps, derive, outline: query/workbench v7)
  *   runs.continue(r, runId) -> {notice: 'continuation-proposed', conversationId} | {notice: <a query/workbench notice>}
  *   runs.continuesOf(turn) -> workbench/operations/runs#/$defs/continues | undefined (a stored turn's continues)
  */
@@ -42,10 +49,17 @@ import { ContentConflictError } from '../../store/content/documents.js';
 import { sfxApiPolicy } from '../../policy/sfx-api.js';
 import { classifyKept, exactJson, jsonSpan } from '../../lib/outcome.js';
 import { resolveOutcome } from '../../lib/outcome-view.js';
+import { localName, runCalls } from '../../lib/run-calls.js';
+import { orchestrationView } from '../../lib/orchestration-view.js';
 import { validate as validOutcome } from '../../generated/validators/workbench-outcome-model.js';
 
 /** @typedef {import('./admin.js').OpsRequest} OpsRequest */
-/** @typedef {'summary'|'turns'|'evidence'|'timing'|'data'} RunTab */
+/** @typedef {'summary'|'turns'|'evidence'|'timing'|'data'|'orchestration'} RunTab */
+/**
+ * The Orchestration tab's URL state (query/workbench v7): the deepest open card, the card whose steps are shown, the
+ * call the derive sheet starts from, and the outline in the canvas's place.
+ * @typedef {{open?: string, steps?: string, derive?: string, outline?: boolean}} OrchestrationState
+ */
 /** @typedef {'all'|'not-fulfilled'|'failed'|'not-kept'|'running'} RunFilter */
 /** @typedef {'readRun'|'readRunOutput'|'readRunEvents'|'readRetainedRun'} ReadName */
 /** @typedef {'ok'|'kept'|'none'|'unavailable'|'not-read'} ReadState */
@@ -64,7 +78,7 @@ import { validate as validOutcome } from '../../generated/validators/workbench-o
  * @typedef {{
  *   inspected: (value: string) => string | null,
  *   list: (r: OpsRequest, inspect?: {state: 'invalid'|'not-found', runId?: string}) => Promise<Record<string, any>>,
- *   page: (r: OpsRequest, runId: string, tab: RunTab) => Promise<Record<string, any> | null>,
+ *   page: (r: OpsRequest, runId: string, tab: RunTab, view?: OrchestrationState) => Promise<Record<string, any> | null>,
  *   continue: (r: OpsRequest, runId: string) => Promise<{notice: string, conversationId?: string}>,
  *   continuesOf: (turn: any) => Record<string, any> | undefined,
  * }} RunsInspected
@@ -566,6 +580,36 @@ export function createRunsInspected({ reads, store, conversations, proposeTurn, 
   /** A read's disposition as this page states it. @param {{kind: string}} read @param {string} answered */
   const stateOfRead = (read, answered) => (read.kind === answered ? 'ok' : read.kind === 'not-found' ? 'none' : 'unavailable');
 
+  /**
+   * The Orchestration tab (compose/orchestration-defs orchestration) from the run's events as read: none when nothing is
+   * kept yet, unavailable when the read failed (H4: nothing of it used), else the tree as placed in the URL's state, ok
+   * once the run ended (partial before), with the call Derive starts from by default: the call the OV3 entry made from
+   * policy compose.derive's operation (OD1).
+   * @param {string} runId @param {import('../../sfx-api/events.js').EventsRead} read @param {OrchestrationState} view @param {boolean} ended
+   */
+  function orchestrationOf(runId, read, view, ended) {
+    if (read.kind === 'ended') return { state: 'needs-identity', runId };
+    if (read.kind !== 'events') return { state: read.kind === 'not-found' ? 'none' : 'unavailable', runId };
+    if (!read.events.length) return { state: 'none', runId };
+    const run = runCalls(/** @type {any[]} */ (read.events));
+    const { callKinds, tree } = policy.compose;
+    const drawn = orchestrationView(run, {
+      runId,
+      ...(view.open ? { open: view.open } : {}),
+      ...(view.steps ? { steps: view.steps } : {}),
+      ...(view.derive ? { derive: Number(view.derive) } : {}),
+      kinds: callKinds,
+      metrics: tree,
+      callsMax: tree.callsMax,
+    });
+    const own = run.root.capabilityId;
+    const work = own === policy.ov3.capability
+      ? run.calls.find((c) => c.parent === null && c.operationId !== undefined && localName(c.operationId, own) === policy.compose.derive.operation)?.cursor
+      : undefined;
+    const exited = ended || read.events.some((e) => e.kind === 'run.exited');
+    return { state: exited ? 'ok' : 'partial', ...drawn, ...(work !== undefined ? { work } : {}), ...(view.outline ? { outline: /** @type {const} */ (true) } : {}) };
+  }
+
   return {
     inspected: (value) => (RUN_ID.test(value) ? value : null),
 
@@ -638,21 +682,25 @@ export function createRunsInspected({ reads, store, conversations, proposeTurn, 
       };
     },
 
-    async page(r, runId, tab) {
-      if (!r.principalId) return { runId, tab, state: r.enabled ? 'needs-identity' : 'disabled' };
+    async page(r, runId, tab, view = {}) {
+      const charted = tab === 'orchestration';
+      /** The tab's own state when no read could be made (the page's). @param {string} state */
+      const unread = (state) => ({ runId, tab, state, ...(charted ? { orchestration: { state, runId } } : {}) });
+      if (!r.principalId) return unread(r.enabled ? 'needs-identity' : 'disabled');
       const principalId = r.principalId;
       const docs = await conversations(principalId);
       const account = await accountOf(principalId, runId);
       if (!reads || !r.token) {
-        if (!account) return { runId, tab, state: !reads ? 'disabled' : 'needs-identity' };
-        return compose(r, { runId, tab, state: 'as-read', readAt: account.readAt, kept: true, reads: { readRun: 'kept', readRetainedRun: 'kept', readRunEvents: 'kept', readRunOutput: 'not-read' }, body: account, facetStates: { run: 'ok', outcome: account.outcome ? 'unavailable' : 'none', evidence: 'ok' }, retained: null, output: null, docs });
+        if (!account) return unread(!reads ? 'disabled' : 'needs-identity');
+        const kept = await compose(r, { runId, tab, state: 'as-read', readAt: account.readAt, kept: true, reads: { readRun: 'kept', readRetainedRun: 'kept', readRunEvents: 'kept', readRunOutput: 'not-read' }, body: account, facetStates: { run: 'ok', outcome: account.outcome ? 'unavailable' : 'none', evidence: 'ok' }, retained: null, output: null, docs });
+        return charted ? { ...kept, orchestration: { state: !reads ? 'disabled' : 'needs-identity', runId } } : kept;
       }
       const token = r.token;
       if (account) {
         // Kept (RN2): drawn from the account; the outcome's own words come from the output read now, never kept.
         const out = account.outcome ? await reads.readOutput({ runId, token }) : null;
         const outputState = !out ? 'not-read' : out.kind === 'output' ? 'ok' : 'unavailable';
-        return compose(r, {
+        const kept = await compose(r, {
           runId, tab, state: 'as-read', readAt: account.readAt, kept: true,
           reads: { readRun: 'kept', readRetainedRun: 'kept', readRunEvents: 'kept', readRunOutput: outputState },
           causes: out?.kind === 'unavailable' ? { readRunOutput: out.cause } : {},
@@ -663,10 +711,12 @@ export function createRunsInspected({ reads, store, conversations, proposeTurn, 
           outputText: out?.kind === 'output' ? outputTextOf(out) : undefined,
           docs,
         });
+        // An account keeps no event (RI16): the Orchestration tab reads the run's events again, with the person's bearer.
+        return charted ? { ...kept, orchestration: orchestrationOf(runId, await reads.readEvents({ runId, token }), view, true) } : kept;
       }
       const run = await reads.readRun({ runId, token });
       if (run.kind === 'not-found') return null;
-      if (run.kind === 'ended') return { runId, tab, state: 'needs-identity' };
+      if (run.kind === 'ended') return unread('needs-identity');
       const readAt = new Date(now()).toISOString();
       /** @type {Record<ReadName, ReadState>} */
       const states = { readRun: run.kind === 'run' ? (run.run ? 'ok' : 'none') : 'unavailable', readRetainedRun: 'not-read', readRunEvents: 'not-read', readRunOutput: 'not-read' };
@@ -678,17 +728,19 @@ export function createRunsInspected({ reads, store, conversations, proposeTurn, 
       noteCause('readRun', run);
       const runDoc = run.kind === 'run' ? run.run : null;
       const retained = await reads.readRetainedRun({ runId, token });
-      if (retained.kind === 'ended') return { runId, tab, state: 'needs-identity' };
+      if (retained.kind === 'ended') return unread('needs-identity');
       states.readRetainedRun = stateOfRead(retained, 'retained');
       noteCause('readRetainedRun', retained);
       const events = await reads.readEvents({ runId, token });
-      if (events.kind === 'ended') return { runId, tab, state: 'needs-identity' };
+      if (events.kind === 'ended') return unread('needs-identity');
       states.readRunEvents = events.kind === 'events' ? (events.events.length ? 'ok' : 'none') : stateOfRead(events, 'events');
       noteCause('readRunEvents', events);
+      // The Orchestration tab draws from the same events read (one read per view).
+      const charts = () => (charted ? { orchestration: orchestrationOf(runId, events, view, typeof runDoc?.endedAt === 'string' && runDoc.endedAt.length > 0) } : {});
       // The output is read once the run store says the run answered one (a running run answers none).
       const available = isObject(runDoc?.output) && runDoc.output.available === true;
       const output = available ? await reads.readOutput({ runId, token }) : null;
-      if (output?.kind === 'ended') return { runId, tab, state: 'needs-identity' };
+      if (output?.kind === 'ended') return unread('needs-identity');
       if (output) states.readRunOutput = stateOfRead(output, 'output');
       if (output) noteCause('readRunOutput', output);
       else if (runDoc && isObject(runDoc.output)) states.readRunOutput = 'none';
@@ -702,23 +754,29 @@ export function createRunsInspected({ reads, store, conversations, proposeTurn, 
         // RN2: every read answered and the evidence is complete: kept once, create-only, and drawn from what was kept.
         const kept = await keep(principalId, runId, body);
         if (kept) {
-          return compose(r, {
-            runId, tab, state: 'as-read', readAt: kept.readAt, kept: true,
-            reads: { readRun: 'kept', readRetainedRun: 'kept', readRunEvents: 'kept', readRunOutput: outputDoc ? 'ok' : states.readRunOutput },
-            body: kept, facetStates: { run: 'ok', outcome: outputDoc ? 'ok' : 'none', evidence: 'ok' }, retained: retainedRun, output: outputDoc, outputText: output?.kind === 'output' ? outputTextOf(output) : undefined, docs,
-          });
+          return {
+            ...(await compose(r, {
+              runId, tab, state: 'as-read', readAt: kept.readAt, kept: true,
+              reads: { readRun: 'kept', readRetainedRun: 'kept', readRunEvents: 'kept', readRunOutput: outputDoc ? 'ok' : states.readRunOutput },
+              body: kept, facetStates: { run: 'ok', outcome: outputDoc ? 'ok' : 'none', evidence: 'ok' }, retained: retainedRun, output: outputDoc, outputText: output?.kind === 'output' ? outputTextOf(output) : undefined, docs,
+            })),
+            ...charts(),
+          };
         }
       }
-      return compose(r, {
-        runId, tab, state: unavailable ? 'unavailable' : 'partial', readAt, reads: states, causes,
-        body: runDoc || retainedRun || eventList ? body : null,
-        facetStates: {
-          run: states.readRun === 'unavailable' ? 'unavailable' : runDoc ? 'ok' : 'none',
-          outcome: states.readRunOutput === 'unavailable' ? 'unavailable' : outputDoc ? 'ok' : 'none',
-          evidence: states.readRetainedRun === 'unavailable' ? 'unavailable' : retainedRun ? 'ok' : 'none',
-        },
-        retained: retainedRun, output: outputDoc, outputText: output?.kind === 'output' ? outputTextOf(output) : undefined, docs,
-      });
+      return {
+        ...(await compose(r, {
+          runId, tab, state: unavailable ? 'unavailable' : 'partial', readAt, reads: states, causes,
+          body: runDoc || retainedRun || eventList ? body : null,
+          facetStates: {
+            run: states.readRun === 'unavailable' ? 'unavailable' : runDoc ? 'ok' : 'none',
+            outcome: states.readRunOutput === 'unavailable' ? 'unavailable' : outputDoc ? 'ok' : 'none',
+            evidence: states.readRetainedRun === 'unavailable' ? 'unavailable' : retainedRun ? 'ok' : 'none',
+          },
+          retained: retainedRun, output: outputDoc, outputText: output?.kind === 'output' ? outputTextOf(output) : undefined, docs,
+        })),
+        ...charts(),
+      };
     },
 
     async continue(r, runId) {

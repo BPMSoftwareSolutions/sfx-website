@@ -83,6 +83,9 @@ import { contractId, contractValidator } from './contracts.js';
  * given: the run's output answered verbatim (a crawl's scripted estate answer: test/helpers/workbench-author.js).
  * retained 'complete': the retained-run read says the capture and the trace are complete (the retained contract's second
  * example), so the run's account may be kept (RN2); by default it says incomplete (its first).
+ * script: the run's whole event script as a case keeps it (a derivation case's events, test/fixtures/composition-promotion-
+ * cases: a real run's call tree, docs/compose-orchestration-plan.md 9), each event's id restamped for this run; a running
+ * run has written all but its exit.
  * @typedef {{
  *   states: Array<null|'running'|'completed'|'failed'>,
  *   read: 'ok'|'not-found',
@@ -97,10 +100,14 @@ import { contractId, contractValidator } from './contracts.js';
  *   artifact: 'match'|'wrong'|'length'|'mislabeled'|'not-found',
  *   carries?: Record<string, unknown>[],
  *   given?: Record<string, unknown>,
+ *   script?: Record<string, any>[],
  * }} RunPlan
  *   carries: records the run's events carry while it runs (the estate's advisory, RD8), each naming this run.
  */
-/** @typedef {{runId: string, principalId: string, idempotencyKey: string | undefined, body: unknown, plan: RunPlan, reads: number, admittedAt: number, streams: number, carried: Record<string, unknown>[]}} FakeRun */
+/**
+ * @typedef {{runId: string, principalId: string, idempotencyKey: string | undefined, body: unknown, plan: RunPlan, reads: number, admittedAt: number, streams: number, carried: Record<string, unknown>[], script?: any[], chunks?: any}} FakeRun
+ *   script, chunks: a scripted run's whole contiguous events and its retained chunks, computed once.
+ */
 /** @typedef {{runId: string, kind: string, data: string, at: number}} FakeFrame */
 /** @typedef {{principalId: string, runId: string, run: any, output: any, retained: any, kinds: {kind: string, count: number}[], chunks?: any}} HeldRun */
 
@@ -171,6 +178,22 @@ function scriptOf(run, state, endedAt) {
     const at = i === script.length - 1 ? endedAt : t0 + 100 * (i + 1);
     return { ...e, eventId: `urn:sfx-api:run-event:${run.runId}:${i + 1}`, cursor: i + 1, at: new Date(at).toISOString() };
   });
+}
+
+/**
+ * Events as the store keeps them: brotli chunks of at most `size` events, each with the SHA-256 of its compressed bytes.
+ * @param {string} runId @param {any[]} events @param {number} size
+ */
+function chunked(runId, events, size) {
+  /** @type {any[]} */
+  const chunks = [];
+  for (let i = 0; i < events.length; i += size) {
+    const batch = events.slice(i, i + size);
+    // A fast quality: a whole real run is compressed on its first read, within the client's timeout.
+    const compressed = zlib.brotliCompressSync(Buffer.from(JSON.stringify(batch), 'utf8'), { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 4 } });
+    chunks.push({ firstCursor: batch[0].cursor, lastCursor: batch[batch.length - 1].cursor, recordCount: batch.length, sha256: crypto.createHash('sha256').update(compressed).digest('hex'), content: compressed.toString('base64') });
+  }
+  return { status: 'READ', runId, chunkCount: chunks.length, ...(chunks.length ? { lastCursor: chunks[chunks.length - 1].lastCursor } : {}), chunks };
 }
 
 /**
@@ -250,6 +273,26 @@ export async function fakeSfxApi(t, opts = {}) {
   };
   /** The run's events: the whole script once it ended, the part a running run has written so far before. @param {FakeRun} run */
   const eventsOf = (run) => {
+    if (run.plan.script) {
+      // A case's own events (its call tree as a real run kept it), each at its own cursor (a call is identified by it),
+      // restamped for this run. A case abridges what it does not read: each cursor it left out is a delivery phase (the
+      // event contract's example, at the time of the event before it), so the events read and the stream stay contiguous.
+      if (!run.script) {
+        const kept = new Map(run.plan.script.map((e) => [e.cursor, e]));
+        const last = Math.max(...kept.keys());
+        const filler = eventExample('delivery-phase');
+        /** @type {any[]} */
+        const all = [];
+        let at = run.plan.script[0]?.at;
+        for (let cursor = 1; cursor <= last; cursor++) {
+          const e = kept.get(cursor);
+          if (e) at = e.at;
+          all.push({ ...(e ?? filler), cursor, at: e ? e.at : at, eventId: `urn:sfx-api:run-event:${run.runId}:${cursor}` });
+        }
+        run.script = all;
+      }
+      return ended(run) ? run.script : run.script.filter((e) => e.kind !== 'run.exited');
+    }
     const final = /** @type {'completed'|'failed'} */ (run.plan.states.findLast((s) => s === 'completed' || s === 'failed') ?? 'completed');
     const script = scriptOf(run, final, run.admittedAt + 5000);
     return ended(run) ? script : script.slice(0, script.length - 3);
@@ -291,6 +334,8 @@ export async function fakeSfxApi(t, opts = {}) {
    */
   const chunksOf = (run) => {
     if (!ended(run) || run.plan.events === 'none') return { status: 'READ', runId: run.runId, chunkCount: 0, chunks: [] };
+    // A case's whole script, once ended, in chunks of 500 (as the store keeps a long run's), computed once.
+    if (run.plan.script) return (run.chunks ??= chunked(run.runId, eventsOf(run), 500));
     const events = eventsOf(run);
     if (run.plan.events === 'expand') events[2] = { ...events[2], payload: { ...events[2].payload, observedAt: events[2].payload.observedAt, padding: 'x'.repeat(200000) } };
     /** @type {any[]} */

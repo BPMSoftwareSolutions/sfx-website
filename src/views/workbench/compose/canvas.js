@@ -42,6 +42,7 @@ import { fill, fillHtml } from '../copy.js';
 import { shortDigest, time, utcText } from '../format.js';
 import { copyButton } from '../outcome.js';
 import { atField, cc, paths } from './frame.js';
+import { scenarioChips } from './scenario.js';
 
 /** @typedef {import('../../../lib/canvas-layout.js').CardBox} CardBox */
 /**
@@ -751,15 +752,19 @@ export function canvasToolbar(d) {
  * The status strip (6.7): draft or derived, the candidate's revision and digest, the layout's revision, the last check
  * as kept (when, whose read, for which revision, current or stale) or why there is none, under a current check how many
  * cards have moved since it was read (layout only), and Check now, drawn as not available while no check is published
- * (U31). opts.readonly: no Check now (the simulate pages).
+ * (U31). opts.readonly: no Check now (the simulate pages). A derived composition says the run it was derived from (a link
+ * back to that run's Orchestration tab) and its claims, in the draft's place.
  * @param {any} d ctx.data (status) @param {{readonly?: boolean}} [opts]
  */
 export function statusStrip(d, opts = {}) {
   const s = d.status;
   const S = K.status;
+  // A composition derived from a run (docs/compose-orchestration-plan.md 7.4): the run it came from, a link back to its
+  // Orchestration tab, and its claims counted, in the draft's place.
+  const derived = scenarioChips(d);
   const basis = s.basis
     ? html`<a class="wb-cc-sx" href="${paths.composeAssembly(s.basis.assemblyId)}">${icon('derive', 'wb-i-xs')}<span>${fill(S.derived, { name: s.basis.name ?? s.basis.assemblyId, revision: s.basis.revision })}</span></a>`
-    : html`<span class="wb-cc-sx">${icon('pencil', 'wb-i-xs')}<span>${S.draft}</span></span>`;
+    : derived || html`<span class="wb-cc-sx">${icon('pencil', 'wb-i-xs')}<span>${S.draft}</span></span>`;
   const digest = s.candidate.digest;
   const candidate = html`<span class="wb-cc-sx" title="${digest}">${icon('meaning', 'wb-i-xs')}<span>${fill(S.candidate, { revision: s.candidate.revision })}</span><code>${shortDigest(digest)}</code>${copyButton(digest, S.digest)}</span>`;
   const layout = html`<span class="wb-cc-sx wb-cc-sx-quiet">${icon('layout', 'wb-i-xs')}<span>${fill(S.layout, { revision: s.layout.revision })}</span></span>`;

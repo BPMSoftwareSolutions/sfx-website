@@ -48,10 +48,22 @@ import { loadData } from '../lib/data.js';
  *   titleMaxChars: number, searchMaxChars: number, catalogRowsShown: number, instructionMaxChars: number, walkthroughStepsMax: number,
  *   grid: {columns: number, rows: number}, card: {columns: number, rows: number}, gridPixels: number, circuitItemsShown: number,
  *   replayRunsShown: number, proposal: string, proposalsKept: number,
+ *   promotion: {
+ *     import: {capability: string, namespace: string, inputContract?: string},
+ *     promote: {capability: string, namespace: string, inputContract?: string},
+ *     proofCases: {caseId: string, kind: 'compiled-equivalence'|'installed-equivalence'}[],
+ *   },
+ *   callKinds: import('../lib/orchestration-view.js').CallKinds,
+ *   tree: import('../lib/orchestration-view.js').TreeMetrics & {callsMax: number, operationsMax: number},
+ *   derive: {operation: string},
  * }} ComposePolicy
  *   The Capability Composer's bounds and the contract roles that are a card's inputs and products
  *   (docs/capability-composer-plan.md 7.3, CC14, CC15); proposal: the outcome contract id that makes an OV3 answer a
- *   proposal for a composition (CC9), and proposalsKept: how many proposals' dispositions a composition keeps.
+ *   proposal for a composition (CC9), and proposalsKept: how many proposals' dispositions a composition keeps. v11:
+ *   promotion, the import and promotion identities (flight frontier-compose-promotion-20261115). v12
+ *   (docs/compose-orchestration-plan.md OD4, OD6): callKinds, the calling cell's port to the estate's kind of call and
+ *   each kind's word, icon and tone; tree, the orchestration's and the scenario's tree metrics (CSS pixels) and bounds;
+ *   derive, the OV3 entry's operation whose call the Orchestration tab's Derive starts from by default (OD1).
  * @typedef {'feature'|'contracts'|'mechanic'|'proof'|'profile'} AuthoringConcern
  * @typedef {{from: string, to: string}[]} ProjectionRules
  * @typedef {{

@@ -1,9 +1,9 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/workbench/composition/v4.json",
+  "$id": "https://www.sidefx.io/contracts/workbench/composition/v5.json",
   "title": "Stored composition",
   "description": "One person's composition in the content store (collection `compositions`, key p<principal>.<composition id>; docs/capability-composer-plan.md 7.3): a candidate (the meaning: cards and bindings, with its own revision and digest), its layout (where the cards sit, with a revision of its own), the last check kept about it, and the revisions undo and redo return to. Validated before every write and after every read (src/store/content/documents.js).",
-  "$comment": "CC1: closed, with no member for a run, a schedule, a trigger or an admission state; what became of a composition is derived from its conversation's turns (GD7). CC2: candidate and layout are separate required members, and the candidate's digest covers the candidate alone. CC3: a card's capability is what the person's validated reads answered, never the request. CC4: a binding has no member for validity. CC5: a check is kept with whose read, when, the answer's digest and the candidate digest it judged. CC11: an admitted assembly is never stored here; a derived composition names its basis. CC12: keyed under the owner's principal, which the document repeats; a document whose principal differs from its key is never returned. CC15: every list bounded; policy/workbench compose bounds them further. What the schema cannot state (a binding's ends and a position name cards of the candidate; the digest is the candidate's) is Ring 0 structure in src/lib/composition.js, which the service runs before every write. Stored compositions change only additively, or with a declared migration on read (X10). v2 (2026-11-13, additive: every stored v1 document stays valid): checkedLayout, the layout as it was when the kept check was read (its revision and each card's position), kept with the check so the status strip can say how many cards have moved under it (docs/capability-composer-plan.md 6.7; CC2: layout only). The check's writer (VL1) keeps it; nothing writes a check today (U31). Kept only with a check (dependentRequired). v3: proposals, what the person did with each OV3 proposal (CC9). v4 (flight frontier-compose-promotion-20261115): the candidate carries an imported declaration (source) when one was imported; import and promotion record the import proposed and the latest promotion proposed, each with its turn.",
+  "$comment": "CC1: closed, with no member for a run, a schedule, a trigger or an admission state; what became of a composition is derived from its conversation's turns (GD7). CC2: candidate and layout are separate required members, and the candidate's digest covers the candidate alone. CC3: a card's capability is what the person's validated reads answered, never the request. CC4: a binding has no member for validity. CC5: a check is kept with whose read, when, the answer's digest and the candidate digest it judged. CC11: an admitted assembly is never stored here; a derived composition names its basis. CC12: keyed under the owner's principal, which the document repeats; a document whose principal differs from its key is never returned. CC15: every list bounded; policy/workbench compose bounds them further. What the schema cannot state (a binding's ends and a position name cards of the candidate; the digest is the candidate's) is Ring 0 structure in src/lib/composition.js, which the service runs before every write. Stored compositions change only additively, or with a declared migration on read (X10). v2 (2026-11-13, additive: every stored v1 document stays valid): checkedLayout, the layout as it was when the kept check was read (its revision and each card's position), kept with the check so the status strip can say how many cards have moved under it (docs/capability-composer-plan.md 6.7; CC2: layout only). The check's writer (VL1) keeps it; nothing writes a check today (U31). Kept only with a check (dependentRequired). v3: proposals, what the person did with each OV3 proposal (CC9). v4 (flight frontier-compose-promotion-20261115): the candidate carries an imported declaration (source) when one was imported; import and promotion record the import proposed and the latest promotion proposed, each with its turn. v5 (flight frontier-compose-orchestration-f1-20261115, docs/compose-orchestration-plan.md 7.1): the candidate is compose/orchestration-defs v1 candidate (it may carry a scenario); derivation, a derivation proposed and not yet applied; every stored v4 document is valid (additive). The derived example (the one with a scenario) is src/lib/composition-derive.js's derivation of run 94573e62's call 150 (OV3's act, generate-executive-financial-report r4952561, 2026-11-12): its 18 operations in graph order, its 6 calls claimed with the cards the catalogue baseline of 2026-11-11 pins (definition digests) at the revisions and contracts read on 2026-11-15; the source's document is abridged to its identity and its scenario's operations (documentDigest is the estate's for the whole document; the candidate's digest is Ring 0's over what is kept); the composition's id, title, conversation, times and the import read's run are samples.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -67,8 +67,8 @@
       "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/history"
     },
     "candidate": {
-      "$ref": "https://www.sidefx.io/contracts/workbench/compose/promotion-defs/v1.json#/$defs/candidate",
-      "$comment": "v4: workbench/compose-defs candidate plus its imported source (compose/promotion-defs candidate)."
+      "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v1.json#/$defs/candidate",
+      "$comment": "v5: workbench/compose/promotion-defs candidate plus its scenario (compose/orchestration-defs candidate): a derived composition's operations in order, its calls claimed."
     },
     "layout": {
       "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/layout"
@@ -157,11 +157,18 @@
     "promotion": {
       "$ref": "https://www.sidefx.io/contracts/workbench/compose/promotion-defs/v1.json#/$defs/promotionRef",
       "$comment": "v4: the latest promotion proposed from this composition."
+    },
+    "derivation": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v1.json#/$defs/derivationRef",
+      "$comment": "v5: a derivation proposed and not yet applied (OD11): the run and call it derives from; its import read is the pending import beside it."
     }
   },
   "dependentRequired": {
     "checkedLayout": [
       "check"
+    ],
+    "derivation": [
+      "import"
     ]
   },
   "examples": [
@@ -718,6 +725,454 @@
       "layout": {
         "revision": 0,
         "positions": [],
+        "expanded": []
+      }
+    },
+    {
+      "id": "p565de6d4ebcd408b935904d21dc62183.m4rk7q2v9x1p3",
+      "compositionId": "m4rk7q2v9x1p3",
+      "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+      "title": "Financial performance report",
+      "createdAt": "2026-11-15T14:02:11.000Z",
+      "updatedAt": "2026-11-15T14:05:40.000Z",
+      "conversationId": "c8w3n6q1t4y7z",
+      "counters": {
+        "card": 6,
+        "binding": 0
+      },
+      "history": {
+        "undo": [
+          0
+        ],
+        "redo": []
+      },
+      "candidate": {
+        "revision": 1,
+        "digest": "sha256:6cf981355cbaef583d0ec13f55ee061179a875d13b9aae27387725f037ed6dce",
+        "source": {
+          "capabilityId": "generate-executive-financial-report",
+          "namespaceId": "sidefx:capabilities",
+          "capabilityRevision": "4952561",
+          "documentDigest": "sha256:d175f47dce28d15ecfad476209a76f134c030e399daaa17e019e5509a701cad4",
+          "document": {
+            "document": "sidefx-capability-authority.v1",
+            "capabilityId": "generate-executive-financial-report",
+            "scenarios": [
+              {
+                "scenarioId": "generate-executive-financial-report",
+                "name": "Generate executive financial report",
+                "root": true,
+                "operations": [
+                  {
+                    "operationId": "generate-executive-financial-report.prepare",
+                    "kind": "invoke-port",
+                    "portId": "generate-executive-financial-report-prepare-port"
+                  },
+                  {
+                    "operationId": "generate-executive-financial-report.analyze",
+                    "kind": "invoke-port",
+                    "portId": "generate-executive-financial-report-dispatch-port"
+                  },
+                  {
+                    "operationId": "generate-executive-financial-report.identify",
+                    "kind": "invoke-port",
+                    "portId": "generate-executive-financial-report-identify-port"
+                  },
+                  {
+                    "operationId": "generate-executive-financial-report.scrape",
+                    "kind": "invoke-port",
+                    "portId": "generate-executive-financial-report-dispatch-port"
+                  },
+                  {
+                    "operationId": "generate-executive-financial-report.compose",
+                    "kind": "invoke-port",
+                    "portId": "generate-executive-financial-report-compose-port"
+                  },
+                  {
+                    "operationId": "generate-executive-financial-report.compose-model",
+                    "kind": "invoke-port",
+                    "portId": "generate-executive-financial-report-compose-model-port"
+                  },
+                  {
+                    "operationId": "generate-executive-financial-report.model",
+                    "kind": "invoke-port",
+                    "portId": "generate-executive-financial-report-model-port"
+                  },
+                  {
+                    "operationId": "generate-executive-financial-report.review",
+                    "kind": "invoke-port",
+                    "portId": "generate-executive-financial-report-review-port"
+                  },
+                  {
+                    "operationId": "generate-executive-financial-report.review-compose-model",
+                    "kind": "invoke-port",
+                    "portId": "generate-executive-financial-report-compose-model-port"
+                  },
+                  {
+                    "operationId": "generate-executive-financial-report.review-model",
+                    "kind": "invoke-port",
+                    "portId": "generate-executive-financial-report-model-port"
+                  },
+                  {
+                    "operationId": "generate-executive-financial-report.render",
+                    "kind": "invoke-port",
+                    "portId": "generate-executive-financial-report-render-port"
+                  },
+                  {
+                    "operationId": "generate-executive-financial-report.validate",
+                    "kind": "invoke-port",
+                    "portId": "generate-executive-financial-report-validate-port"
+                  },
+                  {
+                    "operationId": "generate-executive-financial-report.validate-rules",
+                    "kind": "invoke-port",
+                    "portId": "generate-executive-financial-report-validate-rules-port"
+                  },
+                  {
+                    "operationId": "generate-executive-financial-report.finish",
+                    "kind": "invoke-port",
+                    "portId": "generate-executive-financial-report-finish-port"
+                  },
+                  {
+                    "operationId": "generate-executive-financial-report.retain",
+                    "kind": "invoke-port",
+                    "portId": "generate-executive-financial-report-dispatch-port"
+                  },
+                  {
+                    "operationId": "generate-executive-financial-report.deliver-prepare",
+                    "kind": "invoke-port",
+                    "portId": "generate-executive-financial-report-deliver-port"
+                  },
+                  {
+                    "operationId": "generate-executive-financial-report.deliver",
+                    "kind": "invoke-port",
+                    "portId": "generate-executive-financial-report-dispatch-port"
+                  },
+                  {
+                    "operationId": "generate-executive-financial-report.return",
+                    "kind": "invoke-port",
+                    "portId": "generate-executive-financial-report-return-port"
+                  }
+                ]
+              }
+            ]
+          },
+          "readRunId": "b1e10d4b-5f2a-4c87-9d3e-6a0f2c4e8b71",
+          "readAt": "2026-11-15T14:05:40.000Z",
+          "readBy": "565de6d4-ebcd-408b-9359-04d21dc62183"
+        },
+        "scenario": {
+          "derivedFrom": {
+            "runId": "94573e62-be18-41c2-e323-8a39bb79d7a6",
+            "call": 150,
+            "capabilityId": "generate-executive-financial-report",
+            "readAt": "2026-11-15T14:05:40.000Z",
+            "readBy": "565de6d4-ebcd-408b-9359-04d21dc62183"
+          },
+          "operations": [
+            {
+              "id": "o1",
+              "operationId": "generate-executive-financial-report.prepare",
+              "port": "sda-embodiment-plan-port.v1",
+              "role": "step"
+            },
+            {
+              "id": "o2",
+              "operationId": "generate-executive-financial-report.analyze",
+              "port": "generic-capability-invocation.v1",
+              "role": "call",
+              "claim": {
+                "card": "c2",
+                "capabilityId": "analyze-financial-position",
+                "shownBy": {
+                  "runId": "94573e62-be18-41c2-e323-8a39bb79d7a6",
+                  "call": 159
+                }
+              }
+            },
+            {
+              "id": "o3",
+              "operationId": "generate-executive-financial-report.identify",
+              "port": "sda-embodiment-plan-port.v1",
+              "role": "step"
+            },
+            {
+              "id": "o4",
+              "operationId": "generate-executive-financial-report.scrape",
+              "port": "generic-capability-invocation.v1",
+              "role": "call",
+              "claim": {
+                "card": "c3",
+                "capabilityId": "scrape-web-page",
+                "shownBy": {
+                  "runId": "94573e62-be18-41c2-e323-8a39bb79d7a6",
+                  "call": 1217
+                }
+              }
+            },
+            {
+              "id": "o5",
+              "operationId": "generate-executive-financial-report.compose",
+              "port": "sda-embodiment-plan-port.v1",
+              "role": "step"
+            },
+            {
+              "id": "o6",
+              "operationId": "generate-executive-financial-report.compose-model",
+              "port": "sda-authority-transformation-port.v1",
+              "role": "step"
+            },
+            {
+              "id": "o7",
+              "operationId": "generate-executive-financial-report.model",
+              "port": "generic-capability-invocation.v1",
+              "role": "call",
+              "claim": {
+                "card": "c4",
+                "capabilityId": "ask-model",
+                "shownBy": {
+                  "runId": "94573e62-be18-41c2-e323-8a39bb79d7a6",
+                  "call": 1391
+                }
+              }
+            },
+            {
+              "id": "o8",
+              "operationId": "generate-executive-financial-report.review",
+              "port": "sda-embodiment-plan-port.v1",
+              "role": "step"
+            },
+            {
+              "id": "o9",
+              "operationId": "generate-executive-financial-report.review-compose-model",
+              "port": "sda-authority-transformation-port.v1",
+              "role": "step"
+            },
+            {
+              "id": "o10",
+              "operationId": "generate-executive-financial-report.review-model",
+              "port": "generic-capability-invocation.v1",
+              "role": "call",
+              "claim": {
+                "card": "c4",
+                "capabilityId": "ask-model",
+                "shownBy": {
+                  "runId": "94573e62-be18-41c2-e323-8a39bb79d7a6",
+                  "call": 1471
+                }
+              }
+            },
+            {
+              "id": "o11",
+              "operationId": "generate-executive-financial-report.render",
+              "port": "sda-embodiment-plan-port.v1",
+              "role": "step"
+            },
+            {
+              "id": "o12",
+              "operationId": "generate-executive-financial-report.validate",
+              "port": "sda-embodiment-plan-port.v1",
+              "role": "step"
+            },
+            {
+              "id": "o13",
+              "operationId": "generate-executive-financial-report.validate-rules",
+              "port": "sda-embodiment-plan-port.v1",
+              "role": "step"
+            },
+            {
+              "id": "o14",
+              "operationId": "generate-executive-financial-report.finish",
+              "port": "sda-embodiment-plan-port.v1",
+              "role": "step"
+            },
+            {
+              "id": "o15",
+              "operationId": "generate-executive-financial-report.retain",
+              "port": "generic-capability-invocation.v1",
+              "role": "call",
+              "claim": {
+                "card": "c5",
+                "capabilityId": "apply-declared-change",
+                "shownBy": {
+                  "runId": "94573e62-be18-41c2-e323-8a39bb79d7a6",
+                  "call": 1543
+                }
+              }
+            },
+            {
+              "id": "o16",
+              "operationId": "generate-executive-financial-report.deliver-prepare",
+              "port": "sda-embodiment-plan-port.v1",
+              "role": "step"
+            },
+            {
+              "id": "o17",
+              "operationId": "generate-executive-financial-report.deliver",
+              "port": "generic-capability-invocation.v1",
+              "role": "call",
+              "claim": {
+                "card": "c6",
+                "capabilityId": "download-artifact",
+                "shownBy": {
+                  "runId": "94573e62-be18-41c2-e323-8a39bb79d7a6",
+                  "call": 1597
+                }
+              }
+            },
+            {
+              "id": "o18",
+              "operationId": "generate-executive-financial-report.return",
+              "port": "sda-embodiment-plan-port.v1",
+              "role": "step"
+            }
+          ]
+        },
+        "cards": [
+          {
+            "id": "c1",
+            "kind": "capability",
+            "capability": {
+              "capabilityId": "generate-executive-financial-report",
+              "namespaceId": "sidefx:capabilities",
+              "definitionDigest": "sha256:7d6d02f970216d424d28fb17abdd748d65505b61c2d0fc7f697534bdefb364f9",
+              "revision": "4952561",
+              "readAt": "2026-11-15T14:05:40.000Z",
+              "readBy": "565de6d4-ebcd-408b-9359-04d21dc62183"
+            },
+            "contracts": [
+              {
+                "role": "INPUT",
+                "contractId": "executive-financial-report-request.v3"
+              },
+              {
+                "role": "OUTCOME",
+                "contractId": "executive-financial-report.v1"
+              }
+            ]
+          },
+          {
+            "id": "c2",
+            "kind": "capability",
+            "capability": {
+              "capabilityId": "analyze-financial-position",
+              "namespaceId": "sidefx:capabilities",
+              "definitionDigest": "sha256:0e7b4e9e2b78983c69234c96cae0d4926e817cbe5b6c2515a80acb1d633487c6",
+              "revision": "4952552",
+              "readAt": "2026-11-15T14:05:40.000Z",
+              "readBy": "565de6d4-ebcd-408b-9359-04d21dc62183"
+            },
+            "contracts": [
+              {
+                "role": "INPUT",
+                "contractId": "financial-position-request.v2"
+              },
+              {
+                "role": "OUTCOME",
+                "contractId": "financial-analysis-result.v2"
+              }
+            ]
+          },
+          {
+            "id": "c3",
+            "kind": "capability",
+            "capability": {
+              "capabilityId": "scrape-web-page",
+              "namespaceId": "sidefx:capabilities",
+              "definitionDigest": "sha256:74dfbe04e7cc9061cc7f80c57aba06e935c093f97eacd28377aff5aa83689257",
+              "revision": "4952544",
+              "readAt": "2026-11-15T14:05:40.000Z",
+              "readBy": "565de6d4-ebcd-408b-9359-04d21dc62183"
+            },
+            "contracts": [
+              {
+                "role": "INPUT",
+                "contractId": "scrape-web-page-request.v1"
+              },
+              {
+                "role": "OUTCOME",
+                "contractId": "web-page.v1"
+              }
+            ]
+          },
+          {
+            "id": "c4",
+            "kind": "capability",
+            "capability": {
+              "capabilityId": "ask-model",
+              "namespaceId": "sidefx:capabilities",
+              "definitionDigest": "sha256:5655ca41bf388d1068932c2b8188a0fb81d39484cc752c4f0f42daf4b883256a",
+              "revision": "4992980",
+              "readAt": "2026-11-15T14:05:40.000Z",
+              "readBy": "565de6d4-ebcd-408b-9359-04d21dc62183"
+            },
+            "contracts": [
+              {
+                "role": "INPUT",
+                "contractId": "model-ask-request.v1"
+              },
+              {
+                "role": "OUTCOME",
+                "contractId": "model-ask-evidence.v1"
+              }
+            ]
+          },
+          {
+            "id": "c5",
+            "kind": "capability",
+            "capability": {
+              "capabilityId": "apply-declared-change",
+              "namespaceId": "sidefx:capabilities",
+              "definitionDigest": "sha256:fabc4f932054d043a5db95ee26c13a203df4714620f64f6784c8bcbc6c027407",
+              "revision": "4962755",
+              "readAt": "2026-11-15T14:05:40.000Z",
+              "readBy": "565de6d4-ebcd-408b-9359-04d21dc62183"
+            },
+            "contracts": [
+              {
+                "role": "INPUT",
+                "contractId": "declared-change.v1"
+              },
+              {
+                "role": "OUTCOME",
+                "contractId": "declared-change-receipt.v1"
+              }
+            ]
+          },
+          {
+            "id": "c6",
+            "kind": "capability",
+            "capability": {
+              "capabilityId": "download-artifact",
+              "namespaceId": "sidefx:capabilities",
+              "definitionDigest": "sha256:5854bff9bc29fc4e4e9d5f628ae06cac98c4c17f0f4cb698887006a1c8216157",
+              "revision": "4942519",
+              "readAt": "2026-11-15T14:05:40.000Z",
+              "readBy": "565de6d4-ebcd-408b-9359-04d21dc62183"
+            },
+            "contracts": [
+              {
+                "role": "INPUT",
+                "contractId": "artifact-download-request.v1"
+              },
+              {
+                "role": "OUTCOME",
+                "contractId": "artifact-download.v1"
+              }
+            ]
+          }
+        ],
+        "bindings": []
+      },
+      "layout": {
+        "revision": 1,
+        "positions": [
+          {
+            "card": "c1",
+            "x": 0,
+            "y": 0
+          }
+        ],
         "expanded": []
       }
     }
