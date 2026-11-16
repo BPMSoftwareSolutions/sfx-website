@@ -4,13 +4,13 @@
 "use strict";
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
 export const validate = validate891;
-const schema1134 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/compose/promotion-request/v1.json","title":"Composition promotion request (composition-promotion-request.v1)","description":"The input of the declared estate capability promote-capability-composition, exactly as the Capability Composer prepares it from a saved composition: the authenticated principal, the saved composition and its candidate (revision, full digest, the complete imported source with its identity, revision and digests, and the canonical cards and bindings), the selected target identity and the proof cases. The server resolves the candidate from the person's own store; nothing here comes from the post. The estate's promote-capability-composition declares this schema inline (its members without this metadata) and the consumer's invocation preparation evaluates the payload against the declared revision before a turn is proposed.","$comment":"v1 (flight frontier-compose-promotion-20261115, plan revision 10). candidate.source.document is the authority as answered (sidefx-capability-authority.v1), carried with its member order so shared contract schemas keep their exact text; the candidate digest is src/lib/composition.js candidateDigest over the canonical form. Proof cases are a closed grammar: compiled-equivalence (the projected DSL compiles to the identity-mapped source, checked before anything is declared) and installed-equivalence (the installed declaration read back equals it).","type":"object","additionalProperties":false,"required":["contractId","principalId","compositionId","candidate","target","proof"],"properties":{"contractId":{"const":"composition-promotion-request.v1"},"principalId":{"type":"string","pattern":"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"},"compositionId":{"type":"string","pattern":"^m[0-9a-z]{12}$"},"candidate":{"type":"object","additionalProperties":false,"required":["revision","digest","source","cards","bindings"],"properties":{"revision":{"type":"integer","minimum":1,"maximum":999999},"digest":{"type":"string","pattern":"^sha256:[0-9a-f]{64}$"},"basis":{"type":"object"},"source":{"type":"object","additionalProperties":false,"required":["capabilityId","namespaceId","capabilityRevision","documentDigest","document"],"properties":{"capabilityId":{"type":"string","pattern":"^[a-z0-9][a-z0-9.-]{0,199}$"},"namespaceId":{"const":"sidefx:capabilities"},"capabilityRevision":{"type":"string","pattern":"^[0-9]{1,18}$"},"documentDigest":{"type":"string","pattern":"^sha256:[0-9a-f]{64}$"},"document":{"type":"object","required":["document","capabilityId","scenarios"],"properties":{"document":{"const":"sidefx-capability-authority.v1"},"capabilityId":{"type":"string","pattern":"^[a-z0-9][a-z0-9.-]{0,199}$"},"scenarios":{"type":"array","minItems":1,"maxItems":200,"items":{"type":"object"}}}}}},"cards":{"type":"array","maxItems":200,"items":{"type":"object"}},"bindings":{"type":"array","maxItems":400,"items":{"type":"object"}}}},"target":{"type":"object","additionalProperties":false,"required":["capabilityId","namespaceId"],"properties":{"capabilityId":{"type":"string","pattern":"^[a-z0-9][a-z0-9.-]{0,199}$"},"namespaceId":{"const":"sidefx:capabilities"}}},"proof":{"type":"object","additionalProperties":false,"required":["cases"],"properties":{"cases":{"type":"array","minItems":1,"maxItems":4,"items":{"type":"object","additionalProperties":false,"required":["caseId","kind"],"properties":{"caseId":{"type":"string","pattern":"^[a-z0-9][a-z0-9-]{0,63}$"},"kind":{"enum":["compiled-equivalence","installed-equivalence"]}}}}}}},"examples":[{"contractId":"composition-promotion-request.v1","principalId":"565de6d4-ebcd-408b-9359-04d21dc62183","compositionId":"m0a1b2c3d4e5f","candidate":{"revision":1,"digest":"sha256:0000000000000000000000000000000000000000000000000000000000000000","source":{"capabilityId":"read-widget-state","namespaceId":"sidefx:capabilities","capabilityRevision":"12","documentDigest":"sha256:1111111111111111111111111111111111111111111111111111111111111111","document":{"document":"sidefx-capability-authority.v1","capabilityId":"read-widget-state","scenarios":[{"scenarioId":"read-widget-state"}]}},"cards":[],"bindings":[]},"target":{"capabilityId":"read-widget-state-copy","namespaceId":"sidefx:capabilities"},"proof":{"cases":[{"caseId":"compiled","kind":"compiled-equivalence"},{"caseId":"installed","kind":"installed-equivalence"}]}}]};
+const schema1136 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/compose/promotion-request/v1.json","title":"Composition promotion request (composition-promotion-request.v1)","description":"The input of the declared estate capability promote-capability-composition, exactly as the Capability Composer prepares it from a saved composition: the authenticated principal, the saved composition and its candidate (revision, full digest, the complete imported source with its identity, revision and digests, and the canonical cards and bindings), the selected target identity and the proof cases. The server resolves the candidate from the person's own store; nothing here comes from the post. The estate's promote-capability-composition declares this schema inline (its members without this metadata) and the consumer's invocation preparation evaluates the payload against the declared revision before a turn is proposed.","$comment":"v1 (flight frontier-compose-promotion-20261115, plan revision 10). candidate.source.document is the authority as answered (sidefx-capability-authority.v1), carried with its member order so shared contract schemas keep their exact text; the candidate digest is src/lib/composition.js candidateDigest over the canonical form. Proof cases are a closed grammar: compiled-equivalence (the projected DSL compiles to the identity-mapped source, checked before anything is declared) and installed-equivalence (the installed declaration read back equals it).","type":"object","additionalProperties":false,"required":["contractId","principalId","compositionId","candidate","target","proof"],"properties":{"contractId":{"const":"composition-promotion-request.v1"},"principalId":{"type":"string","pattern":"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"},"compositionId":{"type":"string","pattern":"^m[0-9a-z]{12}$"},"candidate":{"type":"object","additionalProperties":false,"required":["revision","digest","source","cards","bindings"],"properties":{"revision":{"type":"integer","minimum":1,"maximum":999999},"digest":{"type":"string","pattern":"^sha256:[0-9a-f]{64}$"},"basis":{"type":"object"},"source":{"type":"object","additionalProperties":false,"required":["capabilityId","namespaceId","capabilityRevision","documentDigest","document"],"properties":{"capabilityId":{"type":"string","pattern":"^[a-z0-9][a-z0-9.-]{0,199}$"},"namespaceId":{"const":"sidefx:capabilities"},"capabilityRevision":{"type":"string","pattern":"^[0-9]{1,18}$"},"documentDigest":{"type":"string","pattern":"^sha256:[0-9a-f]{64}$"},"document":{"type":"object","required":["document","capabilityId","scenarios"],"properties":{"document":{"const":"sidefx-capability-authority.v1"},"capabilityId":{"type":"string","pattern":"^[a-z0-9][a-z0-9.-]{0,199}$"},"scenarios":{"type":"array","minItems":1,"maxItems":200,"items":{"type":"object"}}}}}},"cards":{"type":"array","maxItems":200,"items":{"type":"object"}},"bindings":{"type":"array","maxItems":400,"items":{"type":"object"}}}},"target":{"type":"object","additionalProperties":false,"required":["capabilityId","namespaceId"],"properties":{"capabilityId":{"type":"string","pattern":"^[a-z0-9][a-z0-9.-]{0,199}$"},"namespaceId":{"const":"sidefx:capabilities"}}},"proof":{"type":"object","additionalProperties":false,"required":["cases"],"properties":{"cases":{"type":"array","minItems":1,"maxItems":4,"items":{"type":"object","additionalProperties":false,"required":["caseId","kind"],"properties":{"caseId":{"type":"string","pattern":"^[a-z0-9][a-z0-9-]{0,63}$"},"kind":{"enum":["compiled-equivalence","installed-equivalence"]}}}}}}},"examples":[{"contractId":"composition-promotion-request.v1","principalId":"565de6d4-ebcd-408b-9359-04d21dc62183","compositionId":"m0a1b2c3d4e5f","candidate":{"revision":1,"digest":"sha256:0000000000000000000000000000000000000000000000000000000000000000","source":{"capabilityId":"read-widget-state","namespaceId":"sidefx:capabilities","capabilityRevision":"12","documentDigest":"sha256:1111111111111111111111111111111111111111111111111111111111111111","document":{"document":"sidefx-capability-authority.v1","capabilityId":"read-widget-state","scenarios":[{"scenarioId":"read-widget-state"}]}},"cards":[],"bindings":[]},"target":{"capabilityId":"read-widget-state-copy","namespaceId":"sidefx:capabilities"},"proof":{"cases":[{"caseId":"compiled","kind":"compiled-equivalence"},{"caseId":"installed","kind":"installed-equivalence"}]}}]};
 const pattern121 = new RegExp("^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$", "u");
-const pattern196 = new RegExp("^m[0-9a-z]{12}$", "u");
+const pattern199 = new RegExp("^m[0-9a-z]{12}$", "u");
 const pattern112 = new RegExp("^sha256:[0-9a-f]{64}$", "u");
-const pattern225 = new RegExp("^[a-z0-9][a-z0-9.-]{0,199}$", "u");
-const pattern228 = new RegExp("^[0-9]{1,18}$", "u");
-const pattern666 = new RegExp("^[a-z0-9][a-z0-9-]{0,63}$", "u");
+const pattern228 = new RegExp("^[a-z0-9][a-z0-9.-]{0,199}$", "u");
+const pattern231 = new RegExp("^[0-9]{1,18}$", "u");
+const pattern669 = new RegExp("^[a-z0-9][a-z0-9-]{0,63}$", "u");
 
 function validate891(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/workbench/compose/promotion-request/v1.json" */;
@@ -136,7 +136,7 @@ errors++;
 if(data.compositionId !== undefined){
 let data2 = data.compositionId;
 if(typeof data2 === "string"){
-if(!pattern196.test(data2)){
+if(!pattern199.test(data2)){
 const err10 = {instancePath:instancePath+"/compositionId",schemaPath:"#/properties/compositionId/pattern",keyword:"pattern",params:{pattern: "^m[0-9a-z]{12}$"},message:"must match pattern \""+"^m[0-9a-z]{12}$"+"\""};
 if(vErrors === null){
 vErrors = [err10];
@@ -364,7 +364,7 @@ errors++;
 if(data7.capabilityId !== undefined){
 let data8 = data7.capabilityId;
 if(typeof data8 === "string"){
-if(!pattern225.test(data8)){
+if(!pattern228.test(data8)){
 const err30 = {instancePath:instancePath+"/candidate/source/capabilityId",schemaPath:"#/properties/candidate/properties/source/properties/capabilityId/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9.-]{0,199}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9.-]{0,199}$"+"\""};
 if(vErrors === null){
 vErrors = [err30];
@@ -401,7 +401,7 @@ errors++;
 if(data7.capabilityRevision !== undefined){
 let data10 = data7.capabilityRevision;
 if(typeof data10 === "string"){
-if(!pattern228.test(data10)){
+if(!pattern231.test(data10)){
 const err33 = {instancePath:instancePath+"/candidate/source/capabilityRevision",schemaPath:"#/properties/candidate/properties/source/properties/capabilityRevision/pattern",keyword:"pattern",params:{pattern: "^[0-9]{1,18}$"},message:"must match pattern \""+"^[0-9]{1,18}$"+"\""};
 if(vErrors === null){
 vErrors = [err33];
@@ -496,7 +496,7 @@ errors++;
 if(data12.capabilityId !== undefined){
 let data14 = data12.capabilityId;
 if(typeof data14 === "string"){
-if(!pattern225.test(data14)){
+if(!pattern228.test(data14)){
 const err41 = {instancePath:instancePath+"/candidate/source/document/capabilityId",schemaPath:"#/properties/candidate/properties/source/properties/document/properties/capabilityId/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9.-]{0,199}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9.-]{0,199}$"+"\""};
 if(vErrors === null){
 vErrors = [err41];
@@ -719,7 +719,7 @@ errors++;
 if(data21.capabilityId !== undefined){
 let data22 = data21.capabilityId;
 if(typeof data22 === "string"){
-if(!pattern225.test(data22)){
+if(!pattern228.test(data22)){
 const err59 = {instancePath:instancePath+"/target/capabilityId",schemaPath:"#/properties/target/properties/capabilityId/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9.-]{0,199}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9.-]{0,199}$"+"\""};
 if(vErrors === null){
 vErrors = [err59];
@@ -852,7 +852,7 @@ errors++;
 if(data26.caseId !== undefined){
 let data27 = data26.caseId;
 if(typeof data27 === "string"){
-if(!pattern666.test(data27)){
+if(!pattern669.test(data27)){
 const err70 = {instancePath:instancePath+"/proof/cases/" + i3+"/caseId",schemaPath:"#/properties/proof/properties/cases/items/properties/caseId/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]{0,63}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]{0,63}$"+"\""};
 if(vErrors === null){
 vErrors = [err70];
@@ -877,7 +877,7 @@ errors++;
 if(data26.kind !== undefined){
 let data28 = data26.kind;
 if(!((data28 === "compiled-equivalence") || (data28 === "installed-equivalence"))){
-const err72 = {instancePath:instancePath+"/proof/cases/" + i3+"/kind",schemaPath:"#/properties/proof/properties/cases/items/properties/kind/enum",keyword:"enum",params:{allowedValues: schema1134.properties.proof.properties.cases.items.properties.kind.enum},message:"must be equal to one of the allowed values"};
+const err72 = {instancePath:instancePath+"/proof/cases/" + i3+"/kind",schemaPath:"#/properties/proof/properties/cases/items/properties/kind/enum",keyword:"enum",params:{allowedValues: schema1136.properties.proof.properties.cases.items.properties.kind.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err72];
 }

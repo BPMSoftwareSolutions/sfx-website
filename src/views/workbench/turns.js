@@ -357,12 +357,14 @@ function runResult(ctx, d, turn, o) {
         ${phasePill(r.runState)}
         ${took !== null ? html`<span class="wb-run-elapsed" title="${ui.turn.duration}">${duration(took)}</span>` : ''}
       </div>
+      ${out && (out.objectiveFulfillment || out.disposition || out.pursuitDisposition)
+        ? html`<div class="wb-badges" aria-label="${ui.turn.outcome}">${badge(ui.turn.fulfillment, out.objectiveFulfillment)}${badge(ui.turn.disposition, out.disposition)}${badge(ui.turn.pursuit, out.pursuitDisposition)}</div>`
+        : ''}
+      ${out?.reason ? html`<p class="wb-steps-none"><b>${ui.turn.reason}</b> ${out.reason}</p>` : ''}
+      ${out?.continuation ? html`<div class="wb-note wb-note-warn">${icon('info', 'wb-i-sm')}<div class="wb-note-body"><b>${ui.turn.continuation}</b><p><code>${out.continuation.reason}</code></p>${turn.runId ? html`<a class="wb-btn wb-btn-ghost wb-btn-sm" href="${paths.networkRun(turn.runId)}">${ui.turn.continuationDetails}</a>` : ''}</div></div>` : ''}
       ${turn.declaredOutcome ? outcomeBlock(turn.declaredOutcome) : ''}
       ${/* The person track (screen 16): what exists and what is missing of a run that ended undelivered, in the card. */ endedInCard(turn.advisory)}
       ${turn.evidence ? resultTile(d.conversation.id, turn) : ''}
-      ${out && (out.objectiveFulfillment || out.disposition || out.pursuitDisposition)
-        ? html`<div class="wb-badges">${badge(ui.turn.fulfillment, out.objectiveFulfillment)}${badge(ui.turn.disposition, out.disposition)}${badge(ui.turn.pursuit, out.pursuitDisposition)}</div>`
-        : ''}
       ${turn.progress ? followed(turn.progress) : ''}
       ${out
         ? html`<details class="wb-run-more"${failed || !model ? html` open` : ''}>

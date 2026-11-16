@@ -96,8 +96,8 @@ import { resolvePointer } from '../../lib/projection.js';
  * @typedef {{turn: Record<string, any>, principalId: string}} RunContext
  */
 /**
- * The declared meaning of an outcome variant of a turn's service, when its declaration is readable (declarations.js).
- * @typedef {(service: Record<string, any>, status: string, principalId: string, token: string) => Promise<string | undefined>} MeaningOf
+ * The declared meaning of an outcome variant from its actual producer and matching product contract.
+ * @typedef {(producer: {capabilityId: string, contractId: string}, status: string, principalId: string, token: string) => Promise<string | undefined>} MeaningOf
  */
 /**
  * Each finished turn's answer as drawn (./outcomes.js): its published view, the generic view or Markdown; the answer is
@@ -184,7 +184,7 @@ export const normalizeObjective = (raw) => raw.replace(/\r\n?/g, '\n').trim();
  *   (docs/gcp-integration-plan.md 6.2): the stream reader the follower of a running turn reads (./observe.js, built
  *   here because this service writes the progress it reduces), the evidence read once at a run's end (./review.js),
  *   and the declared actions (./actions.js, A1: an action turn is admitted through it). meaningOf: an outcome
- *   variant's declared meaning, from the turn's service declaration. answersOf: each finished turn's answer as drawn,
+ *   variant's declared meaning, from its producer's matching product declaration. answersOf: each finished turn's answer as drawn,
  *   so a conversation's page and a composition's OV3 panel draw the same answer one way (answers below). advisories: the
  *   person's advisory seam (AdvisorySeam; null: nothing is read). retained: where a finished turn's structured outcome is
  *   kept whole, apart from the conversation (./retained-outcomes.js; C09): without it, nothing of one is kept or referenced.
@@ -381,6 +381,13 @@ export function createWorkbenchService({ store: content, runs, estate, openStrea
     /** @type {Record<string, unknown>} */
     const out = {};
     for (const key of ['contractId', 'disposition', 'pursuitDisposition', 'objectiveFulfillment']) if (typeof o[key] === 'string' && CODE.test(o[key])) out[key] = o[key];
+    if (isText(o.reason)) out.reason = clip(o.reason, retained.reasonMaxChars);
+    const continuation = isPlain(o.continuation) ? /** @type {Record<string, any>} */ (o.continuation) : undefined;
+    if (continuation && typeof continuation.contractId === 'string' && CODE.test(continuation.contractId) && typeof continuation.reason === 'string' && CODE.test(continuation.reason)) {
+      const conversationId = continuation.resumeInput?.conversationId;
+      out.continuation = { contractId: continuation.contractId, reason: continuation.reason,
+        ...(isText(conversationId) && NO_CONTROLS.test(conversationId) ? { conversationId: clip(conversationId, CONVERSATION_REF_MAX) } : {}) };
+    }
     if (isText(o.conversationId) && NO_CONTROLS.test(o.conversationId)) out.conversationId = clip(o.conversationId, CONVERSATION_REF_MAX);
     if (isText(o.reply)) {
       const reply = /** @type {string} */ (o.reply);
@@ -507,9 +514,11 @@ export function createWorkbenchService({ store: content, runs, estate, openStrea
     if (output) {
       outcome = outcomeOf(output.output);
       if (keeps === 'artifact') outcome.fields = outcome.fields.filter((/** @type {any} */ f) => Number.isSafeInteger(f.value) || DIGEST.test(f.value));
-      const service = ctx.turn.service;
-      if (service && outcome.status && meaningOf) {
-        const meaning = await meaningOf(service, outcome.status, ctx.principalId, token);
+      const nested = resolvePointer(output.output, policy.retained.structuredPointer);
+      const nestedSelected = isPlain(nested) && typeof /** @type {any} */ (nested).contractId === 'string' && CODE.test(/** @type {any} */ (nested).contractId);
+      const capabilityId = nestedSelected ? resolvePointer(output.output, policy.retained.producerPointer) : ctx.turn.service?.capabilityId;
+      if (typeof capabilityId === 'string' && CAPABILITY.test(capabilityId) && outcome.contractId && outcome.status && meaningOf) {
+        const meaning = await meaningOf({ capabilityId, contractId: outcome.contractId }, outcome.status, ctx.principalId, token);
         if (meaning) outcome.meaning = meaning;
       }
     }

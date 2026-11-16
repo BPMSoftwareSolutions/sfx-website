@@ -361,12 +361,12 @@
       "description": "How a public page states an estate reading's provenance beside the number it backs (src/views/features/home.js stats): one line for every reading of every kind."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/policy/workbench/v12.json",
+      "schema": "https://www.sidefx.io/contracts/policy/workbench/v13.json",
       "file": "src/policy/workbench.json",
       "description": "Workbench policy: the objective entry runs are admitted to (OV3) and the workbench's bounds (docs/workbench-plan.md, W7); validated at load (src/policy/workbench.js)."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/workbench/v10.json",
+      "schema": "https://www.sidefx.io/contracts/content/workbench/v11.json",
       "file": "src/content/workbench.json",
       "description": "Workbench copy: page titles, one message per notice code, and every string of the signed-in workbench's views (src/content/workbench.js)."
     },
@@ -883,7 +883,7 @@
       "description": "Every estate reading is validated before the readings service writes it and after any store reads it (src/store/content/documents.js)"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/workbench/conversation/v7.json",
+      "schema": "https://www.sidefx.io/contracts/workbench/conversation/v8.json",
       "out": "src/generated/validators/workbench-conversation.js",
       "description": "Every workbench conversation is validated before the workbench writes it and after any store reads it (src/store/content/documents.js)"
     },
@@ -1019,7 +1019,7 @@
       "description": "The policy actually passed to the API client in the existing contract crawl; fake-only HTTP operations receive no exemption from the foundation."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/observed/consumer-outcome-continuity/v1.json",
+      "schema": "https://www.sidefx.io/contracts/observed/consumer-outcome-continuity/v2.json",
       "description": "Consumer Stability C09 target: exact structured outcome continuity from accepted API answers through stored turns to rendered Raw data, observed in the existing workbench crawl; initially red."
     },
     {
@@ -1043,7 +1043,7 @@
       "description": "GET /healthz/ready responses, healthy and degraded (test/contracts/observed.test.js)"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/page-context/v21.json",
+      "schema": "https://www.sidefx.io/contracts/page-context/v22.json",
       "description": "Every ctx the server passes to a view while the site is crawled: all routes, prefill links, both forms (GET, failed and successful POST), admin, 404 and 500 (test/contracts/observed.test.js)"
     },
     {
@@ -1231,7 +1231,7 @@
       "description": "What every workbench page reads from each redirect and link the server produces during the workbench crawl (test/helpers/workbench-admin.js), plus a hostile value"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/workbench/conversation/v7.json",
+      "schema": "https://www.sidefx.io/contracts/workbench/conversation/v8.json",
       "description": "Every conversation the content store holds before and after each request of the workbench crawl (test/helpers/workbench-admin.js): a turn in every phase, with retained results"
     },
     {

@@ -4,10 +4,10 @@
 "use strict";
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
 export const validate = validate832;
-const schema1072 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/authoring-verification/v1.json","title":"Consumer-owned authoring verification minimum","description":"Internal consumer verification record, not an estate API response. Producer schemas may add constraints but cannot relax this versioned floor. Dynamic declarations never define what counts as verified.","type":"object","additionalProperties":false,"required":["subject","invocation","contractSnapshot","obligations"],"properties":{"subject":{"type":"object","additionalProperties":false,"required":["candidateDigest","requestDigest","profile"],"properties":{"candidateDigest":{"type":"string","pattern":"^sha256:[a-f0-9]{64}$"},"requestDigest":{"type":"string","pattern":"^sha256:[a-f0-9]{64}$"},"profile":{"type":"object","additionalProperties":false,"required":["id","revision","digest"],"properties":{"id":{"type":"string","minLength":1},"revision":{"type":"string","minLength":1},"digest":{"type":"string","pattern":"^sha256:[a-f0-9]{64}$"}}}}},"invocation":{"type":"object","additionalProperties":false,"required":["runId","requestDigest","outputDigest"],"properties":{"runId":{"type":"string","minLength":1},"requestDigest":{"type":"string","pattern":"^sha256:[a-f0-9]{64}$"},"outputDigest":{"type":"string","pattern":"^sha256:[a-f0-9]{64}$"}}},"contractSnapshot":{"type":"object","additionalProperties":false,"required":["id","revision","digest","schema"],"properties":{"id":{"type":"string","minLength":1},"revision":{"type":"string","minLength":1},"digest":{"type":"string","pattern":"^sha256:[a-f0-9]{64}$"},"schema":{"anyOf":[{"type":"object"},{"type":"boolean"}]}}},"obligations":{"type":"array","items":{"$ref":"#/$defs/obligation"}}},"$defs":{"profileState":{"oneOf":[{"type":"object","additionalProperties":false,"required":["state"],"properties":{"state":{"const":"unresolved"}}},{"$ref":"#/$defs/resolvedProfile"}]},"obligation":{"type":"object","additionalProperties":false,"required":["id","state","evidence"],"properties":{"id":{"type":"string","minLength":1},"state":{"enum":["pending","fulfilled","refused","unavailable"]},"evidence":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["runId","outputDigest","pointer"],"properties":{"runId":{"type":"string","minLength":1},"outputDigest":{"type":"string","pattern":"^sha256:[a-f0-9]{64}$"},"pointer":{"type":"string","pattern":"^(?:|/.*)$"}}}}},"allOf":[{"if":{"properties":{"state":{"const":"fulfilled"}},"required":["state"]},"then":{"properties":{"evidence":{"type":"array","minItems":1}}}}]},"resolvedProfile":{"type":"object","additionalProperties":false,"required":["state","subject","profile","obligations","evidence"],"properties":{"state":{"enum":["verified","stale"]},"subject":{"$ref":"#/properties/subject"},"profile":{"$ref":"#/properties/subject/properties/profile"},"obligations":{"$ref":"#/properties/obligations"},"evidence":{"type":"object","additionalProperties":false,"required":["runId","outputDigest"],"properties":{"runId":{"type":"string","minLength":1},"outputDigest":{"type":"string","pattern":"^sha256:[a-f0-9]{64}$"}}}}},"fulfilledAssessment":{"allOf":[{"$ref":"#"},{"type":"object","properties":{"obligations":{"type":"array","minItems":1,"contains":{"type":"object","required":["state"],"properties":{"state":{"const":"fulfilled"}}}}}}]}}};
-const schema1073 = {"type":"object","additionalProperties":false,"required":["id","state","evidence"],"properties":{"id":{"type":"string","minLength":1},"state":{"enum":["pending","fulfilled","refused","unavailable"]},"evidence":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["runId","outputDigest","pointer"],"properties":{"runId":{"type":"string","minLength":1},"outputDigest":{"type":"string","pattern":"^sha256:[a-f0-9]{64}$"},"pointer":{"type":"string","pattern":"^(?:|/.*)$"}}}}},"allOf":[{"if":{"properties":{"state":{"const":"fulfilled"}},"required":["state"]},"then":{"properties":{"evidence":{"type":"array","minItems":1}}}}]};
-const pattern614 = new RegExp("^sha256:[a-f0-9]{64}$", "u");
-const pattern621 = new RegExp("^(?:|/.*)$", "u");
+const schema1074 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/authoring-verification/v1.json","title":"Consumer-owned authoring verification minimum","description":"Internal consumer verification record, not an estate API response. Producer schemas may add constraints but cannot relax this versioned floor. Dynamic declarations never define what counts as verified.","type":"object","additionalProperties":false,"required":["subject","invocation","contractSnapshot","obligations"],"properties":{"subject":{"type":"object","additionalProperties":false,"required":["candidateDigest","requestDigest","profile"],"properties":{"candidateDigest":{"type":"string","pattern":"^sha256:[a-f0-9]{64}$"},"requestDigest":{"type":"string","pattern":"^sha256:[a-f0-9]{64}$"},"profile":{"type":"object","additionalProperties":false,"required":["id","revision","digest"],"properties":{"id":{"type":"string","minLength":1},"revision":{"type":"string","minLength":1},"digest":{"type":"string","pattern":"^sha256:[a-f0-9]{64}$"}}}}},"invocation":{"type":"object","additionalProperties":false,"required":["runId","requestDigest","outputDigest"],"properties":{"runId":{"type":"string","minLength":1},"requestDigest":{"type":"string","pattern":"^sha256:[a-f0-9]{64}$"},"outputDigest":{"type":"string","pattern":"^sha256:[a-f0-9]{64}$"}}},"contractSnapshot":{"type":"object","additionalProperties":false,"required":["id","revision","digest","schema"],"properties":{"id":{"type":"string","minLength":1},"revision":{"type":"string","minLength":1},"digest":{"type":"string","pattern":"^sha256:[a-f0-9]{64}$"},"schema":{"anyOf":[{"type":"object"},{"type":"boolean"}]}}},"obligations":{"type":"array","items":{"$ref":"#/$defs/obligation"}}},"$defs":{"profileState":{"oneOf":[{"type":"object","additionalProperties":false,"required":["state"],"properties":{"state":{"const":"unresolved"}}},{"$ref":"#/$defs/resolvedProfile"}]},"obligation":{"type":"object","additionalProperties":false,"required":["id","state","evidence"],"properties":{"id":{"type":"string","minLength":1},"state":{"enum":["pending","fulfilled","refused","unavailable"]},"evidence":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["runId","outputDigest","pointer"],"properties":{"runId":{"type":"string","minLength":1},"outputDigest":{"type":"string","pattern":"^sha256:[a-f0-9]{64}$"},"pointer":{"type":"string","pattern":"^(?:|/.*)$"}}}}},"allOf":[{"if":{"properties":{"state":{"const":"fulfilled"}},"required":["state"]},"then":{"properties":{"evidence":{"type":"array","minItems":1}}}}]},"resolvedProfile":{"type":"object","additionalProperties":false,"required":["state","subject","profile","obligations","evidence"],"properties":{"state":{"enum":["verified","stale"]},"subject":{"$ref":"#/properties/subject"},"profile":{"$ref":"#/properties/subject/properties/profile"},"obligations":{"$ref":"#/properties/obligations"},"evidence":{"type":"object","additionalProperties":false,"required":["runId","outputDigest"],"properties":{"runId":{"type":"string","minLength":1},"outputDigest":{"type":"string","pattern":"^sha256:[a-f0-9]{64}$"}}}}},"fulfilledAssessment":{"allOf":[{"$ref":"#"},{"type":"object","properties":{"obligations":{"type":"array","minItems":1,"contains":{"type":"object","required":["state"],"properties":{"state":{"const":"fulfilled"}}}}}}]}}};
+const schema1075 = {"type":"object","additionalProperties":false,"required":["id","state","evidence"],"properties":{"id":{"type":"string","minLength":1},"state":{"enum":["pending","fulfilled","refused","unavailable"]},"evidence":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["runId","outputDigest","pointer"],"properties":{"runId":{"type":"string","minLength":1},"outputDigest":{"type":"string","pattern":"^sha256:[a-f0-9]{64}$"},"pointer":{"type":"string","pattern":"^(?:|/.*)$"}}}}},"allOf":[{"if":{"properties":{"state":{"const":"fulfilled"}},"required":["state"]},"then":{"properties":{"evidence":{"type":"array","minItems":1}}}}]};
+const pattern617 = new RegExp("^sha256:[a-f0-9]{64}$", "u");
+const pattern624 = new RegExp("^(?:|/.*)$", "u");
 const func1 = (function(str){let length=0;let pos=0;const len=str.length;let value;while(pos<len){length++;value=str.charCodeAt(pos++);if(value>=0xd800&&value<=0xdbff&&pos<len){value=str.charCodeAt(pos);if((value&0xfc00)===0xdc00)pos++;}}return length;});
 
 function validate832(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
@@ -122,7 +122,7 @@ errors++;
 if(data0.candidateDigest !== undefined){
 let data1 = data0.candidateDigest;
 if(typeof data1 === "string"){
-if(!pattern614.test(data1)){
+if(!pattern617.test(data1)){
 const err9 = {instancePath:instancePath+"/subject/candidateDigest",schemaPath:"#/properties/subject/properties/candidateDigest/pattern",keyword:"pattern",params:{pattern: "^sha256:[a-f0-9]{64}$"},message:"must match pattern \""+"^sha256:[a-f0-9]{64}$"+"\""};
 if(vErrors === null){
 vErrors = [err9];
@@ -147,7 +147,7 @@ errors++;
 if(data0.requestDigest !== undefined){
 let data2 = data0.requestDigest;
 if(typeof data2 === "string"){
-if(!pattern614.test(data2)){
+if(!pattern617.test(data2)){
 const err11 = {instancePath:instancePath+"/subject/requestDigest",schemaPath:"#/properties/subject/properties/requestDigest/pattern",keyword:"pattern",params:{pattern: "^sha256:[a-f0-9]{64}$"},message:"must match pattern \""+"^sha256:[a-f0-9]{64}$"+"\""};
 if(vErrors === null){
 vErrors = [err11];
@@ -267,7 +267,7 @@ errors++;
 if(data3.digest !== undefined){
 let data6 = data3.digest;
 if(typeof data6 === "string"){
-if(!pattern614.test(data6)){
+if(!pattern617.test(data6)){
 const err21 = {instancePath:instancePath+"/subject/profile/digest",schemaPath:"#/properties/subject/properties/profile/properties/digest/pattern",keyword:"pattern",params:{pattern: "^sha256:[a-f0-9]{64}$"},message:"must match pattern \""+"^sha256:[a-f0-9]{64}$"+"\""};
 if(vErrors === null){
 vErrors = [err21];
@@ -386,7 +386,7 @@ errors++;
 if(data7.requestDigest !== undefined){
 let data9 = data7.requestDigest;
 if(typeof data9 === "string"){
-if(!pattern614.test(data9)){
+if(!pattern617.test(data9)){
 const err31 = {instancePath:instancePath+"/invocation/requestDigest",schemaPath:"#/properties/invocation/properties/requestDigest/pattern",keyword:"pattern",params:{pattern: "^sha256:[a-f0-9]{64}$"},message:"must match pattern \""+"^sha256:[a-f0-9]{64}$"+"\""};
 if(vErrors === null){
 vErrors = [err31];
@@ -411,7 +411,7 @@ errors++;
 if(data7.outputDigest !== undefined){
 let data10 = data7.outputDigest;
 if(typeof data10 === "string"){
-if(!pattern614.test(data10)){
+if(!pattern617.test(data10)){
 const err33 = {instancePath:instancePath+"/invocation/outputDigest",schemaPath:"#/properties/invocation/properties/outputDigest/pattern",keyword:"pattern",params:{pattern: "^sha256:[a-f0-9]{64}$"},message:"must match pattern \""+"^sha256:[a-f0-9]{64}$"+"\""};
 if(vErrors === null){
 vErrors = [err33];
@@ -553,7 +553,7 @@ errors++;
 if(data11.digest !== undefined){
 let data14 = data11.digest;
 if(typeof data14 === "string"){
-if(!pattern614.test(data14)){
+if(!pattern617.test(data14)){
 const err45 = {instancePath:instancePath+"/contractSnapshot/digest",schemaPath:"#/properties/contractSnapshot/properties/digest/pattern",keyword:"pattern",params:{pattern: "^sha256:[a-f0-9]{64}$"},message:"must match pattern \""+"^sha256:[a-f0-9]{64}$"+"\""};
 if(vErrors === null){
 vErrors = [err45];
@@ -803,7 +803,7 @@ errors++;
 if(data17.state !== undefined){
 let data21 = data17.state;
 if(!((((data21 === "pending") || (data21 === "fulfilled")) || (data21 === "refused")) || (data21 === "unavailable"))){
-const err62 = {instancePath:instancePath+"/obligations/" + i0+"/state",schemaPath:"#/$defs/obligation/properties/state/enum",keyword:"enum",params:{allowedValues: schema1073.properties.state.enum},message:"must be equal to one of the allowed values"};
+const err62 = {instancePath:instancePath+"/obligations/" + i0+"/state",schemaPath:"#/$defs/obligation/properties/state/enum",keyword:"enum",params:{allowedValues: schema1075.properties.state.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err62];
 }
@@ -890,7 +890,7 @@ errors++;
 if(data23.outputDigest !== undefined){
 let data25 = data23.outputDigest;
 if(typeof data25 === "string"){
-if(!pattern614.test(data25)){
+if(!pattern617.test(data25)){
 const err69 = {instancePath:instancePath+"/obligations/" + i0+"/evidence/" + i1+"/outputDigest",schemaPath:"#/$defs/obligation/properties/evidence/items/properties/outputDigest/pattern",keyword:"pattern",params:{pattern: "^sha256:[a-f0-9]{64}$"},message:"must match pattern \""+"^sha256:[a-f0-9]{64}$"+"\""};
 if(vErrors === null){
 vErrors = [err69];
@@ -915,7 +915,7 @@ errors++;
 if(data23.pointer !== undefined){
 let data26 = data23.pointer;
 if(typeof data26 === "string"){
-if(!pattern621.test(data26)){
+if(!pattern624.test(data26)){
 const err71 = {instancePath:instancePath+"/obligations/" + i0+"/evidence/" + i1+"/pointer",schemaPath:"#/$defs/obligation/properties/evidence/items/properties/pointer/pattern",keyword:"pattern",params:{pattern: "^(?:|/.*)$"},message:"must match pattern \""+"^(?:|/.*)$"+"\""};
 if(vErrors === null){
 vErrors = [err71];

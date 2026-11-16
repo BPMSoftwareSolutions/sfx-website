@@ -4,20 +4,20 @@
 "use strict";
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
 export const validate_headers = validate908;
-const schema1181 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/request/headers/v2.json","title":"Request headers the server interprets","description":"Every request header any server code reads, and the values it accepts (names lower-case, as Node reports them). The router enforces this contract before any other code runs (src/lib/validate.js enforceHeaderContract, with the validator generated into src/generated/request.js): a declared header whose value violates it is removed from the request, so nothing below the edge ever sees an unbounded or malformed value. Headers not declared here are never read.","$comment":"Bounds are deliberately permissive (length and character set) except where the code depends on structure (hosts, the forwarded protocol, the forwarded-for list, content length). Dropping a malformed Origin or Referer is safe: browsers always send well-formed values, and a request without them still faces the form token, honeypot and rate limit (src/lib/security.js isSameOrigin). v2: cookie, for the admin session only (docs/sfx-api-integration-plan.md, H6).","type":"object","properties":{"host":{"$ref":"#/$defs/host","$comment":"Canonical-host redirect, allowed origins, request origin."},"x-forwarded-host":{"$ref":"#/$defs/hostList","$comment":"Proxy-provided host; the first entry is used."},"disguised-host":{"$ref":"#/$defs/host","$comment":"App Service's original host, an allowed origin for form posts."},"x-forwarded-proto":{"type":"string","maxLength":64,"pattern":"^[A-Za-z]+(?:\\s*,\\s*[A-Za-z]+)*$","$comment":"HTTPS detection (HSTS, canonical URLs); the first entry is used."},"x-forwarded-for":{"type":"string","maxLength":2048,"pattern":"^[0-9A-Za-z:.\\[\\]%_-]+(?:\\s*,\\s*[0-9A-Za-z:.\\[\\]%_-]+)*$","$comment":"Client IP for rate limiting, counted from the right by TRUST_PROXY_HOPS. App Service appends ip:port entries."},"origin":{"$ref":"#/$defs/printable2048","$comment":"Cross-origin check for form posts."},"referer":{"type":"string","maxLength":4096,"pattern":"^[\\x21-\\x7e]+$","$comment":"Cross-origin check when Origin is absent."},"content-type":{"type":"string","maxLength":256,"pattern":"^[\\x20-\\x7e]+$","$comment":"Form posts must be application/x-www-form-urlencoded."},"content-length":{"type":"string","pattern":"^[0-9]{1,15}$","$comment":"Early refusal of oversized form bodies."},"user-agent":{"type":"string","maxLength":1024,"pattern":"^[^\\x00-\\x1f\\x7f]*$","$comment":"Stored with a lead, truncated to the lead contract's limit."},"authorization":{"type":"string","maxLength":4096,"pattern":"^[\\x20-\\x7e]+$","$comment":"Admin Basic credentials."},"if-none-match":{"type":"string","maxLength":4096,"pattern":"^[\\x20-\\x7e]+$","$comment":"Conditional GET (ETags)."},"accept-encoding":{"type":"string","maxLength":1024,"pattern":"^[\\x20-\\x7e]*$","$comment":"Response compression negotiation."},"cookie":{"type":"string","maxLength":4096,"pattern":"^[\\x20-\\x7e]*$","$comment":"v2: the sealed admin session (src/server/session.js). Only the cookie named in src/policy/sfx-api.json is parsed, and only on the admin URL space: a public page never reads it (plan H6). 4096 is the browser limit for one cookie."}},"$defs":{"host":{"type":"string","maxLength":260,"pattern":"^(?:[A-Za-z0-9-]+(?:\\.[A-Za-z0-9-]+)*|\\[[0-9A-Fa-f:.]+\\])(?::[0-9]{1,5})?$"},"hostList":{"type":"string","maxLength":1024,"pattern":"^(?:[A-Za-z0-9-]+(?:\\.[A-Za-z0-9-]+)*|\\[[0-9A-Fa-f:.]+\\])(?::[0-9]{1,5})?(?:\\s*,\\s*(?:[A-Za-z0-9-]+(?:\\.[A-Za-z0-9-]+)*|\\[[0-9A-Fa-f:.]+\\])(?::[0-9]{1,5})?)*$"},"printable2048":{"type":"string","maxLength":2048,"pattern":"^[\\x21-\\x7e]+$"}}};
-const schema1182 = {"type":"string","maxLength":260,"pattern":"^(?:[A-Za-z0-9-]+(?:\\.[A-Za-z0-9-]+)*|\\[[0-9A-Fa-f:.]+\\])(?::[0-9]{1,5})?$"};
-const schema1183 = {"type":"string","maxLength":1024,"pattern":"^(?:[A-Za-z0-9-]+(?:\\.[A-Za-z0-9-]+)*|\\[[0-9A-Fa-f:.]+\\])(?::[0-9]{1,5})?(?:\\s*,\\s*(?:[A-Za-z0-9-]+(?:\\.[A-Za-z0-9-]+)*|\\[[0-9A-Fa-f:.]+\\])(?::[0-9]{1,5})?)*$"};
-const schema1185 = {"type":"string","maxLength":2048,"pattern":"^[\\x21-\\x7e]+$"};
+const schema1183 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/request/headers/v2.json","title":"Request headers the server interprets","description":"Every request header any server code reads, and the values it accepts (names lower-case, as Node reports them). The router enforces this contract before any other code runs (src/lib/validate.js enforceHeaderContract, with the validator generated into src/generated/request.js): a declared header whose value violates it is removed from the request, so nothing below the edge ever sees an unbounded or malformed value. Headers not declared here are never read.","$comment":"Bounds are deliberately permissive (length and character set) except where the code depends on structure (hosts, the forwarded protocol, the forwarded-for list, content length). Dropping a malformed Origin or Referer is safe: browsers always send well-formed values, and a request without them still faces the form token, honeypot and rate limit (src/lib/security.js isSameOrigin). v2: cookie, for the admin session only (docs/sfx-api-integration-plan.md, H6).","type":"object","properties":{"host":{"$ref":"#/$defs/host","$comment":"Canonical-host redirect, allowed origins, request origin."},"x-forwarded-host":{"$ref":"#/$defs/hostList","$comment":"Proxy-provided host; the first entry is used."},"disguised-host":{"$ref":"#/$defs/host","$comment":"App Service's original host, an allowed origin for form posts."},"x-forwarded-proto":{"type":"string","maxLength":64,"pattern":"^[A-Za-z]+(?:\\s*,\\s*[A-Za-z]+)*$","$comment":"HTTPS detection (HSTS, canonical URLs); the first entry is used."},"x-forwarded-for":{"type":"string","maxLength":2048,"pattern":"^[0-9A-Za-z:.\\[\\]%_-]+(?:\\s*,\\s*[0-9A-Za-z:.\\[\\]%_-]+)*$","$comment":"Client IP for rate limiting, counted from the right by TRUST_PROXY_HOPS. App Service appends ip:port entries."},"origin":{"$ref":"#/$defs/printable2048","$comment":"Cross-origin check for form posts."},"referer":{"type":"string","maxLength":4096,"pattern":"^[\\x21-\\x7e]+$","$comment":"Cross-origin check when Origin is absent."},"content-type":{"type":"string","maxLength":256,"pattern":"^[\\x20-\\x7e]+$","$comment":"Form posts must be application/x-www-form-urlencoded."},"content-length":{"type":"string","pattern":"^[0-9]{1,15}$","$comment":"Early refusal of oversized form bodies."},"user-agent":{"type":"string","maxLength":1024,"pattern":"^[^\\x00-\\x1f\\x7f]*$","$comment":"Stored with a lead, truncated to the lead contract's limit."},"authorization":{"type":"string","maxLength":4096,"pattern":"^[\\x20-\\x7e]+$","$comment":"Admin Basic credentials."},"if-none-match":{"type":"string","maxLength":4096,"pattern":"^[\\x20-\\x7e]+$","$comment":"Conditional GET (ETags)."},"accept-encoding":{"type":"string","maxLength":1024,"pattern":"^[\\x20-\\x7e]*$","$comment":"Response compression negotiation."},"cookie":{"type":"string","maxLength":4096,"pattern":"^[\\x20-\\x7e]*$","$comment":"v2: the sealed admin session (src/server/session.js). Only the cookie named in src/policy/sfx-api.json is parsed, and only on the admin URL space: a public page never reads it (plan H6). 4096 is the browser limit for one cookie."}},"$defs":{"host":{"type":"string","maxLength":260,"pattern":"^(?:[A-Za-z0-9-]+(?:\\.[A-Za-z0-9-]+)*|\\[[0-9A-Fa-f:.]+\\])(?::[0-9]{1,5})?$"},"hostList":{"type":"string","maxLength":1024,"pattern":"^(?:[A-Za-z0-9-]+(?:\\.[A-Za-z0-9-]+)*|\\[[0-9A-Fa-f:.]+\\])(?::[0-9]{1,5})?(?:\\s*,\\s*(?:[A-Za-z0-9-]+(?:\\.[A-Za-z0-9-]+)*|\\[[0-9A-Fa-f:.]+\\])(?::[0-9]{1,5})?)*$"},"printable2048":{"type":"string","maxLength":2048,"pattern":"^[\\x21-\\x7e]+$"}}};
+const schema1184 = {"type":"string","maxLength":260,"pattern":"^(?:[A-Za-z0-9-]+(?:\\.[A-Za-z0-9-]+)*|\\[[0-9A-Fa-f:.]+\\])(?::[0-9]{1,5})?$"};
+const schema1185 = {"type":"string","maxLength":1024,"pattern":"^(?:[A-Za-z0-9-]+(?:\\.[A-Za-z0-9-]+)*|\\[[0-9A-Fa-f:.]+\\])(?::[0-9]{1,5})?(?:\\s*,\\s*(?:[A-Za-z0-9-]+(?:\\.[A-Za-z0-9-]+)*|\\[[0-9A-Fa-f:.]+\\])(?::[0-9]{1,5})?)*$"};
+const schema1187 = {"type":"string","maxLength":2048,"pattern":"^[\\x21-\\x7e]+$"};
 const func1 = (function(str){let length=0;let pos=0;const len=str.length;let value;while(pos<len){length++;value=str.charCodeAt(pos++);if(value>=0xd800&&value<=0xdbff&&pos<len){value=str.charCodeAt(pos);if((value&0xfc00)===0xdc00)pos++;}}return length;});
-const pattern692 = new RegExp("^(?:[A-Za-z0-9-]+(?:\\.[A-Za-z0-9-]+)*|\\[[0-9A-Fa-f:.]+\\])(?::[0-9]{1,5})?$", "u");
-const pattern693 = new RegExp("^(?:[A-Za-z0-9-]+(?:\\.[A-Za-z0-9-]+)*|\\[[0-9A-Fa-f:.]+\\])(?::[0-9]{1,5})?(?:\\s*,\\s*(?:[A-Za-z0-9-]+(?:\\.[A-Za-z0-9-]+)*|\\[[0-9A-Fa-f:.]+\\])(?::[0-9]{1,5})?)*$", "u");
-const pattern695 = new RegExp("^[A-Za-z]+(?:\\s*,\\s*[A-Za-z]+)*$", "u");
-const pattern696 = new RegExp("^[0-9A-Za-z:.\\[\\]%_-]+(?:\\s*,\\s*[0-9A-Za-z:.\\[\\]%_-]+)*$", "u");
-const pattern697 = new RegExp("^[\\x21-\\x7e]+$", "u");
-const pattern699 = new RegExp("^[\\x20-\\x7e]+$", "u");
-const pattern700 = new RegExp("^[0-9]{1,15}$", "u");
-const pattern701 = new RegExp("^[^\\x00-\\x1f\\x7f]*$", "u");
-const pattern704 = new RegExp("^[\\x20-\\x7e]*$", "u");
+const pattern695 = new RegExp("^(?:[A-Za-z0-9-]+(?:\\.[A-Za-z0-9-]+)*|\\[[0-9A-Fa-f:.]+\\])(?::[0-9]{1,5})?$", "u");
+const pattern696 = new RegExp("^(?:[A-Za-z0-9-]+(?:\\.[A-Za-z0-9-]+)*|\\[[0-9A-Fa-f:.]+\\])(?::[0-9]{1,5})?(?:\\s*,\\s*(?:[A-Za-z0-9-]+(?:\\.[A-Za-z0-9-]+)*|\\[[0-9A-Fa-f:.]+\\])(?::[0-9]{1,5})?)*$", "u");
+const pattern698 = new RegExp("^[A-Za-z]+(?:\\s*,\\s*[A-Za-z]+)*$", "u");
+const pattern699 = new RegExp("^[0-9A-Za-z:.\\[\\]%_-]+(?:\\s*,\\s*[0-9A-Za-z:.\\[\\]%_-]+)*$", "u");
+const pattern700 = new RegExp("^[\\x21-\\x7e]+$", "u");
+const pattern702 = new RegExp("^[\\x20-\\x7e]+$", "u");
+const pattern703 = new RegExp("^[0-9]{1,15}$", "u");
+const pattern704 = new RegExp("^[^\\x00-\\x1f\\x7f]*$", "u");
+const pattern707 = new RegExp("^[\\x20-\\x7e]*$", "u");
 
 function validate908(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/request/headers/v2.json" */;
@@ -44,7 +44,7 @@ vErrors.push(err0);
 }
 errors++;
 }
-if(!pattern692.test(data0)){
+if(!pattern695.test(data0)){
 const err1 = {instancePath:instancePath+"/host",schemaPath:"#/$defs/host/pattern",keyword:"pattern",params:{pattern: "^(?:[A-Za-z0-9-]+(?:\\.[A-Za-z0-9-]+)*|\\[[0-9A-Fa-f:.]+\\])(?::[0-9]{1,5})?$"},message:"must match pattern \""+"^(?:[A-Za-z0-9-]+(?:\\.[A-Za-z0-9-]+)*|\\[[0-9A-Fa-f:.]+\\])(?::[0-9]{1,5})?$"+"\""};
 if(vErrors === null){
 vErrors = [err1];
@@ -79,7 +79,7 @@ vErrors.push(err3);
 }
 errors++;
 }
-if(!pattern693.test(data1)){
+if(!pattern696.test(data1)){
 const err4 = {instancePath:instancePath+"/x-forwarded-host",schemaPath:"#/$defs/hostList/pattern",keyword:"pattern",params:{pattern: "^(?:[A-Za-z0-9-]+(?:\\.[A-Za-z0-9-]+)*|\\[[0-9A-Fa-f:.]+\\])(?::[0-9]{1,5})?(?:\\s*,\\s*(?:[A-Za-z0-9-]+(?:\\.[A-Za-z0-9-]+)*|\\[[0-9A-Fa-f:.]+\\])(?::[0-9]{1,5})?)*$"},message:"must match pattern \""+"^(?:[A-Za-z0-9-]+(?:\\.[A-Za-z0-9-]+)*|\\[[0-9A-Fa-f:.]+\\])(?::[0-9]{1,5})?(?:\\s*,\\s*(?:[A-Za-z0-9-]+(?:\\.[A-Za-z0-9-]+)*|\\[[0-9A-Fa-f:.]+\\])(?::[0-9]{1,5})?)*$"+"\""};
 if(vErrors === null){
 vErrors = [err4];
@@ -114,7 +114,7 @@ vErrors.push(err6);
 }
 errors++;
 }
-if(!pattern692.test(data2)){
+if(!pattern695.test(data2)){
 const err7 = {instancePath:instancePath+"/disguised-host",schemaPath:"#/$defs/host/pattern",keyword:"pattern",params:{pattern: "^(?:[A-Za-z0-9-]+(?:\\.[A-Za-z0-9-]+)*|\\[[0-9A-Fa-f:.]+\\])(?::[0-9]{1,5})?$"},message:"must match pattern \""+"^(?:[A-Za-z0-9-]+(?:\\.[A-Za-z0-9-]+)*|\\[[0-9A-Fa-f:.]+\\])(?::[0-9]{1,5})?$"+"\""};
 if(vErrors === null){
 vErrors = [err7];
@@ -149,7 +149,7 @@ vErrors.push(err9);
 }
 errors++;
 }
-if(!pattern695.test(data3)){
+if(!pattern698.test(data3)){
 const err10 = {instancePath:instancePath+"/x-forwarded-proto",schemaPath:"#/properties/x-forwarded-proto/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z]+(?:\\s*,\\s*[A-Za-z]+)*$"},message:"must match pattern \""+"^[A-Za-z]+(?:\\s*,\\s*[A-Za-z]+)*$"+"\""};
 if(vErrors === null){
 vErrors = [err10];
@@ -184,7 +184,7 @@ vErrors.push(err12);
 }
 errors++;
 }
-if(!pattern696.test(data4)){
+if(!pattern699.test(data4)){
 const err13 = {instancePath:instancePath+"/x-forwarded-for",schemaPath:"#/properties/x-forwarded-for/pattern",keyword:"pattern",params:{pattern: "^[0-9A-Za-z:.\\[\\]%_-]+(?:\\s*,\\s*[0-9A-Za-z:.\\[\\]%_-]+)*$"},message:"must match pattern \""+"^[0-9A-Za-z:.\\[\\]%_-]+(?:\\s*,\\s*[0-9A-Za-z:.\\[\\]%_-]+)*$"+"\""};
 if(vErrors === null){
 vErrors = [err13];
@@ -219,7 +219,7 @@ vErrors.push(err15);
 }
 errors++;
 }
-if(!pattern697.test(data5)){
+if(!pattern700.test(data5)){
 const err16 = {instancePath:instancePath+"/origin",schemaPath:"#/$defs/printable2048/pattern",keyword:"pattern",params:{pattern: "^[\\x21-\\x7e]+$"},message:"must match pattern \""+"^[\\x21-\\x7e]+$"+"\""};
 if(vErrors === null){
 vErrors = [err16];
@@ -254,7 +254,7 @@ vErrors.push(err18);
 }
 errors++;
 }
-if(!pattern697.test(data6)){
+if(!pattern700.test(data6)){
 const err19 = {instancePath:instancePath+"/referer",schemaPath:"#/properties/referer/pattern",keyword:"pattern",params:{pattern: "^[\\x21-\\x7e]+$"},message:"must match pattern \""+"^[\\x21-\\x7e]+$"+"\""};
 if(vErrors === null){
 vErrors = [err19];
@@ -289,7 +289,7 @@ vErrors.push(err21);
 }
 errors++;
 }
-if(!pattern699.test(data7)){
+if(!pattern702.test(data7)){
 const err22 = {instancePath:instancePath+"/content-type",schemaPath:"#/properties/content-type/pattern",keyword:"pattern",params:{pattern: "^[\\x20-\\x7e]+$"},message:"must match pattern \""+"^[\\x20-\\x7e]+$"+"\""};
 if(vErrors === null){
 vErrors = [err22];
@@ -314,7 +314,7 @@ errors++;
 if(data["content-length"] !== undefined){
 let data8 = data["content-length"];
 if(typeof data8 === "string"){
-if(!pattern700.test(data8)){
+if(!pattern703.test(data8)){
 const err24 = {instancePath:instancePath+"/content-length",schemaPath:"#/properties/content-length/pattern",keyword:"pattern",params:{pattern: "^[0-9]{1,15}$"},message:"must match pattern \""+"^[0-9]{1,15}$"+"\""};
 if(vErrors === null){
 vErrors = [err24];
@@ -349,7 +349,7 @@ vErrors.push(err26);
 }
 errors++;
 }
-if(!pattern701.test(data9)){
+if(!pattern704.test(data9)){
 const err27 = {instancePath:instancePath+"/user-agent",schemaPath:"#/properties/user-agent/pattern",keyword:"pattern",params:{pattern: "^[^\\x00-\\x1f\\x7f]*$"},message:"must match pattern \""+"^[^\\x00-\\x1f\\x7f]*$"+"\""};
 if(vErrors === null){
 vErrors = [err27];
@@ -384,7 +384,7 @@ vErrors.push(err29);
 }
 errors++;
 }
-if(!pattern699.test(data10)){
+if(!pattern702.test(data10)){
 const err30 = {instancePath:instancePath+"/authorization",schemaPath:"#/properties/authorization/pattern",keyword:"pattern",params:{pattern: "^[\\x20-\\x7e]+$"},message:"must match pattern \""+"^[\\x20-\\x7e]+$"+"\""};
 if(vErrors === null){
 vErrors = [err30];
@@ -419,7 +419,7 @@ vErrors.push(err32);
 }
 errors++;
 }
-if(!pattern699.test(data11)){
+if(!pattern702.test(data11)){
 const err33 = {instancePath:instancePath+"/if-none-match",schemaPath:"#/properties/if-none-match/pattern",keyword:"pattern",params:{pattern: "^[\\x20-\\x7e]+$"},message:"must match pattern \""+"^[\\x20-\\x7e]+$"+"\""};
 if(vErrors === null){
 vErrors = [err33];
@@ -454,7 +454,7 @@ vErrors.push(err35);
 }
 errors++;
 }
-if(!pattern704.test(data12)){
+if(!pattern707.test(data12)){
 const err36 = {instancePath:instancePath+"/accept-encoding",schemaPath:"#/properties/accept-encoding/pattern",keyword:"pattern",params:{pattern: "^[\\x20-\\x7e]*$"},message:"must match pattern \""+"^[\\x20-\\x7e]*$"+"\""};
 if(vErrors === null){
 vErrors = [err36];
@@ -489,7 +489,7 @@ vErrors.push(err38);
 }
 errors++;
 }
-if(!pattern704.test(data13)){
+if(!pattern707.test(data13)){
 const err39 = {instancePath:instancePath+"/cookie",schemaPath:"#/properties/cookie/pattern",keyword:"pattern",params:{pattern: "^[\\x20-\\x7e]*$"},message:"must match pattern \""+"^[\\x20-\\x7e]*$"+"\""};
 if(vErrors === null){
 vErrors = [err39];

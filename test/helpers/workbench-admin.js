@@ -516,9 +516,24 @@ async function driveWorkbench({ t, boot, bootOpts = {}, fetchFor, onPost, onRedi
   b = await signedIn(); // the clock moved past the recheck interval
   await runToEnd(b, 'a run whose stream never ended', silent);
 
+  // A contract-derived declaration whose failure variants share a contract-level experience, with explicit bounded success text.
+  const sharedMeaning = structuredClone(examples('external/sfx-api/details.schema.json').find((/** @type {any} */ e) => e.sets?.capability_intent?.filter((/** @type {any} */ r) => r.scope === 'ROOT_SCENARIO' && r.field === 'variant').length > 1));
+  const sharedVariants = sharedMeaning.sets.capability_intent.filter((/** @type {any} */ r) => r.scope === 'ROOT_SCENARIO' && r.field === 'variant');
+  fake.setDeclaredReads(sharedMeaning.capabilityId, { details: sharedMeaning, scenarios: {} });
+  for (const variant of sharedVariants) {
+    const routed = structuredClone(examples('external/sfx-api/output.schema.json').find((/** @type {any} */ e) => e.output?.invocationResult)).output;
+    routed.capabilityId = sharedMeaning.capabilityId;
+    routed.invocationResult.executionTarget = sharedMeaning.capabilityId;
+    routed.invocationResult.result.status = variant.value;
+    const label = `a shared product contract with variant ${variant.value}`;
+    const id = await started(label, { given: routed });
+    await runToEnd(b, label, id);
+  }
+
   // Outcomes and evidence: a variant the declaration gives no meaning; evidence partial, unavailable, no events kept.
   for (const [label, plan] of /** @type {const} */ ([
     ['an outcome variant without a declared meaning', { output: 'route', variant: 'NOT_RETAINED' }],
+    ['a completed child with an unfinished parent', { given: structuredClone(examples('external/sfx-api/output.schema.json').find((/** @type {any} */ e) => e.output?.continuation && e.output?.invocationResult)).output }],
     // C09 (F03): a structured outcome the API validly delivered past the members the views draw (59,714 bytes, the
     // inspection's reproduction), and one whose answer is at the delivery bound: kept whole, drawn exactly in the Data view.
     ['a structured outcome past the members the views draw', { given: structuredOutput({ resultBytes: 59714 }) }],
@@ -538,9 +553,9 @@ async function driveWorkbench({ t, boot, bootOpts = {}, fetchFor, onPost, onRedi
     if ('artifact' in plan) await retrieve(b, label, id, delivered);
     for (const tab of ['page', 'basis', 'timing']) await b.get(`review (${tab}, ${label})`, paths.withQuery(paths.review(id), { tab, turn: delivered }));
   }
-  // Every admission was an approval: 4 streams, 10 outcomes and evidence, the declared service's run and its retrieval, and 4
+  // Every admission was an approval: 4 streams, 11 outcomes and evidence, the shared-contract variants, the declared service's run and its retrieval, and 4
   // retrievals of the page as the estate answers it.
-  const approvals = journeyStart + 14 + (declared ? 2 : 0) + 4;
+  const approvals = journeyStart + 15 + sharedVariants.length + (declared ? 2 : 0) + 4;
   assert.equal(admitted(), approvals, 'following streams, polling, reading declarations and evidence, and viewing the Page tab admit nothing (X2)');
   fake.planRuns();
 
@@ -579,6 +594,8 @@ async function driveWorkbench({ t, boot, bootOpts = {}, fetchFor, onPost, onRedi
   fake.planRuns();
 
   // Refused (429), uncertain (no answer; a 5xx), and ended (401): each from a fresh session, so the post makes no recheck.
+  // Start this separate journey after the prior admissions' rolling hour; the limit is exercised below with its own policy.
+  advance(60 * 60 + 1);
   /** @param {string} label @param {import('./sfx-api-fake.js').FakeMode | 'revoked'} failure @param {string} notice */
   const failedAdmission = async (label, failure, notice) => {
     b = await signedIn();
@@ -930,5 +947,5 @@ export async function observeWorkbenchAdmin({ t, add }) {
   // that actually retained and rendered them. Rules live in the observed schema.
   const outputContract = contractValidator().getSchema(contractId('external/sfx-api/output.schema.json'));
   const accepted = fakes.flatMap((fake) => fake.answers.filter((answer) => answerContract(answer) === 'external/sfx-api/output.schema.json' && outputContract?.(answer.body)));
-  for (const { label, value } of continuityOf({ answers: accepted, stored: [...stored.values()], retained: retainedStore, seen })) add('observed/consumer-outcome-continuity.schema.json', label, value);
+  for (const { label, value } of continuityOf({ answers: accepted, declarations: fakes.flatMap(fake => fake.answers.filter(answer => answerContract(answer) === 'external/sfx-api/details.schema.json').map(answer => answer.body)), stored: [...stored.values()], retained: retainedStore, seen })) add('observed/consumer-outcome-continuity.schema.json', label, value);
 }

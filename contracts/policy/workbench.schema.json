@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/policy/workbench/v12.json",
+  "$id": "https://www.sidefx.io/contracts/policy/workbench/v13.json",
   "title": "Workbench policy",
   "description": "src/policy/workbench.json: the objective entry the workbench admits runs to (OV3), the declared actions it may admit, and the workbench's bounds (docs/workbench-plan.md, invariant W7; docs/outcome-views-plan.md, VD6 and the outcome bounds of 4.1 and 4.3; docs/gcp-integration-plan.md, invariant X4). The entry's and every action's fields are const, so pointing the workbench at another capability is a schema change (section 5.1). v4 (docs/capability-composer-plan.md 7.3): compose, the Capability Composer's bounds and the contract roles that are a card's inputs and products. v6 (docs/incident-operations-plan.md 4.2, 7.2, 7.8, 8): surfaces, the role each workbench surface needs (RI11), the operations bounds (RI16) and the run account's (7.8), and the OV3 entry's continuation input contract (4.5's last row, U23). v7 (docs/gcp-integration-plan.md U8, corrected 2026-11-14): the declared action retrieve-page, the Page tab's artifact retrieval through the estate capability read-retained-artifact, and the keeps value artifact.",
   "type": "object",
@@ -236,7 +236,8 @@
         "replyMaxChars",
         "stepsMax",
         "reasonMaxChars",
-        "structuredPointer"
+        "structuredPointer",
+        "producerPointer"
       ],
       "$comment": "What a finished turn keeps of OV3's output (workbench/conversation#/$defs/result): bounded, so one run can't grow a document without limit. v9: and the final capability's structured outcome, kept whole whatever its size within the delivery bound (policy/sfx-api readRunOutput.maxResponseBytes), apart from the conversation (C09, F03).",
       "properties": {
@@ -258,6 +259,10 @@
         "structuredPointer": {
           "const": "/invocationResult/result",
           "$comment": "v9 (Consumer Stability C09; docs/consumer-stability-audit.md F03): where OV3's output (objective-pursuit.v1) carries the final capability's whole structured outcome, as a JSON pointer: the consumer names no member of the estate's output in code. The declared outcome (src/server/workbench/service.js outcomeOf) and the structured outcome a finished turn keeps whole (workbench/retained-outcome, referenced by workbench/retained-result output.structured) are both read through it. Const, as the OV3 entry is: OV3 carrying it elsewhere is a schema change."
+        },
+        "producerPointer": {
+          "const": "/invocationResult/executionTarget",
+          "$comment": "The producing capability named beside the selected nested result. Meaning lookup must also match that capability's declared product contract; the original service is not the producer of every nested result."
         }
       }
     },

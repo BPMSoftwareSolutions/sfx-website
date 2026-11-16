@@ -364,7 +364,7 @@
       "elapsed": "Elapsed",
       "approvedAt": "Approved {time}",
       "admittedAt": "Admitted {time}",
-      "fulfillment": "Fulfillment",
+      "fulfillment": "Objective fulfillment",
       "disposition": "Disposition",
       "pursuit": "Pursuit",
       "steps": "Turns",
@@ -409,8 +409,8 @@
         "ready": "Needs approval",
         "admitting": "Starting",
         "running": "Running",
-        "completed": "Completed",
-        "failed": "Failed",
+        "completed": "Execution completed",
+        "failed": "Execution failed",
         "uncertain": "Unconfirmed",
         "refused": "Refused",
         "cancelled": "Cancelled",
@@ -418,7 +418,11 @@
       },
       "attachment": "The attached request",
       "attachmentFacts": "{label}: {bytes} bytes, {digest}",
-      "attachmentShow": "Show the whole attached request"
+      "attachmentShow": "Show the whole attached request",
+      "outcome": "Objective outcome",
+      "reason": "Reason",
+      "continuation": "Continuation retained",
+      "continuationDetails": "Review continuation"
     },
     "toast": {
       "dismiss": "Dismiss",
@@ -637,7 +641,7 @@
     },
     "outcome": {
       "label": "Outcome",
-      "noMeaning": "Its declared meaning couldn’t be read.",
+      "noMeaning": "No matching declared meaning is available for this outcome.",
       "fields": "What the outcome names",
       "review": "The review",
       "evidence": {
@@ -653,8 +657,8 @@
       "open": "Open the review",
       "basis": "Basis",
       "timingLink": "Timing",
-      "asDelivered": "As delivered {time}.",
-      "asDeliveredText": "Opening this conversation ran nothing. The outcome and evidence below are the ones kept when the run ended.",
+      "asDelivered": "Run record kept {time}.",
+      "asDeliveredText": "Opening this conversation ran nothing. These are the outcome and evidence retained when the execution ended; objective fulfillment is shown separately.",
       "title": "Outcome",
       "status": "Outcome status",
       "view": "View",

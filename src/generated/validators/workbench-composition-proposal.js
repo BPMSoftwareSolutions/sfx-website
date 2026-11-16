@@ -4,18 +4,18 @@
 "use strict";
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
 export const validate = validate661;
-const schema808 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/composition-proposal/v1.json","title":"A proposal for a composition, from OV3's answer","description":"OV3's suggested changes to a composition, made for one candidate digest (docs/capability-composer-plan.md CC9, CC2; screens 22 to 24, 26): its layout operations apart from its meaning operations. An OV3 answer is a proposal only when it is an outcome naming the contract id policy/workbench compose.proposal pins and is valid against this contract; one that names that id and violates this contract is shown as an answer that is not a proposal, and nothing of it is applied. Nothing here is applied by being answered: the person applies each part with their own post (workbench/input/compose-apply), and the server applies what the kept answer says, never what the post says.","$comment":"CC9: inference proposes; the person applies. CC2: two disjoint operation sets: a move is a layout operation only, and no meaning operation has a member for a coordinate (a card the meaning part places takes its first position from the layout part's move for it, else a free place on the grid). Card and binding ids are the candidate's own for what it already holds, and the proposal's own for what the meaning part adds: the composition mints its own ids when the part is applied (workbench/composition counters), so a proposal never names an id the composition will mint. What this contract cannot state is checked before anything is drawn or applied (src/lib/composition-proposal.js proposalProblems): a move or an end names a card the candidate holds or the meaning part places; a place names a card the candidate does not hold, once; a bind names a binding the candidate does not hold, once; an unbind names one it holds. Whether a binding holds is only ever the estate's answer (CC4): nothing here or in the frame judges it. CC5's provenance: the candidate digest it was made for, so a proposal for an earlier revision is shown as what it was and is never applied (6.4). Until the estate declares an outcome contract for a change proposal that OV3 routes to (U34), the website declares this one and the composed objective names it to OV3 (policy/workbench v5 compose.proposal).","type":"object","additionalProperties":false,"required":["contractId","candidateDigest","summary","layout","meaning"],"properties":{"contractId":{"const":"composition-change-proposal.v1","$comment":"The outcome contract id policy/workbench compose.proposal pins (the same const): the one place it meets a schema; no module names it."},"candidateDigest":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/digest","$comment":"The candidate digest the proposal was made for (CC5): the composed objective names it."},"author":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/label","$comment":"Who proposed it, as the answer names itself. The frame names the author from the turn (OV3) whether or not this is present."},"summary":{"type":"string","minLength":1,"maxLength":2000,"pattern":"^[^\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f\\u007f]*$","not":{"pattern":"^\\s*$"},"$comment":"OV3's words for what the proposal does: inference, drawn as OV3's (CC9), never logged (CC15)."},"layout":{"type":"array","maxItems":120,"x-uniqueBy":"card","$comment":"Where cards sit, and nothing else (CC2): one move per card.","items":{"$ref":"#/$defs/move"}},"meaning":{"type":"array","maxItems":120,"$comment":"What the candidate holds: applied together as one new candidate revision, in order.","items":{"oneOf":[{"$ref":"#/$defs/place"},{"$ref":"#/$defs/bind"},{"$ref":"#/$defs/unbind"}]}}},"anyOf":[{"properties":{"layout":{"minItems":1,"type":"array"}},"type":"object"},{"properties":{"meaning":{"minItems":1,"type":"array"}},"type":"object"}],"$defs":{"move":{"type":"object","additionalProperties":false,"required":["op","card","x","y"],"$comment":"A card's place on the grid: columns and rows from the canvas's top left, as the layout keeps them.","properties":{"op":{"const":"move"},"card":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/cardId"},"x":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/gridCoord"},"y":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/gridCoord"}}},"place":{"type":"object","additionalProperties":false,"required":["op","card","capabilityId","namespaceId"],"$comment":"A capability placed as a new card, by its identity only (CC3): applying it resolves the capability from the person's own catalog and details reads, and a capability the catalog does not list cannot be placed. No member for a coordinate (CC2).","properties":{"op":{"const":"place"},"card":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/cardId"},"capabilityId":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/capabilityId"},"namespaceId":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/namespaceId"}}},"bind":{"type":"object","additionalProperties":false,"required":["op","binding","from","to"],"$comment":"One product offered to one input (CC4): a claim. Each end is named by its card and the role and contract id its declaration answers; applying it refuses an end its card does not declare.","properties":{"op":{"const":"bind"},"binding":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/bindingId"},"from":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/end"},"to":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/end"}}},"unbind":{"type":"object","additionalProperties":false,"required":["op","binding"],"$comment":"One binding the candidate holds, removed.","properties":{"op":{"const":"unbind"},"binding":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/bindingId"}}}},"examples":[{"contractId":"composition-change-proposal.v1","candidateDigest":"sha256:6a0c1e9d4b7f2a8c5e3d1b9f7a6c4e2d0b8f6a4c2e0d9b7f5a3c1e8d6b4f2a0c","author":"OV3","summary":"Place fetch-financial-fundamentals beside the statements as market-price evidence, and bring both into the analysis.","layout":[{"op":"move","card":"c1","x":1,"y":1},{"op":"move","card":"c2","x":17,"y":4},{"op":"move","card":"c4","x":1,"y":12}],"meaning":[{"op":"place","card":"c4","capabilityId":"fetch-financial-fundamentals","namespaceId":"sidefx:capabilities"},{"op":"bind","binding":"b4","from":{"card":"c4","role":"OUTCOME","contractId":"fetched-financial-fundamentals.v1"},"to":{"card":"c2","role":"INPUT","contractId":"fetched-financial-fundamentals.v1"}}]},{"contractId":"composition-change-proposal.v1","candidateDigest":"sha256:1f3e5d7c9b0a2f4e6d8c0b1a3f5e7d9c1b3a5f7e9d0c2b4a6f8e0d1c3b5a7f9e","summary":"Route the statements through the normalizer: remove the binding into the analysis.","layout":[],"meaning":[{"op":"unbind","binding":"b2"}]}]};
-const schema243 = {"type":"string","pattern":"^sha256:[0-9a-f]{64}$","$comment":"A SHA-256 digest: of a candidate's canonical form (src/lib/composition.js), or of an answer's bytes as received."};
-const schema692 = {"type":"string","minLength":1,"maxLength":200,"pattern":"^[^\\u0000-\\u001f\\u007f]*$","$comment":"A word or phrase read from a declaration, shown as read (X1): a capability's declared name."};
+const schema810 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/composition-proposal/v1.json","title":"A proposal for a composition, from OV3's answer","description":"OV3's suggested changes to a composition, made for one candidate digest (docs/capability-composer-plan.md CC9, CC2; screens 22 to 24, 26): its layout operations apart from its meaning operations. An OV3 answer is a proposal only when it is an outcome naming the contract id policy/workbench compose.proposal pins and is valid against this contract; one that names that id and violates this contract is shown as an answer that is not a proposal, and nothing of it is applied. Nothing here is applied by being answered: the person applies each part with their own post (workbench/input/compose-apply), and the server applies what the kept answer says, never what the post says.","$comment":"CC9: inference proposes; the person applies. CC2: two disjoint operation sets: a move is a layout operation only, and no meaning operation has a member for a coordinate (a card the meaning part places takes its first position from the layout part's move for it, else a free place on the grid). Card and binding ids are the candidate's own for what it already holds, and the proposal's own for what the meaning part adds: the composition mints its own ids when the part is applied (workbench/composition counters), so a proposal never names an id the composition will mint. What this contract cannot state is checked before anything is drawn or applied (src/lib/composition-proposal.js proposalProblems): a move or an end names a card the candidate holds or the meaning part places; a place names a card the candidate does not hold, once; a bind names a binding the candidate does not hold, once; an unbind names one it holds. Whether a binding holds is only ever the estate's answer (CC4): nothing here or in the frame judges it. CC5's provenance: the candidate digest it was made for, so a proposal for an earlier revision is shown as what it was and is never applied (6.4). Until the estate declares an outcome contract for a change proposal that OV3 routes to (U34), the website declares this one and the composed objective names it to OV3 (policy/workbench v5 compose.proposal).","type":"object","additionalProperties":false,"required":["contractId","candidateDigest","summary","layout","meaning"],"properties":{"contractId":{"const":"composition-change-proposal.v1","$comment":"The outcome contract id policy/workbench compose.proposal pins (the same const): the one place it meets a schema; no module names it."},"candidateDigest":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/digest","$comment":"The candidate digest the proposal was made for (CC5): the composed objective names it."},"author":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/label","$comment":"Who proposed it, as the answer names itself. The frame names the author from the turn (OV3) whether or not this is present."},"summary":{"type":"string","minLength":1,"maxLength":2000,"pattern":"^[^\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f\\u007f]*$","not":{"pattern":"^\\s*$"},"$comment":"OV3's words for what the proposal does: inference, drawn as OV3's (CC9), never logged (CC15)."},"layout":{"type":"array","maxItems":120,"x-uniqueBy":"card","$comment":"Where cards sit, and nothing else (CC2): one move per card.","items":{"$ref":"#/$defs/move"}},"meaning":{"type":"array","maxItems":120,"$comment":"What the candidate holds: applied together as one new candidate revision, in order.","items":{"oneOf":[{"$ref":"#/$defs/place"},{"$ref":"#/$defs/bind"},{"$ref":"#/$defs/unbind"}]}}},"anyOf":[{"properties":{"layout":{"minItems":1,"type":"array"}},"type":"object"},{"properties":{"meaning":{"minItems":1,"type":"array"}},"type":"object"}],"$defs":{"move":{"type":"object","additionalProperties":false,"required":["op","card","x","y"],"$comment":"A card's place on the grid: columns and rows from the canvas's top left, as the layout keeps them.","properties":{"op":{"const":"move"},"card":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/cardId"},"x":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/gridCoord"},"y":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/gridCoord"}}},"place":{"type":"object","additionalProperties":false,"required":["op","card","capabilityId","namespaceId"],"$comment":"A capability placed as a new card, by its identity only (CC3): applying it resolves the capability from the person's own catalog and details reads, and a capability the catalog does not list cannot be placed. No member for a coordinate (CC2).","properties":{"op":{"const":"place"},"card":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/cardId"},"capabilityId":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/capabilityId"},"namespaceId":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/namespaceId"}}},"bind":{"type":"object","additionalProperties":false,"required":["op","binding","from","to"],"$comment":"One product offered to one input (CC4): a claim. Each end is named by its card and the role and contract id its declaration answers; applying it refuses an end its card does not declare.","properties":{"op":{"const":"bind"},"binding":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/bindingId"},"from":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/end"},"to":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/end"}}},"unbind":{"type":"object","additionalProperties":false,"required":["op","binding"],"$comment":"One binding the candidate holds, removed.","properties":{"op":{"const":"unbind"},"binding":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/bindingId"}}}},"examples":[{"contractId":"composition-change-proposal.v1","candidateDigest":"sha256:6a0c1e9d4b7f2a8c5e3d1b9f7a6c4e2d0b8f6a4c2e0d9b7f5a3c1e8d6b4f2a0c","author":"OV3","summary":"Place fetch-financial-fundamentals beside the statements as market-price evidence, and bring both into the analysis.","layout":[{"op":"move","card":"c1","x":1,"y":1},{"op":"move","card":"c2","x":17,"y":4},{"op":"move","card":"c4","x":1,"y":12}],"meaning":[{"op":"place","card":"c4","capabilityId":"fetch-financial-fundamentals","namespaceId":"sidefx:capabilities"},{"op":"bind","binding":"b4","from":{"card":"c4","role":"OUTCOME","contractId":"fetched-financial-fundamentals.v1"},"to":{"card":"c2","role":"INPUT","contractId":"fetched-financial-fundamentals.v1"}}]},{"contractId":"composition-change-proposal.v1","candidateDigest":"sha256:1f3e5d7c9b0a2f4e6d8c0b1a3f5e7d9c1b3a5f7e9d0c2b4a6f8e0d1c3b5a7f9e","summary":"Route the statements through the normalizer: remove the binding into the analysis.","layout":[],"meaning":[{"op":"unbind","binding":"b2"}]}]};
+const schema245 = {"type":"string","pattern":"^sha256:[0-9a-f]{64}$","$comment":"A SHA-256 digest: of a candidate's canonical form (src/lib/composition.js), or of an answer's bytes as received."};
+const schema694 = {"type":"string","minLength":1,"maxLength":200,"pattern":"^[^\\u0000-\\u001f\\u007f]*$","$comment":"A word or phrase read from a declaration, shown as read (X1): a capability's declared name."};
 const pattern112 = new RegExp("^sha256:[0-9a-f]{64}$", "u");
 const pattern124 = new RegExp("^[^\\u0000-\\u001f\\u007f]*$", "u");
 const pattern123 = new RegExp("^\\s*$", "u");
 const pattern44 = new RegExp("^[^\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f\\u007f]*$", "u");
 const func1 = (function(str){let length=0;let pos=0;const len=str.length;let value;while(pos<len){length++;value=str.charCodeAt(pos++);if(value>=0xd800&&value<=0xdbff&&pos<len){value=str.charCodeAt(pos);if((value&0xfc00)===0xdc00)pos++;}}return length;});
-const schema811 = {"type":"object","additionalProperties":false,"required":["op","card","x","y"],"$comment":"A card's place on the grid: columns and rows from the canvas's top left, as the layout keeps them.","properties":{"op":{"const":"move"},"card":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/cardId"},"x":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/gridCoord"},"y":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/gridCoord"}}};
-const schema245 = {"type":"string","pattern":"^c[0-9]{1,4}$","$comment":"c and a number the composition mints once (its counters), never reused, so a revision, a finding or a proposal that names a card names one placement only."};
-const schema747 = {"type":"integer","minimum":0,"maximum":999,"$comment":"A position on the canvas's grid, in grid units. policy/workbench compose.grid bounds it further (the canvas's extent)."};
-const pattern200 = new RegExp("^c[0-9]{1,4}$", "u");
+const schema813 = {"type":"object","additionalProperties":false,"required":["op","card","x","y"],"$comment":"A card's place on the grid: columns and rows from the canvas's top left, as the layout keeps them.","properties":{"op":{"const":"move"},"card":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/cardId"},"x":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/gridCoord"},"y":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/gridCoord"}}};
+const schema247 = {"type":"string","pattern":"^c[0-9]{1,4}$","$comment":"c and a number the composition mints once (its counters), never reused, so a revision, a finding or a proposal that names a card names one placement only."};
+const schema749 = {"type":"integer","minimum":0,"maximum":999,"$comment":"A position on the canvas's grid, in grid units. policy/workbench compose.grid bounds it further (the canvas's extent)."};
+const pattern203 = new RegExp("^c[0-9]{1,4}$", "u");
 
 function validate662(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -95,7 +95,7 @@ errors++;
 if(data.card !== undefined){
 let data1 = data.card;
 if(typeof data1 === "string"){
-if(!pattern200.test(data1)){
+if(!pattern203.test(data1)){
 const err6 = {instancePath:instancePath+"/card",schemaPath:"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/cardId/pattern",keyword:"pattern",params:{pattern: "^c[0-9]{1,4}$"},message:"must match pattern \""+"^c[0-9]{1,4}$"+"\""};
 if(vErrors === null){
 vErrors = [err6];
@@ -203,11 +203,11 @@ return errors === 0;
 }
 validate662.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema815 = {"type":"object","additionalProperties":false,"required":["op","card","capabilityId","namespaceId"],"$comment":"A capability placed as a new card, by its identity only (CC3): applying it resolves the capability from the person's own catalog and details reads, and a capability the catalog does not list cannot be placed. No member for a coordinate (CC2).","properties":{"op":{"const":"place"},"card":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/cardId"},"capabilityId":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/capabilityId"},"namespaceId":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/namespaceId"}}};
-const schema698 = {"type":"string","pattern":"^[a-z0-9][a-z0-9.-]{0,199}$","$comment":"A capability id, by the pattern policy/sfx-api gives the capabilityId path parameter (CC3): a card's capability can always be read again by its details read."};
-const schema699 = {"type":"string","pattern":"^[A-Za-z0-9][A-Za-z0-9._:/-]{0,99}$","$comment":"An estate namespace as the API names it (workbench/journey namespaceId's rule)."};
-const pattern225 = new RegExp("^[a-z0-9][a-z0-9.-]{0,199}$", "u");
-const pattern153 = new RegExp("^[A-Za-z0-9][A-Za-z0-9._:/-]{0,99}$", "u");
+const schema817 = {"type":"object","additionalProperties":false,"required":["op","card","capabilityId","namespaceId"],"$comment":"A capability placed as a new card, by its identity only (CC3): applying it resolves the capability from the person's own catalog and details reads, and a capability the catalog does not list cannot be placed. No member for a coordinate (CC2).","properties":{"op":{"const":"place"},"card":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/cardId"},"capabilityId":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/capabilityId"},"namespaceId":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/namespaceId"}}};
+const schema700 = {"type":"string","pattern":"^[a-z0-9][a-z0-9.-]{0,199}$","$comment":"A capability id, by the pattern policy/sfx-api gives the capabilityId path parameter (CC3): a card's capability can always be read again by its details read."};
+const schema701 = {"type":"string","pattern":"^[A-Za-z0-9][A-Za-z0-9._:/-]{0,99}$","$comment":"An estate namespace as the API names it (workbench/journey namespaceId's rule)."};
+const pattern228 = new RegExp("^[a-z0-9][a-z0-9.-]{0,199}$", "u");
+const pattern156 = new RegExp("^[A-Za-z0-9][A-Za-z0-9._:/-]{0,99}$", "u");
 
 function validate664(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -287,7 +287,7 @@ errors++;
 if(data.card !== undefined){
 let data1 = data.card;
 if(typeof data1 === "string"){
-if(!pattern200.test(data1)){
+if(!pattern203.test(data1)){
 const err6 = {instancePath:instancePath+"/card",schemaPath:"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/cardId/pattern",keyword:"pattern",params:{pattern: "^c[0-9]{1,4}$"},message:"must match pattern \""+"^c[0-9]{1,4}$"+"\""};
 if(vErrors === null){
 vErrors = [err6];
@@ -312,7 +312,7 @@ errors++;
 if(data.capabilityId !== undefined){
 let data2 = data.capabilityId;
 if(typeof data2 === "string"){
-if(!pattern225.test(data2)){
+if(!pattern228.test(data2)){
 const err8 = {instancePath:instancePath+"/capabilityId",schemaPath:"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/capabilityId/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9.-]{0,199}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9.-]{0,199}$"+"\""};
 if(vErrors === null){
 vErrors = [err8];
@@ -337,7 +337,7 @@ errors++;
 if(data.namespaceId !== undefined){
 let data3 = data.namespaceId;
 if(typeof data3 === "string"){
-if(!pattern153.test(data3)){
+if(!pattern156.test(data3)){
 const err10 = {instancePath:instancePath+"/namespaceId",schemaPath:"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/namespaceId/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,99}$"},message:"must match pattern \""+"^[A-Za-z0-9][A-Za-z0-9._:/-]{0,99}$"+"\""};
 if(vErrors === null){
 vErrors = [err10];
@@ -375,14 +375,14 @@ return errors === 0;
 }
 validate664.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema819 = {"type":"object","additionalProperties":false,"required":["op","binding","from","to"],"$comment":"One product offered to one input (CC4): a claim. Each end is named by its card and the role and contract id its declaration answers; applying it refuses an end its card does not declare.","properties":{"op":{"const":"bind"},"binding":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/bindingId"},"from":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/end"},"to":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/end"}}};
-const schema246 = {"type":"string","pattern":"^b[0-9]{1,4}$","$comment":"b and a number the composition mints once (its counters), never reused."};
-const pattern201 = new RegExp("^b[0-9]{1,4}$", "u");
-const schema740 = {"type":"object","additionalProperties":false,"required":["card","role","contractId"],"$comment":"One end of a candidate binding: a card's input or product, named by the role and contract id its declaration answered (CC4). Nothing about whether the binding holds.","properties":{"card":{"$ref":"#/$defs/cardId"},"role":{"$ref":"#/$defs/contractRole"},"contractId":{"$ref":"#/$defs/contractId"}}};
-const schema736 = {"type":"string","pattern":"^[A-Z][A-Z0-9_]{0,39}$","$comment":"A contract's role as the details read answers it (contract_role: INPUT, OUTCOME). Which roles are inputs and which are products is policy/workbench compose.roles, never a literal in code (CC14)."};
-const schema737 = {"type":"string","minLength":1,"maxLength":160,"pattern":"^[A-Za-z0-9][A-Za-z0-9._:/-]*$","$comment":"A contract id exactly as the estate answers it (financial-statements.v1). Its format is the estate's, so only its characters and length are bounded."};
-const pattern374 = new RegExp("^[A-Z][A-Z0-9_]{0,39}$", "u");
-const pattern375 = new RegExp("^[A-Za-z0-9][A-Za-z0-9._:/-]*$", "u");
+const schema821 = {"type":"object","additionalProperties":false,"required":["op","binding","from","to"],"$comment":"One product offered to one input (CC4): a claim. Each end is named by its card and the role and contract id its declaration answers; applying it refuses an end its card does not declare.","properties":{"op":{"const":"bind"},"binding":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/bindingId"},"from":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/end"},"to":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/end"}}};
+const schema248 = {"type":"string","pattern":"^b[0-9]{1,4}$","$comment":"b and a number the composition mints once (its counters), never reused."};
+const pattern204 = new RegExp("^b[0-9]{1,4}$", "u");
+const schema742 = {"type":"object","additionalProperties":false,"required":["card","role","contractId"],"$comment":"One end of a candidate binding: a card's input or product, named by the role and contract id its declaration answered (CC4). Nothing about whether the binding holds.","properties":{"card":{"$ref":"#/$defs/cardId"},"role":{"$ref":"#/$defs/contractRole"},"contractId":{"$ref":"#/$defs/contractId"}}};
+const schema738 = {"type":"string","pattern":"^[A-Z][A-Z0-9_]{0,39}$","$comment":"A contract's role as the details read answers it (contract_role: INPUT, OUTCOME). Which roles are inputs and which are products is policy/workbench compose.roles, never a literal in code (CC14)."};
+const schema739 = {"type":"string","minLength":1,"maxLength":160,"pattern":"^[A-Za-z0-9][A-Za-z0-9._:/-]*$","$comment":"A contract id exactly as the estate answers it (financial-statements.v1). Its format is the estate's, so only its characters and length are bounded."};
+const pattern377 = new RegExp("^[A-Z][A-Z0-9_]{0,39}$", "u");
+const pattern378 = new RegExp("^[A-Za-z0-9][A-Za-z0-9._:/-]*$", "u");
 
 function validate667(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -440,7 +440,7 @@ errors++;
 if(data.card !== undefined){
 let data0 = data.card;
 if(typeof data0 === "string"){
-if(!pattern200.test(data0)){
+if(!pattern203.test(data0)){
 const err4 = {instancePath:instancePath+"/card",schemaPath:"#/$defs/cardId/pattern",keyword:"pattern",params:{pattern: "^c[0-9]{1,4}$"},message:"must match pattern \""+"^c[0-9]{1,4}$"+"\""};
 if(vErrors === null){
 vErrors = [err4];
@@ -465,7 +465,7 @@ errors++;
 if(data.role !== undefined){
 let data1 = data.role;
 if(typeof data1 === "string"){
-if(!pattern374.test(data1)){
+if(!pattern377.test(data1)){
 const err6 = {instancePath:instancePath+"/role",schemaPath:"#/$defs/contractRole/pattern",keyword:"pattern",params:{pattern: "^[A-Z][A-Z0-9_]{0,39}$"},message:"must match pattern \""+"^[A-Z][A-Z0-9_]{0,39}$"+"\""};
 if(vErrors === null){
 vErrors = [err6];
@@ -510,7 +510,7 @@ vErrors.push(err9);
 }
 errors++;
 }
-if(!pattern375.test(data2)){
+if(!pattern378.test(data2)){
 const err10 = {instancePath:instancePath+"/contractId",schemaPath:"#/$defs/contractId/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9][A-Za-z0-9._:/-]*$"},message:"must match pattern \""+"^[A-Za-z0-9][A-Za-z0-9._:/-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err10];
@@ -627,7 +627,7 @@ errors++;
 if(data.binding !== undefined){
 let data1 = data.binding;
 if(typeof data1 === "string"){
-if(!pattern201.test(data1)){
+if(!pattern204.test(data1)){
 const err6 = {instancePath:instancePath+"/binding",schemaPath:"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/bindingId/pattern",keyword:"pattern",params:{pattern: "^b[0-9]{1,4}$"},message:"must match pattern \""+"^b[0-9]{1,4}$"+"\""};
 if(vErrors === null){
 vErrors = [err6];
@@ -677,7 +677,7 @@ return errors === 0;
 }
 validate666.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema825 = {"type":"object","additionalProperties":false,"required":["op","binding"],"$comment":"One binding the candidate holds, removed.","properties":{"op":{"const":"unbind"},"binding":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/bindingId"}}};
+const schema827 = {"type":"object","additionalProperties":false,"required":["op","binding"],"$comment":"One binding the candidate holds, removed.","properties":{"op":{"const":"unbind"},"binding":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/bindingId"}}};
 
 function validate671(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -737,7 +737,7 @@ errors++;
 if(data.binding !== undefined){
 let data1 = data.binding;
 if(typeof data1 === "string"){
-if(!pattern201.test(data1)){
+if(!pattern204.test(data1)){
 const err4 = {instancePath:instancePath+"/binding",schemaPath:"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/bindingId/pattern",keyword:"pattern",params:{pattern: "^b[0-9]{1,4}$"},message:"must match pattern \""+"^b[0-9]{1,4}$"+"\""};
 if(vErrors === null){
 vErrors = [err4];

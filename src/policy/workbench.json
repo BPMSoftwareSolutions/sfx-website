@@ -40,7 +40,8 @@
     "replyMaxChars": 64000,
     "stepsMax": 60,
     "reasonMaxChars": 400,
-    "structuredPointer": "/invocationResult/result"
+    "structuredPointer": "/invocationResult/result",
+    "producerPointer": "/invocationResult/executionTarget"
   },
   "observe": {
     "maxEventBytes": 1048576,

@@ -4,9 +4,9 @@
 "use strict";
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
 export const validate_case = validate1732;
-const schema2913 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/flight/case/v2.json","title":"Flight foundation case","description":"One mission the shared observation composes (test/fixtures/flight-missions): the mission as given (deliberately invalid for a refusal case) and the expected disposition, with the refusal code for a refusal case. Everything else the observation measures is derived from the mission and the foundation.","type":"object","additionalProperties":false,"required":["caseId","description","mission","expect"],"properties":{"caseId":{"type":"string","pattern":"^[a-z0-9]+(-[a-z0-9]+)*$"},"description":{"type":"string","minLength":1,"maxLength":400},"mission":{"type":"object"},"expect":{"oneOf":[{"type":"object","additionalProperties":false,"required":["disposition"],"properties":{"disposition":{"const":"composed"}}},{"type":"object","additionalProperties":false,"required":["disposition","code"],"properties":{"disposition":{"const":"refused"},"code":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/refusal"}}}]}}};
-const schema2914 = {"enum":["MISSION_INVALID","STEP_DUPLICATE","DEPENDENCY_CYCLE","BINDING_FORWARD","BINDING_UNKNOWN_OUTPUT","STEP_ACTION_UNPINNED","STEP_INPUT_UNTYPED","STEP_INPUT_INVALID","STEP_ACCEPTANCE_MISSING","EXECUTOR_UNSUPPORTED","ROUTE_NOT_PERMITTED","ENVELOPE_OVERRIDE","CLASS_STAGE_MISSING"]};
-const pattern1959 = new RegExp("^[a-z0-9]+(-[a-z0-9]+)*$", "u");
+const schema2915 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/flight/case/v2.json","title":"Flight foundation case","description":"One mission the shared observation composes (test/fixtures/flight-missions): the mission as given (deliberately invalid for a refusal case) and the expected disposition, with the refusal code for a refusal case. Everything else the observation measures is derived from the mission and the foundation.","type":"object","additionalProperties":false,"required":["caseId","description","mission","expect"],"properties":{"caseId":{"type":"string","pattern":"^[a-z0-9]+(-[a-z0-9]+)*$"},"description":{"type":"string","minLength":1,"maxLength":400},"mission":{"type":"object"},"expect":{"oneOf":[{"type":"object","additionalProperties":false,"required":["disposition"],"properties":{"disposition":{"const":"composed"}}},{"type":"object","additionalProperties":false,"required":["disposition","code"],"properties":{"disposition":{"const":"refused"},"code":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/refusal"}}}]}}};
+const schema2916 = {"enum":["MISSION_INVALID","STEP_DUPLICATE","DEPENDENCY_CYCLE","BINDING_FORWARD","BINDING_UNKNOWN_OUTPUT","STEP_ACTION_UNPINNED","STEP_INPUT_UNTYPED","STEP_INPUT_INVALID","STEP_ACCEPTANCE_MISSING","EXECUTOR_UNSUPPORTED","ROUTE_NOT_PERMITTED","ENVELOPE_OVERRIDE","CLASS_STAGE_MISSING"]};
+const pattern1962 = new RegExp("^[a-z0-9]+(-[a-z0-9]+)*$", "u");
 const func1 = (function(str){let length=0;let pos=0;const len=str.length;let value;while(pos<len){length++;value=str.charCodeAt(pos++);if(value>=0xd800&&value<=0xdbff&&pos<len){value=str.charCodeAt(pos);if((value&0xfc00)===0xdc00)pos++;}}return length;});
 
 function validate1732(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
@@ -76,7 +76,7 @@ errors++;
 if(data.caseId !== undefined){
 let data0 = data.caseId;
 if(typeof data0 === "string"){
-if(!pattern1959.test(data0)){
+if(!pattern1962.test(data0)){
 const err5 = {instancePath:instancePath+"/caseId",schemaPath:"#/properties/caseId/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9]+(-[a-z0-9]+)*$"},message:"must match pattern \""+"^[a-z0-9]+(-[a-z0-9]+)*$"+"\""};
 if(vErrors === null){
 vErrors = [err5];
@@ -253,7 +253,7 @@ errors++;
 if(data3.code !== undefined){
 let data6 = data3.code;
 if(!(((((((((((((data6 === "MISSION_INVALID") || (data6 === "STEP_DUPLICATE")) || (data6 === "DEPENDENCY_CYCLE")) || (data6 === "BINDING_FORWARD")) || (data6 === "BINDING_UNKNOWN_OUTPUT")) || (data6 === "STEP_ACTION_UNPINNED")) || (data6 === "STEP_INPUT_UNTYPED")) || (data6 === "STEP_INPUT_INVALID")) || (data6 === "STEP_ACCEPTANCE_MISSING")) || (data6 === "EXECUTOR_UNSUPPORTED")) || (data6 === "ROUTE_NOT_PERMITTED")) || (data6 === "ENVELOPE_OVERRIDE")) || (data6 === "CLASS_STAGE_MISSING"))){
-const err19 = {instancePath:instancePath+"/expect/code",schemaPath:"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/refusal/enum",keyword:"enum",params:{allowedValues: schema2914.enum},message:"must be equal to one of the allowed values"};
+const err19 = {instancePath:instancePath+"/expect/code",schemaPath:"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/refusal/enum",keyword:"enum",params:{allowedValues: schema2916.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err19];
 }
@@ -328,7 +328,7 @@ validate1732.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
 export const validate_composition_request = validate1733;
-const schema2915 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/flight/composition-request/v1.json","title":"Flight composition request","description":"What a composer is asked (the DR tool and the estate binding of the release entry point): one mission, as given. The mission is any JSON value, so a mission flight/mission does not accept is answered by the composer with its exact refusal code instead of being rejected before composition.","type":"object","additionalProperties":false,"required":["mission"],"properties":{"mission":{"description":"Any JSON value; the composer refuses what flight/mission v2 does not accept (MISSION_INVALID and the shape refusals)."}}};
+const schema2917 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/flight/composition-request/v1.json","title":"Flight composition request","description":"What a composer is asked (the DR tool and the estate binding of the release entry point): one mission, as given. The mission is any JSON value, so a mission flight/mission does not accept is answered by the composer with its exact refusal code instead of being rejected before composition.","type":"object","additionalProperties":false,"required":["mission"],"properties":{"mission":{"description":"Any JSON value; the composer refuses what flight/mission v2 does not accept (MISSION_INVALID and the shape refusals)."}}};
 
 function validate1733(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/flight/composition-request/v1.json" */;
@@ -382,26 +382,26 @@ validate1733.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
 export const validate_composition = validate1734;
-const schema2916 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/flight/composition/v1.json","title":"Flight composition answer","description":"The answer of src/lib/flight.js composeFlight and of the release entry point: composed (the plan and its exact estate inputs), refused (exactly one diagnostic: the first refusal code in the foundation check order and its subject; no plan), or unavailable (a schema judge could not finish: no plan, no refusal, no claim about the mission). For a given mission and release every answer that is not unavailable is the same answer.","oneOf":[{"type":"object","additionalProperties":false,"required":["disposition","plan","execution"],"properties":{"disposition":{"const":"composed"},"plan":{"$ref":"https://www.sidefx.io/contracts/flight/plan/v2.json"},"execution":{"$ref":"https://www.sidefx.io/contracts/flight/execution/v2.json"}}},{"type":"object","additionalProperties":false,"required":["disposition","diagnostics"],"properties":{"disposition":{"const":"refused"},"diagnostics":{"type":"array","minItems":1,"maxItems":1,"items":{"type":"object","additionalProperties":false,"required":["code","subject"],"properties":{"code":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/refusal"},"subject":{"type":"string","minLength":1,"maxLength":400},"problem":{"enum":["time","depth","error"]}}}}}},{"type":"object","additionalProperties":false,"required":["disposition","diagnostics"],"properties":{"disposition":{"const":"unavailable"},"diagnostics":{"type":"array","minItems":1,"maxItems":1,"items":{"type":"object","additionalProperties":false,"required":["code","subject"],"properties":{"code":{"const":"EVALUATION_UNAVAILABLE"},"subject":{"type":"string","minLength":1,"maxLength":400},"problem":{"enum":["time","depth","error"]}}}}}}]};
-const schema2865 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/flight/plan/v2.json","title":"Flight plan (flight-plan.v1): a mission composed with the pinned foundation","description":"The deterministic plan src/lib/flight.js composeFlight returns: the foundation pin, the mission as given with its digest, each step as planned (its input digest, whether its input is complete or awaits an earlier product, and the obligations it establishes), the promise obligations, and the canonical digest of all of it. The same mission and foundation give the same plan bytes.","type":"object","additionalProperties":false,"required":["contractId","foundation","missionDigest","mission","steps","obligations","digest"],"properties":{"contractId":{"const":"flight-plan.v2"},"foundation":{"type":"object","additionalProperties":false,"required":["id","version","digest"],"properties":{"id":{"const":"sidefx-flight-foundation"},"version":{"const":2},"digest":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/digest"}}},"missionDigest":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/digest"},"mission":{"$ref":"https://www.sidefx.io/contracts/flight/mission/v2.json"},"steps":{"type":"array","minItems":1,"items":{"type":"object","additionalProperties":false,"required":["stepId","executor","dependsOn","action","input","inputDigest","inputState","bind","acceptance","obligationIds"],"properties":{"stepId":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/id"},"executor":{"enum":["estate","frontier"]},"dependsOn":{"type":"array","items":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/id"}},"action":{"oneOf":[{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/estateAction"},{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/frontierAction"}]},"input":{"type":"object"},"inputDigest":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/digest"},"inputState":{"enum":["complete","awaiting-products"]},"bind":{"type":"array","items":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/bind"}},"acceptance":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/expectation"},"obligationIds":{"type":"array","minItems":1,"uniqueItems":true,"items":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/obligationId"}}}}},"obligations":{"type":"array","minItems":1,"items":{"type":"object","additionalProperties":false,"required":["obligationId","statement"],"properties":{"obligationId":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/obligationId"},"statement":{"type":"string","minLength":1}}}},"digest":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/digest"}}};
-const schema2863 = {"type":"string","pattern":"^sha256:[0-9a-f]{64}$"};
-const schema2871 = {"type":"string","pattern":"^[a-z0-9][a-z0-9-]{0,63}$"};
-const schema2864 = {"type":"string","minLength":1,"maxLength":200};
+const schema2918 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/flight/composition/v1.json","title":"Flight composition answer","description":"The answer of src/lib/flight.js composeFlight and of the release entry point: composed (the plan and its exact estate inputs), refused (exactly one diagnostic: the first refusal code in the foundation check order and its subject; no plan), or unavailable (a schema judge could not finish: no plan, no refusal, no claim about the mission). For a given mission and release every answer that is not unavailable is the same answer.","oneOf":[{"type":"object","additionalProperties":false,"required":["disposition","plan","execution"],"properties":{"disposition":{"const":"composed"},"plan":{"$ref":"https://www.sidefx.io/contracts/flight/plan/v2.json"},"execution":{"$ref":"https://www.sidefx.io/contracts/flight/execution/v2.json"}}},{"type":"object","additionalProperties":false,"required":["disposition","diagnostics"],"properties":{"disposition":{"const":"refused"},"diagnostics":{"type":"array","minItems":1,"maxItems":1,"items":{"type":"object","additionalProperties":false,"required":["code","subject"],"properties":{"code":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/refusal"},"subject":{"type":"string","minLength":1,"maxLength":400},"problem":{"enum":["time","depth","error"]}}}}}},{"type":"object","additionalProperties":false,"required":["disposition","diagnostics"],"properties":{"disposition":{"const":"unavailable"},"diagnostics":{"type":"array","minItems":1,"maxItems":1,"items":{"type":"object","additionalProperties":false,"required":["code","subject"],"properties":{"code":{"const":"EVALUATION_UNAVAILABLE"},"subject":{"type":"string","minLength":1,"maxLength":400},"problem":{"enum":["time","depth","error"]}}}}}}]};
+const schema2867 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/flight/plan/v2.json","title":"Flight plan (flight-plan.v1): a mission composed with the pinned foundation","description":"The deterministic plan src/lib/flight.js composeFlight returns: the foundation pin, the mission as given with its digest, each step as planned (its input digest, whether its input is complete or awaits an earlier product, and the obligations it establishes), the promise obligations, and the canonical digest of all of it. The same mission and foundation give the same plan bytes.","type":"object","additionalProperties":false,"required":["contractId","foundation","missionDigest","mission","steps","obligations","digest"],"properties":{"contractId":{"const":"flight-plan.v2"},"foundation":{"type":"object","additionalProperties":false,"required":["id","version","digest"],"properties":{"id":{"const":"sidefx-flight-foundation"},"version":{"const":2},"digest":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/digest"}}},"missionDigest":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/digest"},"mission":{"$ref":"https://www.sidefx.io/contracts/flight/mission/v2.json"},"steps":{"type":"array","minItems":1,"items":{"type":"object","additionalProperties":false,"required":["stepId","executor","dependsOn","action","input","inputDigest","inputState","bind","acceptance","obligationIds"],"properties":{"stepId":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/id"},"executor":{"enum":["estate","frontier"]},"dependsOn":{"type":"array","items":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/id"}},"action":{"oneOf":[{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/estateAction"},{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/frontierAction"}]},"input":{"type":"object"},"inputDigest":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/digest"},"inputState":{"enum":["complete","awaiting-products"]},"bind":{"type":"array","items":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/bind"}},"acceptance":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/expectation"},"obligationIds":{"type":"array","minItems":1,"uniqueItems":true,"items":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/obligationId"}}}}},"obligations":{"type":"array","minItems":1,"items":{"type":"object","additionalProperties":false,"required":["obligationId","statement"],"properties":{"obligationId":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/obligationId"},"statement":{"type":"string","minLength":1}}}},"digest":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/digest"}}};
+const schema2865 = {"type":"string","pattern":"^sha256:[0-9a-f]{64}$"};
+const schema2873 = {"type":"string","pattern":"^[a-z0-9][a-z0-9-]{0,63}$"};
+const schema2866 = {"type":"string","minLength":1,"maxLength":200};
 const pattern112 = new RegExp("^sha256:[0-9a-f]{64}$", "u");
-const pattern666 = new RegExp("^[a-z0-9][a-z0-9-]{0,63}$", "u");
-const schema2868 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/flight/mission/v2.json","title":"Flight mission (flight-mission.v1): the variability of one flight","description":"Everything that makes a flight this flight, and nothing else: its identities, objective, obligations, steps (purpose, dependencies, executor, pinned action, typed input, typed bindings, acceptance and the obligations it establishes), optional inputs, outputs, constraints and the class subject. Open, close, step obligations and transitions are the foundation's: a mission naming them is refused (ENVELOPE_OVERRIDE), and a step naming a route (recover, retry, fallback, waitWhen, alternate, skip) is refused (ROUTE_NOT_PERMITTED).","$comment":"v1. Steps run in the order listed; a step depends only on steps listed before it. subject: the class subject's pins (the authoring class carries its authoring plan digest, grammar digest, recipe and profile pins), carried into the projection header unchanged.","type":"object","additionalProperties":false,"required":["contractId","class","principalId","agentId","promiseId","workClass","objective","obligations","steps"],"properties":{"contractId":{"const":"flight-mission.v2"},"class":{"enum":["general","authoring"]},"principalId":{"type":"string","pattern":"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"},"agentId":{"type":"string","minLength":1,"maxLength":255,"pattern":"^[A-Za-z0-9][A-Za-z0-9._-]*$"},"promiseId":{"type":"string","minLength":1,"maxLength":60,"pattern":"^[A-Za-z0-9][A-Za-z0-9._-]*$"},"workClass":{"type":"string","minLength":1,"maxLength":100,"pattern":"^[a-z0-9][a-z0-9-]*$"},"objective":{"type":"string","minLength":1,"maxLength":2000},"subject":{"type":"object","maxProperties":20},"inputs":{"type":"object"},"obligations":{"type":"array","minItems":1,"maxItems":200,"items":{"type":"object","additionalProperties":false,"required":["obligationId","statement"],"properties":{"obligationId":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/obligationId"},"statement":{"type":"string","minLength":1,"maxLength":400}}}},"steps":{"type":"array","minItems":1,"maxItems":100,"items":{"$ref":"#/$defs/step"}},"outputs":{"type":"array","maxItems":100,"items":{"type":"object","additionalProperties":false,"required":["name","fromStep","path"],"properties":{"name":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/id"},"fromStep":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/id"},"path":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/jsonPath"},"consumers":{"type":"array","items":{"type":"string","minLength":1,"maxLength":200}}}}},"constraints":{"type":"array","maxItems":50,"items":{"type":"string","minLength":1,"maxLength":400}}},"$defs":{"step":{"type":"object","additionalProperties":false,"required":["stepId","purpose","dependsOn","executor","action","input","acceptance","establishes"],"properties":{"stepId":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/id"},"purpose":{"type":"string","minLength":1,"maxLength":400},"dependsOn":{"type":"array","uniqueItems":true,"maxItems":100,"items":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/id"}},"executor":{"enum":["estate","frontier"]},"action":{"oneOf":[{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/estateAction"},{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/frontierAction"}]},"input":{"type":"object"},"bind":{"type":"array","maxItems":100,"items":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/bind"}},"acceptance":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/expectation"},"establishes":{"type":"array","minItems":1,"uniqueItems":true,"items":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/obligationId"}}}}},"examples":[{"contractId":"flight-mission.v2","class":"general","principalId":"565de6d4-ebcd-408b-9359-04d21dc62183","agentId":"example-read-flight","promiseId":"example-read-flight","workClass":"flight-foundation-proof","objective":"Read one capability declaration and hold its digest.","obligations":[{"obligationId":"declaration-read","statement":"The declaration is read at its pinned digest."}],"steps":[{"stepId":"read-declaration","purpose":"Read the declaration.","dependsOn":[],"executor":"estate","action":{"capability":{"id":"read-declared-capability-document","revision":"1","digest":"sha256:0000000000000000000000000000000000000000000000000000000000000000"},"namespace":"sidefx:capabilities","input":{"id":"read-declared-capability-document-request.v1","revision":"2","digest":"sha256:1111111111111111111111111111111111111111111111111111111111111111","schemaText":"{\"type\":\"object\"}"},"output":{"id":"declared-capability-document.v1","revision":"3","digest":"sha256:2222222222222222222222222222222222222222222222222222222222222222","schemaText":"{\"type\":\"object\"}"}},"input":{"capabilityId":"read-widget-state","namespaceId":"sidefx:capabilities"},"acceptance":{"path":"$.documentInstalled","equals":true},"establishes":["declaration-read"]}]}]};
-const schema2884 = {"type":"string","maxLength":4000,"pattern":"^\\$(?:\\.[A-Za-z_][A-Za-z0-9_-]*|\\.\"(?:[^\"\\\\\\u0000-\\u001f]|\\\\[\"\\\\/bfnrt]|\\\\u[0-9a-fA-F]{4})*\"|\\[(?:0|[1-9][0-9]*)\\])*$"};
+const pattern669 = new RegExp("^[a-z0-9][a-z0-9-]{0,63}$", "u");
+const schema2870 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/flight/mission/v2.json","title":"Flight mission (flight-mission.v1): the variability of one flight","description":"Everything that makes a flight this flight, and nothing else: its identities, objective, obligations, steps (purpose, dependencies, executor, pinned action, typed input, typed bindings, acceptance and the obligations it establishes), optional inputs, outputs, constraints and the class subject. Open, close, step obligations and transitions are the foundation's: a mission naming them is refused (ENVELOPE_OVERRIDE), and a step naming a route (recover, retry, fallback, waitWhen, alternate, skip) is refused (ROUTE_NOT_PERMITTED).","$comment":"v1. Steps run in the order listed; a step depends only on steps listed before it. subject: the class subject's pins (the authoring class carries its authoring plan digest, grammar digest, recipe and profile pins), carried into the projection header unchanged.","type":"object","additionalProperties":false,"required":["contractId","class","principalId","agentId","promiseId","workClass","objective","obligations","steps"],"properties":{"contractId":{"const":"flight-mission.v2"},"class":{"enum":["general","authoring"]},"principalId":{"type":"string","pattern":"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"},"agentId":{"type":"string","minLength":1,"maxLength":255,"pattern":"^[A-Za-z0-9][A-Za-z0-9._-]*$"},"promiseId":{"type":"string","minLength":1,"maxLength":60,"pattern":"^[A-Za-z0-9][A-Za-z0-9._-]*$"},"workClass":{"type":"string","minLength":1,"maxLength":100,"pattern":"^[a-z0-9][a-z0-9-]*$"},"objective":{"type":"string","minLength":1,"maxLength":2000},"subject":{"type":"object","maxProperties":20},"inputs":{"type":"object"},"obligations":{"type":"array","minItems":1,"maxItems":200,"items":{"type":"object","additionalProperties":false,"required":["obligationId","statement"],"properties":{"obligationId":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/obligationId"},"statement":{"type":"string","minLength":1,"maxLength":400}}}},"steps":{"type":"array","minItems":1,"maxItems":100,"items":{"$ref":"#/$defs/step"}},"outputs":{"type":"array","maxItems":100,"items":{"type":"object","additionalProperties":false,"required":["name","fromStep","path"],"properties":{"name":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/id"},"fromStep":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/id"},"path":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/jsonPath"},"consumers":{"type":"array","items":{"type":"string","minLength":1,"maxLength":200}}}}},"constraints":{"type":"array","maxItems":50,"items":{"type":"string","minLength":1,"maxLength":400}}},"$defs":{"step":{"type":"object","additionalProperties":false,"required":["stepId","purpose","dependsOn","executor","action","input","acceptance","establishes"],"properties":{"stepId":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/id"},"purpose":{"type":"string","minLength":1,"maxLength":400},"dependsOn":{"type":"array","uniqueItems":true,"maxItems":100,"items":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/id"}},"executor":{"enum":["estate","frontier"]},"action":{"oneOf":[{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/estateAction"},{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/frontierAction"}]},"input":{"type":"object"},"bind":{"type":"array","maxItems":100,"items":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/bind"}},"acceptance":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/expectation"},"establishes":{"type":"array","minItems":1,"uniqueItems":true,"items":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/obligationId"}}}}},"examples":[{"contractId":"flight-mission.v2","class":"general","principalId":"565de6d4-ebcd-408b-9359-04d21dc62183","agentId":"example-read-flight","promiseId":"example-read-flight","workClass":"flight-foundation-proof","objective":"Read one capability declaration and hold its digest.","obligations":[{"obligationId":"declaration-read","statement":"The declaration is read at its pinned digest."}],"steps":[{"stepId":"read-declaration","purpose":"Read the declaration.","dependsOn":[],"executor":"estate","action":{"capability":{"id":"read-declared-capability-document","revision":"1","digest":"sha256:0000000000000000000000000000000000000000000000000000000000000000"},"namespace":"sidefx:capabilities","input":{"id":"read-declared-capability-document-request.v1","revision":"2","digest":"sha256:1111111111111111111111111111111111111111111111111111111111111111","schemaText":"{\"type\":\"object\"}"},"output":{"id":"declared-capability-document.v1","revision":"3","digest":"sha256:2222222222222222222222222222222222222222222222222222222222222222","schemaText":"{\"type\":\"object\"}"}},"input":{"capabilityId":"read-widget-state","namespaceId":"sidefx:capabilities"},"acceptance":{"path":"$.documentInstalled","equals":true},"establishes":["declaration-read"]}]}]};
+const schema2886 = {"type":"string","maxLength":4000,"pattern":"^\\$(?:\\.[A-Za-z_][A-Za-z0-9_-]*|\\.\"(?:[^\"\\\\\\u0000-\\u001f]|\\\\[\"\\\\/bfnrt]|\\\\u[0-9a-fA-F]{4})*\"|\\[(?:0|[1-9][0-9]*)\\])*$"};
 const func52 = Object.prototype.hasOwnProperty;
 const pattern121 = new RegExp("^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$", "u");
-const pattern932 = new RegExp("^[A-Za-z0-9][A-Za-z0-9._-]*$", "u");
-const pattern895 = new RegExp("^[a-z0-9][a-z0-9-]*$", "u");
-const pattern1889 = new RegExp("^\\$(?:\\.[A-Za-z_][A-Za-z0-9_-]*|\\.\"(?:[^\"\\\\\\u0000-\\u001f]|\\\\[\"\\\\/bfnrt]|\\\\u[0-9a-fA-F]{4})*\"|\\[(?:0|[1-9][0-9]*)\\])*$", "u");
-const schema2870 = {"type":"object","additionalProperties":false,"required":["stepId","purpose","dependsOn","executor","action","input","acceptance","establishes"],"properties":{"stepId":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/id"},"purpose":{"type":"string","minLength":1,"maxLength":400},"dependsOn":{"type":"array","uniqueItems":true,"maxItems":100,"items":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/id"}},"executor":{"enum":["estate","frontier"]},"action":{"oneOf":[{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/estateAction"},{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/frontierAction"}]},"input":{"type":"object"},"bind":{"type":"array","maxItems":100,"items":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/bind"}},"acceptance":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/expectation"},"establishes":{"type":"array","minItems":1,"uniqueItems":true,"items":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/obligationId"}}}};
+const pattern935 = new RegExp("^[A-Za-z0-9][A-Za-z0-9._-]*$", "u");
+const pattern898 = new RegExp("^[a-z0-9][a-z0-9-]*$", "u");
+const pattern1892 = new RegExp("^\\$(?:\\.[A-Za-z_][A-Za-z0-9_-]*|\\.\"(?:[^\"\\\\\\u0000-\\u001f]|\\\\[\"\\\\/bfnrt]|\\\\u[0-9a-fA-F]{4})*\"|\\[(?:0|[1-9][0-9]*)\\])*$", "u");
+const schema2872 = {"type":"object","additionalProperties":false,"required":["stepId","purpose","dependsOn","executor","action","input","acceptance","establishes"],"properties":{"stepId":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/id"},"purpose":{"type":"string","minLength":1,"maxLength":400},"dependsOn":{"type":"array","uniqueItems":true,"maxItems":100,"items":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/id"}},"executor":{"enum":["estate","frontier"]},"action":{"oneOf":[{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/estateAction"},{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/frontierAction"}]},"input":{"type":"object"},"bind":{"type":"array","maxItems":100,"items":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/bind"}},"acceptance":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/expectation"},"establishes":{"type":"array","minItems":1,"uniqueItems":true,"items":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/obligationId"}}}};
 const func0 = (function equal(a,b){if(a===b)return true;if(a&&b&&typeof a=="object"&&typeof b=="object"){if(a.constructor!==b.constructor)return false;var length,i,keys;if(Array.isArray(a)){length=a.length;if(length!=b.length)return false;for(i=length;i--!==0;)if(!equal(a[i],b[i]))return false;return true;}if(a.constructor===RegExp)return a.source===b.source&&a.flags===b.flags;if(a.valueOf!==Object.prototype.valueOf)return a.valueOf()===b.valueOf();if(a.toString!==Object.prototype.toString)return a.toString()===b.toString();keys=Object.keys(a);length=keys.length;if(length!==Object.keys(b).length)return false;for(i=length;i--!==0;)if(!Object.prototype.hasOwnProperty.call(b,keys[i]))return false;for(i=length;i--!==0;){var key=keys[i];if(!equal(a[key],b[key]))return false;}return true;}return a!==a&&b!==b;});
-const schema2873 = {"type":"object","additionalProperties":false,"required":["capability","namespace","input","output"],"properties":{"capability":{"$ref":"#/$defs/pin"},"namespace":{"type":"string","minLength":1,"maxLength":200},"execution":{"$ref":"#/$defs/pin"},"input":{"$ref":"#/$defs/snapshot"},"output":{"$ref":"#/$defs/snapshot"}}};
-const schema2874 = {"type":"object","additionalProperties":false,"required":["id","revision","digest"],"properties":{"id":{"type":"string","minLength":1,"maxLength":200},"revision":{"type":"string","pattern":"^[1-9][0-9]*$"},"digest":{"type":"string","pattern":"^sha256:[0-9a-f]{64}$"}}};
-const schema2876 = {"type":"object","additionalProperties":false,"required":["id","revision","digest","schemaText"],"properties":{"id":{"type":"string","minLength":1,"maxLength":200},"revision":{"type":"string","pattern":"^[1-9][0-9]*$"},"digest":{"type":"string","pattern":"^sha256:[0-9a-f]{64}$"},"schemaText":{"type":"string","minLength":2}}};
-const pattern1882 = new RegExp("^[1-9][0-9]*$", "u");
+const schema2875 = {"type":"object","additionalProperties":false,"required":["capability","namespace","input","output"],"properties":{"capability":{"$ref":"#/$defs/pin"},"namespace":{"type":"string","minLength":1,"maxLength":200},"execution":{"$ref":"#/$defs/pin"},"input":{"$ref":"#/$defs/snapshot"},"output":{"$ref":"#/$defs/snapshot"}}};
+const schema2876 = {"type":"object","additionalProperties":false,"required":["id","revision","digest"],"properties":{"id":{"type":"string","minLength":1,"maxLength":200},"revision":{"type":"string","pattern":"^[1-9][0-9]*$"},"digest":{"type":"string","pattern":"^sha256:[0-9a-f]{64}$"}}};
+const schema2878 = {"type":"object","additionalProperties":false,"required":["id","revision","digest","schemaText"],"properties":{"id":{"type":"string","minLength":1,"maxLength":200},"revision":{"type":"string","pattern":"^[1-9][0-9]*$"},"digest":{"type":"string","pattern":"^sha256:[0-9a-f]{64}$"},"schemaText":{"type":"string","minLength":2}}};
+const pattern1885 = new RegExp("^[1-9][0-9]*$", "u");
 
 function validate1713(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -549,7 +549,7 @@ errors++;
 if(data0.revision !== undefined){
 let data2 = data0.revision;
 if(typeof data2 === "string"){
-if(!pattern1882.test(data2)){
+if(!pattern1885.test(data2)){
 const err12 = {instancePath:instancePath+"/capability/revision",schemaPath:"#/$defs/pin/properties/revision/pattern",keyword:"pattern",params:{pattern: "^[1-9][0-9]*$"},message:"must match pattern \""+"^[1-9][0-9]*$"+"\""};
 if(vErrors === null){
 vErrors = [err12];
@@ -726,7 +726,7 @@ errors++;
 if(data5.revision !== undefined){
 let data7 = data5.revision;
 if(typeof data7 === "string"){
-if(!pattern1882.test(data7)){
+if(!pattern1885.test(data7)){
 const err27 = {instancePath:instancePath+"/execution/revision",schemaPath:"#/$defs/pin/properties/revision/pattern",keyword:"pattern",params:{pattern: "^[1-9][0-9]*$"},message:"must match pattern \""+"^[1-9][0-9]*$"+"\""};
 if(vErrors === null){
 vErrors = [err27];
@@ -878,7 +878,7 @@ errors++;
 if(data9.revision !== undefined){
 let data11 = data9.revision;
 if(typeof data11 === "string"){
-if(!pattern1882.test(data11)){
+if(!pattern1885.test(data11)){
 const err40 = {instancePath:instancePath+"/input/revision",schemaPath:"#/$defs/snapshot/properties/revision/pattern",keyword:"pattern",params:{pattern: "^[1-9][0-9]*$"},message:"must match pattern \""+"^[1-9][0-9]*$"+"\""};
 if(vErrors === null){
 vErrors = [err40];
@@ -1055,7 +1055,7 @@ errors++;
 if(data14.revision !== undefined){
 let data16 = data14.revision;
 if(typeof data16 === "string"){
-if(!pattern1882.test(data16)){
+if(!pattern1885.test(data16)){
 const err55 = {instancePath:instancePath+"/output/revision",schemaPath:"#/$defs/snapshot/properties/revision/pattern",keyword:"pattern",params:{pattern: "^[1-9][0-9]*$"},message:"must match pattern \""+"^[1-9][0-9]*$"+"\""};
 if(vErrors === null){
 vErrors = [err55];
@@ -1155,8 +1155,8 @@ return errors === 0;
 }
 validate1713.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema2878 = {"type":"object","additionalProperties":false,"required":["script","scriptDigest","cwd","input","output"],"properties":{"script":{"type":"string","pattern":"^[A-Za-z0-9_][A-Za-z0-9_./-]{0,399}$"},"scriptDigest":{"$ref":"#/$defs/digest"},"cwd":{"type":"string","minLength":1,"maxLength":400},"input":{"$ref":"#/$defs/snapshot"},"output":{"$ref":"#/$defs/snapshot"}}};
-const pattern1922 = new RegExp("^[A-Za-z0-9_][A-Za-z0-9_./-]{0,399}$", "u");
+const schema2880 = {"type":"object","additionalProperties":false,"required":["script","scriptDigest","cwd","input","output"],"properties":{"script":{"type":"string","pattern":"^[A-Za-z0-9_][A-Za-z0-9_./-]{0,399}$"},"scriptDigest":{"$ref":"#/$defs/digest"},"cwd":{"type":"string","minLength":1,"maxLength":400},"input":{"$ref":"#/$defs/snapshot"},"output":{"$ref":"#/$defs/snapshot"}}};
+const pattern1925 = new RegExp("^[A-Za-z0-9_][A-Za-z0-9_./-]{0,399}$", "u");
 
 function validate1715(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -1234,7 +1234,7 @@ errors++;
 if(data.script !== undefined){
 let data0 = data.script;
 if(typeof data0 === "string"){
-if(!pattern1922.test(data0)){
+if(!pattern1925.test(data0)){
 const err6 = {instancePath:instancePath+"/script",schemaPath:"#/properties/script/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9_][A-Za-z0-9_./-]{0,399}$"},message:"must match pattern \""+"^[A-Za-z0-9_][A-Za-z0-9_./-]{0,399}$"+"\""};
 if(vErrors === null){
 vErrors = [err6];
@@ -1409,7 +1409,7 @@ errors++;
 if(data3.revision !== undefined){
 let data5 = data3.revision;
 if(typeof data5 === "string"){
-if(!pattern1882.test(data5)){
+if(!pattern1885.test(data5)){
 const err21 = {instancePath:instancePath+"/input/revision",schemaPath:"#/$defs/snapshot/properties/revision/pattern",keyword:"pattern",params:{pattern: "^[1-9][0-9]*$"},message:"must match pattern \""+"^[1-9][0-9]*$"+"\""};
 if(vErrors === null){
 vErrors = [err21];
@@ -1586,7 +1586,7 @@ errors++;
 if(data8.revision !== undefined){
 let data10 = data8.revision;
 if(typeof data10 === "string"){
-if(!pattern1882.test(data10)){
+if(!pattern1885.test(data10)){
 const err36 = {instancePath:instancePath+"/output/revision",schemaPath:"#/$defs/snapshot/properties/revision/pattern",keyword:"pattern",params:{pattern: "^[1-9][0-9]*$"},message:"must match pattern \""+"^[1-9][0-9]*$"+"\""};
 if(vErrors === null){
 vErrors = [err36];
@@ -1686,8 +1686,8 @@ return errors === 0;
 }
 validate1715.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema2882 = {"type":"object","additionalProperties":false,"required":["fromStep","path","target","valueType"],"properties":{"fromStep":{"$ref":"#/$defs/id"},"path":{"$ref":"#/$defs/jsonPath"},"target":{"type":"string","pattern":"^[A-Za-z_][A-Za-z0-9_]*$","maxLength":400},"valueType":{"enum":["null","boolean","number","string","array","object"]},"encoding":{"enum":["json","json-text"]}}};
-const pattern1091 = new RegExp("^[A-Za-z_][A-Za-z0-9_]*$", "u");
+const schema2884 = {"type":"object","additionalProperties":false,"required":["fromStep","path","target","valueType"],"properties":{"fromStep":{"$ref":"#/$defs/id"},"path":{"$ref":"#/$defs/jsonPath"},"target":{"type":"string","pattern":"^[A-Za-z_][A-Za-z0-9_]*$","maxLength":400},"valueType":{"enum":["null","boolean","number","string","array","object"]},"encoding":{"enum":["json","json-text"]}}};
+const pattern1094 = new RegExp("^[A-Za-z_][A-Za-z0-9_]*$", "u");
 
 function validate1717(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -1755,7 +1755,7 @@ errors++;
 if(data.fromStep !== undefined){
 let data0 = data.fromStep;
 if(typeof data0 === "string"){
-if(!pattern666.test(data0)){
+if(!pattern669.test(data0)){
 const err5 = {instancePath:instancePath+"/fromStep",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]{0,63}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]{0,63}$"+"\""};
 if(vErrors === null){
 vErrors = [err5];
@@ -1790,7 +1790,7 @@ vErrors.push(err7);
 }
 errors++;
 }
-if(!pattern1889.test(data1)){
+if(!pattern1892.test(data1)){
 const err8 = {instancePath:instancePath+"/path",schemaPath:"#/$defs/jsonPath/pattern",keyword:"pattern",params:{pattern: "^\\$(?:\\.[A-Za-z_][A-Za-z0-9_-]*|\\.\"(?:[^\"\\\\\\u0000-\\u001f]|\\\\[\"\\\\/bfnrt]|\\\\u[0-9a-fA-F]{4})*\"|\\[(?:0|[1-9][0-9]*)\\])*$"},message:"must match pattern \""+"^\\$(?:\\.[A-Za-z_][A-Za-z0-9_-]*|\\.\"(?:[^\"\\\\\\u0000-\\u001f]|\\\\[\"\\\\/bfnrt]|\\\\u[0-9a-fA-F]{4})*\"|\\[(?:0|[1-9][0-9]*)\\])*$"+"\""};
 if(vErrors === null){
 vErrors = [err8];
@@ -1825,7 +1825,7 @@ vErrors.push(err10);
 }
 errors++;
 }
-if(!pattern1091.test(data2)){
+if(!pattern1094.test(data2)){
 const err11 = {instancePath:instancePath+"/target",schemaPath:"#/properties/target/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z_][A-Za-z0-9_]*$"},message:"must match pattern \""+"^[A-Za-z_][A-Za-z0-9_]*$"+"\""};
 if(vErrors === null){
 vErrors = [err11];
@@ -1850,7 +1850,7 @@ errors++;
 if(data.valueType !== undefined){
 let data3 = data.valueType;
 if(!((((((data3 === "null") || (data3 === "boolean")) || (data3 === "number")) || (data3 === "string")) || (data3 === "array")) || (data3 === "object"))){
-const err13 = {instancePath:instancePath+"/valueType",schemaPath:"#/properties/valueType/enum",keyword:"enum",params:{allowedValues: schema2882.properties.valueType.enum},message:"must be equal to one of the allowed values"};
+const err13 = {instancePath:instancePath+"/valueType",schemaPath:"#/properties/valueType/enum",keyword:"enum",params:{allowedValues: schema2884.properties.valueType.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err13];
 }
@@ -1863,7 +1863,7 @@ errors++;
 if(data.encoding !== undefined){
 let data4 = data.encoding;
 if(!((data4 === "json") || (data4 === "json-text"))){
-const err14 = {instancePath:instancePath+"/encoding",schemaPath:"#/properties/encoding/enum",keyword:"enum",params:{allowedValues: schema2882.properties.encoding.enum},message:"must be equal to one of the allowed values"};
+const err14 = {instancePath:instancePath+"/encoding",schemaPath:"#/properties/encoding/enum",keyword:"enum",params:{allowedValues: schema2884.properties.encoding.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err14];
 }
@@ -1889,7 +1889,7 @@ return errors === 0;
 }
 validate1717.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema2885 = {"type":"object","additionalProperties":false,"required":["path","equals"],"properties":{"path":{"$ref":"#/$defs/jsonPath"},"equals":true,"jsonPath":{"$ref":"#/$defs/jsonPath"}}};
+const schema2887 = {"type":"object","additionalProperties":false,"required":["path","equals"],"properties":{"path":{"$ref":"#/$defs/jsonPath"},"equals":true,"jsonPath":{"$ref":"#/$defs/jsonPath"}}};
 
 function validate1719(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -1947,7 +1947,7 @@ vErrors.push(err3);
 }
 errors++;
 }
-if(!pattern1889.test(data0)){
+if(!pattern1892.test(data0)){
 const err4 = {instancePath:instancePath+"/path",schemaPath:"#/$defs/jsonPath/pattern",keyword:"pattern",params:{pattern: "^\\$(?:\\.[A-Za-z_][A-Za-z0-9_-]*|\\.\"(?:[^\"\\\\\\u0000-\\u001f]|\\\\[\"\\\\/bfnrt]|\\\\u[0-9a-fA-F]{4})*\"|\\[(?:0|[1-9][0-9]*)\\])*$"},message:"must match pattern \""+"^\\$(?:\\.[A-Za-z_][A-Za-z0-9_-]*|\\.\"(?:[^\"\\\\\\u0000-\\u001f]|\\\\[\"\\\\/bfnrt]|\\\\u[0-9a-fA-F]{4})*\"|\\[(?:0|[1-9][0-9]*)\\])*$"+"\""};
 if(vErrors === null){
 vErrors = [err4];
@@ -1982,7 +1982,7 @@ vErrors.push(err6);
 }
 errors++;
 }
-if(!pattern1889.test(data1)){
+if(!pattern1892.test(data1)){
 const err7 = {instancePath:instancePath+"/jsonPath",schemaPath:"#/$defs/jsonPath/pattern",keyword:"pattern",params:{pattern: "^\\$(?:\\.[A-Za-z_][A-Za-z0-9_-]*|\\.\"(?:[^\"\\\\\\u0000-\\u001f]|\\\\[\"\\\\/bfnrt]|\\\\u[0-9a-fA-F]{4})*\"|\\[(?:0|[1-9][0-9]*)\\])*$"},message:"must match pattern \""+"^\\$(?:\\.[A-Za-z_][A-Za-z0-9_-]*|\\.\"(?:[^\"\\\\\\u0000-\\u001f]|\\\\[\"\\\\/bfnrt]|\\\\u[0-9a-fA-F]{4})*\"|\\[(?:0|[1-9][0-9]*)\\])*$"+"\""};
 if(vErrors === null){
 vErrors = [err7];
@@ -2113,7 +2113,7 @@ vErrors.push(err7);
 errors++;
 }
 for(const key0 in data){
-if(!(func52.call(schema2870.properties, key0))){
+if(!(func52.call(schema2872.properties, key0))){
 const err8 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err8];
@@ -2127,7 +2127,7 @@ errors++;
 if(data.stepId !== undefined){
 let data0 = data.stepId;
 if(typeof data0 === "string"){
-if(!pattern666.test(data0)){
+if(!pattern669.test(data0)){
 const err9 = {instancePath:instancePath+"/stepId",schemaPath:"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]{0,63}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]{0,63}$"+"\""};
 if(vErrors === null){
 vErrors = [err9];
@@ -2201,7 +2201,7 @@ const len0 = data2.length;
 for(let i0=0; i0<len0; i0++){
 let data3 = data2[i0];
 if(typeof data3 === "string"){
-if(!pattern666.test(data3)){
+if(!pattern669.test(data3)){
 const err15 = {instancePath:instancePath+"/dependsOn/" + i0,schemaPath:"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]{0,63}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]{0,63}$"+"\""};
 if(vErrors === null){
 vErrors = [err15];
@@ -2258,7 +2258,7 @@ errors++;
 if(data.executor !== undefined){
 let data4 = data.executor;
 if(!((data4 === "estate") || (data4 === "frontier"))){
-const err19 = {instancePath:instancePath+"/executor",schemaPath:"#/properties/executor/enum",keyword:"enum",params:{allowedValues: schema2870.properties.executor.enum},message:"must be equal to one of the allowed values"};
+const err19 = {instancePath:instancePath+"/executor",schemaPath:"#/properties/executor/enum",keyword:"enum",params:{allowedValues: schema2872.properties.executor.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err19];
 }
@@ -2577,7 +2577,7 @@ vErrors.push(err8);
 errors++;
 }
 for(const key0 in data){
-if(!(func52.call(schema2868.properties, key0))){
+if(!(func52.call(schema2870.properties, key0))){
 const err9 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err9];
@@ -2603,7 +2603,7 @@ errors++;
 if(data.class !== undefined){
 let data1 = data.class;
 if(!((data1 === "general") || (data1 === "authoring"))){
-const err11 = {instancePath:instancePath+"/class",schemaPath:"#/properties/class/enum",keyword:"enum",params:{allowedValues: schema2868.properties.class.enum},message:"must be equal to one of the allowed values"};
+const err11 = {instancePath:instancePath+"/class",schemaPath:"#/properties/class/enum",keyword:"enum",params:{allowedValues: schema2870.properties.class.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err11];
 }
@@ -2661,7 +2661,7 @@ vErrors.push(err15);
 }
 errors++;
 }
-if(!pattern932.test(data3)){
+if(!pattern935.test(data3)){
 const err16 = {instancePath:instancePath+"/agentId",schemaPath:"#/properties/agentId/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9][A-Za-z0-9._-]*$"},message:"must match pattern \""+"^[A-Za-z0-9][A-Za-z0-9._-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err16];
@@ -2706,7 +2706,7 @@ vErrors.push(err19);
 }
 errors++;
 }
-if(!pattern932.test(data4)){
+if(!pattern935.test(data4)){
 const err20 = {instancePath:instancePath+"/promiseId",schemaPath:"#/properties/promiseId/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9][A-Za-z0-9._-]*$"},message:"must match pattern \""+"^[A-Za-z0-9][A-Za-z0-9._-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err20];
@@ -2751,7 +2751,7 @@ vErrors.push(err23);
 }
 errors++;
 }
-if(!pattern895.test(data5)){
+if(!pattern898.test(data5)){
 const err24 = {instancePath:instancePath+"/workClass",schemaPath:"#/properties/workClass/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err24];
@@ -3103,7 +3103,7 @@ errors++;
 if(data16.name !== undefined){
 let data17 = data16.name;
 if(typeof data17 === "string"){
-if(!pattern666.test(data17)){
+if(!pattern669.test(data17)){
 const err53 = {instancePath:instancePath+"/outputs/" + i2+"/name",schemaPath:"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]{0,63}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]{0,63}$"+"\""};
 if(vErrors === null){
 vErrors = [err53];
@@ -3128,7 +3128,7 @@ errors++;
 if(data16.fromStep !== undefined){
 let data18 = data16.fromStep;
 if(typeof data18 === "string"){
-if(!pattern666.test(data18)){
+if(!pattern669.test(data18)){
 const err55 = {instancePath:instancePath+"/outputs/" + i2+"/fromStep",schemaPath:"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]{0,63}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]{0,63}$"+"\""};
 if(vErrors === null){
 vErrors = [err55];
@@ -3163,7 +3163,7 @@ vErrors.push(err57);
 }
 errors++;
 }
-if(!pattern1889.test(data19)){
+if(!pattern1892.test(data19)){
 const err58 = {instancePath:instancePath+"/outputs/" + i2+"/path",schemaPath:"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/jsonPath/pattern",keyword:"pattern",params:{pattern: "^\\$(?:\\.[A-Za-z_][A-Za-z0-9_-]*|\\.\"(?:[^\"\\\\\\u0000-\\u001f]|\\\\[\"\\\\/bfnrt]|\\\\u[0-9a-fA-F]{4})*\"|\\[(?:0|[1-9][0-9]*)\\])*$"},message:"must match pattern \""+"^\\$(?:\\.[A-Za-z_][A-Za-z0-9_-]*|\\.\"(?:[^\"\\\\\\u0000-\\u001f]|\\\\[\"\\\\/bfnrt]|\\\\u[0-9a-fA-F]{4})*\"|\\[(?:0|[1-9][0-9]*)\\])*$"+"\""};
 if(vErrors === null){
 vErrors = [err58];
@@ -3484,7 +3484,7 @@ errors++;
 if(data0.revision !== undefined){
 let data2 = data0.revision;
 if(typeof data2 === "string"){
-if(!pattern1882.test(data2)){
+if(!pattern1885.test(data2)){
 const err12 = {instancePath:instancePath+"/capability/revision",schemaPath:"#/$defs/pin/properties/revision/pattern",keyword:"pattern",params:{pattern: "^[1-9][0-9]*$"},message:"must match pattern \""+"^[1-9][0-9]*$"+"\""};
 if(vErrors === null){
 vErrors = [err12];
@@ -3661,7 +3661,7 @@ errors++;
 if(data5.revision !== undefined){
 let data7 = data5.revision;
 if(typeof data7 === "string"){
-if(!pattern1882.test(data7)){
+if(!pattern1885.test(data7)){
 const err27 = {instancePath:instancePath+"/execution/revision",schemaPath:"#/$defs/pin/properties/revision/pattern",keyword:"pattern",params:{pattern: "^[1-9][0-9]*$"},message:"must match pattern \""+"^[1-9][0-9]*$"+"\""};
 if(vErrors === null){
 vErrors = [err27];
@@ -3813,7 +3813,7 @@ errors++;
 if(data9.revision !== undefined){
 let data11 = data9.revision;
 if(typeof data11 === "string"){
-if(!pattern1882.test(data11)){
+if(!pattern1885.test(data11)){
 const err40 = {instancePath:instancePath+"/input/revision",schemaPath:"#/$defs/snapshot/properties/revision/pattern",keyword:"pattern",params:{pattern: "^[1-9][0-9]*$"},message:"must match pattern \""+"^[1-9][0-9]*$"+"\""};
 if(vErrors === null){
 vErrors = [err40];
@@ -3990,7 +3990,7 @@ errors++;
 if(data14.revision !== undefined){
 let data16 = data14.revision;
 if(typeof data16 === "string"){
-if(!pattern1882.test(data16)){
+if(!pattern1885.test(data16)){
 const err55 = {instancePath:instancePath+"/output/revision",schemaPath:"#/$defs/snapshot/properties/revision/pattern",keyword:"pattern",params:{pattern: "^[1-9][0-9]*$"},message:"must match pattern \""+"^[1-9][0-9]*$"+"\""};
 if(vErrors === null){
 vErrors = [err55];
@@ -4167,7 +4167,7 @@ errors++;
 if(data.script !== undefined){
 let data0 = data.script;
 if(typeof data0 === "string"){
-if(!pattern1922.test(data0)){
+if(!pattern1925.test(data0)){
 const err6 = {instancePath:instancePath+"/script",schemaPath:"#/properties/script/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9_][A-Za-z0-9_./-]{0,399}$"},message:"must match pattern \""+"^[A-Za-z0-9_][A-Za-z0-9_./-]{0,399}$"+"\""};
 if(vErrors === null){
 vErrors = [err6];
@@ -4342,7 +4342,7 @@ errors++;
 if(data3.revision !== undefined){
 let data5 = data3.revision;
 if(typeof data5 === "string"){
-if(!pattern1882.test(data5)){
+if(!pattern1885.test(data5)){
 const err21 = {instancePath:instancePath+"/input/revision",schemaPath:"#/$defs/snapshot/properties/revision/pattern",keyword:"pattern",params:{pattern: "^[1-9][0-9]*$"},message:"must match pattern \""+"^[1-9][0-9]*$"+"\""};
 if(vErrors === null){
 vErrors = [err21];
@@ -4519,7 +4519,7 @@ errors++;
 if(data8.revision !== undefined){
 let data10 = data8.revision;
 if(typeof data10 === "string"){
-if(!pattern1882.test(data10)){
+if(!pattern1885.test(data10)){
 const err36 = {instancePath:instancePath+"/output/revision",schemaPath:"#/$defs/snapshot/properties/revision/pattern",keyword:"pattern",params:{pattern: "^[1-9][0-9]*$"},message:"must match pattern \""+"^[1-9][0-9]*$"+"\""};
 if(vErrors === null){
 vErrors = [err36];
@@ -4686,7 +4686,7 @@ errors++;
 if(data.fromStep !== undefined){
 let data0 = data.fromStep;
 if(typeof data0 === "string"){
-if(!pattern666.test(data0)){
+if(!pattern669.test(data0)){
 const err5 = {instancePath:instancePath+"/fromStep",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]{0,63}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]{0,63}$"+"\""};
 if(vErrors === null){
 vErrors = [err5];
@@ -4721,7 +4721,7 @@ vErrors.push(err7);
 }
 errors++;
 }
-if(!pattern1889.test(data1)){
+if(!pattern1892.test(data1)){
 const err8 = {instancePath:instancePath+"/path",schemaPath:"#/$defs/jsonPath/pattern",keyword:"pattern",params:{pattern: "^\\$(?:\\.[A-Za-z_][A-Za-z0-9_-]*|\\.\"(?:[^\"\\\\\\u0000-\\u001f]|\\\\[\"\\\\/bfnrt]|\\\\u[0-9a-fA-F]{4})*\"|\\[(?:0|[1-9][0-9]*)\\])*$"},message:"must match pattern \""+"^\\$(?:\\.[A-Za-z_][A-Za-z0-9_-]*|\\.\"(?:[^\"\\\\\\u0000-\\u001f]|\\\\[\"\\\\/bfnrt]|\\\\u[0-9a-fA-F]{4})*\"|\\[(?:0|[1-9][0-9]*)\\])*$"+"\""};
 if(vErrors === null){
 vErrors = [err8];
@@ -4756,7 +4756,7 @@ vErrors.push(err10);
 }
 errors++;
 }
-if(!pattern1091.test(data2)){
+if(!pattern1094.test(data2)){
 const err11 = {instancePath:instancePath+"/target",schemaPath:"#/properties/target/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z_][A-Za-z0-9_]*$"},message:"must match pattern \""+"^[A-Za-z_][A-Za-z0-9_]*$"+"\""};
 if(vErrors === null){
 vErrors = [err11];
@@ -4781,7 +4781,7 @@ errors++;
 if(data.valueType !== undefined){
 let data3 = data.valueType;
 if(!((((((data3 === "null") || (data3 === "boolean")) || (data3 === "number")) || (data3 === "string")) || (data3 === "array")) || (data3 === "object"))){
-const err13 = {instancePath:instancePath+"/valueType",schemaPath:"#/properties/valueType/enum",keyword:"enum",params:{allowedValues: schema2882.properties.valueType.enum},message:"must be equal to one of the allowed values"};
+const err13 = {instancePath:instancePath+"/valueType",schemaPath:"#/properties/valueType/enum",keyword:"enum",params:{allowedValues: schema2884.properties.valueType.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err13];
 }
@@ -4794,7 +4794,7 @@ errors++;
 if(data.encoding !== undefined){
 let data4 = data.encoding;
 if(!((data4 === "json") || (data4 === "json-text"))){
-const err14 = {instancePath:instancePath+"/encoding",schemaPath:"#/properties/encoding/enum",keyword:"enum",params:{allowedValues: schema2882.properties.encoding.enum},message:"must be equal to one of the allowed values"};
+const err14 = {instancePath:instancePath+"/encoding",schemaPath:"#/properties/encoding/enum",keyword:"enum",params:{allowedValues: schema2884.properties.encoding.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err14];
 }
@@ -4877,7 +4877,7 @@ vErrors.push(err3);
 }
 errors++;
 }
-if(!pattern1889.test(data0)){
+if(!pattern1892.test(data0)){
 const err4 = {instancePath:instancePath+"/path",schemaPath:"#/$defs/jsonPath/pattern",keyword:"pattern",params:{pattern: "^\\$(?:\\.[A-Za-z_][A-Za-z0-9_-]*|\\.\"(?:[^\"\\\\\\u0000-\\u001f]|\\\\[\"\\\\/bfnrt]|\\\\u[0-9a-fA-F]{4})*\"|\\[(?:0|[1-9][0-9]*)\\])*$"},message:"must match pattern \""+"^\\$(?:\\.[A-Za-z_][A-Za-z0-9_-]*|\\.\"(?:[^\"\\\\\\u0000-\\u001f]|\\\\[\"\\\\/bfnrt]|\\\\u[0-9a-fA-F]{4})*\"|\\[(?:0|[1-9][0-9]*)\\])*$"+"\""};
 if(vErrors === null){
 vErrors = [err4];
@@ -4912,7 +4912,7 @@ vErrors.push(err6);
 }
 errors++;
 }
-if(!pattern1889.test(data1)){
+if(!pattern1892.test(data1)){
 const err7 = {instancePath:instancePath+"/jsonPath",schemaPath:"#/$defs/jsonPath/pattern",keyword:"pattern",params:{pattern: "^\\$(?:\\.[A-Za-z_][A-Za-z0-9_-]*|\\.\"(?:[^\"\\\\\\u0000-\\u001f]|\\\\[\"\\\\/bfnrt]|\\\\u[0-9a-fA-F]{4})*\"|\\[(?:0|[1-9][0-9]*)\\])*$"},message:"must match pattern \""+"^\\$(?:\\.[A-Za-z_][A-Za-z0-9_-]*|\\.\"(?:[^\"\\\\\\u0000-\\u001f]|\\\\[\"\\\\/bfnrt]|\\\\u[0-9a-fA-F]{4})*\"|\\[(?:0|[1-9][0-9]*)\\])*$"+"\""};
 if(vErrors === null){
 vErrors = [err7];
@@ -5312,7 +5312,7 @@ vErrors.push(err30);
 errors++;
 }
 for(const key2 in data8){
-if(!(func52.call(schema2865.properties.steps.items.properties, key2))){
+if(!(func52.call(schema2867.properties.steps.items.properties, key2))){
 const err31 = {instancePath:instancePath+"/steps/" + i0,schemaPath:"#/properties/steps/items/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key2},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err31];
@@ -5326,7 +5326,7 @@ errors++;
 if(data8.stepId !== undefined){
 let data9 = data8.stepId;
 if(typeof data9 === "string"){
-if(!pattern666.test(data9)){
+if(!pattern669.test(data9)){
 const err32 = {instancePath:instancePath+"/steps/" + i0+"/stepId",schemaPath:"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]{0,63}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]{0,63}$"+"\""};
 if(vErrors === null){
 vErrors = [err32];
@@ -5351,7 +5351,7 @@ errors++;
 if(data8.executor !== undefined){
 let data10 = data8.executor;
 if(!((data10 === "estate") || (data10 === "frontier"))){
-const err34 = {instancePath:instancePath+"/steps/" + i0+"/executor",schemaPath:"#/properties/steps/items/properties/executor/enum",keyword:"enum",params:{allowedValues: schema2865.properties.steps.items.properties.executor.enum},message:"must be equal to one of the allowed values"};
+const err34 = {instancePath:instancePath+"/steps/" + i0+"/executor",schemaPath:"#/properties/steps/items/properties/executor/enum",keyword:"enum",params:{allowedValues: schema2867.properties.steps.items.properties.executor.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err34];
 }
@@ -5368,7 +5368,7 @@ const len1 = data11.length;
 for(let i1=0; i1<len1; i1++){
 let data12 = data11[i1];
 if(typeof data12 === "string"){
-if(!pattern666.test(data12)){
+if(!pattern669.test(data12)){
 const err35 = {instancePath:instancePath+"/steps/" + i0+"/dependsOn/" + i1,schemaPath:"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]{0,63}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]{0,63}$"+"\""};
 if(vErrors === null){
 vErrors = [err35];
@@ -5500,7 +5500,7 @@ errors++;
 if(data8.inputState !== undefined){
 let data16 = data8.inputState;
 if(!((data16 === "complete") || (data16 === "awaiting-products"))){
-const err42 = {instancePath:instancePath+"/steps/" + i0+"/inputState",schemaPath:"#/properties/steps/items/properties/inputState/enum",keyword:"enum",params:{allowedValues: schema2865.properties.steps.items.properties.inputState.enum},message:"must be equal to one of the allowed values"};
+const err42 = {instancePath:instancePath+"/steps/" + i0+"/inputState",schemaPath:"#/properties/steps/items/properties/inputState/enum",keyword:"enum",params:{allowedValues: schema2867.properties.steps.items.properties.inputState.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err42];
 }
@@ -5817,9 +5817,9 @@ return errors === 0;
 }
 validate1710.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema2860 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/flight/execution/v2.json","title":"Flight promise and recording request","description":"The exact estate inputs a composed plan is recorded with through the existing estate capabilities: the flight-promise.v1 promise (every obligation with the steps whose expectations establish it), promiseChange (the apply-declared-change request that retains it as flight-promise:<promiseId>, its text the canonical promise, its retention fields the foundation projection data), the record-flight-plan request (principal, agent, objective, stepsJson: canonical JSON of flight/executor-plan v2) and recordDigest (SHA-256 of objective + NUL + stepsJson, the digest the estate retains and the open verifies).","type":"object","additionalProperties":false,"required":["planDigest","recordDigest","promise","promiseChange","record"],"properties":{"planDigest":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/digest"},"recordDigest":{"type":"string","pattern":"^[0-9a-f]{64}$"},"promiseChange":{"type":"object","additionalProperties":false,"required":["contractId","changeKind","payload"],"properties":{"contractId":{"const":"declared-change.v1"},"changeKind":{"const":"content-artifact-change"},"payload":{"type":"object","additionalProperties":false,"required":["contractId","artifactKind","text","verificationCapabilityId","preflight","route"],"properties":{"contractId":{"const":"content-artifact-change.v1"},"artifactKind":{"type":"string","pattern":"^flight-promise:[A-Za-z0-9][A-Za-z0-9._-]{0,59}$"},"text":{"type":"string","minLength":2},"verificationCapabilityId":{"type":"string","minLength":1},"preflight":{"type":"object"},"route":{"type":"object"}}}}},"promise":{"type":"object","additionalProperties":false,"required":["contractId","promiseId","workClass","statement","obligations"],"properties":{"contractId":{"const":"flight-promise.v1"},"promiseId":{"type":"string","minLength":1,"maxLength":60},"workClass":{"type":"string","minLength":1},"statement":{"type":"string","minLength":1},"obligations":{"type":"array","minItems":1,"items":{"type":"object","additionalProperties":false,"required":["obligationId","statement","evidence"],"properties":{"obligationId":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/obligationId"},"statement":{"type":"string","minLength":1},"evidence":{"type":"string","minLength":1}}}}}},"record":{"type":"object","additionalProperties":false,"required":["principalId","agentId","objective","stepsJson"],"properties":{"principalId":{"type":"string","pattern":"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"},"agentId":{"type":"string","minLength":1,"maxLength":255},"objective":{"type":"string","minLength":1,"maxLength":2000},"stepsJson":{"type":"string","minLength":2}}}}};
-const pattern736 = new RegExp("^[0-9a-f]{64}$", "u");
-const pattern1904 = new RegExp("^flight-promise:[A-Za-z0-9][A-Za-z0-9._-]{0,59}$", "u");
+const schema2862 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/flight/execution/v2.json","title":"Flight promise and recording request","description":"The exact estate inputs a composed plan is recorded with through the existing estate capabilities: the flight-promise.v1 promise (every obligation with the steps whose expectations establish it), promiseChange (the apply-declared-change request that retains it as flight-promise:<promiseId>, its text the canonical promise, its retention fields the foundation projection data), the record-flight-plan request (principal, agent, objective, stepsJson: canonical JSON of flight/executor-plan v2) and recordDigest (SHA-256 of objective + NUL + stepsJson, the digest the estate retains and the open verifies).","type":"object","additionalProperties":false,"required":["planDigest","recordDigest","promise","promiseChange","record"],"properties":{"planDigest":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/digest"},"recordDigest":{"type":"string","pattern":"^[0-9a-f]{64}$"},"promiseChange":{"type":"object","additionalProperties":false,"required":["contractId","changeKind","payload"],"properties":{"contractId":{"const":"declared-change.v1"},"changeKind":{"const":"content-artifact-change"},"payload":{"type":"object","additionalProperties":false,"required":["contractId","artifactKind","text","verificationCapabilityId","preflight","route"],"properties":{"contractId":{"const":"content-artifact-change.v1"},"artifactKind":{"type":"string","pattern":"^flight-promise:[A-Za-z0-9][A-Za-z0-9._-]{0,59}$"},"text":{"type":"string","minLength":2},"verificationCapabilityId":{"type":"string","minLength":1},"preflight":{"type":"object"},"route":{"type":"object"}}}}},"promise":{"type":"object","additionalProperties":false,"required":["contractId","promiseId","workClass","statement","obligations"],"properties":{"contractId":{"const":"flight-promise.v1"},"promiseId":{"type":"string","minLength":1,"maxLength":60},"workClass":{"type":"string","minLength":1},"statement":{"type":"string","minLength":1},"obligations":{"type":"array","minItems":1,"items":{"type":"object","additionalProperties":false,"required":["obligationId","statement","evidence"],"properties":{"obligationId":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/obligationId"},"statement":{"type":"string","minLength":1},"evidence":{"type":"string","minLength":1}}}}}},"record":{"type":"object","additionalProperties":false,"required":["principalId","agentId","objective","stepsJson"],"properties":{"principalId":{"type":"string","pattern":"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"},"agentId":{"type":"string","minLength":1,"maxLength":255},"objective":{"type":"string","minLength":1,"maxLength":2000},"stepsJson":{"type":"string","minLength":2}}}}};
+const pattern739 = new RegExp("^[0-9a-f]{64}$", "u");
+const pattern1907 = new RegExp("^flight-promise:[A-Za-z0-9][A-Za-z0-9._-]{0,59}$", "u");
 
 function validate1707(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/flight/execution/v2.json" */;
@@ -5923,7 +5923,7 @@ errors++;
 if(data.recordDigest !== undefined){
 let data1 = data.recordDigest;
 if(typeof data1 === "string"){
-if(!pattern736.test(data1)){
+if(!pattern739.test(data1)){
 const err8 = {instancePath:instancePath+"/recordDigest",schemaPath:"#/properties/recordDigest/pattern",keyword:"pattern",params:{pattern: "^[0-9a-f]{64}$"},message:"must match pattern \""+"^[0-9a-f]{64}$"+"\""};
 if(vErrors === null){
 vErrors = [err8];
@@ -6104,7 +6104,7 @@ errors++;
 if(data5.artifactKind !== undefined){
 let data7 = data5.artifactKind;
 if(typeof data7 === "string"){
-if(!pattern1904.test(data7)){
+if(!pattern1907.test(data7)){
 const err24 = {instancePath:instancePath+"/promiseChange/payload/artifactKind",schemaPath:"#/properties/promiseChange/properties/payload/properties/artifactKind/pattern",keyword:"pattern",params:{pattern: "^flight-promise:[A-Za-z0-9][A-Za-z0-9._-]{0,59}$"},message:"must match pattern \""+"^flight-promise:[A-Za-z0-9][A-Za-z0-9._-]{0,59}$"+"\""};
 if(vErrors === null){
 vErrors = [err24];
@@ -6979,7 +6979,7 @@ errors++;
 if(data5.code !== undefined){
 let data6 = data5.code;
 if(!(((((((((((((data6 === "MISSION_INVALID") || (data6 === "STEP_DUPLICATE")) || (data6 === "DEPENDENCY_CYCLE")) || (data6 === "BINDING_FORWARD")) || (data6 === "BINDING_UNKNOWN_OUTPUT")) || (data6 === "STEP_ACTION_UNPINNED")) || (data6 === "STEP_INPUT_UNTYPED")) || (data6 === "STEP_INPUT_INVALID")) || (data6 === "STEP_ACCEPTANCE_MISSING")) || (data6 === "EXECUTOR_UNSUPPORTED")) || (data6 === "ROUTE_NOT_PERMITTED")) || (data6 === "ENVELOPE_OVERRIDE")) || (data6 === "CLASS_STAGE_MISSING"))){
-const err15 = {instancePath:instancePath+"/diagnostics/" + i0+"/code",schemaPath:"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/refusal/enum",keyword:"enum",params:{allowedValues: schema2914.enum},message:"must be equal to one of the allowed values"};
+const err15 = {instancePath:instancePath+"/diagnostics/" + i0+"/code",schemaPath:"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/refusal/enum",keyword:"enum",params:{allowedValues: schema2916.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err15];
 }
@@ -7027,7 +7027,7 @@ errors++;
 if(data5.problem !== undefined){
 let data8 = data5.problem;
 if(!(((data8 === "time") || (data8 === "depth")) || (data8 === "error"))){
-const err19 = {instancePath:instancePath+"/diagnostics/" + i0+"/problem",schemaPath:"#/oneOf/1/properties/diagnostics/items/properties/problem/enum",keyword:"enum",params:{allowedValues: schema2916.oneOf[1].properties.diagnostics.items.properties.problem.enum},message:"must be equal to one of the allowed values"};
+const err19 = {instancePath:instancePath+"/diagnostics/" + i0+"/problem",schemaPath:"#/oneOf/1/properties/diagnostics/items/properties/problem/enum",keyword:"enum",params:{allowedValues: schema2918.oneOf[1].properties.diagnostics.items.properties.problem.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err19];
 }
@@ -7240,7 +7240,7 @@ errors++;
 if(data11.problem !== undefined){
 let data14 = data11.problem;
 if(!(((data14 === "time") || (data14 === "depth")) || (data14 === "error"))){
-const err36 = {instancePath:instancePath+"/diagnostics/" + i1+"/problem",schemaPath:"#/oneOf/2/properties/diagnostics/items/properties/problem/enum",keyword:"enum",params:{allowedValues: schema2916.oneOf[2].properties.diagnostics.items.properties.problem.enum},message:"must be equal to one of the allowed values"};
+const err36 = {instancePath:instancePath+"/diagnostics/" + i1+"/problem",schemaPath:"#/oneOf/2/properties/diagnostics/items/properties/problem/enum",keyword:"enum",params:{allowedValues: schema2918.oneOf[2].properties.diagnostics.items.properties.problem.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err36];
 }
@@ -7332,9 +7332,9 @@ export const validate_execution = validate1707;
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
 export const validate_executor_plan = validate1737;
-const schema2918 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/flight/executor-plan/v2.json","title":"Flight projection into the existing estate recording format","description":"The parsed stepsJson a composed plan is recorded with: the estate-flight-plan.v1 header carrying the foundation pin, the plan and mission digests, the class, every estate step's full pins and the class subject; then one entry per step. Estate steps use the existing typed executor vocabulary (bindingMode typed-json-v1, exact pins, typed binds, typed-json-v1 expectations) and carry no recover or waitWhen; Frontier steps carry their pinned local action. Not a new Host API operation or estate answer contract.","type":"array","minItems":2,"maxItems":101,"contains":{"$ref":"#/$defs/header"},"minContains":1,"maxContains":1,"$defs":{"header":{"type":"object","additionalProperties":false,"required":["stepId","contractId","promiseId","flightType","workClass","unknowns","foundation"],"properties":{"stepId":{"const":"plan-header"},"contractId":{"const":"estate-flight-plan.v1"},"promiseId":{"type":"string","minLength":1,"maxLength":60},"flightType":{"const":"execution"},"workClass":{"type":"string","minLength":1},"unknowns":{"const":[]},"foundation":{"type":"object","additionalProperties":false,"required":["id","version","digest","planDigest","missionDigest","class","bindings"],"properties":{"id":{"const":"sidefx-flight-foundation"},"version":{"const":2},"digest":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/digest"},"planDigest":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/digest"},"missionDigest":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/digest"},"class":{"enum":["general","authoring"]},"bindings":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["stepId","capability","input","output"],"properties":{"stepId":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/id"},"capability":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/pin"},"execution":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/pin"},"input":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/pin"},"output":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/pin"}}}},"subject":{"type":"object"}}}}}},"items":{"oneOf":[{"$ref":"#/$defs/header"},{"type":"object","additionalProperties":false,"required":["stepId","capabilityId","input","bindingMode","pins","bind","obligationIds","expect"],"properties":{"stepId":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/id"},"capabilityId":{"type":"string","minLength":1},"input":{"type":"object"},"bindingMode":{"const":"typed-json-v1"},"pins":{"type":"object","additionalProperties":false,"required":["capabilityRevision","inputContractRevision","outputContractRevision"],"properties":{"capabilityRevision":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/revision"},"inputContractRevision":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/revision"},"outputContractRevision":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/revision"}}},"bind":{"type":"array","items":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/bind"}},"obligationIds":{"type":"array","minItems":1,"uniqueItems":true,"items":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/obligationId"}},"expect":{"type":"object","additionalProperties":false,"required":["path","equals","comparison"],"properties":{"path":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/jsonPath"},"equals":true,"jsonPath":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/jsonPath"},"comparison":{"const":"typed-json-v1"}}}}},{"type":"object","additionalProperties":false,"required":["stepId","executor","action","input","bind","obligationIds","expect"],"properties":{"stepId":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/id"},"executor":{"const":"frontier"},"action":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/frontierPin"},"input":{"type":"object"},"bind":{"type":"array","items":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/bind"}},"obligationIds":{"type":"array","minItems":1,"uniqueItems":true,"items":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/obligationId"}},"expect":{"type":"object","additionalProperties":false,"required":["path","equals","comparison"],"properties":{"path":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/jsonPath"},"equals":true,"jsonPath":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/jsonPath"},"comparison":{"const":"typed-json-v1"}}}}}]}};
-const schema2929 = {"type":"string","pattern":"^[1-9][0-9]*$"};
-const schema2919 = {"type":"object","additionalProperties":false,"required":["stepId","contractId","promiseId","flightType","workClass","unknowns","foundation"],"properties":{"stepId":{"const":"plan-header"},"contractId":{"const":"estate-flight-plan.v1"},"promiseId":{"type":"string","minLength":1,"maxLength":60},"flightType":{"const":"execution"},"workClass":{"type":"string","minLength":1},"unknowns":{"const":[]},"foundation":{"type":"object","additionalProperties":false,"required":["id","version","digest","planDigest","missionDigest","class","bindings"],"properties":{"id":{"const":"sidefx-flight-foundation"},"version":{"const":2},"digest":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/digest"},"planDigest":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/digest"},"missionDigest":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/digest"},"class":{"enum":["general","authoring"]},"bindings":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["stepId","capability","input","output"],"properties":{"stepId":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/id"},"capability":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/pin"},"execution":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/pin"},"input":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/pin"},"output":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/pin"}}}},"subject":{"type":"object"}}}}};
+const schema2920 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/flight/executor-plan/v2.json","title":"Flight projection into the existing estate recording format","description":"The parsed stepsJson a composed plan is recorded with: the estate-flight-plan.v1 header carrying the foundation pin, the plan and mission digests, the class, every estate step's full pins and the class subject; then one entry per step. Estate steps use the existing typed executor vocabulary (bindingMode typed-json-v1, exact pins, typed binds, typed-json-v1 expectations) and carry no recover or waitWhen; Frontier steps carry their pinned local action. Not a new Host API operation or estate answer contract.","type":"array","minItems":2,"maxItems":101,"contains":{"$ref":"#/$defs/header"},"minContains":1,"maxContains":1,"$defs":{"header":{"type":"object","additionalProperties":false,"required":["stepId","contractId","promiseId","flightType","workClass","unknowns","foundation"],"properties":{"stepId":{"const":"plan-header"},"contractId":{"const":"estate-flight-plan.v1"},"promiseId":{"type":"string","minLength":1,"maxLength":60},"flightType":{"const":"execution"},"workClass":{"type":"string","minLength":1},"unknowns":{"const":[]},"foundation":{"type":"object","additionalProperties":false,"required":["id","version","digest","planDigest","missionDigest","class","bindings"],"properties":{"id":{"const":"sidefx-flight-foundation"},"version":{"const":2},"digest":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/digest"},"planDigest":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/digest"},"missionDigest":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/digest"},"class":{"enum":["general","authoring"]},"bindings":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["stepId","capability","input","output"],"properties":{"stepId":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/id"},"capability":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/pin"},"execution":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/pin"},"input":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/pin"},"output":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/pin"}}}},"subject":{"type":"object"}}}}}},"items":{"oneOf":[{"$ref":"#/$defs/header"},{"type":"object","additionalProperties":false,"required":["stepId","capabilityId","input","bindingMode","pins","bind","obligationIds","expect"],"properties":{"stepId":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/id"},"capabilityId":{"type":"string","minLength":1},"input":{"type":"object"},"bindingMode":{"const":"typed-json-v1"},"pins":{"type":"object","additionalProperties":false,"required":["capabilityRevision","inputContractRevision","outputContractRevision"],"properties":{"capabilityRevision":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/revision"},"inputContractRevision":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/revision"},"outputContractRevision":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/revision"}}},"bind":{"type":"array","items":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/bind"}},"obligationIds":{"type":"array","minItems":1,"uniqueItems":true,"items":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/obligationId"}},"expect":{"type":"object","additionalProperties":false,"required":["path","equals","comparison"],"properties":{"path":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/jsonPath"},"equals":true,"jsonPath":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/jsonPath"},"comparison":{"const":"typed-json-v1"}}}}},{"type":"object","additionalProperties":false,"required":["stepId","executor","action","input","bind","obligationIds","expect"],"properties":{"stepId":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/id"},"executor":{"const":"frontier"},"action":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/frontierPin"},"input":{"type":"object"},"bind":{"type":"array","items":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/bind"}},"obligationIds":{"type":"array","minItems":1,"uniqueItems":true,"items":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/obligationId"}},"expect":{"type":"object","additionalProperties":false,"required":["path","equals","comparison"],"properties":{"path":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/jsonPath"},"equals":true,"jsonPath":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/jsonPath"},"comparison":{"const":"typed-json-v1"}}}}}]}};
+const schema2931 = {"type":"string","pattern":"^[1-9][0-9]*$"};
+const schema2921 = {"type":"object","additionalProperties":false,"required":["stepId","contractId","promiseId","flightType","workClass","unknowns","foundation"],"properties":{"stepId":{"const":"plan-header"},"contractId":{"const":"estate-flight-plan.v1"},"promiseId":{"type":"string","minLength":1,"maxLength":60},"flightType":{"const":"execution"},"workClass":{"type":"string","minLength":1},"unknowns":{"const":[]},"foundation":{"type":"object","additionalProperties":false,"required":["id","version","digest","planDigest","missionDigest","class","bindings"],"properties":{"id":{"const":"sidefx-flight-foundation"},"version":{"const":2},"digest":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/digest"},"planDigest":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/digest"},"missionDigest":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/digest"},"class":{"enum":["general","authoring"]},"bindings":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["stepId","capability","input","output"],"properties":{"stepId":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/id"},"capability":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/pin"},"execution":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/pin"},"input":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/pin"},"output":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/pin"}}}},"subject":{"type":"object"}}}}};
 
 function validate1738(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -7526,8 +7526,8 @@ errors++;
 }
 }
 if(data.unknowns !== undefined){
-if(!func0(data.unknowns, schema2919.properties.unknowns.const)){
-const err16 = {instancePath:instancePath+"/unknowns",schemaPath:"#/properties/unknowns/const",keyword:"const",params:{allowedValue: schema2919.properties.unknowns.const},message:"must be equal to constant"};
+if(!func0(data.unknowns, schema2921.properties.unknowns.const)){
+const err16 = {instancePath:instancePath+"/unknowns",schemaPath:"#/properties/unknowns/const",keyword:"const",params:{allowedValue: schema2921.properties.unknowns.const},message:"must be equal to constant"};
 if(vErrors === null){
 vErrors = [err16];
 }
@@ -7724,7 +7724,7 @@ errors++;
 if(data6.class !== undefined){
 let data12 = data6.class;
 if(!((data12 === "general") || (data12 === "authoring"))){
-const err33 = {instancePath:instancePath+"/foundation/class",schemaPath:"#/properties/foundation/properties/class/enum",keyword:"enum",params:{allowedValues: schema2919.properties.foundation.properties.class.enum},message:"must be equal to one of the allowed values"};
+const err33 = {instancePath:instancePath+"/foundation/class",schemaPath:"#/properties/foundation/properties/class/enum",keyword:"enum",params:{allowedValues: schema2921.properties.foundation.properties.class.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err33];
 }
@@ -7796,7 +7796,7 @@ errors++;
 if(data14.stepId !== undefined){
 let data15 = data14.stepId;
 if(typeof data15 === "string"){
-if(!pattern666.test(data15)){
+if(!pattern669.test(data15)){
 const err39 = {instancePath:instancePath+"/foundation/bindings/" + i0+"/stepId",schemaPath:"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]{0,63}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]{0,63}$"+"\""};
 if(vErrors === null){
 vErrors = [err39];
@@ -7901,7 +7901,7 @@ errors++;
 if(data16.revision !== undefined){
 let data18 = data16.revision;
 if(typeof data18 === "string"){
-if(!pattern1882.test(data18)){
+if(!pattern1885.test(data18)){
 const err48 = {instancePath:instancePath+"/foundation/bindings/" + i0+"/capability/revision",schemaPath:"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/pin/properties/revision/pattern",keyword:"pattern",params:{pattern: "^[1-9][0-9]*$"},message:"must match pattern \""+"^[1-9][0-9]*$"+"\""};
 if(vErrors === null){
 vErrors = [err48];
@@ -8043,7 +8043,7 @@ errors++;
 if(data20.revision !== undefined){
 let data22 = data20.revision;
 if(typeof data22 === "string"){
-if(!pattern1882.test(data22)){
+if(!pattern1885.test(data22)){
 const err60 = {instancePath:instancePath+"/foundation/bindings/" + i0+"/execution/revision",schemaPath:"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/pin/properties/revision/pattern",keyword:"pattern",params:{pattern: "^[1-9][0-9]*$"},message:"must match pattern \""+"^[1-9][0-9]*$"+"\""};
 if(vErrors === null){
 vErrors = [err60];
@@ -8185,7 +8185,7 @@ errors++;
 if(data24.revision !== undefined){
 let data26 = data24.revision;
 if(typeof data26 === "string"){
-if(!pattern1882.test(data26)){
+if(!pattern1885.test(data26)){
 const err72 = {instancePath:instancePath+"/foundation/bindings/" + i0+"/input/revision",schemaPath:"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/pin/properties/revision/pattern",keyword:"pattern",params:{pattern: "^[1-9][0-9]*$"},message:"must match pattern \""+"^[1-9][0-9]*$"+"\""};
 if(vErrors === null){
 vErrors = [err72];
@@ -8327,7 +8327,7 @@ errors++;
 if(data28.revision !== undefined){
 let data30 = data28.revision;
 if(typeof data30 === "string"){
-if(!pattern1882.test(data30)){
+if(!pattern1885.test(data30)){
 const err84 = {instancePath:instancePath+"/foundation/bindings/" + i0+"/output/revision",schemaPath:"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/pin/properties/revision/pattern",keyword:"pattern",params:{pattern: "^[1-9][0-9]*$"},message:"must match pattern \""+"^[1-9][0-9]*$"+"\""};
 if(vErrors === null){
 vErrors = [err84];
@@ -8518,7 +8518,7 @@ errors++;
 if(data.fromStep !== undefined){
 let data0 = data.fromStep;
 if(typeof data0 === "string"){
-if(!pattern666.test(data0)){
+if(!pattern669.test(data0)){
 const err5 = {instancePath:instancePath+"/fromStep",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]{0,63}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]{0,63}$"+"\""};
 if(vErrors === null){
 vErrors = [err5];
@@ -8553,7 +8553,7 @@ vErrors.push(err7);
 }
 errors++;
 }
-if(!pattern1889.test(data1)){
+if(!pattern1892.test(data1)){
 const err8 = {instancePath:instancePath+"/path",schemaPath:"#/$defs/jsonPath/pattern",keyword:"pattern",params:{pattern: "^\\$(?:\\.[A-Za-z_][A-Za-z0-9_-]*|\\.\"(?:[^\"\\\\\\u0000-\\u001f]|\\\\[\"\\\\/bfnrt]|\\\\u[0-9a-fA-F]{4})*\"|\\[(?:0|[1-9][0-9]*)\\])*$"},message:"must match pattern \""+"^\\$(?:\\.[A-Za-z_][A-Za-z0-9_-]*|\\.\"(?:[^\"\\\\\\u0000-\\u001f]|\\\\[\"\\\\/bfnrt]|\\\\u[0-9a-fA-F]{4})*\"|\\[(?:0|[1-9][0-9]*)\\])*$"+"\""};
 if(vErrors === null){
 vErrors = [err8];
@@ -8588,7 +8588,7 @@ vErrors.push(err10);
 }
 errors++;
 }
-if(!pattern1091.test(data2)){
+if(!pattern1094.test(data2)){
 const err11 = {instancePath:instancePath+"/target",schemaPath:"#/properties/target/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z_][A-Za-z0-9_]*$"},message:"must match pattern \""+"^[A-Za-z_][A-Za-z0-9_]*$"+"\""};
 if(vErrors === null){
 vErrors = [err11];
@@ -8613,7 +8613,7 @@ errors++;
 if(data.valueType !== undefined){
 let data3 = data.valueType;
 if(!((((((data3 === "null") || (data3 === "boolean")) || (data3 === "number")) || (data3 === "string")) || (data3 === "array")) || (data3 === "object"))){
-const err13 = {instancePath:instancePath+"/valueType",schemaPath:"#/properties/valueType/enum",keyword:"enum",params:{allowedValues: schema2882.properties.valueType.enum},message:"must be equal to one of the allowed values"};
+const err13 = {instancePath:instancePath+"/valueType",schemaPath:"#/properties/valueType/enum",keyword:"enum",params:{allowedValues: schema2884.properties.valueType.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err13];
 }
@@ -8626,7 +8626,7 @@ errors++;
 if(data.encoding !== undefined){
 let data4 = data.encoding;
 if(!((data4 === "json") || (data4 === "json-text"))){
-const err14 = {instancePath:instancePath+"/encoding",schemaPath:"#/properties/encoding/enum",keyword:"enum",params:{allowedValues: schema2882.properties.encoding.enum},message:"must be equal to one of the allowed values"};
+const err14 = {instancePath:instancePath+"/encoding",schemaPath:"#/properties/encoding/enum",keyword:"enum",params:{allowedValues: schema2884.properties.encoding.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err14];
 }
@@ -8652,7 +8652,7 @@ return errors === 0;
 }
 validate1740.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema2939 = {"type":"object","additionalProperties":false,"required":["script","scriptDigest","cwd","input","output"],"properties":{"script":{"type":"string","pattern":"^[A-Za-z0-9_][A-Za-z0-9_./-]{0,399}$"},"scriptDigest":{"$ref":"#/$defs/digest"},"cwd":{"type":"string","minLength":1,"maxLength":400},"input":{"$ref":"#/$defs/pin"},"output":{"$ref":"#/$defs/pin"}}};
+const schema2941 = {"type":"object","additionalProperties":false,"required":["script","scriptDigest","cwd","input","output"],"properties":{"script":{"type":"string","pattern":"^[A-Za-z0-9_][A-Za-z0-9_./-]{0,399}$"},"scriptDigest":{"$ref":"#/$defs/digest"},"cwd":{"type":"string","minLength":1,"maxLength":400},"input":{"$ref":"#/$defs/pin"},"output":{"$ref":"#/$defs/pin"}}};
 
 function validate1742(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -8730,7 +8730,7 @@ errors++;
 if(data.script !== undefined){
 let data0 = data.script;
 if(typeof data0 === "string"){
-if(!pattern1922.test(data0)){
+if(!pattern1925.test(data0)){
 const err6 = {instancePath:instancePath+"/script",schemaPath:"#/properties/script/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9_][A-Za-z0-9_./-]{0,399}$"},message:"must match pattern \""+"^[A-Za-z0-9_][A-Za-z0-9_./-]{0,399}$"+"\""};
 if(vErrors === null){
 vErrors = [err6];
@@ -8895,7 +8895,7 @@ errors++;
 if(data3.revision !== undefined){
 let data5 = data3.revision;
 if(typeof data5 === "string"){
-if(!pattern1882.test(data5)){
+if(!pattern1885.test(data5)){
 const err20 = {instancePath:instancePath+"/input/revision",schemaPath:"#/$defs/pin/properties/revision/pattern",keyword:"pattern",params:{pattern: "^[1-9][0-9]*$"},message:"must match pattern \""+"^[1-9][0-9]*$"+"\""};
 if(vErrors === null){
 vErrors = [err20];
@@ -9037,7 +9037,7 @@ errors++;
 if(data7.revision !== undefined){
 let data9 = data7.revision;
 if(typeof data9 === "string"){
-if(!pattern1882.test(data9)){
+if(!pattern1885.test(data9)){
 const err32 = {instancePath:instancePath+"/output/revision",schemaPath:"#/$defs/pin/properties/revision/pattern",keyword:"pattern",params:{pattern: "^[1-9][0-9]*$"},message:"must match pattern \""+"^[1-9][0-9]*$"+"\""};
 if(vErrors === null){
 vErrors = [err32];
@@ -9259,7 +9259,7 @@ errors++;
 if(data0.stepId !== undefined){
 let data1 = data0.stepId;
 if(typeof data1 === "string"){
-if(!pattern666.test(data1)){
+if(!pattern669.test(data1)){
 const err11 = {instancePath:instancePath+"/" + i0+"/stepId",schemaPath:"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]{0,63}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]{0,63}$"+"\""};
 if(vErrors === null){
 vErrors = [err11];
@@ -9379,7 +9379,7 @@ errors++;
 if(data5.capabilityRevision !== undefined){
 let data6 = data5.capabilityRevision;
 if(typeof data6 === "string"){
-if(!pattern1882.test(data6)){
+if(!pattern1885.test(data6)){
 const err21 = {instancePath:instancePath+"/" + i0+"/pins/capabilityRevision",schemaPath:"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/revision/pattern",keyword:"pattern",params:{pattern: "^[1-9][0-9]*$"},message:"must match pattern \""+"^[1-9][0-9]*$"+"\""};
 if(vErrors === null){
 vErrors = [err21];
@@ -9404,7 +9404,7 @@ errors++;
 if(data5.inputContractRevision !== undefined){
 let data7 = data5.inputContractRevision;
 if(typeof data7 === "string"){
-if(!pattern1882.test(data7)){
+if(!pattern1885.test(data7)){
 const err23 = {instancePath:instancePath+"/" + i0+"/pins/inputContractRevision",schemaPath:"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/revision/pattern",keyword:"pattern",params:{pattern: "^[1-9][0-9]*$"},message:"must match pattern \""+"^[1-9][0-9]*$"+"\""};
 if(vErrors === null){
 vErrors = [err23];
@@ -9429,7 +9429,7 @@ errors++;
 if(data5.outputContractRevision !== undefined){
 let data8 = data5.outputContractRevision;
 if(typeof data8 === "string"){
-if(!pattern1882.test(data8)){
+if(!pattern1885.test(data8)){
 const err25 = {instancePath:instancePath+"/" + i0+"/pins/outputContractRevision",schemaPath:"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/revision/pattern",keyword:"pattern",params:{pattern: "^[1-9][0-9]*$"},message:"must match pattern \""+"^[1-9][0-9]*$"+"\""};
 if(vErrors === null){
 vErrors = [err25];
@@ -9624,7 +9624,7 @@ vErrors.push(err39);
 }
 errors++;
 }
-if(!pattern1889.test(data14)){
+if(!pattern1892.test(data14)){
 const err40 = {instancePath:instancePath+"/" + i0+"/expect/path",schemaPath:"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/jsonPath/pattern",keyword:"pattern",params:{pattern: "^\\$(?:\\.[A-Za-z_][A-Za-z0-9_-]*|\\.\"(?:[^\"\\\\\\u0000-\\u001f]|\\\\[\"\\\\/bfnrt]|\\\\u[0-9a-fA-F]{4})*\"|\\[(?:0|[1-9][0-9]*)\\])*$"},message:"must match pattern \""+"^\\$(?:\\.[A-Za-z_][A-Za-z0-9_-]*|\\.\"(?:[^\"\\\\\\u0000-\\u001f]|\\\\[\"\\\\/bfnrt]|\\\\u[0-9a-fA-F]{4})*\"|\\[(?:0|[1-9][0-9]*)\\])*$"+"\""};
 if(vErrors === null){
 vErrors = [err40];
@@ -9659,7 +9659,7 @@ vErrors.push(err42);
 }
 errors++;
 }
-if(!pattern1889.test(data15)){
+if(!pattern1892.test(data15)){
 const err43 = {instancePath:instancePath+"/" + i0+"/expect/jsonPath",schemaPath:"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/jsonPath/pattern",keyword:"pattern",params:{pattern: "^\\$(?:\\.[A-Za-z_][A-Za-z0-9_-]*|\\.\"(?:[^\"\\\\\\u0000-\\u001f]|\\\\[\"\\\\/bfnrt]|\\\\u[0-9a-fA-F]{4})*\"|\\[(?:0|[1-9][0-9]*)\\])*$"},message:"must match pattern \""+"^\\$(?:\\.[A-Za-z_][A-Za-z0-9_-]*|\\.\"(?:[^\"\\\\\\u0000-\\u001f]|\\\\[\"\\\\/bfnrt]|\\\\u[0-9a-fA-F]{4})*\"|\\[(?:0|[1-9][0-9]*)\\])*$"+"\""};
 if(vErrors === null){
 vErrors = [err43];
@@ -9816,7 +9816,7 @@ errors++;
 if(data0.stepId !== undefined){
 let data17 = data0.stepId;
 if(typeof data17 === "string"){
-if(!pattern666.test(data17)){
+if(!pattern669.test(data17)){
 const err56 = {instancePath:instancePath+"/" + i0+"/stepId",schemaPath:"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]{0,63}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]{0,63}$"+"\""};
 if(vErrors === null){
 vErrors = [err56];
@@ -10030,7 +10030,7 @@ vErrors.push(err71);
 }
 errors++;
 }
-if(!pattern1889.test(data26)){
+if(!pattern1892.test(data26)){
 const err72 = {instancePath:instancePath+"/" + i0+"/expect/path",schemaPath:"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/jsonPath/pattern",keyword:"pattern",params:{pattern: "^\\$(?:\\.[A-Za-z_][A-Za-z0-9_-]*|\\.\"(?:[^\"\\\\\\u0000-\\u001f]|\\\\[\"\\\\/bfnrt]|\\\\u[0-9a-fA-F]{4})*\"|\\[(?:0|[1-9][0-9]*)\\])*$"},message:"must match pattern \""+"^\\$(?:\\.[A-Za-z_][A-Za-z0-9_-]*|\\.\"(?:[^\"\\\\\\u0000-\\u001f]|\\\\[\"\\\\/bfnrt]|\\\\u[0-9a-fA-F]{4})*\"|\\[(?:0|[1-9][0-9]*)\\])*$"+"\""};
 if(vErrors === null){
 vErrors = [err72];
@@ -10065,7 +10065,7 @@ vErrors.push(err74);
 }
 errors++;
 }
-if(!pattern1889.test(data27)){
+if(!pattern1892.test(data27)){
 const err75 = {instancePath:instancePath+"/" + i0+"/expect/jsonPath",schemaPath:"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/jsonPath/pattern",keyword:"pattern",params:{pattern: "^\\$(?:\\.[A-Za-z_][A-Za-z0-9_-]*|\\.\"(?:[^\"\\\\\\u0000-\\u001f]|\\\\[\"\\\\/bfnrt]|\\\\u[0-9a-fA-F]{4})*\"|\\[(?:0|[1-9][0-9]*)\\])*$"},message:"must match pattern \""+"^\\$(?:\\.[A-Za-z_][A-Za-z0-9_-]*|\\.\"(?:[^\"\\\\\\u0000-\\u001f]|\\\\[\"\\\\/bfnrt]|\\\\u[0-9a-fA-F]{4})*\"|\\[(?:0|[1-9][0-9]*)\\])*$"+"\""};
 if(vErrors === null){
 vErrors = [err75];
@@ -10218,8 +10218,8 @@ validate1737.evaluated = {"items":true,"dynamicProps":false,"dynamicItems":false
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
 export const validate_foundation = validate1708;
-const schema2861 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/flight/foundation/v2.json","title":"Flight foundation (the invariant every flight inherits)","description":"The versioned flight foundation: how every flight opens, the obligations every step carries, the closed set of transitions, how every flight closes, the canonical serialization, the projection into the existing estate recording format, the executors and the classes. A plan pins it by id, version and digest; a mission cannot declare or change any of it. docs/architecture.md, Flights: foundation invariant, mission variability.","$comment":"v2 (flight frontier-flight-foundation-consumer-20261115, plan revision 2): Frontier actions pin input and output contracts; the serialization rule states the implemented key order; the projection carries the record digest and the promise retention request; a judge that cannot finish answers unavailable, never a refusal. No fallbacks, defensive branches, recovery routes or retries: transitions.forbidden lists the step members a mission may not declare. A change here is a new foundation version, qualified on the shared case corpus before adoption.","$ref":"#/$defs/foundation","$defs":{"foundation":{"const":{"id":"sidefx-flight-foundation","version":2,"open":[{"id":"read-plan","capability":"read-flight-plan"},{"id":"verify-digest","rule":"SHA-256 of UTF-8 objective + NUL + stepsJson equals the retained plan digest"},{"id":"approve","capability":"approve-flight-plan"},{"id":"begin-recording","capability":"begin-flight-recording"}],"stepObligations":["typed-input","pinned-action","validated-before-effect","explicit-acceptance","retained-runs"],"transitions":{"run":"after every dependency passed","pass":"the step meets its acceptance","stop":"otherwise: the flight stops and the step keeps its actual state (failed, refused or uncertain)","forbidden":["recover","retry","fallback","waitWhen","alternate","skip"]},"close":[{"id":"retain-local-work","capabilities":["register-run-evidence","append-run-trace-chunks","complete-run-evidence"]},{"id":"attach-runs","capability":"attach-run-to-recording"},{"id":"complete-recording","capability":"complete-flight-recording"},{"id":"read-back-recording","capability":"read-flight-recording"}],"executors":{"estate":"fly-flight-plan flies a plan whose steps are all estate steps","frontier":"a plan with any frontier step is flown by its Frontier executor under the same foundation"},"frontierInvocation":"node <script> <the step input as one canonical JSON argument>, run from cwd with the script at its pinned digest; the complete input is held to the pinned input contract before the run, and the standard output, one JSON document, to the pinned output contract; that output is what the acceptance reads","serialization":"canonical-json: object keys sorted by UTF-16 code units (JavaScript Array.prototype.sort), arrays in order, strings and numbers as JSON.stringify writes them (no escaped solidus), no whitespace; digests are SHA-256 of the canonical UTF-8 bytes, never of bytes as received","projection":{"header":"estate-flight-plan.v1","promise":"flight-promise.v1","flightType":"execution","namespace":"sidefx:capabilities","bindingMode":"typed-json-v1","comparison":"typed-json-v1","recordDigest":"SHA-256 of UTF-8 objective + NUL + stepsJson, lowercase hex","promiseRetention":{"requestContract":"declared-change.v1","changeKind":"content-artifact-change","payloadContract":"content-artifact-change.v1","artifactKindPrefix":"flight-promise:","verification":{"verificationCapabilityId":"read-harness-authoring-state","preflight":{"input":{"changeKind":"content-artifact-change","includeDefinitions":true},"expected":{"disposition":"terminated"}},"route":{"resolvedDisposition":"terminated"}}}},"unavailable":{"code":"EVALUATION_UNAVAILABLE","meaning":"a schema judge could not finish (time, depth or error): the answer is unavailable, with no plan and no refusal, and makes no claim about the mission"},"classes":{"general":{"requiredSteps":[]},"authoring":{"grammar":"https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json","requiredSteps":["entry","candidate","validate","prove","admit","publish","discover","return"]}},"refusals":["MISSION_INVALID","STEP_DUPLICATE","DEPENDENCY_CYCLE","BINDING_FORWARD","BINDING_UNKNOWN_OUTPUT","STEP_ACTION_UNPINNED","STEP_INPUT_UNTYPED","STEP_INPUT_INVALID","STEP_ACCEPTANCE_MISSING","EXECUTOR_UNSUPPORTED","ROUTE_NOT_PERMITTED","ENVELOPE_OVERRIDE","CLASS_STAGE_MISSING"]}},"digest":{"type":"string","pattern":"^sha256:[0-9a-f]{64}$"},"revision":{"type":"string","pattern":"^[1-9][0-9]*$"},"jsonPath":{"type":"string","maxLength":4000,"pattern":"^\\$(?:\\.[A-Za-z_][A-Za-z0-9_-]*|\\.\"(?:[^\"\\\\\\u0000-\\u001f]|\\\\[\"\\\\/bfnrt]|\\\\u[0-9a-fA-F]{4})*\"|\\[(?:0|[1-9][0-9]*)\\])*$"},"id":{"type":"string","pattern":"^[a-z0-9][a-z0-9-]{0,63}$"},"pin":{"type":"object","additionalProperties":false,"required":["id","revision","digest"],"properties":{"id":{"type":"string","minLength":1,"maxLength":200},"revision":{"type":"string","pattern":"^[1-9][0-9]*$"},"digest":{"type":"string","pattern":"^sha256:[0-9a-f]{64}$"}}},"snapshot":{"type":"object","additionalProperties":false,"required":["id","revision","digest","schemaText"],"properties":{"id":{"type":"string","minLength":1,"maxLength":200},"revision":{"type":"string","pattern":"^[1-9][0-9]*$"},"digest":{"type":"string","pattern":"^sha256:[0-9a-f]{64}$"},"schemaText":{"type":"string","minLength":2}}},"expectation":{"type":"object","additionalProperties":false,"required":["path","equals"],"properties":{"path":{"$ref":"#/$defs/jsonPath"},"equals":true,"jsonPath":{"$ref":"#/$defs/jsonPath"}}},"bind":{"type":"object","additionalProperties":false,"required":["fromStep","path","target","valueType"],"properties":{"fromStep":{"$ref":"#/$defs/id"},"path":{"$ref":"#/$defs/jsonPath"},"target":{"type":"string","pattern":"^[A-Za-z_][A-Za-z0-9_]*$","maxLength":400},"valueType":{"enum":["null","boolean","number","string","array","object"]},"encoding":{"enum":["json","json-text"]}}},"estateAction":{"type":"object","additionalProperties":false,"required":["capability","namespace","input","output"],"properties":{"capability":{"$ref":"#/$defs/pin"},"namespace":{"type":"string","minLength":1,"maxLength":200},"execution":{"$ref":"#/$defs/pin"},"input":{"$ref":"#/$defs/snapshot"},"output":{"$ref":"#/$defs/snapshot"}}},"frontierAction":{"type":"object","additionalProperties":false,"required":["script","scriptDigest","cwd","input","output"],"properties":{"script":{"type":"string","pattern":"^[A-Za-z0-9_][A-Za-z0-9_./-]{0,399}$"},"scriptDigest":{"$ref":"#/$defs/digest"},"cwd":{"type":"string","minLength":1,"maxLength":400},"input":{"$ref":"#/$defs/snapshot"},"output":{"$ref":"#/$defs/snapshot"}}},"frontierPin":{"type":"object","additionalProperties":false,"required":["script","scriptDigest","cwd","input","output"],"properties":{"script":{"type":"string","pattern":"^[A-Za-z0-9_][A-Za-z0-9_./-]{0,399}$"},"scriptDigest":{"$ref":"#/$defs/digest"},"cwd":{"type":"string","minLength":1,"maxLength":400},"input":{"$ref":"#/$defs/pin"},"output":{"$ref":"#/$defs/pin"}}},"obligationId":{"type":"string","minLength":1,"maxLength":200},"refusal":{"enum":["MISSION_INVALID","STEP_DUPLICATE","DEPENDENCY_CYCLE","BINDING_FORWARD","BINDING_UNKNOWN_OUTPUT","STEP_ACTION_UNPINNED","STEP_INPUT_UNTYPED","STEP_INPUT_INVALID","STEP_ACCEPTANCE_MISSING","EXECUTOR_UNSUPPORTED","ROUTE_NOT_PERMITTED","ENVELOPE_OVERRIDE","CLASS_STAGE_MISSING"]}},"examples":[{"id":"sidefx-flight-foundation","version":2,"open":[{"id":"read-plan","capability":"read-flight-plan"},{"id":"verify-digest","rule":"SHA-256 of UTF-8 objective + NUL + stepsJson equals the retained plan digest"},{"id":"approve","capability":"approve-flight-plan"},{"id":"begin-recording","capability":"begin-flight-recording"}],"stepObligations":["typed-input","pinned-action","validated-before-effect","explicit-acceptance","retained-runs"],"transitions":{"run":"after every dependency passed","pass":"the step meets its acceptance","stop":"otherwise: the flight stops and the step keeps its actual state (failed, refused or uncertain)","forbidden":["recover","retry","fallback","waitWhen","alternate","skip"]},"close":[{"id":"retain-local-work","capabilities":["register-run-evidence","append-run-trace-chunks","complete-run-evidence"]},{"id":"attach-runs","capability":"attach-run-to-recording"},{"id":"complete-recording","capability":"complete-flight-recording"},{"id":"read-back-recording","capability":"read-flight-recording"}],"executors":{"estate":"fly-flight-plan flies a plan whose steps are all estate steps","frontier":"a plan with any frontier step is flown by its Frontier executor under the same foundation"},"frontierInvocation":"node <script> <the step input as one canonical JSON argument>, run from cwd with the script at its pinned digest; the complete input is held to the pinned input contract before the run, and the standard output, one JSON document, to the pinned output contract; that output is what the acceptance reads","serialization":"canonical-json: object keys sorted by UTF-16 code units (JavaScript Array.prototype.sort), arrays in order, strings and numbers as JSON.stringify writes them (no escaped solidus), no whitespace; digests are SHA-256 of the canonical UTF-8 bytes, never of bytes as received","projection":{"header":"estate-flight-plan.v1","promise":"flight-promise.v1","flightType":"execution","namespace":"sidefx:capabilities","bindingMode":"typed-json-v1","comparison":"typed-json-v1","recordDigest":"SHA-256 of UTF-8 objective + NUL + stepsJson, lowercase hex","promiseRetention":{"requestContract":"declared-change.v1","changeKind":"content-artifact-change","payloadContract":"content-artifact-change.v1","artifactKindPrefix":"flight-promise:","verification":{"verificationCapabilityId":"read-harness-authoring-state","preflight":{"input":{"changeKind":"content-artifact-change","includeDefinitions":true},"expected":{"disposition":"terminated"}},"route":{"resolvedDisposition":"terminated"}}}},"unavailable":{"code":"EVALUATION_UNAVAILABLE","meaning":"a schema judge could not finish (time, depth or error): the answer is unavailable, with no plan and no refusal, and makes no claim about the mission"},"classes":{"general":{"requiredSteps":[]},"authoring":{"grammar":"https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json","requiredSteps":["entry","candidate","validate","prove","admit","publish","discover","return"]}},"refusals":["MISSION_INVALID","STEP_DUPLICATE","DEPENDENCY_CYCLE","BINDING_FORWARD","BINDING_UNKNOWN_OUTPUT","STEP_ACTION_UNPINNED","STEP_INPUT_UNTYPED","STEP_INPUT_INVALID","STEP_ACCEPTANCE_MISSING","EXECUTOR_UNSUPPORTED","ROUTE_NOT_PERMITTED","ENVELOPE_OVERRIDE","CLASS_STAGE_MISSING"]}]};
-const schema2862 = {"const":{"id":"sidefx-flight-foundation","version":2,"open":[{"id":"read-plan","capability":"read-flight-plan"},{"id":"verify-digest","rule":"SHA-256 of UTF-8 objective + NUL + stepsJson equals the retained plan digest"},{"id":"approve","capability":"approve-flight-plan"},{"id":"begin-recording","capability":"begin-flight-recording"}],"stepObligations":["typed-input","pinned-action","validated-before-effect","explicit-acceptance","retained-runs"],"transitions":{"run":"after every dependency passed","pass":"the step meets its acceptance","stop":"otherwise: the flight stops and the step keeps its actual state (failed, refused or uncertain)","forbidden":["recover","retry","fallback","waitWhen","alternate","skip"]},"close":[{"id":"retain-local-work","capabilities":["register-run-evidence","append-run-trace-chunks","complete-run-evidence"]},{"id":"attach-runs","capability":"attach-run-to-recording"},{"id":"complete-recording","capability":"complete-flight-recording"},{"id":"read-back-recording","capability":"read-flight-recording"}],"executors":{"estate":"fly-flight-plan flies a plan whose steps are all estate steps","frontier":"a plan with any frontier step is flown by its Frontier executor under the same foundation"},"frontierInvocation":"node <script> <the step input as one canonical JSON argument>, run from cwd with the script at its pinned digest; the complete input is held to the pinned input contract before the run, and the standard output, one JSON document, to the pinned output contract; that output is what the acceptance reads","serialization":"canonical-json: object keys sorted by UTF-16 code units (JavaScript Array.prototype.sort), arrays in order, strings and numbers as JSON.stringify writes them (no escaped solidus), no whitespace; digests are SHA-256 of the canonical UTF-8 bytes, never of bytes as received","projection":{"header":"estate-flight-plan.v1","promise":"flight-promise.v1","flightType":"execution","namespace":"sidefx:capabilities","bindingMode":"typed-json-v1","comparison":"typed-json-v1","recordDigest":"SHA-256 of UTF-8 objective + NUL + stepsJson, lowercase hex","promiseRetention":{"requestContract":"declared-change.v1","changeKind":"content-artifact-change","payloadContract":"content-artifact-change.v1","artifactKindPrefix":"flight-promise:","verification":{"verificationCapabilityId":"read-harness-authoring-state","preflight":{"input":{"changeKind":"content-artifact-change","includeDefinitions":true},"expected":{"disposition":"terminated"}},"route":{"resolvedDisposition":"terminated"}}}},"unavailable":{"code":"EVALUATION_UNAVAILABLE","meaning":"a schema judge could not finish (time, depth or error): the answer is unavailable, with no plan and no refusal, and makes no claim about the mission"},"classes":{"general":{"requiredSteps":[]},"authoring":{"grammar":"https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json","requiredSteps":["entry","candidate","validate","prove","admit","publish","discover","return"]}},"refusals":["MISSION_INVALID","STEP_DUPLICATE","DEPENDENCY_CYCLE","BINDING_FORWARD","BINDING_UNKNOWN_OUTPUT","STEP_ACTION_UNPINNED","STEP_INPUT_UNTYPED","STEP_INPUT_INVALID","STEP_ACCEPTANCE_MISSING","EXECUTOR_UNSUPPORTED","ROUTE_NOT_PERMITTED","ENVELOPE_OVERRIDE","CLASS_STAGE_MISSING"]}};
+const schema2863 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/flight/foundation/v2.json","title":"Flight foundation (the invariant every flight inherits)","description":"The versioned flight foundation: how every flight opens, the obligations every step carries, the closed set of transitions, how every flight closes, the canonical serialization, the projection into the existing estate recording format, the executors and the classes. A plan pins it by id, version and digest; a mission cannot declare or change any of it. docs/architecture.md, Flights: foundation invariant, mission variability.","$comment":"v2 (flight frontier-flight-foundation-consumer-20261115, plan revision 2): Frontier actions pin input and output contracts; the serialization rule states the implemented key order; the projection carries the record digest and the promise retention request; a judge that cannot finish answers unavailable, never a refusal. No fallbacks, defensive branches, recovery routes or retries: transitions.forbidden lists the step members a mission may not declare. A change here is a new foundation version, qualified on the shared case corpus before adoption.","$ref":"#/$defs/foundation","$defs":{"foundation":{"const":{"id":"sidefx-flight-foundation","version":2,"open":[{"id":"read-plan","capability":"read-flight-plan"},{"id":"verify-digest","rule":"SHA-256 of UTF-8 objective + NUL + stepsJson equals the retained plan digest"},{"id":"approve","capability":"approve-flight-plan"},{"id":"begin-recording","capability":"begin-flight-recording"}],"stepObligations":["typed-input","pinned-action","validated-before-effect","explicit-acceptance","retained-runs"],"transitions":{"run":"after every dependency passed","pass":"the step meets its acceptance","stop":"otherwise: the flight stops and the step keeps its actual state (failed, refused or uncertain)","forbidden":["recover","retry","fallback","waitWhen","alternate","skip"]},"close":[{"id":"retain-local-work","capabilities":["register-run-evidence","append-run-trace-chunks","complete-run-evidence"]},{"id":"attach-runs","capability":"attach-run-to-recording"},{"id":"complete-recording","capability":"complete-flight-recording"},{"id":"read-back-recording","capability":"read-flight-recording"}],"executors":{"estate":"fly-flight-plan flies a plan whose steps are all estate steps","frontier":"a plan with any frontier step is flown by its Frontier executor under the same foundation"},"frontierInvocation":"node <script> <the step input as one canonical JSON argument>, run from cwd with the script at its pinned digest; the complete input is held to the pinned input contract before the run, and the standard output, one JSON document, to the pinned output contract; that output is what the acceptance reads","serialization":"canonical-json: object keys sorted by UTF-16 code units (JavaScript Array.prototype.sort), arrays in order, strings and numbers as JSON.stringify writes them (no escaped solidus), no whitespace; digests are SHA-256 of the canonical UTF-8 bytes, never of bytes as received","projection":{"header":"estate-flight-plan.v1","promise":"flight-promise.v1","flightType":"execution","namespace":"sidefx:capabilities","bindingMode":"typed-json-v1","comparison":"typed-json-v1","recordDigest":"SHA-256 of UTF-8 objective + NUL + stepsJson, lowercase hex","promiseRetention":{"requestContract":"declared-change.v1","changeKind":"content-artifact-change","payloadContract":"content-artifact-change.v1","artifactKindPrefix":"flight-promise:","verification":{"verificationCapabilityId":"read-harness-authoring-state","preflight":{"input":{"changeKind":"content-artifact-change","includeDefinitions":true},"expected":{"disposition":"terminated"}},"route":{"resolvedDisposition":"terminated"}}}},"unavailable":{"code":"EVALUATION_UNAVAILABLE","meaning":"a schema judge could not finish (time, depth or error): the answer is unavailable, with no plan and no refusal, and makes no claim about the mission"},"classes":{"general":{"requiredSteps":[]},"authoring":{"grammar":"https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json","requiredSteps":["entry","candidate","validate","prove","admit","publish","discover","return"]}},"refusals":["MISSION_INVALID","STEP_DUPLICATE","DEPENDENCY_CYCLE","BINDING_FORWARD","BINDING_UNKNOWN_OUTPUT","STEP_ACTION_UNPINNED","STEP_INPUT_UNTYPED","STEP_INPUT_INVALID","STEP_ACCEPTANCE_MISSING","EXECUTOR_UNSUPPORTED","ROUTE_NOT_PERMITTED","ENVELOPE_OVERRIDE","CLASS_STAGE_MISSING"]}},"digest":{"type":"string","pattern":"^sha256:[0-9a-f]{64}$"},"revision":{"type":"string","pattern":"^[1-9][0-9]*$"},"jsonPath":{"type":"string","maxLength":4000,"pattern":"^\\$(?:\\.[A-Za-z_][A-Za-z0-9_-]*|\\.\"(?:[^\"\\\\\\u0000-\\u001f]|\\\\[\"\\\\/bfnrt]|\\\\u[0-9a-fA-F]{4})*\"|\\[(?:0|[1-9][0-9]*)\\])*$"},"id":{"type":"string","pattern":"^[a-z0-9][a-z0-9-]{0,63}$"},"pin":{"type":"object","additionalProperties":false,"required":["id","revision","digest"],"properties":{"id":{"type":"string","minLength":1,"maxLength":200},"revision":{"type":"string","pattern":"^[1-9][0-9]*$"},"digest":{"type":"string","pattern":"^sha256:[0-9a-f]{64}$"}}},"snapshot":{"type":"object","additionalProperties":false,"required":["id","revision","digest","schemaText"],"properties":{"id":{"type":"string","minLength":1,"maxLength":200},"revision":{"type":"string","pattern":"^[1-9][0-9]*$"},"digest":{"type":"string","pattern":"^sha256:[0-9a-f]{64}$"},"schemaText":{"type":"string","minLength":2}}},"expectation":{"type":"object","additionalProperties":false,"required":["path","equals"],"properties":{"path":{"$ref":"#/$defs/jsonPath"},"equals":true,"jsonPath":{"$ref":"#/$defs/jsonPath"}}},"bind":{"type":"object","additionalProperties":false,"required":["fromStep","path","target","valueType"],"properties":{"fromStep":{"$ref":"#/$defs/id"},"path":{"$ref":"#/$defs/jsonPath"},"target":{"type":"string","pattern":"^[A-Za-z_][A-Za-z0-9_]*$","maxLength":400},"valueType":{"enum":["null","boolean","number","string","array","object"]},"encoding":{"enum":["json","json-text"]}}},"estateAction":{"type":"object","additionalProperties":false,"required":["capability","namespace","input","output"],"properties":{"capability":{"$ref":"#/$defs/pin"},"namespace":{"type":"string","minLength":1,"maxLength":200},"execution":{"$ref":"#/$defs/pin"},"input":{"$ref":"#/$defs/snapshot"},"output":{"$ref":"#/$defs/snapshot"}}},"frontierAction":{"type":"object","additionalProperties":false,"required":["script","scriptDigest","cwd","input","output"],"properties":{"script":{"type":"string","pattern":"^[A-Za-z0-9_][A-Za-z0-9_./-]{0,399}$"},"scriptDigest":{"$ref":"#/$defs/digest"},"cwd":{"type":"string","minLength":1,"maxLength":400},"input":{"$ref":"#/$defs/snapshot"},"output":{"$ref":"#/$defs/snapshot"}}},"frontierPin":{"type":"object","additionalProperties":false,"required":["script","scriptDigest","cwd","input","output"],"properties":{"script":{"type":"string","pattern":"^[A-Za-z0-9_][A-Za-z0-9_./-]{0,399}$"},"scriptDigest":{"$ref":"#/$defs/digest"},"cwd":{"type":"string","minLength":1,"maxLength":400},"input":{"$ref":"#/$defs/pin"},"output":{"$ref":"#/$defs/pin"}}},"obligationId":{"type":"string","minLength":1,"maxLength":200},"refusal":{"enum":["MISSION_INVALID","STEP_DUPLICATE","DEPENDENCY_CYCLE","BINDING_FORWARD","BINDING_UNKNOWN_OUTPUT","STEP_ACTION_UNPINNED","STEP_INPUT_UNTYPED","STEP_INPUT_INVALID","STEP_ACCEPTANCE_MISSING","EXECUTOR_UNSUPPORTED","ROUTE_NOT_PERMITTED","ENVELOPE_OVERRIDE","CLASS_STAGE_MISSING"]}},"examples":[{"id":"sidefx-flight-foundation","version":2,"open":[{"id":"read-plan","capability":"read-flight-plan"},{"id":"verify-digest","rule":"SHA-256 of UTF-8 objective + NUL + stepsJson equals the retained plan digest"},{"id":"approve","capability":"approve-flight-plan"},{"id":"begin-recording","capability":"begin-flight-recording"}],"stepObligations":["typed-input","pinned-action","validated-before-effect","explicit-acceptance","retained-runs"],"transitions":{"run":"after every dependency passed","pass":"the step meets its acceptance","stop":"otherwise: the flight stops and the step keeps its actual state (failed, refused or uncertain)","forbidden":["recover","retry","fallback","waitWhen","alternate","skip"]},"close":[{"id":"retain-local-work","capabilities":["register-run-evidence","append-run-trace-chunks","complete-run-evidence"]},{"id":"attach-runs","capability":"attach-run-to-recording"},{"id":"complete-recording","capability":"complete-flight-recording"},{"id":"read-back-recording","capability":"read-flight-recording"}],"executors":{"estate":"fly-flight-plan flies a plan whose steps are all estate steps","frontier":"a plan with any frontier step is flown by its Frontier executor under the same foundation"},"frontierInvocation":"node <script> <the step input as one canonical JSON argument>, run from cwd with the script at its pinned digest; the complete input is held to the pinned input contract before the run, and the standard output, one JSON document, to the pinned output contract; that output is what the acceptance reads","serialization":"canonical-json: object keys sorted by UTF-16 code units (JavaScript Array.prototype.sort), arrays in order, strings and numbers as JSON.stringify writes them (no escaped solidus), no whitespace; digests are SHA-256 of the canonical UTF-8 bytes, never of bytes as received","projection":{"header":"estate-flight-plan.v1","promise":"flight-promise.v1","flightType":"execution","namespace":"sidefx:capabilities","bindingMode":"typed-json-v1","comparison":"typed-json-v1","recordDigest":"SHA-256 of UTF-8 objective + NUL + stepsJson, lowercase hex","promiseRetention":{"requestContract":"declared-change.v1","changeKind":"content-artifact-change","payloadContract":"content-artifact-change.v1","artifactKindPrefix":"flight-promise:","verification":{"verificationCapabilityId":"read-harness-authoring-state","preflight":{"input":{"changeKind":"content-artifact-change","includeDefinitions":true},"expected":{"disposition":"terminated"}},"route":{"resolvedDisposition":"terminated"}}}},"unavailable":{"code":"EVALUATION_UNAVAILABLE","meaning":"a schema judge could not finish (time, depth or error): the answer is unavailable, with no plan and no refusal, and makes no claim about the mission"},"classes":{"general":{"requiredSteps":[]},"authoring":{"grammar":"https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json","requiredSteps":["entry","candidate","validate","prove","admit","publish","discover","return"]}},"refusals":["MISSION_INVALID","STEP_DUPLICATE","DEPENDENCY_CYCLE","BINDING_FORWARD","BINDING_UNKNOWN_OUTPUT","STEP_ACTION_UNPINNED","STEP_INPUT_UNTYPED","STEP_INPUT_INVALID","STEP_ACCEPTANCE_MISSING","EXECUTOR_UNSUPPORTED","ROUTE_NOT_PERMITTED","ENVELOPE_OVERRIDE","CLASS_STAGE_MISSING"]}]};
+const schema2864 = {"const":{"id":"sidefx-flight-foundation","version":2,"open":[{"id":"read-plan","capability":"read-flight-plan"},{"id":"verify-digest","rule":"SHA-256 of UTF-8 objective + NUL + stepsJson equals the retained plan digest"},{"id":"approve","capability":"approve-flight-plan"},{"id":"begin-recording","capability":"begin-flight-recording"}],"stepObligations":["typed-input","pinned-action","validated-before-effect","explicit-acceptance","retained-runs"],"transitions":{"run":"after every dependency passed","pass":"the step meets its acceptance","stop":"otherwise: the flight stops and the step keeps its actual state (failed, refused or uncertain)","forbidden":["recover","retry","fallback","waitWhen","alternate","skip"]},"close":[{"id":"retain-local-work","capabilities":["register-run-evidence","append-run-trace-chunks","complete-run-evidence"]},{"id":"attach-runs","capability":"attach-run-to-recording"},{"id":"complete-recording","capability":"complete-flight-recording"},{"id":"read-back-recording","capability":"read-flight-recording"}],"executors":{"estate":"fly-flight-plan flies a plan whose steps are all estate steps","frontier":"a plan with any frontier step is flown by its Frontier executor under the same foundation"},"frontierInvocation":"node <script> <the step input as one canonical JSON argument>, run from cwd with the script at its pinned digest; the complete input is held to the pinned input contract before the run, and the standard output, one JSON document, to the pinned output contract; that output is what the acceptance reads","serialization":"canonical-json: object keys sorted by UTF-16 code units (JavaScript Array.prototype.sort), arrays in order, strings and numbers as JSON.stringify writes them (no escaped solidus), no whitespace; digests are SHA-256 of the canonical UTF-8 bytes, never of bytes as received","projection":{"header":"estate-flight-plan.v1","promise":"flight-promise.v1","flightType":"execution","namespace":"sidefx:capabilities","bindingMode":"typed-json-v1","comparison":"typed-json-v1","recordDigest":"SHA-256 of UTF-8 objective + NUL + stepsJson, lowercase hex","promiseRetention":{"requestContract":"declared-change.v1","changeKind":"content-artifact-change","payloadContract":"content-artifact-change.v1","artifactKindPrefix":"flight-promise:","verification":{"verificationCapabilityId":"read-harness-authoring-state","preflight":{"input":{"changeKind":"content-artifact-change","includeDefinitions":true},"expected":{"disposition":"terminated"}},"route":{"resolvedDisposition":"terminated"}}}},"unavailable":{"code":"EVALUATION_UNAVAILABLE","meaning":"a schema judge could not finish (time, depth or error): the answer is unavailable, with no plan and no refusal, and makes no claim about the mission"},"classes":{"general":{"requiredSteps":[]},"authoring":{"grammar":"https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json","requiredSteps":["entry","candidate","validate","prove","admit","publish","discover","return"]}},"refusals":["MISSION_INVALID","STEP_DUPLICATE","DEPENDENCY_CYCLE","BINDING_FORWARD","BINDING_UNKNOWN_OUTPUT","STEP_ACTION_UNPINNED","STEP_INPUT_UNTYPED","STEP_INPUT_INVALID","STEP_ACCEPTANCE_MISSING","EXECUTOR_UNSUPPORTED","ROUTE_NOT_PERMITTED","ENVELOPE_OVERRIDE","CLASS_STAGE_MISSING"]}};
 
 function validate1708(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/flight/foundation/v2.json" */;
@@ -10232,8 +10232,8 @@ evaluated0.props = undefined;
 if(evaluated0.dynamicItems){
 evaluated0.items = undefined;
 }
-if(!func0(data, schema2862.const)){
-const err0 = {instancePath,schemaPath:"#/$defs/foundation/const",keyword:"const",params:{allowedValue: schema2862.const},message:"must be equal to constant"};
+if(!func0(data, schema2864.const)){
+const err0 = {instancePath,schemaPath:"#/$defs/foundation/const",keyword:"const",params:{allowedValue: schema2864.const},message:"must be equal to constant"};
 if(vErrors === null){
 vErrors = [err0];
 }
@@ -10255,8 +10255,8 @@ export const validate_plan = validate1710;
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
 export const validate_release = validate1746;
-const schema2946 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/flight/release/v1.json","title":"Flight foundation release document","description":"The identity of one foundation release at one commit (scripts/flight/release.mjs), from the committed bytes: the foundation pin; every flight contract ($id, path, SHA-256 of the committed file); the entry point and every module it loads (path, SHA-256); the case corpus (files and canonical digest); and the composition context the entry point fixes (size bound, evaluation profile and time bound). The estate retains it as flight-foundation-release:<id>:v<version> and declares the same release.","type":"object","additionalProperties":false,"required":["contractId","foundation","commit","contracts","entry","modules","corpus","context"],"properties":{"contractId":{"const":"flight-foundation-release.v1"},"foundation":{"type":"object","additionalProperties":false,"required":["id","version","digest"],"properties":{"id":{"const":"sidefx-flight-foundation"},"version":{"type":"integer","minimum":1},"digest":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/digest"}}},"commit":{"type":"string","pattern":"^[0-9a-f]{40}$"},"contracts":{"type":"array","minItems":1,"items":{"type":"object","additionalProperties":false,"required":["id","path","sha256"],"properties":{"id":{"type":"string","minLength":1},"path":{"type":"string","minLength":1},"sha256":{"type":"string","pattern":"^[0-9a-f]{64}$"}}}},"entry":{"type":"object","additionalProperties":false,"required":["module","export"],"properties":{"module":{"type":"string","minLength":1},"export":{"type":"string","minLength":1}}},"modules":{"type":"array","minItems":1,"items":{"type":"object","additionalProperties":false,"required":["path","sha256"],"properties":{"path":{"type":"string","minLength":1,"maxLength":400},"sha256":{"type":"string","pattern":"^[0-9a-f]{64}$"}}}},"corpus":{"type":"object","additionalProperties":false,"required":["dir","files","digest"],"properties":{"dir":{"type":"string","minLength":1},"files":{"type":"array","minItems":1,"items":{"type":"object","additionalProperties":false,"required":["path","sha256"],"properties":{"path":{"type":"string","minLength":1,"maxLength":400},"sha256":{"type":"string","pattern":"^[0-9a-f]{64}$"}}}},"digest":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/digest"}}},"context":{"type":"object","additionalProperties":false,"required":["maxBytes","evaluationMs","evaluationProfile"],"properties":{"maxBytes":{"type":"integer","minimum":1},"evaluationMs":{"type":"integer","minimum":1},"evaluationProfile":{"type":"object","additionalProperties":false,"required":["profileId","version","digest"],"properties":{"profileId":{"type":"string","minLength":1},"version":{"type":"integer","minimum":1},"digest":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/digest"}}}}}}};
-const pattern1229 = new RegExp("^[0-9a-f]{40}$", "u");
+const schema2948 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/flight/release/v1.json","title":"Flight foundation release document","description":"The identity of one foundation release at one commit (scripts/flight/release.mjs), from the committed bytes: the foundation pin; every flight contract ($id, path, SHA-256 of the committed file); the entry point and every module it loads (path, SHA-256); the case corpus (files and canonical digest); and the composition context the entry point fixes (size bound, evaluation profile and time bound). The estate retains it as flight-foundation-release:<id>:v<version> and declares the same release.","type":"object","additionalProperties":false,"required":["contractId","foundation","commit","contracts","entry","modules","corpus","context"],"properties":{"contractId":{"const":"flight-foundation-release.v1"},"foundation":{"type":"object","additionalProperties":false,"required":["id","version","digest"],"properties":{"id":{"const":"sidefx-flight-foundation"},"version":{"type":"integer","minimum":1},"digest":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/digest"}}},"commit":{"type":"string","pattern":"^[0-9a-f]{40}$"},"contracts":{"type":"array","minItems":1,"items":{"type":"object","additionalProperties":false,"required":["id","path","sha256"],"properties":{"id":{"type":"string","minLength":1},"path":{"type":"string","minLength":1},"sha256":{"type":"string","pattern":"^[0-9a-f]{64}$"}}}},"entry":{"type":"object","additionalProperties":false,"required":["module","export"],"properties":{"module":{"type":"string","minLength":1},"export":{"type":"string","minLength":1}}},"modules":{"type":"array","minItems":1,"items":{"type":"object","additionalProperties":false,"required":["path","sha256"],"properties":{"path":{"type":"string","minLength":1,"maxLength":400},"sha256":{"type":"string","pattern":"^[0-9a-f]{64}$"}}}},"corpus":{"type":"object","additionalProperties":false,"required":["dir","files","digest"],"properties":{"dir":{"type":"string","minLength":1},"files":{"type":"array","minItems":1,"items":{"type":"object","additionalProperties":false,"required":["path","sha256"],"properties":{"path":{"type":"string","minLength":1,"maxLength":400},"sha256":{"type":"string","pattern":"^[0-9a-f]{64}$"}}}},"digest":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/digest"}}},"context":{"type":"object","additionalProperties":false,"required":["maxBytes","evaluationMs","evaluationProfile"],"properties":{"maxBytes":{"type":"integer","minimum":1},"evaluationMs":{"type":"integer","minimum":1},"evaluationProfile":{"type":"object","additionalProperties":false,"required":["profileId","version","digest"],"properties":{"profileId":{"type":"string","minLength":1},"version":{"type":"integer","minimum":1},"digest":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/digest"}}}}}}};
+const pattern1232 = new RegExp("^[0-9a-f]{40}$", "u");
 
 function validate1746(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/flight/release/v1.json" */;
@@ -10496,7 +10496,7 @@ errors++;
 if(data.commit !== undefined){
 let data5 = data.commit;
 if(typeof data5 === "string"){
-if(!pattern1229.test(data5)){
+if(!pattern1232.test(data5)){
 const err20 = {instancePath:instancePath+"/commit",schemaPath:"#/properties/commit/pattern",keyword:"pattern",params:{pattern: "^[0-9a-f]{40}$"},message:"must match pattern \""+"^[0-9a-f]{40}$"+"\""};
 if(vErrors === null){
 vErrors = [err20];
@@ -10630,7 +10630,7 @@ errors++;
 if(data7.sha256 !== undefined){
 let data10 = data7.sha256;
 if(typeof data10 === "string"){
-if(!pattern736.test(data10)){
+if(!pattern739.test(data10)){
 const err31 = {instancePath:instancePath+"/contracts/" + i0+"/sha256",schemaPath:"#/properties/contracts/items/properties/sha256/pattern",keyword:"pattern",params:{pattern: "^[0-9a-f]{64}$"},message:"must match pattern \""+"^[0-9a-f]{64}$"+"\""};
 if(vErrors === null){
 vErrors = [err31];
@@ -10860,7 +10860,7 @@ errors++;
 if(data15.sha256 !== undefined){
 let data17 = data15.sha256;
 if(typeof data17 === "string"){
-if(!pattern736.test(data17)){
+if(!pattern739.test(data17)){
 const err50 = {instancePath:instancePath+"/modules/" + i1+"/sha256",schemaPath:"#/properties/modules/items/properties/sha256/pattern",keyword:"pattern",params:{pattern: "^[0-9a-f]{64}$"},message:"must match pattern \""+"^[0-9a-f]{64}$"+"\""};
 if(vErrors === null){
 vErrors = [err50];
@@ -11063,7 +11063,7 @@ errors++;
 if(data21.sha256 !== undefined){
 let data23 = data21.sha256;
 if(typeof data23 === "string"){
-if(!pattern736.test(data23)){
+if(!pattern739.test(data23)){
 const err67 = {instancePath:instancePath+"/corpus/files/" + i2+"/sha256",schemaPath:"#/properties/corpus/properties/files/items/properties/sha256/pattern",keyword:"pattern",params:{pattern: "^[0-9a-f]{64}$"},message:"must match pattern \""+"^[0-9a-f]{64}$"+"\""};
 if(vErrors === null){
 vErrors = [err67];

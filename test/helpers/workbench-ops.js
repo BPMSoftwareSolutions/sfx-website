@@ -356,7 +356,7 @@ export async function observeWorkbenchOperations({ t, add }) {
   const storedTurns = [...kept.workbench.values()];
   const retainedOutcomes = new Map([...kept['retained-outcomes'].values()].map((doc) => [doc.id, doc]));
   const accepted = fakes.flatMap((fake) => fake.answers.filter((a) => answerContract(a) === 'external/sfx-api/output.schema.json' && outputContract?.(a.body) && storedTurns.some((doc) => doc.turns.some((/** @type {any} */ turn) => turn.runId === /** @type {any} */ (a.body).runId))));
-  for (const { label, value } of continuityOf({ answers: accepted, stored: storedTurns, retained: retainedOutcomes, seen })) add('observed/consumer-outcome-continuity.schema.json', `workbench operations: ${label}`, value);
+  for (const { label, value } of continuityOf({ answers: accepted, declarations: fakes.flatMap(fake => fake.answers.filter(answer => answerContract(answer) === 'external/sfx-api/details.schema.json').map(answer => answer.body)), stored: storedTurns, retained: retainedOutcomes, seen })) add('observed/consumer-outcome-continuity.schema.json', `workbench operations: ${label}`, value);
   const keys = new Set(seen.map((s) => s.key));
   for (const key of ['workbench-network-service-levels', 'workbench-network-signal', 'workbench-network-incidents', 'workbench-network-incident', 'workbench-network-rehearsals', 'workbench-network-rehearsal', 'workbench-network-runs', 'workbench-network-run']) assert.ok(keys.has(key), `the crawl rendered ${key}`);
   for (const { key, ctx } of seen) add('page-context.schema.json', `workbench operations: ctx for view "${key}" at ${ctx.path}`, ctx);

@@ -377,13 +377,15 @@ export function createDeclarations({ store, reads, policy, services, providers, 
     },
 
     /**
-     * An outcome variant's declared meaning, from the turn's service declaration (cached, or read once).
+     * An outcome variant's meaning from its producer, only when that declaration names the selected product contract.
      * @type {import('./service.js').MeaningOf}
      */
-    async meaning(serviceRef, status, principalId, token) {
+    async meaning(producer, status, principalId, token) {
       if (!reads) return undefined;
-      const d = await declarationOf(serviceRef.capabilityId, principalId, token);
-      return typeof d === 'object' ? d.variants.find((v) => v.status === status)?.meaning : undefined;
+      const d = await declarationOf(producer.capabilityId, principalId, token);
+      if (typeof d !== 'object' || !d.contracts.some((c) => policy.compose.roles.products.includes(c.role) && c.contractId === producer.contractId)) return undefined;
+      // A contract can have both success and failure variants. Its shared experience is not a variant's meaning.
+      return d.variants.find((v) => v.status === status)?.meaning;
     },
 
     /**

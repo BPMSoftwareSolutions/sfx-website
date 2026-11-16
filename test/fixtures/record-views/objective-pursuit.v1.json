@@ -48,6 +48,16 @@
       ]
     },
     {
+      "primitive": "markdown",
+      "label": "Objective reason",
+      "value": {
+        "pointer": "/reason",
+        "as": "text",
+        "optional": true,
+        "absence": "No reason reported"
+      }
+    },
+    {
       "primitive": "facts",
       "label": "Counted",
       "rows": [

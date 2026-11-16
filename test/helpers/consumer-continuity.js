@@ -1,5 +1,10 @@
 // @ts-check
 import { isDeepStrictEqual } from 'node:util';
+import { escapeHtml } from '../../src/lib/html.js';
+import { turnView } from '../../src/views/workbench/turns.js';
+import { paths } from '../../src/views/workbench/menus.js';
+import { workbenchPolicy } from '../../src/policy/workbench.js';
+import { contractId, contractValidator } from './contracts.js';
 
 /**
  * Measure exact value continuity without knowing a domain or its outcome fields.
@@ -82,7 +87,7 @@ export function renderedTargets(seen, run) {
 }
 
 /**
- * The observations of observed/consumer-outcome-continuity v1 a crawl makes. A measurement adapter, not a rule: it joins
+ * The observations of observed/consumer-outcome-continuity v2 a crawl makes. A measurement adapter, not a rule: it joins
  * actual API answers, stored turns and rendered models by run id and reports where each holds the source; the schema's
  * minItems decides. For each accepted output answer whose output carries a structured source (invocationResult.result
  * naming its contract by a string): retainedMatches, one entry per stored snapshot of the run's turn (retainedTarget: the
@@ -90,20 +95,55 @@ export function renderedTargets(seen, run) {
  * (renderedTargets).
  * @param {{
  *   answers: {body: unknown}[],
+ *   declarations?: any[],
  *   stored: {principalId: string, turns: any[]}[],
  *   retained: Map<string, any>,
  *   seen: {key?: string, ctx: any}[],
  * }} crawl answers: the accepted output answers only (the caller checks their contract)
  * @returns {{label: string, value: Record<string, unknown>}[]}
  */
-export function continuityOf({ answers, stored, retained, seen }) {
+export function continuityOf({ answers, declarations = [], stored, retained, seen }) {
   const out = [];
+  const code = contractValidator().getSchema(`${contractId('workbench/retained-result.schema.json')}#/properties/output/properties/objectiveFulfillment`);
+  const passage = /** @type {any} */ (contractValidator().getSchema(`${contractId('workbench/journey.schema.json')}#/$defs/text`)?.schema);
+  const passageCharacters = new RegExp(passage.pattern, 'u');
+  // Compare the declared passage as the stored text contract permits it: allowed characters, trimmed and bounded.
+  const shownPassage = (/** @type {string} */ text) => Array.from(Array.from(text).map(c => passageCharacters.test(c) ? c : ' ').join('').trim()).slice(0, passage.maxLength).join('');
   for (const answer of answers) {
     const { runId, output } = /** @type {any} */ (answer.body);
     const source = output?.invocationResult?.result;
     if (!source || typeof source.contractId !== 'string') continue;
     const turns = stored.flatMap((doc) => doc.turns.filter((turn) => turn.runId === runId && turn.result).map((turn) => ({ doc, turn })));
     const run = { runId, turnIds: new Set(turns.map(({ turn }) => turn.turnId)), contractId: source.contractId };
+    const parentStatus = [];
+    for (const entry of seen) {
+      const data = entry.ctx?.data;
+      const conversation = data?.conversation;
+      for (const turn of conversation?.turns ?? []) {
+        if (turn.runId !== runId || !turn.result) continue;
+        // Render the actual turn from the crawl's observed view input. It reads no new data and performs no run.
+        const html = String(turnView(entry.ctx, data, turn, paths.conversation(conversation.id)));
+        const parent = turn.result.output ?? {};
+        const codeKeys = ['objectiveFulfillment', 'pursuitDisposition', 'disposition'].filter(k => code?.(output[k]));
+        const childAt = html.indexOf(escapeHtml(turn.declaredOutcome?.contractId ?? source.contractId));
+        const continuation = code?.(output.continuation?.contractId) && code?.(output.continuation?.reason) ? output.continuation : undefined;
+        const reason = typeof output.reason === 'string' && output.reason.length ? output.reason : undefined;
+        parentStatus.push({
+          codesKept: codeKeys.every(k => parent[k] === output[k]),
+          reasonKept: reason === undefined || (typeof parent.reason === 'string' && reason.startsWith(parent.reason) && Array.from(parent.reason).length === Math.min(Array.from(reason).length, workbenchPolicy.retained.reasonMaxChars)),
+          continuationKept: !continuation || (parent.continuation?.contractId === continuation.contractId && parent.continuation?.reason === continuation.reason),
+          codesBeforeChild: codeKeys.every(k => { const at = html.indexOf(escapeHtml(output[k])); return at >= 0 && (childAt < 0 || at < childAt); }),
+          continuationShown: !continuation || (html.includes(escapeHtml(continuation.reason)) && html.includes(escapeHtml(paths.networkRun(runId)))),
+        });
+      }
+    }
+    const statusMeanings = turns.map(({ turn }) => {
+      const meaning = turn.outcome?.meaning;
+      const producers = declarations.filter(d => d.capabilityId === output.invocationResult?.executionTarget
+        && d.sets?.contracts?.some((/** @type {any} */ c) => workbenchPolicy.compose.roles.products.includes(c.contract_role) && c.contract_id === source.contractId));
+      const mappings = producers.flatMap(d => d.sets?.scenario_outputs ?? []).filter(r => (r.outcome_id === turn.outcome?.status || r.name === turn.outcome?.status) && typeof r.experience === 'string' && r.experience.trim());
+      return mappings.length ? mappings.some(r => shownPassage(r.experience) === meaning) : meaning === undefined;
+    });
     out.push({
       label: `consumer continuity: ${runId} (${source.contractId})`,
       value: {
@@ -112,6 +152,8 @@ export function continuityOf({ answers, stored, retained, seen }) {
         sourceBytes: Buffer.byteLength(JSON.stringify(source)),
         retainedMatches: turns.map(({ doc, turn }) => matchingLocations(source, retainedTarget(doc, turn, retained))),
         renderedMatches: renderedTargets(seen, run).map((target) => matchingLocations(source, target)),
+        parentStatus,
+        statusMeanings,
       },
     });
   }
