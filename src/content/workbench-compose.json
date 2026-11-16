@@ -952,7 +952,13 @@
     "importPhase": "Declaration read: {phase}",
     "importApprove": "Review and approve the read",
     "importApply": "Apply the imported declaration",
-    "importWaiting": "Apply it once the read has completed.",
+    "importWaiting": "The declaration read hasn’t finished yet. Once it completes, apply it to place the capability on the canvas.",
+    "importReady": "Approve the declaration read in the OV3 panel; nothing runs until you do. Once it completes, apply it to place the capability on the canvas.",
+    "importDone": "The declaration read completed. Apply it to place the capability on the canvas.",
+    "importEnded": "This declaration read can’t be applied. Import the capability again to propose a new read.",
+    "importFollow": "Show the read in OV3",
+    "importAgain": "Import again",
+    "importGone": "No longer in the conversation",
     "sourceTitle": "Imported declaration",
     "sourceCapability": "Capability",
     "sourceRevision": "Revision",
@@ -1019,9 +1025,13 @@
     "reviewCheck": "Every call claimed from a run",
     "reviewCheckCounts": "{claims} of {calls}; verified by the promoted capability’s run",
     "derivation": {
-      "pending": "Deriving from run {run}: approve the declaration read in this composition’s conversation, then apply it.",
+      "pending": "Deriving from run {run}",
+      "ready": "Approve the declaration read in the OV3 panel; nothing runs until you do. Once it completes, apply the derivation to fill the canvas.",
+      "waiting": "The declaration read hasn’t finished yet. Once it completes, apply the derivation to fill the canvas.",
+      "done": "The declaration read completed. Apply the derivation to place its capabilities and scenario on the canvas.",
       "apply": "Apply the derivation",
-      "waiting": "The declaration read hasn’t finished yet."
+      "ended": "This declaration read can’t be applied. Derive again from the run’s call to propose a new read.",
+      "again": "Derive again"
     },
     "compare": {
       "title": "Claims beside run {run}",

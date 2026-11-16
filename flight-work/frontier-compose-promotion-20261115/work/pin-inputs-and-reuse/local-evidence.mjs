@@ -65,15 +65,22 @@ export async function retainLocalWork(e) {
   const runJson = JSON.stringify({ runId, kind: 'frontier:local-work', stepId: e.stepId, title: e.title, state: e.state ?? 'completed', startedAt: e.startedAt ?? events[0]?.at, endedAt: e.endedAt ?? new Date().toISOString(), eventCount: events.length, executor: 'frontier', model: 'claude-opus-5-5', tool: 'claude-code' });
   const done = await must('complete-run-evidence', { runId, writerId: F.writerId, runJson, outputJson: JSON.stringify(e.output), latestCursor: events.length }, ['STORED']);
   ledger.push(done.runId);
-  // Attach calls are independent: eight at a time instead of one after another.
+  // Attach calls are independent: eight at a time instead of one after another. Every run is tried: a refusal (a run
+  // another recording already holds answers FLIGHT_RECORDING_RUN_CONFLICT) is reported with its code and the rest still
+  // attach (F1 compose orchestrations revision 2's close stopped at the first one).
   const ids = [...new Set([runId, ...(e.attachRuns ?? []), ...ledger])];
   const attached = [];
+  const refused = [];
   for (let i = 0; i < ids.length; i += 8) {
-    attached.push(...await Promise.all(ids.slice(i, i + 8).map(async (id) => ({ runId: id, attachRun: (await must('attach-run-to-recording', { principalId: F.principalId, runId: id, flightRecordingId: F.flightRecordingId }, ['ATTACHED'])).runId }))));
+    const answers = await Promise.all(ids.slice(i, i + 8).map(async (id) => ({ id, r: await observe('attach-run-to-recording', { principalId: F.principalId, runId: id, flightRecordingId: F.flightRecordingId }) })));
+    for (const { id, r } of answers) {
+      if (r.exitCode === 0 && r.output?.status === 'ATTACHED') attached.push({ runId: id, attachRun: r.runId });
+      else refused.push({ runId: id, attachRun: r.runId, status: r.output?.status ?? null, code: r.output?.detail?.message ?? r.output?.code ?? (r.error || null) });
+    }
   }
   const read = await must('read-run-evidence', { principalId: F.principalId, runId }, ['READ']);
   const verified = read.output.captureStatus === 'complete' && read.output.traceComplete === true && read.output.latestCursor === events.length;
-  return { runId, verified, materialDigest: done.output.materialDigest, captureStatus: read.output.captureStatus, latestCursor: read.output.latestCursor, attached: attached.length, evidenceRuns: { register: reg.runId, append: app.runId, complete: done.runId, read: read.runId } };
+  return { runId, verified, materialDigest: done.output.materialDigest, captureStatus: read.output.captureStatus, latestCursor: read.output.latestCursor, attached: attached.length, refused, evidenceRuns: { register: reg.runId, append: app.runId, complete: done.runId, read: read.runId } };
 }
 
 if (process.argv[1] && new URL(import.meta.url).pathname.endsWith(process.argv[1].replace(/\\/g, '/').split('/').pop()) && process.argv[2]) {

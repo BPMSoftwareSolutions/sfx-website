@@ -3,7 +3,8 @@
  * The Capability Composer's import and promotion in the shared crawl (flight frontier-compose-promotion-20261115, step
  * 4): every JSON case in test/fixtures/composition-promotion-cases is driven through the same path with the declared
  * API fake, through the rendered forms only: import the case's pinned source into a new composition, approve the
- * declaration read in the conversation, apply its answer, move a card (layout), propose the promotion from the review
+ * declaration read in the composition's OV3 panel (a turn of its own conversation, the approval answering back to the
+ * composition: approveRead), apply its answer, move a card (layout), propose the promotion from the review
  * page, change the meaning (the earlier preparation must then be refused at approval), propose again, approve, refuse a
  * duplicate approval, and draw the result. The facts are measured here, independently (./composition-promotion.js), and
  * held to contracts/observed/composition-promotion.schema.json. The case's source identity selects only data: the same
@@ -19,7 +20,7 @@ import { candidateDigest } from '../../src/lib/composition.js';
 import { evaluateDeclared } from '../../src/lib/json-schema.js';
 import { evaluationProfile } from '../../src/policy/authoring-evaluation.js';
 import { canonical, compareAuthorities, identityMapping, mapAuthority, mapId, sharedOf } from './composition-promotion.js';
-import { compositionIn, noticeIn, schemaOf } from './workbench-compose.js';
+import { compositionIn, linksIn, noticeIn, schemaOf } from './workbench-compose.js';
 import { workbenchForm } from './workbench-forms.js';
 
 const paths = workbenchPaths(endpoints.adminWorkbench);
@@ -49,6 +50,27 @@ export function readsFor(/** @type {string} */ capabilityId, /** @type {number} 
 
 /** A contract file as the estate declares it inline: without its metadata. @param {string} file */
 export const inline = (file) => { const { $schema, $id, title, description, $comment, examples, ...s } = schemaOf(file); return s; };
+
+/**
+ * Approve a composition's pending declaration read (an import's or a derivation's) the way its page leads (CD8): the
+ * band's link to the read's turn in the composition's OV3 panel, that turn's approval card there, and the approval
+ * answering back to the composition. The notice, and the composition as it answered.
+ * @param {import('./workbench-compose.js').ComposeDrive} drive @param {string} label
+ * @param {{text: string}} page the composition as drawn @param {string} id @param {{conversationId: string, turnId: string}} read
+ */
+export async function approveRead({ b, expect, submit }, label, page, id, read) {
+  const at = paths.composition(id);
+  const href = linksIn(page.text).find((h) => {
+    const u = new URL(h, 'http://page.invalid');
+    return u.pathname === at && u.searchParams.get('panel') === 'ov3' && u.hash === `#turn-${read.turnId}`;
+  });
+  assert.ok(href, `${label}: the composition links to the read's turn in its OV3 panel`);
+  const panel = await expect(b, `${label}: the OV3 panel at the read's turn`, href.split('#')[0], 200);
+  assert.ok(panel.text.includes(`id="turn-${read.turnId}"`), `${label}: the OV3 panel draws the read's turn`);
+  const done = await submit(b, label, panel, paths.conversation(read.conversationId), { intent: 'approve', turn: read.turnId });
+  assert.equal(new URL(done.location, 'http://redirect.invalid').pathname, at, `${label}: the approval answers back to the composition`);
+  return { notice: noticeIn(done.location), page: done.page };
+}
 
 /**
  * @param {import('./workbench-compose.js').ComposeDrive & {facts?: any[]}} drive
@@ -93,11 +115,15 @@ export async function driveImportPromotion(drive) {
     assert.equal(noticeIn(proposedImport.location), 'act-proposed', L('the import is proposed'));
     const id = compositionIn(proposedImport.location);
     const at = paths.composition(id);
-    const pending = (await stored()).find((d) => d.compositionId === id)?.import;
+    const proposedDoc = (await stored()).find((d) => d.compositionId === id);
+    const pending = proposedDoc?.import;
     assert.ok(pending, L('the composition keeps the proposed import'));
+    // The read is a turn of the composition's own conversation (CD8), approved in its OV3 panel.
+    const own = (await conversations()).find((x) => x.conversationId === pending.conversationId);
+    assert.ok(proposedDoc.conversationId === pending.conversationId && own?.compositionId === id, L("the declaration read is a turn of the composition's own conversation"));
     const answer = { capabilityId: src.capabilityId, documentInstalled: true, documentDigest: src.documentDigest, document: src.document };
     owner.fake.planRuns({ given: answer });
-    const readApproval = await approve(L('approve the declaration read'), pending.conversationId, pending.turnId);
+    const readApproval = await approveRead(drive, L('approve the declaration read'), proposedImport.page, id, pending);
     assert.equal(readApproval.notice, 'admitted', L('the declaration read is admitted by its approval'));
     await settle(L('the declaration read'), pending.conversationId);
     owner.fake.planRuns();

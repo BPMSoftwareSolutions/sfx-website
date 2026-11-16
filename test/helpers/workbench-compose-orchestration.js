@@ -5,7 +5,8 @@
  * through what a person sees and does, the rendered pages and forms only, against the declared API fake whose runs carry
  * the case's own events (sfx-api-fake.js RunPlan script): an OV3 objective approved, its turn's link to the run's
  * Orchestration tab, every card opened by its rendered link and the derived call's steps shown, the derive sheet from
- * the run bar's Derive and its post, the declaration read approved and the derivation applied, the composition's
+ * the run bar's Derive and its post, the declaration read approved in the composition's OV3 panel (a turn of its own
+ * conversation, the approval answering back to the composition) and the derivation applied, the composition's
  * scenario, an operation inspected, the outline and the review, the claims compared with the run and with a run whose
  * call differs, a claimed card kept, the promotion proposed, the segment removed (a change of meaning: the earlier
  * preparation is refused at approval), undone, proposed again, approved, and its answer drawn. The states no run or read
@@ -29,7 +30,7 @@ import { runCalls } from '../../src/lib/run-calls.js';
 import { orchestrationView } from '../../src/lib/orchestration-view.js';
 import { identityMapping } from './composition-promotion.js';
 import { compositionIn, linksIn, noticeIn } from './workbench-compose.js';
-import { inline, readsFor } from './workbench-compose-promotion.js';
+import { approveRead, inline, readsFor } from './workbench-compose-promotion.js';
 import { workbenchForm } from './workbench-forms.js';
 
 const paths = workbenchPaths(endpoints.adminWorkbench);
@@ -242,9 +243,12 @@ export async function driveOrchestration(drive) {
     let doc = (await stored()).find((d) => d.compositionId === id);
     const pending = doc?.derivation && doc.import ? { ...doc.import, derivation: doc.derivation } : null;
     assert.ok(pending, L('the composition keeps the derivation pending beside its import read'));
+    // The read is a turn of the composition's own conversation (CD8, OD11), approved in its OV3 panel.
+    const own = (await conversations()).find((x) => x.conversationId === pending.conversationId);
+    assert.ok(doc.conversationId === pending.conversationId && own?.compositionId === id, L("the declaration read is a turn of the composition's own conversation"));
     const src = source.source;
     owner.fake.planRuns({ given: { capabilityId: src.capabilityId, documentInstalled: true, documentDigest: src.documentDigest, document: src.document } });
-    const read = await approve(L('approve the declaration read'), pending.conversationId, pending.turnId);
+    const read = await approveRead(drive, L('approve the declaration read'), proposed.page, id, pending);
     assert.equal(read.notice, 'admitted', L('the declaration read is admitted by its approval'));
     await settle(L('the declaration read'), pending.conversationId);
     owner.fake.planRuns();

@@ -30,31 +30,24 @@ import { inspectorPanel } from '../workbench/compose/inspector.js';
 import { outlineForm } from '../workbench/compose/outline.js';
 import { ov3Panel } from '../workbench/compose/ov3.js';
 import { proposalInspector } from '../workbench/compose/proposal.js';
-import { derivationBand, operationInspector, scenarioPanel } from '../workbench/compose/scenario.js';
+import { operationInspector, scenarioPanel } from '../workbench/compose/scenario.js';
+import { readBand, readStep } from '../workbench/compose/pending.js';
 import { icon } from '../workbench/icons.js';
-import { post } from '../workbench/forms.js';
 import { fill } from '../workbench/copy.js';
 
 /** @typedef {'catalog'|'inspector'|'ov3'} Panel */
 
 /**
- * The composition's import (./compose-promotion.js), above the canvas: a proposed declaration read with its phase, the
- * link to approve it and, once its run completed, the post that applies its answer; or the imported declaration the
- * candidate carries, with the way to review and promote it.
+ * The composition's import (./compose-promotion.js), above the canvas: a proposed declaration read (an import's, or a
+ * derivation's, applied with its scenario: docs/compose-orchestration-plan.md OD11) with its phase, what to do next and
+ * the way to do it (./compose/pending.js); or the imported declaration the candidate carries, with the way to review and
+ * promote it.
  * @param {any} d
  */
 function importBand(d) {
   const P = cc.promotion;
   const c = d.composition;
-  // A derivation's import read is applied with its scenario (docs/compose-orchestration-plan.md OD11).
-  if (c.derivation) return derivationBand(d);
-  if (c.import) {
-    const apply = c.import.phase === 'completed'
-      ? post({ cls: 'wb-inline-form', action: paths.composition(c.id), intent: 'compose-import-apply', token: d.token, fields: { at: String(c.candidate.revision) }, body: html`<button class="wb-btn wb-btn-primary wb-btn-sm" type="submit">${icon('plus', 'wb-i-sm')}${P.importApply}</button>` })
-      : html`<span class="wb-muted">${P.importWaiting}</span>`;
-    return html`<div class="wb-pm-card" role="region" aria-label="${fill(P.importPending, { capability: c.import.capabilityId })}"><b>${fill(P.importPending, { capability: c.import.capabilityId })}</b> <span class="wb-muted">${fill(P.importPhase, { phase: c.import.phase })}</span>
-      <a class="wb-btn wb-btn-ghost wb-btn-sm" href="${paths.conversation(c.import.conversationId)}">${icon('chat', 'wb-i-sm')}${P.importApprove}</a> ${apply}</div>`;
-  }
+  if (c.import) return readBand(d);
   if (c.source) {
     return html`<div class="wb-pm-card" role="region" aria-label="${P.sourceTitle}"><b>${P.sourceTitle}</b> <code>${c.source.capabilityId}</code> <span class="wb-muted">${P.sourceRevision} ${c.source.capabilityRevision} · ${fill(P.sourceCounts, { scenarios: c.source.scenarios, operations: c.source.operations, ports: c.source.ports })}</span>
       <a class="wb-btn wb-btn-ghost wb-btn-sm" href="${paths.composeReview(c.id)}">${icon('admission', 'wb-i-sm')}${P.sourceReview}</a></div>`;
@@ -78,6 +71,8 @@ export default function render(ctx) {
   /** @type {[Panel, string, string][]} */
   const bar = [['catalog', 'catalog', R.catalog], ['inspector', 'inspector', R.inspector], ['ov3', 'chat', R.ov3]];
   const thread = d.ov3.thread;
+  // While a declaration read is pending, the empty canvas says what comes next in place of its two ways to begin.
+  const step = readStep(d);
   return composePage(ctx, {
     title: `${d.composition.title} · ${cc.frame.surface}`,
     top: html`${composeCrumb()}${compositionTitle(d)}`,
@@ -93,7 +88,7 @@ export default function render(ctx) {
         <section class="${cx('wb-cc-stage', d.outline && 'is-outline')}" aria-label="${R.canvas}">
           ${canvasToolbar(d)}
           ${deleteConfirm(d)}${sessionNote(d.run)}${importBand(d)}
-          <div class="wb-cc-canvas">${scenarioPanel(d)}${canvasSvg(d.canvas, { proposal: d.proposal })}</div>
+          <div class="wb-cc-canvas">${scenarioPanel(d)}${canvasSvg(d.canvas, { proposal: d.proposal, ...(step ? { begin: { text: step.text, actions: step.actions } } : {}) })}</div>
           ${outlineForm(d)}
         </section>
         ${inspector ? (d.selection.inspect === 'proposal' ? proposalInspector : d.selection.inspect === 'operation' ? operationInspector : inspectorPanel)(d, { sheet: sheet === 'inspector' }) : ''}

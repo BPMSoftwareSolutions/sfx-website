@@ -9,7 +9,8 @@
  *   compose-derive        a new composition from the Orchestration tab's derive sheet: the run's retained events read
  *                         with the person's own bearer, the call found by its cursor (src/lib/composition-derive.js
  *                         calleesOf: a nested invocation whose capability's graph the run kept), the declaration read of
- *                         that capability proposed as a turn exactly as compose-import proposes one (OD11), and the
+ *                         that capability proposed as a turn of the composition's own conversation exactly as
+ *                         compose-import proposes one (OD11, CD8: its OV3 panel draws the approval card), and the
  *                         derivation kept pending beside its import (workbench/composition v5)
  *   compose-derive-apply  once that read's turn completed: its answer (workbench/compose/imported-declaration) and the
  *                         run's events read again, every card the person's own reads resolve (CC3), and the candidate's
@@ -20,15 +21,16 @@
  *                         read with the person's own bearer, src/lib/orchestration-view.js comparisonView)
  *   reviewOf              the review's scenario: every operation and claim as it would be proposed
  *
- * Nothing here admits a run (CC1, W1): deriving proposes a turn the person approves in its conversation; viewing and
- * comparing read only (X2). A read that failed, broke its contract or passed its bound is used for nothing (H4). Log lines
- * name compositions, runs, calls, turns and dispositions only (CC15).
+ * Nothing here admits a run (CC1, W1): deriving proposes a turn the person approves in the composition's OV3 panel;
+ * viewing and comparing read only (X2). A read that failed, broke its contract or passed its bound is used for nothing
+ * (H4). Log lines name compositions, runs, calls, turns and dispositions only (CC15).
  */
 import { runCalls } from '../../lib/run-calls.js';
 import { calleesOf, deriveScenario } from '../../lib/composition-derive.js';
 import { comparisonView, operationView, scenarioView } from '../../lib/orchestration-view.js';
 import { validate as validateImported } from '../../generated/validators/workbench-compose-imported-declaration.js';
 import { principalOf } from './store.js';
+import { proposeOwn } from './compose-ask.js';
 
 /** @typedef {import('./compose-admin.js').ComposeCtx} ComposeCtx */
 /** @typedef {import('../../sfx-api/events.js').EventsRead} EventsRead */
@@ -48,7 +50,7 @@ const resolvedNotice = (e) => (e === 'unavailable' ? 'unavailable' : e);
  * }} deps
  */
 export function createComposeDerive(deps) {
-  const { paths, compositions, invocations, service, readOutput, readEvents, conversation, policy, composeCopy, done, logger, now } = deps;
+  const { paths, compositions, invocations, readOutput, readEvents, conversation, policy, composeCopy, done, logger, now } = deps;
   const declared = policy.compose.promotion;
   const { callKinds, tree } = policy.compose;
   const iso = () => new Date(now()).toISOString();
@@ -94,13 +96,16 @@ export function createComposeDerive(deps) {
     const found = calleesOf(read.run, Number(input.call));
     if ('error' in found) return back('not-derivable');
     const target = found.execution;
-    const made = await compositions.create(principal, input.title.trim().slice(0, policy.compose.titleMaxChars));
+    const title = input.title.trim().slice(0, policy.compose.titleMaxChars);
+    const made = await compositions.create(principal, title);
     if (made.disposition !== 'composition-created') return back(made.disposition);
     const id = made.compositionId;
     const namespaceId = target.namespaceId ?? declared.import.namespace;
     const prepared = await invocations.prepare({ capabilityId: declared.import.capability, namespaceId: declared.import.namespace, ...(declared.import.inputContract ? { inputContract: declared.import.inputContract } : {}), payload: { capabilityId: target.capabilityId, namespaceId } }, token);
     if (prepared.disposition !== 'prepared') return done(res, paths.composition(id), noticeOf(prepared.disposition));
-    const proposed = await service.proposeTurn(principal, { objective: fill(composeCopy.promotion.importPending, { capability: target.capabilityId }), title: input.title, invocation: prepared.invocation });
+    // In the composition's own conversation (CD8): its OV3 panel draws the read's approval card, and the approval answers
+    // back here (./compose-ask.js proposeOwn).
+    const proposed = await proposeOwn(deps, principal, { compositionId: id, title }, { objective: fill(composeCopy.promotion.importPending, { capability: target.capabilityId }), invocation: prepared.invocation });
     if (proposed.disposition !== 'proposed' || !('turnId' in proposed)) return done(res, paths.composition(id), proposed.disposition === 'busy' ? 'busy' : 'conflict');
     const requestedAt = iso();
     // The import first, the derivation beside it (workbench/composition v5: no derivation without its import).

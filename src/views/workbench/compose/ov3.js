@@ -37,11 +37,12 @@ const num = (n) => n.toLocaleString('en-US');
 const counted = (n, one, many) => (n === 1 ? one : fill(many, { count: num(n) }));
 
 /**
- * The composer's URL state, so Check now reloads the composer as it was (query/workbench v4).
+ * The composer's URL state, so Check now reloads the composer as it was (query/workbench v4), and a link to a turn in
+ * this panel keeps it (./pending.js).
  * @param {any} d ctx.data
  * @returns {Record<string, string>}
  */
-function selectionOf(d) {
+export function selectionOf(d) {
   const s = d.selection ?? {};
   return {
     ...(s.card ? { card: s.card } : {}),

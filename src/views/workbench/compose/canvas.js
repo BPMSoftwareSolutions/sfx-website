@@ -46,13 +46,15 @@ import { scenarioChips } from './scenario.js';
 
 /** @typedef {import('../../../lib/canvas-layout.js').CardBox} CardBox */
 /**
- * @typedef {{overlay?: {kind: 'walkthrough'|'fixtures'|'replay', lit?: string[]}, readonly?: boolean, labelledBy?: string, id?: string, details?: string | null, proposal?: any}} CanvasOpts
+ * @typedef {{overlay?: {kind: 'walkthrough'|'fixtures'|'replay', lit?: string[]}, readonly?: boolean, labelledBy?: string, id?: string, details?: string | null, proposal?: any, begin?: {text: string, actions: unknown}}} CanvasOpts
  *   overlay: a simulation drawn over the canvas (the simulate pages): its kind on the canvas (frame fact 3), the cards
  *   it lights, and every connector neutral, with no binding fact. readonly: no edit affordance (no links, no hidden
  *   elements for the script, no call to begin). id: the prefix of the SVG's own ids, when a page draws two canvases.
  *   details: the id of the outline drawn beside the canvas (aria-details, 6.8): by default the outline form's own
  *   (OUTLINE_ID), which the composer page always draws; null when no outline is drawn. proposal: OV3's proposals
- *   (ctx.data.proposal, contracts/workbench/compose/proposal): the one shown is drawn ghosted (shownProposal).
+ *   (ctx.data.proposal, contracts/workbench/compose/proposal): the one shown is drawn ghosted (shownProposal). begin:
+ *   what the empty canvas says and offers in place of its two ways to begin (a pending declaration read's step, which
+ *   the page draws: ./pending.js).
  */
 
 /** The outline's id (src/views/workbench/compose/outline.js): the canvas points to it (6.8). */
@@ -632,7 +634,11 @@ export function canvasSvg(canvas, opts = {}) {
   const details = opts.details === undefined ? OUTLINE_ID : opts.details;
   const svg = html`<svg class="${cx('wb-cv', vp === 'contracts' && 'vp-contracts', readonly && 'is-readonly')}" viewBox="${X} ${Y} ${W} ${H}" width="${W}" height="${H}" role="group" aria-labelledby="${opts.labelledBy ?? `${id}-t`}" aria-describedby="${id}-d"${details ? html` aria-details="${details}"` : ''} data-wb-canvas="${canvas.compositionId}" data-wb-grid="${G}"><title id="${id}-t">${title}</title><desc id="${id}-d">${K.describe}</desc><defs><pattern id="${id}-grid" width="${G}" height="${G}" patternUnits="userSpaceOnUse"><circle class="wb-cv-gdot" cx="${G / 2}" cy="${G / 2}" r="1"></circle></pattern></defs><rect x="${X}" y="${Y}" width="${W}" height="${H}" fill="url(#${id}-grid)"></rect>${empty}${ghost}${moved}<g class="wb-cv-wires">${connectors}${added}</g><g class="${cx('wb-cv-cards', !drawn && 'is-muted')}">${cards}${readonly ? '' : resolvingSvg(bounds)}${placed}</g>${plates}${kindTag}${ghostTag}${drawing}</svg>`;
   if (canvas.cards.length || readonly || placed.length) return svg;
-  return html`${svg}<div class="wb-cc-begin"><h2>${K.emptyTitle}</h2><p>${K.emptyText}</p><div class="wb-row"><a class="wb-btn wb-btn-primary wb-btn-sm" href="${BEGIN.place}">${icon('place', 'wb-i-sm')}${K.place}</a><a class="wb-btn wb-btn-ghost wb-btn-sm" href="${BEGIN.ask}">${icon('ask', 'wb-i-sm')}${K.ask}</a></div></div>`;
+  // A declaration read pending (an import's or a derivation's: ./pending.js): its step in place of the two ways.
+  const begin = opts.begin
+    ? html`<p>${opts.begin.text}</p><div class="wb-row">${opts.begin.actions}</div>`
+    : html`<p>${K.emptyText}</p><div class="wb-row"><a class="wb-btn wb-btn-primary wb-btn-sm" href="${BEGIN.place}">${icon('place', 'wb-i-sm')}${K.place}</a><a class="wb-btn wb-btn-ghost wb-btn-sm" href="${BEGIN.ask}">${icon('ask', 'wb-i-sm')}${K.ask}</a></div>`;
+  return html`${svg}<div class="wb-cc-begin"><h2>${K.emptyTitle}</h2>${begin}</div>`;
 }
 
 /**

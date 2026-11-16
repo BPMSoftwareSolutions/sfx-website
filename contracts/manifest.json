@@ -512,7 +512,7 @@
       "description": "The P0.2 evidence script's waits and thresholds, as data; the script validates the file before anything is read or run."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/workbench-compose/v5.json",
+      "schema": "https://www.sidefx.io/contracts/content/workbench-compose/v6.json",
       "file": "src/content/workbench-compose.json",
       "description": "The Capability Composer's own words (src/content/workbench.js composeCopy; docs/capability-composer-plan.md 6.6): the frame's and each region's, every empty state and the ask's template. The frame's words only (CC14)."
     },

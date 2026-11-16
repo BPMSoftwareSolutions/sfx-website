@@ -14,6 +14,8 @@
  *   post      compose-ask: refused with what was typed kept (blank, too long, too large, busy, a limit), or a form from
  *             an earlier candidate revision (conflict); else the turn, proposed through ./service.js (the turn
  *             lifecycle, the only path to an admission), and 303 to the composition with the notice asked
+ *   proposeOwn  an import's or a derivation's declaration read (./compose-promotion.js, ./compose-derive.js), proposed
+ *             as a turn of the composition's own conversation the same way, so the panel draws its approval card
  *
  * The composed objective carries the candidate as its canonical form (src/lib/composition.js canonicalCandidate: each
  * card's capability id, namespace, pinned digest and contracts, each binding by id and ends, never the layout: CC2),
@@ -47,6 +49,49 @@ const clip = (s, max) => (lengthOf(s) <= max ? s : Array.from(s).slice(0, max).j
  * placeholder itself. @param {string} template @param {Record<string, string>} values
  */
 const fill = (template, values) => template.replace(/\{([A-Za-z]+)\}/g, (whole, key) => (Object.hasOwn(values, key) ? values[key] : whole));
+
+/**
+ * The composition's own conversation, while the person has it and it records this composition (CD8): its id, or null.
+ * @param {{get: (principalId: string, conversationId: string) => Promise<any | null>}} service
+ * @param {string} principal @param {{compositionId: string, conversationId?: string}} doc
+ * @returns {Promise<string | null>}
+ */
+export async function ownConversation(service, principal, doc) {
+  if (!doc.conversationId) return null;
+  return (await service.get(principal, doc.conversationId))?.compositionId === doc.compositionId ? doc.conversationId : null;
+}
+
+/**
+ * Record the composition's conversation, retrying a write another change got to first; a conversation it could not
+ * record still names its composition, and the next ask starts another.
+ * @param {Pick<import('./compose-admin.js').ComposeDeps, 'compositions'|'logger'>} deps
+ * @param {string} principal @param {string} compositionId @param {string} conversationId
+ */
+async function recordConversation({ compositions, logger }, principal, compositionId, conversationId) {
+  /** @type {'ok'|'not-found'|'conflict'} */
+  let verdict = 'conflict';
+  for (let attempt = 1; attempt <= ATTEMPTS && verdict === 'conflict'; attempt++) verdict = await compositions.setConversation(principal, compositionId, conversationId);
+  if (verdict !== 'ok') logger.warn('workbench composition conversation not recorded', { compositionId, conversationId, disposition: verdict });
+}
+
+/**
+ * Propose a declared invocation's turn for a composition (its import's or its derivation's declaration read:
+ * ./compose-promotion.js, ./compose-derive.js) in the composition's own conversation (CD8), so its OV3 panel draws the
+ * approval card and the approval answers back to the composition (admin.js answeredTo): a turn of that conversation when
+ * the composition has one (proposeTurn's own semantics: a ready latest turn is superseded; busy while one is in flight),
+ * else the conversation started with it, naming the composition, and recorded on it. It admits nothing (W1): only the
+ * conversation's approve post does.
+ * @param {Pick<import('./compose-admin.js').ComposeDeps, 'service'|'compositions'|'logger'>} deps
+ * @param {string} principal @param {{compositionId: string, title: string, conversationId?: string}} doc the composition
+ * @param {{objective: string, invocation: any}} turn
+ */
+export async function proposeOwn(deps, principal, doc, turn) {
+  const own = await ownConversation(deps.service, principal, doc);
+  if (own) return deps.service.proposeTurn(principal, { conversationId: own, ...turn });
+  const proposed = await deps.service.proposeTurn(principal, { ...turn, compositionId: doc.compositionId, title: doc.title });
+  if (proposed.disposition === 'proposed' && 'conversationId' in proposed) await recordConversation(deps, principal, doc.compositionId, proposed.conversationId);
+  return proposed;
+}
 
 /**
  * The card or binding a post names, when the candidate holds it; undefined when it names none, or one it does not hold.
@@ -116,15 +161,6 @@ export function createComposeAsk(deps) {
   }
 
   /**
-   * The composition's own conversation, while the person has it and it records this composition (CD8): its id, or null.
-   * @param {string} principal @param {any} doc
-   */
-  async function ownConversation(principal, doc) {
-    if (!doc.conversationId) return null;
-    return (await service.get(principal, doc.conversationId))?.compositionId === doc.compositionId ? doc.conversationId : null;
-  }
-
-  /**
    * The composition's own conversation, read once for a page (Thread): the panel's thread, each turn as its page draws
    * it, its running turns read (W4) but not followed here: the panel's page polls the conversation's state, which
    * follows with the viewer's session (X11); and the stored turns with their answers, for the proposals (CC9). Reads
@@ -136,7 +172,7 @@ export function createComposeAsk(deps) {
     const { principal, token } = ctx;
     /** @type {Thread} */
     const none = { thread: { state: 'none' }, conversation: null, outcomes: new Map() };
-    if (!principal || !(await ownConversation(principal, doc))) return none;
+    if (!principal || !(await ownConversation(service, principal, doc))) return none;
     const labels = declarations.labels(principal);
     // viewer: whose run a finished action's kept result is (H2, the person track).
     const shown = await service.refresh(principal, doc.conversationId, token, null, { labels, follow: false, viewer: ctx.viewer });
@@ -156,18 +192,6 @@ export function createComposeAsk(deps) {
       conversation,
       outcomes,
     };
-  }
-
-  /**
-   * Record the composition's conversation, retrying a write another change got to first; a conversation it could not
-   * record still names its composition, and the next ask starts another.
-   * @param {string} principal @param {string} compositionId @param {string} conversationId
-   */
-  async function recordConversation(principal, compositionId, conversationId) {
-    /** @type {'ok'|'not-found'|'conflict'} */
-    let verdict = 'conflict';
-    for (let attempt = 1; attempt <= ATTEMPTS && verdict === 'conflict'; attempt++) verdict = await compositions.setConversation(principal, compositionId, conversationId);
-    if (verdict !== 'ok') logger.warn('workbench composition conversation not recorded', { compositionId, conversationId, disposition: verdict });
   }
 
   return {
@@ -238,13 +262,13 @@ export function createComposeAsk(deps) {
       }
       const compose = { compositionId: id, candidateRevision: doc.candidate.revision, candidateDigest: doc.candidate.digest, instruction, ...(subject ?? {}) };
       // CD8: the composition's own conversation; the first ask starts it, and the rest are its follow-ups.
-      let conversationId = await ownConversation(principal, doc);
+      let conversationId = await ownConversation(service, principal, doc);
       let verdict = conversationId ? await service.followUp(principal, conversationId, objective, undefined, compose) : 'not-found';
       if (verdict === 'not-found') {
         const started = await service.start(principal, { objective, projectId: null, compositionId: id, compose, title: doc.title });
         if (started.disposition !== 'created') return show(422, { ...typed, error: started.disposition === 'limit-conversations' ? 'limit-conversations' : 'too-large' });
         conversationId = started.conversationId;
-        await recordConversation(principal, id, conversationId);
+        await recordConversation(deps, principal, id, conversationId);
         verdict = 'added';
       }
       if (verdict === 'added') {

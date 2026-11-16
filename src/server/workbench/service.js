@@ -855,20 +855,21 @@ export function createWorkbenchService({ store: content, runs, estate, openStrea
      * conversation conversationId when it is theirs (a ready latest turn is superseded, as by a follow-up), else in a new
      * conversation. An objective turn may continue a kept continuation (continues, RN3); an action turn names a declared
      * action (policy/workbench actions; none is declared yet, so it answers not-declared) and may be about an incident
-     * (RD6). A new conversation may record the incident it was started from. The approve post (the action post for an
-     * action) stays the only post that admits.
+     * (RD6). A new conversation may record the incident it was started from, or the composition whose own conversation it
+     * is (compositionId, recorded exactly as start() records it: a composition's import or derivation read, CD8). The
+     * approve post (the action post for an action) stays the only post that admits.
      * @param {string} principalId
      * @param {{
      *   conversationId?: string, objective?: string, continues?: {runId: string, conversationId: string},
      *   attachment?: {mediaType: 'application/json', text: string, digest: string, bytes: number, label: string},
      *   invocation?: any,
      *   action?: {actionId: string, payload: Record<string, string | number | boolean>, about?: string}, about?: {incidentId: string},
-     *   incidentId?: string, title?: string,
+     *   incidentId?: string, compositionId?: string, title?: string,
      * }} input
      * @returns {Promise<{disposition: 'proposed', conversationId: string, turnId: string}
      *   | {disposition: 'not-declared'|'not-found'|'busy'|'limit-turns'|'limit-conversations'|'empty'|'too-long'|'conflict'}>}
      */
-    async proposeTurn(principalId, { conversationId, objective, continues, attachment, invocation, action, about, incidentId, title }) {
+    async proposeTurn(principalId, { conversationId, objective, continues, attachment, invocation, action, about, incidentId, compositionId, title }) {
       const at = iso();
       /** @type {Record<string, any>} */
       let turn;
@@ -920,6 +921,7 @@ export function createWorkbenchService({ store: content, runs, estate, openStrea
           updatedAt: at,
           turns: [turn],
           ...(incidentId ? { incidentId } : {}),
+          ...(compositionId ? { compositionId } : {}),
         };
         try {
           await store.create(doc);

@@ -6,8 +6,6 @@
  * defs scenarioView), the operation inspected (ctx.data.operation, operationView) and the claims beside a run
  * (ctx.data.compare, comparison). Every box, row and link is placed by src/lib/orchestration-view.js; this module draws.
  *
- *   derivationBand(d)      a derivation proposed and not yet applied: its declaration read's phase, the way to approve it
- *                          and, once it completed, Apply the derivation (workbench/input/compose-derive-apply)
  *   scenarioPanel(d)       above the canvas: the segment it was copied from and its counts, where it was derived from (a
  *                          link to the run's Orchestration tab), Compare with a run (a GET form, the derivation run by
  *                          default), Remove the segment (a post: the segment goes as one), the comparison when asked
@@ -24,11 +22,11 @@
  *
  * A claimed call says "claimed", never "pinned": the run showed it, the promoted capability's own run verifies it (OD9).
  * Every selection is a URL (inspect, op, compare), so all of it works without a script; the OV3 panel stays beside it.
+ * A derivation proposed and not yet applied is drawn with its declaration read, step by step (./pending.js readBand).
  * Words: src/content/workbench-compose.json scenario.
  */
 import { html, cx } from '../../../lib/html.js';
 import { icon } from '../icons.js';
-import { post } from '../forms.js';
 import { fill, fillHtml } from '../copy.js';
 import { shortDigest, time } from '../format.js';
 import { kindBadge, partSvg, stepBadge, treeLink, treeSvg } from '../orchestration.js';
@@ -64,28 +62,6 @@ const stateChip = (c) => html`<span class="${cx('wb-sc-cmp', `is-${c.state}`)}">
 
 /** The operations whose claims name a card. @param {any} d @param {string} card @returns {any[]} */
 export const claimedBy = (d, card) => (d.scenario?.operations ?? []).filter((/** @type {any} */ o) => o.claim?.card === card);
-
-/* ====================================================================== the band */
-/**
- * A derivation proposed and not yet applied (compose-view summary derivation, its import read beside it): what it
- * derives from, its read's phase, the way to approve the read and, once it completed, Apply the derivation.
- * @param {any} d
- */
-export function derivationBand(d) {
-  const c = d.composition;
-  const ref = c.derivation;
-  const read = c.import;
-  const D = S.derivation;
-  const P = cc.promotion;
-  const apply = read?.phase === 'completed'
-    ? post({ cls: 'wb-inline-form', action: paths.composition(c.id), intent: 'compose-derive-apply', token: d.token, fields: { at: String(c.candidate.revision) }, body: html`<button class="wb-btn wb-btn-primary wb-btn-sm" type="submit">${icon('derive', 'wb-i-sm')}${D.apply}</button>` })
-    : html`<span class="wb-muted">${D.waiting}</span>`;
-  return html`<div class="wb-pm-card wb-sc-band" role="region" aria-label="${fill(D.pending, { run: short(ref.runId) })}">
-    <p>${icon('derive', 'wb-i-sm')}<b>${fillHtml(D.pending, { run: html`<a href="${orchestrationOf(ref.runId, ref.call)}"><code>${short(ref.runId)}</code></a>` })}</b></p>
-    <p class="wb-muted"><code>${ref.capabilityId}</code> · ${read ? fill(P.importPhase, { phase: read.phase }) : ''}</p>
-    <div class="wb-row">${read ? html`<a class="wb-btn wb-btn-ghost wb-btn-sm" href="${paths.conversation(read.conversationId)}">${icon('chat', 'wb-i-sm')}${P.importApprove}</a>` : ''}${apply}</div>
-  </div>`;
-}
 
 /* ============================================================== forms and lines */
 /** Remove the segment: one post, at the revision shown (the segment goes as one; its cards stay). @param {any} d @param {string} [cls] */

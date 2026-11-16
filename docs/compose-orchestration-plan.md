@@ -110,7 +110,7 @@ No guard, ring rule or Host API operation changes. Nothing reads or links sfx-pl
 | OD2 | A derived composition carries the act capability’s authority as `source` (the import read) and the run’s claims in `scenario` | Slice 1 promotes through the existing source form; the claims are what the proof verifies |
 | OD3 | Calls inside a segment are claims; composed calls name their callee | Section 4 |
 | OD4 | Slice 1 draws the run’s own evidence, kinds by the calling cell’s port (policy maps the port to the estate’s kind and its words); the declared composition and its differences are drawn when OE2 lands | The composer plan: only what the estate declared, answered or kept; GD14 (a capability read is an approved run, too costly per view) |
-| OD11 | Derive reuses the import flow: the import read of the derived call’s capability is proposed as a turn and approved, then applied with the scenario | CD8 and the import of 2026-11-15: one way in for an authority |
+| OD11 | Derive reuses the import flow: the import read of the derived call’s capability is proposed as a turn of the new composition’s own conversation (the conversation is started with it and names the composition), approved on its card in the composition’s OV3 panel (the approval answers back to the composition), then applied with the scenario. Corrected 2026-11-16, after the owner’s first derivation on production: the read had been proposed in a separate conversation the panel never drew, so the approval led away from the composition and nothing on it said what came next | CD8 and the import of 2026-11-15: one way in for an authority |
 | OD12 | A call is identified by the cursor of its `nested-capability-invocation.v1` event | Operation ids repeat across a run (`exchange`, `deliver`); a cursor is unique and kept |
 | OD5 | Steps hidden on the orchestration; shown in a capability’s operations and a composition | CC2 |
 | OD6 | Call kinds, words, icons and tones are policy data, tones from `outcome-defs` v2 (positive, neutral, caution, negative); the design’s orchid becomes **neutral**, told apart by icon and dotted line | Consumer stability C02 |
@@ -154,7 +154,8 @@ The promotion request and result stay v1 in slice 1. The request is built from t
 - `compositions.js`: `applyDerivation` beside `applySource`; `:415` keeps the scenario.
 - `compose-edits.js`: removing the segment as a post.
 - The composition page’s `?compare={run}`: that run’s events through `run-calls.js` and `compareClaims`.
-- `compose-promotion.js`: unchanged in slice 1 apart from keeping the scenario through revisions.
+- `compose-promotion.js`: unchanged in slice 1 apart from keeping the scenario through revisions, and (2026-11-16, OD11) its import read, like the derivation’s, proposed in the composition’s own conversation (`compose-ask.js` `proposeOwn`; `service.js` `proposeTurn` records `compositionId` on a conversation it starts).
+- The composer (`src/views/workbench/compose/pending.js`, 2026-11-16): the band of a pending import or derivation says the read’s phase in the workbench’s turn words and the next step (approve it in the OV3 panel, follow it, apply it, or derive or import again), and the empty canvas and the phone’s outline say the same step.
 
 ### 7.4 Screens
 
