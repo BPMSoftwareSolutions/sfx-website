@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/query/workbench/v7.json",
+  "$id": "https://www.sidefx.io/contracts/query/workbench/v8.json",
   "title": "Query parameters of the workbench",
   "description": "What every page under the adminWorkbench endpoint (src/policy/endpoints.json) reads from its query string: ?notice names the outcome of the post that redirected here (Post/Redirect/Get), ?from where a moved conversation came from (so the notice can offer Undo), ?confirm=delete asks a conversation page to show its delete confirmation; v2 (docs/outcome-views-plan.md 4.7): ?sample the retained turn a view editor previews against, and the views notices; v3 (docs/gcp-integration-plan.md section 6.3): ?service picks a declared service for the composer, ?unit a program unit, ?tab and ?turn the review panel's tab and delivered turn, and ?download=1 answers the review's page as an attachment. v4 (docs/capability-composer-plan.md 7.2 and 8): the Capability Composer's view state: ?q and ?section the catalog panel's search, ?card and ?binding the selection the inspector shows, ?viewpoint, ?altitude, ?outline=1, ?inspect (findings or trail), the simulate page's ?kind, ?step and the replayed ?conversation and ?turn, and the composer's notices. Validated with the generated validator (src/generated/query.js); an invalid value is ignored.",
   "type": "object",
@@ -144,7 +144,7 @@
           "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/serviceLevelsTab"
         },
         {
-          "$ref": "https://www.sidefx.io/contracts/workbench/operations/runs/v2.json#/$defs/tab"
+          "$ref": "https://www.sidefx.io/contracts/workbench/operations/runs/v3.json#/$defs/tab"
         }
       ],
       "$comment": "v2: the review panel's tab (6.7); page when absent. v6 (docs/incident-operations-plan.md 7.2, 7.8): also an incident's section, a Service levels section or a run page's tab, each list declared once in workbench/operations-defs. Each route reads only its own list; a value of another route's list is ignored there. v7: a run page's tabs are workbench/operations/runs v2 tab (with orchestration)."
@@ -225,11 +225,11 @@
       "$comment": "v6 (docs/incident-operations-plan.md 7.8): what was typed in \"Inspect a run by its id\" on the Runs tab. The runs track (shared edit, for the lead to merge): a value of policy/sfx-api's runId pattern (the same as workbench/defs runId) is answered 303 to its page; any other is answered with the Runs tab and its inspect state invalid (workbench/operations/runs), never echoed, so an invalid id is the notice rather than ignored (TRACKS runs). Bounded so a long value is refused by the contract."
     },
     "filter": {
-      "$ref": "https://www.sidefx.io/contracts/workbench/operations/runs/v2.json#/$defs/filter",
+      "$ref": "https://www.sidefx.io/contracts/workbench/operations/runs/v3.json#/$defs/filter",
       "$comment": "v6 (7.8, screen 23; the runs track's shared edit): the Runs tab's filter, a link per filter so it works without a script; all when absent."
     },
     "op": {
-      "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v1.json#/$defs/operationKey",
+      "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v2.json#/$defs/operationKey",
       "$comment": "v7 (docs/compose-orchestration-plan.md 7.4): with inspect=operation, the scenario operation the inspector shows."
     },
     "compare": {
@@ -237,16 +237,16 @@
       "$comment": "v7: the run whose calls the composition's claims are compared with (read with the viewer's own session)."
     },
     "open": {
-      "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v1.json#/$defs/executionKey",
-      "$comment": "v7: on a run page's Orchestration tab, the deepest open card (root, or a call's cursor): it and its ancestors are open."
+      "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v2.json#/$defs/executionKey",
+      "$comment": "Deepest open execution in a run or captured-run composition view."
     },
     "steps": {
-      "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v1.json#/$defs/executionKey",
-      "$comment": "v7: on the Orchestration tab, the card whose steps are shown (it is open too)."
+      "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v2.json#/$defs/executionKey",
+      "$comment": "Execution whose retained operations are shown in a run or captured-run composition view."
     },
     "derive": {
-      "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v1.json#/$defs/cursorField",
-      "$comment": "v7: on the Orchestration tab, the call the derive sheet starts from."
+      "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v2.json#/$defs/executionKey",
+      "$comment": "The whole run (root) or an explicit invocation cursor selected for derivation."
     }
   },
   "examples": [

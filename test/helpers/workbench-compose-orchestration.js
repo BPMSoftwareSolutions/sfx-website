@@ -32,6 +32,7 @@ import { identityMapping } from './composition-promotion.js';
 import { compositionIn, linksIn, noticeIn } from './workbench-compose.js';
 import { approveRead, inline, readsFor } from './workbench-compose-promotion.js';
 import { workbenchForm } from './workbench-forms.js';
+import composeCopy from '../../src/content/workbench-compose.json' with { type: 'json' };
 
 const paths = workbenchPaths(endpoints.adminWorkbench);
 const declared = workbenchPolicy.compose.promotion;
@@ -164,7 +165,86 @@ export async function driveOrchestration(drive) {
     return expect(b, label, `${action}?${fields}`, 200);
   };
 
+  /** The entire-run variant of the same rendered-form crawl. No declaration or promotion run is needed to keep
+   * evidence that the existing GET already returned. @param {any} c */
+  const driveRoot = async (c) => {
+    const L = (/** @type {string} */ s) => `orchestration case ${c.caseId}: ${s}`;
+    clock.t += 60 * 60 * 1000; // Independent case; do not consume the preceding case's admission allowance.
+    const first = await pursue(L('the pursuit'),c.run.objective,c.events);
+    const tab = paths.networkRun(first.runId);
+    const top = await expect(b,L('the orchestration'),paths.withQuery(tab,{tab:'orchestration'}),200);
+    const defaultRoot = drawn()?.run?.orchestration?.work === 'root';
+    const rootLinks = linksIn(top.text).filter((h) => { const u=new URL(h,'http://page.invalid'); return u.pathname===tab&&u.searchParams.get('derive')==='root'; });
+    const child = callsShown(c.events)[0];
+    const childSheet = await follow(L('the explicit child sheet'),top,tab,{derive:String(child.cursor)});
+    const childKept = drawn()?.run?.orchestration?.derive?.call===child.cursor && childSheet.page.text.includes(child.capabilityId);
+    const sheet = await follow(L('the entire-run sheet'),top,tab,{derive:'root'});
+    const offered=drawn()?.run?.orchestration?.derive;
+    const graphs=c.events.filter((/** @type {any} */ e)=>e.kind===GRAPH);
+    const expectedOperations=graphs.reduce((/** @type {number} */ n,/** @type {any} */ e)=>n+e.payload.cells.filter((/** @type {any} */ x)=>e.payload.cells.some((/** @type {any} */ p)=>p.kind==='scenario'&&p.cellId===x.parentCellId)&&x.kind!=='scenario').length,0);
+    const admissionsBefore=owner.fake.admissions.length;
+    const derived=await submit(b,L('derive the entire run'),sheet.page,paths.compose(),{intent:'compose-derive',call:'root'},{set:{title:c.run.objective.slice(0,workbenchPolicy.compose.titleMaxChars)}}).catch((error)=>{throw new Error(`${error.message}\n${JSON.stringify(owner.app.logs().slice(-4))}`,{cause:error});});
+    assert.equal(noticeIn(derived.location),'composition-derived',L('the whole capture is kept directly'));
+    const id=compositionIn(derived.location),at=paths.composition(id);
+    const doc=(await stored()).find((x)=>x.compositionId===id);
+    const capture=doc.candidate.runCapture;
+    const initialData=drawn();
+    const derivedWithoutAdmission=owner.fake.admissions.length===admissionsBefore&&!!capture&&capture.source.runId===first.runId&&capture.run.root.capabilityId===c.expect.capabilityId&&!doc.import&&!doc.derivation&&!doc.candidate.source&&!doc.candidate.scenario&&doc.candidate.cards.length===0;
+
+    // Open every nested card through its own rendered navigation. Each occurrence has a cursor, even when the
+    // capability and invoking operation are repeated; no capability-name set can satisfy this relation.
+    const shown=callsShown(c.events);
+    const seen=new Map();
+    const queue=[at],visited=new Set([at]);
+    let words=true,ordered=true;
+    while(queue.length) {
+      const href=/** @type {string} */(queue.shift());
+      const page=await expect(b,L(`captured hierarchy ${href}`),href,200);
+      const view=drawn()?.runCapture?.orchestration;
+      if(!view) break;
+      const cards=new Map(view.cards.map((/** @type {any} */ x)=>[x.key,x]));
+      for(const card of view.cards) {
+        if(!card.open) continue;
+        const cursors=card.rows.flatMap((/** @type {any} */ r)=>r.calls.map((/** @type {any} */ x)=>x.cursor));
+        ordered&&=card.steps||cursors.every((/** @type {number} */ x,/** @type {number} */ i)=>i===0||cursors[i-1]<x);
+        for(const row of card.rows) for(const x of row.calls) {
+          const reached=cards.get(String(x.cursor));
+          seen.set(x.cursor,{parent:card.key==='root'?null:Number(card.key),local:row.local,capabilityId:reached?.capabilityId});
+          words&&=page.text.includes(row.local)&&(!reached||page.text.includes(reached.capabilityId));
+        }
+      }
+      for(const card of view.cards.filter((/** @type {any} */ x)=>!x.open&&x.inside>0)) {
+        const next=linksIn(page.text).find((h)=>{const u=new URL(h,'http://page.invalid');return u.pathname===at&&u.searchParams.get('open')===card.key&&!u.searchParams.has('steps');});
+        if(next&&!visited.has(next)){visited.add(next);queue.push(next);}
+      }
+    }
+    const hierarchyDrawn=ordered&&words&&shown.every((x)=>{const kept=seen.get(x.cursor);return kept&&kept.parent===x.parent&&kept.local===x.local&&kept.capabilityId===x.capabilityId;})&&seen.size===shown.length;
+    const rootPage=await expect(b,L('captured root'),at,200);
+    const stepped=await follow(L('captured root steps'),rootPage,at,{steps:'root'});
+    const root=drawn()?.runCapture?.orchestration?.cards.find((/** @type {any} */ x)=>x.key==='root');
+    const sourceRootGraph=c.events.find((/** @type {any} */ e)=>e.kind===GRAPH&&e.payload.rootExecutionId===capture.run.root.rootExecutionId)?.payload;
+    const sourceOps=sourceRootGraph.cells.filter((/** @type {any} */ x)=>sourceRootGraph.cells.some((/** @type {any} */ p)=>p.kind==='scenario'&&p.cellId===x.parentCellId)&&x.kind!=='scenario');
+    const rowAt=new Map((root?.rows??[]).map((/** @type {any} */ x,/** @type {number} */ i)=>[x.operationId,i]));
+    const stepsAndFlowDrawn=!!root?.steps&&sourceOps.every((/** @type {any} */ x)=>rowAt.has(opOf(x.cellId)))
+      &&sourceRootGraph.edges.filter((/** @type {any} */ x)=>x.kind==='sequence'&&rowAt.has(opOf(x.from.cellId))&&rowAt.has(opOf(x.to.cellId))).every((/** @type {any} */ x)=>Number(rowAt.get(opOf(x.from.cellId)))<Number(rowAt.get(opOf(x.to.cellId))))
+      &&same(drawn()?.runCapture?.capture.flow,capture.flow)&&same(drawn()?.runCapture?.capture.graphs,capture.graphs)
+      &&stepped.page.text.includes(capture.source.eventsDigest)&&stepped.page.text.includes(capture.flow.at(-1).edgeId)&&stepped.page.text.includes(composeCopy.runCapture.details);
+    const bindingTruth=initialData?.runCapture?.capture.bindingState==='flow-only'&&derived.page.text.includes(composeCopy.runCapture.flowOnly)&&derived.page.text.includes(composeCopy.runCapture.notExecutable)&&initialData.ov3!==undefined;
+    const undone=await submit(b,L('undo capture'),derived.page,at,{intent:'compose-undo'});
+    const empty=(await stored()).find((x)=>x.compositionId===id);
+    const redone=await submit(b,L('redo capture'),undone.page,at,{intent:'compose-redo'});
+    const restored=(await stored()).find((x)=>x.compositionId===id);
+    const historyWhole=noticeIn(undone.location)==='undone'&&!empty.candidate.runCapture&&noticeIn(redone.location)==='redone'&&same(restored.candidate.runCapture,capture)&&restored.candidate.digest===doc.candidate.digest;
+    const review=await expect(b,L('review captured run'),paths.composeReview(id),200);
+    const reviewData=drawn();
+    const refused=await postBody(b,L('captured run cannot clone its root'),redone.page,at,{intent:'compose-promote',at:String(restored.candidate.revision),digest:restored.candidate.digest,target:'sample-derived-target'});
+    const after=(await stored()).find((x)=>x.compositionId===id);
+    const promotionRefused=reviewData?.review?.admission?.state==='capture-only'&&workbenchForm(review.text,at,{intent:'compose-promote'})===null&&noticeIn(refused.location)==='conflict'&&!after.promotion&&owner.fake.admissions.length===admissionsBefore&&after.candidate.digest===doc.candidate.digest;
+    facts.set(c.caseId,{rootDefault:defaultRoot&&rootLinks.length>=2&&childKept&&offered?.call==='root'&&offered.derivable&&offered.counts.executions===shown.length+1&&offered.counts.calls===shown.length&&offered.counts.operations===expectedOperations,derivedWithoutAdmission,hierarchyDrawn,stepsAndFlowDrawn,bindingTruth,historyWhole,promotionRefused});
+  };
+
   for (const c of derivationCases()) {
+    if(c.derive.call==='root'){await driveRoot(c);continue;}
     const L = (/** @type {string} */ s) => `orchestration case ${c.caseId}: ${s}`;
     const source = cases.find((x) => x.caseId === c.derive.sourceCase);
     assert.ok(source, L('the case names the clone case its source is pinned in'));
@@ -232,8 +312,8 @@ export async function driveOrchestration(drive) {
 
     // ------------------------------------------------ derive: the run bar's Derive, its sheet, its post
     const top = await expect(b, L('the orchestration again'), paths.withQuery(tab, { tab: 'orchestration' }), 200);
-    // The run bar's Derive starts at the call OV3's act made (OD1): the case's call.
-    const byDefault = drawn()?.run?.orchestration?.work === c.derive.call;
+    // The toolbar now offers the whole run; this case still exercises its explicit numeric call selector.
+    const byDefault = drawn()?.run?.orchestration?.work === 'root';
     const sheet = await follow(L('the derive sheet'), top, tab, { tab: 'orchestration', derive: String(c.derive.call) });
     const offered = drawn()?.run?.orchestration?.derive;
     const proposed = await submit(b, L('derive'), sheet.page, paths.compose(), { intent: 'compose-derive', call: String(c.derive.call) }, { set: { title: c.run.objective.slice(0, workbenchPolicy.compose.titleMaxChars) } });

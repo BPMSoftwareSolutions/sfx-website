@@ -49,8 +49,10 @@ import { ContentConflictError } from '../../store/content/documents.js';
 import { sfxApiPolicy } from '../../policy/sfx-api.js';
 import { classifyKept, exactJson, jsonSpan } from '../../lib/outcome.js';
 import { resolveOutcome } from '../../lib/outcome-view.js';
-import { localName, runCalls } from '../../lib/run-calls.js';
+import { runCalls } from '../../lib/run-calls.js';
+import { captureRun } from '../../lib/composition-run-capture.js';
 import { orchestrationView } from '../../lib/orchestration-view.js';
+import { principalOf } from './store.js';
 import { validate as validOutcome } from '../../generated/validators/workbench-outcome-model.js';
 
 /** @typedef {import('./admin.js').OpsRequest} OpsRequest */
@@ -583,11 +585,10 @@ export function createRunsInspected({ reads, store, conversations, proposeTurn, 
   /**
    * The Orchestration tab (compose/orchestration-defs orchestration) from the run's events as read: none when nothing is
    * kept yet, unavailable when the read failed (H4: nothing of it used), else the tree as placed in the URL's state, ok
-   * once the run ended (partial before), with the call Derive starts from by default: the call the OV3 entry made from
-   * policy compose.derive's operation (OD1).
-   * @param {string} runId @param {import('../../sfx-api/events.js').EventsRead} read @param {OrchestrationState} view @param {boolean} ended
+   * once the run ended (partial before). The toolbar selects the whole root; numeric call selectors remain explicit.
+   * @param {string} runId @param {import('../../sfx-api/events.js').EventsRead} read @param {OrchestrationState} view @param {boolean} ended @param {string} principal
    */
-  function orchestrationOf(runId, read, view, ended) {
+  function orchestrationOf(runId, read, view, ended, principal) {
     if (read.kind === 'ended') return { state: 'needs-identity', runId };
     if (read.kind !== 'events') return { state: read.kind === 'not-found' ? 'none' : 'unavailable', runId };
     if (!read.events.length) return { state: 'none', runId };
@@ -597,17 +598,18 @@ export function createRunsInspected({ reads, store, conversations, proposeTurn, 
       runId,
       ...(view.open ? { open: view.open } : {}),
       ...(view.steps ? { steps: view.steps } : {}),
-      ...(view.derive ? { derive: Number(view.derive) } : {}),
+      ...(view.derive && view.derive !== 'root' ? { derive: Number(view.derive) } : {}),
       kinds: callKinds,
       metrics: tree,
       callsMax: tree.callsMax,
     });
-    const own = run.root.capabilityId;
-    const work = own === policy.ov3.capability
-      ? run.calls.find((c) => c.parent === null && c.operationId !== undefined && localName(c.operationId, own) === policy.compose.derive.operation)?.cursor
+    const capture = view.derive === 'root'
+      ? captureRun(/** @type {any[]} */ (read.events), { runId, eventsDigest: read.digest, readAt: new Date(now()).toISOString(), readBy: principalOf(principal) })
       : undefined;
+    const operations = run.executions.flatMap((e) => e.operations);
+    const derive = capture ? { call: 'root', capabilityId: run.root.capabilityId, derivable: !('error' in capture), ...('error' in capture ? { refusal: capture.error } : { counts: { operations: operations.length, steps: operations.filter((o) => o.role === 'step').length, calls: run.calls.length, callees: new Set(run.calls.map((c) => c.capabilityId)).size, executions: run.executions.length } }) } : undefined;
     const exited = ended || read.events.some((e) => e.kind === 'run.exited');
-    return { state: exited ? 'ok' : 'partial', ...drawn, ...(work !== undefined ? { work } : {}), ...(view.outline ? { outline: /** @type {const} */ (true) } : {}) };
+    return { state: exited ? 'ok' : 'partial', ...drawn, work: 'root', ...(derive ? { derive } : {}), ...(view.outline ? { outline: /** @type {const} */ (true) } : {}) };
   }
 
   return {
@@ -712,7 +714,7 @@ export function createRunsInspected({ reads, store, conversations, proposeTurn, 
           docs,
         });
         // An account keeps no event (RI16): the Orchestration tab reads the run's events again, with the person's bearer.
-        return charted ? { ...kept, orchestration: orchestrationOf(runId, await reads.readEvents({ runId, token }), view, true) } : kept;
+        return charted ? { ...kept, orchestration: orchestrationOf(runId, await reads.readEvents({ runId, token }), view, true, r.principalId) } : kept;
       }
       const run = await reads.readRun({ runId, token });
       if (run.kind === 'not-found') return null;
@@ -736,7 +738,7 @@ export function createRunsInspected({ reads, store, conversations, proposeTurn, 
       states.readRunEvents = events.kind === 'events' ? (events.events.length ? 'ok' : 'none') : stateOfRead(events, 'events');
       noteCause('readRunEvents', events);
       // The Orchestration tab draws from the same events read (one read per view).
-      const charts = () => (charted ? { orchestration: orchestrationOf(runId, events, view, typeof runDoc?.endedAt === 'string' && runDoc.endedAt.length > 0) } : {});
+      const charts = () => (charted ? { orchestration: orchestrationOf(runId, events, view, typeof runDoc?.endedAt === 'string' && runDoc.endedAt.length > 0, r.principalId) } : {});
       // The output is read once the run store says the run answered one (a running run answers none).
       const available = isObject(runDoc?.output) && runDoc.output.available === true;
       const output = available ? await reads.readOutput({ runId, token }) : null;

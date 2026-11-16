@@ -90,7 +90,11 @@ function compositionRow(d, c) {
   const M = cc.frame.menu;
   const action = paths.composition(c.id);
   const size = `${c.cards === 1 ? L.cardOne : fill(L.cards, { count: c.cards })} · ${c.bindings === 1 ? L.bindingOne : fill(L.bindings, { count: c.bindings })}`;
-  const basis = c.basis
+  const captured = c.runCapture;
+  const contains = captured ? html`<span>${icon('route', 'wb-i-xs')}${fill(cc.runCapture.counts, captured)}</span>${c.cards || c.bindings ? html`<span>${icon('card', 'wb-i-xs')}${size}</span>` : ''}` : html`<span>${icon('card', 'wb-i-xs')}${size}</span>`;
+  const basis = captured
+    ? html`<span>${icon('derive', 'wb-i-xs')}${cc.runCapture.title}</span>`
+    : c.basis
     ? html`<span>${icon('derive', 'wb-i-xs')}${fill(L.derived, { name: c.basis.name ?? c.basis.assemblyId, revision: c.basis.revision })}</span>`
     : html`<span>${icon('pencil', 'wb-i-xs')}${L.draft}</span>`;
   const inputId = `wb-cc-title-${c.id}`;
@@ -112,10 +116,10 @@ function compositionRow(d, c) {
       <a class="wb-mi wb-mi-danger" href="${paths.withQuery(action, { confirm: 'delete' })}">${icon('trash', 'wb-i-sm')}<span class="wb-mi-text">${M.delete}</span></a>`,
   });
   return html`<li class="wb-comp">
-        <span class="wb-comp-thumb" aria-hidden="true">${thumbSvg(c.thumb)}</span>
+        <span class="wb-comp-thumb" aria-hidden="true">${captured && !c.cards ? icon('route', 'wb-i-lg') : thumbSvg(c.thumb)}</span>
         <div class="wb-comp-main">
           <a class="wb-comp-link" href="${action}">${c.title}</a>
-          <span class="wb-comp-meta">${basis}<span>${icon('card', 'wb-i-xs')}${size}</span><span title="${c.digest}">${icon('meaning', 'wb-i-xs')}${fill(L.revision, { revision: c.revision })} <code>${shortDigest(c.digest)}</code></span><span>${icon('clock', 'wb-i-xs')}${fillHtml(L.edited, { time: time(c.updatedAt) })}</span></span>
+          <span class="wb-comp-meta">${basis}${contains}<span title="${c.digest}">${icon('meaning', 'wb-i-xs')}${fill(L.revision, { revision: c.revision })} <code>${shortDigest(c.digest)}</code></span><span>${icon('clock', 'wb-i-xs')}${fillHtml(L.edited, { time: time(c.updatedAt) })}</span></span>
         </div>
         ${lastCheck(c.check)}
         ${options}

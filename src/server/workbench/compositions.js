@@ -151,6 +151,16 @@ export function createCompositions({ store, declarations, policy, logger, now })
     },
 
     /**
+     * Keep a complete run capture as meaning through the existing revision/history boundary.
+     * @param {string} principalId @param {string} compositionId @param {number} at @param {any} runCapture
+     */
+    async applyRunCapture(principalId, compositionId, at, runCapture) {
+      return this.changeMeaning(principalId, compositionId, at, (doc) => ({
+        candidate: revised({ ...doc.candidate, runCapture }, doc.candidate.revision + 1),
+      }), { by: 'edit', intent: 'derive' });
+    },
+
+    /**
      * Rename: a document edit; neither the candidate nor the layout changes.
      * @param {string} principalId @param {string} compositionId @param {string} title
      * @returns {Promise<'composition-renamed'|'unchanged'|'not-found'|'conflict'>}

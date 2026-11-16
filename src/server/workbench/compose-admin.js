@@ -31,7 +31,7 @@ import { createComposeSimulate } from './compose-simulate.js';
 import { createComposeAsk } from './compose-ask.js';
 import { createComposeProposals } from './compose-proposals.js';
 import { createComposePromotion, sourceSummary } from './compose-promotion.js';
-import { createComposeDerive } from './compose-derive.js';
+import { createComposeDerive, runCaptureSummary } from './compose-derive.js';
 import { scenarioSummary } from '../../lib/orchestration-view.js';
 
 /** @typedef {import('node:http').IncomingMessage} Req */
@@ -150,6 +150,7 @@ export function createComposeAdmin(deps) {
     ...(doc.candidate.source ? { source: sourceSummary(doc) } : {}),
     // Compose orchestrations (compose-view v9): the scenario the candidate carries, and a derivation proposed, not applied.
     ...(doc.candidate.scenario ? { scenario: scenarioSummary(doc.candidate) } : {}),
+    ...(doc.candidate.runCapture ? { runCapture: runCaptureSummary(doc.candidate.runCapture) } : {}),
     ...(doc.derivation ? { derivation: doc.derivation } : {}),
     canUndo: doc.history.undo.length > 0,
     canRedo: doc.history.redo.length > 0,
@@ -210,6 +211,7 @@ export function createComposeAdmin(deps) {
         ov3: await ask.panelOf(ctx, doc, state.ask, read),
         proposal,
         ...(derived.scenario ? { scenario: derived.scenario } : {}),
+        ...(derived.runCapture ? { runCapture: derived.runCapture } : {}),
         ...(derived.operation ? { operation: derived.operation } : {}),
         ...(derived.compare ? { compare: derived.compare } : {}),
       },

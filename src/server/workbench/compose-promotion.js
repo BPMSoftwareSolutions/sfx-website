@@ -108,6 +108,7 @@ export function createComposePromotion(deps) {
      * @param {ComposeCtx} ctx @param {any} doc
      */
     async admissionOf(ctx, doc) {
+      if (doc.candidate.runCapture) return { state: 'capture-only' };
       if (!doc.candidate.source) return { state: 'no-source' };
       const offer = { capability: declared.promote.capability, proofCases: declared.proofCases };
       const p = doc.promotion;
@@ -151,6 +152,7 @@ export function createComposePromotion(deps) {
       const row = await compositions.get(principal, id);
       if (!row) return deps.renderer.notFound(ctx.req, res, ctx.url);
       const doc = row.doc;
+      if (doc.candidate.runCapture) return done(res, paths.composeReview(id), 'conflict');
       const at = Number(input.at);
       if (intent === 'compose-import-apply') {
         const ref = doc.import;

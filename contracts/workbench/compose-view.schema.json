@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/workbench/compose-view/v10.json",
+  "$id": "https://www.sidefx.io/contracts/workbench/compose-view/v11.json",
   "title": "Capability Composer view data",
   "description": "What each Capability Composer page receives as ctx.data (docs/capability-composer-plan.md 6.3, 6.7 and 8; page-context v11): the compositions page, the composer itself, and its simulate, review and assembly pages. Each region's data is defined by its own part (contracts/workbench/compose/*.schema.json), so a region's words, states and records change in one place.",
   "$comment": "CC13: every optional block has a state (compose-defs absence), and content members are allowed only when it is ok. CC14: every word about a capability, a contract, a finding or a step arrives here as data from a read or a kept answer; the copy file holds only the frame's words. CC4, CC7, CC8: the frame's three facts (checked and holds, current, a simulation's kind) are members of their own, never codes a view could restyle (3.4). Views receive this and never a credential (H5). v2: each region's part at its v2. v3: the composer's proposal part (workbench/compose/proposal v1) and inspect=proposal. v6 (docs/consumer-stability-audit.md F03, Consumer Stability C09): the OV3 panel is compose/ask v5 (its conversation is workbench/view v8's) and the proposals compose/proposal v2 (each item names the contract its recognized answer names); every other workbench definition at workbench/view v8; nothing else changed. v8 (flight frontier-compose-promotion-20261115): a composition's summary names its imported source and a pending import; review is compose/simulate v4 (the promotion's state). v9 (flight frontier-compose-orchestration-f1-20261115, docs/compose-orchestration-plan.md 7.1): the scenario: a composition's summary names its scenario and a pending derivation; the composer draws the scenario, an operation inspected (inspect=operation, op) and the claims beside another run (compare); the review draws the scenario (compose/orchestration-defs v1); every other definition at its next version.",
@@ -18,6 +18,9 @@
       ],
       "$comment": "The composition as the frame names it: its title, its candidate's revision and digest, its layout's revision, and its conversation and basis when it has them.",
       "properties": {
+        "runCapture": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose/run-capture/v1.json#/$defs/summary"
+        },
         "id": {
           "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/compositionId"
         },
@@ -83,17 +86,17 @@
           "type": "boolean"
         },
         "source": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose/promotion-defs/v1.json#/$defs/sourceSummary"
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose/promotion-defs/v2.json#/$defs/sourceSummary"
         },
         "import": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose/promotion-defs/v1.json#/$defs/importSummary"
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose/promotion-defs/v2.json#/$defs/importSummary"
         },
         "scenario": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v1.json#/$defs/scenarioSummary",
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v2.json#/$defs/scenarioSummary",
           "$comment": "v9: the scenario the candidate carries, as the frame names it."
         },
         "derivation": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v1.json#/$defs/derivationRef",
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v2.json#/$defs/derivationRef",
           "$comment": "v9: a derivation proposed and not yet applied; its import read is import."
         }
       }
@@ -112,25 +115,25 @@
       "$comment": "Screen 1 (and 2's way in): the person's compositions and the admitted assemblies as the estate declares them (not published today, U30).",
       "properties": {
         "token": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/token"
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v12.json#/$defs/token"
         },
         "nav": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/nav"
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v12.json#/$defs/nav"
         },
         "network": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/networkState"
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v12.json#/$defs/networkState"
         },
         "notice": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/notice"
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v12.json#/$defs/notice"
         },
         "run": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/run"
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v12.json#/$defs/run"
         },
         "compositions": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose/catalog/v5.json#/$defs/compositions"
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose/catalog/v6.json#/$defs/compositions"
         },
         "assemblies": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose/simulate/v5.json#/$defs/assemblies"
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose/simulate/v6.json#/$defs/assemblies"
         }
       }
     },
@@ -159,19 +162,19 @@
       "$comment": "The Capability Composer (6.7): the top bar's composition, the status strip, the catalog panel, the canvas, the inspector, the outline form and the OV3 panel. The selection, the viewpoint, the altitude and the outline form are URL state (query/workbench v4), so each works without a script.",
       "properties": {
         "token": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/token"
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v12.json#/$defs/token"
         },
         "nav": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/nav"
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v12.json#/$defs/nav"
         },
         "network": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/networkState"
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v12.json#/$defs/networkState"
         },
         "notice": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/notice"
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v12.json#/$defs/notice"
         },
         "run": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/run"
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v12.json#/$defs/run"
         },
         "composition": {
           "$ref": "#/$defs/summary"
@@ -200,7 +203,7 @@
               "$comment": "v3: with inspect proposal, the turn whose proposal's meaning part the inspector details."
             },
             "op": {
-              "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v1.json#/$defs/operationKey",
+              "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v2.json#/$defs/operationKey",
               "$comment": "v9: with inspect operation, the operation of the scenario the inspector shows (?inspect=operation&op=)."
             }
           },
@@ -228,7 +231,7 @@
           "$comment": "Show the delete confirmation (?confirm=delete)."
         },
         "catalog": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose/catalog/v5.json#/$defs/catalog"
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose/catalog/v6.json#/$defs/catalog"
         },
         "canvas": {
           "$ref": "https://www.sidefx.io/contracts/workbench/compose/canvas/v2.json#/$defs/canvas"
@@ -237,13 +240,13 @@
           "$ref": "https://www.sidefx.io/contracts/workbench/compose/canvas/v2.json#/$defs/status"
         },
         "inspector": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose/edits/v5.json#/$defs/inspector"
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose/edits/v6.json#/$defs/inspector"
         },
         "outlineForm": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose/edits/v5.json#/$defs/outline"
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose/edits/v6.json#/$defs/outline"
         },
         "ov3": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose/ask/v8.json#/$defs/panel"
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose/ask/v9.json#/$defs/panel"
         },
         "panel": {
           "enum": [
@@ -258,16 +261,19 @@
           "$comment": "v3 (CC9): OV3's proposals in the composition's own conversation, each by its turn; the one the canvas draws ghosted (shown)."
         },
         "scenario": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v1.json#/$defs/scenarioView",
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v2.json#/$defs/scenarioView",
           "$comment": "v9: the candidate's scenario, ready to draw on the canvas and in the outline (?outline=1 lists its operations); absent without one."
         },
         "operation": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v1.json#/$defs/operationView",
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v2.json#/$defs/operationView",
           "$comment": "v9: the operation the inspector shows (inspect operation, op)."
         },
         "compare": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v1.json#/$defs/comparison",
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v2.json#/$defs/comparison",
           "$comment": "v9: the claims beside another run's calls (?compare=<runId>), with that run's read state."
+        },
+        "runCapture": {
+          "$ref": "#/$defs/runCapture"
         }
       }
     },
@@ -285,25 +291,25 @@
       "$comment": "Screens 16 to 20: the three simulations, each named on every frame it draws (CC7).",
       "properties": {
         "token": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/token"
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v12.json#/$defs/token"
         },
         "nav": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/nav"
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v12.json#/$defs/nav"
         },
         "network": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/networkState"
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v12.json#/$defs/networkState"
         },
         "notice": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/notice"
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v12.json#/$defs/notice"
         },
         "run": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/run"
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v12.json#/$defs/run"
         },
         "composition": {
           "$ref": "#/$defs/summary"
         },
         "simulate": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose/simulate/v5.json#/$defs/simulate"
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose/simulate/v6.json#/$defs/simulate"
         }
       }
     },
@@ -321,29 +327,32 @@
       "$comment": "Screens 27 and 28: review before admission.",
       "properties": {
         "token": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/token"
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v12.json#/$defs/token"
         },
         "nav": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/nav"
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v12.json#/$defs/nav"
         },
         "network": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/networkState"
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v12.json#/$defs/networkState"
         },
         "notice": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/notice"
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v12.json#/$defs/notice"
         },
         "run": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/run"
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v12.json#/$defs/run"
         },
         "composition": {
           "$ref": "#/$defs/summary"
         },
         "review": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose/simulate/v5.json#/$defs/review"
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose/simulate/v6.json#/$defs/review"
         },
         "scenario": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v1.json#/$defs/scenarioView",
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v2.json#/$defs/scenarioView",
           "$comment": "v9: the scenario as it would be proposed: every operation, every claim (the review of the source form, with the claims)."
+        },
+        "runCapture": {
+          "$ref": "#/$defs/runCapture"
         }
       }
     },
@@ -360,22 +369,38 @@
       "$comment": "Screens 30 and 31: an admitted assembly, read-only (CC11). Not published today (U30).",
       "properties": {
         "token": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/token"
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v12.json#/$defs/token"
         },
         "nav": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/nav"
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v12.json#/$defs/nav"
         },
         "network": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/networkState"
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v12.json#/$defs/networkState"
         },
         "notice": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/notice"
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v12.json#/$defs/notice"
         },
         "run": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/run"
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v12.json#/$defs/run"
         },
         "assembly": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose/simulate/v5.json#/$defs/assembly"
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose/simulate/v6.json#/$defs/assembly"
+        }
+      }
+    },
+    "runCapture": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "capture",
+        "orchestration"
+      ],
+      "properties": {
+        "capture": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose/run-capture/v1.json"
+        },
+        "orchestration": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v2.json#/$defs/orchestration"
         }
       }
     }

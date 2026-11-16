@@ -30,7 +30,7 @@ import { inspectorPanel } from '../workbench/compose/inspector.js';
 import { outlineForm } from '../workbench/compose/outline.js';
 import { ov3Panel } from '../workbench/compose/ov3.js';
 import { proposalInspector } from '../workbench/compose/proposal.js';
-import { operationInspector, scenarioPanel } from '../workbench/compose/scenario.js';
+import { operationInspector, runCapturePanel, scenarioPanel } from '../workbench/compose/scenario.js';
 import { readBand, readStep } from '../workbench/compose/pending.js';
 import { icon } from '../workbench/icons.js';
 import { fill } from '../workbench/copy.js';
@@ -88,8 +88,9 @@ export default function render(ctx) {
         <section class="${cx('wb-cc-stage', d.outline && 'is-outline')}" aria-label="${R.canvas}">
           ${canvasToolbar(d)}
           ${deleteConfirm(d)}${sessionNote(d.run)}${importBand(d)}
-          <div class="wb-cc-canvas">${scenarioPanel(d)}${canvasSvg(d.canvas, { proposal: d.proposal, ...(step ? { begin: { text: step.text, actions: step.actions } } : {}) })}</div>
-          ${outlineForm(d)}
+          ${runCapturePanel(d)}
+          <div class="wb-cc-canvas">${scenarioPanel(d)}${d.runCapture && !d.canvas.cards.length && !d.proposal?.shown ? '' : canvasSvg(d.canvas, { proposal: d.proposal, ...(step ? { begin: { text: step.text, actions: step.actions } } : {}) })}</div>
+          ${d.runCapture && !d.canvas.cards.length ? '' : outlineForm(d)}
         </section>
         ${inspector ? (d.selection.inspect === 'proposal' ? proposalInspector : d.selection.inspect === 'operation' ? operationInspector : inspectorPanel)(d, { sheet: sheet === 'inspector' }) : ''}
       </div>

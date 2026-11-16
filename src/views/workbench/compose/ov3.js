@@ -64,16 +64,19 @@ function sizeBlock(d) {
   const s = d.ov3.size;
   const S = cc.ask.size;
   const cand = d.composition.candidate;
+  const capture = d.composition.runCapture;
+  const authored = `${counted(cand.cards, S.cardsOne, S.cards)} · ${counted(cand.bindings, S.bindingsOne, S.bindings)}`;
+  const contains = capture ? `${fill(cc.runCapture.counts, capture)}${cand.cards || cand.bindings ? ` · ${authored}` : ''}` : authored;
   const room = s.max - s.chars;
   const rows = html`<dl class="wb-ask-size" aria-label="${S.label}">
-    <div><dt>${fill(S.candidate, { revision: cand.revision })}</dt><dd>${counted(cand.cards, S.cardsOne, S.cards)} · ${counted(cand.bindings, S.bindingsOne, S.bindings)}</dd></div>
+    <div><dt>${fill(S.candidate, { revision: cand.revision })}</dt><dd>${contains}</dd></div>
     <div><dt>${S.composed}</dt><dd>${fill(S.chars, { chars: num(s.chars), max: num(s.max) })}</dd></div>
     ${s.over > 0
       ? html`<div class="is-over"><dt>${icon('alert', 'wb-i-xs')}${S.over}</dt><dd>${fill(S.overChars, { over: num(s.over) })}</dd></div>`
       : html`<div><dt>${S.room}</dt><dd>${fill(S.roomChars, { room: num(Math.max(0, room)) })}</dd></div>`}
   </dl>`;
   if (room > 0) return rows;
-  return html`<div class="wb-ask-none">${absence({ icon: 'gap', title: cc.ask.notSent, text: cc.ask.notSentText, tone: 'warn' })}${rows}<p class="wb-ask-whole">${icon('info', 'wb-i-xs')}<span>${cc.ask.byReference}</span></p></div>`;
+  return html`<div class="wb-ask-none">${absence({ icon: 'gap', title: cc.ask.notSent, text: capture ? cc.runCapture.objectiveBound : cc.ask.notSentText, tone: 'warn' })}${rows}<p class="wb-ask-whole">${icon('info', 'wb-i-xs')}<span>${cc.ask.byReference}</span></p></div>`;
 }
 
 /**

@@ -14,19 +14,58 @@
       }
     },
     "states": {
-      "ok": { "title": "Read now", "text": "As the estate answered it just now." },
-      "as-read": { "title": "As read", "text": "Kept as it was read: whose read it is and when are named." },
-      "partial": { "title": "Partial", "text": "The evidence covers part of this only, and says which part." },
-      "not-declared": { "title": "Not declared", "text": "The estate declares no capability or protocol for this yet." },
-      "not-published": { "title": "Not published", "text": "The estate holds it, and no read gives it to this consumer yet." },
-      "unobserved": { "title": "Unobserved", "text": "There is no current observation of the service. Losing the observation is not evidence of health." },
-      "none": { "title": "None", "text": "Observed, and there is nothing." },
-      "unavailable": { "title": "Unavailable", "text": "The read failed just now. What was last read is shown as last read, never as current." },
-      "uncertain": { "title": "Uncertain", "text": "Its effect is not established. Nothing is retried on its own." },
-      "refused": { "title": "Refused", "text": "The estate did not accept this approval. Nothing ran." },
-      "rehearsal": { "title": "Rehearsal", "text": "This belongs to a rehearsal: confined, and counted apart from the service’s real incidents." },
-      "needs-identity": { "title": "Sign in with SideFX", "text": "Reading this needs your own SideFX session, and this sign-in has none." },
-      "disabled": { "title": "SideFX sign-in is off", "text": "Nothing can be read from the estate while SideFX sign-in is off." }
+      "ok": {
+        "title": "Read now",
+        "text": "As the estate answered it just now."
+      },
+      "as-read": {
+        "title": "As read",
+        "text": "Kept as it was read: whose read it is and when are named."
+      },
+      "partial": {
+        "title": "Partial",
+        "text": "The evidence covers part of this only, and says which part."
+      },
+      "not-declared": {
+        "title": "Not declared",
+        "text": "The estate declares no capability or protocol for this yet."
+      },
+      "not-published": {
+        "title": "Not published",
+        "text": "The estate holds it, and no read gives it to this consumer yet."
+      },
+      "unobserved": {
+        "title": "Unobserved",
+        "text": "There is no current observation of the service. Losing the observation is not evidence of health."
+      },
+      "none": {
+        "title": "None",
+        "text": "Observed, and there is nothing."
+      },
+      "unavailable": {
+        "title": "Unavailable",
+        "text": "The read failed just now. What was last read is shown as last read, never as current."
+      },
+      "uncertain": {
+        "title": "Uncertain",
+        "text": "Its effect is not established. Nothing is retried on its own."
+      },
+      "refused": {
+        "title": "Refused",
+        "text": "The estate did not accept this approval. Nothing ran."
+      },
+      "rehearsal": {
+        "title": "Rehearsal",
+        "text": "This belongs to a rehearsal: confined, and counted apart from the service’s real incidents."
+      },
+      "needs-identity": {
+        "title": "Sign in with SideFX",
+        "text": "Reading this needs your own SideFX session, and this sign-in has none."
+      },
+      "disabled": {
+        "title": "SideFX sign-in is off",
+        "text": "Nothing can be read from the estate while SideFX sign-in is off."
+      }
     },
     "facts": {
       "label": "Service, incident and restoration, kept apart",
@@ -830,8 +869,17 @@
         "refusals": {
           "not-found": "This run has no such call.",
           "no-graph": "This run kept no graph of that capability, so its operations can’t be derived.",
-          "calls-differ": "One of its operations called two capabilities in this run, so no single claim says what it called."
-        }
+          "calls-differ": "One of its operations called two capabilities in this run, so no single claim says what it called.",
+          "incomplete-evidence": "The retained evidence is incomplete, so the whole run cannot be captured."
+        },
+        "rootTitle": "Capture the whole run",
+        "fromRoot": "Entire captured run",
+        "rootFromNote": "Keeps the root and every nested execution separately, in invocation order, with the graph and flow connections retained by the run.",
+        "rootAnother": "To copy one capability’s declaration, derive from its card.",
+        "executions": "{count} executions, including the root",
+        "rootSteps": "{count} operation steps, as retained",
+        "rootCalls": "{count} invocation instances, in order",
+        "rootNote": "This saves an observed run in the composition. It does not execute anything or create an executable workflow. Field-level argument mappings were not retained and are not inferred."
       }
     }
   },

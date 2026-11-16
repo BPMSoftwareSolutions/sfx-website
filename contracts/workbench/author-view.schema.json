@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/workbench/author-view/v7.json",
+  "$id": "https://www.sidefx.io/contracts/workbench/author-view/v8.json",
   "title": "Capability drafts: view data",
   "description": "The data the capability drafts' views receive (page-context v17: workbench-author-list and workbench-author; docs/capability-authoring-port-assessment.md, docs/authoring-conformance-plan.md): the person's drafts, and one draft with its document, its candidate as constructed and its kept revisions, composed with the parts each owner builds: the requests (workbench/author/requests v1), the checks with their evidence drawn through the shared outcome views (workbench/author/checks v1), and the profile assessment with the form selection (workbench/author/profile v1). Every word about a capability arrives as data (the draft's own); the chrome's words are content/workbench-author's.",
   "$comment": "No member says ready, admitted or equivalent: the candidate is complete or not under grammar v1, and a check is in one of workbench/authoring-check v1's drawn states. An estate result is drawn through workbench/outcome-model, never interpreted here. v2: the workbench view definitions it shares are workbench/view v7 (the boundary correction merged into the authoring conformance build). v3 (docs/authoring-conformance-plan.md, FD): one draft's data is the core members here and the members of its parts, composed with allOf and closed together (unevaluatedProperties), so each part's owner changes only its part; the notice codes are query/workbench-author v2's. v3, on the consumer outcome continuity branch: the workbench view definitions it shares are workbench/view v8 (the consumer outcome continuity build, docs/consumer-stability-audit.md F03); nothing else changed. v6 (flight frontier-compose-orchestration-f1-20261115, docs/compose-orchestration-plan.md 7.1): its references at their next versions (workbench/view v10); nothing else changed.",
@@ -67,16 +67,16 @@
       ],
       "properties": {
         "token": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/token"
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v12.json#/$defs/token"
         },
         "nav": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/nav"
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v12.json#/$defs/nav"
         },
         "network": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/networkState"
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v12.json#/$defs/networkState"
         },
         "run": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/run"
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v12.json#/$defs/run"
         },
         "notice": {
           "type": "object",
@@ -235,16 +235,16 @@
       ],
       "properties": {
         "token": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/token"
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v12.json#/$defs/token"
         },
         "nav": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/nav"
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v12.json#/$defs/nav"
         },
         "network": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/networkState"
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v12.json#/$defs/networkState"
         },
         "run": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/run"
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v12.json#/$defs/run"
         },
         "notice": {
           "type": "object",

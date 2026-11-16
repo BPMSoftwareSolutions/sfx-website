@@ -767,7 +767,10 @@ export function statusStrip(d, opts = {}) {
   const S = K.status;
   // A composition derived from a run (docs/compose-orchestration-plan.md 7.4): the run it came from, a link back to its
   // Orchestration tab, and its claims counted, in the draft's place.
-  const derived = scenarioChips(d);
+  const capture = d.composition?.runCapture;
+  const derived = capture
+    ? html`<a class="wb-cc-sx" href="${paths.withQuery(paths.networkRun(capture.runId), { tab: 'orchestration' })}" title="${capture.runId}">${icon('route', 'wb-i-xs')}<span>${cc.runCapture.title} · ${fill(cc.runCapture.counts, capture)}</span></a>`
+    : scenarioChips(d);
   const basis = s.basis
     ? html`<a class="wb-cc-sx" href="${paths.composeAssembly(s.basis.assemblyId)}">${icon('derive', 'wb-i-xs')}<span>${fill(S.derived, { name: s.basis.name ?? s.basis.assemblyId, revision: s.basis.revision })}</span></a>`
     : derived || html`<span class="wb-cc-sx">${icon('pencil', 'wb-i-xs')}<span>${S.draft}</span></span>`;

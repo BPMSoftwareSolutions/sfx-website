@@ -29,7 +29,7 @@ import { html, cx } from '../../../lib/html.js';
 import { icon } from '../icons.js';
 import { fill, fillHtml } from '../copy.js';
 import { shortDigest, time } from '../format.js';
-import { kindBadge, partSvg, stepBadge, treeLink, treeSvg } from '../orchestration.js';
+import { capturedOrchestration, kindBadge, partSvg, stepBadge, treeLink, treeSvg } from '../orchestration.js';
 import { absence, cc, paths } from './frame.js';
 import { composeForm, here, panel } from './inspector.js';
 
@@ -37,6 +37,25 @@ import { composeForm, here, panel } from './inspector.js';
 const S = cc.scenario;
 /** The comparison's words. */
 const C = S.compare;
+
+/** A complete retained run, distinct from an imported capability declaration. @param {any} d @param {boolean} [review] */
+export function runCapturePanel(d, review = false) {
+  const v = d.runCapture;
+  if (!v) return '';
+  const c = v.capture;
+  const R = cc.runCapture;
+  const path = review ? paths.composeReview(d.composition.id) : paths.composition(d.composition.id);
+  return html`<section class="wb-sc" aria-labelledby="wb-capture-h">
+    <header class="wb-sc-head"><span class="wb-sc-ico" aria-hidden="true">${icon('route', 'wb-i-sm')}</span><div class="wb-sc-t"><h2 id="wb-capture-h">${R.title}</h2><span>${R.label}</span></div>
+      <div class="wb-sc-acts"><a class="wb-btn wb-btn-ghost wb-btn-sm" href="${paths.withQuery(paths.networkRun(c.source.runId), { tab: 'orchestration' })}">${icon('route', 'wb-i-sm')}${R.openRun}</a>${review ? '' : html`<a class="wb-btn wb-btn-ghost wb-btn-sm" href="${paths.composeReview(d.composition.id)}">${R.review}</a>`}</div></header>
+    <p class="wb-sc-note">${fill(R.source, { run: c.source.runId })} · ${time(c.source.readAt)}</p>
+    <p class="wb-sc-note">${fill(R.counts, { executions: c.run.executions.length, calls: c.run.calls.length, graphs: c.graphs.length })}</p>
+    <p class="wb-sc-note">${c.bindingState === 'flow-only' ? R.flowOnly : R.unavailable}</p>
+    <p class="wb-sc-note">${R.notExecutable}</p>
+    ${capturedOrchestration(v.orchestration, path)}
+    <details class="wb-rp-rec"><summary>${R.details}</summary><p>${R.eventsDigest}: <code>${c.source.eventsDigest}</code></p><pre class="wb-out-json" tabindex="0" aria-label="${R.details}"><code>${JSON.stringify({ graphs: c.graphs, flow: c.flow }, null, 2)}</code></pre></details>
+  </section>`;
+}
 /** Each comparison state's icon. */
 const STATE_ICON = /** @type {Record<string, string>} */ ({ equal: 'equal', differs: 'difference', missing: 'gap' });
 
