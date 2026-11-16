@@ -1,0 +1,288 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/external/sfx-estate/service-restoration-assessment/v1.json",
+  "title": "Estate record service-restoration-assessment.v1",
+  "description": "Whether the promised experience has returned, from a new observation of it (plan 3.2), produced by verify-service-restoration. RI6: physical recovery is kept apart from restoration; VERIFIED requires the observation and the restoration condition it was held to, and a verdict (verified or not restored) says when it was reached. RI15: its cohort. When the record carries verified, it agrees with its state. A proposal of docs/incident-operations-plan.md (3.2, 4.2, 7.6), not declared to the estate: its unit declares it with its build, and closes only after it reads its record back and validates it against this contract as flown (tool-validator, 7.6). Its examples are the design’s sample records (designs/incident-operations/js/records.js, DS3).",
+  "examples": [
+    {
+      "contractId": "service-restoration-assessment.v1",
+      "assessmentId": "e5c2a8d1-3f9b-4e70-a4c6-b1d8e3f7a092",
+      "incidentId": "5b2d8e40-71c3-4a96-b0f7-3c9e1a6d2f58",
+      "cohort": "SERVICE",
+      "state": "UNVERIFIED",
+      "physical": {
+        "statement": "The renderer’s Deployment is ready: 1 of 1 replicas ready",
+        "at": "2026-12-03T19:19:12.604Z",
+        "act": "act-restart-5b2d8e40"
+      },
+      "condition": {
+        "statement": "A new review renders through the route and passes its acceptance checks within the 120 s deadline, observed after the last act",
+        "observation": "verify-service-restoration",
+        "within": 120
+      },
+      "observation": null,
+      "verdictAt": null,
+      "verified": false
+    },
+    {
+      "contractId": "service-restoration-assessment.v1",
+      "assessmentId": "e5c2a8d1-3f9b-4e70-a4c6-b1d8e3f7a092",
+      "incidentId": "5b2d8e40-71c3-4a96-b0f7-3c9e1a6d2f58",
+      "cohort": "SERVICE",
+      "state": "VERIFIED",
+      "physical": {
+        "statement": "The renderer’s Deployment is ready: 1 of 1 replicas ready",
+        "at": "2026-12-03T19:19:12.604Z",
+        "act": "act-restart-5b2d8e40"
+      },
+      "condition": {
+        "statement": "A new review renders through the route and passes its acceptance checks within the 120 s deadline, observed after the last act",
+        "observation": "verify-service-restoration",
+        "within": 120
+      },
+      "observation": {
+        "run": "d2a8f4b6-3c71-4e9d-a05f-8b6e1c4d7a92",
+        "capability": "verify-service-restoration",
+        "startedAt": "2026-12-03T19:22:00.512Z",
+        "what": "A reference review rendered end to end through the route (recovery validation)",
+        "renderedSeconds": 9.6,
+        "checks": "PASS",
+        "checksPassed": 7,
+        "checksTotal": 7,
+        "page": "sha256:84d3145f41b41b5b4c82e87893cc9e8e702f0c632e8426946c9705bc17a3145a"
+      },
+      "verdictAt": "2026-12-03T19:22:31.845Z",
+      "digest": "sha256:ec113bf8edc09673b993d63ea63e7ce3c9adacf5befc5f70527f89cdd1a33c23",
+      "verified": true
+    },
+    {
+      "contractId": "service-restoration-assessment.v1",
+      "assessmentId": "f4a8c2e6-1b9d-4d37-a5f0-c8e2b6d1a943",
+      "incidentId": "5b2d8e40-71c3-4a96-b0f7-3c9e1a6d2f58",
+      "cohort": "SERVICE",
+      "state": "NOT_RESTORED",
+      "physical": {
+        "statement": "The renderer’s Deployment is ready: 1 of 1 replicas ready",
+        "at": "2026-12-03T19:19:12.604Z",
+        "act": "act-restart-5b2d8e40"
+      },
+      "condition": {
+        "statement": "A new review renders through the route and passes its acceptance checks within the 120 s deadline, observed after the last act",
+        "observation": "verify-service-restoration",
+        "within": 120
+      },
+      "observation": {
+        "run": "0b7d3f9a-5c1e-4a86-b2d4-e9f6a3c8d150",
+        "capability": "verify-service-restoration",
+        "startedAt": "2026-12-03T19:22:00.512Z",
+        "what": "A reference review rendered end to end through the route (recovery validation)",
+        "renderedSeconds": null,
+        "checks": "NOT_RENDERED",
+        "checksPassed": 0,
+        "checksTotal": 7,
+        "page": null,
+        "finding": "RENDERER_UNAVAILABLE"
+      },
+      "verdictAt": "2026-12-03T19:22:31.845Z",
+      "digest": "sha256:7e1f4a9c2d6b8e0f3a5c7d9b1e4f6a8c0d2e5b7f9a1c3e6d8b0f2a4c6e9d1b35",
+      "verified": false
+    }
+  ],
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contractId",
+    "assessmentId",
+    "incidentId",
+    "cohort",
+    "state",
+    "physical",
+    "condition",
+    "observation",
+    "verdictAt"
+  ],
+  "properties": {
+    "contractId": {
+      "const": "service-restoration-assessment.v1"
+    },
+    "assessmentId": {
+      "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/uuid"
+    },
+    "incidentId": {
+      "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/uuid"
+    },
+    "cohort": {
+      "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/cohort"
+    },
+    "state": {
+      "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/recoveryState"
+    },
+    "physical": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "statement",
+            "at"
+          ],
+          "properties": {
+            "statement": {
+              "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/text"
+            },
+            "at": {
+              "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/instant"
+            },
+            "act": {
+              "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/recordId"
+            }
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "condition": {
+      "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/restorationCondition"
+    },
+    "observation": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "run",
+            "capability",
+            "startedAt",
+            "what",
+            "checks"
+          ],
+          "properties": {
+            "run": {
+              "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/uuid"
+            },
+            "capability": {
+              "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/capabilityId"
+            },
+            "startedAt": {
+              "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/instant"
+            },
+            "what": {
+              "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/text"
+            },
+            "renderedSeconds": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "checks": {
+              "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/code"
+            },
+            "checksPassed": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "checksTotal": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "page": {
+              "anyOf": [
+                {
+                  "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/digest"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "finding": {
+              "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/code"
+            }
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "verdictAt": {
+      "anyOf": [
+        {
+          "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/instant"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "digest": {
+      "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/digest"
+    },
+    "verified": {
+      "type": "boolean"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "const": "UNVERIFIED"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "verified": {
+            "const": false
+          }
+        }
+      },
+      "else": {
+        "required": [
+          "digest"
+        ],
+        "properties": {
+          "observation": {
+            "type": "object"
+          },
+          "verdictAt": {
+            "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/instant"
+          }
+        },
+        "$comment": "A verdict rests on a new observation, held to the condition, at a time."
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "const": "VERIFIED"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "verified": {
+            "const": true
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "verified": {
+            "const": false
+          }
+        }
+      }
+    }
+  ]
+}

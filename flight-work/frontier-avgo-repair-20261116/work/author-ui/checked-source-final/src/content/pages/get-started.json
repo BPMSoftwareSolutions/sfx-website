@@ -1,0 +1,33 @@
+{
+  "$schema": "../../../contracts/editor/content/pages/page.schema.json",
+  "styles": ["/css/company.css"],
+  "blocks": [
+    {
+      "type": "hero",
+      "kicker": "Early access",
+      "title": "Bring your team into SideFX",
+      "sub": "We’re opening SideFX to teams in waves. Tell us a little about how you build, and we’ll get you set up with your teams and your agents in one system."
+    },
+    {
+      "type": "feature",
+      "name": "get-started-form",
+      "label": "Request early access",
+      "hints": {
+        "useCase": "Optional — a workflow, a backlog, a recurring chore. It helps us tailor your onboarding."
+      },
+      "submit": "Request early access",
+      "legal": [
+        "By submitting this form you agree to our ",
+        { "text": "Privacy policy", "href": "/privacy" },
+        ". We only use your details to respond to your request and, if you opt in, to send occasional product updates."
+      ],
+      "asideTitle": "What happens next",
+      "nextSteps": [
+        { "title": "We read your request", "text": "A person on the team reviews every request — no automated scoring." },
+        { "title": "A short onboarding call", "text": "We learn how your team plans and ships today, and where agents could help first." },
+        { "title": "Your workspace, ready to use", "text": "We set up SideFX with your projects, intake channels and a first agent in the loop." }
+      ],
+      "asideNote": ["Have a bigger rollout in mind? ", { "text": "Talk to our team", "href": "/contact?topic=sales" }, "."]
+    }
+  ]
+}

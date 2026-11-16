@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/gcp-integration/apply-manifest/v1.json",
+  "title": "GCP OpenTofu path apply manifest",
+  "description": "<out dir>/F4-manifest.json, written by `build.mjs apply` and validated before it is written: the saved plan the apply flight binds (its digest, its workspace and the run that planned it), the resource changes the owner reads before approving, the flight, and its seven files in the order the owner sends them.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["planDigest", "workspace", "planRun", "changes", "flight", "files"],
+  "properties": {
+    "planDigest": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/planDigest" },
+    "workspace": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/workspace" },
+    "planRun": {
+      "anyOf": [{ "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/uuid" }, { "type": "null" }],
+      "$comment": "The plan run (--run), or null."
+    },
+    "changes": {
+      "type": "array",
+      "maxItems": 2000,
+      "items": { "type": "string", "maxLength": 600, "pattern": "^(?:[a-z-]+(?:\\+[a-z-]+)*|\\?) [^\\u0000-\\u001f\\u007f]+$", "$comment": "<actions> <resource address>, from the plan's resource_changes." }
+    },
+    "flight": { "$ref": "https://www.sidefx.io/contracts/gcp-integration/build-manifest/v1.json#/$defs/flight" },
+    "files": {
+      "type": "array",
+      "minItems": 7,
+      "maxItems": 7,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["file", "capability", "expect"],
+        "properties": {
+          "file": { "type": "string", "pattern": "^F4-[1-7]-[a-z]+(?:\\.template)?\\.json$" },
+          "capability": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId" },
+          "expect": { "type": "string", "minLength": 1, "maxLength": 600, "pattern": "^[^\\u0000-\\u001f\\u007f]+$" }
+        }
+      }
+    }
+  }
+}

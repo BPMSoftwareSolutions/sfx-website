@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/gcp-integration/gcloud-auth-list/v1.json",
+  "title": "gcloud answer: the active account",
+  "description": "What `gcloud auth list --filter=status:ACTIVE --format=json` prints for owner-bootstrap-step-1.mjs: the active credentials, each naming its account. The runbook reads the first account, and keeps only its SHA-256. It validates the answer before it reads a member: an answer that violates this contract is never partly used, and the identity step records `failed` with this contract's verdict (places and rules, never a value). Strict on what the runbook reads, tolerant of the rest; an empty list means nobody is signed in.",
+  "type": "array",
+  "maxItems": 100,
+  "items": {
+    "type": "object",
+    "required": ["account"],
+    "properties": {
+      "account": { "type": "string", "minLength": 3, "maxLength": 320, "pattern": "^[^\\s@]+@[^\\s@]+$", "$comment": "An email: a user's or a service account's." }
+    }
+  },
+  "examples": [[{ "account": "owner@example.com", "status": "ACTIVE" }], []]
+}

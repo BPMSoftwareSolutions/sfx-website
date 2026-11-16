@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<!--
+  SideFX Workbench: interactive design prototype (sample data, simulated runs, no network calls).
+  Open this file directly in a browser. The review page, index.html, shows every state side by side.
+  Files: workbench.css (styles and motion), workbench.js (behavior and sample data), icons.js (the icon set).
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SideFX Workbench</title>
+<meta name="description" content="SideFX Workbench: state an objective; the OV3 agentic network plans it, runs scoped agents once you approve, and returns findings with receipts.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#08090a">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='9' fill='none' stroke='%238b93f0' stroke-width='1.6'/%3E%3Ccircle cx='12' cy='12' r='3.4' fill='%238b93f0'/%3E%3Ccircle cx='12' cy='3' r='1.6' fill='%23e2b53e'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="workbench.css">
+</head>
+<body>
+<a class="skip-link" href="#view">Skip to content</a>
+
+<div class="app" id="app" data-viewer="in">
+  <nav class="rail" id="rail" aria-label="Workbench"></nav>
+  <aside class="sidebar" id="sidebar" aria-label="Sidebar"></aside>
+  <div class="scrim" data-action="close-drawer" aria-hidden="true"></div>
+  <div class="main" id="main" data-route="new">
+    <div class="ambient" aria-hidden="true"><div class="orb"></div></div>
+    <header class="topbar" id="topbar"></header>
+    <main class="view" id="view" tabindex="-1"></main>
+    <div class="dock" id="dock" hidden>
+      <div class="dock-slot"></div>
+      <p class="dock-note"><svg class="i i-xs" aria-hidden="true"><use href="#i-shield"></use></svg>Agents act only inside the scope you approve. Every run leaves receipts.</p>
+    </div>
+  </div>
+</div>
+
+<div id="parking" hidden></div>
+<div class="toasts" id="toasts"></div>
+<div class="sr-only" id="live" aria-live="polite"></div>
+<dialog class="dlg" id="dlg"></dialog>
+<dialog class="palette" id="palette" aria-label="Search and jump"></dialog>
+<div class="proto" id="proto"></div>
+
+<script src="icons.js"></script>
+<script src="workbench.js"></script>
+</body>
+</html>

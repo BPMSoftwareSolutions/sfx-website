@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/content/features/roles-list/v2.json",
+  "title": "Open roles feature",
+  "description": "Open roles on /careers as expandable details (src/views/features/company.js). Roles come from src/content/careers.json; {count} in titleMany is replaced by the number of roles. When careers.json lists no roles, the section renders `empty` instead: its title, its text and its action.",
+  "$comment": "v2 requires `empty`, the copy for zero open roles, so the section can never render an empty list or a count of zero. v1 had no empty state.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "type",
+    "name",
+    "kicker",
+    "titleOne",
+    "titleMany",
+    "sub",
+    "doTitle",
+    "bringTitle",
+    "apply",
+    "empty"
+  ],
+  "properties": {
+    "type": {
+      "const": "feature"
+    },
+    "name": {
+      "const": "roles-list"
+    },
+    "kicker": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40
+    },
+    "titleOne": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60
+    },
+    "titleMany": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60,
+      "pattern": "\\{count\\}"
+    },
+    "sub": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "doTitle": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40
+    },
+    "bringTitle": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40
+    },
+    "apply": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40
+    },
+    "empty": {
+      "description": "Shown instead of the list when no roles are open.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title", "text", "action"],
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "action": {
+          "$ref": "https://www.sidefx.io/contracts/content/pages/rich-text/v1.json#/$defs/action"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,50 @@
+[
+  {
+    "objectKind": "EXECUTION_AUTHORITY",
+    "namespaceId": "sidefx:capability:fetch-finance15-module",
+    "declaredId": "fetch-finance15-module.v1",
+    "definitionJson": "{\"address\":{\"id\":\"fetch-finance15-module.v1\",\"kind\":\"EXECUTION_AUTHORITY\",\"namespace\":\"sidefx:capability:fetch-finance15-module\"},\"format\":\"sidefx-semantic-definition.v1\",\"semantics\":{\"authority\":{\"id\":\"fetch-finance15-module.v1\",\"owningScenarioId\":\"fetch-finance15-module\",\"operations\":[{\"operationId\":\"fetch-finance15-module.prepare-credential\",\"kind\":\"invoke-port\",\"portId\":\"fetch-finance15-module-prepare-credential\"},{\"operationId\":\"fetch-finance15-module.bind-credential\",\"kind\":\"invoke-port\",\"portId\":\"fetch-finance15-module-bind-credential\"},{\"operationId\":\"fetch-finance15-module.prepare-request\",\"kind\":\"invoke-port\",\"portId\":\"fetch-finance15-module-prepare-request\"},{\"operationId\":\"fetch-finance15-module.exchange\",\"kind\":\"invoke-port\",\"portId\":\"fetch-finance15-module-exchange\"},{\"operationId\":\"fetch-finance15-module.result\",\"kind\":\"invoke-port\",\"portId\":\"fetch-finance15-module-result\"}]}}}"
+  },
+  {
+    "objectKind": "PORT",
+    "namespaceId": "sidefx:capability:fetch-finance15-module",
+    "declaredId": "fetch-finance15-module-bind-credential",
+    "definitionJson": "{\"address\":{\"id\":\"fetch-finance15-module-bind-credential\",\"kind\":\"PORT\",\"namespace\":\"sidefx:capability:fetch-finance15-module\"},\"format\":\"sidefx-semantic-definition.v1\",\"semantics\":{\"portId\":\"fetch-finance15-module-bind-credential\",\"platformCapabilityId\":\"sda-authority-transformation-port.v1\",\"configuration\":{\"expression\":{\"op\":\"object\",\"fields\":{\"credentialReference\":{\"op\":\"path\",\"from\":\"input\",\"path\":\"credentialReference\"},\"invocationIdentity\":{\"op\":\"path\",\"from\":\"input\",\"path\":\"invocationIdentity\"},\"requestingCapabilityId\":{\"op\":\"path\",\"from\":\"input\",\"path\":\"requestingCapabilityId\"},\"endpointAuthorityDigest\":{\"op\":\"path\",\"from\":\"input\",\"path\":\"endpointAuthorityDigest\"},\"effectScope\":{\"op\":\"path\",\"from\":\"input\",\"path\":\"effectScope\"},\"effectLineage\":{\"op\":\"path\",\"from\":\"input\",\"path\":\"effectLineage\"},\"opaqueBindingId\":{\"op\":\"path\",\"from\":\"input\",\"path\":\"credentialReference\"},\"credentialInjectionRuleId\":{\"op\":\"literal\",\"value\":\"rapidapi-x-rapidapi-key.v1\"}}}}}}"
+  },
+  {
+    "objectKind": "PORT",
+    "namespaceId": "sidefx:capability:fetch-finance15-module",
+    "declaredId": "fetch-finance15-module-exchange",
+    "definitionJson": "{\"address\":{\"id\":\"fetch-finance15-module-exchange\",\"kind\":\"PORT\",\"namespace\":\"sidefx:capability:fetch-finance15-module\"},\"format\":\"sidefx-semantic-definition.v1\",\"semantics\":{\"portId\":\"fetch-finance15-module-exchange\",\"platformCapabilityId\":\"sda-node-consumer-runtime.v1\",\"configuration\":{\"providerId\":\"http-exchange\",\"authoritySource\":\"DATABASE\",\"capabilityIdPath\":\"executionTarget\",\"namespacePath\":\"executionNamespace\",\"scenarioPath\":\"executionScenario\",\"requestPath\":\"dispatchRequest\",\"resultPath\":\"result\",\"lineageMode\":\"retain-nested-execution\"}}}"
+  },
+  {
+    "objectKind": "PORT",
+    "namespaceId": "sidefx:capability:fetch-finance15-module",
+    "declaredId": "fetch-finance15-module-port",
+    "definitionJson": "{\"address\":{\"id\":\"fetch-finance15-module-port\",\"kind\":\"PORT\",\"namespace\":\"sidefx:capability:fetch-finance15-module\"},\"format\":\"sidefx-semantic-definition.v1\",\"semantics\":{\"configuration\":{\"transformationAuthorityRef\":\"semantic-transformation.authority.json\",\"transformationId\":\"fetch-finance15-module-transform.v1\"},\"platformCapabilityId\":\"sda-authority-transformation-port.v1\",\"portId\":\"fetch-finance15-module-port\"}}"
+  },
+  {
+    "objectKind": "PORT",
+    "namespaceId": "sidefx:capability:fetch-finance15-module",
+    "declaredId": "fetch-finance15-module-prepare-credential",
+    "definitionJson": "{\"address\":{\"id\":\"fetch-finance15-module-prepare-credential\",\"kind\":\"PORT\",\"namespace\":\"sidefx:capability:fetch-finance15-module\"},\"format\":\"sidefx-semantic-definition.v1\",\"semantics\":{\"portId\":\"fetch-finance15-module-prepare-credential\",\"platformCapabilityId\":\"sda-authority-transformation-port.v1\",\"configuration\":{\"expression\":{\"op\":\"object\",\"fields\":{\"credentialReference\":{\"op\":\"literal\",\"value\":\"RAPID_API_KEY\"},\"invocationIdentity\":{\"op\":\"literal\",\"value\":\"fetch-finance15-module\"},\"requestingCapabilityId\":{\"op\":\"literal\",\"value\":\"fetch-finance15-module\"},\"endpointAuthorityDigest\":{\"op\":\"literal\",\"value\":\"sha256:a818e9d78f9227befe68aefc5baa76a4eeb777746211e8b4ca25a02c2d1844fc\"},\"effectScope\":{\"op\":\"literal\",\"value\":\"ONE_BOUNDED_HTTPS_EXCHANGE_NO_REDIRECT_NO_RETRY\"},\"effectLineage\":{\"op\":\"array\",\"items\":[{\"op\":\"path\",\"from\":\"input\",\"path\":\"\"}]}}}}}}"
+  },
+  {
+    "objectKind": "PORT",
+    "namespaceId": "sidefx:capability:fetch-finance15-module",
+    "declaredId": "fetch-finance15-module-prepare-request",
+    "definitionJson": "{\"address\":{\"id\":\"fetch-finance15-module-prepare-request\",\"kind\":\"PORT\",\"namespace\":\"sidefx:capability:fetch-finance15-module\"},\"format\":\"sidefx-semantic-definition.v1\",\"semantics\":{\"portId\":\"fetch-finance15-module-prepare-request\",\"platformCapabilityId\":\"sda-authority-transformation-port.v1\",\"configuration\":{\"expression\":{\"op\":\"object\",\"fields\":{\"requestUrl\":{\"op\":\"format\",\"template\":\"https://yahoo-finance15.p.rapidapi.com/api/v1/markets/stock/modules?ticker={ticker}\\u0026module={module}\",\"values\":{\"ticker\":{\"op\":\"path\",\"from\":\"input\",\"path\":\"effectLineage.0.ticker\"},\"module\":{\"op\":\"path\",\"from\":\"input\",\"path\":\"effectLineage.0.module\"}}},\"method\":{\"op\":\"literal\",\"value\":\"GET\"},\"requestBodyText\":{\"op\":\"literal\",\"value\":\"\"},\"safeHeaders\":{\"op\":\"literal\",\"value\":{\"x-rapidapi-host\":\"yahoo-finance15.p.rapidapi.com\"}},\"allowedResponseHeaders\":{\"op\":\"literal\",\"value\":[\"content-type\",\"retry-after\",\"location\"]},\"timeoutMilliseconds\":{\"op\":\"literal\",\"value\":15000},\"maxResponseBytes\":{\"op\":\"literal\",\"value\":4194304},\"invocationIdentity\":{\"op\":\"path\",\"from\":\"input\",\"path\":\"invocationIdentity\"},\"requestingCapabilityId\":{\"op\":\"path\",\"from\":\"input\",\"path\":\"requestingCapabilityId\"},\"endpointAuthorityDigest\":{\"op\":\"path\",\"from\":\"input\",\"path\":\"endpointAuthorityDigest\"},\"opaqueCredentialBinding\":{\"op\":\"object\",\"fields\":{\"bindingId\":{\"op\":\"path\",\"from\":\"input\",\"path\":\"opaqueBindingId\"},\"credentialInjectionRuleId\":{\"op\":\"path\",\"from\":\"input\",\"path\":\"credentialInjectionRuleId\"}}},\"credentialInjectionRuleId\":{\"op\":\"path\",\"from\":\"input\",\"path\":\"credentialInjectionRuleId\"},\"effectScope\":{\"op\":\"literal\",\"value\":\"ONE_BOUNDED_HTTPS_EXCHANGE_NO_REDIRECT_NO_RETRY\"}}}}}}"
+  },
+  {
+    "objectKind": "PORT",
+    "namespaceId": "sidefx:capability:fetch-finance15-module",
+    "declaredId": "fetch-finance15-module-result",
+    "definitionJson": "{\"address\":{\"id\":\"fetch-finance15-module-result\",\"kind\":\"PORT\",\"namespace\":\"sidefx:capability:fetch-finance15-module\"},\"format\":\"sidefx-semantic-definition.v1\",\"semantics\":{\"portId\":\"fetch-finance15-module-result\",\"platformCapabilityId\":\"sda-authority-transformation-port.v1\",\"configuration\":{\"expression\":{\"op\":\"if\",\"when\":{\"op\":\"equals\",\"left\":{\"op\":\"path\",\"from\":\"input\",\"path\":\"result.disposition\"},\"right\":{\"op\":\"literal\",\"value\":\"completed\"}},\"then\":{\"op\":\"object\",\"fields\":{\"status\":{\"op\":\"literal\",\"value\":\"FETCHED\"},\"providerId\":{\"op\":\"literal\",\"value\":\"rapidapi/yahoo-finance15\"},\"bindingId\":{\"op\":\"literal\",\"value\":\"rapidapi-yahoo-finance15-stock-modules.v1\"},\"endpointAuthorityDigest\":{\"op\":\"literal\",\"value\":\"sha256:a818e9d78f9227befe68aefc5baa76a4eeb777746211e8b4ca25a02c2d1844fc\"},\"httpStatus\":{\"op\":\"path\",\"from\":\"input\",\"path\":\"result.httpStatus\"},\"responseBodyHash\":{\"op\":\"path\",\"from\":\"input\",\"path\":\"result.responseBodyHash\"},\"response\":{\"op\":\"parse-json\",\"value\":{\"op\":\"base64-decode-utf8\",\"value\":{\"op\":\"path\",\"from\":\"input\",\"path\":\"result.responseBodyBytes\"}}}}},\"else\":{\"op\":\"object\",\"fields\":{\"status\":{\"op\":\"literal\",\"value\":\"FAILED\"},\"code\":{\"op\":\"literal\",\"value\":\"FUNDAMENTALS_PROVIDER_UNAVAILABLE\"},\"providerId\":{\"op\":\"literal\",\"value\":\"rapidapi/yahoo-finance15\"},\"disposition\":{\"op\":\"path\",\"from\":\"input\",\"path\":\"result.disposition\"},\"httpStatus\":{\"op\":\"path\",\"from\":\"input\",\"path\":\"result.httpStatus\"},\"location\":{\"op\":\"path\",\"from\":\"input\",\"path\":\"result.allowedResponseHeaders.location\"}}}}}}}"
+  },
+  {
+    "objectKind": "PROVIDER",
+    "namespaceId": "sidefx:providers",
+    "declaredId": "http-exchange",
+    "definitionJson": "{\"address\":{\"id\":\"http-exchange\",\"kind\":\"PROVIDER\",\"namespace\":\"sidefx:providers\"},\"format\":\"sidefx-semantic-definition.v1\",\"semantics\":{\"providerId\":\"http-exchange\",\"name\":\"Declared HTTP exchange (capability provider)\",\"declarationProfile\":\"sfx-provider-catalog.v1\",\"capabilityId\":\"http-exchange\",\"candidateCapabilities\":[\"sda-node-consumer-runtime.v1\"],\"operations\":[\"exchange\"],\"providerRole\":\"overlay\"}}"
+  }
+]

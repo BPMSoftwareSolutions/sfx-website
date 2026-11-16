@@ -1,0 +1,22 @@
+{
+  "contractId": "declared-change-receipt.v1",
+  "changeId": "install-engineering-change",
+  "changeKind": "engineering-change",
+  "authorityDigest": "sha256:81e29300537b4123a2859761dd3b38c7fbfc251d1d881507fcd77616b76a5f39",
+  "parametersDigest": "sha256:676f18cc7067864750307c31b9355556bafce8ee0417a91f2c41be8593b0f2fb",
+  "modelId": "34",
+  "mode": "install",
+  "disposition": "COMMITTED",
+  "guardsRestored": 0,
+  "before": {
+    "disposition": "ADMITTED",
+    "reason": "engineering-change_ADMITTED"
+  },
+  "result": [
+    [
+      {
+        "value": "{\"contractId\":\"engineering-change-receipt.v1\",\"sourceDigest\":\"sha256:9a5f2016b4a16b318846b15eafbdbde62ca1fb6802a3f48bf6d17edc2a28496b\",\"mode\":\"preflight\",\"disposition\":\"APPLIED_AND_ROLLED_BACK\",\"sourceChars\":70718,\"note\":\"frontier-avgo-repair-20261116: preserve admitted acceptance and route new retained natural-objective outputs to the existing independent verifier\",\"appliedAt\":\"2026-11-16T13:29:49.7233574\",\"note2\":\"the change was applied to prove it executes and rolled back - nothing persists from preflight\",\"ledger\":{\"disposition\":\"NOT_RECORDED_PREFLIGHT\",\"objects\":[{\"objectName\":\"analysis.objective_fulfillment_verification_v1\",\"objectType\":\"PROCEDURE\",\"afterDigest\":\"sha256:1094527286c9333ce6d4b08f4c43bbb94bb52c8a8a49b3396591070796f7e0fd\"}]}}"
+      }
+    ]
+  ]
+}

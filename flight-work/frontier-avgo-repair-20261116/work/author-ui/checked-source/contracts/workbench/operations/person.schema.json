@@ -1,0 +1,429 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/operations/person/v2.json",
+  "title": "Incident operations view data: the person's advisory",
+  "description": "The person's region of one of their own turns (screens 14 to 16; docs/incident-operations-plan.md RD8, RS4, RV3): the advisory read with the run while it is open (14), its last state kept with the turn once at the run's end (15), read again on viewing for the conversation's latest turn whose run ended undelivered (16), and for a turn whose run ended undelivered what exists and what is missing as far as its retained facts carry them, and its next action.",
+  "$comment": "The person track's part of the incident operations' view data (workbench/view v6 turn.advisory references advisory here), so the track changes its region's data here only. New in this build (v1). Every word about a run, a step or a statement arrives as data (X1): a statement and its facts' labels as the estate composed them, a kept row's and a step's label as the follower read them; the copy file holds the frame's words. Nothing of the incident's inside and no other person's request (RI10): the advisory is the estate's run-advisory.v1 for this run only (operations-defs advisory), with only the statements whose facts the turn itself retained. A turn whose run ended undelivered is one whose run failed, or one a step of which its events showed failed or ended unknown (journey stepState failed, unknown: the run exited without the step's end): the workbench's own retained facts, never an outcome code (V7). A step still running or pending in the kept snapshot is not such evidence (the snapshot may predate the run's last events). v2 (the boundary correction of 2026-11-14): the advisory is the record the person's own run carries in its events and output (policy/workbench operations.advisoryContract), never a Host read: observed while the run is open (running), kept with the turn at its end and drawn with its age after (kept). Nothing is read on viewing, so viewed is gone; a turn that ended undelivered says its fresh advisory query's state (ended.fresh: read-run-advisory, U21, not declared).",
+  "$defs": {
+    "advisory": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "read": {
+          "$ref": "#/$defs/read"
+        },
+        "ended": {
+          "$ref": "#/$defs/ended"
+        }
+      },
+      "$comment": "read: the advisory, while the run is open or as kept; absent when the run carried none (nothing is composed in its place, 7.4). ended: only for a turn whose run ended undelivered.",
+      "examples": [
+        {
+          "read": {
+            "state": "ok",
+            "when": "running",
+            "revision": 1,
+            "readAt": "2026-12-03T19:16:50.000Z",
+            "cohort": "service",
+            "advisory": {
+              "contractId": "run-advisory.v1",
+              "run": "c4e1b7a2-58d3-4f09-9a6e-2b71d0f3e845",
+              "cohort": "SERVICE",
+              "sentAt": "2026-12-03T19:16:44.316Z",
+              "statements": [
+                {
+                  "kind": "DELAYED",
+                  "text": "Your review is delayed.",
+                  "evidence": [
+                    {
+                      "kind": "run",
+                      "label": "Your run"
+                    }
+                  ]
+                },
+                {
+                  "kind": "WORKING",
+                  "text": "We are working to restore report delivery.",
+                  "evidence": [
+                    {
+                      "kind": "state",
+                      "label": "The service",
+                      "value": "DEGRADED"
+                    }
+                  ]
+                }
+              ]
+            },
+            "withheld": 1
+          }
+        },
+        {
+          "read": {
+            "state": "as-read",
+            "when": "kept",
+            "readAt": "2026-12-03T19:20:01.000Z",
+            "cohort": "service",
+            "advisory": {
+              "contractId": "run-advisory.v1",
+              "run": "c4e1b7a2-58d3-4f09-9a6e-2b71d0f3e845",
+              "cohort": "SERVICE",
+              "sentAt": "2026-12-03T19:19:52.690Z",
+              "statements": [
+                {
+                  "kind": "DELIVERED_LATE",
+                  "text": "Your review is ready. It was delivered after its deadline.",
+                  "evidence": [
+                    {
+                      "kind": "run",
+                      "label": "Your run"
+                    },
+                    {
+                      "kind": "digest",
+                      "label": "Page",
+                      "value": "sha256:515a2f8d309ff6fbedeca5a12835a0375328a0ae4f1ef3dae9abda5d56c3b1a9"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "ended": {
+            "request": {
+              "runId": "c4e1b7a2-58d3-4f09-9a6e-2b71d0f3e845",
+              "admittedAt": "2026-12-03T19:11:02.000Z"
+            },
+            "exists": [
+              {
+                "label": "The analysis, as Markdown",
+                "digest": "sha256:57dafa549e1a31709f24b1e1e6eec08e8c770a2a633478059938ffa478fef6d4",
+                "at": "2026-12-03T19:14:40.000Z"
+              }
+            ],
+            "missing": [
+              {
+                "label": "Render the page",
+                "state": "unknown",
+                "startedAt": "2026-12-03T19:14:41.000Z"
+              }
+            ],
+            "next": {
+              "state": "not-named"
+            },
+            "fresh": {
+              "state": "not-declared"
+            }
+          }
+        }
+      ]
+    },
+    "read": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "when"
+      ],
+      "properties": {
+        "state": {
+          "enum": [
+            "ok",
+            "as-read",
+            "unavailable"
+          ],
+          "$comment": "ok: the latest advisory the open run carried; as-read: the last state kept with the turn at its run's end, with when it was observed (its age); unavailable: the latest record the run carried names another run or is outside the advisory's contract (H4), and what was last shown, if anything, is shown as last read (lastRead), never as current (6.4)."
+        },
+        "when": {
+          "enum": [
+            "running",
+            "kept"
+          ],
+          "$comment": "running: observed while the run is open, where its events carry it (RD8; the state answer stays content-free and repeats only revision); kept: kept with the turn once at its run's end (W5, X6), drawn with its age."
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000,
+          "$comment": "running only: how many different advisories this run carried (by the record's digest); the state answer repeats it (workbench/state v3 turn.advisory), so an open page swaps the running card when the estate says something new while the run's progress stands still."
+        },
+        "readAt": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"
+        },
+        "cohort": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/cohort",
+          "$comment": "RD12: a rehearsal's advisory says it is one (the frame's mark), from the record's own cohort."
+        },
+        "advisory": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/advisory",
+          "$comment": "The advisory as answered (bounded as kept), with only the statements every digest fact of which the turn itself kept (RI10, Ring 0); drawn by the frame statement by statement, and shown as data one step away."
+        },
+        "withheld": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20,
+          "$comment": "RI10: statements not shown because a digest they rest on is not one this turn kept. Said, never hidden."
+        },
+        "truncated": {
+          "const": true,
+          "$comment": "X4: cut to policy/workbench operations bounds when kept, and says so."
+        },
+        "lastRead": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "readAt",
+            "cohort",
+            "advisory"
+          ],
+          "$comment": "unavailable only: the advisory as last read (with the run, or as kept with the turn), shown as last read.",
+          "properties": {
+            "readAt": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"
+            },
+            "cohort": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/cohort"
+            },
+            "advisory": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/advisory"
+            },
+            "withheld": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 20
+            }
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "type": "object",
+            "required": [
+              "state"
+            ],
+            "properties": {
+              "state": {
+                "enum": [
+                  "ok",
+                  "as-read"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "advisory",
+              "readAt",
+              "cohort"
+            ]
+          },
+          "else": {
+            "not": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "required": [
+                    "advisory"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "withheld"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "truncated"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "required": [
+              "state"
+            ],
+            "properties": {
+              "state": {
+                "const": "unavailable"
+              }
+            }
+          },
+          "then": true,
+          "else": {
+            "not": {
+              "type": "object",
+              "required": [
+                "lastRead"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "required": [
+              "state"
+            ],
+            "properties": {
+              "state": {
+                "const": "as-read"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "when": {
+                "const": "kept"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "required": [
+              "when"
+            ],
+            "properties": {
+              "when": {
+                "const": "kept"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "state": {
+                "enum": [
+                  "as-read"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "required": [
+              "when"
+            ],
+            "properties": {
+              "when": {
+                "const": "running"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "state": {
+                "enum": [
+                  "ok",
+                  "unavailable"
+                ]
+              }
+            }
+          },
+          "else": {
+            "not": {
+              "type": "object",
+              "required": [
+                "revision"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "ended": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "request",
+        "exists",
+        "missing",
+        "next",
+        "fresh"
+      ],
+      "$comment": "Screen 16 (RV3): what exists and what is missing, as far as the turn's retained facts carry them (its admission, the rows its run kept, the steps its run's events showed), and the next action, said to be named by none until an outcome names one (A2, U11). Nothing here is read on viewing: it is the stored turn, drawn.",
+      "properties": {
+        "request": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "runId"
+          ],
+          "$comment": "The person's request, which exists: the objective they approved, admitted as this run.",
+          "properties": {
+            "runId": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId"
+            },
+            "admittedAt": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"
+            }
+          }
+        },
+        "exists": {
+          "type": "array",
+          "maxItems": 50,
+          "items": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/keptRow"
+          },
+          "$comment": "What the run kept, by its digest, as the follower read it (journey keptRow)."
+        },
+        "missing": {
+          "type": "array",
+          "maxItems": 100,
+          "$comment": "Each step of the turn's kept snapshot that is not done, as it stands there: failed, unknown (the run exited without its end), running (its end not seen in the events kept) or pending (not started, as far as they show).",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "label",
+              "state"
+            ],
+            "properties": {
+              "label": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/label"
+              },
+              "state": {
+                "enum": [
+                  "pending",
+                  "running",
+                  "failed",
+                  "unknown"
+                ]
+              },
+              "startedAt": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"
+              }
+            }
+          }
+        },
+        "next": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "state"
+          ],
+          "$comment": "not-named: no outcome names a next action, so none is offered here and nothing runs on its own. When an outcome names one (A2's render-page, U11), it is proposed as an action turn, the person's to approve on its card, and a state for it joins here with it.",
+          "properties": {
+            "state": {
+              "const": "not-named"
+            }
+          }
+        },
+        "fresh": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/query-capture/v1.json#/$defs/query",
+          "$comment": "RD8: a fresh advisory after the run ended is an approved read-run-advisory query (3.5, U21): not declared, so not offered, and said."
+        }
+      }
+    }
+  }
+}

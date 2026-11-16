@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/input/compose-arrange/v1.json",
+  "title": "Arrange the cards",
+  "description": "Laying the cards out by the bindings as drawn (src/lib/canvas-layout.js): layout only. Its ranks place cards and feed nothing else (CC8).",
+  "$comment": "CC2: no member at all beyond the intent.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "_token",
+    "intent"
+  ],
+  "properties": {
+    "_token": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/formToken"
+    },
+    "intent": {
+      "const": "compose-arrange"
+    }
+  },
+  "examples": [
+    {
+      "_token": "token",
+      "intent": "compose-arrange"
+    }
+  ]
+}

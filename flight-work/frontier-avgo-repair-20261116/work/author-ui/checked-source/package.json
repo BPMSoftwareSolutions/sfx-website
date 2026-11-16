@@ -1,0 +1,24 @@
+{
+  "name": "sidefx-website",
+  "version": "1.0.0",
+  "private": true,
+  "description": "SideFX marketing website and lead-capture service, built for Azure App Service. Zero runtime dependencies.",
+  "type": "module",
+  "main": "server.js",
+  "engines": {
+    "node": ">=20.11"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch-path=src --watch-path=public server.js",
+    "test": "node --test test/*/*.test.js",
+    "typecheck": "tsc -p .",
+    "design:sign-in": "node scripts/design/sign-in-experience.mjs"
+  },
+  "devDependencies": {
+    "@hyperjump/json-schema": "1.18.0",
+    "@types/node": "^24.19.2",
+    "ajv": "^8.20.0",
+    "typescript": "^7.0.2"
+  }
+}

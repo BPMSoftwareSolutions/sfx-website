@@ -1,0 +1,27 @@
+{
+  "$schema": "../../../contracts/editor/content/pages/method-page.schema.json",
+  "styles": ["/css/observe.css"],
+  "blocks": [
+    {
+      "type": "hero",
+      "kicker": "The Observational Lens",
+      "title": "Observation worksheet",
+      "sub": "For a working session on one system. Print it, or work through it on screen and copy what you find into a record.",
+      "actions": [{ "href": "/observe", "label": "Read the lens", "variant": "ghost" }]
+    },
+    {
+      "type": "feature",
+      "name": "lens-worksheet",
+      "label": "Worksheet",
+      "printHint": "Print this page for a working session; the site’s navigation and footer are left out of the printout.",
+      "contextTitle": "The system",
+      "contextFields": ["Domain", "What kind of system", "Scale", "Constraints", "Permission to share (own, public, client-approved)"],
+      "notesLabel": "Observations and their evidence",
+      "characterizationsTitle": "Characterizations",
+      "characterizationsHint": "What you conclude. Cite the observations each one rests on.",
+      "decisionsTitle": "Decisions",
+      "decisionsHint": "What you choose to do. Cite the characterizations each one rests on, and the options it keeps open or rules out.",
+      "questionsTitle": "Open questions"
+    }
+  ]
+}

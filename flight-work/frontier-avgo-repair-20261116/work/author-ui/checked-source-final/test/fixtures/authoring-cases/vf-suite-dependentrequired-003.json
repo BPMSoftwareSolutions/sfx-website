@@ -1,0 +1,202 @@
+{
+  "caseId": "vf-suite-dependentrequired-003",
+  "corpora": ["JSON-Schema-Test-Suite"],
+  "subject": "dependentRequired: multiple dependents required",
+  "description": "JSON-Schema-Test-Suite 38dea932b029, validation/tests/dependentRequired.json, \"multiple dependents required\": the group's schema as the suite writes it, with the suite's verdict for each of its object instances.",
+  "submit": {
+    "json": {
+      "grammar": {
+        "id": "sidefx-capability-authoring",
+        "version": 1
+      },
+      "profile": {
+        "id": "sql-procedure-capability-scaffold.v1"
+      },
+      "feature": {
+        "capabilityId": "vf-suite-dependentrequired-003",
+        "intent": "Plan the legs of a refrigerated consignment between two depots",
+        "outcome": "A route whose legs keep the consignment within its temperature band",
+        "inquiries": [
+          "Which depots does the consignment pass through?",
+          "Which leg risks the temperature band?",
+          "When does it arrive?"
+        ],
+        "scenario": {
+          "given": "a consignment of two sealed pallets at two degrees",
+          "when": "its route is planned",
+          "then": "every leg names its depot and its expected temperature"
+        }
+      },
+      "contracts": {
+        "output": {
+          "contractId": "vf-suite-dependentrequired-003-outcome.v1",
+          "schema": {
+            "type": "object",
+            "required": [
+              "status",
+              "legs"
+            ],
+            "properties": {
+              "status": {
+                "enum": [
+                  "DISPATCHED",
+                  "HELD"
+                ]
+              },
+              "legs": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "depot"
+                  ],
+                  "properties": {
+                    "depot": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "variants": [
+          {
+            "variantId": "DISPATCHED",
+            "classification": "success"
+          },
+          {
+            "variantId": "HELD",
+            "classification": "failure"
+          }
+        ],
+        "input": {
+          "contractId": "vf-suite-dependentrequired-003-request.v1",
+          "schema": {
+            "dependentRequired": {
+              "quux": [
+                "foo",
+                "bar"
+              ]
+            }
+          }
+        }
+      },
+      "mechanic": {
+        "language": "sql",
+        "provider": "cold-chain-routing-database",
+        "source": {
+          "mediaType": "text/plain",
+          "text": "select depot from consignment_legs where consignment_id = @consignmentId"
+        },
+        "references": [
+          {
+            "role": "database",
+            "ref": "cold-chain-routing-database"
+          }
+        ]
+      },
+      "proof": {
+        "cases": [
+          {
+            "name": "01 neither",
+            "input": {}
+          },
+          {
+            "name": "02 nondependants",
+            "input": {
+              "foo": 1,
+              "bar": 2
+            }
+          },
+          {
+            "name": "03 with dependencies",
+            "input": {
+              "foo": 1,
+              "bar": 2,
+              "quux": 3
+            }
+          },
+          {
+            "name": "04 missing dependency",
+            "input": {
+              "foo": 1,
+              "quux": 2
+            }
+          },
+          {
+            "name": "05 missing other dependency",
+            "input": {
+              "bar": 1,
+              "quux": 2
+            }
+          },
+          {
+            "name": "06 missing both dependencies",
+            "input": {
+              "quux": 1
+            }
+          }
+        ]
+      }
+    }
+  },
+  "expect": {
+    "import": "stored",
+    "cases": {
+      "01 neither": "valid",
+      "02 nondependants": "valid",
+      "03 with dependencies": "valid",
+      "04 missing dependency": "invalid",
+      "05 missing other dependency": "invalid",
+      "06 missing both dependencies": "invalid"
+    },
+    "provenance": {
+      "cases": {
+        "01 neither": {
+          "kind": "suite",
+          "commit": "38dea932b02986f496345bf007108277777630bf",
+          "file": "dependentRequired.json",
+          "group": "multiple dependents required",
+          "test": "neither"
+        },
+        "02 nondependants": {
+          "kind": "suite",
+          "commit": "38dea932b02986f496345bf007108277777630bf",
+          "file": "dependentRequired.json",
+          "group": "multiple dependents required",
+          "test": "nondependants"
+        },
+        "03 with dependencies": {
+          "kind": "suite",
+          "commit": "38dea932b02986f496345bf007108277777630bf",
+          "file": "dependentRequired.json",
+          "group": "multiple dependents required",
+          "test": "with dependencies"
+        },
+        "04 missing dependency": {
+          "kind": "suite",
+          "commit": "38dea932b02986f496345bf007108277777630bf",
+          "file": "dependentRequired.json",
+          "group": "multiple dependents required",
+          "test": "missing dependency"
+        },
+        "05 missing other dependency": {
+          "kind": "suite",
+          "commit": "38dea932b02986f496345bf007108277777630bf",
+          "file": "dependentRequired.json",
+          "group": "multiple dependents required",
+          "test": "missing other dependency"
+        },
+        "06 missing both dependencies": {
+          "kind": "suite",
+          "commit": "38dea932b02986f496345bf007108277777630bf",
+          "file": "dependentRequired.json",
+          "group": "multiple dependents required",
+          "test": "missing both dependencies"
+        }
+      }
+    }
+  },
+  "checks": []
+}

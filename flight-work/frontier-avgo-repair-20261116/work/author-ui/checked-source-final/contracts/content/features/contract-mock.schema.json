@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/content/features/contract-mock/v1.json",
+  "title": "Intake contract mock",
+  "description": "Decorative intake contract checklist (src/views/features/mocks.js).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "type",
+    "name",
+    "windowTitle",
+    "items",
+    "foot"
+  ],
+  "properties": {
+    "type": {
+      "const": "feature"
+    },
+    "name": {
+      "const": "contract-mock"
+    },
+    "windowTitle": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60
+    },
+    "items": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "state",
+          "text"
+        ],
+        "properties": {
+          "state": {
+            "enum": [
+              "ok",
+              "prog",
+              "pending",
+              "fail",
+              "warn"
+            ]
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "note": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          }
+        }
+      }
+    },
+    "foot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "chips"
+      ],
+      "properties": {
+        "chips": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 4,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "text"
+            ],
+            "properties": {
+              "text": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              },
+              "tone": {
+                "enum": [
+                  "ok",
+                  "prog",
+                  "pending",
+                  "fail",
+                  "warn"
+                ]
+              }
+            }
+          }
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        }
+      }
+    }
+  }
+}

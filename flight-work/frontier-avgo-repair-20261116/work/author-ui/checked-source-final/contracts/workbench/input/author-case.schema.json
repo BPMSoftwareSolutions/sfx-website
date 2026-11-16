@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/input/author-case/v1.json",
+  "title": "Write a proof case",
+  "description": "One proof case of the draft the route names, at the revision the form showed: a new revision. Without `case` it is added; with it, the case at that position is replaced. The input and the expected value are JSON text; the input is validated against the declared input contract at construction.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "_token",
+    "intent",
+    "revision",
+    "name",
+    "input"
+  ],
+  "properties": {
+    "_token": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/formToken"
+    },
+    "intent": {
+      "const": "author-case"
+    },
+    "revision": {
+      "type": "string",
+      "pattern": "^(?:0|[1-9][0-9]{0,5})$",
+      "$comment": "The revision the form showed. A post for an earlier revision changes nothing (stale)."
+    },
+    "case": {
+      "type": "string",
+      "pattern": "^(?:0|[1-9][0-9]{0,2})$",
+      "$comment": "The position of the case replaced, from 0."
+    },
+    "name": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/case/properties/name"
+    },
+    "input": {
+      "type": "string",
+      "maxLength": 30000,
+      "$comment": "JSON text of the case input (an object)."
+    },
+    "expectPath": {
+      "anyOf": [
+        {
+          "const": ""
+        },
+        {
+          "$ref": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/expectation/properties/path"
+        }
+      ]
+    },
+    "expectEquals": {
+      "type": "string",
+      "maxLength": 30000,
+      "$comment": "JSON text of the expected value, or blank with a blank path for no expectation."
+    }
+  },
+  "examples": [
+    {
+      "_token": "token",
+      "intent": "author-case",
+      "revision": "3",
+      "name": "three-line order",
+      "input": "{\"orderId\":\"SO-1001\"}",
+      "expectPath": "$.status",
+      "expectEquals": "\"PICKED\""
+    }
+  ]
+}

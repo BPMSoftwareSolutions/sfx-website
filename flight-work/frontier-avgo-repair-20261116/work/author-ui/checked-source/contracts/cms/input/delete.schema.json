@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/cms/input/delete/v1.json",
+  "title": "Delete post",
+  "description": "Deleting an author, category, video or media item. The service refuses while any article references it.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "_token",
+    "intent"
+  ],
+  "properties": {
+    "_token": {
+      "type": "string",
+      "maxLength": 200,
+      "$comment": "The signed form token the editor rendered (src/lib/form-token.js), bound to the signed-in editor. Verified before anything else is read from the post."
+    },
+    "intent": {
+      "const": "delete"
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/cms/input/restore/v1.json",
+  "title": "Revision restore post",
+  "description": "Restoring an earlier revision of an article (src/views/pages/admin-content-revision.js and the revisions list).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "_token",
+    "revision"
+  ],
+  "properties": {
+    "_token": {
+      "type": "string",
+      "maxLength": 200,
+      "$comment": "The signed form token the editor rendered (src/lib/form-token.js), bound to the signed-in editor. Verified before anything else is read from the post."
+    },
+    "revision": {
+      "type": "string",
+      "maxLength": 10,
+      "pattern": "^[1-9][0-9]{0,8}$",
+      "$comment": "The current article revision the editor is looking at; a stale one is refused."
+    }
+  }
+}

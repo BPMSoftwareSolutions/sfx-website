@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/external/sfx-estate/incident-read-request/v1.json",
+  "title": "Estate contract incident-read-request.v1",
+  "description": "The input of read-incident (plan 3.5, U19): whose retained runs to read and which incident. A proposal of docs/incident-operations-plan.md (3.5, section 11), not declared to the estate yet: its capability is declared from DSL by scripts/gcp-integration/queries/queries.mjs, whose declared text is this schema without $schema, $id and annotations, with every $ref inlined and each record contract named by its identity (the estate checks that a record names its contract; the record's own laws are enforced where it is written and again at this read-back, tool-validator, 7.6).",
+  "examples": [
+    {
+      "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+      "incidentId": "5b2d8e40-71c3-4a96-b0f7-3c9e1a6d2f58"
+    }
+  ],
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "principalId",
+    "incidentId"
+  ],
+  "properties": {
+    "principalId": {
+      "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-query-defs/v1.json#/$defs/principalId"
+    },
+    "incidentId": {
+      "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/uuid"
+    }
+  }
+}

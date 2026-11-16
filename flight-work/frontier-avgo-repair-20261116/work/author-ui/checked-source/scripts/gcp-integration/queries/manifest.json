@@ -1,0 +1,650 @@
+{
+  "$schema": "../../../contracts/editor/gcp-integration/query-build-manifest.schema.json",
+  "tag": "r1",
+  "limit": 55000,
+  "owner": "565de6d4-ebcd-408b-9359-04d21dc62183",
+  "reader": {
+    "capabilityId": "sql-database-reader",
+    "dataSource": "sfx-identity-database",
+    "inputSchemaDigest": "2dd55fb8befdd47bbc0f71664050c59d736bcfd302df6110cb8ba41f88814b41"
+  },
+  "declarations": [
+    {
+      "capabilityId": "read-service-conditions",
+      "dsl": "read-service-conditions.dsl",
+      "dslChars": 10959,
+      "dslDigest": "37751f3a025c9e719a4ebd9b720524422c417f7e3bc0081fd0a0ee23ea3cc9ff",
+      "statementDigest": "7e8f8df5dbd86e4a35a298d5137b23e36464eba38cd49de9c3dd1040635a2382",
+      "inputContract": {
+        "id": "service-conditions-request.v1",
+        "schema": "https://www.sidefx.io/contracts/external/sfx-estate/service-conditions-request/v1.json",
+        "declaredTextDigest": "7962c849e627cb66e00cc76753c75e9dd7d87f79d5bc043d1e154418a63fd3f1"
+      },
+      "outputContract": {
+        "id": "service-conditions.v1",
+        "schema": "https://www.sidefx.io/contracts/external/sfx-estate/service-conditions/v1.json",
+        "declaredTextDigest": "a436e7454bc0990b8804828757857e408eb2c0377110d09c2f4a713e8546d023"
+      },
+      "variants": [
+        "READ",
+        "INVALID_REQUEST"
+      ]
+    },
+    {
+      "capabilityId": "list-incidents",
+      "dsl": "list-incidents.dsl",
+      "dslChars": 10179,
+      "dslDigest": "82f8853a17cde133d5fce1139f2810448784fb7068f37554c57e208817c17c1a",
+      "statementDigest": "9d6c853a5e4d4d7da7ba605e738b6f3f843f4a750d71e73743e9d54b1576b2ba",
+      "inputContract": {
+        "id": "incident-list-request.v1",
+        "schema": "https://www.sidefx.io/contracts/external/sfx-estate/incident-list-request/v1.json",
+        "declaredTextDigest": "b094f3dd6e998f62a01e7351f181499d40eed95b9d78d051dfbe911b600c8340"
+      },
+      "outputContract": {
+        "id": "incident-list.v1",
+        "schema": "https://www.sidefx.io/contracts/external/sfx-estate/incident-list/v1.json",
+        "declaredTextDigest": "679c074c84ae43768e1dcf5f4606e8c7a2c67e77c7eb2202dbbdf961cb30d60d"
+      },
+      "variants": [
+        "READ",
+        "INVALID_REQUEST"
+      ]
+    },
+    {
+      "capabilityId": "read-incident",
+      "dsl": "read-incident.dsl",
+      "dslChars": 19455,
+      "dslDigest": "3e9bbd6baaef605621277771a83fa4cb91cb699f1b0e75fec34be9f07d35666e",
+      "statementDigest": "5e07600734d975a86f0236a7fc6ffbb0187d75116e730fd7d79e39a212438ced",
+      "inputContract": {
+        "id": "incident-read-request.v1",
+        "schema": "https://www.sidefx.io/contracts/external/sfx-estate/incident-read-request/v1.json",
+        "declaredTextDigest": "e38bf375bca967761d019122cdb55868061fe89e52157a04f6d4dbe802f0ee4c"
+      },
+      "outputContract": {
+        "id": "incident-read.v1",
+        "schema": "https://www.sidefx.io/contracts/external/sfx-estate/incident-read/v1.json",
+        "declaredTextDigest": "18983f03c834d89fd26817b9b440c7e2d131737474f156334d7116d991d2c39b"
+      },
+      "variants": [
+        "READ",
+        "NOT_FOUND",
+        "INVALID_REQUEST"
+      ]
+    },
+    {
+      "capabilityId": "list-rehearsals",
+      "dsl": "list-rehearsals.dsl",
+      "dslChars": 8871,
+      "dslDigest": "c98de0e92a6c89ff835dce59a9cd69837c7a2899eacd31dfdf3b2bcf90f693e7",
+      "statementDigest": "b72cf896b1484197409570317fe3c6587b41f843fb797a9e3731746c15d35577",
+      "inputContract": {
+        "id": "rehearsal-list-request.v1",
+        "schema": "https://www.sidefx.io/contracts/external/sfx-estate/rehearsal-list-request/v1.json",
+        "declaredTextDigest": "cedb97a6efb850d496ef566e9cc7395afeef89b496f9a5682293884740a3bd1d"
+      },
+      "outputContract": {
+        "id": "rehearsal-list.v1",
+        "schema": "https://www.sidefx.io/contracts/external/sfx-estate/rehearsal-list/v1.json",
+        "declaredTextDigest": "6351d6a340a5a4e53d30d63a07b969b9a08ce8c26f6819651ec9c35beed80d2f"
+      },
+      "variants": [
+        "READ",
+        "INVALID_REQUEST"
+      ]
+    },
+    {
+      "capabilityId": "read-rehearsal",
+      "dsl": "read-rehearsal.dsl",
+      "dslChars": 8316,
+      "dslDigest": "e79a6b364df2b0456dd051e22202c2cdce1f07c85dd9ebb7e2b88be9d53fc60a",
+      "statementDigest": "eb555062177146577e32baff291f073d0211119b1080681f51e96bb55f8265b9",
+      "inputContract": {
+        "id": "rehearsal-read-request.v1",
+        "schema": "https://www.sidefx.io/contracts/external/sfx-estate/rehearsal-read-request/v1.json",
+        "declaredTextDigest": "847ec132b0998cdc0bea9bc2f5435447506ad2eebd48fd66ffab5560d4e1533c"
+      },
+      "outputContract": {
+        "id": "rehearsal-read.v1",
+        "schema": "https://www.sidefx.io/contracts/external/sfx-estate/rehearsal-read/v1.json",
+        "declaredTextDigest": "75b44f0494913aaea6a42cbea6661a83289522d38358fb9f6dd88c5868d50c49"
+      },
+      "variants": [
+        "READ",
+        "NOT_FOUND",
+        "INVALID_REQUEST"
+      ]
+    },
+    {
+      "capabilityId": "read-run-advisory",
+      "dsl": "read-run-advisory.dsl",
+      "dslChars": 6344,
+      "dslDigest": "16f2a31cc8c96004b27a7c7934d52f16323e5f0ee350583f3e9edd897d96d650",
+      "statementDigest": "76140ef890b6c05b60758bc9219eeaf8c62eff7d6c72c51377babf8d305d7b12",
+      "inputContract": {
+        "id": "run-advisory-request.v1",
+        "schema": "https://www.sidefx.io/contracts/external/sfx-estate/run-advisory-request/v1.json",
+        "declaredTextDigest": "274a7e52eba031ad817e6f39fe324839cdf794d54e88af1330be2fbfbabab727"
+      },
+      "outputContract": {
+        "id": "run-advisory-read.v1",
+        "schema": "https://www.sidefx.io/contracts/external/sfx-estate/run-advisory-read/v1.json",
+        "declaredTextDigest": "ad992c2c76335bb689a58f175c1ceaf1b2ecc578ffbcdb2b6b5bc7aa04eca2bd"
+      },
+      "variants": [
+        "READ",
+        "NOT_FOUND",
+        "INVALID_REQUEST"
+      ]
+    },
+    {
+      "capabilityId": "read-program-decision",
+      "dsl": "read-program-decision.dsl",
+      "dslChars": 6354,
+      "dslDigest": "d6600071a6d784be77a727a534388cd88ab5b34b9fea2f7386859deffe02f342",
+      "statementDigest": "528c75bd6c8271d119f4f0d4ee61ff61654ea4f6c532fb4e69b53dc198ded6ea",
+      "inputContract": {
+        "id": "program-decision-request.v1",
+        "schema": "https://www.sidefx.io/contracts/external/sfx-estate/program-decision-request/v1.json",
+        "declaredTextDigest": "6756c7f0bbc4dd97fe727661406a9228298833ff06f0b47d51229a45446e70e6"
+      },
+      "outputContract": {
+        "id": "program-decision-read.v1",
+        "schema": "https://www.sidefx.io/contracts/external/sfx-estate/program-decision-read/v1.json",
+        "declaredTextDigest": "211d87e4f4f10b2e86b952c4a1a58e02e6989d5f9f35bb16d907fff76bb340ce"
+      },
+      "variants": [
+        "READ",
+        "INVALID_REQUEST"
+      ]
+    }
+  ],
+  "flights": [
+    {
+      "code": "Q1",
+      "capabilityId": "read-service-conditions",
+      "request": "U20",
+      "agentId": "incident-query-read-service-conditions-r1",
+      "promiseId": "incident-query-read-service-conditions-r1",
+      "objective": "Incident operations query Q1 (U20): declare read-service-conditions from DSL over sql-database-reader on sfx-identity-database, read it back, prove it CONFORMANT and call it once as the owner.",
+      "planDigest": "7171b94e6e6a383a171fd2635e33294ef0926d000baf622d9ad28b57ba54b050",
+      "steps": [
+        "declare-read-service-conditions",
+        "variants-read-service-conditions",
+        "prove-read-service-conditions-declared",
+        "prove-read-service-conditions-conformant",
+        "first-call-read-service-conditions"
+      ],
+      "stepsJsonChars": 14808,
+      "effects": [
+        "Declares one new capability in the estate, read-service-conditions, from read-service-conditions.dsl: its root scenario with the variants READ, INVALID_REQUEST; three ports, read-service-conditions-prepare and read-service-conditions-return on sda-authority-transformation-port.v1 and read-service-conditions-store on generic-capability-invocation.v1 bound to the PROVIDER sql-database-reader; and two new contracts, service-conditions-request.v1 and service-conditions.v1. Not MCP tooling: it is not offered to agents.",
+        "Changes no other declaration: no DEPENDENCY, PROVIDER, mechanic, runner binding, DATA_SOURCE or database object, and no existing capability or contract.",
+        "Writes what every flight writes in the chain: the promise incident-query-read-service-conditions-r1 as a content artifact, the flight plan of agent incident-query-read-service-conditions-r1 with its review, the approval at this digest, the flight recording and its closure.",
+        "Runs read-service-conditions once as the owner (step first-call-read-service-conditions): one statement on sfx-identity-database that reads the owner's own retained runs in the run evidence store and writes nothing; it must answer READ.",
+        "Admits no other run. The workbench can invoke it only once its policy/workbench action is added as a data edit of its own, behind the person's approval; viewing or polling never admits it."
+      ]
+    },
+    {
+      "code": "Q2",
+      "capabilityId": "list-incidents",
+      "request": "U19",
+      "agentId": "incident-query-list-incidents-r1",
+      "promiseId": "incident-query-list-incidents-r1",
+      "objective": "Incident operations query Q2 (U19): declare list-incidents from DSL over sql-database-reader on sfx-identity-database, read it back, prove it CONFORMANT and call it once as the owner.",
+      "planDigest": "1b1ef170c6e83867d2d1044ef2814eda8799648d6062d965f42e7a89856aaa66",
+      "steps": [
+        "declare-list-incidents",
+        "variants-list-incidents",
+        "prove-list-incidents-declared",
+        "prove-list-incidents-conformant",
+        "first-call-list-incidents"
+      ],
+      "stepsJsonChars": 13943,
+      "effects": [
+        "Declares one new capability in the estate, list-incidents, from list-incidents.dsl: its root scenario with the variants READ, INVALID_REQUEST; three ports, list-incidents-prepare and list-incidents-return on sda-authority-transformation-port.v1 and list-incidents-store on generic-capability-invocation.v1 bound to the PROVIDER sql-database-reader; and two new contracts, incident-list-request.v1 and incident-list.v1. Not MCP tooling: it is not offered to agents.",
+        "Changes no other declaration: no DEPENDENCY, PROVIDER, mechanic, runner binding, DATA_SOURCE or database object, and no existing capability or contract.",
+        "Writes what every flight writes in the chain: the promise incident-query-list-incidents-r1 as a content artifact, the flight plan of agent incident-query-list-incidents-r1 with its review, the approval at this digest, the flight recording and its closure.",
+        "Runs list-incidents once as the owner (step first-call-list-incidents): one statement on sfx-identity-database that reads the owner's own retained runs in the run evidence store and writes nothing; it must answer READ.",
+        "Admits no other run. The workbench can invoke it only once its policy/workbench action is added as a data edit of its own, behind the person's approval; viewing or polling never admits it."
+      ]
+    },
+    {
+      "code": "Q3",
+      "capabilityId": "read-incident",
+      "request": "U19",
+      "agentId": "incident-query-read-incident-r1",
+      "promiseId": "incident-query-read-incident-r1",
+      "objective": "Incident operations query Q3 (U19): declare read-incident from DSL over sql-database-reader on sfx-identity-database, read it back, prove it CONFORMANT and call it once as the owner.",
+      "planDigest": "2a21e10f5a89d3ce938d6a1aad5682da563b4ac0f68bc8886226a074ca63b1f7",
+      "steps": [
+        "declare-read-incident",
+        "variants-read-incident",
+        "prove-read-incident-declared",
+        "prove-read-incident-conformant",
+        "first-call-read-incident"
+      ],
+      "stepsJsonChars": 24030,
+      "effects": [
+        "Declares one new capability in the estate, read-incident, from read-incident.dsl: its root scenario with the variants READ, NOT_FOUND, INVALID_REQUEST; three ports, read-incident-prepare and read-incident-return on sda-authority-transformation-port.v1 and read-incident-store on generic-capability-invocation.v1 bound to the PROVIDER sql-database-reader; and two new contracts, incident-read-request.v1 and incident-read.v1. Not MCP tooling: it is not offered to agents.",
+        "Changes no other declaration: no DEPENDENCY, PROVIDER, mechanic, runner binding, DATA_SOURCE or database object, and no existing capability or contract.",
+        "Writes what every flight writes in the chain: the promise incident-query-read-incident-r1 as a content artifact, the flight plan of agent incident-query-read-incident-r1 with its review, the approval at this digest, the flight recording and its closure.",
+        "Runs read-incident once as the owner (step first-call-read-incident): one statement on sfx-identity-database that reads the owner's own retained runs in the run evidence store and writes nothing; it must answer NOT_FOUND.",
+        "Admits no other run. The workbench can invoke it only once its policy/workbench action is added as a data edit of its own, behind the person's approval; viewing or polling never admits it."
+      ]
+    },
+    {
+      "code": "Q4",
+      "capabilityId": "list-rehearsals",
+      "request": "U19",
+      "agentId": "incident-query-list-rehearsals-r1",
+      "promiseId": "incident-query-list-rehearsals-r1",
+      "objective": "Incident operations query Q4 (U19): declare list-rehearsals from DSL over sql-database-reader on sfx-identity-database, read it back, prove it CONFORMANT and call it once as the owner.",
+      "planDigest": "e66a9ba8ad340ced6084bf7a7aacbf1ed3fed61c71d26f0dbcd30ea261d701ad",
+      "steps": [
+        "declare-list-rehearsals",
+        "variants-list-rehearsals",
+        "prove-list-rehearsals-declared",
+        "prove-list-rehearsals-conformant",
+        "first-call-list-rehearsals"
+      ],
+      "stepsJsonChars": 12502,
+      "effects": [
+        "Declares one new capability in the estate, list-rehearsals, from list-rehearsals.dsl: its root scenario with the variants READ, INVALID_REQUEST; three ports, list-rehearsals-prepare and list-rehearsals-return on sda-authority-transformation-port.v1 and list-rehearsals-store on generic-capability-invocation.v1 bound to the PROVIDER sql-database-reader; and two new contracts, rehearsal-list-request.v1 and rehearsal-list.v1. Not MCP tooling: it is not offered to agents.",
+        "Changes no other declaration: no DEPENDENCY, PROVIDER, mechanic, runner binding, DATA_SOURCE or database object, and no existing capability or contract.",
+        "Writes what every flight writes in the chain: the promise incident-query-list-rehearsals-r1 as a content artifact, the flight plan of agent incident-query-list-rehearsals-r1 with its review, the approval at this digest, the flight recording and its closure.",
+        "Runs list-rehearsals once as the owner (step first-call-list-rehearsals): one statement on sfx-identity-database that reads the owner's own retained runs in the run evidence store and writes nothing; it must answer READ.",
+        "Admits no other run. The workbench can invoke it only once its policy/workbench action is added as a data edit of its own, behind the person's approval; viewing or polling never admits it."
+      ]
+    },
+    {
+      "code": "Q5",
+      "capabilityId": "read-rehearsal",
+      "request": "U19",
+      "agentId": "incident-query-read-rehearsal-r1",
+      "promiseId": "incident-query-read-rehearsal-r1",
+      "objective": "Incident operations query Q5 (U19): declare read-rehearsal from DSL over sql-database-reader on sfx-identity-database, read it back, prove it CONFORMANT and call it once as the owner.",
+      "planDigest": "c19410de437364eac6edc9d0c1b6a28e0a0d41ee3efb164cdd56044625222ea8",
+      "steps": [
+        "declare-read-rehearsal",
+        "variants-read-rehearsal",
+        "prove-read-rehearsal-declared",
+        "prove-read-rehearsal-conformant",
+        "first-call-read-rehearsal"
+      ],
+      "stepsJsonChars": 12036,
+      "effects": [
+        "Declares one new capability in the estate, read-rehearsal, from read-rehearsal.dsl: its root scenario with the variants READ, NOT_FOUND, INVALID_REQUEST; three ports, read-rehearsal-prepare and read-rehearsal-return on sda-authority-transformation-port.v1 and read-rehearsal-store on generic-capability-invocation.v1 bound to the PROVIDER sql-database-reader; and two new contracts, rehearsal-read-request.v1 and rehearsal-read.v1. Not MCP tooling: it is not offered to agents.",
+        "Changes no other declaration: no DEPENDENCY, PROVIDER, mechanic, runner binding, DATA_SOURCE or database object, and no existing capability or contract.",
+        "Writes what every flight writes in the chain: the promise incident-query-read-rehearsal-r1 as a content artifact, the flight plan of agent incident-query-read-rehearsal-r1 with its review, the approval at this digest, the flight recording and its closure.",
+        "Runs read-rehearsal once as the owner (step first-call-read-rehearsal): one statement on sfx-identity-database that reads the owner's own retained runs in the run evidence store and writes nothing; it must answer NOT_FOUND.",
+        "Admits no other run. The workbench can invoke it only once its policy/workbench action is added as a data edit of its own, behind the person's approval; viewing or polling never admits it."
+      ]
+    },
+    {
+      "code": "Q6",
+      "capabilityId": "read-run-advisory",
+      "request": "U21",
+      "agentId": "incident-query-read-run-advisory-r1",
+      "promiseId": "incident-query-read-run-advisory-r1",
+      "objective": "Incident operations query Q6 (U21): declare read-run-advisory from DSL over sql-database-reader on sfx-identity-database, read it back, prove it CONFORMANT and call it once as the owner.",
+      "planDigest": "403f2282685a449a0720843516926d52a207627e089665b9dca130a0b89ff2b6",
+      "steps": [
+        "declare-read-run-advisory",
+        "variants-read-run-advisory",
+        "prove-read-run-advisory-declared",
+        "prove-read-run-advisory-conformant",
+        "first-call-read-run-advisory"
+      ],
+      "stepsJsonChars": 10007,
+      "effects": [
+        "Declares one new capability in the estate, read-run-advisory, from read-run-advisory.dsl: its root scenario with the variants READ, NOT_FOUND, INVALID_REQUEST; three ports, read-run-advisory-prepare and read-run-advisory-return on sda-authority-transformation-port.v1 and read-run-advisory-store on generic-capability-invocation.v1 bound to the PROVIDER sql-database-reader; and two new contracts, run-advisory-request.v1 and run-advisory-read.v1. Not MCP tooling: it is not offered to agents.",
+        "Changes no other declaration: no DEPENDENCY, PROVIDER, mechanic, runner binding, DATA_SOURCE or database object, and no existing capability or contract.",
+        "Writes what every flight writes in the chain: the promise incident-query-read-run-advisory-r1 as a content artifact, the flight plan of agent incident-query-read-run-advisory-r1 with its review, the approval at this digest, the flight recording and its closure.",
+        "Runs read-run-advisory once as the owner (step first-call-read-run-advisory): one statement on sfx-identity-database that reads the owner's own retained runs in the run evidence store and writes nothing; it must answer READ.",
+        "Admits no other run. The workbench can invoke it only once its policy/workbench action is added as a data edit of its own, behind the person's approval; viewing or polling never admits it."
+      ]
+    },
+    {
+      "code": "Q7",
+      "capabilityId": "read-program-decision",
+      "request": "F02",
+      "agentId": "program-decision-read-program-decision-r1",
+      "promiseId": "program-decision-read-program-decision-r1",
+      "objective": "Program decision query Q7 (F02): declare read-program-decision from DSL over sql-database-reader on sfx-identity-database, read it back, prove it CONFORMANT and call it once as the owner.",
+      "planDigest": "08375f0099cda9e1e2bac714155b4908a87f1a3366530cdfe3dc67002ef403ef",
+      "steps": [
+        "declare-read-program-decision",
+        "variants-read-program-decision",
+        "prove-read-program-decision-declared",
+        "prove-read-program-decision-conformant",
+        "first-call-read-program-decision"
+      ],
+      "stepsJsonChars": 9917,
+      "effects": [
+        "Declares one new capability in the estate, read-program-decision, from read-program-decision.dsl: its root scenario with the variants READ, INVALID_REQUEST; three ports, read-program-decision-prepare and read-program-decision-return on sda-authority-transformation-port.v1 and read-program-decision-store on generic-capability-invocation.v1 bound to the PROVIDER sql-database-reader; and two new contracts, program-decision-request.v1 and program-decision-read.v1. Not MCP tooling: it is not offered to agents.",
+        "Changes no other declaration: no DEPENDENCY, PROVIDER, mechanic, runner binding, DATA_SOURCE or database object, and no existing capability or contract.",
+        "Writes what every flight writes in the chain: the promise program-decision-read-program-decision-r1 as a content artifact, the flight plan of agent program-decision-read-program-decision-r1 with its review, the approval at this digest, the flight recording and its closure.",
+        "Runs read-program-decision once as the owner (step first-call-read-program-decision): one statement on sfx-identity-database that reads the owner's own retained runs in the run evidence store and writes nothing; it must answer READ.",
+        "Admits no other run. The workbench can invoke it only once its policy/workbench action is added as a data edit of its own, behind the person's approval; viewing or polling never admits it."
+      ]
+    }
+  ],
+  "order": [
+    {
+      "file": "C-compile-read-service-conditions.json",
+      "capability": "compile-capability-dsl",
+      "expect": "COMPILED with no diagnostics (read only; before Q1)"
+    },
+    {
+      "file": "Q1-1-promise.json",
+      "capability": "apply-declared-change",
+      "expect": "$.disposition = COMMITTED"
+    },
+    {
+      "file": "Q1-2-record.json",
+      "capability": "record-flight-plan",
+      "expect": "$.status = RECORDED; planDigest = 7171b94e6e6a383a171fd2635e33294ef0926d000baf622d9ad28b57ba54b050 (anything else: stop, approve nothing); keep planRevision"
+    },
+    {
+      "file": "Q1-3-review.json",
+      "capability": "review-flight-plan",
+      "expect": "$.verdict = CONFORMANT, findingCount 0"
+    },
+    {
+      "file": "Q1-4-report.json",
+      "capability": "generate-flight-plan-report-md",
+      "expect": "the report; the owner reads it before approving"
+    },
+    {
+      "file": "Q1-5-approve.template.json",
+      "capability": "approve-flight-plan",
+      "expect": "$.clearanceStatus = CLEARED for planDigest 7171b94e6e6a383a171fd2635e33294ef0926d000baf622d9ad28b57ba54b050"
+    },
+    {
+      "file": "Q1-6-fly.template.json",
+      "capability": "fly-flight-plan",
+      "expect": "$.status = COMPLETE, 5 of 5 steps PASSED"
+    },
+    {
+      "file": "Q1-7-closure.json",
+      "capability": "read-flight-closure",
+      "expect": "$.verdict = PROMISE_CLOSED"
+    },
+    {
+      "file": "queries.mjs readback read-service-conditions <the fly run's output, saved>",
+      "capability": "read-service-conditions",
+      "expect": "the first call's outcome holds to service-conditions.v1: the unit closes (7.6)"
+    },
+    {
+      "file": "C-compile-list-incidents.json",
+      "capability": "compile-capability-dsl",
+      "expect": "COMPILED with no diagnostics (read only; before Q2)"
+    },
+    {
+      "file": "Q2-1-promise.json",
+      "capability": "apply-declared-change",
+      "expect": "$.disposition = COMMITTED"
+    },
+    {
+      "file": "Q2-2-record.json",
+      "capability": "record-flight-plan",
+      "expect": "$.status = RECORDED; planDigest = 1b1ef170c6e83867d2d1044ef2814eda8799648d6062d965f42e7a89856aaa66 (anything else: stop, approve nothing); keep planRevision"
+    },
+    {
+      "file": "Q2-3-review.json",
+      "capability": "review-flight-plan",
+      "expect": "$.verdict = CONFORMANT, findingCount 0"
+    },
+    {
+      "file": "Q2-4-report.json",
+      "capability": "generate-flight-plan-report-md",
+      "expect": "the report; the owner reads it before approving"
+    },
+    {
+      "file": "Q2-5-approve.template.json",
+      "capability": "approve-flight-plan",
+      "expect": "$.clearanceStatus = CLEARED for planDigest 1b1ef170c6e83867d2d1044ef2814eda8799648d6062d965f42e7a89856aaa66"
+    },
+    {
+      "file": "Q2-6-fly.template.json",
+      "capability": "fly-flight-plan",
+      "expect": "$.status = COMPLETE, 5 of 5 steps PASSED"
+    },
+    {
+      "file": "Q2-7-closure.json",
+      "capability": "read-flight-closure",
+      "expect": "$.verdict = PROMISE_CLOSED"
+    },
+    {
+      "file": "queries.mjs readback list-incidents <the fly run's output, saved>",
+      "capability": "list-incidents",
+      "expect": "the first call's outcome holds to incident-list.v1: the unit closes (7.6)"
+    },
+    {
+      "file": "C-compile-read-incident.json",
+      "capability": "compile-capability-dsl",
+      "expect": "COMPILED with no diagnostics (read only; before Q3)"
+    },
+    {
+      "file": "Q3-1-promise.json",
+      "capability": "apply-declared-change",
+      "expect": "$.disposition = COMMITTED"
+    },
+    {
+      "file": "Q3-2-record.json",
+      "capability": "record-flight-plan",
+      "expect": "$.status = RECORDED; planDigest = 2a21e10f5a89d3ce938d6a1aad5682da563b4ac0f68bc8886226a074ca63b1f7 (anything else: stop, approve nothing); keep planRevision"
+    },
+    {
+      "file": "Q3-3-review.json",
+      "capability": "review-flight-plan",
+      "expect": "$.verdict = CONFORMANT, findingCount 0"
+    },
+    {
+      "file": "Q3-4-report.json",
+      "capability": "generate-flight-plan-report-md",
+      "expect": "the report; the owner reads it before approving"
+    },
+    {
+      "file": "Q3-5-approve.template.json",
+      "capability": "approve-flight-plan",
+      "expect": "$.clearanceStatus = CLEARED for planDigest 2a21e10f5a89d3ce938d6a1aad5682da563b4ac0f68bc8886226a074ca63b1f7"
+    },
+    {
+      "file": "Q3-6-fly.template.json",
+      "capability": "fly-flight-plan",
+      "expect": "$.status = COMPLETE, 5 of 5 steps PASSED"
+    },
+    {
+      "file": "Q3-7-closure.json",
+      "capability": "read-flight-closure",
+      "expect": "$.verdict = PROMISE_CLOSED"
+    },
+    {
+      "file": "queries.mjs readback read-incident <the fly run's output, saved>",
+      "capability": "read-incident",
+      "expect": "the first call's outcome holds to incident-read.v1: the unit closes (7.6)"
+    },
+    {
+      "file": "C-compile-list-rehearsals.json",
+      "capability": "compile-capability-dsl",
+      "expect": "COMPILED with no diagnostics (read only; before Q4)"
+    },
+    {
+      "file": "Q4-1-promise.json",
+      "capability": "apply-declared-change",
+      "expect": "$.disposition = COMMITTED"
+    },
+    {
+      "file": "Q4-2-record.json",
+      "capability": "record-flight-plan",
+      "expect": "$.status = RECORDED; planDigest = e66a9ba8ad340ced6084bf7a7aacbf1ed3fed61c71d26f0dbcd30ea261d701ad (anything else: stop, approve nothing); keep planRevision"
+    },
+    {
+      "file": "Q4-3-review.json",
+      "capability": "review-flight-plan",
+      "expect": "$.verdict = CONFORMANT, findingCount 0"
+    },
+    {
+      "file": "Q4-4-report.json",
+      "capability": "generate-flight-plan-report-md",
+      "expect": "the report; the owner reads it before approving"
+    },
+    {
+      "file": "Q4-5-approve.template.json",
+      "capability": "approve-flight-plan",
+      "expect": "$.clearanceStatus = CLEARED for planDigest e66a9ba8ad340ced6084bf7a7aacbf1ed3fed61c71d26f0dbcd30ea261d701ad"
+    },
+    {
+      "file": "Q4-6-fly.template.json",
+      "capability": "fly-flight-plan",
+      "expect": "$.status = COMPLETE, 5 of 5 steps PASSED"
+    },
+    {
+      "file": "Q4-7-closure.json",
+      "capability": "read-flight-closure",
+      "expect": "$.verdict = PROMISE_CLOSED"
+    },
+    {
+      "file": "queries.mjs readback list-rehearsals <the fly run's output, saved>",
+      "capability": "list-rehearsals",
+      "expect": "the first call's outcome holds to rehearsal-list.v1: the unit closes (7.6)"
+    },
+    {
+      "file": "C-compile-read-rehearsal.json",
+      "capability": "compile-capability-dsl",
+      "expect": "COMPILED with no diagnostics (read only; before Q5)"
+    },
+    {
+      "file": "Q5-1-promise.json",
+      "capability": "apply-declared-change",
+      "expect": "$.disposition = COMMITTED"
+    },
+    {
+      "file": "Q5-2-record.json",
+      "capability": "record-flight-plan",
+      "expect": "$.status = RECORDED; planDigest = c19410de437364eac6edc9d0c1b6a28e0a0d41ee3efb164cdd56044625222ea8 (anything else: stop, approve nothing); keep planRevision"
+    },
+    {
+      "file": "Q5-3-review.json",
+      "capability": "review-flight-plan",
+      "expect": "$.verdict = CONFORMANT, findingCount 0"
+    },
+    {
+      "file": "Q5-4-report.json",
+      "capability": "generate-flight-plan-report-md",
+      "expect": "the report; the owner reads it before approving"
+    },
+    {
+      "file": "Q5-5-approve.template.json",
+      "capability": "approve-flight-plan",
+      "expect": "$.clearanceStatus = CLEARED for planDigest c19410de437364eac6edc9d0c1b6a28e0a0d41ee3efb164cdd56044625222ea8"
+    },
+    {
+      "file": "Q5-6-fly.template.json",
+      "capability": "fly-flight-plan",
+      "expect": "$.status = COMPLETE, 5 of 5 steps PASSED"
+    },
+    {
+      "file": "Q5-7-closure.json",
+      "capability": "read-flight-closure",
+      "expect": "$.verdict = PROMISE_CLOSED"
+    },
+    {
+      "file": "queries.mjs readback read-rehearsal <the fly run's output, saved>",
+      "capability": "read-rehearsal",
+      "expect": "the first call's outcome holds to rehearsal-read.v1: the unit closes (7.6)"
+    },
+    {
+      "file": "C-compile-read-run-advisory.json",
+      "capability": "compile-capability-dsl",
+      "expect": "COMPILED with no diagnostics (read only; before Q6)"
+    },
+    {
+      "file": "Q6-1-promise.json",
+      "capability": "apply-declared-change",
+      "expect": "$.disposition = COMMITTED"
+    },
+    {
+      "file": "Q6-2-record.json",
+      "capability": "record-flight-plan",
+      "expect": "$.status = RECORDED; planDigest = 403f2282685a449a0720843516926d52a207627e089665b9dca130a0b89ff2b6 (anything else: stop, approve nothing); keep planRevision"
+    },
+    {
+      "file": "Q6-3-review.json",
+      "capability": "review-flight-plan",
+      "expect": "$.verdict = CONFORMANT, findingCount 0"
+    },
+    {
+      "file": "Q6-4-report.json",
+      "capability": "generate-flight-plan-report-md",
+      "expect": "the report; the owner reads it before approving"
+    },
+    {
+      "file": "Q6-5-approve.template.json",
+      "capability": "approve-flight-plan",
+      "expect": "$.clearanceStatus = CLEARED for planDigest 403f2282685a449a0720843516926d52a207627e089665b9dca130a0b89ff2b6"
+    },
+    {
+      "file": "Q6-6-fly.template.json",
+      "capability": "fly-flight-plan",
+      "expect": "$.status = COMPLETE, 5 of 5 steps PASSED"
+    },
+    {
+      "file": "Q6-7-closure.json",
+      "capability": "read-flight-closure",
+      "expect": "$.verdict = PROMISE_CLOSED"
+    },
+    {
+      "file": "queries.mjs readback read-run-advisory <the fly run's output, saved>",
+      "capability": "read-run-advisory",
+      "expect": "the first call's outcome holds to run-advisory-read.v1: the unit closes (7.6)"
+    },
+    {
+      "file": "C-compile-read-program-decision.json",
+      "capability": "compile-capability-dsl",
+      "expect": "COMPILED with no diagnostics (read only; before Q7)"
+    },
+    {
+      "file": "Q7-1-promise.json",
+      "capability": "apply-declared-change",
+      "expect": "$.disposition = COMMITTED"
+    },
+    {
+      "file": "Q7-2-record.json",
+      "capability": "record-flight-plan",
+      "expect": "$.status = RECORDED; planDigest = 08375f0099cda9e1e2bac714155b4908a87f1a3366530cdfe3dc67002ef403ef (anything else: stop, approve nothing); keep planRevision"
+    },
+    {
+      "file": "Q7-3-review.json",
+      "capability": "review-flight-plan",
+      "expect": "$.verdict = CONFORMANT, findingCount 0"
+    },
+    {
+      "file": "Q7-4-report.json",
+      "capability": "generate-flight-plan-report-md",
+      "expect": "the report; the owner reads it before approving"
+    },
+    {
+      "file": "Q7-5-approve.template.json",
+      "capability": "approve-flight-plan",
+      "expect": "$.clearanceStatus = CLEARED for planDigest 08375f0099cda9e1e2bac714155b4908a87f1a3366530cdfe3dc67002ef403ef"
+    },
+    {
+      "file": "Q7-6-fly.template.json",
+      "capability": "fly-flight-plan",
+      "expect": "$.status = COMPLETE, 5 of 5 steps PASSED"
+    },
+    {
+      "file": "Q7-7-closure.json",
+      "capability": "read-flight-closure",
+      "expect": "$.verdict = PROMISE_CLOSED"
+    },
+    {
+      "file": "queries.mjs readback read-program-decision <the fly run's output, saved>",
+      "capability": "read-program-decision",
+      "expect": "the first call's outcome holds to program-decision-read.v1: the unit closes (7.6)"
+    }
+  ]
+}

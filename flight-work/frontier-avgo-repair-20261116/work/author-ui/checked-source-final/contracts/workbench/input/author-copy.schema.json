@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/input/author-copy/v1.json",
+  "title": "Copy a draft under a new identity",
+  "description": "A new draft from the revision the form showed, with an explicit identity mapping: the feature's capability id becomes the one given, and nothing else is rewritten. The copy is a new, unchecked candidate (the assessment: an edited copy is unverified until checked).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "_token",
+    "intent",
+    "revision",
+    "capabilityId",
+    "title"
+  ],
+  "properties": {
+    "_token": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/formToken"
+    },
+    "intent": {
+      "const": "author-copy"
+    },
+    "revision": {
+      "type": "string",
+      "pattern": "^(?:0|[1-9][0-9]{0,5})$",
+      "$comment": "The revision the form showed. A post for an earlier revision changes nothing (stale)."
+    },
+    "capabilityId": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/identifier"
+    },
+    "title": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/title"
+    }
+  },
+  "examples": [
+    {
+      "_token": "token",
+      "intent": "author-copy",
+      "revision": "5",
+      "capabilityId": "pick-warehouse-order-by-zone",
+      "title": "Warehouse pick list by zone"
+    }
+  ]
+}

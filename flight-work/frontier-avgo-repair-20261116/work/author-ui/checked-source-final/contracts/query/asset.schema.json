@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/query/asset/v1.json",
+  "title": "Static asset query",
+  "description": "Query parameters a static asset request reads. `v` is the content fingerprint that templates append (src/lib/static.js url()); a matching fingerprint is served with the policy's immutable cache class, anything else as unversioned.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "v": { "type": "string", "pattern": "^[0-9a-f]{8}$", "$comment": "First 8 hex characters of the asset's SHA-256." }
+  }
+}

@@ -1,0 +1,290 @@
+{
+  "caseId": "ev-unverified-answers",
+  "corpora": [],
+  "subject": "tide gauge calibration",
+  "description": "Exact correlation is not verification. The final call receives exactly the request and its result is kept, but: its execution names no result contract (correlated, nothing to verify against); it names a contract the result conforms to but no execution profile (correlated, the consumer minimum unavailable); the result violates the contract the run executed under (nonconforming, the result and its findings preserved); the execution profile is not the document's profile (nonconforming, the consumer minimum refuses it). None is ever drawn bound or stale.",
+  "submit": {
+    "json": {
+      "grammar": {
+        "id": "sidefx-capability-authoring",
+        "version": 1
+      },
+      "profile": {
+        "id": "tide-gauge-calibration-profile.v2"
+      },
+      "feature": {
+        "capabilityId": "calibrate-tide-gauge",
+        "intent": "Calibrate a harbour tide gauge against reference readings",
+        "outcome": "The gauge offset in millimetres, or that the gauge is drifting",
+        "inquiries": [
+          "Which gauge is calibrated?",
+          "How far is it off?",
+          "Is it drifting?"
+        ],
+        "scenario": {
+          "given": "three readings from gauge seven",
+          "when": "it is calibrated",
+          "then": "its offset is reported in millimetres"
+        }
+      },
+      "contracts": {
+        "input": {
+          "contractId": "calibrate-tide-gauge-request.v1",
+          "schema": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "gaugeId",
+              "readings"
+            ],
+            "properties": {
+              "gaugeId": {
+                "type": "string",
+                "pattern": "^TG-[0-9]{2}$"
+              },
+              "readings": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "number"
+                }
+              }
+            }
+          }
+        },
+        "output": {
+          "contractId": "calibrate-tide-gauge.v1",
+          "schema": {
+            "type": "object",
+            "required": [
+              "status",
+              "offsetMm"
+            ],
+            "properties": {
+              "status": {
+                "enum": [
+                  "CALIBRATED",
+                  "DRIFTING"
+                ]
+              },
+              "offsetMm": {
+                "type": "number"
+              }
+            }
+          }
+        },
+        "variants": [
+          {
+            "variantId": "CALIBRATED",
+            "classification": "success"
+          },
+          {
+            "variantId": "DRIFTING",
+            "classification": "failure"
+          }
+        ]
+      },
+      "mechanic": {
+        "language": "sql",
+        "provider": "harbour-telemetry-store",
+        "source": {
+          "mediaType": "text/plain",
+          "text": "select avg(level_mm - reference_mm) from gauge_readings where gauge_id = @gaugeId"
+        },
+        "references": [
+          {
+            "role": "database",
+            "ref": "harbour-telemetry-store"
+          }
+        ]
+      },
+      "proof": {
+        "cases": [
+          {
+            "name": "three readings",
+            "input": {
+              "gaugeId": "TG-07",
+              "readings": [
+                1.2,
+                1.4,
+                1.1
+              ]
+            },
+            "expect": {
+              "path": "$.status",
+              "equals": "CALIBRATED"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "expect": {
+    "import": "stored",
+    "cases": {
+      "three readings": "valid"
+    },
+    "provenance": {
+      "cases": {
+        "three readings": {
+          "kind": "specification",
+          "document": "draft-bhutton-json-schema-validation-01",
+          "section": "6.1.1",
+          "note": "every declared keyword holds: the readings are numbers and at least one is present"
+        }
+      }
+    }
+  },
+  "checks": [
+    {
+      "concern": "contracts",
+      "estate": {
+        "answer": "exact",
+        "target": "review-gauge-contracts",
+        "result": {
+          "status": "CHECKED",
+          "obligations": []
+        }
+      },
+      "expect": "correlated"
+    },
+    {
+      "concern": "contracts",
+      "estate": {
+        "answer": "exact",
+        "target": "review-gauge-contracts",
+        "producerContract": {
+          "id": "gauge-contracts-review.v1",
+          "revision": "1",
+          "schema": {
+            "type": "object",
+            "required": [
+              "status"
+            ],
+            "properties": {
+              "status": {
+                "const": "CHECKED"
+              }
+            }
+          }
+        },
+        "result": {
+          "status": "CHECKED",
+          "obligations": []
+        }
+      },
+      "expect": "correlated"
+    },
+    {
+      "concern": "contracts",
+      "estate": {
+        "answer": "exact",
+        "target": "review-gauge-contracts",
+        "producerContract": {
+          "id": "gauge-contracts-review.v1",
+          "revision": "2",
+          "schema": {
+            "type": "object",
+            "required": [
+              "status",
+              "evidence"
+            ],
+            "properties": {
+              "status": {
+                "const": "CHECKED"
+              },
+              "evidence": {
+                "type": "array",
+                "minItems": 1
+              }
+            }
+          }
+        },
+        "profile": {
+          "id": "tide-gauge-calibration-profile.v2",
+          "revision": "1",
+          "digest": "sha256:0c4306b9fda329eaa79f01c8c0a4ba5f2aff596a5bee65b2102d66f6a101abfb"
+        },
+        "result": {
+          "status": "CHECKED",
+          "obligations": []
+        }
+      },
+      "expect": "nonconforming"
+    },
+    {
+      "concern": "contracts",
+      "estate": {
+        "answer": "exact",
+        "target": "review-gauge-contracts",
+        "producerContract": {
+          "id": "gauge-contracts-review.v1",
+          "revision": "1",
+          "schema": {
+            "type": "object",
+            "required": [
+              "status"
+            ],
+            "properties": {
+              "status": {
+                "const": "CHECKED"
+              }
+            }
+          }
+        },
+        "profile": {
+          "id": "harbour-survey-profile.v1",
+          "revision": "1",
+          "digest": "sha256:dbd052e0cc9928a3cfb6defe54760eb2a39cb404d80cdb5f6aebab6e596ce1a4"
+        },
+        "result": {
+          "status": "CHECKED",
+          "obligations": []
+        }
+      },
+      "expect": "nonconforming"
+    }
+  ],
+  "requirements": [
+    {
+      "after": "checks",
+      "boundary": "no executed contract",
+      "subject": "view",
+      "pointer": "/checks/3",
+      "contract": {
+        "id": "https://www.sidefx.io/contracts/workbench/author/checks/v2.json#/$defs/drawnUnpinned",
+        "provenance": "Consumer verification qualification: the final call's record names no result contract, so the exact answer is kept and drawn correlated, never verified."
+      }
+    },
+    {
+      "after": "checks",
+      "boundary": "no execution profile",
+      "subject": "view",
+      "pointer": "/checks/2",
+      "contract": {
+        "id": "https://www.sidefx.io/contracts/workbench/author/checks/v2.json#/$defs/drawnProfileAbsent",
+        "provenance": "Consumer verification qualification: the result conforms to the pinned contract, but the final call's record names no execution profile, so the consumer minimum is unavailable and the answer stays correlated."
+      }
+    },
+    {
+      "after": "checks",
+      "boundary": "result violates its executed contract",
+      "subject": "view",
+      "pointer": "/checks/1",
+      "contract": {
+        "id": "https://www.sidefx.io/contracts/workbench/author/checks/v2.json#/$defs/drawnResultViolation",
+        "provenance": "Consumer verification qualification: the result lacks a member the executed contract requires; it is preserved with its findings and drawn nonconforming, never repaired."
+      }
+    },
+    {
+      "after": "checks",
+      "boundary": "execution profile is not the document's",
+      "subject": "view",
+      "pointer": "/checks/0",
+      "contract": {
+        "id": "https://www.sidefx.io/contracts/workbench/author/checks/v2.json#/$defs/drawnProfileMismatch",
+        "provenance": "Consumer verification qualification: the execution profile names another profile than the document's, so the consumer minimum refuses the record."
+      }
+    }
+  ]
+}

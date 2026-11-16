@@ -1,0 +1,186 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/records/incident-evidence-config/v1.json",
+  "title": "Incident operations first evidence: what the script reads and what it holds to",
+  "description": "scripts/records/incident-evidence.config.json: the inputs of scripts/records/incident-evidence.mjs (docs/incident-operations-plan.md 9.2, FE1, FE2 and FE7, and the GCP plan's P0.2(j)), as data with a contract, never literals in code (architecture.md section 3). It names what is read (the declared capabilities the plan names, the candidates of each of the nine proposed identities, the flight chain FE2 asks about, the declared actions P0.2(j) pins), the terms the whole catalogue is searched for, and the judgments the record keeps beside what was read: each row's resolution with its basis, each search match's review, FE2's answers with the declared facts each rests on, and FE7's statement from the readable sources. The script checks every judgment against what it read (a resolution's candidates are declared, a new identity is not; each basis names a declared capability, contract, member, value or variant that the read shows) and records whether it held. The script validates the file before anything is read.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "named", "rows", "terms", "matchesKept", "reviews", "fe2", "fe7", "p02j"],
+  "properties": {
+    "$schema": { "const": "../../contracts/editor/records/incident-evidence-config.schema.json" },
+    "$comment": { "type": "string", "minLength": 1, "maxLength": 2000 },
+    "named": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 40,
+      "uniqueItems": true,
+      "items": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId" },
+      "$comment": "The declared capabilities the plan names (3.5, 2.3): each is read whether or not a row names it."
+    },
+    "rows": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 20,
+      "x-uniqueBy": "proposed",
+      "items": { "$ref": "#/$defs/row" },
+      "$comment": "Plan 3.5: the nine proposed identities."
+    },
+    "terms": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 30,
+      "x-uniqueBy": "term",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["term", "pattern"],
+        "properties": {
+          "term": { "$ref": "#/$defs/key" },
+          "pattern": { "type": "string", "minLength": 1, "maxLength": 400, "$comment": "A regular expression, compiled case-insensitive with the u flag, matched against a member's words (hyphens and underscores read as spaces, camelCase split)." }
+        }
+      }
+    },
+    "matchesKept": { "type": "integer", "minimum": 1, "maximum": 1000, "$comment": "At most how many search matches the record keeps (their count is always whole)." },
+    "reviews": {
+      "type": "array",
+      "maxItems": 200,
+      "x-uniqueBy": "capabilityId",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["capabilityId", "disposition", "basis"],
+        "properties": {
+          "capabilityId": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId" },
+          "disposition": { "enum": ["NEAREST", "NOT_INCIDENT_SHAPED"], "$comment": "NEAREST: shaped like a responsibility of the nine, so its details are read and a row names it. NOT_INCIDENT_SHAPED: a term matched words about something else." },
+          "basis": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose" }
+        }
+      },
+      "$comment": "Every search match, reviewed by a person after reading it; a match with no review is recorded UNREVIEWED."
+    },
+    "fe2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["capabilities", "answers"],
+      "properties": {
+        "capabilities": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 30,
+          "uniqueItems": true,
+          "items": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId" }
+        },
+        "answers": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "x-uniqueBy": "question",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["question", "answer", "statement", "corrects", "basis"],
+            "properties": {
+              "question": { "$ref": "#/$defs/question" },
+              "answer": { "$ref": "#/$defs/answer" },
+              "statement": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose" },
+              "corrects": { "type": "array", "maxItems": 10, "items": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose" }, "$comment": "The correction each plan section needs, as text." },
+              "basis": { "type": "array", "minItems": 1, "maxItems": 20, "items": { "$ref": "#/$defs/basis" } }
+            }
+          }
+        }
+      }
+    },
+    "fe7": { "$ref": "#/$defs/fe7" },
+    "p02j": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["actions", "byId"],
+      "properties": {
+        "actions": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 20,
+          "x-uniqueBy": "action",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["action", "capabilityId"],
+            "properties": {
+              "action": { "$ref": "#/$defs/key" },
+              "capabilityId": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId" }
+            }
+          },
+          "$comment": "The GCP plan's declared actions (6.8) and the flight chain's review and approval, each by the capability it would admit."
+        },
+        "byId": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose", "$comment": "U17: whether a contract's schema is readable by its id anywhere, from sfx-api's published operations." }
+      }
+    }
+  },
+  "$defs": {
+    "key": { "type": "string", "minLength": 1, "maxLength": 60, "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$" },
+    "resolution": { "enum": ["reuse", "revise", "new"], "$comment": "reuse: declared capabilities take the row's whole responsibility, so no identity is added. revise: an identity is still needed, narrowed because declared capabilities take part of the responsibility. new: an identity as proposed; the declared ones named are at most evidence it uses." },
+    "question": { "enum": ["work-class", "step-recovery", "standing-clearance", "person-step"], "$comment": "FE2's four: a work class that is not a capability build; a step's recovery; a standing clearance for a class of act; a step assigned to a person." },
+    "answer": { "enum": ["DECLARED", "DECLARED_IN_PART", "NOT_DECLARED"] },
+    "row": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["proposed", "alternatives", "resolution", "candidates", "basis"],
+      "properties": {
+        "proposed": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId" },
+        "alternatives": { "type": "array", "maxItems": 5, "uniqueItems": true, "items": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId" }, "$comment": "Other names the plan set gives the same identity (unit 9's evaluate-review-service-levels)." },
+        "resolution": { "$ref": "#/$defs/resolution" },
+        "candidates": { "type": "array", "maxItems": 12, "uniqueItems": true, "items": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId" }, "$comment": "The declared capabilities nearest the row, read in full." },
+        "basis": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose" }
+      },
+      "if": { "properties": { "resolution": { "enum": ["reuse", "revise"] } } },
+      "then": { "properties": { "candidates": { "type": "array", "minItems": 1 } }, "$comment": "A reuse or a revision names the declared capabilities it rests on." }
+    },
+    "basis": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["capabilityId"],
+      "properties": {
+        "capabilityId": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId" },
+        "contractId": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/estateContractId" },
+        "member": { "type": "string", "minLength": 1, "maxLength": 100, "pattern": "^[A-Za-z_][A-Za-z0-9_]*$" },
+        "value": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/code" },
+        "variant": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/code" },
+        "absent": { "const": true, "$comment": "The member is named because the contract does not have it: the basis holds when the read schema has no such member." }
+      },
+      "dependentRequired": { "member": ["contractId"], "value": ["member"], "absent": ["member"] },
+      "not": { "required": ["value", "absent"] },
+      "$comment": "A declared fact an answer rests on: a capability (declared), one of its contracts (in its details), a member of that contract's schema, one of the member's enum or const values, or a variant of its scenarios."
+    },
+    "keywordState": { "enum": ["ENFORCED", "ACCEPTED_UNCHECKED", "REFUSED", "UNKNOWN"], "$comment": "What the estate's validator does with the keyword when it checks a value: enforces it, accepts it without checking it (annotations, format), or refuses the value outright (a keyword outside its vocabulary)." },
+    "fe7": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["statement", "validator", "keywords", "declaration", "admission", "outcomes", "unitCheck", "remains", "sources"],
+      "properties": {
+        "statement": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose" },
+        "validator": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose" },
+        "keywords": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 60,
+          "x-uniqueBy": "keyword",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["keyword", "state"],
+            "properties": {
+              "keyword": { "type": "string", "minLength": 1, "maxLength": 40, "pattern": "^[$A-Za-z][A-Za-z0-9-]*$" },
+              "state": { "$ref": "#/$defs/keywordState" }
+            }
+          }
+        },
+        "declaration": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose" },
+        "admission": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose" },
+        "outcomes": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose" },
+        "unitCheck": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose" },
+        "remains": { "type": "array", "minItems": 1, "maxItems": 10, "items": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose" } },
+        "sources": { "type": "array", "minItems": 1, "maxItems": 30, "uniqueItems": true, "items": { "type": "string", "minLength": 1, "maxLength": 300, "pattern": "^[^\\u0000-\\u001f\\u007f]+$" }, "$comment": "Where each fact was read: a file and lines, in a repository of the estate's own sources (never sfx-platform)." }
+      },
+      "$comment": "FE7 from the readable sources, kept with the record; the script adds what the declared contracts it read use."
+    }
+  }
+}

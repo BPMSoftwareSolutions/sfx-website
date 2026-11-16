@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/lead-form/contact/v2.json",
+  "title": "Contact submission",
+  "description": "What a valid /contact submission contains. The server validates every POST against the validator compiled from this schema; the form view renders limits and options from it.",
+  "$comment": "Validated AFTER normalization (see getStarted.schema.json). `position` is the careers role slug carried in a hidden field when someone applies from /careers (?role=<slug>). Invalid hidden values are dropped by the pipeline because users cannot correct them. v2 separates two boundaries that v1 conflated: a NEW submission must name a role that is listed now (the root `properties.position` rule below, a current fact), while a STORED lead is checked only against $defs/fields (lead.schema.json, through the generated lead-fields-by-type), where `position` is any well-formed slug. Records outlive the roles list: unlisting a role must never make past applications unreadable (architecture rule 9, facts are variability).",
+  "type": "object",
+  "$ref": "#/$defs/fields",
+  "properties": {
+    "position": {
+      "$ref": "https://www.sidefx.io/contracts/generated/role-slugs.json",
+      "$comment": "Submission boundary only: the role must be open when someone applies."
+    }
+  },
+  "unevaluatedProperties": false,
+  "$defs": {
+    "fields": {
+      "type": "object",
+      "required": ["name", "email", "company", "topic", "message"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 254,
+          "pattern": "^[^\\s@<>()[\\]\\\\,;:\"]+@[^\\s@<>()[\\]\\\\,;:\"]+\\.[^\\s@<>()[\\]\\\\,;:\".]{2,}$",
+          "examples": ["grace@example.com"]
+        },
+        "company": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "topic": { "type": "string", "enum": ["sales", "partnerships", "careers", "press", "support", "other"] },
+        "teamSize": { "type": "string", "enum": ["1–10", "11–50", "51–200", "201–1,000", "1,000+"] },
+        "position": {
+          "type": "string",
+          "maxLength": 80,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "examples": ["product-designer"],
+          "$comment": "Stored-record rule: a well-formed careers role slug (the same pattern as contracts/content/careers.schema.json). Whether the role is currently open is checked only at submission (root `properties.position`)."
+        },
+        "message": { "type": "string", "minLength": 1, "maxLength": 5000 }
+      }
+    }
+  }
+}

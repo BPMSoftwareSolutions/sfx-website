@@ -1,0 +1,284 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/gcp-integration/bootstrap-step-2-manifest/v1.json",
+  "title": "Owner bootstrap Kubernetes objects (step 2)",
+  "description": "scripts/gcp-integration/bootstrap/step-2.manifest.json: the six Kubernetes objects owner-bootstrap-step-2.mjs applies server-side, in this order: the namespace, the assessor's ServiceAccount, its read Role and RoleBinding, its token Secret and the subject Deployment. Each kind is held to exactly the fields this manifest uses. The assessor can only read, never secrets, and only through a Role in its namespace; no token is mounted anywhere; the subject runs an image pinned by digest; the token Secret carries no data, so the cluster's token controller fills it and no credential is ever written here. The runbook validates it, and checks it against step-2.config.json, before any call.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "objects"],
+  "properties": {
+    "$schema": { "const": "../../../contracts/editor/gcp-integration/bootstrap-step-2-manifest.schema.json" },
+    "$comment": { "type": "string", "minLength": 1, "maxLength": 2000 },
+    "objects": {
+      "type": "array",
+      "minItems": 6,
+      "prefixItems": [
+        { "$ref": "#/$defs/namespace" },
+        { "$ref": "#/$defs/serviceAccount" },
+        { "$ref": "#/$defs/role" },
+        { "$ref": "#/$defs/roleBinding" },
+        { "$ref": "#/$defs/tokenSecret" },
+        { "$ref": "#/$defs/deployment" }
+      ],
+      "items": false,
+      "$comment": "Applied in this order: the namespace before what it holds, the account before its role, binding and token."
+    }
+  },
+  "$defs": {
+    "name": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/k8sName" },
+    "labels": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/k8sLabels" },
+    "metadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "namespace", "labels"],
+      "properties": {
+        "name": { "$ref": "#/$defs/name" },
+        "namespace": { "$ref": "#/$defs/name" },
+        "labels": { "$ref": "#/$defs/labels" }
+      }
+    },
+    "namespace": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["apiVersion", "kind", "metadata"],
+      "properties": {
+        "apiVersion": { "const": "v1" },
+        "kind": { "const": "Namespace" },
+        "metadata": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["name", "labels"],
+          "properties": { "name": { "$ref": "#/$defs/name" }, "labels": { "$ref": "#/$defs/labels" } }
+        }
+      }
+    },
+    "serviceAccount": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["apiVersion", "kind", "metadata", "automountServiceAccountToken"],
+      "properties": {
+        "apiVersion": { "const": "v1" },
+        "kind": { "const": "ServiceAccount" },
+        "metadata": { "$ref": "#/$defs/metadata" },
+        "automountServiceAccountToken": { "const": false, "$comment": "The assessor's token reaches no pod: it exists only in its Secret, until it is moved to the vault." }
+      }
+    },
+    "role": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["apiVersion", "kind", "metadata", "rules"],
+      "properties": {
+        "apiVersion": { "const": "rbac.authorization.k8s.io/v1" },
+        "kind": { "const": "Role", "$comment": "A Role, never a ClusterRole: the assessor reads one namespace." },
+        "metadata": { "$ref": "#/$defs/metadata" },
+        "rules": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 20,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["apiGroups", "resources", "verbs"],
+            "properties": {
+              "apiGroups": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": { "type": "string", "maxLength": 253, "pattern": "^(?:[a-z0-9](?:[-a-z0-9]*[a-z0-9])?(?:\\.[a-z0-9](?:[-a-z0-9]*[a-z0-9])?)*)?$" }
+              },
+              "resources": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": { "type": "string", "pattern": "^[a-z][a-z0-9]*(?:/[a-z][a-z0-9]*)?$", "not": { "pattern": "^secrets(?:/|$)" } },
+                "$comment": "Named resources only (no wildcard), and never secrets."
+              },
+              "verbs": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": { "enum": ["get", "list", "watch"] },
+                "$comment": "Reads only."
+              }
+            }
+          }
+        }
+      }
+    },
+    "roleBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["apiVersion", "kind", "metadata", "roleRef", "subjects"],
+      "properties": {
+        "apiVersion": { "const": "rbac.authorization.k8s.io/v1" },
+        "kind": { "const": "RoleBinding" },
+        "metadata": { "$ref": "#/$defs/metadata" },
+        "roleRef": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["apiGroup", "kind", "name"],
+          "properties": {
+            "apiGroup": { "const": "rbac.authorization.k8s.io" },
+            "kind": { "const": "Role", "$comment": "It binds the namespace's Role, never a ClusterRole." },
+            "name": { "$ref": "#/$defs/name" }
+          }
+        },
+        "subjects": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["kind", "name", "namespace"],
+            "properties": {
+              "kind": { "const": "ServiceAccount" },
+              "name": { "$ref": "#/$defs/name" },
+              "namespace": { "$ref": "#/$defs/name" }
+            }
+          },
+          "$comment": "The assessor's ServiceAccount, and nobody else."
+        }
+      }
+    },
+    "tokenSecret": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["apiVersion", "kind", "metadata", "type"],
+      "properties": {
+        "apiVersion": { "const": "v1" },
+        "kind": { "const": "Secret" },
+        "metadata": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["name", "namespace", "labels", "annotations"],
+          "properties": {
+            "name": { "$ref": "#/$defs/name" },
+            "namespace": { "$ref": "#/$defs/name" },
+            "labels": { "$ref": "#/$defs/labels" },
+            "annotations": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["kubernetes.io/service-account.name"],
+              "properties": { "kubernetes.io/service-account.name": { "$ref": "#/$defs/name" } }
+            }
+          }
+        },
+        "type": { "const": "kubernetes.io/service-account-token" }
+      },
+      "not": { "anyOf": [{ "required": ["data"] }, { "required": ["stringData"] }] },
+      "$comment": "No data and no stringData, ever: the token controller fills the Secret in the cluster, and store-assessor-token.mjs moves the token to the vault. A manifest that would carry a value is refused (additionalProperties, and the not that states the rule on its own)."
+    },
+    "quantities": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["cpu", "memory", "ephemeral-storage"],
+      "properties": {
+        "cpu": { "type": "string", "pattern": "^[0-9]+(?:\\.[0-9]+)?m?$" },
+        "memory": { "type": "string", "pattern": "^[0-9]+(?:\\.[0-9]+)?(?:Ki|Mi|Gi|Ti|K|M|G|T)?$" },
+        "ephemeral-storage": { "type": "string", "pattern": "^[0-9]+(?:\\.[0-9]+)?(?:Ki|Mi|Gi|Ti|K|M|G|T)?$" }
+      }
+    },
+    "deployment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["apiVersion", "kind", "metadata", "spec"],
+      "properties": {
+        "apiVersion": { "const": "apps/v1" },
+        "kind": { "const": "Deployment" },
+        "metadata": { "$ref": "#/$defs/metadata" },
+        "spec": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["replicas", "selector", "template"],
+          "properties": {
+            "replicas": { "type": "integer", "minimum": 1, "maximum": 10 },
+            "selector": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["matchLabels"],
+              "properties": { "matchLabels": { "$ref": "#/$defs/labels" } }
+            },
+            "template": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["metadata", "spec"],
+              "properties": {
+                "metadata": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["labels"],
+                  "properties": { "labels": { "$ref": "#/$defs/labels" } }
+                },
+                "spec": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["automountServiceAccountToken", "containers"],
+                  "properties": {
+                    "automountServiceAccountToken": { "const": false },
+                    "containers": {
+                      "type": "array",
+                      "minItems": 1,
+                      "maxItems": 1,
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": ["name", "image", "ports", "readinessProbe", "resources"],
+                        "properties": {
+                          "name": { "$ref": "#/$defs/name" },
+                          "image": {
+                            "type": "string",
+                            "maxLength": 400,
+                            "pattern": "^[a-z0-9.-]+(?::[0-9]+)?/[a-z0-9._/-]+@sha256:[0-9a-f]{64}$",
+                            "$comment": "Pinned by digest, never by tag."
+                          },
+                          "ports": {
+                            "type": "array",
+                            "minItems": 1,
+                            "maxItems": 5,
+                            "items": {
+                              "type": "object",
+                              "additionalProperties": false,
+                              "required": ["name", "containerPort"],
+                              "properties": {
+                                "name": { "type": "string", "pattern": "^[a-z](?:[-a-z0-9]{0,13}[a-z0-9])?$" },
+                                "containerPort": { "type": "integer", "minimum": 1, "maximum": 65535 }
+                              }
+                            }
+                          },
+                          "readinessProbe": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": ["httpGet", "periodSeconds"],
+                            "properties": {
+                              "httpGet": {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "required": ["path", "port"],
+                                "properties": {
+                                  "path": { "type": "string", "maxLength": 200, "pattern": "^/[A-Za-z0-9._~/-]*$" },
+                                  "port": { "type": "integer", "minimum": 1, "maximum": 65535 }
+                                }
+                              },
+                              "periodSeconds": { "type": "integer", "minimum": 1, "maximum": 300 }
+                            }
+                          },
+                          "resources": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": ["requests", "limits"],
+                            "properties": { "requests": { "$ref": "#/$defs/quantities" }, "limits": { "$ref": "#/$defs/quantities" } }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

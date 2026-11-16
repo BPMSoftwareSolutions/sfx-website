@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/authoring-document/v1.json",
+  "title": "Authoring document (grammar sidefx-capability-authoring v1)",
+  "description": "A whole authoring document, as an import submits it (workbench/input/author-import's JSON text, parsed): held to grammar v1 before anything is stored. Closed at every level, so a member the grammar does not declare is refused with its pointer, never dropped (docs/capability-authoring-port-assessment.md, the supported-grammar observation).",
+  "$comment": "The grammar's definition is workbench/authoring-defs document; this contract only gives it its own validator (src/generated/validators/workbench-authoring-document.js).",
+  "$ref": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/document",
+  "examples": [
+    {
+      "grammar": {
+        "id": "sidefx-capability-authoring",
+        "version": 1
+      },
+      "profile": null,
+      "feature": {
+        "inquiries": [],
+        "scenario": {}
+      },
+      "contracts": {
+        "input": {},
+        "output": {},
+        "variants": []
+      },
+      "mechanic": {
+        "references": []
+      },
+      "proof": {
+        "cases": []
+      }
+    }
+  ]
+}

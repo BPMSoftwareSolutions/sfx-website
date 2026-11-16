@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/gcp-integration/k8s-object/v1.json",
+  "title": "Kubernetes API answer: an object read back",
+  "description": "What the Kubernetes API answers (200) to owner-bootstrap-step-2.mjs's GET of one object of step-2.manifest.json (the Namespace, the ServiceAccount, the Role, the RoleBinding, the Deployment): the object as the cluster holds it. The runbook compares it with the manifest field by field and digests its identity (name, namespace, uid) and the fields the manifest sets as the step's evidence. It validates the answer before it reads a member: an answer that violates this contract is never partly used, and the object's step records `failed` with this contract's verdict. Strict on the identity it records, tolerant of everything else the cluster adds.",
+  "type": "object",
+  "required": ["metadata"],
+  "properties": {
+    "metadata": { "$ref": "#/$defs/metadata" }
+  },
+  "$defs": {
+    "metadata": {
+      "type": "object",
+      "required": ["name", "uid"],
+      "properties": {
+        "name": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/k8sName" },
+        "namespace": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/k8sName" },
+        "uid": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/uuid" },
+        "labels": { "type": "object", "additionalProperties": { "type": "string" } },
+        "annotations": { "type": "object", "additionalProperties": { "type": "string" } }
+      }
+    }
+  },
+  "examples": [
+    {
+      "apiVersion": "v1",
+      "kind": "ServiceAccount",
+      "metadata": { "name": "sfx-assessor", "namespace": "sfx-subjects", "uid": "0b6f0a54-6a8f-4c43-9b5e-2f9d1c0a7e31", "labels": { "app.kubernetes.io/part-of": "sfx-gcp-integration" } },
+      "automountServiceAccountToken": false
+    }
+  ]
+}

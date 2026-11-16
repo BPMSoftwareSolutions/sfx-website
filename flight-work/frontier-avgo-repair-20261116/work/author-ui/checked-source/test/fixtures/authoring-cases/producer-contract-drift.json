@@ -1,0 +1,301 @@
+{
+  "caseId": "producer-contract-drift",
+  "corpora": [],
+  "subject": "producer contract revisions",
+  "description": "The producer schema changes or disappears after admission. The consumer must retain the executed revision and its own evidence minimum; current permissive metadata never upgrades an unverifiable result.",
+  "submit": {
+    "json": {
+      "grammar": {
+        "id": "sidefx-capability-authoring",
+        "version": 1
+      },
+      "profile": {
+        "id": "dotnet-worker-capability.v2"
+      },
+      "feature": {
+        "capabilityId": "reconcile-supplier-invoice-currency",
+        "intent": "Reconcile a supplier invoice settled in another currency",
+        "outcome": "The difference between invoiced and settled amounts in the ledger currency",
+        "inquiries": [],
+        "scenario": {
+          "given": "an invoice settled in another currency",
+          "when": "it is reconciled",
+          "then": "the difference is stated in minor units"
+        }
+      },
+      "contracts": {
+        "input": {
+          "contractId": "reconcile-supplier-invoice-currency-request.v1",
+          "schema": {
+            "type": "object",
+            "required": [
+              "invoice",
+              "settlement"
+            ],
+            "properties": {
+              "invoice": {
+                "$ref": "#/$defs/amount"
+              },
+              "settlement": {
+                "$ref": "#/$defs/amount"
+              }
+            },
+            "$defs": {
+              "amount": {
+                "type": "object",
+                "required": [
+                  "minor",
+                  "currency"
+                ],
+                "properties": {
+                  "minor": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "currency": {
+                    "type": "string",
+                    "pattern": "^[A-Z]{3}$"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "output": {
+          "contractId": "reconcile-supplier-invoice-currency.v1",
+          "schema": {
+            "type": "object",
+            "required": [
+              "state"
+            ],
+            "properties": {
+              "state": {
+                "enum": [
+                  "RECONCILED",
+                  "UNMATCHED"
+                ]
+              },
+              "difference": {
+                "oneOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "variants": [
+          {
+            "variantId": "RECONCILED",
+            "classification": "success"
+          },
+          {
+            "variantId": "UNMATCHED",
+            "classification": "failure"
+          }
+        ]
+      },
+      "mechanic": {
+        "language": "csharp",
+        "provider": "ledger-reconciliation-worker",
+        "source": {
+          "mediaType": "text/x-csharp",
+          "text": "public static long Difference(long invoiced, long settled) => invoiced - settled;"
+        },
+        "references": []
+      },
+      "proof": {
+        "cases": [
+          {
+            "name": "settled in full",
+            "input": {
+              "invoice": {
+                "minor": 120050,
+                "currency": "EUR"
+              },
+              "settlement": {
+                "minor": 120050,
+                "currency": "EUR"
+              }
+            },
+            "expect": {
+              "path": "$.state",
+              "equals": "RECONCILED"
+            }
+          },
+          {
+            "name": "currency in lower case",
+            "input": {
+              "invoice": {
+                "minor": 1000,
+                "currency": "eur"
+              },
+              "settlement": {
+                "minor": 1000,
+                "currency": "EUR"
+              }
+            }
+          },
+          {
+            "name": "amount finer than a minor unit",
+            "input": {
+              "invoice": {
+                "minor": 1000.5,
+                "currency": "EUR"
+              },
+              "settlement": {
+                "minor": 1000,
+                "currency": "EUR"
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "expect": {
+    "import": "stored",
+    "cases": {
+      "settled in full": "valid",
+      "currency in lower case": "invalid",
+      "amount finer than a minor unit": "invalid"
+    },
+    "provenance": {
+      "cases": {
+        "settled in full": {
+          "kind": "specification",
+          "document": "draft-bhutton-json-schema-validation-01",
+          "section": "6.1.1",
+          "note": "every declared keyword holds through the $ref to the amount definition"
+        },
+        "currency in lower case": {
+          "kind": "specification",
+          "document": "draft-bhutton-json-schema-validation-01",
+          "section": "6.3.3",
+          "note": "eur does not match the pattern ^[A-Z]{3}$"
+        },
+        "amount finer than a minor unit": {
+          "kind": "specification",
+          "document": "draft-bhutton-json-schema-validation-01",
+          "section": "6.1.1",
+          "note": "1000.5 has a fractional part and type integer refuses it"
+        }
+      }
+    }
+  },
+  "checks": [
+    {
+      "concern": "contracts",
+      "estate": {
+        "answer": "exact",
+        "target": "analysis-capability-composition-contracts",
+        "result": {
+          "contractId": "analysis-capability-composition-contracts-result.v1",
+          "capabilityId": "analysis-capability-composition-contracts",
+          "status": "COMPOSED",
+          "rowCount": 1,
+          "rows": [
+            {
+              "status": "COMPOSED",
+              "discriminator": "state",
+              "successVariant": "RECONCILED"
+            }
+          ]
+        },
+        "producerContract": {
+          "id": "reconciliation-answer.v1",
+          "revision": "1",
+          "schema": {
+            "type": "object",
+            "required": [
+              "evidence"
+            ],
+            "properties": {
+              "evidence": {
+                "type": "array",
+                "minItems": 1
+              }
+            }
+          }
+        },
+        "currentContract": {
+          "id": "reconciliation-answer.v1",
+          "revision": "2",
+          "schema": true
+        }
+      },
+      "then": {
+        "edit": "mechanic",
+        "fields": {
+          "source": "select revised_invoice from ledger"
+        },
+        "expect": "correlated"
+      },
+      "expect": "correlated"
+    },
+    {
+      "concern": "contracts",
+      "estate": {
+        "answer": "exact",
+        "target": "analysis-capability-composition-contracts",
+        "result": {
+          "contractId": "analysis-capability-composition-contracts-result.v1",
+          "capabilityId": "analysis-capability-composition-contracts",
+          "status": "COMPOSED",
+          "rowCount": 1,
+          "rows": [
+            {
+              "status": "COMPOSED",
+              "discriminator": "state",
+              "successVariant": "RECONCILED"
+            }
+          ]
+        },
+        "producerContract": {
+          "id": "reconciliation-answer.v1",
+          "revision": "1",
+          "schema": {
+            "type": "object",
+            "required": [
+              "evidence"
+            ],
+            "properties": {
+              "evidence": {
+                "type": "array",
+                "minItems": 1
+              }
+            }
+          }
+        },
+        "currentContract": null
+      },
+      "expect": "correlated"
+    }
+  ],
+  "requirements": [
+    {
+      "after": "checks",
+      "boundary": "drifted contract",
+      "subject": "view",
+      "pointer": "/checks/1",
+      "contract": {
+        "id": "https://www.sidefx.io/contracts/workbench/author/checks/v2.json#/$defs/drawnSnapshotRefused",
+        "provenance": "Consumer verification qualification: the executed revision 1 is replaced by a permissive revision 2 after admission; the read with detailId contract:1 answers revision 2, which cannot stand in for the executed contract, so the answer stays correlated and unverified."
+      }
+    },
+    {
+      "after": "checks",
+      "boundary": "removed contract",
+      "subject": "view",
+      "pointer": "/checks/0",
+      "contract": {
+        "id": "https://www.sidefx.io/contracts/workbench/author/checks/v2.json#/$defs/drawnSnapshotRefused",
+        "provenance": "Consumer verification qualification: the executed contract is removed after admission; the established scenario read answers not found, so no snapshot is kept and the answer stays correlated and unverified."
+      }
+    }
+  ]
+}

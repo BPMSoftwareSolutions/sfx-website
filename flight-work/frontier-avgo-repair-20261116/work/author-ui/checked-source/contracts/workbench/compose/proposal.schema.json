@@ -1,0 +1,1140 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/compose/proposal/v2.json",
+  "title": "Capability Composer: OV3's proposals",
+  "description": "The proposals OV3 answered in a composition's own conversation, each by the turn that carried it, as the composer draws them (docs/capability-composer-plan.md CC9, CC2, CC3; screens 22 to 24, 26): in the OV3 panel, the proposal tray of its turn (made for which revision, OV3's summary, the layout part and the meaning part, each with its own Apply, and Dismiss); on the canvas and in the outline, the proposal the person is looking at, ghosted; in the inspector, its meaning part operation by operation (?inspect=proposal&turn=).",
+  "$comment": "CC9: an OV3 answer is a proposal only when it is an outcome naming the contract id policy/workbench compose.proposal pins and is valid against workbench/composition-proposal v1; one that names it and is not is a violation, shown as an answer with nothing to apply. Nothing here applies anything: each part is applied by the person's own post (workbench/input/compose-apply), and the server applies what the kept answer says. CC2: the layout part and the meaning part are separate members with separate states. CC3: each capability a place names is resolved against the person's own catalog read, and its declaration is the details read's (declared), or the catalog lists no such capability (not-declared), or it could not be read just now (unavailable). CC4: a bind is drawn as a claim; nothing here says whether it holds. CC5, 6.4: a proposal made for an earlier revision of the candidate is stale: shown as what it was, never drawn on the candidate as it stands, never applied. CC14: every word about a capability or a contract arrives here from a read or from the kept answer; OV3's summary is OV3's. v2 (docs/consumer-stability-audit.md F03, C09): every item names the contract its recognized answer names (contractId), since a finished turn may draw two answers (its kept structured outcome and OV3's reply beside it) and the proposal is recognized in either.",
+  "$defs": {
+    "proposals": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state"
+      ],
+      "$comment": "none: the composition has no conversation, or no turn of it answered with the proposal contract. ok: items, newest last. shown: the proposal the canvas draws ghosted and the outline lists: the turn ?turn= names when the page asks for one of these, else the newest proposed; absent when none is proposed.",
+      "properties": {
+        "state": {
+          "enum": [
+            "none",
+            "ok"
+          ]
+        },
+        "items": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 50,
+          "x-uniqueBy": "turn",
+          "items": {
+            "$ref": "#/$defs/item"
+          }
+        },
+        "shown": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/turnId"
+        }
+      },
+      "if": {
+        "properties": {
+          "state": {
+            "const": "ok"
+          }
+        },
+        "type": "object"
+      },
+      "then": {
+        "required": [
+          "items"
+        ],
+        "type": "object"
+      },
+      "else": {
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "items"
+              ],
+              "type": "object"
+            },
+            {
+              "required": [
+                "shown"
+              ],
+              "type": "object"
+            }
+          ]
+        }
+      }
+    },
+    "item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "turn",
+        "conversationId",
+        "readAt",
+        "state",
+        "contractId"
+      ],
+      "$comment": "One answer that names the proposal contract. state: proposed (made for the candidate as it stands and not dismissed, with a part still to apply); stale (made for an earlier revision, never applied: 6.4); applied (every part it has is applied); dismissed (by the person); violation (it names the proposal contract and does not meet it, or names a card or binding the candidate it was made for does not hold: shown as an answer, nothing to apply, screen 26). A violation carries only what it violates; every other state carries the record as answered and its two parts as resolved for drawing.",
+      "properties": {
+        "turn": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/turnId"
+        },
+        "conversationId": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/conversationId"
+        },
+        "runId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$",
+          "$comment": "The run that answered it, as the conversation keeps it."
+        },
+        "readAt": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp",
+          "$comment": "When the answer was read (the turn's result)."
+        },
+        "contractId": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/contractId",
+          "$comment": "v2 (Consumer Stability C09; docs/consumer-stability-audit.md F03): the contract the recognized answer names, policy/workbench compose.proposal, as data: the panel draws the proposal in place of that answer only, and every other answer the turn kept (its structured outcome, or OV3's reply drawn beside it) as the conversation draws it; a violation names it."
+        },
+        "state": {
+          "enum": [
+            "proposed",
+            "stale",
+            "applied",
+            "dismissed",
+            "violation"
+          ]
+        },
+        "record": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/composition-proposal/v1.json",
+          "$comment": "The proposal as answered, valid against its contract: OV3's summary and its operations, by the proposal's own ids. Drawn as OV3's (CC9) and shown as data one step away."
+        },
+        "madeFor": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "digest"
+          ],
+          "$comment": "The candidate it was made for: its digest as answered, and its revision when a kept revision of this composition has that digest.",
+          "properties": {
+            "digest": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/digest"
+            },
+            "revision": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/revision"
+            }
+          }
+        },
+        "applied": {
+          "type": "object",
+          "additionalProperties": false,
+          "minProperties": 1,
+          "$comment": "Which parts the person applied, when, and the revision each made (the composition's own record, workbench/composition proposals).",
+          "properties": {
+            "layout": {
+              "$ref": "#/$defs/appliedPart"
+            },
+            "meaning": {
+              "$ref": "#/$defs/appliedPart"
+            }
+          }
+        },
+        "dismissed": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"
+        },
+        "layout": {
+          "type": "array",
+          "maxItems": 120,
+          "x-uniqueBy": "card",
+          "$comment": "The layout part, move by move, for drawing: the card, its name when its declaration (or the capability a place would put there) names one, where it sits now (absent for a card the meaning part places) and where the part puts it.",
+          "items": {
+            "$ref": "#/$defs/move"
+          }
+        },
+        "meaning": {
+          "type": "array",
+          "maxItems": 120,
+          "$comment": "The meaning part, operation by operation in the order answered, for drawing.",
+          "items": {
+            "oneOf": [
+              {
+                "$ref": "#/$defs/place"
+              },
+              {
+                "$ref": "#/$defs/bind"
+              },
+              {
+                "$ref": "#/$defs/unbind"
+              }
+            ]
+          }
+        },
+        "blocked": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "reason"
+          ],
+          "$comment": "Why the meaning part cannot be applied to the candidate as it stands, when it cannot (6.4: Apply is drawn unavailable, with this reason): a capability a place names is not declared (not-declared) or could not be read just now (unavailable), or applying it would pass the composition's bounds (limit-cards, limit-bindings) or leave no room on the canvas (canvas-full). op: the index of the meaning operation, card: the proposal's own card id it names.",
+          "properties": {
+            "reason": {
+              "enum": [
+                "not-declared",
+                "unavailable",
+                "limit-cards",
+                "limit-bindings",
+                "canvas-full"
+              ]
+            },
+            "op": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 119
+            },
+            "card": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/cardId"
+            }
+          }
+        },
+        "violation": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "pointer",
+            "keyword",
+            "actual"
+          ],
+          "$comment": "What the answer violates (screen 26), as data the frame words: the JSON pointer of the member in the answer, the contract's keyword it fails (a JSON Schema keyword, or refers when it names a card or binding the candidate it was made for does not hold), the member a required or additionalProperties failure names, and what was received there by kind (absent when nothing was).",
+          "properties": {
+            "pointer": {
+              "type": "string",
+              "maxLength": 300,
+              "pattern": "^(/[^/]*)*$"
+            },
+            "keyword": {
+              "type": "string",
+              "pattern": "^[a-zA-Z][a-zA-Z-]{0,39}$"
+            },
+            "member": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            "actual": {
+              "enum": [
+                "absent",
+                "null",
+                "boolean",
+                "number",
+                "string",
+                "array",
+                "object"
+              ]
+            }
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "const": "violation"
+              }
+            },
+            "type": "object"
+          },
+          "then": {
+            "required": [
+              "violation"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "record"
+                  ],
+                  "type": "object"
+                },
+                {
+                  "required": [
+                    "layout"
+                  ],
+                  "type": "object"
+                },
+                {
+                  "required": [
+                    "meaning"
+                  ],
+                  "type": "object"
+                },
+                {
+                  "required": [
+                    "applied"
+                  ],
+                  "type": "object"
+                },
+                {
+                  "required": [
+                    "blocked"
+                  ],
+                  "type": "object"
+                }
+              ]
+            },
+            "type": "object"
+          },
+          "else": {
+            "required": [
+              "record",
+              "madeFor",
+              "layout",
+              "meaning"
+            ],
+            "not": {
+              "required": [
+                "violation"
+              ],
+              "type": "object"
+            },
+            "type": "object"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "const": "dismissed"
+              }
+            },
+            "type": "object"
+          },
+          "then": {
+            "required": [
+              "dismissed"
+            ],
+            "type": "object"
+          },
+          "else": {
+            "not": {
+              "required": [
+                "dismissed"
+              ],
+              "type": "object"
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "const": "applied"
+              }
+            },
+            "type": "object"
+          },
+          "then": {
+            "required": [
+              "applied"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "enum": [
+                  "stale",
+                  "applied",
+                  "dismissed",
+                  "violation"
+                ]
+              }
+            },
+            "type": "object"
+          },
+          "then": {
+            "not": {
+              "required": [
+                "blocked"
+              ],
+              "type": "object"
+            }
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "properties": {
+              "state": {
+                "enum": [
+                  "stale",
+                  "applied",
+                  "dismissed"
+                ]
+              }
+            }
+          },
+          "then": {
+            "type": "object",
+            "properties": {
+              "meaning": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "not": {
+                    "type": "object",
+                    "required": [
+                      "declaration"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "properties": {
+              "state": {
+                "const": "proposed"
+              }
+            }
+          },
+          "then": {
+            "type": "object",
+            "properties": {
+              "meaning": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "if": {
+                    "type": "object",
+                    "properties": {
+                      "op": {
+                        "const": "place"
+                      }
+                    }
+                  },
+                  "then": {
+                    "type": "object",
+                    "required": [
+                      "declaration"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "appliedPart": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "at",
+        "revision"
+      ],
+      "$comment": "When a part was applied, and the revision it made: the layout's for the layout part, the candidate's for the meaning part.",
+      "properties": {
+        "at": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"
+        },
+        "revision": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/revision"
+        }
+      }
+    },
+    "point": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "x",
+        "y"
+      ],
+      "properties": {
+        "x": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/gridCoord"
+        },
+        "y": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/gridCoord"
+        }
+      }
+    },
+    "move": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "card",
+        "to",
+        "withMeaning"
+      ],
+      "$comment": "One move: the card (the candidate's id, or the proposal's own for a card its meaning part places: withMeaning), its name when one is answered, where it sits now (from; absent with withMeaning), and where the part puts it (to).",
+      "properties": {
+        "card": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/cardId"
+        },
+        "name": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/label"
+        },
+        "from": {
+          "$ref": "#/$defs/point"
+        },
+        "to": {
+          "$ref": "#/$defs/point"
+        },
+        "withMeaning": {
+          "type": "boolean"
+        }
+      },
+      "if": {
+        "properties": {
+          "withMeaning": {
+            "const": true
+          }
+        },
+        "type": "object"
+      },
+      "then": {
+        "not": {
+          "required": [
+            "from"
+          ],
+          "type": "object"
+        }
+      },
+      "else": {
+        "required": [
+          "from"
+        ],
+        "type": "object"
+      }
+    },
+    "declaration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state"
+      ],
+      "$comment": "The capability a place names, resolved against the person's own reads (CC3): declared, with the catalog's row and the details read's contracts (what the ghosted card draws and the inspector lists); not-declared, when the catalog read lists no such capability in that namespace (readAt: that read); unavailable, when it could not be read just now.",
+      "properties": {
+        "state": {
+          "enum": [
+            "declared",
+            "not-declared",
+            "unavailable"
+          ]
+        },
+        "name": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/label"
+        },
+        "definitionDigest": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/definitionDigest"
+        },
+        "revision": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/capability/properties/revision"
+        },
+        "inputs": {
+          "type": "array",
+          "maxItems": 40,
+          "items": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/contract"
+          }
+        },
+        "products": {
+          "type": "array",
+          "maxItems": 40,
+          "items": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/contract"
+          }
+        },
+        "others": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 200,
+          "$comment": "How many other contracts it declares (neither an input nor a product)."
+        },
+        "variants": {
+          "type": "array",
+          "maxItems": 20,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/code"
+          }
+        },
+        "scenarioCount": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "readAt": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "const": "declared"
+              }
+            },
+            "type": "object"
+          },
+          "then": {
+            "required": [
+              "definitionDigest",
+              "inputs",
+              "products",
+              "readAt"
+            ],
+            "type": "object"
+          },
+          "else": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "name"
+                  ],
+                  "type": "object"
+                },
+                {
+                  "required": [
+                    "definitionDigest"
+                  ],
+                  "type": "object"
+                },
+                {
+                  "required": [
+                    "revision"
+                  ],
+                  "type": "object"
+                },
+                {
+                  "required": [
+                    "inputs"
+                  ],
+                  "type": "object"
+                },
+                {
+                  "required": [
+                    "products"
+                  ],
+                  "type": "object"
+                },
+                {
+                  "required": [
+                    "others"
+                  ],
+                  "type": "object"
+                },
+                {
+                  "required": [
+                    "variants"
+                  ],
+                  "type": "object"
+                },
+                {
+                  "required": [
+                    "scenarioCount"
+                  ],
+                  "type": "object"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "const": "not-declared"
+              }
+            },
+            "type": "object"
+          },
+          "then": {
+            "required": [
+              "readAt"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "const": "unavailable"
+              }
+            },
+            "type": "object"
+          },
+          "then": {
+            "not": {
+              "required": [
+                "readAt"
+              ],
+              "type": "object"
+            }
+          }
+        }
+      ]
+    },
+    "place": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "op",
+        "card",
+        "capabilityId",
+        "namespaceId"
+      ],
+      "$comment": "A place: the proposal's own card id, the capability by identity, where it is drawn and would first be put (at: the layout part's move for it, else the first free spot; absent when the canvas has no room), and, while the proposal is proposed, its declaration as resolved against the person's reads (CC3). A stale, applied or dismissed proposal is drawn by identity only, so it is not read again.",
+      "properties": {
+        "op": {
+          "const": "place"
+        },
+        "card": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/cardId"
+        },
+        "capabilityId": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/capabilityId"
+        },
+        "namespaceId": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/namespaceId"
+        },
+        "at": {
+          "$ref": "#/$defs/point"
+        },
+        "declaration": {
+          "$ref": "#/$defs/declaration"
+        }
+      }
+    },
+    "endName": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "end",
+        "placed"
+      ],
+      "$comment": "A binding's end as answered (card, role, contract id), its card's name when one is answered, and whether its card is one the meaning part places (placed) rather than one the candidate holds.",
+      "properties": {
+        "end": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/end"
+        },
+        "name": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/label"
+        },
+        "placed": {
+          "type": "boolean"
+        }
+      }
+    },
+    "bind": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "op",
+        "binding",
+        "from",
+        "to"
+      ],
+      "$comment": "A bind: the proposal's own binding id and its two ends, a claim (CC4).",
+      "properties": {
+        "op": {
+          "const": "bind"
+        },
+        "binding": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/bindingId"
+        },
+        "from": {
+          "$ref": "#/$defs/endName"
+        },
+        "to": {
+          "$ref": "#/$defs/endName"
+        }
+      }
+    },
+    "unbind": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "op",
+        "binding"
+      ],
+      "$comment": "An unbind: a binding the candidate holds, with its ends as it holds them (absent once the candidate no longer holds it: a stale or applied proposal).",
+      "properties": {
+        "op": {
+          "const": "unbind"
+        },
+        "binding": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/bindingId"
+        },
+        "from": {
+          "$ref": "#/$defs/endName"
+        },
+        "to": {
+          "$ref": "#/$defs/endName"
+        }
+      },
+      "dependentRequired": {
+        "from": [
+          "to"
+        ],
+        "to": [
+          "from"
+        ]
+      }
+    }
+  },
+  "$ref": "#/$defs/proposals",
+  "examples": [
+    {
+      "state": "none"
+    },
+    {
+      "state": "ok",
+      "shown": "t0proposal1",
+      "items": [
+        {
+          "turn": "t0proposal0",
+          "conversationId": "c0compose0001",
+          "runId": "run-7f3a9c21",
+          "readAt": "2026-11-09T09:17:45.000Z",
+          "contractId": "composition-change-proposal.v1",
+          "state": "violation",
+          "violation": {
+            "pointer": "/meaning/0",
+            "keyword": "additionalProperties",
+            "member": "x",
+            "actual": "number"
+          }
+        },
+        {
+          "turn": "t0proposal1",
+          "conversationId": "c0compose0001",
+          "runId": "run-2b8e4d10",
+          "readAt": "2026-11-09T09:26:53.000Z",
+          "contractId": "composition-change-proposal.v1",
+          "state": "proposed",
+          "record": {
+            "contractId": "composition-change-proposal.v1",
+            "candidateDigest": "sha256:6a0c1e9d4b7f2a8c5e3d1b9f7a6c4e2d0b8f6a4c2e0d9b7f5a3c1e8d6b4f2a0c",
+            "author": "OV3",
+            "summary": "Place fetch-financial-fundamentals beside the statements as market-price evidence, and bring both into the analysis.",
+            "layout": [
+              {
+                "op": "move",
+                "card": "c1",
+                "x": 1,
+                "y": 1
+              },
+              {
+                "op": "move",
+                "card": "c4",
+                "x": 1,
+                "y": 12
+              }
+            ],
+            "meaning": [
+              {
+                "op": "place",
+                "card": "c4",
+                "capabilityId": "fetch-financial-fundamentals",
+                "namespaceId": "sidefx:capabilities"
+              },
+              {
+                "op": "bind",
+                "binding": "b4",
+                "from": {
+                  "card": "c4",
+                  "role": "OUTCOME",
+                  "contractId": "fetched-financial-fundamentals.v1"
+                },
+                "to": {
+                  "card": "c2",
+                  "role": "INPUT",
+                  "contractId": "fetched-financial-fundamentals.v1"
+                }
+              },
+              {
+                "op": "unbind",
+                "binding": "b2"
+              }
+            ]
+          },
+          "madeFor": {
+            "digest": "sha256:6a0c1e9d4b7f2a8c5e3d1b9f7a6c4e2d0b8f6a4c2e0d9b7f5a3c1e8d6b4f2a0c",
+            "revision": 6
+          },
+          "layout": [
+            {
+              "card": "c1",
+              "name": "Read Yahoo financial statements",
+              "from": {
+                "x": 2,
+                "y": 3
+              },
+              "to": {
+                "x": 1,
+                "y": 1
+              },
+              "withMeaning": false
+            },
+            {
+              "card": "c4",
+              "name": "Fetch financial fundamentals",
+              "to": {
+                "x": 1,
+                "y": 12
+              },
+              "withMeaning": true
+            }
+          ],
+          "meaning": [
+            {
+              "op": "place",
+              "card": "c4",
+              "capabilityId": "fetch-financial-fundamentals",
+              "namespaceId": "sidefx:capabilities",
+              "at": {
+                "x": 1,
+                "y": 12
+              },
+              "declaration": {
+                "state": "declared",
+                "name": "Fetch financial fundamentals",
+                "definitionDigest": "sha256:9c1e3a5b7d9f0e2c4a6b8d0f1e3c5a7b9d1f3e5c7a9b0d2f4e6c8a0b1d3f5e7c",
+                "inputs": [
+                  {
+                    "role": "INPUT",
+                    "contractId": "fundamentals-request.v1"
+                  }
+                ],
+                "products": [
+                  {
+                    "role": "OUTCOME",
+                    "contractId": "fetched-financial-fundamentals.v1"
+                  }
+                ],
+                "others": 0,
+                "variants": [
+                  "FETCHED",
+                  "NOT_FOUND"
+                ],
+                "scenarioCount": 3,
+                "readAt": "2026-11-09T09:27:10.000Z"
+              }
+            },
+            {
+              "op": "bind",
+              "binding": "b4",
+              "from": {
+                "end": {
+                  "card": "c4",
+                  "role": "OUTCOME",
+                  "contractId": "fetched-financial-fundamentals.v1"
+                },
+                "name": "Fetch financial fundamentals",
+                "placed": true
+              },
+              "to": {
+                "end": {
+                  "card": "c2",
+                  "role": "INPUT",
+                  "contractId": "fetched-financial-fundamentals.v1"
+                },
+                "name": "Normalize financial position",
+                "placed": false
+              }
+            },
+            {
+              "op": "unbind",
+              "binding": "b2",
+              "from": {
+                "end": {
+                  "card": "c1",
+                  "role": "OUTCOME",
+                  "contractId": "yahoo-financial-statements.v1"
+                },
+                "name": "Read Yahoo financial statements",
+                "placed": false
+              },
+              "to": {
+                "end": {
+                  "card": "c3",
+                  "role": "INPUT",
+                  "contractId": "financial-position-inputs.v1"
+                },
+                "name": "Analyze financial position",
+                "placed": false
+              }
+            }
+          ]
+        },
+        {
+          "turn": "t0proposal2",
+          "conversationId": "c0compose0001",
+          "readAt": "2026-11-09T09:40:02.000Z",
+          "contractId": "composition-change-proposal.v1",
+          "state": "proposed",
+          "record": {
+            "contractId": "composition-change-proposal.v1",
+            "candidateDigest": "sha256:6a0c1e9d4b7f2a8c5e3d1b9f7a6c4e2d0b8f6a4c2e0d9b7f5a3c1e8d6b4f2a0c",
+            "summary": "Add a scoring step after the analysis.",
+            "layout": [],
+            "meaning": [
+              {
+                "op": "place",
+                "card": "c9",
+                "capabilityId": "score-financial-performance",
+                "namespaceId": "sidefx:capabilities"
+              }
+            ]
+          },
+          "madeFor": {
+            "digest": "sha256:6a0c1e9d4b7f2a8c5e3d1b9f7a6c4e2d0b8f6a4c2e0d9b7f5a3c1e8d6b4f2a0c",
+            "revision": 6
+          },
+          "layout": [],
+          "meaning": [
+            {
+              "op": "place",
+              "card": "c9",
+              "capabilityId": "score-financial-performance",
+              "namespaceId": "sidefx:capabilities",
+              "at": {
+                "x": 25,
+                "y": 1
+              },
+              "declaration": {
+                "state": "not-declared",
+                "readAt": "2026-11-09T09:40:05.000Z"
+              }
+            }
+          ],
+          "blocked": {
+            "reason": "not-declared",
+            "op": 0,
+            "card": "c9"
+          }
+        },
+        {
+          "turn": "t0proposal3",
+          "conversationId": "c0compose0001",
+          "readAt": "2026-11-09T09:12:00.000Z",
+          "contractId": "composition-change-proposal.v1",
+          "state": "stale",
+          "record": {
+            "contractId": "composition-change-proposal.v1",
+            "candidateDigest": "sha256:1f3e5d7c9b0a2f4e6d8c0b1a3f5e7d9c1b3a5f7e9d0c2b4a6f8e0d1c3b5a7f9e",
+            "summary": "Route the statements through the normalizer: remove the binding into the analysis.",
+            "layout": [],
+            "meaning": [
+              {
+                "op": "unbind",
+                "binding": "b2"
+              }
+            ]
+          },
+          "madeFor": {
+            "digest": "sha256:1f3e5d7c9b0a2f4e6d8c0b1a3f5e7d9c1b3a5f7e9d0c2b4a6f8e0d1c3b5a7f9e",
+            "revision": 5
+          },
+          "layout": [],
+          "meaning": [
+            {
+              "op": "unbind",
+              "binding": "b2"
+            }
+          ]
+        },
+        {
+          "turn": "t0proposal4",
+          "conversationId": "c0compose0001",
+          "readAt": "2026-11-09T09:30:00.000Z",
+          "contractId": "composition-change-proposal.v1",
+          "state": "applied",
+          "record": {
+            "contractId": "composition-change-proposal.v1",
+            "candidateDigest": "sha256:1f3e5d7c9b0a2f4e6d8c0b1a3f5e7d9c1b3a5f7e9d0c2b4a6f8e0d1c3b5a7f9e",
+            "summary": "Tidy the sources into one column.",
+            "layout": [
+              {
+                "op": "move",
+                "card": "c1",
+                "x": 1,
+                "y": 1
+              }
+            ],
+            "meaning": []
+          },
+          "madeFor": {
+            "digest": "sha256:1f3e5d7c9b0a2f4e6d8c0b1a3f5e7d9c1b3a5f7e9d0c2b4a6f8e0d1c3b5a7f9e",
+            "revision": 5
+          },
+          "applied": {
+            "layout": {
+              "at": "2026-11-09T09:31:20.000Z",
+              "revision": 5
+            }
+          },
+          "layout": [
+            {
+              "card": "c1",
+              "name": "Read Yahoo financial statements",
+              "from": {
+                "x": 1,
+                "y": 1
+              },
+              "to": {
+                "x": 1,
+                "y": 1
+              },
+              "withMeaning": false
+            }
+          ],
+          "meaning": []
+        },
+        {
+          "turn": "t0proposal5",
+          "conversationId": "c0compose0001",
+          "readAt": "2026-11-09T09:35:00.000Z",
+          "contractId": "composition-change-proposal.v1",
+          "state": "dismissed",
+          "dismissed": "2026-11-09T09:36:00.000Z",
+          "record": {
+            "contractId": "composition-change-proposal.v1",
+            "candidateDigest": "sha256:6a0c1e9d4b7f2a8c5e3d1b9f7a6c4e2d0b8f6a4c2e0d9b7f5a3c1e8d6b4f2a0c",
+            "summary": "Remove the binding into the analysis.",
+            "layout": [],
+            "meaning": [
+              {
+                "op": "unbind",
+                "binding": "b2"
+              }
+            ]
+          },
+          "madeFor": {
+            "digest": "sha256:6a0c1e9d4b7f2a8c5e3d1b9f7a6c4e2d0b8f6a4c2e0d9b7f5a3c1e8d6b4f2a0c",
+            "revision": 6
+          },
+          "layout": [],
+          "meaning": [
+            {
+              "op": "unbind",
+              "binding": "b2"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

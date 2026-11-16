@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/flight/composition-request/v1.json",
+  "title": "Flight composition request",
+  "description": "What a composer is asked (the DR tool and the estate binding of the release entry point): one mission, as given. The mission is any JSON value, so a mission flight/mission does not accept is answered by the composer with its exact refusal code instead of being rejected before composition.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "mission"
+  ],
+  "properties": {
+    "mission": {
+      "description": "Any JSON value; the composer refuses what flight/mission v2 does not accept (MISSION_INVALID and the shape refusals)."
+    }
+  }
+}

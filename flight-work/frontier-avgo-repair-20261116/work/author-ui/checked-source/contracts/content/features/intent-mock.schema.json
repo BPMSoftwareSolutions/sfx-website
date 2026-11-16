@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/content/features/intent-mock/v1.json",
+  "title": "Intent document mock",
+  "description": "Decorative intent document (src/views/features/mocks.js).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "type",
+    "name",
+    "windowTitle",
+    "rows",
+    "foot"
+  ],
+  "properties": {
+    "type": {
+      "const": "feature"
+    },
+    "name": {
+      "const": "intent-mock"
+    },
+    "windowTitle": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60
+    },
+    "rows": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "key",
+          "value"
+        ],
+        "properties": {
+          "key": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 30
+          },
+          "value": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          }
+        }
+      }
+    },
+    "foot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "chips"
+      ],
+      "properties": {
+        "chips": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 4,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "text"
+            ],
+            "properties": {
+              "text": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              },
+              "tone": {
+                "enum": [
+                  "ok",
+                  "prog",
+                  "pending",
+                  "fail",
+                  "warn"
+                ]
+              }
+            }
+          }
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        }
+      }
+    }
+  }
+}

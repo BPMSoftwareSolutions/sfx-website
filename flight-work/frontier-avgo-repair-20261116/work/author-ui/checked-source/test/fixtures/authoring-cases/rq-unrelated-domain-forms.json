@@ -1,0 +1,453 @@
+{
+  "caseId": "rq-unrelated-domain-forms",
+  "corpora": [],
+  "subject": "Irrigation valve windows",
+  "description": "A profile from an unrelated domain declares its own request forms with its own member names: a feature story whose steps are an array built by position, proof samples mapped element by element (one case has no expectation, so that member is left out, never invented, and the request is shown against the form's declared schema, never repaired), and a mechanic artifact that carries the whole document and its construction (an expansion within bounds). Each check sends exactly the form's projection, the page names what each form leaves out, and a concern the definition declares nothing for keeps the grammar's own form.",
+  "submit": {
+    "json": {
+      "grammar": {
+        "id": "sidefx-capability-authoring",
+        "version": 1
+      },
+      "profile": {
+        "id": "glasshouse-irrigation-scaffold.v2"
+      },
+      "feature": {
+        "capabilityId": "open-irrigation-valve-window",
+        "intent": "Open a glasshouse irrigation valve for a bounded watering window",
+        "outcome": "A window that names its valve, its start and the litres it lets through",
+        "inquiries": [
+          "Which valve opens?",
+          "How many litres flow before it closes?"
+        ],
+        "scenario": {
+          "given": "valve V-12 in bay four with a soil moisture of 18 percent",
+          "when": "a watering window is requested",
+          "then": "the window names the valve and stays under the bay's litre cap"
+        }
+      },
+      "contracts": {
+        "input": {
+          "contractId": "open-irrigation-valve-window-request.v1",
+          "schema": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "valveId",
+              "litres"
+            ],
+            "properties": {
+              "valveId": {
+                "type": "string",
+                "pattern": "^V-[0-9]{2}$"
+              },
+              "litres": {
+                "type": "number",
+                "minimum": 1,
+                "maximum": 400
+              },
+              "bay": {
+                "type": "integer",
+                "minimum": 1
+              }
+            }
+          }
+        },
+        "output": {
+          "contractId": "open-irrigation-valve-window.v1",
+          "schema": {
+            "type": "object",
+            "required": [
+              "status"
+            ],
+            "properties": {
+              "status": {
+                "enum": [
+                  "OPENED",
+                  "DEFERRED"
+                ]
+              },
+              "litres": {
+                "type": "number"
+              }
+            }
+          }
+        },
+        "variants": [
+          {
+            "variantId": "OPENED",
+            "classification": "success"
+          },
+          {
+            "variantId": "DEFERRED",
+            "classification": "failure"
+          }
+        ]
+      },
+      "mechanic": {
+        "language": "sql",
+        "provider": "glasshouse-control-database",
+        "source": {
+          "mediaType": "text/plain",
+          "text": "select valve_id, bay, litres from irrigation_windows where valve_id = @valveId and litres <= @litres"
+        },
+        "references": [
+          {
+            "role": "database",
+            "ref": "glasshouse-control-database"
+          }
+        ]
+      },
+      "proof": {
+        "cases": [
+          {
+            "name": "a full window",
+            "input": {
+              "valveId": "V-12",
+              "litres": 120,
+              "bay": 4
+            },
+            "expect": {
+              "path": "$.status",
+              "equals": "OPENED"
+            }
+          },
+          {
+            "name": "litres past the cap",
+            "input": {
+              "valveId": "V-12",
+              "litres": 900
+            },
+            "expect": {
+              "path": "$.status",
+              "equals": "DEFERRED"
+            }
+          },
+          {
+            "name": "valve without a number",
+            "input": {
+              "valveId": "V-x",
+              "litres": 10
+            }
+          }
+        ]
+      }
+    }
+  },
+  "expect": {
+    "import": "stored",
+    "cases": {
+      "a full window": "valid",
+      "litres past the cap": "invalid",
+      "valve without a number": "invalid"
+    },
+    "provenance": {
+      "cases": {
+        "a full window": {
+          "kind": "specification",
+          "document": "draft-bhutton-json-schema-validation-01",
+          "section": "6.2.2",
+          "note": "every declared keyword holds: the bounds and the pattern"
+        },
+        "litres past the cap": {
+          "kind": "specification",
+          "document": "draft-bhutton-json-schema-validation-01",
+          "section": "6.2.2",
+          "note": "900 exceeds the maximum of 400"
+        },
+        "valve without a number": {
+          "kind": "specification",
+          "document": "draft-bhutton-json-schema-validation-01",
+          "section": "6.3.3",
+          "note": "V-x does not match the pattern ^V-[0-9]{2}$"
+        }
+      }
+    }
+  },
+  "checks": [
+    {
+      "concern": "profile",
+      "estate": {
+        "answer": "exact",
+        "target": "describe-glasshouse-profile",
+        "result": {
+          "profile": {
+            "id": "glasshouse-irrigation-scaffold.v2",
+            "revision": "4",
+            "digest": "sha256:56053679aa2b9779be965c3f504d63664d728f71dcbb2f799c52924464e19e89"
+          },
+          "definition": {
+            "id": "glasshouse-irrigation-scaffold.v2",
+            "revision": "4",
+            "forms": {
+              "feature": {
+                "contractId": "glasshouse-story-request.v2",
+                "projection": [
+                  {
+                    "from": "/document/feature/capabilityId",
+                    "to": "/unit"
+                  },
+                  {
+                    "from": "/document/feature/intent",
+                    "to": "/story/aim"
+                  },
+                  {
+                    "from": "/document/feature/scenario/given",
+                    "to": "/story/steps/0"
+                  },
+                  {
+                    "from": "/document/feature/scenario/when",
+                    "to": "/story/steps/1"
+                  },
+                  {
+                    "from": "/document/feature/scenario/then",
+                    "to": "/story/steps/2"
+                  }
+                ]
+              },
+              "proof": {
+                "contractId": "glasshouse-sample-request.v2",
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "unit",
+                    "accepts",
+                    "samples"
+                  ],
+                  "properties": {
+                    "unit": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "accepts": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "samples": {
+                      "type": "array",
+                      "minItems": 1,
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "label",
+                          "payload",
+                          "expected"
+                        ],
+                        "properties": {
+                          "label": {
+                            "type": "string"
+                          },
+                          "payload": {
+                            "type": "object"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "projection": [
+                  {
+                    "from": "/document/feature/capabilityId",
+                    "to": "/unit"
+                  },
+                  {
+                    "from": "/document/contracts/input/contractId",
+                    "to": "/accepts"
+                  },
+                  {
+                    "from": "/document/proof/cases/*/name",
+                    "to": "/samples/*/label"
+                  },
+                  {
+                    "from": "/document/proof/cases/*/input",
+                    "to": "/samples/*/payload"
+                  },
+                  {
+                    "from": "/document/proof/cases/*/expect/equals",
+                    "to": "/samples/*/expected"
+                  }
+                ]
+              },
+              "mechanic": {
+                "projection": [
+                  {
+                    "from": "/document",
+                    "to": "/artifact/document"
+                  },
+                  {
+                    "from": "/candidate",
+                    "to": "/artifact/construction"
+                  },
+                  {
+                    "from": "/document/mechanic/source/text",
+                    "to": "/listing"
+                  }
+                ]
+              }
+            },
+            "obligations": []
+          }
+        }
+      },
+      "expect": "correlated"
+    },
+    {
+      "concern": "feature",
+      "estate": {
+        "answer": "exact",
+        "target": "review-glasshouse-story",
+        "result": {
+          "status": "REVIEWED"
+        }
+      },
+      "expect": "correlated",
+      "requestForm": {
+        "projection": [
+          {
+            "from": "/document/feature/capabilityId",
+            "to": "/unit"
+          },
+          {
+            "from": "/document/feature/intent",
+            "to": "/story/aim"
+          },
+          {
+            "from": "/document/feature/scenario/given",
+            "to": "/story/steps/0"
+          },
+          {
+            "from": "/document/feature/scenario/when",
+            "to": "/story/steps/1"
+          },
+          {
+            "from": "/document/feature/scenario/then",
+            "to": "/story/steps/2"
+          }
+        ]
+      }
+    },
+    {
+      "concern": "proof",
+      "estate": {
+        "answer": "exact",
+        "target": "replay-glasshouse-samples",
+        "result": {
+          "status": "REPLAYED",
+          "samples": 3
+        }
+      },
+      "expect": "correlated",
+      "requestForm": {
+        "projection": [
+          {
+            "from": "/document/feature/capabilityId",
+            "to": "/unit"
+          },
+          {
+            "from": "/document/contracts/input/contractId",
+            "to": "/accepts"
+          },
+          {
+            "from": "/document/proof/cases/*/name",
+            "to": "/samples/*/label"
+          },
+          {
+            "from": "/document/proof/cases/*/input",
+            "to": "/samples/*/payload"
+          },
+          {
+            "from": "/document/proof/cases/*/expect/equals",
+            "to": "/samples/*/expected"
+          }
+        ]
+      }
+    },
+    {
+      "concern": "mechanic",
+      "estate": {
+        "answer": "exact",
+        "target": "archive-glasshouse-artifact",
+        "result": {
+          "status": "ARCHIVED"
+        }
+      },
+      "expect": "correlated",
+      "requestForm": {
+        "projection": [
+          {
+            "from": "/document",
+            "to": "/artifact/document"
+          },
+          {
+            "from": "/candidate",
+            "to": "/artifact/construction"
+          },
+          {
+            "from": "/document/mechanic/source/text",
+            "to": "/listing"
+          }
+        ]
+      }
+    }
+  ],
+  "requirements": [
+    {
+      "boundary": "feature request: declared form with omissions",
+      "subject": "view",
+      "pointer": "/requests/0",
+      "contract": {
+        "id": "https://www.sidefx.io/contracts/workbench/author/requests/v2.json#/$defs/qualification/$defs/omissions",
+        "provenance": "The website's own request projection contract (workbench/author/requests v1 qualification): generic, no capability, profile or member name of a declared form."
+      },
+      "after": "checks"
+    },
+    {
+      "boundary": "contracts request: grammar form where nothing is declared",
+      "subject": "view",
+      "pointer": "/requests/1",
+      "contract": {
+        "id": "https://www.sidefx.io/contracts/workbench/author/requests/v2.json#/$defs/qualification/$defs/grammar",
+        "provenance": "The website's own request projection contract (workbench/author/requests v1 qualification): generic, no capability, profile or member name of a declared form."
+      },
+      "after": "checks"
+    },
+    {
+      "boundary": "mechanic request: declared expansion within bounds",
+      "subject": "view",
+      "pointer": "/requests/2",
+      "contract": {
+        "id": "https://www.sidefx.io/contracts/workbench/author/requests/v2.json#/$defs/qualification/$defs/declared",
+        "provenance": "The website's own request projection contract (workbench/author/requests v1 qualification): generic, no capability, profile or member name of a declared form."
+      },
+      "after": "checks"
+    },
+    {
+      "boundary": "proof request: declared form with omissions",
+      "subject": "view",
+      "pointer": "/requests/3",
+      "contract": {
+        "id": "https://www.sidefx.io/contracts/workbench/author/requests/v2.json#/$defs/qualification/$defs/omissions",
+        "provenance": "The website's own request projection contract (workbench/author/requests v1 qualification): generic, no capability, profile or member name of a declared form."
+      },
+      "after": "checks"
+    },
+    {
+      "boundary": "profile request: grammar form where nothing is declared",
+      "subject": "view",
+      "pointer": "/requests/4",
+      "contract": {
+        "id": "https://www.sidefx.io/contracts/workbench/author/requests/v2.json#/$defs/qualification/$defs/grammar",
+        "provenance": "The website's own request projection contract (workbench/author/requests v1 qualification): generic, no capability, profile or member name of a declared form."
+      },
+      "after": "checks"
+    }
+  ],
+  "edits": [
+    {
+      "edit": "rename",
+      "fields": {
+        "title": "Glasshouse irrigation windows"
+      }
+    }
+  ]
+}

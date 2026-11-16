@@ -1,0 +1,125 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/content/features/legal-document/v1.json",
+  "title": "Legal document feature",
+  "description": "Table of contents plus structured prose for legal pages (src/views/features/legal.js). Paragraphs and list items are rich text; no raw HTML.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "type",
+    "name",
+    "label",
+    "toc",
+    "sections"
+  ],
+  "properties": {
+    "type": {
+      "const": "feature"
+    },
+    "name": {
+      "const": "legal-document"
+    },
+    "label": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60
+    },
+    "toc": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "label",
+        "title"
+      ],
+      "properties": {
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        }
+      }
+    },
+    "sections": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 20,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "title",
+          "content"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "content": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 20,
+            "items": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "p"
+                  ],
+                  "properties": {
+                    "p": {
+                      "$ref": "https://www.sidefx.io/contracts/content/pages/rich-text/v1.json#/$defs/rich"
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "ul"
+                  ],
+                  "properties": {
+                    "ul": {
+                      "type": "array",
+                      "minItems": 1,
+                      "maxItems": 12,
+                      "items": {
+                        "$ref": "https://www.sidefx.io/contracts/content/pages/rich-text/v1.json#/$defs/rich"
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "h3"
+                  ],
+                  "properties": {
+                    "h3": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 80
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}

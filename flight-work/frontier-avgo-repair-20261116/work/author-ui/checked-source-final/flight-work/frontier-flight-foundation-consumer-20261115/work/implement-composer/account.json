@@ -1,0 +1,53 @@
+{
+ "flight": {
+  "agentId": "frontier-flight-foundation-consumer-20261115",
+  "flightRecordingId": "6687dc95-899a-43db-b555-43058ecf86f6",
+  "planRevision": 1,
+  "planDigest": "6dce6b0887326093f5960efc50b10f869938153aafef8880061c7ae7ab945b5b"
+ },
+ "stepId": "implement-composer",
+ "title": "Implement composeFlight, rebase the authoring composer, add the DR tool",
+ "since": "2026-11-15T18:10:15Z",
+ "until": "2026-11-15T18:13:00Z",
+ "events": [
+  {
+   "at": "2026-11-15T18:11:28Z",
+   "kind": "local.write",
+   "paths": [
+    "src/lib/flight.js"
+   ],
+   "result": "composeFlight: pure (imports authoring.js canonical helpers and the generated validators only); exact refusals (ENVELOPE_OVERRIDE, ROUTE_NOT_PERMITTED, EXECUTOR_UNSUPPORTED, STEP_ACTION_UNPINNED, STEP_ACCEPTANCE_MISSING, STEP_INPUT_UNTYPED before schema validation, then MISSION_INVALID, CLASS_STAGE_MISSING, STEP_DUPLICATE, DEPENDENCY_CYCLE, BINDING_UNKNOWN_OUTPUT, BINDING_FORWARD, snapshot digests, STEP_INPUT_INVALID, obligation coverage); plan with canonical digest; projection: estate-flight-plan.v1 header with the foundation pin, typed estate steps, pinned Frontier steps, flight-promise.v1"
+  },
+  {
+   "at": "2026-11-15T18:12:13Z",
+   "kind": "local.write",
+   "paths": [
+    "src/lib/authoring-flight.js",
+    "test/helpers/authoring-flight.js"
+   ],
+   "result": "composeAuthoringFlight keeps the authoring class (request, candidate, projection, obligation vocabulary and coverage, authoring plan v2) and composes its eight stages as an authoring-class mission through composeFlight; executionPinsPreserved reads the flight plan and the header subject"
+  },
+  {
+   "at": "2026-11-15T18:12:53Z",
+   "kind": "local.write",
+   "paths": [
+    "scripts/flight/compose.mjs"
+   ],
+   "result": "DR tool: composes offline and prints the plan digest, the record-flight-plan request and the flight-promise content-artifact-change request; calls nothing"
+  },
+  {
+   "within": [
+    "2026-11-15T18:12:53Z",
+    "2026-11-15T18:13:25Z"
+   ],
+   "kind": "local.check",
+   "command": "node node_modules/typescript/bin/tsc -p .",
+   "result": "typecheck clean"
+  }
+ ],
+ "output": {
+  "contractId": "frontier-step-result.v1",
+  "stepId": "implement-composer",
+  "acceptance": "MET: typecheck passes; src/lib/flight.js imports no I/O, clock or random source"
+ }
+}

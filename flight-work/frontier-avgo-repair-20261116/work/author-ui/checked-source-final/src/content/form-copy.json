@@ -1,0 +1,121 @@
+{
+  "$schema": "../../contracts/editor/content/form-copy.schema.json",
+  "formLabels": {
+    "getStarted": "Early access",
+    "contact": "Contact"
+  },
+  "presentation": {
+    "contact": {
+      "name": {
+        "control": "text",
+        "label": "Full name",
+        "column": "Name"
+      },
+      "email": {
+        "control": "email",
+        "label": "Work email",
+        "column": "Email"
+      },
+      "company": {
+        "control": "text",
+        "label": "Company",
+        "column": "Company"
+      },
+      "topic": {
+        "control": "select",
+        "label": "Topic",
+        "column": "Topic",
+        "optionLabels": {
+          "sales": "Sales",
+          "partnerships": "Partnerships",
+          "careers": "Careers",
+          "press": "Press",
+          "support": "Support",
+          "other": "Something else"
+        }
+      },
+      "teamSize": {
+        "control": "select",
+        "label": "Team size",
+        "column": "Team size"
+      },
+      "position": {
+        "control": "hidden",
+        "label": "Role you are applying for",
+        "column": "Applying for"
+      },
+      "message": {
+        "control": "textarea",
+        "label": "How can we help?",
+        "column": "Message"
+      }
+    },
+    "getStarted": {
+      "name": {
+        "control": "text",
+        "label": "Full name",
+        "column": "Name"
+      },
+      "email": {
+        "control": "email",
+        "label": "Work email",
+        "column": "Email"
+      },
+      "company": {
+        "control": "text",
+        "label": "Company",
+        "column": "Company"
+      },
+      "role": {
+        "control": "select",
+        "label": "Your role",
+        "column": "Role"
+      },
+      "teamSize": {
+        "control": "select",
+        "label": "Team size",
+        "column": "Team size"
+      },
+      "useCase": {
+        "control": "textarea",
+        "label": "What would you hand to an agent first?",
+        "column": "First agent task"
+      },
+      "updates": {
+        "control": "checkbox",
+        "label": "Send me occasional product updates",
+        "column": "Product updates"
+      }
+    }
+  },
+  "validationMessages": {
+    "fields": {
+      "name": {
+        "required": "Enter your full name."
+      },
+      "email": {
+        "required": "Enter your work email address.",
+        "minLength": "Enter a valid email address, like name@company.com.",
+        "pattern": "Enter a valid email address, like name@company.com."
+      },
+      "company": {
+        "required": "Enter your company name."
+      },
+      "topic": {
+        "required": "Choose a topic."
+      },
+      "message": {
+        "required": "Tell us how we can help."
+      }
+    },
+    "keywords": {
+      "required": "{label} is required.",
+      "minLength": "{label} is required.",
+      "maxLength": "{label} must be {limit} characters or fewer.",
+      "enum": "Choose one of the listed options.",
+      "const": "Choose one of the listed options.",
+      "pattern": "{label} isn’t in the expected format."
+    },
+    "fallback": "Check {label}."
+  }
+}

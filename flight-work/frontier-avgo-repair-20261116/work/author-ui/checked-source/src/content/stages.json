@@ -1,0 +1,45 @@
+{
+  "$schema": "../../contracts/editor/content/stages.schema.json",
+  "start": {
+    "href": "/product",
+    "label": "Product overview"
+  },
+  "stages": [
+    {
+      "href": "/intake",
+      "label": "Intake",
+      "icon": "inbox",
+      "fig": "Fig 1.1",
+      "summary": "Capture every request and route it to the right owner.",
+      "text": "Every request lands in one triage inbox. Agents de-duplicate and group by next action; watcher profiles route the rest to an owner."
+    },
+    {
+      "href": "/plan",
+      "label": "Plan",
+      "icon": "target",
+      "fig": "Fig 1.2",
+      "summary": "Turn declared intent into initiatives, projects and specs.",
+      "text": "Declare the intent, let an agent draft the spec, then approve it. Initiatives, projects and cycles all trace back to a document."
+    },
+    {
+      "href": "/agents",
+      "label": "Agents",
+      "icon": "agent",
+      "fig": "Fig 1.3",
+      "summary": "Delegate whole issues to scoped agent teammates.",
+      "text": "Delegate whole issues to scoped agents or pair with them on the hard ones. Every action they take leaves a receipt."
+    },
+    {
+      "href": "/build",
+      "label": "Build",
+      "icon": "branch",
+      "fig": "Fig 1.4",
+      "summary": "Ship changes with review gates and evidence on every write.",
+      "text": "Branches, pull requests and checks stay linked to intent. Review gates decide what ships; digests prove what shipped."
+    }
+  ],
+  "end": {
+    "href": "/method",
+    "label": "The SideFX Method"
+  }
+}

@@ -1,0 +1,434 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/external/sfx-estate/incident-communication/v1.json",
+  "title": "Estate record incident-communication.v1",
+  "description": "An update to responders or to the people affected (plan 3.2), produced by coordinate-incident-response. Every statement rests on at least one fact (4.3 rule 5); a statement to the people affected rests only on their run, a kept digest or the service’s state (RI10). A model’s draft stays a draft: a model never sends (RI3). A sent update says when; a draft reached no one. RI15: its cohort. A proposal of docs/incident-operations-plan.md (3.2, 4.2, 7.6), not declared to the estate: its unit declares it with its build, and closes only after it reads its record back and validates it against this contract as flown (tool-validator, 7.6). Its examples are the design’s sample records (designs/incident-operations/js/records.js, DS3).",
+  "examples": [
+    {
+      "contractId": "incident-communication.v1",
+      "communicationId": "com-1-5b2d8e40",
+      "incidentId": "5b2d8e40-71c3-4a96-b0f7-3c9e1a6d2f58",
+      "cohort": "SERVICE",
+      "audience": "RESPONDERS",
+      "author": {
+        "kind": "CAPABILITY",
+        "name": "coordinate-incident-response"
+      },
+      "state": "SENT",
+      "sentAt": "2026-12-03T19:16:24.870Z",
+      "reached": [
+        {
+          "who": "Sidney Jones",
+          "at": "2026-12-03T19:16:24.870Z",
+          "channel": "The owner’s alert channel (email)"
+        }
+      ],
+      "statements": [
+        {
+          "kind": "ESTABLISHED",
+          "text": "Incident established: executive reviews cannot render; the renderer’s workload is unavailable.",
+          "evidence": [
+            {
+              "kind": "record",
+              "label": "Incident",
+              "value": "sha256:4de49de22f6f3804b2f80413d2f592487e14d630210ee63a8dc2fefc9fd8fbff"
+            },
+            {
+              "kind": "signal",
+              "label": "Cloud Monitoring alert",
+              "value": "0.nf2k7c4r1x9d"
+            }
+          ]
+        },
+        {
+          "kind": "IMPACT",
+          "text": "One request is threatened; its analysis is kept.",
+          "evidence": [
+            {
+              "kind": "record",
+              "label": "Impact",
+              "value": "sha256:669d6d1217b5807f342b6319f1086f42cbaecc3d6852aa05e00a0eaf7027a919"
+            }
+          ]
+        }
+      ],
+      "digest": "sha256:0d4e7a91c3b5f28e6a1d9c0b4f7e2a5d8c1b3e6f9a0d2c5b8e1f4a7d0c3b6e95"
+    },
+    {
+      "contractId": "incident-communication.v1",
+      "communicationId": "com-2-5b2d8e40",
+      "incidentId": "5b2d8e40-71c3-4a96-b0f7-3c9e1a6d2f58",
+      "cohort": "SERVICE",
+      "audience": "AFFECTED",
+      "author": {
+        "kind": "CAPABILITY",
+        "name": "coordinate-incident-response"
+      },
+      "state": "SENT",
+      "sentAt": "2026-12-03T19:16:44.316Z",
+      "carrier": "The person’s own run (U21)",
+      "reached": [
+        {
+          "who": "The person whose request is affected",
+          "at": "2026-12-03T19:16:44.316Z",
+          "channel": "Their own conversation"
+        }
+      ],
+      "statements": [
+        {
+          "kind": "DELAYED",
+          "text": "Your review is delayed.",
+          "evidence": [
+            {
+              "kind": "run",
+              "label": "Your run",
+              "value": "c4e1b7a2-58d3-4f09-9a6e-2b71d0f3e845",
+              "owner": "8c2f5e17-4b90-4d3a-a6e1-0f7d9b2c5e48"
+            }
+          ]
+        },
+        {
+          "kind": "RETAINED",
+          "text": "Your request and completed analysis have been retained.",
+          "evidence": [
+            {
+              "kind": "digest",
+              "label": "Kept analysis",
+              "value": "sha256:57dafa549e1a31709f24b1e1e6eec08e8c770a2a633478059938ffa478fef6d4"
+            }
+          ]
+        },
+        {
+          "kind": "WORKING",
+          "text": "We are working to restore report delivery.",
+          "evidence": [
+            {
+              "kind": "state",
+              "label": "The service",
+              "value": "DEGRADED"
+            }
+          ]
+        }
+      ],
+      "digest": "sha256:562dc5570de0a4f45ec97196fe901e50698db76824983de9dc2c8efbe5d8a6de"
+    },
+    {
+      "contractId": "incident-communication.v1",
+      "communicationId": "com-3-5b2d8e40",
+      "incidentId": "5b2d8e40-71c3-4a96-b0f7-3c9e1a6d2f58",
+      "cohort": "SERVICE",
+      "audience": "AFFECTED",
+      "author": {
+        "kind": "CAPABILITY",
+        "name": "coordinate-incident-response"
+      },
+      "state": "SENT",
+      "sentAt": "2026-12-03T19:19:52.690Z",
+      "carrier": "The person’s own run (U21)",
+      "reached": [
+        {
+          "who": "The person whose request is affected",
+          "at": "2026-12-03T19:19:52.690Z",
+          "channel": "Their own conversation"
+        }
+      ],
+      "statements": [
+        {
+          "kind": "DELIVERED_LATE",
+          "text": "Your review is ready. It was delivered after its deadline.",
+          "evidence": [
+            {
+              "kind": "run",
+              "label": "Your run",
+              "value": "c4e1b7a2-58d3-4f09-9a6e-2b71d0f3e845",
+              "owner": "8c2f5e17-4b90-4d3a-a6e1-0f7d9b2c5e48"
+            },
+            {
+              "kind": "digest",
+              "label": "Page",
+              "value": "sha256:515a2f8d309ff6fbedeca5a12835a0375328a0ae4f1ef3dae9abda5d56c3b1a9"
+            }
+          ]
+        }
+      ],
+      "digest": "sha256:8b119aa28b4903a38cecbc9f06b1f167cab47b0203ce2cff0dc907c80f9a9ed6"
+    },
+    {
+      "contractId": "incident-communication.v1",
+      "communicationId": "com-4-5b2d8e40",
+      "incidentId": "5b2d8e40-71c3-4a96-b0f7-3c9e1a6d2f58",
+      "cohort": "SERVICE",
+      "audience": "RESPONDERS",
+      "author": {
+        "kind": "MODEL",
+        "name": "A model (ask-model)",
+        "draftedFor": "Sidney Jones"
+      },
+      "state": "DRAFT",
+      "draftedAt": "2026-12-03T19:23:05.000Z",
+      "reached": [],
+      "to": "The pilot’s responders (the owner’s alert channel)",
+      "statements": [
+        {
+          "kind": "SUMMARY",
+          "text": "Executive reviews could not render from 2:15 to 2:19 PM ET while the renderer’s workload restarted.",
+          "evidence": [
+            {
+              "kind": "record",
+              "label": "Act: restart",
+              "value": "sha256:8db657ec46b3dffcfe1664452c0a8e7f63b20a4afbaee3e507c92e6c0f6e92d8"
+            },
+            {
+              "kind": "signal",
+              "label": "Cloud Monitoring alert",
+              "value": "0.nf2k7c4r1x9d"
+            }
+          ]
+        },
+        {
+          "kind": "IMPACT",
+          "text": "One review was delivered 3m 47s after its deadline; nothing was generated again.",
+          "evidence": [
+            {
+              "kind": "record",
+              "label": "Impact",
+              "value": "sha256:669d6d1217b5807f342b6319f1086f42cbaecc3d6852aa05e00a0eaf7027a919"
+            },
+            {
+              "kind": "digest",
+              "label": "Page",
+              "value": "sha256:515a2f8d309ff6fbedeca5a12835a0375328a0ae4f1ef3dae9abda5d56c3b1a9"
+            }
+          ]
+        },
+        {
+          "kind": "RESTORED",
+          "text": "Restoration was verified at 2:22 PM ET by a new review through the route.",
+          "evidence": [
+            {
+              "kind": "record",
+              "label": "Restoration",
+              "value": "sha256:ec113bf8edc09673b993d63ea63e7ce3c9adacf5befc5f70527f89cdd1a33c23"
+            }
+          ]
+        }
+      ],
+      "digest": "sha256:b9822b801bc2dcce8a97ee7d7ae70d9f126787447d870c5d8d5a9667dabe51d8"
+    }
+  ],
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contractId",
+    "communicationId",
+    "incidentId",
+    "cohort",
+    "audience",
+    "author",
+    "state",
+    "reached",
+    "statements",
+    "digest"
+  ],
+  "properties": {
+    "contractId": {
+      "const": "incident-communication.v1"
+    },
+    "communicationId": {
+      "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/recordId"
+    },
+    "incidentId": {
+      "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/uuid"
+    },
+    "cohort": {
+      "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/cohort"
+    },
+    "audience": {
+      "enum": [
+        "RESPONDERS",
+        "AFFECTED"
+      ]
+    },
+    "author": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "name"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "CAPABILITY",
+            "MODEL",
+            "PERSON"
+          ]
+        },
+        "name": {
+          "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/text"
+        },
+        "draftedFor": {
+          "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/personName"
+        }
+      }
+    },
+    "state": {
+      "enum": [
+        "DRAFT",
+        "SENT"
+      ]
+    },
+    "sentAt": {
+      "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/instant"
+    },
+    "draftedAt": {
+      "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/instant"
+    },
+    "carrier": {
+      "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/text"
+    },
+    "to": {
+      "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/text"
+    },
+    "reached": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "who",
+          "at",
+          "channel"
+        ],
+        "properties": {
+          "who": {
+            "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/text"
+          },
+          "at": {
+            "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/instant"
+          },
+          "channel": {
+            "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/text"
+          }
+        }
+      }
+    },
+    "statements": {
+      "type": "array",
+      "maxItems": 20,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "text",
+          "evidence"
+        ],
+        "properties": {
+          "kind": {
+            "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/code"
+          },
+          "text": {
+            "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/text"
+          },
+          "evidence": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 20,
+            "items": {
+              "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/evidenceRef"
+            }
+          }
+        }
+      }
+    },
+    "digest": {
+      "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/digest"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "const": "SENT"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "sentAt"
+        ]
+      },
+      "else": {
+        "required": [
+          "draftedAt"
+        ],
+        "properties": {
+          "reached": {
+            "type": "array",
+            "maxItems": 0
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "author": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "MODEL"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "state": {
+            "const": "DRAFT"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "audience": {
+            "const": "AFFECTED"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "statements": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "evidence": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "enum": [
+                          "run",
+                          "digest",
+                          "state"
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

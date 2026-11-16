@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/external/sfx-api/signin/v1.json",
+  "title": "SideFX API sign-in request",
+  "description": "The JSON body the website sends to POST /sfx/v1/session (operation openSession in src/policy/sfx-api.json). The client validates it before sending, so the website never sends what the API's edge refuses.",
+  "$comment": "The HTTP edge's shape, not the internal capability input: sfx-api maps {identifier, password} to {login: {realm, identifier, sourceKey}, password} itself.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["identifier", "password"],
+  "properties": {
+    "identifier": { "$ref": "https://www.sidefx.io/contracts/external/sfx-api-defs/v1.json#/$defs/identifier" },
+    "password": { "$ref": "https://www.sidefx.io/contracts/external/sfx-api-defs/v1.json#/$defs/password" }
+  },
+  "examples": [{ "identifier": "editor@example.com", "password": "correct horse battery staple" }]
+}

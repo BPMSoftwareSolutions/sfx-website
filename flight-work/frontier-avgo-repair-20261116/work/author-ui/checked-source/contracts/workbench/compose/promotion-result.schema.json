@@ -1,0 +1,307 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/compose/promotion-result/v1.json",
+  "title": "Composition promotion result (composition-promotion-result.v1)",
+  "description": "The outcome of the declared estate capability promote-capability-composition as its run returns it: the candidate it promoted, the source it read, the target identity, the identity mapping it applied, the projected DSL (digest, bytes and text), the compile answer, each proof case's measured result, the declared change's disposition and receipt as the lifecycle answered it, and the installed declaration read back. PROMOTED when the change committed and the installed declaration equals the identity-mapped source; NOT_ADMITTED when the change did not commit; NOT_EQUIVALENT when it committed and the installed declaration differs. A request the projection cannot express, a stale source pin or a failed compiled-equivalence proof is the run's named refusal before anything is declared, never a result.",
+  "$comment": "v1 (flight frontier-compose-promotion-20261115). The Capability Composer draws it as answered and holds it to this contract before drawing; the estate declares the same schema inline. admission and installed are the lifecycle's own answers, kept open.",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "contractId",
+    "status"
+  ],
+  "properties": {
+    "contractId": {
+      "const": "composition-promotion-result.v1"
+    },
+    "status": {
+      "enum": [
+        "PROMOTED",
+        "NOT_ADMITTED",
+        "NOT_EQUIVALENT"
+      ]
+    },
+    "principalId": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "compositionId": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "candidate": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "revision": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "digest": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "source": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "capabilityId": {
+          "type": "string"
+        },
+        "namespaceId": {
+          "type": "string"
+        },
+        "capabilityRevision": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "documentDigest": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "target": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "capabilityId": {
+          "type": "string"
+        },
+        "namespaceId": {
+          "type": "string"
+        }
+      }
+    },
+    "mapping": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "object",
+        "required": [
+          "kind",
+          "source",
+          "target"
+        ],
+        "properties": {
+          "kind": {
+            "enum": [
+              "capability",
+              "scenario",
+              "operation",
+              "port"
+            ]
+          },
+          "source": {
+            "type": "string"
+          },
+          "target": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "dsl": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "digest": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "bytes": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "text": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "compiled": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "proof": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "object",
+        "required": [
+          "kind",
+          "passed"
+        ],
+        "properties": {
+          "kind": {
+            "enum": [
+              "compiled-equivalence",
+              "installed-equivalence"
+            ]
+          },
+          "passed": {
+            "type": "boolean"
+          },
+          "comparedNodes": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "differences": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "proofCases": {
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "disposition": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "admission": {
+      "$comment": "The declared change receipt as the lifecycle answered it, kept open."
+    },
+    "installed": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "documentInstalled": {
+          "type": "boolean"
+        },
+        "documentDigest": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "capabilityRevision": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "isMcpTooling": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    }
+  },
+  "examples": [
+    {
+      "contractId": "composition-promotion-result.v1",
+      "status": "PROMOTED",
+      "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+      "compositionId": "m0a1b2c3d4e5f",
+      "candidate": {
+        "revision": 1,
+        "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "source": {
+        "capabilityId": "read-widget-state",
+        "namespaceId": "sidefx:capabilities",
+        "capabilityRevision": "12",
+        "documentDigest": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+      },
+      "target": {
+        "capabilityId": "read-widget-state-copy",
+        "namespaceId": "sidefx:capabilities"
+      },
+      "mapping": [
+        {
+          "kind": "capability",
+          "source": "read-widget-state",
+          "target": "read-widget-state-copy"
+        }
+      ],
+      "dsl": {
+        "digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+        "bytes": 512,
+        "text": "capability read-widget-state-copy"
+      },
+      "compiled": {
+        "status": "COMPILED",
+        "documentDigest": "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+      },
+      "proof": [
+        {
+          "kind": "compiled-equivalence",
+          "passed": true,
+          "comparedNodes": 40,
+          "differences": null
+        },
+        {
+          "kind": "installed-equivalence",
+          "passed": true,
+          "comparedNodes": 40,
+          "differences": null
+        }
+      ],
+      "proofCases": [
+        {
+          "caseId": "compiled",
+          "kind": "compiled-equivalence"
+        }
+      ],
+      "disposition": "COMMITTED",
+      "admission": {
+        "disposition": "COMMITTED"
+      },
+      "installed": {
+        "documentInstalled": true,
+        "documentDigest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+        "capabilityRevision": "13"
+      },
+      "isMcpTooling": true
+    }
+  ]
+}

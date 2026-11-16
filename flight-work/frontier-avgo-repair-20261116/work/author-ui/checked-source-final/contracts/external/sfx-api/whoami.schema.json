@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/external/sfx-api/whoami/v1.json",
+  "title": "SideFX API session read",
+  "description": "What GET /sfx/v1/session answers with status 200 for the bearer it was given: the live session of a user. The website rechecks a signed-in editor's session with it (plan H9) and compares sessionId and principalId with the sealed session.",
+  "$comment": "kind is const user: a machine caller is never an editor. Other members are tolerated. Shape from sfx-api sej/read-api-session.sej.json; not yet observed with a real account (plan I0.1).",
+  "type": "object",
+  "required": ["status", "kind", "principalId", "sessionId", "sessionExpiresAt"],
+  "properties": {
+    "status": { "const": "READ" },
+    "kind": { "const": "user" },
+    "principalId": { "$ref": "https://www.sidefx.io/contracts/external/sfx-api-defs/v1.json#/$defs/uuid" },
+    "sessionId": { "$ref": "https://www.sidefx.io/contracts/external/sfx-api-defs/v1.json#/$defs/uuid" },
+    "sessionExpiresAt": { "$ref": "https://www.sidefx.io/contracts/external/sfx-api-defs/v1.json#/$defs/instant" }
+  },
+  "examples": [
+    {
+      "status": "READ",
+      "kind": "user",
+      "principalId": "565de6d4-0b8e-4c4f-9d1a-2f6c0a7e9b31",
+      "sessionId": "ca674d69-5f0e-4d6b-8a7e-0c9b3d2e1f40",
+      "sessionExpiresAt": "2026-11-12T06:00:00.1234567Z"
+    }
+  ]
+}

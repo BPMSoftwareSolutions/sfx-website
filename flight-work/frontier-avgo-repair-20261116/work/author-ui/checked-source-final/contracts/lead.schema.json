@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/lead/v1.json",
+  "title": "Stored lead",
+  "description": "A lead record as saved by the form pipeline and read back by every LeadStore (memory, file, Azure Table). System fields plus exactly the fields of the lead form named by `type`.",
+  "$comment": "System fields are written after the submitted fields, and lead-form-definition.schema.json forbids forms from declaring these names, so a submission can never overwrite them. `id` exists once the store has assigned it (also the Azure Table RowKey: inverted timestamp, newest first).",
+  "type": "object",
+  "required": ["type", "createdAt", "source", "userAgent"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^[0-9]{13}-[0-9a-f]{8}$" },
+    "type": { "$ref": "https://www.sidefx.io/contracts/generated/form-ids.json" },
+    "createdAt": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{3})?Z$" },
+    "source": { "type": "string", "maxLength": 200, "pattern": "^/(?:[a-z0-9-]+(?:/[a-z0-9-]+)*)?$" },
+    "userAgent": { "type": "string", "maxLength": 256 }
+  },
+  "$ref": "https://www.sidefx.io/contracts/generated/lead-fields-by-type.json",
+  "unevaluatedProperties": false
+}

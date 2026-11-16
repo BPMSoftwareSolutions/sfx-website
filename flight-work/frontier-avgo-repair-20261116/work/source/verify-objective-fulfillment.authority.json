@@ -1,0 +1,1948 @@
+{
+  "document": "sidefx-capability-authority.v1",
+  "capabilityId": "verify-objective-fulfillment",
+  "feature": {
+    "capabilityId": "verify-objective-fulfillment",
+    "digest": "sha256:7d21b2780b785cd5447792dce1978934e09e48f4db33897e7ae253ea5a6260e8"
+  },
+  "meaning": {
+    "intent": "Independently verify whether a published artifact fulfills the original objective. Resolve its declared evidence profile, pin the source version and exact bytes, inspect the artifact against retained proof receipts, and use TypeSafe System One for typed scope inference.",
+    "outcome": "objective-verification.v1 FULFILLED or UNVERIFIED, bound to the objective, conversation, publication turn, artifact, source snapshot and receipts."
+  },
+  "cli": {
+    "input": {
+      "type": "json",
+      "contract": "verify-objective-fulfillment-request.v1"
+    },
+    "display": {
+      "select": "outcome",
+      "as": "json"
+    }
+  },
+  "contracts": [
+    {
+      "id": "verify-objective-fulfillment-request.v1",
+      "schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "conversationId",
+          "publicationTurn"
+        ],
+        "properties": {
+          "conversationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "publicationTurn": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "objective": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 16000
+          },
+          "expectedSourceVersion": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 32
+          },
+          "expectedArtifactDigest": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "expectedSourceDigest": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          }
+        }
+      }
+    },
+    {
+      "id": "objective-verification.v1",
+      "schema": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": [
+          "contractId",
+          "status",
+          "reason"
+        ],
+        "properties": {
+          "contractId": {
+            "const": "objective-verification.v1"
+          },
+          "status": {
+            "enum": [
+              "FULFILLED",
+              "UNVERIFIED"
+            ]
+          },
+          "reason": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "id": "objective-obligations.v1",
+      "schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "contractId",
+          "request",
+          "obligations"
+        ],
+        "properties": {
+          "contractId": {
+            "const": "objective-obligations.v1"
+          },
+          "request": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 16000
+          },
+          "obligations": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "id",
+                    "kind",
+                    "operator",
+                    "quantifier",
+                    "expected",
+                    "observed",
+                    "proof"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
+                    },
+                    "kind": {
+                      "const": "fixture_digest"
+                    },
+                    "operator": {
+                      "const": "same_digest"
+                    },
+                    "quantifier": {
+                      "const": "objective"
+                    },
+                    "expected": {
+                      "type": "string",
+                      "pattern": "^sha256:[0-9a-f]{64}$"
+                    },
+                    "observed": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "pattern": "^sha256:[0-9a-f]{64}$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "proof": {
+                      "enum": [
+                        "PROVED",
+                        "UNPROVED"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "id",
+                    "kind",
+                    "operator",
+                    "quantifier",
+                    "expected",
+                    "observed",
+                    "proof"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
+                    },
+                    "kind": {
+                      "const": "execution_count"
+                    },
+                    "operator": {
+                      "const": "exactly"
+                    },
+                    "quantifier": {
+                      "const": "objective"
+                    },
+                    "expected": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "observed": {
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "proof": {
+                      "enum": [
+                        "PROVED",
+                        "UNPROVED"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "id",
+                    "kind",
+                    "operator",
+                    "quantifier",
+                    "expected",
+                    "observed",
+                    "proof"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
+                    },
+                    "kind": {
+                      "const": "source_snapshot"
+                    },
+                    "operator": {
+                      "const": "same_snapshot"
+                    },
+                    "quantifier": {
+                      "const": "objective"
+                    },
+                    "expected": {
+                      "type": "object",
+                      "properties": {
+                        "uri": {
+                          "type": "string",
+                          "format": "uri"
+                        },
+                        "version": {
+                          "type": "string",
+                          "pattern": "^[0-9]+(?:\\.[0-9]+){1,2}$"
+                        },
+                        "digest": {
+                          "type": "string",
+                          "pattern": "^sha256:[0-9a-f]{64}$"
+                        }
+                      },
+                      "required": [
+                        "uri",
+                        "version",
+                        "digest"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "observed": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "uri": {
+                              "type": "string",
+                              "format": "uri"
+                            },
+                            "version": {
+                              "type": "string",
+                              "pattern": "^[0-9]+(?:\\.[0-9]+){1,2}$"
+                            },
+                            "digest": {
+                              "type": "string",
+                              "pattern": "^sha256:[0-9a-f]{64}$"
+                            }
+                          },
+                          "required": [
+                            "uri",
+                            "version",
+                            "digest"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "proof": {
+                      "enum": [
+                        "PROVED",
+                        "UNPROVED"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "id",
+                    "kind",
+                    "operator",
+                    "quantifier",
+                    "expected",
+                    "observed",
+                    "proof"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
+                    },
+                    "kind": {
+                      "const": "provider_use"
+                    },
+                    "operator": {
+                      "const": "used"
+                    },
+                    "quantifier": {
+                      "const": "objective"
+                    },
+                    "expected": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "observed": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "proof": {
+                      "enum": [
+                        "PROVED",
+                        "UNPROVED"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "id",
+                    "kind",
+                    "operator",
+                    "quantifier",
+                    "expected",
+                    "observed",
+                    "proof"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
+                    },
+                    "kind": {
+                      "const": "population"
+                    },
+                    "operator": {
+                      "const": "set_equals"
+                    },
+                    "quantifier": {
+                      "const": "all_index_entries"
+                    },
+                    "expected": {
+                      "type": "object",
+                      "properties": {
+                        "current": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "removed": {
+                          "type": "integer",
+                          "minimum": 0
+                        }
+                      },
+                      "required": [
+                        "current",
+                        "removed"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "observed": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "current": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "removed": {
+                              "type": "integer",
+                              "minimum": 0
+                            }
+                          },
+                          "required": [
+                            "current",
+                            "removed"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "proof": {
+                      "enum": [
+                        "PROVED",
+                        "UNPROVED"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "id",
+                    "kind",
+                    "operator",
+                    "quantifier",
+                    "expected",
+                    "observed",
+                    "proof"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
+                    },
+                    "kind": {
+                      "const": "contract_pair"
+                    },
+                    "operator": {
+                      "const": "has_both"
+                    },
+                    "quantifier": {
+                      "const": "each_current_module"
+                    },
+                    "expected": {
+                      "type": "object",
+                      "properties": {
+                        "input": {
+                          "const": "json-object"
+                        },
+                        "output": {
+                          "const": "json-object"
+                        }
+                      },
+                      "required": [
+                        "input",
+                        "output"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "observed": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "input": {
+                              "const": "json-object"
+                            },
+                            "output": {
+                              "const": "json-object"
+                            }
+                          },
+                          "required": [
+                            "input",
+                            "output"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "proof": {
+                      "enum": [
+                        "PROVED",
+                        "UNPROVED"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "id",
+                    "kind",
+                    "operator",
+                    "quantifier",
+                    "expected",
+                    "observed",
+                    "proof"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
+                    },
+                    "kind": {
+                      "const": "ranked_count"
+                    },
+                    "operator": {
+                      "const": "exactly"
+                    },
+                    "quantifier": {
+                      "const": "each_current_module"
+                    },
+                    "expected": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "observed": {
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "proof": {
+                      "enum": [
+                        "PROVED",
+                        "UNPROVED"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "id",
+                    "kind",
+                    "operator",
+                    "quantifier",
+                    "expected",
+                    "observed",
+                    "proof"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
+                    },
+                    "kind": {
+                      "const": "publication"
+                    },
+                    "operator": {
+                      "const": "delivered"
+                    },
+                    "quantifier": {
+                      "const": "objective"
+                    },
+                    "expected": {
+                      "enum": [
+                        "markdown-report",
+                        "json-manifest",
+                        "standalone-html-page"
+                      ]
+                    },
+                    "observed": {
+                      "anyOf": [
+                        {
+                          "enum": [
+                            "markdown-report",
+                            "json-manifest",
+                            "standalone-html-page"
+                          ]
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "proof": {
+                      "enum": [
+                        "PROVED",
+                        "UNPROVED"
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "objective-verification-review.v1",
+      "schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "status",
+          "route",
+          "context"
+        ],
+        "properties": {
+          "route": {
+            "enum": [
+              "INFER",
+              "HOLD"
+            ]
+          },
+          "status": {
+            "type": "string"
+          },
+          "context": {
+            "type": "object"
+          },
+          "state": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "contractId",
+              "request",
+              "obligations"
+            ],
+            "properties": {
+              "contractId": {
+                "const": "objective-obligations.v1"
+              },
+              "request": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 16000
+              },
+              "obligations": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "id",
+                        "kind",
+                        "operator",
+                        "quantifier",
+                        "expected",
+                        "observed",
+                        "proof"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9_]*$"
+                        },
+                        "kind": {
+                          "const": "fixture_digest"
+                        },
+                        "operator": {
+                          "const": "same_digest"
+                        },
+                        "quantifier": {
+                          "const": "objective"
+                        },
+                        "expected": {
+                          "type": "string",
+                          "pattern": "^sha256:[0-9a-f]{64}$"
+                        },
+                        "observed": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "pattern": "^sha256:[0-9a-f]{64}$"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "proof": {
+                          "enum": [
+                            "PROVED",
+                            "UNPROVED"
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "id",
+                        "kind",
+                        "operator",
+                        "quantifier",
+                        "expected",
+                        "observed",
+                        "proof"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9_]*$"
+                        },
+                        "kind": {
+                          "const": "execution_count"
+                        },
+                        "operator": {
+                          "const": "exactly"
+                        },
+                        "quantifier": {
+                          "const": "objective"
+                        },
+                        "expected": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "observed": {
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "proof": {
+                          "enum": [
+                            "PROVED",
+                            "UNPROVED"
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "id",
+                        "kind",
+                        "operator",
+                        "quantifier",
+                        "expected",
+                        "observed",
+                        "proof"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9_]*$"
+                        },
+                        "kind": {
+                          "const": "source_snapshot"
+                        },
+                        "operator": {
+                          "const": "same_snapshot"
+                        },
+                        "quantifier": {
+                          "const": "objective"
+                        },
+                        "expected": {
+                          "type": "object",
+                          "properties": {
+                            "uri": {
+                              "type": "string",
+                              "format": "uri"
+                            },
+                            "version": {
+                              "type": "string",
+                              "pattern": "^[0-9]+(?:\\.[0-9]+){1,2}$"
+                            },
+                            "digest": {
+                              "type": "string",
+                              "pattern": "^sha256:[0-9a-f]{64}$"
+                            }
+                          },
+                          "required": [
+                            "uri",
+                            "version",
+                            "digest"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "observed": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "uri": {
+                                  "type": "string",
+                                  "format": "uri"
+                                },
+                                "version": {
+                                  "type": "string",
+                                  "pattern": "^[0-9]+(?:\\.[0-9]+){1,2}$"
+                                },
+                                "digest": {
+                                  "type": "string",
+                                  "pattern": "^sha256:[0-9a-f]{64}$"
+                                }
+                              },
+                              "required": [
+                                "uri",
+                                "version",
+                                "digest"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "proof": {
+                          "enum": [
+                            "PROVED",
+                            "UNPROVED"
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "id",
+                        "kind",
+                        "operator",
+                        "quantifier",
+                        "expected",
+                        "observed",
+                        "proof"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9_]*$"
+                        },
+                        "kind": {
+                          "const": "provider_use"
+                        },
+                        "operator": {
+                          "const": "used"
+                        },
+                        "quantifier": {
+                          "const": "objective"
+                        },
+                        "expected": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "observed": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "proof": {
+                          "enum": [
+                            "PROVED",
+                            "UNPROVED"
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "id",
+                        "kind",
+                        "operator",
+                        "quantifier",
+                        "expected",
+                        "observed",
+                        "proof"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9_]*$"
+                        },
+                        "kind": {
+                          "const": "population"
+                        },
+                        "operator": {
+                          "const": "set_equals"
+                        },
+                        "quantifier": {
+                          "const": "all_index_entries"
+                        },
+                        "expected": {
+                          "type": "object",
+                          "properties": {
+                            "current": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "removed": {
+                              "type": "integer",
+                              "minimum": 0
+                            }
+                          },
+                          "required": [
+                            "current",
+                            "removed"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "observed": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "current": {
+                                  "type": "integer",
+                                  "minimum": 0
+                                },
+                                "removed": {
+                                  "type": "integer",
+                                  "minimum": 0
+                                }
+                              },
+                              "required": [
+                                "current",
+                                "removed"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "proof": {
+                          "enum": [
+                            "PROVED",
+                            "UNPROVED"
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "id",
+                        "kind",
+                        "operator",
+                        "quantifier",
+                        "expected",
+                        "observed",
+                        "proof"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9_]*$"
+                        },
+                        "kind": {
+                          "const": "contract_pair"
+                        },
+                        "operator": {
+                          "const": "has_both"
+                        },
+                        "quantifier": {
+                          "const": "each_current_module"
+                        },
+                        "expected": {
+                          "type": "object",
+                          "properties": {
+                            "input": {
+                              "const": "json-object"
+                            },
+                            "output": {
+                              "const": "json-object"
+                            }
+                          },
+                          "required": [
+                            "input",
+                            "output"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "observed": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "input": {
+                                  "const": "json-object"
+                                },
+                                "output": {
+                                  "const": "json-object"
+                                }
+                              },
+                              "required": [
+                                "input",
+                                "output"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "proof": {
+                          "enum": [
+                            "PROVED",
+                            "UNPROVED"
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "id",
+                        "kind",
+                        "operator",
+                        "quantifier",
+                        "expected",
+                        "observed",
+                        "proof"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9_]*$"
+                        },
+                        "kind": {
+                          "const": "ranked_count"
+                        },
+                        "operator": {
+                          "const": "exactly"
+                        },
+                        "quantifier": {
+                          "const": "each_current_module"
+                        },
+                        "expected": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "observed": {
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "proof": {
+                          "enum": [
+                            "PROVED",
+                            "UNPROVED"
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "id",
+                        "kind",
+                        "operator",
+                        "quantifier",
+                        "expected",
+                        "observed",
+                        "proof"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9_]*$"
+                        },
+                        "kind": {
+                          "const": "publication"
+                        },
+                        "operator": {
+                          "const": "delivered"
+                        },
+                        "quantifier": {
+                          "const": "objective"
+                        },
+                        "expected": {
+                          "enum": [
+                            "markdown-report",
+                            "json-manifest",
+                            "standalone-html-page"
+                          ]
+                        },
+                        "observed": {
+                          "anyOf": [
+                            {
+                              "enum": [
+                                "markdown-report",
+                                "json-manifest",
+                                "standalone-html-page"
+                              ]
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "proof": {
+                          "enum": [
+                            "PROVED",
+                            "UNPROVED"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "questions": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "scope"
+            ],
+            "properties": {
+              "scope": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "type",
+                  "instructions",
+                  "criteria"
+                ],
+                "properties": {
+                  "type": {
+                    "const": "choice"
+                  },
+                  "instructions": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "criteria": {
+                    "type": "object",
+                    "minProperties": 3,
+                    "additionalProperties": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "oneOf": [
+          {
+            "properties": {
+              "route": {
+                "const": "INFER"
+              },
+              "status": {
+                "const": "INFER"
+              }
+            },
+            "required": [
+              "state",
+              "questions"
+            ]
+          },
+          {
+            "properties": {
+              "route": {
+                "const": "HOLD"
+              },
+              "status": {
+                "const": "HOLD"
+              }
+            },
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "state"
+                  ]
+                },
+                {
+                  "required": [
+                    "questions"
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "scenarios": [
+    {
+      "scenarioId": "verify-objective-fulfillment",
+      "name": "Verify objective fulfillment",
+      "inputId": "verify-objective-fulfillment-request",
+      "inputContract": "verify-objective-fulfillment-request.v1",
+      "eventId": "verify-objective-fulfillment-requested",
+      "eventAuthority": "verify-objective-fulfillment.v1",
+      "outcomeId": "verify-objective-fulfillment-outcome",
+      "outcomeContract": "objective-verification-review.v1",
+      "root": true,
+      "terminal": false,
+      "variants": [
+        {
+          "variantId": "INFER",
+          "classification": "success"
+        },
+        {
+          "variantId": "HOLD",
+          "classification": "success"
+        }
+      ],
+      "given": "an original objective and an actual retained publication turn",
+      "when": "OV3 resolves its proof profile and constructs the typed obligations from the pinned source, published bytes and supporting receipts",
+      "then": "only a complete well-typed proof is routed to inference",
+      "operations": [
+        {
+          "operationId": "verify-objective-fulfillment.evidence-vault",
+          "kind": "invoke-port",
+          "portId": "verify-objective-fulfillment-evidence-vault"
+        },
+        {
+          "operationId": "verify-objective-fulfillment.evidence-credential",
+          "kind": "invoke-port",
+          "portId": "verify-objective-fulfillment-evidence-credential"
+        },
+        {
+          "operationId": "verify-objective-fulfillment.evidence-open",
+          "kind": "invoke-port",
+          "portId": "verify-objective-fulfillment-evidence-open"
+        },
+        {
+          "operationId": "verify-objective-fulfillment.evidence-compose",
+          "kind": "invoke-port",
+          "portId": "verify-objective-fulfillment-evidence-compose"
+        },
+        {
+          "operationId": "verify-objective-fulfillment.evidence",
+          "kind": "invoke-port",
+          "portId": "verify-objective-fulfillment-evidence",
+          "providerCapabilityId": "sql-database-reader",
+          "inputs": [
+            {
+              "member": "input",
+              "from": "verify-objective-fulfillment",
+              "path": "$"
+            }
+          ]
+        },
+        {
+          "operationId": "verify-objective-fulfillment.outcome-vault",
+          "kind": "invoke-port",
+          "portId": "verify-objective-fulfillment-outcome-vault"
+        },
+        {
+          "operationId": "verify-objective-fulfillment.outcome-credential",
+          "kind": "invoke-port",
+          "portId": "verify-objective-fulfillment-outcome-credential"
+        },
+        {
+          "operationId": "verify-objective-fulfillment.outcome-open",
+          "kind": "invoke-port",
+          "portId": "verify-objective-fulfillment-outcome-open"
+        },
+        {
+          "operationId": "verify-objective-fulfillment.outcome",
+          "kind": "invoke-port",
+          "portId": "verify-objective-fulfillment-outcome"
+        }
+      ],
+      "portBindings": [
+        {
+          "portId": "verify-objective-fulfillment-evidence-vault",
+          "platformCapabilityId": "sfx-vault-host-read-port.v1",
+          "configuration": {
+            "providerId": "sfx-vault-file-host",
+            "dependency": {
+              "objectKind": "DEPENDENCY",
+              "namespace": "sidefx:dependencies",
+              "id": "sfx-vault-file"
+            }
+          }
+        },
+        {
+          "portId": "verify-objective-fulfillment-evidence-credential",
+          "platformCapabilityId": "sfx-estate-credential-port.v1",
+          "configuration": {
+            "providerId": "sfx-estate-database-credential",
+            "dependency": {
+              "objectKind": "DEPENDENCY",
+              "namespace": "sidefx:dependencies",
+              "id": "sfx-estate-database"
+            }
+          }
+        },
+        {
+          "portId": "verify-objective-fulfillment-evidence-open",
+          "platformCapabilityId": "sfx-vault-reference-carry-port.v1",
+          "configuration": {
+            "providerId": "sfx-vault-secret-service-reference-carry",
+            "dependency": {
+              "objectKind": "DEPENDENCY",
+              "namespace": "sidefx:dependencies",
+              "id": "sfx-vault-secret-service"
+            }
+          }
+        },
+        {
+          "portId": "verify-objective-fulfillment-evidence-compose",
+          "platformCapabilityId": "sfx-estate-run-statement-port.v1",
+          "configuration": {
+            "providerId": "sfx-estate-database-run-statement",
+            "dependency": {
+              "objectKind": "DEPENDENCY",
+              "namespace": "sidefx:dependencies",
+              "id": "sfx-estate-database"
+            },
+            "statement": "DECLARE @r nvarchar(max)=N'{\"dataSource\":\"sfx-estate-database\",\"statement\":\"DECLARE @profiles nvarchar(max)=N''[{\\\"id\\\":\\\"markdown-page-publication/v1\\\",\\\"scopeLabel\\\":\\\"render-markdown-html-page\\\",\\\"scopeDefinition\\\":\\\"Publish a sanitized, styled standalone HTML document from the identified Markdown and verify the bound publication.\\\",\\\"contract\\\":\\\"markdown-page-publication.v1\\\",\\\"sourceDigestPath\\\":\\\"$.bundleDigest\\\",\\\"sourceDigest\\\":\\\"sha256:e8509955c60edda2c332a2330b3add907aeba1e8f27896fd29ee147fedf3e078\\\",\\\"presentationDigest\\\":\\\"sha256:b78adad4d2c8a338635a89866558b574bdc39c7ef48c34f3e25dfa4f0ae1a30c\\\",\\\"parserVersion\\\":\\\"3.11.2\\\",\\\"sanitizerVersion\\\":\\\"0.3.7\\\",\\\"producers\\\":[\\\"render-markdown-html-page\\\"],\\\"publishedKindPrefix\\\":\\\"markdown-page:\\\",\\\"fixtures\\\":[{\\\"title\\\":\\\"Python standard library provider proposals\\\",\\\"filename\\\":\\\"python-library-provider-report.html\\\",\\\"lang\\\":\\\"en\\\",\\\"sourceDigest\\\":\\\"sha256:94a77a826d7822419a8fe8c2d00275048a541c1a1d6aff4f753835abcad0c966\\\",\\\"outputDigest\\\":\\\"sha256:7c69371cdf91e6ae2c1b302064fa99a7caf8a7b71716e339afa129ade2c36b7f\\\"},{\\\"title\\\":\\\"Harbor log\\\",\\\"filename\\\":\\\"harbor-log.html\\\",\\\"lang\\\":\\\"en\\\",\\\"sourceDigest\\\":\\\"sha256:899b245df8757ac94ba5baac52b18d40bd85c1c6d60d77635097cf4ef0e104e2\\\",\\\"outputDigest\\\":\\\"sha256:7fb9be07820fd51d05e3700c0862c8379e9982a5f3098a05a42fc31a394a7043\\\"}],\\\"obligations\\\":[{\\\"id\\\":\\\"source\\\",\\\"kind\\\":\\\"fixture_digest\\\",\\\"checks\\\":[\\\"PAGE_SOURCE\\\",\\\"PAGE_PUBLICATION_BINDING\\\"]},{\\\"id\\\":\\\"renderer\\\",\\\"kind\\\":\\\"provider_use\\\",\\\"checks\\\":[\\\"PAGE_RENDERER\\\"]},{\\\"id\\\":\\\"page\\\",\\\"kind\\\":\\\"publication\\\",\\\"checks\\\":[\\\"PUBLISHED_BYTES\\\",\\\"PUBLICATION_COMPLETE\\\",\\\"EXPECTED_ARTIFACT\\\",\\\"PAGE_READBACK\\\"]}],\\\"reader\\\":\\\"markdown-page-proof.sql\\\"},{\\\"id\\\":\\\"python-library-report/3.15.2\\\",\\\"scopeLabel\\\":\\\"python-library-provider-report\\\",\\\"scopeDefinition\\\":\\\"Research the Python standard library with the web scraper. List all its libraries, the proposed provider binding with input and output contracts for each available library, and its five best use cases. Deliver a report.\\\",\\\"contract\\\":\\\"python-library-report.v1\\\",\\\"sourceDigestPath\\\":\\\"$.moduleIndexHash\\\",\\\"producers\\\":[\\\"generate-python-library-report\\\",\\\"assemble-python-library-report\\\"],\\\"sourceUrl\\\":\\\"https://docs.python.org/3/py-modindex.html\\\",\\\"sourceVersion\\\":\\\"3.15.2\\\",\\\"scrapeReceiptDigest\\\":\\\"sha256:c0596a3bb4bcb4846775d5d101a33745ea2c3d3d0dbe3c342cd2f60a62f219ee\\\",\\\"obligations\\\":[{\\\"id\\\":\\\"source\\\",\\\"kind\\\":\\\"source_snapshot\\\",\\\"checks\\\":[\\\"SOURCE_BYTES_VERSION\\\",\\\"REQUESTED_SOURCE_PIN\\\",\\\"PUBLISHED_SOURCE_IDENTITY\\\"]},{\\\"id\\\":\\\"scraper\\\",\\\"kind\\\":\\\"provider_use\\\",\\\"checks\\\":[\\\"SCRAPER_RECEIPT\\\"]},{\\\"id\\\":\\\"libraries\\\",\\\"kind\\\":\\\"population\\\",\\\"checks\\\":[\\\"OFFICIAL_POPULATION\\\",\\\"EXACT_MODULE_SET\\\",\\\"REMOVED_MODULES\\\"]},{\\\"id\\\":\\\"binding_contracts\\\",\\\"kind\\\":\\\"contract_pair\\\",\\\"checks\\\":[\\\"MODULE_CONTENT_AND_PROOF\\\"]},{\\\"id\\\":\\\"use_cases\\\",\\\"kind\\\":\\\"ranked_count\\\",\\\"checks\\\":[\\\"MODULE_CONTENT_AND_PROOF\\\"]},{\\\"id\\\":\\\"deliverable\\\",\\\"kind\\\":\\\"publication\\\",\\\"checks\\\":[\\\"PUBLISHED_BYTES\\\",\\\"REPORT_SCOPE\\\",\\\"PUBLICATION_COMPLETE\\\",\\\"EXPECTED_ARTIFACT\\\"]}],\\\"sourceDigest\\\":\\\"sha256:87c31423f0ffe824d2dd2dd8369ad352413e61e77f4dd30cd6867c5e1d85044f\\\",\\\"inventoryDigest\\\":\\\"sha256:606694523f6dac6b63c9f985074fba5424d8112f197bce42f4286dd7fd0ba617\\\",\\\"publishedKindPrefix\\\":\\\"python-library-report:\\\",\\\"evidenceStatement\\\":\\\"A published Markdown design report covers every current Python standard library module and separately identifies all removed modules from the official pinned index. Each current module has a cited scraped documentation URL and response hash, a proposed operation and APIs, input and output JSON object contracts, failure modes, effects, constraints and five ranked use cases. These are design proposals. No provider installation, execution, external delivery or other action is evidenced.\\\",\\\"reader\\\":\\\"python-library-proof.sql\\\"},{\\\"id\\\":\\\"python-reuse-manifest/v1\\\",\\\"scopeLabel\\\":\\\"python-reuse-manifest\\\",\\\"scopeDefinition\\\":\\\"Produce the identified frozen notice or ledger manifest using the required Python operations.\\\",\\\"contract\\\":\\\"python-reuse-publication.v1\\\",\\\"sourceDigestPath\\\":\\\"$.sourceCorpusDigest\\\",\\\"sourceDigest\\\":\\\"sha256:1c5eca88ec12db41c0a904a1cf7f8a1e6626ef909f62c6492afe43b12bd551ff\\\",\\\"producers\\\":[\\\"publish-python-reuse-result\\\"],\\\"publishedKindPrefix\\\":\\\"python-reuse-manifest\\\",\\\"variants\\\":{\\\"notice\\\":{\\\"request\\\":\\\"Wrap the notice at 16 characters, join lines with LF, escape HTML including both quotes, and publish the resulting text with its UTF-8 byte count, padded Base64, CRC-32 and SHA-256. Input text as a JSON string: \\\\\\\"Release <A&B> to \\\\\\\\\\\\\\\"East\\\\\\\\\\\\\\\" caf\\\\u00e9\\\\\\\" Use the admitted Python capabilities for each operation. Publish one JSON artifact and return its receipt.\\\",\\\"manifest\\\":{\\\"specimen\\\":\\\"notice\\\",\\\"text\\\":\\\"Release &lt;A&amp;B&gt; to\\\\n&quot;East&quot; caf\\\\u00e9\\\",\\\"byteCount\\\":49,\\\"base64\\\":\\\"UmVsZWFzZSAmbHQ7QSZhbXA7QiZndDsgdG8KJnF1b3Q7RWFzdCZxdW90OyBjYWbDqQ==\\\",\\\"crc32\\\":\\\"89264376\\\",\\\"sha256\\\":\\\"812edd77f8678c407bb38e62c27f6d92d5577366c52bb055b66f9b429a693506\\\"},\\\"required\\\":{\\\"python-textwrap\\\":{\\\"input\\\":{\\\"text\\\":\\\"Release <A&B> to \\\\\\\"East\\\\\\\" caf\\\\u00e9\\\",\\\"width\\\":16},\\\"value\\\":{\\\"lines\\\":[\\\"Release <A&B> to\\\",\\\"\\\\\\\"East\\\\\\\" caf\\\\u00e9\\\"],\\\"line_count\\\":2}},\\\"python-html\\\":{\\\"input\\\":{\\\"text\\\":\\\"Release <A&B> to\\\\n\\\\\\\"East\\\\\\\" caf\\\\u00e9\\\"},\\\"value\\\":{\\\"escaped\\\":\\\"Release &lt;A&amp;B&gt; to\\\\n&quot;East&quot; caf\\\\u00e9\\\",\\\"quoteApplied\\\":true}},\\\"python-base64\\\":{\\\"input\\\":{\\\"data\\\":\\\"Release &lt;A&amp;B&gt; to\\\\n&quot;East&quot; caf\\\\u00e9\\\"},\\\"value\\\":{\\\"encoded\\\":\\\"UmVsZWFzZSAmbHQ7QSZhbXA7QiZndDsgdG8KJnF1b3Q7RWFzdCZxdW90OyBjYWbDqQ==\\\",\\\"inputBytes\\\":49,\\\"padded\\\":true,\\\"wrapcol\\\":0}},\\\"python-binascii\\\":{\\\"input\\\":{\\\"data\\\":\\\"UmVsZWFzZSAmbHQ7QSZhbXA7QiZndDsgdG8KJnF1b3Q7RWFzdCZxdW90OyBjYWbDqQ==\\\"},\\\"value\\\":{\\\"hex\\\":\\\"89264376\\\",\\\"crc\\\":2300986230,\\\"byteLength\\\":49}},\\\"python-hashlib\\\":{\\\"input\\\":{\\\"data\\\":\\\"UmVsZWFzZSAmbHQ7QSZhbXA7QiZndDsgdG8KJnF1b3Q7RWFzdCZxdW90OyBjYWbDqQ==\\\",\\\"algorithm\\\":\\\"sha256\\\"},\\\"value\\\":{\\\"algorithm\\\":\\\"sha256\\\",\\\"hexdigest\\\":\\\"812edd77f8678c407bb38e62c27f6d92d5577366c52bb055b66f9b429a693506\\\",\\\"digestSize\\\":32,\\\"blockSize\\\":64}}},\\\"sourceDigest\\\":\\\"sha256:cb7151afbbde3ddcbe66b68494e0adb42d035e05db2ea64eab8166261c755b9b\\\"},\\\"ledger\\\":{\\\"request\\\":\\\"Publish an integrity manifest for the exact UTF-8 ledger, preserving CRLF. Include its byte count, padded Base64, CRC-32 and SHA-256, and determine whether its supplied SHA-256 matches. Input text as a JSON string: \\\\\\\"id,\\\\u0394\\\\\\\\r\\\\\\\\n7,42\\\\\\\\r\\\\\\\\n\\\\\\\" Supplied SHA-256: 0000000000000000000000000000000000000000000000000000000000000000. Use the admitted Python capabilities for each operation. Publish one JSON artifact and return its receipt.\\\",\\\"manifest\\\":{\\\"specimen\\\":\\\"ledger\\\",\\\"text\\\":\\\"id,\\\\u0394\\\\r\\\\n7,42\\\\r\\\\n\\\",\\\"byteCount\\\":13,\\\"base64\\\":\\\"aWQszpQNCjcsNDINCg==\\\",\\\"crc32\\\":\\\"ff2987a7\\\",\\\"sha256\\\":\\\"bdb2a91eef6e5958f996c8e9131328070feb83c465e9361a90f4c32ae829728f\\\",\\\"claimedSha256\\\":\\\"0000000000000000000000000000000000000000000000000000000000000000\\\",\\\"matches\\\":false},\\\"required\\\":{\\\"python-base64\\\":{\\\"input\\\":{\\\"data\\\":\\\"id,\\\\u0394\\\\r\\\\n7,42\\\\r\\\\n\\\"},\\\"value\\\":{\\\"encoded\\\":\\\"aWQszpQNCjcsNDINCg==\\\",\\\"inputBytes\\\":13,\\\"padded\\\":true,\\\"wrapcol\\\":0}},\\\"python-binascii\\\":{\\\"input\\\":{\\\"data\\\":\\\"aWQszpQNCjcsNDINCg==\\\"},\\\"value\\\":{\\\"hex\\\":\\\"ff2987a7\\\",\\\"crc\\\":4280911783,\\\"byteLength\\\":13}},\\\"python-hashlib\\\":{\\\"input\\\":{\\\"data\\\":\\\"aWQszpQNCjcsNDINCg==\\\",\\\"algorithm\\\":\\\"sha256\\\"},\\\"value\\\":{\\\"algorithm\\\":\\\"sha256\\\",\\\"hexdigest\\\":\\\"bdb2a91eef6e5958f996c8e9131328070feb83c465e9361a90f4c32ae829728f\\\",\\\"digestSize\\\":32,\\\"blockSize\\\":64}}},\\\"sourceDigest\\\":\\\"sha256:bdb2a91eef6e5958f996c8e9131328070feb83c465e9361a90f4c32ae829728f\\\"}},\\\"obligations\\\":[{\\\"id\\\":\\\"source\\\",\\\"kind\\\":\\\"fixture_digest\\\",\\\"checks\\\":[\\\"FIXTURE_SCOPE\\\"]},{\\\"id\\\":\\\"operations\\\",\\\"kind\\\":\\\"execution_count\\\",\\\"checks\\\":[\\\"RECEIPT_INPUT_OUTPUT\\\",\\\"EXECUTION_ORDER\\\"]},{\\\"id\\\":\\\"manifest\\\",\\\"kind\\\":\\\"publication\\\",\\\"checks\\\":[\\\"PUBLISHED_BYTES\\\",\\\"MANIFEST_EQUALS_ORACLE\\\",\\\"PUBLICATION_COMPLETE\\\",\\\"EXPECTED_ARTIFACT\\\"]}],\\\"reader\\\":\\\"python-reuse-proof.sql\\\"}]''; DECLARE @conversation varchar(36)=LOWER(CONVERT(varchar(36),TRY_CONVERT(uniqueidentifier,JSON_VALUE(@input,''$.conversationId'')))), @turn int=TRY_CONVERT(int,TRY_CONVERT(float,JSON_VALUE(@input,''$.publicationTurn''))); DECLARE @objective nvarchar(max),@supplied nvarchar(max)=(SELECT value FROM OPENJSON(@input) WHERE [key]=''objective'' AND type=1); DECLARE @evidence TABLE (kind nvarchar(200), digest binary(32), bytes varchar(max) COLLATE Latin1_General_100_BIN2_UTF8, stamp datetime2); DECLARE @rootKind nvarchar(120)=''objective-pursuit:''+@conversation; DECLARE @turnKind nvarchar(140)=@rootKind+''#''+CONVERT(varchar(12),@turn); INSERT @evidence SELECT a.artifact_kind,a.content_digest,c.content_bytes,a.registered_date FROM model.content_artifact a JOIN source.content_object c ON c.content_digest=a.content_digest WHERE a.artifact_kind IN (@rootKind,@turnKind) AND a.content_digest=HASHBYTES(''SHA2_256'',c.content_bytes); DECLARE @root nvarchar(max)=(SELECT TOP(1) CONVERT(nvarchar(max),bytes) FROM @evidence WHERE kind=@rootKind ORDER BY stamp DESC); DECLARE @record nvarchar(max),@turnDigest varchar(71),@publishedAt datetime2; SELECT TOP(1) @record=CONVERT(nvarchar(max),bytes),@turnDigest=''sha256:''+LOWER(CONVERT(varchar(64),digest,2)),@publishedAt=stamp FROM @evidence WHERE kind=@turnKind ORDER BY stamp DESC; SELECT @objective=value FROM OPENJSON(@root) WHERE [key]=''objective'' AND type=1; DECLARE @original nvarchar(max)=COALESCE(@objective,@supplied); DECLARE @objectiveHash varchar(71)=''sha256:''+LOWER(CONVERT(varchar(64),HASHBYTES(''SHA2_256'',CONVERT(varbinary(max),@original)),2)); DECLARE @receipt nvarchar(max)=JSON_QUERY(@record,''$.result''),@producer nvarchar(400)=JSON_VALUE(@record,''$.capability''); DECLARE @contract nvarchar(200)=JSON_VALUE(@receipt,''$.contractId''),@artifact varchar(71)=JSON_VALUE(@receipt,''$.contentDigest''); DECLARE @profile nvarchar(max),@profileId varchar(200),@source nvarchar(max),@proofSet nvarchar(max)=N''[]'',@metrics nvarchar(max); DECLARE @checks TABLE (code varchar(70) PRIMARY KEY,passed bit NOT NULL); DECLARE @observations TABLE (id varchar(60) PRIMARY KEY, expectedJson nvarchar(max), observedJson nvarchar(max)); SELECT @profile=CASE WHEN COUNT(*)=1 THEN MAX(p.value) END FROM OPENJSON(@profiles) p WHERE JSON_VALUE(p.value,''$.contract'')=@contract AND JSON_VALUE(@receipt,JSON_VALUE(p.value,''$.sourceDigestPath''))=JSON_VALUE(p.value,''$.sourceDigest'') AND EXISTS(SELECT 1 FROM OPENJSON(p.value,''$.producers'') q WHERE q.value COLLATE Latin1_General_100_BIN2=@producer); SET @profileId=JSON_VALUE(@profile,''$.id''); INSERT @checks VALUES (''SUPPORTED_PROFILE'',IIF(@profile IS NOT NULL,1,0)), (''ORIGINAL_OBJECTIVE'',IIF(NULLIF(TRIM(@original),'''') IS NOT NULL AND LEN(@original)<=16000 AND ((JSON_VALUE(@root,''$.contractId'')=''objective-pursuit-record.v1'' AND JSON_VALUE(@root,''$.conversationId'')=@conversation AND @objective IS NOT NULL AND (@supplied IS NULL OR CONVERT(varbinary(max),@objective)=CONVERT(varbinary(max),@supplied))) OR (@root IS NULL AND JSON_VALUE(@record,''$.objectiveBinding.conversationId'')=@conversation AND JSON_VALUE(@record,''$.objectiveBinding.objectiveHash'')=@objectiveHash)),1,0)), (''PUBLICATION_TURN'',IIF(@turn>0 AND @turn=TRY_CONVERT(int,JSON_VALUE(@record,''$.turn'')) AND JSON_VALUE(@record,''$.action'')=''CALL'' AND JSON_VALUE(@record,''$.blocked'') IS NULL AND JSON_VALUE(@record,''$.disposition'')=''terminated'',1,0)), (''PUBLICATION_COMPLETE'',IIF(JSON_VALUE(@receipt,''$.status'')=''COMPLETE'',1,0)), (''EXPECTED_ARTIFACT'',IIF(JSON_VALUE(@input,''$.expectedArtifactDigest'') IS NULL OR JSON_VALUE(@input,''$.expectedArtifactDigest'') COLLATE Latin1_General_100_BIN2=@artifact,1,0)); DECLARE @raw TABLE (bytes varchar(max) COLLATE Latin1_General_100_BIN2_UTF8); INSERT @raw SELECT TOP(1) c.content_bytes FROM model.content_artifact a JOIN source.content_object c ON c.content_digest=a.content_digest WHERE a.content_digest=TRY_CONVERT(binary(32),SUBSTRING(@artifact,8,64),2) AND a.content_digest=HASHBYTES(''SHA2_256'',c.content_bytes) AND LEFT(a.artifact_kind,LEN(JSON_VALUE(@profile,''$.publishedKindPrefix'')))=JSON_VALUE(@profile,''$.publishedKindPrefix'') AND a.registered_date<=@publishedAt; DECLARE @report nvarchar(max)=(SELECT CONVERT(nvarchar(max),bytes) FROM @raw); INSERT @checks VALUES (''PUBLISHED_BYTES'',IIF(@report IS NOT NULL AND LEN(JSON_VALUE(@receipt,''$.contentDigest''))=71 AND LEFT(@artifact,7)=''sha256:'',1,0)); IF @profileId=N''markdown-page-publication/v1'' BEGIN DECLARE @pageInputHash varchar(71)=JSON_VALUE(@receipt,''$.inputDigest''),@pageSourceHash varchar(71)=JSON_VALUE(@receipt,''$.sourceDigest''); DECLARE @pageDocs TABLE(bytes varchar(max) COLLATE Latin1_General_100_BIN2_UTF8); INSERT @pageDocs SELECT TOP(1) c.content_bytes FROM model.content_artifact a JOIN source.content_object c ON c.content_digest=a.content_digest WHERE a.artifact_kind=''markdown-page-input'' AND a.content_digest=TRY_CONVERT(binary(32),SUBSTRING(@pageInputHash,8,64),2) AND a.content_digest=HASHBYTES(''SHA2_256'',c.content_bytes) AND a.registered_date<=@publishedAt; DECLARE @pageInput nvarchar(max)=(SELECT CONVERT(nvarchar(max),bytes) FROM @pageDocs); DECLARE @pageMd nvarchar(max)=(SELECT value FROM OPENJSON(@pageInput) WHERE [key]=''markdown'' AND type=1); DECLARE @pageName nvarchar(110)=JSON_VALUE(@pageInput,''$.filename''),@pageTitle nvarchar(200)=JSON_VALUE(@pageInput,''$.title''); DECLARE @pageActualSource varchar(71)=''sha256:''+LOWER(CONVERT(varchar(64),HASHBYTES(''SHA2_256'',CONVERT(varchar(max),@pageMd COLLATE Latin1_General_100_BIN2_UTF8)),2)); DECLARE @pageVerify nvarchar(max)=JSON_QUERY(@receipt,''$.verification''),@pageCall nvarchar(max)=(SELECT value FROM OPENJSON(@record) WHERE [key]=''inputText'' AND type=1 AND ISJSON(value)=1); DECLARE @pageCallMd nvarchar(max)=(SELECT value FROM OPENJSON(@pageCall) WHERE [key]=''markdown'' AND type=1); DECLARE @pageKnown nvarchar(max)=(SELECT TOP(1) value FROM OPENJSON(@profile,''$.fixtures'') WHERE JSON_VALUE(value,''$.sourceDigest'')=@pageSourceHash AND JSON_VALUE(value,''$.filename'')=@pageName AND CONVERT(varbinary(max),JSON_VALUE(value,''$.title''))=CONVERT(varbinary(max),@pageTitle) AND JSON_VALUE(value,''$.lang'')=JSON_VALUE(@pageInput,''$.lang'')); INSERT @checks VALUES (''PAGE_SOURCE'',IIF(@pageMd IS NOT NULL AND @pageActualSource=@pageSourceHash AND (JSON_VALUE(@input,''$.expectedSourceDigest'') IS NULL OR JSON_VALUE(@input,''$.expectedSourceDigest'')=@pageSourceHash) AND JSON_VALUE(@input,''$.expectedSourceVersion'') IS NULL AND (CHARINDEX(@pageSourceHash,@original)>0 OR (@pageCallMd IS NOT NULL AND DATALENGTH(@pageCallMd) BETWEEN 2 AND 8000 AND CHARINDEX(CONVERT(nvarchar(4000),@pageCallMd),@original)>0)),1,0)), (''PAGE_PUBLICATION_BINDING'',IIF(JSON_VALUE(@record,''$.objectiveBinding.conversationId'')=@conversation AND JSON_VALUE(@record,''$.objectiveBinding.objectiveHash'')=@objectiveHash AND JSON_VALUE(@pageCall,''$.filename'')=@pageName AND JSON_VALUE(@receipt,''$.filename'')=@pageName AND CHARINDEX(@pageName,@original)>0 AND JSON_VALUE(@pageCall,''$.profile'')=JSON_VALUE(@pageInput,''$.profile'') AND JSON_VALUE(@pageCall,''$.lang'')=JSON_VALUE(@pageInput,''$.lang'') AND CONVERT(varbinary(max),JSON_VALUE(@pageCall,''$.title''))=CONVERT(varbinary(max),@pageTitle) AND (JSON_VALUE(@pageCall,''$.sourceDigest'')=@pageSourceHash OR CONVERT(varbinary(max),@pageCallMd)=CONVERT(varbinary(max),@pageMd)) AND EXISTS(SELECT 1 FROM model.content_artifact WHERE artifact_kind=''markdown-page:''+SUBSTRING(@pageInputHash,8,64) AND content_digest=TRY_CONVERT(binary(32),SUBSTRING(@artifact,8,64),2) AND registered_date<=@publishedAt),1,0)), (''PAGE_RENDERER'',IIF(JSON_VALUE(@receipt,''$.renderer.Markdown'')=JSON_VALUE(@profile,''$.parserVersion'') AND JSON_VALUE(@receipt,''$.renderer.nh3'')=JSON_VALUE(@profile,''$.sanitizerVersion'') AND JSON_VALUE(@receipt,''$.renderer.python'') IS NOT NULL AND JSON_VALUE(@receipt,''$.profileDigest'')=JSON_VALUE(@profile,''$.presentationDigest''),1,0)), (''PAGE_READBACK'',IIF(JSON_VALUE(@pageVerify,''$.status'')=''VERIFIED'' AND JSON_VALUE(@pageVerify,''$.inputDigest'')=@pageInputHash AND JSON_VALUE(@pageVerify,''$.sourceDigest'')=@pageSourceHash AND JSON_VALUE(@pageVerify,''$.outputDigest'')=@artifact AND JSON_VALUE(@pageVerify,''$.bundleDigest'')=JSON_VALUE(@profile,''$.sourceDigest'') AND JSON_VALUE(@pageVerify,''$.profileDigest'')=JSON_VALUE(@profile,''$.presentationDigest'') AND TRY_CONVERT(bigint,JSON_VALUE(@pageVerify,''$.utf8Bytes''))=DATALENGTH(CONVERT(varchar(max),@report COLLATE Latin1_General_100_BIN2_UTF8)) AND LEFT(@report,15)=''<!doctype html>'' AND CHARINDEX(N''<article>'',@report)>0 AND RIGHT(RTRIM(REPLACE(@report,CHAR(10),'''')),7)=''</html>'' AND (@pageKnown IS NULL OR JSON_VALUE(@pageKnown,''$.outputDigest'')=@artifact),1,0)); SET @source=(SELECT @pageSourceHash sourceDigest,@pageInputHash inputDigest,@pageName filename FOR JSON PATH,WITHOUT_ARRAY_WRAPPER); SET @metrics=JSON_QUERY(@pageVerify); SET @proofSet=(SELECT @turn publicationTurn,@turnDigest publicationReceiptDigest,@pageInputHash inputDigest,@artifact contentDigest FOR JSON PATH); INSERT @observations VALUES (''source'',QUOTENAME(@pageSourceHash,''\\\"''),QUOTENAME(@pageActualSource,''\\\"'')), (''renderer'',QUOTENAME(JSON_VALUE(@profile,''$.sourceDigest''),''\\\"''),QUOTENAME(JSON_VALUE(@receipt,''$.bundleDigest''),''\\\"'')), (''page'',''\\\"standalone-html-page\\\"'',CASE WHEN JSON_VALUE(@pageVerify,''$.status'')=''VERIFIED'' THEN ''\\\"standalone-html-page\\\"'' END); SET @profile=JSON_MODIFY(@profile,''$.scopeDefinition'',CONCAT(''Render the Markdown with source digest '',@pageSourceHash,'' as a sanitized, complete, standalone UTF-8 HTML page named '',@pageName,'' with title '',@pageTitle,'' using the approved technical-report-v1 Python rendering profile and verify its publication.'')); END; IF @profileId=N''python-library-report/3.15.2'' BEGIN DECLARE @pin varchar(71)=JSON_VALUE(@profile,''$.sourceDigest''),@invPin varchar(71)=JSON_VALUE(@profile,''$.inventoryDigest''), @version varchar(32)=JSON_VALUE(@profile,''$.sourceVersion''),@uri nvarchar(600)=JSON_VALUE(@profile,''$.sourceUrl''); DECLARE @sources TABLE(digest binary(32), bytes varchar(max) COLLATE Latin1_General_100_BIN2_UTF8); INSERT @sources SELECT content_digest,content_bytes FROM source.content_object WHERE content_digest IN (TRY_CONVERT(binary(32),SUBSTRING(@pin,8,64),2),TRY_CONVERT(binary(32),SUBSTRING(@invPin,8,64),2)) AND content_digest=HASHBYTES(''SHA2_256'',content_bytes); DECLARE @html nvarchar(max)=(SELECT CONVERT(nvarchar(max),bytes) FROM @sources WHERE digest=TRY_CONVERT(binary(32),SUBSTRING(@pin,8,64),2)), @inventory nvarchar(max)=(SELECT CONVERT(nvarchar(max),bytes) FROM @sources WHERE digest=TRY_CONVERT(binary(32),SUBSTRING(@invPin,8,64),2)); DECLARE @titleStart int=CHARINDEX(''<title>'',@html)+7,@titleEnd int=CHARINDEX(''</title>'',@html); DECLARE @title nvarchar(300)=SUBSTRING(@html,@titleStart,CASE WHEN @titleEnd>@titleStart THEN @titleEnd-@titleStart ELSE 0 END); SET @source=(SELECT @uri AS uri,@version AS version,@title AS title,@pin AS responseBodyHash,@invPin AS inventoryDigest FOR JSON PATH,WITHOUT_ARRAY_WRAPPER); DECLARE @headEnd int=CHARINDEX(''-->'',@report); DECLARE @meta nvarchar(max)=CASE WHEN LEFT(@report,4)=''<!--'' AND @headEnd>4 THEN SUBSTRING(@report,5,@headEnd-5) END; IF ISNULL(ISJSON(@meta),0)<>1 SET @meta=NULL; INSERT @checks VALUES (''PUBLISHED_SOURCE_IDENTITY'',IIF( (JSON_QUERY(@meta,''$.sourceIdentity'') IS NULL AND JSON_QUERY(@receipt,''$.sourceIdentity'') IS NULL) OR (JSON_VALUE(@meta,''$.sourceIdentity.version'')=@version AND JSON_VALUE(@meta,''$.sourceIdentity.uri'')=@uri AND JSON_VALUE(@meta,''$.sourceIdentity.responseBodyHash'')=@pin AND JSON_VALUE(@receipt,''$.sourceIdentity.version'')=@version AND JSON_VALUE(@receipt,''$.sourceIdentity.uri'')=@uri AND JSON_VALUE(@receipt,''$.sourceIdentity.responseBodyHash'')=@pin),1,0)); DECLARE @roster TABLE(name nvarchar(250) COLLATE Latin1_General_100_BIN2 PRIMARY KEY,url nvarchar(900),section nvarchar(250),removed bit,summary nvarchar(1500)); INSERT @roster SELECT name,url,section,removed,summary FROM OPENJSON(@inventory,''$.modules'') WITH (name nvarchar(250) ''$.module'',url nvarchar(900) ''$.documentationUrl'',section nvarchar(250),removed bit,summary nvarchar(1500)); DECLARE @total int=(SELECT COUNT(*) FROM @roster),@active int=(SELECT COUNT(*) FROM @roster WHERE removed=0); DECLARE @srcStart int=CHARINDEX(''<table class=\\\"indextable modindextable\\\">'',@html); DECLARE @srcEnd int=CHARINDEX(''</table>'',@html,@srcStart); DECLARE @tab xml=TRY_CONVERT(xml,SUBSTRING(@html,@srcStart,CASE WHEN @srcEnd>@srcStart THEN @srcEnd-@srcStart+8 ELSE 0 END)); DECLARE @official TABLE(name nvarchar(250) COLLATE Latin1_General_100_BIN2,removed bit); INSERT @official SELECT n.value(''(td[2]//code/text())[1]'',''nvarchar(250)''), IIF(n.value(''string((td[3]/em)[1])'',''nvarchar(1500)'') LIKE ''Removed in %'',1,0) FROM @tab.nodes(''/table/tr[td[2]//code]'') o(n); DECLARE @statedVersion nvarchar(32)=JSON_VALUE(@input,''$.expectedSourceVersion''); DECLARE @versions TABLE(v nvarchar(100)); INSERT @versions SELECT TRIM(''.'' FROM value) FROM STRING_SPLIT(TRANSLATE(ISNULL(@original,''''),''/,:;()[]?!''+CHAR(10)+CHAR(13)+CHAR(9),REPLICATE('' '',13)),'' '') WHERE value LIKE ''3.[0-9]%'' AND TRIM(''.'' FROM value) NOT LIKE ''%[^.0-9]%''; DECLARE @mentionedVersion nvarchar(100)=(SELECT CASE WHEN COUNT(DISTINCT v)=1 THEN MIN(v) END FROM @versions); DECLARE @words TABLE(ord int PRIMARY KEY,word nvarchar(250)); INSERT @words SELECT ROW_NUMBER() OVER(ORDER BY ordinal),LEFT(value,250) FROM STRING_SPLIT(TRANSLATE(LOWER(ISNULL(@original,'''')), N''-,:;().''+NCHAR(10)+NCHAR(13)+NCHAR(9),REPLICATE(N'' '',10)),N'' '',1) WHERE value<>''''; DECLARE @quantities TABLE(n int); INSERT @quantities SELECT DISTINCT COALESCE(TRY_CONVERT(int,w.word),n.value) FROM @words w LEFT JOIN (VALUES(''one'',1),(''two'',2),(''three'',3),(''four'',4),(''five'',5),(''six'',6),(''seven'',7),(''eight'',8),(''nine'',9),(''ten'',10)) n(word,value) ON n.word=w.word JOIN @words nextWord ON nextWord.ord=w.ord+1 JOIN @words u ON u.ord=w.ord+CASE WHEN nextWord.word IN (''ranked'',''best'',''top'') THEN 2 ELSE 1 END AND u.word=''use'' JOIN @words c ON c.ord=u.ord+1 AND c.word IN (''case'',''cases'') WHERE COALESCE(TRY_CONVERT(int,w.word),n.value) IS NOT NULL; DECLARE @requestedCount int=COALESCE((SELECT MIN(n) FROM @quantities),5); INSERT @checks VALUES (''REQUESTED_RANKED_COUNT'',IIF(@requestedCount=5 AND (SELECT COUNT(*) FROM @quantities)<=1,1,0)); INSERT @checks VALUES (''SOURCE_BYTES_VERSION'',IIF(@title=JSON_VALUE(@inventory,''$.sourceTitle'') AND RIGHT(@title,LEN(''Python ''+@version+'' documentation''))=''Python ''+@version+'' documentation'' AND @uri=JSON_VALUE(@inventory,''$.moduleIndexUrl'') AND @pin=JSON_VALUE(@inventory,''$.moduleIndexHash'') AND @pin=JSON_VALUE(@receipt,''$.moduleIndexHash'') AND @pin=JSON_VALUE(@meta,''$.moduleIndexHash''),1,0)), (''REQUESTED_SOURCE_PIN'',IIF((@statedVersion IS NULL OR @statedVersion=@version) AND (JSON_VALUE(@input,''$.expectedSourceDigest'') IS NULL OR JSON_VALUE(@input,''$.expectedSourceDigest'')=@pin) AND NOT EXISTS(SELECT 1 FROM @versions WHERE v<>@version AND @version NOT LIKE v+''.%''),1,0)), (''OFFICIAL_POPULATION'',IIF(@total>0 AND @total=(SELECT COUNT(*) FROM @official) AND NOT EXISTS(SELECT name,removed FROM @official EXCEPT SELECT name,removed FROM @roster) AND NOT EXISTS(SELECT name,removed FROM @roster EXCEPT SELECT name,removed FROM @official),1,0)), (''REPORT_SCOPE'',IIF(JSON_VALUE(@meta,''$.status'')=''COMPLETE'' AND JSON_VALUE(@meta,''$.scope'')=''all'' AND JSON_VALUE(@receipt,''$.scope'')=''all'' AND NOT EXISTS(SELECT 1 FROM (VALUES (@meta),(@receipt)) h(j) WHERE ISNULL(TRY_CONVERT(int,JSON_VALUE(h.j,''$.indexedCount'')),-1)<>@total OR ISNULL(TRY_CONVERT(int,JSON_VALUE(h.j,''$.currentInScope'')),-1)<>@active OR ISNULL(TRY_CONVERT(int,JSON_VALUE(h.j,''$.proposals'')),-1)<>@active OR ISNULL(TRY_CONVERT(int,JSON_VALUE(h.j,''$.removedInScope'')),-1)<>@total-@active OR ISNULL(TRY_CONVERT(int,JSON_VALUE(h.j,''$.missingCount'')),-1)<>0),1,0)); DECLARE @lf nchar(1)=NCHAR(10); DECLARE @blocks TABLE(name nvarchar(250) COLLATE Latin1_General_100_BIN2, sectionHash binary(32)); INSERT @blocks SELECT LEFT(j.value,CHARINDEX(@lf,j.value+@lf)-1),HASHBYTES(''SHA2_256'',CONVERT(varbinary(max),TRIM(@lf FROM j.value))) FROM OPENJSON(''[\\\"''+REPLACE(STRING_ESCAPE(ISNULL(@report,''''),''json''),''\\\\n## '',''\\\",\\\"'')+''\\\"]'') j WHERE TRY_CONVERT(int,j.[key])>0; INSERT @checks VALUES (''EXACT_MODULE_SET'',IIF((SELECT COUNT(*) FROM @blocks)=@total AND NOT EXISTS(SELECT name FROM @blocks EXCEPT SELECT name FROM @roster) AND NOT EXISTS(SELECT name FROM @roster EXCEPT SELECT name FROM @blocks),1,0)); DECLARE @removedOk int=(SELECT COUNT(*) FROM @roster r JOIN @blocks b ON b.name=r.name WHERE r.removed=1 AND b.sectionHash=HASHBYTES(''SHA2_256'',CONVERT(varbinary(max), CONCAT(r.name,@lf,@lf,r.section,@lf,@lf,''[Python documentation]('',r.url,'')'',@lf,@lf,''Removed. '',r.summary)))); INSERT @checks VALUES (''REMOVED_MODULES'',IIF(@removedOk=@total-@active,1,0)); DECLARE @batches TABLE(digest binary(32) PRIMARY KEY, bytes varchar(max) COLLATE Latin1_General_100_BIN2_UTF8); INSERT @batches SELECT DISTINCT a.content_digest,c.content_bytes FROM model.content_artifact a JOIN source.content_object c ON c.content_digest=a.content_digest WHERE a.artifact_kind=N''public-python-library-research-batch.v1'' AND a.registered_date<=@publishedAt AND c.content_digest=HASHBYTES(''SHA2_256'',c.content_bytes); DECLARE @matched TABLE(name nvarchar(250) COLLATE Latin1_General_100_BIN2, digest binary(32)); INSERT @matched SELECT DISTINCT r.name,ba.digest FROM @batches ba CROSS APPLY (SELECT CONVERT(nvarchar(max),ba.bytes) AS j) raw CROSS APPLY OPENJSON(CASE WHEN ISJSON(raw.j)=1 THEN raw.j END,''$.entries'') x JOIN @roster r ON r.name=JSON_VALUE(x.value,''$.source.module'') COLLATE Latin1_General_100_BIN2 AND r.removed=0 JOIN @blocks b ON b.name=r.name CROSS APPLY (SELECT JSON_QUERY(x.value,''$.inputContract'') AS inp,JSON_QUERY(x.value,''$.outputContract'') AS outp,JSON_VALUE(x.value,''$.source.responseBodyHash'') AS sourceHash) c OUTER APPLY (SELECT (SELECT STRING_AGG(CONVERT(nvarchar(max),''- ''+value),@lf) WITHIN GROUP(ORDER BY CONVERT(int,[key])) FROM OPENJSON(x.value,''$.apis'')) AS apis, (SELECT STRING_AGG(CONVERT(nvarchar(max),''- ''+value),@lf) WITHIN GROUP(ORDER BY CONVERT(int,[key])) FROM OPENJSON(x.value,''$.failureModes'')) AS failures, (SELECT STRING_AGG(CONVERT(nvarchar(max),CONCAT(CONVERT(int,[key])+1,''. '',value)),@lf) WITHIN GROUP(ORDER BY CONVERT(int,[key])) FROM OPENJSON(x.value,''$.useCases'')) AS uses) f WHERE JSON_VALUE(raw.j,''$.contractId'')=''python-library-proposals-batch.v1'' AND JSON_VALUE(x.value,''$.status'')=''PROPOSED'' AND JSON_VALUE(x.value,''$.source.documentationUrl'') COLLATE Latin1_General_100_BIN2=r.url AND LEFT(c.sourceHash,7)=''sha256:'' AND LEN(c.sourceHash)=71 AND TRY_CONVERT(binary(32),SUBSTRING(c.sourceHash,8,64),2) IS NOT NULL AND NOT EXISTS(SELECT 1 FROM (VALUES(c.inp),(c.outp)) k(j) WHERE ISNULL(JSON_VALUE(j,''$.type''),'''')<>''object'' OR LEFT(ISNULL(JSON_QUERY(j,''$.properties''),''''),1)<>''{'' OR NOT EXISTS(SELECT 1 FROM OPENJSON(j,''$.properties'')) OR LEFT(ISNULL(JSON_QUERY(j,''$.required''),''''),1)<>''['' OR EXISTS(SELECT 1 FROM OPENJSON(j,''$.required'') req WHERE req.type<>1 OR NOT EXISTS(SELECT 1 FROM OPENJSON(j,''$.properties'') prop WHERE prop.[key]=req.value COLLATE Latin1_General_100_BIN2))) AND LEFT(JSON_QUERY(x.value,''$.useCases''),1)=''['' AND (SELECT COUNT(*) FROM OPENJSON(x.value,''$.useCases''))=5 AND (SELECT COUNT(DISTINCT TRIM(value)) FROM OPENJSON(x.value,''$.useCases'') WHERE type=1 AND NULLIF(TRIM(value),'''') IS NOT NULL)=5 AND NULLIF(f.apis,'''') IS NOT NULL AND NULLIF(f.failures,'''') IS NOT NULL AND b.sectionHash=HASHBYTES(''SHA2_256'',CONVERT(varbinary(max),CONCAT(r.name,@lf,@lf,r.section,@lf,@lf,''[Python documentation]('',r.url,'')'',@lf,@lf, JSON_VALUE(x.value,''$.operation''),@lf,@lf,''**APIs**'',@lf,f.apis,@lf,@lf, ''**Input contract**'',@lf,''```json'',@lf,c.inp,@lf,''```'',@lf,@lf,''**Output contract**'',@lf,''```json'',@lf,c.outp,@lf,''```'',@lf,@lf, ''**Effects** '',JSON_VALUE(x.value,''$.effects''),@lf,@lf,''**Constraints** '',JSON_VALUE(x.value,''$.constraints''),@lf,@lf,''**Failure modes**'',@lf,f.failures,@lf,@lf, ''**Ranked use cases**'',@lf,f.uses,@lf,@lf,''Source digest `'',c.sourceHash,''`''))); DECLARE @proved int=(SELECT COUNT(DISTINCT name) FROM @matched); INSERT @checks VALUES (''MODULE_CONTENT_AND_PROOF'',IIF(@active>0 AND @proved=@active,1,0)); SET @metrics=(SELECT @total AS indexed,@active AS currentModules,@removedOk AS removedMatched,@proved AS provedModules,2*@proved AS provedContracts,5*@proved AS provedUseCases FOR JSON PATH,WITHOUT_ARRAY_WRAPPER); SET @proofSet=(SELECT ''sha256:''+LOWER(CONVERT(varchar(64),d,2)) AS digest,COUNT(*) AS modules FROM (SELECT name,MIN(digest) AS d FROM @matched GROUP BY name) chosen GROUP BY d ORDER BY d FOR JSON PATH); DECLARE @scrapePin varchar(71)=JSON_VALUE(@profile,''$.scrapeReceiptDigest''),@scrape nvarchar(max); SELECT @scrape=CONVERT(nvarchar(max),CONVERT(varchar(max),c.content_bytes) COLLATE Latin1_General_100_BIN2_UTF8) FROM source.content_object c WHERE c.content_digest=TRY_CONVERT(binary(32),SUBSTRING(@scrapePin,8,64),2) AND c.content_digest=HASHBYTES(''SHA2_256'',c.content_bytes); DECLARE @scraped bit=IIF(JSON_VALUE(@scrape,''$.capability'')=''scrape-web-page'' AND JSON_VALUE(@scrape,''$.result.status'')=''SCRAPED'' AND JSON_VALUE(@scrape,''$.result.url'')=JSON_VALUE(@inventory,''$.libraryIndexUrl'') AND JSON_VALUE(@scrape,''$.result.responseBodyHash'')=JSON_VALUE(@inventory,''$.libraryIndexHash''),1,0); INSERT @checks VALUES (''SCRAPER_RECEIPT'',@scraped); SET @source=JSON_MODIFY(@source,''$.scrapeReceiptDigest'',@scrapePin); DECLARE @expectedSnapshot nvarchar(max)=(SELECT @uri AS uri,COALESCE(@statedVersion,CASE WHEN @mentionedVersion IS NOT NULL AND @version NOT LIKE @mentionedVersion+''.%'' THEN @mentionedVersion END,@version) AS version,COALESCE(JSON_VALUE(@input,''$.expectedSourceDigest''),@pin) AS digest FOR JSON PATH,WITHOUT_ARRAY_WRAPPER); DECLARE @observedSnapshot nvarchar(max)=(SELECT @uri AS uri,@version AS version,JSON_VALUE(@receipt,''$.moduleIndexHash'') AS digest FOR JSON PATH,WITHOUT_ARRAY_WRAPPER); INSERT @observations VALUES (''source'',@expectedSnapshot,@observedSnapshot), (''scraper'',''\\\"scrape-web-page\\\"'',CASE WHEN @scraped=1 THEN ''\\\"scrape-web-page\\\"'' END), (''libraries'',(SELECT @active AS [current],@total-@active AS removed FOR JSON PATH,WITHOUT_ARRAY_WRAPPER),(SELECT @proved AS [current],@removedOk AS removed FOR JSON PATH,WITHOUT_ARRAY_WRAPPER)), (''binding_contracts'',''{\\\"input\\\":\\\"json-object\\\",\\\"output\\\":\\\"json-object\\\"}'',CASE WHEN @proved=@active AND @active>0 THEN ''{\\\"input\\\":\\\"json-object\\\",\\\"output\\\":\\\"json-object\\\"}'' END), (''use_cases'',CONVERT(varchar(12),@requestedCount),CASE WHEN @proved=@active AND @active>0 THEN ''5'' END), (''deliverable'',''\\\"markdown-report\\\"'',CASE WHEN @report IS NOT NULL AND JSON_VALUE(@receipt,''$.status'')=''COMPLETE'' THEN ''\\\"markdown-report\\\"'' END); END; IF @profileId=N''python-reuse-manifest/v1'' BEGIN DECLARE @manifestJson nvarchar(max)=CASE WHEN ISJSON(@report)=1 THEN @report END; DECLARE @specimen nvarchar(12)=JSON_VALUE(@manifestJson,''$.specimen''); DECLARE @variant nvarchar(max)=(SELECT value FROM OPENJSON(@profile,''$.variants'') WHERE [key] COLLATE Latin1_General_100_BIN2=@specimen); DECLARE @fixtureRequest nvarchar(max)=JSON_VALUE(@variant,''$.request''),@need nvarchar(max)=JSON_QUERY(@variant,''$.required''); DECLARE @oracle nvarchar(max)=JSON_QUERY(@variant,''$.manifest''); DECLARE @manifestOk bit=IIF(@oracle IS NOT NULL AND @manifestJson IS NOT NULL AND (SELECT COUNT(*) FROM OPENJSON(@oracle))=(SELECT COUNT(*) FROM OPENJSON(@manifestJson)) AND NOT EXISTS(SELECT [key] COLLATE Latin1_General_100_BIN2,type,CONVERT(varbinary(max),value) FROM OPENJSON(@oracle) EXCEPT SELECT [key] COLLATE Latin1_General_100_BIN2,type,CONVERT(varbinary(max),value) FROM OPENJSON(@manifestJson)),1,0); DECLARE @pilotTurns TABLE(turnNumber int, cap nvarchar(120), receiptDigest varchar(71), requestJson nvarchar(max), resultJson nvarchar(max)); DECLARE @pilotBytes TABLE(artifact_kind nvarchar(200) COLLATE Latin1_General_100_BIN2_UTF8,content_digest binary(32),payload varchar(max) COLLATE Latin1_General_100_BIN2_UTF8); DECLARE @previousFinish datetime2=(SELECT MAX(stamp) FROM @evidence WHERE kind=@rootKind AND stamp<@publishedAt); ;WITH slot AS ( SELECT a.artifact_kind,a.content_digest,ROW_NUMBER() OVER(PARTITION BY a.artifact_kind ORDER BY a.registered_date DESC,a.content_artifact_pk DESC) AS revision FROM model.content_artifact a WHERE a.artifact_kind LIKE @rootKind+''#%'' AND a.registered_date<=@publishedAt AND (@previousFinish IS NULL OR a.registered_date>@previousFinish) ) INSERT @pilotBytes SELECT s.artifact_kind,s.content_digest,c.content_bytes FROM slot s JOIN source.content_object c ON c.content_digest=s.content_digest WHERE s.revision=1 AND c.content_digest=HASHBYTES(''SHA2_256'',c.content_bytes); INSERT @pilotTurns SELECT TRY_CONVERT(int,JSON_VALUE(t.body,''$.turn'')),JSON_VALUE(t.body,''$.capability''), ''sha256:''+LOWER(CONVERT(varchar(64),a.content_digest,2)),q.value,JSON_QUERY(t.body,''$.result'') FROM @pilotBytes a CROSS APPLY(SELECT CONVERT(nvarchar(max),a.payload) body)t CROSS APPLY OPENJSON(t.body) q WHERE q.[key]=''inputText'' AND q.type=1 AND ISJSON(q.value)=1 AND JSON_VALUE(t.body,''$.action'')=''CALL'' AND JSON_VALUE(t.body,''$.disposition'')=''terminated'' AND JSON_VALUE(t.body,''$.result.status'')=''COMPUTED'' AND JSON_VALUE(t.body,''$.result.runtime.implementation'')=''cpython'' AND JSON_VALUE(t.body,''$.result.runtime.version'') IS NOT NULL AND TRY_CONVERT(int,JSON_VALUE(t.body,''$.turn'')) BETWEEN 1 AND @turn-1 AND (NOT EXISTS(SELECT 1 FROM OPENJSON(t.body) member WHERE member.[key]=''objectiveBinding'') OR (JSON_VALUE(t.body,''$.objectiveBinding.conversationId'')=@conversation AND JSON_VALUE(t.body,''$.objectiveBinding.objectiveHash'')=@objectiveHash)) AND JSON_VALUE(@record,''$.objectiveBinding.conversationId'')=@conversation AND JSON_VALUE(@record,''$.objectiveBinding.objectiveHash'')=@objectiveHash AND (NOT EXISTS(SELECT 1 FROM @evidence WHERE kind=@rootKind AND stamp>=@publishedAt) OR EXISTS(SELECT 1 FROM OPENJSON(@root,''$.turns'') h WHERE JSON_VALUE(h.value,''$.turn'')=JSON_VALUE(t.body,''$.turn'') COLLATE Latin1_General_100_BIN2 AND JSON_VALUE(h.value,''$.capability'')=JSON_VALUE(t.body,''$.capability'') COLLATE Latin1_General_100_BIN2 AND JSON_VALUE(h.value,''$.action'')=''CALL'' AND JSON_VALUE(h.value,''$.disposition'')=''terminated'' AND JSON_VALUE(h.value,''$.status'')=''COMPUTED'')) AND a.artifact_kind=@rootKind+''#''+JSON_VALUE(t.body,''$.turn''); DECLARE @matchedPilot TABLE(cap nvarchar(120),turnNumber int,receiptDigest varchar(71),runtime nvarchar(60),requestJson nvarchar(max)); INSERT @matchedPilot SELECT p.cap,p.turnNumber,p.receiptDigest,JSON_VALUE(p.resultJson,''$.runtime.version''),p.requestJson FROM @pilotTurns p JOIN OPENJSON(@need) req ON req.[key] COLLATE Latin1_General_100_BIN2=p.cap WHERE JSON_VALUE(p.resultJson,''$.contractId'')=p.cap+''-result.v1'' AND NOT EXISTS(SELECT [key] COLLATE Latin1_General_100_BIN2,type,CONVERT(varbinary(max),value) FROM OPENJSON(req.value,''$.input'') EXCEPT SELECT [key] COLLATE Latin1_General_100_BIN2,type,CONVERT(varbinary(max),value) FROM OPENJSON(p.requestJson)) AND NOT EXISTS(SELECT [key] COLLATE Latin1_General_100_BIN2,type,CONVERT(varbinary(max),value) FROM OPENJSON(req.value,''$.value'') WHERE type<>4 EXCEPT SELECT [key] COLLATE Latin1_General_100_BIN2,type,CONVERT(varbinary(max),value) FROM OPENJSON(p.resultJson,''$.value'') WHERE type<>4) AND (p.cap<>''python-textwrap'' OR (JSON_QUERY(p.resultJson,''$.value.lines'') IS NOT NULL AND (SELECT COUNT(*) FROM OPENJSON(req.value,''$.value.lines''))=(SELECT COUNT(*) FROM OPENJSON(p.resultJson,''$.value.lines'')) AND NOT EXISTS(SELECT [key],type,CONVERT(varbinary(max),value) FROM OPENJSON(req.value,''$.value.lines'') EXCEPT SELECT [key],type,CONVERT(varbinary(max),value) FROM OPENJSON(p.resultJson,''$.value.lines'')))); DECLARE @wrapped int=(SELECT MIN(turnNumber) FROM @matchedPilot WHERE cap=''python-textwrap''); DECLARE @escaped int=(SELECT MIN(turnNumber) FROM @matchedPilot WHERE cap=''python-html'' AND turnNumber>@wrapped); DECLARE @base64Turn int=(SELECT MIN(turnNumber) FROM @matchedPilot WHERE cap=''python-base64'' AND (@specimen=''ledger'' OR turnNumber>@escaped)); DECLARE @crcTurn int=(SELECT MIN(turnNumber) FROM @matchedPilot WHERE cap=''python-binascii'' AND turnNumber>@base64Turn); DECLARE @hashTurn int=(SELECT MIN(turnNumber) FROM @matchedPilot WHERE cap=''python-hashlib'' AND turnNumber>@base64Turn); DECLARE @planned int=(SELECT COUNT(*) FROM OPENJSON(@need)),@observed int=(SELECT COUNT(DISTINCT cap) FROM @matchedPilot); DECLARE @firstInput nvarchar(max)=(SELECT TOP(1) CASE WHEN @specimen=''notice'' THEN JSON_VALUE(requestJson,''$.text'') ELSE JSON_VALUE(requestJson,''$.data'') END FROM @matchedPilot WHERE turnNumber=IIF(@specimen=''notice'',@wrapped,@base64Turn)); DECLARE @sourceHash varchar(71)=''sha256:''+LOWER(CONVERT(varchar(64),HASHBYTES(''SHA2_256'',CONVERT(varchar(max),@firstInput COLLATE Latin1_General_100_BIN2_UTF8)),2)); INSERT @checks VALUES (''FIXTURE_SCOPE'',IIF(@variant IS NOT NULL AND JSON_VALUE(@receipt,''$.specimen'')=@specimen AND CONVERT(varbinary(max),@fixtureRequest)=CONVERT(varbinary(max),@original) AND @sourceHash=JSON_VALUE(@variant,''$.sourceDigest'') AND (JSON_VALUE(@input,''$.expectedSourceDigest'') IS NULL OR JSON_VALUE(@input,''$.expectedSourceDigest'')=@sourceHash) AND JSON_VALUE(@input,''$.expectedSourceVersion'') IS NULL,1,0)), (''RECEIPT_INPUT_OUTPUT'',IIF(@planned>0 AND @planned=@observed,1,0)), (''EXECUTION_ORDER'',IIF(@crcTurn IS NOT NULL AND @hashTurn IS NOT NULL,1,0)), (''MANIFEST_EQUALS_ORACLE'',@manifestOk); SET @source=(SELECT @specimen AS specimen,@sourceHash AS sourceDigest,JSON_VALUE(@profile,''$.sourceDigest'') AS corpusDigest FOR JSON PATH,WITHOUT_ARRAY_WRAPPER); SET @metrics=(SELECT @planned AS requiredOperations,@observed AS observedOperations FOR JSON PATH,WITHOUT_ARRAY_WRAPPER); SET @proofSet=(SELECT cap AS capability,turnNumber AS turn,receiptDigest AS digest,runtime FROM @matchedPilot WHERE turnNumber IN (@wrapped,@escaped,@base64Turn,@crcTurn,@hashTurn) ORDER BY turnNumber FOR JSON PATH); INSERT @observations VALUES (''source'',QUOTENAME(JSON_VALUE(@variant,''$.sourceDigest''),''\\\"''),QUOTENAME(@sourceHash,''\\\"'')), (''operations'',CONVERT(varchar(12),@planned),CONVERT(varchar(12),@observed)), (''manifest'',''\\\"json-manifest\\\"'',CASE WHEN @manifestOk=1 THEN ''\\\"json-manifest\\\"'' END); IF @fixtureRequest IS NOT NULL SET @profile=JSON_MODIFY(@profile,''$.scopeDefinition'',@fixtureRequest); END; DECLARE @defs TABLE(id varchar(60) PRIMARY KEY,kind varchar(50),op varchar(40),quantifier varchar(40),gates nvarchar(max)); INSERT @defs SELECT p.id,p.kind,d.op,d.quantifier,p.gates FROM OPENJSON(@profile,''$.obligations'') WITH(id varchar(60),kind varchar(50),gates nvarchar(max) ''$.checks'' AS JSON) p JOIN (VALUES (N''fixture_digest'',N''same_digest'',N''objective''),(N''execution_count'',N''exactly'',N''objective''),(N''source_snapshot'',N''same_snapshot'',N''objective''),(N''provider_use'',N''used'',N''objective''),(N''population'',N''set_equals'',N''all_index_entries''),(N''contract_pair'',N''has_both'',N''each_current_module''),(N''ranked_count'',N''exactly'',N''each_current_module''),(N''publication'',N''delivered'',N''objective'')) d(kind,op,quantifier) ON d.kind=p.kind; DECLARE @encoded TABLE(id varchar(60) PRIMARY KEY,j nvarchar(max),typed bit,passed bit); INSERT @encoded SELECT d.id,N''{\\\"id\\\":\\\"''+d.id+''\\\",\\\"kind\\\":\\\"''+d.kind+''\\\",\\\"operator\\\":\\\"''+d.op+''\\\",\\\"quantifier\\\":\\\"''+d.quantifier+''\\\",\\\"expected\\\":''+COALESCE(o.expectedJson,''null'')+'',\\\"observed\\\":''+COALESCE(o.observedJson,''null'')+'',\\\"proof\\\":\\\"''+IIF(ok.passed=1,''PROVED'',''UNPROVED'')+''\\\"}'', shape.typed,ok.passed FROM @defs d LEFT JOIN @observations o ON o.id=d.id CROSS APPLY (SELECT CASE WHEN EXISTS(SELECT 1 FROM OPENJSON(''[''+o.expectedJson+'']'') v WHERE (d.kind=N''fixture_digest'' AND v.type=1 AND LEN(v.value)=71 AND LEFT(v.value,7)=''sha256:'' AND SUBSTRING(v.value,8,64) COLLATE Latin1_General_100_BIN2 NOT LIKE ''%[^a-f0-9]%'') OR (d.kind=N''execution_count'' AND v.type=2 AND TRY_CONVERT(bigint,v.value)>=0 AND v.value NOT LIKE N''%[^0-9]%'') OR (d.kind=N''source_snapshot'' AND v.type=5 AND (SELECT COUNT(*) FROM OPENJSON(CASE WHEN v.type=5 THEN v.value END))=3 AND EXISTS(SELECT 1 FROM OPENJSON(CASE WHEN v.type=5 THEN v.value END) member WHERE member.[key]=N''uri'' AND member.type=1 AND member.value LIKE ''https://%/%'') AND EXISTS(SELECT 1 FROM OPENJSON(CASE WHEN v.type=5 THEN v.value END) member WHERE member.[key]=N''version'' AND member.type=1 AND member.value NOT LIKE ''%[^0-9.]%'' AND PARSENAME(member.value,1) IS NOT NULL AND PARSENAME(member.value,2) IS NOT NULL) AND EXISTS(SELECT 1 FROM OPENJSON(CASE WHEN v.type=5 THEN v.value END) member WHERE member.[key]=N''digest'' AND member.type=1 AND LEN(member.value)=71 AND LEFT(member.value,7)=''sha256:'' AND SUBSTRING(member.value,8,64) COLLATE Latin1_General_100_BIN2 NOT LIKE ''%[^a-f0-9]%'')) OR (d.kind=N''provider_use'' AND v.type=1 AND LEN(TRIM(v.value))>=1) OR (d.kind=N''population'' AND v.type=5 AND (SELECT COUNT(*) FROM OPENJSON(CASE WHEN v.type=5 THEN v.value END))=2 AND EXISTS(SELECT 1 FROM OPENJSON(CASE WHEN v.type=5 THEN v.value END) member WHERE member.[key]=N''current'' AND member.type=2 AND TRY_CONVERT(bigint,member.value)>=0 AND member.value NOT LIKE N''%[^0-9]%'') AND EXISTS(SELECT 1 FROM OPENJSON(CASE WHEN v.type=5 THEN v.value END) member WHERE member.[key]=N''removed'' AND member.type=2 AND TRY_CONVERT(bigint,member.value)>=0 AND member.value NOT LIKE N''%[^0-9]%'')) OR (d.kind=N''contract_pair'' AND v.type=5 AND (SELECT COUNT(*) FROM OPENJSON(CASE WHEN v.type=5 THEN v.value END))=2 AND EXISTS(SELECT 1 FROM OPENJSON(CASE WHEN v.type=5 THEN v.value END) member WHERE member.[key]=N''input'' AND member.type=1 AND member.value=N''json-object'') AND EXISTS(SELECT 1 FROM OPENJSON(CASE WHEN v.type=5 THEN v.value END) member WHERE member.[key]=N''output'' AND member.type=1 AND member.value=N''json-object'')) OR (d.kind=N''ranked_count'' AND v.type=2 AND TRY_CONVERT(bigint,v.value)>=0 AND v.value NOT LIKE N''%[^0-9]%'') OR (d.kind=N''publication'' AND v.type=1 AND v.value IN (N''markdown-report'',N''json-manifest'',N''standalone-html-page''))) AND (o.observedJson IS NULL OR EXISTS(SELECT 1 FROM OPENJSON(''[''+o.observedJson+'']'') v WHERE (d.kind=N''fixture_digest'' AND v.type=1 AND LEN(v.value)=71 AND LEFT(v.value,7)=''sha256:'' AND SUBSTRING(v.value,8,64) COLLATE Latin1_General_100_BIN2 NOT LIKE ''%[^a-f0-9]%'') OR (d.kind=N''execution_count'' AND v.type=2 AND TRY_CONVERT(bigint,v.value)>=0 AND v.value NOT LIKE N''%[^0-9]%'') OR (d.kind=N''source_snapshot'' AND v.type=5 AND (SELECT COUNT(*) FROM OPENJSON(CASE WHEN v.type=5 THEN v.value END))=3 AND EXISTS(SELECT 1 FROM OPENJSON(CASE WHEN v.type=5 THEN v.value END) member WHERE member.[key]=N''uri'' AND member.type=1 AND member.value LIKE ''https://%/%'') AND EXISTS(SELECT 1 FROM OPENJSON(CASE WHEN v.type=5 THEN v.value END) member WHERE member.[key]=N''version'' AND member.type=1 AND member.value NOT LIKE ''%[^0-9.]%'' AND PARSENAME(member.value,1) IS NOT NULL AND PARSENAME(member.value,2) IS NOT NULL) AND EXISTS(SELECT 1 FROM OPENJSON(CASE WHEN v.type=5 THEN v.value END) member WHERE member.[key]=N''digest'' AND member.type=1 AND LEN(member.value)=71 AND LEFT(member.value,7)=''sha256:'' AND SUBSTRING(member.value,8,64) COLLATE Latin1_General_100_BIN2 NOT LIKE ''%[^a-f0-9]%'')) OR (d.kind=N''provider_use'' AND v.type=1 AND LEN(TRIM(v.value))>=1) OR (d.kind=N''population'' AND v.type=5 AND (SELECT COUNT(*) FROM OPENJSON(CASE WHEN v.type=5 THEN v.value END))=2 AND EXISTS(SELECT 1 FROM OPENJSON(CASE WHEN v.type=5 THEN v.value END) member WHERE member.[key]=N''current'' AND member.type=2 AND TRY_CONVERT(bigint,member.value)>=0 AND member.value NOT LIKE N''%[^0-9]%'') AND EXISTS(SELECT 1 FROM OPENJSON(CASE WHEN v.type=5 THEN v.value END) member WHERE member.[key]=N''removed'' AND member.type=2 AND TRY_CONVERT(bigint,member.value)>=0 AND member.value NOT LIKE N''%[^0-9]%'')) OR (d.kind=N''contract_pair'' AND v.type=5 AND (SELECT COUNT(*) FROM OPENJSON(CASE WHEN v.type=5 THEN v.value END))=2 AND EXISTS(SELECT 1 FROM OPENJSON(CASE WHEN v.type=5 THEN v.value END) member WHERE member.[key]=N''input'' AND member.type=1 AND member.value=N''json-object'') AND EXISTS(SELECT 1 FROM OPENJSON(CASE WHEN v.type=5 THEN v.value END) member WHERE member.[key]=N''output'' AND member.type=1 AND member.value=N''json-object'')) OR (d.kind=N''ranked_count'' AND v.type=2 AND TRY_CONVERT(bigint,v.value)>=0 AND v.value NOT LIKE N''%[^0-9]%'') OR (d.kind=N''publication'' AND v.type=1 AND v.value IN (N''markdown-report'',N''json-manifest'',N''standalone-html-page'')))) THEN 1 ELSE 0 END AS typed) shape CROSS APPLY (SELECT CASE WHEN shape.typed=1 AND o.observedJson IS NOT NULL AND o.expectedJson COLLATE Latin1_General_100_BIN2=o.observedJson COLLATE Latin1_General_100_BIN2 AND EXISTS(SELECT 1 FROM OPENJSON(d.gates)) AND NOT EXISTS(SELECT 1 FROM OPENJSON(d.gates) g LEFT JOIN @checks c ON c.code=g.value WHERE ISNULL(c.passed,0)=0) THEN 1 ELSE 0 END AS passed) ok; DECLARE @obligations nvarchar(max)=(SELECT ''[''+STRING_AGG(CONVERT(nvarchar(max),j),'','') WITHIN GROUP(ORDER BY id)+'']'' FROM @encoded); INSERT @checks VALUES (''TYPED_OBLIGATIONS'',IIF(EXISTS(SELECT 1 FROM @encoded) AND NOT EXISTS(SELECT 1 FROM @encoded WHERE typed=0) AND NOT EXISTS(SELECT id FROM @observations EXCEPT SELECT id FROM @defs) AND (SELECT COUNT(*) FROM @encoded)=(SELECT COUNT(*) FROM OPENJSON(@profile,''$.obligations'')),1,0)), (''ALL_OBLIGATIONS_PROVED'',IIF(EXISTS(SELECT 1 FROM @encoded) AND NOT EXISTS(SELECT 1 FROM @encoded WHERE passed=0),1,0)); DECLARE @quality nvarchar(30)=CASE WHEN EXISTS(SELECT 1 FROM @checks WHERE passed=0) THEN ''INSUFFICIENT'' ELSE ''PROVED'' END; DECLARE @context nvarchar(max)=(SELECT @conversation AS conversationId,@turn AS publicationTurn,@turnDigest AS publicationReceiptDigest,@producer AS producer,@contract AS publicationContract, @artifact AS artifactDigest,@objectiveHash AS objectiveHash,@profileId AS profileId,JSON_VALUE(@profile,''$.scopeLabel'') AS scopeLabel,@quality AS evidenceStatus,JSON_QUERY(@source) AS sourceIdentity,JSON_QUERY(@metrics) AS metrics, ''objective-obligations.v1'' AS obligationsContract,JSON_QUERY(ISNULL(@obligations,''[]'')) AS obligations, JSON_QUERY((SELECT code,passed FROM @checks ORDER BY code FOR JSON PATH)) AS checks,JSON_QUERY(ISNULL(@proofSet,''[]'')) AS proofReceipts FOR JSON PATH,WITHOUT_ARRAY_WRAPPER); DECLARE @state nvarchar(max)=(SELECT ''objective-obligations.v1'' AS contractId,@original AS request,JSON_QUERY(ISNULL(@obligations,''[]'')) AS obligations FOR JSON PATH,WITHOUT_ARRAY_WRAPPER); DECLARE @label nvarchar(80)=COALESCE(JSON_VALUE(@profile,''$.scopeLabel''),''unsupported''); DECLARE @criteria nvarchar(max)=JSON_MODIFY(N''{}'',''$.\\\"''+@label+''\\\"'',COALESCE(JSON_VALUE(@profile,''$.scopeDefinition''),''No supported work contract.'')); SET @criteria=JSON_MODIFY(JSON_MODIFY(@criteria,''$.other'',''The request requires any other content, different source or version, extra delivery, deployment, or operational work.''),''$.unspecified'',''The intended work cannot be determined.''); DECLARE @questions nvarchar(max)=JSON_MODIFY(N''{\\\"scope\\\":{\\\"type\\\":\\\"choice\\\",\\\"instructions\\\":\\\"Choose the one work contract that fulfills the complete user request. If any required task is outside the named contract, choose other.\\\"}}'',''$.scope.criteria'',JSON_QUERY(@criteria)); SELECT (SELECT IIF(@quality=''PROVED'',''INFER'',''HOLD'') AS route,IIF(@quality=''PROVED'',''INFER'',''HOLD'') AS status, JSON_QUERY(CASE WHEN @quality=''PROVED'' THEN @state END) AS state,JSON_QUERY(CASE WHEN @quality=''PROVED'' THEN @questions END) AS questions, JSON_QUERY(@context) AS context FOR JSON PATH,WITHOUT_ARRAY_WRAPPER) AS value;\",\"resultColumn\":\"value\"}'; SET @r=CASE WHEN JSON_QUERY(@input,N'$') IS NOT NULL THEN JSON_MODIFY(@r,N'$.\"input\"',JSON_QUERY(@input,N'$')) ELSE JSON_MODIFY(@r,N'$.\"input\"',JSON_VALUE(@input,N'$')) END; SELECT (SELECT N'sql-database-reader' AS executionTarget,N'sidefx:capabilities' AS executionNamespace,N'sql-database-reader' AS executionScenario,N'json' AS inputType,JSON_QUERY(@r) AS dispatchRequest FOR JSON PATH,WITHOUT_ARRAY_WRAPPER) AS value;",
+            "resultColumn": "value",
+            "commandTimeout": 30
+          }
+        },
+        {
+          "portId": "verify-objective-fulfillment-evidence",
+          "platformCapabilityId": "generic-capability-invocation.v1",
+          "configuration": {
+            "providerId": "ScenarioKernel.NodePlatform",
+            "authoritySource": "DATABASE",
+            "capabilityIdPath": "executionTarget",
+            "namespacePath": "executionNamespace",
+            "scenarioPath": "executionScenario",
+            "requestPath": "dispatchRequest",
+            "resultPath": "result",
+            "lineageMode": "retain-nested-execution"
+          }
+        },
+        {
+          "portId": "verify-objective-fulfillment-outcome-vault",
+          "platformCapabilityId": "sfx-vault-host-read-port.v1",
+          "configuration": {
+            "providerId": "sfx-vault-file-host",
+            "dependency": {
+              "objectKind": "DEPENDENCY",
+              "namespace": "sidefx:dependencies",
+              "id": "sfx-vault-file"
+            }
+          }
+        },
+        {
+          "portId": "verify-objective-fulfillment-outcome-credential",
+          "platformCapabilityId": "sfx-estate-credential-port.v1",
+          "configuration": {
+            "providerId": "sfx-estate-database-credential",
+            "dependency": {
+              "objectKind": "DEPENDENCY",
+              "namespace": "sidefx:dependencies",
+              "id": "sfx-estate-database"
+            }
+          }
+        },
+        {
+          "portId": "verify-objective-fulfillment-outcome-open",
+          "platformCapabilityId": "sfx-vault-reference-carry-port.v1",
+          "configuration": {
+            "providerId": "sfx-vault-secret-service-reference-carry",
+            "dependency": {
+              "objectKind": "DEPENDENCY",
+              "namespace": "sidefx:dependencies",
+              "id": "sfx-vault-secret-service"
+            }
+          }
+        },
+        {
+          "portId": "verify-objective-fulfillment-outcome",
+          "platformCapabilityId": "sfx-estate-run-statement-port.v1",
+          "configuration": {
+            "providerId": "sfx-estate-database-run-statement",
+            "dependency": {
+              "objectKind": "DEPENDENCY",
+              "namespace": "sidefx:dependencies",
+              "id": "sfx-estate-database"
+            },
+            "statement": "SELECT JSON_QUERY(@input,N'$.result.value') AS value;",
+            "resultColumn": "value",
+            "commandTimeout": 30
+          }
+        }
+      ]
+    },
+    {
+      "scenarioId": "verify-objective-fulfillment-infer",
+      "name": "Verify objective fulfillment infer",
+      "inputId": "verify-objective-fulfillment-infer-request",
+      "inputContract": "objective-verification-review.v1",
+      "eventId": "verify-objective-fulfillment-infer-requested",
+      "eventAuthority": "verify-objective-fulfillment-infer.v1",
+      "outcomeId": "verify-objective-fulfillment-infer-outcome",
+      "outcomeContract": "objective-verification.v1",
+      "root": false,
+      "terminal": true,
+      "variants": [
+        {
+          "variantId": "FULFILLED",
+          "classification": "success"
+        },
+        {
+          "variantId": "UNVERIFIED",
+          "classification": "failure"
+        }
+      ],
+      "given": "a complete mechanically proved objective-obligations.v1 state",
+      "when": "System One chooses a work contract for the entire original request from the typed obligations",
+      "then": "OV3 closes only a confident match and returns the bound source identity and proof receipts",
+      "operations": [
+        {
+          "operationId": "verify-objective-fulfillment.infer-vault",
+          "kind": "invoke-port",
+          "portId": "verify-objective-fulfillment-infer-vault"
+        },
+        {
+          "operationId": "verify-objective-fulfillment.infer-credential",
+          "kind": "invoke-port",
+          "portId": "verify-objective-fulfillment-infer-credential"
+        },
+        {
+          "operationId": "verify-objective-fulfillment.infer-open",
+          "kind": "invoke-port",
+          "portId": "verify-objective-fulfillment-infer-open"
+        },
+        {
+          "operationId": "verify-objective-fulfillment.infer-compose",
+          "kind": "invoke-port",
+          "portId": "verify-objective-fulfillment-infer-compose"
+        },
+        {
+          "operationId": "verify-objective-fulfillment.infer",
+          "kind": "invoke-port",
+          "portId": "verify-objective-fulfillment-infer",
+          "providerCapabilityId": "ask-system-one",
+          "inputs": [
+            {
+              "member": "state",
+              "from": "verify-objective-fulfillment-infer",
+              "path": "$.state"
+            },
+            {
+              "member": "questions",
+              "from": "verify-objective-fulfillment-infer",
+              "path": "$.questions"
+            },
+            {
+              "member": "context",
+              "from": "verify-objective-fulfillment-infer",
+              "path": "$.context"
+            }
+          ]
+        },
+        {
+          "operationId": "verify-objective-fulfillment.decide-vault",
+          "kind": "invoke-port",
+          "portId": "verify-objective-fulfillment-decide-vault"
+        },
+        {
+          "operationId": "verify-objective-fulfillment.decide-credential",
+          "kind": "invoke-port",
+          "portId": "verify-objective-fulfillment-decide-credential"
+        },
+        {
+          "operationId": "verify-objective-fulfillment.decide-open",
+          "kind": "invoke-port",
+          "portId": "verify-objective-fulfillment-decide-open"
+        },
+        {
+          "operationId": "verify-objective-fulfillment.decide-compose",
+          "kind": "invoke-port",
+          "portId": "verify-objective-fulfillment-decide-compose"
+        },
+        {
+          "operationId": "verify-objective-fulfillment.decide",
+          "kind": "invoke-port",
+          "portId": "verify-objective-fulfillment-decide",
+          "providerCapabilityId": "sql-database-reader",
+          "inputs": [
+            {
+              "member": "input",
+              "from": "verify-objective-fulfillment.infer",
+              "path": "$"
+            }
+          ]
+        },
+        {
+          "operationId": "verify-objective-fulfillment-infer.outcome-vault",
+          "kind": "invoke-port",
+          "portId": "verify-objective-fulfillment-infer-outcome-vault"
+        },
+        {
+          "operationId": "verify-objective-fulfillment-infer.outcome-credential",
+          "kind": "invoke-port",
+          "portId": "verify-objective-fulfillment-infer-outcome-credential"
+        },
+        {
+          "operationId": "verify-objective-fulfillment-infer.outcome-open",
+          "kind": "invoke-port",
+          "portId": "verify-objective-fulfillment-infer-outcome-open"
+        },
+        {
+          "operationId": "verify-objective-fulfillment-infer.outcome",
+          "kind": "invoke-port",
+          "portId": "verify-objective-fulfillment-infer-outcome"
+        }
+      ],
+      "portBindings": [
+        {
+          "portId": "verify-objective-fulfillment-infer-vault",
+          "platformCapabilityId": "sfx-vault-host-read-port.v1",
+          "configuration": {
+            "providerId": "sfx-vault-file-host",
+            "dependency": {
+              "objectKind": "DEPENDENCY",
+              "namespace": "sidefx:dependencies",
+              "id": "sfx-vault-file"
+            }
+          }
+        },
+        {
+          "portId": "verify-objective-fulfillment-infer-credential",
+          "platformCapabilityId": "sfx-estate-credential-port.v1",
+          "configuration": {
+            "providerId": "sfx-estate-database-credential",
+            "dependency": {
+              "objectKind": "DEPENDENCY",
+              "namespace": "sidefx:dependencies",
+              "id": "sfx-estate-database"
+            }
+          }
+        },
+        {
+          "portId": "verify-objective-fulfillment-infer-open",
+          "platformCapabilityId": "sfx-vault-reference-carry-port.v1",
+          "configuration": {
+            "providerId": "sfx-vault-secret-service-reference-carry",
+            "dependency": {
+              "objectKind": "DEPENDENCY",
+              "namespace": "sidefx:dependencies",
+              "id": "sfx-vault-secret-service"
+            }
+          }
+        },
+        {
+          "portId": "verify-objective-fulfillment-infer-compose",
+          "platformCapabilityId": "sfx-estate-run-statement-port.v1",
+          "configuration": {
+            "providerId": "sfx-estate-database-run-statement",
+            "dependency": {
+              "objectKind": "DEPENDENCY",
+              "namespace": "sidefx:dependencies",
+              "id": "sfx-estate-database"
+            },
+            "statement": "DECLARE @r nvarchar(max)=N'{}'; SET @r=CASE WHEN JSON_QUERY(@input,N'$.state') IS NOT NULL THEN JSON_MODIFY(@r,N'$.\"state\"',JSON_QUERY(@input,N'$.state')) ELSE JSON_MODIFY(@r,N'$.\"state\"',JSON_VALUE(@input,N'$.state')) END; SET @r=CASE WHEN JSON_QUERY(@input,N'$.questions') IS NOT NULL THEN JSON_MODIFY(@r,N'$.\"questions\"',JSON_QUERY(@input,N'$.questions')) ELSE JSON_MODIFY(@r,N'$.\"questions\"',JSON_VALUE(@input,N'$.questions')) END; SET @r=CASE WHEN JSON_QUERY(@input,N'$.context') IS NOT NULL THEN JSON_MODIFY(@r,N'$.\"context\"',JSON_QUERY(@input,N'$.context')) ELSE JSON_MODIFY(@r,N'$.\"context\"',JSON_VALUE(@input,N'$.context')) END; SELECT (SELECT N'ask-system-one' AS executionTarget,N'sidefx:capabilities' AS executionNamespace,N'ask-system-one' AS executionScenario,N'json' AS inputType,JSON_QUERY(@r) AS dispatchRequest FOR JSON PATH,WITHOUT_ARRAY_WRAPPER) AS value;",
+            "resultColumn": "value",
+            "commandTimeout": 30
+          }
+        },
+        {
+          "portId": "verify-objective-fulfillment-infer",
+          "platformCapabilityId": "generic-capability-invocation.v1",
+          "configuration": {
+            "providerId": "ScenarioKernel.NodePlatform",
+            "authoritySource": "DATABASE",
+            "capabilityIdPath": "executionTarget",
+            "namespacePath": "executionNamespace",
+            "scenarioPath": "executionScenario",
+            "requestPath": "dispatchRequest",
+            "resultPath": "result",
+            "lineageMode": "retain-nested-execution"
+          }
+        },
+        {
+          "portId": "verify-objective-fulfillment-decide-vault",
+          "platformCapabilityId": "sfx-vault-host-read-port.v1",
+          "configuration": {
+            "providerId": "sfx-vault-file-host",
+            "dependency": {
+              "objectKind": "DEPENDENCY",
+              "namespace": "sidefx:dependencies",
+              "id": "sfx-vault-file"
+            }
+          }
+        },
+        {
+          "portId": "verify-objective-fulfillment-decide-credential",
+          "platformCapabilityId": "sfx-estate-credential-port.v1",
+          "configuration": {
+            "providerId": "sfx-estate-database-credential",
+            "dependency": {
+              "objectKind": "DEPENDENCY",
+              "namespace": "sidefx:dependencies",
+              "id": "sfx-estate-database"
+            }
+          }
+        },
+        {
+          "portId": "verify-objective-fulfillment-decide-open",
+          "platformCapabilityId": "sfx-vault-reference-carry-port.v1",
+          "configuration": {
+            "providerId": "sfx-vault-secret-service-reference-carry",
+            "dependency": {
+              "objectKind": "DEPENDENCY",
+              "namespace": "sidefx:dependencies",
+              "id": "sfx-vault-secret-service"
+            }
+          }
+        },
+        {
+          "portId": "verify-objective-fulfillment-decide-compose",
+          "platformCapabilityId": "sfx-estate-run-statement-port.v1",
+          "configuration": {
+            "providerId": "sfx-estate-database-run-statement",
+            "dependency": {
+              "objectKind": "DEPENDENCY",
+              "namespace": "sidefx:dependencies",
+              "id": "sfx-estate-database"
+            },
+            "statement": "DECLARE @r nvarchar(max)=N'{\"dataSource\":\"sfx-estate-database\",\"statement\":\"DECLARE @ctx nvarchar(max)=JSON_QUERY(@input,''$.context''); DECLARE @answered bit=IIF(JSON_VALUE(@input,''$.status'')=''ANSWERED'',1,0); DECLARE @choice nvarchar(100)=JSON_VALUE(@input,''$.answers.scope.choice''),@confidence float=TRY_CONVERT(float,JSON_VALUE(@input,''$.answers.scope.confidence'')), @label nvarchar(100)=JSON_VALUE(@ctx,''$.scopeLabel''); DECLARE @probability float=(SELECT TRY_CONVERT(float,value) FROM OPENJSON(@input,''$.answers.scope.probabilities'') WHERE [key]=@label COLLATE Latin1_General_100_BIN2); DECLARE @typedAnswer bit=IIF(JSON_VALUE(@input,''$.answers.scope.type'')=''choice'' AND (SELECT COUNT(*) FROM OPENJSON(@input,''$.answers''))=1 AND EXISTS(SELECT 1 FROM OPENJSON(@input,''$.answers.scope'') WHERE [key]=''choice'' AND type=1 AND value IN (@label,''other'',''unspecified'')) AND EXISTS(SELECT 1 FROM OPENJSON(@input,''$.answers.scope'') WHERE [key]=''confidence'' AND type=2) AND (SELECT COUNT(DISTINCT [key]) FROM OPENJSON(@input,''$.answers.scope.probabilities''))=3 AND NOT EXISTS(SELECT 1 FROM OPENJSON(@input,''$.answers.scope.probabilities'') WHERE [key] NOT IN (@label,''other'',''unspecified'') OR type<>2 OR TRY_CONVERT(float,value) NOT BETWEEN 0 AND 1),1,0); DECLARE @ok bit=IIF(JSON_VALUE(@ctx,''$.evidenceStatus'')=''PROVED'' AND EXISTS(SELECT 1 FROM OPENJSON(@ctx,''$.checks'')) AND NOT EXISTS(SELECT 1 FROM OPENJSON(@ctx,''$.checks'') WHERE ISNULL(JSON_VALUE(value,''$.passed''),''false'')<>''true''),1,0); DECLARE @status varchar(25)=CASE WHEN @ok=1 AND @answered=1 AND @typedAnswer=1 AND @choice=@label AND @confidence BETWEEN 0.90 AND 1 AND @probability BETWEEN 0.90 AND 1 THEN ''FULFILLED'' ELSE ''UNVERIFIED'' END; DECLARE @reason varchar(50)=CASE WHEN @ctx IS NULL THEN ''VERIFICATION_CONTEXT_MISSING'' WHEN @ok=0 THEN ''PROOF_CHECK_FAILED'' WHEN @answered=0 THEN ''INFERENCE_UNAVAILABLE'' WHEN @typedAnswer=0 THEN ''INVALID_TYPED_ANSWER'' WHEN @choice<>@label THEN ''SCOPE_NOT_COVERED'' WHEN @status<>''FULFILLED'' THEN ''INFERENCE_UNCERTAIN'' ELSE ''ALL_REQUIREMENTS_VERIFIED'' END; DECLARE @inference nvarchar(max)=(SELECT JSON_VALUE(@input,''$.model'') AS model,CASE WHEN JSON_VALUE(@input,''$.route'')=''HOLD'' THEN ''SKIPPED'' ELSE JSON_VALUE(@input,''$.status'') END AS status,@choice AS scopeChoice,@confidence AS confidence,@probability AS scopeProbability, 0.90 AS minimumConfidence,JSON_QUERY(@input,''$.usage'') AS usage FOR JSON PATH,WITHOUT_ARRAY_WRAPPER); SELECT JSON_MODIFY(JSON_MODIFY(JSON_MODIFY(JSON_MODIFY(ISNULL(@ctx,N''{}''),''$.contractId'',''objective-verification.v1''),''$.status'',@status),''$.reason'',@reason),''$.inference'',JSON_QUERY(@inference)) AS value;\",\"resultColumn\":\"value\"}'; SET @r=CASE WHEN JSON_QUERY(@input,N'$.result') IS NOT NULL THEN JSON_MODIFY(@r,N'$.\"input\"',JSON_QUERY(@input,N'$.result')) ELSE JSON_MODIFY(@r,N'$.\"input\"',JSON_VALUE(@input,N'$.result')) END; SELECT (SELECT N'sql-database-reader' AS executionTarget,N'sidefx:capabilities' AS executionNamespace,N'sql-database-reader' AS executionScenario,N'json' AS inputType,JSON_QUERY(@r) AS dispatchRequest FOR JSON PATH,WITHOUT_ARRAY_WRAPPER) AS value;",
+            "resultColumn": "value",
+            "commandTimeout": 30
+          }
+        },
+        {
+          "portId": "verify-objective-fulfillment-decide",
+          "platformCapabilityId": "generic-capability-invocation.v1",
+          "configuration": {
+            "providerId": "ScenarioKernel.NodePlatform",
+            "authoritySource": "DATABASE",
+            "capabilityIdPath": "executionTarget",
+            "namespacePath": "executionNamespace",
+            "scenarioPath": "executionScenario",
+            "requestPath": "dispatchRequest",
+            "resultPath": "result",
+            "lineageMode": "retain-nested-execution"
+          }
+        },
+        {
+          "portId": "verify-objective-fulfillment-infer-outcome-vault",
+          "platformCapabilityId": "sfx-vault-host-read-port.v1",
+          "configuration": {
+            "providerId": "sfx-vault-file-host",
+            "dependency": {
+              "objectKind": "DEPENDENCY",
+              "namespace": "sidefx:dependencies",
+              "id": "sfx-vault-file"
+            }
+          }
+        },
+        {
+          "portId": "verify-objective-fulfillment-infer-outcome-credential",
+          "platformCapabilityId": "sfx-estate-credential-port.v1",
+          "configuration": {
+            "providerId": "sfx-estate-database-credential",
+            "dependency": {
+              "objectKind": "DEPENDENCY",
+              "namespace": "sidefx:dependencies",
+              "id": "sfx-estate-database"
+            }
+          }
+        },
+        {
+          "portId": "verify-objective-fulfillment-infer-outcome-open",
+          "platformCapabilityId": "sfx-vault-reference-carry-port.v1",
+          "configuration": {
+            "providerId": "sfx-vault-secret-service-reference-carry",
+            "dependency": {
+              "objectKind": "DEPENDENCY",
+              "namespace": "sidefx:dependencies",
+              "id": "sfx-vault-secret-service"
+            }
+          }
+        },
+        {
+          "portId": "verify-objective-fulfillment-infer-outcome",
+          "platformCapabilityId": "sfx-estate-run-statement-port.v1",
+          "configuration": {
+            "providerId": "sfx-estate-database-run-statement",
+            "dependency": {
+              "objectKind": "DEPENDENCY",
+              "namespace": "sidefx:dependencies",
+              "id": "sfx-estate-database"
+            },
+            "statement": "SELECT JSON_QUERY(@input,N'$.result.value') AS value;",
+            "resultColumn": "value",
+            "commandTimeout": 30
+          }
+        }
+      ]
+    },
+    {
+      "scenarioId": "verify-objective-fulfillment-hold",
+      "name": "Verify objective fulfillment hold",
+      "inputId": "verify-objective-fulfillment-hold-request",
+      "inputContract": "objective-verification-review.v1",
+      "eventId": "verify-objective-fulfillment-hold-requested",
+      "eventAuthority": "verify-objective-fulfillment-hold.v1",
+      "outcomeId": "verify-objective-fulfillment-hold-outcome",
+      "outcomeContract": "objective-verification.v1",
+      "root": false,
+      "terminal": true,
+      "variants": [
+        {
+          "variantId": "FULFILLED",
+          "classification": "success"
+        },
+        {
+          "variantId": "UNVERIFIED",
+          "classification": "failure"
+        }
+      ],
+      "given": "a publication with missing, contradictory or malformed obligation evidence",
+      "when": "OV3 retains the deterministic findings without a System One call",
+      "then": "the objective remains unverified with the failed checks and the source it examined",
+      "operations": [
+        {
+          "operationId": "verify-objective-fulfillment.hold-vault",
+          "kind": "invoke-port",
+          "portId": "verify-objective-fulfillment-hold-vault"
+        },
+        {
+          "operationId": "verify-objective-fulfillment.hold-credential",
+          "kind": "invoke-port",
+          "portId": "verify-objective-fulfillment-hold-credential"
+        },
+        {
+          "operationId": "verify-objective-fulfillment.hold-open",
+          "kind": "invoke-port",
+          "portId": "verify-objective-fulfillment-hold-open"
+        },
+        {
+          "operationId": "verify-objective-fulfillment.hold-compose",
+          "kind": "invoke-port",
+          "portId": "verify-objective-fulfillment-hold-compose"
+        },
+        {
+          "operationId": "verify-objective-fulfillment.hold",
+          "kind": "invoke-port",
+          "portId": "verify-objective-fulfillment-hold",
+          "providerCapabilityId": "sql-database-reader",
+          "inputs": [
+            {
+              "member": "input",
+              "from": "verify-objective-fulfillment-hold",
+              "path": "$"
+            }
+          ]
+        },
+        {
+          "operationId": "verify-objective-fulfillment-hold.outcome-vault",
+          "kind": "invoke-port",
+          "portId": "verify-objective-fulfillment-hold-outcome-vault"
+        },
+        {
+          "operationId": "verify-objective-fulfillment-hold.outcome-credential",
+          "kind": "invoke-port",
+          "portId": "verify-objective-fulfillment-hold-outcome-credential"
+        },
+        {
+          "operationId": "verify-objective-fulfillment-hold.outcome-open",
+          "kind": "invoke-port",
+          "portId": "verify-objective-fulfillment-hold-outcome-open"
+        },
+        {
+          "operationId": "verify-objective-fulfillment-hold.outcome",
+          "kind": "invoke-port",
+          "portId": "verify-objective-fulfillment-hold-outcome"
+        }
+      ],
+      "portBindings": [
+        {
+          "portId": "verify-objective-fulfillment-hold-vault",
+          "platformCapabilityId": "sfx-vault-host-read-port.v1",
+          "configuration": {
+            "providerId": "sfx-vault-file-host",
+            "dependency": {
+              "objectKind": "DEPENDENCY",
+              "namespace": "sidefx:dependencies",
+              "id": "sfx-vault-file"
+            }
+          }
+        },
+        {
+          "portId": "verify-objective-fulfillment-hold-credential",
+          "platformCapabilityId": "sfx-estate-credential-port.v1",
+          "configuration": {
+            "providerId": "sfx-estate-database-credential",
+            "dependency": {
+              "objectKind": "DEPENDENCY",
+              "namespace": "sidefx:dependencies",
+              "id": "sfx-estate-database"
+            }
+          }
+        },
+        {
+          "portId": "verify-objective-fulfillment-hold-open",
+          "platformCapabilityId": "sfx-vault-reference-carry-port.v1",
+          "configuration": {
+            "providerId": "sfx-vault-secret-service-reference-carry",
+            "dependency": {
+              "objectKind": "DEPENDENCY",
+              "namespace": "sidefx:dependencies",
+              "id": "sfx-vault-secret-service"
+            }
+          }
+        },
+        {
+          "portId": "verify-objective-fulfillment-hold-compose",
+          "platformCapabilityId": "sfx-estate-run-statement-port.v1",
+          "configuration": {
+            "providerId": "sfx-estate-database-run-statement",
+            "dependency": {
+              "objectKind": "DEPENDENCY",
+              "namespace": "sidefx:dependencies",
+              "id": "sfx-estate-database"
+            },
+            "statement": "DECLARE @r nvarchar(max)=N'{\"dataSource\":\"sfx-estate-database\",\"statement\":\"DECLARE @ctx nvarchar(max)=JSON_QUERY(@input,''$.context''); DECLARE @answered bit=IIF(JSON_VALUE(@input,''$.status'')=''ANSWERED'',1,0); DECLARE @choice nvarchar(100)=JSON_VALUE(@input,''$.answers.scope.choice''),@confidence float=TRY_CONVERT(float,JSON_VALUE(@input,''$.answers.scope.confidence'')), @label nvarchar(100)=JSON_VALUE(@ctx,''$.scopeLabel''); DECLARE @probability float=(SELECT TRY_CONVERT(float,value) FROM OPENJSON(@input,''$.answers.scope.probabilities'') WHERE [key]=@label COLLATE Latin1_General_100_BIN2); DECLARE @typedAnswer bit=IIF(JSON_VALUE(@input,''$.answers.scope.type'')=''choice'' AND (SELECT COUNT(*) FROM OPENJSON(@input,''$.answers''))=1 AND EXISTS(SELECT 1 FROM OPENJSON(@input,''$.answers.scope'') WHERE [key]=''choice'' AND type=1 AND value IN (@label,''other'',''unspecified'')) AND EXISTS(SELECT 1 FROM OPENJSON(@input,''$.answers.scope'') WHERE [key]=''confidence'' AND type=2) AND (SELECT COUNT(DISTINCT [key]) FROM OPENJSON(@input,''$.answers.scope.probabilities''))=3 AND NOT EXISTS(SELECT 1 FROM OPENJSON(@input,''$.answers.scope.probabilities'') WHERE [key] NOT IN (@label,''other'',''unspecified'') OR type<>2 OR TRY_CONVERT(float,value) NOT BETWEEN 0 AND 1),1,0); DECLARE @ok bit=IIF(JSON_VALUE(@ctx,''$.evidenceStatus'')=''PROVED'' AND EXISTS(SELECT 1 FROM OPENJSON(@ctx,''$.checks'')) AND NOT EXISTS(SELECT 1 FROM OPENJSON(@ctx,''$.checks'') WHERE ISNULL(JSON_VALUE(value,''$.passed''),''false'')<>''true''),1,0); DECLARE @status varchar(25)=CASE WHEN @ok=1 AND @answered=1 AND @typedAnswer=1 AND @choice=@label AND @confidence BETWEEN 0.90 AND 1 AND @probability BETWEEN 0.90 AND 1 THEN ''FULFILLED'' ELSE ''UNVERIFIED'' END; DECLARE @reason varchar(50)=CASE WHEN @ctx IS NULL THEN ''VERIFICATION_CONTEXT_MISSING'' WHEN @ok=0 THEN ''PROOF_CHECK_FAILED'' WHEN @answered=0 THEN ''INFERENCE_UNAVAILABLE'' WHEN @typedAnswer=0 THEN ''INVALID_TYPED_ANSWER'' WHEN @choice<>@label THEN ''SCOPE_NOT_COVERED'' WHEN @status<>''FULFILLED'' THEN ''INFERENCE_UNCERTAIN'' ELSE ''ALL_REQUIREMENTS_VERIFIED'' END; DECLARE @inference nvarchar(max)=(SELECT JSON_VALUE(@input,''$.model'') AS model,CASE WHEN JSON_VALUE(@input,''$.route'')=''HOLD'' THEN ''SKIPPED'' ELSE JSON_VALUE(@input,''$.status'') END AS status,@choice AS scopeChoice,@confidence AS confidence,@probability AS scopeProbability, 0.90 AS minimumConfidence,JSON_QUERY(@input,''$.usage'') AS usage FOR JSON PATH,WITHOUT_ARRAY_WRAPPER); SELECT JSON_MODIFY(JSON_MODIFY(JSON_MODIFY(JSON_MODIFY(ISNULL(@ctx,N''{}''),''$.contractId'',''objective-verification.v1''),''$.status'',@status),''$.reason'',@reason),''$.inference'',JSON_QUERY(@inference)) AS value;\",\"resultColumn\":\"value\"}'; SET @r=CASE WHEN JSON_QUERY(@input,N'$') IS NOT NULL THEN JSON_MODIFY(@r,N'$.\"input\"',JSON_QUERY(@input,N'$')) ELSE JSON_MODIFY(@r,N'$.\"input\"',JSON_VALUE(@input,N'$')) END; SELECT (SELECT N'sql-database-reader' AS executionTarget,N'sidefx:capabilities' AS executionNamespace,N'sql-database-reader' AS executionScenario,N'json' AS inputType,JSON_QUERY(@r) AS dispatchRequest FOR JSON PATH,WITHOUT_ARRAY_WRAPPER) AS value;",
+            "resultColumn": "value",
+            "commandTimeout": 30
+          }
+        },
+        {
+          "portId": "verify-objective-fulfillment-hold",
+          "platformCapabilityId": "generic-capability-invocation.v1",
+          "configuration": {
+            "providerId": "ScenarioKernel.NodePlatform",
+            "authoritySource": "DATABASE",
+            "capabilityIdPath": "executionTarget",
+            "namespacePath": "executionNamespace",
+            "scenarioPath": "executionScenario",
+            "requestPath": "dispatchRequest",
+            "resultPath": "result",
+            "lineageMode": "retain-nested-execution"
+          }
+        },
+        {
+          "portId": "verify-objective-fulfillment-hold-outcome-vault",
+          "platformCapabilityId": "sfx-vault-host-read-port.v1",
+          "configuration": {
+            "providerId": "sfx-vault-file-host",
+            "dependency": {
+              "objectKind": "DEPENDENCY",
+              "namespace": "sidefx:dependencies",
+              "id": "sfx-vault-file"
+            }
+          }
+        },
+        {
+          "portId": "verify-objective-fulfillment-hold-outcome-credential",
+          "platformCapabilityId": "sfx-estate-credential-port.v1",
+          "configuration": {
+            "providerId": "sfx-estate-database-credential",
+            "dependency": {
+              "objectKind": "DEPENDENCY",
+              "namespace": "sidefx:dependencies",
+              "id": "sfx-estate-database"
+            }
+          }
+        },
+        {
+          "portId": "verify-objective-fulfillment-hold-outcome-open",
+          "platformCapabilityId": "sfx-vault-reference-carry-port.v1",
+          "configuration": {
+            "providerId": "sfx-vault-secret-service-reference-carry",
+            "dependency": {
+              "objectKind": "DEPENDENCY",
+              "namespace": "sidefx:dependencies",
+              "id": "sfx-vault-secret-service"
+            }
+          }
+        },
+        {
+          "portId": "verify-objective-fulfillment-hold-outcome",
+          "platformCapabilityId": "sfx-estate-run-statement-port.v1",
+          "configuration": {
+            "providerId": "sfx-estate-database-run-statement",
+            "dependency": {
+              "objectKind": "DEPENDENCY",
+              "namespace": "sidefx:dependencies",
+              "id": "sfx-estate-database"
+            },
+            "statement": "SELECT JSON_QUERY(@input,N'$.result.value') AS value;",
+            "resultColumn": "value",
+            "commandTimeout": 30
+          }
+        }
+      ]
+    }
+  ],
+  "routing": [
+    {
+      "transitionId": "route-verify-objective-fulfillment-INFER",
+      "fromScenario": "verify-objective-fulfillment",
+      "variant": "INFER",
+      "toScenario": "verify-objective-fulfillment-infer",
+      "topologyKind": "selection",
+      "semanticProgress": "terminating"
+    },
+    {
+      "transitionId": "route-verify-objective-fulfillment-HOLD",
+      "fromScenario": "verify-objective-fulfillment",
+      "variant": "HOLD",
+      "toScenario": "verify-objective-fulfillment-hold",
+      "topologyKind": "selection",
+      "semanticProgress": "terminating"
+    }
+  ],
+  "inquiries": [
+    "Does this published artifact satisfy the entire original objective?"
+  ]
+}

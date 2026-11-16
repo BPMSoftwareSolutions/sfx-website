@@ -1,0 +1,15 @@
+import fs from 'node:fs';
+const read=p=>JSON.parse(fs.readFileSync(p,'utf8'));const write=(p,d)=>fs.writeFileSync(p,JSON.stringify(d,null,2)+'\n');
+const path='contracts/external/sfx-api/output.schema.json';const d=read(path);
+const child=structuredClone(d.examples.find(e=>e.output.invocationResult));
+const parent=d.examples.find(e=>e.output.continuation).output;
+child.output.objectiveFulfillment=parent.objectiveFulfillment;child.output.pursuitDisposition=parent.pursuitDisposition;
+child.output.continuation=structuredClone(parent.continuation);child.output.reason=parent.continuation.reason;
+child.output.reply=parent.reply;child.output.summary=parent.summary;
+d.examples.push(child);d.$comment+=' A route result with a completed child and unfinished parent exercises their independent retained status and continuation in the conversation.';write(path,d);
+const p='contracts/observed/consumer-outcome-continuity.schema.json';const c=read(p);const old=c.$id;c.$id=c.$id.replace('/v1.json','/v2.json');
+c.properties.parentStatus={type:'array',items:{type:'object',additionalProperties:false,required:['codesKept','reasonKept','continuationKept','codesBeforeChild','continuationShown'],properties:Object.fromEntries(['codesKept','reasonKept','continuationKept','codesBeforeChild','continuationShown'].map(k=>[k,{const:true}]))},$comment:'On each rendered conversation turn, parent status survives storage and is shown before the child result; a retained continuation and reason are visible. Empty for surfaces without a conversation turn.'};
+c.required.push('parentStatus');c.examples[0].parentStatus=[];
+c.description+=' v2 measures parent execution/fulfillment separation and continuation on the same HTTP crawl. A successful child never substitutes for the parent outcome.';write(p,c);
+for(const path of ['contracts/manifest.json','contracts/boundaries.json'])fs.writeFileSync(path,fs.readFileSync(path,'utf8').replaceAll(old,c.$id));
+console.log(JSON.stringify({observation:c.$id,caseCount:d.examples.length}));

@@ -1,0 +1,108 @@
+{
+  "$schema": "../../../contracts/editor/content/pages/page.schema.json",
+  "headSpacing": "lead",
+  "styles": ["/css/company.css"],
+  "blocks": [
+    {
+      "type": "hero",
+      "kicker": "Use cases",
+      "title": "Building with agents in the loop",
+      "sub": "Product, platform and regulated teams can use SideFX to keep people and agents working from the same intent — and to prove what shipped."
+    },
+    {
+      "type": "section",
+      "label": "How teams can use SideFX",
+      "head": {
+        "kicker": "How teams can use SideFX",
+        "title": "One system, shaped to how each team ships",
+        "sub": "The same core — intake, planning, agents and build — can adapt to very different kinds of teams."
+      },
+      "content": [
+        {
+          "type": "feature",
+          "name": "usecases",
+          "items": [
+            {
+              "icon": "layers",
+              "team": "Product teams",
+              "title": "From scattered requests to a plan everyone trusts",
+              "text": "Product teams can use SideFX to pull customer feedback, internal asks and bug reports into one intake, then plan from declared intent instead of the loudest thread.",
+              "points": [
+                "Agents triage incoming requests and group them by next action",
+                "Specs are drafted from grouped requests, with every source cited",
+                "Initiatives and projects stay linked to the intent behind them"
+              ]
+            },
+            {
+              "icon": "branch",
+              "team": "Platform teams",
+              "title": "Delegating real engineering work to agents — safely",
+              "text": "Platform and infrastructure teams can hand well-scoped issues to agents and keep humans on the decisions that matter, with review gates on every change.",
+              "points": [
+                "Agents work inside declared scopes and capabilities",
+                "Review gates block merges until evidence satisfies the contract",
+                "Artifact digests make every change verifiable after the fact"
+              ]
+            },
+            {
+              "icon": "agent",
+              "team": "Agent-first teams",
+              "title": "Running a team where agents do most of the typing",
+              "text": "Small teams with many agents can use SideFX as the shared operating system: who is working on what, which outcomes go where, and what still needs a human.",
+              "points": [
+                "Watcher profiles route each outcome to the right person or agent",
+                "Agent outcomes stream to the router as they happen",
+                "One timeline shows human and agent work side by side"
+              ]
+            },
+            {
+              "icon": "shield",
+              "team": "Regulated teams",
+              "title": "Audit-ready evidence without the paperwork",
+              "text": "Teams that answer to auditors can use receipts to show what was intended, what was done, what was observed and who approved it — generated as the work happens.",
+              "points": [
+                "Receipts record intent, contract, evidence and review for every issue",
+                "Missing evidence is surfaced as a gap, never assumed",
+                "Receipts export cleanly for audits and post-incident reviews"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "label": "Design partners",
+      "head": {
+        "kicker": "Design partners",
+        "title": "Build the next version of SideFX with us",
+        "sub": "We’re looking for a small number of teams who want to shape how people and agents build products together."
+      },
+      "content": [
+        {
+          "type": "steps",
+          "items": [
+            { "title": "Tell us how you build", "text": "Share your team’s workflow, tools and where agents already help — or don’t yet." },
+            { "title": "Shape the roadmap", "text": "Work directly with the people building SideFX and see changes early." },
+            { "title": "Ship with agents in the loop", "text": "We set up your workspace together and iterate on it as your team adopts it." }
+          ]
+        },
+        {
+          "type": "actions",
+          "className": "c-partner-cta",
+          "buttons": [
+            { "href": "/contact?topic=sales", "label": "Become a design partner", "variant": "primary" },
+            { "href": "/method", "label": "Read the Method", "variant": "ghost" }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "ctaBand",
+      "title": "Built for the future.",
+      "sub": "Bring your teams and your agents into one system.",
+      "primary": { "href": "/get-started", "label": "Get started" },
+      "secondary": { "href": "/contact", "label": "Contact sales" }
+    }
+  ]
+}

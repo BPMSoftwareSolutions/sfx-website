@@ -1,0 +1,243 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/external/sfx-estate/incident-impact/v1.json",
+  "title": "Estate record incident-impact.v1",
+  "description": "Which capabilities, consumers and obligations a condition affects (plan 3.2), produced by resolve-incident-impact. RI8: the severity is answered here, with at least one criterion. RI7: each obligation’s state keeps threatened, met, late and missed apart. RI15: its cohort. A proposal of docs/incident-operations-plan.md (3.2, 4.2, 7.6), not declared to the estate: its unit declares it with its build, and closes only after it reads its record back and validates it against this contract as flown (tool-validator, 7.6). Its examples are the design’s sample records (designs/incident-operations/js/records.js, DS3).",
+  "examples": [
+    {
+      "contractId": "incident-impact.v1",
+      "impactId": "6d1a9c3e-8f5b-4a2d-b7e0-3c4f9a1e8d62",
+      "cohort": "SERVICE",
+      "conditionId": "4c8e1f3a-6b2d-4d97-a0e5-9f7c3b1d5e28",
+      "assessedAt": "2026-12-03T19:16:18.402Z",
+      "assessedBy": {
+        "capability": "resolve-incident-impact",
+        "run": "1f8d3b6a-9e2c-4d75-a0b4-c6e1f9d3a527"
+      },
+      "graph": {
+        "nodes": [
+          {
+            "id": "svc",
+            "label": "Executive financial review",
+            "kind": "SERVICE",
+            "state": "AFFECTED"
+          },
+          {
+            "id": "cap-prepare",
+            "label": "prepare-executive-review",
+            "kind": "CAPABILITY",
+            "state": "NOT_AFFECTED"
+          },
+          {
+            "id": "cap-render",
+            "label": "render-markdown-html-page",
+            "kind": "CAPABILITY",
+            "state": "AFFECTED"
+          },
+          {
+            "id": "prov",
+            "label": "jvm-page-renderer",
+            "kind": "PROVIDER",
+            "state": "AFFECTED"
+          },
+          {
+            "id": "wl",
+            "label": "sfx-renderer · sfx-development",
+            "kind": "WORKLOAD",
+            "state": "UNAVAILABLE"
+          }
+        ],
+        "edges": [
+          {
+            "from": "svc",
+            "to": "cap-prepare"
+          },
+          {
+            "from": "svc",
+            "to": "cap-render"
+          },
+          {
+            "from": "cap-render",
+            "to": "prov"
+          },
+          {
+            "from": "prov",
+            "to": "wl"
+          }
+        ]
+      },
+      "obligations": [
+        {
+          "obligationId": "c4e1b7a2-58d3-4f09-9a6e-2b71d0f3e845",
+          "run": "c4e1b7a2-58d3-4f09-9a6e-2b71d0f3e845",
+          "service": "executive-financial-review",
+          "deadline": "2026-12-03T19:16:05.214Z",
+          "state": "THREATENED",
+          "at": "2026-12-03T19:15:52.611Z",
+          "owner": "8c2f5e17-4b90-4d3a-a6e1-0f7d9b2c5e48"
+        }
+      ],
+      "consumers": [
+        {
+          "id": "sfx-website",
+          "label": "The workbench",
+          "requests": 1
+        }
+      ],
+      "severity": {
+        "code": "S3",
+        "criteria": [
+          {
+            "criterion": "One obligation threatened",
+            "basis": "1 request of the executive financial review in its render step"
+          },
+          {
+            "criterion": "Retained work is safe",
+            "basis": "The analysis is kept by digest; nothing has to be generated again"
+          },
+          {
+            "criterion": "A delegated recovery exists",
+            "basis": "Protocol renderer-unavailable-during-render r1 permits a restart; the route’s own recovery repeats the render from the kept review"
+          }
+        ]
+      },
+      "digest": "sha256:669d6d1217b5807f342b6319f1086f42cbaecc3d6852aa05e00a0eaf7027a919"
+    }
+  ],
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contractId",
+    "impactId",
+    "cohort",
+    "conditionId",
+    "assessedAt",
+    "assessedBy",
+    "graph",
+    "obligations",
+    "severity"
+  ],
+  "properties": {
+    "contractId": {
+      "const": "incident-impact.v1"
+    },
+    "impactId": {
+      "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/uuid"
+    },
+    "cohort": {
+      "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/cohort"
+    },
+    "conditionId": {
+      "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/uuid"
+    },
+    "assessedAt": {
+      "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/instant"
+    },
+    "assessedBy": {
+      "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/by"
+    },
+    "graph": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "nodes",
+        "edges"
+      ],
+      "properties": {
+        "nodes": {
+          "type": "array",
+          "maxItems": 200,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "label",
+              "kind",
+              "state"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/recordId"
+              },
+              "label": {
+                "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/text"
+              },
+              "kind": {
+                "enum": [
+                  "SERVICE",
+                  "CAPABILITY",
+                  "PROVIDER",
+                  "WORKLOAD",
+                  "CONSUMER"
+                ]
+              },
+              "state": {
+                "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/code"
+              }
+            }
+          }
+        },
+        "edges": {
+          "type": "array",
+          "uniqueItems": true,
+          "maxItems": 400,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "from",
+              "to"
+            ],
+            "properties": {
+              "from": {
+                "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/recordId"
+              },
+              "to": {
+                "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/recordId"
+              }
+            }
+          }
+        }
+      }
+    },
+    "obligations": {
+      "type": "array",
+      "maxItems": 1000,
+      "items": {
+        "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/obligation"
+      }
+    },
+    "consumers": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "label",
+          "requests"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/identifier"
+          },
+          "label": {
+            "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/text"
+          },
+          "requests": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "severity": {
+      "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/severity"
+    },
+    "digest": {
+      "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/digest"
+    }
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/content/features/principles/v1.json",
+  "title": "Principles feature",
+  "description": "Numbered principles, each with how it shows up in SideFX (src/views/features/company.js).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "type",
+    "name",
+    "inSideFXLabel",
+    "items"
+  ],
+  "properties": {
+    "type": {
+      "const": "feature"
+    },
+    "name": {
+      "const": "principles"
+    },
+    "inSideFXLabel": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 30
+    },
+    "items": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 12,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "title",
+          "text",
+          "inSideFX"
+        ],
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
+          },
+          "inSideFX": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        }
+      }
+    }
+  }
+}

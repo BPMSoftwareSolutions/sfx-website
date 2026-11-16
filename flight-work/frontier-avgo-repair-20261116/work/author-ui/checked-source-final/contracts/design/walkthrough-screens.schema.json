@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/design/walkthrough-screens/v1.json",
+  "title": "Walkthrough screens",
+  "description": "designs/sign-in-experience/screens.json: the real pages the app rendered for the sign-in walkthrough, captured by scripts/design/sign-in-experience.mjs from the code at one commit, against the test stand-in for the SideFX API (no real account). GENERATED: rerun the script, never edit it. Each page and stylesheet is stored one line per array item, so a change to the sign-in markup or styles shows as a readable diff.",
+  "$comment": "The invariants on html say what a committed design may never carry: a script, a live form token, or a local origin.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "build", "date", "names", "highlight", "css", "screens", "notices"],
+  "$defs": {
+    "lines": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "maxLength": 200000 }
+    },
+    "page": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["url", "status", "statusText", "html"],
+      "properties": {
+        "url": { "type": "string", "maxLength": 300, "pattern": "^www\\.sidefx\\.io/[^\\s]*$", "$comment": "The address the screen shows: production's host and the path the app served." },
+        "status": { "type": "integer", "minimum": 200, "maximum": 599 },
+        "statusText": { "type": "string", "minLength": 1, "maxLength": 60, "pattern": "^[0-9]{3} [A-Za-z][A-Za-z '-]*$" },
+        "html": {
+          "type": "array",
+          "minItems": 2,
+          "contains": { "const": "<!DOCTYPE html>" },
+          "maxContains": 1,
+          "items": {
+            "type": "string",
+            "maxLength": 200000,
+            "allOf": [
+              { "not": { "type": "string", "pattern": "<script" } },
+              { "not": { "type": "string", "pattern": "name=\"_token\" value=\"(?!sample\")" } },
+              { "not": { "type": "string", "pattern": "localhost|127\\.0\\.0\\.1" } }
+            ]
+          },
+          "$comment": "The page's HTML, one line per item. Stylesheet links are replaced by <!--css:<href>--> markers that name an entry of css."
+        }
+      }
+    }
+  },
+  "properties": {
+    "$schema": { "const": "../../contracts/editor/design/walkthrough-screens.schema.json", "description": "Editor validation pointer; pinned so moving the file can't silently disable it." },
+    "build": { "type": "string", "pattern": "^[0-9a-f]{7}(?:\\+changes)?$", "$comment": "The commit rendered; +changes when server.js, src/ or public/ differed from it." },
+    "date": { "type": "string", "pattern": "^20[0-9]{2}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])$" },
+    "names": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "minLength": 1, "maxLength": 100 },
+      "$comment": "The people src/policy/access.json admits; the first one is the signed-in person on the screens."
+    },
+    "highlight": { "type": "string", "pattern": "^#[0-9a-f]{6}$", "$comment": "The outline on annotated elements: the gold design token (designs/tokens.json)." },
+    "css": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": { "type": "string", "pattern": "^/css/[a-z0-9-]+\\.css\\?v=[0-9a-f]{8}$" },
+      "additionalProperties": { "$ref": "#/$defs/lines" },
+      "$comment": "Every stylesheet the screens link, by the fingerprinted href the app served, with its assets inlined as data: URIs."
+    },
+    "screens": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": { "$ref": "https://www.sidefx.io/contracts/design/walkthrough/v1.json#/$defs/screen" },
+      "additionalProperties": { "$ref": "#/$defs/page" }
+    },
+    "notices": {
+      "type": "object",
+      "$comment": "The sign-in page showing each message: exactly one per disposition.",
+      "required": ["input-invalid", "rejected", "throttled", "unavailable", "not-admitted", "ended", "expired-form", "signed-out", "revocation-unconfirmed"],
+      "propertyNames": { "$ref": "https://www.sidefx.io/contracts/identity/defs/v1.json#/$defs/disposition" },
+      "additionalProperties": { "$ref": "#/$defs/page" }
+    }
+  }
+}

@@ -1,0 +1,267 @@
+{
+  "contractId": "incident-communication.v1",
+  "name": "Communication",
+  "revision": 1,
+  "state": "draft",
+  "outcomeStatus": {
+    "pointer": "/state",
+    "map": "commStates"
+  },
+  "blocks": [
+    {
+      "primitive": "status",
+      "items": [
+        {
+          "label": "State",
+          "value": {
+            "pointer": "/state",
+            "as": "code",
+            "map": "commStates"
+          }
+        },
+        {
+          "label": "To",
+          "value": {
+            "pointer": "/audience",
+            "as": "code",
+            "map": "audiences"
+          }
+        }
+      ]
+    },
+    {
+      "primitive": "facts",
+      "rows": [
+        {
+          "label": "By",
+          "value": {
+            "pointer": "/author/name",
+            "as": "text"
+          }
+        },
+        {
+          "label": "Author",
+          "value": {
+            "pointer": "/author/kind",
+            "as": "code",
+            "map": "authorKinds"
+          }
+        },
+        {
+          "label": "Drafted for",
+          "value": {
+            "pointer": "/author/draftedFor",
+            "as": "text",
+            "optional": true,
+            "absence": "Not a draft"
+          }
+        },
+        {
+          "label": "Sent",
+          "value": {
+            "pointer": "/sentAt",
+            "as": "date-time",
+            "optional": true,
+            "absence": "Not sent"
+          }
+        },
+        {
+          "label": "Drafted",
+          "value": {
+            "pointer": "/draftedAt",
+            "as": "date-time",
+            "optional": true,
+            "absence": "Not a draft"
+          }
+        },
+        {
+          "label": "Addressed to",
+          "value": {
+            "pointer": "/to",
+            "as": "text",
+            "optional": true,
+            "absence": "Its audience"
+          }
+        },
+        {
+          "label": "Carried by",
+          "value": {
+            "pointer": "/carrier",
+            "as": "text",
+            "optional": true,
+            "absence": "Its channel"
+          }
+        }
+      ]
+    },
+    {
+      "primitive": "table",
+      "label": "Statements, each with its evidence",
+      "rows": {
+        "pointer": "/statements"
+      },
+      "columns": [
+        {
+          "label": "Statement",
+          "value": {
+            "pointer": "/text",
+            "as": "text"
+          }
+        },
+        {
+          "label": "Kind",
+          "value": {
+            "pointer": "/kind",
+            "as": "code",
+            "map": "statementKinds"
+          }
+        },
+        {
+          "label": "Rests on",
+          "value": {
+            "pointer": "/evidence",
+            "as": "references"
+          }
+        }
+      ],
+      "empty": "No statement"
+    },
+    {
+      "primitive": "table",
+      "label": "Who it reached",
+      "rows": {
+        "pointer": "/reached"
+      },
+      "columns": [
+        {
+          "label": "Who",
+          "value": {
+            "pointer": "/who",
+            "as": "text"
+          }
+        },
+        {
+          "label": "When",
+          "value": {
+            "pointer": "/at",
+            "as": "date-time"
+          }
+        },
+        {
+          "label": "How",
+          "value": {
+            "pointer": "/channel",
+            "as": "text"
+          }
+        }
+      ],
+      "empty": "It has reached no one yet"
+    },
+    {
+      "primitive": "evidence",
+      "label": "The communication",
+      "items": [
+        {
+          "label": "Communication",
+          "value": {
+            "pointer": "/communicationId",
+            "as": "id"
+          }
+        },
+        {
+          "label": "Incident",
+          "value": {
+            "pointer": "/incidentId",
+            "as": "id"
+          }
+        },
+        {
+          "label": "Cohort",
+          "value": {
+            "pointer": "/cohort",
+            "as": "code",
+            "map": "cohort"
+          }
+        },
+        {
+          "label": "Digest",
+          "value": {
+            "pointer": "/digest",
+            "as": "digest",
+            "optional": true,
+            "absence": "Not named"
+          }
+        }
+      ]
+    }
+  ],
+  "omitted": [],
+  "maps": {
+    "commStates": {
+      "SENT": {
+        "label": "Sent",
+        "tone": "neutral"
+      },
+      "DRAFT": {
+        "label": "Drafted: waiting for approval",
+        "tone": "caution"
+      }
+    },
+    "audiences": {
+      "RESPONDERS": {
+        "label": "Responders"
+      },
+      "AFFECTED": {
+        "label": "The person whose request is affected"
+      }
+    },
+    "statementKinds": {
+      "ESTABLISHED": {
+        "label": "Established"
+      },
+      "IMPACT": {
+        "label": "Impact"
+      },
+      "DELAYED": {
+        "label": "Delayed"
+      },
+      "RETAINED": {
+        "label": "Retained"
+      },
+      "WORKING": {
+        "label": "Working"
+      },
+      "DELIVERED_LATE": {
+        "label": "Delivered late"
+      },
+      "ENDED_UNDELIVERED": {
+        "label": "Ended undelivered"
+      },
+      "SUMMARY": {
+        "label": "Summary"
+      },
+      "RESTORED": {
+        "label": "Restored"
+      }
+    },
+    "authorKinds": {
+      "CAPABILITY": {
+        "label": "A capability"
+      },
+      "PERSON": {
+        "label": "A person"
+      },
+      "MODEL": {
+        "label": "A model: a proposal, never a decision"
+      }
+    },
+    "cohort": {
+      "SERVICE": {
+        "label": "The service"
+      },
+      "REHEARSAL": {
+        "label": "A rehearsal"
+      }
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/content/blocks/steps/v1.json",
+  "title": "Steps block",
+  "description": "Numbered steps with a title and text each.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["type", "items"],
+  "properties": {
+    "type": { "const": "steps" },
+    "items": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["title", "text"],
+        "properties": { "title": { "type": "string", "minLength": 1, "maxLength": 60 }, "text": { "$ref": "https://www.sidefx.io/contracts/content/pages/rich-text/v1.json#/$defs/rich" } }
+      }
+    }
+  }
+}

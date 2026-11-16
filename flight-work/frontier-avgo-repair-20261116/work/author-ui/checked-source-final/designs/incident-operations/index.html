@@ -1,0 +1,1369 @@
+<!DOCTYPE html>
+<!--
+  Design review: incident operations in the OV3 workbench (docs/incident-operations-plan.md, section 6.9). Every screen
+  below is the live prototype (workbench.html) in a frame, frozen at one state through its hash ("+still" stops motion,
+  "+embed" hides the prototype's controls). The screens section is generated from the prototype's own registry
+  (IO.SCREENS and IO.GROUPS, filled by js/screens/*.js), so a screen added or renamed there appears here with no edit.
+  Every figure about a record or a run is computed from js/records.js when the page loads; none is typed here.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Workbench Incident Operations</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='9' fill='none' stroke='%238b93f0' stroke-width='1.6'/%3E%3Ccircle cx='12' cy='12' r='3.4' fill='%238b93f0'/%3E%3Ccircle cx='12' cy='3' r='1.6' fill='%23e2b53e'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: the review sheet of designs/outcome-views and designs/gcp-integration: one column of sections, the screens as framed browser windows. */
+:root {
+  --bg: #f4f4f8; --surface: #ffffff; --fg: #17181e; --muted: #5b5e6d; --line: #dddee8;
+  --accent: #4b53c4; --accent-soft: #e6e7fa; --frame: #e8e8f0; --gold: #8a6100; --gold-soft: #f8eccc;
+  --green: #0f7a58; --green-soft: #dcf3ea; --orchid: #8a3fb0; --orchid-soft: #f3e6fa; --danger: #b4232a; --danger-soft: #fbe3e4;
+  --code-bg: #f6f6fa; --j-key: #3540a8; --j-str: #0f7a58; --j-num: #8a6100; --j-lit: #8a3fb0;
+  --site: #08090a;
+  /* The workbench is dark only: its specimens (tones, marks, icons) sit on its own ground in both themes. */
+  --spec-bg: #0d0f12; --spec-line: #1f2229; --spec-line-2: rgba(255, 255, 255, 0.14); --spec-fg: #e8e9ee; --spec-muted: #8a8f98;
+  --spec-green: #4ec9a0; --spec-gold: #e2b53e; --spec-danger: #ff8f8f; --spec-orchid: #d08bf0; --spec-accent: #8b93f0; --spec-accent-light: #b9bfff;
+  --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e0f13; --surface: #17181e; --fg: #ececf2; --muted: #9b9dad; --line: #2b2d38;
+    --accent: #a6acf7; --accent-soft: #23264d; --frame: #1d1e26; --gold: #e8bd52; --gold-soft: #2f2711;
+    --green: #5fd3ab; --green-soft: #13302a; --orchid: #d8a1f2; --orchid-soft: #2e1d38; --danger: #ff8f8f; --danger-soft: #3a1c1f;
+    --code-bg: #121318; --j-key: #b9bfff; --j-str: #9fe3c8; --j-num: #e8bd52; --j-lit: #d8a1f2;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e0f13; --surface: #17181e; --fg: #ececf2; --muted: #9b9dad; --line: #2b2d38;
+  --accent: #a6acf7; --accent-soft: #23264d; --frame: #1d1e26; --gold: #e8bd52; --gold-soft: #2f2711;
+  --green: #5fd3ab; --green-soft: #13302a; --orchid: #d8a1f2; --orchid-soft: #2e1d38; --danger: #ff8f8f; --danger-soft: #3a1c1f;
+  --code-bg: #121318; --j-key: #b9bfff; --j-str: #9fe3c8; --j-num: #e8bd52; --j-lit: #d8a1f2;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 400 15px/1.6 var(--sans); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+[hidden] { display: none !important; }
+a { color: var(--accent); }
+h1, h2, h3 { margin: 0; font-weight: 600; letter-spacing: -0.01em; text-wrap: balance; }
+h1 { font-size: clamp(30px, 4.4vw, 44px); line-height: 1.1; }
+h2 { font-size: 22px; line-height: 1.3; }
+h3 { font-size: 16px; line-height: 1.35; }
+p { margin: 0; }
+code, kbd { font-family: var(--mono); font-size: 0.88em; }
+.muted { color: var(--muted); }
+.sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+.i { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; vertical-align: -3px; }
+.page {
+  max-width: 1200px; margin-inline: auto; padding-block: 40px 80px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 64px;
+}
+.eyebrow { font: 500 12px/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.intro { display: grid; gap: 18px; max-width: 78ch; }
+.lede { font-size: 18px; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 10px; font: 500 14px/1 var(--sans); text-decoration: none; border: 1px solid var(--line); background: var(--surface); color: var(--fg); }
+.btn.primary { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.note { display: grid; gap: 4px; padding: 14px 16px; border-radius: 10px; background: var(--gold-soft); border: 1px solid color-mix(in srgb, var(--gold) 35%, transparent); }
+.note strong { color: var(--gold); font-weight: 600; }
+.toolbar {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px;
+  padding-block: 10px; margin-block: -32px; background: var(--bg); border-bottom: 1px solid var(--line);
+}
+.toc { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13.5px; min-width: 0; }
+.toc a { color: var(--muted); text-decoration: none; white-space: nowrap; }
+.toc a:hover { color: var(--fg); }
+.seg { display: inline-flex; padding: 3px; border-radius: 999px; background: var(--frame); gap: 2px; }
+.seg button { font: 500 13px/1 var(--sans); color: var(--muted); background: transparent; border: 0; padding: 8px 16px; border-radius: 999px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--surface); color: var(--fg); box-shadow: 0 1px 2px rgb(0 0 0 / 0.12); }
+button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+section { display: grid; gap: 22px; scroll-margin-top: 70px; min-width: 0; }
+.section-head { display: grid; gap: 6px; max-width: 80ch; }
+.section-head p { color: var(--muted); }
+.sub-head { display: grid; gap: 4px; max-width: 80ch; padding-top: 10px; }
+.sub-head p { color: var(--muted); font-size: 14px; }
+
+/* Screens: the precedent's framed windows, generated from the prototype's registry. */
+#screen-groups { display: grid; gap: 22px; }
+.group-head { display: grid; gap: 4px; padding-top: 14px; border-top: 1px solid var(--line); scroll-margin-top: 70px; }
+.group-head p { color: var(--muted); font-size: 14px; max-width: 80ch; }
+.group-head .group-meta { font: 400 12.5px/1.4 var(--mono); }
+.screens + .group-head { margin-top: 30px; }
+.screens { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 36px 28px; }
+body.phone .screens { grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 32px 22px; }
+.screen { display: grid; gap: 12px; align-content: start; min-width: 0; scroll-margin-top: 70px; }
+.screen-head { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; }
+.num { grid-row: span 3; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font: 500 12.5px/1 var(--mono); color: var(--accent); background: var(--accent-soft); margin-top: 1px; }
+.screen-head p { grid-column: 2; color: var(--muted); font-size: 14px; }
+.tags { grid-column: 2; display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.tag { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 999px; font: 500 11.5px/1 var(--sans); color: var(--muted); background: var(--frame); text-decoration: none; white-space: nowrap; }
+.tag.real { color: var(--green); background: var(--green-soft); }
+.tag.mixed { color: var(--green); background: var(--frame); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--green) 35%, transparent); }
+.tag.sample { color: var(--gold); background: var(--gold-soft); }
+.tag.rule { color: var(--accent); background: var(--accent-soft); }
+.tag.rd { color: var(--orchid); background: var(--orchid-soft); }
+.tag.for { color: var(--fg); }
+.tag.step { background: transparent; box-shadow: inset 0 0 0 1px var(--line); }
+.browser { display: block; border: 1px solid var(--line); border-radius: 12px; background: var(--frame); overflow: hidden; text-decoration: none; color: inherit; }
+.browser:hover { border-color: var(--accent); box-shadow: 0 10px 30px -14px rgb(0 0 0 / .35); }
+body.phone .browser { border-radius: 22px; }
+.bar { display: flex; align-items: center; gap: 8px; padding: 8px 10px; }
+.dots { display: flex; gap: 5px; }
+.dots i { width: 9px; height: 9px; border-radius: 50%; background: var(--line); }
+.addr { flex: 1; min-width: 0; display: flex; align-items: center; background: var(--surface); border-radius: 999px; padding: 5px 12px; font: 400 12px/1.2 var(--mono); color: var(--fg); }
+.addr span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.open { flex: none; font: 500 12px/1 var(--sans); color: var(--accent); padding: 5px 4px; }
+body.phone .dots, body.phone .open { display: none; }
+.viewport, .vp-fixed { position: relative; overflow: hidden; background: var(--site); max-width: 100%; }
+.viewport { aspect-ratio: 1440 / 900; }
+body.phone .viewport { aspect-ratio: 390 / 844; }
+.viewport iframe, .vp-fixed iframe { position: absolute; top: 0; left: 0; width: 1440px; height: 900px; border: 0; transform-origin: 0 0; pointer-events: none; background: var(--site); }
+body.phone .viewport iframe { width: 390px; height: 844px; }
+.vp-fixed { aspect-ratio: 1440 / 1500; }
+.vp-fixed iframe { height: 1500px; }
+.screen-foot { display: grid; gap: 6px; margin: 0; font-size: 13.5px; }
+.screen-foot div { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 10px; }
+body.phone .screen-foot div { grid-template-columns: minmax(0, 1fr); gap: 0; }
+.screen-foot dt { font: 500 11px/1.9 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.screen-foot dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.screen-foot .unstated { color: var(--danger); }
+.empty { padding: 18px 20px; border-radius: 12px; border: 1px dashed var(--line); color: var(--muted); background: var(--surface); }
+a.sn { display: inline-grid; place-items: center; min-width: 24px; height: 22px; padding: 0 6px; border-radius: 999px; font: 500 12px/1 var(--mono); color: var(--accent); background: var(--accent-soft); text-decoration: none; }
+a.sn:hover { background: var(--accent); color: var(--surface); }
+.sns { display: inline-flex; flex-wrap: wrap; gap: 4px; vertical-align: middle; }
+
+/* Cards, tables, lists (the precedent's). */
+.card { padding: 18px 20px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); min-width: 0; }
+.card h3 { margin-bottom: 10px; }
+.card p { color: var(--muted); font-size: 14px; }
+.card p + p { margin-top: 8px; }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th { text-align: left; font: 500 11.5px/1 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); padding: 0 12px 10px 0; white-space: nowrap; }
+td { padding: 10px 12px 10px 0; border-top: 1px solid var(--line); vertical-align: top; }
+td code { color: var(--accent); overflow-wrap: anywhere; }
+td b { font-weight: 600; }
+.rule-id { font: 600 13px var(--mono); color: var(--accent); white-space: nowrap; }
+tr.harder td { background: color-mix(in srgb, var(--accent-soft) 45%, transparent); }
+tr.gap-row td { background: var(--danger-soft); }
+.gapnote { color: var(--danger); font-weight: 600; }
+.two { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+.three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.row-label { font: 500 12px/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.parts { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; counter-reset: p; }
+.parts li { position: relative; padding: 12px 14px 12px 50px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); counter-increment: p; font-size: 14px; color: var(--muted); min-width: 0; overflow-wrap: anywhere; }
+.parts li::before { content: counter(p); position: absolute; left: 14px; top: 12px; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font: 500 12px/1 var(--mono); color: var(--accent); background: var(--accent-soft); }
+.parts b { color: var(--fg); font-weight: 600; }
+.parts code { color: var(--accent); }
+.list { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.list li { padding: 16px 18px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); display: grid; gap: 4px; scroll-margin-top: 70px; min-width: 0; }
+.list li p { color: var(--muted); font-size: 14px; }
+.list .rec { color: var(--fg); }
+.list .rec b, .list .by b { font-weight: 600; }
+.list .rec b { color: var(--accent); }
+.list .by b { color: var(--fg); }
+.list .shown { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chips span { padding: 6px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); font-size: 13px; }
+.chips span code { color: var(--accent); }
+.chips .chips-k { border: 0; background: transparent; padding-inline: 0; font-weight: 600; }
+pre.json { margin: 0; padding: 16px 18px; border-radius: 12px; border: 1px solid var(--line); background: var(--code-bg); font: 12.5px/1.6 var(--mono); color: var(--muted); white-space: pre; overflow-x: auto; max-height: 560px; }
+.json .k { color: var(--j-key); } .json .s { color: var(--j-str); } .json .n { color: var(--j-num); } .json .l { color: var(--j-lit); }
+details.more { font-size: 14px; }
+details.more summary { cursor: pointer; color: var(--accent); font-weight: 500; }
+details.more[open] summary { margin-bottom: 10px; }
+
+/* Codes through a view's map, in the review page's own tones. */
+.chip { display: inline-flex; align-items: center; gap: 6px; min-height: 24px; padding: 2px 9px; border-radius: 999px; font: 500 12.5px/1.3 var(--sans); border: 1px solid var(--line); color: var(--muted); background: transparent; white-space: nowrap; }
+.chip i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; flex: none; }
+.chip.positive { color: var(--green); background: var(--green-soft); border-color: color-mix(in srgb, var(--green) 40%, transparent); }
+.chip.caution { color: var(--gold); background: var(--gold-soft); border-color: color-mix(in srgb, var(--gold) 40%, transparent); }
+.chip.negative { color: var(--danger); background: var(--danger-soft); border-color: color-mix(in srgb, var(--danger) 40%, transparent); }
+.chip code { font-size: 10.5px; opacity: .8; }
+.codes { display: grid; gap: 8px; margin: 12px 0 0; padding: 0; list-style: none; }
+.codes li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-width: 0; }
+.codes li > code { font-size: 11.5px; color: var(--muted); overflow-wrap: anywhere; }
+.ex { margin-top: 12px; padding: 10px 12px; border-radius: 10px; background: var(--code-bg); border: 1px solid var(--line); font-size: 13.5px; color: var(--fg); overflow-wrap: anywhere; }
+.ex code { color: var(--accent); }
+.reading { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; font-size: 14px; color: var(--muted); }
+
+/* What happened to a run: three facets, the turns, the account. */
+.facets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.facet { padding: 16px 18px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); display: grid; gap: 8px; align-content: start; min-width: 0; }
+.facet .k { display: flex; align-items: center; gap: 8px; font: 500 11.5px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.facet .v { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 18px; font-weight: 600; letter-spacing: -0.01em; }
+.facet .v code { font-size: 15px; padding: 2px 8px; border-radius: 6px; background: var(--code-bg); border: 1px solid var(--line); }
+.facet ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; font-size: 14px; }
+.facet ul li::before { content: "·"; color: var(--muted); margin-right: 8px; }
+.facet p { color: var(--muted); font-size: 13.5px; }
+.strip-card { display: grid; gap: 14px; padding: 18px 20px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); min-width: 0; }
+.strip-card h3 { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; }
+.strip-card h3 span { font: 400 13px/1.4 var(--sans); color: var(--muted); }
+.strip { display: grid; gap: 4px; font-variant-numeric: tabular-nums; }
+.srow { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 3px; }
+.s-model span { height: 8px; display: grid; place-items: center; }
+.s-model span.dot::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+.turn { height: 30px; border-radius: 4px; }
+.t-cat { background: color-mix(in srgb, var(--muted) 34%, var(--surface)); }
+.t-arg { background: var(--accent); }
+.t-end { background: var(--fg); }
+.t-int { box-shadow: inset 0 0 0 1.5px var(--muted); }
+.t-adm { box-shadow: inset 0 0 0 2px var(--accent); }
+.t-oth { background: repeating-linear-gradient(45deg, var(--line) 0 3px, transparent 3px 6px); }
+.s-axis span { font: 400 10.5px/1 var(--mono); color: var(--fg); text-align: center; }
+.s-axis span.minor { color: color-mix(in srgb, var(--muted) 70%, transparent); }
+.s-pay span { height: 16px; position: relative; display: flex; align-items: flex-end; overflow: hidden; }
+.s-pay span::before { content: ""; position: absolute; left: 0; right: 0; top: 4px; border-top: 2px solid var(--fg); }
+.s-pay span.not::before { border-top: 2px dashed var(--muted); }
+.s-pay b { font: 500 10.5px/1 var(--mono); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0; padding: 0; list-style: none; font-size: 13px; color: var(--fg); }
+.legend li { display: inline-flex; align-items: center; gap: 7px; }
+.legend .sw { width: 14px; height: 14px; border-radius: 3px; flex: none; }
+.legend .sw.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); margin-inline: 3px; }
+.legend .sw.pay { height: 0; width: 16px; border-radius: 0; border-top: 2px solid var(--fg); }
+.legend .sw.pay.not { border-top-style: dashed; border-top-color: var(--muted); }
+.legend .ct { font: 400 12px/1 var(--mono); color: var(--muted); }
+.account { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.account li { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 4px 16px; padding: 14px 16px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); font-size: 14.5px; }
+.account .when { font: 500 12.5px/1.6 var(--mono); color: var(--accent); }
+.account code { color: var(--accent); overflow-wrap: anywhere; }
+#runs-body, #runs-second { display: grid; gap: 16px; min-width: 0; }
+.pill-ex .i { width: 13px; height: 13px; vertical-align: 0; }
+.cannot { display: grid; gap: 8px; padding: 16px 18px; border-radius: 14px; border: 1px dashed color-mix(in srgb, var(--gold) 55%, transparent); background: color-mix(in srgb, var(--gold-soft) 55%, var(--surface)); }
+.cannot h3 { color: var(--gold); }
+.cannot p { font-size: 14.5px; }
+.cannot code { overflow-wrap: anywhere; }
+.st { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 999px; font: 500 11.5px/1 var(--sans); white-space: nowrap; }
+.st.live { color: var(--green); background: var(--green-soft); }
+.st.unused { color: var(--muted); background: var(--frame); box-shadow: inset 0 0 0 1px var(--line); }
+.st.np { color: var(--gold); background: var(--gold-soft); }
+.st.new { color: var(--orchid); background: var(--orchid-soft); }
+.items { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+.items.i3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.items li { display: grid; gap: 4px; padding: 14px 16px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); font-size: 14px; color: var(--muted); min-width: 0; }
+.items li b { color: var(--fg); font-weight: 600; }
+.items li .id { font: 600 13px var(--mono); color: var(--orchid); margin-right: 6px; }
+.items li .id.rn { color: var(--accent); }
+.items code { color: var(--accent); }
+
+/* The circuit. */
+figure { margin: 0; display: grid; gap: 10px; min-width: 0; }
+figcaption { color: var(--muted); font-size: 14px; max-width: 80ch; }
+.diagram-box { border-radius: 14px; border: 1px solid var(--line); background: var(--surface); overflow-x: auto; }
+.circuit { display: block; width: 100%; min-width: 760px; height: auto; }
+.d-box { fill: var(--code-bg); stroke: var(--line); }
+.d-hot { fill: var(--accent-soft); stroke: color-mix(in srgb, var(--accent) 45%, transparent); }
+.d-dec { fill: var(--gold-soft); stroke: color-mix(in srgb, var(--gold) 50%, transparent); }
+.d-no { fill: var(--surface); stroke: var(--muted); stroke-dasharray: 5 4; }
+.d-t { font: 600 13px var(--sans); fill: var(--fg); }
+.d-sub { font: 400 11.5px var(--sans); fill: var(--muted); }
+.d-z { font: 500 10.5px var(--mono); letter-spacing: .08em; fill: var(--muted); }
+.d-lab { font: 500 11.5px var(--sans); fill: var(--muted); }
+.d-line { fill: none; stroke: var(--muted); stroke-width: 1.4; }
+.d-br { fill: none; stroke: var(--line); stroke-width: 2; }
+.d-loop { fill: none; stroke: var(--accent); stroke-width: 1.6; stroke-dasharray: 5 5; }
+.d-head { fill: var(--muted); }
+.d-headA { fill: var(--accent); }
+.d-num { fill: var(--accent-soft); stroke: color-mix(in srgb, var(--accent) 45%, transparent); stroke-width: 1; }
+.d-numt { font: 500 10.5px var(--mono); fill: var(--accent); }
+.d-none { font: 400 11px var(--sans); fill: var(--muted); font-style: italic; }
+.circuit a:hover .d-num, .circuit a:focus .d-num { fill: var(--accent); }
+.circuit a:hover .d-numt, .circuit a:focus .d-numt { fill: var(--surface); }
+.clist { display: none; gap: 14px; margin: 0; padding: 0; list-style: none; }
+.clist > li { display: grid; gap: 8px; }
+.clist .cstep-h { font: 500 12px/1.3 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.clist ol { display: grid; gap: 6px; margin: 0; padding: 0 0 0 14px; list-style: none; border-left: 2px solid var(--line); }
+.clist ol li { display: grid; gap: 2px; padding: 10px 12px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); font-size: 14px; }
+.clist ol li span { color: var(--muted); font-size: 13px; }
+.clist ol li.branch { background: var(--gold-soft); border-color: color-mix(in srgb, var(--gold) 40%, transparent); }
+.clist ol li.loop { border-style: dashed; border-color: var(--accent); }
+
+/* The rings. */
+.rings { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+.ring-shot { display: grid; gap: 8px; min-width: 0; }
+.ring-shot .browser:hover { box-shadow: none; }
+.rings-legend { display: grid; gap: 18px; }
+.ring-group { display: grid; gap: 8px; }
+.ring-group h3 { display: flex; align-items: center; gap: 8px; }
+.ring-group h3 i { width: 14px; height: 14px; border-radius: 4px; border: 2px solid var(--ring); }
+.ring-group > p { color: var(--muted); font-size: 14px; }
+.ring-group ol { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.ring-group li { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 10px; font-size: 14px; color: var(--muted); }
+.ring-group li b { color: var(--fg); font-weight: 600; }
+.ring-frame-c { --ring: var(--accent); }
+.ring-record { --ring: var(--green); }
+.ring-absence { --ring: var(--gold); }
+.ring-absence h3 i { border-style: dashed; }
+.ring-n { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font: 600 11.5px/1 var(--mono); color: var(--surface); background: var(--ring); }
+.ov { position: absolute; border: 2px solid var(--ring); border-radius: 6px; pointer-events: none; box-shadow: 0 0 0 1px rgb(0 0 0 / .35); }
+.ov.ring-absence { border-style: dashed; }
+.ov .ring-n { position: absolute; top: 3px; left: 3px; }
+.ov-note { font-size: 13px; color: var(--muted); }
+
+/* A record is data: the primitives decision. */
+.json-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+.json-pair > div { display: grid; gap: 8px; min-width: 0; }
+.json-pair h3 { font-size: 14.5px; }
+.json-pair h3 code { color: var(--accent); }
+.prims { display: flex; flex-wrap: wrap; gap: 6px; }
+.prims code { padding: 4px 9px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); font-size: 12.5px; }
+.cands { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.cand { display: grid; gap: 10px; align-content: start; }
+.cand h3 { display: flex; align-items: center; gap: 8px; margin: 0; }
+.cand h3 code { font-size: 15px; color: var(--orchid); }
+.cand dl { display: grid; gap: 8px; margin: 0; }
+.cand dt { font: 500 11px/1.5 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.cand dd { margin: 0; font-size: 14px; color: var(--fg); }
+.cand dd code { color: var(--accent); }
+
+/* Navigation. */
+.navs { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.navs li { display: grid; gap: 2px; padding: 12px 14px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); font-size: 14px; color: var(--muted); }
+.navs li b { color: var(--fg); font-weight: 600; }
+.navs code { color: var(--accent); }
+.pill-ex { display: inline-flex; align-items: center; gap: 6px; padding: 2px 9px; border-radius: 999px; background: var(--spec-bg); color: var(--spec-gold); font: 500 12px/1.6 var(--sans); white-space: nowrap; }
+.pill-ex b { color: var(--spec-fg); font-weight: 600; }
+.pill-ex small { color: var(--spec-muted); font-size: 11px; }
+
+/* Design system: specimens on the workbench's own ground. */
+.spec { padding: 14px; border-radius: 10px; background: var(--spec-bg); border: 1px solid var(--spec-line); color: var(--spec-fg); }
+.tones { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.tone { display: grid; gap: 8px; align-content: start; padding: 12px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); min-width: 0; }
+.tone .spec { padding: 12px; }
+.tone b { font-size: 14px; }
+.tone .var { font: 400 11.5px/1.3 var(--mono); color: var(--muted); }
+.tone p { font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+.chipx { display: inline-flex; align-items: center; gap: 6px; min-height: 24px; padding: 2px 9px; border-radius: 999px; font: 500 12px/1.3 var(--sans); white-space: nowrap; }
+.chipx i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.chipx.positive { color: var(--spec-green); border: 1px solid color-mix(in srgb, var(--spec-green) 36%, transparent); background: color-mix(in srgb, var(--spec-green) 8%, transparent); }
+.chipx.neutral { color: var(--spec-muted); border: 1px solid var(--spec-line-2); background: rgba(255, 255, 255, .035); }
+.chipx.caution { color: var(--spec-gold); border: 1px solid color-mix(in srgb, var(--spec-gold) 38%, transparent); background: color-mix(in srgb, var(--spec-gold) 8%, transparent); }
+.chipx.negative { color: var(--spec-danger); border: 1px solid color-mix(in srgb, var(--spec-danger) 45%, transparent); background: color-mix(in srgb, var(--spec-danger) 8%, transparent); }
+.specrow { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; }
+.km { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; color: var(--spec-fg); white-space: nowrap; }
+.km i { flex: none; width: 9px; height: 9px; border: 1.6px solid var(--spec-muted); }
+.km-service i { border-radius: 50%; }
+.km-physical i { border-radius: 1.5px; }
+.km-provider i { width: 8px; height: 8px; margin: 0 1px; border-radius: 1px; transform: rotate(45deg); }
+.marks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 18px; }
+.mk { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 12px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); font-size: 13.5px; color: var(--muted); }
+.mk .spec { padding: 8px 10px; justify-self: start; }
+.smk { display: inline-flex; align-items: center; gap: 5px; min-height: 22px; padding: 1px 8px; border-radius: 999px; border: 1px dashed var(--spec-line-2); font: 500 11.5px/1.3 var(--sans); color: var(--spec-muted); white-space: nowrap; }
+.smk .i { width: 12px; height: 12px; vertical-align: 0; }
+.smk-unobserved, .smk-unavailable, .smk-uncertain, .smk-partial { color: var(--spec-gold); border-color: color-mix(in srgb, var(--spec-gold) 45%, transparent); }
+.smk-refused { border-style: solid; color: var(--spec-danger); border-color: color-mix(in srgb, var(--spec-danger) 45%, transparent); background: color-mix(in srgb, var(--spec-danger) 8%, transparent); }
+.smk-rehearsal { color: var(--spec-orchid); border-color: color-mix(in srgb, var(--spec-orchid) 50%, transparent); background: color-mix(in srgb, var(--spec-orchid) 7%, transparent); }
+.smk-as-read { border-style: solid; color: var(--spec-accent-light); border-color: color-mix(in srgb, var(--spec-accent) 35%, transparent); }
+.facetspec { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.fs { display: grid; gap: 6px; align-content: start; min-width: 0; }
+.fs .k { display: flex; align-items: center; gap: 6px; font: 500 11px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--spec-muted); }
+.fs .v code { color: var(--spec-fg); font-size: 13px; }
+.fs p { font-size: 12.5px; color: var(--spec-muted); }
+.icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
+.ic { display: grid; justify-items: center; gap: 8px; padding: 14px 6px 10px; border-radius: 10px; background: var(--spec-bg); border: 1px solid var(--spec-line); color: var(--spec-fg); }
+.ic svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.ic span { font: 400 11px/1.2 var(--mono); color: var(--spec-muted); text-align: center; overflow-wrap: anywhere; }
+.comp { display: grid; gap: 6px; }
+.comp + .comp { margin-top: 6px; }
+
+/* Files and footer. */
+.files { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 0 18px; margin: 0; font-size: 14px; }
+.files dt, .files dd { padding: 9px 0; border-top: 1px solid var(--line); margin: 0; min-width: 0; }
+.files dt code { color: var(--accent); font-size: 13px; }
+.files dd { color: var(--muted); }
+footer { color: var(--muted); font-size: 13px; border-top: 1px solid var(--line); padding-top: 18px; display: grid; gap: 6px; }
+
+@media (max-width: 960px) {
+  .screens, .two, .rings, .json-pair { grid-template-columns: minmax(0, 1fr); }
+  .tones, .marks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .marks { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 780px) {
+  .three, .facets, .cands, .items, .items.i3, .facetspec { grid-template-columns: minmax(0, 1fr); }
+  .account li { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  .diagram-box { display: none; }
+  .clist { display: grid; }
+  .s-axis span.minor, .s-pay b { visibility: hidden; }
+  .files { grid-template-columns: minmax(0, 1fr); }
+  .files dd { border-top: 0; padding-top: 0; }
+  .mk { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+}
+@media (max-width: 560px) {
+  .tones { grid-template-columns: minmax(0, 1fr); }
+  .toc { flex-wrap: nowrap; overflow-x: auto; width: 100%; padding-bottom: 2px; }
+  section, .group-head, .screen, .list li { scroll-margin-top: 110px; }
+}
+@media (prefers-reduced-motion: no-preference) { .seg button, .browser, a.sn { transition: background-color .15s, color .15s, border-color .15s, box-shadow .2s; } }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="intro">
+    <p class="eyebrow">SideFX · Design review · Draft 1 · November 12, 2026</p>
+    <h1>Incident operations</h1>
+    <p class="lede">One incident, carried from a cloud signal to retained learning inside the OV3 workbench, while the workbench holds no incident authority of its own. And every run inspectable, including one that failed or whose evidence is incomplete.</p>
+    <div class="actions">
+      <a class="btn primary" href="workbench.html" target="_blank" rel="noopener">Open the prototype</a>
+      <a class="btn" href="../../docs/incident-operations-plan.md">Read the plan</a>
+      <a class="btn" href="#runs-section">Jump to runs</a>
+    </div>
+    <div class="note" role="note">
+      <strong>Two real runs, then samples</strong>
+      <span id="note-text">Two runs are your own runs of November 12, read with your session. The incident story and every other figure are invented. Every record card in the prototype is drawn by a resolver from view declarations, so changing a record or a view changes the screens with no screen code changing.</span>
+    </div>
+    <p class="muted">Drawn to the plan’s draft 2 (41c5661). Rendering again from the kept review is the route’s own recovery inside the person’s request, not an act of the response. The person’s message is an advisory. The frame draws three facts itself, which no view can restyle: whether the service is observed, whether the incident is active or closed, and whether its restoration is verified. Google Cloud things carry Google’s own terms (<code>docs/incident-operations-gcp-terminology.md</code>):</p>
+      <ul class="muted">
+        <li><b>Cloud Monitoring:</b> alerting policies and their conditions, the alert and its notification payload as given (<code>incident.incident_id</code>, <code>started_at</code>).</li>
+        <li><b>Pub/Sub:</b> the topic, the pull subscription, <code>messageId</code> and the backlog.</li>
+        <li><b>Service levels:</b> the SLI, SLO, compliance period and burn rate.</li>
+        <li><b>GKE:</b> Deployment, Pod, replicas, readiness and <code>OOMKilled</code>.</li>
+        <li><b>Logs and traces:</b> Cloud Audit Logs’ <code>methodName</code>, Cloud Logging’s <code>LogEntry</code>, Cloud Trace’s trace and span.</li>
+        <li><b>Personalized Service Health:</b> an event’s state and its project relevance.</li>
+        <li><b>SRE practice:</b> Incident Commander, Operations Lead and Communications Lead name the estate’s responsibilities; learning reads as a postmortem’s contributing factors and corrective actions; a rehearsal is a recovery exercise by fault injection.</li>
+      </ul>
+      <p class="muted">SideFX’s own words stay where the plan owns them: signal, condition, incident, act, advisory, restoration.</p>
+  </header>
+
+  <div class="toolbar">
+    <nav class="toc" aria-label="Sections">
+      <a href="#screens">Screens</a><a href="#runs-section">Runs</a><a href="#circuit">Circuit</a><a href="#apart">Kept apart</a><a href="#rings">Rings</a><a href="#rules">Rules</a><a href="#record">Record as data</a><a href="#navigation">Navigation</a><a href="#reads">Reads</a><a href="#choices">Choices</a><a href="#system">Design system</a><a href="#files">Files</a>
+    </nav>
+    <div class="seg" role="group" aria-label="Frame size">
+      <button type="button" data-size="desktop" aria-pressed="true">Desktop</button>
+      <button type="button" data-size="phone" aria-pressed="false">Phone</button>
+    </div>
+  </div>
+
+  <section id="screens" aria-labelledby="screens-h">
+    <div class="section-head">
+      <h2 id="screens-h">Screens</h2>
+      <p><span id="screens-count">The screens</span> Each is the prototype itself in a frame, frozen at one state, with the live workbench’s chrome drawn by its own stylesheet. Under each frame, <b>Real today</b> says what of it exists in the system now, and <b>Waits for</b> names the plan’s items and the upstream requests it needs. Switch to Phone above to see each at 390 pixels wide.</p>
+    </div>
+    <div id="screen-groups"><p class="empty">The screens are read from the prototype’s registry when this page loads.</p></div>
+  </section>
+
+  <section id="runs-section" aria-labelledby="runs-h">
+    <div class="section-head">
+      <h2 id="runs-h">What happened to your run</h2>
+      <p id="runs-lede">The troubleshooting answer for your OV3 run, from its retained evidence, in codes and counts.</p>
+    </div>
+    <div id="runs-body"></div>
+    <div class="sub-head"><h3>What it means for the design</h3></div>
+    <ol class="parts">
+      <li><b>Three facets, kept apart.</b> The run, its outcome and its evidence are shown separately on every run screen, as an incident’s three states are. A run that completed can carry an objective that was not fulfilled, and evidence can be complete as a transport and partial in content.</li>
+      <li><b>Codes and counts, not a diagnosis.</b> The workbench shows each decision through the outcome’s view, counts the repeats (RI13) and keeps the order. It never says why.</li>
+      <li><b>What the evidence can’t tell, said plainly,</b> with the request that would make it tellable (U24).</li>
+    </ol>
+    <div class="sub-head"><h3>The reads the run screens use</h3><p>All four are published and declared in <code>policy/sfx-api</code> today (7.8), each read with your own session.</p></div>
+    <div class="card table-wrap">
+      <table>
+        <thead><tr><th>Read</th><th>What it answers</th><th>The workbench today</th><th>Screens</th></tr></thead>
+        <tbody>
+          <tr><td><code>readRun</code><br><span class="muted">GET /runs/{runId}</span></td><td>The run store’s state, exit code and times</td><td>Reads it while it follows a run, and at the run’s end</td><td data-keys="runs,run,run-failed,run-incomplete,act-run"></td></tr>
+          <tr><td><code>readRunOutput</code><br><span class="muted">GET /runs/{runId}/output</span></td><td>The output, as answered</td><td>Once at a run’s end, kept as a bounded snapshot</td><td data-keys="run,run-failed"></td></tr>
+          <tr><td><code>readRunEvents</code><br><span class="muted">GET /runs/{runId}/events</span></td><td>Every event, in chunks each checked against its digest</td><td>Once at a run’s end, reduced to the review’s Basis and Timing</td><td data-keys="run,run-turns,run-evidence"></td></tr>
+          <tr><td><code>readRetainedRun</code><br><span class="muted">GET /retained-runs/{runId}</span></td><td>The run as the run store retains it: the capture’s status, whether the trace is complete, the latest cursor</td><td>Not read by the workbench. Only the P0.2 evidence script reads it today</td><td data-keys="run-evidence,run-incomplete"></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div id="runs-second"></div>
+    <div class="sub-head"><h3>What this adds to the plan</h3><p>Items for DS3: three for the website, and two upstream requests.</p></div>
+    <ul class="items i3">
+      <li><span><span class="id rn">RN1</span><b>The Runs page and the run page</b></span><span>From the four reads that exist, with your session: the three facets, where it stopped, what it did counted, the turns, the evidence, the Data tab, and “Inspect a run by its id”.</span><span class="sns" data-keys="runs,run,run-turns,run-evidence,run-failed,run-incomplete"></span></li>
+      <li><span><span class="id rn">RN2</span><b>The kept account of a complete run</b></span><span><code>workbench/run-account</code> v1, kept once when the retained run says the capture is complete and the trace complete. An incomplete run is read again on Check now and never kept.</span><span class="sns" data-keys="run,run-evidence,run-incomplete"></span></li>
+      <li><span><span class="id rn">RN3</span><b>Continue from a continuation</b></span><span>An act like any other, approved once on its card: it admits the OV3 entry with the kept continuation’s resume input.</span><span class="sns" data-keys="run"></span></li>
+    </ul>
+    <ul class="items">
+      <li><span><span class="id">U23</span><b>OV3’s input accepts a continuation’s resume input</b></span><span>Today the admission sends <code>{objective}</code> only, and each run starts a new OV3 conversation.</span><span class="sns" data-keys="run"></span></li>
+      <li><span><span class="id">U24</span><b>Each control turn’s reason, retained</b></span><span>The retained evidence keeps which capability a turn considered and which argument it found no evidence for, and the retained-run read names a run’s flight recording, or says it was not flown.</span><span class="sns" data-keys="run,run-turns,run-evidence"></span></li>
+    </ul>
+  </section>
+
+  <section id="circuit" aria-labelledby="circuit-h">
+    <div class="section-head">
+      <h2 id="circuit-h">The circuit</h2>
+      <p>Section 3.3’s circuit as its records follow one another: a logical circuit, not another runtime or database. Each number is a screen that shows the step; select one to jump to its frame.</p>
+    </div>
+    <figure class="circuit-fig">
+      <div class="diagram-box" id="circuit-svg"></div>
+      <ol class="clist" id="circuit-list" aria-label="The circuit, step by step"></ol>
+      <figcaption id="circuit-cap">Each arrow is the next record of the circuit, produced by the estate’s capability for it (3.2).</figcaption>
+    </figure>
+  </section>
+
+  <section id="apart" aria-labelledby="apart-h">
+    <div class="section-head">
+      <h2 id="apart-h">Three things kept apart</h2>
+      <p>Three sets of three that the screens never fold together. Each is linked to the others by identity, never by copy.</p>
+    </div>
+    <p class="row-label">A cloud alert, a SideFX incident, a failed request (3.1)</p>
+    <div class="three">
+      <div class="card"><h3>A cloud alert</h3><p>Cloud Monitoring’s open alert, kept as one signal from its source, with the source’s own identity. Google calls an open alert an incident; here an alert is only ever a signal’s source.</p><div class="ex" id="ex-alert"></div></div>
+      <div class="card"><h3>A SideFX incident</h3><p>One identity and one response context, established by the estate from one or more conditions. A record: evidence, not rules.</p><div class="ex" id="ex-incident"></div></div>
+      <div class="card"><h3>A failed request</h3><p>A promised experience owed to someone: one request of a declared service, with its deadline and its state.</p><div class="ex" id="ex-request"></div></div>
+    </div>
+    <p class="muted">One alert can affect several capabilities, several alerts can describe one incident, and a failure can be contained with no request failing (RI1).</p>
+    <p class="row-label">Three states, never one (3.4)</p>
+    <div class="three" id="apart-states"></div>
+    <p class="reading" id="apart-reading"></p>
+    <p class="row-label">A run’s three facets (7.8)</p>
+    <div class="three" id="apart-facets"></div>
+  </section>
+
+  <section id="rings" aria-labelledby="rings-h">
+    <div class="section-head">
+      <h2 id="rings-h">The rings</h2>
+      <p>On every screen it is possible to say which part is the workbench’s frame, which is a record drawn through its view, and which is an absence the page states (6.5). <span id="rings-which">The incident page</span>, taken apart:</p>
+    </div>
+    <div class="rings">
+      <div class="ring-shot">
+        <a class="browser" href="workbench.html#incident" target="_blank" rel="noopener" aria-label="Open the incident page in the prototype">
+          <div class="bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="addr"><span>workbench#incident</span></span><span class="open">Open live ↗</span></div>
+          <div class="vp-fixed" id="ring-vp"><iframe src="workbench.html#incident+still+embed" title="The incident page, annotated" loading="lazy" tabindex="-1" aria-hidden="true"></iframe></div>
+        </a>
+        <p class="ov-note" id="ov-note" hidden>The outlines are drawn from the screen’s own markup.</p>
+      </div>
+      <div class="rings-legend">
+        <div class="ring-group ring-frame-c">
+          <h3><i aria-hidden="true"></i>Frame</h3>
+          <p>The workbench’s own view model, <code>workbench/view</code> v4. Its headings are the frame’s words; every word for a code comes from a record’s view.</p>
+          <ol>
+            <li><span class="ring-n">1</span><span><b>The head:</b> the title as answered, the service, when it was established, and whose read this is.</span></li>
+            <li><span class="ring-n">2</span><span><b>The three states:</b> Service, Incident and Recovery in three blocks, each worded and toned by its own record’s view map.</span></li>
+            <li><span class="ring-n">3</span><span><b>Severity and who holds it:</b> as the impact assessment and the estate’s delegations answered. Nothing on the page sets them.</span></li>
+            <li><span class="ring-n">4</span><span><b>The four steps:</b> the source’s own, each done, now or waiting, from the record.</span></li>
+            <li><span class="ring-n">5</span><span><b>The tabs:</b> the incident’s sections in the circuit’s order, each a link.</span></li>
+          </ol>
+        </div>
+        <div class="ring-group ring-record">
+          <h3><i aria-hidden="true"></i>Record</h3>
+          <p>An estate record, drawn through its published outcome view.</p>
+          <ol>
+            <li><span class="ring-n">6</span><span><b>The timeline:</b> <span id="ring-view">the incident record drawn by its view</span>, with its View and Data tabs.</span></li>
+          </ol>
+        </div>
+        <div class="ring-group ring-absence">
+          <h3><i aria-hidden="true"></i>Absence</h3>
+          <p>A state the page states, from 6.4. Never a blank and never a healthy-looking default.</p>
+          <ol>
+            <li><span class="ring-n">7</span><span><b>The read itself:</b> whose read this is and when (As read), never presented as live. Further down, the restoration says “Not observed yet”: no assessment exists while the incident responds.</span></li>
+          </ol>
+        </div>
+      </div>
+    </div>
+    <div class="sub-head"><h3>What each change takes (4.4)</h3><p>The test of the boundaries: a change in the first group never needs code or a contract version. The shaded rows are deliberately harder.</p></div>
+    <div class="card table-wrap">
+      <table>
+        <thead><tr><th>Change</th><th>Takes</th></tr></thead>
+        <tbody>
+          <tr><td>A new incident, signal, finding or rehearsal</td><td>Nothing. It is a fact</td></tr>
+          <tr><td>A new protocol, scenario or response profile; a changed threshold, objective or restoration condition</td><td>A declaration in the estate, through the governed change. No website change, no deploy</td></tr>
+          <tr><td>How a record looks</td><td>Its outcome view, on the Views tab. No commit, no deploy</td></tr>
+          <tr><td>A new provider as a source of signals</td><td>The estate’s binding, and one line in <code>src/content/workbench-services.json</code></td></tr>
+          <tr><td>A new service whose levels are shown</td><td>A data edit in the same file</td></tr>
+          <tr><td>A unit, a question or an owner input of the program</td><td>A data edit in <code>src/content/workbench-programs.json</code></td></tr>
+          <tr><td>The frame’s words</td><td><code>src/content/workbench-operations.json</code></td></tr>
+          <tr><td>An interval or a bound</td><td><code>src/policy/workbench.json</code>, within its contract’s range</td></tr>
+          <tr><td>A resource in Google Cloud</td><td>A revision under <code>infra/gcp-integration/</code>, planned and applied through the estate, at a digest you approved</td></tr>
+          <tr class="harder"><td>A new capability the workbench may admit</td><td>A <code>policy/workbench</code> schema version, and a review (RI3)</td></tr>
+          <tr class="harder"><td>A new primitive</td><td>Code, a contract and a review (V3)</td></tr>
+          <tr class="harder"><td>A law of the circuit</td><td>A record contract’s version, and a review</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="rules" aria-labelledby="rules-h">
+    <div class="section-head">
+      <h2 id="rules-h">The rules</h2>
+      <p>RI1 to RI16 (4.2), each written in the plan as a constraint in a contract, and the screens that show it, read from the screens’ own metadata. <span id="rules-sum"></span></p>
+    </div>
+    <div class="card table-wrap">
+      <table>
+        <thead><tr><th>Rule</th><th>What it says</th><th>Screens</th></tr></thead>
+        <tbody>
+          <tr id="RI1"><td class="rule-id">RI1</td><td><b>Three things stay distinct.</b> A signal, an incident and a request are separate objects with their own identities, linked explicitly. A signal keeps its source’s identity and its kind.</td><td data-rule="RI1"></td></tr>
+          <tr id="RI2"><td class="rule-id">RI2</td><td><b>The workbench has no incident authority.</b> It keeps no incident of its own and has no post that sets a state, a severity, an owner, a responsibility or a closure.</td><td data-rule="RI2"></td></tr>
+          <tr id="RI3"><td class="rule-id">RI3</td><td><b>An emergency widens nothing.</b> An act is admitted only by an explicit post naming its exact payload, approved by the person, once. A model’s proposal admits nothing.</td><td data-rule="RI3"></td></tr>
+          <tr id="RI4"><td class="rule-id">RI4</td><td><b>The website is never the receiver.</b> No route accepts a provider’s notification; alerts reach the estate’s admitted receiver.</td><td data-rule="RI4"></td></tr>
+          <tr id="RI5"><td class="rule-id">RI5</td><td><b>Absence of observation is not health.</b> A service with no current observation is unobserved, with since when. An empty cohort is no observations; a failed read is unavailable.</td><td data-rule="RI5"></td></tr>
+          <tr id="RI6"><td class="rule-id">RI6</td><td><b>Physical recovery is not restoration.</b> Only a separate assessment, from a new observation of the promised experience, shows an incident as restored.</td><td data-rule="RI6"></td></tr>
+          <tr id="RI7"><td class="rule-id">RI7</td><td><b>Recovery erases nothing.</b> A missed deadline stays missed and a late delivery stays late. A closed incident keeps both.</td><td data-rule="RI7"></td></tr>
+          <tr id="RI8"><td class="rule-id">RI8</td><td><b>Severity and ownership are answers.</b> Severity is the impact assessment’s, with its criteria. An incident shows the accountable owner its record names, or says it names none.</td><td data-rule="RI8"></td></tr>
+          <tr id="RI9"><td class="rule-id">RI9</td><td><b>Uncertain stays uncertain.</b> An act whose effect is not established is shown as uncertain, with what may repeat. Nothing is retried on its own.</td><td data-rule="RI9"></td></tr>
+          <tr id="RI10"><td class="rule-id">RI10</td><td><b>An advisory says only what is retained.</b> Each statement appears only with the fact it rests on, and names nothing of the incident’s inside or anyone else’s request.</td><td data-rule="RI10"></td></tr>
+          <tr id="RI11"><td class="rule-id">RI11</td><td><b>Private to operations.</b> Signals, incidents, plans, learning and rehearsals need the <code>operations</code> role. A row about another person’s request links only when the viewer owns it.</td><td data-rule="RI11"></td></tr>
+          <tr id="RI12"><td class="rule-id">RI12</td><td><b>A record’s shape is data.</b> Every incident record is drawn through the view published for its contract, or generically, with the exact data one tab away.</td><td data-rule="RI12"></td></tr>
+          <tr id="RI13"><td class="rule-id">RI13</td><td><b>Repeats are counted, never multiplied.</b> Several notifications of one condition show as one condition, its count and its source identities.</td><td data-rule="RI13"></td></tr>
+          <tr id="RI14"><td class="rule-id">RI14</td><td><b>Learning keeps its failures.</b> A hypothesis that did not hold stays in the record. A correction enters only through the governed change.</td><td data-rule="RI14"></td></tr>
+          <tr id="RI15"><td class="rule-id">RI15</td><td><b>Measures stay apart.</b> Six measures side by side, each with its count. No composite, and a rehearsal’s incident is never counted with real ones.</td><td data-rule="RI15"></td></tr>
+          <tr id="RI16"><td class="rule-id">RI16</td><td><b>Bounded, and silent in logs.</b> What the workbench keeps is bounded by policy. A log line names identifiers and dispositions, never a payload, a communication’s text or an advisory.</td><td data-rule="RI16"></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="record" aria-labelledby="record-h">
+    <div class="section-head">
+      <h2 id="record-h">A record is data</h2>
+      <p>The impact assessment behind <span id="record-screen">the impact screen</span>, exactly as the prototype holds it, beside the published view that draws it. Nothing about this record is in any screen’s code.</p>
+    </div>
+    <div class="json-pair">
+      <div><h3 id="rec-h">The record</h3><pre class="json" id="rec-json" aria-labelledby="rec-h"></pre></div>
+      <div><h3 id="view-h">Its view</h3><pre class="json" id="view-json" aria-labelledby="view-h"></pre></div>
+    </div>
+    <ol class="parts" id="binds"></ol>
+    <p id="change-label" class="muted"></p>
+    <div class="sub-head"><h3>The primitives decision</h3><p>The thirteen existing primitives come first (6.8). A record shape gets a new primitive only where they fail, because a new primitive is code, a contract and a review (V3).</p></div>
+    <div class="prims" aria-label="The thirteen existing primitives"><code>headline</code><code>figure</code><code>status</code><code>facts</code><code>callout</code><code>score</code><code>document</code><code>evidence</code><code>nested</code><code>table</code><code>list</code><code>section</code><code>markdown</code></div>
+    <p class="muted">What drawing the 29 screens found: <code>timeline</code> is needed for the incident’s history and a run’s turns, because a table loses each entry’s time, actor and evidence and cannot count repeats. <code>relations</code> is needed for the impact, because a table loses the hierarchy. <code>comparison</code> was used as specified for a rehearsal’s prediction beside its recording. The service-health and response screens needed none. Two gaps are in the view grammar, not new primitives: a verbatim text format (a failed plan’s diagnostics reflow as Markdown through <code>nested</code>) and a table cell that holds a list of evidence references (a statement rests on more than its first fact).</p>
+    <div class="cands">
+      <div class="card cand">
+        <h3><code>timeline</code></h3>
+        <dl>
+          <div><dt>For</dt><dd>An incident’s history; a response’s acts; a run’s turns</dd></div>
+          <div><dt>Would bind</dt><dd>An array of entries: a time, an actor, a kind through a map, a line, its evidence</dd></div>
+          <div><dt>Tried first</dt><dd>A <code>table</code> binds one value per cell, so an entry’s evidence, an array of references, has no column. It cannot fold repeats into one row with a count (RI13), and on a phone its columns don’t read as a sequence. A <code>list</code> binds strings only.</dd></div>
+          <div><dt>What it adds</dt><dd id="cand-timeline">Entries in order, each with its evidence; consecutive equal entries fold into one row with × n.</dd></div>
+          <div><dt>Declared in</dt><dd data-uses="timeline"></dd></div>
+          <div><dt>Screens</dt><dd data-keys="incident,run,run-turns"></dd></div>
+        </dl>
+      </div>
+      <div class="card cand">
+        <h3><code>relations</code></h3>
+        <dl>
+          <div><dt>For</dt><dd>The affected capabilities, from the service down to the workload</dd></div>
+          <div><dt>Would bind</dt><dd>Nodes with a label, a kind and a state; edges; a list form for phones</dd></div>
+          <div><dt>Tried first</dt><dd>A <code>table</code> of nodes loses the edges, which are the point: which capability rests on which provider and workload. <code>nested</code> draws one object through its own view, not a graph, and a <code>list</code> loses the levels.</dd></div>
+          <div><dt>What it adds</dt><dd>Nodes in levels from the roots, each kind and state through maps, and the edges between them. On a phone the same markup restyles as an indented list.</dd></div>
+          <div><dt>Declared in</dt><dd data-uses="relations"></dd></div>
+          <div><dt>Screens</dt><dd data-keys="impact"></dd></div>
+        </dl>
+      </div>
+      <div class="card cand">
+        <h3><code>comparison</code></h3>
+        <dl>
+          <div><dt>For</dt><dd>A rehearsal’s prediction beside its recording</dd></div>
+          <div><dt>Would bind</dt><dd>Two arrays matched by a key; a verdict per row</dd></div>
+          <div><dt>Tried first</dt><dd>Two <code>table</code>s side by side don’t match rows by key, so a step missing from the recording is invisible, and neither carries a verdict per row. <code>status</code> draws labeled states, not pairs.</dd></div>
+          <div><dt>What it adds</dt><dd>Rows matched by key, a verdict per row through a map, and a row present on one side only shown as missing on the other.</dd></div>
+          <div><dt>Declared in</dt><dd data-uses="comparison"></dd></div>
+          <div><dt>Screens</dt><dd data-keys="rehearsal"></dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section id="navigation" aria-labelledby="nav-h">
+    <div class="section-head">
+      <h2 id="nav-h">Navigation and expected behavior</h2>
+      <p>The whole way in and around (6.7), not only the pages.</p>
+    </div>
+    <div class="two">
+      <ul class="navs">
+        <li><b>Tabs</b><span>Overview, Providers, Service levels, Incidents, Rehearsals, Runs and Views, in one bar on the OV3 network page, each shown only to a viewer whose roles include it. Runs is new and needs no role: every workbench user sees their own runs there.</span></li>
+        <li><b>Breadcrumbs</b><span>OV3 network, then Incidents, then the incident’s title as answered. A run: Runs, then its short id.</span></li>
+        <li><b>The incident pill</b><span>In the top bar, for <code>operations</code> only, beside the OV3 pill: <span id="pill-ex">the incident’s last state read</span>. The last state read, never a live probe; it opens the incident.</span></li>
+        <li><b>From an incident</b><span>To the service’s levels, to each signal, to the conversation an act ran in, and to the review’s Timing for a request the viewer owns. Another person’s request is a row without a link.</span></li>
+        <li><b>From the person’s turn</b><span>Nothing leads into the incident. The advisory says what is retained, statement by statement, each with its fact.</span></li>
+        <li><b>The palette</b><span><code>Ctrl K</code> (or <code>+palette</code> in the prototype): the active incident, service levels, the latest rehearsal, Runs and conversations.</span></li>
+        <li><b>Keyboard</b><span>The incident’s sections and every tab bar move with the arrow keys, Home and End. Esc closes a panel or the palette.</span></li>
+        <li><b>Phones</b><span>Tab bars scroll; an incident’s sections stack; a panel opens as a sheet; the relations graph has a list form; tables become lists or scroll inside their own frame.</span></li>
+        <li><b>Without scripts</b><span>Every tab and section is a link and every act a form post. Polling is an enhancement, and Check now is a link.</span></li>
+      </ul>
+      <div class="ring-shot">
+        <a class="browser" href="workbench.html#incident+palette" target="_blank" rel="noopener" aria-label="Open the command palette in the prototype">
+          <div class="bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="addr"><span>workbench#incident+palette</span></span><span class="open">Open live ↗</span></div>
+          <div class="viewport"><iframe src="workbench.html#incident+still+embed+palette" title="The command palette over the incident" loading="lazy" tabindex="-1" aria-hidden="true"></iframe></div>
+        </a>
+        <p class="ov-note">The palette over the incident page.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="reads" aria-labelledby="reads-h">
+    <div class="section-head">
+      <h2 id="reads-h">What it reads</h2>
+      <p>Every read the screens rest on, and its state today. The website never works around a read that isn’t published (H1).</p>
+    </div>
+    <div class="card table-wrap">
+      <table>
+        <thead><tr><th>Read</th><th>State</th><th>What it gives</th><th>Until then, or today</th><th>Screens</th></tr></thead>
+        <tbody>
+          <tr><td><code>readRun</code>, <code>readRunOutput</code>, <code>readRunEvents</code></td><td><span class="st live">Live · used</span></td><td>A run’s state, its output, its events</td><td>Read with the person’s own session while a run is followed and once at its end</td><td data-keys="runs,run,run-turns,run-evidence,run-failed,run-incomplete,act-run"></td></tr>
+          <tr><td><code>streamRunEvents</code></td><td><span class="st live">Live · used</span></td><td>A running run’s events as they happen</td><td>The follower of a running turn</td><td data-keys="advisory,run-incomplete"></td></tr>
+          <tr><td><code>readRetainedRun</code></td><td><span class="st unused">Live · not used by the workbench</span></td><td>The run as the run store retains it</td><td>Declared in <code>policy/sfx-api</code>; read only by the P0.2 evidence script. The run pages would be its first workbench use</td><td data-keys="run-evidence,run-incomplete"></td></tr>
+          <tr><td>The declarations: <code>readCircuits</code>, <code>readCircuitDetails</code>, <code>readCircuitScenario</code></td><td><span class="st live">Live</span></td><td>The capability and scenario declarations</td><td>A protocol’s words, once a protocol is declared as a capability’s scenarios (FE2)</td><td data-keys="response-plan"></td></tr>
+          <tr><td><b>U19</b> Incidents, scenarios and rehearsals</td><td><span class="st np">Not published</span></td><td>The incidents, and one with its records by digest; the scenarios and their rehearsals</td><td>What the viewer’s own approved runs returned, and “not published” for the rest (RD7)</td><td data-keys="incidents,incident,impact,response-plan,approve-act,responding,communications,recovery,closed,no-protocol,learning,rehearsals,rehearsal"></td></tr>
+          <tr><td><b>U20</b> A service’s condition and signals</td><td><span class="st np">Not published</span></td><td>The current condition and its signals, including that nothing has been observed since a time</td><td>Evaluations still show from their captures</td><td data-keys="service-levels,signals,signal"></td></tr>
+          <tr><td><b>U21</b> The advisory on the person’s run</td><td><span class="st np">Not published</span></td><td>The advisory, under the person’s own session, for their own run only</td><td>No advisory is shown, and nothing is composed in its place</td><td data-keys="advisory,delivered-late,ended-undelivered"></td></tr>
+          <tr><td><b>U23</b> A continuation’s resume input</td><td><span class="st new">New request</span></td><td>OV3’s input accepts a kept continuation’s resume input</td><td>The admission sends <code>{objective}</code> only</td><td data-keys="run"></td></tr>
+          <tr><td><b>U24</b> Each control turn’s reason</td><td><span class="st new">New request</span></td><td>The reason each control turn kept, and a run’s flight recording named by the retained-run read</td><td id="u24-today">Payloads stop after the first turns</td><td data-keys="run,run-turns,run-evidence"></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="choices" aria-labelledby="choices-h">
+    <div class="section-head">
+      <h2 id="choices-h">Design choices</h2>
+      <p>None is left for you to decide. RD1 to RD13 are the plan’s (section 5), each with what settles it; the design’s own choices follow, each with its basis.</p>
+    </div>
+    <ul class="list">
+      <li id="RD1"><b>RD1. The first incident is Demonstration 2’s fourth disturbance</b><p class="rec"><b>Chosen:</b> the renderer on GKE is delayed or unavailable while a review’s page is rendered. The analysis is complete and kept, the page is not established, and the deadline is near.</p><p class="by"><b>Settled by</b> the source’s example and its first proof. The program already states this disturbance, its expected outcome and its recovery acts.</p><p class="shown" data-rd="RD1"></p></li>
+      <li id="RD2"><b>RD2. One program on the board, five proof steps</b><p class="rec"><b>Chosen:</b> “Reliability and incident operations” is a declared program on its own project, seen by <code>operations</code>. Its demonstrations are the source’s five steps.</p><p class="by"><b>Settled by</b> GD7 and GD15: a plan is declared data on a project’s board, and a project names one program.</p><p class="shown" data-rd="RD2"></p></li>
+      <li id="RD3"><b>RD3. It lives on the OV3 network page, for operations</b><p class="rec"><b>Chosen:</b> Service levels gains each service’s condition, its signals and the measures. Incidents and Rehearsals join as tabs, and an incident is a page of its own.</p><p class="by"><b>Settled by</b> GD6, which put the operations machinery there, and the source’s request to extend those published reads.</p><p class="shown" data-rd="RD3"></p></li>
+      <li id="RD4"><b>RD4. No new role</b><p class="rec"><b>Chosen:</b> <code>operations</code> opens the surface. Who commands, operates, communicates and may approve are the estate’s delegations, shown as answered; an approval the estate refuses shows as refused.</p><p class="by"><b>Settled by</b> the source: existing identity and delegated authority, not a separate hierarchy. H8.</p><p class="shown" data-rd="RD4"></p></li>
+      <li id="RD5"><b>RD5. Every incident record is drawn through an outcome view</b><p class="rec"><b>Chosen:</b> the page’s frame is the workbench’s; what a record says is drawn by its published view, or generically.</p><p class="by"><b>Settled by</b> W10 and invariant G: a view is data, so a new record shape needs no deploy; only a new primitive is code.</p><p class="shown" data-rd="RD5"></p></li>
+      <li id="RD6"><b>RD6. An act is a declared action in the actor’s own conversation</b><p class="rec"><b>Chosen:</b> proposed from the incident’s page, approved on its card, followed and kept like any turn.</p><p class="by"><b>Settled by</b> the GCP plan’s 6.8 and W1; W6 keeps the conversation the actor’s.</p><p class="shown" data-rd="RD6"></p></li>
+      <li id="RD7"><b>RD7. An active incident is read; a closed one is kept</b><p class="rec"><b>Chosen:</b> while active, the page polls a content-free state answer and the server reads the record with the viewer’s own bearer, reused for that person only within a cache interval. When the record says closed it is kept once, with whose read it was, when, and its digest.</p><p class="by"><b>Settled by</b> W4 (a status must be current), GD9, W5 and X6, GD14 (never a run in order to read), H7 and X8. Until U19, the viewer’s own approved runs, and “not published” for the rest.</p><p class="shown" data-rd="RD7"></p></li>
+      <li id="RD8"><b>RD8. The advisory rides the person’s own run</b><p class="rec"><b>Chosen:</b> read under their own session, for their own run only, statement by statement, each with its fact.</p><p class="by"><b>Settled by</b> the source (8): only facts supported by retained evidence. W6 and X7.</p><p class="shown" data-rd="RD8"></p></li>
+      <li id="RD9"><b>RD9. The website receives nothing from Google</b><p class="rec"><b>Chosen:</b> the alert’s second consumer is the estate’s receiver.</p><p class="by"><b>Settled by</b> RI4.</p><p class="shown" data-rd="RD9"></p></li>
+      <li id="RD10"><b>RD10. Counts first, burn second</b><p class="rec"><b>Chosen:</b> Service levels leads with counts and the bad outcomes; a burn alert is a signal, not the headline.</p><p class="by"><b>Settled by</b> the program: at pilot volume a burn rate is unstable, so the report with counts stays primary and every bad outcome is read individually.</p><p class="shown" data-rd="RD10"></p></li>
+      <li id="RD11"><b>RD11. Two channels for one alert</b><p class="rec"><b>Chosen:</b> the responsible owner’s channel, as unit 9 has it, and a Pub/Sub channel for the estate.</p><p class="by"><b>Settled by</b> the source (3): Pub/Sub for automation, and redundant channels because delivery paths fail independently. The program’s own trigger (4.5).</p><p class="shown" data-rd="RD11"></p></li>
+      <li id="RD12"><b>RD12. A rehearsal says it is one, everywhere</b><p class="rec"><b>Chosen:</b> its disturbance is confined (FE5), its records carry their cohort, and every screen of a rehearsal’s incident is labeled.</p><p class="by"><b>Settled by</b> the source (2), the program’s experiment cohort, and “protect the measurement”.</p><p class="shown" data-rd="RD12"></p></li>
+      <li id="RD13"><b>RD13. The words of 6.6</b><p class="rec"><b>Chosen:</b> signal, alert (Google’s only), condition, incident (SideFX’s only), obligation, protocol, act, delegated, recovery, restoration, unobserved, rehearsal, advisory.</p><p class="by"><b>Settled by</b> the source’s vocabulary, GD8, and the collision with Cloud Monitoring’s “incident”.</p><p class="shown" data-rd="RD13"></p></li>
+    </ul>
+    <div class="sub-head"><h3>The design’s own choices</h3><p>What 6.9 left to the design, each settled by the request, an invariant or the architecture.</p></div>
+    <ul class="list">
+      <li><b>The incident page as tabs, in the circuit’s order</b><p class="rec"><b>Chosen:</b> Overview, Impact, Response, Communications, Recovery, Learning and Data, under a head that stays: the title, the three states, severity, who holds it, and the four steps.</p><p class="by"><b>Settled by</b> the circuit (3.3) for the order, 6.7 for links that work without scripts, and 6.8’s tab bar, which exists.</p></li>
+      <li><b>The three states as three labeled blocks</b><p class="rec"><b>Chosen:</b> Service, Incident and Recovery side by side, each with its own record’s label, tone and time.</p><p class="by"><b>Settled by</b> 3.4 and 6.5: never one status, one color or one icon. RI6.</p></li>
+      <li><b>The incident pill in the top bar</b><p class="rec"><b>Chosen:</b> beside the OV3 pill, for <code>operations</code> only: the last state read and when, opening the incident.</p><p class="by"><b>Settled by</b> 6.7 (“as the top bar’s OV3 pill does”), RI11 and GD9.</p></li>
+      <li><b>Which candidate primitives are needed</b><p class="rec"><b>Chosen:</b> all three, <code>timeline</code>, <code>relations</code> and <code>comparison</code>, each a declared block with its own contract.</p><p class="by"><b>Settled by</b> where the thirteen were tried first and failed (A record is data, above), and V3.</p></li>
+      <li><b>Runs, for every workbench user</b><p class="rec"><b>Chosen:</b> a Runs destination on the OV3 network page, needing no role: a person’s own runs from every place one starts, the SideFX CLI included.</p><p class="by"><b>Settled by</b> your request of November 12 (“Failures must be inspectable”) and the API’s own rule: a run’s reads answer only the principal that admitted it. RD4.</p></li>
+      <li><b>Kept accounts only for complete evidence</b><p class="rec"><b>Chosen:</b> a run’s account is kept once when the retained run says the capture is complete and the trace complete. An incomplete run is read again on Check now and never kept.</p><p class="by"><b>Settled by</b> W5 (read once, kept with its digest) and W4 (a status must be current). Nothing is retried on its own (X5).</p></li>
+      <li><b>“Inspect a run by its id”</b><p class="rec"><b>Chosen:</b> a GET form on the Runs page, for your own runs only. Another principal’s run answers not found.</p><p class="by"><b>Settled by</b> runs started outside the workbench, like your CLI run, being yours to inspect, and the same rule of the API. It admits nothing (X2).</p></li>
+    </ul>
+  </section>
+
+  <section id="system" aria-labelledby="system-h">
+    <div class="section-head">
+      <h2 id="system-h">Design system</h2>
+      <p>No new token. The tones are the outcome views’ four, from the live stylesheet; the signal kinds are shapes, never tones; every new class is <code>wb-</code> prefixed. Specimens sit on the workbench’s own dark ground.</p>
+    </div>
+    <div class="sub-head"><h3>The four tones</h3><p>As <code>css/workbench.css</code> defines them (<code>.wb-out-*</code>). Each lists the codes that earn it across the prototype’s published views.</p></div>
+    <div class="tones" id="tones"></div>
+    <div class="sub-head"><h3>The three signal kinds</h3><p>A shape and its word, never a tone (6.8). The words come from the signal’s view.</p></div>
+    <div class="spec specrow" id="kinds"></div>
+    <div class="sub-head"><h3>The states of 6.4</h3><p>Each a state in its own right: never a blank, never green, never a check.</p></div>
+    <div class="marks" id="marks"></div>
+    <div class="sub-head"><h3>A run’s facets</h3><p>The run store, the outcome and the evidence, as the run page’s head draws them.</p></div>
+    <div class="spec facetspec" id="facetspec"></div>
+    <div class="sub-head"><h3 id="icons-h">New icons</h3><p>On the workbench’s 24-pixel grid: 1.7 stroke, round caps and joins, colored by context.</p></div>
+    <div class="icons" id="icon-grid" aria-labelledby="icons-h"></div>
+    <div class="sub-head"><h3 id="icons2-h">From the outcome views design</h3></div>
+    <div class="icons" id="icon-grid-ov" aria-labelledby="icons2-h"></div>
+    <div class="sub-head"><h3>New components</h3><p>The <code>wb-</code> classes the design’s stylesheets add, by what they draw. <code>gx-</code> marks the prototype’s own controls, which a build drops.</p></div>
+    <div class="comp">
+      <div class="chips"><span class="chips-k">Pages</span><span><code>wb-inc-</code> the incident page, its tabs and pill</span><span><code>wb-runf-</code> the run page’s head and facets</span><span><code>wb-pnl-</code> the panel</span></div>
+      <div class="chips"><span class="chips-k">Records</span><span><code>wb-rec-</code> the record card, on the live <code>wb-out-</code> card</span><span><code>wb-code-</code> a code through its map</span><span><code>wb-ref</code> evidence references</span></div>
+      <div class="chips"><span class="chips-k">States</span><span><code>wb-abs-</code> the 6.4 states</span><span><code>wb-smk-</code> their marks</span><span><code>wb-triple</code>, <code>wb-tri-</code> three states</span><span><code>wb-km-</code> signal kinds</span><span><code>wb-asread</code></span><span><code>wb-sample</code>, <code>wb-real</code></span><span><code>wb-rh-band</code> a rehearsal</span><span><code>wb-proposal</code> a model’s proposal</span><span><code>wb-tagx-</code></span></div>
+      <div class="chips"><span class="chips-k">Candidate primitives</span><span><code>wb-tl-</code> timeline</span><span><code>wb-rel-</code> relations</span><span><code>wb-vs-</code> comparison</span></div>
+      <div class="chips"><span class="chips-k">Layout</span><span><code>wb-stack</code></span><span><code>wb-grid</code></span><span><code>wb-card</code></span><span><code>wb-tbl</code></span><span><code>wb-rowlist</code>, <code>wb-rowcard</code></span><span><code>wb-counts</code></span></div>
+      <div class="chips"><span class="chips-k">Each screen file’s own</span><span><code>wb-hl-</code> service health</span><span><code>wb-in-</code> the incident</span><span><code>wb-rp-</code> the response</span><span><code>wb-pn-</code> the person</span><span><code>wb-rn-</code> runs</span></div>
+    </div>
+  </section>
+
+  <section id="files" aria-labelledby="files-h">
+    <div class="section-head">
+      <h2 id="files-h">Files</h2>
+      <p>The prototype runs from these files alone, with no network call.</p>
+    </div>
+    <dl class="files">
+      <dt><code>index.html</code></dt><dd>This review page. It reads the prototype’s registry and records; it renders no screen itself.</dd>
+      <dt><code>workbench.html</code></dt><dd>The prototype: one hash route per screen; <code>+still</code> stops motion, <code>+embed</code> hides the prototype’s controls, <code>+palette</code> opens the palette.</dd>
+      <dt><code>css/site.css</code>, <code>workbench.css</code>, <code>workbench-machinery.css</code>, <code>workbench-views.css</code></dt><dd>Snapshots of the live stylesheets at 82bb358, each naming its commit. The live files are the truth.</dd>
+      <dt><code>css/operations.css</code></dt><dd>The new components, every class <code>wb-</code> prefixed so a build can lift the file as it is (<code>gx-</code> marks the prototype’s own controls): first the shared ones core.js draws (record cards, the 6.4 states, the three states, the candidate primitives, the incident and run frames), then one section per screen file.</dd>
+      <dt><code>js/art.js</code></dt><dd>The live icon sprite and emblems, plus the new icons.</dd>
+      <dt><code>js/records.js</code></dt><dd>Every sample record and view declaration, and your two runs reduced to counts, times, codes and digests.</dd>
+      <dt><code>js/core.js</code></dt><dd>Helpers, the resolver that draws a record through its view, the chrome, the registry and the router.</dd>
+      <dt><code>js/screens/health.js</code></dt><dd>Service health, measures, the program and the states: <span data-keys="service-levels,signals,signal,measures,program,states"></span></dd>
+      <dt><code>js/screens/incident.js</code></dt><dd>The incident list, page, impact, recovery, closure and learning: <span data-keys="incidents,incident,impact,recovery,closed,learning"></span></dd>
+      <dt><code>js/screens/response.js</code></dt><dd>The response plan, an act’s approval, the response under way, communications, no protocol: <span data-keys="response-plan,approve-act,responding,communications,no-protocol"></span></dd>
+      <dt><code>js/screens/person.js</code></dt><dd>The person’s advisory and turns, rehearsals and one rehearsal: <span data-keys="advisory,delivered-late,ended-undelivered,rehearsals,rehearsal"></span></dd>
+      <dt><code>js/screens/runs.js</code></dt><dd>Runs, one run, its turns, its evidence, a failed outcome, incomplete evidence, an act’s flight: <span data-keys="runs,run,run-turns,run-evidence,run-failed,run-incomplete,act-run"></span></dd>
+    </dl>
+  </section>
+
+  <footer>
+    <span id="foot-made">Made from the plan’s draft 2 at 41c5661, with this design’s additions (<code>docs/incident-operations-plan.md</code>), the live stylesheets as snapshots at 82bb358, and your two runs of November 12.</span>
+    <span>Designs never ship: the image carries only <code>src/</code>, <code>public/</code>, <code>server.js</code> and <code>package.json</code>. This page loads its fonts from Google Fonts and shows system fonts offline.</span>
+  </footer>
+</div>
+
+<script src="js/art.js"></script>
+<script src="js/records.js"></script>
+<script src="js/core.js"></script>
+<script src="js/screens/health.js"></script>
+<script src="js/screens/incident.js"></script>
+<script src="js/screens/response.js"></script>
+<script src="js/screens/person.js"></script>
+<script src="js/screens/runs.js"></script>
+<script>
+(() => {
+  'use strict';
+  const D = window.IO_DATA || null;
+  const IO = window.IO || null;
+  const ART = window.IO_ART || null;
+
+  /* ------------------------------------------------------------------ helpers */
+  const $ = (s) => document.querySelector(s);
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const fill = (id, html) => { const el = document.getElementById(id); if (el) el.innerHTML = html; };
+  const n0 = (v) => Number(v).toLocaleString('en-US');
+  const short = (id, n = 8) => String(id || '').slice(0, n);
+  const at = (iso, o = {}) => (IO ? IO.whenText(iso, o) : String(iso));
+  const dur = (s) => (IO ? IO.dur(s) : `${s}s`);
+  const secs = (a, b) => (Date.parse(b) - Date.parse(a)) / 1000;
+  const ms = (s) => (s < 0.1 ? `${Math.round(s * 1000)}ms` : dur(s));
+  const WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
+  const word = (n) => (n >= 0 && n <= 10 ? WORDS[n] : n0(n));
+  const listAnd = (xs) => (xs.length <= 1 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
+  const ranges = (nums) => {
+    const a = [...new Set(nums.filter(Number.isFinite))].sort((x, y) => x - y);
+    const out = [];
+    for (let i = 0; i < a.length; i += 1) { let j = i; while (j + 1 < a.length && a[j + 1] === a[j] + 1) j += 1; out.push(j - i >= 2 ? `${a[i]}–${a[j]}` : j > i ? `${a[i]}, ${a[j]}` : `${a[i]}`); i = j; }
+    return out.join(', ');
+  };
+  const view = (c) => (IO ? IO.view(c) : null);
+  const info = (code, contract, map) => (IO ? IO.codeInfo(code, contract, map) : { code, label: String(code), tone: '', mapped: false });
+  const chip = (code, contract, map, withCode) => { const c = info(code, contract, map); return `<span class="chip ${esc(c.tone || 'neutral')}" title="${esc(code)}"><i aria-hidden="true"></i>${esc(c.label)}${withCode ? ` <code>${esc(code)}</code>` : ''}</span>`; };
+  const icon = (name, cls = 'i') => `<svg class="${cls}" aria-hidden="true"><use href="#i-${esc(name)}"></use></svg>`;
+  const guard = (where, fn) => { try { fn(); } catch (e) { console.error(`index.html: ${where} failed to draw`, e); const el = document.getElementById(where); if (el) el.insertAdjacentHTML('beforeend', `<p class="empty">This part failed to draw: ${esc(e && e.message)}</p>`); } };
+
+  if (ART && ART.sprite) document.body.insertAdjacentHTML('afterbegin', ART.sprite.replace('class="wb-sprite"', 'class="sprite"'));
+
+  /* ------------------------------------------------------- the registry */
+  const SCREENS = IO ? IO.SCREENS : [];
+  const GROUPS = IO ? IO.GROUPS : [];
+  const byKey = new Map(SCREENS.map((s) => [s.key, s]));
+  const sn = (s) => `<a class="sn" href="#screen-${esc(s.key)}" title="${esc(s.title || s.key)}">${esc(s.n)}</a>`;
+  const numLinks = (keys) => keys.map((k) => byKey.get(k)).filter(Boolean).sort((a, b) => a.n - b.n).map(sn).join('');
+  const numsText = (keys) => ranges(keys.map((k) => byKey.get(k)).filter(Boolean).map((s) => s.n));
+  const asText = (v) => (Array.isArray(v) ? v.join(', ') : v == null ? '' : String(v));
+
+  const GROUP_TEXT = {
+    health: 'How operations sees a service before and during an incident: its levels, counts first; its signals; one signal as its source gave it.',
+    incident: 'One incident, from the list to its page, its impact, its response plan, an act’s approval, the response under way, its communications, its recovery and its closure, and the variant where no protocol applies.',
+    person: 'What the person whose request is affected sees in their own conversation, and nothing of the incident’s inside.',
+    learning: 'What the incident leaves behind: the finding and its hypotheses, rehearsals of the scenario, and the six measures, apart.',
+    program: 'The reliability program on its own board, and a gallery that names every state once.',
+    runs: 'Every run inspectable, including one that failed or whose evidence is incomplete: drawn from your two real runs of November 12, and invented variants.',
+  };
+  const FOR_TEXT = { operations: 'Operations', person: 'The person', gallery: 'Gallery' };
+  // The registry's meta carries no real-or-sample field yet; these screens draw your real runs (meta.data wins when set).
+  const DATA_KIND = { runs: 'mixed', run: 'real', 'run-turns': 'real', 'run-evidence': 'real', 'run-failed': 'real', program: 'mixed' };
+  const stepText = (st) => {
+    if (st == null) return '';
+    const s = String(st).trim();
+    if (!s || s === '—' || s === '-') return '';
+    if (/^all$/i.test(s)) return 'All steps';
+    return /[,–-]/.test(s) ? `Steps ${s}` : `Step ${s}`;
+  };
+  const kindTag = (s) => {
+    const k = ['real', 'sample', 'mixed'].includes(s.data) ? s.data : DATA_KIND[s.key] || 'sample';
+    return k === 'real' ? '<span class="tag real">Your run · real</span>' : k === 'mixed' ? '<span class="tag mixed">Real and sample</span>' : '<span class="tag sample">Sample</span>';
+  };
+  const ruleTag = (r) => (/^RI\d+$/.test(r) ? `<a class="tag rule" href="#${esc(r)}">${esc(r)}</a>` : /^RD\d+$/.test(r) ? `<a class="tag rd" href="#${esc(r)}">${esc(r)}</a>` : `<span class="tag">${esc(r)}</span>`);
+
+  /* ------------------------------------------------------------ screens */
+  let size = 'desktop';
+  try { if (localStorage.getItem('io-review-size') === 'phone') size = 'phone'; } catch (_) { /* storage unavailable */ }
+  function screenCard(s) {
+    const tags = [s.for ? `<span class="tag for">${esc(FOR_TEXT[s.for] || s.for)}</span>` : '', stepText(s.step) ? `<span class="tag step">${esc(stepText(s.step))}</span>` : '', ...(Array.isArray(s.rules) ? s.rules : []).map(ruleTag), kindTag(s)].join('');
+    const real = asText(s.real);
+    const waits = asText(s.waits);
+    const title = s.title || s.key;
+    return `<article class="screen" id="screen-${esc(s.key)}">
+      <div class="screen-head"><span class="num">${esc(s.n)}</span><h3>${esc(title)}</h3>${s.text ? `<p>${esc(s.text)}</p>` : ''}<div class="tags">${tags}</div></div>
+      <a class="browser" href="workbench.html#${esc(s.key)}" target="_blank" rel="noopener" aria-label="Open ${esc(title)} in the prototype">
+        <div class="bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="addr"><span>workbench#${esc(s.key)}</span></span><span class="open">Open live ↗</span></div>
+        <div class="viewport"><iframe src="workbench.html#${esc(s.key)}+still+embed" title="${esc(title)}" loading="lazy" tabindex="-1" aria-hidden="true"></iframe></div>
+      </a>
+      <dl class="screen-foot"><div><dt>Real today</dt><dd>${real ? esc(real) : '<span class="unstated">Not stated by the screen</span>'}</dd></div><div><dt>Waits for</dt><dd>${waits ? esc(waits) : '<span class="unstated">Not stated by the screen</span>'}</dd></div></dl>
+    </article>`;
+  }
+  function renderScreens() {
+    const host = $('#screen-groups');
+    if (!IO) { host.innerHTML = '<p class="empty">The prototype’s core (js/core.js) did not load, so no screen can be listed.</p>'; return; }
+    if (!SCREENS.length) {
+      fill('screens-count', 'No screen is registered yet.');
+      host.innerHTML = '<p class="empty">No screen is registered yet. Each screen file (js/screens/*.js) registers its screens with IO.screen, and each then appears here, in its group, with no edit to this page.</p>';
+      return;
+    }
+    const known = new Set(GROUPS.map((g) => g.key));
+    const groups = GROUPS.concat(SCREENS.some((s) => !known.has(s.group)) ? [{ key: '__other', title: 'Other' }] : []);
+    const used = groups.filter((g) => SCREENS.some((s) => (g.key === '__other' ? !known.has(s.group) : s.group === g.key)));
+    fill('screens-count', `${n0(SCREENS.length)} ${SCREENS.length === 1 ? 'screen' : 'screens'} in ${word(used.length)} ${used.length === 1 ? 'group' : 'groups'}.`);
+    host.innerHTML = used.map((g) => {
+      const list = SCREENS.filter((s) => (g.key === '__other' ? !known.has(s.group) : s.group === g.key));
+      return `<div class="group-head" id="group-${esc(g.key)}"><h3>${esc(g.title)}</h3>${GROUP_TEXT[g.key] ? `<p>${esc(GROUP_TEXT[g.key])}</p>` : ''}<p class="group-meta">Screens ${esc(ranges(list.map((s) => s.n)))}</p></div><div class="screens">${list.map(screenCard).join('')}</div>`;
+    }).join('');
+  }
+  function applySize() {
+    document.body.classList.toggle('phone', size === 'phone');
+    document.querySelectorAll('.seg button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.size === size)));
+    scaleAll();
+  }
+  function scaleAll() {
+    const w = size === 'phone' ? 390 : 1440;
+    document.querySelectorAll('.viewport').forEach((v) => { const f = v.querySelector('iframe'); if (f) f.style.transform = `scale(${v.clientWidth / w})`; });
+    document.querySelectorAll('.vp-fixed').forEach((v) => { const f = v.querySelector('iframe'); if (f) f.style.transform = `scale(${v.clientWidth / 1440})`; });
+    placeOverlay();
+  }
+  document.querySelectorAll('.seg button').forEach((b) => b.addEventListener('click', () => {
+    if (b.dataset.size === size) return;
+    size = b.dataset.size;
+    try { localStorage.setItem('io-review-size', size); } catch (_) { /* storage unavailable */ }
+    applySize();
+  }));
+
+  /* ------------------------------------------------- numbers by key, rules */
+  function fillKeys() {
+    document.querySelectorAll('[data-keys]').forEach((el) => {
+      const keys = el.dataset.keys.split(',').map((x) => x.trim()).filter(Boolean);
+      const html = numLinks(keys);
+      el.innerHTML = html ? `<span class="sns">${html}</span>` : '<span class="muted">No screen registered yet</span>';
+    });
+    const withRule = (id) => SCREENS.filter((s) => Array.isArray(s.rules) && s.rules.includes(id));
+    const gaps = [];
+    document.querySelectorAll('[data-rule]').forEach((el) => {
+      const list = withRule(el.dataset.rule);
+      if (list.length) { el.innerHTML = `<span class="sns">${list.map(sn).join('')}</span>`; return; }
+      if (!SCREENS.length) { el.innerHTML = '<span class="muted">No screen registered yet</span>'; return; }
+      gaps.push(el.dataset.rule);
+      el.innerHTML = '<span class="gapnote">No screen shows it</span>';
+      el.closest('tr').classList.add('gap-row');
+    });
+    const total = document.querySelectorAll('[data-rule]').length;
+    fill('rules-sum', !SCREENS.length ? 'No screen is registered yet, so no rule has a screen.' : gaps.length ? `${total - gaps.length} of ${total} rules have a screen; <span class="gapnote">${esc(listAnd(gaps))} ${gaps.length === 1 ? 'has' : 'have'} none</span>, shown in red.` : `Each of the ${total} rules has at least one screen.`);
+    document.querySelectorAll('[data-rd]').forEach((el) => {
+      const list = withRule(el.dataset.rd);
+      el.innerHTML = list.length ? `Shown on <span class="sns">${list.map(sn).join('')}</span>` : '';
+      el.hidden = !list.length;
+    });
+  }
+
+  /* ---------------------------------------------------------- the header */
+  function renderHeader() {
+    const r = D.RUNS || {};
+    const day = at(D.T.admitted, { date: true }).split(',')[0];
+    const ids = [r.ov3, r.plan].filter(Boolean).map((x) => `<code>${esc(short(x.runId))}</code>`);
+    fill('note-text', `Runs ${listAnd(ids)} are your own runs of ${esc(at(r.ov3 ? r.ov3.admittedAt : D.T.admitted, { date: true }).split(',')[0])}, read with your session. The incident story (${esc((D.COMPANY && D.COMPANY.name) || '')}, ${esc(day)}) and every other figure are invented. Every record card in the prototype is drawn by a resolver from view declarations, so changing a record or a view changes the screens with no screen code changing.`);
+  }
+
+  /* ------------------------------------------------- what happened to a run */
+  const DETAIL_CLASS = { INTERPRET_OBJECTIVE: 't-int', ADMIT_OBJECTIVE: 't-adm', NEXT_CATALOGUE_PAGE: 't-cat', ARGUMENT_EVIDENCE_REQUIRED: 't-arg', SEGMENT_BUDGET_RETAINED_CONTINUATION: 't-end' };
+  function renderRuns() {
+    const R = D.RUNS && D.RUNS.ov3;
+    if (!R) { fill('runs-body', '<p class="empty">The real runs are not in js/records.js.</p>'); return; }
+    const o = R.outcome || {};
+    const turns = R.turns || [];
+    const OV = o.contractId;
+    const label = (code) => info(code, OV, 'details').label;
+    const ev = R.events || {};
+    const ret = R.retained || {};
+    const pay = R.payloads || {};
+    const id8 = short(R.runId);
+    fill('runs-h', `What happened to run ${esc(id8)}`);
+    const conv = R.conversation || {};
+    const onAt = (iso) => { const [d, t] = at(iso, { date: true }).split(', '); return `on ${d} at ${t}`; };
+    fill('runs-lede', `Your OV3 run “${esc(conv.title || '')}”, admitted ${esc(onAt(R.admittedAt))} from ${esc((conv.startedFrom || 'a conversation').replace(/^./, (c) => c.toLowerCase()))}. The workbench showed its outcome and nothing of why. Its retained evidence, read with your session ${esc(onAt(R.readAt))}, says why in codes and counts.`);
+
+    const isCat = (t) => t.detail === 'NEXT_CATALOGUE_PAGE';
+    const isArg = (t) => t.detail === 'ARGUMENT_EVIDENCE_REQUIRED';
+    const argTurns = turns.filter(isArg).map((t) => t.turn);
+    const catTurns = turns.filter(isCat).map((t) => t.turn);
+    const loop = [...catTurns, ...argTurns];
+    const loopFrom = Math.min(...loop);
+    const loopTo = Math.max(...loop);
+    const pageRuns = [];
+    let cur = 0;
+    turns.forEach((t) => { if (isCat(t)) cur += 1; else { if (cur) pageRuns.push(cur); cur = 0; } });
+    if (cur) pageRuns.push(cur);
+    const same = pageRuns.length && pageRuns.every((x) => x === pageRuns[0]) ? pageRuns[0] : null;
+    const modelTurns = turns.filter((t) => t.model).map((t) => t.turn);
+    const modelInLoop = modelTurns.filter((x) => x >= loopFrom && x <= loopTo);
+    const last = turns[turns.length - 1] || {};
+    const kept = turns.filter((t) => t.payloadKept).map((t) => t.turn);
+    const keptText = kept.length > 1 && kept[kept.length - 1] - kept[0] === kept.length - 1 ? `turns ${kept[0]} to ${kept[kept.length - 1]}` : `turn ${listAnd(kept.map(String))}`;
+    const calls = (o.calls || []).length;
+    const ranFor = secs(R.startedAt, R.endedAt);
+    const k = (R.kept || {});
+    const k1 = (k['1'] && k['1'].answers) || {};
+    const k2 = (k['2'] && k['2'].answers) || {};
+    const keptAnswers = Object.keys(k).map(Number).filter(Number.isFinite).sort((a, b) => a - b);
+    const kl = keptAnswers[keptAnswers.length - 1];
+    const n3 = ((k[String(kl)] || {}).answers || {}).next || {};
+    const alt3 = (n3.top || []).find(([c]) => c !== n3.choice) || [];
+    const fx = (v) => Number(v).toFixed(2);
+    const nested = R.nestedTotals || {};
+
+    const facets = `<div class="facets">
+      <div class="facet"><span class="k">${icon('database')}The run</span><span class="v"><code>${esc(R.state)}</code>exit ${esc(R.exitCode)} · ${esc(dur(ranFor))}</span><p>The run store’s own state. Completed means it ended; it says nothing about the objective.</p></div>
+      <div class="facet"><span class="k">${icon('contract')}The outcome</span><span class="v">${chip(o.objectiveFulfillment, OV, 'fulfillment')}${chip(o.pursuitDisposition, OV, 'pursuit')}</span><ul><li>${n0(o.turnCount)} turns</li><li>${n0(calls)} capability calls</li></ul><p>What OV3 answered, worded by its view (<code>${esc(OV)}</code>).</p></div>
+      <div class="facet"><span class="k">${icon('ledger')}The evidence</span><span class="v"><code>${esc(ret.captureStatus)}</code>${ret.traceComplete ? 'trace complete' : 'trace not complete'}</span><ul><li>${n0(ev.count)} events, ${ev.dropped ? `${n0(ev.dropped)} dropped` : 'none dropped'}</li><li>Payloads for ${esc(keptText)} only</li></ul><p>Complete as a transport, partial in content.</p></div>
+    </div>`;
+
+    // The 32 turns as a strip: one cell per turn, by its decision; a dot where a model was consulted; the payload line.
+    const nT = turns.length;
+    const keyTurns = new Set([1, loopFrom, ...argTurns, ...(last.turn - loopTo > 1 ? [loopTo] : []), last.turn]);
+    const cls = (t) => DETAIL_CLASS[t.detail] || 't-oth';
+    const tip = (t) => `Turn ${t.turn} · ${t.sinceAdmission}s after admission · ${label(t.detail)} (${t.detail})${t.model ? ` · ${t.model} consulted, ${t.modelSeconds}s` : ''} · payload ${t.payloadKept ? 'kept' : 'not kept'}`;
+    const segs = [];
+    turns.forEach((t, i) => { const prev = segs[segs.length - 1]; if (prev && prev.kept === !!t.payloadKept) prev.len += 1; else segs.push({ kept: !!t.payloadKept, start: i + 1, len: 1 }); });
+    const firstSeen = [];
+    turns.forEach((t) => { if (!firstSeen.includes(t.detail)) firstSeen.push(t.detail); });
+    const count = (code) => turns.filter((t) => t.detail === code).length;
+    const summary = `${nT} turns. Turns 1 and 2 interpreted and admitted the objective; turns ${loopFrom} to ${loopTo} read ${same ? word(same) : 'several'} catalogue pages, then asked for argument evidence, ${word(argTurns.length)} times; turn ${last.turn} reached the turn budget.`;
+    const strip = `<div class="strip-card">
+      <h3>${esc(word(nT).replace(/^./, (c) => c.toUpperCase()))} turns, in order <span>Hover a cell for its turn</span></h3>
+      <div class="strip" role="img" aria-label="${esc(summary)}">
+        <div class="srow s-model" style="--n:${nT}">${turns.map((t) => `<span${t.model ? ' class="dot"' : ''}></span>`).join('')}</div>
+        <div class="srow s-cells" style="--n:${nT}">${turns.map((t) => `<span class="turn ${cls(t)}" title="${esc(tip(t))}"></span>`).join('')}</div>
+        <div class="srow s-axis" style="--n:${nT}" aria-hidden="true">${turns.map((t) => `<span${keyTurns.has(t.turn) ? '' : ' class="minor"'}>${t.turn}</span>`).join('')}</div>
+        <div class="srow s-pay" style="--n:${nT}" aria-hidden="true">${segs.map((sg) => `<span class="${sg.kept ? 'kept' : 'not'}" style="grid-column:${sg.start} / span ${sg.len}"><b>${sg.kept ? 'payloads kept' : 'no payloads kept'}</b></span>`).join('')}</div>
+      </div>
+      <ul class="legend">${firstSeen.map((c) => `<li><i class="sw ${DETAIL_CLASS[c] || 't-oth'}" aria-hidden="true"></i>${esc(label(c))} <span class="ct">× ${count(c)}</span></li>`).join('')}<li><i class="sw dot" aria-hidden="true"></i>A model consulted <span class="ct">× ${modelTurns.length}</span></li><li><i class="sw pay" aria-hidden="true"></i>Payloads kept</li><li><i class="sw pay not" aria-hidden="true"></i>No payloads kept</li></ul>
+      <details class="more"><summary>The ${nT} turns as a table</summary><div class="table-wrap"><table><thead><tr><th>Turn</th><th>After admission</th><th>Decision</th><th>Model</th><th>Nested calls</th><th>Payload</th></tr></thead><tbody>${turns.map((t) => `<tr><td>${t.turn}</td><td>${esc(t.sinceAdmission)}s</td><td title="${esc(t.detail)}">${esc(label(t.detail))}</td><td>${t.model ? `${esc(t.model)}, ${esc(t.modelSeconds)}s` : '<span class="muted">None</span>'}</td><td>${(t.nested || []).length}</td><td>${t.payloadKept ? 'Kept' : '<span class="muted">Not kept</span>'}</td></tr>`).join('')}</tbody></table></div></details>
+    </div>`;
+
+    const account = `<ol class="account">
+      <li><span class="when">Turns 1 and 2</span><span>System-one read the objective as a general, composite workflow (<code>${esc(k1.next && k1.next.choice)}</code> ${fx(k1.next && k1.next.confidence)}, <code>${esc(k1.coverage && k1.coverage.choice)}</code> ${fx(k1.coverage && k1.coverage.confidence)}) and admitted it (<code>${esc(k2.next && k2.next.choice)}</code> ${fx(k2.next && k2.next.confidence)}).</span></li>
+      <li><span class="when">Turns ${loopFrom} to ${loopTo}</span><span>${same ? `${word(same).replace(/^./, (c) => c.toUpperCase())} catalogue pages` : 'Catalogue pages'}, then a request for argument evidence: ${word(argTurns.length)} times over, then ${same ? word(same) : 'more'} more pages. The model was consulted at each request: turns ${esc(listAnd(modelInLoop.map(String)))}. At turn ${esc(kl)}, the last whose answer was kept, system-one chose <code>${esc(n3.choice)}</code> at ${fx(n3.confidence)}; the next choice, <code>${esc(alt3[0] || '')}</code>, stood at ${fx(alt3[1])}.</span></li>
+      <li><span class="when">Turn ${esc(last.turn)}</span><span>${esc(label(last.detail))} (<code>${esc(last.detail)}</code>). The run ended with its objective ${esc(info(o.objectiveFulfillment, OV, 'fulfillment').label.toLowerCase())} and a continuation kept: “${esc((o.continuation || {}).nextObligation || '')}”</span></li>
+      <li><span class="when">Counted</span><span>${n0(calls)} capability calls in ${n0(nT)} turns; nothing was dispatched. Nested capabilities: ${esc(Object.entries(nested).map(([name, c]) => `${name} ${c}`).join(', '))}.</span></li>
+    </ol>`;
+
+    const cannot = `<div class="cannot">
+      <h3>What the evidence can’t tell</h3>
+      <p>The evidence is complete as a transport: the capture is ${esc(ret.captureStatus)}, the trace ${ret.traceComplete ? 'complete' : 'not complete'}, ${n0(ev.count)} events contiguous from cursor ${esc(ev.firstCursor)}, ${ev.dropped ? `${n0(ev.dropped)} dropped` : 'none dropped'}. Its content is not: payloads were kept for ${esc(keptText)} only (${n0(pay.kept)} of ${n0(pay.testimonies)} testimonies, from ${esc(at(pay.from, { seconds: true }))} to ${esc(at(pay.to, { seconds: true }))}). So which capability the model considered, and which argument it found no evidence for, at turns ${esc(listAnd(modelInLoop.map(String)))}, is not in the retained evidence (U24).</p>
+      <p>The run store names no flight recording for it (<code>flight_recording_id</code> is null): it was admitted as a capability run, not flown under a flight plan.</p>
+    </div>`;
+    fill('runs-body', facets + strip + account + cannot);
+    fill('u24-today', `In run ${esc(id8)}, payloads stop after turn ${esc(kept[kept.length - 1])}`);
+
+    const P = D.RUNS.plan;
+    if (P) {
+      const po = P.outcome || {};
+      const m = /locked provider\s+(\S+)\s+([\d.]+)\s+does not match configured\s+version constraint\s+(~>\s*[\d.]+)/.exec(((po.diagnostics || {}).init || {}).stderr || '');
+      const prov = m ? m[1].split('/').pop() : '';
+      const cells = (P.cells || []).filter((c) => c.altitude === 'mechanic');
+      fill('runs-second', `<div class="sub-head"><h3>Your second real run, ${esc(short(P.runId))}</h3><p><code>${esc(P.capability && P.capability.subject)}</code>, from the SideFX CLI, ${esc(at(P.admittedAt, { date: true }))}.</p></div>
+        <div class="facets">
+          <div class="facet"><span class="k">${icon('database')}The run</span><span class="v"><code>${esc(P.state)}</code>exit ${esc(P.exitCode)} · ${esc(ms(secs(P.startedAt, P.endedAt)))}</span><p>Its cells: ${esc(cells.map((c) => `${String(c.cell).split('.').pop()} ${ms(c.seconds)} (${c.variant})`).join(', '))}.</p></div>
+          <div class="facet"><span class="k">${icon('contract')}The outcome</span><span class="v">${chip(po.status, po.contractId, 'statuses', true)}</span><p>${m ? `As answered: the lock file pinned ${esc(prov)} <code>${esc(m[2])}</code> against the configuration’s <code>${esc(m[3])}</code>.` : 'The failure as answered is on its screen.'}</p></div>
+          <div class="facet"><span class="k">${icon('ledger')}The evidence</span><span class="v"><code>${esc((P.retained || {}).captureStatus)}</code>${(P.retained || {}).traceComplete ? 'trace complete' : 'trace not complete'}</span><p>${n0((P.events || {}).count)} events, ${(P.events || {}).dropped ? 'some dropped' : 'none dropped'}. The run completed and its outcome failed: two facts, kept apart.</p></div>
+        </div>`);
+    }
+  }
+
+  /* ------------------------------------------------------------ the circuit */
+  function renderCircuit() {
+    const X = (i) => 84 + i * 175;
+    const W = 146; const TOP = 170; const BOT = 360; const H = 74;
+    const NODES = [
+      { title: 'Signals', sub: 'three kinds, apart', keys: ['signals', 'signal'], x: X(0), y: TOP },
+      { title: 'Condition', sub: 'classified signals', keys: ['service-levels', 'signal'], x: X(1), y: TOP },
+      { title: 'Impact', sub: 'with obligations', keys: ['impact'], x: X(2), y: TOP },
+      { title: 'Incident', sub: 'one identity', keys: ['incidents', 'incident'], x: X(4), y: TOP, hot: true },
+      { title: 'Response plan', sub: 'permitted acts', keys: ['response-plan', 'no-protocol'], x: X(5), y: TOP },
+      { title: 'Acts', sub: 'and communications', keys: ['approve-act', 'responding', 'communications', 'advisory', 'act-run'], x: X(5), y: BOT },
+      { title: 'Recovery', sub: 'physical result', keys: ['responding', 'recovery'], x: X(4), y: BOT },
+      { title: 'Restoration', sub: 'observed again', keys: ['recovery', 'delivered-late'], x: X(3), y: BOT },
+      { title: 'Closure', sub: 'late stays late', keys: ['closed', 'ended-undelivered'], x: X(2), y: BOT },
+      { title: 'Learning', sub: 'findings kept', keys: ['learning', 'measures'], x: X(1), y: BOT },
+      { title: 'Rehearsal', sub: 'confined, apart', keys: ['rehearsals', 'rehearsal'], x: X(0), y: BOT },
+    ];
+    const NO = { title: 'No response required', sub: 'evidence and trends kept', keys: ['signals', 'states'], x: 586, y: 40, w: 192, h: 70 };
+    const numsSvg = (keys, x, cy) => {
+      const list = keys.map((k) => byKey.get(k)).filter(Boolean).sort((a, b) => a.n - b.n);
+      if (!list.length) return `<text class="d-none" x="${x}" y="${cy + 4}">no screen yet</text>`;
+      return list.map((s, i) => `<a href="#screen-${esc(s.key)}"><title>${esc(`${s.n}. ${s.title || s.key}`)}</title><circle class="d-num" cx="${x + 9 + i * 22}" cy="${cy}" r="9"/><text class="d-numt" x="${x + 9 + i * 22}" y="${cy + 3.6}" text-anchor="middle">${esc(s.n)}</text></a>`).join('');
+    };
+    const node = (n) => `<rect class="${n.hot ? 'd-hot' : 'd-box'}" x="${n.x}" y="${n.y}" width="${W}" height="${H}" rx="12"/><text class="d-t" x="${n.x + 12}" y="${n.y + 23}">${esc(n.title)}</text><text class="d-sub" x="${n.x + 12}" y="${n.y + 39}">${esc(n.sub)}</text>${numsSvg(n.keys, n.x + 12, n.y + 56)}`;
+    const cy = TOP + H / 2; const by = BOT + H / 2; const dx = X(3) + W / 2;
+    const arrow = (d, cls = 'd-line', m = 'c-ah') => `<path class="${cls}" d="${d}" marker-end="url(#${m})"/>`;
+    const svg = `<svg class="circuit" viewBox="0 0 1160 486" role="img" aria-label="The incident circuit: signals, a condition and its impact; if a response is required, an incident, its response plan, acts, recovery, restoration and closure, then learning and rehearsal, and the next flight; if not, evidence and trends are kept. Each step names the screens that show it.">
+      <defs>
+        <marker id="c-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="d-head" d="M0 0L10 5L0 10z"/></marker>
+        <marker id="c-ahA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="d-headA" d="M0 0L10 5L0 10z"/></marker>
+      </defs>
+      ${NODES.map(node).join('')}
+      <path class="d-dec" d="M${dx} ${cy - 40}L${dx + 66} ${cy}L${dx} ${cy + 40}L${dx - 66} ${cy}Z"/>
+      <text class="d-t" x="${dx}" y="${cy - 3}" text-anchor="middle">Response</text><text class="d-t" x="${dx}" y="${cy + 13}" text-anchor="middle">required?</text>
+      <rect class="d-no" x="${NO.x}" y="${NO.y}" width="${NO.w}" height="${NO.h}" rx="12"/><text class="d-t" x="${NO.x + 12}" y="${NO.y + 21}">${esc(NO.title)}</text><text class="d-sub" x="${NO.x + 12}" y="${NO.y + 37}">${esc(NO.sub)}</text>${numsSvg(NO.keys, NO.x + 12, NO.y + 54)}
+      ${arrow(`M${X(0) + W} ${cy}H${X(1) - 2}`)}${arrow(`M${X(1) + W} ${cy}H${X(2) - 2}`)}${arrow(`M${X(2) + W} ${cy}H${dx - 68}`)}
+      ${arrow(`M${dx + 66} ${cy}H${X(4) - 2}`)}<text class="d-lab" x="${(dx + 66 + X(4)) / 2}" y="${cy - 8}" text-anchor="middle">yes</text>
+      ${arrow(`M${dx} ${cy - 40}V${NO.y + NO.h + 2}`)}<text class="d-lab" x="${dx + 8}" y="${(cy - 40 + NO.y + NO.h) / 2 + 4}">no</text>
+      ${arrow(`M${X(4) + W} ${cy}H${X(5) - 2}`)}
+      ${arrow(`M${X(5) + W / 2} ${TOP + H}V${BOT - 2}`)}<text class="d-z" x="${X(5) + W / 2 + 10}" y="${(TOP + H + BOT) / 2 - 3}">STEP 3</text><text class="d-z" x="${X(5) + W / 2 + 10}" y="${(TOP + H + BOT) / 2 + 11}">ONE PROTOCOL</text>
+      ${[5, 4, 3, 2, 1].map((i) => arrow(`M${X(i)} ${by}H${X(i - 1) + W + 2}`)).join('')}
+      ${arrow(`M${X(0)} ${by}H40V${cy}H${X(0) - 2}`, 'd-loop', 'c-ahA')}<text class="d-lab" x="50" y="${(cy + by) / 2 + 16}">the next flight</text>
+      <path class="d-br" d="M${X(0)} 262H${X(1) + W}"/><text class="d-z" x="${X(0)}" y="280">STEP 1 · CONNECT THE EVIDENCE</text>
+      <path class="d-br" d="M${X(2)} 262H${X(4) + W}"/><text class="d-z" x="${X(2)}" y="280">STEP 2 · ONE INCIDENT</text>
+      <path class="d-br" d="M${X(0)} 452H${X(1) + W}"/><text class="d-z" x="${X(0)}" y="470">STEP 5 · LEARN AND REHEARSE</text>
+      <path class="d-br" d="M${X(2)} 452H${X(4) + W}"/><text class="d-z" x="${X(2)}" y="470">STEP 4 · VERIFY AND CLOSE</text>
+    </svg>`;
+    fill('circuit-svg', svg);
+
+    // The list form for phones: the same steps, grouped by the program's five proof steps.
+    const steps = (D.PROGRAM && D.PROGRAM.steps) || [];
+    const stepTitle = (i) => (steps[i] ? steps[i].title : `Step ${i + 1}`);
+    const li = (n, extra = '') => `<li${extra}><b>${esc(n.title)}</b><span>${esc(n.sub)}</span>${numLinks(n.keys) ? `<span class="sns">${numLinks(n.keys)}</span>` : '<span>No screen yet</span>'}</li>`;
+    const by_ = (t) => NODES.find((n) => n.title === t);
+    const groups = [
+      [0, [li(by_('Signals')), li(by_('Condition'))]],
+      [1, [li(by_('Impact')), li({ title: 'Response required?', sub: 'If not: no response required, and the evidence and trends are kept', keys: NO.keys }, ' class="branch"'), li(by_('Incident'))]],
+      [2, [li(by_('Response plan')), li(by_('Acts'))]],
+      [3, [li(by_('Recovery')), li(by_('Restoration')), li(by_('Closure'))]],
+      [4, [li(by_('Learning')), li(by_('Rehearsal')), li({ title: 'The next flight', sub: 'starts with the corrected profile, and the circuit begins again', keys: ['learning'] }, ' class="loop"')]],
+    ];
+    fill('circuit-list', groups.map(([i, items]) => `<li><p class="cstep-h">Step ${i + 1} · ${esc(stepTitle(i))}</p><ol>${items.join('')}</ol></li>`).join(''));
+    const outside = numsText(['runs', 'run', 'run-turns', 'run-evidence', 'run-failed', 'run-incomplete']);
+    fill('circuit-cap', `Each arrow is the next record of the circuit, produced by the estate’s capability for it (3.2); the dashed loop is the next flight. ${byKey.get('program') ? `Screen ${esc(byKey.get('program').n)}, the program board, follows all five proof steps` : 'The program board follows all five proof steps'}${byKey.get('states') ? `, and screen ${esc(byKey.get('states').n)} names every state` : ''}.${outside ? ` Screens ${esc(outside)} inspect runs, outside the circuit.` : ''}`);
+  }
+
+  /* ------------------------------------------------------- kept apart */
+  function renderApart() {
+    const R = D.R;
+    const sp = R.signalPhysical;
+    fill('ex-alert', `Alert <code>${esc(sp.sourceIdentity)}</code>: ${n0(sp.notifications)} notifications, one signal, ${esc(info(sp.kind, sp.contractId, 'kinds').label.toLowerCase())}.`);
+    const inc = R.incident;
+    fill('ex-incident', `Incident <code>${esc(short(inc.incidentId))}</code>, established ${esc(at(inc.establishedAt, { seconds: true }))} from ${word(inc.conditions.length)} ${inc.conditions.length === 1 ? 'condition' : 'conditions'} resting on ${word(inc.signals.length)} signals.`);
+    const ob = (R.impact.obligations || [])[0] || {};
+    const obEnd = (R.incidentClosed.obligations || [])[0] || {};
+    fill('ex-request', `Run <code>${esc(short(ob.run))}</code>, another person’s request: deadline ${esc(at(ob.deadline, { seconds: true }))}. ${esc(info(ob.state, 'incident-impact.v1', 'obligations').label)}, then ${esc(info(obEnd.state, 'incident-impact.v1', 'obligations').label.toLowerCase())}, ${esc(dur(obEnd.lateBySeconds))} after it; it stays late.`);
+
+    const STATES3 = [
+      ['Service', 'The condition', 'service-condition.v1', 'conditions', 'Unobserved is a state of its own: losing the observation is not evidence of health (RI5).'],
+      ['Incident', 'The incident', 'incident.v1', 'states', 'No response required comes before any incident. Unresolved is a truthful closure, not a failure to close.'],
+      ['Recovery', 'The recovery', 'service-restoration-assessment.v1', 'recovery', 'A successful restart leaves it unverified (RI6). Only a verified restoration is positive.'],
+    ];
+    fill('apart-states', STATES3.map(([k, h, contract, map, note]) => {
+      const v = view(contract);
+      const entries = Object.keys((v && v.maps && v.maps[map]) || {});
+      return `<div class="card"><h3>${esc(k)}</h3><p>${esc(h)}, worded by <code>${esc(contract)}</code>’s map <code>${esc(map)}</code>.</p><ul class="codes">${entries.map((c) => `<li>${chip(c, contract, map)}<code>${esc(c)}</code></li>`).join('')}</ul><p>${esc(note)}</p></div>`;
+    }).join(''));
+    fill('apart-reading', `The source’s own sample, read from the incident record while it responds: <span>Service</span>${chip(inc.condition.state, 'service-condition.v1', 'conditions')}<span>Incident</span>${chip(inc.state, 'incident.v1', 'states')}<span>Recovery</span>${chip(inc.recovery.state, 'service-restoration-assessment.v1', 'recovery')}`);
+
+    const runs = [D.RUNS.ov3, D.RUNS.plan, D.RUNS.incomplete].filter(Boolean);
+    const tagOf = (r) => (r.real ? '<span class="tag real">Real</span>' : '<span class="tag sample">Sample</span>');
+    const runVal = (r) => `<code>${esc(r.state)}</code>${r.exitCode != null ? ` exit ${esc(r.exitCode)}` : ''}${!r.endedAt && r.runStoreSince ? ` since ${esc(at(r.runStoreSince, { date: true }))}` : ''}`;
+    const outVal = (r) => {
+      const oc = r.outcome && typeof r.outcome === 'object' ? r.outcome : null;
+      const v = oc ? view(oc.contractId) : null;
+      if (oc && v && v.outcomeStatus && IO) { const res = IO.resolve(oc, v.outcomeStatus.pointer); if (res.ok) return chip(res.value, oc.contractId, v.outcomeStatus.map); }
+      return oc ? `<code>${esc(oc.status || oc.contractId)}</code>` : '<span class="muted">No outcome yet</span>';
+    };
+    const evVal = (r) => { const re = r.retained || {}; const e = r.events || {}; const p = r.payloads; return [`<code>${esc(re.captureStatus)}</code>`, re.traceComplete ? 'trace complete' : 'trace not complete', `${n0(e.count || 0)} events`, p ? `payloads ${n0(p.kept)} of ${n0(p.testimonies)}` : ''].filter(Boolean).join(' · '); };
+    const FACETS = [
+      ['The run', 'The run store’s state and exit code: admitted, running, completed, failed. Completed means it ended, not that it succeeded.', runVal],
+      ['The outcome', 'What the capability answered, worded by its own view. A failed outcome can come from a completed run.', outVal],
+      ['The evidence', 'Whether what was retained is whole: the capture, the trace, the events, the payloads.', evVal],
+    ];
+    fill('apart-facets', FACETS.map(([h, p, fn]) => `<div class="card"><h3>${esc(h)}</h3><p>${esc(p)}</p><ul class="codes">${runs.map((r) => `<li><code>${esc(short(r.runId))}</code>${tagOf(r)}<span>${fn(r)}</span></li>`).join('')}</ul></div>`).join(''));
+  }
+
+  /* -------------------------------------------------------------- the rings */
+  const RING_PARTS = [
+    { n: 1, ring: 'frame-c', sel: '.wb-inc-head' }, { n: 2, ring: 'frame-c', sel: '.wb-triple' }, { n: 3, ring: 'frame-c', sel: '.wb-inc-grid' },
+    { n: 4, ring: 'frame-c', sel: '.wb-inc-steps' }, { n: 5, ring: 'frame-c', sel: '.wb-inc-tabs' }, { n: 6, ring: 'record', sel: '.wb-inc-body .wb-rec' },
+    { n: 7, ring: 'absence', sel: '.wb-inc-head .wb-asread, .wb-inc-body .wb-abs' },
+  ];
+  // Outlines are drawn from the framed screen's own markup, where the browser lets this page read it (the same
+  // origin: served, as published). Opened as a file, the frame stays closed to this page and only the legend shows.
+  function placeOverlay() {
+    const vp = document.getElementById('ring-vp');
+    if (!vp) return;
+    vp.querySelectorAll('.ov').forEach((x) => x.remove());
+    const f = vp.querySelector('iframe');
+    let doc = null;
+    try { doc = f && f.contentDocument; } catch (_) { doc = null; }
+    if (!doc || !doc.body) return;
+    const k = vp.clientWidth / 1440;
+    const H = 1500;
+    let placed = 0;
+    RING_PARTS.forEach((p) => {
+      const el = [...doc.querySelectorAll(p.sel)].find((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.top < H - 24 && r.bottom > 0; });
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      const top = Math.max(r.top, 0);
+      const bottom = Math.min(r.bottom, H);
+      const box = document.createElement('span');
+      box.className = `ov ring-${p.ring}`;
+      box.style.left = `${Math.max(r.left * k - 3, 0)}px`;
+      box.style.top = `${Math.max(top * k - 3, 0)}px`;
+      box.style.width = `${r.width * k + 6}px`;
+      box.style.height = `${(bottom - top) * k + 6}px`;
+      box.innerHTML = `<span class="ring-n">${p.n}</span>`;
+      vp.appendChild(box);
+      placed += 1;
+    });
+    const note = document.getElementById('ov-note');
+    if (note) note.hidden = placed === 0;
+  }
+  function renderRings() {
+    const v = view('incident.v1');
+    const s5 = byKey.get('incident');
+    if (s5) fill('rings-which', `Screen ${esc(s5.n)}, ${esc((s5.title || 'the incident page').replace(/^./, (c) => c.toLowerCase()))}`);
+    if (v) {
+      const tl = (v.blocks || []).find((b) => b.primitive === 'timeline');
+      fill('ring-view', `the incident record (<code>${esc(v.contractId)}</code>) drawn by its published view, “${esc(v.name)}” r${esc(v.revision)}, whose <code>timeline</code> block binds <code>${esc(tl && tl.entries ? tl.entries.pointer : '')}</code>`);
+    }
+    const f = document.querySelector('#ring-vp iframe');
+    if (f) f.addEventListener('load', () => { placeOverlay(); setTimeout(placeOverlay, 600); setTimeout(placeOverlay, 1800); });
+  }
+
+  /* ----------------------------------------------------- a record is data */
+  const hl = (v, ind = '') => {
+    const pad = `${ind}  `;
+    if (v === null || typeof v === 'boolean') return `<span class="l">${v}</span>`;
+    if (typeof v === 'number') return `<span class="n">${v}</span>`;
+    if (typeof v === 'string') return `<span class="s">${esc(JSON.stringify(v))}</span>`;
+    if (Array.isArray(v)) return v.every((x) => typeof x !== 'object' || x === null) ? `[${v.map((x) => hl(x)).join(', ')}]` : `[${v.map((x) => `\n${pad}${hl(x, pad)}`).join(',')}\n${ind}]`;
+    return `{${Object.entries(v).map(([key, x]) => `\n${pad}<span class="k">${esc(JSON.stringify(key))}</span>: ${hl(x, pad)}`).join(',')}\n${ind}}`;
+  };
+  // Every binding a block holds: {where, pointer, as, map}, labelled by the nearest label (a column's) or its key.
+  function bindingsOf(block) {
+    const out = [];
+    const walk = (x, where) => {
+      if (!x || typeof x !== 'object') return;
+      if (typeof x.pointer === 'string') { out.push({ where, pointer: x.pointer, as: x.as, map: x.map }); return; }
+      if (Array.isArray(x)) { x.forEach((y) => { const labelled = y && typeof y.label === 'string' && y.value; walk(labelled ? y.value : y, labelled ? y.label : where); }); return; }
+      Object.entries(x).forEach(([key, y]) => walk(y, `${where} ${key}`));
+    };
+    Object.entries(block).forEach(([key, y]) => walk(y, key));
+    return out;
+  }
+  const RELATIVE = new Set(['columns', 'node', 'item', 'at', 'actor', 'kind', 'line', 'evidence', 'key', 'verdict']);
+  function renderRecord() {
+    const rec = D.R.impact;
+    const v = D.VIEWS[rec.contractId];
+    const s6 = byKey.get('impact');
+    if (s6) fill('record-screen', `screen ${esc(s6.n)}`);
+    fill('rec-h', `The record: <code>${esc(rec.contractId)}</code>, as the estate would answer it`);
+    fill('view-h', v ? `Its view: “${esc(v.name)}”, revision ${esc(v.revision)}, ${esc(v.state)}` : 'No view is published for it');
+    fill('rec-json', hl(rec));
+    if (v) fill('view-json', hl(v));
+    if (!v) return;
+    const fmtB = (b) => `<code>${esc(b.pointer || '(the value)')}</code>${b.as ? ` as ${esc(b.as)}` : ''}${b.map ? `, map <code>${esc(b.map)}</code>` : ''}`;
+    const topBound = new Set();
+    if (v.outcomeStatus) topBound.add(String(v.outcomeStatus.pointer).split('/')[1]);
+    const items = (v.blocks || []).map((bl) => {
+      Object.entries(bl).forEach(([key, x]) => { if (!RELATIVE.has(key) && x && typeof x === 'object' && typeof x.pointer === 'string') topBound.add(x.pointer.split('/')[1]); });
+      if (bl.primitive === 'facts' || bl.primitive === 'evidence' || bl.primitive === 'status') bindingsOf(bl).forEach((b) => topBound.add(String(b.pointer).split('/')[1]));
+      const bs = bindingsOf(bl);
+      return `<li><b><code>${esc(bl.primitive)}</code>${bl.label ? ` · ${esc(bl.label)}` : ''}</b><br>${bs.map((b) => `${esc(b.where)} ← ${fmtB(b)}`).join(' · ')}${bl.empty ? `<br>When empty: “${esc(bl.empty)}”` : ''}</li>`;
+    });
+    if (v.outcomeStatus) items.unshift(`<li><b>The card’s status</b><br>outcomeStatus ← <code>${esc(v.outcomeStatus.pointer)}</code>, map <code>${esc(v.outcomeStatus.map)}</code>: ${chip(resolvePointer(rec, v.outcomeStatus.pointer), rec.contractId, v.outcomeStatus.map)}</li>`);
+    const unbound = Object.keys(rec).filter((key) => key !== 'contractId' && !topBound.has(key));
+    items.push(`<li><b>Also in this record</b><br>Bound by no block, so the card lists them under “Also in this record” (V5): ${unbound.map((key) => `<code>${esc(key)}</code>`).join(', ')}. <code>contractId</code> names the contract, on the card’s chip.</li>`);
+    fill('binds', items.join(''));
+    const ob = (rec.obligations || [])[0];
+    if (ob) {
+      const c = info(ob.state, v, 'obligations');
+      fill('change-label', `Change a label in the view’s map, and the screens change. Today <code>maps.obligations.${esc(ob.state)}</code> reads “${esc(c.label)}”; publish a revision that says something else, and ${s6 ? `screen ${esc(s6.n)} and ` : ''}every card of <code>${esc(rec.contractId)}</code> say it on their next draw, with no screen code changing.`);
+    }
+    // Which published views declare each candidate primitive.
+    document.querySelectorAll('[data-uses]').forEach((el) => {
+      const prim = el.dataset.uses;
+      const has = (blocks) => (blocks || []).some((b) => b.primitive === prim || (b.primitive === 'section' && has(b.blocks)));
+      const views = Object.values(D.VIEWS).filter((x) => has(x.blocks));
+      el.innerHTML = views.length ? views.map((x) => `<code>${esc(x.contractId)}</code>`).join(', ') : '<span class="muted">No view declares it yet</span>';
+    });
+    const turns = (D.RUNS.ov3 && D.RUNS.ov3.turns) || [];
+    const rows = turns.reduce((acc, t, i) => acc + (i && t.detail === turns[i - 1].detail && t.action === turns[i - 1].action ? 0 : 1), 0);
+    if (turns.length) fill('cand-timeline', `Entries in order, each with its evidence; consecutive equal entries fold into one row with × n. Your OV3 run’s ${n0(turns.length)} turns become ${n0(rows)} rows.`);
+  }
+  const resolvePointer = (doc, pointer) => (IO ? IO.resolve(doc, pointer).value : undefined);
+
+  /* ---------------------------------------------------------- navigation */
+  function renderNav() {
+    const inc = D.R.incident;
+    const c = info(inc.state, inc.contractId, 'states');
+    fill('pill-ex', `<span class="pill-ex">${icon('siren')}<b>Incident</b>${esc(c.label)}<small>read ${esc(at(D.T.readActive, { et: false }))}</small></span>`);
+  }
+
+  /* ------------------------------------------------------- design system */
+  function renderSystem() {
+    const TONES = [['positive', 'Positive', '--green', '#4ec9a0'], ['neutral', 'Neutral', '--muted', '#8a8f98'], ['caution', 'Caution', '--gold', '#e2b53e'], ['negative', 'Negative', '--danger', '#ff8f8f']];
+    const byTone = { positive: new Map(), neutral: new Map(), caution: new Map(), negative: new Map() };
+    Object.values(D.VIEWS).forEach((v) => Object.values(v.maps || {}).forEach((m) => Object.entries(m).forEach(([code, e]) => { if (e && byTone[e.tone]) byTone[e.tone].set(code, e.label); })));
+    fill('tones', TONES.map(([t, name, varName, hex]) => {
+      const labels = [...byTone[t].values()];
+      const shown = labels.slice(0, 6);
+      return `<div class="tone"><div class="spec"><span class="chipx ${t}"><i aria-hidden="true"></i>${esc(labels[0] || name)}</span></div><b>${esc(name)}</b><span class="var">${esc(varName)} · ${esc(hex)}</span><p>${n0(labels.length)} ${labels.length === 1 ? 'code' : 'codes'}: ${esc(shown.join(', '))}${labels.length > shown.length ? `, and ${n0(labels.length - shown.length)} more` : ''}.</p></div>`;
+    }).join(''));
+    const kinds = (view('service-signal.v1') || { maps: {} }).maps.kinds || {};
+    fill('kinds', ['SERVICE', 'PHYSICAL', 'PROVIDER'].map((k) => `<span class="km km-${k.toLowerCase().startsWith('serv') ? 'service' : k.toLowerCase().startsWith('phys') ? 'physical' : 'provider'}"><i aria-hidden="true"></i>${esc((kinds[k] && kinds[k].label) || k)}</span>`).join(''));
+    const MARKS = [
+      ['not-declared', 'gap', 'Not declared', 'The estate declares no capability or protocol for this yet. This is the truth today for all of it.'],
+      ['not-published', 'eye-off', 'Not published', 'The estate holds it, and no read gives it to this consumer yet.'],
+      ['unobserved', 'signal-off', 'Unobserved', 'No current observation of the service, with since when.'],
+      ['none', 'list', 'None', 'Observed, and there is nothing: no signals, no incidents, no rehearsals.'],
+      ['unavailable', 'alert', 'Unavailable', 'The read failed just now. What was last read is shown as last read, never as current.'],
+      ['as-read', 'eye', 'As read', 'Whose read it is and when, for anything kept.'],
+      ['uncertain', 'uncertain', 'Uncertain', 'An effect that is not established.'],
+      ['refused', 'refused', 'Refused', 'An approval the estate did not accept, with its code.'],
+      ['rehearsal', 'rehearsal', 'Rehearsal', 'This incident, record or measure belongs to a rehearsal.'],
+      ['partial', 'ledger', 'Partial', 'Evidence that exists for part of a run only, with the part it covers (added with 7.8).'],
+    ];
+    fill('marks', MARKS.map(([k, ic, title, says]) => `<div class="mk"><span class="spec"><span class="smk smk-${k}">${icon(ic)}${esc(title)}</span></span><span>${esc(says)}</span></div>`).join(''));
+    const R = D.RUNS.ov3;
+    const o = (R && R.outcome) || {};
+    const c = info(o.objectiveFulfillment, o.contractId, 'fulfillment');
+    fill('facetspec', `<div class="fs"><span class="k">${icon('database')}Run store</span><span class="v"><code>${esc(R ? R.state : 'completed')}</code></span><p>admitted · running · completed · failed, with the exit code</p></div>
+      <div class="fs"><span class="k">${icon('contract')}Outcome</span><span class="v"><span class="chipx ${esc(c.tone || 'neutral')}"><i aria-hidden="true"></i>${esc(c.label)}</span></span><p>the capability’s own codes, through its view; raw when no view</p></div>
+      <div class="fs"><span class="k">${icon('ledger')}Evidence</span><span class="v"><code>${esc(R ? (R.retained || {}).captureStatus : 'complete')}</code></span><p>capturing · complete; trace complete or not; payloads kept, partial or none</p></div>`);
+    if (ART) {
+      const ov = new Set(ART.designIcons || []);
+      const grid = (names) => names.map((name) => `<div class="ic"><svg aria-hidden="true"><use href="#i-${esc(name)}"></use></svg><span>${esc(name)}</span></div>`).join('');
+      fill('icon-grid', grid((ART.newIcons || []).filter((x) => !ov.has(x))));
+      fill('icon-grid-ov', grid((ART.newIcons || []).filter((x) => ov.has(x))));
+    }
+  }
+
+  /* -------------------------------------------------------------- footer */
+  function renderFooter() {
+    const r = D.RUNS || {};
+    const reads = [r.ov3, r.plan].filter(Boolean).map((x) => `<code>${esc(short(x.runId))}</code> at ${esc(at(x.readAt))}`);
+    const day = at((r.ov3 || {}).readAt || D.T.admitted, { date: true, year: true }).split(', ').slice(0, 2).join(', ');
+    fill('foot-made', `Made from the plan’s draft 2 at 41c5661, with this design’s additions (<code>docs/incident-operations-plan.md</code>); the live stylesheets as snapshots at 82bb358; and your two runs, read with your session through the SideFX API on ${esc(day)}: ${listAnd(reads)}. Nothing was admitted to read them.`);
+  }
+
+  function boot() {
+    guard('screen-groups', renderScreens);
+    if (!D) { fill('runs-body', '<p class="empty">The sample data (js/records.js) did not load.</p>'); applySize(); return; }
+    guard('note-text', renderHeader);
+    guard('runs-body', renderRuns);
+    guard('circuit-svg', renderCircuit);
+    guard('apart', renderApart);
+    guard('rings', renderRings);
+    guard('record', renderRecord);
+    guard('navigation', renderNav);
+    guard('system', renderSystem);
+    guard('foot-made', renderFooter);
+    guard('rules', fillKeys);
+    applySize();
+    new ResizeObserver(() => scaleAll()).observe(document.querySelector('.page'));
+    if (location.hash) { const el = document.getElementById(location.hash.slice(1)); if (el) requestAnimationFrame(() => el.scrollIntoView()); }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+</script>
+</body>
+</html>

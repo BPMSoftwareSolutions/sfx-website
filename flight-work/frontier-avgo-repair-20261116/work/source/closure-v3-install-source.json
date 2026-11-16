@@ -1,0 +1,474 @@
+{
+  "writerSources": [
+    {
+      "name": "model.apply_declared_change",
+      "definition": "CREATE   PROCEDURE model.apply_declared_change\r\n @input nvarchar(max)\r\nAS\r\nBEGIN\r\n SET NOCOUNT ON;\r\n SET XACT_ABORT ON;\r\n -- One declared change (declared-change.v1: contractId, changeKind, payload, grantExecuteOn), run as the\r\n -- declared-change authority sda-kernel-boot-data-access.v1 declares it: the kind's admission, its admission read,\r\n -- its verification recipe, its one installer procedure, scope, guard suspensions and grants. Every refusal is the\r\n -- declared code the authority's runner names. The installer runs with the payload as its one json parameter in a\r\n -- serializable transaction this procedure owns; its result sets stream to the caller in order, and the last result\r\n -- set is the receipt head (declared-change-receipt.v1 without $.result), which analysis.fv_declared_change_receipt\r\n -- completes from the result sets. Not performed here: the JSON Schema admission of the payload against the\r\n -- authority's changeContracts; each installer validates its own document.\r\n DECLARE @m nvarchar(2048);\r\n IF @input IS NULL OR ISJSON(@input)<>1 OR LEFT(LTRIM(@input),1)<>N'{' THROW 51000,N'DECLARED_CHANGE_ENVELOPE_INVALID',1;\r\n DECLARE @envelope_contract nvarchar(200),@kind nvarchar(128),@payload nvarchar(max),@targets nvarchar(max);\r\n SELECT @envelope_contract=contract_id,@kind=change_kind,@payload=payload,@targets=grant_targets\r\n FROM OPENJSON(@input) WITH (contract_id nvarchar(200) N'$.contractId',change_kind nvarchar(128) N'$.changeKind',\r\n  payload nvarchar(max) N'$.payload' AS JSON,grant_targets nvarchar(max) N'$.grantExecuteOn' AS JSON);\r\n IF ISNULL(@envelope_contract,N'')<>N'declared-change.v1' OR NULLIF(@kind,N'') IS NULL OR @payload IS NULL\r\n  OR LEFT(LTRIM(@payload),1)<>N'{'\r\n  OR EXISTS(SELECT 1 FROM OPENJSON(@input) WHERE [key] NOT IN (N'contractId',N'changeKind',N'payload',N'grantExecuteOn'))\r\n  THROW 51000,N'DECLARED_CHANGE_ENVELOPE_INVALID',1;\r\n IF EXISTS(SELECT 1 FROM OPENJSON(@input) WHERE [key]=N'grantExecuteOn')\r\n  AND (@targets IS NULL OR LEFT(LTRIM(@targets),1)<>N'[' OR NOT EXISTS(SELECT 1 FROM OPENJSON(@targets))\r\n   OR EXISTS(SELECT 1 FROM OPENJSON(@targets) WHERE [type]<>1\r\n    OR [value] COLLATE Latin1_General_100_BIN2 NOT LIKE N'[A-Za-z_]%.[A-Za-z_]%'\r\n    OR [value] COLLATE Latin1_General_100_BIN2 LIKE N'%[^A-Za-z0-9_.]%'\r\n    OR LEN([value])-LEN(REPLACE([value],N'.',N''))<>1))\r\n BEGIN SET @m=N'DECLARED_CHANGE_GRANT_TARGET_INVALID:'+@kind; THROW 51000,@m,1; END;\r\n IF EXISTS(SELECT 1 FROM OPENJSON(@input) WHERE [key]=N'grantExecuteOn') AND @targets IS NULL SET @targets=N'[]';\r\n\r\n -- The authority: the selected AUTHORITY definition names the content that holds the kinds.\r\n DECLARE @estate bigint=(SELECT estate_model_pk FROM source.current_model WHERE singleton_id=1);\r\n DECLARE @authority_ref nvarchar(80),@authority nvarchar(max);\r\n SELECT TOP (1) @authority_ref=JSON_VALUE(CONVERT(nvarchar(max),CONVERT(varchar(max),co.content_bytes) COLLATE Latin1_General_100_BIN2_UTF8),N'$.semantics.contentDigest')\r\n FROM model.semantic_object so\r\n JOIN model.identity_namespace n ON n.namespace_pk=so.namespace_pk\r\n JOIN model.semantic_object_definition d ON d.semantic_object_pk=so.semantic_object_pk\r\n JOIN model.estate_definition ed ON ed.semantic_object_definition_pk=d.semantic_object_definition_pk AND ed.estate_model_pk=@estate\r\n JOIN source.content_object co ON co.content_object_pk=d.canonical_content_pk\r\n WHERE so.object_kind=N'AUTHORITY' AND n.namespace_id=N'sidefx:authorities' AND so.declared_id=N'sda-kernel-boot-data-access.v1'\r\n ORDER BY d.semantic_object_definition_pk DESC;\r\n SELECT @authority=CONVERT(nvarchar(max),CONVERT(varchar(max),content_bytes) COLLATE Latin1_General_100_BIN2_UTF8)\r\n FROM source.content_object WHERE content_digest=CONVERT(binary(32),REPLACE(@authority_ref,N'sha256:',N''),2);\r\n IF @authority IS NULL THROW 51000,N'DECLARED_CHANGE_AUTHORITY_MISSING',1;\r\n\r\n -- The kind and its admission.\r\n DECLARE @n int,@k nvarchar(max),@a nvarchar(max);\r\n SELECT @n=COUNT(*),@k=MAX(value) FROM OPENJSON(@authority,N'$.changeKinds')\r\n WHERE JSON_VALUE(value,N'$.changeKind')=@kind COLLATE Latin1_General_100_BIN2;\r\n IF @n<>1 BEGIN SET @m=N'DECLARED_CHANGE_KIND_NOT_ADMITTED:'+@kind; THROW 51000,@m,1; END;\r\n DECLARE @payload_contract nvarchar(200)=JSON_VALUE(@k,N'$.payloadContract'),@admission_id nvarchar(200)=JSON_VALUE(@k,N'$.admissionId'),\r\n  @change_id nvarchar(200)=JSON_VALUE(@k,N'$.install.changeId'),@parameter_name nvarchar(128)=JSON_VALUE(@k,N'$.install.parameterName'),\r\n  @verification nvarchar(max)=JSON_QUERY(@k,N'$.verification');\r\n SELECT @n=COUNT(*),@a=MAX(value) FROM OPENJSON(@authority,N'$.changeAdmissions')\r\n WHERE JSON_VALUE(value,N'$.admissionId')=@admission_id COLLATE Latin1_General_100_BIN2;\r\n IF NULLIF(@admission_id,N'') IS NULL OR @n<>1\r\n BEGIN SET @m=N'DECLARED_CHANGE_ADMISSION_REQUIRED:'+ISNULL(@admission_id,@kind); THROW 51000,@m,1; END;\r\n IF ISNULL(JSON_VALUE(@a,N'$.lifecycle'),N'')<>N'ADMITTED' OR ISNULL(JSON_VALUE(@a,N'$.changeKind'),N'')<>@kind\r\n  OR @payload_contract IS NULL OR ISNULL(JSON_VALUE(@a,N'$.payloadContract'),N'')<>@payload_contract\r\n  OR ISNULL(JSON_VALUE(@payload,N'$.contractId'),N'')<>@payload_contract\r\n BEGIN SET @m=N'DECLARED_CHANGE_KIND_CONTRACT_MISMATCH:'+@kind; THROW 51000,@m,1; END;\r\n DECLARE @contracts TABLE(contract_id nvarchar(400) COLLATE Latin1_General_100_BIN2 PRIMARY KEY);\r\n INSERT @contracts SELECT [key] FROM OPENJSON(@authority,N'$.changeContracts') WHERE [type] IN (4,5);\r\n DECLARE @admission_contract nvarchar(200)=JSON_VALUE(@a,N'$.payloadAdmissionContract'),@admitted_contract nvarchar(200)=JSON_VALUE(@a,N'$.resultContract');\r\n IF @admission_contract IS NULL THROW 51000,N'DECLARED_CHANGE_ADMISSION_CONTRACT_REQUIRED',1;\r\n SET @m=(SELECT TOP (1) N'DECLARED_CHANGE_CONTRACT_NOT_DECLARED:'+c.id FROM (VALUES (1,@payload_contract),(2,@admission_contract)) c(o,id)\r\n  WHERE NOT EXISTS(SELECT 1 FROM @contracts d WHERE d.contract_id=c.id) ORDER BY c.o);\r\n IF @m IS NOT NULL THROW 51000,@m,1;\r\n IF @change_id IS NULL OR @parameter_name IS NULL OR ISNULL(JSON_VALUE(@a,N'$.changeId'),N'')<>@change_id\r\n  OR ISNULL(JSON_VALUE(@a,N'$.parameterName'),N'')<>@parameter_name\r\n BEGIN SET @m=N'DECLARED_CHANGE_INSTALL_NOT_GRANTED:'+@kind; THROW 51000,@m,1; END;\r\n DECLARE @privileges nvarchar(max)=JSON_QUERY(@a,N'$.privileges');\r\n DECLARE @procedure nvarchar(300)=JSON_VALUE(@privileges,N'$.executeProcedure.name'),\r\n  @procedure_source nvarchar(40)=JSON_VALUE(@privileges,N'$.executeProcedure.sourceKind'),\r\n  @grantee nvarchar(128)=JSON_VALUE(@privileges,N'$.grantExecuteTo');\r\n IF @privileges IS NULL OR @procedure IS NULL OR JSON_QUERY(@privileges,N'$.suspendGuardSets') IS NULL\r\n  OR EXISTS(SELECT 1 FROM OPENJSON(@privileges) WHERE [key] NOT IN (N'executeProcedure',N'suspendGuardSets',N'grantExecuteTo'))\r\n  OR EXISTS(SELECT 1 FROM OPENJSON(@privileges,N'$.executeProcedure') WHERE [key] NOT IN (N'sourceKind',N'name'))\r\n  OR EXISTS(SELECT 1 FROM OPENJSON(@privileges,N'$.suspendGuardSets') WHERE [type]<>1 OR [value]=N'')\r\n  OR (EXISTS(SELECT 1 FROM OPENJSON(@privileges) WHERE [key]=N'grantExecuteTo')\r\n   AND (NULLIF(@grantee,N'') IS NULL OR @grantee COLLATE Latin1_General_100_BIN2 NOT LIKE N'[A-Za-z_]%'\r\n    OR @grantee COLLATE Latin1_General_100_BIN2 LIKE N'%[^A-Za-z0-9_]%'))\r\n BEGIN SET @m=N'DECLARED_CHANGE_PRIVILEGES_REQUIRED:'+@kind; THROW 51000,@m,1; END;\r\n IF @targets IS NOT NULL AND @grantee IS NULL BEGIN SET @m=N'DECLARED_CHANGE_GRANT_NOT_GRANTED:'+@kind; THROW 51000,@m,1; END;\r\n\r\n -- The admission read.\r\n DECLARE @read_id nvarchar(200)=JSON_VALUE(@a,N'$.readId'),@read nvarchar(max),@read_statement nvarchar(max);\r\n IF @read_id IS NULL THROW 51000,N'DECLARED_CHANGE_ADMISSION_READ_REQUIRED',1;\r\n SELECT @n=COUNT(*),@read=MAX(value) FROM OPENJSON(@authority,N'$.reads')\r\n WHERE JSON_VALUE(value,N'$.readId')=@read_id COLLATE Latin1_General_100_BIN2;\r\n IF @n<>1 BEGIN SET @m=N'DECLARED_CHANGE_ADMISSION_READ_REQUIRED:'+@read_id; THROW 51000,@m,1; END;\r\n IF ISNULL(JSON_VALUE(@read,N'$.classification'),N'')<>N'observation'\r\n BEGIN SET @m=N'DECLARED_CHANGE_ADMISSION_READ_REQUIRED:'+@kind; THROW 51000,@m,1; END;\r\n SELECT @read_statement=statement FROM OPENJSON(@read) WITH (statement nvarchar(max) N'$.statement');\r\n IF @read_statement IS NULL BEGIN SET @m=N'DECLARED_CHANGE_ADMISSION_READ_REQUIRED:'+@read_id; THROW 51000,@m,1; END;\r\n IF @admitted_contract IS NULL THROW 51000,N'DECLARED_CHANGE_RESULT_CONTRACT_REQUIRED',1;\r\n IF NOT EXISTS(SELECT 1 FROM @contracts WHERE contract_id=@admitted_contract)\r\n BEGIN SET @m=N'DECLARED_CHANGE_CONTRACT_NOT_DECLARED:'+@admitted_contract; THROW 51000,@m,1; END;\r\n\r\n -- The verification recipe the payload must carry.\r\n DECLARE @verification_kind nvarchar(40)=JSON_VALUE(@verification,N'$.kind');\r\n IF @verification IS NULL OR ISNULL(@verification_kind,N'') NOT IN (N'capability-invocation',N'capability-fixtures')\r\n  OR EXISTS(SELECT 1 FROM OPENJSON(@verification) WHERE NOT ([key]=N'kind'\r\n   OR (@verification_kind=N'capability-invocation' AND [key] IN (N'capabilityPath',N'inputPath',N'expectedPath',N'dispositionPath'))\r\n   OR (@verification_kind=N'capability-fixtures' AND [key] IN (N'capabilityPath',N'scenarioPath',N'fixturesPath'))))\r\n  OR EXISTS(SELECT 1 FROM OPENJSON(@verification) WHERE [key]<>N'kind' AND ([type]<>1 OR [value]=N''\r\n   OR [value] COLLATE Latin1_General_100_BIN2 LIKE N'%[^A-Za-z0-9_.]%' OR [value] LIKE N'.%' OR [value] LIKE N'%.'\r\n   OR [value] LIKE N'%..%' OR [value] LIKE N'[0-9]%' OR [value] LIKE N'%.[0-9]%'))\r\n  OR NULLIF(JSON_VALUE(@payload,N'$.'+JSON_VALUE(@verification,N'$.capabilityPath')),N'') IS NULL\r\n  THROW 51000,N'DECLARED_CHANGE_VERIFICATION_REQUIRED',1;\r\n IF @verification_kind=N'capability-invocation'\r\n  AND (ISNULL(LEFT(JSON_QUERY(@payload,N'$.'+JSON_VALUE(@verification,N'$.inputPath')),1),N'')<>N'{'\r\n   OR NULLIF(JSON_VALUE(@payload,N'$.'+JSON_VALUE(@verification,N'$.dispositionPath')),N'') IS NULL)\r\n  THROW 51000,N'DECLARED_CHANGE_VERIFICATION_REQUIRED',1;\r\n IF @verification_kind=N'capability-fixtures'\r\n BEGIN\r\n  DECLARE @fixtures nvarchar(max)=JSON_QUERY(@payload,N'$.'+JSON_VALUE(@verification,N'$.fixturesPath'));\r\n  IF NULLIF(JSON_VALUE(@payload,N'$.'+JSON_VALUE(@verification,N'$.scenarioPath')),N'') IS NULL\r\n   OR ISNULL(LEFT(@fixtures,1),N'')<>N'[' OR NOT EXISTS(SELECT 1 FROM OPENJSON(@fixtures))\r\n   OR EXISTS(SELECT 1 FROM OPENJSON(@fixtures) f WHERE f.[type]<>5\r\n    OR NULLIF(JSON_VALUE(f.value,N'$.fixtureId'),N'') IS NULL OR ISNULL(LEFT(JSON_QUERY(f.value,N'$.input'),1),N'')<>N'{'\r\n    OR ISNULL(JSON_VALUE(f.value,N'$.expected.disposition'),N'')<>N'terminated'\r\n    OR NULLIF(JSON_VALUE(f.value,N'$.expected.terminalScenarioId'),N'') IS NULL\r\n    OR NOT EXISTS(SELECT 1 FROM OPENJSON(f.value,N'$.expected.outcomeAssertions'))\r\n    OR EXISTS(SELECT 1 FROM OPENJSON(f.value,N'$.expected.outcomeAssertions') x\r\n     WHERE ISNULL(JSON_VALUE(x.value,N'$.operator'),N'')<>N'equals' OR NULLIF(JSON_VALUE(x.value,N'$.path'),N'') IS NULL\r\n      OR NOT EXISTS(SELECT 1 FROM OPENJSON(x.value) WHERE [key]=N'value' AND [type]<>0)))\r\n   THROW 51000,N'DECLARED_CHANGE_VERIFICATION_REQUIRED',1;\r\n END;\r\n\r\n -- The installer operation the admission grants.\r\n DECLARE @operation nvarchar(max);\r\n SELECT @n=COUNT(*),@operation=MAX(value) FROM OPENJSON(@authority,N'$.changeOperations')\r\n WHERE JSON_VALUE(value,N'$.changeId')=@change_id COLLATE Latin1_General_100_BIN2;\r\n IF @n=0 BEGIN SET @m=N'DECLARED_CHANGE_NOT_DECLARED:'+@change_id; THROW 51000,@m,1; END;\r\n IF @n>1 BEGIN SET @m=N'DECLARED_CHANGE_ID_DUPLICATED:'+@change_id; THROW 51000,@m,1; END;\r\n IF ISNULL(JSON_VALUE(@operation,N'$.sourceKind'),N'')<>ISNULL(@procedure_source,N'')\r\n  OR ISNULL(JSON_VALUE(@operation,N'$.operation.kind'),N'')<>N'procedure'\r\n  OR ISNULL(JSON_VALUE(@operation,N'$.operation.name'),N'')<>@procedure\r\n BEGIN SET @m=N'DECLARED_CHANGE_INSTALL_NOT_GRANTED:'+@kind; THROW 51000,@m,1; END;\r\n IF ISNULL(JSON_VALUE(@operation,N'$.classification'),N'')<>N'effect'\r\n BEGIN SET @m=N'DECLARED_CHANGE_EFFECT_REQUIRED:'+@change_id; THROW 51000,@m,1; END;\r\n IF ISNULL(JSON_VALUE(@operation,N'$.sourceKind'),N'')<>N'tsql'\r\n BEGIN SET @m=N'DECLARED_CHANGE_SOURCE_NOT_SUPPORTED:'+ISNULL(JSON_VALUE(@operation,N'$.sourceKind'),N''); THROW 51000,@m,1; END;\r\n DECLARE @installed_contract nvarchar(200)=JSON_VALUE(@operation,N'$.resultContract');\r\n IF @installed_contract IS NULL THROW 51000,N'DECLARED_CHANGE_RESULT_CONTRACT_REQUIRED',1;\r\n IF NOT EXISTS(SELECT 1 FROM @contracts WHERE contract_id=@installed_contract)\r\n BEGIN SET @m=N'DECLARED_CHANGE_CONTRACT_NOT_DECLARED:'+@installed_contract; THROW 51000,@m,1; END;\r\n IF ISNULL(JSON_VALUE(@operation,N'$.scope.transaction'),N'')<>N'required'\r\n  OR ISNULL(JSON_VALUE(@operation,N'$.scope.isolation'),N'')<>N'serializable'\r\n BEGIN SET @m=N'DECLARED_CHANGE_SCOPE_REQUIRED:'+@change_id; THROW 51000,@m,1; END;\r\n IF PARSENAME(@procedure,3) IS NOT NULL OR PARSENAME(@procedure,2) IS NULL OR PARSENAME(@procedure,1) IS NULL\r\n  OR LEN(PARSENAME(@procedure,2))>128 OR LEN(PARSENAME(@procedure,1))>128\r\n BEGIN SET @m=N'DECLARED_CHANGE_PROCEDURE_REQUIRED:'+@change_id; THROW 51000,@m,1; END;\r\n DECLARE @parameters nvarchar(max)=JSON_QUERY(@operation,N'$.parameters');\r\n IF @parameters IS NULL OR NOT EXISTS(SELECT 1 FROM OPENJSON(@parameters))\r\n BEGIN SET @m=N'DECLARED_CHANGE_PARAMETERS_REQUIRED:'+@change_id; THROW 51000,@m,1; END;\r\n IF (SELECT COUNT(*) FROM OPENJSON(@parameters))<>1 OR ISNULL(JSON_VALUE(@parameters,N'$[0].name'),N'')<>@parameter_name\r\n  OR ISNULL(JSON_VALUE(@parameters,N'$[0].contract'),N'')<>@payload_contract\r\n BEGIN SET @m=N'DECLARED_CHANGE_KIND_CONTRACT_MISMATCH:'+@kind; THROW 51000,@m,1; END;\r\n IF @parameter_name COLLATE Latin1_General_100_BIN2 NOT LIKE N'[A-Za-z_]%' OR @parameter_name COLLATE Latin1_General_100_BIN2 LIKE N'%[^A-Za-z0-9_]%'\r\n  OR ISNULL(JSON_VALUE(@parameters,N'$[0].binding'),N'')<>N'parameter' OR ISNULL(JSON_VALUE(@parameters,N'$[0].encoding'),N'')<>N'json'\r\n BEGIN SET @m=N'DECLARED_CHANGE_PARAMETER_INVALID:'+@change_id; THROW 51000,@m,1; END;\r\n\r\n -- The guard suspensions the operation's preconditions name.\r\n DECLARE @preconditions nvarchar(max)=JSON_QUERY(@operation,N'$.preconditions');\r\n IF @preconditions IS NULL BEGIN SET @m=N'DECLARED_CHANGE_PRECONDITIONS_REQUIRED:'+@change_id; THROW 51000,@m,1; END;\r\n IF EXISTS(SELECT 1 FROM OPENJSON(@preconditions) c WHERE NULLIF(JSON_VALUE(c.value,N'$.declaredGuardSuspension'),N'') IS NULL\r\n  OR ISNULL(JSON_VALUE(c.value,N'$.restoreRequired'),N'')<>N'true')\r\n BEGIN SET @m=N'DECLARED_CHANGE_GUARD_RESTORE_REQUIRED:'+@change_id; THROW 51000,@m,1; END;\r\n SET @m=(SELECT TOP (1) N'DECLARED_CHANGE_GUARD_NOT_GRANTED:'+JSON_VALUE(c.value,N'$.declaredGuardSuspension') FROM OPENJSON(@preconditions) c\r\n  WHERE NOT EXISTS(SELECT 1 FROM OPENJSON(@privileges,N'$.suspendGuardSets') g WHERE g.[value]=JSON_VALUE(c.value,N'$.declaredGuardSuspension')));\r\n IF @m IS NOT NULL THROW 51000,@m,1;\r\n SET @m=(SELECT TOP (1) N'DECLARED_CHANGE_GUARD_SET_NOT_DECLARED:'+JSON_VALUE(c.value,N'$.declaredGuardSuspension') FROM OPENJSON(@preconditions) c\r\n  WHERE (SELECT COUNT(*) FROM OPENJSON(@authority,N'$.guardSuspensions') s\r\n   WHERE JSON_VALUE(s.value,N'$.guardSetId')=JSON_VALUE(c.value,N'$.declaredGuardSuspension') AND JSON_QUERY(s.value,N'$.guards') IS NOT NULL)<>1);\r\n IF @m IS NOT NULL THROW 51000,@m,1;\r\n DECLARE @guards TABLE(ordinal int IDENTITY(1,1),guard_set nvarchar(200),schema_name nvarchar(128),table_name nvarchar(128),\r\n  trigger_name nvarchar(128),was_disabled bit NULL);\r\n INSERT @guards(guard_set,schema_name,table_name,trigger_name)\r\n SELECT JSON_VALUE(c.value,N'$.declaredGuardSuspension'),JSON_VALUE(g.value,N'$.schema'),JSON_VALUE(g.value,N'$.table'),JSON_VALUE(g.value,N'$.trigger')\r\n FROM OPENJSON(@preconditions) c\r\n CROSS APPLY OPENJSON(@authority,N'$.guardSuspensions') s\r\n CROSS APPLY OPENJSON(s.value,N'$.guards') g\r\n WHERE JSON_VALUE(s.value,N'$.guardSetId')=JSON_VALUE(c.value,N'$.declaredGuardSuspension');\r\n SET @m=(SELECT TOP (1) N'DECLARED_CHANGE_GUARD_INVALID:'+guard_set FROM @guards\r\n  WHERE NULLIF(schema_name,N'') IS NULL OR NULLIF(table_name,N'') IS NULL OR NULLIF(trigger_name,N'') IS NULL);\r\n IF @m IS NOT NULL THROW 51000,@m,1;\r\n SET @m=(SELECT TOP (1) N'DECLARED_CHANGE_GUARD_DUPLICATED:'+trigger_name FROM @guards GROUP BY schema_name,table_name,trigger_name HAVING COUNT(*)>1);\r\n IF @m IS NOT NULL THROW 51000,@m,1;\r\n\r\n -- Admission: the admission read with the payload as @input returns one ADMITTED row.\r\n DECLARE @admitted TABLE(disposition nvarchar(40),reason nvarchar(max));\r\n INSERT @admitted(disposition,reason) EXEC sys.sp_executesql @read_statement,N'@input nvarchar(max)',@input=@payload;\r\n IF (SELECT COUNT(*) FROM @admitted)<>1 OR NOT EXISTS(SELECT 1 FROM @admitted WHERE disposition=N'ADMITTED')\r\n BEGIN\r\n  SET @m=LEFT(N'DECLARED_CHANGE_ADMISSION_HELD:'+@kind+N':'+ISNULL((SELECT TOP (1) reason FROM @admitted),N'ADMITTED_RESULT_REQUIRED'),2048);\r\n  THROW 51000,@m,1;\r\n END;\r\n DECLARE @before nvarchar(max)=(SELECT disposition,reason FROM @admitted FOR JSON PATH,WITHOUT_ARRAY_WRAPPER);\r\n\r\n -- The change: the installer in a serializable transaction, guards suspended and restored, grants provisioned.\r\n DECLARE @rc int,@sql nvarchar(max),@i int,@count int=(SELECT COUNT(*) FROM @guards),@lk int,@grants nvarchar(max);\r\n DECLARE @observed_at datetime=GETDATE();\r\n DECLARE @granted TABLE(ordinal int IDENTITY(1,1),target nvarchar(300),schema_name nvarchar(128),object_name nvarchar(128),\r\n  object_id int,type nvarchar(10),modified datetime);\r\n SET TRANSACTION ISOLATION LEVEL SERIALIZABLE;\r\n BEGIN TRANSACTION;\r\n BEGIN TRY\r\n  -- Every run's resident session holds sidefx:model-write Shared for the run, the run that invokes this procedure\r\n  -- included, so an Exclusive request here would wait on its own run. Update is compatible with Shared and exclusive\r\n  -- of Update and Exclusive: declared changes are serialized with each other and with writers that lock Exclusive.\r\n  EXEC @lk=sys.sp_getapplock @Resource=N'sidefx:model-write',@LockMode=N'Update',@LockOwner=N'Transaction',@LockTimeout=30000;\r\n  IF @lk<0 THROW 51000,N'DECLARED_CHANGE_LOCK_FAILED',1;\r\n  UPDATE g SET was_disabled=t.is_disabled FROM @guards g\r\n  JOIN sys.triggers t ON t.object_id=OBJECT_ID(QUOTENAME(g.schema_name)+N'.'+QUOTENAME(g.trigger_name));\r\n  SET @m=(SELECT TOP (1) N'DECLARED_CHANGE_GUARD_NOT_FOUND:'+trigger_name FROM @guards WHERE was_disabled IS NULL);\r\n  IF @m IS NOT NULL THROW 51000,@m,1;\r\n  SET @i=1;\r\n  WHILE @i<=@count\r\n  BEGIN\r\n   SELECT @sql=N'DISABLE TRIGGER '+QUOTENAME(schema_name)+N'.'+QUOTENAME(trigger_name)+N' ON '+QUOTENAME(schema_name)+N'.'+QUOTENAME(table_name)+N';'\r\n   FROM @guards WHERE ordinal=@i AND was_disabled=0;\r\n   IF @@ROWCOUNT=1 EXEC sys.sp_executesql @sql;\r\n   SET @i+=1;\r\n  END;\r\n  SET @sql=N'EXEC @rc='+QUOTENAME(PARSENAME(@procedure,2))+N'.'+QUOTENAME(PARSENAME(@procedure,1))+N' @'+@parameter_name+N'=@document;';\r\n  EXEC sys.sp_executesql @sql,N'@rc int OUTPUT,@document nvarchar(max)',@rc=@rc OUTPUT,@document=@payload;\r\n  IF ISNULL(@rc,0)<>0 BEGIN SET @m=N'DECLARED_CHANGE_RESULT_REJECTED:'+@change_id; THROW 51000,@m,1; END;\r\n  IF @targets IS NOT NULL\r\n  BEGIN\r\n   INSERT @granted(target,schema_name,object_name,object_id,type,modified)\r\n   SELECT t.[value],PARSENAME(t.[value],2),PARSENAME(t.[value],1),o.object_id,RTRIM(o.type),o.modify_date\r\n   FROM OPENJSON(@targets) t\r\n   LEFT JOIN sys.objects o ON o.object_id=OBJECT_ID(QUOTENAME(PARSENAME(t.[value],2))+N'.'+QUOTENAME(PARSENAME(t.[value],1)))\r\n   ORDER BY CONVERT(int,t.[key]);\r\n   SET @m=(SELECT TOP (1) N'DECLARED_CHANGE_GRANT_TARGET_MISSING:'+target+CASE WHEN object_id IS NULL THEN N':missing' ELSE N':stale' END\r\n    FROM @granted WHERE object_id IS NULL OR modified<@observed_at ORDER BY ordinal);\r\n   IF @m IS NOT NULL THROW 51000,@m,1;\r\n   SET @i=1;\r\n   WHILE @i<=(SELECT COUNT(*) FROM @granted)\r\n   BEGIN\r\n    SELECT @sql=N'GRANT EXECUTE ON '+QUOTENAME(schema_name)+N'.'+QUOTENAME(object_name)+N' TO '+QUOTENAME(@grantee)+N';'\r\n    FROM @granted WHERE ordinal=@i;\r\n    EXEC sys.sp_executesql @sql;\r\n    SET @i+=1;\r\n   END;\r\n   SET @grants=(SELECT target AS [object],object_id AS objectId,type,@grantee AS grantee FROM @granted ORDER BY ordinal FOR JSON PATH);\r\n  END;\r\n  SET @i=1;\r\n  WHILE @i<=@count\r\n  BEGIN\r\n   SELECT @sql=N'ENABLE TRIGGER '+QUOTENAME(schema_name)+N'.'+QUOTENAME(trigger_name)+N' ON '+QUOTENAME(schema_name)+N'.'+QUOTENAME(table_name)+N';'\r\n   FROM @guards WHERE ordinal=@i AND was_disabled=0;\r\n   IF @@ROWCOUNT=1 EXEC sys.sp_executesql @sql;\r\n   SET @i+=1;\r\n  END;\r\n  COMMIT TRANSACTION;\r\n END TRY\r\n BEGIN CATCH\r\n  IF XACT_STATE()<>0 ROLLBACK TRANSACTION;\r\n  THROW;\r\n END CATCH;\r\n\r\n -- The receipt head: the last result set.\r\n SELECT (SELECT N'declared-change-receipt.v1' AS contractId,@change_id AS changeId,@kind AS changeKind,@authority_ref AS authorityDigest,\r\n  N'sha256:'+LOWER(CONVERT(varchar(64),HASHBYTES('SHA2_256',CONVERT(varbinary(max),CONVERT(varchar(max),@input COLLATE Latin1_General_100_BIN2_UTF8))),2)) AS parametersDigest,\r\n  CONVERT(nvarchar(20),@estate) AS modelId,N'install' AS mode,N'COMMITTED' AS disposition,@count AS guardsRestored,\r\n  JSON_QUERY(@before) AS before,JSON_QUERY(@grants) AS grants\r\n  FOR JSON PATH,WITHOUT_ARRAY_WRAPPER) AS value;\r\nEND\r\n"
+    },
+    {
+      "name": "model.apply_capability_from_dsl",
+      "definition": "CREATE   PROCEDURE model.apply_capability_from_dsl\r\n  @document nvarchar(max)\r\nWITH EXECUTE AS OWNER\r\nAS\r\nBEGIN\r\n  SET NOCOUNT ON;\r\n  IF @@TRANCOUNT=0 OR XACT_STATE()<>1 THROW 51000,N'CAPABILITY_FROM_DSL_TRANSACTION_REQUIRED',1;\r\n  IF @document IS NULL OR ISJSON(@document)<>1 OR LEFT(LTRIM(@document),1)<>N'{'\r\n    THROW 51000,N'CAPABILITY_FROM_DSL_DOCUMENT_INVALID',1;\r\n  IF JSON_VALUE(@document,N'$.contractId')<>N'capability-from-dsl-change.v1'\r\n    THROW 51000,N'CAPABILITY_FROM_DSL_CONTRACT_REQUIRED',1;\r\n  IF EXISTS(SELECT 1 FROM OPENJSON(@document) WHERE [key] NOT IN (N'contractId',N'source',N'isMcpTooling',N'verificationCapabilityId',N'preflight',N'route'))\r\n    THROW 51000,N'CAPABILITY_FROM_DSL_MEMBER_INVALID',1;\r\n  DECLARE @source nvarchar(max)=(SELECT [value] FROM OPENJSON(@document) WHERE [key]=N'source');\r\n  IF @source IS NULL OR LEN(@source)=0 THROW 51000,N'CAPABILITY_FROM_DSL_SOURCE_REQUIRED',1;\r\n  DECLARE @is_mcp bit=CASE WHEN JSON_VALUE(@document,N'$.isMcpTooling')=N'true' THEN 1 ELSE 0 END;\r\n  DECLARE @estate bigint=(SELECT estate_model_pk FROM source.current_model WHERE singleton_id=1);\r\n  IF @estate IS NULL THROW 51000,N'CAPABILITY_FROM_DSL_ESTATE_REQUIRED',1;\r\n  DECLARE @cres TABLE(value nvarchar(max));\r\n  DECLARE @cinput nvarchar(max)=(SELECT @source AS source FOR JSON PATH,WITHOUT_ARRAY_WRAPPER);\r\n  INSERT @cres EXEC analysis.compile_capability_dsl @input=@cinput,@estate_model_pk=@estate;\r\n  DECLARE @res nvarchar(max)=(SELECT value FROM @cres);\r\n  IF ISJSON(@res)<>1 OR JSON_VALUE(@res,N'$.status')<>N'COMPILED'\r\n  BEGIN\r\n    DECLARE @code nvarchar(40)=COALESCE(JSON_VALUE(@res,N'$.diagnostics[0].code'),N'DSL_REFUSED');\r\n    DECLARE @line int=TRY_CONVERT(int,JSON_VALUE(@res,N'$.diagnostics[0].line'));\r\n    DECLARE @dmsg nvarchar(400)=JSON_VALUE(@res,N'$.diagnostics[0].message');\r\n    SELECT N'capability_from_dsl_refused' AS result_set,N'REFUSED' AS status,@code AS code,@line AS line,\r\n      @dmsg AS message,JSON_VALUE(@res,N'$.sourceDigest') AS source_digest;\r\n    DECLARE @throw_msg nvarchar(2048)=N'CAPABILITY_FROM_DSL_REFUSED: '+@code+N' at line '+COALESCE(CONVERT(nvarchar(10),@line),N'?')+N': '+COALESCE(@dmsg,N'');\r\n    THROW 51000,@throw_msg,1;\r\n  END\r\n  DECLARE @doc nvarchar(max)=JSON_QUERY(@res,N'$.document');\r\n  DECLARE @cap nvarchar(200)=JSON_VALUE(@doc,N'$.capabilityId');\r\n  DECLARE @sdigest nvarchar(71)=JSON_VALUE(@res,N'$.sourceDigest');\r\n  DECLARE @ddigest nvarchar(71)=JSON_VALUE(@res,N'$.documentDigest');\r\n  IF @doc IS NULL OR @cap IS NULL\r\n    THROW 51000,N'CAPABILITY_FROM_DSL_COMPILE_INCOMPLETE',1;\r\n  -- A capability that is not in the estate before this declaration is born by it (scaffold CREATE).\r\n  DECLARE @existed bit=CASE WHEN EXISTS(SELECT 1 FROM model.estate_capability ec JOIN model.capability c ON c.capability_pk=ec.capability_pk\r\n    WHERE ec.estate_model_pk=@estate AND c.capability_id=@cap) THEN 1 ELSE 0 END;\r\n  SELECT N'capability_from_dsl' AS result_set,N'COMPILED' AS status,@cap AS capability_id,\r\n    @sdigest AS source_digest,@ddigest AS document_digest,CONVERT(bit,@is_mcp) AS is_mcp_tooling;\r\n  -- Each provider binding the source declares is minted as raw content-addressed authority before the document that names\r\n  -- its digest is declared. Its content must hash to the digest the compiler reported.\r\n  DECLARE @pbi int=0,@pbn int=(SELECT COUNT(*) FROM OPENJSON(@res,N'$.providerBindings'));\r\n  WHILE @pbi<@pbn\r\n  BEGIN\r\n    DECLARE @pb nvarchar(max)=JSON_QUERY(@res,N'$.providerBindings['+CONVERT(nvarchar(10),@pbi)+N']');\r\n    DECLARE @pbid nvarchar(200)=JSON_VALUE(@pb,N'$.providerBindingId'),@pbdigest nvarchar(71)=JSON_VALUE(@pb,N'$.digest');\r\n    DECLARE @pbbytes varbinary(max)=CONVERT(varbinary(max),CONVERT(varchar(max),JSON_QUERY(@pb,N'$.content') COLLATE Latin1_General_100_BIN2_UTF8));\r\n    DECLARE @pbhash binary(32)=HASHBYTES('SHA2_256',@pbbytes);\r\n    IF @pbid IS NULL OR @pbbytes IS NULL OR ISNULL(@pbdigest,N'')<>N'sha256:'+LOWER(CONVERT(varchar(64),@pbhash,2))\r\n      THROW 51000,N'CAPABILITY_FROM_DSL_PROVIDER_BINDING_INTEGRITY',1;\r\n    IF NOT EXISTS(SELECT 1 FROM source.content_object WHERE content_digest=@pbhash)\r\n      INSERT source.content_object(content_digest,content_bytes,byte_length) VALUES(@pbhash,@pbbytes,DATALENGTH(@pbbytes));\r\n    SELECT N'provider_binding_minted' AS result_set,@pbid AS provider_binding_id,@pbdigest AS digest;\r\n    SET @pbi+=1;\r\n  END\r\n  EXEC model.declare_capability_document @document=@doc;\r\n  -- A source that pins its feature is bound to that feature at the end of this change, not to the one bound before.\r\n  DECLARE @feature_digest nvarchar(80)=JSON_VALUE(@doc,N'$.feature.digest');\r\n  IF @feature_digest IS NULL\r\n    EXEC model.repoint_capability_feature @capability_id=@cap;\r\n  IF @is_mcp=1 EXEC model.set_capability_mcp_tooling N'sidefx:capabilities',@cap,1;\r\n  DECLARE @topology_routing nvarchar(max)=JSON_QUERY(@doc,N'$.routing');\r\n  DECLARE @topology_graph nvarchar(max)=JSON_QUERY(@doc,N'$.executionGraph');\r\n  IF @topology_routing IS NOT NULL OR @topology_graph IS NOT NULL\r\n    EXEC model.declare_capability_topology @capability_id=@cap,@routing=@topology_routing,@execution_graph=@topology_graph;\r\n  EXEC model.carry_capability_transformations @capability_id=@cap,@document=@doc;\r\n  -- The document's example inquiries are written in the same change.\r\n  IF JSON_QUERY(@doc,N'$.inquiries') IS NOT NULL\r\n  BEGIN\r\n    DECLARE @inquiry_doc nvarchar(max)=(SELECT N'sidefx:capabilities' AS namespaceId,\r\n      JSON_QUERY((SELECT @cap AS capabilityId,JSON_QUERY(@doc,N'$.inquiries') AS inquiries FOR JSON PATH)) AS entries FOR JSON PATH,WITHOUT_ARRAY_WRAPPER);\r\n    EXEC model.set_capability_inquiry_examples @document=@inquiry_doc;\r\n  END\r\n  DECLARE @retain_doc nvarchar(max)=(SELECT @cap AS capabilityId,@source AS source,N'capability-from-dsl' AS authoringRef FOR JSON PATH,WITHOUT_ARRAY_WRAPPER);\r\n  EXEC model.retain_capability_dsl_source @document=@retain_doc;\r\n  -- The declaration is recorded in the engineering change ledger, with its source and document digests.\r\n  INSERT model.engineering_change(change_id,change_kind,mode,disposition,source_digest,note,object_name,object_type,after_digest,capability_id,\r\n    evidence_kind,evidence_ref,changed_at)\r\n  VALUES(NEWID(),N'capability-from-dsl','commit','COMMITTED',TRY_CONVERT(binary(32),SUBSTRING(@sdigest,8,64),2),\r\n    CASE WHEN @existed=1 THEN N'scaffold EXISTING' ELSE N'scaffold CREATE' END,@cap,'CAPABILITY',TRY_CONVERT(binary(32),SUBSTRING(@ddigest,8,64),2),\r\n    @cap,'writer',@sdigest,SYSUTCDATETIME());\r\n  -- Conformance by construction. An unlabelled capability is labelled with its id (the\r\n  -- populate-default-definition-labels rule), and the scaffold's <capability>-transform.v1 is\r\n  -- removed when the reachability law reports it disposed, so no authored capability carries it.\r\n  IF analysis.fv_definition_label(N'sidefx:capabilities',@cap) IS NULL\r\n    EXEC model.fix_capability_label @capability_id=@cap,@version_label=@cap,@validate_full=0;\r\n  DECLARE @scaffold_tid nvarchar(400)=@cap+N'-transform.v1',@scaffold_ns nvarchar(400)=N'sidefx:capability:'+@cap;\r\n  IF EXISTS(SELECT 1 FROM analysis.fv_declared_reachability_conformance(@estate,@cap) r\r\n    WHERE r.dim_key=N'declared_object_disposed' AND r.subject=@scaffold_tid COLLATE Latin1_General_100_BIN2)\r\n    EXEC model.remove_transformation @transformation_id=@scaffold_tid,@acknowledge_retained_references=1,@namespace=@scaffold_ns;\r\n  -- Technical debt by construction: the flag of the declared capability is derived from what it binds.\r\n  EXEC model.derive_capability_technical_debt @capability_id=@cap,@quiet=1;\r\n  -- The feature binding follows the version this change finally selected: the topology and the label above can select a\r\n  -- later capability version than the document's declaration did.\r\n  IF @feature_digest IS NULL\r\n    EXEC model.repoint_capability_feature @capability_id=@cap;\r\n  ELSE\r\n  BEGIN\r\n    -- Feature first: the source pins the feature whose retained bytes it was compiled against. Those exact bytes become the\r\n    -- canonical feature of the selected version, and the change commits only when the no-drift check finds the binding\r\n    -- CONFORMANT; any other answer rolls the whole declaration back.\r\n    DECLARE @feature_bytes TABLE (payload varchar(max) COLLATE Latin1_General_100_BIN2_UTF8);\r\n    INSERT @feature_bytes SELECT co.content_bytes FROM source.content_object co WHERE co.content_digest=TRY_CONVERT(binary(32),SUBSTRING(@feature_digest,8,64),2);\r\n    DECLARE @feature_text nvarchar(max)=(SELECT CONVERT(nvarchar(max),payload) FROM @feature_bytes);\r\n    IF @feature_text IS NULL THROW 51000,N'CAPABILITY_FROM_DSL_FEATURE_NOT_RETAINED',1;\r\n    EXEC model.declare_capability_feature @capability_id=@cap,@feature_text=@feature_text;\r\n    DECLARE @feature_version bigint=(SELECT TOP (1) fv.feature_version_pk FROM model.feature_version fv\r\n      JOIN model.capability c ON c.capability_pk=fv.capability_pk\r\n      JOIN model.identity_namespace n ON n.namespace_pk=c.namespace_pk AND n.namespace_id=N'sidefx:capabilities'\r\n      JOIN model.semantic_object_definition d ON d.semantic_object_definition_pk=fv.semantic_object_definition_pk\r\n      JOIN source.content_object env ON env.content_object_pk=d.canonical_content_pk\r\n      WHERE c.capability_id=@cap COLLATE Latin1_General_100_BIN2\r\n        AND JSON_VALUE(CONVERT(nvarchar(max),CONVERT(varchar(max),env.content_bytes) COLLATE Latin1_General_100_BIN2_UTF8),N'$.semantics.content_digest')=SUBSTRING(@feature_digest,8,64)\r\n      ORDER BY fv.feature_version_pk DESC);\r\n    IF @feature_version IS NULL THROW 51000,N'CAPABILITY_FROM_DSL_FEATURE_NOT_DECLARED',1;\r\n    EXEC model.repoint_capability_feature @capability_id=@cap,@feature_version_pk=@feature_version;\r\n    DECLARE @conformance nvarchar(max)=NULL,@conformance_request nvarchar(max)=(SELECT @cap AS capabilityId FOR JSON PATH,WITHOUT_ARRAY_WRAPPER);\r\n    EXEC analysis.check_capability_feature_conformance @input=@conformance_request,@estate_model_pk=@estate,@result=@conformance OUTPUT,@emit=0;\r\n    SELECT N'capability_feature_conformance' AS result_set,JSON_VALUE(@conformance,N'$.status') AS status,\r\n      JSON_VALUE(@conformance,N'$.summary.signature') AS signature,@feature_digest AS feature_digest,@feature_version AS feature_version_pk;\r\n    IF ISNULL(JSON_VALUE(@conformance,N'$.status'),N'')<>N'CONFORMANT'\r\n    BEGIN\r\n      DECLARE @drift nvarchar(2048)=N'CAPABILITY_FROM_DSL_FEATURE_DRIFT: '+ISNULL(JSON_VALUE(@conformance,N'$.summary.signature'),N'(the check returned nothing)');\r\n      THROW 51000,@drift,1;\r\n    END\r\n  END\r\n  SELECT N'capability_from_dsl_applied' AS result_set,@cap AS capability_id,N'INSTALLED' AS disposition,\r\n    @sdigest AS source_digest,@ddigest AS document_digest,CASE WHEN @existed=1 THEN N'EXISTING' ELSE N'CREATE' END AS scaffold;\r\nEND;\r\n"
+    }
+  ],
+  "originalEntry": [
+    {
+      "artifactKind": "objective-pursuit:bd456550-d3d7-4a15-817e-87b2c8c5f021#1",
+      "contentDigest": "sha256:9c464999805be8a93ded3c267c74f3bf5e5f77277c2ad0f3518a2a0d9a85112a",
+      "originalRequest": {
+        "contractId": "agent-objective-request.v1",
+        "payload": {
+          "objective": "Generate the executive financial report for AVGO."
+        },
+        "rankedCapabilities": [
+          "deliver-financial-report",
+          "generate-executive-financial-report",
+          "download-artifact",
+          "generate-capability-dsl-lineage-workbook",
+          "generate-engineering-change-report",
+          "generate-estate-markdown-report",
+          "generate-flight-execution-report-md",
+          "generate-flight-plan-report-md",
+          "generate-project-plan-report",
+          "generate-python-library-report",
+          "score-financial-performance",
+          "analysis-capability-composition-mechanic",
+          "analyze-financial-position",
+          "analyze-financial-position-modules",
+          "analyze-provider-bindings",
+          "apply-engineering-change",
+          "assemble-python-library-report",
+          "assess-run-timing",
+          "assess-summary-fidelity",
+          "compose-implementation-design",
+          "construct-port-provider-binding",
+          "count-owned-artifacts-by-kind",
+          "design-feature-gherkin",
+          "design-intent-and-scope",
+          "design-providers-and-bindings",
+          "design-scenario-contracts",
+          "design-topology-and-verification",
+          "fetch-financial-fundamentals",
+          "fly-workflow-run",
+          "generate-executable-capability-scaffold",
+          "map-input-to-command",
+          "model-scaffold-estate-provider-capability",
+          "model-set-capability-generate-summary",
+          "normalize-financial-position",
+          "plan-capability-flight",
+          "propose-python-library-binding",
+          "publish-provider-pages",
+          "publish-workflow-verification",
+          "read-agent-capability-network",
+          "read-artifacts"
+        ],
+        "route": "LOOP",
+        "status": "LOOP"
+      },
+      "action": "CONTROL",
+      "entryKind": null,
+      "meaning": null,
+      "objectiveRevision": null,
+      "objectiveState": {
+        "stage": "REVIEW",
+        "attempt": 1,
+        "candidate": {
+          "intendedOutcome": {
+            "statement": "Generate the executive financial report for AVGO.",
+            "sourceQuote": "Generate the executive financial report for AVGO."
+          },
+          "obligations": [
+            {
+              "id": "generate_exec_report",
+              "outcome": "An executive financial report for AVGO is generated.",
+              "sourceQuote": "Generate the executive financial report for AVGO.",
+              "acceptance": [
+                {
+                  "id": "report_generated",
+                  "predicate": "An executive financial report covering AVGO exists as a generated output.",
+                  "sourceQuote": "Generate the executive financial report for AVGO."
+                }
+              ]
+            }
+          ],
+          "constraints": [],
+          "unknowns": [
+            {
+              "id": "report_scope",
+              "question": "What specific financial content, sections, and metrics should the executive financial report for AVGO include?",
+              "obligationId": "generate_exec_report"
+            },
+            {
+              "id": "report_period",
+              "question": "What reporting period or as-of date should the AVGO executive financial report cover?",
+              "obligationId": "generate_exec_report"
+            },
+            {
+              "id": "report_format",
+              "question": "What output format and delivery location are required for the AVGO executive financial report?",
+              "obligationId": "generate_exec_report"
+            }
+          ]
+        },
+        "sourceObjectiveDigest": "sha256:d1e1b4b9eb6bef5152552d85a48fcef27b5aa4776bb62b18da5cf8988e6f82ca",
+        "candidateDigest": "sha256:e040d7d9218cbdf66bc4043f3d17a61a2ada5b5ad76aa516046748a745726c13"
+      }
+    },
+    {
+      "artifactKind": "objective-pursuit:bd456550-d3d7-4a15-817e-87b2c8c5f021#2",
+      "contentDigest": "sha256:55f7c038f780a3f6738b487a0e395db4e189c3896d2d82b60ddaad5b001c5a5d",
+      "originalRequest": {
+        "contractId": "agent-objective-request.v1",
+        "payload": {
+          "objective": "Generate the executive financial report for AVGO."
+        },
+        "rankedCapabilities": [
+          "deliver-financial-report",
+          "generate-executive-financial-report",
+          "download-artifact",
+          "generate-capability-dsl-lineage-workbook",
+          "generate-engineering-change-report",
+          "generate-estate-markdown-report",
+          "generate-flight-execution-report-md",
+          "generate-flight-plan-report-md",
+          "generate-project-plan-report",
+          "generate-python-library-report",
+          "score-financial-performance",
+          "analysis-capability-composition-mechanic",
+          "analyze-financial-position",
+          "analyze-financial-position-modules",
+          "analyze-provider-bindings",
+          "apply-engineering-change",
+          "assemble-python-library-report",
+          "assess-run-timing",
+          "assess-summary-fidelity",
+          "compose-implementation-design",
+          "construct-port-provider-binding",
+          "count-owned-artifacts-by-kind",
+          "design-feature-gherkin",
+          "design-intent-and-scope",
+          "design-providers-and-bindings",
+          "design-scenario-contracts",
+          "design-topology-and-verification",
+          "fetch-financial-fundamentals",
+          "fly-workflow-run",
+          "generate-executable-capability-scaffold",
+          "map-input-to-command",
+          "model-scaffold-estate-provider-capability",
+          "model-set-capability-generate-summary",
+          "normalize-financial-position",
+          "plan-capability-flight",
+          "propose-python-library-binding",
+          "publish-provider-pages",
+          "publish-workflow-verification",
+          "read-agent-capability-network",
+          "read-artifacts"
+        ],
+        "route": "LOOP",
+        "status": "LOOP"
+      },
+      "action": "CONTROL",
+      "entryKind": null,
+      "meaning": {
+        "intendedOutcome": {
+          "statement": "Generate the executive financial report for AVGO.",
+          "sourceQuote": "Generate the executive financial report for AVGO."
+        },
+        "obligations": [
+          {
+            "id": "generate_exec_report",
+            "outcome": "An executive financial report for AVGO is generated.",
+            "sourceQuote": "Generate the executive financial report for AVGO.",
+            "acceptance": [
+              {
+                "id": "report_generated",
+                "predicate": "An executive financial report covering AVGO exists as a generated output.",
+                "sourceQuote": "Generate the executive financial report for AVGO."
+              }
+            ]
+          }
+        ],
+        "constraints": [],
+        "unknowns": [
+          {
+            "id": "report_scope",
+            "question": "What specific financial content, sections, and metrics should the executive financial report for AVGO include?",
+            "obligationId": "generate_exec_report"
+          },
+          {
+            "id": "report_period",
+            "question": "What reporting period or as-of date should the AVGO executive financial report cover?",
+            "obligationId": "generate_exec_report"
+          },
+          {
+            "id": "report_format",
+            "question": "What output format and delivery location are required for the AVGO executive financial report?",
+            "obligationId": "generate_exec_report"
+          }
+        ]
+      },
+      "objectiveRevision": "sha256:1b3d24f9b960268333f882c42c163ae020e59db79a5f631a57848d3f2cc2d9d6",
+      "objectiveState": {
+        "stage": "ACTIVE",
+        "attempt": 1,
+        "sourceObjectiveDigest": "sha256:d1e1b4b9eb6bef5152552d85a48fcef27b5aa4776bb62b18da5cf8988e6f82ca",
+        "candidateDigest": "sha256:e040d7d9218cbdf66bc4043f3d17a61a2ada5b5ad76aa516046748a745726c13",
+        "contract": {
+          "body": {
+            "contractId": "structured-objective.v1",
+            "requestId": "bd456550-d3d7-4a15-817e-87b2c8c5f021",
+            "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+            "revision": 1,
+            "originalObjectiveDigest": "sha256:d1e1b4b9eb6bef5152552d85a48fcef27b5aa4776bb62b18da5cf8988e6f82ca",
+            "originalRequestDigest": "sha256:519e81b6e30144ca385da9ac2922fcf0dd0b2720aa76f702fd04226556f898fc",
+            "schemaRevision": "sha256:75901879e6ce65e0097b21342f248df75db91ac402f02baf2f8d4cfd70a87358",
+            "meaning": {
+              "intendedOutcome": {
+                "statement": "Generate the executive financial report for AVGO.",
+                "sourceQuote": "Generate the executive financial report for AVGO."
+              },
+              "obligations": [
+                {
+                  "id": "generate_exec_report",
+                  "outcome": "An executive financial report for AVGO is generated.",
+                  "sourceQuote": "Generate the executive financial report for AVGO.",
+                  "acceptance": [
+                    {
+                      "id": "report_generated",
+                      "predicate": "An executive financial report covering AVGO exists as a generated output.",
+                      "sourceQuote": "Generate the executive financial report for AVGO."
+                    }
+                  ]
+                }
+              ],
+              "constraints": [],
+              "unknowns": [
+                {
+                  "id": "report_scope",
+                  "question": "What specific financial content, sections, and metrics should the executive financial report for AVGO include?",
+                  "obligationId": "generate_exec_report"
+                },
+                {
+                  "id": "report_period",
+                  "question": "What reporting period or as-of date should the AVGO executive financial report cover?",
+                  "obligationId": "generate_exec_report"
+                },
+                {
+                  "id": "report_format",
+                  "question": "What output format and delivery location are required for the AVGO executive financial report?",
+                  "obligationId": "generate_exec_report"
+                }
+              ]
+            },
+            "sourceReferences": [
+              {
+                "retainedRef": "objective-dispatch:bd456550-d3d7-4a15-817e-87b2c8c5f021#2",
+                "path": "$.originalRequest"
+              }
+            ],
+            "attachmentReferences": []
+          },
+          "revisionDigest": "sha256:1b3d24f9b960268333f882c42c163ae020e59db79a5f631a57848d3f2cc2d9d6",
+          "semanticReview": {
+            "contractId": "system-one-answers.v1",
+            "status": "ANSWERED",
+            "httpStatus": 200,
+            "model": "jev-1.14.0",
+            "answers": {
+              "next": {
+                "type": "choice",
+                "choice": "ADMIT_OBJECTIVE",
+                "confidence": 0.97,
+                "probabilities": {
+                  "ADMIT_OBJECTIVE": 0.98,
+                  "REVISE_OBJECTIVE": 0.01,
+                  "RETAIN_CONTINUATION": 0.01
+                }
+              }
+            },
+            "usage": {
+              "input_tokens": 789,
+              "output_tokens": 60
+            },
+            "detail": null,
+            "context": {
+              "conversationId": "bd456550-d3d7-4a15-817e-87b2c8c5f021",
+              "turn": 2,
+              "stateDigest": "sha256:f70e42dc45fd56f0e40ba606ae0b772f6128a9b5d4e09b3849ca633a24a4ac8a"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "selectedDefinitions": [
+    {
+      "objectKind": "EXECUTION_AUTHORITY",
+      "namespaceId": "sidefx:capability:analyze-financial-position",
+      "declaredId": "analyze-financial-position.v1",
+      "definitionJson": "{\"address\":{\"id\":\"analyze-financial-position.v1\",\"kind\":\"EXECUTION_AUTHORITY\",\"namespace\":\"sidefx:capability:analyze-financial-position\"},\"format\":\"sidefx-semantic-definition.v1\",\"semantics\":{\"authority\":{\"id\":\"analyze-financial-position.v1\",\"owningScenarioId\":\"analyze-financial-position\",\"operations\":[{\"operationId\":\"analyze-financial-position.prepare\",\"kind\":\"invoke-port\",\"portId\":\"analyze-financial-position-prepare-port\"},{\"operationId\":\"analyze-financial-position.score\",\"kind\":\"invoke-port\",\"portId\":\"analyze-financial-position-dispatch-port\"},{\"operationId\":\"analyze-financial-position.analyze\",\"kind\":\"invoke-port\",\"portId\":\"analyze-financial-position-analyze-port\"}]}}}"
+    },
+    {
+      "objectKind": "PORT",
+      "namespaceId": "sidefx:capability:analyze-financial-position",
+      "declaredId": "analyze-financial-position-analyze-port",
+      "definitionJson": "{\"address\":{\"id\":\"analyze-financial-position-analyze-port\",\"kind\":\"PORT\",\"namespace\":\"sidefx:capability:analyze-financial-position\"},\"format\":\"sidefx-semantic-definition.v1\",\"semantics\":{\"portId\":\"analyze-financial-position-analyze-port\",\"platformCapabilityId\":\"sda-embodiment-plan-port.v1\",\"configuration\":{\"statement\":\"EXEC analysis.finance_position_analysis_step @input=@input,@estate_model_pk=@estate_model_pk,@step=N\\u0027analyze\\u0027;\",\"resultColumn\":\"value\",\"providerId\":\"sda-declared-read-graph-provider.v1\"}}}"
+    },
+    {
+      "objectKind": "PORT",
+      "namespaceId": "sidefx:capability:analyze-financial-position",
+      "declaredId": "analyze-financial-position-dispatch-port",
+      "definitionJson": "{\"address\":{\"id\":\"analyze-financial-position-dispatch-port\",\"kind\":\"PORT\",\"namespace\":\"sidefx:capability:analyze-financial-position\"},\"format\":\"sidefx-semantic-definition.v1\",\"semantics\":{\"portId\":\"analyze-financial-position-dispatch-port\",\"platformCapabilityId\":\"generic-capability-invocation.v1\",\"configuration\":{\"authoritySource\":\"DATABASE\",\"capabilityIdPath\":\"executionTarget\",\"requestPath\":\"dispatchRequest\",\"namespacePath\":\"executionNamespace\",\"scenarioPath\":\"executionScenario\",\"resultPath\":\"result\",\"lineageMode\":\"retain-nested-execution\",\"providerId\":\"ScenarioKernel.NodePlatform\"}}}"
+    },
+    {
+      "objectKind": "PORT",
+      "namespaceId": "sidefx:capability:analyze-financial-position",
+      "declaredId": "analyze-financial-position-port",
+      "definitionJson": "{\"address\":{\"id\":\"analyze-financial-position-port\",\"kind\":\"PORT\",\"namespace\":\"sidefx:capability:analyze-financial-position\"},\"format\":\"sidefx-semantic-definition.v1\",\"semantics\":{\"configuration\":{\"transformationAuthorityRef\":\"semantic-transformation.authority.json\",\"transformationId\":\"analyze-financial-position-transform.v1\"},\"platformCapabilityId\":\"sda-authority-transformation-port.v1\",\"portId\":\"analyze-financial-position-port\"}}"
+    },
+    {
+      "objectKind": "PORT",
+      "namespaceId": "sidefx:capability:analyze-financial-position",
+      "declaredId": "analyze-financial-position-prepare-port",
+      "definitionJson": "{\"address\":{\"id\":\"analyze-financial-position-prepare-port\",\"kind\":\"PORT\",\"namespace\":\"sidefx:capability:analyze-financial-position\"},\"format\":\"sidefx-semantic-definition.v1\",\"semantics\":{\"portId\":\"analyze-financial-position-prepare-port\",\"platformCapabilityId\":\"sda-embodiment-plan-port.v1\",\"configuration\":{\"statement\":\"EXEC analysis.finance_position_analysis_step @input=@input,@estate_model_pk=@estate_model_pk,@step=N\\u0027prepare\\u0027;\",\"resultColumn\":\"value\",\"providerId\":\"sda-declared-read-graph-provider.v1\"}}}"
+    },
+    {
+      "objectKind": "PORT",
+      "namespaceId": "sidefx:capability:analyze-financial-position",
+      "declaredId": "converge-results",
+      "definitionJson": "{\"address\":{\"id\":\"converge-results\",\"kind\":\"PORT\",\"namespace\":\"sidefx:capability:analyze-financial-position\"},\"format\":\"sidefx-semantic-definition.v1\",\"semantics\":{\"portId\":\"converge-results\",\"platformCapabilityId\":\"sda-embodiment-plan-port.v1\",\"configuration\":{\"statement\":\"EXEC analysis.finance_converge_results @input=@input,@estate_model_pk=@estate_model_pk;\",\"resultColumn\":\"value\",\"providerId\":\"sda-declared-read-graph-provider.v1\"}}}"
+    },
+    {
+      "objectKind": "PORT",
+      "namespaceId": "sidefx:capability:analyze-financial-position",
+      "declaredId": "leverage-ratios",
+      "definitionJson": "{\"address\":{\"id\":\"leverage-ratios\",\"kind\":\"PORT\",\"namespace\":\"sidefx:capability:analyze-financial-position\"},\"format\":\"sidefx-semantic-definition.v1\",\"semantics\":{\"portId\":\"leverage-ratios\",\"platformCapabilityId\":\"sda-embodiment-plan-port.v1\",\"configuration\":{\"statement\":\"EXEC analysis.finance_calculate_leverage_ratios @input=@input,@estate_model_pk=@estate_model_pk;\",\"resultColumn\":\"value\",\"providerId\":\"sda-declared-read-graph-provider.v1\"}}}"
+    },
+    {
+      "objectKind": "PORT",
+      "namespaceId": "sidefx:capability:analyze-financial-position",
+      "declaredId": "liquidity-ratios",
+      "definitionJson": "{\"address\":{\"id\":\"liquidity-ratios\",\"kind\":\"PORT\",\"namespace\":\"sidefx:capability:analyze-financial-position\"},\"format\":\"sidefx-semantic-definition.v1\",\"semantics\":{\"portId\":\"liquidity-ratios\",\"platformCapabilityId\":\"sda-embodiment-plan-port.v1\",\"configuration\":{\"statement\":\"EXEC analysis.finance_calculate_liquidity_ratios @input=@input,@estate_model_pk=@estate_model_pk;\",\"resultColumn\":\"value\",\"providerId\":\"sda-declared-read-graph-provider.v1\"}}}"
+    },
+    {
+      "objectKind": "PORT",
+      "namespaceId": "sidefx:capability:analyze-financial-position",
+      "declaredId": "scenario-evaluation",
+      "definitionJson": "{\"address\":{\"id\":\"scenario-evaluation\",\"kind\":\"PORT\",\"namespace\":\"sidefx:capability:analyze-financial-position\"},\"format\":\"sidefx-semantic-definition.v1\",\"semantics\":{\"portId\":\"scenario-evaluation\",\"platformCapabilityId\":\"sda-embodiment-plan-port.v1\",\"configuration\":{\"statement\":\"EXEC analysis.finance_evaluate_scenarios @input=@input,@estate_model_pk=@estate_model_pk;\",\"resultColumn\":\"value\",\"providerId\":\"sda-declared-read-graph-provider.v1\"}}}"
+    },
+    {
+      "objectKind": "PORT",
+      "namespaceId": "sidefx:capability:analyze-financial-position",
+      "declaredId": "validate-outcome",
+      "definitionJson": "{\"address\":{\"id\":\"validate-outcome\",\"kind\":\"PORT\",\"namespace\":\"sidefx:capability:analyze-financial-position\"},\"format\":\"sidefx-semantic-definition.v1\",\"semantics\":{\"portId\":\"validate-outcome\",\"platformCapabilityId\":\"sda-embodiment-plan-port.v1\",\"configuration\":{\"statement\":\"EXEC analysis.finance_validate_outcome @input=@input,@estate_model_pk=@estate_model_pk;\",\"resultColumn\":\"value\",\"providerId\":\"sda-declared-read-graph-provider.v1\"}}}"
+    },
+    {
+      "objectKind": "PORT",
+      "namespaceId": "sidefx:capability:analyze-financial-position",
+      "declaredId": "valuation-metrics",
+      "definitionJson": "{\"address\":{\"id\":\"valuation-metrics\",\"kind\":\"PORT\",\"namespace\":\"sidefx:capability:analyze-financial-position\"},\"format\":\"sidefx-semantic-definition.v1\",\"semantics\":{\"portId\":\"valuation-metrics\",\"platformCapabilityId\":\"sda-embodiment-plan-port.v1\",\"configuration\":{\"statement\":\"EXEC analysis.finance_calculate_valuation_metrics @input=@input,@estate_model_pk=@estate_model_pk;\",\"resultColumn\":\"value\",\"providerId\":\"sda-declared-read-graph-provider.v1\"}}}"
+    },
+    {
+      "objectKind": "EXECUTION_AUTHORITY",
+      "namespaceId": "sidefx:capability:deliver-estate-artifact",
+      "declaredId": "deliver-estate-artifact.v1",
+      "definitionJson": "{\"address\":{\"id\":\"deliver-estate-artifact.v1\",\"kind\":\"EXECUTION_AUTHORITY\",\"namespace\":\"sidefx:capability:deliver-estate-artifact\"},\"format\":\"sidefx-semantic-definition.v1\",\"semantics\":{\"authority\":{\"id\":\"deliver-estate-artifact.v1\",\"owningScenarioId\":\"deliver-estate-artifact\",\"operations\":[{\"operationId\":\"deliver-estate-artifact.build\",\"kind\":\"invoke-port\",\"portId\":\"artifact-output-build-port\"},{\"operationId\":\"deliver-estate-artifact.deliver\",\"kind\":\"invoke-port\",\"portId\":\"artifact-output-deliver-port\"}]}}}"
+    },
+    {
+      "objectKind": "PORT",
+      "namespaceId": "sidefx:capability:deliver-estate-artifact",
+      "declaredId": "artifact-output-build-port",
+      "definitionJson": "{\"address\":{\"id\":\"artifact-output-build-port\",\"kind\":\"PORT\",\"namespace\":\"sidefx:capability:deliver-estate-artifact\"},\"format\":\"sidefx-semantic-definition.v1\",\"semantics\":{\"portId\":\"artifact-output-build-port\",\"platformCapabilityId\":\"sda-embodiment-plan-port.v1\",\"configuration\":{\"statement\":\"EXEC analysis.artifact_output_build_request @input=@input,@estate_model_pk=@estate_model_pk;\",\"resultColumn\":\"value\",\"providerId\":\"sda-declared-read-graph-provider.v1\"}}}"
+    },
+    {
+      "objectKind": "PORT",
+      "namespaceId": "sidefx:capability:deliver-estate-artifact",
+      "declaredId": "artifact-output-deliver-port",
+      "definitionJson": "{\"address\":{\"id\":\"artifact-output-deliver-port\",\"kind\":\"PORT\",\"namespace\":\"sidefx:capability:deliver-estate-artifact\"},\"format\":\"sidefx-semantic-definition.v1\",\"semantics\":{\"portId\":\"artifact-output-deliver-port\",\"platformCapabilityId\":\"sda-embodiment-plan-port.v1\",\"configuration\":{\"statement\":\"EXEC analysis.artifact_output_deliver @input=@input,@estate_model_pk=@estate_model_pk;\",\"resultColumn\":\"value\",\"providerId\":\"sda-declared-read-graph-provider.v1\"}}}"
+    },
+    {
+      "objectKind": "PORT",
+      "namespaceId": "sidefx:capability:deliver-estate-artifact",
+      "declaredId": "deliver-estate-artifact-port",
+      "definitionJson": "{\"address\":{\"id\":\"deliver-estate-artifact-port\",\"kind\":\"PORT\",\"namespace\":\"sidefx:capability:deliver-estate-artifact\"},\"format\":\"sidefx-semantic-definition.v1\",\"semantics\":{\"configuration\":{\"transformationAuthorityRef\":\"semantic-transformation.authority.json\",\"transformationId\":\"deliver-estate-artifact-transform.v1\"},\"platformCapabilityId\":\"sda-authority-transformation-port.v1\",\"portId\":\"deliver-estate-artifact-port\"}}"
+    }
+  ],
+  "boundProcedureSources": [
+    {
+      "name": "analysis.artifact_output_build_request",
+      "definition": "CREATE   PROCEDURE analysis.artifact_output_build_request\n  @input nvarchar(max),@estate_model_pk bigint\nWITH EXECUTE AS OWNER\nAS\nBEGIN\n  SET NOCOUNT ON;\n  IF @input IS NULL OR ISJSON(@input)<>1 THROW 51000,N'ARTIFACT_OUTPUT_INPUT_INVALID',1;\n  DECLARE @ref nvarchar(80)=NULLIF(JSON_VALUE(@input,N'$.artifactRef'),N'');\n  DECLARE @surface nvarchar(40)=NULLIF(JSON_VALUE(@input,N'$.surface'),N'');\n  DECLARE @destination nvarchar(400)=NULLIF(JSON_VALUE(@input,N'$.destinationRef'),N'');\n  DECLARE @name nvarchar(400)=NULLIF(JSON_VALUE(@input,N'$.name'),N'');\n  DECLARE @media nvarchar(80)=COALESCE(NULLIF(JSON_VALUE(@input,N'$.mediaType'),N''),N'text/markdown');\n  IF @ref IS NULL OR LEFT(@ref,7)<>N'sha256:' OR LEN(@ref)<>71 THROW 51000,N'ARTIFACT_OUTPUT_REF_REQUIRED',1;\n  IF @surface IS NULL THROW 51000,N'ARTIFACT_OUTPUT_SURFACE_REQUIRED',1;\n  IF @surface NOT IN (N'artifact-estate',N'stdio',N'filesystem')\n    THROW 51000,N'OUT_SURFACE_NOT_AVAILABLE: available surfaces: artifact-estate, stdio, filesystem (workspace:design-reviews)',1;\n  DECLARE @bytes varbinary(max)=(SELECT content_bytes FROM source.content_object WITH (NOLOCK) WHERE content_digest=CONVERT(binary(32),SUBSTRING(@ref,8,64),2));\n  IF @bytes IS NULL THROW 51000,N'ARTIFACT_NOT_RETAINED: the artifact is not present in source.content_object under the given digest',1;\n  IF @destination IS NULL SET @destination=CASE WHEN @surface=N'artifact-estate' THEN N'artifact-estate:default' WHEN @surface=N'filesystem' THEN N'workspace:design-reviews' ELSE N'stdio:caller' END;\n  IF (@surface=N'artifact-estate' AND @destination<>N'artifact-estate:default')\n    OR (@surface=N'stdio' AND @destination<>N'stdio:caller')\n    OR (@surface=N'filesystem' AND @destination<>N'workspace:design-reviews')\n    THROW 51000,N'OUT_DESTINATION_UNAUTHORIZED: authorized destinations are artifact-estate:default, stdio:caller, workspace:design-reviews; no other destination is authorized in v1',1;\n  IF @name IS NULL SET @name=CASE WHEN @surface=N'filesystem' THEN N'api-only-cutover-engineering-review-filesystem.md' ELSE N'artifact-'+SUBSTRING(@ref,8,8)+N'.md' END;\n  SELECT (SELECT N'artifact-output-request.v1' AS contractId,@ref AS artifactRef,@media AS mediaType,@surface AS surface,\n    @destination AS destinationRef,@name AS name,\n    JSON_QUERY((SELECT DATALENGTH(@bytes) AS byteLength,@ref AS digest FOR JSON PATH,WITHOUT_ARRAY_WRAPPER,INCLUDE_NULL_VALUES)) AS artifactFacts\n    FOR JSON PATH,WITHOUT_ARRAY_WRAPPER,INCLUDE_NULL_VALUES) AS value;\nEND;"
+    },
+    {
+      "name": "analysis.artifact_output_deliver",
+      "definition": "CREATE   PROCEDURE analysis.artifact_output_deliver\n  @input nvarchar(max),@estate_model_pk bigint\nWITH EXECUTE AS OWNER\nAS\nBEGIN\n  SET NOCOUNT ON;\n  IF @input IS NULL OR ISJSON(@input)<>1 OR JSON_VALUE(@input,N'$.contractId')<>N'artifact-output-request.v1'\n    THROW 51000,N'ARTIFACT_OUTPUT_REQUEST_REQUIRED',1;\n  DECLARE @ref nvarchar(80)=JSON_VALUE(@input,N'$.artifactRef');\n  DECLARE @surface nvarchar(40)=JSON_VALUE(@input,N'$.surface');\n  DECLARE @destination nvarchar(400)=JSON_VALUE(@input,N'$.destinationRef');\n  DECLARE @name nvarchar(400)=JSON_VALUE(@input,N'$.name');\n  DECLARE @media nvarchar(80)=JSON_VALUE(@input,N'$.mediaType');\n  IF @ref IS NULL OR LEFT(@ref,7)<>N'sha256:' OR LEN(@ref)<>71 THROW 51000,N'ARTIFACT_OUTPUT_REF_REQUIRED',1;\n  IF @surface=N'filesystem' THROW 51000,N'OUT_FILESYSTEM_CHAIN_REQUIRED: filesystem deliveries run through the pack step and the governed filesystem-output port (deliver-artifact-to-filesystem)',1;\n  IF @surface NOT IN (N'artifact-estate',N'stdio')\n    THROW 51000,N'OUT_SURFACE_NOT_AVAILABLE: available surfaces on this step: artifact-estate, stdio',1;\n  DECLARE @bytes varbinary(max)=(SELECT content_bytes FROM source.content_object WITH (NOLOCK) WHERE content_digest=CONVERT(binary(32),SUBSTRING(@ref,8,64),2));\n  IF @bytes IS NULL THROW 51000,N'ARTIFACT_NOT_RETAINED: the artifact disappeared between request and delivery',1;\n  DECLARE @observed binary(32)=HASHBYTES('SHA2_256',@bytes);\n  DECLARE @observed_ref nvarchar(80)=N'sha256:'+LOWER(CONVERT(varchar(64),@observed,2));\n  IF @observed_ref<>@ref COLLATE Latin1_General_100_BIN2 THROW 51000,N'ARTIFACT_READBACK_MISMATCH',1;\n  -- On stdio the bytes travel with the message: text media as content (UTF-8 text),\n  -- every other media type as contentBase64 (the exact bytes). The bytes become text in a\n  -- column that carries the UTF-8 collation: a binary value converts into it without a\n  -- code-page translation. The text travels only when its UTF-8 encoding reproduces the\n  -- retained bytes; otherwise the exact bytes travel as contentBase64.\n  DECLARE @content nvarchar(max)=NULL,@content_base64 varbinary(max)=NULL;\n  DECLARE @utf8 TABLE(v varchar(max) COLLATE Latin1_General_100_BIN2_UTF8);\n  IF @surface=N'stdio' AND @media LIKE N'text/%'\n  BEGIN\n    INSERT @utf8(v) VALUES(@bytes);\n    SET @content=(SELECT CONVERT(nvarchar(max),v) FROM @utf8);\n    IF HASHBYTES('SHA2_256',CONVERT(varbinary(max),CONVERT(varchar(max),@content COLLATE Latin1_General_100_BIN2_UTF8)))<>@observed\n      SELECT @content=NULL,@content_base64=@bytes;\n  END\n  ELSE IF @surface=N'stdio'\n    SET @content_base64=@bytes;\n  SELECT (SELECT N'artifact-delivery-receipt.v1' AS contractId,\n    @surface AS surface,@destination AS destinationRef,@ref AS artifactRef,@name AS name,@media AS mediaType,\n    N'DELIVERED' AS disposition,DATALENGTH(@bytes) AS byteLength,@observed_ref AS readbackDigest,\n    CONVERT(nvarchar(33),SYSUTCDATETIME(),126) AS deliveredAt,\n    CASE WHEN @surface=N'artifact-estate'\n      THEN N'content-addressed retention confirmed; inspect by digest through the estate'\n      ELSE N'bytes emitted on the calling channel; the caller materializes the artifact (sfx-api --extract or redirection)' END AS deliveryNote,\n    @content AS content,@content_base64 AS contentBase64\n    FOR JSON PATH,WITHOUT_ARRAY_WRAPPER,INCLUDE_NULL_VALUES) AS value;\nEND;"
+    },
+    {
+      "name": "analysis.finance_calculate_leverage_ratios",
+      "definition": "CREATE   PROCEDURE analysis.finance_calculate_leverage_ratios\n  @input nvarchar(max),@estate_model_pk bigint\nWITH EXECUTE AS OWNER\nAS\nBEGIN\n  SET NOCOUNT ON;\n  IF @input IS NULL OR ISJSON(@input)<>1 THROW 51000,N'FINANCE_REQUEST_INVALID',1;\n  DECLARE @position_id nvarchar(400)=NULLIF(JSON_VALUE(@input,N'$.positionId'),N'');\n  IF @position_id IS NULL THROW 51000,N'FINANCE_POSITION_REQUIRED',1;\n  SELECT (SELECT N'leverage-ratios' AS stage,p.position_id AS positionId,\n    COALESCE(TRY_CONVERT(int,JSON_VALUE(@input,N'$.scenarioCount')),2000) AS scenarioCount,\n    CONVERT(decimal(20,4),p.total_debt/NULLIF(p.total_equity,0)) AS debtToEquity,\n    CONVERT(decimal(20,4),p.total_debt/NULLIF(p.total_assets,0)) AS debtToAssets,\n    CONVERT(decimal(20,4),p.ebitda/NULLIF(p.interest_expense,0)) AS interestCoverage\n    FOR JSON PATH,WITHOUT_ARRAY_WRAPPER) AS value\n  FROM model.finance_position p\n  WHERE p.position_id=@position_id COLLATE Latin1_General_100_BIN2;\nEND;"
+    },
+    {
+      "name": "analysis.finance_calculate_liquidity_ratios",
+      "definition": "CREATE   PROCEDURE analysis.finance_calculate_liquidity_ratios\n  @input nvarchar(max),@estate_model_pk bigint\nWITH EXECUTE AS OWNER\nAS\nBEGIN\n  SET NOCOUNT ON;\n  IF @input IS NULL OR ISJSON(@input)<>1 THROW 51000,N'FINANCE_REQUEST_INVALID',1;\n  DECLARE @position_id nvarchar(400)=NULLIF(JSON_VALUE(@input,N'$.positionId'),N'');\n  IF @position_id IS NULL THROW 51000,N'FINANCE_POSITION_REQUIRED',1;\n  SELECT (SELECT N'liquidity-ratios' AS stage,p.position_id AS positionId,\n    COALESCE(TRY_CONVERT(int,JSON_VALUE(@input,N'$.scenarioCount')),2000) AS scenarioCount,\n    CONVERT(decimal(20,4),p.current_assets/NULLIF(p.current_liabilities,0)) AS currentRatio,\n    CONVERT(decimal(20,4),(p.current_assets-p.inventory)/NULLIF(p.current_liabilities,0)) AS quickRatio,\n    CONVERT(decimal(20,4),p.cash_and_equivalents/NULLIF(p.current_liabilities,0)) AS cashRatio\n    FOR JSON PATH,WITHOUT_ARRAY_WRAPPER) AS value\n  FROM model.finance_position p\n  WHERE p.position_id=@position_id COLLATE Latin1_General_100_BIN2;\nEND;"
+    },
+    {
+      "name": "analysis.finance_calculate_valuation_metrics",
+      "definition": "CREATE   PROCEDURE analysis.finance_calculate_valuation_metrics\n  @input nvarchar(max),@estate_model_pk bigint\nWITH EXECUTE AS OWNER\nAS\nBEGIN\n  SET NOCOUNT ON;\n  IF @input IS NULL OR ISJSON(@input)<>1 THROW 51000,N'FINANCE_REQUEST_INVALID',1;\n  DECLARE @position_id nvarchar(400)=NULLIF(JSON_VALUE(@input,N'$.positionId'),N'');\n  IF @position_id IS NULL THROW 51000,N'FINANCE_POSITION_REQUIRED',1;\n  SELECT (SELECT N'valuation-metrics' AS stage,p.position_id AS positionId,\n    COALESCE(TRY_CONVERT(int,JSON_VALUE(@input,N'$.scenarioCount')),2000) AS scenarioCount,\n    p.company_name AS company,\n    CONVERT(decimal(20,2),p.market_price*p.shares_outstanding) AS marketCap,\n    CONVERT(decimal(20,4),p.market_price*p.shares_outstanding/NULLIF(p.net_income,0)) AS pe,\n    CONVERT(decimal(20,4),(p.market_price*p.shares_outstanding)/NULLIF(p.total_equity,0)) AS pb,\n    CONVERT(decimal(20,2),(p.market_price*p.shares_outstanding)+p.total_debt-p.cash_and_equivalents) AS enterpriseValue,\n    CONVERT(decimal(20,4),((p.market_price*p.shares_outstanding)+p.total_debt-p.cash_and_equivalents)/NULLIF(p.ebitda,0)) AS evToEbitda\n    FOR JSON PATH,WITHOUT_ARRAY_WRAPPER) AS value\n  FROM model.finance_position p\n  WHERE p.position_id=@position_id COLLATE Latin1_General_100_BIN2;\nEND;"
+    },
+    {
+      "name": "analysis.finance_converge_results",
+      "definition": "CREATE   PROCEDURE analysis.finance_converge_results\n  @input nvarchar(max),@estate_model_pk bigint\nWITH EXECUTE AS OWNER\nAS\nBEGIN\n  SET NOCOUNT ON;\n  IF @input IS NULL OR ISJSON(@input)<>1 THROW 51000,N'FINANCE_REQUEST_INVALID',1;\n  DECLARE @position_id nvarchar(400)=NULLIF(JSON_VALUE(@input,N'$.positionId'),N'');\n  DECLARE @scenario_count int=COALESCE(TRY_CONVERT(int,JSON_VALUE(@input,N'$.scenarioCount')),2000);\n  IF @position_id IS NULL THROW 51000,N'FINANCE_POSITION_REQUIRED',1;\n  IF @scenario_count<1 OR @scenario_count>100000 THROW 51000,N'FINANCE_SCENARIO_COUNT_INVALID',1;\n  DECLARE @fcf decimal(20,2)=(SELECT CONVERT(decimal(20,2),ebitda*0.7) FROM model.finance_position WHERE position_id=@position_id COLLATE Latin1_General_100_BIN2);\n  IF @fcf IS NULL THROW 51000,N'FINANCE_POSITION_UNKNOWN',1;\n  ;WITH n AS (\n    SELECT TOP (@scenario_count) ROW_NUMBER() OVER (ORDER BY (SELECT NULL)) AS i\n    FROM sys.all_objects a CROSS JOIN sys.all_objects b\n  ),\n  grid AS (\n    SELECT CONVERT(decimal(20,6),0.06+0.06*(n.i-1)/NULLIF(@scenario_count-1,0)) AS r,\n           CONVERT(decimal(20,6),0.01+0.03*(n.i-1)/NULLIF(@scenario_count-1,0)) AS g\n    FROM n\n  ),\n  vals AS (\n    SELECT CONVERT(decimal(20,4),@fcf*(1+g)/(r-g)) AS v FROM grid WHERE r>g\n  )\n  SELECT (SELECT N'converge-results' AS stage,@position_id AS positionId,\n    CONVERT(decimal(20,2),AVG(v)) AS convergedValue,N'mean-of-dcf-grid' AS method,@scenario_count AS scenarioCount,\n    CONVERT(decimal(20,2),MIN(v)) AS bandMin,CONVERT(decimal(20,2),MAX(v)) AS bandMax\n    FOR JSON PATH,WITHOUT_ARRAY_WRAPPER) AS value\n  FROM vals;\nEND;"
+    },
+    {
+      "name": "analysis.finance_evaluate_scenarios",
+      "definition": "CREATE   PROCEDURE analysis.finance_evaluate_scenarios\n  @input nvarchar(max),@estate_model_pk bigint\nWITH EXECUTE AS OWNER\nAS\nBEGIN\n  SET NOCOUNT ON;\n  IF @input IS NULL OR ISJSON(@input)<>1 THROW 51000,N'FINANCE_REQUEST_INVALID',1;\n  DECLARE @position_id nvarchar(400)=NULLIF(JSON_VALUE(@input,N'$.positionId'),N'');\n  DECLARE @scenario_count int=COALESCE(TRY_CONVERT(int,JSON_VALUE(@input,N'$.scenarioCount')),2000);\n  IF @position_id IS NULL THROW 51000,N'FINANCE_POSITION_REQUIRED',1;\n  IF @scenario_count<1 OR @scenario_count>100000 THROW 51000,N'FINANCE_SCENARIO_COUNT_INVALID',1;\n  DECLARE @fcf decimal(20,2)=(SELECT CONVERT(decimal(20,2),ebitda*0.7) FROM model.finance_position WHERE position_id=@position_id COLLATE Latin1_General_100_BIN2);\n  IF @fcf IS NULL THROW 51000,N'FINANCE_POSITION_UNKNOWN',1;\n  ;WITH n AS (\n    SELECT TOP (@scenario_count) ROW_NUMBER() OVER (ORDER BY (SELECT NULL)) AS i\n    FROM sys.all_objects a CROSS JOIN sys.all_objects b\n  ),\n  grid AS (\n    SELECT CONVERT(decimal(20,6),0.06+0.06*(n.i-1)/NULLIF(@scenario_count-1,0)) AS r,\n           CONVERT(decimal(20,6),0.01+0.03*(n.i-1)/NULLIF(@scenario_count-1,0)) AS g\n    FROM n\n  ),\n  vals AS (\n    SELECT CONVERT(decimal(20,4),@fcf*(1+g)/(r-g)) AS v FROM grid WHERE r>g\n  )\n  SELECT (SELECT N'scenario-evaluation' AS stage,@position_id AS positionId,\n    @scenario_count AS scenarioCount,\n    @scenario_count AS count,\n    CONVERT(decimal(20,2),MIN(v)) AS [min],CONVERT(decimal(20,2),MAX(v)) AS [max],\n    CONVERT(decimal(20,2),AVG(v)) AS [mean],CONVERT(decimal(20,2),MAX(v)-MIN(v)) AS spread\n    FOR JSON PATH,WITHOUT_ARRAY_WRAPPER) AS value\n  FROM vals;\nEND;"
+    },
+    {
+      "name": "analysis.finance_position_analysis_step",
+      "definition": "CREATE   PROCEDURE analysis.finance_position_analysis_step\n @input nvarchar(max),@estate_model_pk bigint,@step nvarchar(20)\nWITH EXECUTE AS OWNER\nAS\nBEGIN\n SET NOCOUNT ON;\n -- analyze-financial-position over fetched evidence. prepare: keep the ticker and the scenario count and dispatch\n -- score-financial-performance, which normalizes the position (RapidAPI yahoo-finance15 first, the scraped Yahoo Finance\n -- pages as the fallback) and scores it. analyze: the analysis of the normalized inputs with the formulas of the first\n -- version, corrected for accuracy - market capitalization, P/E on normalized income, one P/B (price / book value per\n -- share), enterprise value on the normalizer's one-date net debt, EV/EBITDA, debt to assets, interest coverage as\n -- trailing EBITDA / trailing interest expense, and a full grid of discount rates and growth rates capitalizing the\n -- DCF's normalized free cash flow, with its mean - and its four\n -- declared checks: current ratio at least 1, debt to equity at most 2.5, interest coverage at least 1 and a scenario\n -- band with spread. A position passing every check reads VALIDATED and one failing a check REFUSED, with a finding for\n -- each failed check; NO_EVIDENCE means no source gave a market price. An absent value fails its check and the finding\n -- names the inputs it needs; nothing is invented. The cash ratio needs current liabilities, which no source reports,\n -- so it is null. The FPA score and the evidence (every input with its source, every source attempt with its\n -- testimony) are returned with the analysis. The source is ASCII.\n DECLARE @clear nvarchar(max)=NULL,@st nvarchar(max);\n IF @step=N'prepare'\n BEGIN\n  IF @input IS NULL OR ISJSON(@input)<>1 THROW 51000,N'POSITION_REQUEST_INVALID',1;\n  DECLARE @tic nvarchar(24)=UPPER(LTRIM(RTRIM(JSON_VALUE(@input,'$.ticker'))));\n  IF @tic IS NULL OR @tic=N'' THROW 51000,N'POSITION_TICKER_REQUIRED',1;\n  SET @st=(SELECT @tic AS ticker,COALESCE(TRY_CONVERT(int,JSON_VALUE(@input,'$.scenarioCount')),2000) AS scenarioCount,\n    CONVERT(nvarchar(40),SYSUTCDATETIME(),127)+N'Z' AS startedAt FOR JSON PATH,WITHOUT_ARRAY_WRAPPER);\n  EXEC analysis.put_session_text @key=N'fpa_analysis_state',@value=@st;\n  SELECT (SELECT N'score-financial-performance' AS executionTarget,N'sidefx:capabilities' AS executionNamespace,N'score-financial-performance' AS executionScenario,\n    N'json' AS inputType,JSON_QUERY((SELECT @tic AS ticker FOR JSON PATH,WITHOUT_ARRAY_WRAPPER)) AS dispatchRequest FOR JSON PATH,WITHOUT_ARRAY_WRAPPER) AS [value];\n  RETURN;\n END\n IF @step<>N'analyze' THROW 51000,N'POSITION_STEP_UNKNOWN',1;\n SET @st=analysis.fv_session_text(N'fpa_analysis_state');\n IF @st IS NULL THROW 51000,N'POSITION_STATE_MISSING',1;\n EXEC analysis.put_session_text @key=N'fpa_analysis_state',@value=@clear;\n DECLARE @fs nvarchar(max)=analysis.fv_dispatch_output(@input);\n DECLARE @in nvarchar(max)=JSON_QUERY(@fs,'$.inputs'),@sc int=TRY_CONVERT(int,JSON_VALUE(@st,'$.scenarioCount'));\n DECLARE @t nvarchar(24)=COALESCE(JSON_VALUE(@fs,'$.ticker'),JSON_VALUE(@st,'$.ticker'));\n DECLARE @price float=TRY_CONVERT(float,JSON_VALUE(@in,'$.marketPrice.value')),@shares float=TRY_CONVERT(float,JSON_VALUE(@in,'$.sharesOutstanding.value')),\n  @ni float=TRY_CONVERT(float,JSON_VALUE(@in,'$.netIncome.value')),@eq float=TRY_CONVERT(float,JSON_VALUE(@in,'$.totalEquity.value')),\n  @debt float=TRY_CONVERT(float,JSON_VALUE(@in,'$.totalDebt.value')),@cash float=TRY_CONVERT(float,JSON_VALUE(@in,'$.totalCash.value')),\n  @assets float=TRY_CONVERT(float,JSON_VALUE(@in,'$.totalAssets.value')),@ebitda float=TRY_CONVERT(float,JSON_VALUE(@in,'$.ebitda.value')),\n  @intx float=TRY_CONVERT(float,JSON_VALUE(@in,'$.interestExpense.value')),@intxT float=TRY_CONVERT(float,JSON_VALUE(@in,'$.interestExpenseTrailing.value')),\n  @ndIn float=TRY_CONVERT(float,JSON_VALUE(@in,'$.netDebt.value')),@pbIn float=TRY_CONVERT(float,JSON_VALUE(@in,'$.pbRatio.value')),\n  @nn float=TRY_CONVERT(float,JSON_VALUE(@in,'$.normalizedIncome.value')),@cr float=TRY_CONVERT(float,JSON_VALUE(@in,'$.currentRatio.value')),\n  @qr float=TRY_CONVERT(float,JSON_VALUE(@in,'$.quickRatio.value')),@de float=TRY_CONVERT(float,JSON_VALUE(@in,'$.debtToEquity.value'));\n DECLARE @mcap float=@price*@shares;\n DECLARE @pe float=@mcap/NULLIF(COALESCE(@nn,@ni),0),@pb float=COALESCE(@pbIn,@mcap/NULLIF(@eq,0)),@nd float=COALESCE(@ndIn,@debt-@cash);\n DECLARE @ev float=@mcap+@nd;\n DECLARE @evEbitda float=@ev/NULLIF(@ebitda,0),@da float=@debt/NULLIF(@assets,0),@icov float=@ebitda/NULLIF(COALESCE(@intxT,@intx),0),\n  @fcf float=TRY_CONVERT(float,JSON_VALUE(@fs,'$.dcf.normalizedFreeCashFlow'));\n DECLARE @smin float,@smax float,@smean float;\n -- A full grid: every combination of @nr discount rates (6% to 12%) and @ng growth rates (1% to 4%).\n DECLARE @nr int=50,@ng int=CASE WHEN @sc>=100 THEN @sc/50 ELSE 2 END;\n SET @sc=@nr*@ng;\n ;WITH n AS (\n   SELECT TOP (@sc) ROW_NUMBER() OVER (ORDER BY (SELECT NULL))-1 AS i FROM sys.all_objects a CROSS JOIN sys.all_objects b\n ),\n grid AS (\n   SELECT 0.06+0.06*(n.i/@ng)/(@nr-1.0) AS r,0.01+0.03*(n.i%@ng)/(@ng-1.0) AS g FROM n\n ),\n vals AS (SELECT @fcf*(1+g)/(r-g) AS v FROM grid WHERE r>g)\n SELECT @smin=MIN(v),@smax=MAX(v),@smean=AVG(v) FROM vals;\n DECLARE @chk TABLE(i int PRIMARY KEY,name nvarchar(60),observed float,[rule] nvarchar(20),inputs nvarchar(200),passed bit,finding nvarchar(400));\n INSERT @chk(i,name,observed,[rule],inputs,passed) VALUES\n  (1,N'current-ratio-at-least-1',@cr,N'>= 1',N'currentRatio',CASE WHEN @cr>=1 THEN 1 ELSE 0 END),\n  (2,N'debt-to-equity-at-most-2.5',@de,N'<= 2.5',N'debtToEquity',CASE WHEN @de IS NOT NULL AND @de<=2.5 THEN 1 ELSE 0 END),\n  (3,N'interest-coverage-at-least-1',@icov,N'>= 1',N'ebitda, interestExpenseTrailing',CASE WHEN @icov>=1 THEN 1 ELSE 0 END),\n  (4,N'scenario-band-non-degenerate',@smax-@smin,N'> 0',N'normalizedFreeCashFlow, scenarioCount',CASE WHEN @smax>@smin THEN 1 ELSE 0 END);\n UPDATE @chk SET finding=name+N': '+CASE WHEN observed IS NULL THEN N'not evaluable - the evidence lacks a nonzero value for '+inputs\n   ELSE N'observed '+CONVERT(nvarchar(40),CONVERT(decimal(38,4),observed))+N', required '+[rule] END WHERE passed=0;\n DECLARE @status nvarchar(20)=CASE WHEN @price IS NULL THEN N'NO_EVIDENCE' WHEN EXISTS(SELECT 1 FROM @chk WHERE passed=0) THEN N'REFUSED' ELSE N'VALIDATED' END;\n SELECT (SELECT N'financial-analysis-result.v2' AS contractId,@status AS status,@t AS ticker,\n   JSON_QUERY((SELECT ROUND(@mcap,2) AS marketCap,@price AS marketPrice,@shares AS sharesOutstanding FOR JSON PATH,WITHOUT_ARRAY_WRAPPER,INCLUDE_NULL_VALUES)) AS market,\n   JSON_QUERY((SELECT ROUND(@pe,4) AS pe,ROUND(@pb,4) AS pb,ROUND(@ev,2) AS enterpriseValue,ROUND(@evEbitda,4) AS evToEbitda,ROUND(@nd,2) AS netDebt,\n     CASE WHEN @ndIn IS NOT NULL THEN JSON_VALUE(@in,'$.netDebt.source') ELSE N'totalDebt less totalCash' END AS netDebtSource,\n     CASE WHEN @nn IS NOT NULL THEN N'market capitalization / normalized income (latest annual)' ELSE N'market capitalization / net income (latest annual)' END AS peBasis,\n     CASE WHEN @pbIn IS NOT NULL THEN N'market price / book value per share (balance-sheet equity / ordinary shares)' ELSE N'market capitalization / total equity' END AS pbBasis FOR JSON PATH,WITHOUT_ARRAY_WRAPPER,INCLUDE_NULL_VALUES)) AS valuation,\n   JSON_QUERY((SELECT ROUND(@cr,4) AS currentRatio,ROUND(@qr,4) AS quickRatio,CONVERT(float,NULL) AS cashRatio FOR JSON PATH,WITHOUT_ARRAY_WRAPPER,INCLUDE_NULL_VALUES)) AS liquidity,\n   JSON_QUERY((SELECT ROUND(@de,4) AS debtToEquity,ROUND(@da,4) AS debtToAssets,ROUND(@icov,4) AS interestCoverage,\n     CASE WHEN @intxT IS NOT NULL THEN N'trailing EBITDA / trailing interest expense' ELSE N'trailing EBITDA / latest annual interest expense (no trailing interest expense)' END AS interestCoverageBasis FOR JSON PATH,WITHOUT_ARRAY_WRAPPER,INCLUDE_NULL_VALUES)) AS leverage,\n   JSON_QUERY((SELECT @sc AS [count],ROUND(@smin,2) AS [min],ROUND(@smax,2) AS [max],ROUND(@smean,2) AS [mean],ROUND(@smax-@smin,2) AS spread,\n     ROUND(@fcf,2) AS freeCashFlowBasis,N'the DCF normalized free cash flow' AS freeCashFlowBasisSource,\n     @nr AS rateSteps,@ng AS growthSteps,0.06 AS rateMin,0.12 AS rateMax,0.01 AS growthMin,0.04 AS growthMax FOR JSON PATH,WITHOUT_ARRAY_WRAPPER,INCLUDE_NULL_VALUES)) AS scenarios,\n   JSON_QUERY((SELECT ROUND(@smean,2) AS convergedValue,N'mean-of-dcf-grid' AS method,@sc AS scenarioCount,ROUND(@smin,2) AS bandMin,ROUND(@smax,2) AS bandMax\n     FOR JSON PATH,WITHOUT_ARRAY_WRAPPER,INCLUDE_NULL_VALUES)) AS converge,\n   JSON_QUERY((SELECT JSON_QUERY((SELECT name AS [check],passed,ROUND(observed,4) AS observed,[rule],inputs FROM @chk ORDER BY i FOR JSON PATH,INCLUDE_NULL_VALUES)) AS checks,\n     JSON_QUERY(N'['+ISNULL((SELECT STRING_AGG(CONVERT(nvarchar(max),N'\"'+STRING_ESCAPE(finding,'json')+N'\"'),N',') WITHIN GROUP (ORDER BY i) FROM @chk WHERE passed=0),N'')+N']') AS findings\n    FOR JSON PATH,WITHOUT_ARRAY_WRAPPER)) AS validation,\n   JSON_QUERY((SELECT JSON_VALUE(@fs,'$.status') AS status,TRY_CONVERT(float,JSON_VALUE(@fs,'$.score')) AS score,JSON_VALUE(@fs,'$.grade') AS grade,\n     TRY_CONVERT(float,JSON_VALUE(@fs,'$.maxScore')) AS maxScore,JSON_QUERY(@fs,'$.components') AS components,JSON_QUERY(@fs,'$.overvaluation') AS overvaluation,\n     TRY_CONVERT(float,JSON_VALUE(@fs,'$.dcf.intrinsicValuePerShare')) AS intrinsicValuePerShare,JSON_QUERY(@fs,'$.dcf') AS dcf,\n     JSON_QUERY(@fs,'$.referenceDeviations') AS referenceDeviations FOR JSON PATH,WITHOUT_ARRAY_WRAPPER)) AS fpa,\n   JSON_QUERY((SELECT JSON_VALUE(@fs,'$.normalizerStatus') AS normalizerStatus,\n     CONVERT(bit,CASE JSON_VALUE(@fs,'$.fallbackUsed') WHEN N'true' THEN 1 WHEN N'false' THEN 0 END) AS fallbackUsed,\n     JSON_QUERY(@in) AS inputs,JSON_QUERY(@fs,'$.missing') AS missing,JSON_QUERY(@fs,'$.attempts') AS attempts FOR JSON PATH,WITHOUT_ARRAY_WRAPPER)) AS evidence,\n   JSON_VALUE(@st,'$.startedAt') AS startedAt,CONVERT(nvarchar(40),SYSUTCDATETIME(),127)+N'Z' AS analyzedAt\n  FOR JSON PATH,WITHOUT_ARRAY_WRAPPER) AS [value];\nEND;"
+    },
+    {
+      "name": "analysis.finance_validate_outcome",
+      "definition": "CREATE   PROCEDURE analysis.finance_validate_outcome\n  @input nvarchar(max),@estate_model_pk bigint\nWITH EXECUTE AS OWNER\nAS\nBEGIN\n  SET NOCOUNT ON;\n  IF @input IS NULL OR ISJSON(@input)<>1 THROW 51000,N'FINANCE_REQUEST_INVALID',1;\n  DECLARE @position_id nvarchar(400)=NULLIF(JSON_VALUE(@input,N'$.positionId'),N'');\n  DECLARE @scenario_count int=COALESCE(TRY_CONVERT(int,JSON_VALUE(@input,N'$.scenarioCount')),2000);\n  IF @position_id IS NULL THROW 51000,N'FINANCE_POSITION_REQUIRED',1;\n  IF @scenario_count<1 OR @scenario_count>100000 THROW 51000,N'FINANCE_SCENARIO_COUNT_INVALID',1;\n  DECLARE @market_cap decimal(20,2),@pe decimal(20,4),@pb decimal(20,4),@ev decimal(20,2),@ev_ebitda decimal(20,4);\n  DECLARE @current_ratio decimal(20,4),@quick_ratio decimal(20,4),@cash_ratio decimal(20,4);\n  DECLARE @debt_to_equity decimal(20,4),@debt_to_assets decimal(20,4),@interest_coverage decimal(20,4);\n  SELECT @market_cap=CONVERT(decimal(20,2),p.market_price*p.shares_outstanding),\n    @pe=CONVERT(decimal(20,4),p.market_price*p.shares_outstanding/NULLIF(p.net_income,0)),\n    @pb=CONVERT(decimal(20,4),(p.market_price*p.shares_outstanding)/NULLIF(p.total_equity,0)),\n    @ev=CONVERT(decimal(20,2),(p.market_price*p.shares_outstanding)+p.total_debt-p.cash_and_equivalents),\n    @ev_ebitda=CONVERT(decimal(20,4),((p.market_price*p.shares_outstanding)+p.total_debt-p.cash_and_equivalents)/NULLIF(p.ebitda,0)),\n    @current_ratio=CONVERT(decimal(20,4),p.current_assets/NULLIF(p.current_liabilities,0)),\n    @quick_ratio=CONVERT(decimal(20,4),(p.current_assets-p.inventory)/NULLIF(p.current_liabilities,0)),\n    @cash_ratio=CONVERT(decimal(20,4),p.cash_and_equivalents/NULLIF(p.current_liabilities,0)),\n    @debt_to_equity=CONVERT(decimal(20,4),p.total_debt/NULLIF(p.total_equity,0)),\n    @debt_to_assets=CONVERT(decimal(20,4),p.total_debt/NULLIF(p.total_assets,0)),\n    @interest_coverage=CONVERT(decimal(20,4),p.ebitda/NULLIF(p.interest_expense,0))\n  FROM model.finance_position p WHERE p.position_id=@position_id COLLATE Latin1_General_100_BIN2;\n  IF @market_cap IS NULL THROW 51000,N'FINANCE_POSITION_UNKNOWN',1;\n  DECLARE @fcf decimal(20,2)=(SELECT CONVERT(decimal(20,2),ebitda*0.7) FROM model.finance_position WHERE position_id=@position_id COLLATE Latin1_General_100_BIN2);\n  DECLARE @scenario_min decimal(20,2),@scenario_max decimal(20,2),@scenario_mean decimal(20,2);\n  ;WITH n AS (\n    SELECT TOP (@scenario_count) ROW_NUMBER() OVER (ORDER BY (SELECT NULL)) AS i\n    FROM sys.all_objects a CROSS JOIN sys.all_objects b\n  ),\n  grid AS (\n    SELECT CONVERT(decimal(20,6),0.06+0.06*(n.i-1)/NULLIF(@scenario_count-1,0)) AS r,\n           CONVERT(decimal(20,6),0.01+0.03*(n.i-1)/NULLIF(@scenario_count-1,0)) AS g\n    FROM n\n  ),\n  vals AS (\n    SELECT CONVERT(decimal(20,4),@fcf*(1+g)/(r-g)) AS v FROM grid WHERE r>g\n  )\n  SELECT @scenario_min=CONVERT(decimal(20,2),MIN(v)),@scenario_max=CONVERT(decimal(20,2),MAX(v)),@scenario_mean=CONVERT(decimal(20,2),AVG(v)) FROM vals;\n  DECLARE @checks nvarchar(max)=(\n    SELECT c.check_name AS [check],CONVERT(bit,c.observed) AS passed\n    FROM (VALUES\n      (N'current-ratio-at-least-1',CASE WHEN @current_ratio>=1 THEN 1 ELSE 0 END),\n      (N'debt-to-equity-at-most-2.5',CASE WHEN @debt_to_equity IS NOT NULL AND @debt_to_equity<=2.5 THEN 1 ELSE 0 END),\n      (N'interest-coverage-at-least-1',CASE WHEN @interest_coverage>=1 THEN 1 ELSE 0 END),\n      (N'scenario-band-non-degenerate',CASE WHEN @scenario_max>@scenario_min THEN 1 ELSE 0 END)\n    ) AS c(check_name,observed)\n    FOR JSON PATH);\n  DECLARE @status nvarchar(20)=CASE WHEN NOT EXISTS(\n    SELECT 1 FROM (VALUES\n      (CASE WHEN @current_ratio>=1 THEN 1 ELSE 0 END),\n      (CASE WHEN @debt_to_equity IS NOT NULL AND @debt_to_equity<=2.5 THEN 1 ELSE 0 END),\n      (CASE WHEN @interest_coverage>=1 THEN 1 ELSE 0 END),\n      (CASE WHEN @scenario_max>@scenario_min THEN 1 ELSE 0 END)\n    ) AS v(pass) WHERE pass=0) THEN N'VALIDATED' ELSE N'REFUSED' END;\n  SELECT (SELECT N'financial-analysis-result.v1' AS contractId,@status AS status,@position_id AS positionId,\n    JSON_QUERY((SELECT @market_cap AS marketCap,(SELECT market_price FROM model.finance_position WHERE position_id=@position_id COLLATE Latin1_General_100_BIN2) AS marketPrice,(SELECT shares_outstanding FROM model.finance_position WHERE position_id=@position_id COLLATE Latin1_General_100_BIN2) AS sharesOutstanding FOR JSON PATH,WITHOUT_ARRAY_WRAPPER,INCLUDE_NULL_VALUES)) AS market,\n    JSON_QUERY((SELECT @pe AS pe,@pb AS pb,@ev AS enterpriseValue,@ev_ebitda AS evToEbitda FOR JSON PATH,WITHOUT_ARRAY_WRAPPER,INCLUDE_NULL_VALUES)) AS valuation,\n    JSON_QUERY((SELECT @current_ratio AS currentRatio,@quick_ratio AS quickRatio,@cash_ratio AS cashRatio FOR JSON PATH,WITHOUT_ARRAY_WRAPPER,INCLUDE_NULL_VALUES)) AS liquidity,\n    JSON_QUERY((SELECT @debt_to_equity AS debtToEquity,@debt_to_assets AS debtToAssets,@interest_coverage AS interestCoverage FOR JSON PATH,WITHOUT_ARRAY_WRAPPER,INCLUDE_NULL_VALUES)) AS leverage,\n    JSON_QUERY((SELECT @scenario_count AS count,@scenario_min AS [min],@scenario_max AS [max],@scenario_mean AS [mean],@scenario_max-@scenario_min AS spread FOR JSON PATH,WITHOUT_ARRAY_WRAPPER,INCLUDE_NULL_VALUES)) AS scenarios,\n    JSON_QUERY((SELECT @scenario_mean AS convergedValue,N'mean-of-dcf-grid' AS method,@scenario_count AS scenarioCount FOR JSON PATH,WITHOUT_ARRAY_WRAPPER,INCLUDE_NULL_VALUES)) AS converge,\n    JSON_QUERY((SELECT JSON_QUERY(@checks) AS checks,JSON_QUERY(CASE WHEN @status=N'VALIDATED' THEN N'[]' ELSE N'[\"one or more declared checks failed: review the validation checks array\"]' END) AS findings FOR JSON PATH,WITHOUT_ARRAY_WRAPPER,INCLUDE_NULL_VALUES)) AS validation\n    FOR JSON PATH,WITHOUT_ARRAY_WRAPPER,INCLUDE_NULL_VALUES) AS value;\nEND;"
+    }
+  ],
+  "outcomeContracts": [
+    {
+      "capabilityId": "analyze-financial-position",
+      "contractId": "financial-analysis-result.v2",
+      "schema": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": [
+          "contractId",
+          "status"
+        ],
+        "properties": {
+          "contractId": {
+            "const": "financial-analysis-result.v2"
+          },
+          "status": {
+            "enum": [
+              "VALIDATED",
+              "REFUSED",
+              "NO_EVIDENCE"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "capabilityId": "deliver-estate-artifact",
+      "contractId": "artifact-delivery-receipt.v1",
+      "schema": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": [
+          "contractId"
+        ],
+        "properties": {
+          "contractId": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  ]
+}

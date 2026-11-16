@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/gcp-integration/gcloud-services/v1.json",
+  "title": "gcloud answer: the enabled services",
+  "description": "What `gcloud services list --enabled --project=<project> --format=json` prints for owner-bootstrap-step-1.mjs: one entry per enabled service, named by `config.name` or by `name` (projects/<number>/services/<service>). The runbook validates the answer before it reads a member: an answer that violates this contract is never partly used, and the services step records `failed` with this contract's verdict. Strict on what is read, tolerant of the rest.",
+  "type": "array",
+  "maxItems": 1000,
+  "items": {
+    "type": "object",
+    "anyOf": [{ "required": ["config"] }, { "required": ["name"] }],
+    "properties": {
+      "config": {
+        "type": "object",
+        "required": ["name"],
+        "properties": { "name": { "$ref": "#/$defs/service" } }
+      },
+      "name": { "type": "string", "maxLength": 300, "pattern": "^projects/[^/\\s]+/services/[a-z0-9][a-z0-9.-]*$" }
+    }
+  },
+  "$defs": {
+    "service": { "type": "string", "maxLength": 253, "pattern": "^[a-z0-9][a-z0-9.-]*$" }
+  },
+  "examples": [[{ "config": { "name": "compute.googleapis.com" }, "name": "projects/123456789012/services/compute.googleapis.com", "state": "ENABLED" }]]
+}

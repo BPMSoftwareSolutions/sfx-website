@@ -1,0 +1,319 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/external/sfx-api/details/v2.json",
+  "title": "Capability details read",
+  "description": "The answer to GET /sfx/v1/circuits/{capabilityId}/details (operation readCircuitDetails): a capability's declaration as the estate reads it (read-capability-details, capability-details.v1). 200 when status is READ, NOT_SELECTED or NAMESPACE_MISMATCH; the same document with status NOT_FOUND answers 404, which the client reads as not found. Only READ carries sets: 45 named arrays of rows, each row with every column (null as null), an empty set being one row whose row_state is EMPTY.",
+  "$comment": "Strict on the members the workbench shows from a declaration (src/server/workbench/declarations.js; X1): the status and the capability echoed, its namespace and version, and the rows of capability_intent (name, promise, user story, the root scenario's outcome variants with their classification), contracts (the input and outcome contract ids), scenarios (counted, and each named with its given, when and then) and scenario_outputs (each outcome's declared meaning); every other set and column is tolerated. The answer carries no definition digest of the capability (readingDefinitionSha256 is the reader procedure's own digest): the workbench takes the capability's digest from the catalog and its revision from capabilityVersionPk. No set carries a contract's schema body: that is the scenario read's (?detailId=contract:<pk>). Sources: sfx-embody sql/migrations/declare-capability-details-reading.sql (the document, the status rule, the sets and their columns), sfx-platform clients/api/workspace.mjs; the first example is the envelope recorded for render-markdown-html-page on 2026-11-11 (sfx-platform docs/gcp-integration/catalogue-baseline-2026-11-11.json) with its recorded contracts row, and capability_intent and scenario_outputs rows assembled from the reader's columns and that baseline's intent and outcome text; the second is a NOT_FOUND document from the code, readAt illustrative. v2: the scenarios set's scenario_id, scenario_name, is_root, given, when and then typed (each optional), so a declaration's scenarios can be named and read as declared (EV2 confirmed the columns); every answer v1 accepted with those columns as the reader writes them stays valid.",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "contractId",
+    "status",
+    "capabilityId"
+  ],
+  "properties": {
+    "contractId": {
+      "const": "capability-details.v1"
+    },
+    "status": {
+      "enum": [
+        "READ",
+        "NOT_FOUND",
+        "NOT_SELECTED",
+        "NAMESPACE_MISMATCH"
+      ]
+    },
+    "capabilityId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 400
+    },
+    "namespaceId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 400
+    },
+    "estateModelPk": {
+      "type": "integer"
+    },
+    "capabilityVersionPk": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "readingDefinitionSha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "readAt": {
+      "type": "string",
+      "maxLength": 40
+    },
+    "sets": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "object"
+        }
+      },
+      "properties": {
+        "capability_intent": {
+          "type": "array",
+          "maxItems": 2000,
+          "items": {
+            "type": "object",
+            "additionalProperties": true,
+            "properties": {
+              "scope": {
+                "$ref": "#/$defs/cell"
+              },
+              "field": {
+                "$ref": "#/$defs/cell"
+              },
+              "ordinal": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "integer"
+                  }
+                ]
+              },
+              "value": {
+                "$ref": "#/$defs/cell"
+              },
+              "classification": {
+                "$ref": "#/$defs/cell"
+              }
+            }
+          }
+        },
+        "contracts": {
+          "type": "array",
+          "maxItems": 2000,
+          "items": {
+            "type": "object",
+            "additionalProperties": true,
+            "properties": {
+              "contract_role": {
+                "$ref": "#/$defs/cell"
+              },
+              "contract_id": {
+                "$ref": "#/$defs/cell"
+              }
+            }
+          }
+        },
+        "scenarios": {
+          "type": "array",
+          "maxItems": 5000,
+          "$comment": "v2: each scenario row's id, name, whether it is the root scenario, and its given, when and then, the members the Capability Composer shows (its inspector's scenarios and an expanded card's Event: docs/capability-composer-plan.md 3.5, screen 5), typed as the reader's columns are (cells: a string or null; is_root a boolean or null); every other column tolerated. First evidence (EV2, docs/records/compose-evidence-2026-11-13.json) confirmed the columns on every row of the set: capability_id, event_ids, given, input_contract_ids, input_ids, is_root, outcome_contract_ids, outcome_ids, result_set, row_state, scenario_id, scenario_name, scenario_pk, scenario_version_pk, terminals, then, variants, when.",
+          "items": {
+            "type": "object",
+            "additionalProperties": true,
+            "properties": {
+              "scenario_id": {
+                "$ref": "#/$defs/cell"
+              },
+              "scenario_name": {
+                "$ref": "#/$defs/cell"
+              },
+              "given": {
+                "$ref": "#/$defs/cell"
+              },
+              "when": {
+                "$ref": "#/$defs/cell"
+              },
+              "then": {
+                "$ref": "#/$defs/cell"
+              },
+              "is_root": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "boolean"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "scenario_outputs": {
+          "type": "array",
+          "maxItems": 2000,
+          "items": {
+            "type": "object",
+            "additionalProperties": true,
+            "properties": {
+              "outcome_id": {
+                "$ref": "#/$defs/cell"
+              },
+              "name": {
+                "$ref": "#/$defs/cell"
+              },
+              "experience": {
+                "$ref": "#/$defs/cell"
+              }
+            }
+          },
+          "$comment": "Each declared outcome of a scenario with what it means for the person (experience): the meaning the workbench shows beside an outcome variant."
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "$comment": "Only a READ document carries sets.",
+      "if": {
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "properties": {
+          "status": {
+            "const": "READ"
+          }
+        }
+      },
+      "then": {
+        "type": "object",
+        "required": [
+          "sets"
+        ]
+      }
+    }
+  ],
+  "$defs": {
+    "cell": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "string",
+          "maxLength": 20000
+        }
+      ],
+      "$comment": "A row's text column: present on every row, null when empty."
+    }
+  },
+  "examples": [
+    {
+      "contractId": "capability-details.v1",
+      "status": "READ",
+      "capabilityId": "render-markdown-html-page",
+      "namespaceId": "sidefx:capabilities",
+      "estateModelPk": 34,
+      "capabilityVersionPk": 5173113,
+      "readingDefinitionSha256": "0decec6451db3a562453f5dcf38fa4b5c9c85d2fabb25dcdcff05b25fe7db6bf",
+      "readAt": "2026-11-11T18:58:13.2717446Z",
+      "sets": {
+        "capability_intent": [
+          {
+            "result_set": "capability_intent",
+            "row_state": "ROW",
+            "capability_id": "render-markdown-html-page",
+            "scope": "CAPABILITY",
+            "field": "name",
+            "ordinal": 0,
+            "value": "render-markdown-html-page",
+            "terminal": null,
+            "classification": null
+          },
+          {
+            "result_set": "capability_intent",
+            "row_state": "ROW",
+            "capability_id": "render-markdown-html-page",
+            "scope": "CAPABILITY",
+            "field": "intent",
+            "ordinal": 0,
+            "value": "Render Markdown text or a retained Markdown digest to a complete styled standalone HTML page using the approved Python-Markdown and nh3 presentation profile. Publish the HTML and verify the source and output digests.",
+            "terminal": null,
+            "classification": null
+          },
+          {
+            "result_set": "capability_intent",
+            "row_state": "ROW",
+            "capability_id": "render-markdown-html-page",
+            "scope": "CAPABILITY",
+            "field": "outcome",
+            "ordinal": 0,
+            "value": "A verified published UTF-8 HTML document and compact content, source, renderer and publication receipt.",
+            "terminal": null,
+            "classification": null
+          },
+          {
+            "result_set": "capability_intent",
+            "row_state": "ROW",
+            "capability_id": "render-markdown-html-page",
+            "scope": "ROOT_SCENARIO",
+            "field": "variant",
+            "ordinal": 0,
+            "value": "COMPLETE",
+            "terminal": true,
+            "classification": "success"
+          }
+        ],
+        "contracts": [
+          {
+            "result_set": "contracts",
+            "row_state": "ROW",
+            "capability_id": "render-markdown-html-page",
+            "contract_role": "INPUT",
+            "contract_id": "render-markdown-html-page-request.v1",
+            "definition_digest": "60dd571ceb3f80dbe8610760bb476af071a8c46f1d3cb0a7852c78044ae9772f",
+            "schema_digest": "83a8f2a39f1a0f5327385f7092d1e7a44ffc66406cb09c902e157a5dfd4d3ea4",
+            "scenario_id": "render-markdown-html-page"
+          },
+          {
+            "result_set": "contracts",
+            "row_state": "ROW",
+            "capability_id": "render-markdown-html-page",
+            "contract_role": "OUTCOME",
+            "contract_id": "markdown-page-publication.v1",
+            "definition_digest": "d031f118594eb2ac8a94c14a0d74de253b59e7d3e622dcb222b97dbccb0f4aa7",
+            "schema_digest": "808cada957978136870cf067657beb676f35650fa52ecc376444b32fdaa39ab0",
+            "scenario_id": "render-markdown-html-page"
+          }
+        ],
+        "scenarios": [
+          {
+            "result_set": "scenarios",
+            "row_state": "ROW",
+            "capability_id": "render-markdown-html-page",
+            "scenario_id": "render-markdown-html-page",
+            "is_root": true,
+            "scenario_name": "render-markdown-html-page",
+            "variants": "COMPLETE"
+          }
+        ],
+        "scenario_outputs": [
+          {
+            "result_set": "scenario_outputs",
+            "row_state": "ROW",
+            "capability_id": "render-markdown-html-page",
+            "scenario_id": "render-markdown-html-page",
+            "ordinal": 0,
+            "outcome_id": "COMPLETE",
+            "name": "COMPLETE",
+            "experience": "A verified published UTF-8 HTML document and compact content, source, renderer and publication receipt.",
+            "terminal": true,
+            "terminal_disposition": "COMPLETE",
+            "outcome_contract_ids": "markdown-page-publication.v1"
+          }
+        ]
+      }
+    },
+    {
+      "contractId": "capability-details.v1",
+      "status": "NOT_FOUND",
+      "capabilityId": "no-such-capability-for-details",
+      "estateModelPk": 34,
+      "readingDefinitionSha256": "0decec6451db3a562453f5dcf38fa4b5c9c85d2fabb25dcdcff05b25fe7db6bf",
+      "readAt": "2026-11-12T09:00:00.0000000Z"
+    }
+  ]
+}

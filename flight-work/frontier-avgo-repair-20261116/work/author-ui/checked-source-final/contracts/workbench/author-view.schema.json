@@ -1,0 +1,529 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/author-view/v7.json",
+  "title": "Capability drafts: view data",
+  "description": "The data the capability drafts' views receive (page-context v17: workbench-author-list and workbench-author; docs/capability-authoring-port-assessment.md, docs/authoring-conformance-plan.md): the person's drafts, and one draft with its document, its candidate as constructed and its kept revisions, composed with the parts each owner builds: the requests (workbench/author/requests v1), the checks with their evidence drawn through the shared outcome views (workbench/author/checks v1), and the profile assessment with the form selection (workbench/author/profile v1). Every word about a capability arrives as data (the draft's own); the chrome's words are content/workbench-author's.",
+  "$comment": "No member says ready, admitted or equivalent: the candidate is complete or not under grammar v1, and a check is in one of workbench/authoring-check v1's drawn states. An estate result is drawn through workbench/outcome-model, never interpreted here. v2: the workbench view definitions it shares are workbench/view v7 (the boundary correction merged into the authoring conformance build). v3 (docs/authoring-conformance-plan.md, FD): one draft's data is the core members here and the members of its parts, composed with allOf and closed together (unevaluatedProperties), so each part's owner changes only its part; the notice codes are query/workbench-author v2's. v3, on the consumer outcome continuity branch: the workbench view definitions it shares are workbench/view v8 (the consumer outcome continuity build, docs/consumer-stability-audit.md F03); nothing else changed. v6 (flight frontier-compose-orchestration-f1-20261115, docs/compose-orchestration-plan.md 7.1): its references at their next versions (workbench/view v10); nothing else changed.",
+  "$defs": {
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "title",
+        "revision",
+        "updatedAt",
+        "digest",
+        "complete",
+        "diagnostics"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/draftId"
+        },
+        "title": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/title"
+        },
+        "capabilityId": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/identifier"
+        },
+        "profile": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/identifier"
+        },
+        "revision": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/revision"
+        },
+        "updatedAt": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"
+        },
+        "digest": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/digest"
+        },
+        "complete": {
+          "type": "boolean"
+        },
+        "diagnostics": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "origin": {
+          "enum": [
+            "import",
+            "copy"
+          ]
+        }
+      }
+    },
+    "list": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "token",
+        "nav",
+        "network",
+        "run",
+        "drafts",
+        "limits"
+      ],
+      "properties": {
+        "token": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/token"
+        },
+        "nav": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/nav"
+        },
+        "network": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/networkState"
+        },
+        "run": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/run"
+        },
+        "notice": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "code"
+          ],
+          "properties": {
+            "code": {
+              "$ref": "https://www.sidefx.io/contracts/query/workbench-author/v3.json#/properties/notice"
+            }
+          }
+        },
+        "drafts": {
+          "type": "array",
+          "maxItems": 500,
+          "items": {
+            "$ref": "#/$defs/summary"
+          },
+          "$comment": "Newest change first. Empty is a state with its own words (0..n)."
+        },
+        "limits": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "drafts",
+            "titleMaxChars",
+            "importMaxChars"
+          ],
+          "properties": {
+            "drafts": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "titleMaxChars": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "importMaxChars": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        },
+        "error": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "form",
+            "fields"
+          ],
+          "properties": {
+            "form": {
+              "enum": [
+                "new",
+                "import"
+              ]
+            },
+            "fields": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "enum": [
+                  "title",
+                  "document"
+                ]
+              }
+            },
+            "values": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "title": {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                "document": {
+                  "type": "string",
+                  "maxLength": 60000
+                }
+              }
+            },
+            "problems": {
+              "type": "array",
+              "maxItems": 20,
+              "items": {
+                "type": "string",
+                "maxLength": 400
+              },
+              "$comment": "An import refused for members outside the grammar: their JSON pointers."
+            }
+          },
+          "$comment": "A post refused for what was typed: the form, its fields and what was typed, shown again."
+        }
+      }
+    },
+    "revisionRow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "revision",
+        "at",
+        "by",
+        "digest",
+        "complete",
+        "current"
+      ],
+      "properties": {
+        "revision": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/revision"
+        },
+        "at": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"
+        },
+        "by": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/authoring-revision/v3.json#/properties/by"
+        },
+        "from": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/revision"
+        },
+        "digest": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/digest"
+        },
+        "complete": {
+          "type": "boolean"
+        },
+        "current": {
+          "type": "boolean"
+        }
+      }
+    },
+    "draft": {
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "https://www.sidefx.io/contracts/workbench/author/requests/v2.json"
+        },
+        {
+          "$ref": "https://www.sidefx.io/contracts/workbench/author/checks/v2.json"
+        },
+        {
+          "$ref": "https://www.sidefx.io/contracts/workbench/author/profile/v2.json"
+        }
+      ],
+      "required": [
+        "token",
+        "nav",
+        "network",
+        "run",
+        "draft",
+        "document",
+        "documentText",
+        "candidate",
+        "revisions",
+        "limits"
+      ],
+      "properties": {
+        "token": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/token"
+        },
+        "nav": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/nav"
+        },
+        "network": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/networkState"
+        },
+        "run": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/run"
+        },
+        "notice": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "code"
+          ],
+          "properties": {
+            "code": {
+              "$ref": "https://www.sidefx.io/contracts/query/workbench-author/v3.json#/properties/notice"
+            }
+          }
+        },
+        "draft": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "title",
+            "revision",
+            "createdAt",
+            "updatedAt",
+            "digest",
+            "complete"
+          ],
+          "properties": {
+            "id": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/draftId"
+            },
+            "title": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/title"
+            },
+            "revision": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/revision"
+            },
+            "createdAt": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"
+            },
+            "updatedAt": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"
+            },
+            "digest": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/digest"
+            },
+            "complete": {
+              "type": "boolean"
+            },
+            "origin": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/authoring-draft/v4.json#/properties/origin"
+            },
+            "conversationId": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/conversationId"
+            }
+          }
+        },
+        "viewing": {
+          "$ref": "#/$defs/revisionRow",
+          "$comment": "A kept revision shown read-only (?revision=): its document and candidate are the page's, and every edit form is withheld."
+        },
+        "document": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/document"
+        },
+        "documentText": {
+          "type": "string",
+          "maxLength": 400000,
+          "$comment": "The document as JSON text, indented, for the Document section: what an import of it would read back."
+        },
+        "candidate": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/candidate"
+        },
+        "featureText": {
+          "type": "string",
+          "maxLength": 200000,
+          "$comment": "The feature's line form, when the feature has no diagnostic."
+        },
+        "revisions": {
+          "type": "array",
+          "maxItems": 1000,
+          "items": {
+            "$ref": "#/$defs/revisionRow"
+          },
+          "$comment": "Newest first."
+        },
+        "confirmDelete": {
+          "const": true
+        },
+        "limits": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "titleMaxChars",
+            "lineMaxChars",
+            "schemaMaxChars",
+            "sourceMaxChars",
+            "casesMax",
+            "objectiveMaxChars"
+          ],
+          "properties": {
+            "titleMaxChars": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "lineMaxChars": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "schemaMaxChars": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "sourceMaxChars": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "casesMax": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "objectiveMaxChars": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        },
+        "error": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "form",
+            "fields"
+          ],
+          "properties": {
+            "form": {
+              "enum": [
+                "feature",
+                "contracts",
+                "mechanic",
+                "case",
+                "rename",
+                "copy"
+              ]
+            },
+            "case": {
+              "type": "integer",
+              "minimum": 0,
+              "$comment": "The case form the error belongs to, when it replaced one."
+            },
+            "fields": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "pattern": "^[a-zA-Z]{1,40}$"
+              }
+            },
+            "values": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string",
+                "maxLength": 60000
+              },
+              "$comment": "What was typed in the refused form, shown again."
+            }
+          }
+        },
+        "proposal": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "record",
+            "current",
+            "candidate"
+          ],
+          "properties": {
+            "record": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/authoring-proposal/v2.json"
+            },
+            "current": {
+              "type": "boolean"
+            },
+            "candidate": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/candidate"
+            }
+          }
+        },
+        "proposalSources": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "conversationId",
+              "turnId",
+              "title",
+              "at"
+            ],
+            "properties": {
+              "conversationId": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/conversationId"
+              },
+              "turnId": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/turnId"
+              },
+              "title": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/title"
+              },
+              "at": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"
+              }
+            }
+          }
+        },
+        "invocationTargets": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "state",
+            "items"
+          ],
+          "properties": {
+            "state": {
+              "enum": [
+                "available",
+                "unavailable"
+              ]
+            },
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "target",
+                  "label"
+                ],
+                "properties": {
+                  "target": {
+                    "type": "string",
+                    "maxLength": 801
+                  },
+                  "label": {
+                    "type": "string",
+                    "maxLength": 400
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "unevaluatedProperties": false,
+      "$comment": "The core members here, and every member of the three parts; nothing else."
+    }
+  },
+  "examples": [
+    {
+      "token": "token",
+      "nav": {
+        "pinned": [],
+        "projects": [],
+        "groups": [],
+        "archivedCount": 0
+      },
+      "network": {
+        "state": "ok",
+        "capability": "request-capability-from-objective-v3",
+        "namespace": "sidefx:capabilities"
+      },
+      "run": {
+        "canRun": true
+      },
+      "drafts": [],
+      "limits": {
+        "drafts": 50,
+        "titleMaxChars": 80,
+        "importMaxChars": 20000
+      }
+    }
+  ]
+}

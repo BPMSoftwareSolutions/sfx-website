@@ -1,0 +1,18 @@
+{
+  "caseId": "unknown-grammar-version",
+  "corpora": [],
+  "subject": "authoring grammar migration",
+  "description": "A document naming a grammar version the website does not support: an explicit unsupported result, nothing stored and nothing partly read.",
+  "submit": {
+    "json": {
+      "grammar": { "id": "sidefx-capability-authoring", "version": 2 },
+      "profile": null,
+      "feature": { "capabilityId": "migrate-authoring-grammar", "inquiries": [], "scenario": {} },
+      "contracts": { "input": {}, "output": {}, "variants": [] },
+      "mechanic": { "references": [] },
+      "proof": { "cases": [] },
+      "lifecycle": { "stage": "proposed" }
+    }
+  },
+  "expect": { "import": "unsupported-grammar" }
+}

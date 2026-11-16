@@ -1,0 +1,147 @@
+{
+  "caseId": "vf-spec-format-annotation",
+  "corpora": ["JSON-Schema-Test-Suite"],
+  "subject": "Qualification case: format is an annotation",
+  "description": "Under the format-annotation vocabulary format is never asserted: a string that is no e-mail address and no date-time is valid.",
+  "submit": {
+    "json": {
+      "grammar": {
+        "id": "sidefx-capability-authoring",
+        "version": 1
+      },
+      "profile": {
+        "id": "sql-procedure-capability-scaffold.v1"
+      },
+      "feature": {
+        "capabilityId": "vf-spec-format-annotation",
+        "intent": "Plan the legs of a refrigerated consignment between two depots",
+        "outcome": "A route whose legs keep the consignment within its temperature band",
+        "inquiries": [
+          "Which depots does the consignment pass through?",
+          "Which leg risks the temperature band?",
+          "When does it arrive?"
+        ],
+        "scenario": {
+          "given": "a consignment of two sealed pallets at two degrees",
+          "when": "its route is planned",
+          "then": "every leg names its depot and its expected temperature"
+        }
+      },
+      "contracts": {
+        "output": {
+          "contractId": "vf-spec-format-annotation-outcome.v1",
+          "schema": {
+            "type": "object",
+            "required": [
+              "status",
+              "legs"
+            ],
+            "properties": {
+              "status": {
+                "enum": [
+                  "DISPATCHED",
+                  "HELD"
+                ]
+              },
+              "legs": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "depot"
+                  ],
+                  "properties": {
+                    "depot": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "variants": [
+          {
+            "variantId": "DISPATCHED",
+            "classification": "success"
+          },
+          {
+            "variantId": "HELD",
+            "classification": "failure"
+          }
+        ],
+        "input": {
+          "contractId": "vf-spec-format-annotation-request.v1",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "e": {
+                "type": "string",
+                "format": "email"
+              },
+              "d": {
+                "type": "string",
+                "format": "date-time"
+              }
+            }
+          }
+        }
+      },
+      "mechanic": {
+        "language": "sql",
+        "provider": "cold-chain-routing-database",
+        "source": {
+          "mediaType": "text/plain",
+          "text": "select depot from consignment_legs where consignment_id = @consignmentId"
+        },
+        "references": [
+          {
+            "role": "database",
+            "ref": "cold-chain-routing-database"
+          }
+        ]
+      },
+      "proof": {
+        "cases": [
+          {
+            "name": "01 strings that are neither",
+            "input": {
+              "e": "not an address",
+              "d": "not a time"
+            }
+          },
+          {
+            "name": "02 a number for a string format",
+            "input": {
+              "e": 1
+            }
+          }
+        ]
+      }
+    }
+  },
+  "expect": {
+    "import": "stored",
+    "cases": {
+      "01 strings that are neither": "valid",
+      "02 a number for a string format": "invalid"
+    },
+    "provenance": {
+      "cases": {
+        "01 strings that are neither": {
+          "kind": "specification",
+          "document": "draft-bhutton-json-schema-validation-01",
+          "section": "7.2.1",
+          "note": "format-annotation: format produces an annotation and asserts nothing"
+        },
+        "02 a number for a string format": {
+          "kind": "specification",
+          "document": "draft-bhutton-json-schema-validation-01",
+          "section": "6.1.1",
+          "note": "type string refuses a number"
+        }
+      }
+    }
+  },
+  "checks": []
+}

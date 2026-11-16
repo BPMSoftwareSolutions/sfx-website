@@ -1,0 +1,157 @@
+{
+  "caseId": "standard-schema-vocabulary",
+  "corpora": [],
+  "subject": "stock level reporting",
+  "description": "A standard Draft 2020-12 contract uses identity and unevaluated properties. Consumer vocabulary restrictions must not leave an accepted authoring input permanently unvalidated.",
+  "submit": {
+    "json": {
+      "grammar": {
+        "id": "sidefx-capability-authoring",
+        "version": 1
+      },
+      "profile": {
+        "id": "sql-procedure-capability-scaffold.v1"
+      },
+      "feature": {
+        "capabilityId": "report-stock-level",
+        "intent": "Plan the legs of a refrigerated consignment between two depots",
+        "outcome": "A route whose legs keep the consignment within its temperature band",
+        "inquiries": [
+          "Which depots does the consignment pass through?",
+          "Which leg risks the temperature band?",
+          "When does it arrive?"
+        ],
+        "scenario": {
+          "given": "a consignment of two sealed pallets at two degrees",
+          "when": "its route is planned",
+          "then": "every leg names its depot and its expected temperature"
+        }
+      },
+      "contracts": {
+        "input": {
+          "contractId": "route-refrigerated-consignment-request.v1",
+          "schema": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "$id": "urn:authoring-qualification:stock-request",
+            "type": "object",
+            "allOf": [
+              {
+                "properties": {
+                  "count": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "count"
+                ]
+              }
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "output": {
+          "contractId": "route-refrigerated-consignment.v1",
+          "schema": {
+            "type": "object",
+            "required": [
+              "status",
+              "legs"
+            ],
+            "properties": {
+              "status": {
+                "enum": [
+                  "DISPATCHED",
+                  "HELD"
+                ]
+              },
+              "legs": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "depot"
+                  ],
+                  "properties": {
+                    "depot": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "variants": [
+          {
+            "variantId": "DISPATCHED",
+            "classification": "success"
+          },
+          {
+            "variantId": "HELD",
+            "classification": "failure"
+          }
+        ]
+      },
+      "mechanic": {
+        "language": "sql",
+        "provider": "cold-chain-routing-database",
+        "source": {
+          "mediaType": "text/plain",
+          "text": "select depot from consignment_legs where consignment_id = @consignmentId"
+        },
+        "references": [
+          {
+            "role": "database",
+            "ref": "cold-chain-routing-database"
+          }
+        ]
+      },
+      "proof": {
+        "cases": [
+          {
+            "name": "valid count",
+            "input": {
+              "count": 3
+            },
+            "expect": {
+              "path": "$.status",
+              "equals": "DISPATCHED"
+            }
+          },
+          {
+            "name": "extra field",
+            "input": {
+              "count": 3,
+              "extra": true
+            }
+          }
+        ]
+      }
+    }
+  },
+  "expect": {
+    "import": "stored",
+    "cases": {
+      "valid count": "valid",
+      "extra field": "invalid"
+    },
+    "provenance": {
+      "cases": {
+        "valid count": {
+          "kind": "specification",
+          "document": "draft-bhutton-json-schema-validation-01",
+          "section": "6.2.4",
+          "note": "3 is not below the minimum; count is the only member and allOf evaluated it"
+        },
+        "extra field": {
+          "kind": "specification",
+          "document": "draft-bhutton-json-schema-01",
+          "section": "11.2",
+          "note": "extra is evaluated by no adjacent keyword, so unevaluatedProperties false refuses it"
+        }
+      }
+    }
+  },
+  "checks": []
+}

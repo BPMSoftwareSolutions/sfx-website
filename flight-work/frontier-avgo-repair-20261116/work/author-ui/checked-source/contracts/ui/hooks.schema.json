@@ -1,0 +1,348 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/ui/hooks/v5.json",
+  "title": "Client-script DOM hooks",
+  "description": "One file per client script: the selectors, classes, attributes and custom properties it shares with server-rendered markup and stylesheets. The contract suite checks each script and the markup it uses. v4 (docs/capability-composer-plan.md CC16): the Capability Composer's script, which also sets declared SVG geometry attributes (transform, x, y, d and the like) on elements the server rendered, never style or an event handler. v5: the incident operations' script (public/js/workbench-operations.js).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "script",
+    "selectors",
+    "toggledClasses",
+    "checkedClasses",
+    "readAttributes",
+    "setAttributes",
+    "customProperties"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "../editor/ui/hooks.schema.json"
+    },
+    "script": {
+      "enum": [
+        "public/js/site.js",
+        "public/js/workbench.js",
+        "public/js/workbench-door.js",
+        "public/js/workbench-views.js",
+        "public/js/workbench-compose.js",
+        "public/js/workbench-operations.js"
+      ],
+      "$comment": "site.js runs on every page; workbench.js on the signed-in workbench's pages; workbench-door.js on the public workbench page. v4 (docs/capability-composer-plan.md CC16): workbench-compose.js on the Capability Composer's pages. v5 (docs/incident-operations-plan.md 6.7): workbench-operations.js on the incident operations' pages."
+    },
+    "selectors": {
+      "type": "array",
+      "x-uniqueBy": "selector",
+      "items": {
+        "$ref": "#/$defs/selector"
+      }
+    },
+    "toggledClasses": {
+      "type": "array",
+      "x-uniqueBy": "class",
+      "items": {
+        "$ref": "#/$defs/toggledClass"
+      }
+    },
+    "checkedClasses": {
+      "type": "array",
+      "x-uniqueBy": "class",
+      "items": {
+        "$ref": "#/$defs/classHook"
+      }
+    },
+    "readAttributes": {
+      "type": "array",
+      "x-uniqueBy": "attribute",
+      "items": {
+        "$ref": "#/$defs/attribute"
+      }
+    },
+    "setAttributes": {
+      "type": "array",
+      "x-uniqueBy": "attribute",
+      "items": {
+        "$ref": "#/$defs/attribute"
+      }
+    },
+    "customProperties": {
+      "type": "array",
+      "x-uniqueBy": "name",
+      "items": {
+        "$ref": "#/$defs/customProperty"
+      }
+    }
+  },
+  "allOf": [
+    {
+      "$comment": "site.js runs on every page, so every class it toggles is styled in the stylesheet every page loads, and it hooks into at least one element.",
+      "if": {
+        "type": "object",
+        "required": [
+          "script"
+        ],
+        "properties": {
+          "script": {
+            "const": "public/js/site.js"
+          }
+        }
+      },
+      "then": {
+        "type": "object",
+        "properties": {
+          "selectors": {
+            "type": "array",
+            "minItems": 1
+          },
+          "toggledClasses": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "styledIn": {
+                  "const": "/css/site.css"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "$comment": "workbench.js runs only on the signed-in workbench, which loads workbench.css.",
+      "if": {
+        "type": "object",
+        "required": [
+          "script"
+        ],
+        "properties": {
+          "script": {
+            "const": "public/js/workbench.js"
+          }
+        }
+      },
+      "then": {
+        "type": "object",
+        "properties": {
+          "toggledClasses": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "styledIn": {
+                  "const": "/css/workbench.css"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "$comment": "workbench-door.js runs only on the public workbench page, which loads workbench-door.css.",
+      "if": {
+        "type": "object",
+        "required": [
+          "script"
+        ],
+        "properties": {
+          "script": {
+            "const": "public/js/workbench-door.js"
+          }
+        }
+      },
+      "then": {
+        "type": "object",
+        "properties": {
+          "toggledClasses": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "styledIn": {
+                  "const": "/css/workbench-door.css"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "$comment": "workbench-views.js runs only on the outcome view editor, which loads workbench-views.css.",
+      "if": {
+        "type": "object",
+        "required": [
+          "script"
+        ],
+        "properties": {
+          "script": {
+            "const": "public/js/workbench-views.js"
+          }
+        }
+      },
+      "then": {
+        "type": "object",
+        "properties": {
+          "toggledClasses": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "styledIn": {
+                  "const": "/css/workbench-views.css"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "$comment": "v4 (docs/capability-composer-plan.md CC16): workbench-compose.js runs only on the Capability Composer's pages, which load the workbench's stylesheet (its toasts) and workbench-compose.css (the canvas's states).",
+      "if": {
+        "type": "object",
+        "required": [
+          "script"
+        ],
+        "properties": {
+          "script": {
+            "const": "public/js/workbench-compose.js"
+          }
+        }
+      },
+      "then": {
+        "type": "object",
+        "properties": {
+          "toggledClasses": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "styledIn": {
+                  "enum": [
+                    "/css/workbench.css",
+                    "/css/workbench-compose.css"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "purpose": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 200
+    },
+    "className": {
+      "type": "string",
+      "pattern": "^-?[_a-zA-Z][\\w-]*$",
+      "maxLength": 60
+    },
+    "selector": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "selector",
+        "purpose"
+      ],
+      "properties": {
+        "selector": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "pattern": "^[^{}<>;]+$"
+        },
+        "purpose": {
+          "$ref": "#/$defs/purpose"
+        }
+      }
+    },
+    "classHook": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "class",
+        "purpose"
+      ],
+      "properties": {
+        "class": {
+          "$ref": "#/$defs/className"
+        },
+        "purpose": {
+          "$ref": "#/$defs/purpose"
+        }
+      }
+    },
+    "toggledClass": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "class",
+        "styledIn",
+        "purpose"
+      ],
+      "properties": {
+        "class": {
+          "$ref": "#/$defs/className"
+        },
+        "styledIn": {
+          "enum": [
+            "/css/site.css",
+            "/css/workbench.css",
+            "/css/workbench-door.css",
+            "/css/workbench-views.css",
+            "/css/workbench-compose.css"
+          ],
+          "$comment": "The stylesheet every page the script runs on loads: site.css for site.js (every page), workbench.css for workbench.js, workbench-door.css for workbench-door.js. v4: workbench-compose.css for workbench-compose.js."
+        },
+        "purpose": {
+          "$ref": "#/$defs/purpose"
+        }
+      }
+    },
+    "attribute": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "attribute",
+        "purpose"
+      ],
+      "properties": {
+        "attribute": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9:-]*$",
+          "maxLength": 60,
+          "not": {
+            "pattern": "^(?:style|on[a-z]+)$",
+            "$comment": "v4 (CC16): a script never sets or reads an inline style or an event handler attribute; it moves only what the server rendered, through declared geometry attributes and CSSOM custom properties."
+          }
+        },
+        "purpose": {
+          "$ref": "#/$defs/purpose"
+        }
+      }
+    },
+    "customProperty": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "purpose"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^--[a-z][a-z0-9-]*$"
+        },
+        "purpose": {
+          "$ref": "#/$defs/purpose"
+        }
+      }
+    }
+  }
+}

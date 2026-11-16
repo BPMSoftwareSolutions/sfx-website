@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/observed/csv-export/v1.json",
+  "title": "Lead CSV export",
+  "description": "GET /admin/leads.csv, parsed (RFC 4180): a UTF-8 BOM, CRLF line endings, a header of unique column titles, then one row per lead keyed by column KEY (the columns are derived from the lead contracts: src/server/admin.js csvColumns). Observed in the admin tests.",
+  "$comment": "Security invariant: no cell starts with a spreadsheet formula character (= + - @ TAB CR); the export prefixes such values with an apostrophe.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["bom", "lineEnding", "header", "rows"],
+  "properties": {
+    "bom": { "const": true },
+    "lineEnding": { "const": "\r\n" },
+    "header": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "minLength": 1 } },
+    "rows": { "type": "array", "items": { "$ref": "#/$defs/row" } }
+  },
+  "$defs": {
+    "cell": { "type": "string", "pattern": "^(?![=+\\-@\\t\\r])" },
+    "row": {
+      "type": "object",
+      "required": ["createdAt", "type", "source", "id"],
+      "properties": {
+        "createdAt": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{3})?Z$" },
+        "type": { "$ref": "https://www.sidefx.io/contracts/generated/form-ids.json" },
+        "source": { "type": "string", "pattern": "^/(?:[a-z0-9-]+(?:/[a-z0-9-]+)*)?$" },
+        "id": { "type": "string", "pattern": "^[0-9]{13}-[0-9a-f]{8}$" }
+      },
+      "additionalProperties": { "$ref": "#/$defs/cell" }
+    }
+  }
+}

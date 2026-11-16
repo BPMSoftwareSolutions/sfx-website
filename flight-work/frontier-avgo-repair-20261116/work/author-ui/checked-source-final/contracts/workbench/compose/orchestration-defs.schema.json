@@ -1,0 +1,1439 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v1.json",
+  "title": "Compose orchestrations: definitions",
+  "description": "What the workbench keeps and draws for compose orchestrations (docs/compose-orchestration-plan.md, slice 1): a candidate's scenario (the operations of one source capability in their order, each a step or a call, every call claimed as what a run called), the v5 candidate that carries it, the pending derivation a composition keeps, and the view data the run page's Orchestration tab and the Capability Composer draw from a run's own kept evidence: the call tree as placed cards and links, the derive sheet, the scenario with its tree, one operation inspected, and the claims beside another run.",
+  "$comment": "v1 (flight frontier-compose-orchestration-f1-20261115; the plan's OD7: new definitions in a new file, so compose-defs v1 and its 40 dependants stay). Slice 1 draws a run's own evidence only (external/sfx-api/event v2: nested-capability-invocation.v1, execution-graph-captured.v1, execution-outcome-returned.v1), so viewing reads no capability and admits nothing. A call is identified by the cursor of its nested invocation (OD12). A cell is a step or a call: a call is a cell a nested invocation names as its invokingCellId (src/lib/run-calls.js). Kinds are the estate's, mapped from the calling cell's port platform by policy/workbench compose.callKinds, with their words, icons and tones (workbench/outcome-defs v2 tone; OD6); an unmapped platform is drawn as itself. derivedFrom and every shownBy are provenance: src/lib/composition.js canonicalCandidate leaves them out of the digest, as it does a source's read (OD8). Every box and link is placed by src/lib/orchestration-view.js (Ring 0), so views only draw. What a schema cannot state (a claim names a card of the candidate holding the capability it claims; the scenario's segment is the imported source's; each operation once) is Ring 0 structure in src/lib/composition.js integrityProblems.",
+  "$defs": {
+    "cursor": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991,
+      "$comment": "A retained event's cursor in its run (external/sfx-api/event cursor): a nested invocation's identifies one call (OD12)."
+    },
+    "cursorField": {
+      "type": "string",
+      "pattern": "^[1-9][0-9]{0,15}$",
+      "$comment": "A call's cursor as a form or a URL carries it."
+    },
+    "executionKey": {
+      "type": "string",
+      "pattern": "^(?:root|[1-9][0-9]{0,15})$",
+      "$comment": "One executed capability of a run: root, the run's own capability, or the cursor of the call that reached it. The Orchestration tab's open and steps (query/workbench) name one."
+    },
+    "operationKey": {
+      "type": "string",
+      "pattern": "^o[1-9][0-9]{0,3}$",
+      "$comment": "A scenario's own id for one of its operations: o and its position when derived (o1, o2, ...)."
+    },
+    "operationId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,299}$",
+      "$comment": "An operation's id as the estate names it: its cell id without the cell:<altitude>: prefix, <capabilityId>.<name> (generate-executive-financial-report.analyze)."
+    },
+    "local": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,299}$",
+      "$comment": "An operation's name within its capability: its id without the capability's prefix (analyze). A promoted capability's operation ids are identity-mapped, so two capabilities' operations are matched by it."
+    },
+    "platform": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$",
+      "$comment": "A port's platform: the cell's authorityId without its operation: prefix (generic-capability-invocation.v1, sda-embodiment-plan-port.v1)."
+    },
+    "role": {
+      "enum": [
+        "step",
+        "call"
+      ],
+      "$comment": "A step is an operation done through the capability's own port; a call invokes another capability (the plan's model, 3)."
+    },
+    "kindCode": {
+      "type": "string",
+      "pattern": "^[A-Z][A-Z0-9_]{0,39}$",
+      "$comment": "The estate's kind of call (REQUEST_NAMED, SCENARIO_CHILD, PORT_MECHANIC), as policy/workbench compose.callKinds names it."
+    },
+    "instant": {
+      "type": "string",
+      "maxLength": 40,
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{1,9})?Z$",
+      "$comment": "A retained event's time as answered (external/sfx-api/event instant)."
+    },
+    "offsetMs": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 2592000000,
+      "$comment": "Milliseconds from the run's first kept event (a replay shows what was kept, relative to the run)."
+    },
+    "count": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100000
+    },
+    "pixels": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 10000000,
+      "$comment": "A position or size in CSS pixels, as src/lib/orchestration-view.js placed it with policy/workbench compose.tree's metrics."
+    },
+    "shownBy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "runId",
+        "call"
+      ],
+      "$comment": "The run and the call that showed a claim: provenance, outside the candidate's digest (OD8).",
+      "properties": {
+        "runId": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId"
+        },
+        "call": {
+          "$ref": "#/$defs/cursor"
+        }
+      }
+    },
+    "claim": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "card",
+        "capabilityId",
+        "shownBy"
+      ],
+      "$comment": "A claimed call (OD3): the card of the capability the run called from this operation, and the call that showed it. The step before it names the callee; the claim records what a run called, and the promoted capability's run verifies it (OD9). A card stays a capability (CD3).",
+      "properties": {
+        "card": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/cardId"
+        },
+        "capabilityId": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/capabilityId"
+        },
+        "shownBy": {
+          "$ref": "#/$defs/shownBy"
+        }
+      }
+    },
+    "operation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "operationId",
+        "role",
+        "port"
+      ],
+      "$comment": "One operation of the scenario, in its source's order: never written by the website (CC6), copied with its segment. A call carries its claim; a step never does.",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/operationKey"
+        },
+        "operationId": {
+          "$ref": "#/$defs/operationId"
+        },
+        "role": {
+          "$ref": "#/$defs/role"
+        },
+        "port": {
+          "$ref": "#/$defs/platform"
+        },
+        "claim": {
+          "$ref": "#/$defs/claim"
+        }
+      },
+      "if": {
+        "type": "object",
+        "required": [
+          "role"
+        ],
+        "properties": {
+          "role": {
+            "const": "call"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "claim"
+        ]
+      },
+      "else": {
+        "not": {
+          "required": [
+            "claim"
+          ]
+        }
+      }
+    },
+    "derivedFrom": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "runId",
+        "call",
+        "capabilityId",
+        "readAt",
+        "readBy"
+      ],
+      "$comment": "What the scenario was derived from: the run, the call whose capability's operations it carries, that capability, and whose read of the run's evidence it was and when. Provenance, outside the digest (OD8).",
+      "properties": {
+        "runId": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId"
+        },
+        "call": {
+          "$ref": "#/$defs/cursor"
+        },
+        "capabilityId": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/capabilityId"
+        },
+        "readAt": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"
+        },
+        "readBy": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/principalId"
+        }
+      }
+    },
+    "scenario": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "derivedFrom",
+        "operations"
+      ],
+      "$comment": "The candidate's scenario (the plan's model, 3): one segment, the source capability's operations in their order (CC8: an order as the run's graph showed it, never sorted), moved and removed as one; removing it clears the scenario. Its meaning (each operation's id, source operation, role, port and claimed card and capability, in order) is in the candidate's digest.",
+      "properties": {
+        "derivedFrom": {
+          "$ref": "#/$defs/derivedFrom"
+        },
+        "operations": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 400,
+          "x-uniqueBy": "id",
+          "items": {
+            "$ref": "#/$defs/operation"
+          },
+          "$comment": "policy/workbench compose.tree.operationsMax bounds it further."
+        }
+      }
+    },
+    "candidate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "revision",
+        "digest",
+        "cards",
+        "bindings"
+      ],
+      "$comment": "workbench/compose/promotion-defs v1 candidate (compose-defs v1's members and an imported source) plus an optional scenario. A scenario is a copy of its source's operations, so it is carried only with that source (dependentRequired); that it is the source's own is Ring 0 structure.",
+      "properties": {
+        "revision": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/revision"
+        },
+        "digest": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/digest"
+        },
+        "basis": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/basis"
+        },
+        "source": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose/promotion-defs/v1.json#/$defs/source"
+        },
+        "scenario": {
+          "$ref": "#/$defs/scenario"
+        },
+        "cards": {
+          "type": "array",
+          "maxItems": 200,
+          "x-uniqueBy": "id",
+          "items": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/card"
+          }
+        },
+        "bindings": {
+          "type": "array",
+          "maxItems": 400,
+          "x-uniqueBy": "id",
+          "items": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/binding"
+          }
+        }
+      },
+      "dependentRequired": {
+        "scenario": [
+          "source"
+        ]
+      }
+    },
+    "derivationRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "runId",
+        "call",
+        "capabilityId",
+        "requestedAt"
+      ],
+      "$comment": "A derivation proposed and not yet applied (OD11): the run and the call it derives from and the capability that call reached, as the run's evidence answered when it was proposed. Its import read is the composition's pending import (compose/promotion-defs importRef), proposed and approved like any import; applying it (workbench/input/compose-derive-apply) reads the import's answer and the run's evidence again. Nothing here is an answer.",
+      "properties": {
+        "runId": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId"
+        },
+        "call": {
+          "$ref": "#/$defs/cursor"
+        },
+        "capabilityId": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/capabilityId"
+        },
+        "requestedAt": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"
+        }
+      }
+    },
+    "kind": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "port",
+        "word",
+        "icon",
+        "tone"
+      ],
+      "$comment": "A call's kind as drawn (OD6): the calling cell's port, and the estate's kind with its word, icon and tone as policy/workbench compose.callKinds maps that port; for a port no entry maps, no kind, the port itself as the word, and the policy's unmapped icon and tone (truthful: drawn as what the run named).",
+      "properties": {
+        "port": {
+          "$ref": "#/$defs/platform"
+        },
+        "kind": {
+          "$ref": "#/$defs/kindCode"
+        },
+        "word": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "pattern": "^[^\\u0000-\\u001f\\u007f]*$"
+        },
+        "icon": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{0,39}$"
+        },
+        "tone": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/tone"
+        }
+      }
+    },
+    "box": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "x",
+        "y",
+        "w",
+        "h"
+      ],
+      "$comment": "Where a card is drawn: its top left, width and height.",
+      "properties": {
+        "x": {
+          "$ref": "#/$defs/pixels"
+        },
+        "y": {
+          "$ref": "#/$defs/pixels"
+        },
+        "w": {
+          "$ref": "#/$defs/pixels"
+        },
+        "h": {
+          "$ref": "#/$defs/pixels"
+        }
+      }
+    },
+    "extent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "width",
+        "height"
+      ],
+      "properties": {
+        "width": {
+          "$ref": "#/$defs/pixels"
+        },
+        "height": {
+          "$ref": "#/$defs/pixels"
+        }
+      }
+    },
+    "metrics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "head",
+        "row",
+        "foot"
+      ],
+      "$comment": "Where a placed box's parts sit, as src/lib/orchestration-view.js placed them (policy/workbench compose.tree): its head, each row and its foot, in CSS pixels, so a view draws each part at its place and states no size of its own.",
+      "properties": {
+        "head": {
+          "$ref": "#/$defs/pixels"
+        },
+        "row": {
+          "$ref": "#/$defs/pixels"
+        },
+        "foot": {
+          "$ref": "#/$defs/pixels"
+        }
+      }
+    },
+    "callRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "cursor",
+        "capabilityId",
+        "offsetMs"
+      ],
+      "$comment": "One call a row made: its cursor (the card it opens is keyed by it), the capability it reached and when.",
+      "properties": {
+        "cursor": {
+          "$ref": "#/$defs/cursor"
+        },
+        "capabilityId": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/capabilityId"
+        },
+        "offsetMs": {
+          "$ref": "#/$defs/offsetMs"
+        }
+      }
+    },
+    "row": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "role",
+        "calls"
+      ],
+      "$comment": "One row of an open card: with its steps hidden, one of its calls (cursor order); with its steps shown, one of its operations (graph order) with the calls it made. position is the operation's place in its capability's order, when the graph was kept.",
+      "properties": {
+        "position": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 400
+        },
+        "role": {
+          "$ref": "#/$defs/role"
+        },
+        "operationId": {
+          "$ref": "#/$defs/operationId"
+        },
+        "local": {
+          "$ref": "#/$defs/local"
+        },
+        "port": {
+          "$ref": "#/$defs/platform"
+        },
+        "kind": {
+          "$ref": "#/$defs/kind"
+        },
+        "calls": {
+          "type": "array",
+          "maxItems": 200,
+          "items": {
+            "$ref": "#/$defs/callRef"
+          }
+        }
+      }
+    },
+    "returned": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "disposition"
+      ],
+      "$comment": "What the execution's return answered (execution-outcome-returned.v1), as answered: codes, never judged (X1).",
+      "properties": {
+        "disposition": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/code"
+        },
+        "outcomeVariant": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/code"
+        },
+        "outcomeContractId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "pattern": "^[^\\u0000-\\u001f\\u007f]*$"
+        }
+      }
+    },
+    "card": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "key",
+        "capabilityId",
+        "graph",
+        "counts",
+        "inside",
+        "open",
+        "steps",
+        "rows",
+        "box"
+      ],
+      "$comment": "One executed capability on the Orchestration tab: the run's own (key root) or the one a call reached, with the call that reached it (its operation, kind and time), its return, whether its graph was kept, its counts, every call under it (inside), whether it is open and shows its steps, its rows (empty when folded), the foot it draws (inside: folded with calls under it; steps: open with its steps hidden) and its box. revision and definitionDigest are the person's catalog pins when the caller holds them (cards with revision when known).",
+      "properties": {
+        "key": {
+          "$ref": "#/$defs/executionKey"
+        },
+        "capabilityId": {
+          "type": "string",
+          "maxLength": 200,
+          "pattern": "^(?:[a-z0-9][a-z0-9.-]{0,199})?$",
+          "$comment": "Empty only when the run's admission named no capability."
+        },
+        "namespaceId": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/namespaceId"
+        },
+        "revision": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9:._+/=-]{0,39}$"
+        },
+        "definitionDigest": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/definitionDigest"
+        },
+        "call": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "cursor",
+            "at",
+            "offsetMs"
+          ],
+          "properties": {
+            "cursor": {
+              "$ref": "#/$defs/cursor"
+            },
+            "operationId": {
+              "$ref": "#/$defs/operationId"
+            },
+            "local": {
+              "$ref": "#/$defs/local"
+            },
+            "port": {
+              "$ref": "#/$defs/platform"
+            },
+            "kind": {
+              "$ref": "#/$defs/kind"
+            },
+            "at": {
+              "$ref": "#/$defs/instant"
+            },
+            "offsetMs": {
+              "$ref": "#/$defs/offsetMs"
+            }
+          }
+        },
+        "returned": {
+          "$ref": "#/$defs/returned"
+        },
+        "graph": {
+          "type": "boolean",
+          "$comment": "Whether the run kept this execution's graph: without it the card has no operations or steps, and its calls still come from their invocations."
+        },
+        "counts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operations",
+            "steps",
+            "calls"
+          ],
+          "properties": {
+            "operations": {
+              "$ref": "#/$defs/count"
+            },
+            "steps": {
+              "$ref": "#/$defs/count"
+            },
+            "calls": {
+              "$ref": "#/$defs/count"
+            }
+          }
+        },
+        "inside": {
+          "$ref": "#/$defs/count"
+        },
+        "open": {
+          "type": "boolean"
+        },
+        "steps": {
+          "type": "boolean"
+        },
+        "foot": {
+          "enum": [
+            "inside",
+            "steps"
+          ]
+        },
+        "rows": {
+          "type": "array",
+          "maxItems": 400,
+          "items": {
+            "$ref": "#/$defs/row"
+          }
+        },
+        "box": {
+          "$ref": "#/$defs/box"
+        }
+      }
+    },
+    "link": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "from",
+        "to",
+        "row",
+        "x1",
+        "y1",
+        "x2",
+        "y2"
+      ],
+      "$comment": "A connector from the row that made a call to the card it reached, coloured by the call's kind (port, kind, tone).",
+      "properties": {
+        "from": {
+          "$ref": "#/$defs/executionKey"
+        },
+        "to": {
+          "$ref": "#/$defs/executionKey"
+        },
+        "row": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 399
+        },
+        "x1": {
+          "$ref": "#/$defs/pixels"
+        },
+        "y1": {
+          "$ref": "#/$defs/pixels"
+        },
+        "x2": {
+          "$ref": "#/$defs/pixels"
+        },
+        "y2": {
+          "$ref": "#/$defs/pixels"
+        },
+        "port": {
+          "$ref": "#/$defs/platform"
+        },
+        "kind": {
+          "$ref": "#/$defs/kindCode"
+        },
+        "tone": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/tone"
+        }
+      }
+    },
+    "deriveSheet": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "call",
+        "capabilityId",
+        "derivable"
+      ],
+      "$comment": "The derive sheet (?derive=<cursor>): the call it starts from, the capability that call reached and the operation that made it, and what the composition will carry (its operations, steps, calls and the capabilities they reached), or why it cannot be derived (no-graph: the run kept no graph of it; calls-differ: one operation called two capabilities). Deriving posts workbench/input/compose-derive.",
+      "properties": {
+        "call": {
+          "$ref": "#/$defs/cursor"
+        },
+        "capabilityId": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/capabilityId"
+        },
+        "operationId": {
+          "$ref": "#/$defs/operationId"
+        },
+        "local": {
+          "$ref": "#/$defs/local"
+        },
+        "derivable": {
+          "type": "boolean"
+        },
+        "refusal": {
+          "enum": [
+            "not-found",
+            "no-graph",
+            "calls-differ"
+          ]
+        },
+        "counts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operations",
+            "steps",
+            "calls",
+            "callees"
+          ],
+          "properties": {
+            "operations": {
+              "$ref": "#/$defs/count"
+            },
+            "steps": {
+              "$ref": "#/$defs/count"
+            },
+            "calls": {
+              "$ref": "#/$defs/count"
+            },
+            "callees": {
+              "$ref": "#/$defs/count"
+            }
+          }
+        }
+      },
+      "if": {
+        "type": "object",
+        "required": [
+          "derivable"
+        ],
+        "properties": {
+          "derivable": {
+            "const": true
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "counts"
+        ],
+        "not": {
+          "required": [
+            "refusal"
+          ]
+        }
+      },
+      "else": {
+        "required": [
+          "refusal"
+        ],
+        "not": {
+          "required": [
+            "counts"
+          ]
+        }
+      }
+    },
+    "orchestration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state"
+      ],
+      "$comment": "The run page's Orchestration tab (workbench/operations/runs run.orchestration; ?tab=orchestration&open=&steps=&derive=): the run's calls as a tree, drawn from its retained events read with the person's own session (readRunEvents) when the tab is viewed. ok: the run ended and its evidence was read now; partial: read now, the run has not ended; none: nothing is kept for it yet; unavailable: the read failed, broke its contract or passed its bound, and nothing of it is used (H4: the page's reads say which); needs-identity, disabled: no read could be made. Content members only with ok and partial: the run's own capability, the counts (every call, the distinct capabilities, the deepest call), the open card (its ancestors are open; the run's own always is), the card whose steps are shown, the cards and links as placed, the extent, the kinds drawn (the legend), the derive sheet, the call Derive starts from by default (work), the outline in the canvas's place (outline), and truncated when policy/workbench compose.tree.callsMax cut what is drawn (X4).",
+      "properties": {
+        "state": {
+          "enum": [
+            "ok",
+            "partial",
+            "none",
+            "unavailable",
+            "needs-identity",
+            "disabled"
+          ]
+        },
+        "runId": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId"
+        },
+        "capabilityId": {
+          "type": "string",
+          "maxLength": 200,
+          "pattern": "^(?:[a-z0-9][a-z0-9.-]{0,199})?$"
+        },
+        "startedAt": {
+          "$ref": "#/$defs/instant",
+          "$comment": "The run's first kept event: every offset counts from it."
+        },
+        "counts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "calls",
+            "capabilities",
+            "depth"
+          ],
+          "properties": {
+            "calls": {
+              "$ref": "#/$defs/count"
+            },
+            "capabilities": {
+              "$ref": "#/$defs/count"
+            },
+            "depth": {
+              "$ref": "#/$defs/count"
+            }
+          }
+        },
+        "open": {
+          "$ref": "#/$defs/executionKey"
+        },
+        "steps": {
+          "$ref": "#/$defs/executionKey"
+        },
+        "cards": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 501,
+          "x-uniqueBy": "key",
+          "items": {
+            "$ref": "#/$defs/card"
+          },
+          "$comment": "Depth first from the run's own capability, each card's calls in order."
+        },
+        "links": {
+          "type": "array",
+          "maxItems": 1000,
+          "items": {
+            "$ref": "#/$defs/link"
+          }
+        },
+        "extent": {
+          "$ref": "#/$defs/extent"
+        },
+        "metrics": {
+          "$ref": "#/$defs/metrics"
+        },
+        "kinds": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "$ref": "#/$defs/kind"
+          }
+        },
+        "derive": {
+          "$ref": "#/$defs/deriveSheet"
+        },
+        "work": {
+          "$ref": "#/$defs/cursor",
+          "$comment": "The call Derive starts from by default (OD1): the call the run's own capability made from policy/workbench compose.derive's operation, when that capability is the OV3 entry (OV3's act: the objective's work). Absent when the run made no such call; every derivable card still offers Derive."
+        },
+        "truncated": {
+          "const": true
+        },
+        "outline": {
+          "const": true,
+          "$comment": "The same tree as a list in the canvas's place (?outline=1, query/workbench v4's outline: one mechanism with the composer's): for keyboards, screen readers and phones."
+        }
+      },
+      "if": {
+        "type": "object",
+        "required": [
+          "state"
+        ],
+        "properties": {
+          "state": {
+            "enum": [
+              "ok",
+              "partial"
+            ]
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "runId",
+          "capabilityId",
+          "counts",
+          "open",
+          "cards",
+          "links",
+          "extent",
+          "kinds",
+          "metrics"
+        ]
+      },
+      "else": {
+        "propertyNames": {
+          "enum": [
+            "state",
+            "runId"
+          ]
+        }
+      }
+    },
+    "scenarioSummary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "derivedFrom",
+        "operations",
+        "steps",
+        "calls",
+        "claims"
+      ],
+      "$comment": "The scenario as the composition's frame names it: what it was derived from (the run, the call and the capability that call reached) and its counts.",
+      "properties": {
+        "derivedFrom": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "runId",
+            "call",
+            "capabilityId"
+          ],
+          "properties": {
+            "runId": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId"
+            },
+            "call": {
+              "$ref": "#/$defs/cursor"
+            },
+            "capabilityId": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/capabilityId"
+            }
+          }
+        },
+        "operations": {
+          "$ref": "#/$defs/count"
+        },
+        "steps": {
+          "$ref": "#/$defs/count"
+        },
+        "calls": {
+          "$ref": "#/$defs/count"
+        },
+        "claims": {
+          "$ref": "#/$defs/count"
+        }
+      }
+    },
+    "claimView": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "card",
+        "capabilityId",
+        "shownBy"
+      ],
+      "$comment": "A claim as drawn: its card's capability as the composition pins it (revision, digest, name when kept) and the call that showed it.",
+      "properties": {
+        "card": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/cardId"
+        },
+        "capabilityId": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/capabilityId"
+        },
+        "revision": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9:._+/=-]{0,39}$"
+        },
+        "definitionDigest": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/definitionDigest"
+        },
+        "name": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/label"
+        },
+        "shownBy": {
+          "$ref": "#/$defs/shownBy"
+        }
+      }
+    },
+    "scenarioOperation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "position",
+        "operationId",
+        "local",
+        "role",
+        "port"
+      ],
+      "$comment": "One operation of the scenario as drawn (the canvas row, the outline's line, the review's table row): its place in order, its identity, role and port, its kind (a call) and its claim.",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/operationKey"
+        },
+        "position": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 400
+        },
+        "operationId": {
+          "$ref": "#/$defs/operationId"
+        },
+        "local": {
+          "$ref": "#/$defs/local"
+        },
+        "role": {
+          "$ref": "#/$defs/role"
+        },
+        "port": {
+          "$ref": "#/$defs/platform"
+        },
+        "kind": {
+          "$ref": "#/$defs/kind"
+        },
+        "claim": {
+          "$ref": "#/$defs/claimView"
+        }
+      }
+    },
+    "segment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "capabilityId"
+      ],
+      "$comment": "The segment the operations were copied from (slice 1: one, the source capability's): its capability, its revision when the imported source is that capability's, and its counts.",
+      "properties": {
+        "capabilityId": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/capabilityId"
+        },
+        "capabilityRevision": {
+          "type": "string",
+          "pattern": "^[0-9]{1,18}$"
+        },
+        "operations": {
+          "$ref": "#/$defs/count"
+        },
+        "steps": {
+          "$ref": "#/$defs/count"
+        },
+        "calls": {
+          "$ref": "#/$defs/count"
+        }
+      }
+    },
+    "scenarioView": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "derivedFrom",
+        "segment",
+        "operations",
+        "counts",
+        "tree"
+      ],
+      "$comment": "A composition's scenario, ready to draw (the composer's canvas and outline, the review): where it was derived from (yours: the viewer read it; the run's Orchestration tab links from runId and call), the one segment, every operation in order, the counts, and the tree: the composition's box with a row per operation (its steps always shown, OD5), each card the claims name placed once to its right (with the calls inside it, when the derivation run was read) and a link from every call row that claims it. The outline is the composer's ?outline=1 (query/workbench v4): it lists operations as given.",
+      "properties": {
+        "derivedFrom": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "runId",
+            "call",
+            "capabilityId",
+            "readAt",
+            "readBy"
+          ],
+          "properties": {
+            "runId": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId"
+            },
+            "call": {
+              "$ref": "#/$defs/cursor"
+            },
+            "capabilityId": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/capabilityId"
+            },
+            "readAt": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"
+            },
+            "readBy": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/principalId"
+            },
+            "yours": {
+              "type": "boolean"
+            }
+          }
+        },
+        "segment": {
+          "$ref": "#/$defs/segment"
+        },
+        "operations": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 400,
+          "x-uniqueBy": "id",
+          "items": {
+            "$ref": "#/$defs/scenarioOperation"
+          }
+        },
+        "counts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operations",
+            "steps",
+            "calls",
+            "claims",
+            "cards"
+          ],
+          "properties": {
+            "operations": {
+              "$ref": "#/$defs/count"
+            },
+            "steps": {
+              "$ref": "#/$defs/count"
+            },
+            "calls": {
+              "$ref": "#/$defs/count"
+            },
+            "claims": {
+              "$ref": "#/$defs/count"
+            },
+            "cards": {
+              "$ref": "#/$defs/count"
+            }
+          }
+        },
+        "tree": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "composition",
+            "cards",
+            "links",
+            "extent",
+            "metrics"
+          ],
+          "properties": {
+            "composition": {
+              "$ref": "#/$defs/box"
+            },
+            "cards": {
+              "type": "array",
+              "maxItems": 200,
+              "x-uniqueBy": "card",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "card",
+                  "box"
+                ],
+                "properties": {
+                  "card": {
+                    "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/cardId"
+                  },
+                  "capabilityId": {
+                    "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/capabilityId"
+                  },
+                  "revision": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9:._+/=-]{0,39}$"
+                  },
+                  "inside": {
+                    "$ref": "#/$defs/count"
+                  },
+                  "box": {
+                    "$ref": "#/$defs/box"
+                  }
+                }
+              }
+            },
+            "links": {
+              "type": "array",
+              "maxItems": 400,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "to",
+                  "row",
+                  "op",
+                  "x1",
+                  "y1",
+                  "x2",
+                  "y2"
+                ],
+                "properties": {
+                  "to": {
+                    "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/cardId"
+                  },
+                  "row": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 399
+                  },
+                  "op": {
+                    "$ref": "#/$defs/operationKey"
+                  },
+                  "x1": {
+                    "$ref": "#/$defs/pixels"
+                  },
+                  "y1": {
+                    "$ref": "#/$defs/pixels"
+                  },
+                  "x2": {
+                    "$ref": "#/$defs/pixels"
+                  },
+                  "y2": {
+                    "$ref": "#/$defs/pixels"
+                  },
+                  "port": {
+                    "$ref": "#/$defs/platform"
+                  },
+                  "kind": {
+                    "$ref": "#/$defs/kindCode"
+                  },
+                  "tone": {
+                    "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/tone"
+                  }
+                }
+              }
+            },
+            "extent": {
+              "$ref": "#/$defs/extent"
+            },
+            "metrics": {
+              "$ref": "#/$defs/metrics"
+            }
+          }
+        }
+      }
+    },
+    "operationView": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "position",
+        "total",
+        "operationId",
+        "local",
+        "role",
+        "port",
+        "segment"
+      ],
+      "$comment": "One operation inspected (?inspect=operation&op=<id>): operation position of total, its identity, role, port and kind, its claim with its card's pin, and the segment it was copied from. A step is read-only (CC6); a claimed call offers no other callee (section 4: calling another capability is slice 2's composed call); the segment is removed as one (workbench/input/compose-segment-remove).",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/operationKey"
+        },
+        "position": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 400
+        },
+        "total": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 400
+        },
+        "operationId": {
+          "$ref": "#/$defs/operationId"
+        },
+        "local": {
+          "$ref": "#/$defs/local"
+        },
+        "role": {
+          "$ref": "#/$defs/role"
+        },
+        "port": {
+          "$ref": "#/$defs/platform"
+        },
+        "kind": {
+          "$ref": "#/$defs/kind"
+        },
+        "claim": {
+          "$ref": "#/$defs/claimView"
+        },
+        "segment": {
+          "$ref": "#/$defs/segment"
+        }
+      }
+    },
+    "comparison": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "runId",
+        "state"
+      ],
+      "$comment": "The claims beside another run's calls (?compare=<runId>; OD9), from that run's retained events read with the person's own session: the first execution in it of the promoted capability, else of the source (execution), each claim equal, differs (with what that run called there) or missing, matched by the operation's local name, and the calls it made where no claim is (unclaimed). none: the run executed neither; unavailable, needs-identity, disabled: it could not be read, and nothing of it is used (H4). Content members only with ok.",
+      "properties": {
+        "runId": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId"
+        },
+        "state": {
+          "enum": [
+            "ok",
+            "none",
+            "unavailable",
+            "needs-identity",
+            "disabled"
+          ]
+        },
+        "execution": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "key",
+            "capabilityId"
+          ],
+          "properties": {
+            "key": {
+              "$ref": "#/$defs/executionKey"
+            },
+            "capabilityId": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/capabilityId"
+            }
+          }
+        },
+        "claims": {
+          "type": "array",
+          "maxItems": 400,
+          "x-uniqueBy": "id",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "operationId",
+              "local",
+              "claimed",
+              "state"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/operationKey"
+              },
+              "operationId": {
+                "$ref": "#/$defs/operationId"
+              },
+              "local": {
+                "$ref": "#/$defs/local"
+              },
+              "claimed": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/capabilityId"
+              },
+              "state": {
+                "enum": [
+                  "equal",
+                  "differs",
+                  "missing"
+                ]
+              },
+              "called": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "capabilityId",
+                  "call"
+                ],
+                "properties": {
+                  "capabilityId": {
+                    "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/capabilityId"
+                  },
+                  "call": {
+                    "$ref": "#/$defs/cursor"
+                  }
+                }
+              }
+            },
+            "if": {
+              "type": "object",
+              "required": [
+                "state"
+              ],
+              "properties": {
+                "state": {
+                  "const": "missing"
+                }
+              }
+            },
+            "then": {
+              "not": {
+                "required": [
+                  "called"
+                ]
+              }
+            },
+            "else": {
+              "required": [
+                "called"
+              ]
+            }
+          }
+        },
+        "counts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "equal",
+            "differs",
+            "missing"
+          ],
+          "properties": {
+            "equal": {
+              "$ref": "#/$defs/count"
+            },
+            "differs": {
+              "$ref": "#/$defs/count"
+            },
+            "missing": {
+              "$ref": "#/$defs/count"
+            }
+          }
+        },
+        "unclaimed": {
+          "type": "array",
+          "maxItems": 400,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "capabilityId",
+              "call"
+            ],
+            "properties": {
+              "local": {
+                "$ref": "#/$defs/local"
+              },
+              "capabilityId": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/capabilityId"
+              },
+              "call": {
+                "$ref": "#/$defs/cursor"
+              }
+            }
+          }
+        }
+      },
+      "if": {
+        "type": "object",
+        "required": [
+          "state"
+        ],
+        "properties": {
+          "state": {
+            "const": "ok"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "execution",
+          "claims",
+          "counts",
+          "unclaimed"
+        ]
+      },
+      "else": {
+        "propertyNames": {
+          "enum": [
+            "runId",
+            "state"
+          ]
+        }
+      }
+    }
+  }
+}

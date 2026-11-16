@@ -1,0 +1,21 @@
+{
+  "$schema": "../../contracts/editor/policy/cms.schema.json",
+  "listing": { "pageSize": 12, "relatedCount": 3, "feedSize": 20, "searchMaxTerms": 8 },
+  "cache": { "publicTtlSeconds": 30 },
+  "media": {
+    "maxBytes": 5242880,
+    "extensions": {
+      "image/png": ".png",
+      "image/jpeg": ".jpg",
+      "image/webp": ".webp",
+      "image/gif": ".gif",
+      "image/svg+xml": ".svg"
+    }
+  },
+  "admin": { "formBodyBytes": 655360, "uploadBodyBytes": 5373952, "revisionsLimit": 100 },
+  "youtube": {
+    "embedOrigin": "https://www.youtube-nocookie.com",
+    "watchUrl": "https://www.youtube.com/watch?v=",
+    "thumbnailOrigin": "https://i.ytimg.com"
+  }
+}

@@ -1,0 +1,16 @@
+import fs from 'node:fs';
+import crypto from 'node:crypto';
+import {spawnSync} from 'node:child_process';
+import {evaluateDeclared} from '../../../../src/lib/json-schema.js';
+import {evaluationProfile} from '../../../../src/policy/authoring-evaluation.js';
+import {workbenchPolicy} from '../../../../src/policy/workbench.js';
+const mission=JSON.parse(fs.readFileSync(process.argv[2]??new URL('../plan/mission.json',import.meta.url),'utf8'));
+const s=process.argv[3]?mission.steps.find(s=>s.stepId===process.argv[3]):mission.steps[0];
+if(!s)throw Error('Step not declared');
+const judge=(text,value)=>{const r=evaluateDeclared(JSON.parse(text),[value],{profile:evaluationProfile,timeoutMs:workbenchPolicy.authoring.evaluationMs});return r.state==='supported'&&r.results?.[0]?.valid===true;};
+if(`sha256:${crypto.createHash('sha256').update(fs.readFileSync(s.action.script)).digest('hex')}`!==s.action.scriptDigest||!judge(s.action.input.schemaText,s.input))throw Error('Pinned input/script mismatch');
+const r=spawnSync(process.execPath,[s.action.script,JSON.stringify(s.input)],{cwd:s.action.cwd,encoding:'utf8',maxBuffer:1024*1024,windowsHide:true});
+if(r.status!==0)throw Error(r.stderr||r.stdout);
+const output=JSON.parse(r.stdout);const valid=judge(s.action.output.schemaText,output);
+console.log(JSON.stringify({stepId:s.stepId,inputValid:true,outputValid:valid,accepted:valid&&output.ok===true,output}));
+if(!valid||output.ok!==true)process.exitCode=1;

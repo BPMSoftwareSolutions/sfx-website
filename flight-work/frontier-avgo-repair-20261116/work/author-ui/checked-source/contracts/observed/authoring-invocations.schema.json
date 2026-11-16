@@ -1,0 +1,234 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/observed/authoring-invocations/v2.json",
+  "title": "Authorized declaration invocation and complete approval",
+  "description": "Shared HTTP cases measure the reviewed declaration, complete wire payload, fresh approval read, no admission on preparation/refusal, duplicate approval, and whole unverified direct results. Controlled transport evidence is not live execution proof.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "cases"
+  ],
+  "properties": {
+    "cases": {
+      "type": "array",
+      "minItems": 9,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "caseId",
+          "target",
+          "preparation",
+          "approval",
+          "admissions",
+          "preparationAdmissions",
+          "approvalMatches",
+          "payloadMatches",
+          "pinsMatch",
+          "reread",
+          "duplicateUnchanged",
+          "resultPreservedUnverified",
+          "consumerUnchanged",
+          "wireInputConforms",
+          "documentBytes",
+          "requestBytes",
+          "wireBytes",
+          "expanded"
+        ],
+        "properties": {
+          "caseId": {
+            "type": "string"
+          },
+          "target": {
+            "type": "string"
+          },
+          "preparation": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string"
+            }
+          },
+          "approval": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string"
+            }
+          },
+          "admissions": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "integer"
+            }
+          },
+          "preparationAdmissions": {
+            "const": 0
+          },
+          "approvalMatches": {
+            "const": true
+          },
+          "payloadMatches": {
+            "const": true
+          },
+          "pinsMatch": {
+            "const": true
+          },
+          "reread": {
+            "const": true
+          },
+          "duplicateUnchanged": {
+            "const": true
+          },
+          "resultPreservedUnverified": {
+            "const": true
+          },
+          "consumerUnchanged": {
+            "const": true
+          },
+          "wireInputConforms": {
+            "const": true
+          },
+          "documentBytes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "requestBytes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "wireBytes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "expanded": {
+            "type": "boolean"
+          }
+        }
+      },
+      "allOf": [
+        {
+          "contains": {
+            "type": "object",
+            "required": [
+              "admissions"
+            ],
+            "properties": {
+              "admissions": {
+                "type": "array",
+                "contains": {
+                  "const": 1
+                }
+              }
+            }
+          },
+          "minContains": 2
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": [
+              "admissions"
+            ],
+            "properties": {
+              "admissions": {
+                "type": "array",
+                "contains": {
+                  "const": 0
+                }
+              }
+            }
+          },
+          "minContains": 5
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": [
+              "approval"
+            ],
+            "properties": {
+              "approval": {
+                "type": "array",
+                "contains": {
+                  "const": "conflict"
+                }
+              }
+            }
+          },
+          "minContains": 1
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": [
+              "preparation"
+            ],
+            "properties": {
+              "preparation": {
+                "type": "array",
+                "contains": {
+                  "const": "invocation-invalid"
+                }
+              }
+            }
+          },
+          "minContains": 1
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": [
+              "preparation"
+            ],
+            "properties": {
+              "preparation": {
+                "type": "array",
+                "contains": {
+                  "const": "invocation-unavailable"
+                }
+              }
+            }
+          },
+          "minContains": 1
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": [
+              "wireBytes"
+            ],
+            "properties": {
+              "wireBytes": {
+                "minimum": 4001,
+                "type": "integer"
+              }
+            }
+          },
+          "minContains": 2
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": [
+              "expanded"
+            ],
+            "properties": {
+              "expanded": {
+                "const": true
+              }
+            }
+          },
+          "minContains": 1
+        }
+      ]
+    }
+  }
+}

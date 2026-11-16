@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/gcp-integration/flight-promise/v1.json",
+  "title": "Flight promise",
+  "description": "The promise (flight-promise.v1) a flight of the GCP OpenTofu path closes: what it will make true, as numbered obligations with the evidence each needs. build.mjs validates it before it writes it as the text of the content-artifact change that declares it (the flight's first file).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contractId", "promiseId", "workClass", "statement", "obligations"],
+  "properties": {
+    "contractId": { "const": "flight-promise.v1" },
+    "promiseId": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/promiseId" },
+    "workClass": { "const": "capability-build" },
+    "statement": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose" },
+    "obligations": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 20,
+      "x-uniqueBy": "obligationId",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["obligationId", "statement", "evidence"],
+        "properties": {
+          "obligationId": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/obligationId" },
+          "statement": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose" },
+          "evidence": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose" }
+        }
+      }
+    }
+  }
+}

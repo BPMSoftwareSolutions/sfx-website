@@ -1,0 +1,106 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/content/workbench-services/v1.json",
+  "title": "Workbench declared services and providers",
+  "description": "src/content/workbench-services.json: which declared services the workbench offers and which providers its network page shows (docs/gcp-integration-plan.md GD11, sections 6.6 and 6.9). Only ids, the capability or provider each names, the one input the composer collects and the objective template live here; every word shown about them is read from the estate's declarations at request time (X1). Replaced by a published offered-services read when one exists (upstream request U10).",
+  "$comment": "Which services and providers exist is a fact about the world, so both lists are 0..n (architecture rule 9). Source of the generated enums workbench-service-ids and workbench-provider-ids and of the generated dispatch workbench-service-inputs (each service's input rule as schema constraints).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "services",
+    "providers"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "../../contracts/editor/content/workbench-services.schema.json"
+    },
+    "services": {
+      "type": "array",
+      "maxItems": 30,
+      "x-uniqueBy": "id",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "capabilityId",
+          "namespaceId",
+          "input",
+          "objective"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 60,
+            "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+            "$comment": "Stable: a turn records it as its service's provenance."
+          },
+          "capabilityId": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/capabilityId",
+            "$comment": "The route the service names; shown as not declared while the catalog does not list it."
+          },
+          "namespaceId": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/namespaceId"
+          },
+          "input": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "maxLength"
+            ],
+            "properties": {
+              "name": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/inputName"
+              },
+              "maxLength": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 400,
+                "$comment": "At most the journey contract's inputValue bound (400)."
+              },
+              "pattern": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200,
+                "$comment": "A regular expression the input must match, applied as a schema pattern by the generated dispatch."
+              }
+            }
+          },
+          "objective": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000,
+            "pattern": "\\{input\\}",
+            "$comment": "The objective template in the service's words, with {input} where the declared input goes. The person may edit the composed text before approving it."
+          }
+        }
+      }
+    },
+    "providers": {
+      "type": "array",
+      "maxItems": 30,
+      "x-uniqueBy": "id",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "providerId"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 60,
+            "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+            "$comment": "Stable: a stored inspection records it."
+          },
+          "providerId": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/providerId"
+          }
+        }
+      }
+    }
+  }
+}

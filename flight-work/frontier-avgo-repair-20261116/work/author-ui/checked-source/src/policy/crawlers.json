@@ -1,0 +1,6 @@
+{
+  "$schema": "../../contracts/editor/policy/crawlers.schema.json",
+  "rules": [
+    { "userAgent": "*", "allow": ["/"], "disallow": ["/admin"] }
+  ]
+}

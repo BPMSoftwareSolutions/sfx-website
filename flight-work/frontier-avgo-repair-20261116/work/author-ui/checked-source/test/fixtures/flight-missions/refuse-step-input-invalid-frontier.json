@@ -1,0 +1,200 @@
+{
+  "caseId": "refuse-step-input-invalid-frontier",
+  "description": "A Frontier step whose literal input its pinned input contract refuses.",
+  "mission": {
+    "contractId": "flight-mission.v2",
+    "class": "general",
+    "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+    "agentId": "frontier-compose-draft-20261115",
+    "promiseId": "compose-draft-20261115",
+    "workClass": "owner-authorized-build-and-invoke",
+    "objective": "Create saved, principal-owned Capability Composer drafts from declared capabilities through the website's own Compose code and the existing declaration read, verified by read-back, as the input of Compose promotion.",
+    "obligations": [
+      {
+        "obligationId": "store-access-granted",
+        "statement": "The executor holds Storage Blob Data Contributor on the live content container."
+      },
+      {
+        "obligationId": "store-access-proven",
+        "statement": "The executor lists the principal's compositions in the live content store."
+      },
+      {
+        "obligationId": "financial-draft-created",
+        "statement": "A saved draft carries the complete imported authority of generate-executive-financial-report, verified by read-back."
+      },
+      {
+        "obligationId": "unrelated-draft-created",
+        "statement": "A saved draft carries the complete imported authority of analysis-read-estate-model-identity, verified by read-back."
+      }
+    ],
+    "steps": [
+      {
+        "stepId": "grant-store-access",
+        "purpose": "Assign the executor's data role on the live content container.",
+        "dependsOn": [],
+        "executor": "frontier",
+        "action": {
+          "script": "flight-work/frontier-compose-draft-20261115/work/create-draft/grant-store-access.mjs",
+          "scriptDigest": "sha256:186c619a0319552de18eb8c2bbb0ef945638301e600d7496c82bdd2acb7875aa",
+          "cwd": "C:/lab/repos/sfx-website",
+          "input": {
+            "id": "grant-store-access-input.v1",
+            "revision": "1",
+            "digest": "sha256:c57159ae5250ace39404d3f902e12d4a229baa4659af15c3fa6b003ef72738b3",
+            "schemaText": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"additionalProperties\":false,\"properties\":{\"assignee\":{\"minLength\":1,\"type\":\"string\"},\"role\":{\"minLength\":1,\"type\":\"string\"},\"scope\":{\"pattern\":\"^/subscriptions/\",\"type\":\"string\"}},\"required\":[\"assignee\",\"role\",\"scope\"],\"type\":\"object\"}"
+          },
+          "output": {
+            "id": "grant-store-access-output.v1",
+            "revision": "1",
+            "digest": "sha256:cb31aa4f22825e1209f6e11234a8f20c12bc132aafbfb6d21834a5b53b056e80",
+            "schemaText": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"additionalProperties\":false,\"properties\":{\"assignment\":{\"minLength\":1,\"type\":\"string\"},\"role\":{\"minLength\":1,\"type\":\"string\"},\"scope\":{\"minLength\":1,\"type\":\"string\"}},\"required\":[\"assignment\",\"role\",\"scope\"],\"type\":\"object\"}"
+          }
+        },
+        "input": {
+          "assignee": "sjones@bpmsoftwaresolutions.com",
+          "role": "Storage Blob Data Contributor",
+          "scope": "/subscriptions/878efc24-f06f-4255-83c0-2d38e71dc51c/resourceGroups/sidefx_group/providers/Microsoft.Storage/storageAccounts/sfxweb878efc24/blobServices/default/containers/content"
+        },
+        "acceptance": {
+          "path": "$.scope",
+          "equals": "/subscriptions/878efc24-f06f-4255-83c0-2d38e71dc51c/resourceGroups/sidefx_group/providers/Microsoft.Storage/storageAccounts/sfxweb878efc24/blobServices/default/containers/content"
+        },
+        "establishes": [
+          "store-access-granted"
+        ]
+      },
+      {
+        "stepId": "prove-store-access",
+        "purpose": "List the principal's compositions in the live content store.",
+        "dependsOn": [
+          "grant-store-access"
+        ],
+        "executor": "frontier",
+        "action": {
+          "script": "flight-work/frontier-compose-draft-20261115/work/create-draft/prove-store-access.mjs",
+          "scriptDigest": "sha256:86a72a25b6c64291580adb203b0d230a32af9a2b543ebd3cdb86bf6a51e5bd36",
+          "cwd": "C:/lab/repos/sfx-website",
+          "input": {
+            "id": "prove-store-access-input.v1",
+            "revision": "1",
+            "digest": "sha256:7fbd0e75316a122333997b31d780fb910c580e7d944af9517a5bfe1fab5054ef",
+            "schemaText": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"additionalProperties\":false,\"properties\":{\"blobEndpoint\":{\"pattern\":\"^https://\",\"type\":\"string\"},\"container\":{\"minLength\":1,\"type\":\"string\"},\"principalKey\":{\"pattern\":\"^p[0-9a-f]{32}$\",\"type\":\"string\"}},\"required\":[\"blobEndpoint\",\"container\",\"principalKey\"],\"type\":\"object\"}"
+          },
+          "output": {
+            "id": "prove-store-access-output.v1",
+            "revision": "1",
+            "digest": "sha256:8e4fc2162dae3186eba844fd59f546d1c6459fd3c4d0aad798df897ed9b6063f",
+            "schemaText": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"additionalProperties\":false,\"properties\":{\"compositions\":{\"minimum\":0,\"type\":\"integer\"},\"listing\":{\"const\":\"ok\"}},\"required\":[\"listing\",\"compositions\"],\"type\":\"object\"}"
+          }
+        },
+        "input": {
+          "blobEndpoint": "https://sfxweb878efc24.blob.core.windows.net",
+          "container": "content",
+          "principalKey": "p565de6d4ebcd408b935904d21dc62183"
+        },
+        "acceptance": {
+          "path": "$.listing",
+          "equals": "ok"
+        },
+        "establishes": [
+          "store-access-proven"
+        ]
+      },
+      {
+        "stepId": "create-draft-financial",
+        "purpose": "Import generate-executive-financial-report into a saved draft and verify it by read-back.",
+        "dependsOn": [
+          "prove-store-access"
+        ],
+        "executor": "frontier",
+        "action": {
+          "script": "flight-work/frontier-compose-draft-20261115/work/create-draft/compose-draft.mjs",
+          "scriptDigest": "sha256:549e73b399c606f7c64eafd0fd9d037c966df1ea526734c17bca004966122b7a",
+          "cwd": "C:/lab/repos/sfx-website",
+          "input": {
+            "id": "compose-draft-input.v1",
+            "revision": "1",
+            "digest": "sha256:cbb45c890badfd398f965aa28357b81d655d7ce968046c0fe505c13b503cb3d8",
+            "schemaText": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"additionalProperties\":false,\"properties\":{\"caseId\":{\"pattern\":\"^[a-z0-9]+(-[a-z0-9]+)*$\",\"type\":\"string\"}},\"required\":[\"caseId\"],\"type\":\"object\"}"
+          },
+          "output": {
+            "id": "compose-draft-output.v1",
+            "revision": "1",
+            "digest": "sha256:5367e75edf549c88bec5cec72ec22819922afe6f23c0081f5c7ef8a7e632c2f5",
+            "schemaText": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"properties\":{\"caseId\":{\"minLength\":1,\"type\":\"string\"},\"draft\":{\"properties\":{\"compositionId\":{\"minLength\":1,\"type\":\"string\"}},\"required\":[\"compositionId\"],\"type\":\"object\"},\"runs\":{\"type\":\"object\"},\"state\":{\"minLength\":1,\"type\":\"string\"}},\"required\":[\"caseId\",\"state\",\"runs\"],\"type\":\"object\"}"
+          }
+        },
+        "input": {
+          "caseId": "Not A Case"
+        },
+        "acceptance": {
+          "path": "$.state",
+          "equals": "DRAFT_CREATED"
+        },
+        "establishes": [
+          "financial-draft-created"
+        ]
+      },
+      {
+        "stepId": "create-draft-unrelated",
+        "purpose": "Import analysis-read-estate-model-identity into a saved draft and verify it by read-back.",
+        "dependsOn": [
+          "prove-store-access"
+        ],
+        "executor": "frontier",
+        "action": {
+          "script": "flight-work/frontier-compose-draft-20261115/work/create-draft/compose-draft.mjs",
+          "scriptDigest": "sha256:549e73b399c606f7c64eafd0fd9d037c966df1ea526734c17bca004966122b7a",
+          "cwd": "C:/lab/repos/sfx-website",
+          "input": {
+            "id": "compose-draft-input.v1",
+            "revision": "1",
+            "digest": "sha256:cbb45c890badfd398f965aa28357b81d655d7ce968046c0fe505c13b503cb3d8",
+            "schemaText": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"additionalProperties\":false,\"properties\":{\"caseId\":{\"pattern\":\"^[a-z0-9]+(-[a-z0-9]+)*$\",\"type\":\"string\"}},\"required\":[\"caseId\"],\"type\":\"object\"}"
+          },
+          "output": {
+            "id": "compose-draft-output.v1",
+            "revision": "1",
+            "digest": "sha256:5367e75edf549c88bec5cec72ec22819922afe6f23c0081f5c7ef8a7e632c2f5",
+            "schemaText": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"properties\":{\"caseId\":{\"minLength\":1,\"type\":\"string\"},\"draft\":{\"properties\":{\"compositionId\":{\"minLength\":1,\"type\":\"string\"}},\"required\":[\"compositionId\"],\"type\":\"object\"},\"runs\":{\"type\":\"object\"},\"state\":{\"minLength\":1,\"type\":\"string\"}},\"required\":[\"caseId\",\"state\",\"runs\"],\"type\":\"object\"}"
+          }
+        },
+        "input": {
+          "caseId": "analysis-read-estate-model-identity"
+        },
+        "acceptance": {
+          "path": "$.state",
+          "equals": "DRAFT_CREATED"
+        },
+        "establishes": [
+          "unrelated-draft-created"
+        ]
+      }
+    ],
+    "outputs": [
+      {
+        "name": "financial-draft",
+        "fromStep": "create-draft-financial",
+        "path": "$.draft",
+        "consumers": [
+          "frontier-compose-promotion-20261115 deploy-and-prove-reuse 5.2"
+        ]
+      },
+      {
+        "name": "unrelated-draft",
+        "fromStep": "create-draft-unrelated",
+        "path": "$.draft",
+        "consumers": [
+          "frontier-compose-promotion-20261115 deploy-and-prove-reuse 5.7"
+        ]
+      }
+    ],
+    "constraints": [
+      "Creates drafts only: no promotion, no estate declaration, no consumer code change."
+    ]
+  },
+  "expect": {
+    "disposition": "refused",
+    "code": "STEP_INPUT_INVALID"
+  }
+}

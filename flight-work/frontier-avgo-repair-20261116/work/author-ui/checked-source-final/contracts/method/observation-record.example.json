@@ -1,0 +1,52 @@
+{
+  "$schema": "https://www.sidefx.io/contracts/method/observation-record/v1.json",
+  "method": { "name": "Observational Lens", "version": "1.0" },
+  "context": {
+    "domain": "saas",
+    "system": "A product marketing site with lead capture: server-rendered pages, two lead forms, an admin view and a cloud table store.",
+    "scale": "One small team, one service, low traffic, a few months old.",
+    "permission": "own-system"
+  },
+  "observations": [
+    {
+      "id": "o1",
+      "facet": "relationships",
+      "statement": "The module that handles form security also holds user-facing copy and form-specific rules; editing a form's labels means editing it.",
+      "evidence": [{ "kind": "code", "description": "One 550-line module imports the copy and the anti-abuse logic together." }]
+    },
+    {
+      "id": "o2",
+      "facet": "volatility",
+      "statement": "Copy and page content change weekly; the security pipeline has not changed in months.",
+      "evidence": [{ "kind": "history", "description": "Version-control history grouped by reason for change." }]
+    },
+    {
+      "id": "o3",
+      "facet": "contractual-gaps",
+      "statement": "The set of lead types is written out by hand in eight places; nothing checks that they agree.",
+      "evidence": [{ "kind": "code", "description": "Eight literal lists of form ids across storage, admin and the pipeline." }]
+    }
+  ],
+  "characterizations": [
+    {
+      "id": "c1",
+      "statement": "A stable invariant (form security) sits inside the blast radius of the most volatile part of the system (copy).",
+      "basis": ["o1", "o2"]
+    },
+    {
+      "id": "c2",
+      "statement": "The lead-type list is an undeclared contract between four components.",
+      "basis": ["o3"]
+    }
+  ],
+  "decisions": [
+    {
+      "id": "d1",
+      "statement": "Move copy into data with its own contract, and declare the lead types once so every other list derives from them.",
+      "basis": ["c1", "c2"],
+      "preserves": ["Adding a form becomes one contract file plus its copy", "Copy edits can no longer touch the security pipeline"],
+      "forecloses": ["Editing copy directly in code"]
+    }
+  ],
+  "questions": ["How often will new lead forms be added once the site is promoted?"]
+}

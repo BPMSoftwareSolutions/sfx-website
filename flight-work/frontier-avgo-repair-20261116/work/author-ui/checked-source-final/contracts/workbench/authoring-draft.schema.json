@@ -1,0 +1,432 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/authoring-draft/v4.json",
+  "title": "Capability draft",
+  "description": "One person's capability draft (collection `authoring-drafts`, key p<principal>.<draft id>; docs/capability-authoring-port-assessment.md, docs/authoring-conformance-plan.md): the authoring document at its current revision, the candidate constructed from it, the draft's title (presentation, outside the candidate), where it was copied or imported from, its request form selection (draft state, outside the candidate) and the estate checks the person asked for. Validated before every write and after every read (src/store/content/documents.js).",
+  "$comment": "Closed: no member for a run, an admission, a readiness, an approval or a verdict of the website's own. A check's evidence is the estate's answer to a run the person approved, correlated by its final call and verified only against the consumer minimum and the execution-pinned producer schema (workbench/authoring-check v1). The candidate is reconstructed by src/lib/authoring.js on every change of meaning, never edited. The revision trail is workbench/authoring-revision. v2 (docs/authoring-conformance-plan.md, FD): checks are workbench/authoring-check v1 (the profile concern, the pinned form, the verification members of the evidence) and the draft keeps its form selection (forms, workbench/authoring-profile v1 selection). Additive: every draft stored under v1 validates unchanged.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "draftId",
+    "principalId",
+    "title",
+    "createdAt",
+    "updatedAt",
+    "revision",
+    "document",
+    "candidate",
+    "checks"
+  ],
+  "properties": {
+    "id": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/documentId"
+    },
+    "draftId": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/draftId"
+    },
+    "principalId": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/principalId"
+    },
+    "title": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/title"
+    },
+    "createdAt": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"
+    },
+    "updatedAt": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"
+    },
+    "revision": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/revision"
+    },
+    "document": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/document"
+    },
+    "candidate": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/candidate"
+    },
+    "origin": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "import",
+            "copy"
+          ]
+        },
+        "draftId": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/draftId"
+        },
+        "revision": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/revision"
+        },
+        "candidateDigest": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/digest"
+        },
+        "capabilityId": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/identifier",
+          "$comment": "A copy's explicit identity mapping: the capability id of the source revision, which the copy replaced with its own (absent when the source named none)."
+        },
+        "submittedDigest": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/digest",
+          "$comment": "An import's canonical-json.v1 digest of the document as submitted: equal to the first candidate's, since nothing is dropped."
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "copy"
+              }
+            },
+            "type": "object"
+          },
+          "then": {
+            "required": [
+              "draftId",
+              "revision",
+              "candidateDigest"
+            ],
+            "not": {
+              "required": [
+                "submittedDigest"
+              ],
+              "type": "object"
+            },
+            "type": "object"
+          },
+          "else": {
+            "required": [
+              "submittedDigest"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "draftId"
+                  ],
+                  "type": "object"
+                },
+                {
+                  "required": [
+                    "revision"
+                  ],
+                  "type": "object"
+                },
+                {
+                  "required": [
+                    "candidateDigest"
+                  ],
+                  "type": "object"
+                },
+                {
+                  "required": [
+                    "capabilityId"
+                  ],
+                  "type": "object"
+                }
+              ]
+            },
+            "type": "object"
+          }
+        }
+      ],
+      "$comment": "Provenance of a draft that did not start empty. A copy is a new, unchecked candidate: no check or evidence of its source is carried over, and nothing here claims the two are equivalent."
+    },
+    "conversationId": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/conversationId",
+      "$comment": "The person's conversation the draft's checks are proposed in, once the first is asked for."
+    },
+    "forms": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/authoring-profile/v2.json#/$defs/selection",
+      "$comment": "Which request forms the draft's checks are projected with: the grammar's own (also when absent) or one retained definition's. Draft state: changing it makes no revision and leaves the candidate unchanged."
+    },
+    "checks": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "$ref": "https://www.sidefx.io/contracts/workbench/authoring-check/v2.json#/$defs/check"
+      },
+      "$comment": "Newest last. policy/workbench authoring.checksKept bounds the list further: the oldest go first."
+    },
+    "proposal": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/authoring-proposal/v2.json"
+    }
+  },
+  "examples": [
+    {
+      "id": "p0f1e2d3c4b5a69788796a5b4c3d2e1f0.a0a1b2c3d4e5f",
+      "draftId": "a0a1b2c3d4e5f",
+      "principalId": "0f1e2d3c-4b5a-6978-8796-a5b4c3d2e1f0",
+      "title": "Warehouse pick list",
+      "createdAt": "2026-11-14T15:00:00.000Z",
+      "updatedAt": "2026-11-14T15:00:00.000Z",
+      "revision": 0,
+      "document": {
+        "grammar": {
+          "id": "sidefx-capability-authoring",
+          "version": 1
+        },
+        "profile": null,
+        "feature": {
+          "inquiries": [],
+          "scenario": {}
+        },
+        "contracts": {
+          "input": {},
+          "output": {},
+          "variants": []
+        },
+        "mechanic": {
+          "references": []
+        },
+        "proof": {
+          "cases": []
+        }
+      },
+      "candidate": {
+        "grammar": {
+          "id": "sidefx-capability-authoring",
+          "version": 1
+        },
+        "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "artifacts": {},
+        "schemas": {
+          "input": "absent",
+          "output": "absent"
+        },
+        "cases": [],
+        "diagnostics": [
+          {
+            "concern": "feature",
+            "code": "capability-id-required",
+            "pointer": "/feature/capabilityId"
+          }
+        ],
+        "complete": false
+      },
+      "checks": []
+    },
+    {
+      "id": "p0f1e2d3c4b5a69788796a5b4c3d2e1f0.a1a2b3c4d5e6f",
+      "draftId": "a1a2b3c4d5e6f",
+      "principalId": "0f1e2d3c-4b5a-6978-8796-a5b4c3d2e1f0",
+      "title": "Cold room dispatch",
+      "createdAt": "2026-11-14T15:00:00.000Z",
+      "updatedAt": "2026-11-14T15:05:00.000Z",
+      "revision": 3,
+      "document": {
+        "grammar": {
+          "id": "sidefx-capability-authoring",
+          "version": 1
+        },
+        "profile": null,
+        "feature": {
+          "inquiries": [],
+          "scenario": {}
+        },
+        "contracts": {
+          "input": {},
+          "output": {},
+          "variants": []
+        },
+        "mechanic": {
+          "references": []
+        },
+        "proof": {
+          "cases": []
+        }
+      },
+      "candidate": {
+        "grammar": {
+          "id": "sidefx-capability-authoring",
+          "version": 1
+        },
+        "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "artifacts": {},
+        "schemas": {
+          "input": "absent",
+          "output": "absent"
+        },
+        "cases": [],
+        "diagnostics": [
+          {
+            "concern": "feature",
+            "code": "capability-id-required",
+            "pointer": "/feature/capabilityId"
+          }
+        ],
+        "complete": false
+      },
+      "conversationId": "c0a1b2c3d4e5f",
+      "forms": {
+        "source": "profile",
+        "profile": {
+          "id": "example-profile.v1",
+          "revision": "2",
+          "digest": "sha256:dea46621bc264626b02beef31c62bd2c8a5deaccd05fb20644ca51abc7c507bc"
+        }
+      },
+      "checks": [
+        {
+          "checkId": "k0a1b2c3d4e",
+          "concern": "proof",
+          "revision": 3,
+          "candidateDigest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+          "requestDigest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+          "conversationId": "c0a1b2c3d4e5f",
+          "turnId": "t0a1b2c3d4e",
+          "requestedAt": "2026-11-14T15:00:00.000Z"
+        },
+        {
+          "checkId": "k1a2b3c4d5e",
+          "concern": "proof",
+          "revision": 3,
+          "candidateDigest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+          "requestDigest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+          "form": {
+            "source": "profile",
+            "id": "example-profile.v1",
+            "revision": "2",
+            "digest": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+            "contractId": "example-proof-request.v1",
+            "profile": {
+              "id": "example-profile.v1",
+              "revision": "2",
+              "digest": "sha256:dea46621bc264626b02beef31c62bd2c8a5deaccd05fb20644ca51abc7c507bc"
+            }
+          },
+          "conversationId": "c0a1b2c3d4e5f",
+          "turnId": "t1a2b3c4d5e",
+          "requestedAt": "2026-11-14T15:01:00.000Z",
+          "evidence": {
+            "runId": "6f891600-ebec-8848-b8b9-22a780323cce",
+            "readAt": "2026-11-14T15:02:00.000Z",
+            "outputDigest": "sha256:7777777777777777777777777777777777777777777777777777777777777777",
+            "binding": "exact",
+            "target": "example-checker",
+            "callDigest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+            "result": {
+              "status": "REVIEWED",
+              "obligations": [
+                {
+                  "id": "proof-reviewed",
+                  "state": "fulfilled"
+                }
+              ]
+            },
+            "resultDigest": "sha256:8888888888888888888888888888888888888888888888888888888888888888",
+            "execution": {
+              "resultContract": {
+                "id": "example-review-result.v1",
+                "revision": "1",
+                "digest": "sha256:9999999999999999999999999999999999999999999999999999999999999999"
+              },
+              "profile": {
+                "id": "example-profile.v1",
+                "revision": "2",
+                "digest": "sha256:dea46621bc264626b02beef31c62bd2c8a5deaccd05fb20644ca51abc7c507bc"
+              }
+            },
+            "snapshot": {
+              "id": "example-review-result.v1",
+              "revision": "1",
+              "digest": "sha256:9999999999999999999999999999999999999999999999999999999999999999",
+              "schema": {
+                "type": "object",
+                "required": [
+                  "status"
+                ]
+              }
+            },
+            "conformance": {
+              "state": "conforms"
+            },
+            "minimum": {
+              "state": "met"
+            },
+            "verification": {
+              "subject": {
+                "candidateDigest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+                "requestDigest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+                "profile": {
+                  "id": "example-profile.v1",
+                  "revision": "2",
+                  "digest": "sha256:dea46621bc264626b02beef31c62bd2c8a5deaccd05fb20644ca51abc7c507bc"
+                }
+              },
+              "invocation": {
+                "runId": "6f891600-ebec-8848-b8b9-22a780323cce",
+                "requestDigest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+                "outputDigest": "sha256:7777777777777777777777777777777777777777777777777777777777777777"
+              },
+              "contractSnapshot": {
+                "id": "example-review-result.v1",
+                "revision": "1",
+                "digest": "sha256:9999999999999999999999999999999999999999999999999999999999999999",
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status"
+                  ]
+                }
+              },
+              "obligations": [
+                {
+                  "id": "proof-reviewed",
+                  "state": "fulfilled",
+                  "evidence": [
+                    {
+                      "runId": "6f891600-ebec-8848-b8b9-22a780323cce",
+                      "outputDigest": "sha256:7777777777777777777777777777777777777777777777777777777777777777",
+                      "pointer": "/obligations/0"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "checkId": "k2a3b4c5d6e",
+          "concern": "profile",
+          "revision": 3,
+          "candidateDigest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+          "requestDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "form": {
+            "source": "grammar",
+            "id": "sidefx-capability-authoring",
+            "revision": "1",
+            "digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          },
+          "conversationId": "c0a1b2c3d4e5f",
+          "turnId": "t2a3b4c5d6e",
+          "requestedAt": "2026-11-14T15:03:00.000Z",
+          "evidence": {
+            "runId": "7f891600-ebec-8848-b8b9-22a780323cce",
+            "readAt": "2026-11-14T15:04:00.000Z",
+            "outputDigest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "binding": "exact",
+            "target": "example-profile-reader",
+            "callDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "result": {
+              "status": "UNREVIEWED"
+            },
+            "resultDigest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "execution": {},
+            "conformance": {
+              "state": "unavailable",
+              "reason": "execution-contract-absent"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

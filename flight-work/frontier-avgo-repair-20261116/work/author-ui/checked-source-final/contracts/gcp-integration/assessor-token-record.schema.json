@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/gcp-integration/assessor-token-record/v1.json",
+  "title": "Assessor token record",
+  "description": "docs/gcp-integration/records/<date>-assessor-token-<time>Z.json: the last item of owner bootstrap step 2, written by store-assessor-token.mjs and validated before it is written. It keeps the ServiceAccount, the cluster, the vault reference, the run ids and the store-credential receipts (which carry no secret), and which Secret the token was read from: never the token, which no member can hold.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["record", "account", "cluster", "reference", "startedAt", "steps", "endedAt"],
+  "properties": {
+    "record": { "const": "assessor-token" },
+    "account": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/serviceAccountPrincipal" },
+    "cluster": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/clusterPath" },
+    "reference": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/credentialReference", "$comment": "The vault reference the token is stored under." },
+    "startedAt": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/scriptInstant" },
+    "endedAt": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/scriptInstant" },
+    "steps": { "type": "array", "minItems": 1, "maxItems": 4, "items": { "$ref": "#/$defs/step" } }
+  },
+  "$defs": {
+    "step": {
+      "type": "object",
+      "required": ["step"],
+      "properties": {
+        "step": { "enum": ["sentinel", "token read", "stored", "token Secret deleted (not stored)"] }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "step": { "const": "sentinel" } } },
+          "then": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/vaultSentinelStep" }
+        },
+        {
+          "if": { "properties": { "step": { "const": "token read" } } },
+          "then": {
+            "type": "object",
+            "anyOf": [
+              {
+                "additionalProperties": false,
+                "required": ["step", "result", "secret", "uid"],
+                "properties": {
+                  "step": true,
+                  "result": { "const": "read" },
+                  "secret": { "type": "string", "pattern": "^[a-z0-9](?:[-a-z0-9]*[a-z0-9])?/[a-z0-9](?:[-a-z0-9]*[a-z0-9])?$", "$comment": "<namespace>/<name> of the token Secret." },
+                  "uid": {
+                    "anyOf": [{ "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/uuid" }, { "type": "null" }],
+                    "$comment": "The Secret's uid, which names it in the cluster; never its token."
+                  }
+                }
+              },
+              {
+                "additionalProperties": false,
+                "required": ["step", "result", "detail"],
+                "properties": {
+                  "step": true,
+                  "result": { "enum": ["blocked", "failed"] },
+                  "detail": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/recordText", "type": "string", "minLength": 1 }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "if": { "properties": { "step": { "const": "stored" } } },
+          "then": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/vaultStoredStep" }
+        },
+        {
+          "if": { "properties": { "step": { "const": "token Secret deleted (not stored)" } } },
+          "then": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["step", "result"],
+            "properties": {
+              "step": true,
+              "result": { "type": "string", "pattern": "^(?:deleted|failed [0-9]{3})$", "$comment": "Deleting the Secret invalidates the token, so no assessor token exists that the vault does not hold." }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

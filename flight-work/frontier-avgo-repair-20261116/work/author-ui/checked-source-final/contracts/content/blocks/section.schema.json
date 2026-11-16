@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/content/blocks/section/v3.json",
+  "title": "Section block",
+  "description": "A page section: optional heading (kicker, title, sub) followed by content blocks.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["type", "content"],
+  "properties": {
+    "type": { "const": "section" },
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+    "className": { "type": "string", "pattern": "^[a-z][a-z0-9-]*(?: [a-z][a-z0-9-]*)*$" },
+    "label": { "type": "string", "minLength": 1, "maxLength": 60 },
+    "head": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title"],
+      "properties": { "kicker": { "type": "string", "minLength": 1, "maxLength": 60 }, "title": { "$ref": "https://www.sidefx.io/contracts/content/pages/rich-text/v1.json#/$defs/rich" }, "sub": { "$ref": "https://www.sidefx.io/contracts/content/pages/rich-text/v1.json#/$defs/rich" }, "center": { "type": "boolean" } }
+    },
+    "content": { "type": "array", "items": { "$ref": "https://www.sidefx.io/contracts/content/pages/page/v3.json#/$defs/block" } }
+  }
+}

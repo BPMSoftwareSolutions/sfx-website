@@ -1,0 +1,141 @@
+{
+  "caseId": "clinic-referral-triage",
+  "corpora": [],
+  "subject": "outpatient clinic scheduling",
+  "description": "A document under another profile whose input contract uses a keyword outside the supported vocabulary (format): its cases are never called valid or invalid. Its feature's check finds the matching call without a result (incomplete), its mechanic's run fails without an output (ended), and its proof's check is left waiting for approval (proposed).",
+  "submit": {
+    "json": {
+      "grammar": {
+        "id": "sidefx-capability-authoring",
+        "version": 1
+      },
+      "profile": {
+        "id": "python-function-capability.v1"
+      },
+      "feature": {
+        "capabilityId": "triage-clinic-referral",
+        "intent": "Place an outpatient referral on the right clinic list",
+        "outcome": "The clinic list and priority the referral joins",
+        "inquiries": [
+          "Which clinic sees this referral?"
+        ],
+        "scenario": {
+          "given": "a referral with a symptom code",
+          "when": "it is triaged",
+          "then": "it names one clinic list and a priority"
+        }
+      },
+      "contracts": {
+        "input": {
+          "contractId": "triage-clinic-referral-request.v1",
+          "schema": {
+            "type": "object",
+            "required": [
+              "referralId",
+              "receivedOn"
+            ],
+            "properties": {
+              "referralId": {
+                "type": "string"
+              },
+              "receivedOn": {
+                "type": "string",
+                "format": "date"
+              }
+            }
+          }
+        },
+        "output": {
+          "contractId": "triage-clinic-referral.v1",
+          "schema": {
+            "type": "object",
+            "required": [
+              "outcome"
+            ],
+            "properties": {
+              "outcome": {
+                "const": "LISTED"
+              }
+            }
+          }
+        },
+        "variants": [
+          {
+            "variantId": "LISTED",
+            "classification": "success"
+          }
+        ]
+      },
+      "mechanic": {
+        "language": "python",
+        "references": [
+          {
+            "role": "function",
+            "ref": "clinic-triage-rules"
+          }
+        ]
+      },
+      "proof": {
+        "cases": [
+          {
+            "name": "routine referral",
+            "input": {
+              "referralId": "R-77",
+              "receivedOn": "2026-11-02"
+            },
+            "expect": {
+              "path": "$.outcome",
+              "equals": "LISTED"
+            }
+          },
+          {
+            "name": "date not a date",
+            "input": {
+              "referralId": "R-78",
+              "receivedOn": "yesterday"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "expect": {
+    "import": "stored"
+  },
+  "checks": [
+    {
+      "concern": "feature",
+      "estate": {
+        "answer": "no-result",
+        "target": "analysis-capability-composition-feature"
+      },
+      "expect": "incomplete"
+    },
+    {
+      "concern": "mechanic",
+      "estate": {
+        "answer": "failed"
+      },
+      "expect": "ended"
+    },
+    {
+      "concern": "proof",
+      "estate": {
+        "answer": "exact"
+      },
+      "approve": false,
+      "expect": "proposed"
+    }
+  ],
+  "requirements": [
+    {
+      "boundary": "profile-obligations",
+      "subject": "view",
+      "pointer": "/profileVerification",
+      "contract": {
+        "id": "https://www.sidefx.io/contracts/observed/authoring-contract-fidelity/v3.json#/$defs/profileVerification",
+        "provenance": "Target internal consumer view: resolved estate profile, revision, obligations and evidence. Not an external API schema or a claim of existing publication. Receipt shape alone does not prove origin."
+      }
+    }
+  ]
+}

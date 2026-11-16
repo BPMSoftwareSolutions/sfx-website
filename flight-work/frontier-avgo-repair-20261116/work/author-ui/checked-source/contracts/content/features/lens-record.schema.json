@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/content/features/lens-record/v1.json",
+  "title": "lens-record feature",
+  "description": "How to record what you observe: links to the worksheet page and to the published observation record format. Renderer: src/views/features/lens.js.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "type",
+    "name",
+    "text",
+    "worksheet",
+    "schema"
+  ],
+  "properties": {
+    "type": {
+      "const": "feature"
+    },
+    "name": {
+      "const": "lens-record"
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 400
+    },
+    "worksheet": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "href",
+        "label"
+      ],
+      "properties": {
+        "href": {
+          "$ref": "https://www.sidefx.io/contracts/generated/route-paths.json"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        }
+      }
+    },
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "href",
+        "label"
+      ],
+      "properties": {
+        "href": {
+          "allOf": [
+            {
+              "$ref": "https://www.sidefx.io/contracts/generated/public-assets.json"
+            },
+            {
+              "type": "string",
+              "pattern": "^/contracts/method/"
+            }
+          ]
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        }
+      }
+    }
+  }
+}

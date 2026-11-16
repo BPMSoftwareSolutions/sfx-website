@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/authoring-proposal/v2.json",
+  "title": "Reviewed authoring proposal from an approved run",
+  "description": "Consumer-owned handoff record, never an invented estate answer. The document is read with the owner session from an approved conversation run, held whole to the authoring grammar, and staged for explicit application to the captured revision.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "target",
+    "document",
+    "digest",
+    "receivedAt",
+    "source"
+  ],
+  "properties": {
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "revision",
+        "candidateDigest"
+      ],
+      "properties": {
+        "revision": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/revision"
+        },
+        "candidateDigest": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/digest"
+        }
+      }
+    },
+    "document": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/document"
+    },
+    "digest": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/digest"
+    },
+    "receivedAt": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "conversationId",
+        "turnId",
+        "runId",
+        "outputDigest",
+        "pointer"
+      ],
+      "properties": {
+        "conversationId": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/conversationId"
+        },
+        "turnId": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/turnId"
+        },
+        "runId": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId"
+        },
+        "outputDigest": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/digest"
+        },
+        "pointer": {
+          "type": "string",
+          "maxLength": 2000,
+          "pattern": "^(?:/(?:[^~/]|~[01])*)*$"
+        },
+        "encoding": {
+          "enum": [
+            "object",
+            "json"
+          ]
+        }
+      }
+    }
+  }
+}

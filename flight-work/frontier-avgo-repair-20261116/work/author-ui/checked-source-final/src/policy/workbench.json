@@ -1,0 +1,345 @@
+{
+  "$schema": "../../contracts/editor/policy/workbench.schema.json",
+  "ov3": {
+    "object": "capability",
+    "operation": "observe",
+    "capability": "request-capability-from-objective-v3",
+    "namespace": "sidefx:capabilities",
+    "inputContract": "agent-objective-request.v1",
+    "continuationContract": "objective-pursuit-request.v1",
+    "payloadContract": "objective-pursuit-request.v1"
+  },
+  "limits": {
+    "objectiveMaxChars": 4000,
+    "titleMaxChars": 80,
+    "conversationsPerPrincipal": 200,
+    "turnsPerConversation": 20,
+    "admissionsPerHour": 30
+  },
+  "pollSeconds": 3,
+  "stateCacheSeconds": 2,
+  "catalogCacheSeconds": 600,
+  "admittingMaxSeconds": 120,
+  "formBodyBytes": 65536,
+  "outcomes": {
+    "parseMaxDepth": 32,
+    "parseMaxMembers": 2000,
+    "maxBlocks": 40,
+    "maxBindings": 200,
+    "maxMapEntries": 200,
+    "maxLabelChars": 120,
+    "maxCalloutChars": 400,
+    "maxTableRows": 100,
+    "maxNestedDepth": 2,
+    "maxViewBytes": 65536,
+    "maxDocumentBytes": 1048576,
+    "cacheSeconds": 0,
+    "formBodyBytes": 200000
+  },
+  "retained": {
+    "replyMaxChars": 64000,
+    "stepsMax": 60,
+    "reasonMaxChars": 400,
+    "structuredPointer": "/invocationResult/result",
+    "producerPointer": "/invocationResult/executionTarget"
+  },
+  "observe": {
+    "maxEventBytes": 1048576,
+    "maxEvents": 20000,
+    "maxSeconds": 1800,
+    "keepaliveTimeoutSeconds": 45,
+    "idleStopSeconds": 120,
+    "progressWriteSeconds": 3,
+    "stepsMax": 60,
+    "keptMax": 20,
+    "retrySeconds": 30,
+    "reconnectDelaysMs": [
+      250,
+      500,
+      1000,
+      2000
+    ],
+    "maxFollowers": 20
+  },
+  "evidence": {
+    "basisMax": 30,
+    "timingStepsMax": 60,
+    "attemptsMax": 10,
+    "fieldsMax": 40
+  },
+  "review": {
+    "pageMaxBytes": 4194304,
+    "pageCacheSeconds": 300
+  },
+  "declarationCacheSeconds": 600,
+  "inspection": {
+    "sectionsMax": 20,
+    "rowsMax": 100,
+    "valueMaxChars": 600,
+    "resultSets": [
+      "provider_identity",
+      "provider_configuration",
+      "provider_mechanics",
+      "provider_bindings",
+      "provider_credentials",
+      "provider_summary",
+      "provider_engagements",
+      "provider_reference_joins"
+    ]
+  },
+  "actions": {
+    "retrieve-page": {
+      "capability": "read-retained-artifact",
+      "namespace": "sidefx:capabilities",
+      "inputContract": "retained-artifact-request.v1",
+      "approval": "card",
+      "about": "required",
+      "role": "workbench",
+      "keeps": "artifact"
+    }
+  },
+  "compose": {
+    "roles": {
+      "inputs": [
+        "INPUT"
+      ],
+      "products": [
+        "OUTCOME"
+      ]
+    },
+    "compositionsPerPrincipal": 50,
+    "cardsMax": 40,
+    "bindingsMax": 80,
+    "revisionsKept": 100,
+    "historyMax": 50,
+    "titleMaxChars": 80,
+    "searchMaxChars": 80,
+    "catalogRowsShown": 50,
+    "instructionMaxChars": 2000,
+    "walkthroughStepsMax": 40,
+    "grid": {
+      "columns": 120,
+      "rows": 80
+    },
+    "card": {
+      "columns": 10,
+      "rows": 8
+    },
+    "gridPixels": 24,
+    "circuitItemsShown": 12,
+    "replayRunsShown": 20,
+    "proposal": "composition-change-proposal.v1",
+    "proposalsKept": 20,
+    "promotion": {
+      "import": {
+        "capability": "read-declared-capability-document",
+        "namespace": "sidefx:capabilities"
+      },
+      "promote": {
+        "capability": "promote-capability-composition",
+        "namespace": "sidefx:capabilities",
+        "inputContract": "composition-promotion-request.v1"
+      },
+      "proofCases": [
+        {
+          "caseId": "compiled",
+          "kind": "compiled-equivalence"
+        },
+        {
+          "caseId": "installed",
+          "kind": "installed-equivalence"
+        }
+      ]
+    },
+    "callKinds": {
+      "platforms": {
+        "generic-capability-invocation.v1": "REQUEST_NAMED",
+        "sda-node-consumer-runtime.v1": "REQUEST_NAMED",
+        "sda-projected-capability-invocation-port.v2": "PORT_MECHANIC"
+      },
+      "kinds": {
+        "REQUEST_NAMED": {
+          "word": "Named at run time",
+          "icon": "question",
+          "tone": "caution"
+        },
+        "SCENARIO_CHILD": {
+          "word": "Declared child",
+          "icon": "link",
+          "tone": "positive"
+        },
+        "PORT_MECHANIC": {
+          "word": "Through a port",
+          "icon": "plug",
+          "tone": "neutral"
+        }
+      },
+      "unmapped": {
+        "icon": "route",
+        "tone": "neutral"
+      }
+    },
+    "tree": {
+      "width": 300,
+      "gap": 76,
+      "head": 46,
+      "row": 26,
+      "foot": 24,
+      "vgap": 18,
+      "callsMax": 200,
+      "operationsMax": 200
+    },
+    "derive": {
+      "operation": "act"
+    }
+  },
+  "surfaces": {
+    "workbench": "workbench",
+    "overview": "workbench",
+    "providers": "workbench",
+    "service-levels": "operations",
+    "incidents": "operations",
+    "rehearsals": "operations",
+    "runs": "workbench",
+    "views": "views"
+  },
+  "operations": {
+    "pollSeconds": 5,
+    "incidentsShown": 100,
+    "signalsShown": 100,
+    "rehearsalsShown": 100,
+    "recordsKept": 200,
+    "recordMaxBytes": 262144,
+    "capturesShown": 20,
+    "timelineShown": 200,
+    "advisoryStatementsMax": 20,
+    "advisoryTextMaxChars": 600,
+    "evidenceRefsMax": 10,
+    "captureMaxBytes": 1048576,
+    "advisoryContract": "run-advisory.v1"
+  },
+  "runs": {
+    "runsShown": 50,
+    "accountsPerPrincipal": 200,
+    "kindsMax": 100,
+    "iterationsMax": 500,
+    "invocationsMax": 100,
+    "codesMax": 100,
+    "digestsMax": 100,
+    "spansMax": 500,
+    "turnsMax": 500,
+    "textMaxChars": 2000
+  },
+  "authoring": {
+    "draftsPerPrincipal": 50,
+    "revisionsKept": 50,
+    "titleMaxChars": 80,
+    "importMaxChars": 20000,
+    "documentMaxBytes": 131072,
+    "lineMaxChars": 2000,
+    "inquiriesMax": 10,
+    "variantsMax": 20,
+    "casesMax": 50,
+    "referencesMax": 20,
+    "schemaMaxChars": 20000,
+    "sourceMaxChars": 20000,
+    "evaluationMs": 250,
+    "checksKept": 20,
+    "evidenceMaxBytes": 32768,
+    "projection": {
+      "rulesMax": 64,
+      "outputMaxBytes": 262144,
+      "omittedListed": 200
+    },
+    "grammarForms": {
+      "feature": [
+        {
+          "from": "/document/feature/capabilityId",
+          "to": "/capabilityId"
+        },
+        {
+          "from": "/document/feature/intent",
+          "to": "/feature/intent"
+        },
+        {
+          "from": "/document/feature/outcome",
+          "to": "/feature/outcome"
+        },
+        {
+          "from": "/document/feature/inquiries",
+          "to": "/feature/inquiries"
+        },
+        {
+          "from": "/document/feature/scenario/given",
+          "to": "/feature/given"
+        },
+        {
+          "from": "/document/feature/scenario/when",
+          "to": "/feature/when"
+        },
+        {
+          "from": "/document/feature/scenario/then",
+          "to": "/feature/then"
+        }
+      ],
+      "contracts": [
+        {
+          "from": "/document/feature/capabilityId",
+          "to": "/capabilityId"
+        },
+        {
+          "from": "/document/contracts",
+          "to": "/contracts"
+        }
+      ],
+      "mechanic": [
+        {
+          "from": "/document/feature/capabilityId",
+          "to": "/capabilityId"
+        },
+        {
+          "from": "/document/profile",
+          "to": "/profile"
+        },
+        {
+          "from": "/document/mechanic",
+          "to": "/mechanic"
+        }
+      ],
+      "proof": [
+        {
+          "from": "/document/feature/capabilityId",
+          "to": "/capabilityId"
+        },
+        {
+          "from": "/document/contracts/input",
+          "to": "/inputContract"
+        },
+        {
+          "from": "/document/proof",
+          "to": "/proof"
+        }
+      ],
+      "profile": [
+        {
+          "from": "/document/profile",
+          "to": "/profile"
+        }
+      ]
+    },
+    "delivery": {
+      "admissionMaxBytes": 589824,
+      "attachmentMaxBytes": 262144
+    },
+    "verification": {
+      "snapshotMaxBytes": 65536,
+      "obligationClaims": "/obligations",
+      "execution": {
+        "resultContract": "/resultContract",
+        "profile": "/profile"
+      }
+    },
+    "profilesKept": 100,
+    "proposalsShown": 20
+  }
+}

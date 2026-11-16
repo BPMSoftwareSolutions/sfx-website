@@ -1,0 +1,168 @@
+{
+  "$schema": "../../../contracts/editor/content/pages/page.schema.json",
+  "styles": ["/css/product.css"],
+  "blocks": [
+    {
+      "type": "hero",
+      "kicker": "Intake",
+      "title": "Every request, captured and routed to its next action",
+      "sub": "One triage inbox for every source. Agents de-duplicate, group and summarize; watcher profiles send the work to the right owner — person or agent.",
+      "actions": [
+        { "href": "/get-started", "label": "Get started" },
+        { "href": "#routing", "label": "See how routing works", "variant": "ghost" }
+      ],
+      "visual": {
+        "type": "feature",
+        "name": "triage-mock",
+        "windowTitle": "sidefx / intake / triage",
+        "head": { "title": "Triage", "chip": { "text": "5 next actions" } },
+        "rows": [
+          { "src": "Chat", "title": "Export fails for workspaces over 10k issues", "meta": "Bug · 3 merged", "to": "Platform" },
+          { "src": "Support", "title": "Guests can’t join from an SSO domain", "meta": "Bug", "to": "Identity" },
+          { "src": "Email", "title": "Quarterly roadmap export for customer reviews", "meta": "Request · 2 merged", "to": "Planning" },
+          { "src": "Agent", "title": "Flaky contract gate on the build pipeline", "meta": "Finding · 5 runs", "to": "Build agent" },
+          { "src": "Web form", "title": "Offline mode for field teams", "meta": "Idea", "to": "Product" }
+        ],
+        "agent": { "name": "SideFX Agent", "text": "merged 6 duplicates, grouped 14 new requests into 5 next actions and routed 3 to Platform." }
+      }
+    },
+    {
+      "type": "section",
+      "id": "triage",
+      "head": {
+        "kicker": "Triage",
+        "title": "One inbox for every source",
+        "sub": "Requests arrive from everywhere. Triage should start from a decision, not a pile."
+      },
+      "content": [
+        {
+          "type": "featureGrid",
+          "items": [
+            { "icon": "inbox", "fig": "Fig 2.1", "title": "Every source, one queue", "text": "Chat threads, email, support tickets, web forms and agent findings land in the same inbox, with their original context attached." },
+            { "icon": "agent", "fig": "Fig 2.2", "title": "Agent-assisted triage", "text": "Agents fold duplicates together, cluster related requests and draft a summary that cites every request it was built from." },
+            { "icon": "layers", "fig": "Fig 2.3", "title": "Grouped by next action", "text": "Requests are grouped by what happens next — decide, clarify, build or close — instead of by who happened to report them." }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "routing",
+      "head": {
+        "kicker": "Routing & contracts",
+        "title": "The right owner, with everything they need",
+        "sub": "Routing is declared, not tribal knowledge. Requests are accepted only when they are complete."
+      },
+      "content": [
+        {
+          "type": "split",
+          "title": "Watcher profiles route work to the right owner",
+          "text": "A watcher profile declares the scope a team or agent cares about — areas, labels, outcome types — and who reviews what comes out of it. Routing follows the profile, so it is explicit, versioned and easy to audit.",
+          "bullets": [
+            "Route to people, agents or both",
+            "Preview which profiles a request will reach before saving a change",
+            "Unmatched requests land in a visible queue — nothing silently disappears"
+          ],
+          "visual": {
+            "type": "feature",
+            "name": "watcher-mock",
+            "windowTitle": "watcher profile · payments",
+            "rows": [
+              { "key": "scope", "value": "billing/*, invoices/*" },
+              { "key": "owners", "value": "Payments team" },
+              { "key": "agents", "value": "triage-agent (read) · fix-agent (draft changes)" },
+              { "key": "review", "value": "Payments lead on every merge" },
+              { "key": "escalate", "value": "unaccepted after 4h → payments on-call" }
+            ],
+            "chips": [
+              { "text": "Matches 3 open requests", "tone": "ok" },
+              { "text": "Preview before saving" }
+            ]
+          }
+        },
+        {
+          "type": "split",
+          "reverse": true,
+          "title": "Intake contracts, not free-form tickets",
+          "text": "Each request type declares the fields it needs. Until the contract is satisfied, the request stays with intake — and an agent asks the requester the follow-up questions so your team doesn’t have to.",
+          "bullets": [
+            "Templates per request type, owned by the team that receives them",
+            "Agents chase missing details in the requester’s own channel",
+            "Accepted requests arrive complete, with sources linked"
+          ],
+          "visual": {
+            "type": "feature",
+            "name": "contract-mock",
+            "windowTitle": "intake contract · bug-report",
+            "items": [
+              { "state": "ok", "text": "Steps to reproduce" },
+              { "state": "ok", "text": "Affected workspace" },
+              { "state": "ok", "text": "Severity" },
+              { "state": "pending", "text": "Expected behavior", "note": "Agent asked the requester · 2m ago" }
+            ],
+            "foot": { "chips": [{ "text": "Waiting on requester", "tone": "warn" }], "text": "Accepted once all fields are satisfied" }
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "commitments",
+      "head": { "kicker": "Commitments", "title": "Close the loop with every requester" },
+      "content": [
+        {
+          "type": "featureGrid",
+          "items": [
+            { "icon": "clock", "title": "Response targets & escalation", "text": "Set response targets per profile. Requests that sit too long escalate to the next owner automatically, with the reason recorded." },
+            { "icon": "check", "title": "Accept or decline, with reasons", "text": "Declining is a decision, not a void. Requesters see why, and the reasoning stays searchable for the next time it comes up." },
+            {
+              "icon": "message",
+              "title": "Updates where they asked",
+              "text": ["Requesters follow progress from the channel they asked in, and hear it first when the work ships — see ", { "text": "Asks", "href": "/asks" }, "."]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "how-it-works",
+      "head": {
+        "kicker": "How it works",
+        "title": "Capture → Triage → Route → Accept",
+        "sub": "Four steps between “someone asked” and “someone owns it”."
+      },
+      "content": [
+        {
+          "type": "steps",
+          "items": [
+            { "title": "Capture", "text": "Requests arrive from chat, email, support, forms and agent findings, with the original thread attached." },
+            { "title": "Triage", "text": "An agent de-duplicates, groups by next action and drafts a summary with sources for a person to confirm." },
+            { "title": "Route", "text": "Watcher profiles match the request to the owners and agents whose scope it falls in." },
+            { "title": "Accept", "text": "Once its intake contract is satisfied, the request becomes planned work — ready for Plan." }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "className": "p-inline-links",
+          "text": [
+            "Related: ",
+            { "text": "Asks", "href": "/asks" },
+            " · ",
+            { "text": "Integrations", "href": "/integrations" },
+            " · ",
+            { "text": "The SideFX Method", "href": "/method" }
+          ]
+        }
+      ]
+    },
+    { "type": "feature", "name": "stage-nav", "label": "Product stages", "previous": "Previous", "next": "Next" },
+    {
+      "type": "ctaBand",
+      "title": "Give every request a next action.",
+      "sub": "Tell us where your team’s requests arrive, and what happens to them next.",
+      "primary": { "href": "/get-started", "label": "Get started" },
+      "secondary": { "href": "/contact", "label": "Contact sales" }
+    }
+  ]
+}

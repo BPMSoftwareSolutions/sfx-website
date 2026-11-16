@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/retained-outcome/v1.json",
+  "title": "Workbench retained structured outcome",
+  "description": "The final capability's structured outcome a person's finished turn keeps (Consumer Stability C09; docs/consumer-stability-audit.md F03), one document per run in the content collection retained-outcomes, keyed p<principal>.<runId> (W6), written once (create-only) before the turn that references it (workbench/retained-result output.structured: this document's digest, bytes and contract) is written. json is the outcome's exact JSON text as the run answered it: the part of the output answer at policy/workbench retained.structuredPointer, its own tokens and spacing, so it parses to the outcome exactly. The retention refuses nothing the established API can deliver: the answer was within policy/sfx-api readRunOutput.maxResponseBytes and json is a part of it. Past turns draw it from here, never from a new API call (W5).",
+  "$comment": "Kept apart from the conversation so a conversation stays small to read on every page and poll, and kept whole: no bound of the outcome views (parse depth, members) applies here; those decide only whether the structured view is drawn (src/lib/outcome.js classifyKept), and the Data tab always shows this text whole. maxLength and bytes.maximum are policy/sfx-api largeAnswer's maximum, the most any run output read can deliver. The digest is the SHA-256 of json as UTF-8; the turn names it, and a reader uses this document only when the digests agree. Deleting a conversation deletes its turns' documents (src/server/workbench/service.js remove).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "principalId",
+    "runId",
+    "readAt",
+    "outputDigest",
+    "pointer",
+    "digest",
+    "bytes",
+    "json"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^p[0-9a-f]{32}\\.[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+      "$comment": "p, the principal without dashes, a dot, the run id: one document per person and run."
+    },
+    "principalId": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/principalId"
+    },
+    "runId": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId"
+    },
+    "readAt": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp",
+      "$comment": "When the run's output was read (the turn's result.readAt)."
+    },
+    "outputDigest": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/digest",
+      "$comment": "The SHA-256 of the output answer's bytes this text is a part of (the turn's result.digest)."
+    },
+    "pointer": {
+      "type": "string",
+      "pattern": "^(/([^~/]|~[01])*)*$",
+      "maxLength": 200,
+      "$comment": "Where in OV3's output the outcome was (policy/workbench retained.structuredPointer, as kept)."
+    },
+    "digest": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/digest",
+      "$comment": "The SHA-256 of json as UTF-8: what the turn references."
+    },
+    "bytes": {
+      "type": "integer",
+      "minimum": 2,
+      "maximum": 8388608,
+      "$comment": "json's UTF-8 bytes."
+    },
+    "contractId": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/namedContractId",
+      "$comment": "The contract the outcome names, when it names one."
+    },
+    "json": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 8388608,
+      "$comment": "The outcome's exact JSON text (a JSON object or array), as the run answered it."
+    }
+  },
+  "examples": [
+    {
+      "id": "p565de6d4ebcd408b935904d21dc62183.737ba2e5-1de1-caf0-90b3-d64a4ed0f219",
+      "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+      "runId": "737ba2e5-1de1-caf0-90b3-d64a4ed0f219",
+      "readAt": "2026-11-11T18:10:24.000Z",
+      "outputDigest": "sha256:43836543ee2d792483090be4750617e6743836543ee2d792483090be4750617e",
+      "pointer": "/invocationResult/result",
+      "digest": "sha256:09fd1676f902af4b4e4499bcf8a396c00863dd5732db6712c6761ff76861ac6f",
+      "bytes": 572,
+      "contractId": "markdown-page-publication.v1",
+      "json": "{\"contractId\":\"markdown-page-publication.v1\",\"status\":\"COMPLETE\",\"contentDigest\":\"sha256:975e5ffe2ac2992d8057e631624300a8ab2a2fe6b292c2a483368cb2552a0cf4\",\"filename\":\"executive-financial-review.html\",\"rendererId\":\"python-markdown-page-libraries-v1\",\"rendererDigest\":\"sha256:5546209d0b6f2c8a4e1d7f3b9c0a6e2d4f8b1c3a5e7d9f0b2c4a6e8d0f1b3c5a\",\"profileDigest\":\"sha256:cd359023a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b59\",\"verification\":{\"status\":\"VERIFIED\",\"outputDigest\":\"sha256:975e5ffe2ac2992d8057e631624300a8ab2a2fe6b292c2a483368cb2552a0cf4\",\"utf8Bytes\":332}}"
+    }
+  ]
+}

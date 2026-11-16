@@ -1,0 +1,194 @@
+{
+  "caseId": "proof-without-expectation",
+  "corpora": [],
+  "subject": "proof with absent expectation",
+  "description": "Adverse source-profile input remains importable; an absent expectation must not be invented. This case measures local preservation, not conformance to a producer that requires an expectation.",
+  "submit": {
+    "json": {
+      "grammar": {
+        "id": "sidefx-capability-authoring",
+        "version": 1
+      },
+      "profile": {
+        "id": "sql-procedure-capability-scaffold.v1"
+      },
+      "feature": {
+        "capabilityId": "route-refrigerated-consignment",
+        "intent": "Plan the legs of a refrigerated consignment between two depots",
+        "outcome": "A route whose legs keep the consignment within its temperature band",
+        "inquiries": [
+          "Which depots does the consignment pass through?",
+          "Which leg risks the temperature band?",
+          "When does it arrive?"
+        ],
+        "scenario": {
+          "given": "a consignment of two sealed pallets at two degrees",
+          "when": "its route is planned",
+          "then": "every leg names its depot and its expected temperature"
+        }
+      },
+      "contracts": {
+        "input": {
+          "contractId": "route-refrigerated-consignment-request.v1",
+          "schema": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "consignmentId",
+              "pallets"
+            ],
+            "properties": {
+              "consignmentId": {
+                "type": "string",
+                "pattern": "^CC-[0-9]{4}$"
+              },
+              "pallets": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 40
+              },
+              "probe": {
+                "type": "object",
+                "required": [
+                  "celsius"
+                ],
+                "properties": {
+                  "celsius": {
+                    "type": "number",
+                    "minimum": -30,
+                    "maximum": 8
+                  }
+                }
+              }
+            }
+          }
+        },
+        "output": {
+          "contractId": "route-refrigerated-consignment.v1",
+          "schema": {
+            "type": "object",
+            "required": [
+              "status",
+              "legs"
+            ],
+            "properties": {
+              "status": {
+                "enum": [
+                  "DISPATCHED",
+                  "HELD"
+                ]
+              },
+              "legs": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "depot"
+                  ],
+                  "properties": {
+                    "depot": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "variants": [
+          {
+            "variantId": "DISPATCHED",
+            "classification": "success"
+          },
+          {
+            "variantId": "HELD",
+            "classification": "failure"
+          }
+        ]
+      },
+      "mechanic": {
+        "language": "sql",
+        "provider": "cold-chain-routing-database",
+        "source": {
+          "mediaType": "text/plain",
+          "text": "select depot from consignment_legs where consignment_id = @consignmentId"
+        },
+        "references": [
+          {
+            "role": "database",
+            "ref": "cold-chain-routing-database"
+          }
+        ]
+      },
+      "proof": {
+        "cases": [
+          {
+            "name": "two sealed pallets",
+            "input": {
+              "consignmentId": "CC-0042",
+              "pallets": 2,
+              "probe": {
+                "celsius": 2.5
+              }
+            },
+            "expect": {
+              "path": "$.status",
+              "equals": "DISPATCHED"
+            }
+          },
+          {
+            "name": "pallet count as text",
+            "input": {
+              "consignmentId": "CC-0043",
+              "pallets": "two"
+            },
+            "expect": {
+              "path": "$.status",
+              "equals": "HELD"
+            }
+          },
+          {
+            "name": "nested probe reading as text",
+            "input": {
+              "consignmentId": "CC-0044",
+              "pallets": 1,
+              "probe": {
+                "celsius": "cold"
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "expect": {
+    "import": "stored",
+    "cases": {
+      "two sealed pallets": "valid",
+      "pallet count as text": "invalid",
+      "nested probe reading as text": "invalid"
+    },
+    "provenance": {
+      "cases": {
+        "two sealed pallets": {
+          "kind": "specification",
+          "document": "draft-bhutton-json-schema-validation-01",
+          "section": "6.1.1",
+          "note": "every declared keyword holds: member types, the pattern, the bounds and the required members"
+        },
+        "pallet count as text": {
+          "kind": "specification",
+          "document": "draft-bhutton-json-schema-validation-01",
+          "section": "6.1.1",
+          "note": "pallets is a string and type integer refuses it"
+        },
+        "nested probe reading as text": {
+          "kind": "specification",
+          "document": "draft-bhutton-json-schema-validation-01",
+          "section": "6.1.1",
+          "note": "celsius is a string and type number refuses it"
+        }
+      }
+    }
+  }
+}

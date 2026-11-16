@@ -1,0 +1,248 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/external/sfx-estate/run-advisory/v1.json",
+  "title": "Estate record run-advisory.v1",
+  "description": "The advisory the person whose run is affected reads on their own run (plan RD8, RI10; U21 carries it): statement by statement, each with its kind and at least one fact. A fact is the run itself (no value: the advisory names its run once), a kept digest, or the service’s state (one of the condition codes). No member names an incident, a communication or another request. Its own record, apart from the communication, because the communication names the incident (section 13, DS3). RI15: its cohort. A proposal of docs/incident-operations-plan.md (3.2, 4.2, 7.6), not declared to the estate: its unit declares it with its build, and closes only after it reads its record back and validates it against this contract as flown (tool-validator, 7.6). Its examples are the design’s sample records (designs/incident-operations/js/records.js, DS3).",
+  "examples": [
+    {
+      "contractId": "run-advisory.v1",
+      "run": "c4e1b7a2-58d3-4f09-9a6e-2b71d0f3e845",
+      "cohort": "SERVICE",
+      "sentAt": "2026-12-03T19:16:44.316Z",
+      "statements": [
+        {
+          "kind": "DELAYED",
+          "text": "Your review is delayed.",
+          "evidence": [
+            {
+              "kind": "run",
+              "label": "Your run"
+            }
+          ]
+        },
+        {
+          "kind": "RETAINED",
+          "text": "Your request and completed analysis have been retained.",
+          "evidence": [
+            {
+              "kind": "digest",
+              "label": "Kept analysis",
+              "value": "sha256:57dafa549e1a31709f24b1e1e6eec08e8c770a2a633478059938ffa478fef6d4"
+            }
+          ]
+        },
+        {
+          "kind": "WORKING",
+          "text": "We are working to restore report delivery.",
+          "evidence": [
+            {
+              "kind": "state",
+              "label": "The service",
+              "value": "DEGRADED"
+            }
+          ]
+        }
+      ],
+      "digest": "sha256:562dc5570de0a4f45ec97196fe901e50698db76824983de9dc2c8efbe5d8a6de"
+    },
+    {
+      "contractId": "run-advisory.v1",
+      "run": "c4e1b7a2-58d3-4f09-9a6e-2b71d0f3e845",
+      "cohort": "SERVICE",
+      "sentAt": "2026-12-03T19:19:52.690Z",
+      "statements": [
+        {
+          "kind": "DELIVERED_LATE",
+          "text": "Your review is ready. It was delivered after its deadline.",
+          "evidence": [
+            {
+              "kind": "run",
+              "label": "Your run"
+            },
+            {
+              "kind": "digest",
+              "label": "Page",
+              "value": "sha256:515a2f8d309ff6fbedeca5a12835a0375328a0ae4f1ef3dae9abda5d56c3b1a9"
+            }
+          ]
+        }
+      ],
+      "digest": "sha256:8b119aa28b4903a38cecbc9f06b1f167cab47b0203ce2cff0dc907c80f9a9ed6"
+    },
+    {
+      "contractId": "run-advisory.v1",
+      "run": "c4e1b7a2-58d3-4f09-9a6e-2b71d0f3e845",
+      "cohort": "SERVICE",
+      "sentAt": "2026-12-03T19:22:31.845Z",
+      "statements": [
+        {
+          "kind": "ENDED_UNDELIVERED",
+          "text": "Your request ended before report delivery was restored.",
+          "evidence": [
+            {
+              "kind": "run",
+              "label": "Your run"
+            }
+          ]
+        },
+        {
+          "kind": "RETAINED",
+          "text": "Your request and completed analysis have been retained.",
+          "evidence": [
+            {
+              "kind": "digest",
+              "label": "Kept analysis",
+              "value": "sha256:57dafa549e1a31709f24b1e1e6eec08e8c770a2a633478059938ffa478fef6d4"
+            }
+          ]
+        },
+        {
+          "kind": "RESTORED",
+          "text": "Report delivery is restored. You can render your review from the retained analysis.",
+          "evidence": [
+            {
+              "kind": "state",
+              "label": "The service",
+              "value": "WITHIN_OBJECTIVE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "contractId": "run-advisory.v1",
+      "run": "c4e1b7a2-58d3-4f09-9a6e-2b71d0f3e845",
+      "cohort": "REHEARSAL",
+      "sentAt": "2026-12-03T19:16:44.316Z",
+      "statements": [
+        {
+          "kind": "DELAYED",
+          "text": "Your review is delayed while a rehearsal runs.",
+          "evidence": [
+            {
+              "kind": "run",
+              "label": "Your run"
+            },
+            {
+              "kind": "state",
+              "label": "The service",
+              "value": "DEGRADED"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contractId",
+    "run",
+    "cohort",
+    "sentAt",
+    "statements"
+  ],
+  "properties": {
+    "contractId": {
+      "const": "run-advisory.v1"
+    },
+    "run": {
+      "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/uuid"
+    },
+    "cohort": {
+      "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/cohort"
+    },
+    "sentAt": {
+      "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/instant"
+    },
+    "digest": {
+      "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/digest"
+    },
+    "statements": {
+      "type": "array",
+      "maxItems": 20,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "text",
+          "evidence"
+        ],
+        "properties": {
+          "kind": {
+            "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/code"
+          },
+          "text": {
+            "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/text"
+          },
+          "evidence": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 5,
+            "items": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "kind",
+                    "label"
+                  ],
+                  "properties": {
+                    "kind": {
+                      "const": "run"
+                    },
+                    "label": {
+                      "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/text"
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "kind",
+                    "label",
+                    "value"
+                  ],
+                  "properties": {
+                    "kind": {
+                      "const": "digest"
+                    },
+                    "label": {
+                      "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/text"
+                    },
+                    "value": {
+                      "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/digest"
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "kind",
+                    "label",
+                    "value"
+                  ],
+                  "properties": {
+                    "kind": {
+                      "const": "state"
+                    },
+                    "label": {
+                      "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/text"
+                    },
+                    "value": {
+                      "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/conditionState"
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/cms/author/v2.json",
+  "title": "Author",
+  "description": "An article author (collection `authors`), shown in bylines and in the article's structured data.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "name",
+    "links",
+    "createdAt",
+    "updatedAt",
+    "updatedBy"
+  ],
+  "properties": {
+    "id": {
+      "$ref": "https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/slug"
+    },
+    "name": {
+      "type": "string",
+      "$ref": "https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/line",
+      "maxLength": 80
+    },
+    "role": {
+      "type": "string",
+      "$ref": "https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/line",
+      "maxLength": 100
+    },
+    "bio": {
+      "type": "string",
+      "$ref": "https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/text",
+      "maxLength": 1000
+    },
+    "avatar": {
+      "$ref": "https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/imageRef"
+    },
+    "links": {
+      "type": "array",
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "label",
+          "url"
+        ],
+        "properties": {
+          "label": {
+            "type": "string",
+            "$ref": "https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/line",
+            "maxLength": 40
+          },
+          "url": {
+            "$ref": "https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/httpsUrl"
+          }
+        }
+      }
+    },
+    "createdAt": {
+      "$ref": "https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/timestamp"
+    },
+    "updatedAt": {
+      "$ref": "https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/timestamp"
+    },
+    "updatedBy": {
+      "$ref": "https://www.sidefx.io/contracts/identity/actor/v1.json"
+    }
+  },
+  "examples": [
+    {
+      "id": "sidney-jones",
+      "name": "Sidney Jones",
+      "role": "Founder, SideFX",
+      "links": [
+        {
+          "label": "LinkedIn",
+          "url": "https://www.linkedin.com/in/example"
+        }
+      ],
+      "createdAt": "2026-10-30T12:00:00.000Z",
+      "updatedAt": "2026-10-30T12:00:00.000Z",
+      "updatedBy": "admin"
+    }
+  ],
+  "$comment": "v2: the actor is contracts/identity/actor (a Basic user name, or a SideFX identity), docs/sfx-api-integration-plan.md I1.6."
+}

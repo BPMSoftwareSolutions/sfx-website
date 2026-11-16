@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/content/features/stage-cards/v1.json",
+  "title": "Stage cards feature",
+  "description": "One card per product stage on the product hub (src/views/features/product.js). Stages come from src/content/stages.json.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "type",
+    "name",
+    "moreLabel"
+  ],
+  "properties": {
+    "type": {
+      "const": "feature"
+    },
+    "name": {
+      "const": "stage-cards"
+    },
+    "moreLabel": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 20
+    }
+  }
+}

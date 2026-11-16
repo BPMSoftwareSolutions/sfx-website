@@ -1,0 +1,62 @@
+{
+  "$schema": "../../../contracts/editor/content/pages/page.schema.json",
+  "styles": ["/css/product.css"],
+  "blocks": [
+    {
+      "type": "hero",
+      "kicker": "Integrations",
+      "title": "Integrations we’re planning",
+      "sub": [
+        { "text": "None of these integrations are available yet.", "strong": true },
+        " They’re the connections we’re planning, so SideFX can sit in the middle of how you build: source control, chat, support, identity and your own agents. Naming a tool here doesn’t imply any partnership with, or endorsement by, its maker."
+      ],
+      "actions": [
+        { "href": "/contact?topic=partnerships", "label": "Tell us which tools matter" },
+        { "href": "#build-your-own", "label": "API, webhooks & MCP", "variant": "ghost" }
+      ]
+    },
+    {
+      "type": "feature",
+      "name": "integration-catalog",
+      "navLabel": "Integration categories",
+      "extraLink": { "href": "#build-your-own", "label": "API, webhooks & MCP" }
+    },
+    {
+      "type": "section",
+      "id": "build-your-own",
+      "head": {
+        "kicker": "Your own tools and agents",
+        "title": "An open system, by design",
+        "sub": "The plan: anything you can do in SideFX, your own tools and agents should be able to do too — under the same scopes, receipts and review gates. None of these interfaces are available yet."
+      },
+      "content": [
+        {
+          "type": "featureGrid",
+          "items": [
+            { "icon": "code", "title": "API", "text": "Planned: create and update issues, specs and asks, attach evidence and read receipts." },
+            { "icon": "flow", "title": "Webhooks", "text": "Planned: subscribe to routed outcomes, status changes and gate results." },
+            { "icon": "plug", "title": "MCP server", "text": "Planned: let MCP-capable agents work with SideFX inside a declared scope." }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "className": "p-inline-links",
+          "text": [
+            "See how agents are designed to work in ",
+            { "text": "Agents", "href": "/agents" },
+            ", and how evidence flows into ",
+            { "text": "Build", "href": "/build" },
+            "."
+          ]
+        }
+      ]
+    },
+    {
+      "type": "ctaBand",
+      "title": "Which tools should SideFX connect to?",
+      "sub": "Tell us what your team runs on, and which connections would matter most.",
+      "primary": { "href": "/contact?topic=partnerships", "label": "Tell us which tools matter" },
+      "secondary": { "href": "/get-started", "label": "Get started" }
+    }
+  ]
+}

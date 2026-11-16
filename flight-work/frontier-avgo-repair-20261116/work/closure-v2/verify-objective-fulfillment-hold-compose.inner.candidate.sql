@@ -1,0 +1,1 @@
+EXEC analysis.objective_fulfillment_verification_v1 @input=@input,@phase=N'decide';

@@ -1,0 +1,383 @@
+// @ts-check
+/**
+ * Compose orchestrations in the shared crawl (docs/compose-orchestration-plan.md 7.4, 9; flight
+ * frontier-compose-orchestration-f1-20261115): every derivation case of test/fixtures/composition-promotion-cases is driven
+ * through what a person sees and does, the rendered pages and forms only, against the declared API fake whose runs carry
+ * the case's own events (sfx-api-fake.js RunPlan script): an OV3 objective approved, its turn's link to the run's
+ * Orchestration tab, every card opened by its rendered link and the derived call's steps shown, the derive sheet from
+ * the run bar's Derive and its post, the declaration read approved and the derivation applied, the composition's
+ * scenario, an operation inspected, the outline and the review, the claims compared with the run and with a run whose
+ * call differs, a claimed card kept, the promotion proposed, the segment removed (a change of meaning: the earlier
+ * preparation is refused at approval), undone, proposed again, approved, and its answer drawn. The states no run or read
+ * of the fake can be made to reach (a tree cut at its bound, a run that called nothing, one still running, an events
+ * read unavailable, a comparison with nothing to compare) are drawn through the real views from the case's own data, as
+ * the compose crawl draws its other fixtures (./workbench-compose.js composeViews).
+ *
+ * The facts (contracts/observed/compose-orchestration.schema.json screens) are measured here on the page each step
+ * drew (the context its view was drawn from, and the words in its markup) against what the case states and what its
+ * events show, computed independently below; never by restating a schema rule. The case's data selects everything: the
+ * same observations evaluate every case.
+ */
+import assert from 'node:assert/strict';
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import { endpoints } from '../../src/policy/endpoints.js';
+import { workbenchPolicy } from '../../src/policy/workbench.js';
+import { workbenchPaths } from '../../src/lib/workbench-paths.js';
+import { candidateDigest } from '../../src/lib/composition.js';
+import { runCalls } from '../../src/lib/run-calls.js';
+import { orchestrationView } from '../../src/lib/orchestration-view.js';
+import { identityMapping } from './composition-promotion.js';
+import { compositionIn, linksIn, noticeIn } from './workbench-compose.js';
+import { inline, readsFor } from './workbench-compose-promotion.js';
+import { workbenchForm } from './workbench-forms.js';
+
+const paths = workbenchPaths(endpoints.adminWorkbench);
+const declared = workbenchPolicy.compose.promotion;
+const kinds = workbenchPolicy.compose.callKinds;
+const INVOKED = 'nested-capability-invocation.v1';
+const GRAPH = 'execution-graph-captured.v1';
+const sha = (/** @type {string} */ t) => crypto.createHash('sha256').update(t, 'utf8').digest('hex');
+/** The operation a cell names: what follows cell:<altitude>:. @param {string} cellId */
+const opOf = (cellId) => cellId.split(':').slice(2).join(':');
+/** Equal as JSON. @param {unknown} a @param {unknown} b */
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+/** The conversation a path names. @param {string} location */
+const conversationIn = (location) => /** @type {string} */ (/\/c\/(c[0-9a-z]{12})(?:[/?]|$)/.exec(location)?.[1]);
+
+/** Every case of the directory. */
+const allCases = () => {
+  const dir = new URL('../fixtures/composition-promotion-cases/', import.meta.url);
+  return fs.readdirSync(dir).filter((n) => n.endsWith('.json')).sort().map((n) => JSON.parse(fs.readFileSync(new URL(n, dir), 'utf8')));
+};
+/** The derivation cases (workbench/composition-promotion-case v2's second form: a run's events and the call derived from). */
+export const derivationCases = () => allCases().filter((c) => 'events' in c);
+
+/**
+ * What the case's events show, computed here, independently of src/lib/run-calls.js: every call in cursor order with its
+ * parent call, the operation that made it (its local name in its caller), the capability it reached and the word its
+ * kind is drawn with (policy/workbench compose.callKinds over the calling cell's port, as the caller's kept graph names
+ * it; the port itself when no kind maps it).
+ * @param {any[]} events
+ */
+export function callsShown(events) {
+  const invocations = events.filter((e) => e.kind === INVOKED).sort((a, b) => a.cursor - b.cursor);
+  const root = events.find((e) => e.kind === 'run.admitted')?.payload.capability.subject;
+  const byRoot = new Map(invocations.map((e) => [e.payload.rootExecutionId, e]));
+  const graphs = new Map(events.filter((e) => e.kind === GRAPH).map((e) => [e.payload.rootExecutionId, e.payload]));
+  return invocations.map((e) => {
+    const parent = byRoot.get(e.payload.parentRootExecutionId);
+    const caller = parent ? parent.payload.capabilityId : root;
+    const op = opOf(e.payload.invokingCellId);
+    const local = op.startsWith(`${caller}.`) ? op.slice(caller.length + 1) : op;
+    const cell = graphs.get(e.payload.parentRootExecutionId)?.cells.find((/** @type {any} */ x) => x.cellId === e.payload.invokingCellId);
+    const port = typeof cell?.authorityId === 'string' ? cell.authorityId.replace(/^operation:/, '') : undefined;
+    const kind = port === undefined ? undefined : kinds.platforms[port];
+    const word = port === undefined ? undefined : kind !== undefined && kinds.kinds[kind] ? kinds.kinds[kind].word : port;
+    return { cursor: e.cursor, parent: parent ? parent.cursor : null, capabilityId: e.payload.capabilityId, local, word, rootExecutionId: e.payload.rootExecutionId };
+  });
+}
+
+/**
+ * The catalog rows and declared reads the case needs, added to the fake (the person's own catalog lists every capability
+ * a derived card pins, CC3); returns what restores the fake.
+ * @param {any} fake @param {any} c the derivation case @param {any} source the clone case its pinned source comes from
+ */
+function setUp(fake, c, source) {
+  const before = fake.catalog();
+  const shown = callsShown(c.events);
+  const derived = shown.find((x) => x.cursor === c.derive.call);
+  const callees = [...new Set(shown.filter((x) => x.parent === c.derive.call).map((x) => x.capabilityId))];
+  const row = (/** @type {string} */ id) => ({ capabilityId: id, namespaceId: 'sidefx:capabilities', definitionDigest: `sha256:${sha(`pin:${id}`)}`, name: id, scenarioCount: 1, circuitAvailable: true });
+  const ids = [declared.import.capability, declared.promote.capability, ...(derived ? [derived.capabilityId] : []), ...callees];
+  const rows = (Array.isArray(before) ? before : []).filter((/** @type {any} */ r) => !ids.includes(r.capabilityId));
+  fake.setCatalog([...rows, ...ids.map(row)]);
+  const importSchema = { type: 'object', additionalProperties: false, required: ['capabilityId', 'namespaceId'], properties: { capabilityId: { type: 'string', minLength: 1 }, namespaceId: { type: 'string', minLength: 1 } } };
+  fake.setDeclaredReads(declared.import.capability, readsFor(declared.import.capability, 700, { id: 'read-declared-capability-document-request.v1', schema: importSchema }, null));
+  fake.setDeclaredReads(declared.promote.capability, readsFor(declared.promote.capability, 5253218, { id: 'composition-promotion-request.v1', schema: inline('workbench/compose/promotion-request.schema.json') }, { id: 'composition-promotion-result.v1' }));
+  const src = source.source;
+  const input = src.document.contracts.find((/** @type {any} */ k) => k.id === src.document.cli.input.contract);
+  const outcome = src.document.scenarios.find((/** @type {any} */ s) => s.root)?.outcomeContract;
+  fake.setDeclaredReads(src.capabilityId, readsFor(src.capabilityId, Number(src.capabilityRevision), { id: input.id, schema: input.schema }, { id: outcome }));
+  return () => {
+    fake.setCatalog(before);
+    for (const id of [declared.import.capability, declared.promote.capability, src.capabilityId]) fake.setDeclaredReads(id, null);
+  };
+}
+
+/**
+ * @param {import('./workbench-compose.js').ComposeDrive & {facts?: any[]}} drive
+ * @returns {Promise<Map<string, Record<string, any>>>} each case's screen facts, by its id
+ */
+export async function driveOrchestration(drive) {
+  const { owner, clock, b, expect, submit, postBody, stored, views } = drive;
+  /** @type {Map<string, Record<string, any>>} */
+  const facts = new Map();
+  const cases = allCases();
+  const conversations = async () => (await owner.app.content.list('workbench')).map((/** @type {any} */ r) => r.doc);
+  /** The context the last page was drawn from. */
+  const drawn = () => views.last()?.ctx?.data;
+  const settle = async (/** @type {string} */ label, /** @type {string} */ conversationId) => {
+    for (let i = 0; i < 8; i++) {
+      clock.t += (workbenchPolicy.stateCacheSeconds + 1) * 1000;
+      const state = await expect(b, `${label}: poll ${i}`, paths.state(conversationId), 200);
+      if (JSON.parse(state.text).turns.every((/** @type {any} */ x) => x.terminal)) return;
+    }
+  };
+  /** Approve a turn through its rendered card. @param {string} label @param {string} conversationId @param {string} turnId */
+  const approve = async (label, conversationId, turnId) => {
+    const at = paths.conversation(conversationId);
+    const page = await expect(b, `${label}: the conversation`, at, 200);
+    const done = await submit(b, label, page, at, { intent: 'approve', turn: turnId });
+    return { notice: noticeIn(done.location), page: done.page };
+  };
+  /** Pursue the objective as OV3 does, its run carrying a script: the run's id, once it ended. @param {string} label @param {string} objective @param {any[]} script */
+  const pursue = async (label, objective, script) => {
+    owner.fake.planRuns({ script, retained: 'complete' });
+    const home = await expect(b, `${label}: the workbench`, paths.home(), 200);
+    const started = await submit(b, `${label}: the objective`, home, paths.home(), { intent: 'objective' }, { set: { objective } });
+    const conversationId = conversationIn(started.location);
+    const turn = (await conversations()).find((x) => x.conversationId === conversationId)?.turns.at(-1);
+    const ran = await approve(`${label}: approve`, conversationId, turn.turnId);
+    assert.equal(ran.notice, 'admitted', `${label}: the objective is admitted by its approval`);
+    await settle(label, conversationId);
+    owner.fake.planRuns();
+    const runId = (await conversations()).find((x) => x.conversationId === conversationId)?.turns.at(-1)?.runId;
+    assert.ok(runId, `${label}: the turn keeps its run`);
+    return { conversationId, runId };
+  };
+  /** Follow a link the page renders: the first whose path and query hold every entry. @param {string} label @param {{text: string}} page @param {string} path @param {Record<string, string>} has */
+  const follow = async (label, page, path, has) => {
+    const href = linksIn(page.text).find((h) => {
+      const u = new URL(h, 'http://page.invalid');
+      return u.pathname === path && Object.entries(has).every(([k, v]) => u.searchParams.get(k) === v);
+    });
+    assert.ok(href, `${label}: the page links to ${path} with ${JSON.stringify(has)} (it links to ${linksIn(page.text).filter((h) => h.startsWith(path)).join(', ')})`);
+    return { href: /** @type {string} */ (href), page: await expect(b, label, /** @type {string} */ (href), 200) };
+  };
+  /** A GET form the page renders, posted as a browser does: its fields in the URL. @param {string} label @param {{text: string}} page @param {string} action @param {Record<string, string>} match @param {Record<string, string>} set */
+  const ask = async (label, page, action, match, set) => {
+    const fields = workbenchForm(page.text, action, match);
+    assert.ok(fields, `${label}: the page renders the form ${JSON.stringify(match)} on ${action}`);
+    for (const [k, v] of Object.entries(set)) fields.set(k, v);
+    return expect(b, label, `${action}?${fields}`, 200);
+  };
+
+  for (const c of derivationCases()) {
+    const L = (/** @type {string} */ s) => `orchestration case ${c.caseId}: ${s}`;
+    const source = cases.find((x) => x.caseId === c.derive.sourceCase);
+    assert.ok(source, L('the case names the clone case its source is pinned in'));
+    const restore = setUp(owner.fake, c, source);
+    const shown = callsShown(c.events);
+    clock.t += (workbenchPolicy.declarationCacheSeconds + 1) * 1000;
+
+    // ------------------------------------------------ the objective, pursued: its run carries the case's events
+    const first = await pursue(L('the pursuit'), c.run.objective, c.events);
+    const conversation = await expect(b, L('the conversation'), paths.conversation(first.conversationId), 200);
+    const tab = paths.networkRun(first.runId);
+    let view = await follow(L("the turn's orchestration"), conversation, tab, { tab: 'orchestration' });
+
+    // Every card opened by its rendered link, breadth first: every call drawn, from the operation that made it, with its
+    // kind, in order, leading to the card of the capability it reached.
+    /** @type {Map<number, {local: string, word?: string, capabilityId?: string}>} */
+    const seen = new Map();
+    let ordered = true;
+    let worded = true;
+    const queue = [view.href];
+    const visited = new Set([view.href]);
+    while (queue.length) {
+      const href = /** @type {string} */ (queue.shift());
+      const page = await expect(b, L(`the orchestration at ${href}`), href, 200);
+      // Measured on the page just drawn: the context its view was drawn from, and its words.
+      const o = drawn()?.run?.orchestration;
+      if (!o || !['ok', 'partial'].includes(o.state)) break;
+      const cards = new Map(o.cards.map((/** @type {any} */ k) => [k.key, k]));
+      for (const card of o.cards) {
+        if (!card.open) continue;
+        const cursors = card.rows.flatMap((/** @type {any} */ r) => r.calls.map((/** @type {any} */ x) => x.cursor));
+        ordered &&= card.steps || cursors.every((x, i) => i === 0 || cursors[i - 1] < x);
+        for (const r of card.rows) {
+          for (const x of r.calls) {
+            const reached = cards.get(String(x.cursor));
+            seen.set(x.cursor, { local: r.local, word: r.kind?.word, capabilityId: reached?.capabilityId });
+            worded &&= page.text.includes(r.local) && (!reached || page.text.includes(reached.capabilityId));
+          }
+        }
+      }
+      for (const card of o.cards.filter((/** @type {any} */ k) => !k.open && k.inside > 0)) {
+        const next = linksIn(page.text).find((h) => {
+          const u = new URL(h, 'http://page.invalid');
+          return u.pathname === tab && u.searchParams.get('open') === card.key && !u.searchParams.has('derive') && !u.searchParams.has('steps');
+        });
+        if (next && !visited.has(next)) {
+          visited.add(next);
+          queue.push(next);
+        }
+      }
+    }
+    const orchestrationDrawn = ordered && worded && shown.every((x) => {
+      const s = seen.get(x.cursor);
+      return !!s && s.local === x.local && s.capabilityId === x.capabilityId && (x.word === undefined || s.word === x.word);
+    });
+
+    // The derived call's own operations, with its steps shown: opened, then its steps link.
+    const opened = await expect(b, L('the orchestration'), paths.withQuery(tab, { tab: 'orchestration', open: String(c.derive.call) }), 200);
+    view = await follow(L('show the steps of the derived call'), opened, tab, { tab: 'orchestration', steps: String(c.derive.call) });
+    const stepped = drawn()?.run?.orchestration?.cards.find((/** @type {any} */ k) => k.key === String(c.derive.call));
+    const stepsInOrder = !!stepped && stepped.steps && same(stepped.rows.map((/** @type {any} */ r) => r.local), c.expect.operations) && c.expect.operations.every((/** @type {string} */ op) => view.page.text.includes(op));
+    // The outline in the canvas's place, its link the canvas's.
+    await follow(L('the outline'), view.page, tab, { tab: 'orchestration', outline: '1' });
+    const outlined = drawn()?.run?.orchestration?.outline === true;
+
+    // ------------------------------------------------ derive: the run bar's Derive, its sheet, its post
+    const top = await expect(b, L('the orchestration again'), paths.withQuery(tab, { tab: 'orchestration' }), 200);
+    // The run bar's Derive starts at the call OV3's act made (OD1): the case's call.
+    const byDefault = drawn()?.run?.orchestration?.work === c.derive.call;
+    const sheet = await follow(L('the derive sheet'), top, tab, { tab: 'orchestration', derive: String(c.derive.call) });
+    const offered = drawn()?.run?.orchestration?.derive;
+    const proposed = await submit(b, L('derive'), sheet.page, paths.compose(), { intent: 'compose-derive', call: String(c.derive.call) }, { set: { title: c.run.objective.slice(0, workbenchPolicy.compose.titleMaxChars) } });
+    assert.equal(noticeIn(proposed.location), 'act-proposed', L('the derivation proposes its declaration read'));
+    const id = compositionIn(proposed.location);
+    const at = paths.composition(id);
+    let doc = (await stored()).find((d) => d.compositionId === id);
+    const pending = doc?.derivation && doc.import ? { ...doc.import, derivation: doc.derivation } : null;
+    assert.ok(pending, L('the composition keeps the derivation pending beside its import read'));
+    const src = source.source;
+    owner.fake.planRuns({ given: { capabilityId: src.capabilityId, documentInstalled: true, documentDigest: src.documentDigest, document: src.document } });
+    const read = await approve(L('approve the declaration read'), pending.conversationId, pending.turnId);
+    assert.equal(read.notice, 'admitted', L('the declaration read is admitted by its approval'));
+    await settle(L('the declaration read'), pending.conversationId);
+    owner.fake.planRuns();
+    const band = await expect(b, L('the composition, its derivation pending'), at, 200);
+    const applied = await submit(b, L('apply the derivation'), band, at, { intent: 'compose-derive-apply' });
+    assert.equal(noticeIn(applied.location), 'composition-derived', L('the derivation is applied'));
+    doc = (await stored()).find((d) => d.compositionId === id);
+    const scenario = doc.candidate.scenario;
+    const derived = byDefault && !!offered && offered.derivable && !!scenario && doc.candidate.source?.capabilityId === c.expect.capabilityId && scenario.derivedFrom.runId === first.runId && scenario.derivedFrom.call === c.derive.call && doc.derivation === undefined && doc.import === undefined;
+
+    // ------------------------------------------------ the composition: its operations in order, every call claimed
+    const page = applied.page;
+    const data = drawn();
+    const ops = data?.scenario?.operations ?? [];
+    const operationsInOrder = stepsInOrder && same(ops.map((/** @type {any} */ o) => o.local), c.expect.operations) && ops.every((/** @type {any} */ o, /** @type {number} */ i) => o.position === i + 1 && page.text.includes(o.local));
+    const firstCallOf = (/** @type {string} */ local) => shown.filter((x) => x.parent === c.derive.call && x.local === local).sort((a, b2) => a.cursor - b2.cursor)[0];
+    const claims = ops.filter((/** @type {any} */ o) => o.role === 'call');
+    const claimsRendered = same(claims.map((/** @type {any} */ o) => ({ local: o.local, capabilityId: o.claim?.capabilityId })), c.expect.calls) && claims.every((/** @type {any} */ o) => {
+      const call = firstCallOf(o.local);
+      return !!call && o.claim.shownBy.runId === first.runId && o.claim.shownBy.call === call.cursor && page.text.includes(o.claim.capabilityId);
+    });
+    // An operation inspected by its row's link; the outline; the review.
+    const call = claims[0];
+    await follow(L('inspect a claimed call'), page, at, { inspect: 'operation', op: call.id });
+    const inspected = drawn()?.operation;
+    const inspectedWell = inspected?.id === call.id && inspected.claim?.capabilityId === call.claim.capabilityId && drawn()?.ov3 !== undefined;
+    const outline = await follow(L('the outline'), page, at, { outline: '1' });
+    const listed = drawn()?.outline === true && ops.every((/** @type {any} */ o) => outline.page.text.includes(o.local));
+    const review = await expect(b, L('review'), paths.composeReview(id), 200);
+    const reviewed = drawn()?.scenario;
+    const claimsFromRun = claimsRendered && inspectedWell && listed && !!reviewed && same(reviewed.operations.filter((/** @type {any} */ o) => o.claim).map((/** @type {any} */ o) => o.claim.capabilityId), c.expect.calls.map((/** @type {any} */ x) => x.capabilityId)) && c.expect.calls.every((/** @type {any} */ x) => review.text.includes(x.capabilityId));
+
+    // ------------------------------------------------ claims beside a run: the run itself, and a run whose call differs
+    const compared = await ask(L('compare with the derivation run'), page, at, { compare: first.runId }, {});
+    const sameRun = drawn()?.compare;
+    const firstClaimed = firstCallOf(call.local);
+    const elsewhere = [...new Set(shown.map((x) => x.capabilityId))].find((x) => x !== call.claim.capabilityId && x !== c.expect.capabilityId);
+    const differing = c.events.map((/** @type {any} */ e) => (e.kind === INVOKED && e.cursor === firstClaimed?.cursor ? { ...e, payload: { ...e.payload, capabilityId: elsewhere } } : e));
+    const second = await pursue(L('a pursuit whose call differs'), c.run.objective, differing);
+    await ask(L('compare with the run that differs'), compared, at, { compare: first.runId }, { compare: second.runId });
+    const otherRun = drawn()?.compare;
+    const claimsCompared = sameRun?.state === 'ok' && sameRun.counts.equal === claims.length && sameRun.counts.differs === 0 && sameRun.counts.missing === 0
+      && otherRun?.state === 'ok' && otherRun.claims.every((/** @type {any} */ x) => (x.id === call.id ? x.state === 'differs' && x.called?.capabilityId === elsewhere : x.state === 'equal'));
+
+    // ------------------------------------------------ meaning: the digest covers the scenario
+    const ops2 = scenario.operations;
+    const digestCoversScenario = candidateDigest(doc.candidate) === doc.candidate.digest
+      && candidateDigest({ ...doc.candidate, scenario: { ...scenario, operations: [ops2[1], ops2[0], ...ops2.slice(2)] } }) !== doc.candidate.digest;
+
+    // ------------------------------------------------ a claimed card stays; the segment goes whole
+    const claimed = call.claim.card;
+    const cardPage = await follow(L('a claimed card, selected'), page, at, { card: claimed });
+    const noRemove = workbenchForm(cardPage.page.text, at, { intent: 'compose-remove', card: claimed }) === null;
+    const kept = await postBody(b, L('remove a claimed card (a post its page does not offer)'), cardPage.page, at, { intent: 'compose-remove', at: String(doc.candidate.revision), card: claimed });
+    const stays = noticeIn(kept.location) === 'card-called' && (await stored()).find((d) => d.compositionId === id).candidate.digest === doc.candidate.digest;
+
+    // ------------------------------------------------ promotion: proposed, the meaning changed, refused, undone, admitted
+    const target = source.target.capabilityId;
+    let reviewPage = await expect(b, L('review, to propose'), paths.composeReview(id), 200);
+    const promote = await submit(b, L('propose promotion'), reviewPage, at, { intent: 'compose-promote' }, { set: { target } });
+    assert.equal(noticeIn(promote.location), 'act-proposed', L('the promotion is proposed'));
+    const firstPromotion = (await stored()).find((d) => d.compositionId === id).promotion;
+    const segmentPage = await expect(b, L('the composition, to remove its segment'), at, 200);
+    const removed = await submit(b, L('remove the segment'), segmentPage, at, { intent: 'compose-segment-remove' });
+    const cleared = (await stored()).find((d) => d.compositionId === id);
+    const removedWhole = noticeIn(removed.location) === 'segment-removed' && cleared.candidate.scenario === undefined && same(cleared.candidate.cards, doc.candidate.cards) && same(cleared.candidate.source, doc.candidate.source);
+    const stale = await approve(L('approve the promotion prepared before the change'), firstPromotion.conversationId, firstPromotion.turnId);
+    const semanticEditInvalidates = removedWhole && stale.notice === 'conflict';
+    const undone = await submit(b, L('undo the removal'), removed.page, at, { intent: 'compose-undo' });
+    const back = (await stored()).find((d) => d.compositionId === id);
+    const segmentsWhole = noRemove && stays && removedWhole && noticeIn(undone.location) === 'undone' && same(back.candidate.scenario?.operations.map((/** @type {any} */ o) => [o.id, o.operationId, o.claim?.card]), scenario.operations.map((/** @type {any} */ o) => [o.id, o.operationId, o.claim?.card]));
+    reviewPage = await expect(b, L('review, to propose again'), paths.composeReview(id), 200);
+    const again = await submit(b, L('propose promotion again'), reviewPage, at, { intent: 'compose-promote' }, { set: { target } });
+    const promotion = (await stored()).find((d) => d.compositionId === id).promotion;
+    const request = (await conversations()).find((x) => x.conversationId === promotion.conversationId)?.turns.find((/** @type {any} */ x) => x.turnId === promotion.turnId)?.invocation?.body.input;
+    const result = {
+      contractId: 'composition-promotion-result.v1', status: 'PROMOTED', principalId: request?.principalId ?? null, compositionId: id,
+      candidate: { revision: promotion.revision, digest: promotion.digest }, source: { capabilityId: src.capabilityId, namespaceId: src.namespaceId, capabilityRevision: back.candidate.source.capabilityRevision, documentDigest: src.documentDigest },
+      target: { capabilityId: target, namespaceId: declared.promote.namespace }, mapping: identityMapping(src.document, target),
+      dsl: { digest: `sha256:${'4'.repeat(64)}`, bytes: 1, text: `capability ${target}` }, compiled: { status: 'COMPILED' },
+      proof: [{ kind: 'compiled-equivalence', passed: true, comparedNodes: 1, differences: null }, { kind: 'installed-equivalence', passed: true, comparedNodes: 1, differences: null }],
+      proofCases: declared.proofCases, disposition: 'COMMITTED', admission: { disposition: 'COMMITTED' },
+      installed: { documentInstalled: true, documentDigest: `sha256:${'5'.repeat(64)}`, capabilityRevision: '1' }, isMcpTooling: true,
+    };
+    owner.fake.planRuns({ given: result });
+    const admitted = await approve(L('approve the promotion'), promotion.conversationId, promotion.turnId);
+    const promotionAdmitted = noticeIn(again.location) === 'act-proposed' && admitted.notice === 'admitted' && promotion.digest === back.candidate.digest;
+    await settle(L('the promotion run'), promotion.conversationId);
+    owner.fake.planRuns();
+    reviewPage = await expect(b, L('review, the promotion answered'), paths.composeReview(id), 200);
+    const resultDrawn = drawn()?.review?.admission?.result?.status === 'PROMOTED' && reviewPage.text.includes(target) && reviewPage.text.includes('PROMOTED') && !!drawn()?.scenario;
+
+    // ------------------------------------------------ the states a run or a read can't be made to reach here, drawn
+    // through the real views from the case's own data (the compose crawl's fixture patch: page-context holds each)
+    await expect(b, L('the orchestration, to patch'), paths.withQuery(tab, { tab: 'orchestration' }), 200);
+    const runData = drawn();
+    const { callKinds, tree } = workbenchPolicy.compose;
+    const cut = orchestrationView(runCalls(c.events), { runId: first.runId, kinds: callKinds, metrics: tree, callsMax: 2, open: String(c.derive.call) });
+    const bare = c.events.filter((/** @type {any} */ e) => e.kind !== INVOKED);
+    const alone = orchestrationView(runCalls(bare), { runId: first.runId, kinds: callKinds, metrics: tree, callsMax: tree.callsMax });
+    const runStates = [
+      { label: 'cut at its bound', orchestration: { state: 'ok', ...cut } },
+      { label: 'a run that called nothing', orchestration: { state: 'ok', ...alone } },
+      { label: 'a run still running', orchestration: { state: 'partial', ...orchestrationView(runCalls(c.events.filter((/** @type {any} */ e) => e.kind !== 'run.exited')), { runId: first.runId, kinds: callKinds, metrics: tree, callsMax: tree.callsMax }) } },
+      ...['none', 'unavailable', 'needs-identity', 'disabled'].map((state) => ({ label: `its events ${state}`, orchestration: { state, runId: first.runId } })),
+    ];
+    for (const s of runStates) {
+      views.set({ label: L(`the orchestration, ${s.label}`), key: 'workbench-network-run', data: { run: { ...runData.run, orchestration: s.orchestration } } });
+      await expect(b, L(`the orchestration, ${s.label}`), paths.withQuery(tab, { tab: 'orchestration' }), 200);
+    }
+    views.set(null);
+    const compData = (await expect(b, L('the composition, to patch'), at, 200), drawn());
+    for (const state of ['none', 'unavailable', 'needs-identity', 'disabled']) {
+      views.set({ label: L(`the claims beside a run, ${state}`), key: 'workbench-compose', data: { compare: { runId: second.runId, state }, scenario: compData.scenario } });
+      await expect(b, L(`the claims beside a run, ${state}`), paths.withQuery(at, { compare: second.runId }), 200);
+    }
+    views.set(null);
+
+    facts.set(c.caseId, {
+      orchestrationDrawn: orchestrationDrawn && outlined,
+      derived,
+      operationsInOrder,
+      claimsFromRun,
+      claimsCompared,
+      segmentsWhole,
+      digestCoversScenario,
+      semanticEditInvalidates,
+      promotionAdmitted,
+      resultDrawn,
+    });
+    restore();
+    clock.t += (workbenchPolicy.declarationCacheSeconds + 1) * 1000;
+  }
+  return facts;
+}
+

@@ -1,0 +1,215 @@
+{
+  "contractId": "flight-mission.v2",
+  "class": "general",
+  "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+  "agentId": "frontier-avgo-ui-release-20261116",
+  "promiseId": "avgo-ui-release-20261116",
+  "workClass": "owner-authorized-repair-and-proof",
+  "objective": "Release the exact verified generic Workbench status repair for user testing, preserving concurrent working changes and confirming the deployed build.",
+  "inputs": {
+    "ownerRequest": "yeah, we need to get this into the hands of the user for testing.",
+    "scope": "Only objective fulfillment prominence, continuation/reason retention, correct producing declaration lookup, associated contracts/fixtures/generated files. No further UX changes.",
+    "tests": {
+      "pass": 711,
+      "fail": 0,
+      "skipped": 0,
+      "contracts": 465,
+      "typecheck": true,
+      "generationFresh": true,
+      "gcpBuilder": true
+    },
+    "existingBaseNote": "Local tested HEAD includes one existing docs-only landing note after remote main. No unrelated uncommitted changes are staged.",
+    "monitoring": "After push, read existing GitHub Actions status through gh run list/view until terminal. These are reads only. Execute verify-live once CI/CD reports successful deployment."
+  },
+  "obligations": [
+    {
+      "obligationId": "commit-ui",
+      "statement": "Only the 68 verified authored/generated blobs are committed from the tested base; shared working files remain untouched."
+    },
+    {
+      "obligationId": "push-ui",
+      "statement": "The exact commit is pushed normally to main under the owner request to release for user testing."
+    },
+    {
+      "obligationId": "verify-live",
+      "statement": "The deployed health build equals the released commit and readiness uses Azure Table."
+    }
+  ],
+  "steps": [
+    {
+      "stepId": "commit-ui",
+      "purpose": "Stage exact verified blobs and commit them without writing shared working files.",
+      "dependsOn": [],
+      "executor": "frontier",
+      "action": {
+        "script": "flight-work/frontier-avgo-repair-20261116/work/plan/ui-release-step.mjs",
+        "scriptDigest": "sha256:68d37ce588e1fad7d1fa29722cb1349ad1db1b31779cb946bb3ec21610a6ce87",
+        "cwd": "C:/lab/repos/sfx-website",
+        "input": {
+          "id": "avgo-ui-release-input.v1",
+          "revision": "1",
+          "schemaText": "{\"type\":\"object\",\"required\":[\"mode\",\"base\",\"remoteBefore\",\"pins\",\"stager\",\"inventory\"],\"properties\":{\"mode\":{\"enum\":[\"commit\",\"push\",\"verify\"]},\"base\":{\"type\":\"string\"},\"remoteBefore\":{\"type\":\"string\"},\"pins\":{\"type\":\"array\"},\"stager\":{\"type\":\"string\"},\"inventory\":{\"type\":\"string\"}}}",
+          "digest": "sha256:e4e9029ba4d7083c486c2eba621a9a947120060b1093c1b04962d82056736df3"
+        },
+        "output": {
+          "id": "avgo-ui-release-output.v1",
+          "revision": "1",
+          "schemaText": "{\"type\":\"object\",\"required\":[\"ok\",\"stage\",\"commit\"],\"properties\":{\"ok\":{\"type\":\"boolean\"},\"stage\":{\"type\":\"string\"},\"commit\":{\"type\":\"string\"}}}",
+          "digest": "sha256:e8ea02789fb111da404ddb2216807a576685d6a0f99d77d527abd964db6e99c9"
+        }
+      },
+      "input": {
+        "base": "7b52b80f16531049821eee89a93664fe3131fcbd",
+        "remoteBefore": "41643e7f6ff7ed15d1389b4d732475f7c789b0f3",
+        "pins": [
+          {
+            "path": "flight-work/frontier-avgo-repair-20261116/work/author-ui/stage-owned.mjs",
+            "digest": "b368718335b4d1f6b45682201587d75769a519a39e0ce3a59dcbc26157bb6e1d"
+          },
+          {
+            "path": "flight-work/frontier-avgo-repair-20261116/work/author-ui/owned.patch",
+            "digest": "32c4ba9f449b9b22697063ed9f87d5fdcb9a263e70490950d27a7699d9bbc60c"
+          },
+          {
+            "path": "flight-work/frontier-avgo-repair-20261116/work/author-ui/validation-final/candidate-files.tsv",
+            "digest": "fa306f7fb95a94590189964bf1045e47293cc7281c144179972d4e1099e5d0e7"
+          },
+          {
+            "path": "flight-work/frontier-avgo-repair-20261116/work/author-ui/validation-final/full-tests-dependency-ready.log",
+            "digest": "207f348c34b2bac9e30bdb9124faa88e05fa6fa8bfb4380930708632e6db1c23"
+          }
+        ],
+        "stager": "flight-work/frontier-avgo-repair-20261116/work/author-ui/stage-owned.mjs",
+        "inventory": "flight-work/frontier-avgo-repair-20261116/work/author-ui/validation-final/candidate-files.tsv",
+        "mode": "commit"
+      },
+      "acceptance": {
+        "path": "$.ok",
+        "equals": true
+      },
+      "establishes": [
+        "commit-ui"
+      ]
+    },
+    {
+      "stepId": "push-ui",
+      "purpose": "Verify exact committed blobs and unchanged remote main, then push without force.",
+      "dependsOn": [
+        "commit-ui"
+      ],
+      "executor": "frontier",
+      "action": {
+        "script": "flight-work/frontier-avgo-repair-20261116/work/plan/ui-release-step.mjs",
+        "scriptDigest": "sha256:68d37ce588e1fad7d1fa29722cb1349ad1db1b31779cb946bb3ec21610a6ce87",
+        "cwd": "C:/lab/repos/sfx-website",
+        "input": {
+          "id": "avgo-ui-release-input.v1",
+          "revision": "1",
+          "schemaText": "{\"type\":\"object\",\"required\":[\"mode\",\"base\",\"remoteBefore\",\"pins\",\"stager\",\"inventory\"],\"properties\":{\"mode\":{\"enum\":[\"commit\",\"push\",\"verify\"]},\"base\":{\"type\":\"string\"},\"remoteBefore\":{\"type\":\"string\"},\"pins\":{\"type\":\"array\"},\"stager\":{\"type\":\"string\"},\"inventory\":{\"type\":\"string\"}}}",
+          "digest": "sha256:e4e9029ba4d7083c486c2eba621a9a947120060b1093c1b04962d82056736df3"
+        },
+        "output": {
+          "id": "avgo-ui-release-output.v1",
+          "revision": "1",
+          "schemaText": "{\"type\":\"object\",\"required\":[\"ok\",\"stage\",\"commit\"],\"properties\":{\"ok\":{\"type\":\"boolean\"},\"stage\":{\"type\":\"string\"},\"commit\":{\"type\":\"string\"}}}",
+          "digest": "sha256:e8ea02789fb111da404ddb2216807a576685d6a0f99d77d527abd964db6e99c9"
+        }
+      },
+      "input": {
+        "base": "7b52b80f16531049821eee89a93664fe3131fcbd",
+        "remoteBefore": "41643e7f6ff7ed15d1389b4d732475f7c789b0f3",
+        "pins": [
+          {
+            "path": "flight-work/frontier-avgo-repair-20261116/work/author-ui/stage-owned.mjs",
+            "digest": "b368718335b4d1f6b45682201587d75769a519a39e0ce3a59dcbc26157bb6e1d"
+          },
+          {
+            "path": "flight-work/frontier-avgo-repair-20261116/work/author-ui/owned.patch",
+            "digest": "32c4ba9f449b9b22697063ed9f87d5fdcb9a263e70490950d27a7699d9bbc60c"
+          },
+          {
+            "path": "flight-work/frontier-avgo-repair-20261116/work/author-ui/validation-final/candidate-files.tsv",
+            "digest": "fa306f7fb95a94590189964bf1045e47293cc7281c144179972d4e1099e5d0e7"
+          },
+          {
+            "path": "flight-work/frontier-avgo-repair-20261116/work/author-ui/validation-final/full-tests-dependency-ready.log",
+            "digest": "207f348c34b2bac9e30bdb9124faa88e05fa6fa8bfb4380930708632e6db1c23"
+          }
+        ],
+        "stager": "flight-work/frontier-avgo-repair-20261116/work/author-ui/stage-owned.mjs",
+        "inventory": "flight-work/frontier-avgo-repair-20261116/work/author-ui/validation-final/candidate-files.tsv",
+        "mode": "push"
+      },
+      "acceptance": {
+        "path": "$.ok",
+        "equals": true
+      },
+      "establishes": [
+        "push-ui"
+      ]
+    },
+    {
+      "stepId": "verify-live",
+      "purpose": "After observing successful CI/CD, verify the deployed commit identity and durable readiness.",
+      "dependsOn": [
+        "push-ui"
+      ],
+      "executor": "frontier",
+      "action": {
+        "script": "flight-work/frontier-avgo-repair-20261116/work/plan/ui-release-step.mjs",
+        "scriptDigest": "sha256:68d37ce588e1fad7d1fa29722cb1349ad1db1b31779cb946bb3ec21610a6ce87",
+        "cwd": "C:/lab/repos/sfx-website",
+        "input": {
+          "id": "avgo-ui-release-input.v1",
+          "revision": "1",
+          "schemaText": "{\"type\":\"object\",\"required\":[\"mode\",\"base\",\"remoteBefore\",\"pins\",\"stager\",\"inventory\"],\"properties\":{\"mode\":{\"enum\":[\"commit\",\"push\",\"verify\"]},\"base\":{\"type\":\"string\"},\"remoteBefore\":{\"type\":\"string\"},\"pins\":{\"type\":\"array\"},\"stager\":{\"type\":\"string\"},\"inventory\":{\"type\":\"string\"}}}",
+          "digest": "sha256:e4e9029ba4d7083c486c2eba621a9a947120060b1093c1b04962d82056736df3"
+        },
+        "output": {
+          "id": "avgo-ui-release-output.v1",
+          "revision": "1",
+          "schemaText": "{\"type\":\"object\",\"required\":[\"ok\",\"stage\",\"commit\"],\"properties\":{\"ok\":{\"type\":\"boolean\"},\"stage\":{\"type\":\"string\"},\"commit\":{\"type\":\"string\"}}}",
+          "digest": "sha256:e8ea02789fb111da404ddb2216807a576685d6a0f99d77d527abd964db6e99c9"
+        }
+      },
+      "input": {
+        "base": "7b52b80f16531049821eee89a93664fe3131fcbd",
+        "remoteBefore": "41643e7f6ff7ed15d1389b4d732475f7c789b0f3",
+        "pins": [
+          {
+            "path": "flight-work/frontier-avgo-repair-20261116/work/author-ui/stage-owned.mjs",
+            "digest": "b368718335b4d1f6b45682201587d75769a519a39e0ce3a59dcbc26157bb6e1d"
+          },
+          {
+            "path": "flight-work/frontier-avgo-repair-20261116/work/author-ui/owned.patch",
+            "digest": "32c4ba9f449b9b22697063ed9f87d5fdcb9a263e70490950d27a7699d9bbc60c"
+          },
+          {
+            "path": "flight-work/frontier-avgo-repair-20261116/work/author-ui/validation-final/candidate-files.tsv",
+            "digest": "fa306f7fb95a94590189964bf1045e47293cc7281c144179972d4e1099e5d0e7"
+          },
+          {
+            "path": "flight-work/frontier-avgo-repair-20261116/work/author-ui/validation-final/full-tests-dependency-ready.log",
+            "digest": "207f348c34b2bac9e30bdb9124faa88e05fa6fa8bfb4380930708632e6db1c23"
+          }
+        ],
+        "stager": "flight-work/frontier-avgo-repair-20261116/work/author-ui/stage-owned.mjs",
+        "inventory": "flight-work/frontier-avgo-repair-20261116/work/author-ui/validation-final/candidate-files.tsv",
+        "mode": "verify"
+      },
+      "acceptance": {
+        "path": "$.ok",
+        "equals": true
+      },
+      "establishes": [
+        "verify-live"
+      ]
+    }
+  ],
+  "constraints": [
+    "No broader work, new UI feature, skipped test, forced push, checkout, reset, or staging of concurrent work.",
+    "Stop on unmet acceptance; preserve actual results and failures.",
+    "GitHub deployment observation is read-only and never triggers another run.",
+    "AVGO end-to-end proof follows the scoped estate closure repair; this release alone is not claimed as completion of that repair."
+  ]
+}

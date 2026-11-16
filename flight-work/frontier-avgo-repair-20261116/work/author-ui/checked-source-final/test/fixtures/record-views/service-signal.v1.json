@@ -1,0 +1,310 @@
+{
+  "contractId": "service-signal.v1",
+  "name": "Signal",
+  "revision": 1,
+  "state": "draft",
+  "outcomeStatus": {
+    "pointer": "/takenAs",
+    "map": "takenAs"
+  },
+  "blocks": [
+    {
+      "primitive": "headline",
+      "kicker": "Signal",
+      "title": {
+        "pointer": "/sourceIdentity",
+        "as": "id"
+      },
+      "subtitle": {
+        "pointer": "/source",
+        "as": "id"
+      },
+      "status": {
+        "pointer": "/takenAs",
+        "as": "code",
+        "map": "takenAs"
+      }
+    },
+    {
+      "primitive": "facts",
+      "label": "The signal",
+      "rows": [
+        {
+          "label": "Kind",
+          "value": {
+            "pointer": "/kind",
+            "as": "code",
+            "map": "kinds"
+          }
+        },
+        {
+          "label": "Source",
+          "value": {
+            "pointer": "/source",
+            "as": "id"
+          }
+        },
+        {
+          "label": "Source’s identity",
+          "value": {
+            "pointer": "/sourceIdentity",
+            "as": "id"
+          }
+        },
+        {
+          "label": "Service",
+          "value": {
+            "pointer": "/service",
+            "as": "id"
+          }
+        },
+        {
+          "label": "First observed",
+          "value": {
+            "pointer": "/observedAt",
+            "as": "date-time"
+          }
+        },
+        {
+          "label": "Notifications",
+          "value": {
+            "pointer": "/notifications",
+            "as": "integer"
+          }
+        },
+        {
+          "label": "Last notified",
+          "value": {
+            "pointer": "/lastNotifiedAt",
+            "as": "date-time"
+          }
+        },
+        {
+          "label": "Taken as",
+          "value": {
+            "pointer": "/takenAs",
+            "as": "code",
+            "map": "takenAs"
+          }
+        },
+        {
+          "label": "Cohort",
+          "value": {
+            "pointer": "/cohort",
+            "as": "code",
+            "map": "cohort"
+          }
+        },
+        {
+          "label": "Signal",
+          "value": {
+            "pointer": "/signalId",
+            "as": "id"
+          }
+        }
+      ]
+    },
+    {
+      "primitive": "facts",
+      "label": "What it became part of",
+      "rows": [
+        {
+          "label": "Condition",
+          "value": {
+            "pointer": "/conditionId",
+            "as": "id",
+            "optional": true,
+            "absence": "Not part of a condition"
+          }
+        },
+        {
+          "label": "Incident",
+          "value": {
+            "pointer": "/incidentId",
+            "as": "id",
+            "optional": true,
+            "absence": "Not part of an incident"
+          }
+        }
+      ]
+    },
+    {
+      "primitive": "facts",
+      "label": "As the source gave it",
+      "rows": [
+        {
+          "label": "Payload",
+          "value": {
+            "pointer": "/asGiven",
+            "as": "verbatim"
+          }
+        }
+      ]
+    },
+    {
+      "primitive": "callout",
+      "when": {
+        "pointer": "/asGiven/incident",
+        "exists": true
+      },
+      "tone": "neutral",
+      "text": "Exactly as the source gave it, with its own field names. A Cloud Monitoring notification names its alert “incident”; a SideFX incident is a different thing."
+    },
+    {
+      "primitive": "evidence",
+      "label": "Payload",
+      "items": [
+        {
+          "label": "Digest",
+          "value": {
+            "pointer": "/payloadDigest",
+            "as": "digest"
+          }
+        }
+      ]
+    },
+    {
+      "primitive": "facts",
+      "label": "Delivered by Pub/Sub",
+      "rows": [
+        {
+          "label": "Topic",
+          "value": {
+            "pointer": "/transport/topic",
+            "as": "id",
+            "optional": true,
+            "absence": "Not delivered by Pub/Sub"
+          }
+        },
+        {
+          "label": "Subscription",
+          "value": {
+            "pointer": "/transport/subscription",
+            "as": "id",
+            "optional": true,
+            "absence": "Not delivered by Pub/Sub"
+          }
+        },
+        {
+          "label": "Delivery",
+          "value": {
+            "pointer": "/transport/delivery",
+            "as": "text",
+            "optional": true,
+            "absence": "Not delivered by Pub/Sub"
+          }
+        }
+      ]
+    },
+    {
+      "primitive": "table",
+      "label": "One alert, each publish its own message",
+      "rows": {
+        "pointer": "/transport/messages",
+        "optional": true,
+        "absence": "Not delivered by Pub/Sub"
+      },
+      "columns": [
+        {
+          "label": "messageId",
+          "value": {
+            "pointer": "/messageId",
+            "as": "id"
+          }
+        },
+        {
+          "label": "publishTime",
+          "value": {
+            "pointer": "/publishTime",
+            "as": "date-time"
+          }
+        }
+      ],
+      "empty": "No message delivered"
+    },
+    {
+      "primitive": "list",
+      "label": "Correlated with",
+      "items": {
+        "pointer": "/correlation/with",
+        "optional": true,
+        "absence": "Not correlated"
+      },
+      "style": "chips",
+      "empty": "Not correlated"
+    },
+    {
+      "primitive": "facts",
+      "label": "Why",
+      "rows": [
+        {
+          "label": "Basis",
+          "value": {
+            "pointer": "/correlation/basis",
+            "as": "text",
+            "optional": true,
+            "absence": "Not correlated"
+          }
+        },
+        {
+          "label": "Proves the other",
+          "value": {
+            "pointer": "/correlation/proves",
+            "as": "boolean",
+            "optional": true,
+            "absence": "Not correlated"
+          }
+        }
+      ]
+    },
+    {
+      "primitive": "callout",
+      "when": {
+        "pointer": "/correlation/proves",
+        "equals": false
+      },
+      "tone": "neutral",
+      "text": "Correlated with another signal. Neither proves the other."
+    }
+  ],
+  "omitted": [],
+  "maps": {
+    "kinds": {
+      "SERVICE": {
+        "label": "Service evidence"
+      },
+      "PHYSICAL": {
+        "label": "Physical evidence"
+      },
+      "PROVIDER": {
+        "label": "Provider-reported"
+      }
+    },
+    "takenAs": {
+      "TREND": {
+        "label": "Kept as a trend",
+        "tone": "neutral"
+      },
+      "CONDITION": {
+        "label": "Part of a condition",
+        "tone": "caution"
+      },
+      "INCIDENT": {
+        "label": "Part of an incident",
+        "tone": "caution"
+      },
+      "MAY_AFFECT": {
+        "label": "May affect",
+        "tone": "neutral"
+      }
+    },
+    "cohort": {
+      "SERVICE": {
+        "label": "The service"
+      },
+      "REHEARSAL": {
+        "label": "A rehearsal"
+      }
+    }
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "$schema": "../../contracts/editor/content/identity.schema.json",
+  "signIn": {
+    "title": "Sign in",
+    "description": "Sign in to the SideFX website admin",
+    "heading": "Sign in",
+    "intro": "Use your SideFX account.",
+    "identifierLabel": "Username",
+    "passwordLabel": "Password",
+    "submit": "Sign in",
+    "breakGlassLink": "Use the emergency admin password instead",
+    "forgotPassword": { "label": "Forgot your password?", "href": "/contact" },
+    "noAccount": { "text": "Don't have an account?", "label": "Get started", "href": "/get-started" }
+  },
+  "header": {
+    "signIn": "Sign in"
+  },
+  "notices": {
+    "input-invalid": "Enter your username and your password.",
+    "rejected": "That username and password don't match a SideFX account.",
+    "throttled": "Too many sign-in attempts. Wait a few minutes, then try again.",
+    "unavailable": "Sign-in is unavailable right now. Try again in a few minutes.",
+    "not-admitted": "This SideFX account has no access to the website admin.",
+    "ended": "Your session has ended. Sign in again.",
+    "expired-form": "This form was open too long. Sign in again.",
+    "signed-out": "You're signed out.",
+    "revocation-unconfirmed": "You're signed out of this site, but SideFX couldn't confirm your session ended. Sign in and out again later to make sure."
+  },
+  "viewer": {
+    "signedInAs": "Signed in as {name}",
+    "signOut": "Sign out"
+  },
+  "breakGlass": {
+    "realm": "SideFX admin emergency access",
+    "title": "Emergency admin sign-in",
+    "text": "Enter the emergency admin user name and password."
+  }
+}

@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/cms/defs/v1.json",
+  "title": "CMS shared definitions",
+  "description": "Definitions every CMS document contract shares: identifiers, slugs, timestamps, single-line text, YouTube video ids and media references. One definition per concept, so the rule for a slug or a timestamp cannot drift between collections.",
+  "$defs": {
+    "slug": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "minLength": 1,
+      "maxLength": 80,
+      "$comment": "Lowercase words joined by single hyphens. Used in permanent public URLs, so it never carries characters that need escaping."
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]{12,32}$",
+      "$comment": "Generated document id (base36 time + random). Never derived from editable text, so renaming a title or slug never changes identity."
+    },
+    "timestamp": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{3})?Z$",
+      "$comment": "UTC ISO 8601, the format Date.prototype.toISOString writes."
+    },
+    "line": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[^\\u0000-\\u001f\\u007f]*\\S[^\\u0000-\\u001f\\u007f]*$",
+      "$comment": "Single-line text: no control characters (so no line breaks) and not blank."
+    },
+    "text": {
+      "type": "string",
+      "pattern": "^[^\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f\\u007f]*$",
+      "$comment": "Multi-line plain text: tabs and line breaks allowed, other control characters refused."
+    },
+    "youtubeId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{11}$",
+      "$comment": "A YouTube video id. Embeds and links are built from it and the YouTube origins in src/policy/cms.json; a full URL is never stored."
+    },
+    "mediaId": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{24}$",
+      "$comment": "First 24 hex digits of the SHA-256 of the file's bytes: identical uploads share one id, and the URL of an id can be cached forever."
+    },
+    "httpsUrl": {
+      "type": "string",
+      "maxLength": 500,
+      "pattern": "^https://[a-z0-9-]+(?:\\.[a-z0-9-]+)+(?::[0-9]{1,5})?(?:/[^\\s\"'<>]*)?$",
+      "$comment": "An external link: https only, a real host name, no whitespace, quotes or angle brackets."
+    },
+    "imageRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mediaId",
+        "alt"
+      ],
+      "properties": {
+        "mediaId": {
+          "$ref": "#/$defs/mediaId"
+        },
+        "alt": {
+          "type": "string",
+          "$ref": "#/$defs/line",
+          "maxLength": 200,
+          "$comment": "Every image placed in content carries its own alternative text."
+        }
+      }
+    },
+    "actor": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100,
+      "pattern": "^[^\\u0000-\\u001f\\u007f]+$",
+      "$comment": "The authenticated editor who made a change (the admin user name)."
+    }
+  }
+}

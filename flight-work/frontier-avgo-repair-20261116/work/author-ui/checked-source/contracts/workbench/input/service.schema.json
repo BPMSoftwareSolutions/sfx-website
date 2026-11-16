@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/input/service/v1.json",
+  "title": "Service post",
+  "description": "Starting from a declared service (docs/gcp-integration-plan.md section 6.6, J1): on the workbench home or a project page it starts a conversation, on a conversation it adds a follow-up. The server composes the objective from the service's template and the one declared input, and the turn is proposed for approval with the service recorded as its provenance; this post never runs anything (W1 as section 5.1 restates it).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "_token",
+    "intent",
+    "service",
+    "input"
+  ],
+  "properties": {
+    "_token": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/formToken"
+    },
+    "intent": {
+      "const": "service"
+    },
+    "service": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/serviceId"
+    },
+    "input": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/inputValue"
+    },
+    "project": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/projectId",
+      "$comment": "Sent only from a project page: the new conversation starts in that project."
+    },
+    "unit": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/unitKey",
+      "$comment": "Sent only from a program board: the unit the conversation is started for."
+    }
+  },
+  "allOf": [
+    {
+      "$ref": "https://www.sidefx.io/contracts/generated/workbench-service-inputs.json",
+      "$comment": "Each service's own input bound and pattern (content/workbench-services), as schema constraints generated from the declared list (GD11): no code applies a limit it read from data."
+    }
+  ],
+  "examples": [
+    {
+      "_token": "token",
+      "intent": "service",
+      "service": "executive-financial-review",
+      "input": "KSTD"
+    }
+  ]
+}

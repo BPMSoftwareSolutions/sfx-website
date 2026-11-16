@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/assets/webmanifest/v1.json",
+  "title": "Web app manifest",
+  "description": "public/site.webmanifest (generated from designs/templates/site.webmanifest with design-token colors). The W3C Web App Manifest members this site uses. Icons must reference files that exist in public/ (generated public-assets enum); start_url must be a registered page.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["name", "short_name", "start_url", "display", "background_color", "theme_color", "icons"],
+  "properties": {
+    "name": { "type": "string", "minLength": 1, "maxLength": 45 },
+    "short_name": { "type": "string", "minLength": 1, "maxLength": 12 },
+    "description": { "type": "string", "minLength": 1, "maxLength": 300 },
+    "start_url": { "$ref": "https://www.sidefx.io/contracts/generated/route-paths.json" },
+    "display": { "enum": ["fullscreen", "standalone", "minimal-ui", "browser"] },
+    "background_color": { "$ref": "#/$defs/hexColor" },
+    "theme_color": { "$ref": "#/$defs/hexColor" },
+    "icons": {
+      "type": "array",
+      "minItems": 1,
+      "x-uniqueBy": "src",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["src", "type", "sizes"],
+        "properties": {
+          "src": { "$ref": "https://www.sidefx.io/contracts/generated/public-assets.json" },
+          "type": { "enum": ["image/svg+xml", "image/png", "image/x-icon", "image/webp"] },
+          "sizes": { "type": "string", "pattern": "^(?:any|[1-9][0-9]*x[1-9][0-9]*(?: [1-9][0-9]*x[1-9][0-9]*)*)$" },
+          "purpose": { "type": "string", "pattern": "^(?:any|maskable|monochrome)(?: (?:any|maskable|monochrome))*$" }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "hexColor": { "type": "string", "pattern": "^#[0-9a-f]{6}$" }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/input/author-delete/v1.json",
+  "title": "Delete a capability draft",
+  "description": "Deleting the draft the route names and its kept revisions. Checks already asked for stay in the conversation they were proposed in.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "_token",
+    "intent",
+    "confirm"
+  ],
+  "properties": {
+    "_token": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/formToken"
+    },
+    "intent": {
+      "const": "author-delete"
+    },
+    "confirm": {
+      "const": "delete"
+    }
+  },
+  "examples": [
+    {
+      "_token": "token",
+      "intent": "author-delete",
+      "confirm": "delete"
+    }
+  ]
+}

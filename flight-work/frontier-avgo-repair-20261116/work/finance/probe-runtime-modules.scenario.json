@@ -1,0 +1,985 @@
+{
+  "contractId": "live-scenario-circuit.v1",
+  "status": "AVAILABLE",
+  "capabilityId": "probe-runtime-modules",
+  "namespaceId": "sidefx:capabilities",
+  "rootScenarioId": "probe-runtime-modules",
+  "scenarioId": "probe-runtime-modules",
+  "snapshotDigest": "86c93f5f42fe88da1d1424d4d3c9c3f1b00d421376fcf57887590b48410bfa23",
+  "id": "86c93f5f42fe88da1d1424d4d3c9c3f1b00d421376fcf57887590b48410bfa23",
+  "readAt": "2026-11-16T12:25:13.3740223Z",
+  "presentationDigest": "2ed7e77a5b9b14bfcd54f66db6e818324bd0c30f93b5b2a0aa2eeb29dafd5f6f",
+  "identity": {
+    "capabilityId": "probe-runtime-modules",
+    "namespaceId": "sidefx:capabilities",
+    "capabilityVersionPk": "4962867",
+    "definitionDigest": "b11343081d0be0aaa9bee59f6a2af1d6b120b48d1eb81d5e9dbcdab862239fc5",
+    "estateModelId": "34",
+    "rootScenarioId": "probe-runtime-modules"
+  },
+  "scenarios": [
+    {
+      "id": "probe-runtime-modules",
+      "name": "Probe runtime modules",
+      "versionPk": "114286",
+      "definitionDigest": "1bd07c1709ee93a8976e75d94c6a318a58a6aeac72a0039deb0bb6462394a1a6",
+      "owned": true,
+      "isRoot": true
+    }
+  ],
+  "scenarioCount": 1,
+  "operationCount": 1,
+  "providerCallCount": 1,
+  "providerCount": 1,
+  "operationBindings": [
+    {
+      "ordinal": 1,
+      "nodeId": "operation:probe-runtime-modules.v1:1",
+      "portId": "probe-runtime-modules-modules",
+      "portVersion": 19817,
+      "portDigest": "5ce2a583ba224e7b7b0a277e6d12c8c065efc484a424f6cae2ddea186fa8a264",
+      "platformId": "sfx-runtime-probe-port.v1",
+      "providerId": "sfx-runtime-probe"
+    }
+  ],
+  "navigation": {
+    "items": [
+      {
+        "id": "binding:19817",
+        "kind": "binding",
+        "label": "sfx-runtime-probe-port.v1",
+        "status": "DECLARED",
+        "namespaceId": "sidefx:capability:probe-runtime-modules",
+        "definitionPk": "251841",
+        "definitionDigest": "5ce2a583ba224e7b7b0a277e6d12c8c065efc484a424f6cae2ddea186fa8a264"
+      },
+      {
+        "id": "capability:111681",
+        "kind": "capability",
+        "label": "probe-runtime-modules",
+        "status": "DECLARED",
+        "namespaceId": "sidefx:capabilities",
+        "definitionPk": "251848",
+        "definitionDigest": "b11343081d0be0aaa9bee59f6a2af1d6b120b48d1eb81d5e9dbcdab862239fc5"
+      },
+      {
+        "id": "contract:125871",
+        "kind": "contract",
+        "label": "runtime-modules-request.v1",
+        "status": "DECLARED",
+        "namespaceId": "sidefx:contracts",
+        "definitionPk": "251839",
+        "definitionDigest": "3966d929266a1b0497d3a3f8f058c25ddee572355d98a41c9e5257fe65e4e6e0"
+      },
+      {
+        "id": "contract:125872",
+        "kind": "contract",
+        "label": "runtime-modules.v1",
+        "status": "DECLARED",
+        "namespaceId": "sidefx:contracts",
+        "definitionPk": "251840",
+        "definitionDigest": "c531b05a7962f6cc82789a69d12e4a7ca2efddfa32dc0af7312e626d23a8f8dd"
+      },
+      {
+        "id": "definition:251875",
+        "kind": "implementation",
+        "label": "sfx-runtime-probe",
+        "status": "DECLARED",
+        "namespaceId": "sidefx:providers",
+        "definitionPk": "251875",
+        "definitionDigest": "6797ea7dc5f36a961f1d0e4ed9e081afd9be8831ff65b94c81e390a5fc6bf6d8"
+      },
+      {
+        "id": "event:probe-runtime-modules",
+        "kind": "event",
+        "label": "probe-runtime-modules-requested",
+        "status": "DECLARED"
+      },
+      {
+        "id": "input:probe-runtime-modules",
+        "kind": "input",
+        "label": "probe-runtime-modules-request",
+        "status": "DECLARED"
+      },
+      {
+        "id": "operation:probe-runtime-modules.v1:1",
+        "kind": "operation",
+        "label": "probe-runtime-modules-modules",
+        "status": "DECLARED"
+      },
+      {
+        "id": "outcome:probe-runtime-modules",
+        "kind": "terminal",
+        "label": "probe-runtime-modules-outcome",
+        "status": "DECLARED"
+      },
+      {
+        "id": "platform:sfx-runtime-probe-port.v1",
+        "kind": "platform",
+        "label": "sfx-runtime-probe-port.v1",
+        "status": "DECLARED"
+      },
+      {
+        "id": "port:19817",
+        "kind": "port",
+        "label": "probe-runtime-modules-modules",
+        "status": "DECLARED",
+        "namespaceId": "sidefx:capability:probe-runtime-modules",
+        "definitionPk": "251841",
+        "definitionDigest": "5ce2a583ba224e7b7b0a277e6d12c8c065efc484a424f6cae2ddea186fa8a264"
+      },
+      {
+        "id": "provider:sfx-runtime-probe",
+        "kind": "provider",
+        "label": "Runtime module probe of each kernel language (declared dependency provider)",
+        "status": "DECLARED",
+        "namespaceId": "sidefx:providers",
+        "definitionPk": "251875",
+        "definitionDigest": "6797ea7dc5f36a961f1d0e4ed9e081afd9be8831ff65b94c81e390a5fc6bf6d8"
+      },
+      {
+        "id": "provider-definition:251875",
+        "kind": "implementation",
+        "label": "sfx-runtime-probe",
+        "status": "DECLARED",
+        "namespaceId": "sidefx:providers",
+        "definitionPk": "251875",
+        "definitionDigest": "6797ea7dc5f36a961f1d0e4ed9e081afd9be8831ff65b94c81e390a5fc6bf6d8"
+      },
+      {
+        "id": "scenario:114286",
+        "kind": "scenario",
+        "label": "probe-runtime-modules",
+        "status": "DECLARED",
+        "namespaceId": "owner:sha256:1571659b1589ee26a2c3d673fa3bdb6d606b0e957903f67c8ef40dcbee76b487",
+        "definitionPk": "251843",
+        "definitionDigest": "1bd07c1709ee93a8976e75d94c6a318a58a6aeac72a0039deb0bb6462394a1a6"
+      },
+      {
+        "id": "variant:probe-runtime-modules:RETURNED",
+        "kind": "variant",
+        "label": "RETURNED",
+        "status": "DECLARED"
+      }
+    ],
+    "links": [
+      {
+        "sourceId": "binding:19817",
+        "targetId": "platform:sfx-runtime-probe-port.v1",
+        "targetKind": "detail",
+        "label": "Platform implementations"
+      },
+      {
+        "sourceId": "capability:111681",
+        "targetId": "probe-runtime-modules",
+        "targetKind": "scenario",
+        "label": "Probe runtime modules"
+      },
+      {
+        "sourceId": "event:probe-runtime-modules",
+        "targetId": "operation:probe-runtime-modules.v1:1",
+        "targetKind": "detail",
+        "label": "1 · probe-runtime-modules-modules"
+      },
+      {
+        "sourceId": "event:probe-runtime-modules",
+        "targetId": "scenario:114286",
+        "targetKind": "detail",
+        "label": "Containing scenario authority"
+      },
+      {
+        "sourceId": "event:probe-runtime-modules",
+        "targetId": "event-1",
+        "targetKind": "slide",
+        "label": "Open complete event circuit"
+      },
+      {
+        "sourceId": "input:probe-runtime-modules",
+        "targetId": "contract:125871",
+        "targetKind": "detail",
+        "label": "Input contract"
+      },
+      {
+        "sourceId": "operation:probe-runtime-modules.v1:1",
+        "targetId": "platform:sfx-runtime-probe-port.v1",
+        "targetKind": "detail",
+        "label": "Platform implementation catalog"
+      },
+      {
+        "sourceId": "operation:probe-runtime-modules.v1:1",
+        "targetId": "port:19817",
+        "targetKind": "detail",
+        "label": "Port and selected binding"
+      },
+      {
+        "sourceId": "outcome:probe-runtime-modules",
+        "targetId": "contract:125872",
+        "targetKind": "detail",
+        "label": "Outcome contract"
+      },
+      {
+        "sourceId": "outcome:probe-runtime-modules",
+        "targetId": "variant:probe-runtime-modules:RETURNED",
+        "targetKind": "detail",
+        "label": "RETURNED"
+      },
+      {
+        "sourceId": "platform:sfx-runtime-probe-port.v1",
+        "targetId": "definition:251875",
+        "targetKind": "detail",
+        "label": "Declared implementation · sfx-runtime-probe"
+      },
+      {
+        "sourceId": "port:19817",
+        "targetId": "binding:19817",
+        "targetKind": "detail",
+        "label": "Selected binding"
+      },
+      {
+        "sourceId": "port:19817",
+        "targetId": "provider:sfx-runtime-probe",
+        "targetKind": "detail",
+        "label": "Provider declaration"
+      },
+      {
+        "sourceId": "provider:sfx-runtime-probe",
+        "targetId": "provider-definition:251875",
+        "targetKind": "detail",
+        "label": "Canonical provider declaration"
+      },
+      {
+        "sourceId": "scenario:114286",
+        "targetId": "capability:111681",
+        "targetKind": "detail",
+        "label": "Containing capability authority"
+      },
+      {
+        "sourceId": "scenario:114286",
+        "targetId": "event:probe-runtime-modules",
+        "targetKind": "detail",
+        "label": "event · probe-runtime-modules-requested"
+      },
+      {
+        "sourceId": "scenario:114286",
+        "targetId": "input:probe-runtime-modules",
+        "targetKind": "detail",
+        "label": "input · probe-runtime-modules-request"
+      },
+      {
+        "sourceId": "scenario:114286",
+        "targetId": "outcome:probe-runtime-modules",
+        "targetKind": "detail",
+        "label": "terminal · probe-runtime-modules-outcome"
+      },
+      {
+        "sourceId": "variant:probe-runtime-modules:RETURNED",
+        "targetId": "outcome:probe-runtime-modules",
+        "targetKind": "detail",
+        "label": "Outcome and contract"
+      }
+    ]
+  },
+  "nodes": [
+    {
+      "id": "event:probe-runtime-modules",
+      "kind": "event",
+      "label": "probe-runtime-modules-requested",
+      "scenarioId": "probe-runtime-modules",
+      "ref": "model:scenario_event/114286"
+    },
+    {
+      "id": "input:probe-runtime-modules",
+      "kind": "input",
+      "label": "probe-runtime-modules-request",
+      "scenarioId": "probe-runtime-modules",
+      "contractId": "runtime-modules-request.v1",
+      "ref": "model:scenario_input/114286"
+    },
+    {
+      "id": "operation:probe-runtime-modules.v1:1",
+      "kind": "operation",
+      "label": "probe-runtime-modules-modules",
+      "scenarioId": "probe-runtime-modules",
+      "semanticId": "probe-runtime-modules.modules",
+      "authorityId": "probe-runtime-modules.v1",
+      "ordinal": 1,
+      "scenarioIds": [
+        "probe-runtime-modules"
+      ],
+      "portId": "probe-runtime-modules-modules",
+      "providerId": "sfx-runtime-probe",
+      "ref": "model:execution_authority_version/124709/operations/0"
+    },
+    {
+      "id": "provider:sfx-runtime-probe",
+      "kind": "provider",
+      "label": "Runtime module probe of each kernel language (declared dependency provider)",
+      "ref": "model:selected-port-configuration"
+    },
+    {
+      "id": "outcome:probe-runtime-modules",
+      "kind": "terminal",
+      "label": "probe-runtime-modules-outcome",
+      "scenarioId": "probe-runtime-modules",
+      "contractId": "runtime-modules.v1",
+      "ref": "model:scenario_outcome/114286"
+    },
+    {
+      "id": "variant:probe-runtime-modules:RETURNED",
+      "kind": "variant",
+      "label": "RETURNED",
+      "scenarioId": "probe-runtime-modules",
+      "ref": "model:outcome_variant/102681"
+    }
+  ],
+  "edges": [
+    {
+      "id": "input:probe-runtime-modules",
+      "from": "input:probe-runtime-modules",
+      "to": "event:probe-runtime-modules",
+      "kind": "semantic-input",
+      "basis": "Declared scenario input"
+    },
+    {
+      "id": "outcome:probe-runtime-modules",
+      "from": "event:probe-runtime-modules",
+      "to": "outcome:probe-runtime-modules",
+      "kind": "semantic-outcome",
+      "basis": "Declared scenario outcome"
+    }
+  ],
+  "observationMap": {
+    "contractId": "deck-observation-map.v1",
+    "capabilityId": "probe-runtime-modules",
+    "snapshotDigest": "86c93f5f42fe88da1d1424d4d3c9c3f1b00d421376fcf57887590b48410bfa23",
+    "declarationStatus": "SELECTED_IDENTITIES_MATCH",
+    "executionGenerationStatus": "NOT_FORMALLY_OBSERVABLE",
+    "verificationScope": "The streamed graph has no selected definition digests. Address matches do not prove generation equality, provider serviceability, domain success, or route coverage.",
+    "observationScope": "Own cell testimony establishes completion. Admitted edges establish entry; descendant testimony establishes activity only. Wires require matching edge receipts, scenario activity, or an exact provider receipt. A declaration alone never lights a component.",
+    "flowPolicy": {
+      "boundaryPolicy": {
+        "role": "scenario-blueprint",
+        "inputPanel": "GIVEN / INPUT",
+        "outcomePanel": "THEN / OUTCOME",
+        "fieldShape": "ROUND_RECTANGLE",
+        "panelShape": "RECTANGLE",
+        "variantMatch": "exact",
+        "failureClassification": "failure",
+        "reportedVariantSuffix": "/reported-variant",
+        "reportedVariantSlot": {
+          "height": 18,
+          "inset": 4
+        }
+      },
+      "contractId": "deck-live-flow-policy.v1",
+      "ancestorActivity": true,
+      "edgeKinds": [
+        "sequence"
+      ],
+      "admittedDispositions": [
+        "admitted"
+      ],
+      "completedDispositions": [
+        "completed"
+      ],
+      "failureDispositions": [
+        "failed",
+        "refused",
+        "cancelled",
+        "canceled",
+        "error",
+        "rejected"
+      ],
+      "providerIdentityPrefix": "provider:",
+      "pulseMilliseconds": 900,
+      "replayClock": "captured-execution-timestamps",
+      "replayIntervals": "own-operation-timestamps",
+      "replayRates": {
+        "slow": 0.1,
+        "normal": 1,
+        "fast": 2
+      },
+      "replayWindow": {
+        "start": "first-mapped-operation-start",
+        "end": "last-mapped-scenario-return"
+      },
+      "invocationTiming": {
+        "wallPhaseType": "delivery-phase",
+        "wallTimestamp": "observedAt",
+        "processSpanType": "command-timing.v1",
+        "startStatus": "started",
+        "endStatuses": [
+          "completed",
+          "ended",
+          "failed"
+        ],
+        "unmappedDisposition": "coverage-gap",
+        "clockAlignment": "explicit-UTC-only"
+      },
+      "scenarioWires": [
+        {
+          "edgeKind": "semantic-input",
+          "eventEnd": "to",
+          "anchor": "left",
+          "phase": "activity"
+        },
+        {
+          "edgeKind": "semantic-outcome",
+          "eventEnd": "from",
+          "anchor": "right",
+          "phase": "completion"
+        }
+      ],
+      "telemetryFields": [
+        {
+          "placeholder": "None selected",
+          "field": "mode"
+        },
+        {
+          "placeholder": "Unobserved",
+          "field": "state"
+        },
+        {
+          "placeholder": "No live execution testimony attached",
+          "field": "counts"
+        }
+      ],
+      "continuousPath": {
+        "contractId": "captured-operation-path.v1",
+        "motionBasis": "operation-normalized-distance",
+        "frameMilliseconds": 16,
+        "unmeasuredTransit": "schematic",
+        "providerJoin": "selected-platform-rule-and-own-receipt",
+        "liveMode": "receipt-landmarks"
+      }
+    },
+    "boundaries": [
+      {
+        "scenarioId": "probe-runtime-modules",
+        "semanticAddress": "probe-runtime-modules/scenario/probe-runtime-modules",
+        "eventNodeId": "event:probe-runtime-modules",
+        "inputNodeId": "input:probe-runtime-modules",
+        "outcomeNodeId": "outcome:probe-runtime-modules",
+        "inputContractId": "runtime-modules-request.v1",
+        "outcomeContractId": "runtime-modules.v1",
+        "inputCaption": "probe runtime modules request",
+        "outcomeCaption": "probe runtime modules outcome",
+        "variants": [
+          {
+            "nodeId": "variant:probe-runtime-modules:RETURNED",
+            "variantId": "RETURNED",
+            "classification": "success",
+            "caption": "returned"
+          }
+        ]
+      }
+    ],
+    "mappedBoundaries": 1,
+    "declaredNodes": 6,
+    "declaredScenarios": 1,
+    "mappedNodes": 2,
+    "bindings": [
+      {
+        "nodeId": "event:probe-runtime-modules",
+        "semanticAddress": "probe-runtime-modules/scenario/probe-runtime-modules",
+        "altitude": "scenario",
+        "basis": "Selected scenario identity; scenario testimony only"
+      },
+      {
+        "nodeId": "operation:probe-runtime-modules.v1:1",
+        "semanticAddress": "probe-runtime-modules/scenario/probe-runtime-modules/operation/probe-runtime-modules.modules",
+        "altitude": "mechanic",
+        "basis": "Selected operation identity and ordinal"
+      }
+    ]
+  },
+  "slides": [
+    {
+      "ordinal": 1,
+      "id": "scenario-1",
+      "title": "Scenario circuit · 1/1",
+      "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 960 540\"><defs><marker id=\"order-arrow\" viewBox=\"0 0 8 8\" refX=\"7\" refY=\"4\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto\"><path d=\"M1 1L7 4L1 7\" fill=\"none\" stroke=\"#78D8F5\"/></marker><pattern id=\"grid\" width=\"12\" height=\"12\" patternUnits=\"userSpaceOnUse\"><path d=\"M12 0H0V12\" fill=\"none\" stroke=\"#263A51\" stroke-width=\".35\" opacity=\".6\"/></pattern></defs><rect width=\"960\" height=\"540\" fill=\"#06111F\"/><rect width=\"960\" height=\"540\" fill=\"url(#grid)\"/><text x=\"16.000\" y=\"35.000\" font-family=\"Arial\" font-size=\"29.000\" font-weight=\"700\" text-anchor=\"start\" fill=\"#F4F7FB\"><title>Scenario circuit blueprint</title><tspan x=\"16.000\" dy=\"0.00000\">Scenario circuit blueprint</tspan></text><text x=\"18.000\" y=\"60.000\" font-family=\"Arial\" font-size=\"17.000\" font-weight=\"700\" text-anchor=\"start\" fill=\"#45A7FF\"><title>probe-runtime-modules</title><tspan x=\"18.000\" dy=\"0.00000\">probe-runtime-modules</tspan></text><rect x=\"8.000\" y=\"77.000\" width=\"944.000\" height=\"387.000\" rx=\"0\" fill=\"none\" stroke=\"#45A7FF\" stroke-width=\"1.2\"/><rect x=\"9.000\" y=\"78.000\" width=\"942.000\" height=\"25.000\" rx=\"0\" fill=\"#05243B\" stroke=\"none\" stroke-width=\"1.2\"/><text x=\"16.000\" y=\"93.000\" font-family=\"Arial\" font-size=\"13.000\" font-weight=\"700\" text-anchor=\"start\" fill=\"#45A7FF\"><title>Capability boundary</title><tspan x=\"16.000\" dy=\"0.00000\">Capability boundary</tspan></text><text x=\"484.500000\" y=\"90.500\" font-family=\"Arial\" font-size=\"8.500\" font-weight=\"400\" text-anchor=\"middle\" fill=\"#F6B94D\"><title>Input</title><tspan x=\"484.500000\" dy=\"0.00000\">Input</tspan></text><text x=\"584.500000\" y=\"90.500\" font-family=\"Arial\" font-size=\"8.500\" font-weight=\"400\" text-anchor=\"middle\" fill=\"#45A7FF\"><title>Execution</title><tspan x=\"584.500000\" dy=\"0.00000\">Execution</tspan></text><text x=\"684.500000\" y=\"90.500\" font-family=\"Arial\" font-size=\"8.500\" font-weight=\"400\" text-anchor=\"middle\" fill=\"#A98AF2\"><title>Provider</title><tspan x=\"684.500000\" dy=\"0.00000\">Provider</tspan></text><text x=\"784.500000\" y=\"90.500\" font-family=\"Arial\" font-size=\"8.500\" font-weight=\"400\" text-anchor=\"middle\" fill=\"#4DE0B0\"><title>Outcome</title><tspan x=\"784.500000\" dy=\"0.00000\">Outcome</tspan></text><text x=\"884.500000\" y=\"90.500\" font-family=\"Arial\" font-size=\"8.500\" font-weight=\"400\" text-anchor=\"middle\" fill=\"#72D7EE\"><title>Observation</title><tspan x=\"884.500000\" dy=\"0.00000\">Observation</tspan></text><rect x=\"14.000\" y=\"198.000\" width=\"146.000\" height=\"249.000\" rx=\"0\" fill=\"#031B2F\" stroke=\"#F6B94D\" stroke-width=\"1.2\"/><rect x=\"172.000\" y=\"198.000\" width=\"616.000\" height=\"249.000\" rx=\"0\" fill=\"#031B2F\" stroke=\"#45A7FF\" stroke-width=\"1.2\"/><rect x=\"800.000\" y=\"198.000\" width=\"146.000\" height=\"249.000\" rx=\"0\" fill=\"#031B2F\" stroke=\"#4DE0B0\" stroke-width=\"1.2\"/><text x=\"21.000\" y=\"214.000\" font-family=\"Arial\" font-size=\"12.000\" font-weight=\"700\" text-anchor=\"start\" fill=\"#F6B94D\"><title>GIVEN / INPUT</title><tspan x=\"21.000\" dy=\"0.00000\">GIVEN / INPUT</tspan></text><text x=\"179.000\" y=\"214.000\" font-family=\"Arial\" font-size=\"12.000\" font-weight=\"700\" text-anchor=\"start\" fill=\"#45A7FF\"><title>WHEN / EVENT</title><tspan x=\"179.000\" dy=\"0.00000\">WHEN / EVENT</tspan></text><text x=\"807.000\" y=\"214.000\" font-family=\"Arial\" font-size=\"12.000\" font-weight=\"700\" text-anchor=\"start\" fill=\"#4DE0B0\"><title>THEN / OUTCOME</title><tspan x=\"807.000\" dy=\"0.00000\">THEN / OUTCOME</tspan></text><rect x=\"18.000\" y=\"224.000\" width=\"138.000\" height=\"219.000\" rx=\"8\" fill=\"#0B1E17\" stroke=\"#F6B94D\" stroke-width=\"1.2\"/><text x=\"87.000000\" y=\"240.000\" font-family=\"Arial\" font-size=\"11.000\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#F6B94D\"><title>probe runtime modules request</title><tspan x=\"87.000000\" dy=\"0.00000\">probe runtime</tspan><tspan x=\"87.000000\" dy=\"11.88000\">modules request</tspan></text><text x=\"87.000000\" y=\"265.500\" font-family=\"Arial\" font-size=\"6.500\" font-weight=\"400\" text-anchor=\"middle\" fill=\"#A8B8CA\"><title>payload · runtime-modules-request.v1</title><tspan x=\"87.000000\" dy=\"0.00000\">payload ·</tspan><tspan x=\"87.000000\" dy=\"7.02000\">runtime-modules-request.v1</tspan></text><text x=\"873.000000\" y=\"241.000\" font-family=\"Arial\" font-size=\"12.000\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#4DE0B0\"><title>probe runtime modules outcome</title><tspan x=\"873.000000\" dy=\"0.00000\">probe runtime</tspan><tspan x=\"873.000000\" dy=\"12.96000\">modules outcome</tspan></text><text x=\"480.000000\" y=\"313.000\" font-family=\"Arial\" font-size=\"14.000\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#45A7FF\"><title>probe runtime modules requested</title><tspan x=\"480.000000\" dy=\"0.00000\">probe runtime modules requested</tspan></text><rect x=\"180.000\" y=\"330.000\" width=\"600.000\" height=\"63.000\" rx=\"6\" fill=\"none\" stroke=\"#29B9ED\" stroke-width=\"1.2\"/><rect x=\"181.000\" y=\"331.000\" width=\"598.000\" height=\"15.000\" rx=\"0\" fill=\"#05243B\" stroke=\"none\" stroke-width=\"1.2\"/><text x=\"188.000\" y=\"341.000\" font-family=\"Arial\" font-size=\"8.000\" font-weight=\"700\" text-anchor=\"start\" fill=\"#45A7FF\"><title>Execution · operations 1 – 1 / 1</title><tspan x=\"188.000\" dy=\"0.00000\">Execution · operations 1 – 1 / 1</tspan></text><rect x=\"808.000\" y=\"276.000\" width=\"130.000\" height=\"42.000\" rx=\"8\" fill=\"#04252B\" stroke=\"#4DE0B0\" stroke-width=\"1.2\"/><text x=\"873.000000\" y=\"291.000\" font-family=\"Arial\" font-size=\"10.000\" font-weight=\"400\" text-anchor=\"middle\" fill=\"#4DE0B0\"><title>returned</title><tspan x=\"873.000000\" dy=\"0.00000\">returned</tspan></text><rect x=\"808\" y=\"418\" width=\"130\" height=\"26\" rx=\"6\" fill=\"#1E1A0E\" stroke=\"#F6B94D\" stroke-width=\"1\" stroke-dasharray=\"3 2\"/><text x=\"873.000000\" y=\"429.500\" font-family=\"Arial\" font-size=\"7.500\" font-weight=\"400\" text-anchor=\"middle\" fill=\"#F6B94D\"><title>Unmatched or missing outcome</title><tspan x=\"873.000000\" dy=\"0.00000\">Unmatched or missing outcome</tspan></text><rect x=\"212.230\" y=\"118.960\" width=\"530.330\" height=\"61.380\" rx=\"8\" fill=\"#020A14\" stroke=\"none\" stroke-width=\"1.2\"/><rect x=\"200.510\" y=\"115.000\" width=\"544.980\" height=\"66.000\" rx=\"8\" fill=\"#101A35\" stroke=\"#A98AF2\" stroke-width=\"1.2\"/><rect x=\"218.090\" y=\"118.630\" width=\"509.820\" height=\"1.848\" rx=\"0\" fill=\"#A98AF2\" stroke=\"none\" stroke-width=\"1.2\"/><path d=\"M180.000 132.16000 h20.510000 M745.490000 132.16000 h20.510000\" stroke=\"#A98AF2\" stroke-width=\"1.2\"/><path d=\"M180.000 148.00000 h20.510000 M745.490000 148.00000 h20.510000\" stroke=\"#A98AF2\" stroke-width=\"1.2\"/><path d=\"M180.000 163.84000 h20.510000 M745.490000 163.84000 h20.510000\" stroke=\"#A98AF2\" stroke-width=\"1.2\"/><text x=\"473.000000\" y=\"132.000\" font-family=\"Arial\" font-size=\"9.000\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#A98AF2\"><title>DECLARED PROVIDER</title><tspan x=\"473.000000\" dy=\"0.00000\">DECLARED PROVIDER</tspan></text><text x=\"473.000000\" y=\"144.000\" font-family=\"Arial\" font-size=\"9.000\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#F4F7FB\"><title>Runtime module probe of each kernel language (declared dependency provider)</title><tspan x=\"473.000000\" dy=\"0.00000\">Runtime module probe of each kernel language (declared dependency provider)</tspan></text><text x=\"473.000000\" y=\"167.000\" font-family=\"Arial\" font-size=\"7.000\" font-weight=\"400\" text-anchor=\"middle\" fill=\"#A8B8CA\"><title>Executor: Runtime module probe of each kernel language (declared dependency provider)</title><tspan x=\"473.000000\" dy=\"0.00000\">Executor: Runtime module probe of each kernel language (declared dependency provider)</tspan></text><rect x=\"390\" y=\"350\" width=\"180\" height=\"38\" rx=\"8\" fill=\"#04263A\" stroke=\"#45A7FF\" stroke-width=\"1.3\" opacity=\"1\"/><path d=\"M426 351.52 L426 386.48\" fill=\"none\" stroke=\"#45A7FF\" stroke-width=\"0.6\" opacity=\"1\"/><text x=\"408.000000\" y=\"367.600\" font-family=\"Arial\" font-size=\"7.000\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#45A7FF\"><title>01</title><tspan x=\"408.000000\" dy=\"0.00000\">01</tspan></text><text x=\"496.200000\" y=\"360.760\" font-family=\"Arial\" font-size=\"7.000\" font-weight=\"400\" text-anchor=\"middle\" fill=\"#F4F7FB\"><title>probe modules</title><tspan x=\"496.200000\" dy=\"0.00000\">probe modules</tspan></text><path d=\"M480 350V325H473V254 M473 227V181\" fill=\"none\" stroke=\"#A98AF2\" stroke-width=\"1\"/><rect x=\"410.000\" y=\"227.000\" width=\"126.000\" height=\"27.000\" rx=\"8\" fill=\"#04263A\" stroke=\"#45A7FF\" stroke-width=\"1.2\"/><text x=\"473.000000\" y=\"239.000\" font-family=\"Arial\" font-size=\"8.000\" font-weight=\"400\" text-anchor=\"middle\" fill=\"#F4F7FB\"><title>1 · probe modules</title><tspan x=\"473.000000\" dy=\"0.00000\">1 · probe modules</tspan></text><path d=\"M156 370H390\" stroke=\"#F6B94D\"/><path d=\"M570 370H800\" stroke=\"#4DE0B0\" marker-end=\"url(#order-arrow)\"/><path d=\"M800 370H804V297H808\" fill=\"none\" stroke=\"#4DE0B0\" stroke-width=\"0.8\" opacity=\"0.55\"/><path d=\"M800 370H804V431H808\" fill=\"none\" stroke=\"#F6B94D\" stroke-width=\"0.8\" opacity=\"0.55\" stroke-dasharray=\"2 2\"/><text x=\"480.000000\" y=\"275.000\" font-family=\"Arial\" font-size=\"9.000\" font-weight=\"400\" text-anchor=\"middle\" fill=\"#A8B8CA\"><title>Each call returns through its call box to the step that owns it</title><tspan x=\"480.000000\" dy=\"0.00000\">Each call returns through its call box to the step that owns it</tspan></text><text x=\"479.000000\" y=\"411.000\" font-family=\"Arial\" font-size=\"10.000\" font-weight=\"400\" text-anchor=\"middle\" fill=\"#45A7FF\"><title>Open complete execution circuit</title><tspan x=\"479.000000\" dy=\"0.00000\">Open complete execution circuit</tspan></text><text x=\"480.000000\" y=\"434.000\" font-family=\"Arial\" font-size=\"9.000\" font-weight=\"400\" text-anchor=\"middle\" fill=\"#A8B8CA\"><title>Page 1 / 1 · declared order · execution requires matching receipts</title><tspan x=\"480.000000\" dy=\"0.00000\">Page 1 / 1 · declared order · execution requires matching receipts</tspan></text><rect x=\"8.000\" y=\"464.000\" width=\"944.000\" height=\"35.000\" rx=\"0\" fill=\"#05243B\" stroke=\"#72D7EE\" stroke-width=\"1.2\"/><text x=\"114.000000\" y=\"481.000\" font-family=\"Arial\" font-size=\"11.000\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#72D7EE\"><title>Observation / Telemetry</title><tspan x=\"114.000000\" dy=\"0.00000\">Observation / Telemetry</tspan></text><text x=\"330.000000\" y=\"481.000\" font-family=\"Arial\" font-size=\"11.000\" font-weight=\"400\" text-anchor=\"middle\" fill=\"#A8B8CA\"><title>Unobserved</title><tspan x=\"330.000000\" dy=\"0.00000\">Unobserved</tspan></text><text x=\"675.000000\" y=\"480.000\" font-family=\"Arial\" font-size=\"10.000\" font-weight=\"400\" text-anchor=\"middle\" fill=\"#A8B8CA\"><title>No live execution testimony attached</title><tspan x=\"675.000000\" dy=\"0.00000\">No live execution testimony attached</tspan></text><text x=\"480.000000\" y=\"514.000\" font-family=\"Arial\" font-size=\"9.000\" font-weight=\"400\" text-anchor=\"middle\" fill=\"#A8B8CA\"><title>probe-runtime-modules</title><tspan x=\"480.000000\" dy=\"0.00000\">probe-runtime-modules</tspan></text></svg>",
+      "blueprint": {
+        "role": "scenario-blueprint",
+        "altitude": "scenario",
+        "scenarioId": "probe-runtime-modules",
+        "glyphs": [
+          {
+            "nodeId": "event:probe-runtime-modules",
+            "kind": "event",
+            "label": "probe-runtime-modules-requested",
+            "bounds": {
+              "x": 180,
+              "y": 296,
+              "w": 600,
+              "h": 98
+            },
+            "boundary": true
+          },
+          {
+            "nodeId": "provider:sfx-runtime-probe",
+            "kind": "provider",
+            "label": "Runtime module probe of each kernel language (declared dependency provider)",
+            "bounds": {
+              "x": 180,
+              "y": 115,
+              "w": 586,
+              "h": 66
+            },
+            "boundary": false
+          },
+          {
+            "nodeId": "operation:probe-runtime-modules.v1:1",
+            "kind": "operation",
+            "label": "probe modules",
+            "bounds": {
+              "x": 390,
+              "y": 350,
+              "w": 180,
+              "h": 38
+            },
+            "boundary": false
+          },
+          {
+            "nodeId": "call:operation:probe-runtime-modules.v1:1",
+            "kind": "provider-port",
+            "label": "probe-runtime-modules-modules",
+            "bounds": {
+              "x": 410,
+              "y": 227,
+              "w": 126,
+              "h": 27
+            },
+            "boundary": false
+          }
+        ],
+        "boundaryGlyphs": [
+          {
+            "nodeId": "input:probe-runtime-modules",
+            "kind": "input",
+            "label": "probe-runtime-modules-request",
+            "bounds": {
+              "x": 14,
+              "y": 198,
+              "w": 146,
+              "h": 249
+            },
+            "boundary": true
+          },
+          {
+            "nodeId": "outcome:probe-runtime-modules",
+            "kind": "outcome",
+            "label": "probe-runtime-modules-outcome",
+            "bounds": {
+              "x": 800,
+              "y": 198,
+              "w": 146,
+              "h": 249
+            },
+            "boundary": true
+          },
+          {
+            "nodeId": "input:probe-runtime-modules/payload",
+            "kind": "input-payload",
+            "label": "runtime-modules-request.v1",
+            "bounds": {
+              "x": 18,
+              "y": 224,
+              "w": 138,
+              "h": 219
+            },
+            "boundary": false
+          },
+          {
+            "nodeId": "variant:probe-runtime-modules:RETURNED",
+            "kind": "variant",
+            "label": "returned",
+            "bounds": {
+              "x": 808,
+              "y": 276,
+              "w": 130,
+              "h": 42
+            },
+            "boundary": false
+          },
+          {
+            "nodeId": "outcome:probe-runtime-modules/reported-variant",
+            "kind": "outcome-defect",
+            "label": "Unmatched or missing outcome testimony",
+            "bounds": {
+              "x": 808,
+              "y": 418,
+              "w": 130,
+              "h": 26
+            },
+            "boundary": false
+          }
+        ],
+        "navigation": [
+          {
+            "label": "probe-runtime-modules-request",
+            "target": {
+              "kind": "detail",
+              "id": "input:probe-runtime-modules"
+            },
+            "bounds": {
+              "x": 22,
+              "y": 226,
+              "w": 130,
+              "h": 46
+            }
+          },
+          {
+            "label": "sfx-runtime-probe",
+            "target": {
+              "kind": "detail",
+              "id": "provider:sfx-runtime-probe"
+            },
+            "bounds": {
+              "x": 185,
+              "y": 130,
+              "w": 576,
+              "h": 24
+            }
+          },
+          {
+            "label": "probe modules",
+            "target": {
+              "kind": "detail",
+              "id": "operation:probe-runtime-modules.v1:1"
+            },
+            "bounds": {
+              "x": 429.6,
+              "y": 351,
+              "w": 136.8,
+              "h": 36
+            }
+          },
+          {
+            "label": "probe-runtime-modules-modules",
+            "target": {
+              "kind": "detail",
+              "id": "port:19817"
+            },
+            "bounds": {
+              "x": 414,
+              "y": 229,
+              "w": 118,
+              "h": 23
+            }
+          },
+          {
+            "label": "Complete execution circuit",
+            "target": {
+              "kind": "slide",
+              "id": "event-1"
+            },
+            "bounds": {
+              "x": 184,
+              "y": 398,
+              "w": 590,
+              "h": 22
+            }
+          }
+        ],
+        "providerPorts": [
+          {
+            "operationId": "operation:probe-runtime-modules.v1:1",
+            "providerId": "provider:sfx-runtime-probe",
+            "portNodeId": "call:operation:probe-runtime-modules.v1:1",
+            "executorProfileId": "sfx-runtime-probe"
+          }
+        ],
+        "flow": {
+          "contractId": "captured-operation-path.v1",
+          "motionBasis": "operation-normalized-distance",
+          "disclosure": "Captured operation timing; path position is schematic progress, not measured request/response transit.",
+          "payloadNodeId": "input:probe-runtime-modules/payload",
+          "lanes": [
+            {
+              "ordinal": 1,
+              "nodeId": "operation:probe-runtime-modules.v1:1",
+              "providerId": "provider:sfx-runtime-probe",
+              "portNodeId": "call:operation:probe-runtime-modules.v1:1",
+              "calleeNodeId": "provider:sfx-runtime-probe",
+              "calleeKind": "provider",
+              "executorProfileId": "sfx-runtime-probe",
+              "executorAuthorityId": "operation:sfx-runtime-probe-port.v1",
+              "throughPoints": [
+                [
+                  390,
+                  370
+                ],
+                [
+                  480,
+                  370
+                ],
+                [
+                  570,
+                  370
+                ]
+              ],
+              "requestPoints": [
+                [
+                  480,
+                  370
+                ],
+                [
+                  480,
+                  325
+                ],
+                [
+                  473,
+                  325
+                ],
+                [
+                  473,
+                  254
+                ],
+                [
+                  473,
+                  240
+                ],
+                [
+                  473,
+                  227
+                ],
+                [
+                  473,
+                  181
+                ],
+                [
+                  473,
+                  148
+                ]
+              ],
+              "responsePoints": [
+                [
+                  473,
+                  148
+                ],
+                [
+                  473,
+                  181
+                ],
+                [
+                  473,
+                  227
+                ],
+                [
+                  473,
+                  240
+                ],
+                [
+                  473,
+                  254
+                ],
+                [
+                  473,
+                  325
+                ],
+                [
+                  480,
+                  325
+                ],
+                [
+                  480,
+                  370
+                ]
+              ]
+            }
+          ],
+          "inputPoints": [
+            [
+              150,
+              370
+            ],
+            [
+              156,
+              370
+            ],
+            [
+              160,
+              370
+            ],
+            [
+              390,
+              370
+            ]
+          ],
+          "outputPoints": [
+            [
+              570,
+              370
+            ],
+            [
+              800,
+              370
+            ]
+          ],
+          "outcomeTargets": [
+            {
+              "nodeId": "variant:probe-runtime-modules:RETURNED",
+              "kind": "variant",
+              "variantId": "RETURNED",
+              "classification": "success",
+              "point": [
+                873,
+                297
+              ],
+              "points": [
+                [
+                  570,
+                  370
+                ],
+                [
+                  800,
+                  370
+                ],
+                [
+                  804,
+                  370
+                ],
+                [
+                  804,
+                  297
+                ],
+                [
+                  808,
+                  297
+                ],
+                [
+                  873,
+                  297
+                ]
+              ]
+            },
+            {
+              "nodeId": "outcome:probe-runtime-modules/reported-variant",
+              "kind": "defect",
+              "point": [
+                873,
+                431
+              ],
+              "points": [
+                [
+                  570,
+                  370
+                ],
+                [
+                  800,
+                  370
+                ],
+                [
+                  804,
+                  370
+                ],
+                [
+                  804,
+                  431
+                ],
+                [
+                  808,
+                  431
+                ],
+                [
+                  873,
+                  431
+                ]
+              ]
+            }
+          ]
+        }
+      },
+      "commands": [
+        {
+          "op": "t",
+          "args": [
+            "Unobserved",
+            230,
+            467,
+            200,
+            23,
+            11
+          ]
+        },
+        {
+          "op": "t",
+          "args": [
+            "No live execution testimony attached",
+            450,
+            467,
+            450,
+            23,
+            10
+          ]
+        }
+      ]
+    },
+    {
+      "ordinal": 100002,
+      "id": "event-1",
+      "title": "Complete execution circuit - 1/1",
+      "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 960 540\"><defs><marker id=\"order-arrow\" viewBox=\"0 0 8 8\" refX=\"7\" refY=\"4\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto\"><path d=\"M1 1L7 4L1 7\" fill=\"none\" stroke=\"#78D8F5\"/></marker><pattern id=\"grid\" width=\"12\" height=\"12\" patternUnits=\"userSpaceOnUse\"><path d=\"M12 0H0V12\" fill=\"none\" stroke=\"#263A51\" stroke-width=\".35\" opacity=\".6\"/></pattern></defs><rect width=\"960\" height=\"540\" fill=\"#06111F\"/><rect width=\"960\" height=\"540\" fill=\"url(#grid)\"/><text x=\"16.000\" y=\"35.000\" font-family=\"Arial\" font-size=\"29.000\" font-weight=\"700\" text-anchor=\"start\" fill=\"#F4F7FB\"><title>Complete execution circuit</title><tspan x=\"16.000\" dy=\"0.00000\">Complete execution circuit</tspan></text><text x=\"18.000\" y=\"60.000\" font-family=\"Arial\" font-size=\"17.000\" font-weight=\"700\" text-anchor=\"start\" fill=\"#45A7FF\"><title>probe-runtime-modules  ·  1 operations</title><tspan x=\"18.000\" dy=\"0.00000\">probe-runtime-modules  ·  1 operations</tspan></text><rect x=\"8.000\" y=\"68.000\" width=\"944.000\" height=\"74.000\" rx=\"8\" fill=\"none\" stroke=\"#29B9ED\" stroke-width=\"1.2\"/><rect x=\"9.000\" y=\"69.000\" width=\"942.000\" height=\"19.000\" rx=\"0\" fill=\"#05243B\" stroke=\"none\" stroke-width=\"1.2\"/><text x=\"18.000\" y=\"82.000\" font-family=\"Arial\" font-size=\"12.000\" font-weight=\"700\" text-anchor=\"start\" fill=\"#45A7FF\"><title>Execution row 1</title><tspan x=\"18.000\" dy=\"0.00000\">Execution row 1</tspan></text><text x=\"822.000000\" y=\"81.000\" font-family=\"Arial\" font-size=\"10.000\" font-weight=\"400\" text-anchor=\"middle\" fill=\"#45A7FF\"><title>Operations 1 – 1</title><tspan x=\"822.000000\" dy=\"0.00000\">Operations 1 – 1</tspan></text><rect x=\"360\" y=\"91\" width=\"240\" height=\"45\" rx=\"8\" fill=\"#04263A\" stroke=\"#45A7FF\" stroke-width=\"1.3\" opacity=\"1\"/><path d=\"M408 92.8 L408 134.2\" fill=\"none\" stroke=\"#45A7FF\" stroke-width=\"0.6\" opacity=\"1\"/><text x=\"384.000000\" y=\"115.000\" font-family=\"Arial\" font-size=\"12.000\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#45A7FF\"><title>01</title><tspan x=\"384.000000\" dy=\"0.00000\">01</tspan></text><text x=\"501.600000\" y=\"105.150\" font-family=\"Arial\" font-size=\"10.250\" font-weight=\"400\" text-anchor=\"middle\" fill=\"#F4F7FB\"><title>probe modules</title><tspan x=\"501.600000\" dy=\"0.00000\">probe modules</tspan></text><rect x=\"17\" y=\"468\" width=\"32\" height=\"16\" rx=\"8\" fill=\"#04263A\" stroke=\"#45A7FF\" stroke-width=\"0.91\" opacity=\"1\"/><path d=\"M23.4 468.64 L23.4 483.36\" fill=\"none\" stroke=\"#45A7FF\" stroke-width=\"0.5\" opacity=\"1\"/><text x=\"56.000\" y=\"476.500\" font-family=\"Arial\" font-size=\"9.500\" font-weight=\"400\" text-anchor=\"start\" fill=\"#45A7FF\"><title>Other / unclassified</title><tspan x=\"56.000\" dy=\"0.00000\">Other / unclassified</tspan></text><text x=\"18.000\" y=\"498.500\" font-family=\"Arial\" font-size=\"8.500\" font-weight=\"400\" text-anchor=\"start\" fill=\"#A8B8CA\"><title>Colors: build · bind · observe · select / normalize (identifier prefixes)</title><tspan x=\"18.000\" dy=\"0.00000\">Colors: build · bind · observe · select / normalize (identifier prefixes)</tspan></text><text x=\"644.000\" y=\"498.500\" font-family=\"Arial\" font-size=\"8.500\" font-weight=\"400\" text-anchor=\"start\" fill=\"#A8B8CA\"><title>Routing / proof unverified · Unobserved</title><tspan x=\"644.000\" dy=\"0.00000\">Routing / proof unverified · Unobserved</tspan></text><text x=\"18.000\" y=\"520.000\" font-family=\"Arial\" font-size=\"12.000\" font-weight=\"700\" text-anchor=\"start\" fill=\"#45A7FF\"><title>Scenario</title><tspan x=\"18.000\" dy=\"0.00000\">Scenario</tspan></text><text x=\"835.000000\" y=\"479.000\" font-family=\"Arial\" font-size=\"10.000\" font-weight=\"400\" text-anchor=\"middle\" fill=\"#45A7FF\"><title>Page 1/1 · declared order</title><tspan x=\"835.000000\" dy=\"0.00000\">Page 1/1 · declared order</tspan></text></svg>",
+      "blueprint": {
+        "role": "projection",
+        "altitude": "event",
+        "scenarioId": "probe-runtime-modules",
+        "glyphs": [
+          {
+            "nodeId": "operation:probe-runtime-modules.v1:1",
+            "kind": "operation",
+            "label": "probe modules",
+            "bounds": {
+              "x": 360,
+              "y": 91,
+              "w": 240,
+              "h": 45
+            }
+          }
+        ],
+        "render": {
+          "cells": [
+            {
+              "nodeId": "operation:probe-runtime-modules.v1:1",
+              "glyph": "event-execution",
+              "caption": "probe modules",
+              "componentLabel": "Other / unclassified"
+            }
+          ]
+        },
+        "navigation": [
+          {
+            "nodeId": "operation:probe-runtime-modules.v1:1",
+            "label": "probe modules",
+            "target": {
+              "kind": "detail",
+              "id": "operation:probe-runtime-modules.v1:1"
+            },
+            "bounds": {
+              "x": 408,
+              "y": 91,
+              "w": 187.2,
+              "h": 45
+            }
+          },
+          {
+            "label": "Scenario",
+            "target": {
+              "kind": "slide",
+              "id": "scenario-1"
+            },
+            "bounds": {
+              "x": 14,
+              "y": 505,
+              "w": 150,
+              "h": 25
+            }
+          }
+        ]
+      },
+      "commands": []
+    }
+  ],
+  "verificationScope": "Database-selected declarations. Provider association does not prove installation or execution. No exported deck is required."
+}

@@ -1,0 +1,55 @@
+{
+ "flight": {
+  "agentId": "frontier-flight-foundation-consumer-20261115",
+  "flightRecordingId": "6687dc95-899a-43db-b555-43058ecf86f6",
+  "planRevision": 1,
+  "planDigest": "6dce6b0887326093f5960efc50b10f869938153aafef8880061c7ae7ab945b5b"
+ },
+ "stepId": "establish-policy",
+ "title": "Establish the flight foundation policy",
+ "since": "2026-11-15T18:04:00Z",
+ "until": "2026-11-15T18:04:45Z",
+ "events": [
+  {
+   "at": "2026-11-15T18:04:20Z",
+   "kind": "local.write",
+   "paths": [
+    "docs/architecture.md"
+   ],
+   "result": "section 3 gains \"Flights: foundation invariant, mission variability\": the foundation and mission parts and six rules (composed never hand-written; only variability plus the foundation pin; no fallbacks, defensive branches, recovery routes or retries; exact refusal; a foundation change is a qualified release; one release in two places)"
+  },
+  {
+   "at": "2026-11-15T18:04:36Z",
+   "kind": "local.write",
+   "paths": [
+    "flight-work/README.md"
+   ],
+   "result": "composed plans, no fallbacks or alternate read paths; points to the policy"
+  },
+  {
+   "at": "2026-11-15T18:04:40Z",
+   "kind": "local.write",
+   "paths": [
+    "docs/authoring-flight-foundation.md"
+   ],
+   "result": "the authoring flight is the foundation authoring class; points to the policy; no alternate plan-read path was prescribed in either document"
+  },
+  {
+   "at": "2026-11-15T18:27:54Z",
+   "kind": "local.fix",
+   "paths": [
+    "docs/authoring-flight-foundation.md"
+   ],
+   "deviation": "D3",
+   "result": "RED then GREEN: re-checking this step acceptance during qualify found four prescriptions of a flight-step route that contradict rule 3 (a provider fallback binding, retry and waiting transitions, a declared repair path, retry and resume); aligned: a failure or uncertainty stops the flight with its actual state retained, and different work is a successor plan revision. test/contracts 675/675 after the change"
+  }
+ ],
+ "output": {
+  "contractId": "frontier-step-result.v1",
+  "stepId": "establish-policy",
+  "acceptance": "MET: the policy is in place and no repository document prescribes a fallback for a flight step (after D3)",
+  "deviations": [
+   "D3: acceptance first checked for alternate plan-read paths only; completed during qualify"
+  ]
+ }
+}

@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/content/features/lens-footer/v1.json",
+  "title": "lens-footer feature",
+  "description": "License and version history of the lens, from src/content/lens.json. Renderer: src/views/features/lens.js.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "type",
+    "name",
+    "label",
+    "licenseText",
+    "creditText",
+    "historyLabel"
+  ],
+  "properties": {
+    "type": {
+      "const": "feature"
+    },
+    "name": {
+      "const": "lens-footer"
+    },
+    "label": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60
+    },
+    "licenseText": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300,
+      "description": "Text before the license link."
+    },
+    "creditText": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "description": "How to credit the lens; {name} and {author} are filled from src/content/lens.json."
+    },
+    "historyLabel": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40
+    }
+  }
+}

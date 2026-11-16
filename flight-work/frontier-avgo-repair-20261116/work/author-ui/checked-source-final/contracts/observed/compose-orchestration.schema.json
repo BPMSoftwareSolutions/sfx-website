@@ -1,0 +1,253 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/observed/compose-orchestration/v1.json",
+  "title": "Independent compose orchestration observations",
+  "description": "What the shared crawl measures for every derivation case of test/fixtures/composition-promotion-cases (test/helpers/compose-orchestration.js; docs/compose-orchestration-plan.md 7.2, 9): the run's calls and every executed capability's operations read from its own evidence (src/lib/run-calls.js), the composition derived from one call (src/lib/composition-derive.js) and carried by every edit (src/lib/composition.js), its claims beside other runs, and the trees placed (src/lib/orchestration-view.js), each computed again independently from the case's events, its pinned source and its stated expectation. And what a person sees: each case driven through the rendered pages and forms of the compose crawl (screens). Every fact is required true: a fact the implementation does not meet is red. views holds what the builders made, so each is held to its view contract.",
+  "$comment": "v1 (flight frontier-compose-orchestration-f1-20261115): the foundation's Ring 0, measured over JSON cases as observed/flight-foundation measures its composer; the end to end facts through rendered forms are its screens (the plan's section 9 list), measured by the compose crawl. No test restates a schema rule: the expectations are the case's, with their provenance, and the computations the observer's own.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "caseId",
+    "rootFromAdmission",
+    "callsInCursorOrder",
+    "parentsFromEvidence",
+    "operationsFromInvokingCells",
+    "graphOrderIndependent",
+    "rolesFromInvocations",
+    "declarationAgrees",
+    "expectationMet",
+    "derivedInOrder",
+    "claimsFromRun",
+    "stepsUnclaimed",
+    "cardsPlaced",
+    "integrityWhole",
+    "digestCoversScenario",
+    "provenanceOutsideDigest",
+    "editsCarryScenario",
+    "claimedCardKept",
+    "segmentRemovable",
+    "refusalsNamed",
+    "compareSameRunEqual",
+    "compareDiffers",
+    "compareMissing",
+    "layoutContained",
+    "layoutDisjoint",
+    "linksAnchored",
+    "kindsFromPolicy",
+    "views",
+    "screens"
+  ],
+  "properties": {
+    "caseId": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "rootFromAdmission": {
+      "const": true,
+      "$comment": "The run's own capability is the one its admission names."
+    },
+    "callsInCursorOrder": {
+      "const": true,
+      "$comment": "Every nested invocation is one call, in cursor order."
+    },
+    "parentsFromEvidence": {
+      "const": true,
+      "$comment": "Each call's parent is the call whose execution its parentRootExecutionId names (none: the run's own)."
+    },
+    "operationsFromInvokingCells": {
+      "const": true,
+      "$comment": "Each call's operation is its invoking cell's id without the cell prefix."
+    },
+    "graphOrderIndependent": {
+      "const": true,
+      "$comment": "Every kept graph's operations, in the order an independent walk of its selection and sequence edges gives."
+    },
+    "rolesFromInvocations": {
+      "const": true,
+      "$comment": "An operation is a call exactly when one of its execution's invocations names its cell."
+    },
+    "declarationAgrees": {
+      "const": true,
+      "$comment": "The derived capability's operations, in order, are its pinned declaration's (the source case's first scenario)."
+    },
+    "expectationMet": {
+      "const": true,
+      "$comment": "The derivation carries the case's expected capability, operations in order and calls."
+    },
+    "derivedInOrder": {
+      "const": true,
+      "$comment": "The scenario's operations are the derived execution's, in order, keyed o1, o2, ..."
+    },
+    "claimsFromRun": {
+      "const": true,
+      "$comment": "Each call claims the card holding the capability its first call reached, shown by that call of this run."
+    },
+    "stepsUnclaimed": {
+      "const": true,
+      "$comment": "No step carries a claim."
+    },
+    "cardsPlaced": {
+      "const": true,
+      "$comment": "One card per capability the calls reached, besides the source card; no capability twice."
+    },
+    "integrityWhole": {
+      "const": true,
+      "$comment": "The derived candidate has no Ring 0 integrity problem."
+    },
+    "digestCoversScenario": {
+      "const": true,
+      "$comment": "Reordering two operations, or a claim's card, changes the candidate's digest."
+    },
+    "provenanceOutsideDigest": {
+      "const": true,
+      "$comment": "Changing where the scenario was derived from, or which run showed a claim, leaves the digest unchanged."
+    },
+    "editsCarryScenario": {
+      "const": true,
+      "$comment": "Place, bind, unbind, remove, repin, restore and applying a proposal keep the scenario and the source as they were."
+    },
+    "claimedCardKept": {
+      "const": true,
+      "$comment": "A card a claim names is not removed (card-called); an unclaimed one is."
+    },
+    "segmentRemovable": {
+      "const": true,
+      "$comment": "Removing the segment clears the scenario and only it."
+    },
+    "refusalsNamed": {
+      "const": true,
+      "$comment": "Deriving from no call is refused not-found, and from a call whose graph was not kept, no-graph."
+    },
+    "compareSameRunEqual": {
+      "const": true,
+      "$comment": "Every claim is equal beside the run it was derived from, with nothing unclaimed."
+    },
+    "compareDiffers": {
+      "const": true,
+      "$comment": "A run whose call there reached another capability makes that claim, and only it, differ."
+    },
+    "compareMissing": {
+      "const": true,
+      "$comment": "A run that made no call there makes that claim, and only it, missing."
+    },
+    "layoutContained": {
+      "const": true,
+      "$comment": "Every placed card lies inside the drawing's extent."
+    },
+    "layoutDisjoint": {
+      "const": true,
+      "$comment": "No two placed cards overlap."
+    },
+    "linksAnchored": {
+      "const": true,
+      "$comment": "Every link starts at its calling row on its card's right edge and ends on the called card's head."
+    },
+    "kindsFromPolicy": {
+      "const": true,
+      "$comment": "Every kind drawn is the policy's for its port, or the port itself when the policy maps none."
+    },
+    "views": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "orchestrations",
+        "candidate",
+        "summary",
+        "scenario",
+        "operations",
+        "comparisons"
+      ],
+      "properties": {
+        "orchestrations": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v1.json#/$defs/orchestration"
+          }
+        },
+        "candidate": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v1.json#/$defs/candidate"
+        },
+        "summary": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v1.json#/$defs/scenarioSummary"
+        },
+        "scenario": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v1.json#/$defs/scenarioView"
+        },
+        "operations": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v1.json#/$defs/operationView"
+          }
+        },
+        "comparisons": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v1.json#/$defs/comparison"
+          }
+        }
+      }
+    },
+    "screens": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "orchestrationDrawn",
+        "derived",
+        "operationsInOrder",
+        "claimsFromRun",
+        "claimsCompared",
+        "segmentsWhole",
+        "digestCoversScenario",
+        "semanticEditInvalidates",
+        "promotionAdmitted",
+        "resultDrawn"
+      ],
+      "$comment": "What a person sees and does (docs/compose-orchestration-plan.md 9: the plan's facts through rendered forms only), measured by the compose crawl (test/helpers/workbench-compose-orchestration.js) on each page's drawn context and words, against the case's statement and its events.",
+      "properties": {
+        "orchestrationDrawn": {
+          "const": true,
+          "$comment": "Through the turn's link to its run's Orchestration tab and every card opened by its rendered link: every call the run made is drawn, from the operation that made it, with its kind's word, in cursor order, leading to the card of the capability it reached; the outline draws the same tree."
+        },
+        "derived": {
+          "const": true,
+          "$comment": "The run bar's Derive opens the derive sheet at the case's call; its post, the declaration read's approval and the rendered Apply make the composition carry the call's capability as its source and the scenario derived from that run and call, with nothing left pending."
+        },
+        "operationsInOrder": {
+          "const": true,
+          "$comment": "The derived call's card with its steps shown, and the composition's scenario, draw the case's operations in order (positions 1, 2, ...)."
+        },
+        "claimsFromRun": {
+          "const": true,
+          "$comment": "The composition, an operation inspected (the OV3 panel beside it), the outline and the review draw each call claimed as the case states, each shown by this run's first call at that operation."
+        },
+        "claimsCompared": {
+          "const": true,
+          "$comment": "Compared through the rendered form: beside the derivation run every claim is equal; beside a run whose first claimed call reached another capability, that claim differs, naming what it called, and every other is equal."
+        },
+        "segmentsWhole": {
+          "const": true,
+          "$comment": "A claimed card's page offers no Remove and a post removing it answers card-called, changing nothing; Remove the segment clears the scenario and only it (every card and the source stay); Undo brings it back whole."
+        },
+        "digestCoversScenario": {
+          "const": true,
+          "$comment": "The stored candidate's digest is its own, and two operations swapped make another."
+        },
+        "semanticEditInvalidates": {
+          "const": true,
+          "$comment": "A promotion proposed from the review, then the segment removed: approving the earlier preparation is refused (conflict)."
+        },
+        "promotionAdmitted": {
+          "const": true,
+          "$comment": "Proposed again for the candidate as it stands and approved: admitted, one run."
+        },
+        "resultDrawn": {
+          "const": true,
+          "$comment": "The review draws the promotion's answer (PROMOTED, its target) beside the scenario."
+        }
+      }
+    }
+  }
+}

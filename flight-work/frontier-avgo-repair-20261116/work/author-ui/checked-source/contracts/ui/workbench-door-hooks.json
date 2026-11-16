@@ -1,0 +1,21 @@
+{
+  "$schema": "../editor/ui/hooks.schema.json",
+  "script": "public/js/workbench-door.js",
+  "selectors": [
+    { "selector": ".door-composer", "purpose": "The front door's composer form; its submit keeps the draft before the form opens the workbench" },
+    { "selector": ".door-input", "purpose": "The objective field (no name attribute): Enter sends, Shift+Enter adds a line, it grows with its text" },
+    { "selector": ".door-send", "purpose": "The send button, enabled while the objective has text" },
+    { "selector": ".door-starter", "purpose": "Starters that fill the composer with their example objective" }
+  ],
+  "toggledClasses": [
+    { "class": "is-filled", "styledIn": "/css/workbench-door.css", "purpose": "On .door-composer: a starter just filled it (a ripple around the composer)" }
+  ],
+  "checkedClasses": [],
+  "readAttributes": [
+    { "attribute": "data-objective", "purpose": "The example objective a starter puts in the composer" }
+  ],
+  "setAttributes": [],
+  "customProperties": [
+    { "name": "--door-input-h", "purpose": "The objective field's height, following its text up to the stylesheet's max-height" }
+  ]
+}

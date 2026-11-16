@@ -1,0 +1,11 @@
+{
+  "$schema": "../../../contracts/editor/migrations/lead.schema.json",
+  "migrations": [
+    {
+      "id": "contact-role-to-position",
+      "type": "contact",
+      "reason": "Before lead-form contact/v1, a careers applicant's role slug was stored as `role`; the contact contract now names it `position`.",
+      "rename": { "role": "position" }
+    }
+  ]
+}

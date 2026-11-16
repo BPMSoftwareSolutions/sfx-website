@@ -1,0 +1,108 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/content/lens/v1.json",
+  "title": "The Observational Lens",
+  "description": "src/content/lens.json: the method itself, as data. The lens pages (/observe, /observe/worksheet) render every definition from here, so each is stated once. Facet ids are the observation record format's facets (contracts/method/observation-record.schema.json): the record format is the authority, the content follows it.",
+  "$comment": "A published version never changes (mission plan P1.2): changing the method means a new `version` with a `changelog` entry. `status` is draft until the owner approves a version; the pages show the status.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "name", "version", "status", "author", "signature", "tagline", "summary", "license", "loop", "discipline", "facets", "notIt", "terms", "changelog"],
+  "properties": {
+    "$schema": { "const": "../../contracts/editor/content/lens.schema.json" },
+    "name": { "type": "string", "minLength": 1, "maxLength": 60 },
+    "version": { "type": "string", "pattern": "^1\\.[0-9]+$", "$comment": "The record format's method.version accepts 1.x." },
+    "status": { "enum": ["draft", "published"] },
+    "author": { "type": "string", "minLength": 1, "maxLength": 80, "description": "Who the license attribution credits." },
+    "signature": { "type": "string", "minLength": 1, "maxLength": 80 },
+    "tagline": { "type": "string", "minLength": 1, "maxLength": 160 },
+    "summary": { "type": "string", "minLength": 1, "maxLength": 700 },
+    "license": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "url"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "url": { "$ref": "https://www.sidefx.io/contracts/generated/outbound-links.json" }
+      }
+    },
+    "loop": {
+      "type": "array",
+      "minItems": 3,
+      "x-uniqueBy": "id",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "name", "text"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z]+(?:-[a-z]+)*$" },
+          "name": { "type": "string", "minLength": 1, "maxLength": 40 },
+          "text": { "type": "string", "minLength": 1, "maxLength": 400 }
+        }
+      }
+    },
+    "discipline": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["title", "text"],
+        "properties": {
+          "title": { "type": "string", "minLength": 1, "maxLength": 60 },
+          "text": { "type": "string", "minLength": 1, "maxLength": 500 }
+        }
+      }
+    },
+    "facets": {
+      "type": "array",
+      "minItems": 1,
+      "x-uniqueBy": "id",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "name", "definition", "ask", "evidence", "traps"],
+        "properties": {
+          "id": { "$ref": "https://www.sidefx.io/contracts/method/observation-record/v1.json#/$defs/facet" },
+          "name": { "type": "string", "minLength": 1, "maxLength": 40 },
+          "definition": { "type": "string", "minLength": 1, "maxLength": 500 },
+          "ask": { "$ref": "#/$defs/lines" },
+          "evidence": { "$ref": "#/$defs/lines" },
+          "traps": { "$ref": "#/$defs/lines" }
+        }
+      }
+    },
+    "notIt": { "$ref": "#/$defs/lines" },
+    "terms": {
+      "type": "array",
+      "x-uniqueBy": "id",
+      "description": "Glossary terms beyond the facets (whose definitions are in `facets`).",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "term", "definition"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z]+(?:-[a-z]+)*$" },
+          "term": { "type": "string", "minLength": 1, "maxLength": 40 },
+          "definition": { "type": "string", "minLength": 1, "maxLength": 400 }
+        }
+      }
+    },
+    "changelog": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["version", "date", "summary"],
+        "properties": {
+          "version": { "type": "string", "pattern": "^1\\.[0-9]+$" },
+          "date": { "type": "string", "pattern": "^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])$" },
+          "summary": { "type": "string", "minLength": 1, "maxLength": 300 }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "lines": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1, "maxLength": 300 } }
+  }
+}

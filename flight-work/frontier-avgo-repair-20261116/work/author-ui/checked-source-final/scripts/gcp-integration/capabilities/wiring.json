@@ -1,0 +1,87 @@
+{
+  "$schema": "../../../contracts/editor/gcp-integration/wiring.schema.json",
+  "$comment": "The declarations build.mjs assembles for the GCP OpenTofu path (its flights are recorded in docs/gcp-integration/records/2026-11-12-phase-0-flights-f1.md and 2026-11-12-phase-0-flight-f2.md). Every digest marked known was read from the estate on the date given; build.mjs checks the live values again before it writes anything. firstCall is the input build flight F3 flew, kept as flown so the build stays reproducible; the environment's current workspace and vault reference are infra/gcp-integration/environment.json's.",
+  "owner": "565de6d4-ebcd-408b-9359-04d21dc62183",
+  "dependency": {
+    "objectKind": "DEPENDENCY",
+    "namespace": "sidefx:dependencies",
+    "id": "opentofu-cli",
+    "knownDefinitionDigest": "081fadabc6bef58f2266d11156f6c60db8893bff54789dadff43e63b6d681613",
+    "knownAt": "plan 387 (flight 8d6f5bca, 2026-10-28); selected in the estate copy of 2026-11-09 (definition 251214)",
+    "existingOperations": ["acquire", "version", "plan", "plan-digest", "apply"],
+    "meaningAddition": " plan-vault-google and apply-vault-google are plan and apply with a Google credential held in the vault: the vault document arrives by reference, the entry is opened inside the call and given to the tofu process only as GOOGLE_CREDENTIALS in an otherwise emptied environment, and it is never returned or written to a file.",
+    "vocabularyCorrection": { "from": "on the host behind the API", "to": "in the runtime kernel" }
+  },
+  "operations": [
+    {
+      "operationId": "plan-vault-google",
+      "mechanicId": "opentofu-plan-vault-google-port.v1",
+      "providerId": "opentofu-cli-plan-vault-google",
+      "label": "OpenTofu CLI plan with a vault-held Google credential (declared dependency provider)",
+      "effectClassification": "effect",
+      "type": "System.Diagnostics.Process",
+      "assembly": "System.Diagnostics.Process",
+      "conformanceCapability": "plan-gcp-infrastructure",
+      "userStory": {
+        "actor": "a capability author",
+        "intent": "plan an OpenTofu configuration against Google Cloud in a workspace of the runtime kernel with a Google credential held in the vault",
+        "outcome": "the DEPENDENCY opentofu-cli opens the referenced vault entry inside its plan-vault-google call, gives it to tofu init, plan and show only as GOOGLE_CREDENTIALS in an otherwise emptied process environment, writes the configuration to the workspace, digests the saved plan and returns infrastructure-plan.v1; the credential is never returned"
+      }
+    },
+    {
+      "operationId": "apply-vault-google",
+      "mechanicId": "opentofu-apply-vault-google-port.v1",
+      "providerId": "opentofu-cli-apply-vault-google",
+      "label": "OpenTofu CLI apply with a vault-held Google credential (declared dependency provider)",
+      "effectClassification": "effect",
+      "type": "System.Diagnostics.Process",
+      "assembly": "System.Diagnostics.Process",
+      "conformanceCapability": "apply-gcp-infrastructure-plan",
+      "userStory": {
+        "actor": "a capability author",
+        "intent": "apply a saved OpenTofu plan to Google Cloud in a workspace of the runtime kernel with a Google credential held in the vault, only when the saved plan is the one requested",
+        "outcome": "the DEPENDENCY opentofu-cli digests the saved plan and refuses a different digest before anything opens or runs, then opens the referenced vault entry inside its apply-vault-google call, gives it to tofu apply and show only as GOOGLE_CREDENTIALS in an otherwise emptied process environment and returns infrastructure-apply.v1; the credential is never returned"
+      }
+    }
+  ],
+  "runner": { "namespace_id": "sidefx:capability:run-declared-graph", "port_id": "run-declared-graph-execute" },
+  "capabilities": [
+    {
+      "capabilityId": "plan-gcp-infrastructure",
+      "dsl": "plan-gcp-infrastructure.dsl",
+      "inputContract": { "id": "gcp-infrastructure-plan-request.v1", "schema": "https://www.sidefx.io/contracts/external/sfx-estate/gcp-infrastructure-plan-request/v1.json" },
+      "outputContract": { "id": "infrastructure-plan.v1", "schema": "https://www.sidefx.io/contracts/external/sfx-estate/infrastructure-plan/v1.json", "knownSchemaDigest": "6dfcefdb207ff3b00ec6ee66c0b070816e34b7662f8cfb89d5c454c07b0b29d3", "knownDefinitionDigest": "33332d600bd9bdaac84b190b1864ac17e17e4888b90deafb2cacebf1c043b46c" },
+      "operationPorts": ["plan-gcp-infrastructure-acquire", "plan-gcp-infrastructure-vault", "plan-gcp-infrastructure-plan"],
+      "isMcpTooling": false,
+      "variants": [
+        { "variantId": "PLANNED", "classification": "success", "terminal": true },
+        { "variantId": "PLAN_FAILED", "classification": "failure", "terminal": true }
+      ]
+    },
+    {
+      "capabilityId": "apply-gcp-infrastructure-plan",
+      "dsl": "apply-gcp-infrastructure-plan.dsl",
+      "inputContract": { "id": "gcp-infrastructure-apply-request.v1", "schema": "https://www.sidefx.io/contracts/external/sfx-estate/gcp-infrastructure-apply-request/v1.json" },
+      "outputContract": { "id": "infrastructure-apply.v1", "schema": "https://www.sidefx.io/contracts/external/sfx-estate/infrastructure-apply/v1.json", "knownSchemaDigest": "26f1fbbe34f505bcdc84adf3ebf838b3e15f91241bde7efd4d6bbb8a8a600feb", "knownDefinitionDigest": "20c79f77aab4e1203e2581c7e85b444297839319cca9fc315ad5d1670fdd1adb" },
+      "operationPorts": ["apply-gcp-infrastructure-plan-acquire", "apply-gcp-infrastructure-plan-vault", "apply-gcp-infrastructure-plan-apply"],
+      "isMcpTooling": false,
+      "variants": [
+        { "variantId": "APPLIED", "classification": "success", "terminal": true },
+        { "variantId": "APPLY_FAILED", "classification": "failure", "terminal": true }
+      ]
+    }
+  ],
+  "untouched": {
+    "$comment": "The generic pair and its providers stay as they are; the build flights prove it.",
+    "providers": {
+      "opentofu-cli-plan": { "definitionDigest": "b838e1d0fbdc9f8fa1f11c66243df6bdcd8a2c1c364bdea54f31d81bd73a1073", "profileDigest": "bce92817094d1272825d1ffe7a2082297fab4fae077d1cfa67144f394cb55a45", "mechanicId": "opentofu-plan-port.v1" },
+      "opentofu-cli-apply": { "definitionDigest": "7131c4814c375f0d80169708b0e55574095d7d4f1e746a614055b93aa4648281", "profileDigest": "b80d60a2f1a9f79425c2c5ba11bc78d86161ea4e734fcc3640c9f56ec587bbcc", "mechanicId": "opentofu-apply-port.v1" }
+    },
+    "capabilities": ["plan-infrastructure", "apply-infrastructure-plan"]
+  },
+  "firstCall": {
+    "workspace": "sidefx-514513-development",
+    "configuration": "../../../infra/gcp-integration/revision-1a/main.tf",
+    "credentialReference": "gcp-sidefx-514513-infrastructure"
+  }
+}

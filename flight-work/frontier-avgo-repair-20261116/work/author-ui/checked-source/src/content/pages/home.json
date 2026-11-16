@@ -1,0 +1,106 @@
+{
+  "$schema": "../../../contracts/editor/content/pages/page.schema.json",
+  "headSpacing": "both",
+  "blocks": [
+    {
+      "type": "feature",
+      "name": "home-hero",
+      "eyebrow": "Agent-native workflows",
+      "title": ["The product development", { "br": true }, { "text": "system for teams and agents", "span": "grad" }],
+      "sub": "Purpose-built for planning and building products. SideFX gives humans and agents one shared system — from intent to shipped outcome.",
+      "actions": [
+        { "href": "/get-started", "label": "Start building", "variant": "primary" },
+        { "href": "/product", "label": "See the system", "variant": "ghost" }
+      ],
+      "preview": {
+        "label": "Product preview",
+        "tabsLabel": "Workspace views",
+        "progressLabel": "{value}% complete",
+        "progressAria": "{name} progress"
+      }
+    },
+    {
+      "type": "section",
+      "id": "system",
+      "head": {
+        "kicker": "The system",
+        "title": "One system, from intent to shipped outcome"
+      },
+      "content": [
+        {
+          "type": "featureGrid",
+          "items": [
+            { "icon": "lines", "fig": "Fig 0.1", "title": "Purpose-built", "text": "Opinionated structure for planning and building." },
+            { "icon": "orbit", "fig": "Fig 0.2", "title": "Powered by agents", "text": "Designed for workflows shared by humans and agents — from drafting specs to pushing changes end-to-end." },
+            { "icon": "bolt", "fig": "Fig 0.3", "title": "Designed for speed", "text": "Designed to reduce noise and restore momentum, so teams and agents can ship with focus." }
+          ]
+        },
+        { "type": "feature", "name": "stages-strip", "label": "From intent to shipped outcome" }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "agents",
+      "content": [
+        {
+          "type": "feature",
+          "name": "agents-orbit",
+          "kicker": "Agents in the loop",
+          "title": "Humans and agents, one shared system",
+          "text": "Agents work alongside you as teammates. Delegate entire issues, or work on complex tasks together — every outcome routed, evidenced and retained.",
+          "bullets": [
+            "Watcher profiles route outcomes to the right worker",
+            "Every capability resolves to a declared document",
+            "Evidence is observed, not assumed"
+          ],
+          "link": { "href": "/agents", "label": "Meet your agent teammates" },
+          "orbitLabel": "Agents orbiting a shared core"
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "evidence",
+      "content": [
+        {
+          "type": "feature",
+          "name": "evidence-split",
+          "kicker": "Evidence",
+          "title": "Evidence is observed, not assumed",
+          "text": "Every issue carries a receipt: the intent it came from, the contract it had to satisfy, the evidence that was actually observed and who approved it — whether a person or an agent did the work.",
+          "bullets": [
+            "Gates pass on observed evidence, never on a status change",
+            "Artifact digests are retained on every write",
+            "Gaps are shown as gaps, so reviews focus where they matter"
+          ],
+          "link": { "href": "/method", "label": "Read the SideFX Method" },
+          "receipt": {
+            "windowTitle": "receipt · SFX-8819 · retain-artifact-digests",
+            "rows": [
+              { "key": "intent", "value": "declared", "note": "intents/artifact-digests.md" },
+              { "key": "contract", "value": "satisfied", "note": "3/3 gates" },
+              { "key": "evidence", "value": "observed", "note": "sha256:9f2c…e41a" },
+              { "key": "review", "value": "approved", "note": "1 person · 1 agent" },
+              { "key": "outcome", "value": "shipped", "note": "cycle-144" }
+            ],
+            "foot": ["5/5 checks observed", "retained · digest verified"]
+          }
+        }
+      ]
+    },
+    {
+      "type": "ctaBand",
+      "title": "Close the Loop. Open the Mind.",
+      "sub": "A stable foundation for observation. An open field of architectural discovery.",
+      "primary": { "href": "/observe", "label": "Explore the Observational Lens" },
+      "secondary": { "href": "/observe/worksheet", "label": "Get the worksheet" }
+    },
+    {
+      "type": "ctaBand",
+      "title": "Built for the future.",
+      "sub": "Bring your teams and your agents into one system.",
+      "primary": { "href": "/get-started", "label": "Get started" },
+      "secondary": { "href": "/contact", "label": "Contact sales" }
+    }
+  ]
+}

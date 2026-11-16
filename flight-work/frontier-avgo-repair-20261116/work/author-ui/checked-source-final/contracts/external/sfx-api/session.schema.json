@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/external/sfx-api/session/v1.json",
+  "title": "SideFX API sign-in answer",
+  "description": "What POST /sfx/v1/session answers with status 200: an authenticated session and its bearer. Any other 200 body is a contract violation, and the client treats it as the API being unavailable (plan H4).",
+  "$comment": "Members the website uses are required and typed; other members are tolerated, because the API changes by estate declaration with no release the website can see. The client copies only the members named here. Shape from sfx-api features/open-api-session.feature and sfx-platform gateway.mjs; not yet observed with a real account (plan I0.1).",
+  "type": "object",
+  "required": ["status", "tokenType", "token", "sessionId", "principalId", "expiresAt"],
+  "properties": {
+    "status": { "const": "AUTHENTICATED" },
+    "tokenType": { "const": "Bearer" },
+    "token": { "$ref": "https://www.sidefx.io/contracts/external/sfx-api-defs/v1.json#/$defs/bearer" },
+    "sessionId": { "$ref": "https://www.sidefx.io/contracts/external/sfx-api-defs/v1.json#/$defs/uuid" },
+    "principalId": { "$ref": "https://www.sidefx.io/contracts/external/sfx-api-defs/v1.json#/$defs/uuid" },
+    "expiresAt": { "$ref": "https://www.sidefx.io/contracts/external/sfx-api-defs/v1.json#/$defs/instant" }
+  },
+  "examples": [
+    {
+      "status": "AUTHENTICATED",
+      "tokenType": "Bearer",
+      "token": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+      "sessionId": "ca674d69-5f0e-4d6b-8a7e-0c9b3d2e1f40",
+      "principalId": "565de6d4-0b8e-4c4f-9d1a-2f6c0a7e9b31",
+      "expiresAt": "2026-11-12T06:00:00.1234567Z"
+    }
+  ]
+}

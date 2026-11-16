@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/input/compose-duplicate/v1.json",
+  "title": "Duplicate a composition",
+  "description": "A copy of the composition the route names: the same candidate and layout under a new id, its first revision naming the original (CD18).",
+  "$comment": "The copy keeps no check and no conversation: both were about the original.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "_token",
+    "intent"
+  ],
+  "properties": {
+    "_token": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/formToken"
+    },
+    "intent": {
+      "const": "compose-duplicate"
+    }
+  },
+  "examples": [
+    {
+      "_token": "token",
+      "intent": "compose-duplicate"
+    }
+  ]
+}

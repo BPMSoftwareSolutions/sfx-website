@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/gcp-integration/gcloud-bucket/v1.json",
+  "title": "gcloud answer: the state bucket",
+  "description": "What `gcloud storage buckets describe gs://<bucket> --raw --format=json` prints for owner-bootstrap-step-1.mjs: which project owns the bucket (bucket names are global), where it is, and the three protections the runbook requires (uniform bucket-level access, public access prevention enforced, versioning). The runbook validates the answer before it reads a member and digests the whole answer as the step's evidence: an answer that violates this contract is never partly used, and the state bucket step records `failed` with this contract's verdict. Strict on what is read, tolerant of the rest.",
+  "type": "object",
+  "required": ["projectNumber", "location"],
+  "properties": {
+    "projectNumber": { "$ref": "https://www.sidefx.io/contracts/gcp-integration/gcloud-project/v1.json#/$defs/projectNumber" },
+    "location": { "type": "string", "maxLength": 64, "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$" },
+    "iamConfiguration": {
+      "type": "object",
+      "properties": {
+        "uniformBucketLevelAccess": { "type": "object", "properties": { "enabled": { "type": "boolean" } } },
+        "publicAccessPrevention": { "type": "string", "pattern": "^[a-z]+$" }
+      }
+    },
+    "versioning": { "type": "object", "properties": { "enabled": { "type": "boolean" } } }
+  },
+  "examples": [
+    {
+      "name": "sidefx-bucket",
+      "projectNumber": "123456789012",
+      "location": "US-EAST4",
+      "iamConfiguration": { "uniformBucketLevelAccess": { "enabled": true }, "publicAccessPrevention": "enforced" },
+      "versioning": { "enabled": true }
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/records/cli-session/v1.json",
+  "title": "The installed SideFX CLI's user session (P0.2 --cli-session)",
+  "description": "What scripts/records/p0-2-evidence.mjs takes from the installed SideFX CLI with --cli-session: the endpoint and the bearer of the user session the CLI holds, opened in the script's process from the module the `sfx-api` command on PATH launches (the established credential custody path). Both are validated before either is used: the endpoint by the environment contract's rules for SFX_API_ORIGIN (an origin with no path, https, never loopback, as in production), the bearer by the SideFX API's session bearer rule. A session that violates this contract is not used and nothing is run; the message names the rules broken, never a value.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["endpoint", "token"],
+  "properties": {
+    "endpoint": {
+      "allOf": [
+        { "$ref": "https://www.sidefx.io/contracts/env/v3.json#/$defs/appVars/properties/SFX_API_ORIGIN" },
+        { "$ref": "https://www.sidefx.io/contracts/env/v3.json#/then/properties/SFX_API_ORIGIN" }
+      ],
+      "$comment": "The API origin the session belongs to; the script reads the API there."
+    },
+    "token": {
+      "$ref": "https://www.sidefx.io/contracts/external/sfx-api-defs/v1.json#/$defs/bearer",
+      "$comment": "The session's bearer: held in memory only, sent only in Authorization, never printed, logged or written."
+    }
+  }
+}

@@ -1,0 +1,2111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/content/workbench-author/v4.json",
+  "title": "Capability drafts copy",
+  "description": "Every word of the capability drafts' chrome (src/content/workbench-author.json; docs/capability-authoring-port-assessment.md, docs/authoring-conformance-plan.md): navigation, page titles, section and form labels, candidate and check states, one message per diagnostic code and per notice code, and the check objective template. The chrome only: a draft's own words are its data.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "nav",
+    "pages",
+    "list",
+    "draft",
+    "diagnostics",
+    "notices"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "nav": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rail",
+        "side"
+      ],
+      "properties": {
+        "rail": {
+          "$ref": "#/$defs/words"
+        },
+        "side": {
+          "$ref": "#/$defs/words"
+        }
+      }
+    },
+    "pages": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "author-list",
+        "author"
+      ],
+      "properties": {
+        "author-list": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "title",
+            "description"
+          ],
+          "properties": {
+            "title": {
+              "$ref": "#/$defs/words"
+            },
+            "description": {
+              "$ref": "#/$defs/words"
+            }
+          }
+        },
+        "author": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "title",
+            "description"
+          ],
+          "properties": {
+            "title": {
+              "$ref": "#/$defs/words"
+            },
+            "description": {
+              "$ref": "#/$defs/words"
+            }
+          }
+        }
+      }
+    },
+    "list": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "heading",
+        "lede",
+        "newHeading",
+        "titleLabel",
+        "create",
+        "importHeading",
+        "importLabel",
+        "importHint",
+        "import",
+        "empty",
+        "columns",
+        "complete",
+        "incomplete",
+        "noCapability",
+        "origin",
+        "limit"
+      ],
+      "properties": {
+        "heading": {
+          "$ref": "#/$defs/words"
+        },
+        "lede": {
+          "$ref": "#/$defs/words"
+        },
+        "newHeading": {
+          "$ref": "#/$defs/words"
+        },
+        "titleLabel": {
+          "$ref": "#/$defs/words"
+        },
+        "create": {
+          "$ref": "#/$defs/words"
+        },
+        "importHeading": {
+          "$ref": "#/$defs/words"
+        },
+        "importLabel": {
+          "$ref": "#/$defs/words"
+        },
+        "importHint": {
+          "$ref": "#/$defs/words"
+        },
+        "import": {
+          "$ref": "#/$defs/words"
+        },
+        "empty": {
+          "$ref": "#/$defs/words"
+        },
+        "columns": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "title",
+            "capability",
+            "revision",
+            "updated",
+            "state"
+          ],
+          "properties": {
+            "title": {
+              "$ref": "#/$defs/words"
+            },
+            "capability": {
+              "$ref": "#/$defs/words"
+            },
+            "revision": {
+              "$ref": "#/$defs/words"
+            },
+            "updated": {
+              "$ref": "#/$defs/words"
+            },
+            "state": {
+              "$ref": "#/$defs/words"
+            }
+          }
+        },
+        "complete": {
+          "$ref": "#/$defs/words"
+        },
+        "incomplete": {
+          "$ref": "#/$defs/words"
+        },
+        "noCapability": {
+          "$ref": "#/$defs/words"
+        },
+        "origin": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "import",
+            "copy"
+          ],
+          "properties": {
+            "import": {
+              "$ref": "#/$defs/words"
+            },
+            "copy": {
+              "$ref": "#/$defs/words"
+            }
+          }
+        },
+        "limit": {
+          "$ref": "#/$defs/words"
+        }
+      }
+    },
+    "draft": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "back",
+        "revision",
+        "updated",
+        "digest",
+        "complete",
+        "incomplete",
+        "notAuthority",
+        "originImport",
+        "originCopy",
+        "sections",
+        "save",
+        "saveHint",
+        "fieldError",
+        "jsonError",
+        "feature",
+        "contracts",
+        "mechanic",
+        "proof",
+        "candidate",
+        "concerns",
+        "requests",
+        "checks",
+        "profile",
+        "delivery",
+        "revisions",
+        "document",
+        "settings",
+        "proposal",
+        "invocation"
+      ],
+      "properties": {
+        "back": {
+          "$ref": "#/$defs/words"
+        },
+        "revision": {
+          "$ref": "#/$defs/words"
+        },
+        "updated": {
+          "$ref": "#/$defs/words"
+        },
+        "digest": {
+          "$ref": "#/$defs/words"
+        },
+        "complete": {
+          "$ref": "#/$defs/words"
+        },
+        "incomplete": {
+          "$ref": "#/$defs/words"
+        },
+        "notAuthority": {
+          "$ref": "#/$defs/words"
+        },
+        "originImport": {
+          "$ref": "#/$defs/words"
+        },
+        "originCopy": {
+          "$ref": "#/$defs/words"
+        },
+        "sections": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "feature",
+            "contracts",
+            "mechanic",
+            "proof",
+            "candidate",
+            "profile",
+            "checks",
+            "revisions",
+            "document",
+            "settings",
+            "proposal"
+          ],
+          "properties": {
+            "feature": {
+              "$ref": "#/$defs/words"
+            },
+            "contracts": {
+              "$ref": "#/$defs/words"
+            },
+            "mechanic": {
+              "$ref": "#/$defs/words"
+            },
+            "proof": {
+              "$ref": "#/$defs/words"
+            },
+            "candidate": {
+              "$ref": "#/$defs/words"
+            },
+            "profile": {
+              "$ref": "#/$defs/words"
+            },
+            "checks": {
+              "$ref": "#/$defs/words"
+            },
+            "revisions": {
+              "$ref": "#/$defs/words"
+            },
+            "document": {
+              "$ref": "#/$defs/words"
+            },
+            "settings": {
+              "$ref": "#/$defs/words"
+            },
+            "proposal": {
+              "$ref": "#/$defs/words"
+            }
+          }
+        },
+        "save": {
+          "$ref": "#/$defs/words"
+        },
+        "saveHint": {
+          "$ref": "#/$defs/words"
+        },
+        "fieldError": {
+          "$ref": "#/$defs/words"
+        },
+        "jsonError": {
+          "$ref": "#/$defs/words"
+        },
+        "feature": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "capabilityId",
+            "intent",
+            "outcome",
+            "inquiries",
+            "inquiriesHint",
+            "given",
+            "when",
+            "then",
+            "text"
+          ],
+          "properties": {
+            "capabilityId": {
+              "$ref": "#/$defs/words"
+            },
+            "intent": {
+              "$ref": "#/$defs/words"
+            },
+            "outcome": {
+              "$ref": "#/$defs/words"
+            },
+            "inquiries": {
+              "$ref": "#/$defs/words"
+            },
+            "inquiriesHint": {
+              "$ref": "#/$defs/words"
+            },
+            "given": {
+              "$ref": "#/$defs/words"
+            },
+            "when": {
+              "$ref": "#/$defs/words"
+            },
+            "then": {
+              "$ref": "#/$defs/words"
+            },
+            "text": {
+              "$ref": "#/$defs/words"
+            }
+          }
+        },
+        "contracts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "inputId",
+            "inputSchema",
+            "outputId",
+            "outputSchema",
+            "variants",
+            "variantsHint",
+            "discriminator"
+          ],
+          "properties": {
+            "inputId": {
+              "$ref": "#/$defs/words"
+            },
+            "inputSchema": {
+              "$ref": "#/$defs/words"
+            },
+            "outputId": {
+              "$ref": "#/$defs/words"
+            },
+            "outputSchema": {
+              "$ref": "#/$defs/words"
+            },
+            "variants": {
+              "$ref": "#/$defs/words"
+            },
+            "variantsHint": {
+              "$ref": "#/$defs/words"
+            },
+            "discriminator": {
+              "$ref": "#/$defs/words"
+            }
+          }
+        },
+        "mechanic": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "profile",
+            "profileHint",
+            "language",
+            "provider",
+            "mediaType",
+            "source",
+            "sourceHint",
+            "references",
+            "referencesHint"
+          ],
+          "properties": {
+            "profile": {
+              "$ref": "#/$defs/words"
+            },
+            "profileHint": {
+              "$ref": "#/$defs/words"
+            },
+            "language": {
+              "$ref": "#/$defs/words"
+            },
+            "provider": {
+              "$ref": "#/$defs/words"
+            },
+            "mediaType": {
+              "$ref": "#/$defs/words"
+            },
+            "source": {
+              "$ref": "#/$defs/words"
+            },
+            "sourceHint": {
+              "$ref": "#/$defs/words"
+            },
+            "references": {
+              "$ref": "#/$defs/words"
+            },
+            "referencesHint": {
+              "$ref": "#/$defs/words"
+            }
+          }
+        },
+        "proof": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "empty",
+            "add",
+            "name",
+            "input",
+            "expectPath",
+            "expectEquals",
+            "expectHint",
+            "saveCase",
+            "remove",
+            "case"
+          ],
+          "properties": {
+            "empty": {
+              "$ref": "#/$defs/words"
+            },
+            "add": {
+              "$ref": "#/$defs/words"
+            },
+            "name": {
+              "$ref": "#/$defs/words"
+            },
+            "input": {
+              "$ref": "#/$defs/words"
+            },
+            "expectPath": {
+              "$ref": "#/$defs/words"
+            },
+            "expectEquals": {
+              "$ref": "#/$defs/words"
+            },
+            "expectHint": {
+              "$ref": "#/$defs/words"
+            },
+            "saveCase": {
+              "$ref": "#/$defs/words"
+            },
+            "remove": {
+              "$ref": "#/$defs/words"
+            },
+            "case": {
+              "$ref": "#/$defs/words"
+            }
+          }
+        },
+        "candidate": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "artifacts",
+            "artifact",
+            "domain",
+            "bytes",
+            "schemas",
+            "schema",
+            "schemaState",
+            "cases",
+            "caseState",
+            "errors",
+            "errorsOne",
+            "diagnostics",
+            "noDiagnostics",
+            "at",
+            "keyword"
+          ],
+          "properties": {
+            "artifacts": {
+              "$ref": "#/$defs/words"
+            },
+            "artifact": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "feature",
+                "input",
+                "output",
+                "source",
+                "proof"
+              ],
+              "properties": {
+                "feature": {
+                  "$ref": "#/$defs/words"
+                },
+                "input": {
+                  "$ref": "#/$defs/words"
+                },
+                "output": {
+                  "$ref": "#/$defs/words"
+                },
+                "source": {
+                  "$ref": "#/$defs/words"
+                },
+                "proof": {
+                  "$ref": "#/$defs/words"
+                }
+              }
+            },
+            "domain": {
+              "$ref": "#/$defs/words"
+            },
+            "bytes": {
+              "$ref": "#/$defs/words"
+            },
+            "schemas": {
+              "$ref": "#/$defs/words"
+            },
+            "schema": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "input",
+                "output"
+              ],
+              "properties": {
+                "input": {
+                  "$ref": "#/$defs/words"
+                },
+                "output": {
+                  "$ref": "#/$defs/words"
+                }
+              }
+            },
+            "schemaState": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "absent",
+                "supported",
+                "unsupported",
+                "invalid"
+              ],
+              "properties": {
+                "absent": {
+                  "$ref": "#/$defs/words"
+                },
+                "supported": {
+                  "$ref": "#/$defs/words"
+                },
+                "unsupported": {
+                  "$ref": "#/$defs/words"
+                },
+                "invalid": {
+                  "$ref": "#/$defs/words"
+                }
+              }
+            },
+            "cases": {
+              "$ref": "#/$defs/words"
+            },
+            "caseState": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "valid",
+                "invalid",
+                "unvalidated",
+                "unavailable"
+              ],
+              "properties": {
+                "valid": {
+                  "$ref": "#/$defs/words"
+                },
+                "invalid": {
+                  "$ref": "#/$defs/words"
+                },
+                "unvalidated": {
+                  "$ref": "#/$defs/words"
+                },
+                "unavailable": {
+                  "$ref": "#/$defs/words"
+                }
+              }
+            },
+            "errors": {
+              "$ref": "#/$defs/words"
+            },
+            "errorsOne": {
+              "$ref": "#/$defs/words"
+            },
+            "diagnostics": {
+              "$ref": "#/$defs/words"
+            },
+            "noDiagnostics": {
+              "$ref": "#/$defs/words"
+            },
+            "at": {
+              "$ref": "#/$defs/words"
+            },
+            "keyword": {
+              "$ref": "#/$defs/words"
+            }
+          }
+        },
+        "concerns": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "feature",
+            "contracts",
+            "mechanic",
+            "proof",
+            "profile"
+          ],
+          "properties": {
+            "feature": {
+              "$ref": "#/$defs/words"
+            },
+            "contracts": {
+              "$ref": "#/$defs/words"
+            },
+            "mechanic": {
+              "$ref": "#/$defs/words"
+            },
+            "proof": {
+              "$ref": "#/$defs/words"
+            },
+            "profile": {
+              "$ref": "#/$defs/words"
+            }
+          },
+          "$comment": "The word for each check concern (workbench/authoring-check v1 concern), as {concern} in the requests, the checks and the objective."
+        },
+        "requests": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "lede",
+            "request",
+            "requestDigest",
+            "size",
+            "chars",
+            "bytes",
+            "ask",
+            "tooLarge",
+            "overBudget",
+            "admission",
+            "readOnly",
+            "noRun",
+            "form",
+            "omitted",
+            "diagnostics",
+            "notProjected",
+            "otherForms",
+            "conformance"
+          ],
+          "properties": {
+            "lede": {
+              "$ref": "#/$defs/words"
+            },
+            "request": {
+              "$ref": "#/$defs/words"
+            },
+            "requestDigest": {
+              "$ref": "#/$defs/words"
+            },
+            "size": {
+              "$ref": "#/$defs/words"
+            },
+            "chars": {
+              "$ref": "#/$defs/words"
+            },
+            "bytes": {
+              "$ref": "#/$defs/words"
+            },
+            "ask": {
+              "$ref": "#/$defs/words"
+            },
+            "tooLarge": {
+              "$ref": "#/$defs/words"
+            },
+            "overBudget": {
+              "$ref": "#/$defs/words"
+            },
+            "admission": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "label",
+                "value"
+              ],
+              "properties": {
+                "label": {
+                  "$ref": "#/$defs/words"
+                },
+                "value": {
+                  "$ref": "#/$defs/words"
+                }
+              }
+            },
+            "readOnly": {
+              "$ref": "#/$defs/words"
+            },
+            "noRun": {
+              "$ref": "#/$defs/words"
+            },
+            "form": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "label",
+                "grammar",
+                "profile",
+                "contract",
+                "digest"
+              ],
+              "properties": {
+                "label": {
+                  "$ref": "#/$defs/words"
+                },
+                "grammar": {
+                  "$ref": "#/$defs/words"
+                },
+                "profile": {
+                  "$ref": "#/$defs/words"
+                },
+                "contract": {
+                  "$ref": "#/$defs/words"
+                },
+                "digest": {
+                  "$ref": "#/$defs/words"
+                }
+              }
+            },
+            "omitted": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "label",
+                "none",
+                "more"
+              ],
+              "properties": {
+                "label": {
+                  "$ref": "#/$defs/words"
+                },
+                "none": {
+                  "$ref": "#/$defs/words"
+                },
+                "more": {
+                  "$ref": "#/$defs/words"
+                }
+              }
+            },
+            "diagnostics": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "label",
+                "rule",
+                "at",
+                "count",
+                "code"
+              ],
+              "properties": {
+                "label": {
+                  "$ref": "#/$defs/words"
+                },
+                "rule": {
+                  "$ref": "#/$defs/words"
+                },
+                "at": {
+                  "$ref": "#/$defs/words"
+                },
+                "count": {
+                  "$ref": "#/$defs/words"
+                },
+                "code": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "source-missing",
+                    "destination-conflict",
+                    "wildcard-mismatch",
+                    "rules-exceeded",
+                    "expansion-exceeded",
+                    "unsupported-construct"
+                  ],
+                  "properties": {
+                    "source-missing": {
+                      "$ref": "#/$defs/words"
+                    },
+                    "destination-conflict": {
+                      "$ref": "#/$defs/words"
+                    },
+                    "wildcard-mismatch": {
+                      "$ref": "#/$defs/words"
+                    },
+                    "rules-exceeded": {
+                      "$ref": "#/$defs/words"
+                    },
+                    "expansion-exceeded": {
+                      "$ref": "#/$defs/words"
+                    },
+                    "unsupported-construct": {
+                      "$ref": "#/$defs/words"
+                    }
+                  }
+                }
+              }
+            },
+            "notProjected": {
+              "$ref": "#/$defs/words"
+            },
+            "otherForms": {
+              "$ref": "#/$defs/words"
+            },
+            "conformance": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "conforms",
+                "violates",
+                "error",
+                "unavailable",
+                "reasons"
+              ],
+              "properties": {
+                "conforms": {
+                  "$ref": "#/$defs/words"
+                },
+                "violates": {
+                  "$ref": "#/$defs/words"
+                },
+                "error": {
+                  "$ref": "#/$defs/words"
+                },
+                "unavailable": {
+                  "$ref": "#/$defs/words"
+                },
+                "reasons": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "schema-unsupported",
+                    "schema-invalid",
+                    "time",
+                    "depth",
+                    "error"
+                  ],
+                  "properties": {
+                    "schema-unsupported": {
+                      "$ref": "#/$defs/words"
+                    },
+                    "schema-invalid": {
+                      "$ref": "#/$defs/words"
+                    },
+                    "time": {
+                      "$ref": "#/$defs/words"
+                    },
+                    "depth": {
+                      "$ref": "#/$defs/words"
+                    },
+                    "error": {
+                      "$ref": "#/$defs/words"
+                    }
+                  },
+                  "$comment": "Why the request could not be judged (workbench/author/requests conformance reason): one statement each."
+                }
+              }
+            }
+          },
+          "$comment": "The requests part (src/views/workbench/author-requests.js): the exact request each concern would send, the form it is projected with (src/lib/authoring-projection.js), what the form leaves out, its diagnostics and declared-schema conformance, the admission against its budget, and the form that proposes it."
+        },
+        "checks": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "asked",
+            "open",
+            "empty",
+            "state",
+            "evidence",
+            "conformance",
+            "minimum"
+          ],
+          "properties": {
+            "asked": {
+              "$ref": "#/$defs/words"
+            },
+            "open": {
+              "$ref": "#/$defs/words"
+            },
+            "empty": {
+              "$ref": "#/$defs/words"
+            },
+            "state": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "proposed",
+                "running",
+                "bound",
+                "stale",
+                "correlated",
+                "nonconforming",
+                "unbound",
+                "incomplete",
+                "ended",
+                "unavailable"
+              ],
+              "properties": {
+                "proposed": {
+                  "$ref": "#/$defs/words"
+                },
+                "running": {
+                  "$ref": "#/$defs/words"
+                },
+                "bound": {
+                  "$ref": "#/$defs/words"
+                },
+                "stale": {
+                  "$ref": "#/$defs/words"
+                },
+                "correlated": {
+                  "$ref": "#/$defs/words"
+                },
+                "nonconforming": {
+                  "$ref": "#/$defs/words"
+                },
+                "unbound": {
+                  "$ref": "#/$defs/words"
+                },
+                "incomplete": {
+                  "$ref": "#/$defs/words"
+                },
+                "ended": {
+                  "$ref": "#/$defs/words"
+                },
+                "unavailable": {
+                  "$ref": "#/$defs/words"
+                }
+              },
+              "$comment": "One message per drawn state (workbench/authoring-check v1 state)."
+            },
+            "evidence": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "run",
+                "readAt",
+                "target",
+                "output",
+                "call",
+                "result",
+                "omitted",
+                "contract",
+                "profile",
+                "pin",
+                "schema",
+                "unverified",
+                "obligations",
+                "claim",
+                "obligation"
+              ],
+              "properties": {
+                "run": {
+                  "$ref": "#/$defs/words"
+                },
+                "readAt": {
+                  "$ref": "#/$defs/words"
+                },
+                "target": {
+                  "$ref": "#/$defs/words"
+                },
+                "output": {
+                  "$ref": "#/$defs/words"
+                },
+                "call": {
+                  "$ref": "#/$defs/words"
+                },
+                "result": {
+                  "$ref": "#/$defs/words"
+                },
+                "omitted": {
+                  "$ref": "#/$defs/words"
+                },
+                "contract": {
+                  "$ref": "#/$defs/words"
+                },
+                "profile": {
+                  "$ref": "#/$defs/words"
+                },
+                "pin": {
+                  "$ref": "#/$defs/words"
+                },
+                "schema": {
+                  "$ref": "#/$defs/words"
+                },
+                "unverified": {
+                  "$ref": "#/$defs/words"
+                },
+                "obligations": {
+                  "$ref": "#/$defs/words"
+                },
+                "claim": {
+                  "$ref": "#/$defs/words"
+                },
+                "obligation": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "pending",
+                    "fulfilled",
+                    "refused",
+                    "unavailable"
+                  ],
+                  "properties": {
+                    "pending": {
+                      "$ref": "#/$defs/words"
+                    },
+                    "fulfilled": {
+                      "$ref": "#/$defs/words"
+                    },
+                    "refused": {
+                      "$ref": "#/$defs/words"
+                    },
+                    "unavailable": {
+                      "$ref": "#/$defs/words"
+                    }
+                  },
+                  "$comment": "One word per obligation state (workbench/authoring-verification v1)."
+                }
+              },
+              "$comment": "The kept evidence's facts: the run and its read, the final call's target and request, the result digest, the execution association ({id}, {revision} in pin; {id}, {revision} in schema), and the obligations of the verification record ({pointer} in claim)."
+            },
+            "conformance": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "label",
+                "state",
+                "reason",
+                "findings"
+              ],
+              "properties": {
+                "label": {
+                  "$ref": "#/$defs/words"
+                },
+                "state": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "conforms",
+                    "violates",
+                    "unavailable"
+                  ],
+                  "properties": {
+                    "conforms": {
+                      "$ref": "#/$defs/words"
+                    },
+                    "violates": {
+                      "$ref": "#/$defs/words"
+                    },
+                    "unavailable": {
+                      "$ref": "#/$defs/words"
+                    }
+                  }
+                },
+                "reason": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "execution-contract-absent",
+                    "snapshot-unavailable",
+                    "snapshot-mismatch",
+                    "snapshot-too-large",
+                    "schema-unsupported",
+                    "schema-invalid",
+                    "evaluation-unavailable"
+                  ],
+                  "properties": {
+                    "execution-contract-absent": {
+                      "$ref": "#/$defs/words"
+                    },
+                    "snapshot-unavailable": {
+                      "$ref": "#/$defs/words"
+                    },
+                    "snapshot-mismatch": {
+                      "$ref": "#/$defs/words"
+                    },
+                    "snapshot-too-large": {
+                      "$ref": "#/$defs/words"
+                    },
+                    "schema-unsupported": {
+                      "$ref": "#/$defs/words"
+                    },
+                    "schema-invalid": {
+                      "$ref": "#/$defs/words"
+                    },
+                    "evaluation-unavailable": {
+                      "$ref": "#/$defs/words"
+                    }
+                  }
+                },
+                "findings": {
+                  "$ref": "#/$defs/words"
+                }
+              },
+              "$comment": "The result against the execution-pinned schema (workbench/authoring-check v1 conformance): its state, why it is unavailable, and the label of its findings ({count})."
+            },
+            "minimum": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "label",
+                "state",
+                "reason",
+                "problems"
+              ],
+              "properties": {
+                "label": {
+                  "$ref": "#/$defs/words"
+                },
+                "state": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "met",
+                    "violated",
+                    "unavailable"
+                  ],
+                  "properties": {
+                    "met": {
+                      "$ref": "#/$defs/words"
+                    },
+                    "violated": {
+                      "$ref": "#/$defs/words"
+                    },
+                    "unavailable": {
+                      "$ref": "#/$defs/words"
+                    }
+                  }
+                },
+                "reason": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "execution-profile-absent",
+                    "snapshot-absent",
+                    "profile-mismatch",
+                    "obligation-claims-malformed",
+                    "record-invalid"
+                  ],
+                  "properties": {
+                    "execution-profile-absent": {
+                      "$ref": "#/$defs/words"
+                    },
+                    "snapshot-absent": {
+                      "$ref": "#/$defs/words"
+                    },
+                    "profile-mismatch": {
+                      "$ref": "#/$defs/words"
+                    },
+                    "obligation-claims-malformed": {
+                      "$ref": "#/$defs/words"
+                    },
+                    "record-invalid": {
+                      "$ref": "#/$defs/words"
+                    }
+                  }
+                },
+                "problems": {
+                  "$ref": "#/$defs/words"
+                }
+              },
+              "$comment": "The consumer verification minimum (workbench/authoring-check v1 minimum): its state, why it is not met, and the label of its problems ({count})."
+            }
+          },
+          "$comment": "The checks part (src/views/workbench/author-checks.js): each check in its drawn state with its kept evidence."
+        },
+        "profile": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "lede",
+            "state",
+            "staleWhy",
+            "facts",
+            "earlier",
+            "deliveries",
+            "forms"
+          ],
+          "properties": {
+            "lede": {
+              "$ref": "#/$defs/words"
+            },
+            "state": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "unresolved",
+                "verified",
+                "stale"
+              ],
+              "properties": {
+                "unresolved": {
+                  "$ref": "#/$defs/words"
+                },
+                "verified": {
+                  "$ref": "#/$defs/words"
+                },
+                "stale": {
+                  "$ref": "#/$defs/words"
+                }
+              },
+              "$comment": "One message per profile assessment state (workbench/authoring-verification v1 profileState)."
+            },
+            "staleWhy": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "candidate",
+                "profile"
+              ],
+              "properties": {
+                "candidate": {
+                  "$ref": "#/$defs/words"
+                },
+                "profile": {
+                  "$ref": "#/$defs/words"
+                }
+              },
+              "$comment": "Why an assessment is stale: made for an earlier candidate, or against another profile pin than the forms in use."
+            },
+            "facts": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "profile",
+                "candidate",
+                "request",
+                "run",
+                "output",
+                "obligations",
+                "noObligations",
+                "obligation"
+              ],
+              "properties": {
+                "profile": {
+                  "$ref": "#/$defs/words"
+                },
+                "candidate": {
+                  "$ref": "#/$defs/words"
+                },
+                "request": {
+                  "$ref": "#/$defs/words"
+                },
+                "run": {
+                  "$ref": "#/$defs/words"
+                },
+                "output": {
+                  "$ref": "#/$defs/words"
+                },
+                "obligations": {
+                  "$ref": "#/$defs/words"
+                },
+                "noObligations": {
+                  "$ref": "#/$defs/words"
+                },
+                "obligation": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "pending",
+                    "fulfilled",
+                    "refused",
+                    "unavailable"
+                  ],
+                  "properties": {
+                    "pending": {
+                      "$ref": "#/$defs/words"
+                    },
+                    "fulfilled": {
+                      "$ref": "#/$defs/words"
+                    },
+                    "refused": {
+                      "$ref": "#/$defs/words"
+                    },
+                    "unavailable": {
+                      "$ref": "#/$defs/words"
+                    }
+                  },
+                  "$comment": "One message per obligation state (workbench/authoring-verification v1 obligation)."
+                }
+              },
+              "$comment": "What a resolved assessment shows: the profile pin it is about, the candidate and request it was made for, the run and output it was read from, and each obligation in its state."
+            },
+            "earlier": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "heading",
+                "lede"
+              ],
+              "properties": {
+                "heading": {
+                  "$ref": "#/$defs/words"
+                },
+                "lede": {
+                  "$ref": "#/$defs/words"
+                }
+              },
+              "$comment": "Every earlier accepted assessment, kept as made and marked for the current candidate and forms."
+            },
+            "deliveries": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "heading",
+                "lede",
+                "check",
+                "outcome",
+                "why"
+              ],
+              "properties": {
+                "heading": {
+                  "$ref": "#/$defs/words"
+                },
+                "lede": {
+                  "$ref": "#/$defs/words"
+                },
+                "check": {
+                  "$ref": "#/$defs/words"
+                },
+                "outcome": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "retained",
+                    "conflict",
+                    "not-kept",
+                    "refused"
+                  ],
+                  "properties": {
+                    "retained": {
+                      "$ref": "#/$defs/words"
+                    },
+                    "conflict": {
+                      "$ref": "#/$defs/words"
+                    },
+                    "not-kept": {
+                      "$ref": "#/$defs/words"
+                    },
+                    "refused": {
+                      "$ref": "#/$defs/words"
+                    }
+                  },
+                  "$comment": "One message per delivery outcome (workbench/authoring-profile v1 outcome)."
+                },
+                "why": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "conflict",
+                    "not-kept",
+                    "result-omitted",
+                    "not-a-delivery",
+                    "definition-mismatch",
+                    "digest-mismatch",
+                    "profile-mismatch",
+                    "nonconforming"
+                  ],
+                  "properties": {
+                    "conflict": {
+                      "$ref": "#/$defs/words"
+                    },
+                    "not-kept": {
+                      "$ref": "#/$defs/words"
+                    },
+                    "result-omitted": {
+                      "$ref": "#/$defs/words"
+                    },
+                    "not-a-delivery": {
+                      "$ref": "#/$defs/words"
+                    },
+                    "definition-mismatch": {
+                      "$ref": "#/$defs/words"
+                    },
+                    "digest-mismatch": {
+                      "$ref": "#/$defs/words"
+                    },
+                    "profile-mismatch": {
+                      "$ref": "#/$defs/words"
+                    },
+                    "nonconforming": {
+                      "$ref": "#/$defs/words"
+                    }
+                  },
+                  "$comment": "Why a delivered definition is not kept: one message per outcome that keeps nothing and per refusal (workbench/authoring-profile v1 refusal)."
+                }
+              },
+              "$comment": "What became of each answered profile check's delivered definition: kept, or why not."
+            },
+            "forms": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "heading",
+                "lede",
+                "grammar",
+                "profile",
+                "concerns",
+                "noConcerns",
+                "inUse",
+                "use",
+                "notApplicable",
+                "notKept",
+                "none",
+                "noProfile"
+              ],
+              "properties": {
+                "heading": {
+                  "$ref": "#/$defs/words"
+                },
+                "lede": {
+                  "$ref": "#/$defs/words"
+                },
+                "grammar": {
+                  "$ref": "#/$defs/words"
+                },
+                "profile": {
+                  "$ref": "#/$defs/words"
+                },
+                "concerns": {
+                  "$ref": "#/$defs/words"
+                },
+                "noConcerns": {
+                  "$ref": "#/$defs/words"
+                },
+                "inUse": {
+                  "$ref": "#/$defs/words"
+                },
+                "use": {
+                  "$ref": "#/$defs/words"
+                },
+                "notApplicable": {
+                  "$ref": "#/$defs/words"
+                },
+                "notKept": {
+                  "$ref": "#/$defs/words"
+                },
+                "none": {
+                  "$ref": "#/$defs/words"
+                },
+                "noProfile": {
+                  "$ref": "#/$defs/words"
+                }
+              }
+            }
+          },
+          "$comment": "The profile part (src/views/workbench/author-profile.js): the candidate's profile assessment and the request form selection."
+        },
+        "delivery": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "objective",
+            "title",
+            "label"
+          ],
+          "properties": {
+            "objective": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/words"
+                }
+              ],
+              "maxLength": 1200,
+              "pattern": "^(?=[\\s\\S]*\\{digest\\})(?=[\\s\\S]*\\{bytes\\})(?![\\s\\S]*\\{request\\})",
+              "not": {
+                "pattern": "(?:^|[^a-z0-9-])[a-z][a-z0-9]*(?:-[a-z0-9]+){2,}(?:[^a-z0-9-]|$)"
+              },
+              "$comment": "The check objective template (plan 6.6): the concern replaces {concern}, the request's digest {digest} and its bytes {bytes}. It names the request and never holds it ({request} is refused): the exact request travels as the turn's attachment. Like all workbench copy (X1), no string shaped like a capability id: OV3 chooses the estate capability, and the evidence binds by the request's digest.",
+              "type": "string"
+            },
+            "title": {
+              "$ref": "#/$defs/words"
+            },
+            "label": {
+              "$ref": "#/$defs/words",
+              "$comment": "The label of the exact request a check's turn carries ({concern})."
+            }
+          },
+          "$comment": "How a check travels (src/server/workbench/authoring-requests.js admissionFor): the objective template (naming the concern, digest and bytes), the proposed turn's title and the attachment's label."
+        },
+        "revisions": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "columns",
+            "by",
+            "current",
+            "view",
+            "restore",
+            "viewing",
+            "backToCurrent"
+          ],
+          "properties": {
+            "columns": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "revision",
+                "at",
+                "by",
+                "digest",
+                "state"
+              ],
+              "properties": {
+                "revision": {
+                  "$ref": "#/$defs/words"
+                },
+                "at": {
+                  "$ref": "#/$defs/words"
+                },
+                "by": {
+                  "$ref": "#/$defs/words"
+                },
+                "digest": {
+                  "$ref": "#/$defs/words"
+                },
+                "state": {
+                  "$ref": "#/$defs/words"
+                }
+              }
+            },
+            "by": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "new",
+                "import",
+                "copy",
+                "feature",
+                "contracts",
+                "mechanic",
+                "case",
+                "case-remove",
+                "restore",
+                "proposal"
+              ],
+              "properties": {
+                "new": {
+                  "$ref": "#/$defs/words"
+                },
+                "import": {
+                  "$ref": "#/$defs/words"
+                },
+                "copy": {
+                  "$ref": "#/$defs/words"
+                },
+                "feature": {
+                  "$ref": "#/$defs/words"
+                },
+                "contracts": {
+                  "$ref": "#/$defs/words"
+                },
+                "mechanic": {
+                  "$ref": "#/$defs/words"
+                },
+                "case": {
+                  "$ref": "#/$defs/words"
+                },
+                "case-remove": {
+                  "$ref": "#/$defs/words"
+                },
+                "restore": {
+                  "$ref": "#/$defs/words"
+                },
+                "proposal": {
+                  "$ref": "#/$defs/words"
+                }
+              }
+            },
+            "current": {
+              "$ref": "#/$defs/words"
+            },
+            "view": {
+              "$ref": "#/$defs/words"
+            },
+            "restore": {
+              "$ref": "#/$defs/words"
+            },
+            "viewing": {
+              "$ref": "#/$defs/words"
+            },
+            "backToCurrent": {
+              "$ref": "#/$defs/words"
+            }
+          }
+        },
+        "document": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "lede"
+          ],
+          "properties": {
+            "lede": {
+              "$ref": "#/$defs/words"
+            }
+          }
+        },
+        "settings": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "rename",
+            "title",
+            "copyHeading",
+            "copyHint",
+            "copyCapability",
+            "copyTitle",
+            "copy",
+            "delete",
+            "deleteConfirm",
+            "deleteYes",
+            "deleteNo"
+          ],
+          "properties": {
+            "rename": {
+              "$ref": "#/$defs/words"
+            },
+            "title": {
+              "$ref": "#/$defs/words"
+            },
+            "copyHeading": {
+              "$ref": "#/$defs/words"
+            },
+            "copyHint": {
+              "$ref": "#/$defs/words"
+            },
+            "copyCapability": {
+              "$ref": "#/$defs/words"
+            },
+            "copyTitle": {
+              "$ref": "#/$defs/words"
+            },
+            "copy": {
+              "$ref": "#/$defs/words"
+            },
+            "delete": {
+              "$ref": "#/$defs/words"
+            },
+            "deleteConfirm": {
+              "$ref": "#/$defs/words"
+            },
+            "deleteYes": {
+              "$ref": "#/$defs/words"
+            },
+            "deleteNo": {
+              "$ref": "#/$defs/words"
+            }
+          }
+        },
+        "proposal": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "heading",
+            "lede",
+            "conversationId",
+            "turnId",
+            "pointer",
+            "pointerHint",
+            "review",
+            "apply",
+            "document",
+            "source",
+            "stale",
+            "empty",
+            "encoding",
+            "object",
+            "json"
+          ],
+          "properties": {
+            "heading": {
+              "$ref": "#/$defs/words"
+            },
+            "lede": {
+              "$ref": "#/$defs/words"
+            },
+            "conversationId": {
+              "$ref": "#/$defs/words"
+            },
+            "turnId": {
+              "$ref": "#/$defs/words"
+            },
+            "pointer": {
+              "$ref": "#/$defs/words"
+            },
+            "pointerHint": {
+              "$ref": "#/$defs/words"
+            },
+            "review": {
+              "$ref": "#/$defs/words"
+            },
+            "apply": {
+              "$ref": "#/$defs/words"
+            },
+            "document": {
+              "$ref": "#/$defs/words"
+            },
+            "source": {
+              "$ref": "#/$defs/words"
+            },
+            "stale": {
+              "$ref": "#/$defs/words"
+            },
+            "empty": {
+              "$ref": "#/$defs/words"
+            },
+            "encoding": {
+              "$ref": "#/$defs/words"
+            },
+            "object": {
+              "$ref": "#/$defs/words"
+            },
+            "json": {
+              "$ref": "#/$defs/words"
+            }
+          }
+        },
+        "invocation": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "heading",
+            "lede",
+            "target",
+            "concern",
+            "contract",
+            "contractHint",
+            "encoding",
+            "json",
+            "text",
+            "pointer",
+            "pointerHint",
+            "prepare",
+            "unavailable",
+            "objective",
+            "approval",
+            "capabilityRevision",
+            "contractRevision",
+            "schema",
+            "executionNote"
+          ],
+          "properties": {
+            "heading": {
+              "$ref": "#/$defs/words"
+            },
+            "lede": {
+              "$ref": "#/$defs/words"
+            },
+            "target": {
+              "$ref": "#/$defs/words"
+            },
+            "concern": {
+              "$ref": "#/$defs/words"
+            },
+            "contract": {
+              "$ref": "#/$defs/words"
+            },
+            "contractHint": {
+              "$ref": "#/$defs/words"
+            },
+            "encoding": {
+              "$ref": "#/$defs/words"
+            },
+            "json": {
+              "$ref": "#/$defs/words"
+            },
+            "text": {
+              "$ref": "#/$defs/words"
+            },
+            "pointer": {
+              "$ref": "#/$defs/words"
+            },
+            "pointerHint": {
+              "$ref": "#/$defs/words"
+            },
+            "prepare": {
+              "$ref": "#/$defs/words"
+            },
+            "unavailable": {
+              "$ref": "#/$defs/words"
+            },
+            "objective": {
+              "$ref": "#/$defs/words"
+            },
+            "approval": {
+              "$ref": "#/$defs/words"
+            },
+            "capabilityRevision": {
+              "$ref": "#/$defs/words"
+            },
+            "contractRevision": {
+              "$ref": "#/$defs/words"
+            },
+            "schema": {
+              "$ref": "#/$defs/words"
+            },
+            "executionNote": {
+              "$ref": "#/$defs/words"
+            }
+          }
+        }
+      }
+    },
+    "diagnostics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "capability-id-required",
+        "intent-required",
+        "outcome-required",
+        "given-required",
+        "when-required",
+        "then-required",
+        "inquiry-duplicate",
+        "contract-id-required",
+        "contract-id-unversioned",
+        "contract-ids-not-distinct",
+        "schema-required",
+        "schema-not-object",
+        "schema-unsupported",
+        "schema-invalid",
+        "variant-duplicate",
+        "variant-success-missing",
+        "discriminator-missing",
+        "discriminator-optional",
+        "profile-required",
+        "mechanic-empty",
+        "cases-required",
+        "case-name-duplicate",
+        "case-input-invalid",
+        "case-input-unvalidated",
+        "case-evaluation-unavailable",
+        "document-too-large"
+      ],
+      "properties": {
+        "capability-id-required": {
+          "$ref": "#/$defs/words"
+        },
+        "intent-required": {
+          "$ref": "#/$defs/words"
+        },
+        "outcome-required": {
+          "$ref": "#/$defs/words"
+        },
+        "given-required": {
+          "$ref": "#/$defs/words"
+        },
+        "when-required": {
+          "$ref": "#/$defs/words"
+        },
+        "then-required": {
+          "$ref": "#/$defs/words"
+        },
+        "inquiry-duplicate": {
+          "$ref": "#/$defs/words"
+        },
+        "contract-id-required": {
+          "$ref": "#/$defs/words"
+        },
+        "contract-id-unversioned": {
+          "$ref": "#/$defs/words"
+        },
+        "contract-ids-not-distinct": {
+          "$ref": "#/$defs/words"
+        },
+        "schema-required": {
+          "$ref": "#/$defs/words"
+        },
+        "schema-not-object": {
+          "$ref": "#/$defs/words"
+        },
+        "schema-unsupported": {
+          "$ref": "#/$defs/words"
+        },
+        "schema-invalid": {
+          "$ref": "#/$defs/words"
+        },
+        "variant-duplicate": {
+          "$ref": "#/$defs/words"
+        },
+        "variant-success-missing": {
+          "$ref": "#/$defs/words"
+        },
+        "discriminator-missing": {
+          "$ref": "#/$defs/words"
+        },
+        "discriminator-optional": {
+          "$ref": "#/$defs/words"
+        },
+        "profile-required": {
+          "$ref": "#/$defs/words"
+        },
+        "mechanic-empty": {
+          "$ref": "#/$defs/words"
+        },
+        "cases-required": {
+          "$ref": "#/$defs/words"
+        },
+        "case-name-duplicate": {
+          "$ref": "#/$defs/words"
+        },
+        "case-input-invalid": {
+          "$ref": "#/$defs/words"
+        },
+        "case-input-unvalidated": {
+          "$ref": "#/$defs/words"
+        },
+        "case-evaluation-unavailable": {
+          "$ref": "#/$defs/words"
+        },
+        "document-too-large": {
+          "$ref": "#/$defs/words"
+        }
+      },
+      "$comment": "One message per diagnostic code workbench/authoring-defs diagnosticCode names."
+    },
+    "notices": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "draft-created",
+        "draft-imported",
+        "draft-copied",
+        "draft-renamed",
+        "draft-deleted",
+        "draft-saved",
+        "draft-unchanged",
+        "draft-restored",
+        "case-removed",
+        "check-asked",
+        "stale",
+        "conflict",
+        "not-found",
+        "limit-drafts",
+        "limit-checks",
+        "too-large",
+        "not-json",
+        "unsupported-grammar",
+        "outside-grammar",
+        "check-too-large",
+        "needs-identity",
+        "disabled",
+        "busy",
+        "expired",
+        "forms-selected",
+        "forms-unchanged",
+        "forms-unavailable",
+        "proposal-reviewed",
+        "proposal-unavailable",
+        "proposal-invalid",
+        "invocation-unavailable",
+        "invocation-invalid"
+      ],
+      "properties": {
+        "draft-created": {
+          "$ref": "#/$defs/words"
+        },
+        "draft-imported": {
+          "$ref": "#/$defs/words"
+        },
+        "draft-copied": {
+          "$ref": "#/$defs/words"
+        },
+        "draft-renamed": {
+          "$ref": "#/$defs/words"
+        },
+        "draft-deleted": {
+          "$ref": "#/$defs/words"
+        },
+        "draft-saved": {
+          "$ref": "#/$defs/words"
+        },
+        "draft-unchanged": {
+          "$ref": "#/$defs/words"
+        },
+        "draft-restored": {
+          "$ref": "#/$defs/words"
+        },
+        "case-removed": {
+          "$ref": "#/$defs/words"
+        },
+        "check-asked": {
+          "$ref": "#/$defs/words"
+        },
+        "stale": {
+          "$ref": "#/$defs/words"
+        },
+        "conflict": {
+          "$ref": "#/$defs/words"
+        },
+        "not-found": {
+          "$ref": "#/$defs/words"
+        },
+        "limit-drafts": {
+          "$ref": "#/$defs/words"
+        },
+        "limit-checks": {
+          "$ref": "#/$defs/words"
+        },
+        "too-large": {
+          "$ref": "#/$defs/words"
+        },
+        "not-json": {
+          "$ref": "#/$defs/words"
+        },
+        "unsupported-grammar": {
+          "$ref": "#/$defs/words"
+        },
+        "outside-grammar": {
+          "$ref": "#/$defs/words"
+        },
+        "check-too-large": {
+          "$ref": "#/$defs/words"
+        },
+        "needs-identity": {
+          "$ref": "#/$defs/words"
+        },
+        "disabled": {
+          "$ref": "#/$defs/words"
+        },
+        "busy": {
+          "$ref": "#/$defs/words"
+        },
+        "expired": {
+          "$ref": "#/$defs/words"
+        },
+        "forms-selected": {
+          "$ref": "#/$defs/words"
+        },
+        "forms-unchanged": {
+          "$ref": "#/$defs/words"
+        },
+        "forms-unavailable": {
+          "$ref": "#/$defs/words"
+        },
+        "proposal-reviewed": {
+          "$ref": "#/$defs/words"
+        },
+        "proposal-unavailable": {
+          "$ref": "#/$defs/words"
+        },
+        "proposal-invalid": {
+          "$ref": "#/$defs/words"
+        },
+        "invocation-unavailable": {
+          "$ref": "#/$defs/words"
+        },
+        "invocation-invalid": {
+          "$ref": "#/$defs/words"
+        }
+      },
+      "$comment": "One message per notice code query/workbench-author names."
+    }
+  },
+  "$defs": {
+    "words": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 600,
+      "pattern": "^[^\\u0000-\\u0009\\u000b-\\u001f\\u007f]*$",
+      "$comment": "One message: no control character except a line break."
+    }
+  },
+  "$comment": "v2 (docs/authoring-conformance-plan.md, FD): one section per part of the draft page, each edited by its own owner only: draft.requests (the requests part), draft.checks (the checks part: every drawn state of workbench/authoring-check v1), draft.profile (the profile part: the assessment and the form selection) and draft.delivery (how a check travels: the objective template, the turn title and the attachment label); draft.concerns names every check concern, profile included; the notices of the form selection (author-forms)."
+}

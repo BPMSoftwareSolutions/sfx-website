@@ -1,0 +1,147 @@
+{
+ "flight": {
+  "agentId": "frontier-flight-foundation-consumer-20261115",
+  "flightRecordingId": "6687dc95-899a-43db-b555-43058ecf86f6",
+  "planRevision": 1,
+  "planDigest": "6dce6b0887326093f5960efc50b10f869938153aafef8880061c7ae7ab945b5b"
+ },
+ "stepId": "qualify",
+ "title": "Qualify the foundation on the case corpus and the release checks",
+ "since": "2026-11-15T18:13:00Z",
+ "until": "2026-11-15T18:34:09Z",
+ "events": [
+  {
+   "at": "2026-11-15T18:13:25Z",
+   "kind": "estate.call",
+   "capabilityId": "sql-database-reader",
+   "runId": "0525973e-65c0-e047-1446-2c45a64eb452",
+   "state": "failed",
+   "result": "RED: the pin read failed (CELL_EXECUTION_FAILED: incorrect syntax near AS and FOR, a column alias inside JSON_QUERY); alias moved"
+  },
+  {
+   "at": "2026-11-15T18:13:41Z",
+   "kind": "estate.call",
+   "capabilityId": "sql-database-reader",
+   "runId": "696bc7e1-7cba-7540-09db-5691bcf6e232",
+   "result": "exact pins of the current estate model read the way the review resolves them: read-declared-capability-document 4242049 (input read-capability-meaning-request.v1 111277, output read-declared-capability-document-result.v1 111379), sql-database-reader 4962836 (input 125431, output 125424); schema digests verified; kept as the working snapshot qualify/pins.json until retention"
+  },
+  {
+   "at": "2026-11-15T18:14:12Z",
+   "kind": "local.write",
+   "paths": [
+    "contracts/flight/foundation.schema.json"
+   ],
+   "result": "foundation v1 (new in this flight, unreleased) gains frontierInvocation so a pinned Frontier action is fully specified: node <script> <the step input as one canonical JSON argument>, from cwd at the pinned digest; its standard output is the step output"
+  },
+  {
+   "at": "2026-11-15T18:14:26Z",
+   "kind": "local.write",
+   "paths": [
+    "flight-work/frontier-compose-draft-20261115/work/create-draft/compose-draft.mjs"
+   ],
+   "result": "takes its step input as one JSON argument ({caseId})"
+  },
+  {
+   "at": "2026-11-15T18:14:42Z",
+   "kind": "local.write",
+   "paths": [
+    "flight-work/frontier-compose-draft-20261115/work/create-draft/grant-store-access.mjs",
+    "flight-work/frontier-compose-draft-20261115/work/create-draft/prove-store-access.mjs"
+   ],
+   "result": "the composition-draft mission pinned Frontier actions: the data role assignment through the installed Azure CLI, and the listing of the principal compositions in the live content store"
+  },
+  {
+   "at": "2026-11-15T18:15:31Z",
+   "kind": "local.script",
+   "command": "node flight-work/frontier-flight-foundation-consumer-20261115/work/qualify/write-cases.mjs",
+   "result": "16 cases in test/fixtures/flight-missions: estate-read-pinned-declaration, composition-draft, authoring-class and one refusal case per code (13)"
+  },
+  {
+   "at": "2026-11-15T18:16:14Z",
+   "kind": "local.write",
+   "paths": [
+    "test/helpers/flight-foundation.js",
+    "test/helpers/workbench-author.js"
+   ],
+   "result": "observed/flight-foundation measured over every case with an independent canonicalization (determinism incl. a key-reordered copy, input unchanged, foundation pinned, envelope invariant, variability isolated, refusal exact, projection faithful, no routes); wired after observeAuthoringFlights"
+  },
+  {
+   "within": [
+    "2026-11-15T18:16:14Z",
+    "2026-11-15T18:21:18Z"
+   ],
+   "kind": "local.check",
+   "command": "observeFlightFoundation and observeAuthoringFlights run directly",
+   "result": "all 16 cases meet every fact; all 21 authoring-flight cases green through the rebased composer"
+  },
+  {
+   "at": "2026-11-15T18:21:18Z",
+   "kind": "local.check",
+   "log": "flight-work/frontier-flight-foundation-consumer-20261115/work/qualify/checks-1.log",
+   "sha256": "c3542d4e44029ef85d28f3d7740b6d8654e097340630186dd425354a99406635",
+   "result": "RED: generate 0, generate --check 0, typecheck 0, compat 0 (457 contracts against b3f5349), diff-check 0; tests 705: 703 pass, 2 fail (contracts.test.js: editor bundle and source check of contracts/boundaries.json: /boundaries/62/carries longer than 240 characters)"
+  },
+  {
+   "at": "2026-11-15T18:21:35Z",
+   "kind": "local.fix",
+   "paths": [
+    "contracts/boundaries.json"
+   ],
+   "result": "consumer-authoring-flight carries shortened to 233 characters; the check unchanged; test/contracts/contracts.test.js 496/496"
+  },
+  {
+   "at": "2026-11-15T18:26:43Z",
+   "kind": "local.check",
+   "log": "flight-work/frontier-flight-foundation-consumer-20261115/work/qualify/checks-2.log",
+   "sha256": "26eaf1edccf1f156acbb5b95dd01004150895e73b58a216be2e3f01236034418",
+   "deviation": "D2",
+   "result": "GREEN: generate --check 0, compat 0 (457 contracts), tests 705/705, diff-check 0; npm run typecheck could not start (the local npm install lacks npm-cli.js), so its script tsc -p . was run directly: exit 0"
+  }
+ ],
+ "output": {
+  "contractId": "frontier-step-result.v1",
+  "stepId": "qualify",
+  "acceptance": "MET: every observation and release check passes; red results retained with their fixes",
+  "observations": {
+   "cases": 16,
+   "composed": [
+    "authoring-class",
+    "composition-draft",
+    "estate-read-pinned-declaration"
+   ],
+   "refused": 13,
+   "facts": [
+    "expectationMet",
+    "deterministic",
+    "inputUnchanged",
+    "foundationPinned",
+    "envelopeInvariant",
+    "variabilityIsolated",
+    "refusalExact",
+    "projectionFaithful",
+    "noRoutes"
+   ],
+   "authoringFlightCases": 21
+  },
+  "releaseChecks": {
+   "generateCheck": 0,
+   "typecheck": 0,
+   "compat": 0,
+   "tests": {
+    "total": 705,
+    "pass": 705,
+    "fail": 0,
+    "skipped": 0
+   },
+   "diffCheck": 0
+  },
+  "redThenGreen": [
+   "0525973e pin read (alias) -> 696bc7e1",
+   "boundaries carries over 240 characters (2 tests) -> shortened",
+   "step 2 acceptance (D3) -> docs aligned"
+  ],
+  "deviations": [
+   "D2: local npm cannot start; typecheck run as tsc -p . directly; CI runs npm run typecheck"
+  ]
+ }
+}

@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/content/features/agreements-split/v1.json",
+  "title": "Working agreements split feature",
+  "description": "Copy with a text link beside a numbered note card (src/views/features/company.js).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "type",
+    "name",
+    "kicker",
+    "title",
+    "text",
+    "link",
+    "noteKicker",
+    "agreements"
+  ],
+  "properties": {
+    "type": {
+      "const": "feature"
+    },
+    "name": {
+      "const": "agreements-split"
+    },
+    "kicker": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 400
+    },
+    "link": {
+      "$ref": "https://www.sidefx.io/contracts/content/pages/rich-text/v1.json#/$defs/link"
+    },
+    "noteKicker": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40
+    },
+    "agreements": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 8,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 160
+      }
+    }
+  }
+}

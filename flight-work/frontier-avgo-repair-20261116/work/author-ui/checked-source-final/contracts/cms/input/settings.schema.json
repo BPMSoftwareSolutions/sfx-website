@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/cms/input/settings/v1.json",
+  "title": "Publishing settings post",
+  "description": "The publishing settings form (src/views/pages/admin-content-settings.js) as posted.",
+  "$comment": "The bounds here only frame the raw post (no unknown fields, nothing unbounded); what a valid value is, is decided by the document contract after mapping, and comes back to the editor as field errors.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "_token"
+  ],
+  "properties": {
+    "_token": {
+      "type": "string",
+      "maxLength": 200,
+      "$comment": "The signed form token the editor rendered (src/lib/form-token.js), bound to the signed-in editor. Verified before anything else is read from the post."
+    },
+    "channelName": {
+      "type": "string",
+      "maxLength": 500
+    },
+    "channelUrl": {
+      "type": "string",
+      "maxLength": 500
+    }
+  }
+}

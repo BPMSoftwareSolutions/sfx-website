@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/observed/rendered-classes/v1.json",
+  "title": "Rendered classes",
+  "description": "The view <-> stylesheet boundary, observed on what users get. Each observation is the set of class names one rendered page carries (source \"page\"), or the classes a client script adds at runtime (source \"script\", from that script's hooks file in contracts/ui/). Every page class must be styled by some stylesheet in public/css (generated css-classes) or be a declared client-script hook (generated ui-hook-classes, from every script's hooks file); every class a script adds must be styled.",
+  "$comment": "A class without a rule is a dead class or a typo. Which stylesheet a page loads is the page's own business (page data `styles`), so this contract checks the site-wide class vocabulary only.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["source", "classes"],
+  "properties": {
+    "source": { "enum": ["page", "script"] },
+    "classes": { "type": "array", "uniqueItems": true }
+  },
+  "if": { "required": ["source"], "properties": { "source": { "const": "script" } } },
+  "then": {
+    "properties": { "classes": { "type": "array", "items": { "$ref": "https://www.sidefx.io/contracts/generated/css-classes.json" } } }
+  },
+  "else": {
+    "properties": {
+      "classes": {
+        "type": "array",
+        "items": {
+          "anyOf": [
+            { "$ref": "https://www.sidefx.io/contracts/generated/css-classes.json" },
+            { "$ref": "https://www.sidefx.io/contracts/generated/ui-hook-classes.json" }
+          ]
+        }
+      }
+    }
+  }
+}

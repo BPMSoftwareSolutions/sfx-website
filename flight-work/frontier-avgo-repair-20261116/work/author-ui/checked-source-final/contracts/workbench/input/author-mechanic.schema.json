@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/input/author-mechanic/v1.json",
+  "title": "Edit a draft's mechanic",
+  "description": "The profile reference, language, provider, source artifact and references of the draft the route names, at the revision the form showed: a new revision. The source is kept byte for byte; the website never runs, compiles or rewrites it.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "_token",
+    "intent",
+    "revision"
+  ],
+  "properties": {
+    "_token": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/formToken"
+    },
+    "intent": {
+      "const": "author-mechanic"
+    },
+    "revision": {
+      "type": "string",
+      "pattern": "^(?:0|[1-9][0-9]{0,5})$",
+      "$comment": "The revision the form showed. A post for an earlier revision changes nothing (stale)."
+    },
+    "profile": {
+      "anyOf": [
+        {
+          "const": ""
+        },
+        {
+          "$ref": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/identifier"
+        }
+      ]
+    },
+    "language": {
+      "anyOf": [
+        {
+          "const": ""
+        },
+        {
+          "$ref": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/identifier"
+        }
+      ]
+    },
+    "provider": {
+      "anyOf": [
+        {
+          "const": ""
+        },
+        {
+          "$ref": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/identifier"
+        }
+      ]
+    },
+    "mediaType": {
+      "anyOf": [
+        {
+          "const": ""
+        },
+        {
+          "type": "string",
+          "pattern": "^[a-z]+/[a-z0-9.+-]{1,100}$"
+        }
+      ]
+    },
+    "source": {
+      "type": "string",
+      "maxLength": 60000,
+      "$comment": "The source artifact, or blank. policy/workbench authoring.sourceMaxChars bounds it further."
+    },
+    "references": {
+      "type": "string",
+      "maxLength": 8000,
+      "pattern": "^[^\\u0000-\\u0009\\u000b\\u000c\\u000e-\\u001f\\u007f]*$",
+      "$comment": "One reference per line: its role, a space, and the reference."
+    }
+  },
+  "examples": [
+    {
+      "_token": "token",
+      "intent": "author-mechanic",
+      "revision": "2",
+      "profile": "example-execution-profile.v1",
+      "language": "sql",
+      "provider": "example-provider",
+      "mediaType": "text/plain",
+      "source": "select 1",
+      "references": "database example-database"
+    }
+  ]
+}

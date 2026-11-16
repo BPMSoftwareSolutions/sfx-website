@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/editor/content/footer.schema.json",
+  "features": [
+    {
+      "feature": "toptal-badge",
+      "props": {
+        "url": "https://www.toptal.com/developers/resume/sidney-jones#DaJrkD",
+        "name": "Sidney Jones"
+      }
+    }
+  ]
+}

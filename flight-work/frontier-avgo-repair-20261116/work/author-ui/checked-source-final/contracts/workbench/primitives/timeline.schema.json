@@ -1,0 +1,392 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/primitives/timeline/v1.json",
+  "title": "Timeline outcome primitive",
+  "$comment": "An incident's history, a response's acts, a run's turns: one entry per object of the bound array, each a time, an actor, a kind, a line and its evidence (docs/incident-operations-plan.md 6.8; the design found it needed, 13). V3: a new primitive is code (src/lib/outcome-primitives/timeline.js, src/views/workbench/outcome/timeline.js), this contract and a review. With group, consecutive entries whose kind and line read the same are drawn once with how many (RI13: repeats are counted, never multiplied); every entry is still read and accounted for (V5). The empty state is the view's words, else the frame's (4.3). New in this build (v1).",
+  "$ref": "#/$defs/declaration",
+  "examples": [
+    {
+      "primitive": "timeline",
+      "label": "What happened, in order",
+      "entries": {
+        "pointer": "/timeline"
+      },
+      "at": {
+        "pointer": "/at",
+        "as": "date-time"
+      },
+      "actor": {
+        "pointer": "/actor",
+        "as": "text"
+      },
+      "kind": {
+        "pointer": "/kind",
+        "as": "code",
+        "map": "entryKinds"
+      },
+      "line": {
+        "pointer": "/line",
+        "as": "text"
+      },
+      "evidence": {
+        "pointer": "/evidence",
+        "as": "references",
+        "optional": true,
+        "absence": "No evidence named"
+      },
+      "empty": "Nothing has happened yet"
+    }
+  ],
+  "$defs": {
+    "declaration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "primitive",
+        "entries",
+        "line"
+      ],
+      "properties": {
+        "primitive": {
+          "const": "timeline"
+        },
+        "label": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"
+        },
+        "entries": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointerBinding",
+          "$comment": "An array of objects, one per entry, in the order the record gives them (never reordered)."
+        },
+        "at": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/binding",
+          "$comment": "Relative to an entry. Without it, the entries are an order with no times (a run's turns)."
+        },
+        "actor": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/binding",
+          "$comment": "Relative to an entry."
+        },
+        "kind": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/binding",
+          "$comment": "Relative to an entry: a code through the view's map."
+        },
+        "line": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/binding",
+          "$comment": "Relative to an entry."
+        },
+        "evidence": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/binding",
+          "$comment": "Relative to an entry: usually a list of evidence references (as references), one step away (6.5)."
+        },
+        "group": {
+          "type": "boolean",
+          "$comment": "RI13: consecutive entries whose kind and line read the same are drawn as one, with how many and when the last was."
+        },
+        "empty": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label",
+          "$comment": "What an empty array says (4.3: every list has its empty state, as data). Without it, the frame's words."
+        }
+      },
+      "examples": [
+        {
+          "primitive": "timeline",
+          "label": "What happened, in order",
+          "entries": {
+            "pointer": "/timeline"
+          },
+          "at": {
+            "pointer": "/at",
+            "as": "date-time"
+          },
+          "actor": {
+            "pointer": "/actor",
+            "as": "text"
+          },
+          "kind": {
+            "pointer": "/kind",
+            "as": "code",
+            "map": "entryKinds"
+          },
+          "line": {
+            "pointer": "/line",
+            "as": "text"
+          },
+          "evidence": {
+            "pointer": "/evidence",
+            "as": "references",
+            "optional": true,
+            "absence": "No evidence named"
+          },
+          "empty": "Nothing has happened yet"
+        },
+        {
+          "primitive": "timeline",
+          "label": "Turns, repeats counted",
+          "entries": {
+            "pointer": "/turns"
+          },
+          "kind": {
+            "pointer": "/action",
+            "as": "code",
+            "map": "actions"
+          },
+          "line": {
+            "pointer": "/detail",
+            "as": "code",
+            "map": "details"
+          },
+          "group": true
+        }
+      ]
+    },
+    "entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "line"
+      ],
+      "properties": {
+        "at": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/displayValue"
+        },
+        "actor": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/displayValue"
+        },
+        "kind": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/displayValue"
+        },
+        "line": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/displayValue"
+        },
+        "evidence": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/displayValue"
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 100000,
+          "$comment": "With group: how many consecutive entries this one row stands for (RI13). Absent for a single entry."
+        },
+        "lastAt": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/displayValue",
+          "$comment": "With count: when the last of them was."
+        }
+      },
+      "dependentRequired": {
+        "lastAt": [
+          "count"
+        ]
+      }
+    },
+    "model": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "primitive",
+        "entries",
+        "total",
+        "remaining"
+      ],
+      "properties": {
+        "primitive": {
+          "const": "timeline"
+        },
+        "label": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"
+        },
+        "day": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "$comment": "When every time falls on one day (UTC): that day, said once, and each entry shows its time only."
+        },
+        "entries": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "$ref": "#/$defs/entry"
+          }
+        },
+        "total": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000,
+          "$comment": "How many entries the array holds, before grouping and the row bound."
+        },
+        "remaining": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000,
+          "$comment": "Rows beyond policy/workbench outcomes.maxTableRows, left to the Data tab."
+        },
+        "empty": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"
+        },
+        "absence": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/displayValue"
+        }
+      },
+      "if": {
+        "type": "object",
+        "required": [
+          "absence"
+        ]
+      },
+      "then": {
+        "properties": {
+          "entries": {
+            "type": "array",
+            "maxItems": 0
+          },
+          "total": {
+            "const": 0
+          }
+        }
+      },
+      "examples": [
+        {
+          "primitive": "timeline",
+          "label": "What happened, in order",
+          "day": "Dec 3, 2026",
+          "entries": [
+            {
+              "at": {
+                "text": "7:15:40 PM UTC",
+                "kind": "date-time",
+                "detail": "2026-12-03T19:15:40.000Z"
+              },
+              "actor": {
+                "text": "Cloud Monitoring"
+              },
+              "kind": {
+                "text": "Signal",
+                "kind": "code",
+                "tone": "neutral",
+                "detail": "SIGNAL"
+              },
+              "line": {
+                "text": "Cloud Monitoring alert opened: Renderer workload unavailable"
+              },
+              "evidence": {
+                "text": "2",
+                "kind": "references",
+                "references": [
+                  {
+                    "kind": "signal",
+                    "label": "Alert",
+                    "value": "0.nf2k7c4r1x9d"
+                  },
+                  {
+                    "kind": "digest",
+                    "label": "Payload",
+                    "value": "sha256:3f6a2c9e1b4d7085e2a9c6f13b8d4e7a0c5f9b2d6e1a8c3f7b0d4e9a2c6f1b8d"
+                  }
+                ]
+              }
+            },
+            {
+              "at": {
+                "text": "7:16:20 PM UTC",
+                "kind": "date-time",
+                "detail": "2026-12-03T19:16:20.000Z"
+              },
+              "actor": {
+                "text": "resolve-incident-impact"
+              },
+              "kind": {
+                "text": "Impact",
+                "kind": "code",
+                "tone": "neutral",
+                "detail": "IMPACT"
+              },
+              "line": {
+                "text": "One review is threatened: its deadline is 7:18 PM"
+              },
+              "evidence": {
+                "text": "No evidence named",
+                "kind": "absent"
+              }
+            }
+          ],
+          "total": 2,
+          "remaining": 0
+        },
+        {
+          "primitive": "timeline",
+          "label": "Turns, repeats counted",
+          "entries": [
+            {
+              "kind": {
+                "text": "Control",
+                "kind": "code",
+                "tone": "neutral",
+                "detail": "CONTROL"
+              },
+              "line": {
+                "text": "Interpreted the objective",
+                "kind": "code",
+                "tone": "neutral",
+                "detail": "INTERPRET_OBJECTIVE"
+              }
+            },
+            {
+              "kind": {
+                "text": "Control",
+                "kind": "code",
+                "tone": "neutral",
+                "detail": "CONTROL"
+              },
+              "line": {
+                "text": "Read the next catalogue page",
+                "kind": "code",
+                "tone": "neutral",
+                "detail": "NEXT_CATALOGUE_PAGE"
+              },
+              "count": 28
+            },
+            {
+              "kind": {
+                "text": "Control",
+                "kind": "code",
+                "tone": "neutral",
+                "detail": "CONTROL"
+              },
+              "line": {
+                "text": "SEGMENT_BUDGET_RETAINED_CONTINUATION",
+                "kind": "code",
+                "tone": "neutral"
+              }
+            }
+          ],
+          "total": 30,
+          "remaining": 0
+        },
+        {
+          "primitive": "timeline",
+          "label": "Acts",
+          "entries": [],
+          "total": 0,
+          "remaining": 0,
+          "empty": "No act has run yet"
+        },
+        {
+          "primitive": "timeline",
+          "label": "History",
+          "entries": [],
+          "total": 0,
+          "remaining": 0
+        },
+        {
+          "primitive": "timeline",
+          "label": "Earlier reads",
+          "entries": [],
+          "total": 0,
+          "remaining": 0,
+          "absence": {
+            "text": "Not reported",
+            "kind": "absent"
+          }
+        }
+      ]
+    }
+  }
+}

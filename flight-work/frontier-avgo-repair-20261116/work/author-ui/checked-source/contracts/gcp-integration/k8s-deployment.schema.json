@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/gcp-integration/k8s-deployment/v1.json",
+  "title": "Kubernetes API answer: the subject's Deployment status",
+  "description": "What the Kubernetes API answers (200) to owner-bootstrap-step-2.mjs's read of the subject's Deployment while it waits for it: its generation, the generation its controller has observed and how many replicas are available. The runbook validates the answer before it reads a member: an answer that violates this contract is never partly used (the subject counts as unavailable), and the Deployment's step records `failed` with this contract's verdict. Strict on what is read, tolerant of the rest.",
+  "type": "object",
+  "required": ["metadata"],
+  "properties": {
+    "metadata": {
+      "type": "object",
+      "properties": { "generation": { "type": "integer", "minimum": 0 } }
+    },
+    "status": {
+      "type": "object",
+      "properties": {
+        "availableReplicas": { "type": "integer", "minimum": 0 },
+        "observedGeneration": { "type": "integer", "minimum": 0 }
+      }
+    }
+  },
+  "examples": [{ "kind": "Deployment", "metadata": { "name": "hello-app", "generation": 1 }, "status": { "availableReplicas": 1, "observedGeneration": 1, "replicas": 1 } }]
+}

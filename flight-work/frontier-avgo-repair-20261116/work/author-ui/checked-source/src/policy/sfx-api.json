@@ -1,0 +1,41 @@
+{
+  "$schema": "../../contracts/editor/policy/sfx-api.schema.json",
+  "prefix": "/sfx/v1",
+  "pathParameters": {
+    "runId": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+    "capabilityId": "^[a-z0-9][a-z0-9.-]{0,199}$",
+    "providerId": "^[A-Za-z0-9][A-Za-z0-9._-]{0,199}$"
+  },
+  "queryParameters": {
+    "after": "^(?:0|[1-9][0-9]{0,15})$",
+    "detailId": "^[a-z][a-z-]{0,39}:[0-9]{1,18}$"
+  },
+  "operations": {
+    "openSession": { "method": "POST", "path": "/session", "retry": false },
+    "readSession": { "method": "GET", "path": "/session", "retry": true },
+    "revokeSession": { "method": "POST", "path": "/session/logout", "retry": false },
+    "readCircuits": { "method": "GET", "path": "/circuits", "retry": true, "maxResponseBytes": 4194304 },
+    "admitRun": { "method": "POST", "path": "/runs", "retry": false, "accept": [200, 202], "idempotencyHeader": "idempotency-key" },
+    "readRun": { "method": "GET", "path": "/runs/{runId}", "retry": true },
+    "readRunOutput": { "method": "GET", "path": "/runs/{runId}/output", "retry": true, "maxResponseBytes": 2097152 },
+    "streamRunEvents": { "method": "GET", "path": "/runs/{runId}/events/stream", "kind": "stream", "accept": "text/event-stream", "retry": false, "query": ["after"] },
+    "readRunEvents": { "method": "GET", "path": "/runs/{runId}/events", "retry": false, "maxResponseBytes": 8388608, "maxDecodedBytes": 16777216, "timeoutSeconds": 30 },
+    "readRunGraph": { "method": "GET", "path": "/runs/{runId}/graph", "retry": false, "maxResponseBytes": 4194304 },
+    "readRetainedRun": { "method": "GET", "path": "/retained-runs/{runId}", "retry": true, "maxResponseBytes": 4194304 },
+    "readCircuitDetails": { "method": "GET", "path": "/circuits/{capabilityId}/details", "retry": true, "maxResponseBytes": 4194304 },
+    "readCircuitScenario": { "method": "GET", "path": "/circuits/{capabilityId}/scenario", "retry": true, "maxResponseBytes": 4194304, "timeoutSeconds": 30, "query": ["detailId"] },
+    "readProviderInspection": { "method": "GET", "path": "/providers/{providerId}/inspection", "retry": false, "maxResponseBytes": 4194304, "timeoutSeconds": 60 }
+  },
+  "requestTimeoutSeconds": 15,
+  "retryDelaysMs": [300],
+  "retryStatuses": [502, 503, 504],
+  "maxResponseBytes": 65536,
+  "forwardClientIp": true,
+  "signIn": { "maxBodyBytes": 4096 },
+  "session": {
+    "cookie": { "name": "__Host-sfx-web-session", "path": "/", "httpOnly": true, "secure": true, "sameSite": "Strict" },
+    "maxAgeSeconds": 43200,
+    "recheckSeconds": 120,
+    "writeRecheckSeconds": 30
+  }
+}

@@ -1,0 +1,56 @@
+{
+ "flight": {
+  "agentId": "frontier-flight-foundation-consumer-20261115",
+  "flightRecordingId": "6687dc95-899a-43db-b555-43058ecf86f6",
+  "planRevision": 1,
+  "planDigest": "6dce6b0887326093f5960efc50b10f869938153aafef8880061c7ae7ab945b5b"
+ },
+ "stepId": "contracts-first",
+ "title": "Author and register the flight foundation contracts",
+ "since": "2026-11-15T18:04:45Z",
+ "until": "2026-11-15T18:10:15Z",
+ "events": [
+  {
+   "within": [
+    "2026-11-15T18:04:40Z",
+    "2026-11-15T18:10:04Z"
+   ],
+   "kind": "local.script",
+   "command": "node flight-work/frontier-flight-foundation-consumer-20261115/work/contracts-first/write-contracts.mjs",
+   "result": "contracts/flight/{foundation,mission,plan,execution,executor-plan,case} v1 and contracts/observed/flight-foundation v1 written; jsonPath copied verbatim from workbench/flight/grammar v2"
+  },
+  {
+   "within": [
+    "2026-11-15T18:04:40Z",
+    "2026-11-15T18:10:04Z"
+   ],
+   "kind": "local.check",
+   "command": "node scripts/contracts/generate.mjs",
+   "result": "RED then GREEN: Ajv strict mode refused the open tuple (prefixItems) of flight/executor-plan; restructured as items oneOf header, estate step, Frontier step with exactly one header (contains, minContains 1, maxContains 1)"
+  },
+  {
+   "at": "2026-11-15T18:10:04Z",
+   "kind": "local.write",
+   "paths": [
+    "contracts/workbench/flight/response.schema.json",
+    "contracts/boundaries.json",
+    "contracts/manifest.json"
+   ],
+   "result": "response v2 -> v3 (authoring plan, flight plan, flight execution); workbench/flight/execution v1 and executor-plan v1 retired, replaced by flight/execution v1 and flight/executor-plan v1; bundle src/generated/flight.js, source test/fixtures/flight-missions (flight/case v1), observed flight-foundation registered; boundary consumer-authoring-flight updated"
+  },
+  {
+   "at": "2026-11-15T18:10:11Z",
+   "kind": "local.check",
+   "command": "node scripts/contracts/generate.mjs; node scripts/contracts/compat.mjs --base b3f5349647c9b7a34bfc3019a728e061cc286e23 --require-base",
+   "result": "generated; schema version gate: every change is a new version"
+  }
+ ],
+ "output": {
+  "contractId": "frontier-step-result.v1",
+  "stepId": "contracts-first",
+  "acceptance": "MET: generated and registered, every change a new version",
+  "deviations": [
+   "D1: the header-plus-steps projection (estate-flight-plan.v1) has its own file contracts/flight/executor-plan v1 beside flight/execution v1, whose record.stepsJson carries it serialized"
+  ]
+ }
+}

@@ -1,0 +1,243 @@
+{
+  "contractId": "flight-mission.v2",
+  "class": "general",
+  "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+  "agentId": "frontier-avgo-finance-repair-20261116",
+  "promiseId": "avgo-finance-repair-20261116",
+  "workClass": "owner-authorized-repair-and-proof",
+  "objective": "Admit the exact compiled finance invocation-envelope repair while preserving its false publication flag, read it back byte-equivalently, then prove AVGO financial-data and statistics return usable financial data without failed executions.",
+  "inputs": {
+    "ownerRequest": "Let us fix all three issues, then rerun the AVGO report and verify that the finance fetches succeed, OV3 closes the objective, and the UI shows the correct status.",
+    "parentFlight": "frontier-avgo-repair-20261116",
+    "compileRun": "25d7c58b-8219-df26-6a55-6a1e7196203a",
+    "compiledDocumentDigest": "sha256:ae93be22002be8fc5805586dcfbe58748b8d75804e166930f6ebe5f43b9b0c7f",
+    "metadataReadRun": "a394af1e-b478-b33a-83e8-301f36652f4a",
+    "isMcpTooling": false,
+    "expectedPortChanges": [
+      "fetch-finance15-module-prepare-request",
+      "fetch-finance15-module-exchange"
+    ]
+  },
+  "obligations": [
+    {
+      "obligationId": "finance-admitted",
+      "statement": "The exact compiled authority is committed and read back equivalently without changing the existing publication flag."
+    },
+    {
+      "obligationId": "financial-data-fetched",
+      "statement": "AVGO financial-data returns FETCHED, HTTP2xx, expected identities/digest, usable finite financial values, and no failed execution."
+    },
+    {
+      "obligationId": "statistics-fetched",
+      "statement": "AVGO statistics independently returns FETCHED, HTTP2xx, expected identities/digest, usable finite financial values, and no failed execution."
+    }
+  ],
+  "steps": [
+    {
+      "stepId": "admit-finance",
+      "purpose": "Admit exact compiled finance source and compare the installed authority with the pinned compiler output.",
+      "dependsOn": [],
+      "executor": "frontier",
+      "action": {
+        "script": "flight-work/frontier-avgo-repair-20261116/work/finance/fly-step.mjs",
+        "scriptDigest": "sha256:a78c4224fc6c10ce0942d8c81612ebb90862b594d7165fc0d4763c62e3f23cb3",
+        "cwd": "C:/lab/repos/sfx-website",
+        "input": {
+          "id": "finance-repair-step-input.v1",
+          "revision": "1",
+          "schemaText": "{\"type\":\"object\",\"required\":[\"mode\",\"request\",\"pins\"],\"properties\":{\"mode\":{\"enum\":[\"admit\",\"prove\"]},\"request\":{\"type\":\"object\"},\"pins\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"required\":[\"path\",\"digest\"],\"properties\":{\"path\":{\"type\":\"string\"},\"digest\":{\"type\":\"string\"}}}},\"compiledPath\":{\"type\":\"string\"}}}",
+          "digest": "sha256:20b6a0dfbc18afba381cf0b72032293d3305d4bca26989b4865f904bbe26eb6b"
+        },
+        "output": {
+          "id": "finance-repair-step-output.v1",
+          "revision": "1",
+          "schemaText": "{\"type\":\"object\",\"required\":[\"ok\",\"runs\",\"stage\"],\"properties\":{\"ok\":{\"type\":\"boolean\"},\"runs\":{\"type\":\"array\",\"items\":{\"type\":[\"string\",\"null\"]}},\"stage\":{\"type\":\"string\"}}}",
+          "digest": "sha256:a7c5eaea80fc0f2ea5bfed83d1ae970e2acc5e1d094d61fc8ba14980022261a1"
+        }
+      },
+      "input": {
+        "mode": "admit",
+        "request": {
+          "contractId": "declared-change.v1",
+          "changeKind": "capability-from-dsl",
+          "payload": {
+            "contractId": "capability-from-dsl-change.v1",
+            "source": "capability fetch-finance15-module\nintent: Fetch one fundamentals module of one ticker from rapidapi/yahoo-finance15 (GET api/v1/markets/stock/modules, the endpoint the StockScout YahooFinanceService calls) through the RAPID_API_KEY vault credential, returning the parsed response with its provider testimony, or the named transport failure with the provider's redirect location\noutcome: The provider response is returned with its binding, endpoint digest and response hash; transport failure is explicit with the redirect location\ninquiry: Fetch one fundamentals module of this ticker from yahoo-finance15.\ninquiry: Show the provider testimony, endpoint digest and response hash of this finance15 module fetch.\ninquiry: Why did this finance15 module fetch fail in transport, and where did the provider redirect?\ninput contract fetch-finance15-module-request.v1 {\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"ticker\",\"module\"],\"properties\":{\"ticker\":{\"type\":\"string\",\"minLength\":1,\"maxLength\":24},\"module\":{\"type\":\"string\",\"enum\":[\"financial-data\",\"statistics\",\"balance-sheet\",\"income-statement\",\"cashflow-statement\"]}}}\noutput contract fetch-finance15-module-result.v1 {\"type\":\"object\",\"additionalProperties\":true,\"properties\":{\"status\":{\"type\":\"string\",\"enum\":[\"FETCHED\",\"FAILED\"]}}}\ncli display outcome as json\nscenario fetch-finance15-module root terminal\ngiven: the estate-native http-exchange capability and the RAPID_API_KEY vault credential are configured\nwhen: the named HTTP capability receives the module request and performs its vault-held credential exchange\nthen: the parsed provider response with its testimony, or the explicit transport failure\noperation fetch-finance15-module.prepare-credential kind invoke-port port fetch-finance15-module-prepare-credential\noperation fetch-finance15-module.bind-credential kind invoke-port port fetch-finance15-module-bind-credential\noperation fetch-finance15-module.prepare-request kind invoke-port port fetch-finance15-module-prepare-request\noperation fetch-finance15-module.exchange kind invoke-port port fetch-finance15-module-exchange\noperation fetch-finance15-module.result kind invoke-port port fetch-finance15-module-result\nplatform bind fetch-finance15-module-prepare-credential\nplatform: sda-authority-transformation-port.v1\nconfig: {\"expression\":{\"op\":\"object\",\"fields\":{\"credentialReference\":{\"op\":\"literal\",\"value\":\"RAPID_API_KEY\"},\"invocationIdentity\":{\"op\":\"literal\",\"value\":\"fetch-finance15-module\"},\"requestingCapabilityId\":{\"op\":\"literal\",\"value\":\"fetch-finance15-module\"},\"endpointAuthorityDigest\":{\"op\":\"literal\",\"value\":\"sha256:a818e9d78f9227befe68aefc5baa76a4eeb777746211e8b4ca25a02c2d1844fc\"},\"effectScope\":{\"op\":\"literal\",\"value\":\"ONE_BOUNDED_HTTPS_EXCHANGE_NO_REDIRECT_NO_RETRY\"},\"effectLineage\":{\"op\":\"array\",\"items\":[{\"op\":\"path\",\"from\":\"input\",\"path\":\"\"}]}}}}\nplatform bind fetch-finance15-module-bind-credential\nplatform: sda-authority-transformation-port.v1\nconfig: {\"expression\":{\"op\":\"object\",\"fields\":{\"credentialReference\":{\"op\":\"path\",\"from\":\"input\",\"path\":\"credentialReference\"},\"invocationIdentity\":{\"op\":\"path\",\"from\":\"input\",\"path\":\"invocationIdentity\"},\"requestingCapabilityId\":{\"op\":\"path\",\"from\":\"input\",\"path\":\"requestingCapabilityId\"},\"endpointAuthorityDigest\":{\"op\":\"path\",\"from\":\"input\",\"path\":\"endpointAuthorityDigest\"},\"effectScope\":{\"op\":\"path\",\"from\":\"input\",\"path\":\"effectScope\"},\"effectLineage\":{\"op\":\"path\",\"from\":\"input\",\"path\":\"effectLineage\"},\"opaqueBindingId\":{\"op\":\"path\",\"from\":\"input\",\"path\":\"credentialReference\"},\"credentialInjectionRuleId\":{\"op\":\"literal\",\"value\":\"rapidapi-x-rapidapi-key.v1\"}}}}\nplatform bind fetch-finance15-module-prepare-request\nplatform: sda-authority-transformation-port.v1\nconfig: {\"expression\":{\"op\":\"object\",\"fields\":{\"executionTarget\":{\"op\":\"literal\",\"value\":\"http-exchange\"},\"executionNamespace\":{\"op\":\"literal\",\"value\":\"sidefx:capabilities\"},\"executionScenario\":{\"op\":\"literal\",\"value\":\"http-exchange\"},\"inputType\":{\"op\":\"literal\",\"value\":\"json\"},\"dispatchRequest\":{\"op\":\"object\",\"fields\":{\"method\":{\"op\":\"literal\",\"value\":\"GET\"},\"url\":{\"op\":\"format\",\"template\":\"https://yahoo-finance15.p.rapidapi.com/api/v1/markets/stock/modules?ticker={ticker}&module={module}\",\"values\":{\"ticker\":{\"op\":\"path\",\"from\":\"input\",\"path\":\"effectLineage.0.ticker\"},\"module\":{\"op\":\"path\",\"from\":\"input\",\"path\":\"effectLineage.0.module\"}}},\"credentialReference\":{\"op\":\"path\",\"from\":\"input\",\"path\":\"credentialReference\"},\"credentialHeader\":{\"op\":\"literal\",\"value\":\"X-RapidAPI-Key\"},\"safeHeaderName\":{\"op\":\"literal\",\"value\":\"x-rapidapi-host\"},\"safeHeaderValue\":{\"op\":\"literal\",\"value\":\"yahoo-finance15.p.rapidapi.com\"},\"context\":{\"op\":\"object\",\"fields\":{\"invocationIdentity\":{\"op\":\"path\",\"from\":\"input\",\"path\":\"invocationIdentity\"},\"requestingCapabilityId\":{\"op\":\"path\",\"from\":\"input\",\"path\":\"requestingCapabilityId\"},\"endpointAuthorityDigest\":{\"op\":\"path\",\"from\":\"input\",\"path\":\"endpointAuthorityDigest\"},\"effectScope\":{\"op\":\"path\",\"from\":\"input\",\"path\":\"effectScope\"},\"effectLineage\":{\"op\":\"path\",\"from\":\"input\",\"path\":\"effectLineage\"}}}}}}}}\nplatform bind fetch-finance15-module-exchange\nplatform: generic-capability-invocation.v1\nconfig: {\"providerId\":\"ScenarioKernel.NodePlatform\",\"authoritySource\":\"DATABASE\",\"capabilityIdPath\":\"executionTarget\",\"namespacePath\":\"executionNamespace\",\"scenarioPath\":\"executionScenario\",\"requestPath\":\"dispatchRequest\",\"resultPath\":\"result\",\"lineageMode\":\"retain-nested-execution\"}\nplatform bind fetch-finance15-module-result\nplatform: sda-authority-transformation-port.v1\nconfig: {\"expression\":{\"op\":\"if\",\"when\":{\"op\":\"equals\",\"left\":{\"op\":\"path\",\"from\":\"input\",\"path\":\"result.disposition\"},\"right\":{\"op\":\"literal\",\"value\":\"completed\"}},\"then\":{\"op\":\"object\",\"fields\":{\"status\":{\"op\":\"literal\",\"value\":\"FETCHED\"},\"providerId\":{\"op\":\"literal\",\"value\":\"rapidapi/yahoo-finance15\"},\"bindingId\":{\"op\":\"literal\",\"value\":\"rapidapi-yahoo-finance15-stock-modules.v1\"},\"endpointAuthorityDigest\":{\"op\":\"literal\",\"value\":\"sha256:a818e9d78f9227befe68aefc5baa76a4eeb777746211e8b4ca25a02c2d1844fc\"},\"httpStatus\":{\"op\":\"path\",\"from\":\"input\",\"path\":\"result.httpStatus\"},\"responseBodyHash\":{\"op\":\"path\",\"from\":\"input\",\"path\":\"result.responseBodyHash\"},\"response\":{\"op\":\"parse-json\",\"value\":{\"op\":\"base64-decode-utf8\",\"value\":{\"op\":\"path\",\"from\":\"input\",\"path\":\"result.responseBodyBytes\"}}}}},\"else\":{\"op\":\"object\",\"fields\":{\"status\":{\"op\":\"literal\",\"value\":\"FAILED\"},\"code\":{\"op\":\"literal\",\"value\":\"FUNDAMENTALS_PROVIDER_UNAVAILABLE\"},\"providerId\":{\"op\":\"literal\",\"value\":\"rapidapi/yahoo-finance15\"},\"disposition\":{\"op\":\"path\",\"from\":\"input\",\"path\":\"result.disposition\"},\"httpStatus\":{\"op\":\"path\",\"from\":\"input\",\"path\":\"result.httpStatus\"},\"location\":{\"op\":\"path\",\"from\":\"input\",\"path\":\"result.allowedResponseHeaders.location\"}}}}}\n",
+            "verificationCapabilityId": "read-harness-authoring-state",
+            "preflight": {
+              "input": {
+                "changeKind": "capability-from-dsl",
+                "includeDefinitions": true
+              },
+              "expected": {
+                "disposition": "terminated"
+              }
+            },
+            "route": {
+              "resolvedDisposition": "terminated"
+            },
+            "isMcpTooling": false
+          }
+        },
+        "compiledPath": "flight-work/frontier-avgo-repair-20261116/work/source/finance-compiled-authority.json",
+        "pins": [
+          {
+            "path": "flight-work/frontier-avgo-repair-20261116/work/finance/fetch-finance15-module.dsl",
+            "digest": "sha256:9440138f3ba61ea6fa46278eeac3e2ec63ebd4a04f537a9060af3f4ec05676a5"
+          },
+          {
+            "path": "flight-work/frontier-avgo-repair-20261116/work/finance/requests.bound.json",
+            "digest": "sha256:73dc28d444e63a58e0bea18a699bcbd86334f5b53cc2df360d7684d5e4615327"
+          },
+          {
+            "path": "flight-work/frontier-avgo-repair-20261116/work/finance/proof-cases.json",
+            "digest": "sha256:0f6f5847acd5b70479daa64cbbada4e196e10b23943eca80fd191685da087283"
+          },
+          {
+            "path": "flight-work/frontier-avgo-repair-20261116/work/finance/verify-finance.mjs",
+            "digest": "sha256:def2ffdaa09982e4d30948b2610e374e073e7c90e5405d3435a02841177b6125"
+          },
+          {
+            "path": "flight-work/frontier-avgo-repair-20261116/work/source/finance-compiled-authority.json",
+            "digest": "sha256:381d0f155789a1d84397d97c6eaaabc0022e179bc289f5fef1ae2fc7cc006b05"
+          }
+        ]
+      },
+      "acceptance": {
+        "path": "$.ok",
+        "equals": true
+      },
+      "establishes": [
+        "finance-admitted"
+      ]
+    },
+    {
+      "stepId": "prove-financial-data",
+      "purpose": "Verify actual AVGO financial-data output and complete retained execution events.",
+      "dependsOn": [
+        "admit-finance"
+      ],
+      "executor": "frontier",
+      "action": {
+        "script": "flight-work/frontier-avgo-repair-20261116/work/finance/fly-step.mjs",
+        "scriptDigest": "sha256:a78c4224fc6c10ce0942d8c81612ebb90862b594d7165fc0d4763c62e3f23cb3",
+        "cwd": "C:/lab/repos/sfx-website",
+        "input": {
+          "id": "finance-repair-step-input.v1",
+          "revision": "1",
+          "schemaText": "{\"type\":\"object\",\"required\":[\"mode\",\"request\",\"pins\"],\"properties\":{\"mode\":{\"enum\":[\"admit\",\"prove\"]},\"request\":{\"type\":\"object\"},\"pins\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"required\":[\"path\",\"digest\"],\"properties\":{\"path\":{\"type\":\"string\"},\"digest\":{\"type\":\"string\"}}}},\"compiledPath\":{\"type\":\"string\"}}}",
+          "digest": "sha256:20b6a0dfbc18afba381cf0b72032293d3305d4bca26989b4865f904bbe26eb6b"
+        },
+        "output": {
+          "id": "finance-repair-step-output.v1",
+          "revision": "1",
+          "schemaText": "{\"type\":\"object\",\"required\":[\"ok\",\"runs\",\"stage\"],\"properties\":{\"ok\":{\"type\":\"boolean\"},\"runs\":{\"type\":\"array\",\"items\":{\"type\":[\"string\",\"null\"]}},\"stage\":{\"type\":\"string\"}}}",
+          "digest": "sha256:a7c5eaea80fc0f2ea5bfed83d1ae970e2acc5e1d094d61fc8ba14980022261a1"
+        }
+      },
+      "input": {
+        "mode": "prove",
+        "request": {
+          "ticker": "AVGO",
+          "module": "financial-data"
+        },
+        "pins": [
+          {
+            "path": "flight-work/frontier-avgo-repair-20261116/work/finance/fetch-finance15-module.dsl",
+            "digest": "sha256:9440138f3ba61ea6fa46278eeac3e2ec63ebd4a04f537a9060af3f4ec05676a5"
+          },
+          {
+            "path": "flight-work/frontier-avgo-repair-20261116/work/finance/requests.bound.json",
+            "digest": "sha256:73dc28d444e63a58e0bea18a699bcbd86334f5b53cc2df360d7684d5e4615327"
+          },
+          {
+            "path": "flight-work/frontier-avgo-repair-20261116/work/finance/proof-cases.json",
+            "digest": "sha256:0f6f5847acd5b70479daa64cbbada4e196e10b23943eca80fd191685da087283"
+          },
+          {
+            "path": "flight-work/frontier-avgo-repair-20261116/work/finance/verify-finance.mjs",
+            "digest": "sha256:def2ffdaa09982e4d30948b2610e374e073e7c90e5405d3435a02841177b6125"
+          },
+          {
+            "path": "flight-work/frontier-avgo-repair-20261116/work/source/finance-compiled-authority.json",
+            "digest": "sha256:381d0f155789a1d84397d97c6eaaabc0022e179bc289f5fef1ae2fc7cc006b05"
+          }
+        ]
+      },
+      "acceptance": {
+        "path": "$.ok",
+        "equals": true
+      },
+      "establishes": [
+        "financial-data-fetched"
+      ]
+    },
+    {
+      "stepId": "prove-statistics",
+      "purpose": "Verify actual AVGO statistics output and complete retained execution events.",
+      "dependsOn": [
+        "prove-financial-data"
+      ],
+      "executor": "frontier",
+      "action": {
+        "script": "flight-work/frontier-avgo-repair-20261116/work/finance/fly-step.mjs",
+        "scriptDigest": "sha256:a78c4224fc6c10ce0942d8c81612ebb90862b594d7165fc0d4763c62e3f23cb3",
+        "cwd": "C:/lab/repos/sfx-website",
+        "input": {
+          "id": "finance-repair-step-input.v1",
+          "revision": "1",
+          "schemaText": "{\"type\":\"object\",\"required\":[\"mode\",\"request\",\"pins\"],\"properties\":{\"mode\":{\"enum\":[\"admit\",\"prove\"]},\"request\":{\"type\":\"object\"},\"pins\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"required\":[\"path\",\"digest\"],\"properties\":{\"path\":{\"type\":\"string\"},\"digest\":{\"type\":\"string\"}}}},\"compiledPath\":{\"type\":\"string\"}}}",
+          "digest": "sha256:20b6a0dfbc18afba381cf0b72032293d3305d4bca26989b4865f904bbe26eb6b"
+        },
+        "output": {
+          "id": "finance-repair-step-output.v1",
+          "revision": "1",
+          "schemaText": "{\"type\":\"object\",\"required\":[\"ok\",\"runs\",\"stage\"],\"properties\":{\"ok\":{\"type\":\"boolean\"},\"runs\":{\"type\":\"array\",\"items\":{\"type\":[\"string\",\"null\"]}},\"stage\":{\"type\":\"string\"}}}",
+          "digest": "sha256:a7c5eaea80fc0f2ea5bfed83d1ae970e2acc5e1d094d61fc8ba14980022261a1"
+        }
+      },
+      "input": {
+        "mode": "prove",
+        "request": {
+          "ticker": "AVGO",
+          "module": "statistics"
+        },
+        "pins": [
+          {
+            "path": "flight-work/frontier-avgo-repair-20261116/work/finance/fetch-finance15-module.dsl",
+            "digest": "sha256:9440138f3ba61ea6fa46278eeac3e2ec63ebd4a04f537a9060af3f4ec05676a5"
+          },
+          {
+            "path": "flight-work/frontier-avgo-repair-20261116/work/finance/requests.bound.json",
+            "digest": "sha256:73dc28d444e63a58e0bea18a699bcbd86334f5b53cc2df360d7684d5e4615327"
+          },
+          {
+            "path": "flight-work/frontier-avgo-repair-20261116/work/finance/proof-cases.json",
+            "digest": "sha256:0f6f5847acd5b70479daa64cbbada4e196e10b23943eca80fd191685da087283"
+          },
+          {
+            "path": "flight-work/frontier-avgo-repair-20261116/work/finance/verify-finance.mjs",
+            "digest": "sha256:def2ffdaa09982e4d30948b2610e374e073e7c90e5405d3435a02841177b6125"
+          },
+          {
+            "path": "flight-work/frontier-avgo-repair-20261116/work/source/finance-compiled-authority.json",
+            "digest": "sha256:381d0f155789a1d84397d97c6eaaabc0022e179bc289f5fef1ae2fc7cc006b05"
+          }
+        ]
+      },
+      "acceptance": {
+        "path": "$.ok",
+        "equals": true
+      },
+      "establishes": [
+        "statistics-fetched"
+      ]
+    }
+  ],
+  "constraints": [
+    "Only the pinned finance authority changes. No http-exchange, vault provider, credential value, root OV3 or consumer mutation in this flight.",
+    "Stop at unmet acceptance; no retry, alternate provider or fallback.",
+    "Proofs are explicit independent verification calls, not a retry policy.",
+    "No report generation, push or deployment. Full report reuse follows closure repair."
+  ]
+}

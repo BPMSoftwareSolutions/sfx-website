@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/gcp-integration/k8s-pod-list/v1.json",
+  "title": "Kubernetes API answer: the subject's pods",
+  "description": "What the Kubernetes API answers (200) to owner-bootstrap-step-2.mjs's list of the subject's pods, selected by the Deployment's own selector: each pod's Ready condition and the image its first container runs, which the record compares with the pinned digest. The runbook validates the answer before it reads a member: an answer that violates this contract is never partly used (no pod counts), and the Deployment's step records `failed` with this contract's verdict. Strict on what is read, tolerant of the rest.",
+  "type": "object",
+  "required": ["items"],
+  "properties": {
+    "items": {
+      "type": "array",
+      "maxItems": 1000,
+      "items": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "object",
+            "properties": {
+              "conditions": {
+                "type": "array",
+                "maxItems": 100,
+                "items": { "type": "object", "properties": { "type": { "type": "string", "maxLength": 100 }, "status": { "type": "string", "maxLength": 20 } } }
+              },
+              "containerStatuses": {
+                "type": "array",
+                "maxItems": 100,
+                "items": { "type": "object", "properties": { "imageID": { "type": "string", "maxLength": 1000 } } }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "kind": "PodList",
+      "items": [
+        {
+          "metadata": { "name": "hello-app-5d9c7b6f4-abcde" },
+          "status": {
+            "conditions": [{ "type": "Ready", "status": "True" }],
+            "containerStatuses": [{ "name": "hello-app", "imageID": "us-docker.pkg.dev/google-samples/containers/gke/hello-app@sha256:649188051906c9df7f87fb2ef04a21acbdb009c0877fa67b3132b83230411f6e" }]
+          }
+        }
+      ]
+    }
+  ]
+}

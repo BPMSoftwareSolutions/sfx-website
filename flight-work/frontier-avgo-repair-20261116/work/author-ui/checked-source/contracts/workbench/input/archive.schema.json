@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/input/archive/v1.json",
+  "title": "Archive post",
+  "description": "Archiving a conversation (out of the sidebar, kept under Archived) or restoring it.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["_token", "intent", "archived"],
+  "properties": {
+    "_token": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/formToken" },
+    "intent": { "const": "archive" },
+    "archived": { "enum": ["true", "false"] }
+  },
+  "examples": [{ "_token": "token", "intent": "archive", "archived": "true" }]
+}

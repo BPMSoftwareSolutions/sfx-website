@@ -1,0 +1,34 @@
+{
+  "contractId": "closure-repair-candidate-manifest.v1",
+  "status": "CANDIDATE_NOT_APPLIED",
+  "sourceRuns": {
+    "root": "f6871d41-4182-1015-fdf8-79ee7dd3649f",
+    "modules": "dcba4fb7-bb04-7b31-6419-9c1dfe6d5d29",
+    "support": "9c1eb3c7-7d73-9cf2-f330-cb497611295f",
+    "verifier": "c9d4f9f1-2f30-5e55-07fb-9c49f2037cf3",
+    "selectedVerifier": "8fe3da5e-8c78-3400-2bca-fbc7258ce304",
+    "publicationFlags": "a394af1e-b478-b33a-83e8-301f36652f4a"
+  },
+  "sources": {
+    "root": "sha256:f9f3683a98cf08a61dc8678e5e70ac9e2f890dd9a7b40d9926236c93277815c6",
+    "verifier": "sha256:f940c4e507838127a6fb6905682f04fd947a73cae87c40bd933e11c8b4affc14",
+    "selectedVerifier": "sha256:6cac786c02cd027c8881ed2876e25d80edc7252bcbbb6b8c4cd0e589c0b898da"
+  },
+  "candidates": {
+    "root": "sha256:d7ae62615f58832a61d2df7560898d29a7dd0d748ae7cc88c6f331b672faf2ab",
+    "verifierHelper": "sha256:a16f1f2dd94adefd67cd2b614daba36c09e5d2e70f3d588f07a96a7c243dfe62",
+    "verifier": "sha256:b6dd7b70f4cb2bc3ff3174fb35c08bcef84936bfedbbc7cf8f48be590ca4d7d0",
+    "dsl": "sha256:fd778f59543f2ffd69a1a4411fda47fd93e761b069951d78c1af0e4ef4b68d1e",
+    "policy": "sha256:1dd8b4c5f07860e8c5b415dcc121e66e32ee5e29e268032d0440783ed1c861f3"
+  },
+  "verified": {
+    "selectedPortParity": true,
+    "isMcpTooling": true
+  },
+  "requires": [
+    "declared contract compilation",
+    "engineering preflight",
+    "focused typed assessment qualification",
+    "two actual autonomous reuse proofs"
+  ]
+}

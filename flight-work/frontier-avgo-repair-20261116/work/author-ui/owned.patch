@@ -1,0 +1,2017 @@
+diff --git a/contracts/boundaries.json b/contracts/boundaries.json
+index b91a834..e426b85 100644
+--- a/contracts/boundaries.json
++++ b/contracts/boundaries.json
+@@ -23,7 +23,7 @@
+       "carries": "Structured outcomes across API delivery, conversation retention and rendered Raw data. Target C09 conformance, observed on the real app against contract-derived fake API answers.",
+       "contracts": [
+         {
+-          "schema": "https://www.sidefx.io/contracts/observed/consumer-outcome-continuity/v1.json",
++          "schema": "https://www.sidefx.io/contracts/observed/consumer-outcome-continuity/v2.json",
+           "enforcedBy": [
+             "observed"
+           ]
+@@ -154,7 +154,7 @@
+           ]
+         },
+         {
+-          "schema": "https://www.sidefx.io/contracts/page-context/v21.json",
++          "schema": "https://www.sidefx.io/contracts/page-context/v22.json",
+           "enforcedBy": [
+             "observed"
+           ]
+@@ -409,7 +409,7 @@
+           ]
+         },
+         {
+-          "schema": "https://www.sidefx.io/contracts/workbench/conversation/v7.json",
++          "schema": "https://www.sidefx.io/contracts/workbench/conversation/v8.json",
+           "enforcedBy": [
+             "runtime-validator",
+             "observed"
+@@ -543,7 +543,7 @@
+           ]
+         },
+         {
+-          "schema": "https://www.sidefx.io/contracts/workbench/conversation/v7.json",
++          "schema": "https://www.sidefx.io/contracts/workbench/conversation/v8.json",
+           "enforcedBy": [
+             "runtime-validator",
+             "observed"
+@@ -841,7 +841,7 @@
+           ]
+         },
+         {
+-          "schema": "https://www.sidefx.io/contracts/content/workbench/v10.json",
++          "schema": "https://www.sidefx.io/contracts/content/workbench/v11.json",
+           "enforcedBy": [
+             "runtime-data",
+             "manifest-source",
+@@ -1788,7 +1788,7 @@
+           ]
+         },
+         {
+-          "schema": "https://www.sidefx.io/contracts/policy/workbench/v12.json",
++          "schema": "https://www.sidefx.io/contracts/policy/workbench/v13.json",
+           "enforcedBy": [
+             "runtime-data",
+             "manifest-source",
+diff --git a/contracts/content/workbench.schema.json b/contracts/content/workbench.schema.json
+index c920a03..2a3e358 100644
+--- a/contracts/content/workbench.schema.json
++++ b/contracts/content/workbench.schema.json
+@@ -1,6 +1,6 @@
+ {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+-  "$id": "https://www.sidefx.io/contracts/content/workbench/v10.json",
++  "$id": "https://www.sidefx.io/contracts/content/workbench/v11.json",
+   "title": "Workbench copy",
+   "description": "src/content/workbench.json: every string of the signed-in workbench (docs/workbench-plan.md). The page titles and descriptions per view, one message per notice code the workbench's query can carry (contracts/query/workbench.schema.json), and the views' own strings under `ui`. v2 (docs/outcome-views-plan.md): the answer's View and Data tabs, the generic view, a mismatch, a clipped reply, the Views tab, the view editor and its history, and the views notices. v3 (docs/gcp-integration-plan.md): the pages of the review panel, the network's Providers and Service levels tabs and a program's After the MVP tab, the new notices and composer errors, and the journey's chrome words under `ui` (the declared services and the composer started from one, the scope, a running turn's progress, outcomes, the review panel with its Basis and Timing tabs, and declared actions). X1: the chrome's words only. Every word about a service, a step, an outcome, a basis row or a provider fact is read from a declaration or a retained answer and reaches the views as data, never from this file. v7 (docs/gcp-integration-plan.md U8, corrected 2026-11-14): the Page tab's states as the estate's retrieval draws them, and the Retrieve form.",
+   "type": "object",
+@@ -425,7 +425,7 @@
+                 }
+               },
+               "propertyNames": {
+-                "$ref": "https://www.sidefx.io/contracts/workbench/view/v10.json#/$defs/nav/properties/groups/items/properties/key"
++                "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/nav/properties/groups/items/properties/key"
+               },
+               "$comment": "Exactly one entry per value of the referenced enum."
+             },
+@@ -845,7 +845,7 @@
+                 }
+               },
+               "propertyNames": {
+-                "$ref": "https://www.sidefx.io/contracts/workbench/view/v10.json#/$defs/composer/properties/error"
++                "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/composer/properties/error"
+               },
+               "$comment": "Exactly one entry per value of the referenced enum."
+             },
+@@ -865,7 +865,7 @@
+                 }
+               },
+               "propertyNames": {
+-                "$ref": "https://www.sidefx.io/contracts/workbench/view/v10.json#/$defs/run/properties/reason"
++                "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/run/properties/reason"
+               },
+               "$comment": "Exactly one entry per value of the referenced enum."
+             }
+@@ -961,7 +961,11 @@
+             "pill",
+             "attachment",
+             "attachmentFacts",
+-            "attachmentShow"
++            "attachmentShow",
++            "outcome",
++            "reason",
++            "continuation",
++            "continuationDetails"
+           ],
+           "properties": {
+             "you": {
+@@ -1140,7 +1144,7 @@
+                 }
+               },
+               "propertyNames": {
+-                "$ref": "https://www.sidefx.io/contracts/workbench/conversation/v7.json#/$defs/turn/properties/uncertain/properties/reason"
++                "$ref": "https://www.sidefx.io/contracts/workbench/conversation/v8.json#/$defs/turn/properties/uncertain/properties/reason"
+               },
+               "$comment": "Exactly one entry per value of the referenced enum."
+             },
+@@ -1224,6 +1228,18 @@
+             },
+             "attachmentShow": {
+               "$ref": "#/$defs/text"
++            },
++            "outcome": {
++              "$ref": "#/$defs/text"
++            },
++            "reason": {
++              "$ref": "#/$defs/text"
++            },
++            "continuation": {
++              "$ref": "#/$defs/text"
++            },
++            "continuationDetails": {
++              "$ref": "#/$defs/text"
+             }
+           },
+           "$comment": "A turn in a conversation: the approval card, the run card, OV3's result as answered, and the honest notes of the other phases (one pill per phase)."
+@@ -1686,7 +1702,7 @@
+                 }
+               },
+               "propertyNames": {
+-                "$ref": "https://www.sidefx.io/contracts/workbench/view/v10.json#/$defs/network/properties/catalog/properties/state"
++                "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/network/properties/catalog/properties/state"
+               },
+               "$comment": "Exactly one entry per value of the referenced enum."
+             },
+@@ -1714,7 +1730,7 @@
+                 }
+               },
+               "propertyNames": {
+-                "$ref": "https://www.sidefx.io/contracts/workbench/view/v10.json#/$defs/network/properties/catalog/properties/state"
++                "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/network/properties/catalog/properties/state"
+               },
+               "$comment": "Exactly one entry per value of the referenced enum."
+             },
+@@ -1742,7 +1758,7 @@
+                 }
+               },
+               "propertyNames": {
+-                "$ref": "https://www.sidefx.io/contracts/workbench/view/v10.json#/$defs/networkState/properties/state"
++                "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/networkState/properties/state"
+               },
+               "$comment": "Exactly one entry per value of the referenced enum."
+             }
+@@ -1834,7 +1850,7 @@
+                 }
+               },
+               "propertyNames": {
+-                "$ref": "https://www.sidefx.io/contracts/workbench/view/v10.json#/$defs/services/properties/state"
++                "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/services/properties/state"
+               },
+               "$comment": "Exactly one entry per value of the referenced enum."
+             },
+@@ -1867,7 +1883,7 @@
+                 }
+               },
+               "propertyNames": {
+-                "$ref": "https://www.sidefx.io/contracts/workbench/view/v10.json#/$defs/service/properties/state"
++                "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/service/properties/state"
+               },
+               "$comment": "Exactly one entry per value of the referenced enum."
+             },
+@@ -1891,7 +1907,7 @@
+                 }
+               },
+               "propertyNames": {
+-                "$ref": "https://www.sidefx.io/contracts/workbench/view/v10.json#/$defs/service/properties/state"
++                "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/service/properties/state"
+               },
+               "$comment": "Exactly one entry per value of the referenced enum."
+             },
+@@ -1988,7 +2004,7 @@
+                 }
+               },
+               "propertyNames": {
+-                "$ref": "https://www.sidefx.io/contracts/workbench/view/v10.json#/$defs/scope/properties/state"
++                "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/scope/properties/state"
+               },
+               "$comment": "Exactly one entry per value of the referenced enum."
+             },
+@@ -2240,7 +2256,7 @@
+                 }
+               },
+               "propertyNames": {
+-                "$ref": "https://www.sidefx.io/contracts/workbench/view/v10.json#/$defs/turnEvidence/properties/state"
++                "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/turnEvidence/properties/state"
+               },
+               "$comment": "Exactly one entry per value of the referenced enum."
+             },
+@@ -2418,7 +2434,7 @@
+                 }
+               },
+               "propertyNames": {
+-                "$ref": "https://www.sidefx.io/contracts/workbench/view/v10.json#/$defs/review/properties/tab"
++                "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/review/properties/tab"
+               },
+               "$comment": "Exactly one entry per value of the referenced enum."
+             },
+@@ -2486,7 +2502,7 @@
+                 }
+               },
+               "propertyNames": {
+-                "$ref": "https://www.sidefx.io/contracts/workbench/view/v10.json#/$defs/reviewPage/properties/state"
++                "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/reviewPage/properties/state"
+               },
+               "$comment": "Exactly one entry per value of the referenced enum."
+             },
+@@ -2530,7 +2546,7 @@
+                 }
+               },
+               "propertyNames": {
+-                "$ref": "https://www.sidefx.io/contracts/workbench/view/v10.json#/$defs/reviewPage/properties/state"
++                "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/reviewPage/properties/state"
+               },
+               "$comment": "Exactly one entry per value of the referenced enum."
+             },
+@@ -2685,7 +2701,7 @@
+                 }
+               },
+               "propertyNames": {
+-                "$ref": "https://www.sidefx.io/contracts/workbench/view/v10.json#/$defs/review/properties/basis/properties/state"
++                "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/review/properties/basis/properties/state"
+               },
+               "$comment": "Exactly one entry per value of the referenced enum."
+             },
+@@ -2831,7 +2847,7 @@
+                 }
+               },
+               "propertyNames": {
+-                "$ref": "https://www.sidefx.io/contracts/workbench/view/v10.json#/$defs/review/properties/timing/properties/state"
++                "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/review/properties/timing/properties/state"
+               },
+               "$comment": "Exactly one entry per value of the referenced enum."
+             },
+diff --git a/contracts/external/sfx-api/details.schema.json b/contracts/external/sfx-api/details.schema.json
+index cb930fa..07203b9 100644
+--- a/contracts/external/sfx-api/details.schema.json
++++ b/contracts/external/sfx-api/details.schema.json
+@@ -3,7 +3,7 @@
+   "$id": "https://www.sidefx.io/contracts/external/sfx-api/details/v2.json",
+   "title": "Capability details read",
+   "description": "The answer to GET /sfx/v1/circuits/{capabilityId}/details (operation readCircuitDetails): a capability's declaration as the estate reads it (read-capability-details, capability-details.v1). 200 when status is READ, NOT_SELECTED or NAMESPACE_MISMATCH; the same document with status NOT_FOUND answers 404, which the client reads as not found. Only READ carries sets: 45 named arrays of rows, each row with every column (null as null), an empty set being one row whose row_state is EMPTY.",
+-  "$comment": "Strict on the members the workbench shows from a declaration (src/server/workbench/declarations.js; X1): the status and the capability echoed, its namespace and version, and the rows of capability_intent (name, promise, user story, the root scenario's outcome variants with their classification), contracts (the input and outcome contract ids), scenarios (counted, and each named with its given, when and then) and scenario_outputs (each outcome's declared meaning); every other set and column is tolerated. The answer carries no definition digest of the capability (readingDefinitionSha256 is the reader procedure's own digest): the workbench takes the capability's digest from the catalog and its revision from capabilityVersionPk. No set carries a contract's schema body: that is the scenario read's (?detailId=contract:<pk>). Sources: sfx-embody sql/migrations/declare-capability-details-reading.sql (the document, the status rule, the sets and their columns), sfx-platform clients/api/workspace.mjs; the first example is the envelope recorded for render-markdown-html-page on 2026-11-11 (sfx-platform docs/gcp-integration/catalogue-baseline-2026-11-11.json) with its recorded contracts row, and capability_intent and scenario_outputs rows assembled from the reader's columns and that baseline's intent and outcome text; the second is a NOT_FOUND document from the code, readAt illustrative. v2: the scenarios set's scenario_id, scenario_name, is_root, given, when and then typed (each optional), so a declaration's scenarios can be named and read as declared (EV2 confirmed the columns); every answer v1 accepted with those columns as the reader writes them stays valid.",
++  "$comment": "Strict on the members the workbench shows from a declaration (src/server/workbench/declarations.js; X1): the status and the capability echoed, its namespace and version, and the rows of capability_intent (name, promise, user story, the root scenario's outcome variants with their classification), contracts (the input and outcome contract ids), scenarios (counted, and each named with its given, when and then) and scenario_outputs (each outcome's declared meaning); every other set and column is tolerated. The answer carries no definition digest of the capability (readingDefinitionSha256 is the reader procedure's own digest): the workbench takes the capability's digest from the catalog and its revision from capabilityVersionPk. No set carries a contract's schema body: that is the scenario read's (?detailId=contract:<pk>). Sources: sfx-embody sql/migrations/declare-capability-details-reading.sql (the document, the status rule, the sets and their columns), sfx-platform clients/api/workspace.mjs; the first example is the envelope recorded for render-markdown-html-page on 2026-11-11 (sfx-platform docs/gcp-integration/catalogue-baseline-2026-11-11.json) with its recorded contracts row, and capability_intent and scenario_outputs rows assembled from the reader's columns and that baseline's intent and outcome text; the second is a NOT_FOUND document from the code, readAt illustrative. v2: the scenarios set's scenario_id, scenario_name, is_root, given, when and then typed (each optional), so a declaration's scenarios can be named and read as declared (EV2 confirmed the columns); every answer v1 accepted with those columns as the reader writes them stays valid. The example-shared-outcome declaration has success and failure variants sharing one contract-level experience. The failure variants have no status-specific mapping and must not inherit the shared experience; the explicit success mapping exercises the declared passage normalization and length bound.",
+   "type": "object",
+   "additionalProperties": true,
+   "required": [
+@@ -314,6 +314,158 @@
+       "estateModelPk": 34,
+       "readingDefinitionSha256": "0decec6451db3a562453f5dcf38fa4b5c9c85d2fabb25dcdcff05b25fe7db6bf",
+       "readAt": "2026-11-12T09:00:00.0000000Z"
++    },
++    {
++      "contractId": "capability-details.v1",
++      "status": "READ",
++      "capabilityId": "example-shared-outcome",
++      "namespaceId": "sidefx:capabilities",
++      "estateModelPk": 34,
++      "capabilityVersionPk": 5173113,
++      "readingDefinitionSha256": "0decec6451db3a562453f5dcf38fa4b5c9c85d2fabb25dcdcff05b25fe7db6bf",
++      "readAt": "2026-11-11T18:58:13.2717446Z",
++      "sets": {
++        "capability_intent": [
++          {
++            "result_set": "capability_intent",
++            "row_state": "ROW",
++            "capability_id": "example-shared-outcome",
++            "scope": "CAPABILITY",
++            "field": "name",
++            "ordinal": 0,
++            "value": "example-shared-outcome",
++            "terminal": null,
++            "classification": null
++          },
++          {
++            "result_set": "capability_intent",
++            "row_state": "ROW",
++            "capability_id": "example-shared-outcome",
++            "scope": "CAPABILITY",
++            "field": "intent",
++            "ordinal": 0,
++            "value": "Render Markdown text or a retained Markdown digest to a complete styled standalone HTML page using the approved Python-Markdown and nh3 presentation profile. Publish the HTML and verify the source and output digests.",
++            "terminal": null,
++            "classification": null
++          },
++          {
++            "result_set": "capability_intent",
++            "row_state": "ROW",
++            "capability_id": "example-shared-outcome",
++            "scope": "CAPABILITY",
++            "field": "outcome",
++            "ordinal": 0,
++            "value": "A verified published UTF-8 HTML document and compact content, source, renderer and publication receipt.",
++            "terminal": null,
++            "classification": null
++          },
++          {
++            "result_set": "capability_intent",
++            "row_state": "ROW",
++            "capability_id": "example-shared-outcome",
++            "scope": "ROOT_SCENARIO",
++            "field": "variant",
++            "ordinal": 0,
++            "value": "COMPLETE",
++            "terminal": true,
++            "classification": "success"
++          },
++          {
++            "result_set": "capability_intent",
++            "row_state": "ROW",
++            "capability_id": "example-shared-outcome",
++            "scope": "ROOT_SCENARIO",
++            "field": "variant",
++            "ordinal": 1,
++            "value": "NOT_RETAINED",
++            "terminal": true,
++            "classification": "failure"
++          },
++          {
++            "result_set": "capability_intent",
++            "row_state": "ROW",
++            "capability_id": "example-shared-outcome",
++            "scope": "ROOT_SCENARIO",
++            "field": "variant",
++            "ordinal": 2,
++            "value": "PARTIAL",
++            "terminal": true,
++            "classification": "failure"
++          },
++          {
++            "result_set": "capability_intent",
++            "row_state": "ROW",
++            "capability_id": "example-shared-outcome",
++            "scope": "CAPABILITY",
++            "field": "root_scenario_id",
++            "ordinal": 0,
++            "value": "example-shared-outcome",
++            "terminal": null,
++            "classification": null
++          }
++        ],
++        "contracts": [
++          {
++            "result_set": "contracts",
++            "row_state": "ROW",
++            "capability_id": "example-shared-outcome",
++            "contract_role": "INPUT",
++            "contract_id": "example-shared-outcome-request.v1",
++            "definition_digest": "60dd571ceb3f80dbe8610760bb476af071a8c46f1d3cb0a7852c78044ae9772f",
++            "schema_digest": "83a8f2a39f1a0f5327385f7092d1e7a44ffc66406cb09c902e157a5dfd4d3ea4",
++            "scenario_id": "example-shared-outcome"
++          },
++          {
++            "result_set": "contracts",
++            "row_state": "ROW",
++            "capability_id": "example-shared-outcome",
++            "contract_role": "OUTCOME",
++            "contract_id": "markdown-page-publication.v1",
++            "definition_digest": "d031f118594eb2ac8a94c14a0d74de253b59e7d3e622dcb222b97dbccb0f4aa7",
++            "schema_digest": "808cada957978136870cf067657beb676f35650fa52ecc376444b32fdaa39ab0",
++            "scenario_id": "example-shared-outcome"
++          }
++        ],
++        "scenarios": [
++          {
++            "result_set": "scenarios",
++            "row_state": "ROW",
++            "capability_id": "example-shared-outcome",
++            "scenario_id": "example-shared-outcome",
++            "is_root": true,
++            "scenario_name": "example-shared-outcome",
++            "variants": "COMPLETE"
++          }
++        ],
++        "scenario_outputs": [
++          {
++            "result_set": "scenario_outputs",
++            "row_state": "ROW",
++            "capability_id": "example-shared-outcome",
++            "scenario_id": "example-shared-outcome",
++            "ordinal": 0,
++            "outcome_id": "shared-output",
++            "name": "The document and its receipt",
++            "experience": "A verified published UTF-8 HTML document and compact content, source, renderer and publication receipt.",
++            "terminal": true,
++            "terminal_disposition": "COMPLETE",
++            "outcome_contract_ids": "markdown-page-publication.v1"
++          },
++          {
++            "result_set": "scenario_outputs",
++            "row_state": "ROW",
++            "capability_id": "example-shared-outcome",
++            "scenario_id": "example-shared-outcome",
++            "ordinal": 1,
++            "outcome_id": "COMPLETE",
++            "name": "COMPLETE",
++            "experience": " \tA verified published UTF-8 HTML document and compact content, source, renderer and publication receipt.\u0000 A verified published UTF-8 HTML document and compact content, source, renderer and publication receipt.A verified published UTF-8 HTML document and compact content, source, renderer and publication receipt.A verified published UTF-8 HTML document and compact content, source, renderer and publication receipt.A verified published UTF-8 HTML document and compact content, source, renderer and publication receipt.A verified published UTF-8 HTML document and compact content, source, renderer and publication receipt.A verified published UTF-8 HTML document and compact content, source, renderer and publication receipt.A verified published UTF-8 HTML document and compact content, source, renderer and publication receipt.A verified published UTF-8 HTML document and compact content, source, renderer and publication receipt.A verified published UTF-8 HTML document and compact content, source, renderer and publication receipt.A verified published UTF-8 HTML document and compact content, source, renderer and publication receipt.A verified published UTF-8 HTML document and compact content, source, renderer and publication receipt.A verified published UTF-8 HTML document and compact content, source, renderer and publication receipt.A verified published UTF-8 HTML document and compact content, source, renderer and publication receipt.A verified published UTF-8 HTML document and compact content, source, renderer and publication receipt.A verified published UTF-8 HTML document and compact content, source, renderer and publication receipt.A verified published UTF-8 HTML document and compact content, source, renderer and publication receipt.A verified published UTF-8 HTML document and compact content, source, renderer and publication receipt.A verified published UTF-8 HTML document and compact content, source, renderer and publication receipt.A verified published UTF-8 HTML document and compact content, source, renderer and publication receipt.A verified published UTF-8 HTML document and compact content, source, renderer and publication receipt.A verified published UTF-8 HTML document and compact content, source, renderer and publication receipt.A verified published UTF-8 HTML document and compact content, source, renderer and publication receipt.A verified published UTF-8 HTML document and compact content, source, renderer and publication receipt.A verified published UTF-8 HTML document and compact content, source, renderer and publication receipt.A verified published UTF-8 HTML document and compact content, source, renderer and publication receipt.A verified published UTF-8 HTML document and compact content, source, renderer and publication receipt.A verified published UTF-8 HTML document and compact content, source, renderer and publication receipt.A verified published UTF-8 HTML document and compact content, source, renderer and publication receipt.A verified published UTF-8 HTML document and compact content, source, renderer and publication receipt.A verified published UTF-8 HTML document and compact content, source, renderer and publication receipt. \n ",
++            "terminal": true,
++            "terminal_disposition": "COMPLETE",
++            "outcome_contract_ids": "markdown-page-publication.v1"
++          }
++        ]
++      }
+     }
+   ]
+ }
+diff --git a/contracts/external/sfx-api/output.schema.json b/contracts/external/sfx-api/output.schema.json
+index a705538..52fb589 100644
+--- a/contracts/external/sfx-api/output.schema.json
++++ b/contracts/external/sfx-api/output.schema.json
+@@ -3,7 +3,7 @@
+   "$id": "https://www.sidefx.io/contracts/external/sfx-api/output/v1.json",
+   "title": "Run output",
+   "description": "The answer to GET /sfx/v1/runs/{runId}/output (operation readRunOutput): the run's scenario output. For OV3 that is objective-pursuit.v1 (sfx-platform: the retained run in docs/sla/agent-loop-baseline-2026-11-08.json and the regression in docs/sla/agent-loop-verifications/2026-11-08-msft-ev2-regression). OV3 owns its shape and can change it by declaration, so the contract is strict on the envelope and tolerant inside: the service keeps only what is a string, number or code where it expects one, bounded (contracts/workbench/defs.schema.json#/$defs/result).",
+-  "$comment": "The second example is a route-shaped output, assembled from OV3 output members recorded on 2026-11-09 (sfx-platform docs/sla/agent-loop-verifications/2026-11-09-tool-selection-outcome/msft-run.json: calls, invocationResult carrying the last call's whole outcome, CALL turns with disposition terminated) and the members a consumer reads of markdown-page-publication.v1 (sfx-embody examples/json-authoring/read-principal-html-receipts.dsl); its page digest is the delivered page of external/sfx-estate/retained-artifact's example (what a retrieval of it answers, U8), and its renderer and profile digests are illustrative. Examples 3 and 4: The owner's retained runs 82edb03d (OV3, Demonstration 1 unit 3: completed, objective not fulfilled, a continuation kept) and 5f9df689 (plan-gcp-infrastructure: completed, PLAN_FAILED), read on 2026-11-12 with the owner's CLI session (nothing admitted) and reduced to counts, times, codes and digests in designs/incident-operations/js/records.js (REAL); the fake API serves them as runs the API holds for a principal (docs/incident-operations-plan.md 7.8). Example 5 (the runs track, screen 29): an incident act's run, which is a flight (fly-flight-plan), invented as the design's RUNS.act (designs/incident-operations/js/records.js): no such run exists, and its outcome contract flight-plan-closure.v1 is the design's, not a declared one. It proves the run page is generic over the evidence (X1): its promise, clearance, recording, verdict and closure per obligation are drawn through its outcome's view.",
++  "$comment": "The second example is a route-shaped output, assembled from OV3 output members recorded on 2026-11-09 (sfx-platform docs/sla/agent-loop-verifications/2026-11-09-tool-selection-outcome/msft-run.json: calls, invocationResult carrying the last call's whole outcome, CALL turns with disposition terminated) and the members a consumer reads of markdown-page-publication.v1 (sfx-embody examples/json-authoring/read-principal-html-receipts.dsl); its page digest is the delivered page of external/sfx-estate/retained-artifact's example (what a retrieval of it answers, U8), and its renderer and profile digests are illustrative. Examples 3 and 4: The owner's retained runs 82edb03d (OV3, Demonstration 1 unit 3: completed, objective not fulfilled, a continuation kept) and 5f9df689 (plan-gcp-infrastructure: completed, PLAN_FAILED), read on 2026-11-12 with the owner's CLI session (nothing admitted) and reduced to counts, times, codes and digests in designs/incident-operations/js/records.js (REAL); the fake API serves them as runs the API holds for a principal (docs/incident-operations-plan.md 7.8). Example 5 (the runs track, screen 29): an incident act's run, which is a flight (fly-flight-plan), invented as the design's RUNS.act (designs/incident-operations/js/records.js): no such run exists, and its outcome contract flight-plan-closure.v1 is the design's, not a declared one. It proves the run page is generic over the evidence (X1): its promise, clearance, recording, verdict and closure per obligation are drawn through its outcome's view. A route result with a completed child and unfinished parent exercises their independent retained status and continuation in the conversation.",
+   "type": "object",
+   "additionalProperties": true,
+   "required": [
+@@ -425,6 +425,85 @@
+           }
+         ]
+       }
++    },
++    {
++      "status": "READ",
++      "runId": "737ba2e5-1de1-caf0-90b3-d64a4ed0f219",
++      "output": {
++        "contractId": "objective-pursuit.v1",
++        "conversationId": "e80a7608-df81-4020-bbc9-9cd85711a06c",
++        "status": "RETURNED",
++        "pursuitDisposition": "CONTINUATION_REQUIRED",
++        "disposition": "RETURNED",
++        "objectiveFulfillment": "NOT_FULFILLED",
++        "reply": "The original request and completed work are retained. Resume using the returned continuation; unresolved work is not fulfilled.",
++        "callsFailed": 0,
++        "callsDeviated": 0,
++        "calls": [
++          {
++            "turn": 2,
++            "capabilityId": "render-markdown-html-page",
++            "status": "COMPLETE",
++            "outcome": "RETURNED"
++          }
++        ],
++        "capabilityId": "render-markdown-html-page",
++        "invocationDisposition": "terminated",
++        "childStatus": "COMPLETE",
++        "invocationResult": {
++          "executionTarget": "render-markdown-html-page",
++          "disposition": "terminated",
++          "result": {
++            "contractId": "markdown-page-publication.v1",
++            "status": "COMPLETE",
++            "contentDigest": "sha256:975e5ffe2ac2992d8057e631624300a8ab2a2fe6b292c2a483368cb2552a0cf4",
++            "filename": "executive-financial-review.html",
++            "rendererId": "python-markdown-page-libraries-v1",
++            "rendererDigest": "sha256:5546209d0b6f2c8a4e1d7f3b9c0a6e2d4f8b1c3a5e7d9f0b2c4a6e8d0f1b3c5a",
++            "profileDigest": "sha256:cd359023a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b59",
++            "verification": {
++              "status": "VERIFIED",
++              "outputDigest": "sha256:975e5ffe2ac2992d8057e631624300a8ab2a2fe6b292c2a483368cb2552a0cf4",
++              "utf8Bytes": 332
++            }
++          }
++        },
++        "turnCount": 2,
++        "turns": [
++          {
++            "turn": 1,
++            "action": "CONTROL"
++          },
++          {
++            "turn": 2,
++            "action": "CALL",
++            "capability": "render-markdown-html-page",
++            "input": {
++              "contractId": "render-markdown-html-page-request.v1",
++              "payload": {
++                "title": "Executive financial review",
++                "lang": "en",
++                "profile": "technical-report-v1",
++                "filename": "executive-financial-review.html"
++              }
++            },
++            "disposition": "terminated",
++            "status": "COMPLETE",
++            "reason": "The objective asks for the review page."
++          }
++        ],
++        "remembered": [],
++        "continuation": {
++          "contractId": "objective-loop-continuation.v1",
++          "reason": "SEGMENT_BUDGET_RETAINED_CONTINUATION",
++          "nextObligation": "Resume the first unfinished obligation using this conversationId; retain the original objective and prior effects.",
++          "resumeInput": {
++            "conversationId": "4c4d2509-2ae4-406f-98ce-4d08afeb7015"
++          }
++        },
++        "reason": "SEGMENT_BUDGET_RETAINED_CONTINUATION",
++        "summary": "The original request and completed work are retained. Resume using the returned continuation; unresolved work is not fulfilled."
++      }
+     }
+   ]
+ }
+diff --git a/contracts/manifest.json b/contracts/manifest.json
+index 2460acc..e8ffa4e 100644
+--- a/contracts/manifest.json
++++ b/contracts/manifest.json
+@@ -361,12 +361,12 @@
+       "description": "How a public page states an estate reading's provenance beside the number it backs (src/views/features/home.js stats): one line for every reading of every kind."
+     },
+     {
+-      "schema": "https://www.sidefx.io/contracts/policy/workbench/v12.json",
++      "schema": "https://www.sidefx.io/contracts/policy/workbench/v13.json",
+       "file": "src/policy/workbench.json",
+       "description": "Workbench policy: the objective entry runs are admitted to (OV3) and the workbench's bounds (docs/workbench-plan.md, W7); validated at load (src/policy/workbench.js)."
+     },
+     {
+-      "schema": "https://www.sidefx.io/contracts/content/workbench/v10.json",
++      "schema": "https://www.sidefx.io/contracts/content/workbench/v11.json",
+       "file": "src/content/workbench.json",
+       "description": "Workbench copy: page titles, one message per notice code, and every string of the signed-in workbench's views (src/content/workbench.js)."
+     },
+@@ -883,7 +883,7 @@
+       "description": "Every estate reading is validated before the readings service writes it and after any store reads it (src/store/content/documents.js)"
+     },
+     {
+-      "schema": "https://www.sidefx.io/contracts/workbench/conversation/v7.json",
++      "schema": "https://www.sidefx.io/contracts/workbench/conversation/v8.json",
+       "out": "src/generated/validators/workbench-conversation.js",
+       "description": "Every workbench conversation is validated before the workbench writes it and after any store reads it (src/store/content/documents.js)"
+     },
+@@ -1019,7 +1019,7 @@
+       "description": "The policy actually passed to the API client in the existing contract crawl; fake-only HTTP operations receive no exemption from the foundation."
+     },
+     {
+-      "schema": "https://www.sidefx.io/contracts/observed/consumer-outcome-continuity/v1.json",
++      "schema": "https://www.sidefx.io/contracts/observed/consumer-outcome-continuity/v2.json",
+       "description": "Consumer Stability C09 target: exact structured outcome continuity from accepted API answers through stored turns to rendered Raw data, observed in the existing workbench crawl; initially red."
+     },
+     {
+@@ -1043,7 +1043,7 @@
+       "description": "GET /healthz/ready responses, healthy and degraded (test/contracts/observed.test.js)"
+     },
+     {
+-      "schema": "https://www.sidefx.io/contracts/page-context/v21.json",
++      "schema": "https://www.sidefx.io/contracts/page-context/v22.json",
+       "description": "Every ctx the server passes to a view while the site is crawled: all routes, prefill links, both forms (GET, failed and successful POST), admin, 404 and 500 (test/contracts/observed.test.js)"
+     },
+     {
+@@ -1231,7 +1231,7 @@
+       "description": "What every workbench page reads from each redirect and link the server produces during the workbench crawl (test/helpers/workbench-admin.js), plus a hostile value"
+     },
+     {
+-      "schema": "https://www.sidefx.io/contracts/workbench/conversation/v7.json",
++      "schema": "https://www.sidefx.io/contracts/workbench/conversation/v8.json",
+       "description": "Every conversation the content store holds before and after each request of the workbench crawl (test/helpers/workbench-admin.js): a turn in every phase, with retained results"
+     },
+     {
+diff --git a/contracts/observed/consumer-outcome-continuity.schema.json b/contracts/observed/consumer-outcome-continuity.schema.json
+index 72f175c..c5ff0f4 100644
+--- a/contracts/observed/consumer-outcome-continuity.schema.json
++++ b/contracts/observed/consumer-outcome-continuity.schema.json
+@@ -1,32 +1,96 @@
+ {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+-  "$id": "https://www.sidefx.io/contracts/observed/consumer-outcome-continuity/v1.json",
++  "$id": "https://www.sidefx.io/contracts/observed/consumer-outcome-continuity/v2.json",
+   "title": "Consumer structured outcome continuity",
+-  "description": "C09: an accepted structured outcome must survive retention and reach the rendered outcome's raw data unchanged. The observer joins actual API answers, stored turns and rendered models by runId; it reports JSON pointers to exact structural matches, including JSON serialized in a string. No capability, domain, status vocabulary or field whitelist determines acceptance.",
++  "description": "C09: an accepted structured outcome must survive retention and reach the rendered outcome's raw data unchanged. The observer joins actual API answers, stored turns and rendered models by runId; it reports JSON pointers to exact structural matches, including JSON serialized in a string. No capability, domain, status vocabulary or field whitelist determines acceptance. v2 measures parent execution/fulfillment separation and continuation on the same HTTP crawl. A successful child never substitutes for the parent outcome.",
+   "$comment": "Target contract, intentionally red at introduction (2026-11-14). This checks the existing crawl's small, accepted invocationResult.result documents. It does not authorize unbounded retention or remote reads. A future bounded artifact-reference alternative requires an observed retrieval proof and a versioned contract change; a digest alone is not preservation. See docs/consumer-stability-audit.md.",
+   "type": "object",
+   "additionalProperties": false,
+-  "required": ["runId", "contractId", "sourceBytes", "retainedMatches", "renderedMatches"],
++  "required": [
++    "runId",
++    "contractId",
++    "sourceBytes",
++    "retainedMatches",
++    "renderedMatches",
++    "parentStatus",
++    "statusMeanings"
++  ],
+   "properties": {
+-    "runId": { "type": "string", "minLength": 1 },
+-    "contractId": { "type": "string", "minLength": 1 },
+-    "sourceBytes": { "type": "integer", "minimum": 1 },
+-    "retainedMatches": { "$ref": "#/$defs/stage" },
+-    "renderedMatches": { "$ref": "#/$defs/stage" }
++    "runId": {
++      "type": "string",
++      "minLength": 1
++    },
++    "contractId": {
++      "type": "string",
++      "minLength": 1
++    },
++    "sourceBytes": {
++      "type": "integer",
++      "minimum": 1
++    },
++    "retainedMatches": {
++      "$ref": "#/$defs/stage"
++    },
++    "renderedMatches": {
++      "$ref": "#/$defs/stage"
++    },
++    "parentStatus": {
++      "type": "array",
++      "items": {
++        "type": "object",
++        "additionalProperties": false,
++        "required": [
++          "codesKept",
++          "reasonKept",
++          "continuationKept",
++          "codesBeforeChild",
++          "continuationShown"
++        ],
++        "properties": {
++          "codesKept": {
++            "const": true
++          },
++          "reasonKept": {
++            "const": true
++          },
++          "continuationKept": {
++            "const": true
++          },
++          "codesBeforeChild": {
++            "const": true
++          },
++          "continuationShown": {
++            "const": true
++          }
++        }
++      },
++      "$comment": "On each rendered conversation turn, parent status survives storage and is shown before the child result; a retained continuation and reason are visible. Empty for surfaces without a conversation turn."
++    },
++    "statusMeanings": {
++      "type": "array",
++      "items": {
++        "const": true
++      },
++      "$comment": "Every displayed meaning must equal an explicit mapping for that exact variant in the actual producer declaration, whose product contract matches. An omitted meaning makes no semantic claim."
++    }
+   },
+   "$defs": {
+     "stage": {
+       "description": "Every observed terminal snapshot must preserve the source; one good snapshot cannot mask another that loses it. A stage that was never observed fails too.",
+       "type": "array",
+       "minItems": 1,
+-      "items": { "$ref": "#/$defs/matches" }
++      "items": {
++        "$ref": "#/$defs/matches"
++      }
+     },
+     "matches": {
+       "description": "At least one observed location contains the complete source document. An empty list is loss, not an unsupported-domain exemption.",
+       "type": "array",
+       "minItems": 1,
+       "uniqueItems": true,
+-      "items": { "type": "string" }
++      "items": {
++        "type": "string"
++      }
+     }
+   },
+   "examples": [
+@@ -34,8 +98,18 @@
+       "runId": "example-run",
+       "contractId": "example-outcome.v1",
+       "sourceBytes": 49,
+-      "retainedMatches": [["/output/structured"]],
+-      "renderedMatches": [["#json"]]
++      "retainedMatches": [
++        [
++          "/output/structured"
++        ]
++      ],
++      "renderedMatches": [
++        [
++          "#json"
++        ]
++      ],
++      "parentStatus": [],
++      "statusMeanings": []
+     }
+   ]
+ }
+diff --git a/contracts/page-context.schema.json b/contracts/page-context.schema.json
+index 2100a75..580dcf5 100644
+--- a/contracts/page-context.schema.json
++++ b/contracts/page-context.schema.json
+@@ -1,6 +1,6 @@
+ {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+-  "$id": "https://www.sidefx.io/contracts/page-context/v21.json",
++  "$id": "https://www.sidefx.io/contracts/page-context/v22.json",
+   "title": "Page context passed to views",
+   "description": "What src/app.js hands every view's render(ctx) (PageContext in src/views/layout.js). Enforced on the contexts the real server produces while the test suite crawls the site (test/contracts/observed.test.js).",
+   "type": "object",
+@@ -575,7 +575,7 @@
+         ],
+         "properties": {
+           "data": {
+-            "$ref": "https://www.sidefx.io/contracts/workbench/view/v10.json#/$defs/home"
++            "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/home"
+           }
+         }
+       }
+@@ -607,7 +607,7 @@
+         ],
+         "properties": {
+           "data": {
+-            "$ref": "https://www.sidefx.io/contracts/workbench/view/v10.json#/$defs/conversation"
++            "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/conversation"
+           }
+         }
+       }
+@@ -639,7 +639,7 @@
+         ],
+         "properties": {
+           "data": {
+-            "$ref": "https://www.sidefx.io/contracts/workbench/view/v10.json#/$defs/project"
++            "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/project"
+           }
+         }
+       }
+@@ -671,7 +671,7 @@
+         ],
+         "properties": {
+           "data": {
+-            "$ref": "https://www.sidefx.io/contracts/workbench/view/v10.json#/$defs/projects"
++            "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/projects"
+           }
+         }
+       }
+@@ -703,7 +703,7 @@
+         ],
+         "properties": {
+           "data": {
+-            "$ref": "https://www.sidefx.io/contracts/workbench/view/v10.json#/$defs/capabilities"
++            "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/capabilities"
+           }
+         }
+       }
+@@ -735,7 +735,7 @@
+         ],
+         "properties": {
+           "data": {
+-            "$ref": "https://www.sidefx.io/contracts/workbench/view/v10.json#/$defs/network"
++            "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/network"
+           }
+         }
+       }
+@@ -767,7 +767,7 @@
+         ],
+         "properties": {
+           "data": {
+-            "$ref": "https://www.sidefx.io/contracts/workbench/view/v10.json#/$defs/archived"
++            "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/archived"
+           }
+         }
+       }
+@@ -799,7 +799,7 @@
+         ],
+         "properties": {
+           "data": {
+-            "$ref": "https://www.sidefx.io/contracts/workbench/view/v10.json#/$defs/views"
++            "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/views"
+           }
+         }
+       }
+@@ -831,7 +831,7 @@
+         ],
+         "properties": {
+           "data": {
+-            "$ref": "https://www.sidefx.io/contracts/workbench/view/v10.json#/$defs/view-editor"
++            "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/view-editor"
+           }
+         }
+       }
+@@ -863,7 +863,7 @@
+         ],
+         "properties": {
+           "data": {
+-            "$ref": "https://www.sidefx.io/contracts/workbench/view/v10.json#/$defs/view-history"
++            "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/view-history"
+           }
+         }
+       }
+@@ -895,7 +895,7 @@
+         ],
+         "properties": {
+           "data": {
+-            "$ref": "https://www.sidefx.io/contracts/workbench/view/v10.json#/$defs/reviewView"
++            "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/reviewView"
+           }
+         }
+       }
+@@ -927,7 +927,7 @@
+         ],
+         "properties": {
+           "data": {
+-            "$ref": "https://www.sidefx.io/contracts/workbench/view/v10.json#/$defs/networkProviders"
++            "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/networkProviders"
+           }
+         }
+       }
+@@ -959,7 +959,7 @@
+         ],
+         "properties": {
+           "data": {
+-            "$ref": "https://www.sidefx.io/contracts/workbench/operations-view/v5.json#/$defs/serviceLevels"
++            "$ref": "https://www.sidefx.io/contracts/workbench/operations-view/v6.json#/$defs/serviceLevels"
+           }
+         }
+       }
+@@ -991,7 +991,7 @@
+         ],
+         "properties": {
+           "data": {
+-            "$ref": "https://www.sidefx.io/contracts/workbench/view/v10.json#/$defs/projectAfter"
++            "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/projectAfter"
+           }
+         }
+       }
+@@ -1023,7 +1023,7 @@
+         ],
+         "properties": {
+           "data": {
+-            "$ref": "https://www.sidefx.io/contracts/workbench/compose-view/v9.json#/$defs/list"
++            "$ref": "https://www.sidefx.io/contracts/workbench/compose-view/v10.json#/$defs/list"
+           }
+         }
+       }
+@@ -1055,7 +1055,7 @@
+         ],
+         "properties": {
+           "data": {
+-            "$ref": "https://www.sidefx.io/contracts/workbench/compose-view/v9.json#/$defs/composer"
++            "$ref": "https://www.sidefx.io/contracts/workbench/compose-view/v10.json#/$defs/composer"
+           }
+         }
+       }
+@@ -1087,7 +1087,7 @@
+         ],
+         "properties": {
+           "data": {
+-            "$ref": "https://www.sidefx.io/contracts/workbench/compose-view/v9.json#/$defs/simulate"
++            "$ref": "https://www.sidefx.io/contracts/workbench/compose-view/v10.json#/$defs/simulate"
+           }
+         }
+       }
+@@ -1119,7 +1119,7 @@
+         ],
+         "properties": {
+           "data": {
+-            "$ref": "https://www.sidefx.io/contracts/workbench/compose-view/v9.json#/$defs/review"
++            "$ref": "https://www.sidefx.io/contracts/workbench/compose-view/v10.json#/$defs/review"
+           }
+         }
+       }
+@@ -1151,7 +1151,7 @@
+         ],
+         "properties": {
+           "data": {
+-            "$ref": "https://www.sidefx.io/contracts/workbench/compose-view/v9.json#/$defs/assembly"
++            "$ref": "https://www.sidefx.io/contracts/workbench/compose-view/v10.json#/$defs/assembly"
+           }
+         }
+       }
+@@ -1183,7 +1183,7 @@
+         ],
+         "properties": {
+           "data": {
+-            "$ref": "https://www.sidefx.io/contracts/workbench/operations-view/v5.json#/$defs/incidents"
++            "$ref": "https://www.sidefx.io/contracts/workbench/operations-view/v6.json#/$defs/incidents"
+           }
+         }
+       }
+@@ -1215,7 +1215,7 @@
+         ],
+         "properties": {
+           "data": {
+-            "$ref": "https://www.sidefx.io/contracts/workbench/operations-view/v5.json#/$defs/incident"
++            "$ref": "https://www.sidefx.io/contracts/workbench/operations-view/v6.json#/$defs/incident"
+           }
+         }
+       }
+@@ -1247,7 +1247,7 @@
+         ],
+         "properties": {
+           "data": {
+-            "$ref": "https://www.sidefx.io/contracts/workbench/operations-view/v5.json#/$defs/signal"
++            "$ref": "https://www.sidefx.io/contracts/workbench/operations-view/v6.json#/$defs/signal"
+           }
+         }
+       }
+@@ -1279,7 +1279,7 @@
+         ],
+         "properties": {
+           "data": {
+-            "$ref": "https://www.sidefx.io/contracts/workbench/operations-view/v5.json#/$defs/rehearsals"
++            "$ref": "https://www.sidefx.io/contracts/workbench/operations-view/v6.json#/$defs/rehearsals"
+           }
+         }
+       }
+@@ -1311,7 +1311,7 @@
+         ],
+         "properties": {
+           "data": {
+-            "$ref": "https://www.sidefx.io/contracts/workbench/operations-view/v5.json#/$defs/rehearsal"
++            "$ref": "https://www.sidefx.io/contracts/workbench/operations-view/v6.json#/$defs/rehearsal"
+           }
+         }
+       }
+@@ -1343,7 +1343,7 @@
+         ],
+         "properties": {
+           "data": {
+-            "$ref": "https://www.sidefx.io/contracts/workbench/operations-view/v5.json#/$defs/runs"
++            "$ref": "https://www.sidefx.io/contracts/workbench/operations-view/v6.json#/$defs/runs"
+           }
+         }
+       }
+@@ -1375,7 +1375,7 @@
+         ],
+         "properties": {
+           "data": {
+-            "$ref": "https://www.sidefx.io/contracts/workbench/operations-view/v5.json#/$defs/run"
++            "$ref": "https://www.sidefx.io/contracts/workbench/operations-view/v6.json#/$defs/run"
+           }
+         }
+       }
+@@ -1625,7 +1625,7 @@
+         ],
+         "properties": {
+           "data": {
+-            "$ref": "https://www.sidefx.io/contracts/workbench/author-view/v6.json#/$defs/list"
++            "$ref": "https://www.sidefx.io/contracts/workbench/author-view/v7.json#/$defs/list"
+           }
+         }
+       }
+@@ -1657,7 +1657,7 @@
+         ],
+         "properties": {
+           "data": {
+-            "$ref": "https://www.sidefx.io/contracts/workbench/author-view/v6.json#/$defs/draft"
++            "$ref": "https://www.sidefx.io/contracts/workbench/author-view/v7.json#/$defs/draft"
+           }
+         }
+       }
+diff --git a/contracts/policy/workbench.schema.json b/contracts/policy/workbench.schema.json
+index 8af68c4..5dd058b 100644
+--- a/contracts/policy/workbench.schema.json
++++ b/contracts/policy/workbench.schema.json
+@@ -1,6 +1,6 @@
+ {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+-  "$id": "https://www.sidefx.io/contracts/policy/workbench/v12.json",
++  "$id": "https://www.sidefx.io/contracts/policy/workbench/v13.json",
+   "title": "Workbench policy",
+   "description": "src/policy/workbench.json: the objective entry the workbench admits runs to (OV3), the declared actions it may admit, and the workbench's bounds (docs/workbench-plan.md, invariant W7; docs/outcome-views-plan.md, VD6 and the outcome bounds of 4.1 and 4.3; docs/gcp-integration-plan.md, invariant X4). The entry's and every action's fields are const, so pointing the workbench at another capability is a schema change (section 5.1). v4 (docs/capability-composer-plan.md 7.3): compose, the Capability Composer's bounds and the contract roles that are a card's inputs and products. v6 (docs/incident-operations-plan.md 4.2, 7.2, 7.8, 8): surfaces, the role each workbench surface needs (RI11), the operations bounds (RI16) and the run account's (7.8), and the OV3 entry's continuation input contract (4.5's last row, U23). v7 (docs/gcp-integration-plan.md U8, corrected 2026-11-14): the declared action retrieve-page, the Page tab's artifact retrieval through the estate capability read-retained-artifact, and the keeps value artifact.",
+   "type": "object",
+@@ -236,7 +236,8 @@
+         "replyMaxChars",
+         "stepsMax",
+         "reasonMaxChars",
+-        "structuredPointer"
++        "structuredPointer",
++        "producerPointer"
+       ],
+       "$comment": "What a finished turn keeps of OV3's output (workbench/conversation#/$defs/result): bounded, so one run can't grow a document without limit. v9: and the final capability's structured outcome, kept whole whatever its size within the delivery bound (policy/sfx-api readRunOutput.maxResponseBytes), apart from the conversation (C09, F03).",
+       "properties": {
+@@ -258,6 +259,10 @@
+         "structuredPointer": {
+           "const": "/invocationResult/result",
+           "$comment": "v9 (Consumer Stability C09; docs/consumer-stability-audit.md F03): where OV3's output (objective-pursuit.v1) carries the final capability's whole structured outcome, as a JSON pointer: the consumer names no member of the estate's output in code. The declared outcome (src/server/workbench/service.js outcomeOf) and the structured outcome a finished turn keeps whole (workbench/retained-outcome, referenced by workbench/retained-result output.structured) are both read through it. Const, as the OV3 entry is: OV3 carrying it elsewhere is a schema change."
++        },
++        "producerPointer": {
++          "const": "/invocationResult/executionTarget",
++          "$comment": "The producing capability named beside the selected nested result. Meaning lookup must also match that capability's declared product contract; the original service is not the producer of every nested result."
+         }
+       }
+     },
+diff --git a/contracts/workbench/author-view.schema.json b/contracts/workbench/author-view.schema.json
+index 6fa9068..861ccc9 100644
+--- a/contracts/workbench/author-view.schema.json
++++ b/contracts/workbench/author-view.schema.json
+@@ -1,6 +1,6 @@
+ {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+-  "$id": "https://www.sidefx.io/contracts/workbench/author-view/v6.json",
++  "$id": "https://www.sidefx.io/contracts/workbench/author-view/v7.json",
+   "title": "Capability drafts: view data",
+   "description": "The data the capability drafts' views receive (page-context v17: workbench-author-list and workbench-author; docs/capability-authoring-port-assessment.md, docs/authoring-conformance-plan.md): the person's drafts, and one draft with its document, its candidate as constructed and its kept revisions, composed with the parts each owner builds: the requests (workbench/author/requests v1), the checks with their evidence drawn through the shared outcome views (workbench/author/checks v1), and the profile assessment with the form selection (workbench/author/profile v1). Every word about a capability arrives as data (the draft's own); the chrome's words are content/workbench-author's.",
+   "$comment": "No member says ready, admitted or equivalent: the candidate is complete or not under grammar v1, and a check is in one of workbench/authoring-check v1's drawn states. An estate result is drawn through workbench/outcome-model, never interpreted here. v2: the workbench view definitions it shares are workbench/view v7 (the boundary correction merged into the authoring conformance build). v3 (docs/authoring-conformance-plan.md, FD): one draft's data is the core members here and the members of its parts, composed with allOf and closed together (unevaluatedProperties), so each part's owner changes only its part; the notice codes are query/workbench-author v2's. v3, on the consumer outcome continuity branch: the workbench view definitions it shares are workbench/view v8 (the consumer outcome continuity build, docs/consumer-stability-audit.md F03); nothing else changed. v6 (flight frontier-compose-orchestration-f1-20261115, docs/compose-orchestration-plan.md 7.1): its references at their next versions (workbench/view v10); nothing else changed.",
+@@ -67,16 +67,16 @@
+       ],
+       "properties": {
+         "token": {
+-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v10.json#/$defs/token"
++          "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/token"
+         },
+         "nav": {
+-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v10.json#/$defs/nav"
++          "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/nav"
+         },
+         "network": {
+-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v10.json#/$defs/networkState"
++          "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/networkState"
+         },
+         "run": {
+-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v10.json#/$defs/run"
++          "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/run"
+         },
+         "notice": {
+           "type": "object",
+@@ -235,16 +235,16 @@
+       ],
+       "properties": {
+         "token": {
+-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v10.json#/$defs/token"
++          "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/token"
+         },
+         "nav": {
+-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v10.json#/$defs/nav"
++          "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/nav"
+         },
+         "network": {
+-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v10.json#/$defs/networkState"
++          "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/networkState"
+         },
+         "run": {
+-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v10.json#/$defs/run"
++          "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/run"
+         },
+         "notice": {
+           "type": "object",
+diff --git a/contracts/workbench/compose-view.schema.json b/contracts/workbench/compose-view.schema.json
+index 4329fa3..0b8e7f0 100644
+--- a/contracts/workbench/compose-view.schema.json
++++ b/contracts/workbench/compose-view.schema.json
+@@ -1,6 +1,6 @@
+ {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+-  "$id": "https://www.sidefx.io/contracts/workbench/compose-view/v9.json",
++  "$id": "https://www.sidefx.io/contracts/workbench/compose-view/v10.json",
+   "title": "Capability Composer view data",
+   "description": "What each Capability Composer page receives as ctx.data (docs/capability-composer-plan.md 6.3, 6.7 and 8; page-context v11): the compositions page, the composer itself, and its simulate, review and assembly pages. Each region's data is defined by its own part (contracts/workbench/compose/*.schema.json), so a region's words, states and records change in one place.",
+   "$comment": "CC13: every optional block has a state (compose-defs absence), and content members are allowed only when it is ok. CC14: every word about a capability, a contract, a finding or a step arrives here as data from a read or a kept answer; the copy file holds only the frame's words. CC4, CC7, CC8: the frame's three facts (checked and holds, current, a simulation's kind) are members of their own, never codes a view could restyle (3.4). Views receive this and never a credential (H5). v2: each region's part at its v2. v3: the composer's proposal part (workbench/compose/proposal v1) and inspect=proposal. v6 (docs/consumer-stability-audit.md F03, Consumer Stability C09): the OV3 panel is compose/ask v5 (its conversation is workbench/view v8's) and the proposals compose/proposal v2 (each item names the contract its recognized answer names); every other workbench definition at workbench/view v8; nothing else changed. v8 (flight frontier-compose-promotion-20261115): a composition's summary names its imported source and a pending import; review is compose/simulate v4 (the promotion's state). v9 (flight frontier-compose-orchestration-f1-20261115, docs/compose-orchestration-plan.md 7.1): the scenario: a composition's summary names its scenario and a pending derivation; the composer draws the scenario, an operation inspected (inspect=operation, op) and the claims beside another run (compare); the review draws the scenario (compose/orchestration-defs v1); every other definition at its next version.",
+@@ -112,19 +112,19 @@
+       "$comment": "Screen 1 (and 2's way in): the person's compositions and the admitted assemblies as the estate declares them (not published today, U30).",
+       "properties": {
+         "token": {
+-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v10.json#/$defs/token"
++          "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/token"
+         },
+         "nav": {
+-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v10.json#/$defs/nav"
++          "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/nav"
+         },
+         "network": {
+-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v10.json#/$defs/networkState"
++          "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/networkState"
+         },
+         "notice": {
+-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v10.json#/$defs/notice"
++          "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/notice"
+         },
+         "run": {
+-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v10.json#/$defs/run"
++          "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/run"
+         },
+         "compositions": {
+           "$ref": "https://www.sidefx.io/contracts/workbench/compose/catalog/v5.json#/$defs/compositions"
+@@ -159,19 +159,19 @@
+       "$comment": "The Capability Composer (6.7): the top bar's composition, the status strip, the catalog panel, the canvas, the inspector, the outline form and the OV3 panel. The selection, the viewpoint, the altitude and the outline form are URL state (query/workbench v4), so each works without a script.",
+       "properties": {
+         "token": {
+-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v10.json#/$defs/token"
++          "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/token"
+         },
+         "nav": {
+-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v10.json#/$defs/nav"
++          "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/nav"
+         },
+         "network": {
+-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v10.json#/$defs/networkState"
++          "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/networkState"
+         },
+         "notice": {
+-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v10.json#/$defs/notice"
++          "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/notice"
+         },
+         "run": {
+-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v10.json#/$defs/run"
++          "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/run"
+         },
+         "composition": {
+           "$ref": "#/$defs/summary"
+@@ -243,7 +243,7 @@
+           "$ref": "https://www.sidefx.io/contracts/workbench/compose/edits/v5.json#/$defs/outline"
+         },
+         "ov3": {
+-          "$ref": "https://www.sidefx.io/contracts/workbench/compose/ask/v7.json#/$defs/panel"
++          "$ref": "https://www.sidefx.io/contracts/workbench/compose/ask/v8.json#/$defs/panel"
+         },
+         "panel": {
+           "enum": [
+@@ -285,19 +285,19 @@
+       "$comment": "Screens 16 to 20: the three simulations, each named on every frame it draws (CC7).",
+       "properties": {
+         "token": {
+-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v10.json#/$defs/token"
++          "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/token"
+         },
+         "nav": {
+-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v10.json#/$defs/nav"
++          "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/nav"
+         },
+         "network": {
+-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v10.json#/$defs/networkState"
++          "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/networkState"
+         },
+         "notice": {
+-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v10.json#/$defs/notice"
++          "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/notice"
+         },
+         "run": {
+-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v10.json#/$defs/run"
++          "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/run"
+         },
+         "composition": {
+           "$ref": "#/$defs/summary"
+@@ -321,19 +321,19 @@
+       "$comment": "Screens 27 and 28: review before admission.",
+       "properties": {
+         "token": {
+-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v10.json#/$defs/token"
++          "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/token"
+         },
+         "nav": {
+-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v10.json#/$defs/nav"
++          "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/nav"
+         },
+         "network": {
+-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v10.json#/$defs/networkState"
++          "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/networkState"
+         },
+         "notice": {
+-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v10.json#/$defs/notice"
++          "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/notice"
+         },
+         "run": {
+-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v10.json#/$defs/run"
++          "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/run"
+         },
+         "composition": {
+           "$ref": "#/$defs/summary"
+@@ -360,19 +360,19 @@
+       "$comment": "Screens 30 and 31: an admitted assembly, read-only (CC11). Not published today (U30).",
+       "properties": {
+         "token": {
+-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v10.json#/$defs/token"
++          "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/token"
+         },
+         "nav": {
+-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v10.json#/$defs/nav"
++          "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/nav"
+         },
+         "network": {
+-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v10.json#/$defs/networkState"
++          "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/networkState"
+         },
+         "notice": {
+-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v10.json#/$defs/notice"
++          "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/notice"
+         },
+         "run": {
+-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v10.json#/$defs/run"
++          "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/run"
+         },
+         "assembly": {
+           "$ref": "https://www.sidefx.io/contracts/workbench/compose/simulate/v5.json#/$defs/assembly"
+diff --git a/contracts/workbench/compose/ask.schema.json b/contracts/workbench/compose/ask.schema.json
+index da123f4..c930558 100644
+--- a/contracts/workbench/compose/ask.schema.json
++++ b/contracts/workbench/compose/ask.schema.json
+@@ -1,6 +1,6 @@
+ {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+-  "$id": "https://www.sidefx.io/contracts/workbench/compose/ask/v7.json",
++  "$id": "https://www.sidefx.io/contracts/workbench/compose/ask/v8.json",
+   "title": "Capability Composer: the OV3 panel",
+   "description": "The OV3 panel: the composition's conversation, the instruction box, the approval card, the running card and the answer (screens 21, 25, 26) (docs/capability-composer-plan.md 6.7, CD8).",
+   "$comment": "CD8: the panel is the composition's own conversation, each turn as the conversation's page draws it (workbench/view conversation: one renderer). CD9: an ask's objective is composed on the server from the frame's template, the person's instruction and the candidate whole; one that does not fit the objective's bound is not sent, and the panel says by how much. W1: nothing runs until the person approves the turn, whose card shows exactly the composed text. CC9: an answer is an answer (no proposal contract is declared, U34), drawn in OV3's own frame, never the estate's finding's. CC13: every optional block has its state, and content members only when it is ok. v2: references workbench/view v5 (CC9). v5 (docs/consumer-stability-audit.md F03): its conversation is workbench/view v8's, whose finished turns keep the final capability's structured outcome and draw OV3's reply beside it; nothing else changed. v7 (flight frontier-compose-orchestration-f1-20261115, docs/compose-orchestration-plan.md 7.1): its references at their next versions (workbench/view v10); nothing else changed.",
+@@ -111,13 +111,13 @@
+           ]
+         },
+         "conversation": {
+-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v10.json#/$defs/conversation/properties/conversation"
++          "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/conversation/properties/conversation"
+         },
+         "polling": {
+           "type": "boolean"
+         },
+         "pollSeconds": {
+-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v10.json#/$defs/conversation/properties/pollSeconds"
++          "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/conversation/properties/pollSeconds"
+         }
+       },
+       "allOf": [
+diff --git a/contracts/workbench/conversation.schema.json b/contracts/workbench/conversation.schema.json
+index bef0af3..b527a79 100644
+--- a/contracts/workbench/conversation.schema.json
++++ b/contracts/workbench/conversation.schema.json
+@@ -1,6 +1,6 @@
+ {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+-  "$id": "https://www.sidefx.io/contracts/workbench/conversation/v7.json",
++  "$id": "https://www.sidefx.io/contracts/workbench/conversation/v8.json",
+   "title": "Workbench conversation",
+   "description": "One person's workbench conversation, as the content store keeps it (collection `workbench`; docs/workbench-plan.md section 7, docs/gcp-integration-plan.md section 6.4): its title, its project, the program unit it was started from, whether it is pinned or archived, and its turns. Each turn is one objective for OV3 or one declared action, its approval and, once admitted, the run with its progress while it ran and what it returned. A conversation started from an incident keeps it, and a turn may keep its advisory or continue a kept continuation (v5). Validated before every write and after every read (src/store/content/documents.js); a document that violates it is never shown. v6: a finished turn keeps the final capability's structured outcome whole, within its bound, or the record that it was not kept (workbench/retained-result v1; Consumer Stability C09).",
+   "type": "object",
+@@ -149,7 +149,7 @@
+           }
+         },
+         "result": {
+-          "$ref": "https://www.sidefx.io/contracts/workbench/retained-result/v1.json",
++          "$ref": "https://www.sidefx.io/contracts/workbench/retained-result/v2.json",
+           "$comment": "v6 (C09, F03): what the finished run retains, with the final capability's structured outcome kept whole within its bound or recorded as not kept (workbench/retained-result v1)."
+         },
+         "kind": {
+diff --git a/contracts/workbench/operations-view.schema.json b/contracts/workbench/operations-view.schema.json
+index ceff00d..e7e6cbf 100644
+--- a/contracts/workbench/operations-view.schema.json
++++ b/contracts/workbench/operations-view.schema.json
+@@ -1,6 +1,6 @@
+ {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+-  "$id": "https://www.sidefx.io/contracts/workbench/operations-view/v5.json",
++  "$id": "https://www.sidefx.io/contracts/workbench/operations-view/v6.json",
+   "title": "Incident operations view data",
+   "description": "What each incident operations page receives as ctx.data (docs/incident-operations-plan.md 6.3, 7.2, 7.8 and 8; page-context v14): the network's Service levels, Incidents, Rehearsals and Runs tabs, one signal, one incident, one rehearsal and one run. Each page is the common chrome (the form token, the sidebar, the network's state, the notice, the network's tab bar) plus its region's part (contracts/workbench/operations/*.schema.json), so a region's data changes in its part only.",
+   "$comment": "X8, 6.4: every block has its state (workbench/operations-defs absence). RI12: the frame knows only the three facts of 3.4, the cohort and the signal kinds; every word about a record arrives as data and is drawn through the record's outcome view. Views receive this and never a credential (H5). Paths are not data: views build them with src/lib/workbench-paths.js. v3: the workbench view definitions it shares are workbench/view v8 (the consumer outcome continuity build, docs/consumer-stability-audit.md F03); nothing else changed. v5 (flight frontier-compose-orchestration-f1-20261115, docs/compose-orchestration-plan.md 7.1): its references at their next versions (workbench/operations/runs v2, workbench/view v10); nothing else changed.",
+@@ -17,19 +17,19 @@
+       ],
+       "properties": {
+         "token": {
+-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v10.json#/$defs/token"
++          "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/token"
+         },
+         "nav": {
+-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v10.json#/$defs/nav"
++          "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/nav"
+         },
+         "network": {
+-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v10.json#/$defs/networkState"
++          "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/networkState"
+         },
+         "notice": {
+-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v10.json#/$defs/notice"
++          "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/notice"
+         },
+         "tabs": {
+-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v10.json#/$defs/networkTabs"
++          "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/networkTabs"
+         },
+         "serviceLevels": {
+           "$ref": "https://www.sidefx.io/contracts/workbench/operations/health/v2.json#/$defs/serviceLevels"
+@@ -49,19 +49,19 @@
+       ],
+       "properties": {
+         "token": {
+-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v10.json#/$defs/token"
++          "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/token"
+         },
+         "nav": {
+-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v10.json#/$defs/nav"
++          "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/nav"
+         },
+         "network": {
+-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v10.json#/$defs/networkState"
++          "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/networkState"
+         },
+         "notice": {
+-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v10.json#/$defs/notice"
++          "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/notice"
+         },
+         "tabs": {
+-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v10.json#/$defs/networkTabs"
++          "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/networkTabs"
+         },
+         "signal": {
+           "$ref": "https://www.sidefx.io/contracts/workbench/operations/health/v2.json#/$defs/signal"
+@@ -81,19 +81,19 @@
+       ],
+       "properties": {
+         "token": {
+-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v10.json#/$defs/token"
++          "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/token"
+         },
+         "nav": {
+-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v10.json#/$defs/nav"
++          "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/nav"
+         },
+         "network": {
+-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v10.json#/$defs/networkState"
++          "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/networkState"
+         },
+         "notice": {
+-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v10.json#/$defs/notice"
++          "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/notice"
+         },
+         "tabs": {
+-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v10.json#/$defs/networkTabs"
++          "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/networkTabs"
+         },
+         "incidents": {
+           "$ref": "https://www.sidefx.io/contracts/workbench/operations/incident/v2.json#/$defs/incidents"
+@@ -113,19 +113,19 @@
+       ],
+       "properties": {
+         "token": {
+-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v10.json#/$defs/token"
++          "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/token"
+         },
+         "nav": {
+-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v10.json#/$defs/nav"
++          "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/nav"
+         },
+         "network": {
+-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v10.json#/$defs/networkState"
++          "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/networkState"
+         },
+         "notice": {
+-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v10.json#/$defs/notice"
++          "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/notice"
+         },
+         "tabs": {
+-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v10.json#/$defs/networkTabs"
++          "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/networkTabs"
+         },
+         "incident": {
+           "$ref": "https://www.sidefx.io/contracts/workbench/operations/incident/v2.json#/$defs/incident"
+@@ -145,19 +145,19 @@
+       ],
+       "properties": {
+         "token": {
+-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v10.json#/$defs/token"
++          "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/token"
+         },
+         "nav": {
+-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v10.json#/$defs/nav"
++          "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/nav"
+         },
+         "network": {
+-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v10.json#/$defs/networkState"
++          "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/networkState"
+         },
+         "notice": {
+-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v10.json#/$defs/notice"
++          "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/notice"
+         },
+         "tabs": {
+-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v10.json#/$defs/networkTabs"
++          "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/networkTabs"
+         },
+         "rehearsals": {
+           "$ref": "https://www.sidefx.io/contracts/workbench/operations/rehearsals/v2.json#/$defs/rehearsals"
+@@ -177,19 +177,19 @@
+       ],
+       "properties": {
+         "token": {
+-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v10.json#/$defs/token"
++          "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/token"
+         },
+         "nav": {
+-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v10.json#/$defs/nav"
++          "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/nav"
+         },
+         "network": {
+-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v10.json#/$defs/networkState"
++          "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/networkState"
+         },
+         "notice": {
+-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v10.json#/$defs/notice"
++          "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/notice"
+         },
+         "tabs": {
+-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v10.json#/$defs/networkTabs"
++          "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/networkTabs"
+         },
+         "rehearsal": {
+           "$ref": "https://www.sidefx.io/contracts/workbench/operations/rehearsals/v2.json#/$defs/rehearsal"
+@@ -209,19 +209,19 @@
+       ],
+       "properties": {
+         "token": {
+-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v10.json#/$defs/token"
++          "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/token"
+         },
+         "nav": {
+-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v10.json#/$defs/nav"
++          "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/nav"
+         },
+         "network": {
+-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v10.json#/$defs/networkState"
++          "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/networkState"
+         },
+         "notice": {
+-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v10.json#/$defs/notice"
++          "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/notice"
+         },
+         "tabs": {
+-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v10.json#/$defs/networkTabs"
++          "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/networkTabs"
+         },
+         "runs": {
+           "$ref": "https://www.sidefx.io/contracts/workbench/operations/runs/v2.json#/$defs/runs"
+@@ -241,19 +241,19 @@
+       ],
+       "properties": {
+         "token": {
+-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v10.json#/$defs/token"
++          "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/token"
+         },
+         "nav": {
+-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v10.json#/$defs/nav"
++          "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/nav"
+         },
+         "network": {
+-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v10.json#/$defs/networkState"
++          "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/networkState"
+         },
+         "notice": {
+-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v10.json#/$defs/notice"
++          "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/notice"
+         },
+         "tabs": {
+-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v10.json#/$defs/networkTabs"
++          "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/networkTabs"
+         },
+         "run": {
+           "$ref": "https://www.sidefx.io/contracts/workbench/operations/runs/v2.json#/$defs/run"
+diff --git a/contracts/workbench/retained-result.schema.json b/contracts/workbench/retained-result.schema.json
+index c259dd3..f11af3a 100644
+--- a/contracts/workbench/retained-result.schema.json
++++ b/contracts/workbench/retained-result.schema.json
+@@ -1,8 +1,8 @@
+ {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+-  "$id": "https://www.sidefx.io/contracts/workbench/retained-result/v1.json",
++  "$id": "https://www.sidefx.io/contracts/workbench/retained-result/v2.json",
+   "title": "Workbench retained result",
+-  "description": "What a finished turn retains (W5; workbench/conversation v6 turn.result, and the view data that draws it): the run's end state, its times, exit code and failure, the SHA-256 of the answer it came from and when it was read, and a bounded snapshot of OV3's output. Past turns render from this, never from a new API call. v1 (Consumer Stability C09, prerequisite for C04; docs/consumer-stability-audit.md F03) is workbench/defs v2's result, unchanged, with the final capability's structured outcome: the JSON object or array OV3's output carries at policy/workbench retained.structuredPointer, kept whole, exactly as answered, in its own document (workbench/retained-outcome), and referenced here by its digest (output.structured). The retention refuses nothing the established API can deliver (policy/sfx-api readRunOutput.maxResponseBytes); a part, a selection of fields, a summary or a digest alone never stands in for it.",
++  "description": "What a finished turn retains (W5; workbench/conversation v6 turn.result, and the view data that draws it): the run's end state, its times, exit code and failure, the SHA-256 of the answer it came from and when it was read, and a bounded snapshot of OV3's output. Past turns render from this, never from a new API call. v1 (Consumer Stability C09, prerequisite for C04; docs/consumer-stability-audit.md F03) is workbench/defs v2's result, unchanged, with the final capability's structured outcome: the JSON object or array OV3's output carries at policy/workbench retained.structuredPointer, kept whole, exactly as answered, in its own document (workbench/retained-outcome), and referenced here by its digest (output.structured). The retention refuses nothing the established API can deliver (policy/sfx-api readRunOutput.maxResponseBytes); a part, a selection of fields, a summary or a digest alone never stands in for it. v2 retains the parent outcome reason and bounded continuation identity/reason beside the child result, so a completed execution cannot obscure an unfinished objective.",
+   "$comment": "The conversation keeps the reference, not the text, so it stays small to read on every page and poll however large the outcome is (up to the delivery bound). The outcome views' parse bounds decide only whether the structured view is drawn (src/lib/outcome.js classifyKept); its Data tab is the whole text. Every v5 conversation's result validates unchanged: structured is optional and nothing else changed (X10).",
+   "type": "object",
+   "additionalProperties": false,
+@@ -123,6 +123,33 @@
+         },
+         "structured": {
+           "$ref": "#/$defs/reference"
++        },
++        "reason": {
++          "type": "string",
++          "minLength": 1,
++          "maxLength": 400
++        },
++        "continuation": {
++          "type": "object",
++          "additionalProperties": false,
++          "required": [
++            "contractId",
++            "reason"
++          ],
++          "properties": {
++            "contractId": {
++              "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/code"
++            },
++            "reason": {
++              "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/code"
++            },
++            "conversationId": {
++              "type": "string",
++              "minLength": 1,
++              "maxLength": 200,
++              "pattern": "^[^\\u0000-\\u001f\\u007f]*$"
++            }
++          }
+         }
+       },
+       "$comment": "A bounded snapshot of OV3's output: its codes, OV3's conversation id, the reply and summary (cut at policy/workbench retained.replyMaxChars, the cut recorded), its counts and its turns as steps; and the final capability's structured outcome, kept whole in its own document and referenced here (structured, v1, C09)."
+diff --git a/contracts/workbench/view.schema.json b/contracts/workbench/view.schema.json
+index 4bdc7c3..00c3dd5 100644
+--- a/contracts/workbench/view.schema.json
++++ b/contracts/workbench/view.schema.json
+@@ -1,6 +1,6 @@
+ {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+-  "$id": "https://www.sidefx.io/contracts/workbench/view/v10.json",
++  "$id": "https://www.sidefx.io/contracts/workbench/view/v11.json",
+   "title": "Workbench view data",
+   "description": "What each workbench view receives as ctx.data (contracts/page-context.schema.json maps every workbench page key to one of these): the sidebar's conversations and projects, the network's state, whether the viewer can run, the composer, the post's notice, and the page's own content. It carries no credential (plan H5) and no other person's conversation (W6). Paths are not data: views build them with src/lib/workbench-paths.js. v2 (docs/outcome-views-plan.md): a finished turn's answer as drawn (outcome), and the Views tab, the view editor and its history. v3 (docs/gcp-integration-plan.md sections 6.5 to 6.10): the declared services and their scope, a running turn's progress and observation, a finished run's declared outcome (declaredOutcome) and evidence, declared actions, the review panel, the network's Providers and Service levels tabs, and a project's program board. v7 (docs/gcp-integration-plan.md U8, corrected 2026-11-14): the Page tab retrieves the delivered page through the declared estate capability read-retained-artifact (offered, retrieving, not-found, not-declared), never through a Host read of the website's own. v8 (Consumer Stability C09; docs/consumer-stability-audit.md F03): a finished turn's result is workbench/retained-result v1, and the answer as drawn is its kept structured outcome when it kept one, whole (past the drawing bounds, the generic view defers to its complete Data tab), with OV3's reply drawn beside it (reply); a kept outcome the store did not give back is said (structuredUnread).",
+   "$defs": {
+@@ -361,13 +361,13 @@
+           "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId"
+         },
+         "refusal": {
+-          "$ref": "https://www.sidefx.io/contracts/workbench/conversation/v7.json#/$defs/turn/properties/refusal"
++          "$ref": "https://www.sidefx.io/contracts/workbench/conversation/v8.json#/$defs/turn/properties/refusal"
+         },
+         "uncertain": {
+-          "$ref": "https://www.sidefx.io/contracts/workbench/conversation/v7.json#/$defs/turn/properties/uncertain"
++          "$ref": "https://www.sidefx.io/contracts/workbench/conversation/v8.json#/$defs/turn/properties/uncertain"
+         },
+         "attachment": {
+-          "$ref": "https://www.sidefx.io/contracts/workbench/conversation/v7.json#/$defs/turn/properties/attachment",
++          "$ref": "https://www.sidefx.io/contracts/workbench/conversation/v8.json#/$defs/turn/properties/attachment",
+           "$comment": "An objective turn that carries its exact request (an authoring check): shown completely on its approval card, so the approval covers exactly those bytes."
+         },
+         "live": {
+@@ -389,7 +389,7 @@
+           }
+         },
+         "result": {
+-          "$ref": "https://www.sidefx.io/contracts/workbench/retained-result/v1.json"
++          "$ref": "https://www.sidefx.io/contracts/workbench/retained-result/v2.json"
+         },
+         "kind": {
+           "$ref": "https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/turnKind"
+@@ -2362,13 +2362,13 @@
+       }
+     },
+     "views": {
+-      "$ref": "https://www.sidefx.io/contracts/workbench/views-page/v9.json#/$defs/views"
++      "$ref": "https://www.sidefx.io/contracts/workbench/views-page/v10.json#/$defs/views"
+     },
+     "view-editor": {
+-      "$ref": "https://www.sidefx.io/contracts/workbench/views-page/v9.json#/$defs/view-editor"
++      "$ref": "https://www.sidefx.io/contracts/workbench/views-page/v10.json#/$defs/view-editor"
+     },
+     "view-history": {
+-      "$ref": "https://www.sidefx.io/contracts/workbench/views-page/v9.json#/$defs/view-history"
++      "$ref": "https://www.sidefx.io/contracts/workbench/views-page/v10.json#/$defs/view-history"
+     },
+     "programDecision": {
+       "type": "object",
+diff --git a/contracts/workbench/views-page.schema.json b/contracts/workbench/views-page.schema.json
+index f23dd4c..2581010 100644
+--- a/contracts/workbench/views-page.schema.json
++++ b/contracts/workbench/views-page.schema.json
+@@ -1,6 +1,6 @@
+ {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+-  "$id": "https://www.sidefx.io/contracts/workbench/views-page/v9.json",
++  "$id": "https://www.sidefx.io/contracts/workbench/views-page/v10.json",
+   "title": "Outcome view editor page data",
+   "description": "The Views index, editor preview, checks and history. Sample ids and preview data belong to the viewing editor's retained turns.",
+   "$comment": "v2: every page's base is workbench/view v3's (the GCP integration's merge); nothing else changed. v4: references workbench/view v5 (CC9). v5 (docs/incident-operations-plan.md 4.5, V8): a preview sample may be a kept incident's record; references workbench/view v6 and the outcome contracts at v2. v7: the workbench view definitions it shares are workbench/view v8 (the consumer outcome continuity build, docs/consumer-stability-audit.md F03); nothing else changed. v9 (flight frontier-compose-orchestration-f1-20261115, docs/compose-orchestration-plan.md 7.1): its references at their next versions (workbench/view v10); nothing else changed.",
+@@ -151,7 +151,7 @@
+       ],
+       "allOf": [
+         {
+-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v10.json#/$defs/base"
++          "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/base"
+         }
+       ],
+       "properties": {
+@@ -212,7 +212,7 @@
+           }
+         },
+         "tabs": {
+-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v10.json#/$defs/networkTabs",
++          "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/networkTabs",
+           "$comment": "v5 (docs/incident-operations-plan.md 6.7, RI11): the network's tab bar as data, the tabs the viewer's roles open (policy/workbench surfaces)."
+         }
+       }
+@@ -228,7 +228,7 @@
+       ],
+       "allOf": [
+         {
+-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v10.json#/$defs/base"
++          "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/base"
+         }
+       ],
+       "properties": {
+@@ -314,7 +314,7 @@
+           }
+         },
+         "tabs": {
+-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v10.json#/$defs/networkTabs",
++          "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/networkTabs",
+           "$comment": "v5 (docs/incident-operations-plan.md 6.7, RI11): the network's tab bar as data, the tabs the viewer's roles open (policy/workbench surfaces)."
+         }
+       }
+@@ -330,7 +330,7 @@
+       ],
+       "allOf": [
+         {
+-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v10.json#/$defs/base"
++          "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/base"
+         }
+       ],
+       "properties": {
+@@ -403,7 +403,7 @@
+           }
+         },
+         "tabs": {
+-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v10.json#/$defs/networkTabs",
++          "$ref": "https://www.sidefx.io/contracts/workbench/view/v11.json#/$defs/networkTabs",
+           "$comment": "v5 (docs/incident-operations-plan.md 6.7, RI11): the network's tab bar as data, the tabs the viewer's roles open (policy/workbench surfaces)."
+         }
+       }
+diff --git a/docs/testing.md b/docs/testing.md
+index a0fbe10..9b68d6f 100644
+--- a/docs/testing.md
++++ b/docs/testing.md
+@@ -1,5 +1,7 @@
+ # Testing policy
+ 
++**Registered 2026-11-16, parent and child outcome separation (flight `frontier-avgo-repair-20261116`):** `observed/consumer-outcome-continuity` v2 extends the existing workbench HTTP crawl with a contract example containing a completed child and an unfinished parent. The existing continuity observer measures the parent status codes, bounded reason and continuation retained with the turn, and renders that turn to observe the parent codes before the child outcome and the continuation reason and existing run-inspection link. It also joins each displayed meaning to an explicit status mapping in the actual producer's declaration and matching product contract. An adversarial declaration has success and failure variants sharing one generic output experience; that experience cannot become any variant's meaning. The schema requires those measured relations to hold. `workbench/retained-result` v2 carries the optional parent reason and bounded continuation; earlier retained results remain valid. No new outage-critical check or Ring 0 guard is added.
++
+ **Registered 2026-11-15, compose orchestrations, slice 1 (flight `frontier-compose-orchestration-f1-20261115`; [plan](compose-orchestration-plan.md) sections 7 and 9):** `observed/compose-orchestration` v1 runs over the derivation cases in `test/fixtures/composition-promotion-cases` (`workbench/composition-promotion-case` v2's second form; the primary is OV3's run `94573e62`, its 83 kept events). Its Ring 0 facts are measured by `test/helpers/compose-orchestration.js` over the case's events, pinned source and stated expectation (the run's calls and executions, the derivation, every edit carrying the scenario, the claims compared, the trees placed, the kinds from policy). Its screen facts (`screens`) are measured by `test/helpers/workbench-compose-orchestration.js`, run in the shared Compose crawl through the rendered pages and forms only, against the API fake whose runs carry the case's own events (`sfx-api-fake.js` RunPlan `script`): an OV3 objective approved; its turn's link to the run's Orchestration tab; every card opened by its link (`orchestrationDrawn`); the derived call's steps shown and the scenario (`operationsInOrder`); the derive sheet, its post, the declaration read approved and the derivation applied (`derived`); the scenario, an operation inspected, the outline and the review (`claimsFromRun`); the claims compared with the run and with a run whose call differs (`claimsCompared`); a claimed card kept and the segment removed and undone (`segmentsWhole`); the digest (`digestCoversScenario`); the promotion proposed, refused after the segment's removal (`semanticEditInvalidates`), proposed again and admitted (`promotionAdmitted`), and its answer drawn (`resultDrawn`). `workbench/input/compose-derive`, `compose-derive-apply` and `compose-segment-remove` v1 are observed on every post the crawl's rendered forms make. The crawl's API policy reads events at the shipped decoded bound (a real run's whole events). No per-case test or assertion is added; adding a case is a JSON file.
+ 
+ **Registered 2026-11-15, flight foundation (flight `frontier-flight-foundation-consumer-20261115`, plan revisions 1 and 2):** `observed/flight-foundation` v1 runs over the JSON cases in `test/fixtures/flight-missions` (`flight/case` v2). Each case is a request whose mission (`flight/mission` v2) the release entry point (`src/lib/flight-release.js`) composes against the pinned foundation (`flight/foundation` v2) into an answer (`flight/composition` v1): a plan (`flight/plan` v2) and its exact estate inputs (`flight/execution` v2, `flight/executor-plan` v2), or a refusal. The cases are the estate-only mission `estate-read-pinned-declaration`, the Frontier-step mission `composition-draft`, an `authoring-class` mission taken from an existing authoring-flight case, one refusal case for each of the 13 refusal codes, and a Frontier `STEP_INPUT_INVALID` case. The observer (`test/helpers/flight-foundation.js`, run in the shared authoring crawl) uses an independent canonicalization and measures:
+diff --git a/src/content/workbench.json b/src/content/workbench.json
+index 52e3b6f..7d8e28a 100644
+--- a/src/content/workbench.json
++++ b/src/content/workbench.json
+@@ -364,7 +364,7 @@
+       "elapsed": "Elapsed",
+       "approvedAt": "Approved {time}",
+       "admittedAt": "Admitted {time}",
+-      "fulfillment": "Fulfillment",
++      "fulfillment": "Objective fulfillment",
+       "disposition": "Disposition",
+       "pursuit": "Pursuit",
+       "steps": "Turns",
+@@ -409,8 +409,8 @@
+         "ready": "Needs approval",
+         "admitting": "Starting",
+         "running": "Running",
+-        "completed": "Completed",
+-        "failed": "Failed",
++        "completed": "Execution completed",
++        "failed": "Execution failed",
+         "uncertain": "Unconfirmed",
+         "refused": "Refused",
+         "cancelled": "Cancelled",
+@@ -418,7 +418,11 @@
+       },
+       "attachment": "The attached request",
+       "attachmentFacts": "{label}: {bytes} bytes, {digest}",
+-      "attachmentShow": "Show the whole attached request"
++      "attachmentShow": "Show the whole attached request",
++      "outcome": "Objective outcome",
++      "reason": "Reason",
++      "continuation": "Continuation retained",
++      "continuationDetails": "Review continuation"
+     },
+     "toast": {
+       "dismiss": "Dismiss",
+@@ -637,7 +641,7 @@
+     },
+     "outcome": {
+       "label": "Outcome",
+-      "noMeaning": "Its declared meaning couldn’t be read.",
++      "noMeaning": "No matching declared meaning is available for this outcome.",
+       "fields": "What the outcome names",
+       "review": "The review",
+       "evidence": {
+@@ -653,8 +657,8 @@
+       "open": "Open the review",
+       "basis": "Basis",
+       "timingLink": "Timing",
+-      "asDelivered": "As delivered {time}.",
+-      "asDeliveredText": "Opening this conversation ran nothing. The outcome and evidence below are the ones kept when the run ended.",
++      "asDelivered": "Run record kept {time}.",
++      "asDeliveredText": "Opening this conversation ran nothing. These are the outcome and evidence retained when the execution ended; objective fulfillment is shown separately.",
+       "title": "Outcome",
+       "status": "Outcome status",
+       "view": "View",
+diff --git a/src/policy/workbench.js b/src/policy/workbench.js
+index f5c9a28..8f62c29 100644
+--- a/src/policy/workbench.js
++++ b/src/policy/workbench.js
+@@ -88,7 +88,7 @@ import { loadData } from '../lib/data.js';
+  *   catalogCacheSeconds: number,
+  *   admittingMaxSeconds: number,
+  *   formBodyBytes: number,
+- *   retained: {replyMaxChars: number, stepsMax: number, reasonMaxChars: number, structuredPointer: string, structuredMaxBytes: number},
++ *   retained: {replyMaxChars: number, stepsMax: number, reasonMaxChars: number, structuredPointer: string, producerPointer: string, structuredMaxBytes: number},
+  *   outcomes: {
+  *     parseMaxDepth: number, parseMaxMembers: number, maxBlocks: number, maxBindings: number,
+  *     maxMapEntries: number, maxLabelChars: number, maxCalloutChars: number, maxTableRows: number,
+diff --git a/src/policy/workbench.json b/src/policy/workbench.json
+index 1370e00..e132188 100644
+--- a/src/policy/workbench.json
++++ b/src/policy/workbench.json
+@@ -40,7 +40,8 @@
+     "replyMaxChars": 64000,
+     "stepsMax": 60,
+     "reasonMaxChars": 400,
+-    "structuredPointer": "/invocationResult/result"
++    "structuredPointer": "/invocationResult/result",
++    "producerPointer": "/invocationResult/executionTarget"
+   },
+   "observe": {
+     "maxEventBytes": 1048576,
+diff --git a/src/server/workbench/declarations.js b/src/server/workbench/declarations.js
+index fcb8ce8..b4f836e 100644
+--- a/src/server/workbench/declarations.js
++++ b/src/server/workbench/declarations.js
+@@ -377,13 +377,15 @@ export function createDeclarations({ store, reads, policy, services, providers,
+     },
+ 
+     /**
+-     * An outcome variant's declared meaning, from the turn's service declaration (cached, or read once).
++     * An outcome variant's meaning from its producer, only when that declaration names the selected product contract.
+      * @type {import('./service.js').MeaningOf}
+      */
+-    async meaning(serviceRef, status, principalId, token) {
++    async meaning(producer, status, principalId, token) {
+       if (!reads) return undefined;
+-      const d = await declarationOf(serviceRef.capabilityId, principalId, token);
+-      return typeof d === 'object' ? d.variants.find((v) => v.status === status)?.meaning : undefined;
++      const d = await declarationOf(producer.capabilityId, principalId, token);
++      if (typeof d !== 'object' || !d.contracts.some((c) => policy.compose.roles.products.includes(c.role) && c.contractId === producer.contractId)) return undefined;
++      // A contract can have both success and failure variants. Its shared experience is not a variant's meaning.
++      return d.variants.find((v) => v.status === status)?.meaning;
+     },
+ 
+     /**
+diff --git a/src/server/workbench/service.js b/src/server/workbench/service.js
+index 4a040b6..db81753 100644
+--- a/src/server/workbench/service.js
++++ b/src/server/workbench/service.js
+@@ -96,8 +96,8 @@ import { resolvePointer } from '../../lib/projection.js';
+  * @typedef {{turn: Record<string, any>, principalId: string}} RunContext
+  */
+ /**
+- * The declared meaning of an outcome variant of a turn's service, when its declaration is readable (declarations.js).
+- * @typedef {(service: Record<string, any>, status: string, principalId: string, token: string) => Promise<string | undefined>} MeaningOf
++ * The declared meaning of an outcome variant from its actual producer and matching product contract.
++ * @typedef {(producer: {capabilityId: string, contractId: string}, status: string, principalId: string, token: string) => Promise<string | undefined>} MeaningOf
+  */
+ /**
+  * Each finished turn's answer as drawn (./outcomes.js): its published view, the generic view or Markdown; the answer is
+@@ -184,7 +184,7 @@ export const normalizeObjective = (raw) => raw.replace(/\r\n?/g, '\n').trim();
+  *   (docs/gcp-integration-plan.md 6.2): the stream reader the follower of a running turn reads (./observe.js, built
+  *   here because this service writes the progress it reduces), the evidence read once at a run's end (./review.js),
+  *   and the declared actions (./actions.js, A1: an action turn is admitted through it). meaningOf: an outcome
+- *   variant's declared meaning, from the turn's service declaration. answersOf: each finished turn's answer as drawn,
++ *   variant's declared meaning, from its producer's matching product declaration. answersOf: each finished turn's answer as drawn,
+  *   so a conversation's page and a composition's OV3 panel draw the same answer one way (answers below). advisories: the
+  *   person's advisory seam (AdvisorySeam; null: nothing is read). retained: where a finished turn's structured outcome is
+  *   kept whole, apart from the conversation (./retained-outcomes.js; C09): without it, nothing of one is kept or referenced.
+@@ -381,6 +381,13 @@ export function createWorkbenchService({ store: content, runs, estate, openStrea
+     /** @type {Record<string, unknown>} */
+     const out = {};
+     for (const key of ['contractId', 'disposition', 'pursuitDisposition', 'objectiveFulfillment']) if (typeof o[key] === 'string' && CODE.test(o[key])) out[key] = o[key];
++    if (isText(o.reason)) out.reason = clip(o.reason, retained.reasonMaxChars);
++    const continuation = isPlain(o.continuation) ? /** @type {Record<string, any>} */ (o.continuation) : undefined;
++    if (continuation && typeof continuation.contractId === 'string' && CODE.test(continuation.contractId) && typeof continuation.reason === 'string' && CODE.test(continuation.reason)) {
++      const conversationId = continuation.resumeInput?.conversationId;
++      out.continuation = { contractId: continuation.contractId, reason: continuation.reason,
++        ...(isText(conversationId) && NO_CONTROLS.test(conversationId) ? { conversationId: clip(conversationId, CONVERSATION_REF_MAX) } : {}) };
++    }
+     if (isText(o.conversationId) && NO_CONTROLS.test(o.conversationId)) out.conversationId = clip(o.conversationId, CONVERSATION_REF_MAX);
+     if (isText(o.reply)) {
+       const reply = /** @type {string} */ (o.reply);
+@@ -507,9 +514,11 @@ export function createWorkbenchService({ store: content, runs, estate, openStrea
+     if (output) {
+       outcome = outcomeOf(output.output);
+       if (keeps === 'artifact') outcome.fields = outcome.fields.filter((/** @type {any} */ f) => Number.isSafeInteger(f.value) || DIGEST.test(f.value));
+-      const service = ctx.turn.service;
+-      if (service && outcome.status && meaningOf) {
+-        const meaning = await meaningOf(service, outcome.status, ctx.principalId, token);
++      const nested = resolvePointer(output.output, policy.retained.structuredPointer);
++      const nestedSelected = isPlain(nested) && typeof /** @type {any} */ (nested).contractId === 'string' && CODE.test(/** @type {any} */ (nested).contractId);
++      const capabilityId = nestedSelected ? resolvePointer(output.output, policy.retained.producerPointer) : ctx.turn.service?.capabilityId;
++      if (typeof capabilityId === 'string' && CAPABILITY.test(capabilityId) && outcome.contractId && outcome.status && meaningOf) {
++        const meaning = await meaningOf({ capabilityId, contractId: outcome.contractId }, outcome.status, ctx.principalId, token);
+         if (meaning) outcome.meaning = meaning;
+       }
+     }
+diff --git a/src/views/workbench/turns.js b/src/views/workbench/turns.js
+index ab41568..8662d2d 100644
+--- a/src/views/workbench/turns.js
++++ b/src/views/workbench/turns.js
+@@ -357,12 +357,14 @@ function runResult(ctx, d, turn, o) {
+         ${phasePill(r.runState)}
+         ${took !== null ? html`<span class="wb-run-elapsed" title="${ui.turn.duration}">${duration(took)}</span>` : ''}
+       </div>
++      ${out && (out.objectiveFulfillment || out.disposition || out.pursuitDisposition)
++        ? html`<div class="wb-badges" aria-label="${ui.turn.outcome}">${badge(ui.turn.fulfillment, out.objectiveFulfillment)}${badge(ui.turn.disposition, out.disposition)}${badge(ui.turn.pursuit, out.pursuitDisposition)}</div>`
++        : ''}
++      ${out?.reason ? html`<p class="wb-steps-none"><b>${ui.turn.reason}</b> ${out.reason}</p>` : ''}
++      ${out?.continuation ? html`<div class="wb-note wb-note-warn">${icon('info', 'wb-i-sm')}<div class="wb-note-body"><b>${ui.turn.continuation}</b><p><code>${out.continuation.reason}</code></p>${turn.runId ? html`<a class="wb-btn wb-btn-ghost wb-btn-sm" href="${paths.networkRun(turn.runId)}">${ui.turn.continuationDetails}</a>` : ''}</div></div>` : ''}
+       ${turn.declaredOutcome ? outcomeBlock(turn.declaredOutcome) : ''}
+       ${/* The person track (screen 16): what exists and what is missing of a run that ended undelivered, in the card. */ endedInCard(turn.advisory)}
+       ${turn.evidence ? resultTile(d.conversation.id, turn) : ''}
+-      ${out && (out.objectiveFulfillment || out.disposition || out.pursuitDisposition)
+-        ? html`<div class="wb-badges">${badge(ui.turn.fulfillment, out.objectiveFulfillment)}${badge(ui.turn.disposition, out.disposition)}${badge(ui.turn.pursuit, out.pursuitDisposition)}</div>`
+-        : ''}
+       ${turn.progress ? followed(turn.progress) : ''}
+       ${out
+         ? html`<details class="wb-run-more"${failed || !model ? html` open` : ''}>
+diff --git a/test/fixtures/record-views/objective-pursuit.v1.json b/test/fixtures/record-views/objective-pursuit.v1.json
+index 06598cf..30a80d7 100644
+--- a/test/fixtures/record-views/objective-pursuit.v1.json
++++ b/test/fixtures/record-views/objective-pursuit.v1.json
+@@ -47,6 +47,16 @@
+         }
+       ]
+     },
++    {
++      "primitive": "markdown",
++      "label": "Objective reason",
++      "value": {
++        "pointer": "/reason",
++        "as": "text",
++        "optional": true,
++        "absence": "No reason reported"
++      }
++    },
+     {
+       "primitive": "facts",
+       "label": "Counted",
+diff --git a/test/helpers/consumer-continuity.js b/test/helpers/consumer-continuity.js
+index 16e9852..255f6b6 100644
+--- a/test/helpers/consumer-continuity.js
++++ b/test/helpers/consumer-continuity.js
+@@ -1,5 +1,10 @@
+ // @ts-check
+ import { isDeepStrictEqual } from 'node:util';
++import { escapeHtml } from '../../src/lib/html.js';
++import { turnView } from '../../src/views/workbench/turns.js';
++import { paths } from '../../src/views/workbench/menus.js';
++import { workbenchPolicy } from '../../src/policy/workbench.js';
++import { contractId, contractValidator } from './contracts.js';
+ 
+ /**
+  * Measure exact value continuity without knowing a domain or its outcome fields.
+@@ -82,7 +87,7 @@ export function renderedTargets(seen, run) {
+ }
+ 
+ /**
+- * The observations of observed/consumer-outcome-continuity v1 a crawl makes. A measurement adapter, not a rule: it joins
++ * The observations of observed/consumer-outcome-continuity v2 a crawl makes. A measurement adapter, not a rule: it joins
+  * actual API answers, stored turns and rendered models by run id and reports where each holds the source; the schema's
+  * minItems decides. For each accepted output answer whose output carries a structured source (invocationResult.result
+  * naming its contract by a string): retainedMatches, one entry per stored snapshot of the run's turn (retainedTarget: the
+@@ -90,20 +95,55 @@ export function renderedTargets(seen, run) {
+  * (renderedTargets).
+  * @param {{
+  *   answers: {body: unknown}[],
++ *   declarations?: any[],
+  *   stored: {principalId: string, turns: any[]}[],
+  *   retained: Map<string, any>,
+  *   seen: {key?: string, ctx: any}[],
+  * }} crawl answers: the accepted output answers only (the caller checks their contract)
+  * @returns {{label: string, value: Record<string, unknown>}[]}
+  */
+-export function continuityOf({ answers, stored, retained, seen }) {
++export function continuityOf({ answers, declarations = [], stored, retained, seen }) {
+   const out = [];
++  const code = contractValidator().getSchema(`${contractId('workbench/retained-result.schema.json')}#/properties/output/properties/objectiveFulfillment`);
++  const passage = /** @type {any} */ (contractValidator().getSchema(`${contractId('workbench/journey.schema.json')}#/$defs/text`)?.schema);
++  const passageCharacters = new RegExp(passage.pattern, 'u');
++  // Compare the declared passage as the stored text contract permits it: allowed characters, trimmed and bounded.
++  const shownPassage = (/** @type {string} */ text) => Array.from(Array.from(text).map(c => passageCharacters.test(c) ? c : ' ').join('').trim()).slice(0, passage.maxLength).join('');
+   for (const answer of answers) {
+     const { runId, output } = /** @type {any} */ (answer.body);
+     const source = output?.invocationResult?.result;
+     if (!source || typeof source.contractId !== 'string') continue;
+     const turns = stored.flatMap((doc) => doc.turns.filter((turn) => turn.runId === runId && turn.result).map((turn) => ({ doc, turn })));
+     const run = { runId, turnIds: new Set(turns.map(({ turn }) => turn.turnId)), contractId: source.contractId };
++    const parentStatus = [];
++    for (const entry of seen) {
++      const data = entry.ctx?.data;
++      const conversation = data?.conversation;
++      for (const turn of conversation?.turns ?? []) {
++        if (turn.runId !== runId || !turn.result) continue;
++        // Render the actual turn from the crawl's observed view input. It reads no new data and performs no run.
++        const html = String(turnView(entry.ctx, data, turn, paths.conversation(conversation.id)));
++        const parent = turn.result.output ?? {};
++        const codeKeys = ['objectiveFulfillment', 'pursuitDisposition', 'disposition'].filter(k => code?.(output[k]));
++        const childAt = html.indexOf(escapeHtml(turn.declaredOutcome?.contractId ?? source.contractId));
++        const continuation = code?.(output.continuation?.contractId) && code?.(output.continuation?.reason) ? output.continuation : undefined;
++        const reason = typeof output.reason === 'string' && output.reason.length ? output.reason : undefined;
++        parentStatus.push({
++          codesKept: codeKeys.every(k => parent[k] === output[k]),
++          reasonKept: reason === undefined || (typeof parent.reason === 'string' && reason.startsWith(parent.reason) && Array.from(parent.reason).length === Math.min(Array.from(reason).length, workbenchPolicy.retained.reasonMaxChars)),
++          continuationKept: !continuation || (parent.continuation?.contractId === continuation.contractId && parent.continuation?.reason === continuation.reason),
++          codesBeforeChild: codeKeys.every(k => { const at = html.indexOf(escapeHtml(output[k])); return at >= 0 && (childAt < 0 || at < childAt); }),
++          continuationShown: !continuation || (html.includes(escapeHtml(continuation.reason)) && html.includes(escapeHtml(paths.networkRun(runId)))),
++        });
++      }
++    }
++    const statusMeanings = turns.map(({ turn }) => {
++      const meaning = turn.outcome?.meaning;
++      const producers = declarations.filter(d => d.capabilityId === output.invocationResult?.executionTarget
++        && d.sets?.contracts?.some((/** @type {any} */ c) => workbenchPolicy.compose.roles.products.includes(c.contract_role) && c.contract_id === source.contractId));
++      const mappings = producers.flatMap(d => d.sets?.scenario_outputs ?? []).filter(r => (r.outcome_id === turn.outcome?.status || r.name === turn.outcome?.status) && typeof r.experience === 'string' && r.experience.trim());
++      return mappings.length ? mappings.some(r => shownPassage(r.experience) === meaning) : meaning === undefined;
++    });
+     out.push({
+       label: `consumer continuity: ${runId} (${source.contractId})`,
+       value: {
+@@ -112,6 +152,8 @@ export function continuityOf({ answers, stored, retained, seen }) {
+         sourceBytes: Buffer.byteLength(JSON.stringify(source)),
+         retainedMatches: turns.map(({ doc, turn }) => matchingLocations(source, retainedTarget(doc, turn, retained))),
+         renderedMatches: renderedTargets(seen, run).map((target) => matchingLocations(source, target)),
++        parentStatus,
++        statusMeanings,
+       },
+     });
+   }
+diff --git a/test/helpers/workbench-admin.js b/test/helpers/workbench-admin.js
+index 355aa7c..03269e8 100644
+--- a/test/helpers/workbench-admin.js
++++ b/test/helpers/workbench-admin.js
+@@ -516,9 +516,24 @@ async function driveWorkbench({ t, boot, bootOpts = {}, fetchFor, onPost, onRedi
+   b = await signedIn(); // the clock moved past the recheck interval
+   await runToEnd(b, 'a run whose stream never ended', silent);
+ 
++  // A contract-derived declaration whose failure variants share a contract-level experience, with explicit bounded success text.
++  const sharedMeaning = structuredClone(examples('external/sfx-api/details.schema.json').find((/** @type {any} */ e) => e.sets?.capability_intent?.filter((/** @type {any} */ r) => r.scope === 'ROOT_SCENARIO' && r.field === 'variant').length > 1));
++  const sharedVariants = sharedMeaning.sets.capability_intent.filter((/** @type {any} */ r) => r.scope === 'ROOT_SCENARIO' && r.field === 'variant');
++  fake.setDeclaredReads(sharedMeaning.capabilityId, { details: sharedMeaning, scenarios: {} });
++  for (const variant of sharedVariants) {
++    const routed = structuredClone(examples('external/sfx-api/output.schema.json').find((/** @type {any} */ e) => e.output?.invocationResult)).output;
++    routed.capabilityId = sharedMeaning.capabilityId;
++    routed.invocationResult.executionTarget = sharedMeaning.capabilityId;
++    routed.invocationResult.result.status = variant.value;
++    const label = `a shared product contract with variant ${variant.value}`;
++    const id = await started(label, { given: routed });
++    await runToEnd(b, label, id);
++  }
++
+   // Outcomes and evidence: a variant the declaration gives no meaning; evidence partial, unavailable, no events kept.
+   for (const [label, plan] of /** @type {const} */ ([
+     ['an outcome variant without a declared meaning', { output: 'route', variant: 'NOT_RETAINED' }],
++    ['a completed child with an unfinished parent', { given: structuredClone(examples('external/sfx-api/output.schema.json').find((/** @type {any} */ e) => e.output?.continuation && e.output?.invocationResult)).output }],
+     // C09 (F03): a structured outcome the API validly delivered past the members the views draw (59,714 bytes, the
+     // inspection's reproduction), and one whose answer is at the delivery bound: kept whole, drawn exactly in the Data view.
+     ['a structured outcome past the members the views draw', { given: structuredOutput({ resultBytes: 59714 }) }],
+@@ -538,9 +553,9 @@ async function driveWorkbench({ t, boot, bootOpts = {}, fetchFor, onPost, onRedi
+     if ('artifact' in plan) await retrieve(b, label, id, delivered);
+     for (const tab of ['page', 'basis', 'timing']) await b.get(`review (${tab}, ${label})`, paths.withQuery(paths.review(id), { tab, turn: delivered }));
+   }
+-  // Every admission was an approval: 4 streams, 10 outcomes and evidence, the declared service's run and its retrieval, and 4
++  // Every admission was an approval: 4 streams, 11 outcomes and evidence, the shared-contract variants, the declared service's run and its retrieval, and 4
+   // retrievals of the page as the estate answers it.
+-  const approvals = journeyStart + 14 + (declared ? 2 : 0) + 4;
++  const approvals = journeyStart + 15 + sharedVariants.length + (declared ? 2 : 0) + 4;
+   assert.equal(admitted(), approvals, 'following streams, polling, reading declarations and evidence, and viewing the Page tab admit nothing (X2)');
+   fake.planRuns();
+ 
+@@ -579,6 +594,8 @@ async function driveWorkbench({ t, boot, bootOpts = {}, fetchFor, onPost, onRedi
+   fake.planRuns();
+ 
+   // Refused (429), uncertain (no answer; a 5xx), and ended (401): each from a fresh session, so the post makes no recheck.
++  // Start this separate journey after the prior admissions' rolling hour; the limit is exercised below with its own policy.
++  advance(60 * 60 + 1);
+   /** @param {string} label @param {import('./sfx-api-fake.js').FakeMode | 'revoked'} failure @param {string} notice */
+   const failedAdmission = async (label, failure, notice) => {
+     b = await signedIn();
+@@ -930,5 +947,5 @@ export async function observeWorkbenchAdmin({ t, add }) {
+   // that actually retained and rendered them. Rules live in the observed schema.
+   const outputContract = contractValidator().getSchema(contractId('external/sfx-api/output.schema.json'));
+   const accepted = fakes.flatMap((fake) => fake.answers.filter((answer) => answerContract(answer) === 'external/sfx-api/output.schema.json' && outputContract?.(answer.body)));
+-  for (const { label, value } of continuityOf({ answers: accepted, stored: [...stored.values()], retained: retainedStore, seen })) add('observed/consumer-outcome-continuity.schema.json', label, value);
++  for (const { label, value } of continuityOf({ answers: accepted, declarations: fakes.flatMap(fake => fake.answers.filter(answer => answerContract(answer) === 'external/sfx-api/details.schema.json').map(answer => answer.body)), stored: [...stored.values()], retained: retainedStore, seen })) add('observed/consumer-outcome-continuity.schema.json', label, value);
+ }
+diff --git a/test/helpers/workbench-ops.js b/test/helpers/workbench-ops.js
+index de1ad2a..ccec158 100644
+--- a/test/helpers/workbench-ops.js
++++ b/test/helpers/workbench-ops.js
+@@ -356,7 +356,7 @@ export async function observeWorkbenchOperations({ t, add }) {
+   const storedTurns = [...kept.workbench.values()];
+   const retainedOutcomes = new Map([...kept['retained-outcomes'].values()].map((doc) => [doc.id, doc]));
+   const accepted = fakes.flatMap((fake) => fake.answers.filter((a) => answerContract(a) === 'external/sfx-api/output.schema.json' && outputContract?.(a.body) && storedTurns.some((doc) => doc.turns.some((/** @type {any} */ turn) => turn.runId === /** @type {any} */ (a.body).runId))));
+-  for (const { label, value } of continuityOf({ answers: accepted, stored: storedTurns, retained: retainedOutcomes, seen })) add('observed/consumer-outcome-continuity.schema.json', `workbench operations: ${label}`, value);
++  for (const { label, value } of continuityOf({ answers: accepted, declarations: fakes.flatMap(fake => fake.answers.filter(answer => answerContract(answer) === 'external/sfx-api/details.schema.json').map(answer => answer.body)), stored: storedTurns, retained: retainedOutcomes, seen })) add('observed/consumer-outcome-continuity.schema.json', `workbench operations: ${label}`, value);
+   const keys = new Set(seen.map((s) => s.key));
+   for (const key of ['workbench-network-service-levels', 'workbench-network-signal', 'workbench-network-incidents', 'workbench-network-incident', 'workbench-network-rehearsals', 'workbench-network-rehearsal', 'workbench-network-runs', 'workbench-network-run']) assert.ok(keys.has(key), `the crawl rendered ${key}`);
+   for (const { key, ctx } of seen) add('page-context.schema.json', `workbench operations: ctx for view "${key}" at ${ctx.path}`, ctx);

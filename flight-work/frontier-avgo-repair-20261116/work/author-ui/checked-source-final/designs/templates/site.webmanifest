@@ -1,0 +1,13 @@
+{
+  "name": "SideFX",
+  "short_name": "SideFX",
+  "description": "The product development system for teams and agents.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "{{token:bg}}",
+  "theme_color": "{{token:bg}}",
+  "icons": [
+    { "src": "/favicon.svg", "type": "image/svg+xml", "sizes": "any" },
+    { "src": "/apple-touch-icon.png", "type": "image/png", "sizes": "180x180" }
+  ]
+}

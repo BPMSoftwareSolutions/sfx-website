@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/policy/crawlers/v1.json",
+  "title": "Crawler policy",
+  "description": "src/policy/crawlers.json: the robots.txt rules (which user agents may crawl which paths). The advertised sitemap path comes from the system endpoints (contracts/policy/endpoints.schema.json). Served as the serialization of contracts/observed/robots.schema.json.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "rules"],
+  "properties": {
+    "$schema": { "const": "../../contracts/editor/policy/crawlers.schema.json" },
+    "rules": {
+      "type": "array",
+      "minItems": 1,
+      "x-uniqueBy": "userAgent",
+      "items": { "$ref": "#/$defs/rule" },
+      "contains": {
+        "type": "object",
+        "required": ["userAgent", "disallow"],
+        "properties": {
+          "userAgent": { "const": "*" },
+          "disallow": { "type": "array", "contains": { "const": "/admin" } }
+        }
+      },
+      "$comment": "Invariant: the catch-all rule must keep /admin (the admin endpoint, pinned in contracts/policy/endpoints.schema.json) out of every crawler. Removing that takes a schema change (version bump + review), not a data edit."
+    }
+  },
+  "$defs": {
+    "path": { "type": "string", "pattern": "^/[A-Za-z0-9/_.*$-]*$", "maxLength": 200, "$comment": "A URL path; no spaces or line breaks, so a rule can never inject another robots.txt line." },
+    "rule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["userAgent", "allow", "disallow"],
+      "properties": {
+        "userAgent": { "type": "string", "pattern": "^[A-Za-z0-9*_.-]+$", "maxLength": 60 },
+        "allow": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/path" } },
+        "disallow": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/path" } }
+      }
+    }
+  }
+}

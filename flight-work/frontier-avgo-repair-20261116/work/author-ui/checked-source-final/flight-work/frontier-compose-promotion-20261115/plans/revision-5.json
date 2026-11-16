@@ -1,0 +1,327 @@
+[
+  {
+    "stepId": "plan-header",
+    "contractId": "estate-flight-plan.v1",
+    "promiseId": "compose-promotion-20261115",
+    "flightType": "execution",
+    "workClass": "owner-authorized-build-and-invoke",
+    "executionMode": "frontier",
+    "unknowns": [],
+    "planningStatus": "AWAITING_RECORDED_OWNER_APPROVAL",
+    "supersedes": {
+      "planDigest": "bf10a300aa6fc07be6eec4e93b820ac02cd90e5f7677eea0f6db2dcbc64a6a16",
+      "reason": "Owner clarification: all local work is governed under this same estate flight plan. The repository folder holds step artifacts and evidence; no separate tracking framework.",
+      "planRevision": 4
+    },
+    "recording": {
+      "beginCapability": "begin-flight-recording",
+      "landCapability": "complete-flight-recording",
+      "claimField": "frontierResponse",
+      "nativeEffects": "Invoke existing declared estate capabilities under the recorded scope; retain their actual run identifiers and outcomes."
+    },
+    "authorization": {
+      "ownerPrincipalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+      "ownerStatement": "I simply asked you to record a flight plan for closing the promotion gap. The next logical step is to approve and fly the flight plan so it lands and closes the promotion gap, period, done, end of mission. After that, promotion from composition draft to admitted capability is resolved.",
+      "standingRule": "This will be the standard process for Frontier model work, period.",
+      "scope": "Implement, verify, deploy and land closure of composition-draft promotion to admitted reusable estate capabilities; no OV3 plan creation, no bespoke consumer behavior or new Host operation."
+    },
+    "scope": {
+      "currentRequest": "Approve and execute the Frontier flight to close the promotion gap, then land verified results.",
+      "primary": "OV3 and estate for normal operation",
+      "consumer": "Generic contract-driven DR only",
+      "hostApi": "Existing operation surface unchanged",
+      "frontier": "Temporary plan author and repair supervisor; no claim of autonomous OV3 qualification",
+      "sourceCommit": "c82dac3da71d907320d19d2d1db10f2cfb4cf867"
+    },
+    "landing": {
+      "requiredObligations": [
+        "exact-candidate",
+        "estate-representation",
+        "contract-governance",
+        "deterministic-promotion",
+        "compose-handoff",
+        "proof-and-admission",
+        "discover-and-reuse",
+        "truthful-landing"
+      ],
+      "completion": "All obligations supported by actual execution-associated evidence and reusable admitted capability readback; otherwise partial, refused or unresolved.",
+      "repairSlo": {
+        "targetMs": 600000,
+        "comparison": "strictly-less-than",
+        "clock": "First observed gap to verified live correction; do not reset at planning or retries; retain breaches."
+      }
+    },
+    "clearancePolicyBasis": {
+      "artifactKind": "flight-clearance-policy:owner-authorized-build-and-invoke",
+      "observedRunId": "61299faa-fb01-0776-7ed4-cb408d2ee6d0",
+      "requirements": [
+        "OWNER_APPROVAL"
+      ],
+      "review": "Run the existing review and retain/report its findings; this existing owner policy clears on approval of the exact plan digest."
+    },
+    "localWork": {
+      "historicalEvidence": {
+        "priorRecordingState": "PARTIAL; promotion remains unfinished",
+        "classification": "Historical preparation, not retroactively planned",
+        "correction": "evidence/scope-correction.md",
+        "priorRecordingId": "95722e76-4e0c-4f31-8e17-f246bd328a43",
+        "inventory": "plans/revision-4.json#/0/localWork/initialInventory",
+        "retainedFileCount": 100
+      },
+      "root": "flight-work/frontier-compose-promotion-20261115",
+      "repository": "C:/lab/repos/sfx-website",
+      "locations": {
+        "workingFiles": "work/<step-id>/",
+        "plans": "plans/",
+        "evidence": "evidence/"
+      },
+      "retention": "Commit and push the step files and evidence on main. Preserve original bytes and estate receipt identities. No secrets or credential values. Use existing estate plan/review/approval/begin/complete capabilities; do not add a tracking framework, checker or executor.",
+      "rule": "All local work is execution work under the same estate flight plan. Each step names local actions, inputs, outputs, locations and expected results. Record actual work and deviations through the existing execution and landing records.",
+      "branch": "main",
+      "models": "Executor, tool and model identities are metadata; the process does not branch by model or vendor."
+    }
+  },
+  {
+    "work": "Use flight-work/frontier-compose-promotion-20261115/ for the local files and evidence used by this plan. The 100 earlier files have already been copied and verified; preserve their historical/deviation classification. Keep the same estate flight plan as the sole execution plan. Maintain the brief standing rule in AGENTS.md, docs/authoring-flight-foundation.md and flight-work/README.md. Commit and push the local work and evidence on main. No separate local-accounting schemas, checker, framework or test suite.",
+    "paths": [
+      "flight-work/",
+      "AGENTS.md",
+      "docs/authoring-flight-foundation.md"
+    ],
+    "commands": [
+      "Read or write the named plan-step artifacts under flight-work/frontier-compose-promotion-20261115/",
+      "git diff --check",
+      "git add the declared files; git commit; git push origin main; read CI status"
+    ],
+    "acceptance": [
+      "Local actions and files are traceable to this plan step",
+      "Earlier untracked work and discarded scope expansion remain visible deviations",
+      "Model and tool identities remain metadata"
+    ],
+    "obligationIds": [
+      "contract-governance",
+      "truthful-landing"
+    ],
+    "deliverables": [
+      "Step working files and evidence retained in the repository",
+      "Existing estate plan, approval, execution and landing used for local and remote work"
+    ],
+    "executor": "frontier",
+    "dependsOn": [],
+    "stepId": "govern-local-flight-work",
+    "title": "Retain local execution work under this flight plan"
+  },
+  {
+    "stepId": "inspect-current-estate-composition",
+    "title": "Inspect published composition representation",
+    "executor": "frontier",
+    "dependsOn": [
+      "govern-local-flight-work"
+    ],
+    "work": "Read current composition edges. Follow any returned nextOffset before claiming catalogue-wide coverage. This step is discovery only and cannot fulfill promotion obligations.",
+    "deliverables": [
+      "Read current declared composition and reuse published mechanics"
+    ],
+    "acceptance": [
+      "Retain actual estate read and declaration evidence"
+    ],
+    "obligationIds": []
+  },
+  {
+    "stepId": "freeze-composition",
+    "title": "Retain exact composition and promotion intent",
+    "executor": "frontier",
+    "dependsOn": [
+      "inspect-current-estate-composition"
+    ],
+    "work": "Retrieve the owner-scoped stored composition through its existing authorized surface. Retain its semantic graph and selected declaration snapshots with digests. Do not infer a complete payload or identity from the screenshot.",
+    "deliverables": [
+      "Exact candidate snapshot",
+      "Selected capability/contract snapshots",
+      "Authorization scope and requested output capability identity"
+    ],
+    "acceptance": [
+      "Candidate digest recomputes exactly",
+      "Stale revision and wrong-owner inputs are refused",
+      "Layout-only edits preserve semantic digest"
+    ],
+    "obligationIds": [
+      "exact-candidate"
+    ]
+  },
+  {
+    "stepId": "resolve-estate-representation",
+    "title": "Bind existing estate representation and admitted mechanics",
+    "executor": "frontier",
+    "dependsOn": [
+      "freeze-composition"
+    ],
+    "work": "Inspect an installed workflow capability, its CAPABILITY_WORKFLOW declaration and start-workflow-run execution. Resolve validator, proof, declared-change and publication responsibilities from current declarations. Reuse existing owners; the nine authoring components are candidates, not assumed graph-promotion support.",
+    "deliverables": [
+      "Pinned representation/profile decision",
+      "Exact role-to-capability contracts and revisions",
+      "List of observed missing generic mechanics"
+    ],
+    "acceptance": [
+      "Promoted product is an estate capability with typed input/outcome and explicit child bindings",
+      "No dependence on mutable names/latest",
+      "No new Host endpoint, database bypass or repeated credential handling"
+    ],
+    "obligationIds": [
+      "estate-representation"
+    ]
+  },
+  {
+    "stepId": "govern-promotion-contracts",
+    "title": "Establish promotion and evidence contracts",
+    "executor": "frontier",
+    "dependsOn": [
+      "resolve-estate-representation"
+    ],
+    "work": "Use shared contract registries and generic observations to cover candidate transfer, binding compatibility, proof applicability, admission and landing. Add JSON cases before claiming completion. Any consumer correction is a separately reviewed generic foundation change within this retained plan.",
+    "deliverables": [
+      "Versioned schemas and boundary registrations",
+      "Shared observation requirements",
+      "Positive/adversarial/unrelated JSON cases"
+    ],
+    "acceptance": [
+      "Initial gaps exposed without bespoke tests",
+      "Unknown/invalid bindings, stale pins, missing proofs, unrelated receipts, duplicate requests and estate outage are measured",
+      "No special case for ask-model, ask-system-one or this composition title"
+    ],
+    "obligationIds": [
+      "contract-governance"
+    ]
+  },
+  {
+    "stepId": "prepare-generic-promotion",
+    "title": "Prepare deterministic promotion through existing mechanics",
+    "executor": "frontier",
+    "dependsOn": [
+      "govern-promotion-contracts"
+    ],
+    "work": "Construct the reusable capability/workflow declaration and proof candidate as data through existing admitted mechanics. Record exact payloads and artifact digests in a successor executable plan revision before applying a change. Retain absence or refusal honestly; do not substitute a manually sequenced runner.",
+    "deliverables": [
+      "Declared promotion operation or governed revision where necessary",
+      "Pinned artifacts and candidate",
+      "Fully bound executable flight revision"
+    ],
+    "acceptance": [
+      "All effects have declared capabilities, complete valid inputs and success expectations",
+      "Existing executor review passes at the exact plan digest before clearance",
+      "Required dependencies and prior-output bindings are explicit"
+    ],
+    "obligationIds": [
+      "deterministic-promotion"
+    ]
+  },
+  {
+    "stepId": "connect-compose-promotion",
+    "title": "Connect Compose to the declared promotion operation",
+    "executor": "frontier",
+    "dependsOn": [
+      "prepare-generic-promotion"
+    ],
+    "work": "Implement only any proven missing generic handoff in the existing consumer review/action/invocation mechanism. Display real estate validation, admission, discovery and landing evidence. Respect owner authorization for any repository work and deployment; this planning request itself executes no changes.",
+    "deliverables": [
+      "Generic UI/service handoff where missing",
+      "Existing transport reused",
+      "Contract-derived verification and release identity if consumer changes"
+    ],
+    "acceptance": [
+      "Promotion is reachable from the saved composition without user scripts",
+      "No per-capability routes or hard-coded compatibility verdicts",
+      "Actual published capabilities determine availability",
+      "No local draft is presented as an admitted capability"
+    ],
+    "obligationIds": [
+      "compose-handoff"
+    ]
+  },
+  {
+    "stepId": "prove-and-admit",
+    "title": "Execute proofs and admit exact proven products",
+    "executor": "frontier",
+    "dependsOn": [
+      "connect-compose-promotion"
+    ],
+    "work": "Run the now-bound flight using existing review, approval, execution and governed change machinery. Require actual proof outputs and provenance before admission/publication. Bind approval to the retained plan; a semantic change requires a new candidate and reviewed plan revision.",
+    "deliverables": [
+      "Flight recording and step receipts",
+      "Positive and adverse proof results",
+      "Exact admission/publication receipts"
+    ],
+    "acceptance": [
+      "No proof or stage can be omitted by mutable recipe data",
+      "Failed/uncertain effects stop success advancement",
+      "Admitted identity/revision matches proven artifacts"
+    ],
+    "obligationIds": [
+      "proof-and-admission"
+    ]
+  },
+  {
+    "stepId": "discover-and-invoke-twice",
+    "title": "Prove discovery and independent reuse",
+    "executor": "frontier",
+    "dependsOn": [
+      "prove-and-admit"
+    ],
+    "work": "Read the admitted capability through the existing catalogue/declaration APIs. Invoke through the API with two independent requests, retaining actual inputs/outputs and execution identity. Repeat with an unrelated composition under the same consumer release. OV3 creation is excluded from this plan; later autonomous OV3 qualification is separately reported.",
+    "deliverables": [
+      "Catalogue/declaration readback",
+      "First-call and independent reuse run IDs",
+      "Unrelated-composition proof",
+      "Consumer/Host surface before-after evidence"
+    ],
+    "acceptance": [
+      "No code change between supported compositions or the two invocations",
+      "Both calls meet declared output expectations",
+      "No hidden frontier execution step is called autonomous operation"
+    ],
+    "obligationIds": [
+      "discover-and-reuse"
+    ]
+  },
+  {
+    "stepId": "land-and-promote-workflow",
+    "title": "Land and retain reusable workflow evidence",
+    "executor": "frontier",
+    "dependsOn": [
+      "discover-and-invoke-twice"
+    ],
+    "work": "Retain the complete planned-vs-actual landing through existing flight recording/closure capabilities. Record deviations, partial/refused outcomes and qualification limits. Promote only qualifying reusable composition/workflow artifacts through existing governance.",
+    "deliverables": [
+      "Flight closure record",
+      "Complete returned result",
+      "Reusable workflow/capability identity and revision",
+      "Remaining gaps if any"
+    ],
+    "acceptance": [
+      "Every promised obligation has matching evidence",
+      "Failure and unresolved work remain visible",
+      "Recording a plan or successful diagnostic call never counts as gap closure"
+    ],
+    "obligationIds": [
+      "truthful-landing"
+    ]
+  },
+  {
+    "stepId": "durable-frontier-flight-rule",
+    "title": "Record the standing Frontier work process",
+    "executor": "frontier",
+    "dependsOn": [
+      "govern-local-flight-work"
+    ],
+    "work": "Document the owner instruction that all Frontier work is recorded, approved, executed within the retained plan, and landed with evidence and deviations. Use existing flight recording capabilities; no new workflow subsystem.",
+    "deliverables": [
+      "AGENTS.md and governing documentation aligned"
+    ],
+    "acceptance": [
+      "The same rule applies to every Frontier task and both estate-primary and generic consumer DR work"
+    ],
+    "obligationIds": [
+      "truthful-landing"
+    ]
+  }
+]

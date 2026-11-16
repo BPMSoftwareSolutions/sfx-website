@@ -1,0 +1,215 @@
+// @ts-check
+/**
+ * The agentic workbench's paths (docs/workbench-plan.md section 5; docs/gcp-integration-plan.md section 6.3;
+ * docs/outcome-views-plan.md section 4.7; docs/capability-composer-plan.md 7.2; docs/incident-operations-plan.md 7.2, 7.8),
+ * and
+ * the only place they are spelled out: the server routes requests by them, the views link with them and the tests
+ * drive the workbench with them. Everything sits under the adminWorkbench endpoint (src/policy/endpoints.json,
+ * kept under /admin, plan H11).
+ */
+import { isViewContractId } from './outcome.js';
+
+/** A conversation id (contracts/workbench/defs.schema.json conversationId). */
+export const CONVERSATION_ID = /^c[0-9a-z]{12}$/;
+/** A capability draft id (contracts/workbench/authoring-defs.schema.json draftId). */
+export const DRAFT_ID = /^a[0-9a-z]{12}$/;
+/** A composition id (contracts/workbench/compose-defs.schema.json compositionId). */
+export const COMPOSITION_ID = /^m[0-9a-z]{12}$/;
+/** An assembly id as the estate would name one (compose-defs basis.assemblyId); no assembly read is published yet (U30). */
+export const ASSEMBLY_ID = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$/;
+/** An incident's, a signal's or a rehearsal's identity (contracts/workbench/operations-defs.schema.json incidentId, signalId, rehearsalId). */
+export const OPERATIONS_ID = /^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/;
+/** A run id (contracts/workbench/defs.schema.json runId; policy/sfx-api runId). */
+export const RUN_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+/** An incident's sections, in the circuit's order (contracts/workbench/operations-defs.schema.json incidentSection). */
+export const INCIDENT_SECTIONS = Object.freeze(['overview', 'impact', 'response', 'communications', 'recovery', 'learning', 'data']);
+/** The Service levels tab's sections (operations-defs serviceLevelsTab). */
+export const SERVICE_LEVELS_TABS = Object.freeze(['objectives', 'signals', 'measures']);
+/** A run page's tabs (workbench/operations/runs v2 tab: operations-defs runTab and the Orchestration tab, docs/compose-orchestration-plan.md 7.4). */
+export const RUN_TABS = Object.freeze(['summary', 'turns', 'evidence', 'timing', 'data', 'orchestration']);
+/** A project id (contracts/content/workbench-projects.schema.json). */
+export const PROJECT_ID = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
+
+/**
+ * Where a request goes inside the workbench.
+ * @typedef {{kind: 'home'}
+ *   | {kind: 'conversation', id: string}
+ *   | {kind: 'state', id: string}
+ *   | {kind: 'review', id: string}
+ *   | {kind: 'review-page', id: string}
+ *   | {kind: 'project', id: string}
+ *   | {kind: 'project-after', id: string}
+ *   | {kind: 'projects'}
+ *   | {kind: 'capabilities'}
+ *   | {kind: 'network'}
+ *   | {kind: 'network-providers'}
+ *   | {kind: 'network-service-levels'}
+ *   | {kind: 'network-signal', id: string}
+ *   | {kind: 'network-incidents'}
+ *   | {kind: 'network-incident', id: string}
+ *   | {kind: 'network-incident-state', id: string}
+ *   | {kind: 'network-rehearsals'}
+ *   | {kind: 'network-rehearsal', id: string}
+ *   | {kind: 'network-runs'}
+ *   | {kind: 'network-run', id: string}
+ *   | {kind: 'views'}
+ *   | {kind: 'view-editor', id: string}
+ *   | {kind: 'view-history', id: string, revision?: number}
+ *   | {kind: 'archived'}
+ *   | {kind: 'compose'}
+ *   | {kind: 'compose-latest'}
+ *   | {kind: 'composition', id: string}
+ *   | {kind: 'compose-simulate', id: string}
+ *   | {kind: 'compose-review', id: string}
+ *   | {kind: 'compose-assembly', id: string}
+ *   | {kind: 'author-list'}
+ *   | {kind: 'author', id: string}} WorkbenchRoute
+ */
+
+/** @param {string} base the adminWorkbench endpoint, e.g. "/admin/workbench" */
+export function workbenchPaths(base) {
+  return {
+    base,
+    home: () => base,
+    /** @param {string} id */
+    conversation: (id) => `${base}/c/${id}`,
+    /** @param {string} id */
+    state: (id) => `${base}/c/${id}/state`,
+    /** The conversation with the review panel open (plan 6.7). @param {string} id */
+    review: (id) => `${base}/c/${id}/review`,
+    /** The delivered page's verified bytes (GD3, GD12). @param {string} id */
+    reviewPage: (id) => `${base}/c/${id}/review/page`,
+    /** @param {string} id */
+    project: (id) => `${base}/p/${id}`,
+    /** A program's After the MVP tab (R2). @param {string} id */
+    projectAfter: (id) => `${base}/p/${id}/after`,
+    projects: () => `${base}/projects`,
+    capabilities: () => `${base}/capabilities`,
+    network: () => `${base}/network`,
+    networkProviders: () => `${base}/network/providers`,
+    networkServiceLevels: () => `${base}/network/service-levels`,
+    /** One signal (docs/incident-operations-plan.md 7.2). @param {string} id */
+    networkSignal: (id) => `${base}/network/signals/${id}`,
+    networkIncidents: () => `${base}/network/incidents`,
+    /** An incident's page; ?tab= its section. @param {string} id */
+    networkIncident: (id) => `${base}/network/incidents/${id}`,
+    /** An incident's content-free state answer (workbench/incident-state). @param {string} id */
+    networkIncidentState: (id) => `${base}/network/incidents/${id}/state`,
+    networkRehearsals: () => `${base}/network/rehearsals`,
+    /** @param {string} id */
+    networkRehearsal: (id) => `${base}/network/rehearsals/${id}`,
+    /** The person's own runs (7.8); ?run= inspects one by its id. */
+    networkRuns: () => `${base}/network/runs`,
+    /** One of the person's runs; ?tab= its tab. @param {string} id */
+    networkRun: (id) => `${base}/network/runs/${id}`,
+    views: () => `${base}/network/views`,
+    /** @param {string} id */
+    view: (id) => `${base}/network/views/${encodeURIComponent(id)}`,
+    /** @param {string} id */
+    viewHistory: (id) => `${base}/network/views/${encodeURIComponent(id)}/history`,
+    /** @param {string} id @param {number} revision */
+    viewRevision: (id, revision) => `${base}/network/views/${encodeURIComponent(id)}/history/${revision}`,
+    archived: () => `${base}/archived`,
+    /** The Capability Composer: the person's compositions (docs/capability-composer-plan.md 7.2). */
+    compose: () => `${base}/compose`,
+    /** The person's newest composition, or their compositions when they have none: a GET that changes nothing (6.8). */
+    composeLatest: () => `${base}/compose/latest`,
+    /** @param {string} id */
+    composition: (id) => `${base}/compose/${id}`,
+    /** The three simulations (CC7). @param {string} id */
+    composeSimulate: (id) => `${base}/compose/${id}/simulate`,
+    /** Review before admission. @param {string} id */
+    composeReview: (id) => `${base}/compose/${id}/review`,
+    /** An admitted assembly, read-only (CC11). @param {string} id */
+    composeAssembly: (id) => `${base}/compose/assemblies/${encodeURIComponent(id)}`,
+    /** The capability drafts (docs/capability-authoring-port-assessment.md). */
+    author: () => `${base}/author`,
+    /** One capability draft; ?revision= a kept revision, read-only. @param {string} id */
+    authorDraft: (id) => `${base}/author/${id}`,
+
+    /**
+     * A path with query parameters (undefined values left out).
+     * @param {string} path @param {Record<string, string | undefined>} query
+     */
+    withQuery(path, query) {
+      const params = new URLSearchParams();
+      for (const [k, v] of Object.entries(query)) if (v !== undefined) params.set(k, v);
+      const qs = params.toString();
+      return qs ? `${path}?${qs}` : path;
+    },
+
+    /**
+     * The workbench route of a path, or null when no route has it.
+     * @param {string} pathname
+     * @returns {WorkbenchRoute | null}
+     */
+    parse(pathname) {
+      if (pathname === base) return { kind: 'home' };
+      if (!pathname.startsWith(`${base}/`)) return null;
+      const parts = pathname.slice(base.length + 1).split('/');
+      if (parts.length === 1) {
+        if (parts[0] === 'projects') return { kind: 'projects' };
+        if (parts[0] === 'capabilities') return { kind: 'capabilities' };
+        if (parts[0] === 'network') return { kind: 'network' };
+        if (parts[0] === 'archived') return { kind: 'archived' };
+        if (parts[0] === 'compose') return { kind: 'compose' };
+        if (parts[0] === 'author') return { kind: 'author-list' };
+        return null;
+      }
+      if (parts[0] === 'network' && parts[1] === 'views') {
+        if (parts.length === 2) return { kind: 'views' };
+        const id = parts[2];
+        if (!isViewContractId(id)) return null;
+        if (parts.length === 3) return { kind: 'view-editor', id };
+        if (parts[3] !== 'history') return null;
+        if (parts.length === 4) return { kind: 'view-history', id };
+        if (parts.length === 5 && /^[1-9][0-9]{0,5}$/.test(parts[4])) return { kind: 'view-history', id, revision: Number(parts[4]) };
+        return null;
+      }
+      if (parts[0] === 'network' && parts.length === 2) {
+        if (parts[1] === 'providers') return { kind: 'network-providers' };
+        if (parts[1] === 'service-levels') return { kind: 'network-service-levels' };
+        if (parts[1] === 'incidents') return { kind: 'network-incidents' };
+        if (parts[1] === 'rehearsals') return { kind: 'network-rehearsals' };
+        if (parts[1] === 'runs') return { kind: 'network-runs' };
+        return null;
+      }
+      if (parts[0] === 'network' && (parts.length === 3 || parts.length === 4)) {
+        const [, what, id, rest] = parts;
+        if (what === 'incidents' && OPERATIONS_ID.test(id)) {
+          if (parts.length === 3) return { kind: 'network-incident', id };
+          return rest === 'state' ? { kind: 'network-incident-state', id } : null;
+        }
+        if (parts.length !== 3) return null;
+        if (what === 'signals' && OPERATIONS_ID.test(id)) return { kind: 'network-signal', id };
+        if (what === 'rehearsals' && OPERATIONS_ID.test(id)) return { kind: 'network-rehearsal', id };
+        if (what === 'runs' && RUN_ID.test(id)) return { kind: 'network-run', id };
+        return null;
+      }
+      if (parts[0] === 'c' && CONVERSATION_ID.test(parts[1])) {
+        if (parts.length === 2) return { kind: 'conversation', id: parts[1] };
+        if (parts.length === 3 && parts[2] === 'state') return { kind: 'state', id: parts[1] };
+        if (parts.length === 3 && parts[2] === 'review') return { kind: 'review', id: parts[1] };
+        if (parts.length === 4 && parts[2] === 'review' && parts[3] === 'page') return { kind: 'review-page', id: parts[1] };
+        return null;
+      }
+      if (parts[0] === 'compose') {
+        if (parts.length === 2 && parts[1] === 'latest') return { kind: 'compose-latest' };
+        if (parts.length === 3 && parts[1] === 'assemblies' && ASSEMBLY_ID.test(parts[2])) return { kind: 'compose-assembly', id: parts[2] };
+        if (!COMPOSITION_ID.test(parts[1])) return null;
+        if (parts.length === 2) return { kind: 'composition', id: parts[1] };
+        if (parts.length === 3 && parts[2] === 'simulate') return { kind: 'compose-simulate', id: parts[1] };
+        if (parts.length === 3 && parts[2] === 'review') return { kind: 'compose-review', id: parts[1] };
+        return null;
+      }
+      if (parts[0] === 'author') return parts.length === 2 && DRAFT_ID.test(parts[1]) ? { kind: 'author', id: parts[1] } : null;
+      if (parts[0] === 'p' && PROJECT_ID.test(parts[1])) {
+        if (parts.length === 2) return { kind: 'project', id: parts[1] };
+        if (parts.length === 3 && parts[2] === 'after') return { kind: 'project-after', id: parts[1] };
+      }
+      return null;
+    },
+  };
+}
+
+/** @typedef {ReturnType<typeof workbenchPaths>} WorkbenchPaths */

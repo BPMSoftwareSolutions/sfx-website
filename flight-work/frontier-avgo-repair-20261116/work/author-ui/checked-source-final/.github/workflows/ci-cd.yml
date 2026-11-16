@@ -1,0 +1,166 @@
+name: CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  # Never cancel an in-flight production deploy; only supersede PR runs.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # Full history: the schema version gate compares contracts against the base commit.
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      # Dev dependencies only (Ajv, the contract validator). The app itself has no runtime dependencies.
+      - name: Install dev dependencies
+        run: npm ci
+
+      # Generated files (enum schemas, runtime validators) must match contracts/ exactly.
+      - name: Contracts are up to date
+        run: node scripts/contracts/generate.mjs --check
+
+      - name: Type check (JSDoc, dev-time only)
+        run: npm run typecheck
+
+      # Authored contracts are immutable per $id: any non-annotation change must bump .../vN.json
+      # (docs/architecture.md section 7.6). Base = the PR's target branch, or the commit before a push.
+      - name: Contract changes bump their schema version
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_BASE: ${{ github.base_ref }}
+          PUSH_BEFORE: ${{ github.event.before }}
+        run: |
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            BASE="origin/$PR_BASE"
+          elif [ "$EVENT_NAME" = "push" ] && [ -n "$PUSH_BEFORE" ] && [ "$PUSH_BEFORE" != "0000000000000000000000000000000000000000" ]; then
+            BASE="$PUSH_BEFORE"
+          else
+            echo "No base commit for this event; skipping the schema version gate."
+            exit 0
+          fi
+          node scripts/contracts/compat.mjs --base "$BASE" --require-base
+
+      # docs/testing.md: the contract suite, the outage-critical checks and the Ring 0 guards.
+      - name: Run tests (contracts, outage-critical checks, guards)
+        run: npm test
+        env:
+          # The contract crawl holds every rendered page and observation until it validates them; Node 24's default heap on
+          # the runner (about a quarter of its memory) is too small for it. 4096 MB is what the suite passes with locally.
+          NODE_OPTIONS: --max-old-space-size=4096
+
+      # Tool self-tests run only when the tool changes (docs/testing.md).
+      - name: Did the contract tooling change?
+        id: tooling
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_BASE: ${{ github.base_ref }}
+          PUSH_BEFORE: ${{ github.event.before }}
+        run: |
+          if [ "$EVENT_NAME" = "pull_request" ]; then BASE="origin/$PR_BASE";
+          elif [ -n "$PUSH_BEFORE" ] && [ "$PUSH_BEFORE" != "0000000000000000000000000000000000000000" ]; then BASE="$PUSH_BEFORE";
+          else echo "changed=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          if git diff --name-only "$BASE" HEAD -- scripts/contracts/ | grep -q .; then echo "changed=true" >> "$GITHUB_OUTPUT"; else echo "changed=false" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Version gate self-test
+        if: steps.tooling.outputs.changed == 'true'
+        run: node --test scripts/contracts/compat.selftest.mjs
+
+      # The GCP capability builder's self-test (docs/testing.md, tool self-tests): offline, deterministic; it also
+      # confirms the generated operations file is current. Runs only when the tool or the contracts it reads change.
+      - name: Did the GCP capability builder change?
+        id: gcptooling
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_BASE: ${{ github.base_ref }}
+          PUSH_BEFORE: ${{ github.event.before }}
+        run: |
+          if [ "$EVENT_NAME" = "pull_request" ]; then BASE="origin/$PR_BASE";
+          elif [ -n "$PUSH_BEFORE" ] && [ "$PUSH_BEFORE" != "0000000000000000000000000000000000000000" ]; then BASE="$PUSH_BEFORE";
+          else echo "changed=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          if git diff --name-only "$BASE" HEAD -- scripts/gcp-integration/ contracts/gcp-integration/ contracts/external/sfx-estate/ | grep -q .; then echo "changed=true" >> "$GITHUB_OUTPUT"; else echo "changed=false" >> "$GITHUB_OUTPUT"; fi
+
+      - name: GCP capability builder self-test
+        if: steps.gcptooling.outputs.changed == 'true'
+        run: node scripts/gcp-integration/capabilities/build.mjs check
+
+  deploy-script-tests:
+    # Offline self-test of scripts/deploy-container.ps1 in the shell it targets (Windows PowerShell 5.1).
+    # Runs only when the deploy script or its test changes (docs/testing.md, tool self-tests).
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Did the deploy script change?
+        id: deployscript
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_BASE: ${{ github.base_ref }}
+          PUSH_BEFORE: ${{ github.event.before }}
+        run: |
+          if [ "$EVENT_NAME" = "pull_request" ]; then BASE="origin/$PR_BASE";
+          elif [ -n "$PUSH_BEFORE" ] && [ "$PUSH_BEFORE" != "0000000000000000000000000000000000000000" ]; then BASE="$PUSH_BEFORE";
+          else echo "changed=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          if git diff --name-only "$BASE" HEAD -- scripts/deploy-container.ps1 scripts/tests/ | grep -q .; then echo "changed=true" >> "$GITHUB_OUTPUT"; else echo "changed=false" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Deploy script self-test
+        if: steps.deployscript.outputs.changed == 'true'
+        shell: pwsh
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File scripts/tests/deploy-container.tests.ps1
+
+  deploy:
+    needs: [test, deploy-script-tests]
+    # Skipped until the repo variables/secrets for Azure are configured (see docs/deploy.md, Path C).
+    # Every push to main deploys; "Run workflow" on main redeploys without a new commit.
+    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' && vars.ACR_NAME != ''
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://www.sidefx.io
+    permissions:
+      id-token: write
+      contents: read
+    # One-time setup (identity, storage, app settings) is done by scripts/deploy-container.ps1.
+    # This job only builds a new image in ACR and points the web app at it.
+    # Repository variables: ACR_NAME, AZURE_RESOURCE_GROUP, AZURE_WEBAPP_NAME, SITE_URL.
+    # The OIDC identity needs AcrPush on the registry and Website Contributor on the web app.
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Azure login (OIDC)
+        uses: azure/login@v2
+        with:
+          # Managed identity sfx-website-github-production (sidefx_group), federated with this repo's
+          # production environment; the IDs are environment variables, not secrets.
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      # The same script as a manual release: build in ACR, point the app at the image, wait for /healthz to
+      # report this commit, require Azure Table storage. -SkipTests: the test job already ran the gate on
+      # this commit.
+      - name: Deploy (scripts/deploy-container.ps1 -SkipInfra)
+        shell: pwsh
+        run: ./scripts/deploy-container.ps1 -SkipInfra -SkipTests -ImageTag $env:GITHUB_SHA.Substring(0, 12)

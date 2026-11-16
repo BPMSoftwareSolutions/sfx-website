@@ -1,0 +1,527 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/flight/foundation/v2.json",
+  "title": "Flight foundation (the invariant every flight inherits)",
+  "description": "The versioned flight foundation: how every flight opens, the obligations every step carries, the closed set of transitions, how every flight closes, the canonical serialization, the projection into the existing estate recording format, the executors and the classes. A plan pins it by id, version and digest; a mission cannot declare or change any of it. docs/architecture.md, Flights: foundation invariant, mission variability.",
+  "$comment": "v2 (flight frontier-flight-foundation-consumer-20261115, plan revision 2): Frontier actions pin input and output contracts; the serialization rule states the implemented key order; the projection carries the record digest and the promise retention request; a judge that cannot finish answers unavailable, never a refusal. No fallbacks, defensive branches, recovery routes or retries: transitions.forbidden lists the step members a mission may not declare. A change here is a new foundation version, qualified on the shared case corpus before adoption.",
+  "$ref": "#/$defs/foundation",
+  "$defs": {
+    "foundation": {
+      "const": {
+        "id": "sidefx-flight-foundation",
+        "version": 2,
+        "open": [
+          {
+            "id": "read-plan",
+            "capability": "read-flight-plan"
+          },
+          {
+            "id": "verify-digest",
+            "rule": "SHA-256 of UTF-8 objective + NUL + stepsJson equals the retained plan digest"
+          },
+          {
+            "id": "approve",
+            "capability": "approve-flight-plan"
+          },
+          {
+            "id": "begin-recording",
+            "capability": "begin-flight-recording"
+          }
+        ],
+        "stepObligations": [
+          "typed-input",
+          "pinned-action",
+          "validated-before-effect",
+          "explicit-acceptance",
+          "retained-runs"
+        ],
+        "transitions": {
+          "run": "after every dependency passed",
+          "pass": "the step meets its acceptance",
+          "stop": "otherwise: the flight stops and the step keeps its actual state (failed, refused or uncertain)",
+          "forbidden": [
+            "recover",
+            "retry",
+            "fallback",
+            "waitWhen",
+            "alternate",
+            "skip"
+          ]
+        },
+        "close": [
+          {
+            "id": "retain-local-work",
+            "capabilities": [
+              "register-run-evidence",
+              "append-run-trace-chunks",
+              "complete-run-evidence"
+            ]
+          },
+          {
+            "id": "attach-runs",
+            "capability": "attach-run-to-recording"
+          },
+          {
+            "id": "complete-recording",
+            "capability": "complete-flight-recording"
+          },
+          {
+            "id": "read-back-recording",
+            "capability": "read-flight-recording"
+          }
+        ],
+        "executors": {
+          "estate": "fly-flight-plan flies a plan whose steps are all estate steps",
+          "frontier": "a plan with any frontier step is flown by its Frontier executor under the same foundation"
+        },
+        "frontierInvocation": "node <script> <the step input as one canonical JSON argument>, run from cwd with the script at its pinned digest; the complete input is held to the pinned input contract before the run, and the standard output, one JSON document, to the pinned output contract; that output is what the acceptance reads",
+        "serialization": "canonical-json: object keys sorted by UTF-16 code units (JavaScript Array.prototype.sort), arrays in order, strings and numbers as JSON.stringify writes them (no escaped solidus), no whitespace; digests are SHA-256 of the canonical UTF-8 bytes, never of bytes as received",
+        "projection": {
+          "header": "estate-flight-plan.v1",
+          "promise": "flight-promise.v1",
+          "flightType": "execution",
+          "namespace": "sidefx:capabilities",
+          "bindingMode": "typed-json-v1",
+          "comparison": "typed-json-v1",
+          "recordDigest": "SHA-256 of UTF-8 objective + NUL + stepsJson, lowercase hex",
+          "promiseRetention": {
+            "requestContract": "declared-change.v1",
+            "changeKind": "content-artifact-change",
+            "payloadContract": "content-artifact-change.v1",
+            "artifactKindPrefix": "flight-promise:",
+            "verification": {
+              "verificationCapabilityId": "read-harness-authoring-state",
+              "preflight": {
+                "input": {
+                  "changeKind": "content-artifact-change",
+                  "includeDefinitions": true
+                },
+                "expected": {
+                  "disposition": "terminated"
+                }
+              },
+              "route": {
+                "resolvedDisposition": "terminated"
+              }
+            }
+          }
+        },
+        "unavailable": {
+          "code": "EVALUATION_UNAVAILABLE",
+          "meaning": "a schema judge could not finish (time, depth or error): the answer is unavailable, with no plan and no refusal, and makes no claim about the mission"
+        },
+        "classes": {
+          "general": {
+            "requiredSteps": []
+          },
+          "authoring": {
+            "grammar": "https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json",
+            "requiredSteps": [
+              "entry",
+              "candidate",
+              "validate",
+              "prove",
+              "admit",
+              "publish",
+              "discover",
+              "return"
+            ]
+          }
+        },
+        "refusals": [
+          "MISSION_INVALID",
+          "STEP_DUPLICATE",
+          "DEPENDENCY_CYCLE",
+          "BINDING_FORWARD",
+          "BINDING_UNKNOWN_OUTPUT",
+          "STEP_ACTION_UNPINNED",
+          "STEP_INPUT_UNTYPED",
+          "STEP_INPUT_INVALID",
+          "STEP_ACCEPTANCE_MISSING",
+          "EXECUTOR_UNSUPPORTED",
+          "ROUTE_NOT_PERMITTED",
+          "ENVELOPE_OVERRIDE",
+          "CLASS_STAGE_MISSING"
+        ]
+      }
+    },
+    "digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "revision": {
+      "type": "string",
+      "pattern": "^[1-9][0-9]*$"
+    },
+    "jsonPath": {
+      "type": "string",
+      "maxLength": 4000,
+      "pattern": "^\\$(?:\\.[A-Za-z_][A-Za-z0-9_-]*|\\.\"(?:[^\"\\\\\\u0000-\\u001f]|\\\\[\"\\\\/bfnrt]|\\\\u[0-9a-fA-F]{4})*\"|\\[(?:0|[1-9][0-9]*)\\])*$"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{0,63}$"
+    },
+    "pin": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "revision",
+        "digest"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "revision": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]*$"
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        }
+      }
+    },
+    "snapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "revision",
+        "digest",
+        "schemaText"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "revision": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]*$"
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "schemaText": {
+          "type": "string",
+          "minLength": 2
+        }
+      }
+    },
+    "expectation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "equals"
+      ],
+      "properties": {
+        "path": {
+          "$ref": "#/$defs/jsonPath"
+        },
+        "equals": true,
+        "jsonPath": {
+          "$ref": "#/$defs/jsonPath"
+        }
+      }
+    },
+    "bind": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "fromStep",
+        "path",
+        "target",
+        "valueType"
+      ],
+      "properties": {
+        "fromStep": {
+          "$ref": "#/$defs/id"
+        },
+        "path": {
+          "$ref": "#/$defs/jsonPath"
+        },
+        "target": {
+          "type": "string",
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+          "maxLength": 400
+        },
+        "valueType": {
+          "enum": [
+            "null",
+            "boolean",
+            "number",
+            "string",
+            "array",
+            "object"
+          ]
+        },
+        "encoding": {
+          "enum": [
+            "json",
+            "json-text"
+          ]
+        }
+      }
+    },
+    "estateAction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "capability",
+        "namespace",
+        "input",
+        "output"
+      ],
+      "properties": {
+        "capability": {
+          "$ref": "#/$defs/pin"
+        },
+        "namespace": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "execution": {
+          "$ref": "#/$defs/pin"
+        },
+        "input": {
+          "$ref": "#/$defs/snapshot"
+        },
+        "output": {
+          "$ref": "#/$defs/snapshot"
+        }
+      }
+    },
+    "frontierAction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "script",
+        "scriptDigest",
+        "cwd",
+        "input",
+        "output"
+      ],
+      "properties": {
+        "script": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_][A-Za-z0-9_./-]{0,399}$"
+        },
+        "scriptDigest": {
+          "$ref": "#/$defs/digest"
+        },
+        "cwd": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "input": {
+          "$ref": "#/$defs/snapshot"
+        },
+        "output": {
+          "$ref": "#/$defs/snapshot"
+        }
+      }
+    },
+    "frontierPin": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "script",
+        "scriptDigest",
+        "cwd",
+        "input",
+        "output"
+      ],
+      "properties": {
+        "script": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_][A-Za-z0-9_./-]{0,399}$"
+        },
+        "scriptDigest": {
+          "$ref": "#/$defs/digest"
+        },
+        "cwd": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "input": {
+          "$ref": "#/$defs/pin"
+        },
+        "output": {
+          "$ref": "#/$defs/pin"
+        }
+      }
+    },
+    "obligationId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "refusal": {
+      "enum": [
+        "MISSION_INVALID",
+        "STEP_DUPLICATE",
+        "DEPENDENCY_CYCLE",
+        "BINDING_FORWARD",
+        "BINDING_UNKNOWN_OUTPUT",
+        "STEP_ACTION_UNPINNED",
+        "STEP_INPUT_UNTYPED",
+        "STEP_INPUT_INVALID",
+        "STEP_ACCEPTANCE_MISSING",
+        "EXECUTOR_UNSUPPORTED",
+        "ROUTE_NOT_PERMITTED",
+        "ENVELOPE_OVERRIDE",
+        "CLASS_STAGE_MISSING"
+      ]
+    }
+  },
+  "examples": [
+    {
+      "id": "sidefx-flight-foundation",
+      "version": 2,
+      "open": [
+        {
+          "id": "read-plan",
+          "capability": "read-flight-plan"
+        },
+        {
+          "id": "verify-digest",
+          "rule": "SHA-256 of UTF-8 objective + NUL + stepsJson equals the retained plan digest"
+        },
+        {
+          "id": "approve",
+          "capability": "approve-flight-plan"
+        },
+        {
+          "id": "begin-recording",
+          "capability": "begin-flight-recording"
+        }
+      ],
+      "stepObligations": [
+        "typed-input",
+        "pinned-action",
+        "validated-before-effect",
+        "explicit-acceptance",
+        "retained-runs"
+      ],
+      "transitions": {
+        "run": "after every dependency passed",
+        "pass": "the step meets its acceptance",
+        "stop": "otherwise: the flight stops and the step keeps its actual state (failed, refused or uncertain)",
+        "forbidden": [
+          "recover",
+          "retry",
+          "fallback",
+          "waitWhen",
+          "alternate",
+          "skip"
+        ]
+      },
+      "close": [
+        {
+          "id": "retain-local-work",
+          "capabilities": [
+            "register-run-evidence",
+            "append-run-trace-chunks",
+            "complete-run-evidence"
+          ]
+        },
+        {
+          "id": "attach-runs",
+          "capability": "attach-run-to-recording"
+        },
+        {
+          "id": "complete-recording",
+          "capability": "complete-flight-recording"
+        },
+        {
+          "id": "read-back-recording",
+          "capability": "read-flight-recording"
+        }
+      ],
+      "executors": {
+        "estate": "fly-flight-plan flies a plan whose steps are all estate steps",
+        "frontier": "a plan with any frontier step is flown by its Frontier executor under the same foundation"
+      },
+      "frontierInvocation": "node <script> <the step input as one canonical JSON argument>, run from cwd with the script at its pinned digest; the complete input is held to the pinned input contract before the run, and the standard output, one JSON document, to the pinned output contract; that output is what the acceptance reads",
+      "serialization": "canonical-json: object keys sorted by UTF-16 code units (JavaScript Array.prototype.sort), arrays in order, strings and numbers as JSON.stringify writes them (no escaped solidus), no whitespace; digests are SHA-256 of the canonical UTF-8 bytes, never of bytes as received",
+      "projection": {
+        "header": "estate-flight-plan.v1",
+        "promise": "flight-promise.v1",
+        "flightType": "execution",
+        "namespace": "sidefx:capabilities",
+        "bindingMode": "typed-json-v1",
+        "comparison": "typed-json-v1",
+        "recordDigest": "SHA-256 of UTF-8 objective + NUL + stepsJson, lowercase hex",
+        "promiseRetention": {
+          "requestContract": "declared-change.v1",
+          "changeKind": "content-artifact-change",
+          "payloadContract": "content-artifact-change.v1",
+          "artifactKindPrefix": "flight-promise:",
+          "verification": {
+            "verificationCapabilityId": "read-harness-authoring-state",
+            "preflight": {
+              "input": {
+                "changeKind": "content-artifact-change",
+                "includeDefinitions": true
+              },
+              "expected": {
+                "disposition": "terminated"
+              }
+            },
+            "route": {
+              "resolvedDisposition": "terminated"
+            }
+          }
+        }
+      },
+      "unavailable": {
+        "code": "EVALUATION_UNAVAILABLE",
+        "meaning": "a schema judge could not finish (time, depth or error): the answer is unavailable, with no plan and no refusal, and makes no claim about the mission"
+      },
+      "classes": {
+        "general": {
+          "requiredSteps": []
+        },
+        "authoring": {
+          "grammar": "https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json",
+          "requiredSteps": [
+            "entry",
+            "candidate",
+            "validate",
+            "prove",
+            "admit",
+            "publish",
+            "discover",
+            "return"
+          ]
+        }
+      },
+      "refusals": [
+        "MISSION_INVALID",
+        "STEP_DUPLICATE",
+        "DEPENDENCY_CYCLE",
+        "BINDING_FORWARD",
+        "BINDING_UNKNOWN_OUTPUT",
+        "STEP_ACTION_UNPINNED",
+        "STEP_INPUT_UNTYPED",
+        "STEP_INPUT_INVALID",
+        "STEP_ACCEPTANCE_MISSING",
+        "EXECUTOR_UNSUPPORTED",
+        "ROUTE_NOT_PERMITTED",
+        "ENVELOPE_OVERRIDE",
+        "CLASS_STAGE_MISSING"
+      ]
+    }
+  ]
+}

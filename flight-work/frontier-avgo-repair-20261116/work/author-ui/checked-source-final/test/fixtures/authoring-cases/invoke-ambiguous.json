@@ -1,0 +1,317 @@
+{
+  "caseId": "invoke-ambiguous",
+  "corpora": [],
+  "subject": "cold-chain shipment routing",
+  "description": "Generic declared invocation: ambiguous",
+  "submit": {
+    "json": {
+      "grammar": {
+        "id": "sidefx-capability-authoring",
+        "version": 1
+      },
+      "profile": {
+        "id": "sql-procedure-capability-scaffold.v1"
+      },
+      "feature": {
+        "capabilityId": "route-refrigerated-consignment",
+        "intent": "Plan the legs of a refrigerated consignment between two depots",
+        "outcome": "A route whose legs keep the consignment within its temperature band",
+        "inquiries": [
+          "Which depots does the consignment pass through?",
+          "Which leg risks the temperature band?",
+          "When does it arrive?"
+        ],
+        "scenario": {
+          "given": "a consignment of two sealed pallets at two degrees",
+          "when": "its route is planned",
+          "then": "every leg names its depot and its expected temperature"
+        }
+      },
+      "contracts": {
+        "input": {
+          "contractId": "route-refrigerated-consignment-request.v1",
+          "schema": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "consignmentId",
+              "pallets"
+            ],
+            "properties": {
+              "consignmentId": {
+                "type": "string",
+                "pattern": "^CC-[0-9]{4}$"
+              },
+              "pallets": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 40
+              },
+              "probe": {
+                "type": "object",
+                "required": [
+                  "celsius"
+                ],
+                "properties": {
+                  "celsius": {
+                    "type": "number",
+                    "minimum": -30,
+                    "maximum": 8
+                  }
+                }
+              }
+            }
+          }
+        },
+        "output": {
+          "contractId": "route-refrigerated-consignment.v1",
+          "schema": {
+            "type": "object",
+            "required": [
+              "status",
+              "legs"
+            ],
+            "properties": {
+              "status": {
+                "enum": [
+                  "DISPATCHED",
+                  "HELD"
+                ]
+              },
+              "legs": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "depot"
+                  ],
+                  "properties": {
+                    "depot": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "variants": [
+          {
+            "variantId": "DISPATCHED",
+            "classification": "success"
+          },
+          {
+            "variantId": "HELD",
+            "classification": "failure"
+          }
+        ]
+      },
+      "mechanic": {
+        "language": "sql",
+        "provider": "cold-chain-routing-database",
+        "source": {
+          "mediaType": "text/plain",
+          "text": "select depot from consignment_legs where consignment_id = @consignmentId"
+        },
+        "references": [
+          {
+            "role": "database",
+            "ref": "cold-chain-routing-database"
+          }
+        ]
+      },
+      "proof": {
+        "cases": [
+          {
+            "name": "two sealed pallets",
+            "input": {
+              "consignmentId": "CC-0042",
+              "pallets": 2,
+              "probe": {
+                "celsius": 2.5
+              }
+            },
+            "expect": {
+              "path": "$.status",
+              "equals": "DISPATCHED"
+            }
+          },
+          {
+            "name": "pallet count as text",
+            "input": {
+              "consignmentId": "CC-0043",
+              "pallets": "two"
+            },
+            "expect": {
+              "path": "$.status",
+              "equals": "HELD"
+            }
+          },
+          {
+            "name": "nested probe reading as text",
+            "input": {
+              "consignmentId": "CC-0044",
+              "pallets": 1,
+              "probe": {
+                "celsius": "cold"
+              }
+            },
+            "expect": {
+              "path": "$.status",
+              "equals": "HELD"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "expect": {
+    "import": "stored",
+    "cases": {
+      "two sealed pallets": "valid",
+      "pallet count as text": "invalid",
+      "nested probe reading as text": "invalid"
+    },
+    "provenance": {
+      "cases": {
+        "two sealed pallets": {
+          "kind": "specification",
+          "document": "draft-bhutton-json-schema-validation-01",
+          "section": "6.1.1",
+          "note": "every declared keyword holds: member types, the pattern, the bounds and the required members"
+        },
+        "pallet count as text": {
+          "kind": "specification",
+          "document": "draft-bhutton-json-schema-validation-01",
+          "section": "6.1.1",
+          "note": "pallets is a string and type integer refuses it"
+        },
+        "nested probe reading as text": {
+          "kind": "specification",
+          "document": "draft-bhutton-json-schema-validation-01",
+          "section": "6.1.1",
+          "note": "celsius is a string and type number refuses it"
+        }
+      }
+    }
+  },
+  "invocations": [
+    {
+      "catalog": [
+        {
+          "capabilityId": "review-route-refrigerated-consignment",
+          "namespaceId": "sidefx:capabilities",
+          "definitionDigest": "sha256:eac40d649a770f104853afb899453b377a09a13f1cf3f051e4461b9afb621781",
+          "name": "review-route-refrigerated-consignment",
+          "mode": "capability",
+          "declaredRootCount": 1,
+          "declaredRootScenarioId": "review-route-refrigerated-consignment",
+          "scenarioCount": 5,
+          "userStory": "{\"actor\":\"role\",\"intent\":\"admit one canonical circuit blueprint\",\"outcome\":\"immutable blueprint authority with a stable digest is emitted\"}",
+          "promise": "immutable blueprint authority is emitted only when every obligation closes",
+          "circuitAvailable": false
+        }
+      ],
+      "reads": {
+        "details": {
+          "contractId": "capability-details.v1",
+          "status": "READ",
+          "capabilityId": "review-route-refrigerated-consignment",
+          "namespaceId": "sidefx:capabilities",
+          "estateModelPk": 34,
+          "capabilityVersionPk": 905,
+          "readingDefinitionSha256": "0decec6451db3a562453f5dcf38fa4b5c9c85d2fabb25dcdcff05b25fe7db6bf",
+          "readAt": "2026-11-11T18:58:13.2717446Z",
+          "sets": {
+            "scenarios": [
+              {
+                "result_set": "scenarios",
+                "row_state": "ROW",
+                "capability_id": "review-route-refrigerated-consignment",
+                "scenario_id": "review-route-refrigerated-consignment",
+                "is_root": true,
+                "scenario_name": "review-route-refrigerated-consignment",
+                "variants": "COMPLETE"
+              }
+            ],
+            "contracts": [
+              {
+                "result_set": "contracts",
+                "row_state": "ROW",
+                "capability_id": "review-route-refrigerated-consignment",
+                "contract_role": "INPUT",
+                "contract_id": "review-route-refrigerated-consignment-request.v1",
+                "contract_version_pk": 705,
+                "definition_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "schema_digest": "39e46fee4617777710806f8c7a9989153e1eca6cfe7e2a24990b69a13d46e55b",
+                "scenario_id": "review-route-refrigerated-consignment"
+              },
+              {
+                "result_set": "contracts",
+                "row_state": "ROW",
+                "capability_id": "review-route-refrigerated-consignment",
+                "contract_role": "INPUT",
+                "contract_id": "review-route-refrigerated-consignment-request.v1",
+                "contract_version_pk": 805,
+                "definition_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "schema_digest": "39e46fee4617777710806f8c7a9989153e1eca6cfe7e2a24990b69a13d46e55b",
+                "scenario_id": "review-route-refrigerated-consignment"
+              }
+            ]
+          }
+        },
+        "scenarios": {
+          "contract:705": {
+            "contractId": "live-scenario-circuit.v1",
+            "status": "AVAILABLE",
+            "capabilityId": "review-route-refrigerated-consignment",
+            "namespaceId": "sidefx:capabilities",
+            "identity": {
+              "capabilityVersionPk": "905"
+            },
+            "navigation": {
+              "items": []
+            },
+            "detail": {
+              "id": "contract:705",
+              "kind": "contract",
+              "label": "review-route-refrigerated-consignment-request.v1",
+              "status": "DECLARED",
+              "body": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "request"
+                ],
+                "properties": {
+                  "request": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "fields": {
+        "target": "sidefx:capabilities|review-route-refrigerated-consignment",
+        "concern": "feature",
+        "inputContract": "",
+        "encoding": "text",
+        "pointer": "/request"
+      },
+      "expect": {
+        "prepared": false,
+        "admissions": 0,
+        "notice": "invocation-unavailable"
+      },
+      "output": {
+        "contractId": "review-route-refrigerated-consignment-result.v1",
+        "payload": {
+          "status": "REVIEWED",
+          "findings": []
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "$schema": "../../../contracts/editor/content/pages/page.schema.json",
+  "styles": ["/css/company.css"],
+  "blocks": [
+    {
+      "type": "feature",
+      "name": "thanks",
+      "title": "Message received",
+      "text": "Thanks for reaching out. Your message is with the team, and someone will get back to you soon.",
+      "home": { "href": "/", "label": "Back to home" },
+      "nextTitle": "Keep exploring",
+      "next": [
+        { "href": "/customers", "icon": "users", "title": "How teams can use SideFX", "text": "Use cases for product, platform and regulated teams." },
+        { "href": "/product", "icon": "layers", "title": "Tour the product", "text": "Intake, Plan, Agents and Build — one shared system." }
+      ]
+    }
+  ]
+}

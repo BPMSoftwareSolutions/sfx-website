@@ -1,0 +1,69 @@
+{
+  "contractId": "flight-mission.v2",
+  "class": "general",
+  "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+  "agentId": "frontier-avgo-run-investigation-20261116",
+  "promiseId": "avgo-run-investigation-20261116",
+  "workClass": "owner-authorized-investigation",
+  "objective": "Investigate existing run 9e2ea824-c8ca-2d37-6972-c5b6352600f3, distinguish report completion from presentation metadata and finance child failure, retain actual evidence and report findings. No remediation, provider invocation, report rerun, push or deployment.",
+  "inputs": {
+    "request": "Investigate why this run did not complete even though report generation shows complete, and why fetch-finance15-module keeps failing.",
+    "analysis": "Read-only source tracing and independent agent review of captured evidence are supplemental Frontier analysis; retain provenance and limitations."
+  },
+  "obligations": [
+    {
+      "obligationId": "evidence-read",
+      "statement": "Read the existing run, output, retained events, full catalogue and relevant declarations; distinguish confirmed facts from unknowns."
+    }
+  ],
+  "steps": [
+    {
+      "stepId": "inspect",
+      "purpose": "Collect existing run evidence, declarations and consumer policy; analyze those observations and read relevant source code without executing the report or finance provider.",
+      "dependsOn": [],
+      "executor": "frontier",
+      "action": {
+        "script": "flight-work/frontier-avgo-run-investigation-20261116/work/inspect/inspect.mjs",
+        "scriptDigest": "sha256:fed8e65df4b90807d22fc06840028d5196de2052b7bd69654da8e7d46f9e12f9",
+        "cwd": "C:/lab/repos/sfx-website",
+        "input": {
+          "id": "investigation-input.v1",
+          "revision": "1",
+          "schemaText": "{\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"runId\",\"capabilities\",\"sourcePaths\"],\"properties\":{\"runId\":{\"type\":\"string\"},\"capabilities\":{\"type\":\"array\",\"items\":{\"type\":\"string\"}},\"sourcePaths\":{\"type\":\"array\",\"items\":{\"type\":\"string\"}}}}",
+          "digest": "sha256:2265f5cb63192394203908293b49ea9d385418d8c91be77476a173170d5d00f4"
+        },
+        "output": {
+          "id": "investigation-observation.v1",
+          "revision": "1",
+          "schemaText": "{\"type\":\"object\",\"required\":[\"ok\",\"runId\",\"run\",\"output\",\"events\",\"catalogue\",\"declarations\",\"sources\"],\"properties\":{\"ok\":{\"type\":\"boolean\"},\"runId\":{\"type\":\"string\"},\"run\":{\"type\":\"object\"},\"output\":{\"type\":\"object\"},\"events\":{\"type\":\"object\"},\"catalogue\":{\"type\":\"object\"},\"declarations\":{\"type\":\"array\"},\"sources\":{\"type\":\"array\"}}}",
+          "digest": "sha256:37d60a4d805b5831fa04c9e6f0ae3133089abf1743fc0c0991d8b1a37576ae77"
+        }
+      },
+      "input": {
+        "runId": "9e2ea824-c8ca-2d37-6972-c5b6352600f3",
+        "capabilities": [
+          "generate-executive-financial-report",
+          "fetch-finance15-module",
+          "declare-objective-outcome"
+        ],
+        "sourcePaths": [
+          "src/content/workbench.json",
+          "src/policy/workbench.json"
+        ]
+      },
+      "acceptance": {
+        "path": "$.ok",
+        "equals": true
+      },
+      "establishes": [
+        "evidence-read"
+      ]
+    }
+  ],
+  "constraints": [
+    "Only existing read operations for investigation; existing flight/evidence operations retain the investigation itself.",
+    "Bootstrap repository discovery and scaffold preparation precede the recorded plan and must remain disclosed deviations.",
+    "No runtime changes, report regeneration, finance-provider call, push or deployment.",
+    "Supplemental source reading, independent agent analysis and any further existing GET evidence reads are within investigation scope; disclose them as tool execution rather than claiming the collector performed them."
+  ]
+}

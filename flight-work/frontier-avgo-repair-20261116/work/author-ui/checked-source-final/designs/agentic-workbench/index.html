@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<!--
+  Design review: SideFX Agentic Workbench. Every screen below is the live prototype (workbench.html) in a frame,
+  frozen at one state through its hash parameters (still=1 stops motion, embed=1 hides the prototype controls).
+  Open workbench.html directly to use it.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Agentic Workbench Design</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='9' fill='none' stroke='%238b93f0' stroke-width='1.6'/%3E%3Ccircle cx='12' cy='12' r='3.4' fill='%238b93f0'/%3E%3Ccircle cx='12' cy='3' r='1.6' fill='%23e2b53e'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root {
+  --bg: #f4f4f8; --surface: #ffffff; --fg: #17181e; --muted: #5b5e6d; --line: #dddee8;
+  --accent: #4b53c4; --accent-soft: #e6e7fa; --frame: #e8e8f0; --gold: #8a6100; --gold-soft: #f8eccc;
+  --site: #08090a;
+  --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e0f13; --surface: #17181e; --fg: #ececf2; --muted: #9b9dad; --line: #2b2d38;
+    --accent: #a6acf7; --accent-soft: #23264d; --frame: #1d1e26; --gold: #e8bd52; --gold-soft: #2f2711;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e0f13; --surface: #17181e; --fg: #ececf2; --muted: #9b9dad; --line: #2b2d38;
+  --accent: #a6acf7; --accent-soft: #23264d; --frame: #1d1e26; --gold: #e8bd52; --gold-soft: #2f2711;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 400 15px/1.6 var(--sans); }
+[hidden] { display: none !important; }
+a { color: var(--accent); }
+h1, h2, h3 { margin: 0; font-weight: 600; letter-spacing: -0.01em; text-wrap: balance; }
+h1 { font-size: clamp(30px, 4.4vw, 44px); line-height: 1.1; }
+h2 { font-size: 22px; line-height: 1.3; }
+h3 { font-size: 16px; line-height: 1.35; }
+p { margin: 0; }
+code, kbd { font-family: var(--mono); font-size: 0.88em; }
+kbd { padding: 1px 6px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px; background: var(--surface); white-space: nowrap; }
+.page {
+  max-width: 1200px; margin-inline: auto; padding-block: 40px 80px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 64px;
+}
+.eyebrow { font: 500 12px/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.intro { display: grid; gap: 18px; max-width: 74ch; }
+.lede { font-size: 18px; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 10px; font: 500 14px/1 var(--sans); text-decoration: none; border: 1px solid var(--line); background: var(--surface); color: var(--fg); }
+.btn.primary { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.btn svg { width: 16px; height: 16px; }
+.note { display: grid; gap: 4px; padding: 14px 16px; border-radius: 10px; background: var(--gold-soft); border: 1px solid color-mix(in srgb, var(--gold) 35%, transparent); }
+.note strong { color: var(--gold); font-weight: 600; }
+
+.toolbar {
+  position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px;
+  padding-block: 10px; margin-block: -32px; background: var(--bg); border-bottom: 1px solid var(--line);
+}
+.toc { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13.5px; }
+.toc a { color: var(--muted); text-decoration: none; }
+.toc a:hover { color: var(--fg); }
+.seg { display: inline-flex; padding: 3px; border-radius: 999px; background: var(--frame); gap: 2px; }
+.seg button { font: 500 13px/1 var(--sans); color: var(--muted); background: transparent; border: 0; padding: 8px 16px; border-radius: 999px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--surface); color: var(--fg); box-shadow: 0 1px 2px rgb(0 0 0 / 0.12); }
+button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+section { display: grid; gap: 22px; scroll-margin-top: 70px; }
+.section-head { display: grid; gap: 6px; max-width: 76ch; }
+.section-head p { color: var(--muted); }
+
+.screens { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 36px 28px; }
+body.phone .screens { grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 32px 22px; }
+.screen { display: grid; gap: 12px; align-content: start; min-width: 0; }
+.screen-head { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; }
+.num { grid-row: span 2; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font: 500 12.5px/1 var(--mono); color: var(--accent); background: var(--accent-soft); margin-top: 1px; }
+.screen-head p { grid-column: 2; color: var(--muted); font-size: 14px; }
+.browser { display: block; border: 1px solid var(--line); border-radius: 12px; background: var(--frame); overflow: hidden; text-decoration: none; color: inherit; transition: border-color .15s, transform .2s, box-shadow .2s; }
+.browser:hover { border-color: var(--accent); box-shadow: 0 10px 30px -14px rgb(0 0 0 / .35); }
+body.phone .browser { border-radius: 22px; }
+.bar { display: flex; align-items: center; gap: 8px; padding: 8px 10px; }
+.dots { display: flex; gap: 5px; }
+.dots i { width: 9px; height: 9px; border-radius: 50%; background: var(--line); }
+.addr { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; background: var(--surface); border-radius: 999px; padding: 5px 12px; font: 400 12px/1.2 var(--mono); color: var(--fg); }
+.addr span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.open { flex: none; font: 500 12px/1 var(--sans); color: var(--accent); padding: 5px 4px; }
+body.phone .dots, body.phone .open { display: none; }
+.viewport { position: relative; overflow: hidden; background: var(--site); aspect-ratio: 1440 / 900; }
+body.phone .viewport { aspect-ratio: 390 / 844; }
+.viewport iframe { position: absolute; top: 0; left: 0; width: 1440px; height: 900px; border: 0; transform-origin: 0 0; pointer-events: none; background: var(--site); }
+body.phone .viewport iframe { width: 390px; height: 844px; }
+
+.nav-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+.schematic { width: 100%; height: auto; border-radius: 14px; border: 1px solid var(--line); background: #0b0c10; }
+.legend { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
+.legend li { display: grid; grid-template-columns: 28px 1fr; gap: 2px 12px; }
+.legend .num { grid-row: span 2; }
+.legend b { font-weight: 600; }
+.legend p { grid-column: 2; color: var(--muted); font-size: 14px; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th { text-align: left; font: 500 11.5px/1 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); padding: 0 12px 10px 0; }
+td { padding: 10px 12px 10px 0; border-top: 1px solid var(--line); vertical-align: top; }
+td code { color: var(--accent); }
+.tables { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 28px; }
+.card { padding: 18px 20px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); }
+.card h3 { margin-bottom: 12px; }
+
+.flow { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; counter-reset: f; }
+.flow li { list-style: none; position: relative; padding: 16px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); counter-increment: f; }
+.flow li::before { content: counter(f); display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; font: 500 12px/1 var(--mono); color: var(--accent); background: var(--accent-soft); margin-bottom: 10px; }
+.flow li:not(:last-child)::after { content: ""; position: absolute; top: 28px; right: -10px; width: 8px; height: 8px; border-top: 2px solid var(--muted); border-right: 2px solid var(--muted); transform: rotate(45deg); opacity: .6; }
+.flow b { display: block; font-weight: 600; }
+.flow span { display: block; margin-top: 4px; color: var(--muted); font-size: 14px; }
+.ways { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.ways .card p { color: var(--muted); font-size: 14px; }
+.ways .card h3 { margin-bottom: 6px; }
+
+.list { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.list li { padding: 16px 18px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); display: grid; gap: 4px; }
+.list li p { color: var(--muted); font-size: 14px; }
+.list .rec { color: var(--fg); }
+.list .rec b { color: var(--accent); font-weight: 600; }
+.soon { display: inline-block; font: 600 11px/1 var(--sans); padding: 4px 8px; border-radius: 999px; color: var(--gold); background: var(--gold-soft); margin-left: 6px; vertical-align: 2px; }
+
+.swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.sw { display: grid; grid-template-columns: 34px 1fr; gap: 2px 10px; align-items: center; padding: 10px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); }
+.sw i { grid-row: span 2; width: 34px; height: 34px; border-radius: 8px; border: 1px solid rgb(127 127 127 / .3); }
+.sw b, .sw span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sw b { font: 500 12.5px/1.2 var(--mono); }
+.sw span { font: 400 11.5px/1.2 var(--mono); color: var(--muted); }
+.sw em { font: 600 10.5px/1 var(--sans); font-style: normal; color: var(--gold); margin-left: 6px; }
+.sw.new { border-color: color-mix(in srgb, var(--gold) 45%, transparent); }
+.icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
+.ic { display: grid; justify-items: center; gap: 8px; padding: 14px 6px 10px; border-radius: 10px; background: #0d0f12; border: 1px solid #1f2229; color: #e8e9ee; }
+.ic svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.ic span { font: 400 11px/1.2 var(--mono); color: #8a8f98; text-align: center; overflow-wrap: anywhere; }
+.motion { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+
+footer { color: var(--muted); font-size: 13px; border-top: 1px solid var(--line); padding-top: 18px; display: grid; gap: 6px; }
+@media (max-width: 960px) {
+  .screens, .nav-grid, .tables, .motion { grid-template-columns: minmax(0, 1fr); }
+  .flow { grid-template-columns: minmax(0, 1fr); }
+  .flow li:not(:last-child)::after { top: auto; bottom: -11px; right: 50%; transform: rotate(135deg); }
+  .ways { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: no-preference) { .seg button, .browser { transition: background-color .15s, color .15s, border-color .15s, box-shadow .2s; } }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="intro">
+    <p class="eyebrow">SideFX · Design review · Draft 1 · November 11, 2026</p>
+    <h1>Agentic Workbench</h1>
+    <p class="lede">A new landing experience in the shape of ChatGPT: state an objective, and the OV3 agentic network plans it, runs scoped agents once you approve, and returns findings with receipts.</p>
+    <div class="actions">
+      <a class="btn primary" href="workbench.html" target="_blank" rel="noopener">Open the prototype</a>
+      <a class="btn" href="#navigation">Jump to navigation</a>
+    </div>
+    <div class="note" role="note">
+      <strong>A working prototype with sample data</strong>
+      <span>Every screen here is the real prototype, frozen at one state; click one to open it live. Runs are simulated, and nothing calls an API or saves anything. As you asked, managing projects and building capability groups are “coming soon” placeholders. Moving conversations into projects works.</span>
+    </div>
+  </header>
+
+  <div class="toolbar">
+    <nav class="toc" aria-label="Sections">
+      <a href="#screens">Screens</a><a href="#navigation">Navigation</a><a href="#flows">Flows</a><a href="#soon">Coming soon</a><a href="#decisions">Decisions</a><a href="#system">Design system</a>
+    </nav>
+    <div class="seg" role="group" aria-label="Frame size">
+      <button type="button" data-size="desktop" aria-pressed="true">Desktop</button>
+      <button type="button" data-size="phone" aria-pressed="false">Phone</button>
+    </div>
+  </div>
+
+  <section id="screens" aria-labelledby="screens-h">
+    <div class="section-head">
+      <h2 id="screens-h">Screens</h2>
+      <p>Fifteen states, in the order someone meets them. Switch to Phone above to see each at 390 pixels wide.</p>
+    </div>
+    <div class="screens" id="screen-list"></div>
+  </section>
+
+  <section id="navigation" aria-labelledby="nav-h">
+    <div class="section-head">
+      <h2 id="nav-h">Navigation</h2>
+      <p>Two layers, as in ChatGPT: a rail of destinations that is always there, and a sidebar for your work. The header always says where you are, and the command palette reaches everything from the keyboard.</p>
+    </div>
+    <div class="nav-grid">
+      <svg class="schematic" viewBox="0 0 1000 580" role="img" aria-label="The workbench layout with its seven navigation parts numbered">
+        <defs>
+          <linearGradient id="sc-glow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5e6ad2" stop-opacity=".22"/><stop offset="1" stop-color="#5e6ad2" stop-opacity="0"/></linearGradient>
+        </defs>
+        <rect x="0" y="0" width="1000" height="580" rx="14" fill="#08090a"/>
+        <rect x="288" y="0" width="712" height="260" fill="url(#sc-glow)"/>
+        <!-- rail -->
+        <rect x="0" y="0" width="52" height="580" fill="#060708"/>
+        <line x1="52" y1="0" x2="52" y2="580" stroke="#1d2027"/>
+        <circle cx="26" cy="28" r="10" fill="none" stroke="#8b93f0" stroke-width="2"/><circle cx="26" cy="28" r="3.5" fill="#8b93f0"/>
+        <rect x="16" y="56" width="20" height="16" rx="4" fill="none" stroke="#6c7078" stroke-width="1.5"/>
+        <rect x="11" y="92" width="30" height="30" rx="9" fill="#5e6ad2" fill-opacity=".25" stroke="#8b93f0" stroke-opacity=".5"/>
+        <rect x="18" y="140" width="16" height="13" rx="3" fill="none" stroke="#6c7078" stroke-width="1.5"/>
+        <path d="M26 172l6 3.5v7L26 186l-6-3.5v-7z" fill="none" stroke="#6c7078" stroke-width="1.5"/>
+        <circle cx="26" cy="214" r="4" fill="none" stroke="#6c7078" stroke-width="1.5"/><circle cx="35" cy="207" r="2" fill="#4ec9a0"/>
+        <rect x="16" y="508" width="20" height="13" rx="3" fill="none" stroke="#6c7078" stroke-width="1.5"/>
+        <circle cx="26" cy="548" r="11" fill="#4a53b8"/>
+        <!-- sidebar -->
+        <rect x="53" y="0" width="235" height="580" fill="#0b0c0e"/>
+        <line x1="288" y1="0" x2="288" y2="580" stroke="#1d2027"/>
+        <text x="72" y="32" fill="#f7f8f8" font-family="IBM Plex Sans, sans-serif" font-size="14" font-weight="600">Workbench</text>
+        <rect x="150" y="20" width="30" height="16" rx="4" fill="#5e6ad2" fill-opacity=".2" stroke="#8b93f0" stroke-opacity=".4"/>
+        <g font-family="IBM Plex Sans, sans-serif" font-size="12.5" fill="#d7d9de">
+          <text x="94" y="70">New objective</text><text x="94" y="98">Search</text>
+          <text x="72" y="134" fill="#6c7078" font-size="11">Pinned</text>
+          <text x="80" y="156">First reporting-flight proof</text>
+          <text x="72" y="190" fill="#6c7078" font-size="11">Projects</text>
+          <text x="94" y="214">OV3 Foundry Integration</text>
+          <text x="94" y="240">Environmental Intellig…</text>
+          <text x="94" y="266">Reporting Flights</text>
+          <text x="104" y="290" fill="#a3a6ae">Baseline recordings…</text>
+          <text x="94" y="316">SideFX Website</text>
+          <text x="72" y="350" fill="#6c7078" font-size="11">Conversations · Today</text>
+          <text x="72" y="374">Survey the queryable-memory…</text>
+          <text x="72" y="400">Review gates on the last deploy</text>
+          <text x="72" y="436" fill="#6c7078" font-size="11">Yesterday</text>
+          <text x="72" y="460">Map capabilities by namespace</text>
+          <text x="104" y="552">Sidney Jones</text>
+        </g>
+        <rect x="72" y="60" width="13" height="12" rx="2" fill="none" stroke="#8a8f98" stroke-width="1.3"/>
+        <circle cx="78" cy="94" r="5" fill="none" stroke="#8a8f98" stroke-width="1.3"/>
+        <circle cx="73" cy="152" r="2.5" fill="#e2b53e"/>
+        <rect x="72" y="205" width="14" height="11" rx="2.5" fill="none" stroke="#8b93f0" stroke-width="1.4"/>
+        <rect x="72" y="231" width="14" height="11" rx="2.5" fill="none" stroke="#4ec9a0" stroke-width="1.4"/>
+        <rect x="72" y="257" width="14" height="11" rx="2.5" fill="none" stroke="#e2b53e" stroke-width="1.4"/>
+        <line x1="92" y1="278" x2="92" y2="296" stroke="#e2b53e" stroke-opacity=".5"/>
+        <rect x="72" y="307" width="14" height="11" rx="2.5" fill="none" stroke="#d08bf0" stroke-width="1.4"/>
+        <rect x="64" y="360" width="216" height="22" rx="6" fill="#ffffff" fill-opacity=".07"/>
+        <circle cx="270" cy="396" r="3" fill="#e2b53e"/>
+        <line x1="53" y1="522" x2="288" y2="522" stroke="#1d2027"/>
+        <circle cx="84" cy="548" r="11" fill="#4a53b8"/>
+        <!-- header -->
+        <line x1="288" y1="52" x2="1000" y2="52" stroke="#1d2027"/>
+        <g font-family="IBM Plex Sans, sans-serif" font-size="13">
+          <rect x="308" y="20" width="12" height="10" rx="2" fill="none" stroke="#e2b53e" stroke-width="1.3"/>
+          <text x="328" y="30" fill="#8a8f98">Reporting Flights</text><text x="440" y="30" fill="#6c7078">/</text>
+          <text x="454" y="30" fill="#f7f8f8" font-weight="600">First reporting-flight proof ⌄</text>
+          <rect x="770" y="13" width="132" height="26" rx="13" fill="none" stroke="#2a2d35"/>
+          <circle cx="786" cy="26" r="4" fill="#4ec9a0"/><text x="796" y="30" fill="#f7f8f8" font-size="12" font-weight="600">OV3</text><text x="826" y="30" fill="#8a8f98" font-size="12">4 ready</text>
+          <rect x="912" y="13" width="62" height="26" rx="8" fill="none" stroke="#2a2d35"/><text x="926" y="30" fill="#f7f8f8" font-size="12">Share</text>
+        </g>
+        <!-- view -->
+        <rect x="610" y="78" width="330" height="40" rx="14" fill="#1a1c21" stroke="#23262d"/>
+        <rect x="626" y="92" width="240" height="8" rx="4" fill="#3a3d46"/>
+        <rect x="362" y="140" width="28" height="28" rx="8" fill="#5e6ad2" fill-opacity=".25" stroke="#8b93f0" stroke-opacity=".4"/>
+        <rect x="402" y="140" width="538" height="120" rx="14" fill="#101216" stroke="#2a2d35"/>
+        <g fill="#4ec9a0"><circle cx="424" cy="172" r="6"/><circle cx="424" cy="198" r="6"/><circle cx="424" cy="224" r="6" fill="#9aa0ff"/></g>
+        <rect x="440" y="168" width="150" height="7" rx="3.5" fill="#3a3d46"/><rect x="440" y="194" width="120" height="7" rx="3.5" fill="#3a3d46"/>
+        <rect x="440" y="220" width="300" height="7" rx="3.5" fill="#3a3d46"/><rect x="440" y="238" width="210" height="5" rx="2.5" fill="#8b93f0" fill-opacity=".6"/>
+        <rect x="402" y="280" width="520" height="8" rx="4" fill="#2c2f37"/><rect x="402" y="298" width="470" height="8" rx="4" fill="#2c2f37"/>
+        <rect x="402" y="330" width="538" height="54" rx="12" fill="none" stroke="#23262d"/>
+        <rect x="402" y="394" width="538" height="54" rx="12" fill="none" stroke="#23262d"/>
+        <!-- composer -->
+        <rect x="392" y="470" width="560" height="84" rx="24" fill="#16181d" stroke="#8b93f0" stroke-opacity=".45"/>
+        <text x="414" y="502" fill="#6c7078" font-family="IBM Plex Sans, sans-serif" font-size="13">Refine the objective, or ask a follow-up…</text>
+        <circle cx="420" cy="532" r="9" fill="none" stroke="#6c7078"/><text x="440" y="536" fill="#8a8f98" font-family="IBM Plex Sans, sans-serif" font-size="12">Auto ⌄</text>
+        <text x="820" y="536" fill="#f7f8f8" font-family="IBM Plex Sans, sans-serif" font-size="12" font-weight="600">OV3</text><text x="848" y="536" fill="#8a8f98" font-family="IBM Plex Sans, sans-serif" font-size="12">Standard</text>
+        <circle cx="930" cy="532" r="12" fill="#f7f8f8"/>
+        <!-- menu -->
+        <rect x="252" y="404" width="168" height="150" rx="12" fill="#14161b" stroke="#2f323a"/>
+        <g font-family="IBM Plex Sans, sans-serif" font-size="12" fill="#d7d9de">
+          <text x="270" y="428">Share</text><text x="270" y="450">Rename</text><text x="270" y="472">Move to project ›</text><text x="270" y="494">Pin</text><text x="270" y="516">Archive</text><text x="270" y="542" fill="#ff8f8f">Delete</text>
+        </g>
+        <rect x="258" y="459" width="156" height="20" rx="6" fill="#5e6ad2" fill-opacity=".22"/>
+        <!-- palette hint -->
+        <rect x="560" y="64" width="0" height="0"/>
+        <!-- callouts -->
+        <g font-family="IBM Plex Mono, monospace" font-size="13" font-weight="500" text-anchor="middle">
+          <g><circle cx="26" cy="252" r="13" fill="#e2b53e"/><text x="26" y="257" fill="#1b1500">1</text></g>
+          <g><circle cx="266" cy="66" r="13" fill="#e2b53e"/><text x="266" y="71" fill="#1b1500">2</text></g>
+          <g><circle cx="740" cy="26" r="13" fill="#e2b53e"/><text x="740" y="31" fill="#1b1500">3</text></g>
+          <g><circle cx="962" cy="200" r="13" fill="#e2b53e"/><text x="962" y="205" fill="#1b1500">4</text></g>
+          <g><circle cx="972" cy="512" r="13" fill="#e2b53e"/><text x="972" y="517" fill="#1b1500">5</text></g>
+          <g><circle cx="436" cy="420" r="13" fill="#e2b53e"/><text x="436" y="425" fill="#1b1500">6</text></g>
+          <g><circle cx="300" cy="106" r="13" fill="#e2b53e"/><text x="300" y="111" fill="#1b1500">7</text></g>
+        </g>
+      </svg>
+      <ol class="legend">
+        <li><span class="num">1</span><b>Rail</b><p>Destinations: Workbench, Projects <em>(soon)</em>, Capability groups <em>(soon)</em> and the OV3 network, which shows a live health dot. It also holds the sidebar toggle, keyboard shortcuts and your account. Always visible on desktop.</p></li>
+        <li><span class="num">2</span><b>Sidebar</b><p>New objective and Search, then Pinned, Projects (each one expands to its conversations) and Conversations by date. A dot marks a run in flight (indigo) or a workplan waiting for you (gold).</p></li>
+        <li><span class="num">3</span><b>Header</b><p>Where you are: project, then conversation. The title opens the conversation’s menu; the OV3 pill shows the network’s state and opens it; Share sits beside it.</p></li>
+        <li><span class="num">4</span><b>View</b><p>The thread of objectives and OV3’s runs, or a page: a project, Projects, Capability groups or the network.</p></li>
+        <li><span class="num">5</span><b>Composer</b><p>The objective, its context (+), the work mode and the depth. Send turns into Stop while a run is in flight.</p></li>
+        <li><span class="num">6</span><b>Menus</b><p>Share, Rename, Move to project (a second panel with search), Pin, Archive, Delete. Escape steps back a level, and every change offers Undo.</p></li>
+        <li><span class="num">7</span><b>Command palette</b><p><kbd>Ctrl K</kbd> from anywhere: jump to a conversation or project, or run an action. The sidebar’s Search opens it too.</p></li>
+      </ol>
+    </div>
+    <div class="tables">
+      <div class="card">
+        <h3>Where each screen is reached from</h3>
+        <table>
+          <thead><tr><th>Screen</th><th>Prototype route</th><th>Reached from</th></tr></thead>
+          <tbody>
+            <tr><td>New objective</td><td><code>#/</code></td><td>The brand, rail Workbench, sidebar New objective, the header when the sidebar is closed, <kbd>Ctrl Shift O</kbd></td></tr>
+            <tr><td>Conversation</td><td><code>#/c/:id</code></td><td>Sidebar rows, project pages, the network’s recent runs, the palette, the “finished” toast</td></tr>
+            <tr><td>Project</td><td><code>#/p/:id</code></td><td>Sidebar project names, the header breadcrumb, Projects, the palette</td></tr>
+            <tr><td>Projects <span class="soon">Soon</span></td><td><code>#/projects</code></td><td>Rail, the header breadcrumb, New project, the palette</td></tr>
+            <tr><td>Capability groups <span class="soon">Soon</span></td><td><code>#/capabilities</code></td><td>Rail, the composer’s + menu, the palette</td></tr>
+            <tr><td>OV3 network</td><td><code>#/network</code></td><td>Rail, the header’s OV3 pill, the landing page’s network strip, the composer’s OV3 menu</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card">
+        <h3>Keyboard</h3>
+        <table>
+          <tbody>
+            <tr><td>Search and jump</td><td><kbd>Ctrl K</kbd></td></tr>
+            <tr><td>New objective</td><td><kbd>Ctrl Shift O</kbd></td></tr>
+            <tr><td>Open or close the sidebar</td><td><kbd>Ctrl Shift S</kbd></td></tr>
+            <tr><td>Focus the composer</td><td><kbd>/</kbd></td></tr>
+            <tr><td>Send · new line</td><td><kbd>Enter</kbd> · <kbd>Shift Enter</kbd></td></tr>
+            <tr><td>All shortcuts</td><td><kbd>Ctrl /</kbd></td></tr>
+          </tbody>
+        </table>
+        <p style="margin-top:12px;color:var(--muted);font-size:14px">On phones, the rail and sidebar fold into one drawer behind the header’s menu button, and menus open as bottom sheets.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="flows" aria-labelledby="flows-h">
+    <div class="section-head">
+      <h2 id="flows-h">Flows</h2>
+      <p>How an objective becomes evidence, and how a conversation moves into a project.</p>
+    </div>
+    <ol class="flow">
+      <li><b>State the objective</b><span>Type it, or start from a suggestion. Add files or a repository with +; pick a work mode and a depth, or leave Auto.</span></li>
+      <li><b>OV3 plans</b><span>The conversation appears at the top of the sidebar and gets its title while OV3 matches agents to the objective.</span></li>
+      <li><b>You approve</b><span>The proposed workplan shows mode, access, scope, stages, time and cost. Approve and run, Adjust, or Cancel.</span></li>
+      <li><b>Agents run</b><span>Eight steps, with a live lane per agent and running totals. Stop keeps the receipts of the finished steps.</span></li>
+      <li><b>Findings and receipts</b><span>A summary, findings with agreement and the agents behind them, owned actions, receipts, and a handoff to the conveyor.</span></li>
+    </ol>
+    <div class="ways">
+      <div class="card"><h3>From the menu</h3><p>The ⋯ on a sidebar row, the header title or the answer’s folder button opens Move to project: a list of projects with search, plus Remove from project.</p></div>
+      <div class="card"><h3>By dragging</h3><p>Drag a conversation onto a project in the sidebar; every project shows it can take the drop, and the one under the pointer says “Move here”. Drop on Conversations to take it out.</p></div>
+      <div class="card"><h3>Undo, always</h3><p>Each move confirms itself (the row flashes, the project’s count bumps) and a toast offers Undo. Rename, Pin and Archive work the same way.</p></div>
+    </div>
+  </section>
+
+  <section id="soon" aria-labelledby="soon-h">
+    <div class="section-head">
+      <h2 id="soon-h">Coming soon</h2>
+      <p>Placeholders shaped like the finished features, so the navigation is final now and nothing moves later.</p>
+    </div>
+    <ul class="list">
+      <li><b>Managing projects</b><p>Creating, renaming and archiving projects, project instructions, shared context, members. Shown on the Projects page, each project page (Manage), the New project buttons and the project menu.</p></li>
+      <li><b>Capability groups</b><p>A page that explains groups and previews a draft one, and “Attach a capability group” in the composer’s + menu.</p></li>
+      <li><b>Settings and dictation</b><p>Marked Soon in the account menu and on the composer’s microphone.</p></li>
+    </ul>
+  </section>
+
+  <section id="decisions" aria-labelledby="dec-h">
+    <div class="section-head">
+      <h2 id="dec-h">Decisions for you</h2>
+      <p>Each one changes what gets built. My recommendation is first; the call is yours.</p>
+    </div>
+    <ul class="list">
+      <li><b>Where the workbench lives</b><p class="rec"><b>Recommended:</b> its own signed-in space (for example <code>/workbench</code>), where Sign in lands. The signed-out view is its public front door and is the same for every visitor, so it keeps the rule that public pages don’t vary by session.</p><p>Alternative: make it sidefx.io’s home page. That changes the homepage positioning decided in the mission plan (D7).</p></li>
+      <li><b>Approval before every run</b><p class="rec"><b>Recommended:</b> always, at first. Later, auto-approve within a budget per project or capability group.</p></li>
+      <li><b>Showing cost</b><p class="rec"><b>Recommended:</b> an estimate before approval and the actual cost on every run, since it is already in the run’s receipts.</p></li>
+      <li><b>Words</b><p class="rec"><b>Recommended:</b> “objective” for what you send, “conversation” for the thread, “OV3 network” for the agents, “workplan” for what you approve.</p></li>
+      <li><b>New design tokens</b><p class="rec"><b>Recommended:</b> add the five marked “new” below to <code>design/tokens.json</code> when this is built. One is a fourth agent color (orchid); the others are surfaces for the rail, sidebar and menus.</p></li>
+    </ul>
+  </section>
+
+  <section id="system" aria-labelledby="sys-h">
+    <div class="section-head">
+      <h2 id="sys-h">Design system</h2>
+      <p>The site’s dark tokens and type, one new line icon family, and motion that always says what is happening.</p>
+    </div>
+    <div class="swatches" id="swatches"></div>
+    <div class="section-head"><h3>Icons</h3><p>One 24-pixel line family drawn for the workbench: 1.7 stroke, round caps and joins, colored by context. The site’s brand mark is the first one.</p></div>
+    <div class="icons" id="icon-grid"></div>
+    <div class="motion">
+      <div class="card"><h3>Motion that carries meaning</h3><p style="color:var(--muted);font-size:14px">Live states move: the OV3 emblem orbits, run steps spin and shimmer, agent lanes fill, network links flow, the composer’s border turns while it has focus or a run is in flight. Finished things are still.</p></div>
+      <div class="card"><h3>Calm by default</h3><p style="color:var(--muted);font-size:14px">Entrances rise 10 pixels and fade; presses spring back. Reduced motion turns every animation off, and every animation’s resting frame is the finished state, so nothing is ever left half-drawn.</p></div>
+    </div>
+  </section>
+
+  <footer>
+    <span>Files: <code>workbench.html</code> (the prototype), <code>workbench.css</code>, <code>workbench.js</code> (sample data and simulation), <code>icons.js</code> (the icon set), and this page.</span>
+    <span>The prototype runs from these files alone. This page loads its fonts from Google Fonts and shows system fonts offline.</span>
+  </footer>
+</div>
+
+<script src="icons.js"></script>
+<script>
+(() => {
+  'use strict';
+  const SCREENS = [
+    { title: 'New objective', route: '/', text: 'The landing page: one question and one composer, with suggested objectives, the network’s status and the scope promise underneath.' },
+    { title: 'Signed out', route: '/?viewer=out', text: 'The same page for every visitor, with Sign in and Get started in the header. The composer works; sending asks you to sign in.' },
+    { title: 'Sign-in prompt', route: '/?viewer=out&dialog=signin', text: 'Sending while signed out keeps the objective and offers Continue with SideFX.' },
+    { title: 'Planning', route: '/c/gates-review?run=planning', text: 'Right after sending, OV3 matches agents to the objective. The conversation is already in the sidebar.' },
+    { title: 'Proposed workplan', route: '/c/gates-review?run=approval', text: 'Nothing runs until you approve: mode, access, scope, stages, time and cost. Approve and run, Adjust, or Cancel.' },
+    { title: 'Run in flight', route: '/c/survey-memory?run=snapshot', text: 'Eight steps, a live lane per agent, and running totals. The header pill and sidebar dot show the run; Send becomes Stop.' },
+    { title: 'Findings and receipts', route: '/c/survey-memory?run=done', text: 'The answer: a summary, findings with agreement and the agents that found them, owned actions, receipts and the handoff.' },
+    { title: 'Move to project: menu', route: '/c/survey-memory?menu=move', text: 'A conversation’s menu slides to a project picker with search. The header title and the answer’s folder button open the same picker.' },
+    { title: 'Move to project: drag', route: '/c/survey-memory?drag=1', phone: '/c/survey-memory?menu=move', text: 'Drag a conversation onto a project; drop targets light up and the one under the pointer says Move here. On phones, the menu opens as a bottom sheet.' },
+    { title: 'Command palette', route: '/?palette=1', text: 'Ctrl K from anywhere: recent conversations, projects and actions, filtered as you type.' },
+    { title: 'Sidebar closed', route: '/c/survey-memory?sidebar=0', phone: '/c/survey-memory?drawer=1', text: 'Close the sidebar to focus; New objective and Search move into the header. On phones, rail and sidebar share one drawer.' },
+    { title: 'Projects (coming soon)', route: '/projects', text: 'Projects already hold conversations; creating and managing them is the placeholder, with what’s coming next.' },
+    { title: 'A project', route: '/p/flights', text: 'A project’s conversations and a composer that starts objectives inside it. The workspace features are coming soon.' },
+    { title: 'Capability groups (coming soon)', route: '/capabilities', text: 'The placeholder explains groups, shows how they will work, and previews a draft group.' },
+    { title: 'OV3 network', route: '/network', text: 'The four agents with their health, latency and scope, the network’s numbers, and recent runs.' },
+  ];
+  const TOKENS = [
+    ['bg', '#08090a'], ['panel-2', 'rgba(255,255,255,.05)'], ['line-2', 'rgba(255,255,255,.14)'], ['text', '#f7f8f8'], ['muted', '#8a8f98'],
+    ['accent', '#5e6ad2'], ['accent-2', '#8b93f0'], ['accent-3', '#9aa0ff'], ['gold', '#e2b53e'], ['green', '#4ec9a0'], ['danger', '#ff8f8f'],
+    ['rail', '#060708', true], ['side', '#0b0c0e', true], ['raise', '#14161b', true], ['raise-2', '#1b1e24', true], ['orchid', '#d08bf0', true],
+  ];
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  let size = 'desktop';
+  try { if (localStorage.getItem('wb-review-size') === 'phone') size = 'phone'; } catch (_) { /* storage unavailable */ }
+  const asked = new URLSearchParams(location.search).get('size');
+  if (asked === 'phone' || asked === 'desktop') size = asked;
+
+  function frameUrl(s) {
+    const r = size === 'phone' && s.phone ? s.phone : s.route;
+    return 'workbench.html#' + r + (r.includes('?') ? '&' : '?') + 'still=1&embed=1';
+  }
+  function liveUrl(s) { return 'workbench.html#' + (size === 'phone' && s.phone ? s.phone : s.route); }
+  function renderScreens() {
+    document.body.classList.toggle('phone', size === 'phone');
+    document.querySelectorAll('.seg button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.size === size)));
+    const host = document.getElementById('screen-list');
+    host.innerHTML = SCREENS.map((s, i) => `<article class="screen">
+      <div class="screen-head"><span class="num">${i + 1}</span><h3>${esc(s.title)}</h3><p>${esc(s.text)}</p></div>
+      <a class="browser" href="${esc(liveUrl(s))}" target="_blank" rel="noopener" aria-label="Open ${esc(s.title)} in the prototype">
+        <div class="bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="addr"><span>workbench${esc(size === 'phone' && s.phone ? s.phone.split('?')[0] : s.route.split('?')[0])}</span></span><span class="open">Open live ↗</span></div>
+        <div class="viewport"><iframe src="${esc(frameUrl(s))}" title="${esc(s.title)}" loading="lazy" tabindex="-1" aria-hidden="true"></iframe></div>
+      </a>
+    </article>`).join('');
+    scaleAll();
+  }
+  function scaleAll() {
+    const w = size === 'phone' ? 390 : 1440;
+    document.querySelectorAll('.viewport').forEach((v) => {
+      const f = v.querySelector('iframe'); if (f) f.style.transform = `scale(${v.clientWidth / w})`;
+    });
+  }
+  new ResizeObserver(scaleAll).observe(document.getElementById('screen-list'));
+  document.querySelectorAll('.seg button').forEach((b) => b.addEventListener('click', () => {
+    if (b.dataset.size === size) return;
+    size = b.dataset.size;
+    try { localStorage.setItem('wb-review-size', size); } catch (_) { /* storage unavailable */ }
+    renderScreens();
+  }));
+  renderScreens();
+
+  document.getElementById('swatches').innerHTML = TOKENS.map(([n, v, isNew]) => `<div class="sw${isNew ? ' new' : ''}"><i style="background:${v}"></i><b>--${n}</b><span>${esc(v)}${isNew ? '<em>NEW</em>' : ''}</span></div>`).join('');
+  const names = window.WB_ICON_NAMES || [];
+  document.getElementById('icon-grid').innerHTML = names.map((n) => `<div class="ic"><svg aria-hidden="true"><use href="#i-${n}"></use></svg><span>${esc(n)}</span></div>`).join('');
+})();
+</script>
+</body>
+</html>

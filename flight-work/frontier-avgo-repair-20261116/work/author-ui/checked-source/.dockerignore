@@ -1,0 +1,8 @@
+# Allow-list: only the runtime files go into the build context.
+*
+!package.json
+!server.js
+!src/
+!src/**
+!public/
+!public/**

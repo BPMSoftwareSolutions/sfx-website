@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/input/compose-derive-apply/v1.json",
+  "title": "Apply a derivation",
+  "description": "The composition's pending derivation applied: the server reads the finished declaration read's output (held to workbench/compose/imported-declaration) and the run's retained events again with the person's own bearer, resolves the capability the call reached and each capability its operations called into cards from the person's own catalog and details reads (CC3), and makes the candidate's next revision carry the source, those cards and the scenario (src/lib/composition-derive.js; revision intent derive). The pending derivation and import are cleared in the same write.",
+  "$comment": "v1 (flight frontier-compose-orchestration-f1-20261115). No member for the declaration, the run's evidence or a card: what is applied is what the approved read and the run answered, never what the post says. at: the candidate revision the form was rendered at (a form made for another revision changes nothing).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "_token",
+    "intent",
+    "at"
+  ],
+  "properties": {
+    "_token": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/formToken"
+    },
+    "intent": {
+      "const": "compose-derive-apply"
+    },
+    "at": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/revisionField"
+    }
+  },
+  "examples": [
+    {
+      "_token": "token",
+      "intent": "compose-derive-apply",
+      "at": "0"
+    }
+  ]
+}

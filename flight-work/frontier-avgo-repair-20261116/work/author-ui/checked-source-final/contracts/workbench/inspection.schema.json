@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/inspection/v1.json",
+  "title": "Stored provider inspection",
+  "description": "One read of a declared provider's inspection (GET /sfx/v1/providers/{providerId}/inspection), as the content store keeps it (collection `inspections`; docs/gcp-integration-plan.md GD10, section 6.4): what it answered, bounded, with its provenance: which declared provider, who read it with their own bearer, when, and the SHA-256 of the answer's bytes. Every capture is kept; the Providers tab renders the latest. Validated before every write and after every read (src/store/content/documents.js).",
+  "$comment": "A capture, not a cache (GD10): viewing the Providers tab makes no inspection call, and a read made with one person's session is always shown with whose it is. The result sets are kept as rows of what they answered, so the website names no section's fields (X1).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "provider",
+    "providerId",
+    "readAt",
+    "digest",
+    "capturedBy",
+    "sections"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*\\.[0-9]{1,9}$",
+      "maxLength": 72,
+      "$comment": "The storage key: the declared provider entry id, then a sequence number."
+    },
+    "provider": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/providerEntryId"
+    },
+    "providerId": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/providerId"
+    },
+    "readAt": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"
+    },
+    "digest": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/digest"
+    },
+    "capturedBy": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/capturedBy"
+    },
+    "sections": {
+      "type": "array",
+      "maxItems": 20,
+      "items": {
+        "$ref": "https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/inspectionSection"
+      }
+    },
+    "truncated": {
+      "const": true,
+      "$comment": "A bound of policy/workbench inspection was reached (X4)."
+    }
+  },
+  "examples": [
+    {
+      "id": "vault-file-host.1",
+      "provider": "vault-file-host",
+      "providerId": "sfx-vault-file-host",
+      "readAt": "2026-11-12T15:04:05.000Z",
+      "digest": "sha256:3a5f0c1d2e4b6a7988796a5b4c3d2e1f00f1e2d3c4b5a69788796a5b4c3d2e1f",
+      "capturedBy": {
+        "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+        "name": "Sidney Jones"
+      },
+      "sections": [
+        {
+          "key": "responsibility",
+          "rows": [
+            {
+              "name": "providerId",
+              "value": "sfx-vault-file-host"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

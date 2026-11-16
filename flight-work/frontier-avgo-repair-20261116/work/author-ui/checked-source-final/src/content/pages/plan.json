@@ -1,0 +1,145 @@
+{
+  "$schema": "../../../contracts/editor/content/pages/page.schema.json",
+  "styles": ["/css/product.css"],
+  "blocks": [
+    {
+      "type": "hero",
+      "kicker": "Plan",
+      "title": "Plan from intent, not from tickets",
+      "sub": "Declare what you are building and why. Agents draft the specs, people approve them, and every initiative, project and cycle traces back to a declared document.",
+      "actions": [
+        { "href": "/get-started", "label": "Get started" },
+        { "href": "#intent", "label": "How intents work", "variant": "ghost" }
+      ],
+      "visual": {
+        "type": "feature",
+        "name": "roadmap-mock",
+        "windowTitle": "sidefx / plan / roadmap",
+        "head": { "title": "Initiative · Agent-native workflows", "chip": { "text": "On track", "tone": "ok" } },
+        "months": ["Sep", "Oct", "Nov", "Dec"],
+        "bars": [
+          { "state": "done", "label": "Watcher profile scopes", "id": "SFX-8830" },
+          { "state": "prog", "label": "Outcome streaming", "id": "SFX-8841" },
+          { "state": "prog", "label": "Faster capability launch", "id": "SFX-8852" },
+          { "state": "planned", "label": "Offline mode", "id": "Spec in review" }
+        ],
+        "legend": [
+          { "state": "done", "label": "Shipped" },
+          { "state": "prog", "label": "In progress" },
+          { "state": "planned", "label": "Planned" }
+        ]
+      }
+    },
+    {
+      "type": "section",
+      "id": "intent",
+      "head": {
+        "kicker": "Intent & specs",
+        "title": "Agents draft. People decide.",
+        "sub": "The fastest spec is the one you only have to review."
+      },
+      "content": [
+        {
+          "type": "split",
+          "title": "Start every piece of work with a declared intent",
+          "text": "An intent captures the problem, the outcome you want, the constraints you won’t trade away and the gates that prove it is done. Agents draft intents and specs from accepted requests — citing every source — and they stay drafts until a person approves them.",
+          "bullets": [
+            "Drafts follow your team’s own templates",
+            "Every requirement links to the request or document it came from",
+            "Approval is recorded, so “who decided this?” always has an answer"
+          ],
+          "visual": {
+            "type": "feature",
+            "name": "intent-mock",
+            "windowTitle": "intent · offline-mode.md",
+            "rows": [
+              { "key": "Problem", "value": "Field teams lose context when connectivity drops." },
+              { "key": "Outcome", "value": "Issues, specs and receipts stay readable and editable offline." },
+              { "key": "Constraints", "value": "No data loss on reconnect; conflicts surfaced, never merged silently." },
+              { "key": "Gates", "value": "Sync conflict suite green · Platform review · Docs updated" }
+            ],
+            "foot": {
+              "chips": [
+                { "text": "Drafted by SideFX Agent from 7 requests" },
+                { "text": "Approved by Product lead", "tone": "ok" }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "structure",
+      "head": {
+        "kicker": "Structure",
+        "title": "Initiatives, projects and cycles that stay connected",
+        "sub": "Strategy at the top, momentum at the bottom, and a clear line between them."
+      },
+      "content": [
+        {
+          "type": "featureGrid",
+          "items": [
+            { "icon": "target", "fig": "Fig 3.1", "title": "Initiatives", "text": "Company-level bets with an owner and a declared outcome. Health rolls up from the projects underneath — nobody has to paint it green by hand." },
+            { "icon": "layers", "fig": "Fig 3.2", "title": "Projects", "text": "Scoped bodies of work with an approved spec, milestones and the agents allowed to work on them. Progress comes from receipts, not estimates." },
+            { "icon": "calendar", "fig": "Fig 3.3", "title": "Cycles", "text": "Short, predictable rhythms for teams and their agents. Unfinished work rolls forward automatically, with the reason it slipped." }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "capabilities",
+      "head": {
+        "kicker": "Declared documents",
+        "title": "Every capability resolves to a declared document",
+        "sub": "If it isn’t written down, it isn’t planned — and agents won’t guess."
+      },
+      "content": [
+        {
+          "type": "split",
+          "reverse": true,
+          "title": "A plan you can check, not just read",
+          "text": "Each capability on the roadmap points at the intent or spec that defines it. Agents only pick up work whose capability resolves; anything undeclared shows up as blocked, with the gap named, before it can surprise you mid-cycle.",
+          "bullets": [
+            "Undeclared work is visible instead of implicit",
+            "Specs are versioned alongside the work that implements them",
+            "Changes to a declared document notify everyone downstream"
+          ],
+          "visual": {
+            "type": "feature",
+            "name": "capability-mock",
+            "windowTitle": "sidefx / capabilities",
+            "columns": ["Capability", "Declared document", "Status"],
+            "rows": [
+              { "cap": "export.roadmap", "doc": "intents/roadmap-export.md", "state": "ok", "label": "Declared" },
+              { "cap": "router.stream", "doc": "specs/outcome-streaming.md", "state": "ok", "label": "Declared" },
+              { "cap": "sync.offline", "doc": "intents/offline-mode.md", "state": "pending", "label": "In review" },
+              { "cap": "billing.proration", "doc": "— no document", "state": "fail", "label": "Blocked" }
+            ]
+          }
+        },
+        {
+          "type": "featureGrid",
+          "items": [
+            { "icon": "flow", "title": "Dependencies", "text": "Link projects and issues that block each other. When an upstream date moves, the downstream plan shows it immediately." },
+            { "icon": "users", "title": "Capacity for people and agents", "text": "See what each team and each agent has taken on this cycle, so delegating more work is a decision rather than a hope." },
+            {
+              "icon": "chart",
+              "title": "Roadmaps that update themselves",
+              "text": ["Timeline and board views driven by real progress. Dig into the numbers in ", { "text": "Insights", "href": "/insights" }, "."]
+            }
+          ]
+        }
+      ]
+    },
+    { "type": "feature", "name": "stage-nav", "label": "Product stages", "previous": "Previous", "next": "Next" },
+    {
+      "type": "ctaBand",
+      "title": "Turn your next request into an approved spec.",
+      "sub": "Let an agent write the first draft. Keep the decision with your team.",
+      "primary": { "href": "/get-started", "label": "Get started" },
+      "secondary": { "href": "/contact", "label": "Contact sales" }
+    }
+  ]
+}

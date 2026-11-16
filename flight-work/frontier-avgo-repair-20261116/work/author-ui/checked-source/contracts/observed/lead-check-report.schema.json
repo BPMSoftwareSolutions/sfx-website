@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/observed/lead-check-report/v1.json",
+  "title": "Stored-lead conformance report",
+  "description": "What scripts/data/check-leads.mjs reports (--json prints exactly this): for the records in the configured store, how many satisfy the lead contract as stored or after the declared migrations, which migration applies to which record id, and the contract violations of the rest. Observed in test/invariants/store.test.js.",
+  "$comment": "Privacy invariant: ids, migration ids and contract rules only. No lead content can appear: problems are value-free validator messages and every other string is an id, a type or the store description.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["store", "contract", "total", "validAsStored", "validAfterMigration", "invalid", "migrations", "violations"],
+  "properties": {
+    "store": { "type": "string", "minLength": 1, "maxLength": 300 },
+    "contract": { "type": "string", "pattern": "^https://www\\.sidefx\\.io/contracts/lead/v[0-9]+\\.json$" },
+    "total": { "type": "integer", "minimum": 0 },
+    "validAsStored": { "type": "integer", "minimum": 0 },
+    "validAfterMigration": { "type": "integer", "minimum": 0 },
+    "invalid": { "type": "integer", "minimum": 0 },
+    "migrations": {
+      "description": "Every declared migration (src/store/migrations/lead.json) by id, with the record ids it applies to on read.",
+      "type": "object",
+      "propertyNames": { "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$" },
+      "additionalProperties": { "type": "array", "items": { "$ref": "#/$defs/recordId" } }
+    },
+    "violations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "type", "problems"],
+        "properties": {
+          "id": { "$ref": "#/$defs/recordId" },
+          "type": { "type": "string", "maxLength": 40 },
+          "problems": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1, "maxLength": 300 } }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "recordId": {
+      "description": "A stored record's id as stored (truncated to 64 characters; it may itself be malformed), or \"(no id)\".",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    }
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/content/features/lens-facets/v1.json",
+  "title": "lens-facets feature",
+  "description": "The facets with their definitions, questions, evidence and traps, from src/content/lens.json. Renderer: src/views/features/lens.js.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "type",
+    "name",
+    "askLabel",
+    "evidenceLabel",
+    "trapsLabel"
+  ],
+  "properties": {
+    "type": {
+      "const": "feature"
+    },
+    "name": {
+      "const": "lens-facets"
+    },
+    "askLabel": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40
+    },
+    "evidenceLabel": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40
+    },
+    "trapsLabel": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40
+    }
+  }
+}

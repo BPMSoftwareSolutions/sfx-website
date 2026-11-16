@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/gcp-integration/query-build-manifest/v1.json",
+  "title": "Incident operations query build manifest",
+  "description": "scripts/gcp-integration/queries/manifest.json, written by `queries.mjs sources` and validated before it is written; `queries.mjs check` proves the committed copy is what the sources build. It is what the owner approves: per capability, its DSL source and the declared texts of its contracts by digest; per flight, its promise, its steps, the plan digest the estate's record-flight-plan will answer (the SHA-256 of the objective, a NUL and the steps JSON, the rule flight F2's recorded digest reproduces) and a plain statement of its effects; and every call in the order the owner sends it, with what it must answer. Nothing in it has been sent.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "tag", "limit", "owner", "reader", "declarations", "flights", "order"],
+  "properties": {
+    "$schema": { "const": "../../../contracts/editor/gcp-integration/query-build-manifest.schema.json" },
+    "tag": { "$ref": "https://www.sidefx.io/contracts/gcp-integration/build-manifest/v1.json#/$defs/tag" },
+    "limit": { "type": "integer", "minimum": 1, "$comment": "The flight size limit in characters (limits.json flightStepsChars); every flight is under it." },
+    "owner": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/uuid" },
+    "reader": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["capabilityId", "dataSource", "inputSchemaDigest"],
+      "properties": {
+        "capabilityId": { "const": "sql-database-reader" },
+        "dataSource": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId" },
+        "inputSchemaDigest": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Hex" }
+      }
+    },
+    "declarations": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 9,
+      "x-uniqueBy": "capabilityId",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["capabilityId", "dsl", "dslChars", "dslDigest", "statementDigest", "inputContract", "outputContract", "variants"],
+        "properties": {
+          "capabilityId": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId" },
+          "dsl": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*\\.dsl$" },
+          "dslChars": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/count" },
+          "dslDigest": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Hex", "$comment": "SHA-256 of the DSL source's UTF-8 text, as compile-capability-dsl and the declare step take it." },
+          "statementDigest": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Hex" },
+          "inputContract": { "$ref": "#/$defs/declaredContract" },
+          "outputContract": { "$ref": "#/$defs/declaredContract" },
+          "variants": { "type": "array", "minItems": 2, "maxItems": 3, "items": { "enum": ["READ", "NOT_FOUND", "INVALID_REQUEST"] } }
+        }
+      }
+    },
+    "flights": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 9,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["code", "capabilityId", "request", "agentId", "promiseId", "objective", "planDigest", "steps", "stepsJsonChars", "effects"],
+        "properties": {
+          "code": { "type": "string", "pattern": "^Q[1-9]$" },
+          "capabilityId": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId" },
+          "request": { "enum": ["U19", "U20", "U21", "F02"] },
+          "agentId": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/promiseId" },
+          "promiseId": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/promiseId" },
+          "objective": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose" },
+          "planDigest": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Hex", "$comment": "What the owner approves (approve-flight-plan's planDigest): record-flight-plan must answer exactly this, or nothing is approved." },
+          "steps": { "type": "array", "minItems": 1, "maxItems": 20, "uniqueItems": true, "items": { "type": "string", "maxLength": 120, "pattern": "^[a-z0-9][a-z0-9.-]*$" } },
+          "stepsJsonChars": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/count" },
+          "effects": { "type": "array", "minItems": 1, "maxItems": 12, "items": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose" }, "$comment": "A plain statement of what flying it changes and reads, one line each." }
+        }
+      }
+    },
+    "order": { "type": "array", "minItems": 1, "items": { "$ref": "https://www.sidefx.io/contracts/gcp-integration/build-manifest/v1.json#/$defs/file" } }
+  },
+  "$defs": {
+    "declaredContract": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "schema", "declaredTextDigest"],
+      "properties": {
+        "id": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/estateContractId" },
+        "schema": { "type": "string", "maxLength": 200, "pattern": "^https://www\\.sidefx\\.io/contracts/external/sfx-estate/[a-z0-9-]+/v[1-9][0-9]*\\.json$" },
+        "declaredTextDigest": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Hex", "$comment": "SHA-256 of the declared text, which is the schema digest the estate's details read will name once declared." }
+      }
+    }
+  }
+}

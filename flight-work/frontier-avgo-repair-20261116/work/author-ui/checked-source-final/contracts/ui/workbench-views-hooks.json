@@ -1,0 +1,54 @@
+{
+  "$schema": "../editor/ui/hooks.schema.json",
+  "script": "public/js/workbench-views.js",
+  "selectors": [
+    { "selector": "#wv-editor", "purpose": "The editor and localized preview status messages" },
+    { "selector": "#wv-draft", "purpose": "The signed draft form used for transient server previews" },
+    { "selector": "#wv-declaration", "purpose": "The editable JSON declaration shared with the block editor" },
+    { "selector": "#wv-name", "purpose": "The view name control" },
+    { "selector": "#wv-blocks", "purpose": "The editable, ordered block list" },
+    { "selector": "#wv-add", "purpose": "The generated inventory of templates for adding blocks" },
+    { "selector": "#wv-inspector", "purpose": "The selected block's editable settings" },
+    { "selector": "#wv-maps", "purpose": "The value maps and their code labels and tones" },
+    { "selector": "#wv-map-name", "purpose": "The name for a new value map" },
+    { "selector": "#wv-formats", "purpose": "The generated list of supported binding formats" },
+    { "selector": "#wv-preview", "purpose": "The preview region replaced by the server's rendered result" },
+    { "selector": "#wv-checks", "purpose": "The checks region replaced by the server's diagnostics" },
+    { "selector": "#wv-progress", "purpose": "Status of the current preview request" },
+    { "selector": "#wv-publish", "purpose": "The saved-draft publication action, hidden while JSON has changed" },
+    { "selector": "#wv-desktop", "purpose": "Switch the preview to the available desktop width" },
+    { "selector": "#wv-phone", "purpose": "Switch the preview to phone width" },
+    { "selector": "#wv-map-add", "purpose": "Create a value map from the entered name" },
+    { "selector": "#wv-visual", "purpose": "Reveal visual block controls when the script is ready" },
+    { "selector": "#wv-options", "purpose": "Reveal the script-enhanced inspector and value maps" },
+    { "selector": "#wv-size", "purpose": "Reveal interactive preview sizing controls" },
+    { "selector": "#wv-json", "purpose": "Collapse the JSON editor after the visual editor loads" }
+  ],
+  "toggledClasses": [
+    { "class": "wv-phone", "styledIn": "/css/workbench-views.css", "purpose": "The preview uses phone width" }
+  ],
+  "checkedClasses": [],
+  "readAttributes": [
+    { "attribute": "data-wv-up", "purpose": "Label the block move-up action" },
+    { "attribute": "data-wv-down", "purpose": "Label the block move-down action" },
+    { "attribute": "data-wv-remove", "purpose": "Label the block and map removal actions" },
+    { "attribute": "data-wv-empty", "purpose": "Explain how to select a block when the inspector is empty" },
+    { "attribute": "data-wv-add-item", "purpose": "Label the action for adding a repeatable block property" },
+    { "attribute": "data-wv-condition", "purpose": "Label the choice of condition operator" },
+    { "attribute": "data-wv-code", "purpose": "Label the code field for a new map entry" },
+    { "attribute": "data-wv-label", "purpose": "Label a value map entry's display text field" },
+    { "attribute": "data-wv-tone", "purpose": "Label a value map entry's tone field" },
+    { "attribute": "data-wv-add-code", "purpose": "Label the action that adds a code to a map" },
+    { "attribute": "data-wv-refreshing", "purpose": "Announce that a preview request is in progress" },
+    { "attribute": "data-wv-failed", "purpose": "Explain that a preview request failed" },
+    { "attribute": "data-wv-unsaved", "purpose": "Explain why publication is unavailable while editing" },
+    { "attribute": "data-wv-max-bytes", "purpose": "The policy's declaration byte limit for JSON formatting" },
+    { "attribute": "data-wv-max-blocks", "purpose": "The policy's block limit for the visual add control" }
+  ],
+  "setAttributes": [
+    { "attribute": "aria-busy", "purpose": "Announce that the preview is being replaced" },
+    { "attribute": "aria-pressed", "purpose": "Name the selected block and active preview width" },
+    { "attribute": "list", "purpose": "Associate pointer fields with the sample's field list" }
+  ],
+  "customProperties": []
+}

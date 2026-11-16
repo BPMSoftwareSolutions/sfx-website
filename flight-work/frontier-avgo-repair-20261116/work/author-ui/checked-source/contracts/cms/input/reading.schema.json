@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/cms/input/reading/v1.json",
+  "title": "Capture reading post",
+  "description": "Capturing a reading of one declared kind (src/policy/estate-readings.json) in the editor: the website reads the kind's operation from the SideFX API with the editor's own session, projects the value and stores it as a new estate reading (contracts/cms/estate-reading.schema.json).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["_token", "intent", "kind"],
+  "properties": {
+    "_token": {
+      "type": "string",
+      "maxLength": 200,
+      "$comment": "The signed form token the editor rendered (src/lib/form-token.js), bound to the signed-in editor. Verified before anything else is read from the post."
+    },
+    "intent": { "const": "capture" },
+    "kind": {
+      "$ref": "https://www.sidefx.io/contracts/generated/reading-kinds.json",
+      "$comment": "Only a kind the policy declares: the generated enum of src/policy/estate-readings.json."
+    }
+  },
+  "examples": [{ "_token": "token", "intent": "capture", "kind": "declared-capabilities" }]
+}

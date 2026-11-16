@@ -1,0 +1,431 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/external/sfx-estate/reliability-rehearsal/v1.json",
+  "title": "Estate record reliability-rehearsal.v1",
+  "description": "An admitted disturbance run in a confined environment, with the circuit it was predicted to produce and the one it did (plan 3.2), produced by rehearse-reliability-scenario. RI15: its cohort is REHEARSAL, always, so its incident is never counted with real ones. Its confinement is required (FE5). A rehearsal that tested a hypothesis says whether it held (RI14). A proposal of docs/incident-operations-plan.md (3.2, 4.2, 7.6), not declared to the estate: its unit declares it with its build, and closes only after it reads its record back and validates it against this contract as flown (tool-validator, 7.6). Its examples are the design’s sample records (designs/incident-operations/js/records.js, DS3).",
+  "examples": [
+    {
+      "contractId": "reliability-rehearsal.v1",
+      "rehearsalId": "f9c1e7a3-2d5b-4e80-b6c4-a8e3d1f7c529",
+      "cohort": "REHEARSAL",
+      "scenario": "renderer-unavailable-during-render",
+      "scenarioRevision": 1,
+      "at": "2026-11-26T16:00:00.000Z",
+      "confinement": {
+        "where": "Its own namespace, sfx-rehearsal (a ResourceQuota and a NetworkPolicy), with its own Deployment sfx-renderer-rehearsal, in sfx-development",
+        "window": "30 minutes, no pilot request admitted",
+        "requests": "Six reference reviews by digest, admitted by the rehearsal"
+      },
+      "disturbance": "Fault injection: six concurrent renders against one renderer process (its tested envelope is 4)",
+      "hypothesis": null,
+      "predicted": [
+        {
+          "step": "SIGNAL",
+          "line": "A Cloud Monitoring alert opens (available replicas below 1); the estate reports the render step not established"
+        },
+        {
+          "step": "CONDITION",
+          "line": "The service is classified degraded from both signals"
+        },
+        {
+          "step": "INCIDENT",
+          "line": "One incident is established, severity 3, with its owner"
+        },
+        {
+          "step": "RESPONSE",
+          "line": "The protocol applies; the restart runs under its delegation"
+        },
+        {
+          "step": "ADVISORY",
+          "line": "The affected person is told: delayed, retained, working"
+        },
+        {
+          "step": "RECOVERY",
+          "line": "The Deployment’s replica is ready; recovery stays unverified"
+        },
+        {
+          "step": "RESTORATION",
+          "line": "A new review renders through the route; restoration verified"
+        }
+      ],
+      "recorded": [
+        {
+          "step": "SIGNAL",
+          "line": "A Cloud Monitoring alert opens (available replicas below 1); the estate reports the render step not established",
+          "at": "+30 s",
+          "verdict": "AS_PREDICTED"
+        },
+        {
+          "step": "CONDITION",
+          "line": "The service is classified degraded from both signals",
+          "at": "+41 s",
+          "verdict": "AS_PREDICTED"
+        },
+        {
+          "step": "INCIDENT",
+          "line": "One incident is established, severity 3, with its owner",
+          "at": "+46 s",
+          "verdict": "AS_PREDICTED"
+        },
+        {
+          "step": "RESPONSE",
+          "line": "The protocol applies; the restart runs under its delegation",
+          "at": "+58 s",
+          "verdict": "AS_PREDICTED"
+        },
+        {
+          "step": "ADVISORY",
+          "line": "The affected person is told: delayed, retained, working",
+          "at": "+61 s",
+          "verdict": "AS_PREDICTED"
+        },
+        {
+          "step": "RECOVERY",
+          "line": "The Deployment’s replica is ready; recovery stays unverified",
+          "at": "+134 s",
+          "verdict": "AS_PREDICTED"
+        },
+        {
+          "step": "RESTORATION",
+          "line": "A new review renders through the route; restoration verified",
+          "at": "+165 s",
+          "verdict": "AS_PREDICTED"
+        }
+      ],
+      "verdict": "HELD",
+      "run": "c8e2a6f0-4d9b-4b13-a7c5-e1f3d8b2a649",
+      "digest": "sha256:785f23f91c9fec9042555b1a9af2a5434eb85aaa894e5751d38975de3d3c41ec"
+    },
+    {
+      "contractId": "reliability-rehearsal.v1",
+      "rehearsalId": "4e8a2c6f-9b1d-4f37-a5e0-c3d7b9f1e286",
+      "cohort": "REHEARSAL",
+      "scenario": "renderer-unavailable-during-render",
+      "scenarioRevision": 1,
+      "at": "2026-12-08T16:00:00.000Z",
+      "confinement": {
+        "where": "Its own namespace, sfx-rehearsal (a ResourceQuota and a NetworkPolicy), with its own Deployment sfx-renderer-rehearsal, in sfx-development",
+        "window": "30 minutes, no pilot request admitted",
+        "requests": "Six reference reviews by digest, admitted by the rehearsal"
+      },
+      "disturbance": "Fault injection: six concurrent renders against one renderer process (its tested envelope is 4)",
+      "hypothesis": "H1",
+      "predicted": [
+        {
+          "step": "SIGNAL",
+          "line": "A Cloud Monitoring alert opens (available replicas below 1); the estate reports the render step not established"
+        },
+        {
+          "step": "CONDITION",
+          "line": "The service is classified degraded from both signals"
+        },
+        {
+          "step": "INCIDENT",
+          "line": "One incident is established, severity 3, with its owner"
+        },
+        {
+          "step": "RESPONSE",
+          "line": "The protocol applies; the restart runs under its delegation"
+        },
+        {
+          "step": "ADVISORY",
+          "line": "The affected person is told: delayed, retained, working"
+        },
+        {
+          "step": "RECOVERY",
+          "line": "The Deployment’s replica is ready; recovery stays unverified"
+        },
+        {
+          "step": "RESTORATION",
+          "line": "A new review renders through the route; restoration verified"
+        }
+      ],
+      "recorded": [
+        {
+          "step": "SIGNAL",
+          "line": "A Cloud Monitoring alert opens (available replicas below 1); the estate reports the render step not established",
+          "at": "+70 s",
+          "verdict": "AS_PREDICTED"
+        },
+        {
+          "step": "CONDITION",
+          "line": "The service is classified degraded from both signals",
+          "at": "+81 s",
+          "verdict": "AS_PREDICTED"
+        },
+        {
+          "step": "INCIDENT",
+          "line": "One incident is established, severity 3, with its owner",
+          "at": "+86 s",
+          "verdict": "AS_PREDICTED"
+        },
+        {
+          "step": "RESPONSE",
+          "line": "The protocol applies; the restart runs under its delegation",
+          "at": "+97 s",
+          "verdict": "AS_PREDICTED"
+        },
+        {
+          "step": "ADVISORY",
+          "line": "The affected person is told: delayed, retained, working",
+          "at": "+101 s",
+          "verdict": "AS_PREDICTED"
+        },
+        {
+          "step": "RECOVERY",
+          "line": "The workload became unavailable again 40 s after it was ready",
+          "at": "+182 s",
+          "verdict": "DEVIATED"
+        },
+        {
+          "step": "RESTORATION",
+          "line": "Not reached: no review rendered through the route",
+          "at": null,
+          "verdict": "NOT_REACHED"
+        }
+      ],
+      "verdict": "DEVIATED",
+      "run": "6d0a4e8c-2f7b-4e91-b3c5-d9a1f7e3c802",
+      "digest": "sha256:281fe3486720019659f94ae08889e3f85b8b3c39c94052850a96b1b4f0e43189",
+      "hypothesisResult": "NOT_HELD"
+    },
+    {
+      "contractId": "reliability-rehearsal.v1",
+      "rehearsalId": "7b3f9d1e-6c4a-4a52-8e07-f1c5a3e9d640",
+      "cohort": "REHEARSAL",
+      "scenario": "renderer-unavailable-during-render",
+      "scenarioRevision": 1,
+      "at": "2026-12-09T16:00:00.000Z",
+      "confinement": {
+        "where": "Its own namespace, sfx-rehearsal (a ResourceQuota and a NetworkPolicy), with its own Deployment sfx-renderer-rehearsal, in sfx-development",
+        "window": "30 minutes, no pilot request admitted",
+        "requests": "Six reference reviews by digest, admitted by the rehearsal"
+      },
+      "disturbance": "Fault injection: six concurrent renders against one renderer process (its tested envelope is 4)",
+      "hypothesis": "H2",
+      "predicted": [
+        {
+          "step": "SIGNAL",
+          "line": "A Cloud Monitoring alert opens (available replicas below 1); the estate reports the render step not established"
+        },
+        {
+          "step": "CONDITION",
+          "line": "The service is classified degraded from both signals"
+        },
+        {
+          "step": "INCIDENT",
+          "line": "One incident is established, severity 3, with its owner"
+        },
+        {
+          "step": "RESPONSE",
+          "line": "The protocol applies; the restart runs under its delegation"
+        },
+        {
+          "step": "ADVISORY",
+          "line": "The affected person is told: delayed, retained, working"
+        },
+        {
+          "step": "RECOVERY",
+          "line": "The Deployment’s replica is ready; recovery stays unverified"
+        },
+        {
+          "step": "RESTORATION",
+          "line": "A new review renders through the route; restoration verified"
+        }
+      ],
+      "recorded": [
+        {
+          "step": "SIGNAL",
+          "line": "No signal: two renders were refused by name and repeated by the route",
+          "at": null,
+          "verdict": "DEVIATED"
+        },
+        {
+          "step": "CONDITION",
+          "line": "The service stayed within its objective",
+          "at": "+0 s",
+          "verdict": "DEVIATED"
+        },
+        {
+          "step": "INCIDENT",
+          "line": "No incident was established",
+          "at": null,
+          "verdict": "NOT_REACHED"
+        }
+      ],
+      "verdict": "HELD",
+      "run": "9e3b7f1d-5a2c-4d68-8b04-e6c2a9f5d371",
+      "digest": "sha256:4528eab09941a718f758ce68def7171fb3f5f8863d5da9b83796c7e1204a89e2",
+      "hypothesisResult": "HELD",
+      "note": "Deviation is the hypothesis holding: the predicted circuit was the failure’s, and the failure did not occur"
+    }
+  ],
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contractId",
+    "rehearsalId",
+    "cohort",
+    "scenario",
+    "scenarioRevision",
+    "at",
+    "confinement",
+    "disturbance",
+    "hypothesis",
+    "predicted",
+    "recorded",
+    "verdict",
+    "run"
+  ],
+  "properties": {
+    "contractId": {
+      "const": "reliability-rehearsal.v1"
+    },
+    "rehearsalId": {
+      "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/uuid"
+    },
+    "cohort": {
+      "const": "REHEARSAL"
+    },
+    "scenario": {
+      "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/identifier"
+    },
+    "scenarioRevision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "at": {
+      "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/instant"
+    },
+    "confinement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "where",
+        "window",
+        "requests"
+      ],
+      "properties": {
+        "where": {
+          "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/text"
+        },
+        "window": {
+          "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/text"
+        },
+        "requests": {
+          "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/text"
+        }
+      }
+    },
+    "disturbance": {
+      "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/text"
+    },
+    "hypothesis": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9.-]{0,39}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "predicted": {
+      "type": "array",
+      "maxItems": 20,
+      "items": {
+        "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/predictedStep"
+      }
+    },
+    "recorded": {
+      "type": "array",
+      "maxItems": 20,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "step",
+          "line",
+          "at",
+          "verdict"
+        ],
+        "properties": {
+          "step": {
+            "enum": [
+              "SIGNAL",
+              "CONDITION",
+              "INCIDENT",
+              "RESPONSE",
+              "ADVISORY",
+              "RECOVERY",
+              "RESTORATION"
+            ]
+          },
+          "line": {
+            "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/text"
+          },
+          "at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^\\+[0-9]{1,6} s$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "verdict": {
+            "enum": [
+              "AS_PREDICTED",
+              "DEVIATED",
+              "NOT_REACHED"
+            ]
+          }
+        }
+      }
+    },
+    "verdict": {
+      "enum": [
+        "HELD",
+        "DEVIATED",
+        "NOT_RUN"
+      ]
+    },
+    "run": {
+      "anyOf": [
+        {
+          "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/uuid"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "digest": {
+      "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/digest"
+    },
+    "hypothesisResult": {
+      "enum": [
+        "HELD",
+        "NOT_HELD"
+      ]
+    },
+    "note": {
+      "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/text"
+    }
+  },
+  "if": {
+    "properties": {
+      "hypothesis": {
+        "type": "string"
+      }
+    }
+  },
+  "then": {
+    "required": [
+      "hypothesisResult"
+    ]
+  }
+}

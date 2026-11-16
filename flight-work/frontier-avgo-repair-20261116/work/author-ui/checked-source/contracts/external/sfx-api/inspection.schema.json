@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/external/sfx-api/inspection/v1.json",
+  "title": "Provider inspection read",
+  "description": "The answer to GET /sfx/v1/providers/{providerId}/inspection (operation readProviderInspection): a provider as the registry declares it (read-provider-inspection, provider-inspection.v1): every result set of the reader, each with its name, its columns and its rows, every row value a string and a null column left out of its row. An unknown provider is answered too, with provider_state ABSENT. The whole answer for sfx-vault-file-host was 1,119,182 bytes in 11 sets, read in 18.5 s, and two of its sets carry raw SQL statements and model system prompts.",
+  "$comment": "Strict on what the capture projects (src/server/workbench/declarations.js): the status, the provider echoed and checked against the one asked for, and each set's name, columns and string rows. Only the sets policy/workbench inspection.resultSets allows are ever kept, stored or shown (GD10, X1): the others are read past and dropped. Sources: the answer recorded on 2026-11-04 (sfx-api .tmp/vault-provider-inspection.json, git-ignored), from which the example is trimmed to three sets; sfx-embody sql/migrations/declare-provider-details-screen-read.sql (the sets and their columns); sfx-api README (200, 11 result sets, 18.5 s).",
+  "type": "object",
+  "additionalProperties": true,
+  "required": ["contractId", "status", "providerId", "resultSets"],
+  "properties": {
+    "contractId": { "const": "provider-inspection.v1" },
+    "status": { "const": "READ" },
+    "providerId": { "type": "string", "minLength": 1, "maxLength": 400 },
+    "resultSets": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": ["name", "columns", "rows"],
+        "properties": {
+          "name": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_.-]{0,63}$" },
+          "columns": { "type": "array", "maxItems": 200, "items": { "type": "string", "minLength": 1, "maxLength": 200 } },
+          "rows": { "type": "array", "items": { "type": "object", "additionalProperties": { "type": "string" } } }
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "contractId": "provider-inspection.v1",
+      "status": "READ",
+      "providerId": "sfx-vault-file-host",
+      "reader": "analysis.read_provider_details",
+      "identityResultSet": "provider_identity",
+      "resultSets": [
+        {
+          "name": "provider_identity",
+          "columns": ["result_set", "provider_id", "provider_state", "provider_pk", "object_kind", "namespace_id", "declared_name", "definition_digest", "engagement_kinds", "engagements", "reference_joins", "shared_authority_references"],
+          "rows": [
+            { "result_set": "provider_identity", "provider_id": "sfx-vault-file-host", "provider_state": "DECLARED", "provider_pk": "597", "object_kind": "PROVIDER", "namespace_id": "sidefx:providers", "declared_name": "Host vault file read (declared dependency provider)", "definition_digest": "5006b788c308c5fce3424a2a1164f7ccf588c0391401370425c3a9ddccc5c8c1", "engagement_kinds": "OVERLAY", "engagements": "142", "reference_joins": "142", "shared_authority_references": "0" }
+          ]
+        },
+        {
+          "name": "provider_summary",
+          "columns": ["result_set", "measure", "value"],
+          "rows": [
+            { "result_set": "provider_summary", "measure": "engagements", "value": "142" },
+            { "result_set": "provider_summary", "measure": "update_targets", "value": "853" }
+          ]
+        },
+        {
+          "name": "provider_credentials",
+          "columns": ["result_set", "reference_name", "value_state", "disclosure"],
+          "rows": [{ "result_set": "provider_credentials", "reference_name": "ABSENT", "value_state": "ABSENT", "disclosure": "No credential reference declared for this provider." }]
+        }
+      ]
+    }
+  ]
+}

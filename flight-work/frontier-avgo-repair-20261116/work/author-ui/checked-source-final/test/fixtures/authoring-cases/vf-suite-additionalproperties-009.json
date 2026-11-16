@@ -1,0 +1,164 @@
+{
+  "caseId": "vf-suite-additionalproperties-009",
+  "corpora": ["JSON-Schema-Test-Suite"],
+  "subject": "additionalProperties: dependentSchemas with additionalProperties",
+  "description": "JSON-Schema-Test-Suite 38dea932b029, validation/tests/additionalProperties.json, \"dependentSchemas with additionalProperties\": the group's schema as the suite writes it, with the suite's verdict for each of its object instances.",
+  "submit": {
+    "json": {
+      "grammar": {
+        "id": "sidefx-capability-authoring",
+        "version": 1
+      },
+      "profile": {
+        "id": "sql-procedure-capability-scaffold.v1"
+      },
+      "feature": {
+        "capabilityId": "vf-suite-additionalproperties-009",
+        "intent": "Plan the legs of a refrigerated consignment between two depots",
+        "outcome": "A route whose legs keep the consignment within its temperature band",
+        "inquiries": [
+          "Which depots does the consignment pass through?",
+          "Which leg risks the temperature band?",
+          "When does it arrive?"
+        ],
+        "scenario": {
+          "given": "a consignment of two sealed pallets at two degrees",
+          "when": "its route is planned",
+          "then": "every leg names its depot and its expected temperature"
+        }
+      },
+      "contracts": {
+        "output": {
+          "contractId": "vf-suite-additionalproperties-009-outcome.v1",
+          "schema": {
+            "type": "object",
+            "required": [
+              "status",
+              "legs"
+            ],
+            "properties": {
+              "status": {
+                "enum": [
+                  "DISPATCHED",
+                  "HELD"
+                ]
+              },
+              "legs": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "depot"
+                  ],
+                  "properties": {
+                    "depot": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "variants": [
+          {
+            "variantId": "DISPATCHED",
+            "classification": "success"
+          },
+          {
+            "variantId": "HELD",
+            "classification": "failure"
+          }
+        ],
+        "input": {
+          "contractId": "vf-suite-additionalproperties-009-request.v1",
+          "schema": {
+            "properties": {
+              "foo2": {}
+            },
+            "dependentSchemas": {
+              "foo": {},
+              "foo2": {
+                "properties": {
+                  "bar": {}
+                }
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "mechanic": {
+        "language": "sql",
+        "provider": "cold-chain-routing-database",
+        "source": {
+          "mediaType": "text/plain",
+          "text": "select depot from consignment_legs where consignment_id = @consignmentId"
+        },
+        "references": [
+          {
+            "role": "database",
+            "ref": "cold-chain-routing-database"
+          }
+        ]
+      },
+      "proof": {
+        "cases": [
+          {
+            "name": "01 additionalProperties doesn t consider dependentSchemas",
+            "input": {
+              "foo": ""
+            }
+          },
+          {
+            "name": "02 additionalProperties can t see bar",
+            "input": {
+              "bar": ""
+            }
+          },
+          {
+            "name": "03 additionalProperties can t see bar even when foo2 is present",
+            "input": {
+              "foo2": "",
+              "bar": ""
+            }
+          }
+        ]
+      }
+    }
+  },
+  "expect": {
+    "import": "stored",
+    "cases": {
+      "01 additionalProperties doesn t consider dependentSchemas": "invalid",
+      "02 additionalProperties can t see bar": "invalid",
+      "03 additionalProperties can t see bar even when foo2 is present": "invalid"
+    },
+    "provenance": {
+      "cases": {
+        "01 additionalProperties doesn t consider dependentSchemas": {
+          "kind": "suite",
+          "commit": "38dea932b02986f496345bf007108277777630bf",
+          "file": "additionalProperties.json",
+          "group": "dependentSchemas with additionalProperties",
+          "test": "additionalProperties doesn't consider dependentSchemas"
+        },
+        "02 additionalProperties can t see bar": {
+          "kind": "suite",
+          "commit": "38dea932b02986f496345bf007108277777630bf",
+          "file": "additionalProperties.json",
+          "group": "dependentSchemas with additionalProperties",
+          "test": "additionalProperties can't see bar"
+        },
+        "03 additionalProperties can t see bar even when foo2 is present": {
+          "kind": "suite",
+          "commit": "38dea932b02986f496345bf007108277777630bf",
+          "file": "additionalProperties.json",
+          "group": "dependentSchemas with additionalProperties",
+          "test": "additionalProperties can't see bar even when foo2 is present"
+        }
+      }
+    }
+  },
+  "checks": []
+}

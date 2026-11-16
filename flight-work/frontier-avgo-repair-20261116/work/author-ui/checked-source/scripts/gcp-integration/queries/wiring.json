@@ -1,0 +1,196 @@
+{
+  "$schema": "../../../contracts/editor/gcp-integration/query-wiring.schema.json",
+  "$comment": "The query capabilities incident operations declares to the estate (docs/incident-operations-plan.md 3.5, U19 to U21), built offline by queries.mjs; and the program board's decision query (track PA, docs/consumer-stability-audit.md F02: read-program-decision, flight Q7), which no declared capability fulfils either: read-project-tracker, read-task-priority-queue and read-task-disposition read the estate's own project tracker's tasks, read-flight-progress and read-flight-closure an agent's flight, and verify-objective-fulfillment one published artifact (the catalogue read again on 2026-11-14, 840 entries, GET only). None was declared when the whole catalogue (840 entries) was read on 2026-11-14, and no declared capability fulfils one of their responsibilities: read-violation-ledger, read-principal-html-receipts, list-principal-runs, read-run-evidence and read-run-output read other records or one run by id. Each reads the caller's retained runs' outcomes in the run evidence store through sql-database-reader on sfx-identity-database, as read-principal-html-receipts reads its receipts, and writes nothing. One flight per capability (7.6: each is approved at its own digest).",
+  "owner": "565de6d4-ebcd-408b-9359-04d21dc62183",
+  "tag": "r1",
+  "reader": {
+    "capabilityId": "sql-database-reader",
+    "providerId": "sql-database-reader",
+    "dataSource": "sfx-identity-database",
+    "resultColumn": "value",
+    "inputContract": {
+      "id": "sql-database-reader-request.v1",
+      "schema": "https://www.sidefx.io/contracts/external/sfx-estate/sql-database-reader-request/v1.json",
+      "knownSchemaDigest": "2dd55fb8befdd47bbc0f71664050c59d736bcfd302df6110cb8ba41f88814b41"
+    }
+  },
+  "ports": {
+    "prepare": "sda-authority-transformation-port.v1",
+    "store": "generic-capability-invocation.v1",
+    "return": "sda-authority-transformation-port.v1"
+  },
+  "capabilities": [
+    {
+      "capabilityId": "read-service-conditions",
+      "flight": "Q1",
+      "request": "U20",
+      "dsl": "read-service-conditions.dsl",
+      "statement": "sql/read-service-conditions.sql",
+      "intent": "Answer the current condition of each service the caller's retained records cover, or of the one asked for: whether it is observed and, when it is not, since when; its latest service-condition.v1; its latest service-signal.v1 records; and its signal-channel.v1 reports. The records are the caller's own runs' whole outcomes in the run evidence store of the sfx-identity database (evidence.run with evidence.run_completion), each naming its contract, an identity's current record being its latest retained one, read through the native provider chain: sql-database-reader on the declared DATA_SOURCE sfx-identity-database. It writes nothing and starts no run",
+      "outcome": "service-conditions.v1 READ with each service, whether it is observed and since when, and its condition, signals and channels as their own contracts; a service asked for with nothing retained is unobserved with since null, and nothing retained is an empty list; INVALID_REQUEST for a request the statement cannot read; a reader failure is the runtime's named refusal",
+      "inquiries": ["Is this service observed, and what is its current condition?", "Which signals and alert channels does the estate hold for this service?"],
+      "given": "sql-database-reader is bound to the provider port read-service-conditions-store with the DATA_SOURCE sfx-identity-database",
+      "when": "the caller's retained service-condition.v1, service-signal.v1 and signal-channel.v1 outcomes are read at their latest revisions",
+      "then": "the services return READ, each with whether it is observed and since when, its condition, its signals and its channels",
+      "inputContract": { "id": "service-conditions-request.v1", "schema": "https://www.sidefx.io/contracts/external/sfx-estate/service-conditions-request/v1.json" },
+      "outputContract": { "id": "service-conditions.v1", "schema": "https://www.sidefx.io/contracts/external/sfx-estate/service-conditions/v1.json" },
+      "variants": [
+        { "variantId": "READ", "classification": "success", "terminal": true },
+        { "variantId": "INVALID_REQUEST", "classification": "failure", "terminal": true }
+      ],
+      "firstCall": {
+        "input": { "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183" },
+        "expect": "READ",
+        "basis": "no capability of the circuit is declared (catalogue read 2026-11-14), so the owner's runs retain no service record and the truthful answer is READ with no service"
+      }
+    },
+    {
+      "capabilityId": "list-incidents",
+      "flight": "Q2",
+      "request": "U19",
+      "dsl": "list-incidents.dsl",
+      "statement": "sql/list-incidents.sql",
+      "intent": "List the incidents the caller's retained runs answered, each at its latest retained revision, active first and then newest, optionally for one service, one cohort, or open or closed only, paged: each with whether its service is observed and since when, whether it is closed, whether its restoration is verified, its accountable owner and its incident.v1 record. The records are the caller's own runs' whole outcomes in the run evidence store of the sfx-identity database (evidence.run with evidence.run_completion) naming incident.v1, read through the native provider chain: sql-database-reader on the declared DATA_SOURCE sfx-identity-database. It writes nothing and starts no run",
+      "outcome": "incident-list.v1 READ with the count and a page of incidents, each with observed and since, closed, restorationVerified, its owner and its record as incident.v1; nothing retained is an empty list; INVALID_REQUEST for a request the statement cannot read; a reader failure is the runtime's named refusal",
+      "inquiries": ["Which incidents are active, and which are closed?", "List the incidents of this service."],
+      "given": "sql-database-reader is bound to the provider port list-incidents-store with the DATA_SOURCE sfx-identity-database",
+      "when": "the caller's retained incident.v1 outcomes are read at their latest revisions and filtered",
+      "then": "the incidents return READ with their count, each with the facts the frame draws and its record",
+      "inputContract": { "id": "incident-list-request.v1", "schema": "https://www.sidefx.io/contracts/external/sfx-estate/incident-list-request/v1.json" },
+      "outputContract": { "id": "incident-list.v1", "schema": "https://www.sidefx.io/contracts/external/sfx-estate/incident-list/v1.json" },
+      "variants": [
+        { "variantId": "READ", "classification": "success", "terminal": true },
+        { "variantId": "INVALID_REQUEST", "classification": "failure", "terminal": true }
+      ],
+      "firstCall": {
+        "input": { "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183" },
+        "expect": "READ",
+        "basis": "no capability of the circuit is declared (catalogue read 2026-11-14), so the owner's runs retain no incident and the truthful answer is READ with a count of 0"
+      }
+    },
+    {
+      "capabilityId": "read-incident",
+      "flight": "Q3",
+      "request": "U19",
+      "dsl": "read-incident.dsl",
+      "statement": "sql/read-incident.sql",
+      "intent": "Answer one incident of the caller's retained runs at its latest retained revision, with whether its service is observed and since when, whether it is closed, whether its restoration is verified and its accountable owner; every retained revision of it; and the records it rests on or that name it, each at its latest revision and as its own contract: its impact, response plans, acts, communications, restoration assessments, learning, and the conditions and signals it lists. The records are the caller's own runs' whole outcomes in the run evidence store of the sfx-identity database (evidence.run with evidence.run_completion), read through the native provider chain: sql-database-reader on the declared DATA_SOURCE sfx-identity-database. It writes nothing and starts no run",
+      "outcome": "incident-read.v1 READ with the incident, its revisions and its impact, response plans, acts, communications, restorations, learning, conditions and signals as their own contracts; NOT_FOUND when the caller's retained runs hold no such incident, without saying whether another principal's do; INVALID_REQUEST for a request the statement cannot read; a reader failure is the runtime's named refusal",
+      "inquiries": ["What is the state of this incident, and is its restoration verified?", "Show this incident with its response, communications and restoration."],
+      "given": "sql-database-reader is bound to the provider port read-incident-store with the DATA_SOURCE sfx-identity-database",
+      "when": "the caller's retained incident.v1 outcome and the records it rests on or that name it are read at their latest revisions",
+      "then": "the incident returns READ with the facts the frame draws, its revisions and its records, or NOT_FOUND",
+      "inputContract": { "id": "incident-read-request.v1", "schema": "https://www.sidefx.io/contracts/external/sfx-estate/incident-read-request/v1.json" },
+      "outputContract": { "id": "incident-read.v1", "schema": "https://www.sidefx.io/contracts/external/sfx-estate/incident-read/v1.json" },
+      "variants": [
+        { "variantId": "READ", "classification": "success", "terminal": true },
+        { "variantId": "NOT_FOUND", "classification": "success", "terminal": true },
+        { "variantId": "INVALID_REQUEST", "classification": "failure", "terminal": true }
+      ],
+      "firstCall": {
+        "input": { "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183", "incidentId": "00000000-0000-4000-8000-000000000000" },
+        "expect": "NOT_FOUND",
+        "basis": "no capability of the circuit is declared (catalogue read 2026-11-14), so the owner's runs retain no incident and an incident the request names is NOT_FOUND"
+      }
+    },
+    {
+      "capabilityId": "list-rehearsals",
+      "flight": "Q4",
+      "request": "U19",
+      "dsl": "list-rehearsals.dsl",
+      "statement": "sql/list-rehearsals.sql",
+      "intent": "List the reliability scenarios the caller's retained runs answered, each at its highest retained revision, and a page of the rehearsals run of them, newest first, optionally for one scenario, each record as its own contract and in the REHEARSAL cohort, never counted with real incidents. The records are the caller's own runs' whole outcomes in the run evidence store of the sfx-identity database (evidence.run with evidence.run_completion) naming reliability-scenario.v1 or reliability-rehearsal.v1, read through the native provider chain: sql-database-reader on the declared DATA_SOURCE sfx-identity-database. It writes nothing and starts no run",
+      "outcome": "rehearsal-list.v1 READ with the scenarios, the count of rehearsals and a page of them as their own contracts; nothing retained is empty; INVALID_REQUEST for a request the statement cannot read; a reader failure is the runtime's named refusal",
+      "inquiries": ["Which reliability scenarios are declared, and how did their rehearsals go?"],
+      "given": "sql-database-reader is bound to the provider port list-rehearsals-store with the DATA_SOURCE sfx-identity-database",
+      "when": "the caller's retained reliability-scenario.v1 and reliability-rehearsal.v1 outcomes are read at their latest revisions",
+      "then": "the scenarios and a page of rehearsals return READ with their records",
+      "inputContract": { "id": "rehearsal-list-request.v1", "schema": "https://www.sidefx.io/contracts/external/sfx-estate/rehearsal-list-request/v1.json" },
+      "outputContract": { "id": "rehearsal-list.v1", "schema": "https://www.sidefx.io/contracts/external/sfx-estate/rehearsal-list/v1.json" },
+      "variants": [
+        { "variantId": "READ", "classification": "success", "terminal": true },
+        { "variantId": "INVALID_REQUEST", "classification": "failure", "terminal": true }
+      ],
+      "firstCall": {
+        "input": { "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183" },
+        "expect": "READ",
+        "basis": "no capability of the circuit is declared (catalogue read 2026-11-14), so the owner's runs retain no scenario or rehearsal and the truthful answer is READ with none"
+      }
+    },
+    {
+      "capabilityId": "read-rehearsal",
+      "flight": "Q5",
+      "request": "U19",
+      "dsl": "read-rehearsal.dsl",
+      "statement": "sql/read-rehearsal.sql",
+      "intent": "Answer one rehearsal of the caller's retained runs at its latest retained revision, with its disturbance, confinement, hypothesis, predicted circuit beside its recording and its verdict in its record, and the scenario revision it rehearsed, each as its own contract. The records are the caller's own runs' whole outcomes in the run evidence store of the sfx-identity database (evidence.run with evidence.run_completion), read through the native provider chain: sql-database-reader on the declared DATA_SOURCE sfx-identity-database. It writes nothing and starts no run",
+      "outcome": "rehearsal-read.v1 READ with the rehearsal and its scenario revision, or null when that revision is not retained; NOT_FOUND when the caller's retained runs hold no such rehearsal; INVALID_REQUEST for a request the statement cannot read; a reader failure is the runtime's named refusal",
+      "inquiries": ["Show this rehearsal: what was predicted, and what was recorded?"],
+      "given": "sql-database-reader is bound to the provider port read-rehearsal-store with the DATA_SOURCE sfx-identity-database",
+      "when": "the caller's retained reliability-rehearsal.v1 outcome and the scenario revision it names are read",
+      "then": "the rehearsal returns READ with its scenario, or NOT_FOUND",
+      "inputContract": { "id": "rehearsal-read-request.v1", "schema": "https://www.sidefx.io/contracts/external/sfx-estate/rehearsal-read-request/v1.json" },
+      "outputContract": { "id": "rehearsal-read.v1", "schema": "https://www.sidefx.io/contracts/external/sfx-estate/rehearsal-read/v1.json" },
+      "variants": [
+        { "variantId": "READ", "classification": "success", "terminal": true },
+        { "variantId": "NOT_FOUND", "classification": "success", "terminal": true },
+        { "variantId": "INVALID_REQUEST", "classification": "failure", "terminal": true }
+      ],
+      "firstCall": {
+        "input": { "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183", "rehearsalId": "00000000-0000-4000-8000-000000000000" },
+        "expect": "NOT_FOUND",
+        "basis": "no capability of the circuit is declared (catalogue read 2026-11-14), so the owner's runs retain no rehearsal and a rehearsal the request names is NOT_FOUND"
+      }
+    },
+    {
+      "capabilityId": "read-run-advisory",
+      "flight": "Q6",
+      "request": "U21",
+      "dsl": "read-run-advisory.dsl",
+      "statement": "sql/read-run-advisory.sql",
+      "intent": "Answer the advisories retained about one of the caller's own runs, newest first, each as run-advisory.v1: statements with their facts, made for the person whose run it is and naming nothing of an incident's inside. The run must be the caller's in the run evidence store of the sfx-identity database (evidence.run); the advisories are the run-advisory.v1 outcomes, of any run completed since that run was admitted (evidence.run_completion), that name it, read through the native provider chain: sql-database-reader on the declared DATA_SOURCE sfx-identity-database. Invoked only on the person's approval, for a fresh advisory after their run ended. It writes nothing and starts no run",
+      "outcome": "run-advisory-read.v1 READ with the count and the advisories as run-advisory.v1, empty when none was retained; NOT_FOUND when the run is not the caller's, without saying whose it is; INVALID_REQUEST for a request the statement cannot read; a reader failure is the runtime's named refusal",
+      "inquiries": ["Is there an advisory about my run?"],
+      "given": "sql-database-reader is bound to the provider port read-run-advisory-store with the DATA_SOURCE sfx-identity-database",
+      "when": "the caller's run is found in the run evidence store and the run-advisory.v1 outcomes that name it are read",
+      "then": "the advisories return READ with their count, or NOT_FOUND",
+      "inputContract": { "id": "run-advisory-request.v1", "schema": "https://www.sidefx.io/contracts/external/sfx-estate/run-advisory-request/v1.json" },
+      "outputContract": { "id": "run-advisory-read.v1", "schema": "https://www.sidefx.io/contracts/external/sfx-estate/run-advisory-read/v1.json" },
+      "variants": [
+        { "variantId": "READ", "classification": "success", "terminal": true },
+        { "variantId": "NOT_FOUND", "classification": "success", "terminal": true },
+        { "variantId": "INVALID_REQUEST", "classification": "failure", "terminal": true }
+      ],
+      "firstCall": {
+        "input": { "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183", "runId": "82edb03d-1f36-41c2-aa2b-80e132a90051" },
+        "expect": "READ",
+        "basis": "run 82edb03d is the owner's (GET /runs and /retained-runs answered it for the owner's session on 2026-11-14) and no advisory capability is declared, so the truthful answer is READ with a count of 0"
+      }
+    },
+    {
+      "capabilityId": "read-program-decision",
+      "flight": "Q7",
+      "request": "F02",
+      "family": "program-decision",
+      "dsl": "read-program-decision.dsl",
+      "statement": "sql/read-program-decision.sql",
+      "intent": "Answer the latest decision the estate retained about the caller's progression through one program, as program-decision.v1: the unit that comes next, the demonstrations it assessed and the questions it answered, each with the evidence it rests on, with the run whose outcome it is, when that run completed and the record's digest. The decision is the newest program-decision.v1 outcome, of the caller's own runs in the run evidence store of the sfx-identity database (evidence.run with evidence.run_completion), that names the caller and the program, read through the native provider chain: sql-database-reader on the declared DATA_SOURCE sfx-identity-database. Invoked only on the person's approval, from their program board. It writes nothing, starts no run and decides nothing itself",
+      "outcome": "program-decision-read.v1 READ with the decision as program-decision.v1, or with null when none was retained; INVALID_REQUEST for a request the statement cannot read; a reader failure is the runtime's named refusal",
+      "inquiries": ["Which unit comes next for me in this program?","Which demonstrations of this program are done, and which questions are answered?"],
+      "given": "sql-database-reader is bound to the provider port read-program-decision-store with the DATA_SOURCE sfx-identity-database",
+      "when": "the caller's newest retained program-decision.v1 outcome naming the caller and the program is read",
+      "then": "the decision returns READ with its run, its retention and its digest, or READ with null when none was retained",
+      "inputContract": { "id": "program-decision-request.v1", "schema": "https://www.sidefx.io/contracts/external/sfx-estate/program-decision-request/v1.json" },
+      "outputContract": { "id": "program-decision-read.v1", "schema": "https://www.sidefx.io/contracts/external/sfx-estate/program-decision-read/v1.json" },
+      "variants": [
+        { "variantId": "READ", "classification": "success", "terminal": true },
+        { "variantId": "INVALID_REQUEST", "classification": "failure", "terminal": true }
+      ],
+      "firstCall": {
+        "input": { "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183", "programId": "gcp-integration" },
+        "expect": "READ",
+        "basis": "no capability that issues a program-decision.v1 is declared (catalogue read 2026-11-14), so the owner's runs retain no decision and the truthful answer is READ with null"
+      }
+    }
+  ]
+}

@@ -1,0 +1,158 @@
+{
+  "$schema": "../../../contracts/editor/content/pages/page.schema.json",
+  "styles": ["/css/product.css"],
+  "blocks": [
+    {
+      "type": "hero",
+      "kicker": "Agents",
+      "title": ["Agents that work like ", { "text": "teammates", "span": "grad" }],
+      "sub": "Delegate whole issues or pair on the hard ones. Agents work inside declared scopes, every action leaves a receipt, and nothing ships without passing review.",
+      "actions": [
+        { "href": "/get-started", "label": "Get started" },
+        { "href": "#governance", "label": "How agents are governed", "variant": "ghost" }
+      ],
+      "visual": {
+        "type": "feature",
+        "name": "activity-mock",
+        "windowTitle": "sidefx / agents / build-agent",
+        "agent": "build-agent",
+        "chip": { "text": "Working · SFX-8841", "tone": "prog" },
+        "log": [
+          { "time": "09:41", "what": "Picked up", "detail": "SFX-8841 · Stream agent outcomes to the router" },
+          { "time": "09:43", "what": "Read contract", "detail": "3 acceptance gates · scope router/*" },
+          { "time": "09:58", "what": "Opened draft change", "detail": "4 files on sfx-8841-outcome-stream" },
+          { "time": "10:02", "what": "Checks passed", "detail": "unit, contract gates, evidence digest" },
+          { "time": "10:03", "what": "Requested review", "detail": "Platform watcher profile" }
+        ],
+        "foot": { "chips": [{ "text": "receipt · sha256:9f2c…e41a" }], "text": "Every step above is on the receipt" }
+      }
+    },
+    {
+      "type": "section",
+      "id": "modes",
+      "head": {
+        "kicker": "Two ways to work",
+        "title": "Delegate it, or build it together",
+        "sub": "Agents take assignments the same way teammates do — and hand back the same kind of evidence."
+      },
+      "content": [
+        {
+          "type": "featureGrid",
+          "cols": 2,
+          "items": [
+            { "icon": "agent", "fig": "Fig 4.1", "title": "Delegate", "text": "Assign an issue to an agent. It reads the contract, plans the work, executes inside its scope and returns with evidence and a change ready for review." },
+            { "icon": "users", "fig": "Fig 4.2", "title": "Collaborate", "text": "Pair with an agent on complex work: it drafts, you steer. Pass control back and forth on the same issue without losing a line of context." }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "governance",
+      "head": {
+        "kicker": "Governed by default",
+        "title": "Clear scopes. Real review. A record of everything.",
+        "sub": "Autonomy is granted, not assumed — and every grant is written down."
+      },
+      "content": [
+        {
+          "type": "split",
+          "title": "Scopes decide what an agent can touch",
+          "text": "Each agent runs under a declared scope: what it can read, what it can change and which commands it can run. Watcher profiles decide who reviews its outcomes, and review gates hold merges until a person signs off.",
+          "bullets": [
+            "Scopes are declared documents — versioned, reviewable, revocable",
+            "Credentials are granted per scope, never shared across agents",
+            "Review gates block “done” until the evidence and the approval exist"
+          ],
+          "visual": {
+            "type": "feature",
+            "name": "scope-mock",
+            "windowTitle": "agent scope · build-agent",
+            "columns": [
+              {
+                "title": "Can",
+                "state": "ok",
+                "items": ["Read router/* and its specs", "Open branches and draft changes", "Run checks and record evidence"]
+              },
+              {
+                "title": "Cannot",
+                "state": "fail",
+                "items": ["Merge to main", "Deploy to production", "Read billing data"]
+              }
+            ],
+            "foot": { "chips": [{ "text": "Reviewed by Platform watcher" }, { "text": "Revocable any time" }] }
+          }
+        },
+        {
+          "type": "split",
+          "reverse": true,
+          "title": "Every action leaves a receipt",
+          "text": "Evidence is observed, not assumed. Receipts record the intent an agent worked from, the contract it was held to, the evidence it produced and the review it passed — so you can audit any outcome long after it ships.",
+          "bullets": [
+            "Missing evidence is shown as a gap, never filled in",
+            "Artifact digests prove the reviewed output is the shipped output",
+            "Receipts export cleanly for audits and incident reviews"
+          ],
+          "visual": {
+            "type": "feature",
+            "name": "agent-receipt-mock",
+            "windowTitle": "sidefx / receipts / SFX-8819",
+            "rows": [
+              { "key": "receipt", "value": "SFX-8819 · retain-artifact-digests" },
+              { "key": "intent", "value": "intents/artifact-digests.md", "status": "Declared" },
+              { "key": "contract", "value": "3 of 3 gates", "status": "Satisfied" },
+              { "key": "evidence", "value": "sha256:4be1…a07c", "status": "Observed" },
+              { "key": "review", "value": "Platform watcher", "status": "Approved" }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "routing",
+      "head": {
+        "kicker": "Routing",
+        "title": "Outcomes reach the right worker, as they happen",
+        "sub": "A failing check, a drafted spec, a question for a human — each one is routed the moment an agent produces it."
+      },
+      "content": [
+        {
+          "type": "featureGrid",
+          "items": [
+            { "icon": "route", "title": "Watcher profiles", "text": "Profiles declare which outcomes a team or agent receives. Streamed outcomes arrive in order, with the originating receipt attached." },
+            { "icon": "gate", "title": "Human checkpoints", "text": "Agents stop and ask when the contract says a person must decide — and the question goes to whoever owns that decision." },
+            { "icon": "memory", "title": "Memory that compounds", "text": "What a team learns — decisions, fixes, conventions — is retained and cited back on the next piece of work, for people and agents alike." }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "bring-your-own",
+      "head": {
+        "kicker": "Planned",
+        "title": "Bring your own agents",
+        "sub": "SideFX is designed so its own agents and yours follow the same scopes, receipts and gates. The interfaces for your own agents are planned, not available yet."
+      },
+      "content": [
+        {
+          "type": "featureGrid",
+          "items": [
+            { "icon": "code", "title": "Agent API", "text": "Planned: assign work, post progress and attach evidence from any agent runtime.", "href": "/integrations" },
+            { "icon": "flow", "title": "Webhooks", "text": "Planned: subscribe to routed outcomes and react in your own systems as they happen.", "href": "/integrations" },
+            { "icon": "plug", "title": "MCP server", "text": "Planned: give MCP-capable agents scoped access to issues, specs and receipts.", "href": "/integrations" }
+          ]
+        }
+      ]
+    },
+    { "type": "feature", "name": "stage-nav", "label": "Product stages", "previous": "Previous", "next": "Next" },
+    {
+      "type": "ctaBand",
+      "title": "Hand your first issue to an agent.",
+      "sub": "Start with a narrow scope and a clear contract. Widen it when the receipts earn it.",
+      "primary": { "href": "/get-started", "label": "Get started" },
+      "secondary": { "href": "/contact", "label": "Contact sales" }
+    }
+  ]
+}

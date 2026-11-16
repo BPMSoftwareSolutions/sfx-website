@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/external/azure-cli-token/v1.json",
+  "title": "Azure CLI access token output",
+  "description": "stdout of `az account get-access-token --resource ... --output json` (local development only). src/store/azure-auth.js validates it with the generated validator before using it.",
+  "$comment": "Newer CLIs return expires_on (epoch seconds, number); older ones only expiresOn (local time, \"YYYY-MM-DD HH:MM:SS.ffffff\"). At least one must be present.",
+  "type": "object",
+  "required": ["accessToken"],
+  "anyOf": [{ "required": ["expires_on"] }, { "required": ["expiresOn"] }],
+  "properties": {
+    "accessToken": { "type": "string", "minLength": 1 },
+    "expires_on": {
+      "anyOf": [
+        { "type": "integer", "minimum": 100000000, "maximum": 99999999999 },
+        { "type": "string", "pattern": "^[0-9]{9,11}$" }
+      ]
+    },
+    "expiresOn": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}[ T][0-9]{2}:[0-9]{2}:[0-9]{2}" },
+    "tokenType": { "type": "string" },
+    "subscription": { "type": "string" },
+    "tenant": { "type": "string" }
+  }
+}

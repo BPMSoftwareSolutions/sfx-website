@@ -1,0 +1,424 @@
+{
+  "caseId": "cold-chain-consignment",
+  "corpora": [],
+  "subject": "cold-chain shipment routing",
+  "description": "A complete document under a SQL execution profile, whose proof holds a valid case and two the declared input contract refuses: a top-level count written as text, and a nested probe reading written as text (the assessment's P01 reproduction). Its proof is checked by the estate exactly, then a change of meaning makes that evidence stale; its contracts check comes back about another input. Edits change the feature, remove a case, restore the first revision, rename, and save a feature that changes nothing.",
+  "submit": {
+    "json": {
+      "grammar": {
+        "id": "sidefx-capability-authoring",
+        "version": 1
+      },
+      "profile": {
+        "id": "sql-procedure-capability-scaffold.v1"
+      },
+      "feature": {
+        "capabilityId": "route-refrigerated-consignment",
+        "intent": "Plan the legs of a refrigerated consignment between two depots",
+        "outcome": "A route whose legs keep the consignment within its temperature band",
+        "inquiries": [
+          "Which depots does the consignment pass through?",
+          "Which leg risks the temperature band?",
+          "When does it arrive?"
+        ],
+        "scenario": {
+          "given": "a consignment of two sealed pallets at two degrees",
+          "when": "its route is planned",
+          "then": "every leg names its depot and its expected temperature"
+        }
+      },
+      "contracts": {
+        "input": {
+          "contractId": "route-refrigerated-consignment-request.v1",
+          "schema": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "consignmentId",
+              "pallets"
+            ],
+            "properties": {
+              "consignmentId": {
+                "type": "string",
+                "pattern": "^CC-[0-9]{4}$"
+              },
+              "pallets": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 40
+              },
+              "probe": {
+                "type": "object",
+                "required": [
+                  "celsius"
+                ],
+                "properties": {
+                  "celsius": {
+                    "type": "number",
+                    "minimum": -30,
+                    "maximum": 8
+                  }
+                }
+              }
+            }
+          }
+        },
+        "output": {
+          "contractId": "route-refrigerated-consignment.v1",
+          "schema": {
+            "type": "object",
+            "required": [
+              "status",
+              "legs"
+            ],
+            "properties": {
+              "status": {
+                "enum": [
+                  "DISPATCHED",
+                  "HELD"
+                ]
+              },
+              "legs": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "depot"
+                  ],
+                  "properties": {
+                    "depot": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "variants": [
+          {
+            "variantId": "DISPATCHED",
+            "classification": "success"
+          },
+          {
+            "variantId": "HELD",
+            "classification": "failure"
+          }
+        ]
+      },
+      "mechanic": {
+        "language": "sql",
+        "provider": "cold-chain-routing-database",
+        "source": {
+          "mediaType": "text/plain",
+          "text": "select depot from consignment_legs where consignment_id = @consignmentId"
+        },
+        "references": [
+          {
+            "role": "database",
+            "ref": "cold-chain-routing-database"
+          }
+        ]
+      },
+      "proof": {
+        "cases": [
+          {
+            "name": "two sealed pallets",
+            "input": {
+              "consignmentId": "CC-0042",
+              "pallets": 2,
+              "probe": {
+                "celsius": 2.5
+              }
+            },
+            "expect": {
+              "path": "$.status",
+              "equals": "DISPATCHED"
+            }
+          },
+          {
+            "name": "pallet count as text",
+            "input": {
+              "consignmentId": "CC-0043",
+              "pallets": "two"
+            },
+            "expect": {
+              "path": "$.status",
+              "equals": "HELD"
+            }
+          },
+          {
+            "name": "nested probe reading as text",
+            "input": {
+              "consignmentId": "CC-0044",
+              "pallets": 1,
+              "probe": {
+                "celsius": "cold"
+              }
+            },
+            "expect": {
+              "path": "$.status",
+              "equals": "HELD"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "expect": {
+    "import": "stored",
+    "cases": {
+      "two sealed pallets": "valid",
+      "pallet count as text": "invalid",
+      "nested probe reading as text": "invalid"
+    },
+    "provenance": {
+      "cases": {
+        "two sealed pallets": {
+          "kind": "specification",
+          "document": "draft-bhutton-json-schema-validation-01",
+          "section": "6.1.1",
+          "note": "every declared keyword holds: member types, the pattern, the bounds and the required members"
+        },
+        "pallet count as text": {
+          "kind": "specification",
+          "document": "draft-bhutton-json-schema-validation-01",
+          "section": "6.1.1",
+          "note": "pallets is a string and type integer refuses it"
+        },
+        "nested probe reading as text": {
+          "kind": "specification",
+          "document": "draft-bhutton-json-schema-validation-01",
+          "section": "6.1.1",
+          "note": "celsius is a string and type number refuses it"
+        }
+      }
+    }
+  },
+  "checks": [
+    {
+      "concern": "profile",
+      "estate": {
+        "answer": "exact",
+        "target": "describe-authoring-profile",
+        "profile": {
+          "id": "sql-procedure-capability-scaffold.v1",
+          "revision": "1",
+          "digest": "sha256:345be5015dab9cfdc9b2c01b3c4ac3e953ebe7739ad6e89da45b5f719258ff43"
+        },
+        "producerContract": {
+          "id": "profile-definition-result.v1",
+          "revision": "1",
+          "schema": {
+            "type": "object",
+            "required": [
+              "profile",
+              "definition"
+            ]
+          }
+        },
+        "result": {
+          "profile": {
+            "id": "sql-procedure-capability-scaffold.v1",
+            "revision": "1",
+            "digest": "sha256:345be5015dab9cfdc9b2c01b3c4ac3e953ebe7739ad6e89da45b5f719258ff43"
+          },
+          "definition": {
+            "id": "sql-procedure-capability-scaffold.v1",
+            "revision": "1",
+            "forms": {
+              "proof": {
+                "contractId": "qualified-proof-request.v1",
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "capabilityId",
+                    "proof"
+                  ],
+                  "properties": {
+                    "capabilityId": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "proof": {
+                      "type": "object",
+                      "required": [
+                        "cases"
+                      ],
+                      "properties": {
+                        "cases": {
+                          "type": "array",
+                          "minItems": 1,
+                          "items": {
+                            "type": "object",
+                            "required": [
+                              "input",
+                              "expectPath",
+                              "expectEquals"
+                            ],
+                            "properties": {
+                              "input": {
+                                "type": "object"
+                              },
+                              "expectPath": {
+                                "type": "string",
+                                "pattern": "^\\$"
+                              },
+                              "expectEquals": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "number"
+                                  },
+                                  {
+                                    "type": "boolean"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "$comment": "Qualification snapshot of sfx-platform@1b56b2a92592085f5d3e81bfa19891bb918081f0 tools/capability-composition/components/proof.mjs:caseRow and composeProof. Source-derived compatibility, not a claim of live publication."
+                },
+                "projection": [
+                  {
+                    "from": "/document/feature/capabilityId",
+                    "to": "/capabilityId"
+                  },
+                  {
+                    "from": "/document/contracts/input",
+                    "to": "/inputContract"
+                  },
+                  {
+                    "from": "/document/proof",
+                    "to": "/proof"
+                  },
+                  {
+                    "from": "/document/proof/cases/*/expect/path",
+                    "to": "/proof/cases/*/expectPath"
+                  },
+                  {
+                    "from": "/document/proof/cases/*/expect/equals",
+                    "to": "/proof/cases/*/expectEquals"
+                  }
+                ]
+              }
+            },
+            "obligations": []
+          }
+        }
+      }
+    },
+    {
+      "concern": "proof",
+      "estate": {
+        "answer": "exact",
+        "target": "analysis-capability-composition-proof",
+        "result": {
+          "contractId": "analysis-capability-composition-proof-result.v1",
+          "capabilityId": "analysis-capability-composition-proof",
+          "status": "REFUSED",
+          "rowCount": 1,
+          "rows": [
+            {
+              "status": "REFUSED",
+              "diagnostics": [
+                {
+                  "code": "PROOF_INPUT_CONTRACT_MISMATCH",
+                  "message": "pallet count as text: pallets is not an integer"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "then": {
+        "edit": "contracts",
+        "fields": {
+          "variants": "DISPATCHED success\nHELD failure\nREROUTED success"
+        }
+      },
+      "requestContract": {
+        "id": "https://www.sidefx.io/contracts/observed/authoring-contract-fidelity/v3.json#/$defs/proofRequest",
+        "provenance": "Qualification snapshot of sfx-platform@1b56b2a92592085f5d3e81bfa19891bb918081f0 tools/capability-composition/components/proof.mjs:caseRow and composeProof. Source-derived compatibility, not a claim of live publication."
+      },
+      "transport": {
+        "maxBytes": 65536
+      },
+      "requestForm": {
+        "projection": [
+          {
+            "from": "/document/feature/capabilityId",
+            "to": "/capabilityId"
+          },
+          {
+            "from": "/document/contracts/input",
+            "to": "/inputContract"
+          },
+          {
+            "from": "/document/proof",
+            "to": "/proof"
+          },
+          {
+            "from": "/document/proof/cases/*/expect/path",
+            "to": "/proof/cases/*/expectPath"
+          },
+          {
+            "from": "/document/proof/cases/*/expect/equals",
+            "to": "/proof/cases/*/expectEquals"
+          }
+        ]
+      }
+    },
+    {
+      "concern": "contracts",
+      "estate": {
+        "answer": "other-input",
+        "target": "analysis-capability-composition-contracts"
+      },
+      "expect": "unbound"
+    }
+  ],
+  "edits": [
+    {
+      "edit": "feature",
+      "fields": {
+        "outcome": "A route whose every leg keeps the consignment within its temperature band"
+      }
+    },
+    {
+      "edit": "case-remove",
+      "fields": {
+        "case": "1"
+      }
+    },
+    {
+      "edit": "restore",
+      "fields": {
+        "to": "1"
+      }
+    },
+    {
+      "edit": "rename",
+      "fields": {
+        "title": "Refrigerated consignment routing"
+      }
+    },
+    {
+      "edit": "feature",
+      "fields": {}
+    }
+  ],
+  "estateModes": [
+    "down",
+    "garbage"
+  ]
+}

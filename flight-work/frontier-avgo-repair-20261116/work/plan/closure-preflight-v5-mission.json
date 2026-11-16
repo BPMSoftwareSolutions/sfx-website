@@ -1,0 +1,147 @@
+{
+  "contractId": "flight-mission.v2",
+  "class": "general",
+  "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+  "agentId": "frontier-avgo-closure-preflight5-20261116",
+  "promiseId": "avgo-closure-preflight5-20261116",
+  "workClass": "owner-authorized-repair-and-proof",
+  "objective": "Finish the exact AVGO closure installation prerequisites: retain and rollback-preflight the unchanged objective controller first, then read the existing full-document writer admission using the installed lookup exactly. Reuse the actually passed helper preflight; do not repeat it.",
+  "inputs": {
+    "ownerRequest": "Let us fix all three issues, then rerun the AVGO report and verify that the finance fetches succeed, OV3 closes the objective, and the UI shows the correct status.",
+    "parentFlight": "frontier-avgo-repair-20261116",
+    "ownerScope": "Ship the finance bug fix, OV3 completion transition and UI status for testing, then verify the actual AVGO rerun. Do not expand scope.",
+    "helperPreflightRun": "dba5b7f8-a74f-eab4-1298-669903c658d1",
+    "helperPreflightReceipt": {
+      "contractId": "engineering-change-receipt.v1",
+      "sourceDigest": "sha256:9a5f2016b4a16b318846b15eafbdbde62ca1fb6802a3f48bf6d17edc2a28496b",
+      "mode": "preflight",
+      "disposition": "APPLIED_AND_ROLLED_BACK",
+      "sourceChars": 70718,
+      "note": "frontier-avgo-repair-20261116: preserve admitted acceptance and route new retained natural-objective outputs to the existing independent verifier",
+      "appliedAt": "2026-11-16T13:29:49.7233574",
+      "note2": "the change was applied to prove it executes and rolled back - nothing persists from preflight",
+      "ledger": {
+        "disposition": "NOT_RECORDED_PREFLIGHT",
+        "objects": [
+          {
+            "objectName": "analysis.objective_fulfillment_verification_v1",
+            "objectType": "PROCEDURE",
+            "afterDigest": "sha256:1094527286c9333ce6d4b08f4c43bbb94bb52c8a8a49b3396591070796f7e0fd"
+          }
+        ]
+      }
+    },
+    "priorWrapperDeviation": "The v3 action falsely rejected the passed helper preflight because the engineering receipt was JSON text at result[0][0].value. This successor parses that exact declared receipt path and does not rerun the passed helper step.",
+    "compilerStatus": "COMPILED but NOT_FULLY_EQUIVALENT: operation metadata lost in initial projection. Do not install it as lossless authority."
+  },
+  "obligations": [
+    {
+      "obligationId": "install-ready",
+      "statement": "Existing admission authority for lossless verifier installation is captured, including an empty mapping as a valid observed read; unchanged root source reports APPLIED_AND_ROLLED_BACK with its exact source digest."
+    }
+  ],
+  "steps": [
+    {
+      "stepId": "preflight-closure5",
+      "purpose": "Retain and rollback-preflight root first, then run only the final registry read.",
+      "dependsOn": [],
+      "executor": "frontier",
+      "action": {
+        "script": "flight-work/frontier-avgo-repair-20261116/work/plan/closure-preflight-v5-step.mjs",
+        "scriptDigest": "sha256:0584e7deea40c59b1f3d55e64dcba09c89488642dbcb1b92b7aee2b52fa31b8c",
+        "cwd": "C:/lab/repos/sfx-website",
+        "input": {
+          "id": "closure-preflight5-input.v1",
+          "revision": "1",
+          "schemaText": "{\"type\":\"object\",\"required\":[\"pins\",\"requestsPath\",\"requests\"],\"properties\":{\"pins\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"required\":[\"path\",\"digest\"],\"properties\":{\"path\":{\"type\":\"string\"},\"digest\":{\"type\":\"string\"}}}},\"requestsPath\":{\"const\":\"flight-work/frontier-avgo-repair-20261116/work/closure-v2/requests.json\"},\"requests\":{\"type\":\"array\",\"minItems\":3,\"maxItems\":3,\"items\":{\"type\":\"object\",\"required\":[\"label\",\"capability\",\"accept\",\"outputPath\"],\"properties\":{\"label\":{\"type\":\"string\"},\"capability\":{\"enum\":[\"sql-database-reader\",\"apply-declared-change\"]},\"input\":{\"type\":\"object\"},\"requestKey\":{\"enum\":[\"retainSource\",\"engineeringPreflight\"]},\"accept\":{\"enum\":[\"installRegistry\",\"retained\",\"preflight\"]},\"outputPath\":{\"type\":\"string\"},\"sourceMember\":{\"type\":\"string\"},\"sourcePath\":{\"type\":\"string\"}}}}}}",
+          "digest": "sha256:2b73a4ae5605a6f8695928e3daf991b3e3341ce62074afbae1164e2b91d2a6f6"
+        },
+        "output": {
+          "id": "closure-preflight5-output.v1",
+          "revision": "1",
+          "schemaText": "{\"type\":\"object\",\"required\":[\"ok\",\"stage\",\"results\"],\"properties\":{\"ok\":{\"type\":\"boolean\"},\"stage\":{\"const\":\"closure-preflight\"},\"results\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"required\":[\"label\",\"capability\",\"runId\",\"ok\",\"outputPath\",\"outputDigest\"],\"properties\":{\"label\":{\"type\":\"string\"},\"capability\":{\"type\":\"string\"},\"runId\":{\"type\":[\"string\",\"null\"]},\"ok\":{\"type\":\"boolean\"},\"outputPath\":{\"type\":\"string\"},\"outputDigest\":{\"type\":\"string\"},\"status\":{\"type\":[\"string\",\"null\"]},\"error\":{}}}}}}",
+          "digest": "sha256:1fb9f360744706d316cd5d458e9e7ce1e0cf0643fe6328e204196cee73ab4478"
+        }
+      },
+      "input": {
+        "pins": [
+          {
+            "path": "flight-work/frontier-avgo-repair-20261116/work/closure-v2/requests.json",
+            "digest": "sha256:6bf0ea2a5df81b8465838f5ab092d58cd69ed45db4698cefe0c1e2888896c881"
+          },
+          {
+            "path": "flight-work/frontier-avgo-repair-20261116/work/closure-v2/candidate-manifest.json",
+            "digest": "sha256:b26a781c4cb06aaa371a83ee48da41dd64113117afd4868fbc20e3fb6ac6bd12"
+          },
+          {
+            "path": "flight-work/frontier-avgo-repair-20261116/work/closure-v2/analysis.objective_agent_step_typed_v1.candidate.sql",
+            "digest": "sha256:d7ae62615f58832a61d2df7560898d29a7dd0d748ae7cc88c6f331b672faf2ab"
+          },
+          {
+            "path": "flight-work/frontier-avgo-repair-20261116/work/closure-v2/analysis.objective_fulfillment_verification_v1.candidate.sql",
+            "digest": "sha256:9a5f2016b4a16b318846b15eafbdbde62ca1fb6802a3f48bf6d17edc2a28496b"
+          },
+          {
+            "path": "flight-work/frontier-avgo-repair-20261116/work/closure-v2/context-carry-proof.json",
+            "digest": "sha256:349efae824e7a921b9bcf6b9ab817a1ab27f8d2cfb878ed4b1a46b238c6afea2"
+          },
+          {
+            "path": "flight-work/frontier-avgo-repair-20261116/work/closure-v2/compiler-comparison.json",
+            "digest": "sha256:78bc96f47ae59d43c5184a5a61ae5ff6db14f82b031067d4ad4558e61261ebf2"
+          },
+          {
+            "path": "flight-work/frontier-avgo-repair-20261116/work/closure-v3/preflight-preflight-verifier-helper.json",
+            "digest": "sha256:a0b7675f568c05a21dca0545bcf88e705af116180291771fb9f41a904ac42c4f"
+          },
+          {
+            "path": "flight-work/frontier-avgo-repair-20261116/work/closure-v5/read-document-install-authority.sql",
+            "digest": "sha256:a149fb9c3435d86cadac50beb96fb6bcff26b8ff933b4f7a02ff5af7d8a57c35"
+          }
+        ],
+        "requestsPath": "flight-work/frontier-avgo-repair-20261116/work/closure-v2/requests.json",
+        "requests": [
+          {
+            "label": "retain-objective-controller",
+            "capability": "apply-declared-change",
+            "requestKey": "retainSource",
+            "accept": "retained",
+            "outputPath": "flight-work/frontier-avgo-repair-20261116/work/closure-v5/preflight-retain-objective-controller.json"
+          },
+          {
+            "label": "preflight-objective-controller",
+            "capability": "apply-declared-change",
+            "requestKey": "engineeringPreflight",
+            "accept": "preflight",
+            "outputPath": "flight-work/frontier-avgo-repair-20261116/work/closure-v5/preflight-preflight-objective-controller.json"
+          },
+          {
+            "label": "document-install-registry",
+            "capability": "sql-database-reader",
+            "input": {
+              "dataSource": "sfx-estate-database",
+              "resultColumn": "value",
+              "statement": "DECLARE @estate bigint=(SELECT estate_model_pk FROM source.current_model WHERE singleton_id=1),@authorityRef nvarchar(80),@authority nvarchar(max),@computedDigest nvarchar(71);\nSELECT TOP(1) @authorityRef=JSON_VALUE(CONVERT(nvarchar(max),CONVERT(varchar(max),co.content_bytes) COLLATE Latin1_General_100_BIN2_UTF8),N'$.semantics.contentDigest')\n FROM model.semantic_object so JOIN model.identity_namespace n ON n.namespace_pk=so.namespace_pk\n JOIN model.semantic_object_definition d ON d.semantic_object_pk=so.semantic_object_pk\n JOIN model.estate_definition ed ON ed.semantic_object_definition_pk=d.semantic_object_definition_pk AND ed.estate_model_pk=@estate\n JOIN source.content_object co ON co.content_object_pk=d.canonical_content_pk\n WHERE so.object_kind=N'AUTHORITY' AND n.namespace_id=N'sidefx:authorities' AND so.declared_id=N'sda-kernel-boot-data-access.v1'\n ORDER BY d.semantic_object_definition_pk DESC;\n-- The installed owner performs this lookup without a raw-byte hash predicate.\n-- Report both identities as observed; do not reinterpret current authority.\nSELECT @authority=CONVERT(nvarchar(max),CONVERT(varchar(max),content_bytes) COLLATE Latin1_General_100_BIN2_UTF8),\n @computedDigest=N'sha256:'+LOWER(CONVERT(varchar(64),HASHBYTES('SHA2_256',content_bytes),2))\n FROM source.content_object WHERE content_digest=CONVERT(binary(32),REPLACE(@authorityRef,N'sha256:',N''),2);\nSELECT (SELECT @authorityRef authorityDigest,@computedDigest computedContentDigest,\n JSON_QUERY((SELECT JSON_VALUE(k.value,'$.changeKind') changeKind,JSON_VALUE(k.value,'$.payloadContract') payloadContract,\n  JSON_VALUE(a.value,'$.privileges.executeProcedure.name') installerProcedure\n  FROM OPENJSON(@authority,'$.changeKinds') k LEFT JOIN OPENJSON(@authority,'$.changeAdmissions') a ON JSON_VALUE(a.value,'$.admissionId')=JSON_VALUE(k.value,'$.admissionId')\n  FOR JSON PATH,INCLUDE_NULL_VALUES)) admittedKinds,\n JSON_QUERY((SELECT JSON_VALUE(k.value,'$.changeKind') changeKind,JSON_VALUE(k.value,'$.payloadContract') payloadContract,\n  JSON_VALUE(a.value,'$.privileges.executeProcedure.name') installerProcedure,JSON_QUERY(k.value) declaration,JSON_QUERY(a.value) admission,\n  JSON_QUERY((SELECT c.value FROM OPENJSON(@authority,'$.changeContracts') c WHERE c.[key]=JSON_VALUE(k.value,'$.payloadContract'))) payloadSchema\n  FROM OPENJSON(@authority,'$.changeKinds') k LEFT JOIN OPENJSON(@authority,'$.changeAdmissions') a ON JSON_VALUE(a.value,'$.admissionId')=JSON_VALUE(k.value,'$.admissionId')\n  WHERE JSON_VALUE(a.value,'$.privileges.executeProcedure.name') IN(N'model.declare_capability_document',N'analysis.engineering_change_apply')\n  FOR JSON PATH,INCLUDE_NULL_VALUES)) matchingKinds\n FOR JSON PATH,WITHOUT_ARRAY_WRAPPER,INCLUDE_NULL_VALUES) value;\n"
+            },
+            "accept": "installRegistry",
+            "sourceMember": "value",
+            "sourcePath": "flight-work/frontier-avgo-repair-20261116/work/source/closure-v5-install-authority.json",
+            "outputPath": "flight-work/frontier-avgo-repair-20261116/work/closure-v5/preflight-document-install-registry.json"
+          }
+        ]
+      },
+      "acceptance": {
+        "path": "$.ok",
+        "equals": true
+      },
+      "establishes": [
+        "install-ready"
+      ]
+    }
+  ],
+  "constraints": [
+    "Three exact planned requests only. No helper preflight repeat, compiler/grammar changes, unrelated objective or broad qualification flight.",
+    "No procedure commit, capability declaration, finance fetch or report generation in this prerequisite flight.",
+    "Preserve prior source/mission/receipt files and their stopped acceptance states.",
+    "Stop at unmet acceptance. Final mutation uses the existing admitted document path and exact reviewed source pins."
+  ]
+}

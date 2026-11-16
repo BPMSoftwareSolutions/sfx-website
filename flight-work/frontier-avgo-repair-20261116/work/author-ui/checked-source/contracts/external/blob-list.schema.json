@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/external/blob-list/v1.json",
+  "title": "Azure Blob list response",
+  "description": "One page of GET /<container>?restype=container&comp=list (List Blobs, XML), as src/store/content/blob.js parses it: every blob's name, ETag and size, and the continuation marker. The store validates every parsed page with the generated validator before reading it; a page that violates this contract is an error, never trusted.",
+  "$comment": "The XML is reduced to exactly the fields the store reads. Names outside the store's layout (<collection>/<id>.json, binary/<id>) may exist in the container (uploaded by other tools); they are valid here and ignored by the store, so one stray blob can't make a collection unreadable.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["blobs", "nextMarker"],
+  "properties": {
+    "blobs": {
+      "type": "array",
+      "maxItems": 5000,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "etag", "contentLength"],
+        "properties": {
+          "name": { "type": "string", "minLength": 1, "maxLength": 1024, "$comment": "Blob names are 1-1024 characters." },
+          "etag": { "type": "string", "pattern": "^\"[^\"]+\"$", "$comment": "Normalized to the quoted form the ETag response header uses, so it can be sent back in If-Match as is." },
+          "contentLength": { "type": "integer", "minimum": 0 },
+          "contentType": { "type": "string", "maxLength": 255 }
+        }
+      }
+    },
+    "nextMarker": { "type": "string", "maxLength": 1024, "$comment": "Empty when this is the last page." }
+  }
+}

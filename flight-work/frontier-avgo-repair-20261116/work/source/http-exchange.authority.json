@@ -1,0 +1,284 @@
+{
+  "document": "sidefx-capability-authority.v1",
+  "capabilityId": "http-exchange",
+  "meaning": {
+    "intent": "Exchange one HTTP request that carries a credential with an endpoint: the credential is named by reference, released inside the graph by read-vault-credential from the host vault and injected as the declared header (with an optional prefix such as Bearer), and the request is exchanged through the declared mechanic sfx-http-exchange-port.v1 whose provider is the DEPENDENCY http-client; the estate-native replacement of the kernel-shipped governed HTTP exchange and its credential binding",
+    "outcome": "http-exchange-result.v1 EXCHANGED for a 2xx status or HTTP_ERROR otherwise, with the status, content type, body text, base64 body bytes, body hash and the allowed response headers (content-type, retry-after, location); a vault failure is refused as VAULT_CREDENTIAL_FAILED; the credential value never enters the run input or result"
+  },
+  "cli": {
+    "input": {
+      "type": "json",
+      "contract": "http-exchange-request.v1"
+    },
+    "display": {
+      "select": "outcome",
+      "as": "json"
+    }
+  },
+  "contracts": [
+    {
+      "id": "http-exchange-request.v1",
+      "schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "method",
+          "url",
+          "credentialReference",
+          "credentialHeader"
+        ],
+        "properties": {
+          "method": {
+            "enum": [
+              "GET",
+              "POST",
+              "PUT",
+              "PATCH",
+              "DELETE",
+              "HEAD"
+            ]
+          },
+          "url": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 4096
+          },
+          "credentialReference": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "credentialHeader": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "credentialPrefix": {
+            "type": "string",
+            "maxLength": 40
+          },
+          "safeHeaderName": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "safeHeaderValue": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "accept": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "body": {
+            "type": "string"
+          },
+          "mediaType": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "context": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    {
+      "id": "http-exchange-result.v1",
+      "schema": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": [
+          "status",
+          "httpStatus"
+        ],
+        "properties": {
+          "status": {
+            "enum": [
+              "EXCHANGED",
+              "HTTP_ERROR"
+            ]
+          },
+          "disposition": {
+            "enum": [
+              "completed",
+              "http-error"
+            ]
+          },
+          "httpStatus": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "contentType": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "responseBodyText": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "responseBodyBytes": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "responseBodyHash": {
+            "type": "string"
+          },
+          "allowedResponseHeaders": {
+            "type": "object"
+          }
+        }
+      }
+    }
+  ],
+  "scenarios": [
+    {
+      "scenarioId": "http-exchange",
+      "name": "Http exchange",
+      "inputId": "http-exchange-request",
+      "inputContract": "http-exchange-request.v1",
+      "eventId": "http-exchange-requested",
+      "eventAuthority": "http-exchange.v1",
+      "outcomeId": "http-exchange-outcome",
+      "outcomeContract": "http-exchange-result.v1",
+      "root": true,
+      "terminal": true,
+      "given": "read-vault-credential is bound to the provider port http-exchange-credential and the mechanic sfx-http-exchange-port.v1 is bound to the DEPENDENCY http-client",
+      "when": "the credential is released and the request is exchanged with the endpoint",
+      "then": "the response returns with its status, headers and body, and the members of the caller context",
+      "operations": [
+        {
+          "operationId": "http-exchange.credential-request",
+          "kind": "invoke-port",
+          "portId": "http-exchange-credential-request"
+        },
+        {
+          "operationId": "http-exchange.credential",
+          "kind": "invoke-port",
+          "portId": "http-exchange-credential"
+        },
+        {
+          "operationId": "http-exchange.assign",
+          "kind": "invoke-port",
+          "portId": "http-exchange-assign"
+        },
+        {
+          "operationId": "http-exchange.exchange",
+          "kind": "invoke-port",
+          "portId": "http-exchange-exchange"
+        },
+        {
+          "operationId": "http-exchange.return",
+          "kind": "invoke-port",
+          "portId": "http-exchange-return"
+        }
+      ],
+      "portBindings": [
+        {
+          "portId": "http-exchange-credential-request",
+          "platformCapabilityId": "sda-authority-transformation-port.v1",
+          "configuration": {
+            "expression": {
+              "op": "object",
+              "fields": {
+                "executionTarget": {
+                  "op": "literal",
+                  "value": "read-vault-credential"
+                },
+                "executionNamespace": {
+                  "op": "literal",
+                  "value": "sidefx:capabilities"
+                },
+                "executionScenario": {
+                  "op": "literal",
+                  "value": "read-vault-credential"
+                },
+                "inputType": {
+                  "op": "literal",
+                  "value": "json"
+                },
+                "dispatchRequest": {
+                  "op": "object",
+                  "fields": {
+                    "credentialReference": {
+                      "op": "path",
+                      "from": "input",
+                      "path": "credentialReference"
+                    },
+                    "source": {
+                      "op": "literal",
+                      "value": "vault"
+                    },
+                    "storeLocator": {
+                      "op": "literal",
+                      "value": "%LOCALAPPDATA%\\sfx\\vault"
+                    },
+                    "context": {
+                      "op": "path",
+                      "from": "input",
+                      "path": ""
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "portId": "http-exchange-credential",
+          "platformCapabilityId": "generic-capability-invocation.v1",
+          "configuration": {
+            "providerId": "read-vault-credential",
+            "authoritySource": "DATABASE",
+            "capabilityIdPath": "executionTarget",
+            "namespacePath": "executionNamespace",
+            "scenarioPath": "executionScenario",
+            "requestPath": "dispatchRequest",
+            "resultPath": "result",
+            "lineageMode": "retain-nested-execution"
+          }
+        },
+        {
+          "portId": "http-exchange-assign",
+          "platformCapabilityId": "sda-embodiment-plan-port.v1",
+          "configuration": {
+            "statement": "DECLARE @r nvarchar(max)=JSON_QUERY(@input,N'$.result'); IF ISNULL(JSON_VALUE(@r,N'$.status'),N'')<>N'READ' BEGIN DECLARE @m nvarchar(2048)=LEFT(N'VAULT_CREDENTIAL_FAILED: '+ISNULL(JSON_VALUE(@r,N'$.code'),N'no credential result'),2048); THROW 51000,@m,1; END; DECLARE @v nvarchar(max),@b nvarchar(max); SELECT @v=[value] FROM OPENJSON(@r) WITH ([value] nvarchar(max) N'$.value'); DECLARE @c nvarchar(max)=JSON_QUERY(@r,N'$.context'); SELECT @b=b FROM OPENJSON(@c) WITH (b nvarchar(max) N'$.body'); SELECT (SELECT JSON_VALUE(@c,N'$.method') AS method,JSON_VALUE(@c,N'$.url') AS url,JSON_VALUE(@c,N'$.credentialHeader') AS headerName,ISNULL(JSON_VALUE(@c,N'$.credentialPrefix'),N'')+@v AS headerValue,ISNULL(JSON_VALUE(@c,N'$.safeHeaderName'),N'Accept') AS safeHeaderName,ISNULL(JSON_VALUE(@c,N'$.safeHeaderValue'),ISNULL(JSON_VALUE(@c,N'$.accept'),N'*/*')) AS safeHeaderValue,ISNULL(@b,N'') AS body,ISNULL(JSON_VALUE(@c,N'$.mediaType'),N'application/json') AS mediaType,JSON_QUERY(@c,N'$.context') AS context FOR JSON PATH,WITHOUT_ARRAY_WRAPPER) AS value;",
+            "resultColumn": "value",
+            "providerId": "sda-declared-read-graph-provider.v1"
+          }
+        },
+        {
+          "portId": "http-exchange-exchange",
+          "platformCapabilityId": "sfx-http-exchange-port.v1",
+          "configuration": {
+            "providerId": "http-client",
+            "dependency": {
+              "objectKind": "DEPENDENCY",
+              "namespace": "sidefx:dependencies",
+              "id": "http-client"
+            }
+          }
+        },
+        {
+          "portId": "http-exchange-return",
+          "platformCapabilityId": "sda-embodiment-plan-port.v1",
+          "configuration": {
+            "statement": "DECLARE @s int=TRY_CONVERT(int,JSON_VALUE(@input,N'$.status')); DECLARE @body nvarchar(max),@h nvarchar(max),@ch nvarchar(max); SELECT @body=b,@h=h,@ch=c FROM OPENJSON(@input) WITH (b nvarchar(max) N'$.body',h nvarchar(max) N'$.headers',c nvarchar(max) N'$.contentHeaders'); DECLARE @bytes varbinary(max)=CONVERT(varbinary(max),CONVERT(varchar(max),ISNULL(@body,N'') COLLATE Latin1_General_100_BIN2_UTF8)); DECLARE @l TABLE(n nvarchar(200),v nvarchar(max)); INSERT @l SELECT LOWER(LTRIM(RTRIM(LEFT(x,CHARINDEX(N':',x)-1)))),LTRIM(RTRIM(SUBSTRING(x,CHARINDEX(N':',x)+1,4000))) FROM (SELECT REPLACE(value,NCHAR(13),N'') AS x FROM STRING_SPLIT(ISNULL(@h,N'')+NCHAR(10)+ISNULL(@ch,N''),NCHAR(10))) s WHERE CHARINDEX(N':',x)>1; DECLARE @ok bit=CASE WHEN @s BETWEEN 200 AND 299 THEN 1 ELSE 0 END; DECLARE @out nvarchar(max)=(SELECT CASE WHEN @ok=1 THEN N'EXCHANGED' ELSE N'HTTP_ERROR' END AS status,CASE WHEN @ok=1 THEN N'completed' ELSE N'http-error' END AS disposition,@s AS httpStatus,(SELECT TOP 1 v FROM @l WHERE n=N'content-type') AS contentType,@body AS responseBodyText,CAST(N'' AS xml).value('xs:base64Binary(sql:variable(\"@bytes\"))','varchar(max)') AS responseBodyBytes,N'sha256:'+LOWER(CONVERT(char(64),HASHBYTES('SHA2_256',@bytes),2)) AS responseBodyHash,JSON_QUERY((SELECT (SELECT TOP 1 v FROM @l WHERE n=N'content-type') AS [content-type],(SELECT TOP 1 v FROM @l WHERE n=N'retry-after') AS [retry-after],(SELECT TOP 1 v FROM @l WHERE n=N'location') AS location FOR JSON PATH,WITHOUT_ARRAY_WRAPPER,INCLUDE_NULL_VALUES)) AS allowedResponseHeaders FOR JSON PATH,WITHOUT_ARRAY_WRAPPER,INCLUDE_NULL_VALUES); DECLARE @ctx nvarchar(max)=JSON_QUERY(@input,N'$.context'); IF @ctx IS NOT NULL AND LEFT(LTRIM(@ctx),1)=N'{' BEGIN DECLARE @keep TABLE(k nvarchar(400)); INSERT @keep VALUES(N'status'),(N'disposition'),(N'httpStatus'),(N'contentType'),(N'responseBodyText'),(N'responseBodyBytes'),(N'responseBodyHash'),(N'allowedResponseHeaders'); SELECT @out=JSON_MODIFY(@out,N'$.\"'+c.[key]+N'\"',JSON_QUERY(c.[value])) FROM OPENJSON(@ctx) c WHERE c.[type] IN (4,5) AND c.[key] COLLATE DATABASE_DEFAULT NOT IN (SELECT k FROM @keep); SELECT @out=JSON_MODIFY(@out,N'$.\"'+c.[key]+N'\"',c.[value]) FROM OPENJSON(@ctx) c WHERE c.[type]=1 AND c.[key] COLLATE DATABASE_DEFAULT NOT IN (SELECT k FROM @keep); SELECT @out=JSON_MODIFY(@out,N'$.\"'+c.[key]+N'\"',TRY_CONVERT(float,c.[value])) FROM OPENJSON(@ctx) c WHERE c.[type]=2 AND c.[key] COLLATE DATABASE_DEFAULT NOT IN (SELECT k FROM @keep); SELECT @out=JSON_MODIFY(@out,N'$.\"'+c.[key]+N'\"',CONVERT(bit,CASE WHEN c.[value]=N'true' THEN 1 ELSE 0 END)) FROM OPENJSON(@ctx) c WHERE c.[type]=3 AND c.[key] COLLATE DATABASE_DEFAULT NOT IN (SELECT k FROM @keep); END; SELECT @out AS value;",
+            "resultColumn": "value",
+            "providerId": "sda-declared-read-graph-provider.v1"
+          }
+        }
+      ]
+    }
+  ],
+  "inquiries": [
+    "Call this API with my stored key."
+  ]
+}

@@ -1,0 +1,184 @@
+{
+  "caseId": "vf-suite-oneof-009",
+  "corpora": ["JSON-Schema-Test-Suite"],
+  "subject": "oneOf: oneOf with required",
+  "description": "JSON-Schema-Test-Suite 38dea932b029, validation/tests/oneOf.json, \"oneOf with required\": the group's schema as the suite writes it, with the suite's verdict for each of its object instances.",
+  "submit": {
+    "json": {
+      "grammar": {
+        "id": "sidefx-capability-authoring",
+        "version": 1
+      },
+      "profile": {
+        "id": "sql-procedure-capability-scaffold.v1"
+      },
+      "feature": {
+        "capabilityId": "vf-suite-oneof-009",
+        "intent": "Plan the legs of a refrigerated consignment between two depots",
+        "outcome": "A route whose legs keep the consignment within its temperature band",
+        "inquiries": [
+          "Which depots does the consignment pass through?",
+          "Which leg risks the temperature band?",
+          "When does it arrive?"
+        ],
+        "scenario": {
+          "given": "a consignment of two sealed pallets at two degrees",
+          "when": "its route is planned",
+          "then": "every leg names its depot and its expected temperature"
+        }
+      },
+      "contracts": {
+        "output": {
+          "contractId": "vf-suite-oneof-009-outcome.v1",
+          "schema": {
+            "type": "object",
+            "required": [
+              "status",
+              "legs"
+            ],
+            "properties": {
+              "status": {
+                "enum": [
+                  "DISPATCHED",
+                  "HELD"
+                ]
+              },
+              "legs": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "depot"
+                  ],
+                  "properties": {
+                    "depot": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "variants": [
+          {
+            "variantId": "DISPATCHED",
+            "classification": "success"
+          },
+          {
+            "variantId": "HELD",
+            "classification": "failure"
+          }
+        ],
+        "input": {
+          "contractId": "vf-suite-oneof-009-request.v1",
+          "schema": {
+            "type": "object",
+            "oneOf": [
+              {
+                "required": [
+                  "foo",
+                  "bar"
+                ]
+              },
+              {
+                "required": [
+                  "foo",
+                  "baz"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "mechanic": {
+        "language": "sql",
+        "provider": "cold-chain-routing-database",
+        "source": {
+          "mediaType": "text/plain",
+          "text": "select depot from consignment_legs where consignment_id = @consignmentId"
+        },
+        "references": [
+          {
+            "role": "database",
+            "ref": "cold-chain-routing-database"
+          }
+        ]
+      },
+      "proof": {
+        "cases": [
+          {
+            "name": "01 both invalid - invalid",
+            "input": {
+              "bar": 2
+            }
+          },
+          {
+            "name": "02 first valid - valid",
+            "input": {
+              "foo": 1,
+              "bar": 2
+            }
+          },
+          {
+            "name": "03 second valid - valid",
+            "input": {
+              "foo": 1,
+              "baz": 3
+            }
+          },
+          {
+            "name": "04 both valid - invalid",
+            "input": {
+              "foo": 1,
+              "bar": 2,
+              "baz": 3
+            }
+          }
+        ]
+      }
+    }
+  },
+  "expect": {
+    "import": "stored",
+    "cases": {
+      "01 both invalid - invalid": "invalid",
+      "02 first valid - valid": "valid",
+      "03 second valid - valid": "valid",
+      "04 both valid - invalid": "invalid"
+    },
+    "provenance": {
+      "cases": {
+        "01 both invalid - invalid": {
+          "kind": "suite",
+          "commit": "38dea932b02986f496345bf007108277777630bf",
+          "file": "oneOf.json",
+          "group": "oneOf with required",
+          "test": "both invalid - invalid"
+        },
+        "02 first valid - valid": {
+          "kind": "suite",
+          "commit": "38dea932b02986f496345bf007108277777630bf",
+          "file": "oneOf.json",
+          "group": "oneOf with required",
+          "test": "first valid - valid"
+        },
+        "03 second valid - valid": {
+          "kind": "suite",
+          "commit": "38dea932b02986f496345bf007108277777630bf",
+          "file": "oneOf.json",
+          "group": "oneOf with required",
+          "test": "second valid - valid"
+        },
+        "04 both valid - invalid": {
+          "kind": "suite",
+          "commit": "38dea932b02986f496345bf007108277777630bf",
+          "file": "oneOf.json",
+          "group": "oneOf with required",
+          "test": "both valid - invalid"
+        }
+      }
+    }
+  },
+  "checks": []
+}

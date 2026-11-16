@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/identity/actor/v1.json",
+  "title": "Recorded actor",
+  "description": "Who made a change, as stored content records it (updatedBy on every CMS document, by on every revision). A break-glass (Basic) editor is recorded by user name, exactly as every document written before identity sign-in, so stored documents read back unchanged. An editor signed in with a SideFX identity is recorded by principal id, with the name the access policy gave them at the time (docs/sfx-api-integration-plan.md, I1.6).",
+  "oneOf": [
+    { "$ref": "https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/actor" },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["principalId", "name"],
+      "properties": {
+        "principalId": { "$ref": "https://www.sidefx.io/contracts/external/sfx-api-defs/v1.json#/$defs/uuid" },
+        "name": { "$ref": "https://www.sidefx.io/contracts/identity/defs/v1.json#/$defs/editorName" }
+      }
+    }
+  ],
+  "examples": ["admin", { "principalId": "565de6d4-0b8e-4c4f-9d1a-2f6c0a7e9b31", "name": "Sidney Jones" }]
+}

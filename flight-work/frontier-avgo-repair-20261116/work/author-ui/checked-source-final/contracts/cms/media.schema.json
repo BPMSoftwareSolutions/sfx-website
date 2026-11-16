@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/cms/media/v2.json",
+  "title": "Media item",
+  "description": "Metadata of an uploaded image (collection `media`); the bytes are stored separately under the same id. Served at <media endpoint>/<id><extension> with immutable caching, because the id is the content hash.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "contentType",
+    "bytes",
+    "filename",
+    "alt",
+    "createdAt",
+    "updatedBy"
+  ],
+  "properties": {
+    "id": {
+      "$ref": "https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/mediaId"
+    },
+    "contentType": {
+      "enum": [
+        "image/png",
+        "image/jpeg",
+        "image/webp",
+        "image/gif",
+        "image/svg+xml"
+      ],
+      "$comment": "Decided from the file's own bytes, never from the uploader's claim. SVG is accepted for diagrams only because the media endpoint serves every file with `Content-Security-Policy: sandbox` and nosniff, so an SVG opened directly runs no script; in pages it is only ever an <img>."
+    },
+    "bytes": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 10485760,
+      "$comment": "Hard ceiling; src/policy/cms.json sets the working limit below it."
+    },
+    "width": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 20000
+    },
+    "height": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 20000
+    },
+    "filename": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120,
+      "pattern": "^[A-Za-z0-9._ -]+$",
+      "$comment": "Original name, reduced to safe characters; informational only."
+    },
+    "alt": {
+      "type": "string",
+      "$ref": "https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/line",
+      "maxLength": 200,
+      "$comment": "Default alternative text when the image is placed."
+    },
+    "createdAt": {
+      "$ref": "https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/timestamp"
+    },
+    "updatedBy": {
+      "$ref": "https://www.sidefx.io/contracts/identity/actor/v1.json"
+    }
+  },
+  "examples": [
+    {
+      "id": "0123456789abcdef01234567",
+      "contentType": "image/png",
+      "bytes": 48213,
+      "width": 1200,
+      "height": 630,
+      "filename": "loop-diagram.png",
+      "alt": "A loop diagram",
+      "createdAt": "2026-10-30T12:00:00.000Z",
+      "updatedBy": "admin"
+    }
+  ],
+  "$comment": "v2: the actor is contracts/identity/actor (a Basic user name, or a SideFX identity), docs/sfx-api-integration-plan.md I1.6."
+}

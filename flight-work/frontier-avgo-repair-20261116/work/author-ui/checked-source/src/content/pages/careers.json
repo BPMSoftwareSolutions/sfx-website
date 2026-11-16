@@ -1,0 +1,77 @@
+{
+  "$schema": "../../../contracts/editor/content/pages/page.schema.json",
+  "headSpacing": "lead",
+  "styles": ["/css/company.css"],
+  "blocks": [
+    {
+      "type": "hero",
+      "kicker": "Careers",
+      "title": "Help build the system that builds products",
+      "sub": "SideFX is about how people and agents will plan and ship software together. If that problem keeps you up at night, we should talk.",
+      "actions": [{ "href": "#open-roles", "label": "Current openings" }]
+    },
+    {
+      "type": "section",
+      "label": "How we work",
+      "head": { "kicker": "How we work", "title": "Principles we work by" },
+      "content": [
+        {
+          "type": "featureGrid",
+          "cols": 4,
+          "items": [
+            { "icon": "doc", "fig": "01", "title": "Write it down", "text": "We plan from written intent and make decisions in documents, so context survives handoffs." },
+            { "icon": "users", "fig": "02", "title": "Own the outcome", "text": "Everyone owns problems end to end — from the first sketch of intent to the evidence that it shipped." },
+            { "icon": "agent", "fig": "03", "title": "Agents on the team", "text": "We build with agents in the loop, so we feel the problems SideFX is meant to solve." },
+            { "icon": "spark", "fig": "04", "title": "Craft over ceremony", "text": "Fewer meetings, smaller changes, higher standards. We protect time for deep work." }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "label": "What we look for",
+      "content": [
+        {
+          "type": "split",
+          "kicker": "What we look for",
+          "title": "People who build with care",
+          "text": "Titles matter less than taste, judgment and follow-through. These are the traits we look for.",
+          "visual": {
+            "type": "feature",
+            "name": "note-checklist",
+            "items": [
+              "You care about the details people feel but rarely notice",
+              "You write clearly and think in systems",
+              "You ship in small, reviewable steps",
+              "You’re curious about how agents change the way software gets built",
+              "You leave things better than you found them"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "type": "feature",
+      "name": "roles-list",
+      "kicker": "Open roles",
+      "titleOne": "One open role",
+      "titleMany": "{count} open roles",
+      "sub": "Select a role to read more.",
+      "doTitle": "What you’ll do",
+      "bringTitle": "What you’ll bring",
+      "apply": "Apply for this role",
+      "empty": {
+        "title": "No open roles right now",
+        "text": "There are no open roles listed at the moment. You’re welcome to get in touch through the contact form.",
+        "action": { "href": "/contact?topic=careers", "label": "Get in touch" }
+      }
+    },
+    {
+      "type": "ctaBand",
+      "title": "Want to work on this?",
+      "sub": "We’re always glad to meet people who care about craft. Tell us what you’d like to work on.",
+      "primary": { "href": "/contact?topic=careers", "label": "Introduce yourself" },
+      "secondary": { "href": "/about", "label": "About SideFX" }
+    }
+  ]
+}

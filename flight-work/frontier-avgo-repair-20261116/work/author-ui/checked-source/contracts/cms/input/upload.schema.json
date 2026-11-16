@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/cms/input/upload/v1.json",
+  "title": "Media upload fields",
+  "description": "The text fields of the multipart media upload (src/views/pages/admin-content-media.js); the file part itself is judged by its bytes (src/lib/image.js) and the media contract.",
+  "$comment": "The bounds here only frame the raw post (no unknown fields, nothing unbounded); what a valid value is, is decided by the document contract after mapping, and comes back to the editor as field errors.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "_token"
+  ],
+  "properties": {
+    "_token": {
+      "type": "string",
+      "maxLength": 200,
+      "$comment": "The signed form token the editor rendered (src/lib/form-token.js), bound to the signed-in editor. Verified before anything else is read from the post."
+    },
+    "alt": {
+      "type": "string",
+      "maxLength": 500,
+      "$comment": "Default alternative text; the media contract requires it."
+    }
+  }
+}

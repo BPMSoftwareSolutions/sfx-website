@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/content/features/lens-glossary/v1.json",
+  "title": "lens-glossary feature",
+  "description": "The glossary: facet definitions and the other terms, from src/content/lens.json. Renderer: src/views/features/lens.js.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "type",
+    "name"
+  ],
+  "properties": {
+    "type": {
+      "const": "feature"
+    },
+    "name": {
+      "const": "lens-glossary"
+    }
+  }
+}

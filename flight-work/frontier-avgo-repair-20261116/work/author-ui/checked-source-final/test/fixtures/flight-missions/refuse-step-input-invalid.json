@@ -1,0 +1,114 @@
+{
+  "caseId": "refuse-step-input-invalid",
+  "description": "A literal input its pinned contract refuses.",
+  "mission": {
+    "contractId": "flight-mission.v2",
+    "class": "general",
+    "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+    "agentId": "frontier-flight-foundation-dr-proof-20261115",
+    "promiseId": "flight-foundation-dr-proof-20261115",
+    "workClass": "flight-foundation-proof",
+    "objective": "Read the declaration of generate-executive-financial-report and its retained DSL pin, each held to the digest the promotion flight pinned.",
+    "obligations": [
+      {
+        "obligationId": "source-declaration-pinned",
+        "statement": "The installed declaration answers its pinned document digest."
+      },
+      {
+        "obligationId": "source-dsl-pinned",
+        "statement": "The retained DSL answers its pinned content digest."
+      }
+    ],
+    "steps": [
+      {
+        "stepId": "read-declaration",
+        "purpose": "Read the installed declaration and hold its document digest.",
+        "dependsOn": [],
+        "executor": "estate",
+        "action": {
+          "capability": {
+            "id": "read-declared-capability-document",
+            "revision": "4242049",
+            "digest": "sha256:4de08491abe9cb105b4a9be311f100fc500fc65c8088c84205e12810d660bc34"
+          },
+          "namespace": "sidefx:capabilities",
+          "input": {
+            "id": "read-capability-meaning-request.v1",
+            "revision": "111277",
+            "digest": "sha256:c7d33887812d5f085150014b2db643270fa048e4ce85b0d03dfa619ec8005bff",
+            "schemaText": "{\"type\":\"object\",\"properties\":{\"capabilityId\":{\"type\":\"string\"},\"namespaceId\":{\"type\":\"string\"},\"scenarioId\":{\"type\":\"string\"}},\"required\":[\"capabilityId\"],\"additionalProperties\":true}"
+          },
+          "output": {
+            "id": "read-declared-capability-document-result.v1",
+            "revision": "111379",
+            "digest": "sha256:55b1d63cb5aa1e480c3aa0914a193b1244b972fa16e49afff66b03754baab3c0",
+            "schemaText": "{ \"type\": \"object\",\n        \"properties\": {\n          \"capabilityId\": { \"type\": \"string\" },\n          \"documentInstalled\": { \"type\": \"boolean\" },\n          \"documentDigest\": { \"type\": \"string\" },\n          \"document\": { \"type\": \"object\" }\n        },\n        \"required\": [\"capabilityId\", \"documentInstalled\"],\n        \"additionalProperties\": true }"
+          }
+        },
+        "input": {
+          "capabilityId": "generate-executive-financial-report",
+          "namespaceId": "sidefx:capabilities"
+        },
+        "acceptance": {
+          "path": "$.documentDigest",
+          "equals": "sha256:d175f47dce28d15ecfad476209a76f134c030e399daaa17e019e5509a701cad4"
+        },
+        "establishes": [
+          "source-declaration-pinned"
+        ]
+      },
+      {
+        "stepId": "read-dsl-pin",
+        "purpose": "Read the retained DSL source pin by its content digest.",
+        "dependsOn": [
+          "read-declaration"
+        ],
+        "executor": "estate",
+        "action": {
+          "capability": {
+            "id": "sql-database-reader",
+            "revision": "4962836",
+            "digest": "sha256:c2c84c41191431f28368bf9415ba850c4359c8d33ea3bc220fc850682adfbae5"
+          },
+          "namespace": "sidefx:capabilities",
+          "input": {
+            "id": "sql-database-reader-request.v1",
+            "revision": "125431",
+            "digest": "sha256:2dd55fb8befdd47bbc0f71664050c59d736bcfd302df6110cb8ba41f88814b41",
+            "schemaText": "{\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"dataSource\",\"statement\"],\"properties\":{\"dataSource\":{\"type\":\"string\",\"minLength\":1},\"statement\":{\"type\":\"string\",\"minLength\":1},\"resultColumn\":{\"type\":\"string\",\"minLength\":1},\"input\":{}}}"
+          },
+          "output": {
+            "id": "sql-database-reader-result.v1",
+            "revision": "125424",
+            "digest": "sha256:d8126a263405ce863ee44489dcce28326654f3f1b41ea0c7fa57ce45e99450c5",
+            "schemaText": "{\"type\":\"object\",\"additionalProperties\":true,\"required\":[\"contractId\",\"status\"],\"properties\":{\"contractId\":{\"const\":\"sql-database-reader-result.v1\"},\"status\":{\"enum\":[\"READ\"]},\"value\":{}}}"
+          }
+        },
+        "input": {
+          "resultColumn": "value"
+        },
+        "acceptance": {
+          "path": "$.value[0].contentDigest",
+          "equals": "sha256:447b92aabfe083e4a05914853000469f133088c2edf0a8127d7e7f9704c4d7e6"
+        },
+        "establishes": [
+          "source-dsl-pinned"
+        ]
+      }
+    ],
+    "outputs": [
+      {
+        "name": "source-declaration",
+        "fromStep": "read-declaration",
+        "path": "$.documentDigest"
+      }
+    ],
+    "constraints": [
+      "Read only: the flight writes nothing but its own evidence."
+    ]
+  },
+  "expect": {
+    "disposition": "refused",
+    "code": "STEP_INPUT_INVALID"
+  }
+}

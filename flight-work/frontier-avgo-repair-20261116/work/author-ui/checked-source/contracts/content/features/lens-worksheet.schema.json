@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/content/features/lens-worksheet/v1.json",
+  "title": "lens-worksheet feature",
+  "description": "The printable observation worksheet; its prompts are the facets and questions in src/content/lens.json. Renderer: src/views/features/lens.js.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "type",
+    "name",
+    "label",
+    "printHint",
+    "contextTitle",
+    "contextFields",
+    "notesLabel",
+    "characterizationsTitle",
+    "characterizationsHint",
+    "decisionsTitle",
+    "decisionsHint",
+    "questionsTitle"
+  ],
+  "properties": {
+    "type": {
+      "const": "feature"
+    },
+    "name": {
+      "const": "lens-worksheet"
+    },
+    "label": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60
+    },
+    "printHint": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "contextTitle": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60
+    },
+    "contextFields": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 8,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 60
+      }
+    },
+    "notesLabel": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40
+    },
+    "characterizationsTitle": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60
+    },
+    "characterizationsHint": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+    },
+    "decisionsTitle": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60
+    },
+    "decisionsHint": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+    },
+    "questionsTitle": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60
+    }
+  }
+}

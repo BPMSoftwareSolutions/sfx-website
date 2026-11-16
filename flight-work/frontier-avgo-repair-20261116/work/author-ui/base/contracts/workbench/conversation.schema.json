@@ -1,0 +1,850 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/conversation/v7.json",
+  "title": "Workbench conversation",
+  "description": "One person's workbench conversation, as the content store keeps it (collection `workbench`; docs/workbench-plan.md section 7, docs/gcp-integration-plan.md section 6.4): its title, its project, the program unit it was started from, whether it is pinned or archived, and its turns. Each turn is one objective for OV3 or one declared action, its approval and, once admitted, the run with its progress while it ran and what it returned. A conversation started from an incident keeps it, and a turn may keep its advisory or continue a kept continuation (v5). Validated before every write and after every read (src/store/content/documents.js); a document that violates it is never shown. v6: a finished turn keeps the final capability's structured outcome whole, within its bound, or the record that it was not kept (workbench/retained-result v1; Consumer Stability C09).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "principalId",
+    "conversationId",
+    "title",
+    "projectId",
+    "pinned",
+    "archived",
+    "createdAt",
+    "updatedAt",
+    "turns"
+  ],
+  "properties": {
+    "id": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/documentId"
+    },
+    "principalId": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/principalId"
+    },
+    "conversationId": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/conversationId"
+    },
+    "title": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/title"
+    },
+    "projectId": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/projectId"
+        }
+      ],
+      "$comment": "The project it sits in (src/content/workbench-projects.json), or null for none."
+    },
+    "pinned": {
+      "type": "boolean"
+    },
+    "archived": {
+      "type": "boolean"
+    },
+    "createdAt": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"
+    },
+    "updatedAt": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"
+    },
+    "turns": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 50,
+      "items": {
+        "$ref": "#/$defs/turn"
+      }
+    },
+    "unit": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/unitRef",
+      "$comment": "v2: set when the conversation was started from a program board's unit (plan 6.10)."
+    },
+    "compositionId": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/compositionId",
+      "$comment": "v4: the composition whose conversation this is (CD8). An approval answers 303 to the composition (4.5)."
+    },
+    "incidentId": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/incidentId",
+      "$comment": "v5 (RD6, 4.5): the incident this conversation was started from, as one started from a board records its unit."
+    }
+  },
+  "$defs": {
+    "turn": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "turnId",
+        "phase",
+        "createdAt",
+        "idempotencyKey"
+      ],
+      "properties": {
+        "turnId": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/turnId"
+        },
+        "objective": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/objective",
+          "$comment": "What the person asked OV3 (an objective turn). An action turn carries none: its payload is what runs."
+        },
+        "phase": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/phase"
+        },
+        "createdAt": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"
+        },
+        "idempotencyKey": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/idempotencyKey"
+        },
+        "approvedAt": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"
+        },
+        "admittedAt": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"
+        },
+        "runId": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId"
+        },
+        "refusal": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status"
+          ],
+          "$comment": "The API refused the admission: its status and, when it named one, its code.",
+          "properties": {
+            "status": {
+              "type": "integer",
+              "minimum": 400,
+              "maximum": 599
+            },
+            "code": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/code"
+            }
+          }
+        },
+        "uncertain": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "reason"
+          ],
+          "$comment": "Why the admission's answer never arrived (the client's unavailable reasons). The run may exist; it is never assumed to (W2).",
+          "properties": {
+            "reason": {
+              "enum": [
+                "timeout",
+                "network",
+                "status",
+                "not-json",
+                "too-large",
+                "contract"
+              ]
+            }
+          }
+        },
+        "result": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/retained-result/v1.json",
+          "$comment": "v6 (C09, F03): what the finished run retains, with the final capability's structured outcome kept whole within its bound or recorded as not kept (workbench/retained-result v1)."
+        },
+        "kind": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/turnKind"
+        },
+        "service": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/serviceRef"
+        },
+        "action": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/actionRef"
+        },
+        "progress": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/progress"
+        },
+        "outcome": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/outcome"
+        },
+        "evidence": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/evidence"
+        },
+        "compose": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/askRef",
+          "$comment": "v4: the composition, candidate and instruction this objective was composed from."
+        },
+        "about": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/aboutIncident",
+          "$comment": "v5 (RD6): the incident an act's turn is about. Only an action turn has one."
+        },
+        "advisory": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/keptAdvisory",
+          "$comment": "v5 (RD8, W5): the advisory's last state as read at the run's end, kept once with the turn (X6: a finished turn is never rewritten)."
+        },
+        "continues": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/continues",
+          "$comment": "v5 (7.8, RN3): the run whose kept continuation this objective turn resumes; it is admitted with policy/workbench ov3.continuationContract."
+        },
+        "attachment": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "mediaType",
+            "text",
+            "digest",
+            "bytes",
+            "label"
+          ],
+          "properties": {
+            "mediaType": {
+              "const": "application/json"
+            },
+            "text": {
+              "type": "string",
+              "maxLength": 1048576,
+              "$comment": "The exact request, complete (canonical-json.v1 text): admitted as the payload's input, never cut."
+            },
+            "digest": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/digest",
+              "$comment": "utf8-text.v1 over the text."
+            },
+            "bytes": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1048576,
+              "$comment": "The text's UTF-8 length (policy/workbench authoring.delivery.attachmentMaxBytes bounds it further)."
+            },
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "pattern": "^[^\\u0000-\\u001f\\u007f]*$",
+              "$comment": "What the turn card calls it."
+            }
+          },
+          "$comment": "v6: the exact typed request an objective turn proposes beside its objective (an authoring check's). The turn card shows it completely, so approving the turn approves exactly these bytes."
+        },
+        "invocation": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/declared-invocation/v1.json"
+        }
+      },
+      "allOf": [
+        {
+          "$comment": "Approved turns carry when they were approved.",
+          "if": {
+            "type": "object",
+            "required": [
+              "phase"
+            ],
+            "properties": {
+              "phase": {
+                "enum": [
+                  "admitting",
+                  "running",
+                  "completed",
+                  "failed",
+                  "uncertain",
+                  "refused"
+                ]
+              }
+            }
+          },
+          "then": {
+            "type": "object",
+            "required": [
+              "approvedAt"
+            ]
+          }
+        },
+        {
+          "$comment": "An admitted run has its id and when it was admitted.",
+          "if": {
+            "type": "object",
+            "required": [
+              "phase"
+            ],
+            "properties": {
+              "phase": {
+                "enum": [
+                  "running",
+                  "completed",
+                  "failed"
+                ]
+              }
+            }
+          },
+          "then": {
+            "type": "object",
+            "required": [
+              "runId",
+              "admittedAt"
+            ]
+          }
+        },
+        {
+          "$comment": "A finished run has its retained result (W5).",
+          "if": {
+            "type": "object",
+            "required": [
+              "phase"
+            ],
+            "properties": {
+              "phase": {
+                "enum": [
+                  "completed",
+                  "failed"
+                ]
+              }
+            }
+          },
+          "then": {
+            "type": "object",
+            "required": [
+              "result"
+            ]
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "required": [
+              "phase"
+            ],
+            "properties": {
+              "phase": {
+                "const": "refused"
+              }
+            }
+          },
+          "then": {
+            "type": "object",
+            "required": [
+              "refusal"
+            ]
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "required": [
+              "phase"
+            ],
+            "properties": {
+              "phase": {
+                "const": "uncertain"
+              }
+            }
+          },
+          "then": {
+            "type": "object",
+            "required": [
+              "uncertain"
+            ]
+          }
+        },
+        {
+          "$comment": "Nothing ran for a turn that was never admitted: no run id, no result.",
+          "if": {
+            "type": "object",
+            "required": [
+              "phase"
+            ],
+            "properties": {
+              "phase": {
+                "enum": [
+                  "ready",
+                  "cancelled",
+                  "superseded",
+                  "admitting",
+                  "uncertain",
+                  "refused"
+                ]
+              }
+            }
+          },
+          "then": {
+            "type": "object",
+            "not": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "required": [
+                    "runId"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "result"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "$comment": "v2: an objective turn (no kind, or kind objective) states its objective and names no action.",
+          "if": {
+            "type": "object",
+            "not": {
+              "type": "object",
+              "required": [
+                "kind"
+              ],
+              "properties": {
+                "kind": {
+                  "const": "action"
+                }
+              }
+            }
+          },
+          "then": {
+            "type": "object",
+            "required": [
+              "objective"
+            ],
+            "not": {
+              "type": "object",
+              "required": [
+                "action"
+              ]
+            }
+          }
+        },
+        {
+          "$comment": "v2: an action turn carries the action it runs, and no objective or service.",
+          "if": {
+            "type": "object",
+            "required": [
+              "kind"
+            ],
+            "properties": {
+              "kind": {
+                "const": "action"
+              }
+            }
+          },
+          "then": {
+            "type": "object",
+            "required": [
+              "action"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "required": [
+                    "objective"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "service"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "$comment": "v2: progress exists only once a run was admitted.",
+          "if": {
+            "type": "object",
+            "required": [
+              "phase"
+            ],
+            "properties": {
+              "phase": {
+                "enum": [
+                  "ready",
+                  "cancelled",
+                  "superseded",
+                  "admitting",
+                  "uncertain",
+                  "refused"
+                ]
+              }
+            }
+          },
+          "then": {
+            "type": "object",
+            "not": {
+              "type": "object",
+              "required": [
+                "progress"
+              ]
+            }
+          }
+        },
+        {
+          "$comment": "v2: an outcome and evidence exist only for a finished run (W5).",
+          "if": {
+            "type": "object",
+            "required": [
+              "phase"
+            ],
+            "properties": {
+              "phase": {
+                "enum": [
+                  "ready",
+                  "cancelled",
+                  "superseded",
+                  "admitting",
+                  "uncertain",
+                  "refused",
+                  "running"
+                ]
+              }
+            }
+          },
+          "then": {
+            "type": "object",
+            "not": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "required": [
+                    "outcome"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "evidence"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "$comment": "v5 (RD6): only an act's turn (kind action) is about an incident.",
+          "if": {
+            "type": "object",
+            "required": [
+              "about"
+            ]
+          },
+          "then": {
+            "type": "object",
+            "required": [
+              "kind"
+            ],
+            "properties": {
+              "kind": {
+                "const": "action"
+              }
+            }
+          }
+        },
+        {
+          "$comment": "v5 (RN3): a continuation is an objective turn, never an action.",
+          "if": {
+            "type": "object",
+            "required": [
+              "continues"
+            ]
+          },
+          "then": {
+            "type": "object",
+            "not": {
+              "type": "object",
+              "required": [
+                "kind"
+              ],
+              "properties": {
+                "kind": {
+                  "const": "action"
+                }
+              }
+            }
+          }
+        },
+        {
+          "$comment": "v5 (RD8): an advisory is kept only with a finished run (completed or failed).",
+          "if": {
+            "type": "object",
+            "required": [
+              "advisory"
+            ]
+          },
+          "then": {
+            "type": "object",
+            "required": [
+              "phase"
+            ],
+            "properties": {
+              "phase": {
+                "enum": [
+                  "completed",
+                  "failed"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "$comment": "v6: only an objective turn carries an attachment.",
+          "if": {
+            "type": "object",
+            "required": [
+              "attachment"
+            ]
+          },
+          "then": {
+            "type": "object",
+            "not": {
+              "type": "object",
+              "required": [
+                "kind"
+              ],
+              "properties": {
+                "kind": {
+                  "const": "action"
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "if": {
+            "required": [
+              "invocation"
+            ]
+          },
+          "then": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "action"
+                  ]
+                },
+                {
+                  "required": [
+                    "continues"
+                  ]
+                }
+              ]
+            },
+            "required": [
+              "objective"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "examples": [
+    {
+      "id": "p565de6d4ebcd408b935904d21dc62183.ck3j2h4g5f6d7",
+      "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+      "conversationId": "ck3j2h4g5f6d7",
+      "title": "Map the declared capabilities by namespace",
+      "projectId": null,
+      "pinned": false,
+      "archived": false,
+      "createdAt": "2026-11-11T18:05:00.000Z",
+      "updatedAt": "2026-11-11T18:10:24.000Z",
+      "turns": [
+        {
+          "turnId": "t0a1b2c3d4e",
+          "objective": "Map the declared capabilities by namespace and flag any without an owner.",
+          "phase": "completed",
+          "createdAt": "2026-11-11T18:05:00.000Z",
+          "idempotencyKey": "5f0c2b7e-1d3a-4e9b-8c6f-2a7d9e1b3c4d",
+          "approvedAt": "2026-11-11T18:08:40.000Z",
+          "admittedAt": "2026-11-11T18:08:41.000Z",
+          "runId": "6f891600-ebec-8848-b8b9-22a780323cce",
+          "result": {
+            "readAt": "2026-11-11T18:10:24.000Z",
+            "runState": "completed",
+            "digest": "sha256:43836543ee2d792483090be4750617e6743836543ee2d792483090be4750617e",
+            "startedAt": "2026-11-11T18:08:47.848Z",
+            "endedAt": "2026-11-11T18:10:23.965Z",
+            "exitCode": 0,
+            "output": {
+              "contractId": "objective-pursuit.v1",
+              "conversationId": "capabilities-by-namespace-20261111",
+              "disposition": "RETURNED",
+              "pursuitDisposition": "ANSWERED",
+              "objectiveFulfillment": "FULFILLED",
+              "reply": "The catalog declares 740 capabilities in 3 namespaces. Every capability names an owner.",
+              "turnCount": 2,
+              "callsFailed": 0,
+              "callsDeviated": 0,
+              "steps": [
+                {
+                  "turn": 1,
+                  "action": "CALL",
+                  "capability": "list-capabilities",
+                  "disposition": "RETURNED",
+                  "status": "SUCCEEDED"
+                },
+                {
+                  "turn": 2,
+                  "action": "ANSWER",
+                  "disposition": "RETURNED"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "p565de6d4ebcd408b935904d21dc62183.cr4x8m2n6p0q1",
+      "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+      "conversationId": "cr4x8m2n6p0q1",
+      "title": "Prepare the executive financial review for KSTD",
+      "projectId": null,
+      "pinned": false,
+      "archived": false,
+      "createdAt": "2026-11-11T18:05:00.000Z",
+      "updatedAt": "2026-11-11T18:10:24.000Z",
+      "turns": [
+        {
+          "turnId": "t1b2c3d4e5f",
+          "objective": "Prepare the executive financial review for KSTD.",
+          "phase": "completed",
+          "createdAt": "2026-11-11T18:05:00.000Z",
+          "idempotencyKey": "5f0c2b7e-1d3a-4e9b-8c6f-2a7d9e1b3c4d",
+          "approvedAt": "2026-11-11T18:08:40.000Z",
+          "admittedAt": "2026-11-11T18:08:41.000Z",
+          "runId": "6f891600-ebec-8848-b8b9-22a780323cce",
+          "result": {
+            "readAt": "2026-11-11T18:10:24.000Z",
+            "runState": "completed",
+            "digest": "sha256:43836543ee2d792483090be4750617e6743836543ee2d792483090be4750617e",
+            "startedAt": "2026-11-11T18:08:47.848Z",
+            "endedAt": "2026-11-11T18:10:23.965Z",
+            "exitCode": 0,
+            "output": {
+              "contractId": "objective-pursuit.v1",
+              "conversationId": "capabilities-by-namespace-20261111",
+              "disposition": "RETURNED",
+              "pursuitDisposition": "ANSWERED",
+              "objectiveFulfillment": "FULFILLED",
+              "reply": "The catalog declares 740 capabilities in 3 namespaces. Every capability names an owner.",
+              "turnCount": 2,
+              "callsFailed": 0,
+              "callsDeviated": 0,
+              "steps": [
+                {
+                  "turn": 1,
+                  "action": "CALL",
+                  "capability": "list-capabilities",
+                  "disposition": "RETURNED",
+                  "status": "SUCCEEDED"
+                },
+                {
+                  "turn": 2,
+                  "action": "ANSWER",
+                  "disposition": "RETURNED"
+                }
+              ]
+            }
+          },
+          "service": {
+            "serviceId": "executive-financial-review",
+            "capabilityId": "prepare-executive-financial-review",
+            "namespaceId": "sidefx:capabilities",
+            "input": {
+              "name": "company",
+              "value": "KSTD"
+            }
+          },
+          "progress": {
+            "revision": 7,
+            "cursor": "42",
+            "updatedAt": "2026-11-11T18:10:20.000Z",
+            "eventsSeen": 42,
+            "steps": [
+              {
+                "key": "render-markdown-html-page",
+                "label": "render-markdown-html-page",
+                "capability": "render-markdown-html-page",
+                "state": "done",
+                "startedAt": "2026-11-11T18:09:30.000Z",
+                "endedAt": "2026-11-11T18:10:10.000Z"
+              }
+            ],
+            "kept": [
+              {
+                "label": "run.exited",
+                "digest": "sha256:0f1e2d3c4b5a69788796a5b4c3d2e1f00f1e2d3c4b5a69788796a5b4c3d2e1f0",
+                "at": "2026-11-11T18:10:20.000Z"
+              }
+            ]
+          },
+          "outcome": {
+            "contractId": "objective-pursuit.v1",
+            "status": "FULFILLED",
+            "fields": [
+              {
+                "name": "turnCount",
+                "value": 2
+              }
+            ]
+          },
+          "evidence": {
+            "readAt": "2026-11-11T18:10:24.000Z",
+            "state": "ok",
+            "eventsDigest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+            "graphDigest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+            "basis": [
+              {
+                "key": "request",
+                "label": "runId",
+                "value": "6f891600-ebec-8848-b8b9-22a780323cce"
+              }
+            ],
+            "timing": {
+              "totalSeconds": 103,
+              "steps": [
+                {
+                  "label": "render-markdown-html-page",
+                  "capability": "render-markdown-html-page",
+                  "startSeconds": 49,
+                  "seconds": 40
+                }
+              ]
+            },
+            "attempts": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "p565de6d4ebcd408b935904d21dc62183.ca1b2c3d4e5f6",
+      "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+      "conversationId": "ca1b2c3d4e5f6",
+      "title": "Estate check of a capability draft",
+      "projectId": null,
+      "pinned": false,
+      "archived": false,
+      "createdAt": "2026-11-11T18:05:00.000Z",
+      "updatedAt": "2026-11-11T18:05:00.000Z",
+      "turns": [
+        {
+          "turnId": "t2c3d4e5f6a",
+          "objective": "Check a capability draft's profile with the estate's own capability. Call it once with the attached request, exactly as attached.",
+          "phase": "ready",
+          "createdAt": "2026-11-11T18:05:00.000Z",
+          "idempotencyKey": "7a1d3c5e-2b4f-4a6c-8e0d-1f3b5d7a9c2e",
+          "attachment": {
+            "mediaType": "application/json",
+            "text": "{\"capabilityId\":\"example-capability\",\"profile\":{\"id\":\"example-profile.v1\"}}",
+            "digest": "sha256:b60c244ab2d0e3d717943bfe53bf5330f9455e94886bdcb8855eb08bc4f4ad21",
+            "bytes": 75,
+            "label": "Exact profile request"
+          }
+        }
+      ]
+    }
+  ],
+  "$comment": "v2 (docs/outcome-views-plan.md, VD6): a turn's result is workbench/defs v2's, whose reply and summary may hold 64,000 characters and which records a cut reply (replyOmitted). v3 (docs/gcp-integration-plan.md, X10): v2 and the GCP integration's members together. Every member either adds is optional and nothing v1 or v2 allowed is narrowed, so every conversation stored under v1 or v2 validates unchanged; v1's example is kept as the first example. A turn with no kind is an objective turn. v4 (docs/capability-composer-plan.md 4.5, CD8): a conversation started from a composition keeps the composition (compositionId), and a turn composed from one keeps the candidate revision and digest it carried and the instruction (compose). Both optional, nothing narrowed: every conversation stored under v1, v2 or v3 validates unchanged (X10). v5 (docs/incident-operations-plan.md 4.5, 7.3, 7.8): a conversation started from an incident keeps it (incidentId), an act's turn may be about an incident (about), a turn keeps its advisory's last state, written once at its run's end (advisory, RD8), and a turn that continues a kept continuation names the run it continues (continues, RN3). Every member optional and nothing narrowed: every conversation stored under v1 to v4 validates unchanged (X10), and their examples are kept. v6 (docs/authoring-conformance-plan.md 6.6, TR): an objective turn may carry an attachment, the exact typed request it proposes (an authoring check's, outside the objective), kept with the turn so the approval covers exactly those bytes (W5: the stored turn is never rewritten). Optional and nothing narrowed: every conversation stored under v1 to v5 validates unchanged (X10), and their examples are kept. v6 (docs/consumer-stability-audit.md F03, Consumer Stability C09): a turn's result is workbench/retained-result v1, which is defs v2's result with two optional members (structured, structuredOmitted). Nothing narrowed: every conversation stored under v1 to v5 validates unchanged (X10), and their examples are kept."
+}

@@ -1,0 +1,282 @@
+{
+  "caseId": "pr-refreshed-revision",
+  "corpora": [],
+  "subject": "museum loan condition report",
+  "description": "A profile check verifies the candidate against revision 1 of its profile; a later profile check delivers revision 2, which is retained and selected, and assesses the same candidate again. The new assessment is drawn verified; the earlier one, made against revision 1, is kept with its original subject and drawn stale: a refreshed revision needs its own assessment.",
+  "submit": {
+    "json": {
+      "grammar": {
+        "id": "sidefx-capability-authoring",
+        "version": 1
+      },
+      "profile": {
+        "id": "museum-loan-condition-profile.v1"
+      },
+      "feature": {
+        "capabilityId": "report-museum-loan-condition",
+        "intent": "Report an object's condition before it leaves on loan",
+        "outcome": "A condition report the borrower signs on arrival",
+        "inquiries": [
+          "What damage does the object already have?"
+        ],
+        "scenario": {
+          "given": "a painting with one known scratch",
+          "when": "its condition is reported",
+          "then": "the report names the scratch and its position"
+        }
+      },
+      "contracts": {
+        "input": {
+          "contractId": "report-museum-loan-condition-request.v1",
+          "schema": {
+            "type": "object",
+            "required": [
+              "objectId",
+              "faces"
+            ],
+            "properties": {
+              "objectId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "faces": {
+                "type": "integer",
+                "minimum": 1
+              }
+            }
+          }
+        },
+        "output": {
+          "contractId": "report-museum-loan-condition.v1",
+          "schema": {
+            "type": "object",
+            "required": [
+              "report"
+            ],
+            "properties": {
+              "report": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "variants": [
+          {
+            "variantId": "ACCEPTED",
+            "classification": "success"
+          },
+          {
+            "variantId": "REFUSED",
+            "classification": "failure"
+          }
+        ]
+      },
+      "mechanic": {
+        "language": "sql",
+        "provider": "museum-collection-database",
+        "source": {
+          "mediaType": "text/plain",
+          "text": "select report from condition_reports where object_id = :object_id"
+        },
+        "references": [
+          {
+            "role": "table",
+            "ref": "condition-reports"
+          }
+        ]
+      },
+      "proof": {
+        "cases": [
+          {
+            "name": "a painting with one scratch",
+            "input": {
+              "objectId": "P-1907",
+              "faces": 2
+            },
+            "expect": {
+              "path": "$.report",
+              "equals": "R-1907-1"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "expect": {
+    "import": "stored",
+    "cases": {
+      "a painting with one scratch": "valid"
+    },
+    "provenance": {
+      "cases": {
+        "a painting with one scratch": {
+          "kind": "specification",
+          "document": "draft-bhutton-json-schema-validation-01",
+          "section": "6.1.1",
+          "note": "every declared keyword holds"
+        }
+      }
+    }
+  },
+  "checks": [
+    {
+      "concern": "profile",
+      "estate": {
+        "answer": "exact",
+        "target": "describe-loan-profile",
+        "profile": {
+          "id": "museum-loan-condition-profile.v1",
+          "revision": "1",
+          "digest": "sha256:4b84d66a995d32797afcc871731782a0d99b84f66944c7e779637a97cb717693"
+        },
+        "producerContract": {
+          "id": "loan-profile-result.v1",
+          "revision": "1",
+          "schema": {
+            "type": "object",
+            "required": [
+              "profile",
+              "definition"
+            ]
+          }
+        },
+        "result": {
+          "profile": {
+            "id": "museum-loan-condition-profile.v1",
+            "revision": "1",
+            "digest": "sha256:4b84d66a995d32797afcc871731782a0d99b84f66944c7e779637a97cb717693"
+          },
+          "definition": {
+            "id": "museum-loan-condition-profile.v1",
+            "revision": "1",
+            "forms": {
+              "feature": {
+                "projection": [
+                  {
+                    "from": "/document/feature",
+                    "to": "/feature"
+                  }
+                ]
+              }
+            },
+            "obligations": []
+          }
+        }
+      },
+      "expect": "bound"
+    },
+    {
+      "concern": "profile",
+      "estate": {
+        "answer": "exact",
+        "target": "describe-loan-profile",
+        "profile": {
+          "id": "museum-loan-condition-profile.v1",
+          "revision": "2",
+          "digest": "sha256:bdd90eefbf1f5c773a8043e6917add24c84c433fcac6cd8fcaf24159d90a106b"
+        },
+        "producerContract": {
+          "id": "loan-profile-result.v1",
+          "revision": "1",
+          "schema": {
+            "type": "object",
+            "required": [
+              "profile",
+              "definition"
+            ]
+          }
+        },
+        "result": {
+          "profile": {
+            "id": "museum-loan-condition-profile.v1",
+            "revision": "2",
+            "digest": "sha256:bdd90eefbf1f5c773a8043e6917add24c84c433fcac6cd8fcaf24159d90a106b"
+          },
+          "definition": {
+            "id": "museum-loan-condition-profile.v1",
+            "revision": "2",
+            "forms": {
+              "feature": {
+                "projection": [
+                  {
+                    "from": "/document/feature",
+                    "to": "/feature"
+                  },
+                  {
+                    "from": "/candidate/digest",
+                    "to": "/candidate"
+                  }
+                ]
+              }
+            },
+            "obligations": [
+              {
+                "id": "condition-photographed",
+                "description": "Every face of the object was photographed before the loan."
+              }
+            ]
+          },
+          "obligations": [
+            {
+              "id": "condition-photographed",
+              "state": "fulfilled"
+            }
+          ]
+        }
+      },
+      "expect": "bound"
+    }
+  ],
+  "requirements": [
+    {
+      "after": "checks",
+      "boundary": "profile-reassessed",
+      "subject": "view",
+      "pointer": "/profileVerification",
+      "contract": {
+        "id": "https://www.sidefx.io/contracts/workbench/authoring-profile/v2.json#/$defs/verifiedAssessment",
+        "provenance": "Consumer qualification of the profile part (docs/authoring-conformance-plan.md 6.5): the drawn view held to the consumer-owned profile grammar. The estate answer is a test double; this case does not certify live publication."
+      }
+    },
+    {
+      "after": "checks",
+      "boundary": "profile-earlier-stale",
+      "subject": "view",
+      "pointer": "/profileAssessments/1",
+      "contract": {
+        "id": "https://www.sidefx.io/contracts/workbench/authoring-profile/v2.json#/$defs/staleAssessment",
+        "provenance": "Consumer qualification of the profile part (docs/authoring-conformance-plan.md 6.5): the drawn view held to the consumer-owned profile grammar. The estate answer is a test double; this case does not certify live publication."
+      }
+    },
+    {
+      "after": "checks",
+      "boundary": "profile-delivery",
+      "subject": "view",
+      "pointer": "/profileDeliveries/0",
+      "contract": {
+        "id": "https://www.sidefx.io/contracts/workbench/authoring-profile/v2.json#/$defs/retainedDelivery",
+        "provenance": "Consumer qualification of the profile part (docs/authoring-conformance-plan.md 6.5): the drawn view held to the consumer-owned profile grammar. The estate answer is a test double; this case does not certify live publication."
+      }
+    },
+    {
+      "after": "checks",
+      "boundary": "profile-delivery-earlier",
+      "subject": "view",
+      "pointer": "/profileDeliveries/1",
+      "contract": {
+        "id": "https://www.sidefx.io/contracts/workbench/authoring-profile/v2.json#/$defs/retainedDelivery",
+        "provenance": "Consumer qualification of the profile part (docs/authoring-conformance-plan.md 6.5): the drawn view held to the consumer-owned profile grammar. The estate answer is a test double; this case does not certify live publication."
+      }
+    },
+    {
+      "after": "checks",
+      "boundary": "profile-forms",
+      "subject": "view",
+      "pointer": "/forms/selected",
+      "contract": {
+        "id": "https://www.sidefx.io/contracts/workbench/authoring-profile/v2.json#/$defs/profileSelection",
+        "provenance": "Consumer qualification of the profile part (docs/authoring-conformance-plan.md 6.5): the drawn view held to the consumer-owned profile grammar. The estate answer is a test double; this case does not certify live publication."
+      }
+    }
+  ]
+}

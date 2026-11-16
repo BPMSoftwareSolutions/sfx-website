@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/input/view-archive/v2.json",
+  "title": "Archive outcome view post",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["_token", "intent", "etag"],
+  "properties": {
+    "_token": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/formToken" },
+    "intent": { "const": "view-archive" },
+    "etag": { "$ref": "https://www.sidefx.io/contracts/workbench/view-record/v2.json#/$defs/etag" }
+  },
+  "examples": [{ "_token": "token", "intent": "view-archive", "etag": "\"b62f52bead613650\"" }]
+}

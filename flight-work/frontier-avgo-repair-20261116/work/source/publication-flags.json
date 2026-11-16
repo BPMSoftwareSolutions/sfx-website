@@ -1,0 +1,14 @@
+[
+  {
+    "capabilityId": "fetch-finance15-module",
+    "isMcpTooling": false
+  },
+  {
+    "capabilityId": "request-capability-from-objective-v3",
+    "isMcpTooling": true
+  },
+  {
+    "capabilityId": "verify-objective-fulfillment",
+    "isMcpTooling": true
+  }
+]

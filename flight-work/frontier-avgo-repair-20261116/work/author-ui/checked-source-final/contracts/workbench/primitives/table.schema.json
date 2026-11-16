@@ -1,0 +1,198 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/primitives/table/v2.json",
+  "title": "Table outcome primitive",
+  "$ref": "#/$defs/declaration",
+  "examples": [
+    {
+      "primitive": "table",
+      "label": "Quarters",
+      "rows": {
+        "pointer": "/quarters"
+      },
+      "columns": [
+        {
+          "label": "Period",
+          "value": {
+            "pointer": "/period",
+            "as": "text"
+          }
+        },
+        {
+          "label": "Revenue",
+          "value": {
+            "pointer": "/revenue",
+            "as": "currency",
+            "currency": "USD"
+          }
+        }
+      ]
+    }
+  ],
+  "$defs": {
+    "declaration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "primitive",
+        "rows",
+        "columns"
+      ],
+      "properties": {
+        "primitive": {
+          "const": "table"
+        },
+        "label": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"
+        },
+        "rows": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointerBinding"
+        },
+        "columns": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 200,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "label",
+              "value"
+            ],
+            "properties": {
+              "label": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"
+              },
+              "value": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/binding"
+              }
+            }
+          }
+        },
+        "empty": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label",
+          "$comment": "v2 (docs/incident-operations-plan.md 4.3 rule 1: every empty state is data): what an empty array says, drawn instead of headers with no rows. Without it, the frame's word."
+        }
+      },
+      "examples": [
+        {
+          "primitive": "table",
+          "label": "Quarters",
+          "rows": {
+            "pointer": "/quarters"
+          },
+          "columns": [
+            {
+              "label": "Period",
+              "value": {
+                "pointer": "/period",
+                "as": "text"
+              }
+            },
+            {
+              "label": "Revenue",
+              "value": {
+                "pointer": "/revenue",
+                "as": "currency",
+                "currency": "USD"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "model": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "primitive",
+        "columns",
+        "rows",
+        "remaining"
+      ],
+      "properties": {
+        "primitive": {
+          "const": "table"
+        },
+        "label": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"
+        },
+        "columns": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 200,
+          "items": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"
+          }
+        },
+        "rows": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 200,
+            "items": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/displayValue"
+            }
+          }
+        },
+        "remaining": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2000
+        },
+        "absence": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/displayValue"
+        },
+        "empty": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label",
+          "$comment": "v2: the declaration's empty label, when it gives one."
+        }
+      },
+      "examples": [
+        {
+          "primitive": "table",
+          "label": "Quarters",
+          "columns": [
+            "Period",
+            "Revenue"
+          ],
+          "rows": [
+            [
+              {
+                "text": "Q1"
+              },
+              {
+                "text": "$173.73"
+              }
+            ]
+          ],
+          "remaining": 0
+        },
+        {
+          "primitive": "table",
+          "label": "Who it reached",
+          "columns": [
+            "Who",
+            "When",
+            "How"
+          ],
+          "rows": [],
+          "remaining": 0,
+          "empty": "It has reached no one yet"
+        },
+        {
+          "primitive": "table",
+          "label": "Consumers",
+          "columns": [
+            "Consumer",
+            "Requests"
+          ],
+          "rows": [],
+          "remaining": 0
+        }
+      ]
+    }
+  }
+}

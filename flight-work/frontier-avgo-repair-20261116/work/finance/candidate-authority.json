@@ -1,0 +1,414 @@
+{
+  "document": "sidefx-capability-authority.v1",
+  "capabilityId": "fetch-finance15-module",
+  "meaning": {
+    "intent": "Fetch one fundamentals module of one ticker from rapidapi/yahoo-finance15 (GET api/v1/markets/stock/modules, the endpoint the StockScout YahooFinanceService calls) through the RAPID_API_KEY vault credential, returning the parsed response with its provider testimony, or the named transport failure with the provider's redirect location",
+    "outcome": "The provider response is returned with its binding, endpoint digest and response hash; transport failure is explicit with the redirect location"
+  },
+  "cli": {
+    "input": {
+      "type": "json",
+      "contract": "fetch-finance15-module-request.v1"
+    },
+    "display": {
+      "select": "outcome",
+      "as": "json"
+    }
+  },
+  "contracts": [
+    {
+      "id": "fetch-finance15-module-request.v1",
+      "schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "ticker",
+          "module"
+        ],
+        "properties": {
+          "ticker": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 24
+          },
+          "module": {
+            "type": "string",
+            "enum": [
+              "financial-data",
+              "statistics",
+              "balance-sheet",
+              "income-statement",
+              "cashflow-statement"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "fetch-finance15-module-result.v1",
+      "schema": {
+        "type": "object",
+        "additionalProperties": true,
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "FETCHED",
+              "FAILED"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "scenarios": [
+    {
+      "scenarioId": "fetch-finance15-module",
+      "name": "Fetch finance15 module",
+      "inputId": "fetch-finance15-module-request",
+      "inputContract": "fetch-finance15-module-request.v1",
+      "eventId": "fetch-finance15-module-requested",
+      "eventAuthority": "fetch-finance15-module.v1",
+      "outcomeId": "fetch-finance15-module-outcome",
+      "outcomeContract": "fetch-finance15-module-result.v1",
+      "root": true,
+      "terminal": true,
+      "given": "the estate-native http-exchange capability and the RAPID_API_KEY vault credential are configured",
+      "when": "the named HTTP capability receives the module request and performs its vault-held credential exchange",
+      "then": "the parsed provider response with its testimony, or the explicit transport failure",
+      "operations": [
+        {
+          "operationId": "fetch-finance15-module.prepare-credential",
+          "kind": "invoke-port",
+          "portId": "fetch-finance15-module-prepare-credential"
+        },
+        {
+          "operationId": "fetch-finance15-module.bind-credential",
+          "kind": "invoke-port",
+          "portId": "fetch-finance15-module-bind-credential"
+        },
+        {
+          "operationId": "fetch-finance15-module.prepare-request",
+          "kind": "invoke-port",
+          "portId": "fetch-finance15-module-prepare-request"
+        },
+        {
+          "operationId": "fetch-finance15-module.exchange",
+          "kind": "invoke-port",
+          "portId": "fetch-finance15-module-exchange"
+        },
+        {
+          "operationId": "fetch-finance15-module.result",
+          "kind": "invoke-port",
+          "portId": "fetch-finance15-module-result"
+        }
+      ],
+      "portBindings": [
+        {
+          "portId": "fetch-finance15-module-prepare-credential",
+          "platformCapabilityId": "sda-authority-transformation-port.v1",
+          "configuration": {
+            "expression": {
+              "op": "object",
+              "fields": {
+                "credentialReference": {
+                  "op": "literal",
+                  "value": "RAPID_API_KEY"
+                },
+                "invocationIdentity": {
+                  "op": "literal",
+                  "value": "fetch-finance15-module"
+                },
+                "requestingCapabilityId": {
+                  "op": "literal",
+                  "value": "fetch-finance15-module"
+                },
+                "endpointAuthorityDigest": {
+                  "op": "literal",
+                  "value": "sha256:a818e9d78f9227befe68aefc5baa76a4eeb777746211e8b4ca25a02c2d1844fc"
+                },
+                "effectScope": {
+                  "op": "literal",
+                  "value": "ONE_BOUNDED_HTTPS_EXCHANGE_NO_REDIRECT_NO_RETRY"
+                },
+                "effectLineage": {
+                  "op": "array",
+                  "items": [
+                    {
+                      "op": "path",
+                      "from": "input",
+                      "path": ""
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "portId": "fetch-finance15-module-bind-credential",
+          "platformCapabilityId": "sda-authority-transformation-port.v1",
+          "configuration": {
+            "expression": {
+              "op": "object",
+              "fields": {
+                "credentialReference": {
+                  "op": "path",
+                  "from": "input",
+                  "path": "credentialReference"
+                },
+                "invocationIdentity": {
+                  "op": "path",
+                  "from": "input",
+                  "path": "invocationIdentity"
+                },
+                "requestingCapabilityId": {
+                  "op": "path",
+                  "from": "input",
+                  "path": "requestingCapabilityId"
+                },
+                "endpointAuthorityDigest": {
+                  "op": "path",
+                  "from": "input",
+                  "path": "endpointAuthorityDigest"
+                },
+                "effectScope": {
+                  "op": "path",
+                  "from": "input",
+                  "path": "effectScope"
+                },
+                "effectLineage": {
+                  "op": "path",
+                  "from": "input",
+                  "path": "effectLineage"
+                },
+                "opaqueBindingId": {
+                  "op": "path",
+                  "from": "input",
+                  "path": "credentialReference"
+                },
+                "credentialInjectionRuleId": {
+                  "op": "literal",
+                  "value": "rapidapi-x-rapidapi-key.v1"
+                }
+              }
+            }
+          }
+        },
+        {
+          "portId": "fetch-finance15-module-prepare-request",
+          "platformCapabilityId": "sda-authority-transformation-port.v1",
+          "configuration": {
+            "expression": {
+              "op": "object",
+              "fields": {
+                "executionTarget": {
+                  "op": "literal",
+                  "value": "http-exchange"
+                },
+                "executionNamespace": {
+                  "op": "literal",
+                  "value": "sidefx:capabilities"
+                },
+                "executionScenario": {
+                  "op": "literal",
+                  "value": "http-exchange"
+                },
+                "inputType": {
+                  "op": "literal",
+                  "value": "json"
+                },
+                "dispatchRequest": {
+                  "op": "object",
+                  "fields": {
+                    "method": {
+                      "op": "literal",
+                      "value": "GET"
+                    },
+                    "url": {
+                      "op": "format",
+                      "template": "https://yahoo-finance15.p.rapidapi.com/api/v1/markets/stock/modules?ticker={ticker}&module={module}",
+                      "values": {
+                        "ticker": {
+                          "op": "path",
+                          "from": "input",
+                          "path": "effectLineage.0.ticker"
+                        },
+                        "module": {
+                          "op": "path",
+                          "from": "input",
+                          "path": "effectLineage.0.module"
+                        }
+                      }
+                    },
+                    "credentialReference": {
+                      "op": "path",
+                      "from": "input",
+                      "path": "credentialReference"
+                    },
+                    "credentialHeader": {
+                      "op": "literal",
+                      "value": "X-RapidAPI-Key"
+                    },
+                    "safeHeaderName": {
+                      "op": "literal",
+                      "value": "x-rapidapi-host"
+                    },
+                    "safeHeaderValue": {
+                      "op": "literal",
+                      "value": "yahoo-finance15.p.rapidapi.com"
+                    },
+                    "context": {
+                      "op": "object",
+                      "fields": {
+                        "invocationIdentity": {
+                          "op": "path",
+                          "from": "input",
+                          "path": "invocationIdentity"
+                        },
+                        "requestingCapabilityId": {
+                          "op": "path",
+                          "from": "input",
+                          "path": "requestingCapabilityId"
+                        },
+                        "endpointAuthorityDigest": {
+                          "op": "path",
+                          "from": "input",
+                          "path": "endpointAuthorityDigest"
+                        },
+                        "effectScope": {
+                          "op": "path",
+                          "from": "input",
+                          "path": "effectScope"
+                        },
+                        "effectLineage": {
+                          "op": "path",
+                          "from": "input",
+                          "path": "effectLineage"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "portId": "fetch-finance15-module-exchange",
+          "platformCapabilityId": "generic-capability-invocation.v1",
+          "configuration": {
+            "providerId": "ScenarioKernel.NodePlatform",
+            "authoritySource": "DATABASE",
+            "capabilityIdPath": "executionTarget",
+            "namespacePath": "executionNamespace",
+            "scenarioPath": "executionScenario",
+            "requestPath": "dispatchRequest",
+            "resultPath": "result",
+            "lineageMode": "retain-nested-execution"
+          }
+        },
+        {
+          "portId": "fetch-finance15-module-result",
+          "platformCapabilityId": "sda-authority-transformation-port.v1",
+          "configuration": {
+            "expression": {
+              "op": "if",
+              "when": {
+                "op": "equals",
+                "left": {
+                  "op": "path",
+                  "from": "input",
+                  "path": "result.disposition"
+                },
+                "right": {
+                  "op": "literal",
+                  "value": "completed"
+                }
+              },
+              "then": {
+                "op": "object",
+                "fields": {
+                  "status": {
+                    "op": "literal",
+                    "value": "FETCHED"
+                  },
+                  "providerId": {
+                    "op": "literal",
+                    "value": "rapidapi/yahoo-finance15"
+                  },
+                  "bindingId": {
+                    "op": "literal",
+                    "value": "rapidapi-yahoo-finance15-stock-modules.v1"
+                  },
+                  "endpointAuthorityDigest": {
+                    "op": "literal",
+                    "value": "sha256:a818e9d78f9227befe68aefc5baa76a4eeb777746211e8b4ca25a02c2d1844fc"
+                  },
+                  "httpStatus": {
+                    "op": "path",
+                    "from": "input",
+                    "path": "result.httpStatus"
+                  },
+                  "responseBodyHash": {
+                    "op": "path",
+                    "from": "input",
+                    "path": "result.responseBodyHash"
+                  },
+                  "response": {
+                    "op": "parse-json",
+                    "value": {
+                      "op": "base64-decode-utf8",
+                      "value": {
+                        "op": "path",
+                        "from": "input",
+                        "path": "result.responseBodyBytes"
+                      }
+                    }
+                  }
+                }
+              },
+              "else": {
+                "op": "object",
+                "fields": {
+                  "status": {
+                    "op": "literal",
+                    "value": "FAILED"
+                  },
+                  "code": {
+                    "op": "literal",
+                    "value": "FUNDAMENTALS_PROVIDER_UNAVAILABLE"
+                  },
+                  "providerId": {
+                    "op": "literal",
+                    "value": "rapidapi/yahoo-finance15"
+                  },
+                  "disposition": {
+                    "op": "path",
+                    "from": "input",
+                    "path": "result.disposition"
+                  },
+                  "httpStatus": {
+                    "op": "path",
+                    "from": "input",
+                    "path": "result.httpStatus"
+                  },
+                  "location": {
+                    "op": "path",
+                    "from": "input",
+                    "path": "result.allowedResponseHeaders.location"
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "inquiries": [
+    "Fetch one fundamentals module of this ticker from yahoo-finance15.",
+    "Show the provider testimony, endpoint digest and response hash of this finance15 module fetch.",
+    "Why did this finance15 module fetch fail in transport, and where did the provider redirect?"
+  ]
+}

@@ -1,0 +1,113 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/content/features/bottleneck-mock/v1.json",
+  "title": "Bottleneck mock",
+  "description": "Decorative median-wait chart with a footer (src/views/features/insights.js). Values are drawn on a 0–2.5 scale; lastNote follows the last row.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "type",
+    "name",
+    "windowTitle",
+    "title",
+    "rows",
+    "unit",
+    "lastNote",
+    "foot"
+  ],
+  "properties": {
+    "type": {
+      "const": "feature"
+    },
+    "name": {
+      "const": "bottleneck-mock"
+    },
+    "windowTitle": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60
+    },
+    "rows": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "label",
+          "value"
+        ],
+        "properties": {
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20
+          },
+          "value": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 2.5
+          }
+        }
+      }
+    },
+    "unit": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4
+    },
+    "lastNote": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 30
+    },
+    "foot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "chips"
+      ],
+      "properties": {
+        "chips": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 4,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "text"
+            ],
+            "properties": {
+              "text": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              },
+              "tone": {
+                "enum": [
+                  "ok",
+                  "prog",
+                  "pending",
+                  "fail",
+                  "warn"
+                ]
+              }
+            }
+          }
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        }
+      }
+    }
+  }
+}

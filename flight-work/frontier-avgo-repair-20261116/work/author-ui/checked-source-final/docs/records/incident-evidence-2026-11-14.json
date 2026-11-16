@@ -1,0 +1,4579 @@
+{
+  "record": "incident-evidence",
+  "format": 1,
+  "recordedAt": "2026-11-14T00:59:52.817Z",
+  "api": "sfx-api-test.azurewebsites.net",
+  "website": "7ffe4c9",
+  "signIn": "cli-session",
+  "signOut": "not-exercised",
+  "admittedRuns": 0,
+  "configDigest": "sha256:d58903376041d7b0bbae384b676fbeb07cbe6207c85d60cf81957e5d8a35d660",
+  "catalog": {
+    "route": "GET /sfx/v1/circuits",
+    "disposition": "answer",
+    "rows": 840,
+    "digest": "sha256:212a2d89d74f31f0e2e84328c00d15532a07d9b1e60b03fba4c9c709cfa5313a",
+    "namespaces": 2
+  },
+  "capabilities": [
+    {
+      "capabilityId": "publish-estate-live-observation",
+      "why": [
+        "named",
+        "candidate"
+      ],
+      "listed": true,
+      "namespaceId": "sidefx:capabilities",
+      "definitionDigest": "sha256:740a76db1f2671faae51b754dc3eb32d94d0a95c56c99e736475de4e7aa5189a",
+      "details": {
+        "disposition": "answer",
+        "status": "READ",
+        "scenarios": 1,
+        "variants": [
+          "RETURNED"
+        ],
+        "contracts": [
+          {
+            "scenarioId": "publish-estate-live-observation",
+            "role": "INPUT",
+            "contractId": "publish-estate-live-observation-request.v1",
+            "versionPk": 126035,
+            "definitionDigest": "159dd93510edff7064fb6a74204566dc056c19b2b2b62fde1ec0a2931a268e1d",
+            "schemaDigest": "9a3ef8391b599e6b7a4d57d157e2850e6c58151ee34fb4a3936726025f9652af"
+          },
+          {
+            "scenarioId": "publish-estate-live-observation",
+            "role": "OUTCOME",
+            "contractId": "publish-estate-live-observation-result.v1",
+            "versionPk": 126022,
+            "definitionDigest": "a0263ff6d34494aaad29a34736da00b954a26ca1298b7f09c7e63b31a4d689c5",
+            "schemaDigest": "ee65bf261652b59a385d77202b892d66d8600b49ccb610864362a7c139a036b6"
+          }
+        ]
+      }
+    },
+    {
+      "capabilityId": "verify-objective-fulfillment",
+      "why": [
+        "named",
+        "candidate"
+      ],
+      "listed": true,
+      "namespaceId": "sidefx:capabilities",
+      "definitionDigest": "sha256:5b133b57a57f2d4fe1fbbdad53a29026a42b1adccf19053893e0cec329f3e752",
+      "details": {
+        "disposition": "answer",
+        "status": "READ",
+        "scenarios": 3,
+        "variants": [
+          "FULFILLED",
+          "HOLD",
+          "INFER",
+          "UNVERIFIED"
+        ],
+        "contracts": [
+          {
+            "scenarioId": "verify-objective-fulfillment-infer",
+            "role": "INPUT",
+            "contractId": "objective-verification-review.v1",
+            "versionPk": 126304,
+            "definitionDigest": "8ca64d7da10d9806c2274e58ddb21904e41e7c20851ed05b59224c6a07fa752a",
+            "schemaDigest": "84a7e394ec22d971b5a5c9d02bea76e840fc2205f01ddfacab89e918afe2dd8b"
+          },
+          {
+            "scenarioId": "verify-objective-fulfillment-hold",
+            "role": "INPUT",
+            "contractId": "objective-verification-review.v1",
+            "versionPk": 126304,
+            "definitionDigest": "8ca64d7da10d9806c2274e58ddb21904e41e7c20851ed05b59224c6a07fa752a",
+            "schemaDigest": "84a7e394ec22d971b5a5c9d02bea76e840fc2205f01ddfacab89e918afe2dd8b"
+          },
+          {
+            "scenarioId": "verify-objective-fulfillment",
+            "role": "INPUT",
+            "contractId": "verify-objective-fulfillment-request.v1",
+            "versionPk": 126169,
+            "definitionDigest": "69538cdd9b4926f9908e91ed6fb83f2481411d4598ab67e901a789a6f10cd17f",
+            "schemaDigest": "80be4c4789e885a16047560189653b560f55166464dcb1699cd7c74dab4f94de"
+          },
+          {
+            "scenarioId": "verify-objective-fulfillment-infer",
+            "role": "OUTCOME",
+            "contractId": "objective-verification.v1",
+            "versionPk": 126170,
+            "definitionDigest": "c4972a62379e306d65c7db3d11201c5bfd2f0725eedf13599346d11cafbdb16f",
+            "schemaDigest": "59a7d5a77d9aaba21c39718a6dbd97d51d66bea03743c21b9ad1d9f07043509a"
+          },
+          {
+            "scenarioId": "verify-objective-fulfillment-hold",
+            "role": "OUTCOME",
+            "contractId": "objective-verification.v1",
+            "versionPk": 126170,
+            "definitionDigest": "c4972a62379e306d65c7db3d11201c5bfd2f0725eedf13599346d11cafbdb16f",
+            "schemaDigest": "59a7d5a77d9aaba21c39718a6dbd97d51d66bea03743c21b9ad1d9f07043509a"
+          },
+          {
+            "scenarioId": "verify-objective-fulfillment",
+            "role": "OUTCOME",
+            "contractId": "objective-verification-review.v1",
+            "versionPk": 126304,
+            "definitionDigest": "8ca64d7da10d9806c2274e58ddb21904e41e7c20851ed05b59224c6a07fa752a",
+            "schemaDigest": "84a7e394ec22d971b5a5c9d02bea76e840fc2205f01ddfacab89e918afe2dd8b"
+          }
+        ]
+      }
+    },
+    {
+      "capabilityId": "read-flight-closure",
+      "why": [
+        "named",
+        "candidate",
+        "fe2"
+      ],
+      "listed": true,
+      "namespaceId": "sidefx:capabilities",
+      "definitionDigest": "sha256:08d176e4e4ae7c6ce4e949d003d9264ba0539bcefdeb6d0dabcd726a96bac608",
+      "details": {
+        "disposition": "answer",
+        "status": "READ",
+        "scenarios": 1,
+        "variants": [
+          "RETURNED"
+        ],
+        "contracts": [
+          {
+            "scenarioId": "read-flight-closure",
+            "role": "INPUT",
+            "contractId": "flight-closure-request.v1",
+            "versionPk": 125205,
+            "definitionDigest": "3cde9fdd9bf76288a7a7d28fe1e0f5147a2784e9ae2b9f697bb53bde2e9743f8",
+            "schemaDigest": "ab7ed430ad28b81764c639dfc1ff847059b3304d308174883a0299624b03636e"
+          },
+          {
+            "scenarioId": "read-flight-closure",
+            "role": "OUTCOME",
+            "contractId": "flight-closure.v1",
+            "versionPk": 125206,
+            "definitionDigest": "b43e2fdff52a4bc17b2a53027dc39588990f62ebe5fbec6b187e935f4a44d97a",
+            "schemaDigest": "ac79d5f21b24bc32782380d222adfb19224f8c68945623ee78496c56c56d870e"
+          }
+        ]
+      }
+    },
+    {
+      "capabilityId": "fly-flight-plan",
+      "why": [
+        "named",
+        "candidate",
+        "fe2"
+      ],
+      "listed": true,
+      "namespaceId": "sidefx:capabilities",
+      "definitionDigest": "sha256:358701f0c2ff8255f78372cc67b10b6e54290a008d1d1e001d7cdddb822f56f8",
+      "details": {
+        "disposition": "answer",
+        "status": "READ",
+        "scenarios": 1,
+        "variants": [
+          "RETURNED"
+        ],
+        "contracts": [
+          {
+            "scenarioId": "fly-flight-plan",
+            "role": "INPUT",
+            "contractId": "flight-execution-request.v1",
+            "versionPk": 125242,
+            "definitionDigest": "59960bd76e6c5b6c71a1e1ff5624153beff7606314e49100df09453e32acfabb",
+            "schemaDigest": "31758f388686f513de3b6600822ee4df6c2fbd9106eebc726d7d717fd8df7d05"
+          },
+          {
+            "scenarioId": "fly-flight-plan",
+            "role": "OUTCOME",
+            "contractId": "flight-execution.v1",
+            "versionPk": 125202,
+            "definitionDigest": "5d9dfcddde91652d08a3c3dd1332195369200dd81b81aab2959564ef956a041f",
+            "schemaDigest": "ac79d5f21b24bc32782380d222adfb19224f8c68945623ee78496c56c56d870e"
+          }
+        ]
+      }
+    },
+    {
+      "capabilityId": "start-workflow-run",
+      "why": [
+        "named",
+        "candidate",
+        "fe2"
+      ],
+      "listed": true,
+      "namespaceId": "sidefx:capabilities",
+      "definitionDigest": "sha256:2aee289a12f91df187df02296c091aba2c620dd17f64752feed12db927d6da52",
+      "details": {
+        "disposition": "answer",
+        "status": "READ",
+        "scenarios": 1,
+        "variants": [
+          "FAILED",
+          "NOT_FOUND",
+          "RECORDED"
+        ],
+        "contracts": [
+          {
+            "scenarioId": "start-workflow-run",
+            "role": "INPUT",
+            "contractId": "workflow-run-request.v1",
+            "versionPk": 125687,
+            "definitionDigest": "add20a8a9fe4ccce715bf974e8f88235579d7c0293e6699ae6127bbf013cac67",
+            "schemaDigest": "7d251def6a01d56b0dafeb31eaed72eabe2aa1dc10f2fe7c7f0adc6b6fd0a5fb"
+          },
+          {
+            "scenarioId": "start-workflow-run",
+            "role": "OUTCOME",
+            "contractId": "workflow-run.v1",
+            "versionPk": 125659,
+            "definitionDigest": "aba8810966af575527317772b981cd49063387a4780f7b6561255307c7699705",
+            "schemaDigest": "424b64cd0c6e61a1134dbefcfd317678e04de86193cd7ce67348423a9005c28c"
+          }
+        ]
+      }
+    },
+    {
+      "capabilityId": "assign-workflow-run",
+      "why": [
+        "named",
+        "candidate",
+        "fe2"
+      ],
+      "listed": true,
+      "namespaceId": "sidefx:capabilities",
+      "definitionDigest": "sha256:8e1d68e78e0e5ca5537cb2a1d94675b78303c8f44a2b88a133c983059c385f52",
+      "details": {
+        "disposition": "answer",
+        "status": "READ",
+        "scenarios": 1,
+        "variants": [
+          "ASSIGNED",
+          "COMPLETE",
+          "FAILED",
+          "IN_HAND",
+          "NOT_CLEARED",
+          "NOT_FOUND"
+        ],
+        "contracts": [
+          {
+            "scenarioId": "assign-workflow-run",
+            "role": "INPUT",
+            "contractId": "workflow-unit-request.v1",
+            "versionPk": 125668,
+            "definitionDigest": "ef05226984e220e281391db1a7c155caa45c0db8597a653ee528a3d98cbdccd9",
+            "schemaDigest": "ff5159e8b239b661c769dd16a59e4d3472906196d1ff882bfd3493af0ccb12e7"
+          },
+          {
+            "scenarioId": "assign-workflow-run",
+            "role": "OUTCOME",
+            "contractId": "workflow-unit-of-work.v1",
+            "versionPk": 125669,
+            "definitionDigest": "03a05ce029585b64c6d6bdde1835d2dc17bd7a770f0b8f097b7d89b4476a2b08",
+            "schemaDigest": "2d94016519eddd4ce550cede85fa9013c82c26cfd7fcaa18aed02f2450cfd753"
+          }
+        ]
+      }
+    },
+    {
+      "capabilityId": "fly-workflow-run",
+      "why": [
+        "named",
+        "candidate",
+        "fe2"
+      ],
+      "listed": true,
+      "namespaceId": "sidefx:capabilities",
+      "definitionDigest": "sha256:8a6f14d65dbc1b17aa7db9a841a886325ee3a3ff4604fc7638cf3b353e71cb7e",
+      "details": {
+        "disposition": "answer",
+        "status": "READ",
+        "scenarios": 1,
+        "variants": [
+          "FAILED",
+          "SETTLED",
+          "UNSETTLED"
+        ],
+        "contracts": [
+          {
+            "scenarioId": "fly-workflow-run",
+            "role": "INPUT",
+            "contractId": "workflow-unit-message.v1",
+            "versionPk": 125672,
+            "definitionDigest": "8ed9c251f14ca74ff97e346e5f9eed93c12a21b3ab70905f60bb9a674690ab28",
+            "schemaDigest": "d9a090e7606cff87d031bbd21bee0be89f0f65032da4c549a08aad8c041ae230"
+          },
+          {
+            "scenarioId": "fly-workflow-run",
+            "role": "OUTCOME",
+            "contractId": "workflow-unit-result.v1",
+            "versionPk": 125673,
+            "definitionDigest": "34986b1bce78803868038a3b7dd1024f2f3a9db0e009079fcef1991e791da366",
+            "schemaDigest": "57399ac5904b3827550cfacf3e2b9d84e40547bb65372a9e9882061a946e300d"
+          }
+        ]
+      }
+    },
+    {
+      "capabilityId": "review-flight-plan",
+      "why": [
+        "named",
+        "candidate",
+        "fe2",
+        "p02j"
+      ],
+      "listed": true,
+      "namespaceId": "sidefx:capabilities",
+      "definitionDigest": "sha256:72c637aaa091638ed481f3d46d0d5bdfb8ffba38dfc299fe79f19ffe33c4f377",
+      "details": {
+        "disposition": "answer",
+        "status": "READ",
+        "scenarios": 1,
+        "variants": [
+          "RETURNED"
+        ],
+        "contracts": [
+          {
+            "scenarioId": "review-flight-plan",
+            "role": "INPUT",
+            "contractId": "flight-review-request.v1",
+            "versionPk": 125207,
+            "definitionDigest": "a87daa244ba7903eb70eadf123a867d515d32e91bdb5bd64cd40e37bd39b2479",
+            "schemaDigest": "34ee2bc4954ef4d36d975a4b17c122f8bd62f685d357771f127902cb5e5f49be"
+          },
+          {
+            "scenarioId": "review-flight-plan",
+            "role": "OUTCOME",
+            "contractId": "flight-review.v1",
+            "versionPk": 125194,
+            "definitionDigest": "214ff54bd86d0c2a3a881fa9bddee14dd5d4f806cd5e6128828191e0cc2f90be",
+            "schemaDigest": "ac79d5f21b24bc32782380d222adfb19224f8c68945623ee78496c56c56d870e"
+          }
+        ]
+      }
+    },
+    {
+      "capabilityId": "approve-flight-plan",
+      "why": [
+        "named",
+        "candidate",
+        "fe2",
+        "p02j"
+      ],
+      "listed": true,
+      "namespaceId": "sidefx:capabilities",
+      "definitionDigest": "sha256:a4d33f3513b6c445d9ec9eb01efc3c8a1a589e653988ce4c5b3fc06676e2f16c",
+      "details": {
+        "disposition": "answer",
+        "status": "READ",
+        "scenarios": 1,
+        "variants": [
+          "RETURNED"
+        ],
+        "contracts": [
+          {
+            "scenarioId": "approve-flight-plan",
+            "role": "INPUT",
+            "contractId": "flight-plan-approval-request.v1",
+            "versionPk": 125357,
+            "definitionDigest": "ecdcd33e41db6fa3ad87311fdbf14d23215c00de3b519419aa6f365048431e5b",
+            "schemaDigest": "507a57a524342334fecf9a4cde09388c98f153792841ad4911f2e07a6d7a2c93"
+          },
+          {
+            "scenarioId": "approve-flight-plan",
+            "role": "OUTCOME",
+            "contractId": "flight-plan-approval-result.v1",
+            "versionPk": 125358,
+            "definitionDigest": "4b13c6cf315beea344fcf0fad051a52b1c9489bec42059c7fd00e0dac5adcfe6",
+            "schemaDigest": "ac79d5f21b24bc32782380d222adfb19224f8c68945623ee78496c56c56d870e"
+          }
+        ]
+      }
+    },
+    {
+      "capabilityId": "record-flight-plan",
+      "why": [
+        "named",
+        "candidate",
+        "fe2"
+      ],
+      "listed": true,
+      "namespaceId": "sidefx:capabilities",
+      "definitionDigest": "sha256:f9b6300f70a11b3a4389d88c808e6a645cb8b89def9df6d775ffa15a26d6fe85",
+      "details": {
+        "disposition": "answer",
+        "status": "READ",
+        "scenarios": 1,
+        "variants": [
+          "FAILED",
+          "RECORDED"
+        ],
+        "contracts": [
+          {
+            "scenarioId": "record-flight-plan",
+            "role": "INPUT",
+            "contractId": "record-flight-plan-request.v1",
+            "versionPk": 125468,
+            "definitionDigest": "18271bf72251c68ba8a8ad3ed3d19c4419da9b0e13d312bdfe05857877a8fc63",
+            "schemaDigest": "e96248a2feae7d11a8a84ee4005a81081dfd08ba924ab7c8cb2654b7d965b820"
+          },
+          {
+            "scenarioId": "record-flight-plan",
+            "role": "OUTCOME",
+            "contractId": "record-flight-plan-result.v1",
+            "versionPk": 125469,
+            "definitionDigest": "30a139c3f79a1f6219c21e296539c3fef16a23d0f2de163d3de65545bd4d794e",
+            "schemaDigest": "8c6ba98434dabc2c092253809eb1532f0ddea76745a23a56c4241c3cbd2ff8c6"
+          }
+        ]
+      }
+    },
+    {
+      "capabilityId": "verify-provider-scenario",
+      "why": [
+        "named",
+        "candidate"
+      ],
+      "listed": true,
+      "namespaceId": "sidefx:capabilities",
+      "definitionDigest": "sha256:3e9495566da51a9009fe0579252c996233dbb20c6a76462c5e4e709141877de6",
+      "details": {
+        "disposition": "answer",
+        "status": "READ",
+        "scenarios": 1,
+        "variants": [
+          "DECLARED",
+          "FAILED",
+          "NOT_FOUND"
+        ],
+        "contracts": [
+          {
+            "scenarioId": "verify-provider-scenario",
+            "role": "INPUT",
+            "contractId": "provider-scenario-verification-request.v1",
+            "versionPk": 125721,
+            "definitionDigest": "2aaa9b41e863ca92ccdffe7855d64ddff451c1e8bc049aabb849028e9e1e5b0d",
+            "schemaDigest": "9e4c4c04de1dd74fd06986bc2a5413e04c0116b4750d53aadfc6d1585d079831"
+          },
+          {
+            "scenarioId": "verify-provider-scenario",
+            "role": "OUTCOME",
+            "contractId": "provider-scenario-verification.v1",
+            "versionPk": 125722,
+            "definitionDigest": "3c483d1391a8d1fa74fe61bb71fdd04b2d9ca08a677dead00336d94b0366fbd4",
+            "schemaDigest": "de0b30414d4d4a90692916804634fa4de2b53d5a119d45e1a2c416b7eb39d7f8"
+          }
+        ]
+      }
+    },
+    {
+      "capabilityId": "observe-service-condition",
+      "why": [
+        "proposed"
+      ],
+      "listed": false,
+      "namespaceId": null,
+      "definitionDigest": null,
+      "details": null
+    },
+    {
+      "capabilityId": "evaluate-service-level",
+      "why": [
+        "proposed"
+      ],
+      "listed": false,
+      "namespaceId": null,
+      "definitionDigest": null,
+      "details": null
+    },
+    {
+      "capabilityId": "evaluate-review-service-levels",
+      "why": [
+        "proposed",
+        "p02j"
+      ],
+      "listed": false,
+      "namespaceId": null,
+      "definitionDigest": null,
+      "details": null
+    },
+    {
+      "capabilityId": "prove-experience-closure",
+      "why": [
+        "candidate",
+        "nearest"
+      ],
+      "listed": true,
+      "namespaceId": "sidefx:capabilities",
+      "definitionDigest": "sha256:b1d016e6ea8f417607c75300e6ca20ff67728dcd396b68fbe4da23c6af88003f",
+      "details": {
+        "disposition": "answer",
+        "status": "READ",
+        "scenarios": 1,
+        "variants": [],
+        "contracts": [
+          {
+            "scenarioId": "prove-experience-closure",
+            "role": "INPUT",
+            "contractId": "prove-experience-closure-input.v1",
+            "versionPk": 424,
+            "definitionDigest": "947233e461b4c7adf2daba551abf22d55320d5bbe448a9d857ec5ff7d27ba4da",
+            "schemaDigest": "e73a0b1f3888aec6e223633708efb4f76749eeed6ad5e7fc6f3123ab0cf9f797"
+          },
+          {
+            "scenarioId": "prove-experience-closure",
+            "role": "OUTCOME",
+            "contractId": "experience-closure-evidence.v1",
+            "versionPk": 425,
+            "definitionDigest": "616781231459217b80f0ccb357c1a74b6545aac53346a619643ee33386456089",
+            "schemaDigest": "1e8c71b71dcedba3511070dcad70693c81225b72f1fcd601bdb0e50555ad9f2a"
+          }
+        ]
+      }
+    },
+    {
+      "capabilityId": "resolve-incident-impact",
+      "why": [
+        "proposed"
+      ],
+      "listed": false,
+      "namespaceId": null,
+      "definitionDigest": null,
+      "details": null
+    },
+    {
+      "capabilityId": "establish-incident",
+      "why": [
+        "proposed"
+      ],
+      "listed": false,
+      "namespaceId": null,
+      "definitionDigest": null,
+      "details": null
+    },
+    {
+      "capabilityId": "resolve-incident-response",
+      "why": [
+        "proposed"
+      ],
+      "listed": false,
+      "namespaceId": null,
+      "definitionDigest": null,
+      "details": null
+    },
+    {
+      "capabilityId": "resolve-flight-clearance",
+      "why": [
+        "candidate",
+        "fe2"
+      ],
+      "listed": true,
+      "namespaceId": "sidefx:capabilities",
+      "definitionDigest": "sha256:ba329ec62fa1d68fb8d9d6b492621edbe9a28be872f39e9a3a1f6e3b40fcb2ad",
+      "details": {
+        "disposition": "answer",
+        "status": "READ",
+        "scenarios": 1,
+        "variants": [
+          "RETURNED"
+        ],
+        "contracts": [
+          {
+            "scenarioId": "resolve-flight-clearance",
+            "role": "INPUT",
+            "contractId": "flight-clearance-request.v1",
+            "versionPk": 125208,
+            "definitionDigest": "6854118cd82baf3ad3619e9d6ed3d73e5d91154110ccdca2290f17fc62e95934",
+            "schemaDigest": "34ee2bc4954ef4d36d975a4b17c122f8bd62f685d357771f127902cb5e5f49be"
+          },
+          {
+            "scenarioId": "resolve-flight-clearance",
+            "role": "OUTCOME",
+            "contractId": "flight-clearance.v1",
+            "versionPk": 125198,
+            "definitionDigest": "8921f741c853bb886fb3ea1504d5d03712c5013db5dded9c67259a0fcd7f428a",
+            "schemaDigest": "ac79d5f21b24bc32782380d222adfb19224f8c68945623ee78496c56c56d870e"
+          }
+        ]
+      }
+    },
+    {
+      "capabilityId": "coordinate-incident-response",
+      "why": [
+        "proposed"
+      ],
+      "listed": false,
+      "namespaceId": null,
+      "definitionDigest": null,
+      "details": null
+    },
+    {
+      "capabilityId": "fly-flight-step",
+      "why": [
+        "candidate",
+        "nearest",
+        "fe2"
+      ],
+      "listed": true,
+      "namespaceId": "sidefx:capabilities",
+      "definitionDigest": "sha256:2fa3185105d8b207ff22f3b0adad728c1732008a4fe4c8c16d12fb9ff617a2f6",
+      "details": {
+        "disposition": "answer",
+        "status": "READ",
+        "scenarios": 2,
+        "variants": [
+          "CONTINUE",
+          "RETURNED",
+          "STOP"
+        ],
+        "contracts": [
+          {
+            "scenarioId": "fly-flight-step",
+            "role": "INPUT",
+            "contractId": "flight-step-carrier.v1",
+            "versionPk": 125246,
+            "definitionDigest": "59c4853eff2de86fafad1c8dc9d0144be4d826917216a51c136d33bcba7f2e62",
+            "schemaDigest": "ac79d5f21b24bc32782380d222adfb19224f8c68945623ee78496c56c56d870e"
+          },
+          {
+            "scenarioId": "fly-flight-step-finish",
+            "role": "INPUT",
+            "contractId": "flight-step-carrier.v1",
+            "versionPk": 125246,
+            "definitionDigest": "59c4853eff2de86fafad1c8dc9d0144be4d826917216a51c136d33bcba7f2e62",
+            "schemaDigest": "ac79d5f21b24bc32782380d222adfb19224f8c68945623ee78496c56c56d870e"
+          },
+          {
+            "scenarioId": "fly-flight-step",
+            "role": "OUTCOME",
+            "contractId": "flight-step-carrier.v1",
+            "versionPk": 125246,
+            "definitionDigest": "59c4853eff2de86fafad1c8dc9d0144be4d826917216a51c136d33bcba7f2e62",
+            "schemaDigest": "ac79d5f21b24bc32782380d222adfb19224f8c68945623ee78496c56c56d870e"
+          },
+          {
+            "scenarioId": "fly-flight-step-finish",
+            "role": "OUTCOME",
+            "contractId": "flight-step-entry.v1",
+            "versionPk": 125241,
+            "definitionDigest": "5afc0f9ba1578b1f8fc718f1ca88007a11bf2073b6835442241c49ebcd6db265",
+            "schemaDigest": "ac79d5f21b24bc32782380d222adfb19224f8c68945623ee78496c56c56d870e"
+          }
+        ]
+      }
+    },
+    {
+      "capabilityId": "await-owner-decision",
+      "why": [
+        "candidate",
+        "fe2"
+      ],
+      "listed": true,
+      "namespaceId": "sidefx:capabilities",
+      "definitionDigest": "sha256:9e6417c32554544dc8b807c5ec0919ce9c0e70a3c5db6867ba7d9557fcb6d584",
+      "details": {
+        "disposition": "answer",
+        "status": "READ",
+        "scenarios": 1,
+        "variants": [
+          "AWAITING_DECISION",
+          "DECIDED",
+          "FAILED",
+          "UNDECLARED"
+        ],
+        "contracts": [
+          {
+            "scenarioId": "await-owner-decision",
+            "role": "INPUT",
+            "contractId": "owner-decision-request.v1",
+            "versionPk": 125678,
+            "definitionDigest": "812626d83871ba0a6c03e8adbc81c269367bf50d276db679afdc64a3ab6c9967",
+            "schemaDigest": "e1dbab6f3c5147255ab7dde9aac7d46d09abdcf47e7ea30d849884f380a90e9a"
+          },
+          {
+            "scenarioId": "await-owner-decision",
+            "role": "OUTCOME",
+            "contractId": "owner-decision.v1",
+            "versionPk": 125679,
+            "definitionDigest": "30d625ad47dc0ecfa97904ab69b99f574f7cac7059a1ad9776e0646459bb3b1f",
+            "schemaDigest": "c35511c189239a4acdf8189385babc98725549b26a3a3fbe08d9011554c7512f"
+          }
+        ]
+      }
+    },
+    {
+      "capabilityId": "record-owner-decision",
+      "why": [
+        "candidate",
+        "fe2"
+      ],
+      "listed": true,
+      "namespaceId": "sidefx:capabilities",
+      "definitionDigest": "sha256:47edd4a8a97650b15e49ded9a4369b427aae68ffa184b623be1935c200dbfa8d",
+      "details": {
+        "disposition": "answer",
+        "status": "READ",
+        "scenarios": 1,
+        "variants": [
+          "FAILED",
+          "RECORDED",
+          "REJECTED",
+          "UNDECLARED"
+        ],
+        "contracts": [
+          {
+            "scenarioId": "record-owner-decision",
+            "role": "INPUT",
+            "contractId": "owner-decision-record-request.v1",
+            "versionPk": 125682,
+            "definitionDigest": "9e4b4fd26c2996c8f9872930c36a79cc40372bc50313a48ff4bd946705d25856",
+            "schemaDigest": "35c40c213acf25c5c8d39c6054d002920846fd46b83ab40e068f4dc2712b6f40"
+          },
+          {
+            "scenarioId": "record-owner-decision",
+            "role": "OUTCOME",
+            "contractId": "owner-decision-record.v1",
+            "versionPk": 125683,
+            "definitionDigest": "d4a2578e3c2e1afbd31776046f37e9ef0389a0906387e0fa1e1e54c175116048",
+            "schemaDigest": "340ee82267e6dd46390630c5ad24b7c16987b67a0f65b46d21e19cdb091b858a"
+          }
+        ]
+      }
+    },
+    {
+      "capabilityId": "verify-service-restoration",
+      "why": [
+        "proposed"
+      ],
+      "listed": false,
+      "namespaceId": null,
+      "definitionDigest": null,
+      "details": null
+    },
+    {
+      "capabilityId": "resolve-incident-learning",
+      "why": [
+        "proposed"
+      ],
+      "listed": false,
+      "namespaceId": null,
+      "definitionDigest": null,
+      "details": null
+    },
+    {
+      "capabilityId": "rehearse-reliability-scenario",
+      "why": [
+        "proposed"
+      ],
+      "listed": false,
+      "namespaceId": null,
+      "definitionDigest": null,
+      "details": null
+    },
+    {
+      "capabilityId": "generate-flight-plan-report-md",
+      "why": [
+        "nearest",
+        "fe2"
+      ],
+      "listed": true,
+      "namespaceId": "sidefx:capabilities",
+      "definitionDigest": "sha256:1506bc77f7ce80d3f5c3dded185e8f35520fd5fd6702b1eafaefde566a9885ac",
+      "details": {
+        "disposition": "answer",
+        "status": "READ",
+        "scenarios": 1,
+        "variants": [
+          "RETURNED"
+        ],
+        "contracts": [
+          {
+            "scenarioId": "generate-flight-plan-report-md",
+            "role": "INPUT",
+            "contractId": "flight-plan-report-request.v1",
+            "versionPk": 125302,
+            "definitionDigest": "6b66e31b259f134c40bce236902a05cd7b7617c8d15c84f6367c40ffd364a11d",
+            "schemaDigest": "b2d1539127179f7f201ad47109bf72aaab1f7d6689ef145c0b264a4f0bb5f5dc"
+          },
+          {
+            "scenarioId": "generate-flight-plan-report-md",
+            "role": "OUTCOME",
+            "contractId": "flight-plan-report-md.v1",
+            "versionPk": 125303,
+            "definitionDigest": "02514b6af70d5eb7287ce70785685aab6954d9c42c1c0f7c88d9cc5e51002a76",
+            "schemaDigest": "ac79d5f21b24bc32782380d222adfb19224f8c68945623ee78496c56c56d870e"
+          }
+        ]
+      }
+    },
+    {
+      "capabilityId": "render-markdown-html-page",
+      "why": [
+        "p02j"
+      ],
+      "listed": true,
+      "namespaceId": "sidefx:capabilities",
+      "definitionDigest": "sha256:cf50e3817e362e882957d68b4093478bccc66770271d2ec11a61a86b38b62777",
+      "details": {
+        "disposition": "answer",
+        "status": "READ",
+        "scenarios": 1,
+        "variants": [
+          "COMPLETE"
+        ],
+        "contracts": [
+          {
+            "scenarioId": "render-markdown-html-page",
+            "role": "INPUT",
+            "contractId": "render-markdown-html-page-request.v1",
+            "versionPk": 126301,
+            "definitionDigest": "60dd571ceb3f80dbe8610760bb476af071a8c46f1d3cb0a7852c78044ae9772f",
+            "schemaDigest": "83a8f2a39f1a0f5327385f7092d1e7a44ffc66406cb09c902e157a5dfd4d3ea4"
+          },
+          {
+            "scenarioId": "render-markdown-html-page",
+            "role": "OUTCOME",
+            "contractId": "markdown-page-publication.v1",
+            "versionPk": 126302,
+            "definitionDigest": "d031f118594eb2ac8a94c14a0d74de253b59e7d3e622dcb222b97dbccb0f4aa7",
+            "schemaDigest": "808cada957978136870cf067657beb676f35650fa52ecc376444b32fdaa39ab0"
+          }
+        ]
+      }
+    },
+    {
+      "capabilityId": "record-review-feedback",
+      "why": [
+        "p02j"
+      ],
+      "listed": false,
+      "namespaceId": null,
+      "definitionDigest": null,
+      "details": null
+    },
+    {
+      "capabilityId": "prepare-executive-financial-review",
+      "why": [
+        "p02j"
+      ],
+      "listed": false,
+      "namespaceId": null,
+      "definitionDigest": null,
+      "details": null
+    }
+  ],
+  "schemas": [
+    {
+      "capabilityId": "publish-estate-live-observation",
+      "contractId": "publish-estate-live-observation-result.v1",
+      "role": "OUTCOME",
+      "itemId": "contract:126022",
+      "disposition": "answer",
+      "status": "DECLARED",
+      "schemaDigest": "ee65bf261652b59a385d77202b892d66d8600b49ccb610864362a7c139a036b6",
+      "digestMatches": true,
+      "dialect": null,
+      "closed": false,
+      "required": [
+        "contractId",
+        "publications"
+      ],
+      "properties": [],
+      "keywords": [
+        "required",
+        "type"
+      ]
+    },
+    {
+      "capabilityId": "publish-estate-live-observation",
+      "contractId": "publish-estate-live-observation-request.v1",
+      "role": "INPUT",
+      "itemId": "contract:126035",
+      "disposition": "answer",
+      "status": "DECLARED",
+      "schemaDigest": "9a3ef8391b599e6b7a4d57d157e2850e6c58151ee34fb4a3936726025f9652af",
+      "digestMatches": true,
+      "dialect": null,
+      "closed": false,
+      "required": [
+        "channel",
+        "events"
+      ],
+      "properties": [
+        {
+          "name": "channel",
+          "types": [
+            "string"
+          ],
+          "values": []
+        },
+        {
+          "name": "execution",
+          "types": [
+            "object"
+          ],
+          "values": []
+        },
+        {
+          "name": "events",
+          "types": [
+            "array"
+          ],
+          "values": []
+        }
+      ],
+      "keywords": [
+        "items",
+        "properties",
+        "required",
+        "type"
+      ]
+    },
+    {
+      "capabilityId": "verify-objective-fulfillment",
+      "contractId": "verify-objective-fulfillment-request.v1",
+      "role": "INPUT",
+      "itemId": "contract:126169",
+      "disposition": "answer",
+      "status": "DECLARED",
+      "schemaDigest": "80be4c4789e885a16047560189653b560f55166464dcb1699cd7c74dab4f94de",
+      "digestMatches": true,
+      "dialect": null,
+      "closed": true,
+      "required": [
+        "conversationId",
+        "publicationTurn"
+      ],
+      "properties": [
+        {
+          "name": "conversationId",
+          "types": [
+            "string"
+          ],
+          "values": []
+        },
+        {
+          "name": "publicationTurn",
+          "types": [
+            "integer"
+          ],
+          "values": []
+        },
+        {
+          "name": "objective",
+          "types": [
+            "string"
+          ],
+          "values": []
+        },
+        {
+          "name": "expectedSourceVersion",
+          "types": [
+            "string"
+          ],
+          "values": []
+        },
+        {
+          "name": "expectedArtifactDigest",
+          "types": [
+            "string"
+          ],
+          "values": []
+        },
+        {
+          "name": "expectedSourceDigest",
+          "types": [
+            "string"
+          ],
+          "values": []
+        }
+      ],
+      "keywords": [
+        "additionalProperties",
+        "format",
+        "maxLength",
+        "minLength",
+        "minimum",
+        "pattern",
+        "properties",
+        "required",
+        "type"
+      ]
+    },
+    {
+      "capabilityId": "verify-objective-fulfillment",
+      "contractId": "objective-verification-review.v1",
+      "role": "INPUT",
+      "itemId": "contract:126304",
+      "disposition": "answer",
+      "status": "DECLARED",
+      "schemaDigest": "84a7e394ec22d971b5a5c9d02bea76e840fc2205f01ddfacab89e918afe2dd8b",
+      "digestMatches": true,
+      "dialect": null,
+      "closed": true,
+      "required": [
+        "status",
+        "route",
+        "context"
+      ],
+      "properties": [
+        {
+          "name": "route",
+          "types": [],
+          "values": [
+            "INFER",
+            "HOLD"
+          ]
+        },
+        {
+          "name": "status",
+          "types": [
+            "string"
+          ],
+          "values": []
+        },
+        {
+          "name": "context",
+          "types": [
+            "object"
+          ],
+          "values": []
+        },
+        {
+          "name": "state",
+          "types": [
+            "object"
+          ],
+          "values": []
+        },
+        {
+          "name": "questions",
+          "types": [
+            "object"
+          ],
+          "values": []
+        }
+      ],
+      "keywords": [
+        "additionalProperties",
+        "anyOf",
+        "const",
+        "enum",
+        "format",
+        "items",
+        "maxLength",
+        "minItems",
+        "minLength",
+        "minProperties",
+        "minimum",
+        "not",
+        "oneOf",
+        "pattern",
+        "properties",
+        "required",
+        "type"
+      ]
+    },
+    {
+      "capabilityId": "read-flight-closure",
+      "contractId": "flight-closure-request.v1",
+      "role": "INPUT",
+      "itemId": "contract:125205",
+      "disposition": "answer",
+      "status": "DECLARED",
+      "schemaDigest": "ab7ed430ad28b81764c639dfc1ff847059b3304d308174883a0299624b03636e",
+      "digestMatches": true,
+      "dialect": null,
+      "closed": true,
+      "required": [
+        "promiseId"
+      ],
+      "properties": [
+        {
+          "name": "promiseId",
+          "types": [
+            "string"
+          ],
+          "values": []
+        }
+      ],
+      "keywords": [
+        "additionalProperties",
+        "maxLength",
+        "minLength",
+        "properties",
+        "required",
+        "type"
+      ]
+    },
+    {
+      "capabilityId": "read-flight-closure",
+      "contractId": "flight-closure.v1",
+      "role": "OUTCOME",
+      "itemId": "contract:125206",
+      "disposition": "answer",
+      "status": "DECLARED",
+      "schemaDigest": "ac79d5f21b24bc32782380d222adfb19224f8c68945623ee78496c56c56d870e",
+      "digestMatches": true,
+      "dialect": null,
+      "closed": false,
+      "required": [],
+      "properties": [],
+      "keywords": [
+        "additionalProperties",
+        "type"
+      ]
+    },
+    {
+      "capabilityId": "fly-flight-plan",
+      "contractId": "flight-execution.v1",
+      "role": "OUTCOME",
+      "itemId": "contract:125202",
+      "disposition": "answer",
+      "status": "DECLARED",
+      "schemaDigest": "ac79d5f21b24bc32782380d222adfb19224f8c68945623ee78496c56c56d870e",
+      "digestMatches": true,
+      "dialect": null,
+      "closed": false,
+      "required": [],
+      "properties": [],
+      "keywords": [
+        "additionalProperties",
+        "type"
+      ]
+    },
+    {
+      "capabilityId": "fly-flight-plan",
+      "contractId": "flight-execution-request.v1",
+      "role": "INPUT",
+      "itemId": "contract:125242",
+      "disposition": "answer",
+      "status": "DECLARED",
+      "schemaDigest": "31758f388686f513de3b6600822ee4df6c2fbd9106eebc726d7d717fd8df7d05",
+      "digestMatches": true,
+      "dialect": null,
+      "closed": true,
+      "required": [
+        "agentId"
+      ],
+      "properties": [
+        {
+          "name": "principalId",
+          "types": [
+            "string"
+          ],
+          "values": []
+        },
+        {
+          "name": "agentId",
+          "types": [
+            "string"
+          ],
+          "values": []
+        },
+        {
+          "name": "promiseId",
+          "types": [
+            "string"
+          ],
+          "values": []
+        },
+        {
+          "name": "planRevision",
+          "types": [
+            "integer"
+          ],
+          "values": []
+        }
+      ],
+      "keywords": [
+        "additionalProperties",
+        "maxLength",
+        "minLength",
+        "minimum",
+        "properties",
+        "required",
+        "type"
+      ]
+    },
+    {
+      "capabilityId": "start-workflow-run",
+      "contractId": "workflow-run.v1",
+      "role": "OUTCOME",
+      "itemId": "contract:125659",
+      "disposition": "answer",
+      "status": "DECLARED",
+      "schemaDigest": "424b64cd0c6e61a1134dbefcfd317678e04de86193cd7ce67348423a9005c28c",
+      "digestMatches": true,
+      "dialect": null,
+      "closed": false,
+      "required": [
+        "contractId",
+        "status"
+      ],
+      "properties": [
+        {
+          "name": "contractId",
+          "types": [
+            "string"
+          ],
+          "values": []
+        },
+        {
+          "name": "status",
+          "types": [],
+          "values": [
+            "RECORDED",
+            "NOT_FOUND"
+          ]
+        },
+        {
+          "name": "code",
+          "types": [
+            "string",
+            "null"
+          ],
+          "values": []
+        },
+        {
+          "name": "workflowCapabilityId",
+          "types": [
+            "string",
+            "null"
+          ],
+          "values": []
+        },
+        {
+          "name": "workflowCapabilityDigest",
+          "types": [
+            "string",
+            "null"
+          ],
+          "values": []
+        },
+        {
+          "name": "workflowDeclarationDigest",
+          "types": [
+            "string",
+            "null"
+          ],
+          "values": []
+        },
+        {
+          "name": "workflowRunKey",
+          "types": [
+            "string",
+            "null"
+          ],
+          "values": []
+        },
+        {
+          "name": "principalId",
+          "types": [
+            "string",
+            "null"
+          ],
+          "values": []
+        },
+        {
+          "name": "agentId",
+          "types": [
+            "string",
+            "null"
+          ],
+          "values": []
+        },
+        {
+          "name": "promiseId",
+          "types": [
+            "string",
+            "null"
+          ],
+          "values": []
+        },
+        {
+          "name": "workClass",
+          "types": [
+            "string",
+            "null"
+          ],
+          "values": []
+        },
+        {
+          "name": "objective",
+          "types": [
+            "string",
+            "null"
+          ],
+          "values": []
+        },
+        {
+          "name": "stageCount",
+          "types": [
+            "integer",
+            "null"
+          ],
+          "values": []
+        },
+        {
+          "name": "planRevision",
+          "types": [
+            "integer",
+            "null"
+          ],
+          "values": []
+        },
+        {
+          "name": "planDigest",
+          "types": [
+            "string",
+            "null"
+          ],
+          "values": []
+        },
+        {
+          "name": "next",
+          "types": [
+            "string",
+            "null"
+          ],
+          "values": []
+        }
+      ],
+      "keywords": [
+        "additionalProperties",
+        "const",
+        "enum",
+        "properties",
+        "required",
+        "type"
+      ]
+    },
+    {
+      "capabilityId": "start-workflow-run",
+      "contractId": "workflow-run-request.v1",
+      "role": "INPUT",
+      "itemId": "contract:125687",
+      "disposition": "answer",
+      "status": "DECLARED",
+      "schemaDigest": "7d251def6a01d56b0dafeb31eaed72eabe2aa1dc10f2fe7c7f0adc6b6fd0a5fb",
+      "digestMatches": true,
+      "dialect": null,
+      "closed": true,
+      "required": [
+        "workflowCapabilityId",
+        "principalId"
+      ],
+      "properties": [
+        {
+          "name": "workflowCapabilityId",
+          "types": [
+            "string"
+          ],
+          "values": []
+        },
+        {
+          "name": "principalId",
+          "types": [
+            "string"
+          ],
+          "values": []
+        },
+        {
+          "name": "runKey",
+          "types": [
+            "string"
+          ],
+          "values": []
+        },
+        {
+          "name": "parameters",
+          "types": [
+            "object"
+          ],
+          "values": []
+        }
+      ],
+      "keywords": [
+        "additionalProperties",
+        "format",
+        "maxLength",
+        "minLength",
+        "pattern",
+        "properties",
+        "required",
+        "type"
+      ]
+    },
+    {
+      "capabilityId": "assign-workflow-run",
+      "contractId": "workflow-unit-request.v1",
+      "role": "INPUT",
+      "itemId": "contract:125668",
+      "disposition": "answer",
+      "status": "DECLARED",
+      "schemaDigest": "ff5159e8b239b661c769dd16a59e4d3472906196d1ff882bfd3493af0ccb12e7",
+      "digestMatches": true,
+      "dialect": null,
+      "closed": true,
+      "required": [
+        "principalId"
+      ],
+      "properties": [
+        {
+          "name": "principalId",
+          "types": [
+            "string"
+          ],
+          "values": []
+        },
+        {
+          "name": "workflowRunAgentId",
+          "types": [
+            "string"
+          ],
+          "values": []
+        },
+        {
+          "name": "workflowCapabilityId",
+          "types": [
+            "string"
+          ],
+          "values": []
+        },
+        {
+          "name": "runKey",
+          "types": [
+            "string"
+          ],
+          "values": []
+        }
+      ],
+      "keywords": [
+        "additionalProperties",
+        "format",
+        "maxLength",
+        "minLength",
+        "pattern",
+        "properties",
+        "required",
+        "type"
+      ]
+    },
+    {
+      "capabilityId": "assign-workflow-run",
+      "contractId": "workflow-unit-of-work.v1",
+      "role": "OUTCOME",
+      "itemId": "contract:125669",
+      "disposition": "answer",
+      "status": "DECLARED",
+      "schemaDigest": "2d94016519eddd4ce550cede85fa9013c82c26cfd7fcaa18aed02f2450cfd753",
+      "digestMatches": true,
+      "dialect": null,
+      "closed": false,
+      "required": [
+        "contractId",
+        "status"
+      ],
+      "properties": [
+        {
+          "name": "contractId",
+          "types": [
+            "string"
+          ],
+          "values": []
+        },
+        {
+          "name": "status",
+          "types": [],
+          "values": [
+            "ASSIGNED",
+            "COMPLETE",
+            "IN_HAND",
+            "NOT_CLEARED",
+            "NOT_FOUND"
+          ]
+        },
+        {
+          "name": "reason",
+          "types": [
+            "string",
+            "null"
+          ],
+          "values": []
+        },
+        {
+          "name": "workflowRunAgentId",
+          "types": [
+            "string",
+            "null"
+          ],
+          "values": []
+        },
+        {
+          "name": "workflowCapabilityId",
+          "types": [
+            "string",
+            "null"
+          ],
+          "values": []
+        },
+        {
+          "name": "workflowCapabilityDigest",
+          "types": [
+            "string",
+            "null"
+          ],
+          "values": []
+        },
+        {
+          "name": "workflowDeclarationDigest",
+          "types": [
+            "string",
+            "null"
+          ],
+          "values": []
+        },
+        {
+          "name": "flightRecordingId",
+          "types": [
+            "string",
+            "null"
+          ],
+          "values": []
+        },
+        {
+          "name": "stageId",
+          "types": [
+            "string",
+            "null"
+          ],
+          "values": []
+        },
+        {
+          "name": "stageOrdinal",
+          "types": [
+            "integer",
+            "null"
+          ],
+          "values": []
+        },
+        {
+          "name": "authority",
+          "types": [],
+          "values": []
+        }
+      ],
+      "keywords": [
+        "additionalProperties",
+        "const",
+        "enum",
+        "properties",
+        "required",
+        "type"
+      ]
+    },
+    {
+      "capabilityId": "fly-workflow-run",
+      "contractId": "workflow-unit-message.v1",
+      "role": "INPUT",
+      "itemId": "contract:125672",
+      "disposition": "answer",
+      "status": "DECLARED",
+      "schemaDigest": "d9a090e7606cff87d031bbd21bee0be89f0f65032da4c549a08aad8c041ae230",
+      "digestMatches": true,
+      "dialect": null,
+      "closed": false,
+      "required": [
+        "principalId",
+        "handoffId",
+        "sourceRunId"
+      ],
+      "properties": [
+        {
+          "name": "principalId",
+          "types": [
+            "string"
+          ],
+          "values": []
+        },
+        {
+          "name": "handoffId",
+          "types": [
+            "string"
+          ],
+          "values": []
+        },
+        {
+          "name": "sourceRunId",
+          "types": [
+            "string"
+          ],
+          "values": []
+        }
+      ],
+      "keywords": [
+        "additionalProperties",
+        "format",
+        "maxLength",
+        "minLength",
+        "properties",
+        "required",
+        "type"
+      ]
+    },
+    {
+      "capabilityId": "fly-workflow-run",
+      "contractId": "workflow-unit-result.v1",
+      "role": "OUTCOME",
+      "itemId": "contract:125673",
+      "disposition": "answer",
+      "status": "DECLARED",
+      "schemaDigest": "57399ac5904b3827550cfacf3e2b9d84e40547bb65372a9e9882061a946e300d",
+      "digestMatches": true,
+      "dialect": null,
+      "closed": false,
+      "required": [
+        "contractId",
+        "status"
+      ],
+      "properties": [
+        {
+          "name": "contractId",
+          "types": [
+            "string"
+          ],
+          "values": []
+        },
+        {
+          "name": "status",
+          "types": [],
+          "values": [
+            "SETTLED",
+            "UNSETTLED"
+          ]
+        },
+        {
+          "name": "handoffId",
+          "types": [
+            "string",
+            "null"
+          ],
+          "values": []
+        },
+        {
+          "name": "workflowRunAgentId",
+          "types": [
+            "string",
+            "null"
+          ],
+          "values": []
+        },
+        {
+          "name": "outcome",
+          "types": [],
+          "values": []
+        }
+      ],
+      "keywords": [
+        "additionalProperties",
+        "const",
+        "enum",
+        "properties",
+        "required",
+        "type"
+      ]
+    },
+    {
+      "capabilityId": "review-flight-plan",
+      "contractId": "flight-review.v1",
+      "role": "OUTCOME",
+      "itemId": "contract:125194",
+      "disposition": "answer",
+      "status": "DECLARED",
+      "schemaDigest": "ac79d5f21b24bc32782380d222adfb19224f8c68945623ee78496c56c56d870e",
+      "digestMatches": true,
+      "dialect": null,
+      "closed": false,
+      "required": [],
+      "properties": [],
+      "keywords": [
+        "additionalProperties",
+        "type"
+      ]
+    },
+    {
+      "capabilityId": "review-flight-plan",
+      "contractId": "flight-review-request.v1",
+      "role": "INPUT",
+      "itemId": "contract:125207",
+      "disposition": "answer",
+      "status": "DECLARED",
+      "schemaDigest": "34ee2bc4954ef4d36d975a4b17c122f8bd62f685d357771f127902cb5e5f49be",
+      "digestMatches": true,
+      "dialect": null,
+      "closed": true,
+      "required": [
+        "agentId"
+      ],
+      "properties": [
+        {
+          "name": "principalId",
+          "types": [
+            "string"
+          ],
+          "values": []
+        },
+        {
+          "name": "agentId",
+          "types": [
+            "string"
+          ],
+          "values": []
+        },
+        {
+          "name": "promiseId",
+          "types": [
+            "string"
+          ],
+          "values": []
+        }
+      ],
+      "keywords": [
+        "additionalProperties",
+        "maxLength",
+        "minLength",
+        "properties",
+        "required",
+        "type"
+      ]
+    },
+    {
+      "capabilityId": "approve-flight-plan",
+      "contractId": "flight-plan-approval-request.v1",
+      "role": "INPUT",
+      "itemId": "contract:125357",
+      "disposition": "answer",
+      "status": "DECLARED",
+      "schemaDigest": "507a57a524342334fecf9a4cde09388c98f153792841ad4911f2e07a6d7a2c93",
+      "digestMatches": true,
+      "dialect": null,
+      "closed": true,
+      "required": [
+        "principalId",
+        "agentId",
+        "planDigest",
+        "ownerStatement"
+      ],
+      "properties": [
+        {
+          "name": "principalId",
+          "types": [
+            "string"
+          ],
+          "values": []
+        },
+        {
+          "name": "agentId",
+          "types": [
+            "string"
+          ],
+          "values": []
+        },
+        {
+          "name": "planDigest",
+          "types": [
+            "string"
+          ],
+          "values": []
+        },
+        {
+          "name": "ownerStatement",
+          "types": [
+            "string"
+          ],
+          "values": []
+        }
+      ],
+      "keywords": [
+        "additionalProperties",
+        "maxLength",
+        "minLength",
+        "properties",
+        "required",
+        "type"
+      ]
+    },
+    {
+      "capabilityId": "approve-flight-plan",
+      "contractId": "flight-plan-approval-result.v1",
+      "role": "OUTCOME",
+      "itemId": "contract:125358",
+      "disposition": "answer",
+      "status": "DECLARED",
+      "schemaDigest": "ac79d5f21b24bc32782380d222adfb19224f8c68945623ee78496c56c56d870e",
+      "digestMatches": true,
+      "dialect": null,
+      "closed": false,
+      "required": [],
+      "properties": [],
+      "keywords": [
+        "additionalProperties",
+        "type"
+      ]
+    },
+    {
+      "capabilityId": "record-flight-plan",
+      "contractId": "record-flight-plan-request.v1",
+      "role": "INPUT",
+      "itemId": "contract:125468",
+      "disposition": "answer",
+      "status": "DECLARED",
+      "schemaDigest": "e96248a2feae7d11a8a84ee4005a81081dfd08ba924ab7c8cb2654b7d965b820",
+      "digestMatches": true,
+      "dialect": null,
+      "closed": true,
+      "required": [
+        "principalId",
+        "agentId",
+        "objective",
+        "stepsJson"
+      ],
+      "properties": [
+        {
+          "name": "principalId",
+          "types": [
+            "string"
+          ],
+          "values": []
+        },
+        {
+          "name": "agentId",
+          "types": [
+            "string"
+          ],
+          "values": []
+        },
+        {
+          "name": "objective",
+          "types": [
+            "string"
+          ],
+          "values": []
+        },
+        {
+          "name": "stepsJson",
+          "types": [
+            "string"
+          ],
+          "values": []
+        }
+      ],
+      "keywords": [
+        "additionalProperties",
+        "format",
+        "maxLength",
+        "minLength",
+        "properties",
+        "required",
+        "type"
+      ]
+    },
+    {
+      "capabilityId": "record-flight-plan",
+      "contractId": "record-flight-plan-result.v1",
+      "role": "OUTCOME",
+      "itemId": "contract:125469",
+      "disposition": "answer",
+      "status": "DECLARED",
+      "schemaDigest": "8c6ba98434dabc2c092253809eb1532f0ddea76745a23a56c4241c3cbd2ff8c6",
+      "digestMatches": true,
+      "dialect": null,
+      "closed": false,
+      "required": [
+        "status"
+      ],
+      "properties": [
+        {
+          "name": "status",
+          "types": [],
+          "values": [
+            "RECORDED",
+            "FAILED"
+          ]
+        },
+        {
+          "name": "principalId",
+          "types": [
+            "string"
+          ],
+          "values": []
+        },
+        {
+          "name": "agentId",
+          "types": [
+            "string"
+          ],
+          "values": []
+        },
+        {
+          "name": "planRevision",
+          "types": [
+            "integer"
+          ],
+          "values": []
+        },
+        {
+          "name": "planDigest",
+          "types": [
+            "string"
+          ],
+          "values": []
+        },
+        {
+          "name": "updatedAt",
+          "types": [
+            "string"
+          ],
+          "values": []
+        },
+        {
+          "name": "code",
+          "types": [
+            "string"
+          ],
+          "values": []
+        },
+        {
+          "name": "detail",
+          "types": [],
+          "values": []
+        }
+      ],
+      "keywords": [
+        "additionalProperties",
+        "enum",
+        "properties",
+        "required",
+        "type"
+      ]
+    },
+    {
+      "capabilityId": "verify-provider-scenario",
+      "contractId": "provider-scenario-verification-request.v1",
+      "role": "INPUT",
+      "itemId": "contract:125721",
+      "disposition": "answer",
+      "status": "DECLARED",
+      "schemaDigest": "9e4c4c04de1dd74fd06986bc2a5413e04c0116b4750d53aadfc6d1585d079831",
+      "digestMatches": true,
+      "dialect": null,
+      "closed": true,
+      "required": [
+        "scenarioId"
+      ],
+      "properties": [
+        {
+          "name": "scenarioId",
+          "types": [
+            "string"
+          ],
+          "values": []
+        }
+      ],
+      "keywords": [
+        "additionalProperties",
+        "maxLength",
+        "minLength",
+        "properties",
+        "required",
+        "type"
+      ]
+    },
+    {
+      "capabilityId": "verify-provider-scenario",
+      "contractId": "provider-scenario-verification.v1",
+      "role": "OUTCOME",
+      "itemId": "contract:125722",
+      "disposition": "answer",
+      "status": "DECLARED",
+      "schemaDigest": "de0b30414d4d4a90692916804634fa4de2b53d5a119d45e1a2c416b7eb39d7f8",
+      "digestMatches": true,
+      "dialect": null,
+      "closed": false,
+      "required": [
+        "contractId",
+        "status"
+      ],
+      "properties": [
+        {
+          "name": "contractId",
+          "types": [
+            "string"
+          ],
+          "values": []
+        },
+        {
+          "name": "status",
+          "types": [],
+          "values": [
+            "DECLARED",
+            "NOT_FOUND",
+            "FAILED"
+          ]
+        },
+        {
+          "name": "declared",
+          "types": [
+            "integer",
+            "null"
+          ],
+          "values": []
+        },
+        {
+          "name": "refused",
+          "types": [
+            "integer",
+            "null"
+          ],
+          "values": []
+        },
+        {
+          "name": "objects",
+          "types": [
+            "array",
+            "null"
+          ],
+          "values": []
+        },
+        {
+          "name": "report",
+          "types": [
+            "object",
+            "null"
+          ],
+          "values": []
+        },
+        {
+          "name": "detail",
+          "types": [],
+          "values": []
+        }
+      ],
+      "keywords": [
+        "additionalProperties",
+        "const",
+        "enum",
+        "properties",
+        "required",
+        "type"
+      ]
+    },
+    {
+      "capabilityId": "prove-experience-closure",
+      "contractId": "prove-experience-closure-input.v1",
+      "role": "INPUT",
+      "itemId": "contract:424",
+      "disposition": "answer",
+      "status": "DECLARED",
+      "schemaDigest": "e73a0b1f3888aec6e223633708efb4f76749eeed6ad5e7fc6f3123ab0cf9f797",
+      "digestMatches": true,
+      "dialect": "https://json-schema.org/draft/2020-12/schema",
+      "closed": false,
+      "required": [
+        "contractId",
+        "payload"
+      ],
+      "properties": [
+        {
+          "name": "contractId",
+          "types": [
+            "string"
+          ],
+          "values": []
+        },
+        {
+          "name": "payload",
+          "types": [
+            "object"
+          ],
+          "values": []
+        }
+      ],
+      "keywords": [
+        "$id",
+        "$schema",
+        "const",
+        "enum",
+        "items",
+        "properties",
+        "required",
+        "type"
+      ]
+    },
+    {
+      "capabilityId": "prove-experience-closure",
+      "contractId": "experience-closure-evidence.v1",
+      "role": "OUTCOME",
+      "itemId": "contract:425",
+      "disposition": "answer",
+      "status": "DECLARED",
+      "schemaDigest": "1e8c71b71dcedba3511070dcad70693c81225b72f1fcd601bdb0e50555ad9f2a",
+      "digestMatches": true,
+      "dialect": "https://json-schema.org/draft/2020-12/schema",
+      "closed": false,
+      "required": [
+        "contractId",
+        "payload"
+      ],
+      "properties": [
+        {
+          "name": "contractId",
+          "types": [
+            "string"
+          ],
+          "values": []
+        },
+        {
+          "name": "payload",
+          "types": [
+            "object"
+          ],
+          "values": []
+        }
+      ],
+      "keywords": [
+        "$id",
+        "$schema",
+        "const",
+        "enum",
+        "items",
+        "properties",
+        "required",
+        "type"
+      ]
+    },
+    {
+      "capabilityId": "resolve-flight-clearance",
+      "contractId": "flight-clearance.v1",
+      "role": "OUTCOME",
+      "itemId": "contract:125198",
+      "disposition": "answer",
+      "status": "DECLARED",
+      "schemaDigest": "ac79d5f21b24bc32782380d222adfb19224f8c68945623ee78496c56c56d870e",
+      "digestMatches": true,
+      "dialect": null,
+      "closed": false,
+      "required": [],
+      "properties": [],
+      "keywords": [
+        "additionalProperties",
+        "type"
+      ]
+    },
+    {
+      "capabilityId": "resolve-flight-clearance",
+      "contractId": "flight-clearance-request.v1",
+      "role": "INPUT",
+      "itemId": "contract:125208",
+      "disposition": "answer",
+      "status": "DECLARED",
+      "schemaDigest": "34ee2bc4954ef4d36d975a4b17c122f8bd62f685d357771f127902cb5e5f49be",
+      "digestMatches": true,
+      "dialect": null,
+      "closed": true,
+      "required": [
+        "agentId"
+      ],
+      "properties": [
+        {
+          "name": "principalId",
+          "types": [
+            "string"
+          ],
+          "values": []
+        },
+        {
+          "name": "agentId",
+          "types": [
+            "string"
+          ],
+          "values": []
+        },
+        {
+          "name": "promiseId",
+          "types": [
+            "string"
+          ],
+          "values": []
+        }
+      ],
+      "keywords": [
+        "additionalProperties",
+        "maxLength",
+        "minLength",
+        "properties",
+        "required",
+        "type"
+      ]
+    },
+    {
+      "capabilityId": "fly-flight-step",
+      "contractId": "flight-step-carrier.v1",
+      "role": "INPUT",
+      "itemId": "contract:125246",
+      "disposition": "answer",
+      "status": "DECLARED",
+      "schemaDigest": "ac79d5f21b24bc32782380d222adfb19224f8c68945623ee78496c56c56d870e",
+      "digestMatches": true,
+      "dialect": null,
+      "closed": false,
+      "required": [],
+      "properties": [],
+      "keywords": [
+        "additionalProperties",
+        "type"
+      ]
+    },
+    {
+      "capabilityId": "await-owner-decision",
+      "contractId": "owner-decision-request.v1",
+      "role": "INPUT",
+      "itemId": "contract:125678",
+      "disposition": "answer",
+      "status": "DECLARED",
+      "schemaDigest": "e1dbab6f3c5147255ab7dde9aac7d46d09abdcf47e7ea30d849884f380a90e9a",
+      "digestMatches": true,
+      "dialect": null,
+      "closed": true,
+      "required": [
+        "decisionId"
+      ],
+      "properties": [
+        {
+          "name": "decisionId",
+          "types": [
+            "string"
+          ],
+          "values": []
+        }
+      ],
+      "keywords": [
+        "additionalProperties",
+        "maxLength",
+        "minLength",
+        "properties",
+        "required",
+        "type"
+      ]
+    },
+    {
+      "capabilityId": "await-owner-decision",
+      "contractId": "owner-decision.v1",
+      "role": "OUTCOME",
+      "itemId": "contract:125679",
+      "disposition": "answer",
+      "status": "DECLARED",
+      "schemaDigest": "c35511c189239a4acdf8189385babc98725549b26a3a3fbe08d9011554c7512f",
+      "digestMatches": true,
+      "dialect": null,
+      "closed": false,
+      "required": [
+        "contractId",
+        "status"
+      ],
+      "properties": [
+        {
+          "name": "contractId",
+          "types": [
+            "string"
+          ],
+          "values": []
+        },
+        {
+          "name": "status",
+          "types": [],
+          "values": [
+            "DECIDED",
+            "AWAITING_DECISION",
+            "UNDECLARED"
+          ]
+        },
+        {
+          "name": "decisionId",
+          "types": [
+            "string",
+            "null"
+          ],
+          "values": []
+        },
+        {
+          "name": "question",
+          "types": [
+            "string",
+            "null"
+          ],
+          "values": []
+        },
+        {
+          "name": "options",
+          "types": [],
+          "values": []
+        },
+        {
+          "name": "decision",
+          "types": [
+            "string",
+            "null"
+          ],
+          "values": []
+        },
+        {
+          "name": "ownerStatement",
+          "types": [
+            "string",
+            "null"
+          ],
+          "values": []
+        },
+        {
+          "name": "decidedBy",
+          "types": [
+            "string",
+            "null"
+          ],
+          "values": []
+        },
+        {
+          "name": "decidedAt",
+          "types": [
+            "string",
+            "null"
+          ],
+          "values": []
+        },
+        {
+          "name": "decisionDigest",
+          "types": [
+            "string",
+            "null"
+          ],
+          "values": []
+        }
+      ],
+      "keywords": [
+        "additionalProperties",
+        "const",
+        "enum",
+        "properties",
+        "required",
+        "type"
+      ]
+    },
+    {
+      "capabilityId": "record-owner-decision",
+      "contractId": "owner-decision-record-request.v1",
+      "role": "INPUT",
+      "itemId": "contract:125682",
+      "disposition": "answer",
+      "status": "DECLARED",
+      "schemaDigest": "35c40c213acf25c5c8d39c6054d002920846fd46b83ab40e068f4dc2712b6f40",
+      "digestMatches": true,
+      "dialect": null,
+      "closed": true,
+      "required": [
+        "principalId",
+        "decisionId",
+        "decision",
+        "ownerStatement"
+      ],
+      "properties": [
+        {
+          "name": "principalId",
+          "types": [
+            "string"
+          ],
+          "values": []
+        },
+        {
+          "name": "decisionId",
+          "types": [
+            "string"
+          ],
+          "values": []
+        },
+        {
+          "name": "decision",
+          "types": [
+            "string"
+          ],
+          "values": []
+        },
+        {
+          "name": "ownerStatement",
+          "types": [
+            "string"
+          ],
+          "values": []
+        }
+      ],
+      "keywords": [
+        "additionalProperties",
+        "format",
+        "maxLength",
+        "minLength",
+        "properties",
+        "required",
+        "type"
+      ]
+    },
+    {
+      "capabilityId": "record-owner-decision",
+      "contractId": "owner-decision-record.v1",
+      "role": "OUTCOME",
+      "itemId": "contract:125683",
+      "disposition": "answer",
+      "status": "DECLARED",
+      "schemaDigest": "340ee82267e6dd46390630c5ad24b7c16987b67a0f65b46d21e19cdb091b858a",
+      "digestMatches": true,
+      "dialect": null,
+      "closed": false,
+      "required": [
+        "contractId",
+        "status"
+      ],
+      "properties": [
+        {
+          "name": "contractId",
+          "types": [
+            "string"
+          ],
+          "values": []
+        },
+        {
+          "name": "status",
+          "types": [],
+          "values": [
+            "RECORDED",
+            "UNDECLARED",
+            "REJECTED"
+          ]
+        },
+        {
+          "name": "disposition",
+          "types": [
+            "string",
+            "null"
+          ],
+          "values": []
+        },
+        {
+          "name": "decisionId",
+          "types": [
+            "string",
+            "null"
+          ],
+          "values": []
+        }
+      ],
+      "keywords": [
+        "additionalProperties",
+        "const",
+        "enum",
+        "properties",
+        "required",
+        "type"
+      ]
+    },
+    {
+      "capabilityId": "generate-flight-plan-report-md",
+      "contractId": "flight-plan-report-request.v1",
+      "role": "INPUT",
+      "itemId": "contract:125302",
+      "disposition": "answer",
+      "status": "DECLARED",
+      "schemaDigest": "b2d1539127179f7f201ad47109bf72aaab1f7d6689ef145c0b264a4f0bb5f5dc",
+      "digestMatches": true,
+      "dialect": null,
+      "closed": true,
+      "required": [
+        "agentId"
+      ],
+      "properties": [
+        {
+          "name": "agentId",
+          "types": [
+            "string"
+          ],
+          "values": []
+        },
+        {
+          "name": "principalId",
+          "types": [
+            "string"
+          ],
+          "values": []
+        }
+      ],
+      "keywords": [
+        "additionalProperties",
+        "maxLength",
+        "minLength",
+        "properties",
+        "required",
+        "type"
+      ]
+    },
+    {
+      "capabilityId": "generate-flight-plan-report-md",
+      "contractId": "flight-plan-report-md.v1",
+      "role": "OUTCOME",
+      "itemId": "contract:125303",
+      "disposition": "answer",
+      "status": "DECLARED",
+      "schemaDigest": "ac79d5f21b24bc32782380d222adfb19224f8c68945623ee78496c56c56d870e",
+      "digestMatches": true,
+      "dialect": null,
+      "closed": false,
+      "required": [],
+      "properties": [],
+      "keywords": [
+        "additionalProperties",
+        "type"
+      ]
+    },
+    {
+      "capabilityId": "render-markdown-html-page",
+      "contractId": "render-markdown-html-page-request.v1",
+      "role": "INPUT",
+      "itemId": "contract:126301",
+      "disposition": "answer",
+      "status": "DECLARED",
+      "schemaDigest": "83a8f2a39f1a0f5327385f7092d1e7a44ffc66406cb09c902e157a5dfd4d3ea4",
+      "digestMatches": true,
+      "dialect": null,
+      "closed": true,
+      "required": [
+        "title",
+        "lang",
+        "profile",
+        "filename"
+      ],
+      "properties": [
+        {
+          "name": "markdown",
+          "types": [
+            "string"
+          ],
+          "values": []
+        },
+        {
+          "name": "sourceDigest",
+          "types": [
+            "string"
+          ],
+          "values": []
+        },
+        {
+          "name": "title",
+          "types": [
+            "string"
+          ],
+          "values": []
+        },
+        {
+          "name": "lang",
+          "types": [
+            "string"
+          ],
+          "values": []
+        },
+        {
+          "name": "profile",
+          "types": [
+            "string"
+          ],
+          "values": []
+        },
+        {
+          "name": "filename",
+          "types": [
+            "string"
+          ],
+          "values": []
+        }
+      ],
+      "keywords": [
+        "additionalProperties",
+        "const",
+        "maxLength",
+        "minLength",
+        "oneOf",
+        "pattern",
+        "properties",
+        "required",
+        "type"
+      ]
+    },
+    {
+      "capabilityId": "render-markdown-html-page",
+      "contractId": "markdown-page-publication.v1",
+      "role": "OUTCOME",
+      "itemId": "contract:126302",
+      "disposition": "answer",
+      "status": "DECLARED",
+      "schemaDigest": "808cada957978136870cf067657beb676f35650fa52ecc376444b32fdaa39ab0",
+      "digestMatches": true,
+      "dialect": null,
+      "closed": false,
+      "required": [
+        "status",
+        "contractId",
+        "contentDigest",
+        "sourceDigest",
+        "inputDigest",
+        "bundleDigest",
+        "profileDigest",
+        "filename",
+        "renderer",
+        "verification"
+      ],
+      "properties": [
+        {
+          "name": "contractId",
+          "types": [
+            "string"
+          ],
+          "values": []
+        },
+        {
+          "name": "status",
+          "types": [
+            "string"
+          ],
+          "values": [
+            "COMPLETE"
+          ]
+        },
+        {
+          "name": "contentDigest",
+          "types": [
+            "string"
+          ],
+          "values": []
+        },
+        {
+          "name": "sourceDigest",
+          "types": [
+            "string"
+          ],
+          "values": []
+        },
+        {
+          "name": "inputDigest",
+          "types": [
+            "string"
+          ],
+          "values": []
+        },
+        {
+          "name": "bundleDigest",
+          "types": [
+            "string"
+          ],
+          "values": []
+        },
+        {
+          "name": "profileDigest",
+          "types": [
+            "string"
+          ],
+          "values": []
+        },
+        {
+          "name": "filename",
+          "types": [
+            "string"
+          ],
+          "values": []
+        },
+        {
+          "name": "renderer",
+          "types": [
+            "object"
+          ],
+          "values": []
+        },
+        {
+          "name": "verification",
+          "types": [
+            "object"
+          ],
+          "values": []
+        }
+      ],
+      "keywords": [
+        "additionalProperties",
+        "const",
+        "pattern",
+        "properties",
+        "required",
+        "type"
+      ]
+    }
+  ],
+  "fe1": {
+    "rows": [
+      {
+        "proposed": "observe-service-condition",
+        "alternatives": [],
+        "listed": false,
+        "resolution": "new",
+        "candidates": [
+          {
+            "capabilityId": "publish-estate-live-observation",
+            "definitionDigest": "sha256:740a76db1f2671faae51b754dc3eb32d94d0a95c56c99e736475de4e7aa5189a"
+          }
+        ],
+        "basis": "Not declared, and no entry of the catalogue classifies a service's condition from signals: the search finds none about an incident, an alert, a service level or a disturbance. publish-estate-live-observation publishes executions' events into the estate's live observation channel, one publication per event: a different responsibility, and the channel an admitted receiver could publish into, not a classification.",
+        "held": true,
+        "failures": []
+      },
+      {
+        "proposed": "evaluate-service-level",
+        "alternatives": [
+          "evaluate-review-service-levels"
+        ],
+        "listed": false,
+        "resolution": "new",
+        "candidates": [
+          {
+            "capabilityId": "verify-objective-fulfillment",
+            "definitionDigest": "sha256:5b133b57a57f2d4fe1fbbdad53a29026a42b1adccf19053893e0cec329f3e752"
+          },
+          {
+            "capabilityId": "prove-experience-closure",
+            "definitionDigest": "sha256:b1d016e6ea8f417607c75300e6ca20ff67728dcd396b68fbe4da23c6af88003f"
+          }
+        ],
+        "basis": "Neither name is declared. verify-objective-fulfillment verifies one published artifact against one objective (FULFILLED or UNVERIFIED), and prove-experience-closure states one capability's promised experience conditions as satisfied, unsatisfied or not observable from conditions its input already carries; neither counts a service's requests over a window against declared objectives. One capability, unit 9's, which settles whether its identity is general or the review's.",
+        "held": true,
+        "failures": []
+      },
+      {
+        "proposed": "resolve-incident-impact",
+        "alternatives": [],
+        "listed": false,
+        "resolution": "new",
+        "candidates": [],
+        "basis": "Not declared, and no entry assesses which capabilities, consumers or obligations a condition affects, or a severity.",
+        "held": true,
+        "failures": []
+      },
+      {
+        "proposed": "establish-incident",
+        "alternatives": [],
+        "listed": false,
+        "resolution": "new",
+        "candidates": [],
+        "basis": "Not declared, and no entry of the 840 names an incident in its id, name, promise or user story.",
+        "held": true,
+        "failures": []
+      },
+      {
+        "proposed": "resolve-incident-response",
+        "alternatives": [],
+        "listed": false,
+        "resolution": "revise",
+        "candidates": [
+          {
+            "capabilityId": "start-workflow-run",
+            "definitionDigest": "sha256:2aee289a12f91df187df02296c091aba2c620dd17f64752feed12db927d6da52"
+          },
+          {
+            "capabilityId": "record-flight-plan",
+            "definitionDigest": "sha256:f9b6300f70a11b3a4389d88c808e6a645cb8b89def9df6d775ffa15a26d6fe85"
+          },
+          {
+            "capabilityId": "review-flight-plan",
+            "definitionDigest": "sha256:72c637aaa091638ed481f3d46d0d5bdfb8ffba38dfc299fe79f19ffe33c4f377"
+          },
+          {
+            "capabilityId": "approve-flight-plan",
+            "definitionDigest": "sha256:a4d33f3513b6c445d9ec9eb01efc3c8a1a589e653988ce4c5b3fc06676e2f16c"
+          },
+          {
+            "capabilityId": "resolve-flight-clearance",
+            "definitionDigest": "sha256:ba329ec62fa1d68fb8d9d6b492621edbe9a28be872f39e9a3a1f6e3b40fcb2ad"
+          }
+        ],
+        "basis": "Not declared. The plan it resolves is one the flight chain already takes: a protocol declared as a workflow (its objective, promise, work class and stages) is composed by start-workflow-run into a flight plan pinned to the workflow's digests and recorded as record-flight-plan records one; review-flight-plan gives its conformance, approve-flight-plan the owner's approval at its digest, resolve-flight-clearance its clearance. The identity keeps only choosing the protocol and authority that apply to an incident and writing the response plan's record.",
+        "held": true,
+        "failures": []
+      },
+      {
+        "proposed": "coordinate-incident-response",
+        "alternatives": [],
+        "listed": false,
+        "resolution": "revise",
+        "candidates": [
+          {
+            "capabilityId": "start-workflow-run",
+            "definitionDigest": "sha256:2aee289a12f91df187df02296c091aba2c620dd17f64752feed12db927d6da52"
+          },
+          {
+            "capabilityId": "assign-workflow-run",
+            "definitionDigest": "sha256:8e1d68e78e0e5ca5537cb2a1d94675b78303c8f44a2b88a133c983059c385f52"
+          },
+          {
+            "capabilityId": "fly-workflow-run",
+            "definitionDigest": "sha256:8a6f14d65dbc1b17aa7db9a841a886325ee3a3ff4604fc7638cf3b353e71cb7e"
+          },
+          {
+            "capabilityId": "fly-flight-plan",
+            "definitionDigest": "sha256:358701f0c2ff8255f78372cc67b10b6e54290a008d1d1e001d7cdddb822f56f8"
+          },
+          {
+            "capabilityId": "fly-flight-step",
+            "definitionDigest": "sha256:2fa3185105d8b207ff22f3b0adad728c1732008a4fe4c8c16d12fb9ff617a2f6"
+          },
+          {
+            "capabilityId": "await-owner-decision",
+            "definitionDigest": "sha256:9e6417c32554544dc8b807c5ec0919ce9c0e70a3c5db6867ba7d9557fcb6d584"
+          },
+          {
+            "capabilityId": "record-owner-decision",
+            "definitionDigest": "sha256:47edd4a8a97650b15e49ded9a4369b427aae68ffa184b623be1935c200dbfa8d"
+          },
+          {
+            "capabilityId": "read-flight-closure",
+            "definitionDigest": "sha256:08d176e4e4ae7c6ce4e949d003d9264ba0539bcefdeb6d0dabcd726a96bac608"
+          }
+        ],
+        "basis": "Not declared. The acts are flown by the declared chain: the response's run started by start-workflow-run, its unit assigned by assign-workflow-run with the authority that permits it and its clearance resolved then, flown by fly-workflow-run through OV3 and fly-flight-plan, each step by fly-flight-step with its declared recover; a person's decision inside the run is a decision point (await-owner-decision, record-owner-decision); read-flight-closure gives each act's closure. No declared capability sends an update to responders or to the person affected, or writes the act and communication records from a flight: the identity keeps those.",
+        "held": true,
+        "failures": []
+      },
+      {
+        "proposed": "verify-service-restoration",
+        "alternatives": [],
+        "listed": false,
+        "resolution": "new",
+        "candidates": [
+          {
+            "capabilityId": "verify-objective-fulfillment",
+            "definitionDigest": "sha256:5b133b57a57f2d4fe1fbbdad53a29026a42b1adccf19053893e0cec329f3e752"
+          },
+          {
+            "capabilityId": "read-flight-closure",
+            "definitionDigest": "sha256:08d176e4e4ae7c6ce4e949d003d9264ba0539bcefdeb6d0dabcd726a96bac608"
+          },
+          {
+            "capabilityId": "prove-experience-closure",
+            "definitionDigest": "sha256:b1d016e6ea8f417607c75300e6ca20ff67728dcd396b68fbe4da23c6af88003f"
+          }
+        ],
+        "basis": "Not declared. verify-objective-fulfillment checks one published artifact against one objective, read-flight-closure one flight against its promise, prove-experience-closure one capability's experience conditions from observations it is given; restoration is a new observation of the service's promise held to the protocol's restoration condition, and uses them as evidence.",
+        "held": true,
+        "failures": []
+      },
+      {
+        "proposed": "resolve-incident-learning",
+        "alternatives": [],
+        "listed": false,
+        "resolution": "new",
+        "candidates": [],
+        "basis": "Not declared, and no entry resolves findings or hypotheses from incidents or rehearsals.",
+        "held": true,
+        "failures": []
+      },
+      {
+        "proposed": "rehearse-reliability-scenario",
+        "alternatives": [],
+        "listed": false,
+        "resolution": "new",
+        "candidates": [
+          {
+            "capabilityId": "verify-provider-scenario",
+            "definitionDigest": "sha256:3e9495566da51a9009fe0579252c996233dbb20c6a76462c5e4e709141877de6"
+          }
+        ],
+        "basis": "Not declared, and nothing declares a disturbance: no entry matches a rehearsal, a disturbance, fault injection, chaos, an outage or a degradation. verify-provider-scenario runs one declared provider scenario and keeps its verdict (PASS or FAIL with each check), so scenarios and verdicts reuse its registry; the disturbance and its confinement are new.",
+        "held": true,
+        "failures": []
+      }
+    ],
+    "search": {
+      "members": [
+        "capabilityId",
+        "name",
+        "promise",
+        "userStory"
+      ],
+      "rows": 840,
+      "terms": [
+        {
+          "term": "incident",
+          "pattern": "\\bincidents?\\b",
+          "rows": 0
+        },
+        {
+          "term": "alert",
+          "pattern": "\\balert",
+          "rows": 0
+        },
+        {
+          "term": "service-level",
+          "pattern": "\\bservice\\s+levels?\\b|\\bsl[oia]s?\\b",
+          "rows": 8
+        },
+        {
+          "term": "objective-evaluation",
+          "pattern": "\\bevaluat\\w*\\b[^.]{0,60}\\b(?:objectives?|promised?|experience)\\b|\\b(?:objectives?|experience)\\b[^.]{0,60}\\bevaluat|\\battainment|\\berror\\s+budget|\\bburn\\s+rate|\\bcompliance\\s+period",
+          "rows": 1
+        },
+        {
+          "term": "restoration",
+          "pattern": "\\brestor",
+          "rows": 5
+        },
+        {
+          "term": "recovery",
+          "pattern": "\\brecover",
+          "rows": 4
+        },
+        {
+          "term": "rehearsal",
+          "pattern": "\\brehears",
+          "rows": 0
+        },
+        {
+          "term": "disturbance",
+          "pattern": "\\bdisturb|\\bfault\\s+inject|\\bchaos\\b|\\boutages?\\b|\\bdegrad",
+          "rows": 0
+        }
+      ],
+      "matches": [
+        {
+          "capabilityId": "authoring-sla-assess-fulfillment-v1",
+          "definitionDigest": "sha256:fce7b4dcb42388390b10c1a7b3e3e9884ca9901eb365892cf16998df9c78bdbb",
+          "terms": [
+            "service-level"
+          ],
+          "members": [
+            "capabilityId",
+            "name"
+          ]
+        },
+        {
+          "capabilityId": "authoring-sla-compile-v1",
+          "definitionDigest": "sha256:46b1a3747bf1b4690ad1c6ac7b58841a37a20a49eb2841286c815a4b146df4cc",
+          "terms": [
+            "service-level"
+          ],
+          "members": [
+            "capabilityId",
+            "name"
+          ]
+        },
+        {
+          "capabilityId": "authoring-sla-design-v1",
+          "definitionDigest": "sha256:5aac39433ec1f5fb4d2468115c5ac9be37d3a400b1c868e2908985ebf51316ef",
+          "terms": [
+            "service-level"
+          ],
+          "members": [
+            "capabilityId",
+            "name"
+          ]
+        },
+        {
+          "capabilityId": "authoring-sla-draft-variation-v1",
+          "definitionDigest": "sha256:8e98706155bbf2cb5fff22d7385a099455ab21c9f0b16f651eb29f0408de6658",
+          "terms": [
+            "service-level"
+          ],
+          "members": [
+            "capabilityId",
+            "name"
+          ]
+        },
+        {
+          "capabilityId": "authoring-sla-inspect-v1",
+          "definitionDigest": "sha256:7ca52b3cc78e66c5554c466c17f594a786c1b46a6aaf8090e4d3b155ac562db4",
+          "terms": [
+            "service-level"
+          ],
+          "members": [
+            "capabilityId",
+            "name"
+          ]
+        },
+        {
+          "capabilityId": "authoring-sla-install-revision-v1",
+          "definitionDigest": "sha256:4c91e1a49dfc72078fb2d23a1714b9e0959ed323cd3e492d7f873d2d21e8609b",
+          "terms": [
+            "service-level"
+          ],
+          "members": [
+            "capabilityId",
+            "name"
+          ]
+        },
+        {
+          "capabilityId": "authoring-sla-readback-v1",
+          "definitionDigest": "sha256:f44bb31455eb0bcc3f22c785fd059903fa484badb8e9892a93cecbe9b2a01273",
+          "terms": [
+            "service-level"
+          ],
+          "members": [
+            "capabilityId",
+            "name"
+          ]
+        },
+        {
+          "capabilityId": "authoring-sla-select-evidence-v1",
+          "definitionDigest": "sha256:dc1018fcf39dddc74e412ef2d3c20e6712bcd25cbc24dff549d47db58641bf5c",
+          "terms": [
+            "service-level"
+          ],
+          "members": [
+            "capabilityId",
+            "name"
+          ]
+        },
+        {
+          "capabilityId": "prove-experience-closure",
+          "definitionDigest": "sha256:b1d016e6ea8f417607c75300e6ca20ff67728dcd396b68fbe4da23c6af88003f",
+          "terms": [
+            "objective-evaluation"
+          ],
+          "members": [
+            "promise",
+            "userStory"
+          ]
+        },
+        {
+          "capabilityId": "apply-engineering-change",
+          "definitionDigest": "sha256:d789f5b9bb11b9732893fa783b130a242c88c62bdcd1b465f10e39680d97b303",
+          "terms": [
+            "restoration"
+          ],
+          "members": [
+            "promise",
+            "userStory"
+          ]
+        },
+        {
+          "capabilityId": "delete-agent-memory",
+          "definitionDigest": "sha256:e541f8f57860c8d93d065b77e2803a0a827d04364e5e015fcbb4b15e1d669a10",
+          "terms": [
+            "restoration"
+          ],
+          "members": [
+            "promise",
+            "userStory"
+          ]
+        },
+        {
+          "capabilityId": "project-focus-navigation",
+          "definitionDigest": "sha256:a76992070a2f53d1c6fafa96cc6e7621de20cc04de9ac8d7fcfdaa4430f687c1",
+          "terms": [
+            "restoration"
+          ],
+          "members": [
+            "promise",
+            "userStory"
+          ]
+        },
+        {
+          "capabilityId": "read-credential-non-disclosure",
+          "definitionDigest": "sha256:da2ba243db7c93316cf85dcd3b2bbf96f7785c16ac3ea78666629b5ab566b9c1",
+          "terms": [
+            "restoration"
+          ],
+          "members": [
+            "userStory"
+          ]
+        },
+        {
+          "capabilityId": "transact-governed-tooling-responsibility-binding",
+          "definitionDigest": "sha256:8de14f2e27a38b1a711f014604bafd40f501a14639d4de129ee93eca53ee300b",
+          "terms": [
+            "restoration"
+          ],
+          "members": [
+            "promise",
+            "userStory"
+          ]
+        },
+        {
+          "capabilityId": "fly-flight-step",
+          "definitionDigest": "sha256:2fa3185105d8b207ff22f3b0adad728c1732008a4fe4c8c16d12fb9ff617a2f6",
+          "terms": [
+            "recovery"
+          ],
+          "members": [
+            "promise",
+            "userStory"
+          ]
+        },
+        {
+          "capabilityId": "generate-flight-execution-report-md",
+          "definitionDigest": "sha256:8f9c184dfbc78d3ff51a74f9561d21b3a604f59f869ed84c0af9af2ba59df087",
+          "terms": [
+            "recovery"
+          ],
+          "members": [
+            "promise",
+            "userStory"
+          ]
+        },
+        {
+          "capabilityId": "generate-flight-plan-report-md",
+          "definitionDigest": "sha256:1506bc77f7ce80d3f5c3dded185e8f35520fd5fd6702b1eafaefde566a9885ac",
+          "terms": [
+            "recovery"
+          ],
+          "members": [
+            "promise",
+            "userStory"
+          ]
+        },
+        {
+          "capabilityId": "publication-lifecycle",
+          "definitionDigest": "sha256:06f24c04672af3d88bfadfaa9d58483488d5c1c334cb77daf0d59fa26ebb96f1",
+          "terms": [
+            "recovery"
+          ],
+          "members": [
+            "userStory"
+          ]
+        }
+      ],
+      "matchesKept": 18
+    },
+    "reviews": [
+      {
+        "capabilityId": "authoring-sla-assess-fulfillment-v1",
+        "disposition": "NOT_INCIDENT_SHAPED",
+        "basis": "A stage of the capability-authoring workflow (invoking it records a flight through start-workflow-run): sla is that workflow's own name, and its promise names no service level, objective or alert."
+      },
+      {
+        "capabilityId": "authoring-sla-compile-v1",
+        "disposition": "NOT_INCIDENT_SHAPED",
+        "basis": "A stage of the capability-authoring workflow: it compiles DSL. sla is the workflow's own name."
+      },
+      {
+        "capabilityId": "authoring-sla-design-v1",
+        "disposition": "NOT_INCIDENT_SHAPED",
+        "basis": "A stage of the capability-authoring workflow: it retains design sections. sla is the workflow's own name."
+      },
+      {
+        "capabilityId": "authoring-sla-draft-variation-v1",
+        "disposition": "NOT_INCIDENT_SHAPED",
+        "basis": "A stage of the capability-authoring workflow: it proposes authoring meaning. sla is the workflow's own name."
+      },
+      {
+        "capabilityId": "authoring-sla-inspect-v1",
+        "disposition": "NOT_INCIDENT_SHAPED",
+        "basis": "A stage of the capability-authoring workflow: it reads an installed capability. sla is the workflow's own name."
+      },
+      {
+        "capabilityId": "authoring-sla-install-revision-v1",
+        "disposition": "NOT_INCIDENT_SHAPED",
+        "basis": "A stage of the capability-authoring workflow: it installs an engineering revision. sla is the workflow's own name."
+      },
+      {
+        "capabilityId": "authoring-sla-readback-v1",
+        "disposition": "NOT_INCIDENT_SHAPED",
+        "basis": "A stage of the capability-authoring workflow: it reads installed authority and source back. sla is the workflow's own name."
+      },
+      {
+        "capabilityId": "authoring-sla-select-evidence-v1",
+        "disposition": "NOT_INCIDENT_SHAPED",
+        "basis": "A stage of the capability-authoring workflow: it selects an authoring route. sla is the workflow's own name."
+      },
+      {
+        "capabilityId": "prove-experience-closure",
+        "disposition": "NEAREST",
+        "basis": "Shaped like an objective evaluation and a restoration verdict: one capability's promised experience conditions stated satisfied, unsatisfied or not observable. Its input already carries the evaluated conditions and names no service, window or count; read as a candidate of evaluate-service-level and verify-service-restoration."
+      },
+      {
+        "capabilityId": "apply-engineering-change",
+        "disposition": "NOT_INCIDENT_SHAPED",
+        "basis": "Restores what an engineering change suspended (guard suspensions with restore-required): a change's transaction, not a service."
+      },
+      {
+        "capabilityId": "delete-agent-memory",
+        "disposition": "NOT_INCIDENT_SHAPED",
+        "basis": "A later write can restore a deleted agent memory: memory, not a service."
+      },
+      {
+        "capabilityId": "project-focus-navigation",
+        "disposition": "NOT_INCIDENT_SHAPED",
+        "basis": "Restoration rules of focus and navigation in a projected interface."
+      },
+      {
+        "capabilityId": "read-credential-non-disclosure",
+        "disposition": "NOT_INCIDENT_SHAPED",
+        "basis": "The restore of a tampered credential store inside a non-disclosure sweep."
+      },
+      {
+        "capabilityId": "transact-governed-tooling-responsibility-binding",
+        "disposition": "NOT_INCIDENT_SHAPED",
+        "basis": "Restores a tooling binding's prior bytes when its gate fails."
+      },
+      {
+        "capabilityId": "fly-flight-step",
+        "disposition": "NEAREST",
+        "basis": "A flight step's declared recovery: while a step fails recoverably and declares recover, the recover step is sent with the failed attempt's evidence and the step retried, a declared recurrence (FE2, step-recovery); a candidate of coordinate-incident-response."
+      },
+      {
+        "capabilityId": "generate-flight-execution-report-md",
+        "disposition": "NOT_INCIDENT_SHAPED",
+        "basis": "Reports a flown flight from estate rows, with each step's attempts: evidence the flight chain already gives, not a responsibility of the nine."
+      },
+      {
+        "capabilityId": "generate-flight-plan-report-md",
+        "disposition": "NEAREST",
+        "basis": "Reports a plan for the owner's review before approval with each step's binds and recovery and the plan's clearance: shows that a step's recovery is part of the plan the owner approves (FE2, step-recovery)."
+      },
+      {
+        "capabilityId": "publication-lifecycle",
+        "disposition": "NOT_INCIDENT_SHAPED",
+        "basis": "A content publication request's result, its recovery among its available actions."
+      }
+    ]
+  },
+  "fe2": {
+    "answers": [
+      {
+        "question": "work-class",
+        "answer": "DECLARED_IN_PART",
+        "statement": "A work class other than a capability build can be declared today: a workflow (a CAPABILITY_WORKFLOW declaration) names its run's work class with its objective, promise and stages, start-workflow-run composes the run into a flight plan pinned to the workflow's digests, and workflow-run.v1 answers workClass as a string the contract does not close. Which work classes the review accepts is not published: record-flight-plan takes the plan as stepsJson, a string whose structure no declared contract states, and review-flight-plan's request names only the principal, the agent and the promise. This repository's own flight plans pin flightType execution and workClass capability-build (gcp-integration/flight-plan v1) for its builds only. So a response flight carries its own work class through a workflow, and the first review of one (RS1) shows whether it is conformant.",
+        "corrects": [
+          "3.6: a row or a note under the table: a response flight's work class is a workflow's (a CAPABILITY_WORKFLOW declaration names it; start-workflow-run composes the run's plan with it). This repository's flight-plan contract pins capability-build for its own builds only, and which work classes review-flight-plan accepts is not published: RS1's first review shows it."
+        ],
+        "basis": [
+          {
+            "capabilityId": "start-workflow-run",
+            "contractId": "workflow-run.v1",
+            "member": "workClass",
+            "value": null,
+            "variant": null,
+            "absent": false,
+            "definitionDigest": "sha256:2aee289a12f91df187df02296c091aba2c620dd17f64752feed12db927d6da52",
+            "held": true
+          },
+          {
+            "capabilityId": "start-workflow-run",
+            "contractId": "workflow-run-request.v1",
+            "member": "workflowCapabilityId",
+            "value": null,
+            "variant": null,
+            "absent": false,
+            "definitionDigest": "sha256:2aee289a12f91df187df02296c091aba2c620dd17f64752feed12db927d6da52",
+            "held": true
+          },
+          {
+            "capabilityId": "record-flight-plan",
+            "contractId": "record-flight-plan-request.v1",
+            "member": "stepsJson",
+            "value": null,
+            "variant": null,
+            "absent": false,
+            "definitionDigest": "sha256:f9b6300f70a11b3a4389d88c808e6a645cb8b89def9df6d775ffa15a26d6fe85",
+            "held": true
+          },
+          {
+            "capabilityId": "review-flight-plan",
+            "contractId": "flight-review-request.v1",
+            "member": "promiseId",
+            "value": null,
+            "variant": null,
+            "absent": false,
+            "definitionDigest": "sha256:72c637aaa091638ed481f3d46d0d5bdfb8ffba38dfc299fe79f19ffe33c4f377",
+            "held": true
+          },
+          {
+            "capabilityId": "review-flight-plan",
+            "contractId": "flight-review-request.v1",
+            "member": "workClass",
+            "value": null,
+            "variant": null,
+            "absent": true,
+            "definitionDigest": "sha256:72c637aaa091638ed481f3d46d0d5bdfb8ffba38dfc299fe79f19ffe33c4f377",
+            "held": true
+          }
+        ],
+        "held": true
+      },
+      {
+        "question": "step-recovery",
+        "answer": "DECLARED",
+        "statement": "A step can declare its recovery: fly-flight-step flies each step of a cleared plan and, while the step fails recoverably and declares recover, sends the recover step with the evidence of the failed attempt and retries, a declared recurrence whose root scenario answers CONTINUE (repair and retry) or STOP, and keeps every attempt on the step's entry; generate-flight-plan-report-md shows each step's binds and recovery to the owner before approval. The recover member's shape is not published: a step travels inside record-flight-plan's stepsJson, and flight-step-carrier.v1 is declared as an open object. So a step's recovery is part of the plan the owner approves at its digest, never a retry the website or a model decides (RI9 holds).",
+        "corrects": [
+          "3.6, Failure and recovery variants: declared in kind today: a flight step may declare recover, flown by fly-flight-step as a declared recurrence (CONTINUE or STOP) with every attempt kept, and shown in the plan's report before approval. The route's outcome variants stay unit 7's; the protocol names which of its acts' steps declare a recovery, and the recover member's shape is read from the first plan that declares one (its contract is not published)."
+        ],
+        "basis": [
+          {
+            "capabilityId": "fly-flight-step",
+            "contractId": null,
+            "member": null,
+            "value": null,
+            "variant": "CONTINUE",
+            "absent": false,
+            "definitionDigest": "sha256:2fa3185105d8b207ff22f3b0adad728c1732008a4fe4c8c16d12fb9ff617a2f6",
+            "held": true
+          },
+          {
+            "capabilityId": "fly-flight-step",
+            "contractId": null,
+            "member": null,
+            "value": null,
+            "variant": "STOP",
+            "absent": false,
+            "definitionDigest": "sha256:2fa3185105d8b207ff22f3b0adad728c1732008a4fe4c8c16d12fb9ff617a2f6",
+            "held": true
+          },
+          {
+            "capabilityId": "fly-flight-step",
+            "contractId": "flight-step-carrier.v1",
+            "member": null,
+            "value": null,
+            "variant": null,
+            "absent": false,
+            "definitionDigest": "sha256:2fa3185105d8b207ff22f3b0adad728c1732008a4fe4c8c16d12fb9ff617a2f6",
+            "held": true
+          },
+          {
+            "capabilityId": "fly-flight-plan",
+            "contractId": "flight-execution.v1",
+            "member": null,
+            "value": null,
+            "variant": null,
+            "absent": false,
+            "definitionDigest": "sha256:358701f0c2ff8255f78372cc67b10b6e54290a008d1d1e001d7cdddb822f56f8",
+            "held": true
+          },
+          {
+            "capabilityId": "generate-flight-plan-report-md",
+            "contractId": "flight-plan-report-request.v1",
+            "member": null,
+            "value": null,
+            "variant": null,
+            "absent": false,
+            "definitionDigest": "sha256:1506bc77f7ce80d3f5c3dded185e8f35520fd5fd6702b1eafaefde566a9885ac",
+            "held": true
+          },
+          {
+            "capabilityId": "record-flight-plan",
+            "contractId": "record-flight-plan-request.v1",
+            "member": "stepsJson",
+            "value": null,
+            "variant": null,
+            "absent": false,
+            "definitionDigest": "sha256:f9b6300f70a11b3a4389d88c808e6a645cb8b89def9df6d775ffa15a26d6fe85",
+            "held": true
+          }
+        ],
+        "held": true
+      },
+      {
+        "question": "standing-clearance",
+        "answer": "NOT_DECLARED",
+        "statement": "No declaration clears a class of acts in advance. A clearance is resolved for one current flight plan of a principal and agent, for its promise: approve-flight-plan retains the owner's approval of the exact plan digest with the owner's own words and resolves that plan's clearance; resolve-flight-clearance answers CLEARED or NOT_CLEARED with the policy applied and each requirement's evidence; assign-workflow-run resolves a workflow run's clearance again when it assigns a unit (NOT_CLEARED keeps it from running) and fly-workflow-run re-resolves it before it flies. A workflow run is reviewed, approved and flown like any flight. The clearance's policy and requirements are not readable: flight-clearance.v1 is declared as an open object. So the response profile is a new declaration (RS1), and how a profile's delegation meets a clearance's policy is the estate's to declare.",
+        "corrects": [
+          "3.6, Authority profile: declared today is a clearance per plan (approve-flight-plan at the plan's digest with the owner's words; resolve-flight-clearance's policy and requirements; assign-workflow-run and fly-workflow-run resolve it again for a workflow run). Nothing declares a standing clearance for a class of acts, so the response profile is new (RS1), and how a delegation meets a clearance's policy is an upstream request of the estate.",
+          "7.5: an act a response profile delegated is not one of the workbench's acts: the estate runs it under the delegation and the website shows it as executed under that delegation (RI3)."
+        ],
+        "basis": [
+          {
+            "capabilityId": "approve-flight-plan",
+            "contractId": "flight-plan-approval-request.v1",
+            "member": "planDigest",
+            "value": null,
+            "variant": null,
+            "absent": false,
+            "definitionDigest": "sha256:a4d33f3513b6c445d9ec9eb01efc3c8a1a589e653988ce4c5b3fc06676e2f16c",
+            "held": true
+          },
+          {
+            "capabilityId": "approve-flight-plan",
+            "contractId": "flight-plan-approval-request.v1",
+            "member": "ownerStatement",
+            "value": null,
+            "variant": null,
+            "absent": false,
+            "definitionDigest": "sha256:a4d33f3513b6c445d9ec9eb01efc3c8a1a589e653988ce4c5b3fc06676e2f16c",
+            "held": true
+          },
+          {
+            "capabilityId": "resolve-flight-clearance",
+            "contractId": "flight-clearance-request.v1",
+            "member": "promiseId",
+            "value": null,
+            "variant": null,
+            "absent": false,
+            "definitionDigest": "sha256:ba329ec62fa1d68fb8d9d6b492621edbe9a28be872f39e9a3a1f6e3b40fcb2ad",
+            "held": true
+          },
+          {
+            "capabilityId": "resolve-flight-clearance",
+            "contractId": "flight-clearance.v1",
+            "member": null,
+            "value": null,
+            "variant": null,
+            "absent": false,
+            "definitionDigest": "sha256:ba329ec62fa1d68fb8d9d6b492621edbe9a28be872f39e9a3a1f6e3b40fcb2ad",
+            "held": true
+          },
+          {
+            "capabilityId": "assign-workflow-run",
+            "contractId": "workflow-unit-of-work.v1",
+            "member": "status",
+            "value": "NOT_CLEARED",
+            "variant": null,
+            "absent": false,
+            "definitionDigest": "sha256:8e1d68e78e0e5ca5537cb2a1d94675b78303c8f44a2b88a133c983059c385f52",
+            "held": true
+          },
+          {
+            "capabilityId": "assign-workflow-run",
+            "contractId": "workflow-unit-of-work.v1",
+            "member": "authority",
+            "value": null,
+            "variant": null,
+            "absent": false,
+            "definitionDigest": "sha256:8e1d68e78e0e5ca5537cb2a1d94675b78303c8f44a2b88a133c983059c385f52",
+            "held": true
+          },
+          {
+            "capabilityId": "fly-workflow-run",
+            "contractId": "workflow-unit-message.v1",
+            "member": "sourceRunId",
+            "value": null,
+            "variant": null,
+            "absent": false,
+            "definitionDigest": "sha256:8a6f14d65dbc1b17aa7db9a841a886325ee3a3ff4604fc7638cf3b353e71cb7e",
+            "held": true
+          }
+        ],
+        "held": true
+      },
+      {
+        "question": "person-step",
+        "answer": "DECLARED_IN_PART",
+        "statement": "A unit of work is assigned to the workers of a work group, not to a person: assign-workflow-run declares the unit at its stage with the authority that permits it, a work group's router delivers it to one worker, and that worker flies it with fly-workflow-run through OV3; the unit's request names a principal, a run and a run key, and no assignee. A person enters a run as a decision point: a workflow stage on await-owner-decision that expects DECIDED and declares waitWhen AWAITING_DECISION holds the run, its recording open, until the owner decides through record-owner-decision (the decision, the owner's own words, who decided, whether it is a declared option), and the run continues when its unit is assigned again. The declarations name the owner as the one who decides and approves; no contract read says whether another principal may. So an act needing a person's approval during a response is a decision point of the response's workflow, decided by the owner; handing an incident to another person is not declared.",
+        "corrects": [
+          "3.6: a row, a person in the response: a decision point of the response's workflow (await-owner-decision, record-owner-decision), decided by the owner; a unit of work goes to a work group's workers, never to a person.",
+          "7.5, Approve one act of the plan: the owner's decision at the response workflow's decision point (record-owner-decision) when the act is a stage of a running response, or approve-flight-plan at the plan's digest when the act is a flight of its own. Both are the owner's, so whether a person holding the operations role who is not the estate's owner can approve is an upstream question.",
+          "7.5, the handover act (screen 13): not declared; a person assigned to a step is not something the estate declares, so the act waits for its capability to be named (section 13's finding stands)."
+        ],
+        "basis": [
+          {
+            "capabilityId": "assign-workflow-run",
+            "contractId": "workflow-unit-request.v1",
+            "member": "principalId",
+            "value": null,
+            "variant": null,
+            "absent": false,
+            "definitionDigest": "sha256:8e1d68e78e0e5ca5537cb2a1d94675b78303c8f44a2b88a133c983059c385f52",
+            "held": true
+          },
+          {
+            "capabilityId": "assign-workflow-run",
+            "contractId": "workflow-unit-request.v1",
+            "member": "runKey",
+            "value": null,
+            "variant": null,
+            "absent": false,
+            "definitionDigest": "sha256:8e1d68e78e0e5ca5537cb2a1d94675b78303c8f44a2b88a133c983059c385f52",
+            "held": true
+          },
+          {
+            "capabilityId": "assign-workflow-run",
+            "contractId": "workflow-unit-of-work.v1",
+            "member": "status",
+            "value": "ASSIGNED",
+            "variant": null,
+            "absent": false,
+            "definitionDigest": "sha256:8e1d68e78e0e5ca5537cb2a1d94675b78303c8f44a2b88a133c983059c385f52",
+            "held": true
+          },
+          {
+            "capabilityId": "assign-workflow-run",
+            "contractId": "workflow-unit-of-work.v1",
+            "member": "stageId",
+            "value": null,
+            "variant": null,
+            "absent": false,
+            "definitionDigest": "sha256:8e1d68e78e0e5ca5537cb2a1d94675b78303c8f44a2b88a133c983059c385f52",
+            "held": true
+          },
+          {
+            "capabilityId": "await-owner-decision",
+            "contractId": "owner-decision.v1",
+            "member": "status",
+            "value": "AWAITING_DECISION",
+            "variant": null,
+            "absent": false,
+            "definitionDigest": "sha256:9e6417c32554544dc8b807c5ec0919ce9c0e70a3c5db6867ba7d9557fcb6d584",
+            "held": true
+          },
+          {
+            "capabilityId": "await-owner-decision",
+            "contractId": "owner-decision.v1",
+            "member": "status",
+            "value": "DECIDED",
+            "variant": null,
+            "absent": false,
+            "definitionDigest": "sha256:9e6417c32554544dc8b807c5ec0919ce9c0e70a3c5db6867ba7d9557fcb6d584",
+            "held": true
+          },
+          {
+            "capabilityId": "record-owner-decision",
+            "contractId": "owner-decision-record-request.v1",
+            "member": "ownerStatement",
+            "value": null,
+            "variant": null,
+            "absent": false,
+            "definitionDigest": "sha256:47edd4a8a97650b15e49ded9a4369b427aae68ffa184b623be1935c200dbfa8d",
+            "held": true
+          },
+          {
+            "capabilityId": "record-owner-decision",
+            "contractId": "owner-decision-record-request.v1",
+            "member": "decision",
+            "value": null,
+            "variant": null,
+            "absent": false,
+            "definitionDigest": "sha256:47edd4a8a97650b15e49ded9a4369b427aae68ffa184b623be1935c200dbfa8d",
+            "held": true
+          },
+          {
+            "capabilityId": "fly-workflow-run",
+            "contractId": "workflow-unit-message.v1",
+            "member": "handoffId",
+            "value": null,
+            "variant": null,
+            "absent": false,
+            "definitionDigest": "sha256:8a6f14d65dbc1b17aa7db9a841a886325ee3a3ff4604fc7638cf3b353e71cb7e",
+            "held": true
+          }
+        ],
+        "held": true
+      }
+    ]
+  },
+  "fe7": {
+    "sources": {
+      "statement": "When the estate's validator checks a value it enforces if/then/else, not, uniqueItems and the rest of its vocabulary, accepts annotations and format without checking them, and refuses the value outright if the schema carries any other keyword, every x- keyword included. Declaring a contract checks only that it is JSON. Whether the check runs at all for a capability's declared input or outcome on the API's path is not shown by any source, and qualification Q3 (2026-11-12) saw a declared input contract's not-pattern go unenforced there. So today every law of the record contracts is enforced only by each unit's read-back check (7.6), and the record contracts carry no keyword the validator would refuse.",
+      "validator": "ScenarioKernel.Adapters.Schema.JsonSchemaContractValidator, in the SDA kernel sfx-api deploys: hand-written C# with its own closed vocabulary, aimed at JSON Schema 2020-12 (not Ajv). The vocabulary as read dates from scenario-driven-architecture 7fd4ff3 (2026-09-14, which added not, if/then/else, uniqueItems, oneOf and $ref); the deployed kernel is recorded by digest only. A schema's digest is the SHA-256 of its declared text's UTF-8 bytes.",
+      "keywords": [
+        {
+          "keyword": "type",
+          "state": "ENFORCED"
+        },
+        {
+          "keyword": "const",
+          "state": "ENFORCED"
+        },
+        {
+          "keyword": "enum",
+          "state": "ENFORCED"
+        },
+        {
+          "keyword": "minLength",
+          "state": "ENFORCED"
+        },
+        {
+          "keyword": "maxLength",
+          "state": "ENFORCED"
+        },
+        {
+          "keyword": "pattern",
+          "state": "ENFORCED"
+        },
+        {
+          "keyword": "minimum",
+          "state": "ENFORCED"
+        },
+        {
+          "keyword": "maximum",
+          "state": "ENFORCED"
+        },
+        {
+          "keyword": "minItems",
+          "state": "ENFORCED"
+        },
+        {
+          "keyword": "maxItems",
+          "state": "ENFORCED"
+        },
+        {
+          "keyword": "uniqueItems",
+          "state": "ENFORCED"
+        },
+        {
+          "keyword": "items",
+          "state": "ENFORCED"
+        },
+        {
+          "keyword": "contains",
+          "state": "ENFORCED"
+        },
+        {
+          "keyword": "required",
+          "state": "ENFORCED"
+        },
+        {
+          "keyword": "properties",
+          "state": "ENFORCED"
+        },
+        {
+          "keyword": "additionalProperties",
+          "state": "ENFORCED"
+        },
+        {
+          "keyword": "minProperties",
+          "state": "ENFORCED"
+        },
+        {
+          "keyword": "maxProperties",
+          "state": "ENFORCED"
+        },
+        {
+          "keyword": "allOf",
+          "state": "ENFORCED"
+        },
+        {
+          "keyword": "anyOf",
+          "state": "ENFORCED"
+        },
+        {
+          "keyword": "oneOf",
+          "state": "ENFORCED"
+        },
+        {
+          "keyword": "not",
+          "state": "ENFORCED"
+        },
+        {
+          "keyword": "if",
+          "state": "ENFORCED"
+        },
+        {
+          "keyword": "then",
+          "state": "ENFORCED"
+        },
+        {
+          "keyword": "else",
+          "state": "ENFORCED"
+        },
+        {
+          "keyword": "$ref",
+          "state": "ENFORCED"
+        },
+        {
+          "keyword": "$schema",
+          "state": "ACCEPTED_UNCHECKED"
+        },
+        {
+          "keyword": "$id",
+          "state": "ACCEPTED_UNCHECKED"
+        },
+        {
+          "keyword": "$defs",
+          "state": "ACCEPTED_UNCHECKED"
+        },
+        {
+          "keyword": "$comment",
+          "state": "ACCEPTED_UNCHECKED"
+        },
+        {
+          "keyword": "title",
+          "state": "ACCEPTED_UNCHECKED"
+        },
+        {
+          "keyword": "description",
+          "state": "ACCEPTED_UNCHECKED"
+        },
+        {
+          "keyword": "examples",
+          "state": "ACCEPTED_UNCHECKED"
+        },
+        {
+          "keyword": "default",
+          "state": "ACCEPTED_UNCHECKED"
+        },
+        {
+          "keyword": "format",
+          "state": "ACCEPTED_UNCHECKED"
+        },
+        {
+          "keyword": "x-uniqueBy",
+          "state": "REFUSED"
+        },
+        {
+          "keyword": "x-refersTo",
+          "state": "REFUSED"
+        },
+        {
+          "keyword": "x-sortedBy",
+          "state": "REFUSED"
+        },
+        {
+          "keyword": "patternProperties",
+          "state": "REFUSED"
+        },
+        {
+          "keyword": "propertyNames",
+          "state": "REFUSED"
+        },
+        {
+          "keyword": "exclusiveMinimum",
+          "state": "REFUSED"
+        },
+        {
+          "keyword": "exclusiveMaximum",
+          "state": "REFUSED"
+        },
+        {
+          "keyword": "multipleOf",
+          "state": "REFUSED"
+        },
+        {
+          "keyword": "prefixItems",
+          "state": "REFUSED"
+        },
+        {
+          "keyword": "dependentRequired",
+          "state": "REFUSED"
+        },
+        {
+          "keyword": "dependentSchemas",
+          "state": "REFUSED"
+        },
+        {
+          "keyword": "unevaluatedProperties",
+          "state": "REFUSED"
+        },
+        {
+          "keyword": "unevaluatedItems",
+          "state": "REFUSED"
+        }
+      ],
+      "declaration": "Declaring a contract checks only that its schema is a JSON object (the DSL compiler) and JSON (model.declare_contract, which then takes its digest): a contract carrying a keyword the validator refuses is declared without complaint, and every value checked against it is refused later.",
+      "admission": "sfx-api validates no capability input itself: admit-api-run-live takes {type: object} and checks only the operation, subject and idempotency key. In the kernel, a run's input is checked at boot only when the CLI input mapping names both a contract and a path, and DSL-declared capabilities are compiled with no path; the graph scheduler checks the first cell's input and the last cell's outcome against the declared contracts only when the plan carries a contract catalogue. Observed 2026-11-12 (Q3, docs/gcp-integration/records/2026-11-12-opentofu-guard-finding.md): a configuration matching gcp-infrastructure-plan-request.v1's not-pattern was admitted and ran. The validator implements not, so the likeliest reading is that no check against the declared input ran on that path; no source shows which branch the deployed kernel took.",
+      "outcomes": "A produced outcome is checked against its declared outcome contract only by the graph scheduler, under the same contract-catalogue condition (OUTCOME_REJECTED). sfx-api's complete-api-run checks four members of its own request and keeps any object. No source shows the outcome check running in production.",
+      "unitCheck": "What only a unit's read-back check enforces (7.6): today, every law of the record contracts (RI1, RI5 to RI10, RI13 to RI15 as 4.2 states them), since no source shows the estate checking a produced record against its declared contract on the path a unit flies. Where the estate's check does run it enforces each of them (if/then, not, uniqueItems, const, enum, minItems and the rest), and it refuses x-uniqueBy and x-refersTo outright: so the record contracts carry no x- keyword (a list of identities is uniqueItems; an identity resolving within one answer, x-refersTo, stays in the read contracts the suite checks), no format (instants are patterns) and no keyword outside the validator's vocabulary.",
+      "remains": [
+        "That the estate checks a produced record against its declared outcome contract on the path the unit flies: one record that breaks a law (a signal with notifications 0) refused with OUTCOME_REJECTED, qualified the way Q3 qualified the configuration guard.",
+        "That if/then, not and uniqueItems are enforced on that path: one breaking record each (a CLOSED_RESTORED incident with no restoration; a MISSED obligation with a delivery time; a condition naming one signal twice).",
+        "That a record contract's $ref to its shared definitions (incident-defs) resolves through the estate's registry, or that its declared text inlines them: build.mjs's declaredText inlines no $ref today.",
+        "Which kernel build is deployed, so the vocabulary read here is the one that runs."
+      ],
+      "sources": [
+        "scenario-driven-architecture languages/csharp/src/ScenarioKernel.Adapters/Schema/JsonSchemaContractValidator.cs:15-30 (vocabulary), :84-89 and :62-66 (an unlisted keyword refuses the value), :147-177 (not, if/then/else), :282-292 (uniqueItems)",
+        "scenario-driven-architecture 7fd4ff3, 2026-09-14: Wire graph effect dispatch and contract admission into python and csharp",
+        "sfx-embody sql/migrations/declare-dsl-platform-config.sql:111 (a contract is a JSON object), :507 (no input path)",
+        "sfx-embody sql/schema/declare-scenario.sql:43-45 (ISJSON, then the schema digest)",
+        "sfx-api declarations/11-admit-api-run-live.dsl:5, :17",
+        "sfx-api declarations/13-complete-api-run.dsl:5-6, :18",
+        "scenario-driven-architecture languages/csharp/src/ScenarioKernel/bootstrap/InvocationBoot.cs:794-867",
+        "scenario-driven-architecture SemanticExecutionGraphScheduler.cs:412-428, :1551-1554; SemanticExecutionGraphExecutionProvider.cs:74, :110-116",
+        "sfx-api tools/build-hosted-release.py:59-61 (the kernel's older validator has a narrower vocabulary)",
+        "sfx-api sfx-api.config.json:3 (the deployed kernel by digest)",
+        "sfx-website docs/gcp-integration/records/2026-11-12-opentofu-guard-finding.md (Q3)"
+      ]
+    },
+    "census": {
+      "schemas": 28,
+      "dialects": [
+        {
+          "dialect": null,
+          "schemas": 26
+        },
+        {
+          "dialect": "https://json-schema.org/draft/2020-12/schema",
+          "schemas": 2
+        }
+      ],
+      "keywords": [
+        {
+          "keyword": "$id",
+          "schemas": 2,
+          "state": "ACCEPTED_UNCHECKED"
+        },
+        {
+          "keyword": "$schema",
+          "schemas": 2,
+          "state": "ACCEPTED_UNCHECKED"
+        },
+        {
+          "keyword": "additionalProperties",
+          "schemas": 24,
+          "state": "ENFORCED"
+        },
+        {
+          "keyword": "anyOf",
+          "schemas": 1,
+          "state": "ENFORCED"
+        },
+        {
+          "keyword": "const",
+          "schemas": 11,
+          "state": "ENFORCED"
+        },
+        {
+          "keyword": "enum",
+          "schemas": 10,
+          "state": "ENFORCED"
+        },
+        {
+          "keyword": "format",
+          "schemas": 7,
+          "state": "ACCEPTED_UNCHECKED"
+        },
+        {
+          "keyword": "items",
+          "schemas": 4,
+          "state": "ENFORCED"
+        },
+        {
+          "keyword": "maxLength",
+          "schemas": 15,
+          "state": "ENFORCED"
+        },
+        {
+          "keyword": "minItems",
+          "schemas": 1,
+          "state": "ENFORCED"
+        },
+        {
+          "keyword": "minLength",
+          "schemas": 15,
+          "state": "ENFORCED"
+        },
+        {
+          "keyword": "minProperties",
+          "schemas": 1,
+          "state": "ENFORCED"
+        },
+        {
+          "keyword": "minimum",
+          "schemas": 3,
+          "state": "ENFORCED"
+        },
+        {
+          "keyword": "not",
+          "schemas": 1,
+          "state": "ENFORCED"
+        },
+        {
+          "keyword": "oneOf",
+          "schemas": 2,
+          "state": "ENFORCED"
+        },
+        {
+          "keyword": "pattern",
+          "schemas": 6,
+          "state": "ENFORCED"
+        },
+        {
+          "keyword": "properties",
+          "schemas": 26,
+          "state": "ENFORCED"
+        },
+        {
+          "keyword": "required",
+          "schemas": 27,
+          "state": "ENFORCED"
+        },
+        {
+          "keyword": "type",
+          "schemas": 28,
+          "state": "ENFORCED"
+        }
+      ]
+    }
+  },
+  "p02j": {
+    "actions": [
+      {
+        "action": "render-page",
+        "capabilityId": "render-markdown-html-page",
+        "listed": true,
+        "definitionDigest": "sha256:cf50e3817e362e882957d68b4093478bccc66770271d2ec11a61a86b38b62777",
+        "inputs": [
+          {
+            "contractId": "render-markdown-html-page-request.v1",
+            "itemId": "contract:126301",
+            "disposition": "answer",
+            "schemaDigest": "83a8f2a39f1a0f5327385f7092d1e7a44ffc66406cb09c902e157a5dfd4d3ea4",
+            "digestMatches": true
+          }
+        ]
+      },
+      {
+        "action": "approve-plan",
+        "capabilityId": "approve-flight-plan",
+        "listed": true,
+        "definitionDigest": "sha256:a4d33f3513b6c445d9ec9eb01efc3c8a1a589e653988ce4c5b3fc06676e2f16c",
+        "inputs": [
+          {
+            "contractId": "flight-plan-approval-request.v1",
+            "itemId": "contract:125357",
+            "disposition": "answer",
+            "schemaDigest": "507a57a524342334fecf9a4cde09388c98f153792841ad4911f2e07a6d7a2c93",
+            "digestMatches": true
+          }
+        ]
+      },
+      {
+        "action": "review-plan",
+        "capabilityId": "review-flight-plan",
+        "listed": true,
+        "definitionDigest": "sha256:72c637aaa091638ed481f3d46d0d5bdfb8ffba38dfc299fe79f19ffe33c4f377",
+        "inputs": [
+          {
+            "contractId": "flight-review-request.v1",
+            "itemId": "contract:125207",
+            "disposition": "answer",
+            "schemaDigest": "34ee2bc4954ef4d36d975a4b17c122f8bd62f685d357771f127902cb5e5f49be",
+            "digestMatches": true
+          }
+        ]
+      },
+      {
+        "action": "feedback",
+        "capabilityId": "record-review-feedback",
+        "listed": false,
+        "definitionDigest": null,
+        "inputs": []
+      },
+      {
+        "action": "evaluate",
+        "capabilityId": "evaluate-review-service-levels",
+        "listed": false,
+        "definitionDigest": null,
+        "inputs": []
+      },
+      {
+        "action": "route",
+        "capabilityId": "prepare-executive-financial-review",
+        "listed": false,
+        "definitionDigest": null,
+        "inputs": []
+      }
+    ],
+    "byId": "No read publishes a contract's schema by its id (U17 stays open). sfx-api's declared interface (sej/serve-api-request.sej.json) and its host bundle list no /contracts or /schemas operation; host/serve.py forwards every request to the kernel. A declared schema is readable only through a capability that declares it: GET /sfx/v1/circuits/{capabilityId}/scenario?detailId=contract:<pk>, where <pk> is the contract_version_pk of the details' contracts row, answered as detail.body."
+  },
+  "answers": [
+    {
+      "operation": "GET /sfx/v1/circuits",
+      "status": 200,
+      "ms": 2174,
+      "bytes": 870593,
+      "contract": "circuits",
+      "passed": true
+    },
+    {
+      "operation": "GET /sfx/v1/circuits/publish-estate-live-observation/details",
+      "status": 200,
+      "ms": 4705,
+      "bytes": 165324,
+      "contract": "details",
+      "passed": true
+    },
+    {
+      "operation": "GET /sfx/v1/circuits/publish-estate-live-observation/scenario",
+      "status": 200,
+      "ms": 983,
+      "bytes": 43524,
+      "contract": "scenario",
+      "passed": true
+    },
+    {
+      "operation": "GET /sfx/v1/circuits/publish-estate-live-observation/scenario ?detailId",
+      "status": 200,
+      "ms": 1595,
+      "bytes": 70318,
+      "contract": "scenario",
+      "passed": true
+    },
+    {
+      "operation": "GET /sfx/v1/circuits/publish-estate-live-observation/scenario ?detailId",
+      "status": 200,
+      "ms": 1182,
+      "bytes": 73639,
+      "contract": "scenario",
+      "passed": true
+    },
+    {
+      "operation": "GET /sfx/v1/circuits/verify-objective-fulfillment/details",
+      "status": 200,
+      "ms": 5407,
+      "bytes": 450100,
+      "contract": "details",
+      "passed": true
+    },
+    {
+      "operation": "GET /sfx/v1/circuits/verify-objective-fulfillment/scenario",
+      "status": 200,
+      "ms": 2215,
+      "bytes": 255378,
+      "contract": "scenario",
+      "passed": true
+    },
+    {
+      "operation": "GET /sfx/v1/circuits/verify-objective-fulfillment/scenario ?detailId",
+      "status": 200,
+      "ms": 1945,
+      "bytes": 288434,
+      "contract": "scenario",
+      "passed": true
+    },
+    {
+      "operation": "GET /sfx/v1/circuits/verify-objective-fulfillment/scenario ?detailId",
+      "status": 200,
+      "ms": 1678,
+      "bytes": 317226,
+      "contract": "scenario",
+      "passed": true
+    },
+    {
+      "operation": "GET /sfx/v1/circuits/read-flight-closure/details",
+      "status": 200,
+      "ms": 3845,
+      "bytes": 178102,
+      "contract": "details",
+      "passed": true
+    },
+    {
+      "operation": "GET /sfx/v1/circuits/read-flight-closure/scenario",
+      "status": 200,
+      "ms": 1162,
+      "bytes": 82847,
+      "contract": "scenario",
+      "passed": true
+    },
+    {
+      "operation": "GET /sfx/v1/circuits/read-flight-closure/scenario ?detailId",
+      "status": 200,
+      "ms": 1045,
+      "bytes": 115345,
+      "contract": "scenario",
+      "passed": true
+    },
+    {
+      "operation": "GET /sfx/v1/circuits/read-flight-closure/scenario ?detailId",
+      "status": 200,
+      "ms": 1228,
+      "bytes": 109309,
+      "contract": "scenario",
+      "passed": true
+    },
+    {
+      "operation": "GET /sfx/v1/circuits/fly-flight-plan/details",
+      "status": 200,
+      "ms": 4188,
+      "bytes": 282039,
+      "contract": "details",
+      "passed": true
+    },
+    {
+      "operation": "GET /sfx/v1/circuits/fly-flight-plan/scenario",
+      "status": 200,
+      "ms": 8208,
+      "bytes": 232839,
+      "contract": "scenario",
+      "passed": true
+    },
+    {
+      "operation": "GET /sfx/v1/circuits/fly-flight-plan/scenario ?detailId",
+      "status": 200,
+      "ms": 1810,
+      "bytes": 259303,
+      "contract": "scenario",
+      "passed": true
+    },
+    {
+      "operation": "GET /sfx/v1/circuits/fly-flight-plan/scenario ?detailId",
+      "status": 200,
+      "ms": 1593,
+      "bytes": 265487,
+      "contract": "scenario",
+      "passed": true
+    },
+    {
+      "operation": "GET /sfx/v1/circuits/start-workflow-run/details",
+      "status": 200,
+      "ms": 4235,
+      "bytes": 203457,
+      "contract": "details",
+      "passed": true
+    },
+    {
+      "operation": "GET /sfx/v1/circuits/start-workflow-run/scenario",
+      "status": 200,
+      "ms": 1678,
+      "bytes": 155242,
+      "contract": "scenario",
+      "passed": true
+    },
+    {
+      "operation": "GET /sfx/v1/circuits/start-workflow-run/scenario ?detailId",
+      "status": 200,
+      "ms": 1513,
+      "bytes": 188203,
+      "contract": "scenario",
+      "passed": true
+    },
+    {
+      "operation": "GET /sfx/v1/circuits/start-workflow-run/scenario ?detailId",
+      "status": 200,
+      "ms": 1229,
+      "bytes": 187966,
+      "contract": "scenario",
+      "passed": true
+    },
+    {
+      "operation": "GET /sfx/v1/circuits/assign-workflow-run/details",
+      "status": 200,
+      "ms": 4185,
+      "bytes": 196941,
+      "contract": "details",
+      "passed": true
+    },
+    {
+      "operation": "GET /sfx/v1/circuits/assign-workflow-run/scenario",
+      "status": 200,
+      "ms": 1424,
+      "bytes": 164450,
+      "contract": "scenario",
+      "passed": true
+    },
+    {
+      "operation": "GET /sfx/v1/circuits/assign-workflow-run/scenario ?detailId",
+      "status": 200,
+      "ms": 1224,
+      "bytes": 197137,
+      "contract": "scenario",
+      "passed": true
+    },
+    {
+      "operation": "GET /sfx/v1/circuits/assign-workflow-run/scenario ?detailId",
+      "status": 200,
+      "ms": 1190,
+      "bytes": 197400,
+      "contract": "scenario",
+      "passed": true
+    },
+    {
+      "operation": "GET /sfx/v1/circuits/fly-workflow-run/details",
+      "status": 200,
+      "ms": 4141,
+      "bytes": 205632,
+      "contract": "details",
+      "passed": true
+    },
+    {
+      "operation": "GET /sfx/v1/circuits/fly-workflow-run/scenario",
+      "status": 200,
+      "ms": 1300,
+      "bytes": 99043,
+      "contract": "scenario",
+      "passed": true
+    },
+    {
+      "operation": "GET /sfx/v1/circuits/fly-workflow-run/scenario ?detailId",
+      "status": 200,
+      "ms": 1092,
+      "bytes": 131645,
+      "contract": "scenario",
+      "passed": true
+    },
+    {
+      "operation": "GET /sfx/v1/circuits/fly-workflow-run/scenario ?detailId",
+      "status": 200,
+      "ms": 1949,
+      "bytes": 131655,
+      "contract": "scenario",
+      "passed": true
+    },
+    {
+      "operation": "GET /sfx/v1/circuits/review-flight-plan/details",
+      "status": 200,
+      "ms": 4684,
+      "bytes": 233537,
+      "contract": "details",
+      "passed": true
+    },
+    {
+      "operation": "GET /sfx/v1/circuits/review-flight-plan/scenario",
+      "status": 200,
+      "ms": 1366,
+      "bytes": 89734,
+      "contract": "scenario",
+      "passed": true
+    },
+    {
+      "operation": "GET /sfx/v1/circuits/review-flight-plan/scenario ?detailId",
+      "status": 200,
+      "ms": 1041,
+      "bytes": 116186,
+      "contract": "scenario",
+      "passed": true
+    },
+    {
+      "operation": "GET /sfx/v1/circuits/review-flight-plan/scenario ?detailId",
+      "status": 200,
+      "ms": 1497,
+      "bytes": 122324,
+      "contract": "scenario",
+      "passed": true
+    },
+    {
+      "operation": "GET /sfx/v1/circuits/approve-flight-plan/details",
+      "status": 200,
+      "ms": 4220,
+      "bytes": 247035,
+      "contract": "details",
+      "passed": true
+    },
+    {
+      "operation": "GET /sfx/v1/circuits/approve-flight-plan/scenario",
+      "status": 200,
+      "ms": 2417,
+      "bytes": 214684,
+      "contract": "scenario",
+      "passed": true
+    },
+    {
+      "operation": "GET /sfx/v1/circuits/approve-flight-plan/scenario ?detailId",
+      "status": 200,
+      "ms": 4942,
+      "bytes": 247454,
+      "contract": "scenario",
+      "passed": true
+    },
+    {
+      "operation": "GET /sfx/v1/circuits/approve-flight-plan/scenario ?detailId",
+      "status": 200,
+      "ms": 5506,
+      "bytes": 241321,
+      "contract": "scenario",
+      "passed": true
+    },
+    {
+      "operation": "GET /sfx/v1/circuits/record-flight-plan/details",
+      "status": 200,
+      "ms": 4189,
+      "bytes": 180816,
+      "contract": "details",
+      "passed": true
+    },
+    {
+      "operation": "GET /sfx/v1/circuits/record-flight-plan/scenario",
+      "status": 200,
+      "ms": 1746,
+      "bytes": 179520,
+      "contract": "scenario",
+      "passed": true
+    },
+    {
+      "operation": "GET /sfx/v1/circuits/record-flight-plan/scenario ?detailId",
+      "status": 200,
+      "ms": 1428,
+      "bytes": 212217,
+      "contract": "scenario",
+      "passed": true
+    },
+    {
+      "operation": "GET /sfx/v1/circuits/record-flight-plan/scenario ?detailId",
+      "status": 200,
+      "ms": 1493,
+      "bytes": 212201,
+      "contract": "scenario",
+      "passed": true
+    },
+    {
+      "operation": "GET /sfx/v1/circuits/verify-provider-scenario/details",
+      "status": 200,
+      "ms": 4876,
+      "bytes": 249822,
+      "contract": "details",
+      "passed": true
+    },
+    {
+      "operation": "GET /sfx/v1/circuits/verify-provider-scenario/scenario",
+      "status": 200,
+      "ms": 1853,
+      "bytes": 199834,
+      "contract": "scenario",
+      "passed": true
+    },
+    {
+      "operation": "GET /sfx/v1/circuits/verify-provider-scenario/scenario ?detailId",
+      "status": 200,
+      "ms": 1745,
+      "bytes": 232546,
+      "contract": "scenario",
+      "passed": true
+    },
+    {
+      "operation": "GET /sfx/v1/circuits/verify-provider-scenario/scenario ?detailId",
+      "status": 200,
+      "ms": 1335,
+      "bytes": 232621,
+      "contract": "scenario",
+      "passed": true
+    },
+    {
+      "operation": "GET /sfx/v1/circuits/prove-experience-closure/details",
+      "status": 200,
+      "ms": 3952,
+      "bytes": 166608,
+      "contract": "details",
+      "passed": true
+    },
+    {
+      "operation": "GET /sfx/v1/circuits/prove-experience-closure/scenario",
+      "status": 200,
+      "ms": 809,
+      "bytes": 81701,
+      "contract": "scenario",
+      "passed": true
+    },
+    {
+      "operation": "GET /sfx/v1/circuits/prove-experience-closure/scenario ?detailId",
+      "status": 200,
+      "ms": 791,
+      "bytes": 138802,
+      "contract": "scenario",
+      "passed": true
+    },
+    {
+      "operation": "GET /sfx/v1/circuits/prove-experience-closure/scenario ?detailId",
+      "status": 200,
+      "ms": 742,
+      "bytes": 138768,
+      "contract": "scenario",
+      "passed": true
+    },
+    {
+      "operation": "GET /sfx/v1/circuits/resolve-flight-clearance/details",
+      "status": 200,
+      "ms": 3898,
+      "bytes": 216158,
+      "contract": "details",
+      "passed": true
+    },
+    {
+      "operation": "GET /sfx/v1/circuits/resolve-flight-clearance/scenario",
+      "status": 200,
+      "ms": 1460,
+      "bytes": 223618,
+      "contract": "scenario",
+      "passed": true
+    },
+    {
+      "operation": "GET /sfx/v1/circuits/resolve-flight-clearance/scenario ?detailId",
+      "status": 200,
+      "ms": 1534,
+      "bytes": 250109,
+      "contract": "scenario",
+      "passed": true
+    },
+    {
+      "operation": "GET /sfx/v1/circuits/resolve-flight-clearance/scenario ?detailId",
+      "status": 200,
+      "ms": 1992,
+      "bytes": 256247,
+      "contract": "scenario",
+      "passed": true
+    },
+    {
+      "operation": "GET /sfx/v1/circuits/fly-flight-step/details",
+      "status": 200,
+      "ms": 4719,
+      "bytes": 284004,
+      "contract": "details",
+      "passed": true
+    },
+    {
+      "operation": "GET /sfx/v1/circuits/fly-flight-step/scenario",
+      "status": 200,
+      "ms": 1305,
+      "bytes": 87086,
+      "contract": "scenario",
+      "passed": true
+    },
+    {
+      "operation": "GET /sfx/v1/circuits/fly-flight-step/scenario ?detailId",
+      "status": 200,
+      "ms": 1116,
+      "bytes": 113655,
+      "contract": "scenario",
+      "passed": true
+    },
+    {
+      "operation": "GET /sfx/v1/circuits/await-owner-decision/details",
+      "status": 200,
+      "ms": 4677,
+      "bytes": 178640,
+      "contract": "details",
+      "passed": true
+    },
+    {
+      "operation": "GET /sfx/v1/circuits/await-owner-decision/scenario",
+      "status": 200,
+      "ms": 2256,
+      "bytes": 123939,
+      "contract": "scenario",
+      "passed": true
+    },
+    {
+      "operation": "GET /sfx/v1/circuits/await-owner-decision/scenario ?detailId",
+      "status": 200,
+      "ms": 2022,
+      "bytes": 156443,
+      "contract": "scenario",
+      "passed": true
+    },
+    {
+      "operation": "GET /sfx/v1/circuits/await-owner-decision/scenario ?detailId",
+      "status": 200,
+      "ms": 1722,
+      "bytes": 156647,
+      "contract": "scenario",
+      "passed": true
+    },
+    {
+      "operation": "GET /sfx/v1/circuits/record-owner-decision/details",
+      "status": 200,
+      "ms": 5074,
+      "bytes": 223186,
+      "contract": "details",
+      "passed": true
+    },
+    {
+      "operation": "GET /sfx/v1/circuits/record-owner-decision/scenario",
+      "status": 200,
+      "ms": 1609,
+      "bytes": 197845,
+      "contract": "scenario",
+      "passed": true
+    },
+    {
+      "operation": "GET /sfx/v1/circuits/record-owner-decision/scenario ?detailId",
+      "status": 200,
+      "ms": 1351,
+      "bytes": 230616,
+      "contract": "scenario",
+      "passed": true
+    },
+    {
+      "operation": "GET /sfx/v1/circuits/record-owner-decision/scenario ?detailId",
+      "status": 200,
+      "ms": 1355,
+      "bytes": 230474,
+      "contract": "scenario",
+      "passed": true
+    },
+    {
+      "operation": "GET /sfx/v1/circuits/generate-flight-plan-report-md/details",
+      "status": 200,
+      "ms": 4166,
+      "bytes": 233466,
+      "contract": "details",
+      "passed": true
+    },
+    {
+      "operation": "GET /sfx/v1/circuits/generate-flight-plan-report-md/scenario",
+      "status": 200,
+      "ms": 1349,
+      "bytes": 93666,
+      "contract": "scenario",
+      "passed": true
+    },
+    {
+      "operation": "GET /sfx/v1/circuits/generate-flight-plan-report-md/scenario ?detailId",
+      "status": 200,
+      "ms": 1067,
+      "bytes": 126268,
+      "contract": "scenario",
+      "passed": true
+    },
+    {
+      "operation": "GET /sfx/v1/circuits/generate-flight-plan-report-md/scenario ?detailId",
+      "status": 200,
+      "ms": 1070,
+      "bytes": 120294,
+      "contract": "scenario",
+      "passed": true
+    },
+    {
+      "operation": "GET /sfx/v1/circuits/render-markdown-html-page/details",
+      "status": 200,
+      "ms": 5169,
+      "bytes": 535165,
+      "contract": "details",
+      "passed": true
+    },
+    {
+      "operation": "GET /sfx/v1/circuits/render-markdown-html-page/scenario",
+      "status": 200,
+      "ms": 5469,
+      "bytes": 1084471,
+      "contract": "scenario",
+      "passed": true
+    },
+    {
+      "operation": "GET /sfx/v1/circuits/render-markdown-html-page/scenario ?detailId",
+      "status": 200,
+      "ms": 5693,
+      "bytes": 1141047,
+      "contract": "scenario",
+      "passed": true
+    },
+    {
+      "operation": "GET /sfx/v1/circuits/render-markdown-html-page/scenario ?detailId",
+      "status": 200,
+      "ms": 5574,
+      "bytes": 1117578,
+      "contract": "scenario",
+      "passed": true
+    }
+  ],
+  "contracts": [
+    {
+      "contract": "external/sfx-api/circuits",
+      "answers": 1,
+      "passed": 1,
+      "failed": 0,
+      "problems": []
+    },
+    {
+      "contract": "external/sfx-api/details",
+      "answers": 18,
+      "passed": 18,
+      "failed": 0,
+      "problems": []
+    },
+    {
+      "contract": "external/sfx-api/scenario",
+      "answers": 53,
+      "passed": 53,
+      "failed": 0,
+      "problems": []
+    }
+  ],
+  "seconds": 186.7
+}

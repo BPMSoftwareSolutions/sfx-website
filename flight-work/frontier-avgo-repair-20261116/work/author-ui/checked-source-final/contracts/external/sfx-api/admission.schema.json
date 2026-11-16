@@ -1,0 +1,189 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/external/sfx-api/admission/v3.json",
+  "title": "Objective admission request",
+  "description": "The body the website sends to POST /sfx/v1/runs (operation admitRun) to admit a person's approved objective to OV3, the estate's objective entry (docs/workbench-plan.md section 2). Everything but the objective is fixed, as the admission sfx-platform's browser client sent was recorded on 2026-10-26 (read on 2026-11-11); that is provenance only, and P0.2 confirms it against the API itself. The client validates it before anything is sent (plan H3, H4). v2: or a kept continuation's resume input, to the input contract OV3 declares for it (docs/incident-operations-plan.md 7.8, RN3). v3: or an objective that carries its exact request outside it, to the input contract OV3 declares for that (docs/authoring-conformance-plan.md 6.6).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "object",
+    "operation",
+    "subject",
+    "namespace",
+    "input"
+  ],
+  "properties": {
+    "object": {
+      "const": "capability"
+    },
+    "operation": {
+      "const": "observe"
+    },
+    "subject": {
+      "const": "request-capability-from-objective-v3"
+    },
+    "namespace": {
+      "const": "sidefx:capabilities"
+    },
+    "input": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "contractId",
+            "payload"
+          ],
+          "properties": {
+            "contractId": {
+              "const": "agent-objective-request.v1"
+            },
+            "payload": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "objective"
+              ],
+              "properties": {
+                "objective": {
+                  "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/objective",
+                  "$comment": "Verbatim, as the person approved it (OI-02)."
+                }
+              }
+            }
+          },
+          "$comment": "An objective, verbatim, admitted to the OV3 entry's input contract (policy/workbench ov3.inputContract)."
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "contractId",
+            "payload"
+          ],
+          "$comment": "v2 (docs/incident-operations-plan.md 7.8, RN3; U23 met): a turn that continues a kept continuation, admitted to the input contract OV3 declares for it (policy/workbench ov3.continuationContract): its own conversation id from the kept continuation's resumeInput, the original objective retained, and the person's principal. Admitted only by the approve post, once (W1, W2).",
+          "properties": {
+            "contractId": {
+              "const": "objective-pursuit-request.v1"
+            },
+            "payload": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "conversationId",
+                "objective",
+                "principalId"
+              ],
+              "properties": {
+                "conversationId": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+                  "$comment": "OV3's conversation, from objective-loop-continuation.v1 resumeInput (workbench/operations-defs continues)."
+                },
+                "objective": {
+                  "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/objective",
+                  "$comment": "The original objective, retained (the continuation's nextObligation: retain the original objective)."
+                },
+                "principalId": {
+                  "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/principalId",
+                  "$comment": "The person the session belongs to (the admission carries their bearer; this names them to OV3)."
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "contractId",
+            "payload"
+          ],
+          "$comment": "v3 (docs/authoring-conformance-plan.md 6.6, TR): an authoring check's turn, admitted to the input contract OV3 declares (policy/workbench ov3.payloadContract, objective-pursuit-request.v1; EV6: properties objective, principalId, conversationId, contractId, payload, required none): its objective, the person's principal and the exact request the turn carries as its attachment, as payload.input, verbatim. No conversationId: it continues nothing. Admitted only by the approve post, once (W1, W2).",
+          "properties": {
+            "contractId": {
+              "const": "objective-pursuit-request.v1"
+            },
+            "payload": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "objective",
+                "principalId",
+                "payload"
+              ],
+              "properties": {
+                "objective": {
+                  "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/objective",
+                  "$comment": "Verbatim, as the person approved it (OI-02)."
+                },
+                "principalId": {
+                  "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/principalId",
+                  "$comment": "The person the session belongs to."
+                },
+                "payload": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "input"
+                  ],
+                  "properties": {
+                    "input": {
+                      "type": "string",
+                      "maxLength": 1048576,
+                      "$comment": "The attachment's text, verbatim: the exact request the person approved."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "examples": [
+    {
+      "object": "capability",
+      "operation": "observe",
+      "subject": "request-capability-from-objective-v3",
+      "namespace": "sidefx:capabilities",
+      "input": {
+        "contractId": "agent-objective-request.v1",
+        "payload": {
+          "objective": "Map the declared capabilities by namespace and flag any without an owner."
+        }
+      }
+    },
+    {
+      "object": "capability",
+      "operation": "observe",
+      "subject": "request-capability-from-objective-v3",
+      "namespace": "sidefx:capabilities",
+      "input": {
+        "contractId": "objective-pursuit-request.v1",
+        "payload": {
+          "conversationId": "4c4d2509-2ae4-406f-98ce-4d08afeb7015",
+          "objective": "Demonstration 1, unit 3: The provider service: a Java renderer, its acceptance tests against the reference reviews, its image by digest and its release.",
+          "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183"
+        }
+      }
+    },
+    {
+      "object": "capability",
+      "operation": "observe",
+      "subject": "request-capability-from-objective-v3",
+      "namespace": "sidefx:capabilities",
+      "input": {
+        "contractId": "objective-pursuit-request.v1",
+        "payload": {
+          "objective": "Check a capability draft's profile with the estate's own capability. Call it once with the attached request, exactly as attached.",
+          "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+          "payload": {
+            "input": "{\"capabilityId\":\"example-capability\",\"profile\":{\"id\":\"example-profile.v1\"}}"
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "status": "ok",
+  "store": "azure-table",
+  "content": "azure-blob",
+  "checks": {
+    "storage": "ok",
+    "content": "ok"
+  },
+  "identity": {
+    "kind": "sfx-api",
+    "last": "ok"
+  }
+}

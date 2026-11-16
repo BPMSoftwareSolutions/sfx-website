@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/observed/sitemap/v1.json",
+  "title": "Sitemap model",
+  "description": "The structured data /sitemap.xml is serialized from (src/lib/seo.js sitemapModel -> sitemapXmlFrom). Observed in the tests for the real route table.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["urls"],
+  "properties": {
+    "urls": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["loc", "lastmod"],
+        "properties": {
+          "loc": { "type": "string", "pattern": "^https?://[^\\s/?#]+(?:/[a-z0-9-]+)*/?$" },
+          "lastmod": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" }
+        }
+      }
+    }
+  }
+}

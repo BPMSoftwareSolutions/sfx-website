@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/gcp-integration/gcloud-project/v1.json",
+  "title": "gcloud answer: the project",
+  "description": "What `gcloud projects describe <project> --format=json` prints for owner-bootstrap-step-1.mjs: the project's lifecycle state, which decides whether the runbook goes on, and its number, which names the project's resources (the budget's filter, the bucket's owner, the Compute Engine default account). The runbook validates the answer before it reads a member and digests the whole answer as the step's evidence: an answer that violates this contract is never partly used, and the project step records `failed` with this contract's verdict. Strict on what is read, tolerant of the rest.",
+  "type": "object",
+  "required": ["projectNumber", "lifecycleState"],
+  "properties": {
+    "projectNumber": { "$ref": "#/$defs/projectNumber" },
+    "lifecycleState": { "type": "string", "pattern": "^[A-Z][A-Z_]{0,39}$", "$comment": "ACTIVE when the project can be used." }
+  },
+  "$defs": {
+    "projectNumber": {
+      "anyOf": [
+        { "type": "string", "pattern": "^[1-9][0-9]{0,19}$" },
+        { "type": "integer", "minimum": 1 }
+      ],
+      "$comment": "gcloud prints the number as a string of digits; an integer means the same."
+    }
+  },
+  "examples": [{ "projectId": "sidefx-514513", "projectNumber": "123456789012", "lifecycleState": "ACTIVE", "name": "sidefx" }]
+}

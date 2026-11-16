@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/content/features/stage-nav/v1.json",
+  "title": "Stage navigation feature",
+  "description": "Previous/next navigation between product stages (src/views/features/stage-nav.js). The current stage is the page being rendered; stages come from src/content/stages.json.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "type",
+    "name",
+    "label",
+    "previous",
+    "next"
+  ],
+  "properties": {
+    "type": {
+      "const": "feature"
+    },
+    "name": {
+      "const": "stage-nav"
+    },
+    "label": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40
+    },
+    "previous": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 20
+    },
+    "next": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 20
+    }
+  }
+}

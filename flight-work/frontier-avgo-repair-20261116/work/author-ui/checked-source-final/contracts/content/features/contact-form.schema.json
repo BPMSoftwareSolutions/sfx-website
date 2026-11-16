@@ -1,0 +1,283 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/content/features/contact-form/v1.json",
+  "title": "Contact form feature",
+  "description": "The contact page hero and form section (src/views/features/lead-forms.js). The hero and message hint follow the selected topic; fields come from the contact lead-form contract.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "type",
+    "name",
+    "label",
+    "heroes",
+    "messageHints",
+    "applyingLabel",
+    "submit",
+    "legal",
+    "expectTitle",
+    "expect",
+    "linksTitle",
+    "links"
+  ],
+  "properties": {
+    "type": {
+      "const": "feature"
+    },
+    "name": {
+      "const": "contact-form"
+    },
+    "label": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60
+    },
+    "heroes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sales",
+        "partnerships",
+        "careers",
+        "press",
+        "support",
+        "other"
+      ],
+      "properties": {
+        "sales": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kicker",
+            "title",
+            "sub"
+          ],
+          "properties": {
+            "kicker": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            },
+            "title": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "sub": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            }
+          }
+        },
+        "partnerships": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kicker",
+            "title",
+            "sub"
+          ],
+          "properties": {
+            "kicker": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            },
+            "title": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "sub": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            }
+          }
+        },
+        "careers": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kicker",
+            "title",
+            "sub"
+          ],
+          "properties": {
+            "kicker": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            },
+            "title": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "sub": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            }
+          }
+        },
+        "press": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kicker",
+            "title",
+            "sub"
+          ],
+          "properties": {
+            "kicker": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            },
+            "title": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "sub": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            }
+          }
+        },
+        "support": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kicker",
+            "title",
+            "sub"
+          ],
+          "properties": {
+            "kicker": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            },
+            "title": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "sub": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            }
+          }
+        },
+        "other": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kicker",
+            "title",
+            "sub"
+          ],
+          "properties": {
+            "kicker": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            },
+            "title": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "sub": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            }
+          }
+        }
+      }
+    },
+    "messageHints": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      },
+      "propertyNames": {
+        "enum": [
+          "sales",
+          "partnerships",
+          "careers",
+          "press",
+          "support",
+          "other"
+        ]
+      }
+    },
+    "applyingLabel": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40
+    },
+    "submit": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40
+    },
+    "legal": {
+      "$ref": "https://www.sidefx.io/contracts/content/pages/rich-text/v1.json#/$defs/rich"
+    },
+    "expectTitle": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60
+    },
+    "expect": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "icon",
+          "title",
+          "text"
+        ],
+        "properties": {
+          "icon": {
+            "$ref": "https://www.sidefx.io/contracts/content/pages/rich-text/v1.json#/$defs/icon"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        }
+      }
+    },
+    "linksTitle": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60
+    },
+    "links": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 5,
+      "items": {
+        "$ref": "https://www.sidefx.io/contracts/content/pages/rich-text/v1.json#/$defs/link"
+      }
+    }
+  }
+}

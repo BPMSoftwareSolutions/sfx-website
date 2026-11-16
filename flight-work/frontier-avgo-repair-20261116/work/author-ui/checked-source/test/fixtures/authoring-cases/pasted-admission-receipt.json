@@ -1,0 +1,18 @@
+{
+  "caseId": "pasted-admission-receipt",
+  "corpora": [],
+  "subject": "pasted admission receipt",
+  "description": "A supported document carrying a receipt pasted into it (an owner, a preflight disposition and a recordable status, the assessment's P03): the grammar declares no such member, so the import is refused with its pointer and nothing is stored. A copied receipt grants no authority.",
+  "submit": {
+    "json": {
+      "grammar": { "id": "sidefx-capability-authoring", "version": 1 },
+      "profile": { "id": "sql-procedure-capability-scaffold.v1" },
+      "feature": { "capabilityId": "settle-pasted-receipt", "inquiries": [], "scenario": {} },
+      "contracts": { "input": {}, "output": {}, "variants": [] },
+      "mechanic": { "references": [] },
+      "proof": { "cases": [] },
+      "evidence": { "owner": "estate", "disposition": "APPLIED_AND_ROLLED_BACK", "status": "RECORDABLE" }
+    }
+  },
+  "expect": { "import": "outside-grammar" }
+}

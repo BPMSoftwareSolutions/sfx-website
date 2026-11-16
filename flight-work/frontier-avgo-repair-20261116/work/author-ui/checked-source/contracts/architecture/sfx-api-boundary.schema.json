@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/architecture/sfx-api-boundary/v1.json",
+  "title": "Established sfx-api consumer boundary",
+  "description": "The consumer's established transport surface is a foundation, independent of estate subject matter. Applies independently to shipped policy, every operation permitted by the policy schema (optional operations included), and the policy exercised against the fake API. Domain reads are declared estate capabilities using the established admission/output/evidence operations, never new consumer-invented HTTP operations.",
+  "$comment": "Approved consumer subset, not an inventory of all Host API operations. Baseline: the fourteen shipped operations at sfx-website fbd2d8f, checked against the committed sfx-api f97bd66d201fae591f7f83f34772f7658cb457ea interface in sej/serve-api-request.sej.json and the recorded integration evidence. No dependency on an adjacent repository in CI. This schema is independent of policy/sfx-api: bumping that policy's version or adding a fake response cannot authorize a transport addition. See docs/sfx-api-foundation-boundary.md. A foundation change requires separate owner authorization and Host-owned evidence; a feature request is not that authorization.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["scope", "prefix", "operations"],
+  "properties": {
+    "scope": { "enum": ["shipped", "permitted", "exercised"] },
+    "prefix": { "const": "/sfx/v1" },
+    "operations": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": false,
+      "properties": {
+        "openSession": { "$ref": "#/$defs/operation", "type": "object", "properties": { "method": { "const": "POST" }, "path": { "const": "/session" } } },
+        "readSession": { "$ref": "#/$defs/operation", "type": "object", "properties": { "method": { "const": "GET" }, "path": { "const": "/session" } } },
+        "revokeSession": { "$ref": "#/$defs/operation", "type": "object", "properties": { "method": { "const": "POST" }, "path": { "const": "/session/logout" } } },
+        "readCircuits": { "$ref": "#/$defs/operation", "type": "object", "properties": { "method": { "const": "GET" }, "path": { "const": "/circuits" } } },
+        "admitRun": { "$ref": "#/$defs/operation", "type": "object", "properties": { "method": { "const": "POST" }, "path": { "const": "/runs" } } },
+        "readRun": { "$ref": "#/$defs/operation", "type": "object", "properties": { "method": { "const": "GET" }, "path": { "const": "/runs/{runId}" } } },
+        "readRunOutput": { "$ref": "#/$defs/operation", "type": "object", "properties": { "method": { "const": "GET" }, "path": { "const": "/runs/{runId}/output" } } },
+        "streamRunEvents": { "$ref": "#/$defs/operation", "type": "object", "properties": { "method": { "const": "GET" }, "path": { "const": "/runs/{runId}/events/stream" } } },
+        "readRunEvents": { "$ref": "#/$defs/operation", "type": "object", "properties": { "method": { "const": "GET" }, "path": { "const": "/runs/{runId}/events" } } },
+        "readRunGraph": { "$ref": "#/$defs/operation", "type": "object", "properties": { "method": { "const": "GET" }, "path": { "const": "/runs/{runId}/graph" } } },
+        "readRetainedRun": { "$ref": "#/$defs/operation", "type": "object", "properties": { "method": { "const": "GET" }, "path": { "const": "/retained-runs/{runId}" } } },
+        "readCircuitDetails": { "$ref": "#/$defs/operation", "type": "object", "properties": { "method": { "const": "GET" }, "path": { "const": "/circuits/{capabilityId}/details" } } },
+        "readCircuitScenario": { "$ref": "#/$defs/operation", "type": "object", "properties": { "method": { "const": "GET" }, "path": { "const": "/circuits/{capabilityId}/scenario" } } },
+        "readProviderInspection": { "$ref": "#/$defs/operation", "type": "object", "properties": { "method": { "const": "GET" }, "path": { "const": "/providers/{providerId}/inspection" } } }
+      }
+    },
+    "schemaClosure": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "additionalProperties", "patternProperties"],
+      "properties": {
+        "type": { "const": "object" },
+        "additionalProperties": { "const": false },
+        "patternProperties": { "type": "object", "maxProperties": 0 }
+      }
+    }
+  },
+  "if": { "properties": { "scope": { "const": "permitted" } }, "required": ["scope"] },
+  "then": { "required": ["schemaClosure"] },
+  "$defs": {
+    "operation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["method", "path"],
+      "properties": { "method": { "type": "string" }, "path": { "type": "string" } }
+    }
+  },
+  "examples": [
+    { "scope": "exercised", "prefix": "/sfx/v1", "operations": { "readRunOutput": { "method": "GET", "path": "/runs/{runId}/output" } } }
+  ]
+}

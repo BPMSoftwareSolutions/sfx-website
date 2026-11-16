@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/observed/authoring-local-stability/v1.json",
+  "title": "Authoring construction is consumer-owned",
+  "description": "Reimport the same document while actual API availability varies. Consumer documents, complete constructed candidates and shipped artifacts stay identical; no run is admitted. Values are measured through HTTP/storage, never self-reported by the implementation.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "caseId",
+    "estateMode",
+    "imported",
+    "documentDigests",
+    "candidateDigests",
+    "consumerDigests",
+    "admissions"
+  ],
+  "properties": {
+    "caseId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "estateMode": {
+      "type": "string",
+      "minLength": 1
+    },
+    "imported": {
+      "const": true
+    },
+    "documentDigests": {
+      "type": "array",
+      "uniqueItems": true,
+      "minItems": 1,
+      "maxItems": 1,
+      "items": {
+        "type": "string",
+        "pattern": "^sha256:[a-f0-9]{64}$"
+      }
+    },
+    "candidateDigests": {
+      "type": "array",
+      "uniqueItems": true,
+      "minItems": 1,
+      "maxItems": 1,
+      "items": {
+        "type": "string",
+        "pattern": "^sha256:[a-f0-9]{64}$"
+      }
+    },
+    "consumerDigests": {
+      "type": "array",
+      "uniqueItems": true,
+      "minItems": 1,
+      "maxItems": 1,
+      "items": {
+        "type": "string",
+        "pattern": "^sha256:[a-f0-9]{64}$"
+      }
+    },
+    "admissions": {
+      "const": 0
+    }
+  },
+  "examples": [
+    {
+      "caseId": "example",
+      "estateMode": "down",
+      "imported": true,
+      "documentDigests": [
+        "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+      ],
+      "candidateDigests": [
+        "sha256:2222222222222222222222222222222222222222222222222222222222222222"
+      ],
+      "consumerDigests": [
+        "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+      ],
+      "admissions": 0
+    }
+  ]
+}

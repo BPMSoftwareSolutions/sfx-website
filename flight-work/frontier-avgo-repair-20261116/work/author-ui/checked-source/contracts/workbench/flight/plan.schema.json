@@ -1,0 +1,124 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/flight/plan/v2.json",
+  "title": "Consumer flight composition: plan",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "grammar",
+    "version",
+    "grammarDigest",
+    "principalId",
+    "request",
+    "candidate",
+    "minimum",
+    "stages",
+    "steps",
+    "digest"
+  ],
+  "properties": {
+    "grammar": {
+      "const": "sidefx-authoring-flight"
+    },
+    "version": {
+      "const": 2
+    },
+    "principalId": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/principalId"
+    },
+    "request": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/flight/request/v2.json"
+    },
+    "candidate": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/candidate"
+    },
+    "minimum": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json#/$defs/minimum"
+    },
+    "stages": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json#/$defs/stages"
+    },
+    "steps": {
+      "type": "array",
+      "minItems": 8,
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "binding",
+          "input",
+          "inputDigest",
+          "inputState"
+        ],
+        "properties": {
+          "id": {
+            "enum": [
+              "entry",
+              "candidate",
+              "validate",
+              "prove",
+              "admit",
+              "publish",
+              "discover",
+              "return"
+            ]
+          },
+          "binding": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json#/$defs/bound"
+          },
+          "input": {
+            "type": "object"
+          },
+          "inputDigest": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/digest"
+          },
+          "inputState": {
+            "enum": [
+              "complete",
+              "awaiting-products"
+            ]
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "binding": {
+                  "properties": {
+                    "bindings": {
+                      "maxItems": 0,
+                      "type": "array"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "inputState": {
+                  "const": "complete"
+                }
+              }
+            },
+            "else": {
+              "properties": {
+                "inputState": {
+                  "const": "awaiting-products"
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "digest": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/digest"
+    },
+    "grammarDigest": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/digest"
+    }
+  }
+}

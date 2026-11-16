@@ -1,0 +1,101 @@
+{
+  "contractId": "flight-mission.v2",
+  "class": "general",
+  "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+  "agentId": "frontier-avgo-repair-diagnostic-20261116",
+  "promiseId": "avgo-repair-diagnostic-20261116",
+  "workClass": "owner-authorized-repair-and-proof",
+  "objective": "Read current selected finance binding and the exact closure support/verifier sources, then capture one small pre-repair finance execution to establish the underlying exchange failure. No report generation or repair mutation.",
+  "inputs": {
+    "ownerRequest": "Let us fix all three issues, then rerun the AVGO report and verify that the finance fetches succeed, OV3 closes the objective, and the UI shows the correct status.",
+    "parentFlight": "frontier-avgo-repair-20261116",
+    "rationale": "The original trace lost outcome payloads after cursor443. A bounded standalone finance diagnostic captures actual success/failure and preserves its error. This is one planned diagnostic, never an automatic retry."
+  },
+  "obligations": [
+    {
+      "obligationId": "diagnostic-captured",
+      "statement": "The selected source reads return and one actual finance attempt has retained evidence establishing either success or failure; failure remains a diagnostic fact, not provider success."
+    }
+  ],
+  "steps": [
+    {
+      "stepId": "diagnose",
+      "purpose": "Read current bindings and verification owners, then make one planned finance diagnostic and inspect its retained failure or returned result.",
+      "dependsOn": [],
+      "executor": "frontier",
+      "action": {
+        "script": "flight-work/frontier-avgo-repair-20261116/work/inspect/diagnose.mjs",
+        "scriptDigest": "sha256:c7cc68885b68f5663b4b33bd73e610acfc6d7205c06599f6db8897057efb4a29",
+        "cwd": "C:/lab/repos/sfx-website",
+        "input": {
+          "id": "repair-diagnostic-input.v1",
+          "revision": "1",
+          "schemaText": "{\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"reads\",\"diagnostic\"],\"properties\":{\"reads\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"required\":[\"capability\",\"input\"],\"properties\":{\"capability\":{\"type\":\"string\"},\"input\":{\"type\":\"object\"}}}},\"diagnostic\":{\"type\":\"object\",\"required\":[\"capability\",\"input\"],\"properties\":{\"capability\":{\"type\":\"string\"},\"input\":{\"type\":\"object\"}}}}}",
+          "digest": "sha256:9a948d763afebf1e1ac6d0604bc2f02c2d5e5c652af8e925e08e5a982e8c8025"
+        },
+        "output": {
+          "id": "repair-diagnostic-output.v1",
+          "revision": "1",
+          "schemaText": "{\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"ok\",\"reads\",\"diagnostic\"],\"properties\":{\"ok\":{\"type\":\"boolean\"},\"reads\":{\"type\":\"array\"},\"diagnostic\":{\"type\":[\"object\",\"null\"]}}}",
+          "digest": "sha256:dc11e64f3c9b8ac71b2c675bceebb2560f23be6205a7877b00848efa286a7c24"
+        }
+      },
+      "input": {
+        "reads": [
+          {
+            "label": "selected-finance",
+            "capability": "sql-database-reader",
+            "input": {
+              "dataSource": "sfx-estate-database",
+              "resultColumn": "value",
+              "statement": "SELECT (SELECT d.object_kind AS objectKind, d.namespace_id AS namespaceId, d.declared_id AS declaredId, d.definition_json AS definitionJson FROM analysis.v_selected_semantic_definition d WHERE d.estate_model_pk = (SELECT estate_model_pk FROM source.current_model WHERE singleton_id=1) AND ((d.namespace_id=N'sidefx:capability:fetch-finance15-module' AND d.object_kind=N'PORT') OR (d.object_kind=N'EXECUTION_AUTHORITY' AND d.declared_id=N'fetch-finance15-module.v1') OR (d.object_kind=N'PROVIDER' AND d.declared_id=N'http-exchange')) ORDER BY d.object_kind,d.namespace_id,d.declared_id FOR JSON PATH) AS value;"
+            },
+            "sourceMember": "value",
+            "sourcePath": "flight-work/frontier-avgo-repair-20261116/work/source/selected-finance.json"
+          },
+          {
+            "label": "closure-support",
+            "capability": "sql-database-reader",
+            "input": {
+              "dataSource": "sfx-estate-database",
+              "resultColumn": "value",
+              "statement": "SELECT (SELECT v.name,OBJECT_DEFINITION(OBJECT_ID(v.name)) AS definition FROM (VALUES(N'analysis.objective_tool_selection_v1'),(N'analysis.objective_contract_entry_v1'),(N'analysis.objective_outcome_contract_v1'))v(name) FOR JSON PATH, INCLUDE_NULL_VALUES) AS value;"
+            },
+            "sourceMember": "value",
+            "sourcePath": "flight-work/frontier-avgo-repair-20261116/work/source/closure-support.json"
+          },
+          {
+            "label": "fulfillment-verifier",
+            "capability": "read-declared-capability-document",
+            "input": {
+              "capabilityId": "verify-objective-fulfillment",
+              "namespaceId": "sidefx:capabilities"
+            },
+            "sourceMember": "document",
+            "sourcePath": "flight-work/frontier-avgo-repair-20261116/work/source/verify-objective-fulfillment.authority.json"
+          }
+        ],
+        "diagnostic": {
+          "capability": "fetch-finance15-module",
+          "input": {
+            "ticker": "AVGO",
+            "module": "financial-data"
+          }
+        }
+      },
+      "acceptance": {
+        "path": "$.ok",
+        "equals": true
+      },
+      "establishes": [
+        "diagnostic-captured"
+      ]
+    }
+  ],
+  "constraints": [
+    "Only these three source reads and one standalone financial-data diagnostic, plus its existing run-evidence GET read.",
+    "No report generation, repair mutation, automatic retry, fallback, push or deployment.",
+    "Preserve vault credential custody; never print credential payloads.",
+    "Candidates continue in the parent flight; mutations require their exact recorded successor."
+  ]
+}

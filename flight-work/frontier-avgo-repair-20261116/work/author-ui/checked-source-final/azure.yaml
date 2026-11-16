@@ -1,0 +1,11 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/Azure/azure-dev/main/schemas/v1.0/azure.yaml.json
+# Azure Developer CLI (azd) project. `azd up` provisions infra/main.bicep and deploys this folder
+# to the App Service tagged azd-service-name=web. Files listed in .webappignore are not packaged.
+name: sidefx-website
+metadata:
+  template: sidefx-website@1.0.0
+services:
+  web:
+    project: .
+    language: js
+    host: appservice

@@ -1,0 +1,416 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/manifest/v7.json",
+  "title": "Contract manifest",
+  "description": "Declares what is validated against which schema, what is generated from what, and which schemas compile into runtime validators. The generic contract suite (test/contracts) is driven entirely by this file.",
+  "$comment": "v7: a source may name a directory (dir + match) instead of one file, and closedDirectories lists directories whose first kind has no file yet, so a directory of dated records, or of a tool's inputs, holds no JSON file without a contract; a bundle that only a repository tool runs is generated into scripts/<tool>/generated/, out of the image.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "sources",
+    "enums",
+    "validators"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "sources": {
+      "description": "Data that must validate against a schema: a JSON file, an export of a JS module (until content moves to JSON), or (v7) every file of a directory whose name `match` accepts (dated records, or a tool's inputs). Every JSON file in a directory a source names must be accepted by some source of that directory: a file with no contract is refused.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schema"
+        ],
+        "oneOf": [
+          {
+            "required": [
+              "file"
+            ]
+          },
+          {
+            "required": [
+              "module",
+              "export"
+            ]
+          },
+          {
+            "required": [
+              "dir",
+              "match"
+            ]
+          }
+        ],
+        "properties": {
+          "schema": {
+            "$ref": "#/$defs/schemaId"
+          },
+          "file": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._/-]+\\.(?:json|webmanifest)$"
+          },
+          "module": {
+            "type": "string",
+            "pattern": "^(?:src/[a-z0-9._/-]+\\.js|scripts/contracts/sources/[a-z0-9._-]+\\.mjs)$"
+          },
+          "export": {
+            "type": "string",
+            "pattern": "^[A-Za-z_$][A-Za-z0-9_$]*$"
+          },
+          "dir": {
+            "type": "string",
+            "pattern": "^(?!src/)[a-z0-9][a-z0-9._-]*(?:/[a-z0-9][a-z0-9._-]*)*$",
+            "description": "v7: a directory (repo-relative) of dated records or of a tool's inputs. Every file directly in it whose name `match` accepts satisfies the schema, at least one does, and every JSON file in it is accepted by some source of the same directory. Never under src/: data the image ships is registered file by file (runtime-data)."
+          },
+          "match": {
+            "type": "string",
+            "pattern": "^\\^.+\\$$",
+            "description": "v7: an anchored regular expression over the file names in `dir`: one record kind's dated names, or one input's exact name."
+          },
+          "description": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "enums": {
+      "description": "Enum schemas generated from a source of truth, so cross-references become ordinary $refs.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "from",
+          "pick"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "Output: contracts/generated/<name>.json, $id <base>generated/<name>.json"
+          },
+          "from": {
+            "type": "object",
+            "additionalProperties": false,
+            "oneOf": [
+              {
+                "required": [
+                  "module",
+                  "export"
+                ]
+              },
+              {
+                "required": [
+                  "dir",
+                  "suffix"
+                ]
+              }
+            ],
+            "properties": {
+              "module": {
+                "type": "string",
+                "pattern": "^(?:src/[a-z0-9._/-]+\\.js|scripts/contracts/sources/[a-z0-9._-]+\\.mjs)$"
+              },
+              "export": {
+                "type": "string"
+              },
+              "dir": {
+                "type": "string",
+                "pattern": "^contracts/[a-z0-9._/-]+$",
+                "description": "Use the base names of files in this directory"
+              },
+              "suffix": {
+                "type": "string"
+              }
+            }
+          },
+          "pick": {
+            "description": "How to turn the source into enum values: 'self' (array of strings), 'keys' (object keys), 'basename' (directory files), or a property name of each array item.",
+            "type": "string",
+            "minLength": 1
+          },
+          "description": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "validators": {
+      "description": "Schemas compiled (Ajv standalone) into dependency-free ESM validators for runtime use.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schema",
+          "out"
+        ],
+        "properties": {
+          "schema": {
+            "$ref": "#/$defs/schemaId"
+          },
+          "out": {
+            "type": "string",
+            "pattern": "^src/generated/validators/[a-z0-9-]+\\.js$"
+          },
+          "description": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "observed": {
+      "description": "Contracts enforced on what the running app produces (records, payloads, responses). Tests capture the real output and call assertContract(schema, value); listing them here documents the contract and keeps it from being reported as orphaned.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schema",
+          "description"
+        ],
+        "properties": {
+          "schema": {
+            "$ref": "#/$defs/schemaId"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "dispatches": {
+      "description": "Generated schemas that route a discriminator value to the schema for that value: one if/then branch per schema file in a directory (from.dir), or one per entry of a declared list a module exports (from.module, v6: each entry {value, schema}, e.g. a declared service id to the rule of its one input; docs/gcp-integration-plan.md GD11). Per-type branch lists are derived instead of hand-written, and a limit declared as data reaches validation as a schema constraint, never as code applying it.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "from",
+          "discriminator"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "Output: contracts/generated/<name>.json"
+          },
+          "from": {
+            "type": "object",
+            "additionalProperties": false,
+            "oneOf": [
+              {
+                "required": [
+                  "dir",
+                  "suffix"
+                ]
+              },
+              {
+                "required": [
+                  "module",
+                  "export"
+                ]
+              }
+            ],
+            "properties": {
+              "dir": {
+                "type": "string",
+                "pattern": "^contracts/[a-z0-9._/-]+$"
+              },
+              "suffix": {
+                "type": "string"
+              },
+              "module": {
+                "type": "string",
+                "pattern": "^src/[a-z0-9._/-]+\\.js$",
+                "description": "v6: a module whose export is an array of {value, schema}: the discriminator value and the subschema its branch requires."
+              },
+              "export": {
+                "type": "string",
+                "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+              }
+            }
+          },
+          "discriminator": {
+            "type": "string",
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+            "description": "Property whose value selects the branch: the file base name (from.dir) or the entry value (from.module)"
+          },
+          "pointer": {
+            "type": "string",
+            "pattern": "^#/",
+            "description": "JSON pointer appended to each file's $id (e.g. #/$defs/fields)"
+          },
+          "description": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "fieldsets": {
+      "description": "Generated schemas keyed by each file's base name whose values must carry EXACTLY the property names found at `pointer` in that file (e.g. form copy must cover exactly each lead form's fields). `$defs.everyKey` requires one entry per file.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "from",
+          "pointer"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "Output: contracts/generated/<name>.json"
+          },
+          "from": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "dir",
+              "suffix"
+            ],
+            "properties": {
+              "dir": {
+                "type": "string",
+                "pattern": "^contracts/[a-z0-9._/-]+$"
+              },
+              "suffix": {
+                "type": "string"
+              }
+            }
+          },
+          "pointer": {
+            "type": "string",
+            "pattern": "^/",
+            "description": "JSON pointer (RFC 6901) to the object whose keys are the field names"
+          },
+          "description": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "closedDirectories": {
+      "description": "v7: directories that hold no JSON file without a contract even before a source names them: every JSON file in each must be accepted by a source of that directory. A directory a `dir` source names is closed already; list one here while its record kinds have contracts but no file yet, so the first record cannot be committed without its source.",
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^(?!src/)[a-z0-9][a-z0-9._-]*(?:/[a-z0-9][a-z0-9._-]*)*$"
+      }
+    },
+    "published": {
+      "description": "Contracts served from public/ at their own $id URL, as a self-contained bundle, so anyone can validate their own data against them with any JSON Schema validator (e.g. the Observational Lens record format). v4.",
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^https://www\\.sidefx\\.io/contracts/[a-z0-9-/]+/v[1-9][0-9]*\\.json$"
+      }
+    },
+    "bundles": {
+      "description": "Every schema in a directory compiled into ONE runtime module exporting `schemas` (name -> schema JSON) and `validators` (name -> validate function). Names are file base names, so the set itself is derived from the directory: adding a schema file adds an entry.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "from",
+          "out"
+        ],
+        "properties": {
+          "from": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "dir",
+              "suffix"
+            ],
+            "properties": {
+              "dir": {
+                "type": "string",
+                "pattern": "^contracts/[a-z0-9._/-]+$"
+              },
+              "suffix": {
+                "type": "string"
+              }
+            }
+          },
+          "out": {
+            "type": "string",
+            "pattern": "^(?:src/generated|scripts/[a-z0-9-]+/generated)/[a-z0-9-]+\\.js$",
+            "description": "src/generated/ for what the server runs (the image ships src/); v7: scripts/<tool>/generated/ for what only a repository tool runs, which never ships. A tool's generated directory holds generated files only: the generator removes any file there that no bundle declares."
+          },
+          "description": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "tokens": {
+      "description": "Design tokens as data: the source file generates the :root region (between /* @generated tokens:start */ and /* @generated tokens:end */) of a hand-authored stylesheet, and a JS constants module.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "source",
+          "css",
+          "js"
+        ],
+        "properties": {
+          "source": {
+            "type": "string",
+            "pattern": "^designs/[a-z0-9._-]+\\.json$"
+          },
+          "css": {
+            "type": "string",
+            "pattern": "^public/css/[a-z0-9._-]+\\.css$"
+          },
+          "js": {
+            "type": "string",
+            "pattern": "^src/generated/[a-z0-9-]+\\.js$"
+          },
+          "templates": {
+            "description": "Static assets rendered from templates with {{token:<name>}} placeholders (e.g. favicon, web manifest), so brand values in assets come from the tokens too.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "from",
+                "to"
+              ],
+              "properties": {
+                "from": {
+                  "type": "string",
+                  "pattern": "^designs/templates/[a-z0-9._-]+$"
+                },
+                "to": {
+                  "type": "string",
+                  "pattern": "^public/[a-z0-9._/-]+$"
+                }
+              }
+            }
+          },
+          "description": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "schemaId": {
+      "type": "string",
+      "pattern": "^https://www\\.sidefx\\.io/contracts/"
+    }
+  }
+}

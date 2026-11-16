@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/external/sfx-api/action-program-decision/v1.json",
+  "title": "Action admission request: program-decision",
+  "description": "The body the website sends to POST /sfx/v1/runs (operation admitRun, the established admission: no new Host operation, docs/sfx-api-foundation-boundary.md) to admit one approved run of the declared action program-decision (policy/workbench actions; docs/consumer-stability-audit.md F02, migration step 2): the estate capability read-program-decision, asking for the latest decision the estate retained about the person's progression through one program, exactly as its card showed it. The client validates it before anything is sent (H3, H4): a body outside it is never sent (invalid-request).",
+  "$comment": "New 2026-11-14 (track PA). The envelope is the admission's (external/sfx-api/admission), with the action's capability, namespace and input contract, each const as the policy pins them, as action-approve-plan's and action-retrieve-page's. The payload mirrors the estate unit's input contract program-decision-request.v1 (external/sfx-estate/program-decision-request v1, authored for the estate and not yet declared: the catalogue read of 2026-11-14, 840 entries, declares no capability that issues or reads a program's progression and assessment). Its members are the consumer's own grammar of what a decision is about (workbench/program-decision: principalId, programId), so the board composes the payload from its program and the viewer, never from the post.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "object",
+    "operation",
+    "subject",
+    "namespace",
+    "input"
+  ],
+  "properties": {
+    "object": {
+      "const": "capability"
+    },
+    "operation": {
+      "const": "observe"
+    },
+    "subject": {
+      "const": "read-program-decision"
+    },
+    "namespace": {
+      "const": "sidefx:capabilities"
+    },
+    "input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contractId",
+        "payload"
+      ],
+      "properties": {
+        "contractId": {
+          "const": "program-decision-request.v1"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "principalId",
+            "programId"
+          ],
+          "properties": {
+            "principalId": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/principalId",
+              "$comment": "The viewer whose progression it asks about (their own: W6)."
+            },
+            "programId": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/program-decision/v1.json#/$defs/programId",
+              "$comment": "The program of the board it was asked from."
+            }
+          }
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "object": "capability",
+      "operation": "observe",
+      "subject": "read-program-decision",
+      "namespace": "sidefx:capabilities",
+      "input": {
+        "contractId": "program-decision-request.v1",
+        "payload": {
+          "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+          "programId": "gcp-integration"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,1380 @@
+{
+  "corpus": {
+    "name": "JSON-Schema-Test-Suite",
+    "commit": "38dea932b02986f496345bf007108277777630bf"
+  },
+  "cases": [
+    {
+      "caseId": "vf-spec-boolean-subschemas",
+      "proofs": [
+        "01 a member under true",
+        "02 a member under false",
+        "03 neither member"
+      ]
+    },
+    {
+      "caseId": "vf-spec-content-annotation",
+      "proofs": [
+        "01 a string that is not base64",
+        "02 a number"
+      ]
+    },
+    {
+      "caseId": "vf-spec-dialect-other",
+      "proofs": [
+        "01 any object"
+      ]
+    },
+    {
+      "caseId": "vf-spec-earlier-additionalitems",
+      "proofs": [
+        "01 a second item",
+        "02 a first item that is no string"
+      ]
+    },
+    {
+      "caseId": "vf-spec-earlier-dependencies",
+      "proofs": [
+        "01 a without b",
+        "02 neither"
+      ]
+    },
+    {
+      "caseId": "vf-spec-earlier-id",
+      "proofs": [
+        "01 an integer",
+        "02 a string"
+      ]
+    },
+    {
+      "caseId": "vf-spec-earlier-recursive",
+      "proofs": [
+        "01 an object under a",
+        "02 a non-object under a"
+      ]
+    },
+    {
+      "caseId": "vf-spec-format-annotation",
+      "proofs": [
+        "01 strings that are neither",
+        "02 a number for a string format"
+      ]
+    },
+    {
+      "caseId": "vf-spec-malformed-pattern",
+      "proofs": [
+        "01 any object"
+      ]
+    },
+    {
+      "caseId": "vf-spec-malformed-required-duplicate",
+      "proofs": [
+        "01 any object"
+      ]
+    },
+    {
+      "caseId": "vf-spec-malformed-type",
+      "proofs": [
+        "01 any object"
+      ]
+    },
+    {
+      "caseId": "vf-spec-malformed-unreached-defs",
+      "proofs": [
+        "01 any object"
+      ]
+    },
+    {
+      "caseId": "vf-spec-meta-data-annotations",
+      "proofs": [
+        "01 a string",
+        "02 a number"
+      ]
+    },
+    {
+      "caseId": "vf-spec-multipleof-exact",
+      "proofs": [
+        "01 0.07",
+        "02 0.075"
+      ]
+    },
+    {
+      "caseId": "vf-spec-reference-outside",
+      "proofs": [
+        "01 any object"
+      ]
+    },
+    {
+      "caseId": "vf-spec-reference-pointer-missing",
+      "proofs": [
+        "01 any object"
+      ]
+    },
+    {
+      "caseId": "vf-spec-unknown-keyword-value",
+      "proofs": [
+        "01 a string",
+        "02 a number"
+      ]
+    },
+    {
+      "caseId": "vf-spec-vendor-async",
+      "proofs": [
+        "01 a string",
+        "02 a number"
+      ]
+    },
+    {
+      "caseId": "vf-spec-vendor-nullable",
+      "proofs": [
+        "01 null under a string with nullable",
+        "02 a string"
+      ]
+    },
+    {
+      "caseId": "vf-suite-additionalproperties-001",
+      "proofs": [
+        "01 no additional properties is valid",
+        "02 an additional property is invalid",
+        "03 patternProperties are not additional properties"
+      ]
+    },
+    {
+      "caseId": "vf-suite-additionalproperties-002",
+      "proofs": [
+        "01 matching the pattern is valid",
+        "02 not matching the pattern is invalid"
+      ]
+    },
+    {
+      "caseId": "vf-suite-additionalproperties-003",
+      "proofs": [
+        "01 no additional properties is valid",
+        "02 an additional valid property is valid",
+        "03 an additional invalid property is invalid"
+      ]
+    },
+    {
+      "caseId": "vf-suite-additionalproperties-004",
+      "proofs": [
+        "01 an additional valid property is valid",
+        "02 an additional invalid property is invalid"
+      ]
+    },
+    {
+      "caseId": "vf-suite-additionalproperties-005",
+      "proofs": [
+        "01 additional properties are allowed"
+      ]
+    },
+    {
+      "caseId": "vf-suite-additionalproperties-006",
+      "proofs": [
+        "01 properties defined in allOf are not examined"
+      ]
+    },
+    {
+      "caseId": "vf-suite-additionalproperties-007",
+      "proofs": [
+        "01 allows null values"
+      ]
+    },
+    {
+      "caseId": "vf-suite-additionalproperties-008",
+      "proofs": [
+        "01 Valid against both keywords",
+        "02 Valid against propertyNames but not additionalProperties"
+      ]
+    },
+    {
+      "caseId": "vf-suite-additionalproperties-009",
+      "proofs": [
+        "01 additionalProperties doesn t consider dependentSchemas",
+        "02 additionalProperties can t see bar",
+        "03 additionalProperties can t see bar even when foo2 is present"
+      ]
+    },
+    {
+      "caseId": "vf-suite-allof-001",
+      "proofs": [
+        "01 allOf",
+        "02 mismatch second",
+        "03 mismatch first",
+        "04 wrong type"
+      ]
+    },
+    {
+      "caseId": "vf-suite-allof-002",
+      "proofs": [
+        "01 valid",
+        "02 mismatch base schema",
+        "03 mismatch first allOf",
+        "04 mismatch second allOf",
+        "05 mismatch both"
+      ]
+    },
+    {
+      "caseId": "vf-suite-anchor-006",
+      "proofs": [
+        "01 a string is valid",
+        "02 a non-string is invalid"
+      ]
+    },
+    {
+      "caseId": "vf-suite-anyof-006",
+      "proofs": [
+        "01 first anyOf valid complex",
+        "02 second anyOf valid complex",
+        "03 both anyOf valid complex",
+        "04 neither anyOf valid complex"
+      ]
+    },
+    {
+      "caseId": "vf-suite-const-002",
+      "proofs": [
+        "01 same object is valid",
+        "02 same object with different property order is valid",
+        "03 another object is invalid"
+      ]
+    },
+    {
+      "caseId": "vf-suite-const-009",
+      "proofs": [
+        "01 a false is valid",
+        "02 a 0 is invalid",
+        "03 a 0.0 is invalid"
+      ]
+    },
+    {
+      "caseId": "vf-suite-const-010",
+      "proofs": [
+        "01 a true is valid",
+        "02 a 1 is invalid",
+        "03 a 1.0 is invalid"
+      ]
+    },
+    {
+      "caseId": "vf-suite-const-011",
+      "proofs": [
+        "01 empty object is invalid"
+      ]
+    },
+    {
+      "caseId": "vf-suite-contains-001",
+      "proofs": [
+        "01 not array is valid"
+      ]
+    },
+    {
+      "caseId": "vf-suite-contains-004",
+      "proofs": [
+        "01 non-arrays are valid - object"
+      ]
+    },
+    {
+      "caseId": "vf-suite-default-001",
+      "proofs": [
+        "01 valid when property is specified",
+        "02 still valid when the invalid default is used"
+      ]
+    },
+    {
+      "caseId": "vf-suite-default-002",
+      "proofs": [
+        "01 valid when property is specified",
+        "02 still valid when the invalid default is used"
+      ]
+    },
+    {
+      "caseId": "vf-suite-default-003",
+      "proofs": [
+        "01 an explicit property value is checked against maximum passing",
+        "02 an explicit property value is checked against maximum failing",
+        "03 missing properties are not filled in with the default"
+      ]
+    },
+    {
+      "caseId": "vf-suite-dependentrequired-001",
+      "proofs": [
+        "01 neither",
+        "02 nondependant",
+        "03 with dependency",
+        "04 missing dependency"
+      ]
+    },
+    {
+      "caseId": "vf-suite-dependentrequired-002",
+      "proofs": [
+        "01 empty object",
+        "02 object with one property"
+      ]
+    },
+    {
+      "caseId": "vf-suite-dependentrequired-003",
+      "proofs": [
+        "01 neither",
+        "02 nondependants",
+        "03 with dependencies",
+        "04 missing dependency",
+        "05 missing other dependency",
+        "06 missing both dependencies"
+      ]
+    },
+    {
+      "caseId": "vf-suite-dependentrequired-004",
+      "proofs": [
+        "01 CRLF",
+        "02 quoted quotes",
+        "03 CRLF missing dependent",
+        "04 quoted quotes missing dependent"
+      ]
+    },
+    {
+      "caseId": "vf-suite-dependentschemas-001",
+      "proofs": [
+        "01 valid",
+        "02 no dependency",
+        "03 wrong type",
+        "04 wrong type other",
+        "05 wrong type both"
+      ]
+    },
+    {
+      "caseId": "vf-suite-dependentschemas-002",
+      "proofs": [
+        "01 object with property having schema true is valid",
+        "02 object with property having schema false is invalid",
+        "03 object with both properties is invalid",
+        "04 empty object is valid"
+      ]
+    },
+    {
+      "caseId": "vf-suite-dependentschemas-003",
+      "proofs": [
+        "01 quoted tab",
+        "02 quoted quote",
+        "03 quoted tab invalid under dependent schema",
+        "04 quoted quote invalid under dependent schema"
+      ]
+    },
+    {
+      "caseId": "vf-suite-dependentschemas-004",
+      "proofs": [
+        "01 matches root",
+        "02 matches dependency",
+        "03 matches both",
+        "04 no dependency"
+      ]
+    },
+    {
+      "caseId": "vf-suite-dynamicref-006",
+      "proofs": [
+        "01 instance with misspelled field",
+        "02 instance with correct field"
+      ]
+    },
+    {
+      "caseId": "vf-suite-dynamicref-007",
+      "proofs": [
+        "01 incorrect parent schema",
+        "02 incorrect extended schema",
+        "03 correct extended schema"
+      ]
+    },
+    {
+      "caseId": "vf-suite-dynamicref-008",
+      "proofs": [
+        "01 incorrect parent schema",
+        "02 incorrect extended schema",
+        "03 correct extended schema"
+      ]
+    },
+    {
+      "caseId": "vf-suite-dynamicref-009",
+      "proofs": [
+        "01 incorrect parent schema",
+        "02 incorrect extended schema",
+        "03 correct extended schema"
+      ]
+    },
+    {
+      "caseId": "vf-suite-dynamicref-011",
+      "proofs": [
+        "01 integer property passes",
+        "02 string property fails"
+      ]
+    },
+    {
+      "caseId": "vf-suite-dynamicref-018",
+      "proofs": [
+        "01 The recursive part is valid against the root",
+        "02 The recursive part is not valid against the root"
+      ]
+    },
+    {
+      "caseId": "vf-suite-dynamicref-019",
+      "proofs": [
+        "01 The recursive part doesn t need to validate against the root"
+      ]
+    },
+    {
+      "caseId": "vf-suite-dynamicref-020",
+      "proofs": [
+        "01 number list with number values",
+        "02 number list with string values",
+        "03 string list with number values",
+        "04 string list with string values"
+      ]
+    },
+    {
+      "caseId": "vf-suite-dynamicref-021",
+      "proofs": [
+        "01 follow dynamicRef to a true schema",
+        "02 follow dynamicRef to a false schema"
+      ]
+    },
+    {
+      "caseId": "vf-suite-enum-002",
+      "proofs": [
+        "01 objects are deep compared",
+        "02 valid object matches",
+        "03 extra properties in object is invalid"
+      ]
+    },
+    {
+      "caseId": "vf-suite-enum-004",
+      "proofs": [
+        "01 both properties are valid",
+        "02 wrong foo value",
+        "03 wrong bar value",
+        "04 missing optional property is valid",
+        "05 missing required property is invalid",
+        "06 missing all properties is invalid"
+      ]
+    },
+    {
+      "caseId": "vf-suite-enum-015",
+      "proofs": [
+        "01 object is invalid"
+      ]
+    },
+    {
+      "caseId": "vf-suite-id-002",
+      "proofs": [
+        "01 number is valid",
+        "02 string is invalid"
+      ]
+    },
+    {
+      "caseId": "vf-suite-id-003",
+      "proofs": [
+        "01 number is valid",
+        "02 string is invalid"
+      ]
+    },
+    {
+      "caseId": "vf-suite-id-004",
+      "proofs": [
+        "01 invalid on inner field",
+        "02 invalid on outer field",
+        "03 valid on both fields"
+      ]
+    },
+    {
+      "caseId": "vf-suite-id-005",
+      "proofs": [
+        "01 invalid on inner field",
+        "02 invalid on outer field",
+        "03 valid on both fields"
+      ]
+    },
+    {
+      "caseId": "vf-suite-id-010",
+      "proofs": [
+        "01 valid under the URN IDed schema",
+        "02 invalid under the URN IDed schema"
+      ]
+    },
+    {
+      "caseId": "vf-suite-id-011",
+      "proofs": [
+        "01 valid under the tag URI IDed schema",
+        "02 invalid under the tag URI IDed schema"
+      ]
+    },
+    {
+      "caseId": "vf-suite-id-012",
+      "proofs": [
+        "01 valid under the arbitrary scheme IDed schema",
+        "02 invalid under the arbitrary scheme IDed schema"
+      ]
+    },
+    {
+      "caseId": "vf-suite-id-013",
+      "proofs": [
+        "01 a string is valid",
+        "02 a non-string is invalid"
+      ]
+    },
+    {
+      "caseId": "vf-suite-id-014",
+      "proofs": [
+        "01 a string is valid",
+        "02 a non-string is invalid"
+      ]
+    },
+    {
+      "caseId": "vf-suite-id-015",
+      "proofs": [
+        "01 a string is valid",
+        "02 a non-string is invalid"
+      ]
+    },
+    {
+      "caseId": "vf-suite-id-016",
+      "proofs": [
+        "01 a string is valid",
+        "02 a non-string is invalid"
+      ]
+    },
+    {
+      "caseId": "vf-suite-id-017",
+      "proofs": [
+        "01 a string is valid",
+        "02 a non-string is invalid"
+      ]
+    },
+    {
+      "caseId": "vf-suite-id-022",
+      "proofs": [
+        "01 number is invalid",
+        "02 string is valid"
+      ]
+    },
+    {
+      "caseId": "vf-suite-infinite-loop-detection-001",
+      "proofs": [
+        "01 passing case",
+        "02 failing case"
+      ]
+    },
+    {
+      "caseId": "vf-suite-items-001",
+      "proofs": [
+        "01 ignores non-arrays",
+        "02 JavaScript pseudo-array is valid"
+      ]
+    },
+    {
+      "caseId": "vf-suite-items-002",
+      "proofs": [
+        "01 JavaScript pseudo-array is valid"
+      ]
+    },
+    {
+      "caseId": "vf-suite-maxproperties-001",
+      "proofs": [
+        "01 shorter is valid",
+        "02 exact length is valid",
+        "03 too long is invalid"
+      ]
+    },
+    {
+      "caseId": "vf-suite-maxproperties-002",
+      "proofs": [
+        "01 shorter is valid",
+        "02 too long is invalid"
+      ]
+    },
+    {
+      "caseId": "vf-suite-maxproperties-003",
+      "proofs": [
+        "01 no properties is valid",
+        "02 one property is invalid"
+      ]
+    },
+    {
+      "caseId": "vf-suite-minproperties-001",
+      "proofs": [
+        "01 longer is valid",
+        "02 exact length is valid",
+        "03 too short is invalid"
+      ]
+    },
+    {
+      "caseId": "vf-suite-minproperties-002",
+      "proofs": [
+        "01 longer is valid",
+        "02 too short is invalid"
+      ]
+    },
+    {
+      "caseId": "vf-suite-not-003",
+      "proofs": [
+        "01 other match",
+        "02 mismatch"
+      ]
+    },
+    {
+      "caseId": "vf-suite-not-004",
+      "proofs": [
+        "01 property present",
+        "02 property absent"
+      ]
+    },
+    {
+      "caseId": "vf-suite-not-005",
+      "proofs": [
+        "01 object is invalid",
+        "02 empty object is invalid"
+      ]
+    },
+    {
+      "caseId": "vf-suite-not-006",
+      "proofs": [
+        "01 object is invalid",
+        "02 empty object is invalid"
+      ]
+    },
+    {
+      "caseId": "vf-suite-not-007",
+      "proofs": [
+        "01 object is valid",
+        "02 empty object is valid"
+      ]
+    },
+    {
+      "caseId": "vf-suite-not-009",
+      "proofs": [
+        "01 unevaluated property",
+        "02 annotations are still collected inside a not"
+      ]
+    },
+    {
+      "caseId": "vf-suite-oneof-007",
+      "proofs": [
+        "01 first oneOf valid complex",
+        "02 second oneOf valid complex",
+        "03 both oneOf valid complex",
+        "04 neither oneOf valid complex"
+      ]
+    },
+    {
+      "caseId": "vf-suite-oneof-009",
+      "proofs": [
+        "01 both invalid - invalid",
+        "02 first valid - valid",
+        "03 second valid - valid",
+        "04 both valid - invalid"
+      ]
+    },
+    {
+      "caseId": "vf-suite-oneof-010",
+      "proofs": [
+        "01 first oneOf valid",
+        "02 second oneOf valid",
+        "03 both oneOf valid",
+        "04 neither oneOf valid"
+      ]
+    },
+    {
+      "caseId": "vf-suite-pattern-001",
+      "proofs": [
+        "01 ignores objects"
+      ]
+    },
+    {
+      "caseId": "vf-suite-patternproperties-001",
+      "proofs": [
+        "01 a single valid match is valid",
+        "02 multiple valid matches is valid",
+        "03 a single invalid match is invalid",
+        "04 multiple invalid matches is invalid"
+      ]
+    },
+    {
+      "caseId": "vf-suite-patternproperties-002",
+      "proofs": [
+        "01 a single valid match is valid",
+        "02 a simultaneous match is valid",
+        "03 multiple matches is valid",
+        "04 an invalid due to one is invalid",
+        "05 an invalid due to the other is invalid",
+        "06 an invalid due to both is invalid"
+      ]
+    },
+    {
+      "caseId": "vf-suite-patternproperties-003",
+      "proofs": [
+        "01 non recognized members are ignored",
+        "02 recognized members are accounted for",
+        "03 regexes are case sensitive",
+        "04 regexes are case sensitive 2"
+      ]
+    },
+    {
+      "caseId": "vf-suite-patternproperties-004",
+      "proofs": [
+        "01 object with property matching schema true is valid",
+        "02 object with property matching schema false is invalid",
+        "03 object with both properties is invalid",
+        "04 object with a property matching both true and false is invalid",
+        "05 empty object is valid"
+      ]
+    },
+    {
+      "caseId": "vf-suite-patternproperties-005",
+      "proofs": [
+        "01 allows null values"
+      ]
+    },
+    {
+      "caseId": "vf-suite-patternproperties-006",
+      "proofs": [
+        "01 Unicode letter property name matches",
+        "02 Unicode letter property name matches but value type is incorrect",
+        "03 Non-letter property name does not match pattern"
+      ]
+    },
+    {
+      "caseId": "vf-suite-properties-001",
+      "proofs": [
+        "01 both properties present and valid is valid",
+        "02 one property invalid is invalid",
+        "03 both properties invalid is invalid",
+        "04 doesn t invalidate other properties"
+      ]
+    },
+    {
+      "caseId": "vf-suite-properties-002",
+      "proofs": [
+        "01 property validates property",
+        "02 property invalidates property",
+        "03 patternProperty invalidates property",
+        "04 patternProperty validates nonproperty",
+        "05 patternProperty invalidates nonproperty",
+        "06 additionalProperty ignores property",
+        "07 additionalProperty validates others",
+        "08 additionalProperty invalidates others"
+      ]
+    },
+    {
+      "caseId": "vf-suite-properties-003",
+      "proofs": [
+        "01 no property present is valid",
+        "02 only true property present is valid",
+        "03 only false property present is invalid",
+        "04 both properties present is invalid"
+      ]
+    },
+    {
+      "caseId": "vf-suite-properties-004",
+      "proofs": [
+        "01 object with all numbers is valid",
+        "02 object with strings is invalid"
+      ]
+    },
+    {
+      "caseId": "vf-suite-properties-005",
+      "proofs": [
+        "01 allows null values"
+      ]
+    },
+    {
+      "caseId": "vf-suite-properties-006",
+      "proofs": [
+        "01 none of the properties mentioned",
+        "02 __proto__ not valid",
+        "03 toString not valid",
+        "04 constructor not valid",
+        "05 all present and valid"
+      ]
+    },
+    {
+      "caseId": "vf-suite-propertynames-001",
+      "proofs": [
+        "01 all property names valid",
+        "02 some property names invalid",
+        "03 object without properties is valid"
+      ]
+    },
+    {
+      "caseId": "vf-suite-propertynames-002",
+      "proofs": [
+        "01 matching property names valid",
+        "02 non-matching property name is invalid",
+        "03 object without properties is valid"
+      ]
+    },
+    {
+      "caseId": "vf-suite-propertynames-003",
+      "proofs": [
+        "01 object with any properties is valid",
+        "02 empty object is valid"
+      ]
+    },
+    {
+      "caseId": "vf-suite-propertynames-004",
+      "proofs": [
+        "01 object with any properties is invalid",
+        "02 empty object is valid"
+      ]
+    },
+    {
+      "caseId": "vf-suite-propertynames-005",
+      "proofs": [
+        "01 object with property foo is valid",
+        "02 object with any other property is invalid",
+        "03 empty object is valid"
+      ]
+    },
+    {
+      "caseId": "vf-suite-propertynames-006",
+      "proofs": [
+        "01 object with property foo is valid",
+        "02 object with property foo and bar is valid",
+        "03 object with any other property is invalid",
+        "04 empty object is valid"
+      ]
+    },
+    {
+      "caseId": "vf-suite-ref-001",
+      "proofs": [
+        "01 match",
+        "02 recursive match",
+        "03 mismatch",
+        "04 recursive mismatch"
+      ]
+    },
+    {
+      "caseId": "vf-suite-ref-002",
+      "proofs": [
+        "01 match",
+        "02 mismatch"
+      ]
+    },
+    {
+      "caseId": "vf-suite-ref-004",
+      "proofs": [
+        "01 slash invalid",
+        "02 tilde invalid",
+        "03 percent invalid",
+        "04 slash valid",
+        "05 tilde valid",
+        "06 percent valid"
+      ]
+    },
+    {
+      "caseId": "vf-suite-ref-006",
+      "proofs": [
+        "01 ref valid maxItems valid",
+        "02 ref valid maxItems invalid",
+        "03 ref invalid"
+      ]
+    },
+    {
+      "caseId": "vf-suite-ref-007",
+      "proofs": [
+        "01 property named ref valid",
+        "02 property named ref invalid"
+      ]
+    },
+    {
+      "caseId": "vf-suite-ref-008",
+      "proofs": [
+        "01 property named ref valid",
+        "02 property named ref invalid"
+      ]
+    },
+    {
+      "caseId": "vf-suite-ref-009",
+      "proofs": [
+        "01 do not evaluate the ref inside the enum definition exact match",
+        "02 match the enum exactly"
+      ]
+    },
+    {
+      "caseId": "vf-suite-ref-012",
+      "proofs": [
+        "01 valid tree",
+        "02 invalid tree"
+      ]
+    },
+    {
+      "caseId": "vf-suite-ref-013",
+      "proofs": [
+        "01 object with numbers is valid",
+        "02 object with strings is invalid"
+      ]
+    },
+    {
+      "caseId": "vf-suite-ref-014",
+      "proofs": [
+        "01 referenced subschema doesn t see annotations from properties"
+      ]
+    },
+    {
+      "caseId": "vf-suite-ref-022",
+      "proofs": [
+        "01 string is valid",
+        "02 null is valid",
+        "03 object is invalid"
+      ]
+    },
+    {
+      "caseId": "vf-suite-ref-023",
+      "proofs": [
+        "01 invalid",
+        "02 valid"
+      ]
+    },
+    {
+      "caseId": "vf-suite-required-001",
+      "proofs": [
+        "01 present required property is valid",
+        "02 non-present required property is invalid"
+      ]
+    },
+    {
+      "caseId": "vf-suite-required-002",
+      "proofs": [
+        "01 not required by default"
+      ]
+    },
+    {
+      "caseId": "vf-suite-required-003",
+      "proofs": [
+        "01 property not required"
+      ]
+    },
+    {
+      "caseId": "vf-suite-required-004",
+      "proofs": [
+        "01 object with all properties present is valid",
+        "02 object with some properties missing is invalid"
+      ]
+    },
+    {
+      "caseId": "vf-suite-required-005",
+      "proofs": [
+        "01 none of the properties mentioned",
+        "02 __proto__ present",
+        "03 toString present",
+        "04 constructor present",
+        "05 all present"
+      ]
+    },
+    {
+      "caseId": "vf-suite-type-001",
+      "proofs": [
+        "01 an object is not an integer"
+      ]
+    },
+    {
+      "caseId": "vf-suite-type-003",
+      "proofs": [
+        "01 an object is not a number"
+      ]
+    },
+    {
+      "caseId": "vf-suite-type-004",
+      "proofs": [
+        "01 an object is not a string"
+      ]
+    },
+    {
+      "caseId": "vf-suite-type-005",
+      "proofs": [
+        "01 an object is an object"
+      ]
+    },
+    {
+      "caseId": "vf-suite-type-006",
+      "proofs": [
+        "01 an object is not an array"
+      ]
+    },
+    {
+      "caseId": "vf-suite-type-007",
+      "proofs": [
+        "01 an object is not a boolean"
+      ]
+    },
+    {
+      "caseId": "vf-suite-type-008",
+      "proofs": [
+        "01 an object is not null"
+      ]
+    },
+    {
+      "caseId": "vf-suite-type-010",
+      "proofs": [
+        "01 an object is invalid"
+      ]
+    },
+    {
+      "caseId": "vf-suite-type-011",
+      "proofs": [
+        "01 object is valid"
+      ]
+    },
+    {
+      "caseId": "vf-suite-type-012",
+      "proofs": [
+        "01 object is valid"
+      ]
+    },
+    {
+      "caseId": "vf-suite-unevaluateditems-021",
+      "proofs": [
+        "01 no extra items",
+        "02 uncle keyword evaluation is not significant"
+      ]
+    },
+    {
+      "caseId": "vf-suite-unevaluateditems-026",
+      "proofs": [
+        "01 ignores objects"
+      ]
+    },
+    {
+      "caseId": "vf-suite-unevaluatedproperties-001",
+      "proofs": [
+        "01 with no unevaluated properties",
+        "02 with unevaluated properties"
+      ]
+    },
+    {
+      "caseId": "vf-suite-unevaluatedproperties-002",
+      "proofs": [
+        "01 with no unevaluated properties",
+        "02 with valid unevaluated properties",
+        "03 with invalid unevaluated properties"
+      ]
+    },
+    {
+      "caseId": "vf-suite-unevaluatedproperties-003",
+      "proofs": [
+        "01 with no unevaluated properties",
+        "02 with unevaluated properties"
+      ]
+    },
+    {
+      "caseId": "vf-suite-unevaluatedproperties-004",
+      "proofs": [
+        "01 with no unevaluated properties",
+        "02 with unevaluated properties"
+      ]
+    },
+    {
+      "caseId": "vf-suite-unevaluatedproperties-005",
+      "proofs": [
+        "01 with no unevaluated properties",
+        "02 with unevaluated properties"
+      ]
+    },
+    {
+      "caseId": "vf-suite-unevaluatedproperties-006",
+      "proofs": [
+        "01 with no additional properties",
+        "02 with additional properties"
+      ]
+    },
+    {
+      "caseId": "vf-suite-unevaluatedproperties-007",
+      "proofs": [
+        "01 with no additional properties",
+        "02 with additional properties"
+      ]
+    },
+    {
+      "caseId": "vf-suite-unevaluatedproperties-008",
+      "proofs": [
+        "01 with no additional properties",
+        "02 with additional properties"
+      ]
+    },
+    {
+      "caseId": "vf-suite-unevaluatedproperties-009",
+      "proofs": [
+        "01 with no additional properties",
+        "02 with additional properties"
+      ]
+    },
+    {
+      "caseId": "vf-suite-unevaluatedproperties-010",
+      "proofs": [
+        "01 with no additional properties",
+        "02 with additional properties"
+      ]
+    },
+    {
+      "caseId": "vf-suite-unevaluatedproperties-011",
+      "proofs": [
+        "01 with no nested unevaluated properties",
+        "02 with nested unevaluated properties"
+      ]
+    },
+    {
+      "caseId": "vf-suite-unevaluatedproperties-012",
+      "proofs": [
+        "01 when one matches and has no unevaluated properties",
+        "02 when one matches and has unevaluated properties",
+        "03 when two match and has no unevaluated properties",
+        "04 when two match and has unevaluated properties"
+      ]
+    },
+    {
+      "caseId": "vf-suite-unevaluatedproperties-013",
+      "proofs": [
+        "01 with no unevaluated properties",
+        "02 with unevaluated properties"
+      ]
+    },
+    {
+      "caseId": "vf-suite-unevaluatedproperties-014",
+      "proofs": [
+        "01 with unevaluated properties"
+      ]
+    },
+    {
+      "caseId": "vf-suite-unevaluatedproperties-015",
+      "proofs": [
+        "01 when if is true and has no unevaluated properties",
+        "02 when if is true and has unevaluated properties",
+        "03 when if is false and has no unevaluated properties",
+        "04 when if is false and has unevaluated properties"
+      ]
+    },
+    {
+      "caseId": "vf-suite-unevaluatedproperties-016",
+      "proofs": [
+        "01 when if is true and has no unevaluated properties",
+        "02 when if is true and has unevaluated properties",
+        "03 when if is false and has no unevaluated properties",
+        "04 when if is false and has unevaluated properties"
+      ]
+    },
+    {
+      "caseId": "vf-suite-unevaluatedproperties-017",
+      "proofs": [
+        "01 when if is true and has no unevaluated properties",
+        "02 when if is true and has unevaluated properties",
+        "03 when if is false and has no unevaluated properties",
+        "04 when if is false and has unevaluated properties"
+      ]
+    },
+    {
+      "caseId": "vf-suite-unevaluatedproperties-018",
+      "proofs": [
+        "01 with no unevaluated properties",
+        "02 with unevaluated properties"
+      ]
+    },
+    {
+      "caseId": "vf-suite-unevaluatedproperties-019",
+      "proofs": [
+        "01 with no unevaluated properties",
+        "02 with unevaluated properties"
+      ]
+    },
+    {
+      "caseId": "vf-suite-unevaluatedproperties-020",
+      "proofs": [
+        "01 with no unevaluated properties",
+        "02 with unevaluated properties"
+      ]
+    },
+    {
+      "caseId": "vf-suite-unevaluatedproperties-021",
+      "proofs": [
+        "01 with no unevaluated properties",
+        "02 with unevaluated properties"
+      ]
+    },
+    {
+      "caseId": "vf-suite-unevaluatedproperties-022",
+      "proofs": [
+        "01 with no unevaluated properties",
+        "02 with unevaluated properties"
+      ]
+    },
+    {
+      "caseId": "vf-suite-unevaluatedproperties-023",
+      "proofs": [
+        "01 always fails"
+      ]
+    },
+    {
+      "caseId": "vf-suite-unevaluatedproperties-024",
+      "proofs": [
+        "01 always fails"
+      ]
+    },
+    {
+      "caseId": "vf-suite-unevaluatedproperties-025",
+      "proofs": [
+        "01 with no nested unevaluated properties",
+        "02 with nested unevaluated properties"
+      ]
+    },
+    {
+      "caseId": "vf-suite-unevaluatedproperties-026",
+      "proofs": [
+        "01 with no nested unevaluated properties",
+        "02 with nested unevaluated properties"
+      ]
+    },
+    {
+      "caseId": "vf-suite-unevaluatedproperties-027",
+      "proofs": [
+        "01 with no nested unevaluated properties",
+        "02 with nested unevaluated properties"
+      ]
+    },
+    {
+      "caseId": "vf-suite-unevaluatedproperties-028",
+      "proofs": [
+        "01 with no nested unevaluated properties",
+        "02 with nested unevaluated properties"
+      ]
+    },
+    {
+      "caseId": "vf-suite-unevaluatedproperties-029",
+      "proofs": [
+        "01 with no nested unevaluated properties",
+        "02 with nested unevaluated properties"
+      ]
+    },
+    {
+      "caseId": "vf-suite-unevaluatedproperties-030",
+      "proofs": [
+        "01 with no nested unevaluated properties",
+        "02 with nested unevaluated properties"
+      ]
+    },
+    {
+      "caseId": "vf-suite-unevaluatedproperties-031",
+      "proofs": [
+        "01 no extra properties",
+        "02 uncle keyword evaluation is not significant"
+      ]
+    },
+    {
+      "caseId": "vf-suite-unevaluatedproperties-032",
+      "proofs": [
+        "01 base case both properties present",
+        "02 in place applicator siblings bar is missing",
+        "03 in place applicator siblings foo is missing"
+      ]
+    },
+    {
+      "caseId": "vf-suite-unevaluatedproperties-033",
+      "proofs": [
+        "01 base case both properties present",
+        "02 in place applicator siblings bar is missing",
+        "03 in place applicator siblings foo is missing"
+      ]
+    },
+    {
+      "caseId": "vf-suite-unevaluatedproperties-034",
+      "proofs": [
+        "01 Empty is valid",
+        "02 Single is valid",
+        "03 Unevaluated on 1st level is invalid",
+        "04 Nested is valid",
+        "05 Unevaluated on 2nd level is invalid",
+        "06 Deep nested is valid",
+        "07 Unevaluated on 3rd level is invalid"
+      ]
+    },
+    {
+      "caseId": "vf-suite-unevaluatedproperties-035",
+      "proofs": [
+        "01 Empty is invalid no x or y",
+        "02 a and b are invalid no x or y",
+        "03 x and y are invalid",
+        "04 a and x are valid",
+        "05 a and y are valid",
+        "06 a and b and x are valid",
+        "07 a and b and y are valid",
+        "08 a and b and x and y are invalid"
+      ]
+    },
+    {
+      "caseId": "vf-suite-unevaluatedproperties-036",
+      "proofs": [
+        "01 Empty is invalid",
+        "02 a is valid",
+        "03 b is valid",
+        "04 c is valid",
+        "05 d is valid",
+        "06 a b is invalid",
+        "07 a c is invalid",
+        "08 a d is invalid",
+        "09 b c is invalid",
+        "10 b d is invalid",
+        "11 c d is invalid",
+        "12 xx is valid",
+        "13 xx foox is valid",
+        "14 xx foo is invalid",
+        "15 xx a is invalid",
+        "16 xx b is invalid",
+        "17 xx c is invalid",
+        "18 xx d is invalid",
+        "19 all is valid",
+        "20 all foo is valid",
+        "21 all a is invalid"
+      ]
+    },
+    {
+      "caseId": "vf-suite-unevaluatedproperties-038",
+      "proofs": [
+        "01 allows null valued properties"
+      ]
+    },
+    {
+      "caseId": "vf-suite-unevaluatedproperties-039",
+      "proofs": [
+        "01 allows only number properties",
+        "02 string property is invalid"
+      ]
+    },
+    {
+      "caseId": "vf-suite-unevaluatedproperties-040",
+      "proofs": [
+        "01 valid in case if is evaluated",
+        "02 invalid in case if is evaluated"
+      ]
+    },
+    {
+      "caseId": "vf-suite-unevaluatedproperties-041",
+      "proofs": [
+        "01 unevaluatedProperties doesn t consider dependentSchemas",
+        "02 unevaluatedProperties doesn t see bar when foo2 is absent",
+        "03 unevaluatedProperties sees bar when foo2 is present"
+      ]
+    },
+    {
+      "caseId": "vf-suite-unevaluatedproperties-042",
+      "proofs": [
+        "01 with an unevaluated property that exists at another location"
+      ]
+    },
+    {
+      "caseId": "vf-suite-unevaluatedproperties-043",
+      "proofs": [
+        "01 with only the nested evaluated property",
+        "02 with an unevaluated property that exists at another location"
+      ]
+    },
+    {
+      "caseId": "vf-suite-unevaluatedproperties-044",
+      "proofs": [
+        "01 with only the nested evaluated property",
+        "02 with an unevaluated property that exists at another location"
+      ]
+    }
+  ],
+  "id": "JSON-Schema-Test-Suite"
+}

@@ -1,0 +1,190 @@
+{
+  "contractId": "flight-mission.v2",
+  "class": "general",
+  "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+  "agentId": "frontier-avgo-proof-20261116",
+  "promiseId": "avgo-proof-20261116",
+  "workClass": "owner-authorized-repair-and-proof",
+  "objective": "Rerun the requested AVGO report once and verify its nested finance successes, root objective closure, retained/delivered report bytes, and correct status in the repaired UI readback.",
+  "inputs": {
+    "ownerRequest": "Let us fix all three issues, then rerun the AVGO report and verify that the finance fetches succeed, OV3 closes the objective, and the UI shows the correct status.",
+    "parentFlight": "frontier-avgo-repair-20261116",
+    "originalRunId": "9e2ea824-c8ca-2d37-6972-c5b6352600f3",
+    "originalEntryEvidence": {
+      "runId": "9e2ea824-c8ca-2d37-6972-c5b6352600f3",
+      "sourcePath": "flight-work/frontier-avgo-repair-20261116/work/source/closure-v3-install-source.json",
+      "stage": "ACTIVE",
+      "entryKind": null,
+      "objectiveRevision": "sha256:1b3d24f9b960268333f882c42c163ae020e59db79a5f631a57848d3f2cc2d9d6",
+      "artifacts": [
+        {
+          "artifactKind": "objective-pursuit:bd456550-d3d7-4a15-817e-87b2c8c5f021#1",
+          "contentDigest": "sha256:9c464999805be8a93ded3c267c74f3bf5e5f77277c2ad0f3518a2a0d9a85112a"
+        },
+        {
+          "artifactKind": "objective-pursuit:bd456550-d3d7-4a15-817e-87b2c8c5f021#2",
+          "contentDigest": "sha256:55f7c038f780a3f6738b487a0e395db4e189c3896d2d82b60ddaad5b001c5a5d"
+        }
+      ]
+    },
+    "prerequisiteRepairEvidence": [],
+    "sourcePins": {
+      "path": "flight-work/frontier-avgo-repair-20261116/work/prove/source-pins.json",
+      "digest": "sha256:6ce3b601ace9157f68ff2dc6ed79bc26de0ab208a0b1baa4e9b07d15eb2d6ae6",
+      "files": 968
+    },
+    "uiProofScope": "Actual retained run rendered by repaired local source; this does not claim deployment or production conversation persistence."
+  },
+  "obligations": [
+    {
+      "obligationId": "actual-avgo-report",
+      "statement": "A fresh ordinary natural AVGO objective generates exactly one report; its retained artifact bytes independently match its retained and delivered readback digest."
+    },
+    {
+      "obligationId": "nested-finance-success",
+      "statement": "The same report execution contains the financial-data and statistics FETCHED ledger entries, HTTP2xx and response hashes, matched to the two nested successful finance executions with no finance failures or repeated fetches."
+    },
+    {
+      "obligationId": "objective-closed",
+      "statement": "The original input returns FULFILLED and ANSWERED with committed retention, no continuation, failed/deviated calls or repeats. Record its entry and verification kind. Structured acceptance must bind the admitted revision and all required assessments; atomic completion does not qualify that repaired branch."
+    },
+    {
+      "obligationId": "truthful-ui-status",
+      "statement": "The repaired actual readback renderer shows completed execution, fulfilled/answered parent and the actual final child contract/status from verified API answers. The report generation is proved independently; missing declared prose remains absent."
+    }
+  ],
+  "steps": [
+    {
+      "stepId": "prove-avgo",
+      "purpose": "Run the one requested AVGO objective and retain its complete actual proof and repaired UI rendering.",
+      "dependsOn": [],
+      "executor": "frontier",
+      "action": {
+        "script": "flight-work/frontier-avgo-repair-20261116/work/prove/fly-proof.mjs",
+        "scriptDigest": "sha256:ec47f803ce5b59ab7791960a6a5b2db36786ed732473b6f45592659f86a1cafb",
+        "cwd": "C:/lab/repos/sfx-website",
+        "input": {
+          "id": "avgo-proof-step-input.v1",
+          "revision": "1",
+          "schemaText": "{\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"caseId\",\"proofAgentId\",\"objective\",\"ticker\",\"modules\",\"requestTemplate\",\"requireReport\",\"requireUi\",\"objectiveTimeoutSeconds\",\"retentionChunkLimit\",\"rootAuthorityPath\",\"artifactAuthorityPath\",\"acceptancePolicyPath\",\"artifactDigestInput\",\"reportLedgerPolicy\",\"sourcePinsPath\",\"pins\"],\"properties\":{\"caseId\":{\"const\":\"avgo-report\"},\"proofAgentId\":{\"const\":\"frontier-avgo-proof-20261116\"},\"objective\":{\"const\":\"Generate the executive financial report for AVGO.\"},\"ticker\":{\"const\":\"AVGO\"},\"modules\":{\"const\":[\"financial-data\",\"statistics\"]},\"requireReport\":{\"const\":true},\"requireUi\":{\"const\":true},\"requestTemplate\":{\"const\":{\"contractId\":\"agent-objective-request.v1\",\"payload\":{\"objective\":\"Generate the executive financial report for AVGO.\"},\"rankedCapabilities\":[\"deliver-financial-report\",\"generate-executive-financial-report\",\"download-artifact\",\"generate-capability-dsl-lineage-workbook\",\"generate-engineering-change-report\",\"generate-estate-markdown-report\",\"generate-flight-execution-report-md\",\"generate-flight-plan-report-md\",\"generate-project-plan-report\",\"generate-python-library-report\",\"score-financial-performance\",\"analysis-capability-composition-mechanic\",\"analyze-financial-position\",\"analyze-financial-position-modules\",\"analyze-provider-bindings\",\"apply-engineering-change\",\"assemble-python-library-report\",\"assess-run-timing\",\"assess-summary-fidelity\",\"compose-implementation-design\",\"construct-port-provider-binding\",\"count-owned-artifacts-by-kind\",\"design-feature-gherkin\",\"design-intent-and-scope\",\"design-providers-and-bindings\",\"design-scenario-contracts\",\"design-topology-and-verification\",\"fetch-financial-fundamentals\",\"fly-workflow-run\",\"generate-executable-capability-scaffold\",\"map-input-to-command\",\"model-scaffold-estate-provider-capability\",\"model-set-capability-generate-summary\",\"normalize-financial-position\",\"plan-capability-flight\",\"propose-python-library-binding\",\"publish-provider-pages\",\"publish-workflow-verification\",\"read-agent-capability-network\",\"read-artifacts\"],\"route\":\"LOOP\",\"status\":\"LOOP\"}},\"objectiveTimeoutSeconds\":{\"const\":600},\"retentionChunkLimit\":{\"const\":921600},\"rootAuthorityPath\":{\"const\":\"flight-work/frontier-avgo-repair-20261116/work/source/request-capability-from-objective-v3.authority.json\"},\"artifactAuthorityPath\":{\"const\":\"flight-work/frontier-avgo-repair-20261116/work/source/read-retained-artifact.authority.json\"},\"acceptancePolicyPath\":{\"const\":\"flight-work/frontier-avgo-repair-20261116/work/closure-v2/acceptance-policy.json\"},\"artifactDigestInput\":{\"const\":\"contentDigest\"},\"reportLedgerPolicy\":{\"const\":{\"deliveryContentDigestPath\":\"artifactRef\",\"deliveryReadbackDigestPath\":\"readbackDigest\",\"bindingId\":\"rapidapi-yahoo-finance15-stock-modules.v1\",\"endpointAuthorityDigest\":\"sha256:a818e9d78f9227befe68aefc5baa76a4eeb777746211e8b4ca25a02c2d1844fc\",\"modules\":[{\"module\":\"financial-data\",\"source\":\"rapidapi:financial-data\"},{\"module\":\"statistics\",\"source\":\"rapidapi:statistics\"}]}},\"sourcePinsPath\":{\"const\":\"flight-work/frontier-avgo-repair-20261116/work/prove/source-pins.json\"},\"pins\":{\"const\":[{\"path\":\"flight-work/frontier-avgo-repair-20261116/work/prove/source-pins.json\",\"digest\":\"sha256:6ce3b601ace9157f68ff2dc6ed79bc26de0ab208a0b1baa4e9b07d15eb2d6ae6\"}]}}}",
+          "digest": "sha256:4959e000634a7e0de02d978e7ebe2299989e39c83855d379b7c9c828413d8e7b"
+        },
+        "output": {
+          "id": "avgo-proof-step-output.v1",
+          "revision": "1",
+          "schemaText": "{\"type\":\"object\",\"required\":[\"ok\",\"caseId\",\"stage\",\"runs\"],\"properties\":{\"ok\":{\"type\":\"boolean\"},\"caseId\":{\"const\":\"avgo-report\"},\"stage\":{\"type\":\"string\"},\"runs\":{\"type\":\"array\",\"items\":{\"type\":\"string\"}},\"parent\":{\"type\":\"object\"},\"finance\":{\"type\":\"array\"},\"report\":{\"type\":\"object\"},\"ui\":{\"type\":\"object\"},\"evidence\":{\"type\":\"object\"}}}",
+          "digest": "sha256:0f8b96b67b927e4e6257efe68780e79812af304b401668723360585934fab3a0"
+        }
+      },
+      "input": {
+        "caseId": "avgo-report",
+        "proofAgentId": "frontier-avgo-proof-20261116",
+        "objective": "Generate the executive financial report for AVGO.",
+        "ticker": "AVGO",
+        "modules": [
+          "financial-data",
+          "statistics"
+        ],
+        "requestTemplate": {
+          "contractId": "agent-objective-request.v1",
+          "payload": {
+            "objective": "Generate the executive financial report for AVGO."
+          },
+          "rankedCapabilities": [
+            "deliver-financial-report",
+            "generate-executive-financial-report",
+            "download-artifact",
+            "generate-capability-dsl-lineage-workbook",
+            "generate-engineering-change-report",
+            "generate-estate-markdown-report",
+            "generate-flight-execution-report-md",
+            "generate-flight-plan-report-md",
+            "generate-project-plan-report",
+            "generate-python-library-report",
+            "score-financial-performance",
+            "analysis-capability-composition-mechanic",
+            "analyze-financial-position",
+            "analyze-financial-position-modules",
+            "analyze-provider-bindings",
+            "apply-engineering-change",
+            "assemble-python-library-report",
+            "assess-run-timing",
+            "assess-summary-fidelity",
+            "compose-implementation-design",
+            "construct-port-provider-binding",
+            "count-owned-artifacts-by-kind",
+            "design-feature-gherkin",
+            "design-intent-and-scope",
+            "design-providers-and-bindings",
+            "design-scenario-contracts",
+            "design-topology-and-verification",
+            "fetch-financial-fundamentals",
+            "fly-workflow-run",
+            "generate-executable-capability-scaffold",
+            "map-input-to-command",
+            "model-scaffold-estate-provider-capability",
+            "model-set-capability-generate-summary",
+            "normalize-financial-position",
+            "plan-capability-flight",
+            "propose-python-library-binding",
+            "publish-provider-pages",
+            "publish-workflow-verification",
+            "read-agent-capability-network",
+            "read-artifacts"
+          ],
+          "route": "LOOP",
+          "status": "LOOP"
+        },
+        "requireReport": true,
+        "requireUi": true,
+        "objectiveTimeoutSeconds": 600,
+        "retentionChunkLimit": 921600,
+        "rootAuthorityPath": "flight-work/frontier-avgo-repair-20261116/work/source/request-capability-from-objective-v3.authority.json",
+        "artifactAuthorityPath": "flight-work/frontier-avgo-repair-20261116/work/source/read-retained-artifact.authority.json",
+        "acceptancePolicyPath": "flight-work/frontier-avgo-repair-20261116/work/closure-v2/acceptance-policy.json",
+        "artifactDigestInput": "contentDigest",
+        "reportLedgerPolicy": {
+          "deliveryContentDigestPath": "artifactRef",
+          "deliveryReadbackDigestPath": "readbackDigest",
+          "bindingId": "rapidapi-yahoo-finance15-stock-modules.v1",
+          "endpointAuthorityDigest": "sha256:a818e9d78f9227befe68aefc5baa76a4eeb777746211e8b4ca25a02c2d1844fc",
+          "modules": [
+            {
+              "module": "financial-data",
+              "source": "rapidapi:financial-data"
+            },
+            {
+              "module": "statistics",
+              "source": "rapidapi:statistics"
+            }
+          ]
+        },
+        "sourcePinsPath": "flight-work/frontier-avgo-repair-20261116/work/prove/source-pins.json",
+        "pins": [
+          {
+            "path": "flight-work/frontier-avgo-repair-20261116/work/prove/source-pins.json",
+            "digest": "sha256:6ce3b601ace9157f68ff2dc6ed79bc26de0ab208a0b1baa4e9b07d15eb2d6ae6"
+          }
+        ]
+      },
+      "acceptance": {
+        "path": "$.ok",
+        "equals": true
+      },
+      "establishes": [
+        "actual-avgo-report",
+        "nested-finance-success",
+        "objective-closed",
+        "truthful-ui-status"
+      ]
+    }
+  ],
+  "constraints": [
+    "One ordinary natural AVGO request; no additional objectives, scope grants, synthetic entry contracts, retries or fallback routes.",
+    "Root must pin successful exact repair install/readback evidence before opening this mission.",
+    "All subsequent estate operations are the declared read-only proof and existing identity-evidence retention; no capability or provider mutation.",
+    "A complete event trace proves observation coverage, not retained outcome payload coverage. Report proof uses its independently read artifact and deterministic ledger, never assumes suppressed payloads exist.",
+    "Stop at unmet acceptance and retain the actual failure. No report prose, credentials or tokens on stdout or disk.",
+    "UI is actual retained readback through repaired source. This flight performs no push, deployment, production conversation write, or extra user testing workflow."
+  ]
+}

@@ -1,0 +1,136 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/external/sfx-estate/reliability-scenario/v1.json",
+  "title": "Estate declaration reliability-scenario.v1",
+  "description": "A declaration, not a record: a named disturbance and the circuit it is predicted to produce (plan 3.2, LR1), the scenario a rehearsal runs. Rules, not evidence, so no cohort. Its predicted steps are 0..n. Scenarios and verdicts reuse the provider registry’s where they can (FE1: verify-provider-scenario). A proposal of docs/incident-operations-plan.md (3.2, 4.2, 7.6), not declared to the estate: its unit declares it with its build, and closes only after it reads its record back and validates it against this contract as flown (tool-validator, 7.6). Its examples are the design’s sample records (designs/incident-operations/js/records.js, DS3).",
+  "examples": [
+    {
+      "contractId": "reliability-scenario.v1",
+      "scenarioId": "renderer-unavailable-during-render",
+      "revision": 1,
+      "statement": "The renderer on GKE is delayed or unavailable while a review’s page is rendered",
+      "protocol": "renderer-unavailable-during-render r1",
+      "predicted": [
+        {
+          "step": "SIGNAL",
+          "line": "A Cloud Monitoring alert opens (available replicas below 1); the estate reports the render step not established"
+        },
+        {
+          "step": "CONDITION",
+          "line": "The service is classified degraded from both signals"
+        },
+        {
+          "step": "INCIDENT",
+          "line": "One incident is established, severity 3, with its owner"
+        },
+        {
+          "step": "RESPONSE",
+          "line": "The protocol applies; the restart runs under its delegation"
+        },
+        {
+          "step": "ADVISORY",
+          "line": "The affected person is told: delayed, retained, working"
+        },
+        {
+          "step": "RECOVERY",
+          "line": "The Deployment’s replica is ready; recovery stays unverified"
+        },
+        {
+          "step": "RESTORATION",
+          "line": "A new review renders through the route; restoration verified"
+        }
+      ],
+      "rehearsals": 3
+    },
+    {
+      "contractId": "reliability-scenario.v1",
+      "scenarioId": "alert-channel-silent",
+      "revision": 1,
+      "statement": "The alert’s channel to the estate stops delivering while the service runs",
+      "protocol": null,
+      "predicted": [
+        {
+          "step": "SIGNAL",
+          "line": "No Pub/Sub message arrives for 10 minutes; the subscription’s oldest unacknowledged message age stays 0"
+        },
+        {
+          "step": "CONDITION",
+          "line": "The service is classified unobserved, with since when"
+        },
+        {
+          "step": "INCIDENT",
+          "line": "No incident: unobserved is not a failure of the service"
+        }
+      ],
+      "rehearsals": 0
+    },
+    {
+      "contractId": "reliability-scenario.v1",
+      "scenarioId": "provider-reported-event",
+      "revision": 1,
+      "statement": "Google reports a disruption in the service’s region",
+      "protocol": null,
+      "predicted": [
+        {
+          "step": "SIGNAL",
+          "line": "A Personalized Service Health event arrives, its project relevance Related"
+        },
+        {
+          "step": "CONDITION",
+          "line": "It may affect the service; the estate’s own evidence decides"
+        }
+      ],
+      "rehearsals": 0,
+      "waits": "LT1"
+    }
+  ],
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contractId",
+    "scenarioId",
+    "revision",
+    "statement",
+    "protocol",
+    "predicted"
+  ],
+  "properties": {
+    "contractId": {
+      "const": "reliability-scenario.v1"
+    },
+    "scenarioId": {
+      "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/identifier"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "statement": {
+      "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/text"
+    },
+    "protocol": {
+      "anyOf": [
+        {
+          "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/text"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "predicted": {
+      "type": "array",
+      "maxItems": 20,
+      "items": {
+        "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/predictedStep"
+      }
+    },
+    "rehearsals": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "waits": {
+      "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/text"
+    }
+  }
+}

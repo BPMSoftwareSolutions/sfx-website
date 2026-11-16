@@ -1,0 +1,93 @@
+{
+  "status": "NOT_FULLY_EQUIVALENT",
+  "contractsEqual": true,
+  "portBindingsEqual": true,
+  "metadataReadbackOnly": [
+    "feature"
+  ],
+  "missingDeclaredOperationMembers": [
+    {
+      "scenarioId": "verify-objective-fulfillment",
+      "operationId": "verify-objective-fulfillment.evidence",
+      "field": "providerCapabilityId",
+      "expected": "sql-database-reader"
+    },
+    {
+      "scenarioId": "verify-objective-fulfillment",
+      "operationId": "verify-objective-fulfillment.evidence",
+      "field": "inputs",
+      "expected": [
+        {
+          "member": "input",
+          "from": "verify-objective-fulfillment",
+          "path": "$"
+        }
+      ]
+    },
+    {
+      "scenarioId": "verify-objective-fulfillment-infer",
+      "operationId": "verify-objective-fulfillment.infer",
+      "field": "providerCapabilityId",
+      "expected": "ask-system-one"
+    },
+    {
+      "scenarioId": "verify-objective-fulfillment-infer",
+      "operationId": "verify-objective-fulfillment.infer",
+      "field": "inputs",
+      "expected": [
+        {
+          "member": "state",
+          "from": "verify-objective-fulfillment-infer",
+          "path": "$.state"
+        },
+        {
+          "member": "questions",
+          "from": "verify-objective-fulfillment-infer",
+          "path": "$.questions"
+        },
+        {
+          "member": "context",
+          "from": "verify-objective-fulfillment-infer",
+          "path": "$.context"
+        }
+      ]
+    },
+    {
+      "scenarioId": "verify-objective-fulfillment-infer",
+      "operationId": "verify-objective-fulfillment.decide",
+      "field": "providerCapabilityId",
+      "expected": "sql-database-reader"
+    },
+    {
+      "scenarioId": "verify-objective-fulfillment-infer",
+      "operationId": "verify-objective-fulfillment.decide",
+      "field": "inputs",
+      "expected": [
+        {
+          "member": "input",
+          "from": "verify-objective-fulfillment.infer",
+          "path": "$"
+        }
+      ]
+    },
+    {
+      "scenarioId": "verify-objective-fulfillment-hold",
+      "operationId": "verify-objective-fulfillment.hold",
+      "field": "providerCapabilityId",
+      "expected": "sql-database-reader"
+    },
+    {
+      "scenarioId": "verify-objective-fulfillment-hold",
+      "operationId": "verify-objective-fulfillment.hold",
+      "field": "inputs",
+      "expected": [
+        {
+          "member": "input",
+          "from": "verify-objective-fulfillment-hold",
+          "path": "$"
+        }
+      ]
+    }
+  ],
+  "conclusion": "Do not install this compiled projection as a lossless replacement. Use the existing document writer or preserve the exact operation members through an already-admitted declaration path."
+}

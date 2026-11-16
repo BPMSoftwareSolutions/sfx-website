@@ -1,0 +1,3130 @@
+[
+ {
+  "operationId": "plan-vault-google",
+  "meaning": "Plan with a Google credential held in the vault. The vault document, key reference and key service arrive by reference from the vault read before this call, the executable and workspace root from acquire, and the workspace, configuration and credential reference from the request. The referenced entry is opened inside this call (secret-tool releases the vault key; AES-GCM with the entry's associated data) and given to OpenTofu only as GOOGLE_CREDENTIALS, which the google provider and the gcs backend both read, in a process environment emptied of everything else except TF_IN_AUTOMATION, HOME (the workspace directory) and PATH. The configuration is written to main.tf in <workspaceRoot>/<workspace> after the stale saved plan is removed, and tofu init, tofu plan to plan.tfplan and tofu show -json of that plan run there. Standard output and error return with every occurrence of the credential replaced by [GOOGLE_CREDENTIALS]; the credential is never returned, passed as an argument or written to a file. Returns infrastructure-plan.v1: PLANNED or PLAN_FAILED by the plan exit code, the workspace, the SHA-256 of the saved plan (base64), the plan document (or null when show fails) and the diagnostics.",
+  "parameters": [
+   {
+    "name": "vault",
+    "source": "input",
+    "path": "vault"
+   },
+   {
+    "name": "keyReference",
+    "source": "input",
+    "path": "keyReference"
+   },
+   {
+    "name": "keyService",
+    "source": "input",
+    "path": "keyService"
+   },
+   {
+    "name": "executable",
+    "source": "input",
+    "path": "context.executable"
+   },
+   {
+    "name": "workspaceRoot",
+    "source": "input",
+    "path": "context.workspaceRoot"
+   },
+   {
+    "name": "workspace",
+    "source": "input",
+    "path": "context.context.workspace"
+   },
+   {
+    "name": "credentialReference",
+    "source": "input",
+    "path": "context.context.credentialReference"
+   },
+   {
+    "name": "configuration",
+    "source": "input",
+    "path": "context.context.configuration"
+   }
+  ],
+  "result": {
+   "from": "value",
+   "encoding": "json-text"
+  },
+  "programs": {
+   "csharp": [
+    {
+     "bind": "voEntries",
+     "invocation": "vault.$computed.$read",
+     "selector": {
+      "op": "literal",
+      "value": "entries"
+     }
+    },
+    {
+     "bind": "voEntry",
+     "invocation": "voEntries.$computed.$read",
+     "selector": {
+      "op": "path",
+      "from": "scope",
+      "path": "credentialReference"
+     }
+    },
+    {
+     "bind": "voNonce",
+     "invocation": "voEntry.$computed.$read",
+     "selector": {
+      "op": "literal",
+      "value": "nonce"
+     }
+    },
+    {
+     "bind": "voCiphertext",
+     "invocation": "voEntry.$computed.$read",
+     "selector": {
+      "op": "literal",
+      "value": "ciphertext"
+     }
+    },
+    {
+     "bind": "voTag",
+     "invocation": "voEntry.$computed.$read",
+     "selector": {
+      "op": "literal",
+      "value": "tag"
+     }
+    },
+    {
+     "bind": "voKeyVersionNode",
+     "invocation": "voEntry.$computed.$read",
+     "selector": {
+      "op": "literal",
+      "value": "keyVersion"
+     }
+    },
+    {
+     "bind": "voKeyVersion",
+     "invocation": "voKeyVersionNode.ToJsonString",
+     "arguments": [
+      {
+       "op": "literal",
+       "value": null
+      }
+     ]
+    },
+    {
+     "bind": "voVaultId",
+     "invocation": "vault.$computed.$read",
+     "selector": {
+      "op": "literal",
+      "value": "vaultId"
+     }
+    },
+    {
+     "bind": "voHolder",
+     "invocation": "new System.Text.Json.Nodes.JsonObject, System.Text.Json",
+     "arguments": [
+      {
+       "op": "literal",
+       "value": null
+      }
+     ]
+    },
+    {
+     "invocation": "voHolder.Add",
+     "arguments": [
+      {
+       "op": "literal",
+       "value": "associatedData"
+      },
+      {
+       "op": "join",
+       "value": {
+        "op": "array",
+        "items": [
+         {
+          "op": "literal",
+          "value": "{\"keyVersion\":"
+         },
+         {
+          "op": "path",
+          "from": "scope",
+          "path": "voKeyVersion"
+         },
+         {
+          "op": "literal",
+          "value": ",\"referenceName\":\""
+         },
+         {
+          "op": "path",
+          "from": "scope",
+          "path": "credentialReference"
+         },
+         {
+          "op": "literal",
+          "value": "\",\"vaultId\":\""
+         },
+         {
+          "op": "path",
+          "from": "scope",
+          "path": "voVaultId"
+         },
+         {
+          "op": "literal",
+          "value": "\"}"
+         }
+        ]
+       },
+       "separator": ""
+      }
+     ]
+    },
+    {
+     "bind": "voAssociatedData",
+     "invocation": "voHolder.$computed.$read",
+     "selector": {
+      "op": "literal",
+      "value": "associatedData"
+     }
+    },
+    {
+     "bind": "voStart",
+     "invocation": "new System.Diagnostics.ProcessStartInfo, System.Diagnostics.Process"
+    },
+    {
+     "invocation": "voStart.FileName.$write",
+     "arguments": [
+      {
+       "op": "literal",
+       "value": "secret-tool"
+      }
+     ]
+    },
+    {
+     "invocation": "voStart.ArgumentList.Add",
+     "arguments": [
+      {
+       "op": "literal",
+       "value": "lookup"
+      }
+     ]
+    },
+    {
+     "invocation": "voStart.ArgumentList.Add",
+     "arguments": [
+      {
+       "op": "literal",
+       "value": "service"
+      }
+     ]
+    },
+    {
+     "invocation": "voStart.ArgumentList.Add",
+     "arguments": [
+      {
+       "op": "path",
+       "from": "scope",
+       "path": "keyService"
+      }
+     ]
+    },
+    {
+     "invocation": "voStart.ArgumentList.Add",
+     "arguments": [
+      {
+       "op": "literal",
+       "value": "key"
+      }
+     ]
+    },
+    {
+     "invocation": "voStart.ArgumentList.Add",
+     "arguments": [
+      {
+       "op": "path",
+       "from": "scope",
+       "path": "keyReference"
+      }
+     ]
+    },
+    {
+     "invocation": "voStart.RedirectStandardOutput.$write",
+     "arguments": [
+      {
+       "op": "literal",
+       "value": true
+      }
+     ]
+    },
+    {
+     "invocation": "voStart.UseShellExecute.$write",
+     "arguments": [
+      {
+       "op": "literal",
+       "value": false
+      }
+     ]
+    },
+    {
+     "bind": "voProcess",
+     "invocation": "new System.Diagnostics.Process, System.Diagnostics.Process",
+     "release": {
+      "invocation": "voProcess.Dispose"
+     }
+    },
+    {
+     "invocation": "voProcess.StartInfo.$write",
+     "arguments": [
+      {
+       "op": "path",
+       "from": "scope",
+       "path": "voStart"
+      }
+     ]
+    },
+    {
+     "invocation": "voProcess.Start"
+    },
+    {
+     "bind": "voKeyOutput",
+     "invocation": "voProcess.StandardOutput.ReadToEnd"
+    },
+    {
+     "invocation": "voProcess.WaitForExit"
+    },
+    {
+     "bind": "voKey",
+     "invocation": "voKeyOutput.Trim"
+    },
+    {
+     "bind": "voCipher",
+     "invocation": "new System.Security.Cryptography.AesGcm, System.Security.Cryptography",
+     "arguments": [
+      {
+       "op": "path",
+       "from": "scope",
+       "path": "voKey"
+      },
+      {
+       "op": "literal",
+       "value": 16
+      }
+     ],
+     "release": {
+      "invocation": "voCipher.Dispose"
+     }
+    },
+    {
+     "bind": "voCiphertextStream",
+     "invocation": "new System.IO.MemoryStream",
+     "arguments": [
+      {
+       "op": "path",
+       "from": "scope",
+       "path": "voCiphertext"
+      }
+     ],
+     "release": {
+      "invocation": "voCiphertextStream.Dispose"
+     }
+    },
+    {
+     "bind": "voCiphertextBytes",
+     "invocation": "voCiphertextStream.ToArray"
+    },
+    {
+     "bind": "voLength",
+     "invocation": "voCiphertextBytes.$computed.$read",
+     "selector": {
+      "op": "literal",
+      "value": "Length"
+     }
+    },
+    {
+     "bind": "voPlaintext",
+     "invocation": "new System.Byte[]",
+     "arguments": [
+      {
+       "op": "path",
+       "from": "scope",
+       "path": "voLength"
+      }
+     ]
+    },
+    {
+     "bind": "voEncoding",
+     "invocation": "new System.Text.UTF8Encoding"
+    },
+    {
+     "bind": "voAssociated",
+     "invocation": "voEncoding.GetBytes",
+     "arguments": [
+      {
+       "op": "path",
+       "from": "scope",
+       "path": "voAssociatedData"
+      }
+     ]
+    },
+    {
+     "invocation": "voCipher.Decrypt",
+     "arguments": [
+      {
+       "op": "path",
+       "from": "scope",
+       "path": "voNonce"
+      },
+      {
+       "op": "path",
+       "from": "scope",
+       "path": "voCiphertextBytes"
+      },
+      {
+       "op": "path",
+       "from": "scope",
+       "path": "voTag"
+      },
+      {
+       "op": "path",
+       "from": "scope",
+       "path": "voPlaintext"
+      },
+      {
+       "op": "path",
+       "from": "scope",
+       "path": "voAssociated"
+      }
+     ]
+    },
+    {
+     "bind": "secret",
+     "invocation": "voEncoding.GetString",
+     "arguments": [
+      {
+       "op": "path",
+       "from": "scope",
+       "path": "voPlaintext"
+      }
+     ]
+    },
+    {
+     "bind": "directory",
+     "invocation": "new System.IO.DirectoryInfo",
+     "arguments": [
+      {
+       "op": "join",
+       "value": {
+        "op": "array",
+        "items": [
+         {
+          "op": "path",
+          "from": "scope",
+          "path": "workspaceRoot"
+         },
+         {
+          "op": "literal",
+          "value": "/"
+         },
+         {
+          "op": "path",
+          "from": "scope",
+          "path": "workspace"
+         }
+        ]
+       },
+       "separator": ""
+      }
+     ]
+    },
+    {
+     "invocation": "directory.Create"
+    },
+    {
+     "bind": "stalePlan",
+     "invocation": "new System.IO.FileInfo",
+     "arguments": [
+      {
+       "op": "join",
+       "value": {
+        "op": "array",
+        "items": [
+         {
+          "op": "path",
+          "from": "scope",
+          "path": "workspaceRoot"
+         },
+         {
+          "op": "literal",
+          "value": "/"
+         },
+         {
+          "op": "path",
+          "from": "scope",
+          "path": "workspace"
+         },
+         {
+          "op": "literal",
+          "value": "/plan.tfplan"
+         }
+        ]
+       },
+       "separator": ""
+      }
+     ]
+    },
+    {
+     "invocation": "stalePlan.Delete"
+    },
+    {
+     "bind": "writer",
+     "invocation": "new System.IO.StreamWriter",
+     "arguments": [
+      {
+       "op": "join",
+       "value": {
+        "op": "array",
+        "items": [
+         {
+          "op": "path",
+          "from": "scope",
+          "path": "workspaceRoot"
+         },
+         {
+          "op": "literal",
+          "value": "/"
+         },
+         {
+          "op": "path",
+          "from": "scope",
+          "path": "workspace"
+         },
+         {
+          "op": "literal",
+          "value": "/main.tf"
+         }
+        ]
+       },
+       "separator": ""
+      }
+     ]
+    },
+    {
+     "invocation": "writer.Write",
+     "arguments": [
+      {
+       "op": "path",
+       "from": "scope",
+       "path": "configuration"
+      }
+     ]
+    },
+    {
+     "invocation": "writer.Close"
+    },
+    {
+     "bind": "initS",
+     "invocation": "new System.Diagnostics.ProcessStartInfo, System.Diagnostics.Process"
+    },
+    {
+     "invocation": "initS.FileName.$write",
+     "arguments": [
+      {
+       "op": "path",
+       "from": "scope",
+       "path": "executable"
+      }
+     ]
+    },
+    {
+     "invocation": "initS.ArgumentList.Add",
+     "arguments": [
+      {
+       "op": "literal",
+       "value": "init"
+      }
+     ]
+    },
+    {
+     "invocation": "initS.ArgumentList.Add",
+     "arguments": [
+      {
+       "op": "literal",
+       "value": "-input=false"
+      }
+     ]
+    },
+    {
+     "invocation": "initS.ArgumentList.Add",
+     "arguments": [
+      {
+       "op": "literal",
+       "value": "-no-color"
+      }
+     ]
+    },
+    {
+     "invocation": "initS.WorkingDirectory.$write",
+     "arguments": [
+      {
+       "op": "join",
+       "value": {
+        "op": "array",
+        "items": [
+         {
+          "op": "path",
+          "from": "scope",
+          "path": "workspaceRoot"
+         },
+         {
+          "op": "literal",
+          "value": "/"
+         },
+         {
+          "op": "path",
+          "from": "scope",
+          "path": "workspace"
+         }
+        ]
+       },
+       "separator": ""
+      }
+     ]
+    },
+    {
+     "invocation": "initS.RedirectStandardOutput.$write",
+     "arguments": [
+      {
+       "op": "literal",
+       "value": true
+      }
+     ]
+    },
+    {
+     "invocation": "initS.RedirectStandardError.$write",
+     "arguments": [
+      {
+       "op": "literal",
+       "value": true
+      }
+     ]
+    },
+    {
+     "invocation": "initS.UseShellExecute.$write",
+     "arguments": [
+      {
+       "op": "literal",
+       "value": false
+      }
+     ]
+    },
+    {
+     "invocation": "initS.Environment.Clear"
+    },
+    {
+     "invocation": "initS.Environment.Add",
+     "arguments": [
+      {
+       "op": "literal",
+       "value": "TF_IN_AUTOMATION"
+      },
+      {
+       "op": "literal",
+       "value": "1"
+      }
+     ]
+    },
+    {
+     "invocation": "initS.Environment.Add",
+     "arguments": [
+      {
+       "op": "literal",
+       "value": "HOME"
+      },
+      {
+       "op": "join",
+       "value": {
+        "op": "array",
+        "items": [
+         {
+          "op": "path",
+          "from": "scope",
+          "path": "workspaceRoot"
+         },
+         {
+          "op": "literal",
+          "value": "/"
+         },
+         {
+          "op": "path",
+          "from": "scope",
+          "path": "workspace"
+         }
+        ]
+       },
+       "separator": ""
+      }
+     ]
+    },
+    {
+     "invocation": "initS.Environment.Add",
+     "arguments": [
+      {
+       "op": "literal",
+       "value": "PATH"
+      },
+      {
+       "op": "literal",
+       "value": "/usr/local/bin:/usr/bin:/bin"
+      }
+     ]
+    },
+    {
+     "invocation": "initS.Environment.Add",
+     "arguments": [
+      {
+       "op": "literal",
+       "value": "GOOGLE_CREDENTIALS"
+      },
+      {
+       "op": "path",
+       "from": "scope",
+       "path": "secret"
+      }
+     ]
+    },
+    {
+     "bind": "initP",
+     "invocation": "new System.Diagnostics.Process, System.Diagnostics.Process",
+     "release": {
+      "invocation": "initP.Dispose"
+     }
+    },
+    {
+     "invocation": "initP.StartInfo.$write",
+     "arguments": [
+      {
+       "op": "path",
+       "from": "scope",
+       "path": "initS"
+      }
+     ]
+    },
+    {
+     "invocation": "initP.Start"
+    },
+    {
+     "bind": "initOutRaw",
+     "invocation": "initP.StandardOutput.ReadToEnd"
+    },
+    {
+     "bind": "initErrRaw",
+     "invocation": "initP.StandardError.ReadToEnd"
+    },
+    {
+     "invocation": "initP.WaitForExit"
+    },
+    {
+     "bind": "initExit",
+     "invocation": "initP.$computed.$read",
+     "selector": {
+      "op": "literal",
+      "value": "ExitCode"
+     }
+    },
+    {
+     "bind": "initOut",
+     "invocation": "initOutRaw.Replace",
+     "arguments": [
+      {
+       "op": "path",
+       "from": "scope",
+       "path": "secret"
+      },
+      {
+       "op": "literal",
+       "value": "[GOOGLE_CREDENTIALS]"
+      }
+     ]
+    },
+    {
+     "bind": "initErr",
+     "invocation": "initErrRaw.Replace",
+     "arguments": [
+      {
+       "op": "path",
+       "from": "scope",
+       "path": "secret"
+      },
+      {
+       "op": "literal",
+       "value": "[GOOGLE_CREDENTIALS]"
+      }
+     ]
+    },
+    {
+     "bind": "initResult",
+     "invocation": "new System.Text.Json.Nodes.JsonObject, System.Text.Json",
+     "arguments": [
+      {
+       "op": "literal",
+       "value": null
+      }
+     ]
+    },
+    {
+     "invocation": "initResult.Add",
+     "arguments": [
+      {
+       "op": "literal",
+       "value": "exitCode"
+      },
+      {
+       "op": "path",
+       "from": "scope",
+       "path": "initExit"
+      }
+     ]
+    },
+    {
+     "invocation": "initResult.Add",
+     "arguments": [
+      {
+       "op": "literal",
+       "value": "stdout"
+      },
+      {
+       "op": "path",
+       "from": "scope",
+       "path": "initOut"
+      }
+     ]
+    },
+    {
+     "invocation": "initResult.Add",
+     "arguments": [
+      {
+       "op": "literal",
+       "value": "stderr"
+      },
+      {
+       "op": "path",
+       "from": "scope",
+       "path": "initErr"
+      }
+     ]
+    },
+    {
+     "bind": "planS",
+     "invocation": "new System.Diagnostics.ProcessStartInfo, System.Diagnostics.Process"
+    },
+    {
+     "invocation": "planS.FileName.$write",
+     "arguments": [
+      {
+       "op": "path",
+       "from": "scope",
+       "path": "executable"
+      }
+     ]
+    },
+    {
+     "invocation": "planS.ArgumentList.Add",
+     "arguments": [
+      {
+       "op": "literal",
+       "value": "plan"
+      }
+     ]
+    },
+    {
+     "invocation": "planS.ArgumentList.Add",
+     "arguments": [
+      {
+       "op": "literal",
+       "value": "-input=false"
+      }
+     ]
+    },
+    {
+     "invocation": "planS.ArgumentList.Add",
+     "arguments": [
+      {
+       "op": "literal",
+       "value": "-no-color"
+      }
+     ]
+    },
+    {
+     "invocation": "planS.ArgumentList.Add",
+     "arguments": [
+      {
+       "op": "literal",
+       "value": "-out=plan.tfplan"
+      }
+     ]
+    },
+    {
+     "invocation": "planS.WorkingDirectory.$write",
+     "arguments": [
+      {
+       "op": "join",
+       "value": {
+        "op": "array",
+        "items": [
+         {
+          "op": "path",
+          "from": "scope",
+          "path": "workspaceRoot"
+         },
+         {
+          "op": "literal",
+          "value": "/"
+         },
+         {
+          "op": "path",
+          "from": "scope",
+          "path": "workspace"
+         }
+        ]
+       },
+       "separator": ""
+      }
+     ]
+    },
+    {
+     "invocation": "planS.RedirectStandardOutput.$write",
+     "arguments": [
+      {
+       "op": "literal",
+       "value": true
+      }
+     ]
+    },
+    {
+     "invocation": "planS.RedirectStandardError.$write",
+     "arguments": [
+      {
+       "op": "literal",
+       "value": true
+      }
+     ]
+    },
+    {
+     "invocation": "planS.UseShellExecute.$write",
+     "arguments": [
+      {
+       "op": "literal",
+       "value": false
+      }
+     ]
+    },
+    {
+     "invocation": "planS.Environment.Clear"
+    },
+    {
+     "invocation": "planS.Environment.Add",
+     "arguments": [
+      {
+       "op": "literal",
+       "value": "TF_IN_AUTOMATION"
+      },
+      {
+       "op": "literal",
+       "value": "1"
+      }
+     ]
+    },
+    {
+     "invocation": "planS.Environment.Add",
+     "arguments": [
+      {
+       "op": "literal",
+       "value": "HOME"
+      },
+      {
+       "op": "join",
+       "value": {
+        "op": "array",
+        "items": [
+         {
+          "op": "path",
+          "from": "scope",
+          "path": "workspaceRoot"
+         },
+         {
+          "op": "literal",
+          "value": "/"
+         },
+         {
+          "op": "path",
+          "from": "scope",
+          "path": "workspace"
+         }
+        ]
+       },
+       "separator": ""
+      }
+     ]
+    },
+    {
+     "invocation": "planS.Environment.Add",
+     "arguments": [
+      {
+       "op": "literal",
+       "value": "PATH"
+      },
+      {
+       "op": "literal",
+       "value": "/usr/local/bin:/usr/bin:/bin"
+      }
+     ]
+    },
+    {
+     "invocation": "planS.Environment.Add",
+     "arguments": [
+      {
+       "op": "literal",
+       "value": "GOOGLE_CREDENTIALS"
+      },
+      {
+       "op": "path",
+       "from": "scope",
+       "path": "secret"
+      }
+     ]
+    },
+    {
+     "bind": "planP",
+     "invocation": "new System.Diagnostics.Process, System.Diagnostics.Process",
+     "release": {
+      "invocation": "planP.Dispose"
+     }
+    },
+    {
+     "invocation": "planP.StartInfo.$write",
+     "arguments": [
+      {
+       "op": "path",
+       "from": "scope",
+       "path": "planS"
+      }
+     ]
+    },
+    {
+     "invocation": "planP.Start"
+    },
+    {
+     "bind": "planOutRaw",
+     "invocation": "planP.StandardOutput.ReadToEnd"
+    },
+    {
+     "bind": "planErrRaw",
+     "invocation": "planP.StandardError.ReadToEnd"
+    },
+    {
+     "invocation": "planP.WaitForExit"
+    },
+    {
+     "bind": "planExit",
+     "invocation": "planP.$computed.$read",
+     "selector": {
+      "op": "literal",
+      "value": "ExitCode"
+     }
+    },
+    {
+     "bind": "planOut",
+     "invocation": "planOutRaw.Replace",
+     "arguments": [
+      {
+       "op": "path",
+       "from": "scope",
+       "path": "secret"
+      },
+      {
+       "op": "literal",
+       "value": "[GOOGLE_CREDENTIALS]"
+      }
+     ]
+    },
+    {
+     "bind": "planErr",
+     "invocation": "planErrRaw.Replace",
+     "arguments": [
+      {
+       "op": "path",
+       "from": "scope",
+       "path": "secret"
+      },
+      {
+       "op": "literal",
+       "value": "[GOOGLE_CREDENTIALS]"
+      }
+     ]
+    },
+    {
+     "bind": "planResult",
+     "invocation": "new System.Text.Json.Nodes.JsonObject, System.Text.Json",
+     "arguments": [
+      {
+       "op": "literal",
+       "value": null
+      }
+     ]
+    },
+    {
+     "invocation": "planResult.Add",
+     "arguments": [
+      {
+       "op": "literal",
+       "value": "exitCode"
+      },
+      {
+       "op": "path",
+       "from": "scope",
+       "path": "planExit"
+      }
+     ]
+    },
+    {
+     "invocation": "planResult.Add",
+     "arguments": [
+      {
+       "op": "literal",
+       "value": "stdout"
+      },
+      {
+       "op": "path",
+       "from": "scope",
+       "path": "planOut"
+      }
+     ]
+    },
+    {
+     "invocation": "planResult.Add",
+     "arguments": [
+      {
+       "op": "literal",
+       "value": "stderr"
+      },
+      {
+       "op": "path",
+       "from": "scope",
+       "path": "planErr"
+      }
+     ]
+    },
+    {
+     "bind": "showS",
+     "invocation": "new System.Diagnostics.ProcessStartInfo, System.Diagnostics.Process"
+    },
+    {
+     "invocation": "showS.FileName.$write",
+     "arguments": [
+      {
+       "op": "path",
+       "from": "scope",
+       "path": "executable"
+      }
+     ]
+    },
+    {
+     "invocation": "showS.ArgumentList.Add",
+     "arguments": [
+      {
+       "op": "literal",
+       "value": "show"
+      }
+     ]
+    },
+    {
+     "invocation": "showS.ArgumentList.Add",
+     "arguments": [
+      {
+       "op": "literal",
+       "value": "-json"
+      }
+     ]
+    },
+    {
+     "invocation": "showS.ArgumentList.Add",
+     "arguments": [
+      {
+       "op": "literal",
+       "value": "-no-color"
+      }
+     ]
+    },
+    {
+     "invocation": "showS.ArgumentList.Add",
+     "arguments": [
+      {
+       "op": "literal",
+       "value": "plan.tfplan"
+      }
+     ]
+    },
+    {
+     "invocation": "showS.WorkingDirectory.$write",
+     "arguments": [
+      {
+       "op": "join",
+       "value": {
+        "op": "array",
+        "items": [
+         {
+          "op": "path",
+          "from": "scope",
+          "path": "workspaceRoot"
+         },
+         {
+          "op": "literal",
+          "value": "/"
+         },
+         {
+          "op": "path",
+          "from": "scope",
+          "path": "workspace"
+         }
+        ]
+       },
+       "separator": ""
+      }
+     ]
+    },
+    {
+     "invocation": "showS.RedirectStandardOutput.$write",
+     "arguments": [
+      {
+       "op": "literal",
+       "value": true
+      }
+     ]
+    },
+    {
+     "invocation": "showS.RedirectStandardError.$write",
+     "arguments": [
+      {
+       "op": "literal",
+       "value": true
+      }
+     ]
+    },
+    {
+     "invocation": "showS.UseShellExecute.$write",
+     "arguments": [
+      {
+       "op": "literal",
+       "value": false
+      }
+     ]
+    },
+    {
+     "invocation": "showS.Environment.Clear"
+    },
+    {
+     "invocation": "showS.Environment.Add",
+     "arguments": [
+      {
+       "op": "literal",
+       "value": "TF_IN_AUTOMATION"
+      },
+      {
+       "op": "literal",
+       "value": "1"
+      }
+     ]
+    },
+    {
+     "invocation": "showS.Environment.Add",
+     "arguments": [
+      {
+       "op": "literal",
+       "value": "HOME"
+      },
+      {
+       "op": "join",
+       "value": {
+        "op": "array",
+        "items": [
+         {
+          "op": "path",
+          "from": "scope",
+          "path": "workspaceRoot"
+         },
+         {
+          "op": "literal",
+          "value": "/"
+         },
+         {
+          "op": "path",
+          "from": "scope",
+          "path": "workspace"
+         }
+        ]
+       },
+       "separator": ""
+      }
+     ]
+    },
+    {
+     "invocation": "showS.Environment.Add",
+     "arguments": [
+      {
+       "op": "literal",
+       "value": "PATH"
+      },
+      {
+       "op": "literal",
+       "value": "/usr/local/bin:/usr/bin:/bin"
+      }
+     ]
+    },
+    {
+     "invocation": "showS.Environment.Add",
+     "arguments": [
+      {
+       "op": "literal",
+       "value": "GOOGLE_CREDENTIALS"
+      },
+      {
+       "op": "path",
+       "from": "scope",
+       "path": "secret"
+      }
+     ]
+    },
+    {
+     "bind": "showP",
+     "invocation": "new System.Diagnostics.Process, System.Diagnostics.Process",
+     "release": {
+      "invocation": "showP.Dispose"
+     }
+    },
+    {
+     "invocation": "showP.StartInfo.$write",
+     "arguments": [
+      {
+       "op": "path",
+       "from": "scope",
+       "path": "showS"
+      }
+     ]
+    },
+    {
+     "invocation": "showP.Start"
+    },
+    {
+     "bind": "showOutRaw",
+     "invocation": "showP.StandardOutput.ReadToEnd"
+    },
+    {
+     "bind": "showErrRaw",
+     "invocation": "showP.StandardError.ReadToEnd"
+    },
+    {
+     "invocation": "showP.WaitForExit"
+    },
+    {
+     "bind": "showExit",
+     "invocation": "showP.$computed.$read",
+     "selector": {
+      "op": "literal",
+      "value": "ExitCode"
+     }
+    },
+    {
+     "bind": "showOut",
+     "invocation": "showOutRaw.Replace",
+     "arguments": [
+      {
+       "op": "path",
+       "from": "scope",
+       "path": "secret"
+      },
+      {
+       "op": "literal",
+       "value": "[GOOGLE_CREDENTIALS]"
+      }
+     ]
+    },
+    {
+     "bind": "showErr",
+     "invocation": "showErrRaw.Replace",
+     "arguments": [
+      {
+       "op": "path",
+       "from": "scope",
+       "path": "secret"
+      },
+      {
+       "op": "literal",
+       "value": "[GOOGLE_CREDENTIALS]"
+      }
+     ]
+    },
+    {
+     "bind": "showResult",
+     "invocation": "new System.Text.Json.Nodes.JsonObject, System.Text.Json",
+     "arguments": [
+      {
+       "op": "literal",
+       "value": null
+      }
+     ]
+    },
+    {
+     "invocation": "showResult.Add",
+     "arguments": [
+      {
+       "op": "literal",
+       "value": "exitCode"
+      },
+      {
+       "op": "path",
+       "from": "scope",
+       "path": "showExit"
+      }
+     ]
+    },
+    {
+     "invocation": "showResult.Add",
+     "arguments": [
+      {
+       "op": "literal",
+       "value": "stdout"
+      },
+      {
+       "op": "path",
+       "from": "scope",
+       "path": "showOut"
+      }
+     ]
+    },
+    {
+     "invocation": "showResult.Add",
+     "arguments": [
+      {
+       "op": "literal",
+       "value": "stderr"
+      },
+      {
+       "op": "path",
+       "from": "scope",
+       "path": "showErr"
+      }
+     ]
+    },
+    {
+     "bind": "planFile",
+     "invocation": "new System.IO.FileStream",
+     "arguments": [
+      {
+       "op": "join",
+       "value": {
+        "op": "array",
+        "items": [
+         {
+          "op": "path",
+          "from": "scope",
+          "path": "workspaceRoot"
+         },
+         {
+          "op": "literal",
+          "value": "/"
+         },
+         {
+          "op": "path",
+          "from": "scope",
+          "path": "workspace"
+         },
+         {
+          "op": "literal",
+          "value": "/plan.tfplan"
+         }
+        ]
+       },
+       "separator": ""
+      },
+      {
+       "op": "literal",
+       "value": 4
+      }
+     ],
+     "release": {
+      "invocation": "planFile.Dispose"
+     }
+    },
+    {
+     "bind": "planMemory",
+     "invocation": "new System.IO.MemoryStream",
+     "release": {
+      "invocation": "planMemory.Dispose"
+     }
+    },
+    {
+     "invocation": "planFile.CopyTo",
+     "arguments": [
+      {
+       "op": "path",
+       "from": "scope",
+       "path": "planMemory"
+      }
+     ]
+    },
+    {
+     "bind": "planBytes",
+     "invocation": "planMemory.ToArray"
+    },
+    {
+     "bind": "planHasher",
+     "invocation": "new System.Security.Cryptography.SHA256Managed, System.Security.Cryptography",
+     "release": {
+      "invocation": "planHasher.Dispose"
+     }
+    },
+    {
+     "bind": "planSha256",
+     "invocation": "planHasher.ComputeHash",
+     "arguments": [
+      {
+       "op": "path",
+       "from": "scope",
+       "path": "planBytes"
+      }
+     ]
+    },
+    {
+     "bind": "holder",
+     "invocation": "new System.Text.Json.Nodes.JsonObject, System.Text.Json",
+     "arguments": [
+      {
+       "op": "literal",
+       "value": null
+      }
+     ]
+    },
+    {
+     "invocation": "holder.Add",
+     "arguments": [
+      {
+       "op": "literal",
+       "value": "status"
+      },
+      {
+       "op": "array",
+       "items": [
+        {
+         "op": "literal",
+         "value": "PLANNED"
+        },
+        {
+         "op": "literal",
+         "value": "PLAN_FAILED"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "bind": "statusChoices",
+     "invocation": "holder.$computed.$read",
+     "selector": {
+      "op": "literal",
+      "value": "status"
+     }
+    },
+    {
+     "bind": "status",
+     "invocation": "statusChoices.$computed.$read",
+     "selector": {
+      "op": "path",
+      "from": "scope",
+      "path": "planExit"
+     }
+    },
+    {
+     "invocation": "holder.Add",
+     "arguments": [
+      {
+       "op": "literal",
+       "value": "planText"
+      },
+      {
+       "op": "array",
+       "items": [
+        {
+         "op": "path",
+         "from": "scope",
+         "path": "showOut"
+        },
+        {
+         "op": "literal",
+         "value": "null"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "bind": "planTextChoices",
+     "invocation": "holder.$computed.$read",
+     "selector": {
+      "op": "literal",
+      "value": "planText"
+     }
+    },
+    {
+     "bind": "planText",
+     "invocation": "planTextChoices.$computed.$read",
+     "selector": {
+      "op": "path",
+      "from": "scope",
+      "path": "showExit"
+     }
+    },
+    {
+     "bind": "diagnostics",
+     "invocation": "new System.Text.Json.Nodes.JsonObject, System.Text.Json",
+     "arguments": [
+      {
+       "op": "literal",
+       "value": null
+      }
+     ]
+    },
+    {
+     "invocation": "diagnostics.Add",
+     "arguments": [
+      {
+       "op": "literal",
+       "value": "init"
+      },
+      {
+       "op": "path",
+       "from": "scope",
+       "path": "initResult"
+      }
+     ]
+    },
+    {
+     "invocation": "diagnostics.Add",
+     "arguments": [
+      {
+       "op": "literal",
+       "value": "plan"
+      },
+      {
+       "op": "path",
+       "from": "scope",
+       "path": "planResult"
+      }
+     ]
+    },
+    {
+     "invocation": "diagnostics.Add",
+     "arguments": [
+      {
+       "op": "literal",
+       "value": "showExitCode"
+      },
+      {
+       "op": "path",
+       "from": "scope",
+       "path": "showExit"
+      }
+     ]
+    },
+    {
+     "invocation": "diagnostics.Add",
+     "arguments": [
+      {
+       "op": "literal",
+       "value": "showStderr"
+      },
+      {
+       "op": "path",
+       "from": "scope",
+       "path": "showErr"
+      }
+     ]
+    },
+    {
+     "bind": "head",
+     "invocation": "new System.Text.Json.Nodes.JsonObject, System.Text.Json",
+     "arguments": [
+      {
+       "op": "literal",
+       "value": null
+      }
+     ]
+    },
+    {
+     "invocation": "head.Add",
+     "arguments": [
+      {
+       "op": "literal",
+       "value": "contractId"
+      },
+      {
+       "op": "literal",
+       "value": "infrastructure-plan.v1"
+      }
+     ]
+    },
+    {
+     "invocation": "head.Add",
+     "arguments": [
+      {
+       "op": "literal",
+       "value": "status"
+      },
+      {
+       "op": "path",
+       "from": "scope",
+       "path": "status"
+      }
+     ]
+    },
+    {
+     "invocation": "head.Add",
+     "arguments": [
+      {
+       "op": "literal",
+       "value": "workspace"
+      },
+      {
+       "op": "path",
+       "from": "scope",
+       "path": "workspace"
+      }
+     ]
+    },
+    {
+     "invocation": "head.Add",
+     "arguments": [
+      {
+       "op": "literal",
+       "value": "planDigest"
+      },
+      {
+       "op": "path",
+       "from": "scope",
+       "path": "planSha256"
+      }
+     ]
+    },
+    {
+     "invocation": "head.Add",
+     "arguments": [
+      {
+       "op": "literal",
+       "value": "diagnostics"
+      },
+      {
+       "op": "path",
+       "from": "scope",
+       "path": "diagnostics"
+      }
+     ]
+    },
+    {
+     "bind": "headText",
+     "invocation": "head.ToJsonString",
+     "arguments": [
+      {
+       "op": "literal",
+       "value": null
+      }
+     ]
+    },
+    {
+     "bind": "headTail",
+     "invocation": "headText.Substring",
+     "arguments": [
+      {
+       "op": "literal",
+       "value": 1
+      }
+     ]
+    },
+    {
+     "invocation": "holder.Add",
+     "arguments": [
+      {
+       "op": "literal",
+       "value": "outcome"
+      },
+      {
+       "op": "join",
+       "value": {
+        "op": "array",
+        "items": [
+         {
+          "op": "literal",
+          "value": "{\"plan\":"
+         },
+         {
+          "op": "path",
+          "from": "scope",
+          "path": "planText"
+         },
+         {
+          "op": "literal",
+          "value": ","
+         },
+         {
+          "op": "path",
+          "from": "scope",
+          "path": "headTail"
+         }
+        ]
+       },
+       "separator": ""
+      }
+     ]
+    },
+    {
+     "bind": "value",
+     "invocation": "holder.$computed.$read",
+     "selector": {
+      "op": "literal",
+      "value": "outcome"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "operationId": "apply-vault-google",
+  "meaning": "Apply a saved plan with a Google credential held in the vault. The saved plan plan.tfplan of <workspaceRoot>/<workspace> is digested first, and the call goes on only when its SHA-256 (base64) is the requested planDigest: a missing saved plan or a different digest throws before the vault entry is opened or anything runs. The referenced entry is then opened inside this call and given to OpenTofu only as GOOGLE_CREDENTIALS in a process environment emptied of everything else except TF_IN_AUTOMATION, HOME (the workspace directory) and PATH, for tofu apply of the saved plan and tofu show -json of the resulting state. Standard output and error return with every occurrence of the credential replaced by [GOOGLE_CREDENTIALS]; the credential is never returned, passed as an argument or written to a file. Returns infrastructure-apply.v1: APPLIED or APPLY_FAILED by the apply exit code, the workspace, the applied planDigest, the apply diagnostics and the state document (or null when show fails).",
+  "parameters": [
+   {
+    "name": "vault",
+    "source": "input",
+    "path": "vault"
+   },
+   {
+    "name": "keyReference",
+    "source": "input",
+    "path": "keyReference"
+   },
+   {
+    "name": "keyService",
+    "source": "input",
+    "path": "keyService"
+   },
+   {
+    "name": "executable",
+    "source": "input",
+    "path": "context.executable"
+   },
+   {
+    "name": "workspaceRoot",
+    "source": "input",
+    "path": "context.workspaceRoot"
+   },
+   {
+    "name": "workspace",
+    "source": "input",
+    "path": "context.context.workspace"
+   },
+   {
+    "name": "credentialReference",
+    "source": "input",
+    "path": "context.context.credentialReference"
+   },
+   {
+    "name": "planDigest",
+    "source": "input",
+    "path": "context.context.planDigest"
+   }
+  ],
+  "result": {
+   "from": "value",
+   "encoding": "json-text"
+  },
+  "programs": {
+   "csharp": [
+    {
+     "bind": "planFile",
+     "invocation": "new System.IO.FileStream",
+     "arguments": [
+      {
+       "op": "join",
+       "value": {
+        "op": "array",
+        "items": [
+         {
+          "op": "path",
+          "from": "scope",
+          "path": "workspaceRoot"
+         },
+         {
+          "op": "literal",
+          "value": "/"
+         },
+         {
+          "op": "path",
+          "from": "scope",
+          "path": "workspace"
+         },
+         {
+          "op": "literal",
+          "value": "/plan.tfplan"
+         }
+        ]
+       },
+       "separator": ""
+      },
+      {
+       "op": "literal",
+       "value": 3
+      }
+     ],
+     "release": {
+      "invocation": "planFile.Dispose"
+     }
+    },
+    {
+     "bind": "planMemory",
+     "invocation": "new System.IO.MemoryStream",
+     "release": {
+      "invocation": "planMemory.Dispose"
+     }
+    },
+    {
+     "invocation": "planFile.CopyTo",
+     "arguments": [
+      {
+       "op": "path",
+       "from": "scope",
+       "path": "planMemory"
+      }
+     ]
+    },
+    {
+     "bind": "planBytes",
+     "invocation": "planMemory.ToArray"
+    },
+    {
+     "bind": "planHasher",
+     "invocation": "new System.Security.Cryptography.SHA256Managed, System.Security.Cryptography",
+     "release": {
+      "invocation": "planHasher.Dispose"
+     }
+    },
+    {
+     "bind": "planSha256",
+     "invocation": "planHasher.ComputeHash",
+     "arguments": [
+      {
+       "op": "path",
+       "from": "scope",
+       "path": "planBytes"
+      }
+     ]
+    },
+    {
+     "bind": "digest",
+     "invocation": "new System.Text.Json.Nodes.JsonObject, System.Text.Json",
+     "arguments": [
+      {
+       "op": "literal",
+       "value": null
+      }
+     ]
+    },
+    {
+     "invocation": "digest.Add",
+     "arguments": [
+      {
+       "op": "literal",
+       "value": "planSha256"
+      },
+      {
+       "op": "path",
+       "from": "scope",
+       "path": "planSha256"
+      }
+     ]
+    },
+    {
+     "bind": "digestText",
+     "invocation": "digest.$computed.$read",
+     "selector": {
+      "op": "literal",
+      "value": "planSha256"
+     }
+    },
+    {
+     "bind": "gate",
+     "invocation": "new System.Text.Json.Nodes.JsonObject, System.Text.Json",
+     "arguments": [
+      {
+       "op": "literal",
+       "value": null
+      }
+     ]
+    },
+    {
+     "invocation": "gate.Add",
+     "arguments": [
+      {
+       "op": "path",
+       "from": "scope",
+       "path": "digestText"
+      },
+      {
+       "op": "join",
+       "value": {
+        "op": "array",
+        "items": [
+         {
+          "op": "path",
+          "from": "scope",
+          "path": "workspaceRoot"
+         },
+         {
+          "op": "literal",
+          "value": "/"
+         },
+         {
+          "op": "path",
+          "from": "scope",
+          "path": "workspace"
+         }
+        ]
+       },
+       "separator": ""
+      }
+     ]
+    },
+    {
+     "bind": "approved",
+     "invocation": "gate.$computed.$read",
+     "selector": {
+      "op": "path",
+      "from": "scope",
+      "path": "planDigest"
+     }
+    },
+    {
+     "bind": "approvedDirectory",
+     "invocation": "new System.IO.DirectoryInfo",
+     "arguments": [
+      {
+       "op": "path",
+       "from": "scope",
+       "path": "approved"
+      }
+     ]
+    },
+    {
+     "bind": "voEntries",
+     "invocation": "vault.$computed.$read",
+     "selector": {
+      "op": "literal",
+      "value": "entries"
+     }
+    },
+    {
+     "bind": "voEntry",
+     "invocation": "voEntries.$computed.$read",
+     "selector": {
+      "op": "path",
+      "from": "scope",
+      "path": "credentialReference"
+     }
+    },
+    {
+     "bind": "voNonce",
+     "invocation": "voEntry.$computed.$read",
+     "selector": {
+      "op": "literal",
+      "value": "nonce"
+     }
+    },
+    {
+     "bind": "voCiphertext",
+     "invocation": "voEntry.$computed.$read",
+     "selector": {
+      "op": "literal",
+      "value": "ciphertext"
+     }
+    },
+    {
+     "bind": "voTag",
+     "invocation": "voEntry.$computed.$read",
+     "selector": {
+      "op": "literal",
+      "value": "tag"
+     }
+    },
+    {
+     "bind": "voKeyVersionNode",
+     "invocation": "voEntry.$computed.$read",
+     "selector": {
+      "op": "literal",
+      "value": "keyVersion"
+     }
+    },
+    {
+     "bind": "voKeyVersion",
+     "invocation": "voKeyVersionNode.ToJsonString",
+     "arguments": [
+      {
+       "op": "literal",
+       "value": null
+      }
+     ]
+    },
+    {
+     "bind": "voVaultId",
+     "invocation": "vault.$computed.$read",
+     "selector": {
+      "op": "literal",
+      "value": "vaultId"
+     }
+    },
+    {
+     "bind": "voHolder",
+     "invocation": "new System.Text.Json.Nodes.JsonObject, System.Text.Json",
+     "arguments": [
+      {
+       "op": "literal",
+       "value": null
+      }
+     ]
+    },
+    {
+     "invocation": "voHolder.Add",
+     "arguments": [
+      {
+       "op": "literal",
+       "value": "associatedData"
+      },
+      {
+       "op": "join",
+       "value": {
+        "op": "array",
+        "items": [
+         {
+          "op": "literal",
+          "value": "{\"keyVersion\":"
+         },
+         {
+          "op": "path",
+          "from": "scope",
+          "path": "voKeyVersion"
+         },
+         {
+          "op": "literal",
+          "value": ",\"referenceName\":\""
+         },
+         {
+          "op": "path",
+          "from": "scope",
+          "path": "credentialReference"
+         },
+         {
+          "op": "literal",
+          "value": "\",\"vaultId\":\""
+         },
+         {
+          "op": "path",
+          "from": "scope",
+          "path": "voVaultId"
+         },
+         {
+          "op": "literal",
+          "value": "\"}"
+         }
+        ]
+       },
+       "separator": ""
+      }
+     ]
+    },
+    {
+     "bind": "voAssociatedData",
+     "invocation": "voHolder.$computed.$read",
+     "selector": {
+      "op": "literal",
+      "value": "associatedData"
+     }
+    },
+    {
+     "bind": "voStart",
+     "invocation": "new System.Diagnostics.ProcessStartInfo, System.Diagnostics.Process"
+    },
+    {
+     "invocation": "voStart.FileName.$write",
+     "arguments": [
+      {
+       "op": "literal",
+       "value": "secret-tool"
+      }
+     ]
+    },
+    {
+     "invocation": "voStart.ArgumentList.Add",
+     "arguments": [
+      {
+       "op": "literal",
+       "value": "lookup"
+      }
+     ]
+    },
+    {
+     "invocation": "voStart.ArgumentList.Add",
+     "arguments": [
+      {
+       "op": "literal",
+       "value": "service"
+      }
+     ]
+    },
+    {
+     "invocation": "voStart.ArgumentList.Add",
+     "arguments": [
+      {
+       "op": "path",
+       "from": "scope",
+       "path": "keyService"
+      }
+     ]
+    },
+    {
+     "invocation": "voStart.ArgumentList.Add",
+     "arguments": [
+      {
+       "op": "literal",
+       "value": "key"
+      }
+     ]
+    },
+    {
+     "invocation": "voStart.ArgumentList.Add",
+     "arguments": [
+      {
+       "op": "path",
+       "from": "scope",
+       "path": "keyReference"
+      }
+     ]
+    },
+    {
+     "invocation": "voStart.RedirectStandardOutput.$write",
+     "arguments": [
+      {
+       "op": "literal",
+       "value": true
+      }
+     ]
+    },
+    {
+     "invocation": "voStart.UseShellExecute.$write",
+     "arguments": [
+      {
+       "op": "literal",
+       "value": false
+      }
+     ]
+    },
+    {
+     "bind": "voProcess",
+     "invocation": "new System.Diagnostics.Process, System.Diagnostics.Process",
+     "release": {
+      "invocation": "voProcess.Dispose"
+     }
+    },
+    {
+     "invocation": "voProcess.StartInfo.$write",
+     "arguments": [
+      {
+       "op": "path",
+       "from": "scope",
+       "path": "voStart"
+      }
+     ]
+    },
+    {
+     "invocation": "voProcess.Start"
+    },
+    {
+     "bind": "voKeyOutput",
+     "invocation": "voProcess.StandardOutput.ReadToEnd"
+    },
+    {
+     "invocation": "voProcess.WaitForExit"
+    },
+    {
+     "bind": "voKey",
+     "invocation": "voKeyOutput.Trim"
+    },
+    {
+     "bind": "voCipher",
+     "invocation": "new System.Security.Cryptography.AesGcm, System.Security.Cryptography",
+     "arguments": [
+      {
+       "op": "path",
+       "from": "scope",
+       "path": "voKey"
+      },
+      {
+       "op": "literal",
+       "value": 16
+      }
+     ],
+     "release": {
+      "invocation": "voCipher.Dispose"
+     }
+    },
+    {
+     "bind": "voCiphertextStream",
+     "invocation": "new System.IO.MemoryStream",
+     "arguments": [
+      {
+       "op": "path",
+       "from": "scope",
+       "path": "voCiphertext"
+      }
+     ],
+     "release": {
+      "invocation": "voCiphertextStream.Dispose"
+     }
+    },
+    {
+     "bind": "voCiphertextBytes",
+     "invocation": "voCiphertextStream.ToArray"
+    },
+    {
+     "bind": "voLength",
+     "invocation": "voCiphertextBytes.$computed.$read",
+     "selector": {
+      "op": "literal",
+      "value": "Length"
+     }
+    },
+    {
+     "bind": "voPlaintext",
+     "invocation": "new System.Byte[]",
+     "arguments": [
+      {
+       "op": "path",
+       "from": "scope",
+       "path": "voLength"
+      }
+     ]
+    },
+    {
+     "bind": "voEncoding",
+     "invocation": "new System.Text.UTF8Encoding"
+    },
+    {
+     "bind": "voAssociated",
+     "invocation": "voEncoding.GetBytes",
+     "arguments": [
+      {
+       "op": "path",
+       "from": "scope",
+       "path": "voAssociatedData"
+      }
+     ]
+    },
+    {
+     "invocation": "voCipher.Decrypt",
+     "arguments": [
+      {
+       "op": "path",
+       "from": "scope",
+       "path": "voNonce"
+      },
+      {
+       "op": "path",
+       "from": "scope",
+       "path": "voCiphertextBytes"
+      },
+      {
+       "op": "path",
+       "from": "scope",
+       "path": "voTag"
+      },
+      {
+       "op": "path",
+       "from": "scope",
+       "path": "voPlaintext"
+      },
+      {
+       "op": "path",
+       "from": "scope",
+       "path": "voAssociated"
+      }
+     ]
+    },
+    {
+     "bind": "secret",
+     "invocation": "voEncoding.GetString",
+     "arguments": [
+      {
+       "op": "path",
+       "from": "scope",
+       "path": "voPlaintext"
+      }
+     ]
+    },
+    {
+     "bind": "applyS",
+     "invocation": "new System.Diagnostics.ProcessStartInfo, System.Diagnostics.Process"
+    },
+    {
+     "invocation": "applyS.FileName.$write",
+     "arguments": [
+      {
+       "op": "path",
+       "from": "scope",
+       "path": "executable"
+      }
+     ]
+    },
+    {
+     "invocation": "applyS.ArgumentList.Add",
+     "arguments": [
+      {
+       "op": "literal",
+       "value": "apply"
+      }
+     ]
+    },
+    {
+     "invocation": "applyS.ArgumentList.Add",
+     "arguments": [
+      {
+       "op": "literal",
+       "value": "-input=false"
+      }
+     ]
+    },
+    {
+     "invocation": "applyS.ArgumentList.Add",
+     "arguments": [
+      {
+       "op": "literal",
+       "value": "-no-color"
+      }
+     ]
+    },
+    {
+     "invocation": "applyS.ArgumentList.Add",
+     "arguments": [
+      {
+       "op": "literal",
+       "value": "plan.tfplan"
+      }
+     ]
+    },
+    {
+     "invocation": "applyS.WorkingDirectory.$write",
+     "arguments": [
+      {
+       "op": "path",
+       "from": "scope",
+       "path": "approved"
+      }
+     ]
+    },
+    {
+     "invocation": "applyS.RedirectStandardOutput.$write",
+     "arguments": [
+      {
+       "op": "literal",
+       "value": true
+      }
+     ]
+    },
+    {
+     "invocation": "applyS.RedirectStandardError.$write",
+     "arguments": [
+      {
+       "op": "literal",
+       "value": true
+      }
+     ]
+    },
+    {
+     "invocation": "applyS.UseShellExecute.$write",
+     "arguments": [
+      {
+       "op": "literal",
+       "value": false
+      }
+     ]
+    },
+    {
+     "invocation": "applyS.Environment.Clear"
+    },
+    {
+     "invocation": "applyS.Environment.Add",
+     "arguments": [
+      {
+       "op": "literal",
+       "value": "TF_IN_AUTOMATION"
+      },
+      {
+       "op": "literal",
+       "value": "1"
+      }
+     ]
+    },
+    {
+     "invocation": "applyS.Environment.Add",
+     "arguments": [
+      {
+       "op": "literal",
+       "value": "HOME"
+      },
+      {
+       "op": "path",
+       "from": "scope",
+       "path": "approved"
+      }
+     ]
+    },
+    {
+     "invocation": "applyS.Environment.Add",
+     "arguments": [
+      {
+       "op": "literal",
+       "value": "PATH"
+      },
+      {
+       "op": "literal",
+       "value": "/usr/local/bin:/usr/bin:/bin"
+      }
+     ]
+    },
+    {
+     "invocation": "applyS.Environment.Add",
+     "arguments": [
+      {
+       "op": "literal",
+       "value": "GOOGLE_CREDENTIALS"
+      },
+      {
+       "op": "path",
+       "from": "scope",
+       "path": "secret"
+      }
+     ]
+    },
+    {
+     "bind": "applyP",
+     "invocation": "new System.Diagnostics.Process, System.Diagnostics.Process",
+     "release": {
+      "invocation": "applyP.Dispose"
+     }
+    },
+    {
+     "invocation": "applyP.StartInfo.$write",
+     "arguments": [
+      {
+       "op": "path",
+       "from": "scope",
+       "path": "applyS"
+      }
+     ]
+    },
+    {
+     "invocation": "applyP.Start"
+    },
+    {
+     "bind": "applyOutRaw",
+     "invocation": "applyP.StandardOutput.ReadToEnd"
+    },
+    {
+     "bind": "applyErrRaw",
+     "invocation": "applyP.StandardError.ReadToEnd"
+    },
+    {
+     "invocation": "applyP.WaitForExit"
+    },
+    {
+     "bind": "applyExit",
+     "invocation": "applyP.$computed.$read",
+     "selector": {
+      "op": "literal",
+      "value": "ExitCode"
+     }
+    },
+    {
+     "bind": "applyOut",
+     "invocation": "applyOutRaw.Replace",
+     "arguments": [
+      {
+       "op": "path",
+       "from": "scope",
+       "path": "secret"
+      },
+      {
+       "op": "literal",
+       "value": "[GOOGLE_CREDENTIALS]"
+      }
+     ]
+    },
+    {
+     "bind": "applyErr",
+     "invocation": "applyErrRaw.Replace",
+     "arguments": [
+      {
+       "op": "path",
+       "from": "scope",
+       "path": "secret"
+      },
+      {
+       "op": "literal",
+       "value": "[GOOGLE_CREDENTIALS]"
+      }
+     ]
+    },
+    {
+     "bind": "applyResult",
+     "invocation": "new System.Text.Json.Nodes.JsonObject, System.Text.Json",
+     "arguments": [
+      {
+       "op": "literal",
+       "value": null
+      }
+     ]
+    },
+    {
+     "invocation": "applyResult.Add",
+     "arguments": [
+      {
+       "op": "literal",
+       "value": "exitCode"
+      },
+      {
+       "op": "path",
+       "from": "scope",
+       "path": "applyExit"
+      }
+     ]
+    },
+    {
+     "invocation": "applyResult.Add",
+     "arguments": [
+      {
+       "op": "literal",
+       "value": "stdout"
+      },
+      {
+       "op": "path",
+       "from": "scope",
+       "path": "applyOut"
+      }
+     ]
+    },
+    {
+     "invocation": "applyResult.Add",
+     "arguments": [
+      {
+       "op": "literal",
+       "value": "stderr"
+      },
+      {
+       "op": "path",
+       "from": "scope",
+       "path": "applyErr"
+      }
+     ]
+    },
+    {
+     "bind": "stateS",
+     "invocation": "new System.Diagnostics.ProcessStartInfo, System.Diagnostics.Process"
+    },
+    {
+     "invocation": "stateS.FileName.$write",
+     "arguments": [
+      {
+       "op": "path",
+       "from": "scope",
+       "path": "executable"
+      }
+     ]
+    },
+    {
+     "invocation": "stateS.ArgumentList.Add",
+     "arguments": [
+      {
+       "op": "literal",
+       "value": "show"
+      }
+     ]
+    },
+    {
+     "invocation": "stateS.ArgumentList.Add",
+     "arguments": [
+      {
+       "op": "literal",
+       "value": "-json"
+      }
+     ]
+    },
+    {
+     "invocation": "stateS.ArgumentList.Add",
+     "arguments": [
+      {
+       "op": "literal",
+       "value": "-no-color"
+      }
+     ]
+    },
+    {
+     "invocation": "stateS.WorkingDirectory.$write",
+     "arguments": [
+      {
+       "op": "path",
+       "from": "scope",
+       "path": "approved"
+      }
+     ]
+    },
+    {
+     "invocation": "stateS.RedirectStandardOutput.$write",
+     "arguments": [
+      {
+       "op": "literal",
+       "value": true
+      }
+     ]
+    },
+    {
+     "invocation": "stateS.RedirectStandardError.$write",
+     "arguments": [
+      {
+       "op": "literal",
+       "value": true
+      }
+     ]
+    },
+    {
+     "invocation": "stateS.UseShellExecute.$write",
+     "arguments": [
+      {
+       "op": "literal",
+       "value": false
+      }
+     ]
+    },
+    {
+     "invocation": "stateS.Environment.Clear"
+    },
+    {
+     "invocation": "stateS.Environment.Add",
+     "arguments": [
+      {
+       "op": "literal",
+       "value": "TF_IN_AUTOMATION"
+      },
+      {
+       "op": "literal",
+       "value": "1"
+      }
+     ]
+    },
+    {
+     "invocation": "stateS.Environment.Add",
+     "arguments": [
+      {
+       "op": "literal",
+       "value": "HOME"
+      },
+      {
+       "op": "path",
+       "from": "scope",
+       "path": "approved"
+      }
+     ]
+    },
+    {
+     "invocation": "stateS.Environment.Add",
+     "arguments": [
+      {
+       "op": "literal",
+       "value": "PATH"
+      },
+      {
+       "op": "literal",
+       "value": "/usr/local/bin:/usr/bin:/bin"
+      }
+     ]
+    },
+    {
+     "invocation": "stateS.Environment.Add",
+     "arguments": [
+      {
+       "op": "literal",
+       "value": "GOOGLE_CREDENTIALS"
+      },
+      {
+       "op": "path",
+       "from": "scope",
+       "path": "secret"
+      }
+     ]
+    },
+    {
+     "bind": "stateP",
+     "invocation": "new System.Diagnostics.Process, System.Diagnostics.Process",
+     "release": {
+      "invocation": "stateP.Dispose"
+     }
+    },
+    {
+     "invocation": "stateP.StartInfo.$write",
+     "arguments": [
+      {
+       "op": "path",
+       "from": "scope",
+       "path": "stateS"
+      }
+     ]
+    },
+    {
+     "invocation": "stateP.Start"
+    },
+    {
+     "bind": "stateOutRaw",
+     "invocation": "stateP.StandardOutput.ReadToEnd"
+    },
+    {
+     "bind": "stateErrRaw",
+     "invocation": "stateP.StandardError.ReadToEnd"
+    },
+    {
+     "invocation": "stateP.WaitForExit"
+    },
+    {
+     "bind": "stateExit",
+     "invocation": "stateP.$computed.$read",
+     "selector": {
+      "op": "literal",
+      "value": "ExitCode"
+     }
+    },
+    {
+     "bind": "stateOut",
+     "invocation": "stateOutRaw.Replace",
+     "arguments": [
+      {
+       "op": "path",
+       "from": "scope",
+       "path": "secret"
+      },
+      {
+       "op": "literal",
+       "value": "[GOOGLE_CREDENTIALS]"
+      }
+     ]
+    },
+    {
+     "bind": "stateErr",
+     "invocation": "stateErrRaw.Replace",
+     "arguments": [
+      {
+       "op": "path",
+       "from": "scope",
+       "path": "secret"
+      },
+      {
+       "op": "literal",
+       "value": "[GOOGLE_CREDENTIALS]"
+      }
+     ]
+    },
+    {
+     "bind": "stateResult",
+     "invocation": "new System.Text.Json.Nodes.JsonObject, System.Text.Json",
+     "arguments": [
+      {
+       "op": "literal",
+       "value": null
+      }
+     ]
+    },
+    {
+     "invocation": "stateResult.Add",
+     "arguments": [
+      {
+       "op": "literal",
+       "value": "exitCode"
+      },
+      {
+       "op": "path",
+       "from": "scope",
+       "path": "stateExit"
+      }
+     ]
+    },
+    {
+     "invocation": "stateResult.Add",
+     "arguments": [
+      {
+       "op": "literal",
+       "value": "stdout"
+      },
+      {
+       "op": "path",
+       "from": "scope",
+       "path": "stateOut"
+      }
+     ]
+    },
+    {
+     "invocation": "stateResult.Add",
+     "arguments": [
+      {
+       "op": "literal",
+       "value": "stderr"
+      },
+      {
+       "op": "path",
+       "from": "scope",
+       "path": "stateErr"
+      }
+     ]
+    },
+    {
+     "bind": "holder",
+     "invocation": "new System.Text.Json.Nodes.JsonObject, System.Text.Json",
+     "arguments": [
+      {
+       "op": "literal",
+       "value": null
+      }
+     ]
+    },
+    {
+     "invocation": "holder.Add",
+     "arguments": [
+      {
+       "op": "literal",
+       "value": "status"
+      },
+      {
+       "op": "array",
+       "items": [
+        {
+         "op": "literal",
+         "value": "APPLIED"
+        },
+        {
+         "op": "literal",
+         "value": "APPLY_FAILED"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "bind": "statusChoices",
+     "invocation": "holder.$computed.$read",
+     "selector": {
+      "op": "literal",
+      "value": "status"
+     }
+    },
+    {
+     "bind": "status",
+     "invocation": "statusChoices.$computed.$read",
+     "selector": {
+      "op": "path",
+      "from": "scope",
+      "path": "applyExit"
+     }
+    },
+    {
+     "invocation": "holder.Add",
+     "arguments": [
+      {
+       "op": "literal",
+       "value": "stateText"
+      },
+      {
+       "op": "array",
+       "items": [
+        {
+         "op": "path",
+         "from": "scope",
+         "path": "stateOut"
+        },
+        {
+         "op": "literal",
+         "value": "null"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "bind": "stateTextChoices",
+     "invocation": "holder.$computed.$read",
+     "selector": {
+      "op": "literal",
+      "value": "stateText"
+     }
+    },
+    {
+     "bind": "stateText",
+     "invocation": "stateTextChoices.$computed.$read",
+     "selector": {
+      "op": "path",
+      "from": "scope",
+      "path": "stateExit"
+     }
+    },
+    {
+     "bind": "head",
+     "invocation": "new System.Text.Json.Nodes.JsonObject, System.Text.Json",
+     "arguments": [
+      {
+       "op": "literal",
+       "value": null
+      }
+     ]
+    },
+    {
+     "invocation": "head.Add",
+     "arguments": [
+      {
+       "op": "literal",
+       "value": "contractId"
+      },
+      {
+       "op": "literal",
+       "value": "infrastructure-apply.v1"
+      }
+     ]
+    },
+    {
+     "invocation": "head.Add",
+     "arguments": [
+      {
+       "op": "literal",
+       "value": "status"
+      },
+      {
+       "op": "path",
+       "from": "scope",
+       "path": "status"
+      }
+     ]
+    },
+    {
+     "invocation": "head.Add",
+     "arguments": [
+      {
+       "op": "literal",
+       "value": "workspace"
+      },
+      {
+       "op": "path",
+       "from": "scope",
+       "path": "workspace"
+      }
+     ]
+    },
+    {
+     "invocation": "head.Add",
+     "arguments": [
+      {
+       "op": "literal",
+       "value": "planDigest"
+      },
+      {
+       "op": "path",
+       "from": "scope",
+       "path": "planDigest"
+      }
+     ]
+    },
+    {
+     "invocation": "head.Add",
+     "arguments": [
+      {
+       "op": "literal",
+       "value": "apply"
+      },
+      {
+       "op": "path",
+       "from": "scope",
+       "path": "applyResult"
+      }
+     ]
+    },
+    {
+     "bind": "headText",
+     "invocation": "head.ToJsonString",
+     "arguments": [
+      {
+       "op": "literal",
+       "value": null
+      }
+     ]
+    },
+    {
+     "bind": "headTail",
+     "invocation": "headText.Substring",
+     "arguments": [
+      {
+       "op": "literal",
+       "value": 1
+      }
+     ]
+    },
+    {
+     "invocation": "holder.Add",
+     "arguments": [
+      {
+       "op": "literal",
+       "value": "outcome"
+      },
+      {
+       "op": "join",
+       "value": {
+        "op": "array",
+        "items": [
+         {
+          "op": "literal",
+          "value": "{\"state\":"
+         },
+         {
+          "op": "path",
+          "from": "scope",
+          "path": "stateText"
+         },
+         {
+          "op": "literal",
+          "value": ","
+         },
+         {
+          "op": "path",
+          "from": "scope",
+          "path": "headTail"
+         }
+        ]
+       },
+       "separator": ""
+      }
+     ]
+    },
+    {
+     "bind": "value",
+     "invocation": "holder.$computed.$read",
+     "selector": {
+      "op": "literal",
+      "value": "outcome"
+     }
+    }
+   ]
+  }
+ }
+]

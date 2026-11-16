@@ -11,6 +11,8 @@ Marketing site and lead-capture service for **SideFX — the product development
 - **Admin view** at `/admin` (HTTP Basic auth, disabled unless `ADMIN_PASSWORD` is set) with CSV export.
 - Strict **CSP** and security headers, compressed and fingerprinted static assets, `sitemap.xml`, `robots.txt`, Atom changelog feed, health endpoints.
 
+[Retirement and private wealth integration workshop strategy](docs/retirement-wealth-workshop-strategy.md): researched curriculum, staged simulations, cloud labs and flight-based course delivery.
+
 ## Run locally
 
 Requires Node.js 20.11 or newer. Node 24 (the production runtime) is recommended.

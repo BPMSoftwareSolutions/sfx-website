@@ -1,0 +1,176 @@
+{
+  "caseId": "vf-suite-dependentrequired-004",
+  "corpora": ["JSON-Schema-Test-Suite"],
+  "subject": "dependentRequired: dependencies with escaped characters",
+  "description": "JSON-Schema-Test-Suite 38dea932b029, validation/tests/dependentRequired.json, \"dependencies with escaped characters\": the group's schema as the suite writes it, with the suite's verdict for each of its object instances.",
+  "submit": {
+    "json": {
+      "grammar": {
+        "id": "sidefx-capability-authoring",
+        "version": 1
+      },
+      "profile": {
+        "id": "sql-procedure-capability-scaffold.v1"
+      },
+      "feature": {
+        "capabilityId": "vf-suite-dependentrequired-004",
+        "intent": "Plan the legs of a refrigerated consignment between two depots",
+        "outcome": "A route whose legs keep the consignment within its temperature band",
+        "inquiries": [
+          "Which depots does the consignment pass through?",
+          "Which leg risks the temperature band?",
+          "When does it arrive?"
+        ],
+        "scenario": {
+          "given": "a consignment of two sealed pallets at two degrees",
+          "when": "its route is planned",
+          "then": "every leg names its depot and its expected temperature"
+        }
+      },
+      "contracts": {
+        "output": {
+          "contractId": "vf-suite-dependentrequired-004-outcome.v1",
+          "schema": {
+            "type": "object",
+            "required": [
+              "status",
+              "legs"
+            ],
+            "properties": {
+              "status": {
+                "enum": [
+                  "DISPATCHED",
+                  "HELD"
+                ]
+              },
+              "legs": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "depot"
+                  ],
+                  "properties": {
+                    "depot": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "variants": [
+          {
+            "variantId": "DISPATCHED",
+            "classification": "success"
+          },
+          {
+            "variantId": "HELD",
+            "classification": "failure"
+          }
+        ],
+        "input": {
+          "contractId": "vf-suite-dependentrequired-004-request.v1",
+          "schema": {
+            "dependentRequired": {
+              "foo\nbar": [
+                "foo\rbar"
+              ],
+              "foo\"bar": [
+                "foo'bar"
+              ]
+            }
+          }
+        }
+      },
+      "mechanic": {
+        "language": "sql",
+        "provider": "cold-chain-routing-database",
+        "source": {
+          "mediaType": "text/plain",
+          "text": "select depot from consignment_legs where consignment_id = @consignmentId"
+        },
+        "references": [
+          {
+            "role": "database",
+            "ref": "cold-chain-routing-database"
+          }
+        ]
+      },
+      "proof": {
+        "cases": [
+          {
+            "name": "01 CRLF",
+            "input": {
+              "foo\nbar": 1,
+              "foo\rbar": 2
+            }
+          },
+          {
+            "name": "02 quoted quotes",
+            "input": {
+              "foo'bar": 1,
+              "foo\"bar": 2
+            }
+          },
+          {
+            "name": "03 CRLF missing dependent",
+            "input": {
+              "foo\nbar": 1,
+              "foo": 2
+            }
+          },
+          {
+            "name": "04 quoted quotes missing dependent",
+            "input": {
+              "foo\"bar": 2
+            }
+          }
+        ]
+      }
+    }
+  },
+  "expect": {
+    "import": "stored",
+    "cases": {
+      "01 CRLF": "valid",
+      "02 quoted quotes": "valid",
+      "03 CRLF missing dependent": "invalid",
+      "04 quoted quotes missing dependent": "invalid"
+    },
+    "provenance": {
+      "cases": {
+        "01 CRLF": {
+          "kind": "suite",
+          "commit": "38dea932b02986f496345bf007108277777630bf",
+          "file": "dependentRequired.json",
+          "group": "dependencies with escaped characters",
+          "test": "CRLF"
+        },
+        "02 quoted quotes": {
+          "kind": "suite",
+          "commit": "38dea932b02986f496345bf007108277777630bf",
+          "file": "dependentRequired.json",
+          "group": "dependencies with escaped characters",
+          "test": "quoted quotes"
+        },
+        "03 CRLF missing dependent": {
+          "kind": "suite",
+          "commit": "38dea932b02986f496345bf007108277777630bf",
+          "file": "dependentRequired.json",
+          "group": "dependencies with escaped characters",
+          "test": "CRLF missing dependent"
+        },
+        "04 quoted quotes missing dependent": {
+          "kind": "suite",
+          "commit": "38dea932b02986f496345bf007108277777630bf",
+          "file": "dependentRequired.json",
+          "group": "dependencies with escaped characters",
+          "test": "quoted quotes missing dependent"
+        }
+      }
+    }
+  },
+  "checks": []
+}

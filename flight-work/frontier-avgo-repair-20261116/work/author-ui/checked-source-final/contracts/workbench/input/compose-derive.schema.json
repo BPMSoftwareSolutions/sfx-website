@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/input/compose-derive/v1.json",
+  "title": "Derive a composition from a run’s call",
+  "description": "A new composition derived from one call of a run (the Orchestration tab's derive sheet): the server reads the run's retained events with the person's own session, finds the call by its cursor and the capability it reached, prepares the declared read the policy names (policy/workbench compose.promotion.import) for that capability and proposes it as a turn in the composition's conversation, keeping the derivation pending (workbench/composition derivation, its import beside it). Nothing is read from the estate or run until the person approves that turn (W1); applying it is compose-derive-apply.",
+  "$comment": "v1 (flight frontier-compose-orchestration-f1-20261115; docs/compose-orchestration-plan.md OD11, OD12). A selection only, as compose-import's capability is: the run is read with the person's own bearer, and the call must be one of its nested invocations whose capability's graph it kept (src/lib/composition-derive.js calleesOf); the capability is the run's answer, never the post's.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "_token",
+    "intent",
+    "title",
+    "runId",
+    "call"
+  ],
+  "properties": {
+    "_token": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/formToken"
+    },
+    "intent": {
+      "const": "compose-derive"
+    },
+    "title": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/title"
+    },
+    "runId": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId"
+    },
+    "call": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v1.json#/$defs/cursorField"
+    }
+  },
+  "examples": [
+    {
+      "_token": "token",
+      "intent": "compose-derive",
+      "title": "Financial performance report",
+      "runId": "94573e62-be18-41c2-e323-8a39bb79d7a6",
+      "call": "150"
+    }
+  ]
+}

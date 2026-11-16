@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/input/compose-unbind/v1.json",
+  "title": "Remove a binding",
+  "description": "Removing one candidate binding.",
+  "$comment": "CC2: no member for a coordinate.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "_token",
+    "intent",
+    "at",
+    "binding"
+  ],
+  "properties": {
+    "_token": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/formToken"
+    },
+    "intent": {
+      "const": "compose-unbind"
+    },
+    "at": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/revisionField",
+      "$comment": "The candidate revision the form was rendered at: a form made for an earlier revision changes nothing and answers the conflict notice (plan 7.5)."
+    },
+    "binding": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/bindingId"
+    }
+  },
+  "examples": [
+    {
+      "_token": "token",
+      "intent": "compose-unbind",
+      "at": "8",
+      "binding": "b5"
+    }
+  ]
+}

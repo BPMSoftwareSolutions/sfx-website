@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/external/sfx-api/action-retrieve-page/v1.json",
+  "title": "Action admission request: retrieve-page",
+  "description": "The body the website sends to POST /sfx/v1/runs (operation admitRun, the established admission: no new Host operation, docs/sfx-api-foundation-boundary.md) to admit one approved run of the declared action retrieve-page (policy/workbench actions; docs/gcp-integration-plan.md U8, GD3): the estate capability read-retained-artifact, with the content digest the delivered turn's retained outcome named, exactly as its card showed it. The client validates it before anything is sent (H3, H4): a body outside it is never sent (invalid-request).",
+  "$comment": "New in this correction (v1, 2026-11-14). The envelope is the admission's (external/sfx-api/admission), with the action's capability, namespace and input contract, each const as the policy pins them, as action-approve-plan's. The payload mirrors the declared input contract retained-artifact-request.v1, read with the owner's CLI session on 2026-11-14 (GET reads only, nothing admitted): GET /sfx/v1/circuits/read-retained-artifact/details (capability-details.v1; capabilityVersionPk 4902248; contract row INPUT retained-artifact-request.v1, contract_version_pk 124773, definition digest 191708b7f364dab9747da4937250db528cc8480c304d7c7e8014c38419127284, schema digest 7d5b8a1f640e0e6ea712e503b4c1ffbb55702fea1fc225f84df57c6b7e125ead) and GET …/scenario?detailId=contract:124773, whose detail.body's SHA-256 is that schema digest: {type: object, additionalProperties: false, properties: {contentDigest: {type: string, minLength: 71, maxLength: 71}}, required: [contentDigest]}. The website's own rule is stricter and inside it: the digest is a sha256 digest in lower-case hex (workbench/defs digest, 71 characters), the only kind of digest the review verifies bytes against (X3).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["object", "operation", "subject", "namespace", "input"],
+  "properties": {
+    "object": { "const": "capability" },
+    "operation": { "const": "observe" },
+    "subject": { "const": "read-retained-artifact" },
+    "namespace": { "const": "sidefx:capabilities" },
+    "input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["contractId", "payload"],
+      "properties": {
+        "contractId": { "const": "retained-artifact-request.v1" },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["contentDigest"],
+          "properties": {
+            "contentDigest": {
+              "type": "string",
+              "minLength": 71,
+              "maxLength": 71,
+              "pattern": "^sha256:[0-9a-f]{64}$",
+              "$comment": "The delivered page's digest as the delivered turn's retained outcome named it (its field of the same name): the bytes the run answers are served only when their SHA-256 equals it (X3, G14)."
+            }
+          }
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "object": "capability",
+      "operation": "observe",
+      "subject": "read-retained-artifact",
+      "namespace": "sidefx:capabilities",
+      "input": {
+        "contractId": "retained-artifact-request.v1",
+        "payload": {
+          "contentDigest": "sha256:975e5ffe2ac2992d8057e631624300a8ab2a2fe6b292c2a483368cb2552a0cf4"
+        }
+      }
+    }
+  ]
+}

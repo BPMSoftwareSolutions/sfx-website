@@ -1,0 +1,107 @@
+{
+  "document": "sidefx-capability-authority.v1",
+  "capabilityId": "declare-objective-outcome",
+  "meaning": {
+    "intent": "Declare the outcome of the current objective when no further capability action is needed: COMPLETE when the observed evidence establishes the required outcome, BLOCKED when a named blocker prevents it, or SUSPEND_FOR_APPROVAL when an owner authorization is required before the next action",
+    "outcome": "The declared disposition and its reason, returned as the loop's terminal observation"
+  },
+  "cli": {
+    "input": {
+      "type": "json",
+      "contract": "declare-objective-outcome-request.v1"
+    },
+    "display": {
+      "select": "outcome",
+      "as": "json"
+    }
+  },
+  "contracts": [
+    {
+      "id": "declare-objective-outcome-request.v1",
+      "schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "disposition",
+          "reason"
+        ],
+        "properties": {
+          "disposition": {
+            "enum": [
+              "COMPLETE",
+              "BLOCKED",
+              "SUSPEND_FOR_APPROVAL"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 600
+          }
+        }
+      }
+    },
+    {
+      "id": "declare-objective-outcome-result.v1",
+      "schema": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": [
+          "contractId",
+          "status",
+          "disposition"
+        ],
+        "properties": {
+          "contractId": {
+            "const": "declare-objective-outcome-result.v1"
+          },
+          "status": {
+            "const": "READ"
+          },
+          "disposition": {
+            "enum": [
+              "COMPLETE",
+              "BLOCKED",
+              "SUSPEND_FOR_APPROVAL"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "scenarios": [
+    {
+      "scenarioId": "declare-objective-outcome",
+      "name": "Declare objective outcome",
+      "inputId": "declare-objective-outcome-request",
+      "inputContract": "declare-objective-outcome-request.v1",
+      "eventId": "declare-objective-outcome-requested",
+      "eventAuthority": "declare-objective-outcome.v1",
+      "outcomeId": "declare-objective-outcome-outcome",
+      "outcomeContract": "declare-objective-outcome-result.v1",
+      "root": true,
+      "terminal": true,
+      "given": "a disposition and the reason the observed evidence supports it",
+      "when": "the specialist decides that no further capability action is needed",
+      "then": "the declared disposition and reason return",
+      "operations": [
+        {
+          "operationId": "declare-objective-outcome.read",
+          "kind": "invoke-port",
+          "portId": "declare-objective-outcome-port"
+        }
+      ],
+      "portBindings": [
+        {
+          "portId": "declare-objective-outcome-port",
+          "platformCapabilityId": "sda-embodiment-plan-port.v1",
+          "configuration": {
+            "statement": "DECLARE @d nvarchar(40)=JSON_VALUE(@input,'$.disposition'); DECLARE @r nvarchar(600)=LEFT(JSON_VALUE(@input,'$.reason'),600); IF @d IS NULL OR @d NOT IN (N'COMPLETE',N'BLOCKED',N'SUSPEND_FOR_APPROVAL') THROW 51000,N'OUTCOME_DISPOSITION_INVALID',1; IF NULLIF(@r,N'') IS NULL THROW 51000,N'OUTCOME_REASON_REQUIRED',1; SELECT (SELECT N'declare-objective-outcome-result.v1' AS contractId,N'READ' AS status,@d AS disposition,@r AS reason FOR JSON PATH,WITHOUT_ARRAY_WRAPPER) AS value;",
+            "resultColumn": "value",
+            "providerId": "sda-declared-read-graph-provider.v1"
+          }
+        }
+      ]
+    }
+  ]
+}

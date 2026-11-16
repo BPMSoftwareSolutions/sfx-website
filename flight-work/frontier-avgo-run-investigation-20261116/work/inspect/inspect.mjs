@@ -1,0 +1,34 @@
+// Read-only investigation of the owner's existing run. No report/provider execution.
+import fs from 'node:fs';
+import crypto from 'node:crypto';
+import zlib from 'node:zlib';
+import { openCliSession } from '../../../../scripts/records/cli-session.mjs';
+import { sfxApiPolicy } from '../../../../src/policy/sfx-api.js';
+import { createSfxApiClient } from '../../../../src/sfx-api/client.js';
+import { eventsOf, observe, session } from '../../../frontier-compose-promotion-20261115/work/pin-inputs-and-reuse/estate.mjs';
+const input = JSON.parse(process.argv[2]);
+const auth = await openCliSession();
+if ('why' in auth) throw Error(auth.why);
+const client = createSfxApiClient({ origin: auth.endpoint, policy: sfxApiPolicy, logger: { debug() {}, info() {}, warn() {}, error() {} } });
+const read = (operation, answer, params) => client.call(operation, { answer, token: auth.token, ...(params ? { params } : {}) });
+const catalogue = await read('readCircuits', 'circuits');
+const run = await read('readRun', 'run', { runId: input.runId });
+const output = await read('readRunOutput', 'output', { runId: input.runId });
+const events = await eventsOf(input.runId);
+const declarations = [];
+for (const capabilityId of input.capabilities) declarations.push({ capabilityId, details: await read('readCircuitDetails', 'details', { capabilityId }), scenario: await read('readCircuitScenario', 'scenario', { capabilityId }) });
+const sources = input.sourcePaths.map(path => ({ path, text: fs.readFileSync(path,'utf8') }));
+const observation = { ok: catalogue.kind === 'answer' && run.kind === 'answer' && output.kind === 'answer' && events !== null, readAt: new Date().toISOString(), runId: input.runId, catalogue, run, output, events, declarations, sources };
+const current = await session();
+const evidenceId = `local-${crypto.randomUUID()}`;
+const writerId = 'frontier';
+const principalId = current.principalId;
+const calls=[];
+async function call(id,payload,status) { const r=await observe(id,payload,{timeout:120}); calls.push(r.runId); if(r.exitCode!==0||r.output?.status!==status)throw Error(JSON.stringify({id,runId:r.runId,output:r.output,error:r.error})); return r; }
+await call('register-run-evidence',{runId:evidenceId,principalId,sessionId:current.sessionId,capabilityId:'frontier-avgo-run-investigation-20261116',namespaceId:'frontier:local-work',writerId},'REGISTERED');
+const bytes=zlib.brotliCompressSync(Buffer.from(JSON.stringify([{cursor:1,at:observation.readAt,kind:'investigation-observation',observation}])));
+await call('append-run-trace-chunks',{runId:evidenceId,writerId,chunks:[{firstCursor:1,lastCursor:1,recordCount:1,sha256:crypto.createHash('sha256').update(bytes).digest('hex'),content:bytes.toString('base64')}]},'STORED');
+const completed=await call('complete-run-evidence',{runId:evidenceId,writerId,runJson:JSON.stringify({runId:evidenceId,state:observation.ok?'completed':'failed',eventCount:1,executor:'frontier',tool:'Codex',startedAt:observation.readAt,endedAt:new Date().toISOString()}),outputJson:JSON.stringify({ok:observation.ok,targetRun:input.runId}),latestCursor:1},'STORED');
+const verified=await call('read-run-evidence',{runId:evidenceId,principalId},'READ');
+const ev=events?.events??[];
+console.log(JSON.stringify({ok:observation.ok,evidence:{runId:evidenceId,materialDigest:completed.output.materialDigest,verified:verified.output.captureStatus==='complete'&&verified.output.traceComplete===true,calls},run,output,catalogue:{kind:catalogue.kind,digest:catalogue.digest,topKeys:Object.keys(catalogue.body??{}),count:JSON.stringify(catalogue.body).length},eventsMeta:Object.fromEntries(Object.entries(events??{}).filter(([k])=>k!=='events')),events:ev.map(e=>({cursor:e.cursor,at:e.at,kind:e.kind,payload:e.payload})),declarations}));

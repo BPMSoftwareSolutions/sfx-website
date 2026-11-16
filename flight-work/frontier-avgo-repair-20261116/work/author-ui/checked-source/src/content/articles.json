@@ -1,0 +1,67 @@
+{
+  "$schema": "../../contracts/editor/content/articles.schema.json",
+  "listing": {
+    "kicker": "Articles",
+    "title": "Close the loop. Open the mind.",
+    "sub": "Essays, notes and walkthroughs on building products with people and agents, from intent to evidence.",
+    "searchLabel": "Search articles",
+    "searchButton": "Search",
+    "topicsLabel": "Topics",
+    "allTopics": "All topics",
+    "categoryLabel": "Category",
+    "allCategories": "All categories",
+    "resultCount": "{count} articles",
+    "resultCountOne": "1 article",
+    "resultsFor": "Results for “{q}”",
+    "empty": "Nothing is published yet. The first articles are on their way.",
+    "noResults": "No articles match. Try fewer words, or another topic.",
+    "clear": "Show all articles",
+    "newer": "Newer",
+    "older": "Older",
+    "pageOf": "Page {page} of {pages}",
+    "paginationLabel": "Article pages",
+    "feedLabel": "Subscribe to the feed",
+    "videosLink": "Watch the videos"
+  },
+  "article": {
+    "kinds": { "article": "Article", "post": "Blog post" },
+    "by": "By",
+    "published": "Published",
+    "updated": "Updated",
+    "topicsLabel": "Topics",
+    "videosHeading": "Videos",
+    "watchOnYouTube": "Watch on YouTube",
+    "channelLink": "More on the {channel} channel",
+    "videoFrameTitle": "Video: {title}",
+    "relatedHeading": "Related articles",
+    "shareHeading": "Share this article",
+    "copyLink": "Copy link",
+    "copied": "Link copied",
+    "permalink": "Permanent link",
+    "archivedNotice": "This article is archived. It stays here for reference and may be out of date.",
+    "previewNotice": "Preview: this is how the article will look. Readers can't see it until it is published.",
+    "backToArticles": "All articles",
+    "breadcrumbLabel": "Breadcrumb"
+  },
+  "videos": {
+    "kicker": "Videos",
+    "title": "Watch the loop close.",
+    "sub": "Walkthroughs and talks, each linked to the articles that go deeper.",
+    "empty": "No videos yet. They will appear here as they are published.",
+    "featuredIn": "Featured in",
+    "watch": "Watch on YouTube",
+    "channel": "Visit the {channel} channel on YouTube",
+    "articlesLink": "Read the articles"
+  },
+  "feed": {
+    "title": "{site} articles",
+    "subtitle": "Articles and posts from SideFX: close the loop, open the mind.",
+    "linkTitle": "SideFX articles"
+  },
+  "share": [
+    { "id": "linkedin", "label": "LinkedIn", "url": "https://www.linkedin.com/sharing/share-offsite/?url={url}" },
+    { "id": "x", "label": "X", "url": "https://x.com/intent/post?url={url}&text={title}" },
+    { "id": "email", "label": "Email", "url": "mailto:?subject={title}&body={url}" }
+  ],
+  "months": ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
+}

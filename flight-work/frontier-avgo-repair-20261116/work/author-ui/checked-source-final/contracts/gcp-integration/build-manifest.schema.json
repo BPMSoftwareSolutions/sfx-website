@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/gcp-integration/build-manifest/v1.json",
+  "title": "GCP OpenTofu path build manifest",
+  "description": "<out dir>/manifest.json, written by `build.mjs build` and validated before it is written: the DEPENDENCY revision the build makes (its digest before and after and what changed), each operation's declarations with their digests, every file in the order the owner sends it with the capability that takes it and what it must answer, and each flight's promise, steps and size.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["generatedAt", "tag", "limit", "dependency", "declarations", "order", "flights"],
+  "properties": {
+    "generatedAt": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/scriptInstant" },
+    "tag": { "$ref": "#/$defs/tag" },
+    "limit": { "type": "integer", "minimum": 1, "$comment": "The flight size limit in characters: a step over it is run directly by the owner." },
+    "dependency": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["before", "after", "changes", "semanticsChars"],
+      "properties": {
+        "before": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Hex" },
+        "after": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Hex" },
+        "changes": { "type": "array", "maxItems": 50, "items": { "type": "string", "minLength": 1, "maxLength": 300 } },
+        "semanticsChars": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/count" }
+      }
+    },
+    "declarations": {
+      "type": "array",
+      "minItems": 1,
+      "x-uniqueBy": "operationId",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["operationId", "mechanicId", "mechanicDigest", "providerId", "providerDigest", "profileDigest", "programSteps"],
+        "properties": {
+          "operationId": { "$ref": "https://www.sidefx.io/contracts/gcp-integration/wiring/v1.json#/$defs/operationId" },
+          "mechanicId": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId" },
+          "mechanicDigest": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Hex" },
+          "providerId": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId" },
+          "providerDigest": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Hex" },
+          "profileDigest": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Hex" },
+          "programSteps": { "type": "integer", "minimum": 1 }
+        }
+      }
+    },
+    "order": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/file" } },
+    "flights": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/flight" } }
+  },
+  "$defs": {
+    "tag": { "type": "string", "minLength": 1, "maxLength": 30, "pattern": "^[a-z0-9][a-z0-9-]*$", "$comment": "The build's tag (--tag, r1 by default), part of every promise and agent id." },
+    "file": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["file", "capability", "expect"],
+      "properties": {
+        "file": { "type": "string", "minLength": 1, "maxLength": 200, "pattern": "^[^\\u0000-\\u001f\\u007f]+$", "$comment": "A file in the out dir, or a step already run or run by another script." },
+        "capability": { "type": "string", "minLength": 1, "maxLength": 300, "pattern": "^[a-z0-9][a-z0-9-]*(?:, [a-z0-9][a-z0-9-]*)*$", "$comment": "The capability that takes it (several for a qualification script)." },
+        "expect": { "type": "string", "minLength": 1, "maxLength": 600, "pattern": "^[^\\u0000-\\u001f\\u007f]+$" },
+        "note": { "type": "string", "minLength": 1, "maxLength": 300, "pattern": "^[^\\u0000-\\u001f\\u007f]+$" }
+      }
+    },
+    "flight": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "agentId", "promiseId", "steps", "stepsJsonChars"],
+      "properties": {
+        "code": { "type": "string", "pattern": "^F[0-9][a-z]?$" },
+        "agentId": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/promiseId" },
+        "promiseId": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/promiseId" },
+        "steps": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "maxLength": 120, "pattern": "^[a-z0-9][a-z0-9.-]*$" } },
+        "stepsJsonChars": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/count" }
+      }
+    }
+  }
+}

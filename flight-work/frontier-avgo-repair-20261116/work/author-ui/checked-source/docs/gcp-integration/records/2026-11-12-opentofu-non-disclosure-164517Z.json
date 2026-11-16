@@ -1,0 +1,50 @@
+{
+  "record": "opentofu-non-disclosure",
+  "reference": "sentinel-gcp-opentofu-20261112",
+  "markerSha256": "d6e3645e00f3134aa02d35f1d892c0e5e82edbf56b1be985a3729b8dc661eedd",
+  "workspace": "gcp-non-disclosure-probe",
+  "startedAt": "2026-11-12T16:45:17.796Z",
+  "steps": [
+    {
+      "step": "Q1 store sentinel",
+      "runId": "53a5020a-9fd9-34c6-402c-904ad71e30ee",
+      "disposition": "CREDENTIAL_STORED",
+      "cliOutputHits": 0,
+      "evidenceChars": 18511,
+      "evidenceHits": 0
+    },
+    {
+      "step": "Q2 plan with the sentinel",
+      "status": "PLAN_FAILED",
+      "redactionExercised": false,
+      "runId": "a87ee041-4c07-2af0-88cf-14d2f23e88e7",
+      "cliOutputHits": 0,
+      "evidenceChars": 28108,
+      "evidenceHits": 0
+    },
+    {
+      "step": "Q3 credentials attribute in the configuration",
+      "refusedAtAdmission": false,
+      "status": "PLAN_FAILED",
+      "runId": "96910b31-b8f1-dd90-92ce-8e8154676329",
+      "exit": 0,
+      "detail": "{\"plan\":{\"format_version\":\"1.2\",\"terraform_version\":\"1.13.2\",\"planned_values\":{\"root_module\":{}},\"configuration\":{\"provider_config\":{\"google\":{\"name\":\"google\",\"full_name\":\"registry.opentofu.org/hashicorp/google\",\"version_constraint\":\"~> 6.0\",\"expressions\":{\"project\":{\"constant_value\":\"sidefx-514513\"},\"region\":{\"constant_value\":\"us-east4\"}}},\"google.q3\":{\"name\":\"google\",\"full_name\":\"registry.opento",
+      "cliOutputHits": 0,
+      "evidenceChars": 27071,
+      "evidenceHits": 0
+    },
+    {
+      "step": "Q4 apply with a digest that is not the saved plan",
+      "outcomeContract": null,
+      "status": null,
+      "refusedBeforeApply": true,
+      "detail": "[sfx-api] Run cbcfe792-932a-0f1d-9798-2932f384f75a\n[sfx-api] failed Resume with: sfx-api run cbcfe792-932a-0f1d-9798-2932f384f75a --json\n",
+      "runId": "cbcfe792-932a-0f1d-9798-2932f384f75a",
+      "cliOutputHits": 0,
+      "evidenceChars": 18180,
+      "evidenceHits": 0
+    }
+  ],
+  "verdict": "NON_DISCLOSURE_QUALIFIED",
+  "endedAt": "2026-11-12T16:47:22.081Z"
+}

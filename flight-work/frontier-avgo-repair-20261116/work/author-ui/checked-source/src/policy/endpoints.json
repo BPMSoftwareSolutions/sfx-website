@@ -1,0 +1,21 @@
+{
+  "$schema": "../../contracts/editor/policy/endpoints.schema.json",
+  "health": "/healthz",
+  "ready": "/healthz/ready",
+  "robots": "/robots.txt",
+  "sitemap": "/sitemap.xml",
+  "feed": "/changelog.xml",
+  "admin": "/admin",
+  "adminCsv": "/admin/leads.csv",
+  "adminContent": "/admin/content",
+  "adminWorkbench": "/admin/workbench",
+  "adminSignIn": "/admin/sign-in",
+  "adminSignOut": "/admin/sign-out",
+  "adminBreakGlass": "/admin/break-glass",
+  "articlesFeed": "/articles.xml",
+  "media": "/media",
+  "stylesheet": "/css/site.css",
+  "aliases": {
+    "/index.html": "/"
+  }
+}

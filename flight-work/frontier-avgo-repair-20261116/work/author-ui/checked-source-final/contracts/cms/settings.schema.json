@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/cms/settings/v2.json",
+  "title": "Publishing settings",
+  "description": "Editor-managed publishing settings (collection `settings`, the single document `publishing`): the YouTube channel the Videos page and every video link to. Optional fields: an unset channel simply renders no channel link.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "updatedAt",
+    "updatedBy"
+  ],
+  "properties": {
+    "id": {
+      "const": "publishing"
+    },
+    "youtubeChannel": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "url"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "$ref": "https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/line",
+          "maxLength": 80
+        },
+        "url": {
+          "type": "string",
+          "pattern": "^https://www\\.youtube\\.com/(?:@[A-Za-z0-9._-]{3,30}|channel/UC[A-Za-z0-9_-]{22})$",
+          "$comment": "A YouTube channel URL, by handle or channel id."
+        }
+      }
+    },
+    "updatedAt": {
+      "$ref": "https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/timestamp"
+    },
+    "updatedBy": {
+      "$ref": "https://www.sidefx.io/contracts/identity/actor/v1.json"
+    }
+  },
+  "examples": [
+    {
+      "id": "publishing",
+      "youtubeChannel": {
+        "name": "SideFX",
+        "url": "https://www.youtube.com/@sidefx"
+      },
+      "updatedAt": "2026-10-30T12:00:00.000Z",
+      "updatedBy": "admin"
+    }
+  ],
+  "$comment": "v2: the actor is contracts/identity/actor (a Basic user name, or a SideFX identity), docs/sfx-api-integration-plan.md I1.6."
+}

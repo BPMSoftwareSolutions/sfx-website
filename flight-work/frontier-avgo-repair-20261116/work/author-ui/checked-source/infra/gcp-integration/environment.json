@@ -1,0 +1,17 @@
+{
+  "$schema": "../../contracts/editor/gcp-integration/environment.schema.json",
+  "$comment": "The development environment's facts, stated once (contract gcp-integration/environment). plan-revision.mjs, store-infrastructure-key.mjs and build.mjs apply read them; plan-revision.mjs refuses a revision whose backend or project and region defaults differ from them. The owner set the project, region and state bucket on 2026-11-12 (implementation-plan.md, owner inputs 4 and 6).",
+  "project": "sidefx-514513",
+  "region": "us-east4",
+  "stateBucket": "sidefx-bucket",
+  "statePrefix": "environments/development",
+  "workspace": "sidefx-514513-development-google7",
+  "earlierWorkspaces": [
+    {
+      "workspace": "sidefx-514513-development",
+      "leftOn": "2026-11-12",
+      "why": "Revisions 1a and 1b were planned and applied in it. Its lock file holds the google provider 6.50.0 and the estate's plan does not run tofu init -upgrade, so revision 1c, which needs the provider 7, failed there at init (run 5f9df689). Both workspaces read and write the same state: the backend names it, not the workspace."
+    }
+  ],
+  "credentialReference": "gcp-sidefx-514513-infrastructure"
+}

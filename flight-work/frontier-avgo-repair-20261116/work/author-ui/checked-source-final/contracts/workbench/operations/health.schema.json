@@ -1,0 +1,861 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/operations/health/v2.json",
+  "title": "Incident operations view data: service levels and signals",
+  "description": "The Service levels tab (screens 1, 2, 20: objectives, signals, measures) and one signal (screen 3) (docs/incident-operations-plan.md 6.3, 7.2, SL4, LR2). Moved here from workbench/view v5 networkServiceLevels.",
+  "$comment": "The health track’s part of the incident operations’ view data (workbench/operations-view and workbench/view v6 reference its definitions). Every block has its state (workbench/operations-defs absence, 6.4): never a blank and never a healthy-looking default (RI5, X8). RI12: the frame draws the three facts, the signal kinds, the cohort, identities, times, counts and links; every record is drawn through the outcome view published for its contract, or generically, with its Data tab (RD5), so no code, label or tone of a record is the frame’s. The services shown come from the condition read (U20), never a website list (4.4). New in this build, so it changes freely until it merges (v1). The copy file holds the frame’s words (X1). v2 (the boundary correction of 2026-11-14, docs/sfx-api-foundation-boundary.md): the surfaces render the latest kept outcome of an approved estate query run (workbench/query-capture), saying whose it is and how old (read: query-capture shown); viewing and polling read the store only; each states its query act (query-capture query: not declared while no declared action keeps the surface, U19, U20) and offers nothing then. The live read, its cache, its last read and its not-published state are gone with the invented Host reads.",
+  "$defs": {
+    "signalRow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "signalId",
+        "kind",
+        "cohort",
+        "source",
+        "sourceIdentity",
+        "observedAt",
+        "notifications"
+      ],
+      "properties": {
+        "signalId": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/signalId"
+        },
+        "kind": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/signalKind",
+          "$comment": "Drawn as a shape, never a tone (6.8)."
+        },
+        "cohort": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/cohort"
+        },
+        "source": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$"
+        },
+        "sourceIdentity": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400,
+          "pattern": "^[^\\u0000-\\u001f\\u007f]*$"
+        },
+        "observedAt": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"
+        },
+        "lastNotifiedAt": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"
+        },
+        "notifications": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 999999999,
+          "$comment": "RI13: repeats counted, never multiplied."
+        },
+        "conditionId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+        },
+        "incidentId": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/incidentId"
+        },
+        "digest": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/digest"
+        },
+        "status": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/displayValue",
+          "$comment": "What it was taken as, from its record’s published view (V7): absent when the record is drawn generically."
+        },
+        "model": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-model/v2.json",
+          "$comment": "The signal’s record as drawn: through the outcome view published for its contract, or generically, with its Data tab (RD5)."
+        }
+      },
+      "$comment": "One signal as the frame draws it (RI1, RI13): the read’s frame members, the status its record’s view gives, and on one signal’s page its record as drawn."
+    },
+    "condition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state"
+      ],
+      "properties": {
+        "state": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/absence"
+        },
+        "facts": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/facts",
+          "$comment": "The service’s observed fact, drawn by the frame (3.4, RI5)."
+        },
+        "conditionId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+        },
+        "restsOn": {
+          "type": "array",
+          "maxItems": 500,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "signalId",
+              "kind"
+            ],
+            "properties": {
+              "signalId": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/signalId"
+              },
+              "kind": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/signalKind"
+              }
+            }
+          },
+          "$comment": "The signals of this read classified into it, by identity and kind (RI1)."
+        },
+        "model": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-model/v2.json",
+          "$comment": "The condition’s record as drawn through its view: its state’s label and tone are the view’s, never the frame’s (RI12)."
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "type": "object",
+            "required": [
+              "model"
+            ]
+          },
+          "then": {
+            "properties": {
+              "state": {
+                "enum": [
+                  "ok",
+                  "unobserved"
+                ]
+              }
+            },
+            "type": "object"
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "required": [
+              "state"
+            ],
+            "properties": {
+              "state": {
+                "const": "unobserved"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "facts"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "$comment": "The selected service’s current condition: ok with its record, unobserved (the read’s own member says so, with since when, RI5) with its record when one was classified, none when the service is observed and no condition was classified, or the read’s state."
+    },
+    "keptEvaluation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sequence",
+        "runId",
+        "asRead"
+      ],
+      "properties": {
+        "sequence": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 999999999
+        },
+        "runId": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId"
+        },
+        "asRead": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/asRead"
+        },
+        "window": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "from",
+            "to"
+          ],
+          "properties": {
+            "from": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"
+            },
+            "to": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"
+            }
+          }
+        },
+        "model": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-model/v2.json",
+          "$comment": "The evaluation record as drawn through its view (counts first, RD10, is the view’s), or generically; absent only when the record is past policy/workbench operations.recordMaxBytes (X4)."
+        }
+      },
+      "$comment": "The latest kept evaluation of the service (GD10): whose approved run it was, when it was read, its digest, and its record as drawn."
+    },
+    "serviceLevels": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tab",
+        "read",
+        "services",
+        "condition",
+        "objectives",
+        "signals",
+        "measures",
+        "query"
+      ],
+      "properties": {
+        "tab": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/serviceLevelsTab"
+        },
+        "service": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/serviceKey",
+          "$comment": "The service shown: the one ?service= names when the capture covers it, else the first the capture covers."
+        },
+        "read": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/query-capture/v1.json#/$defs/shown",
+          "$comment": "The conditions this page draws: the latest kept outcome of an approved read-service-conditions run (U20), whose and how old, or not declared."
+        },
+        "services": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "state"
+          ],
+          "properties": {
+            "state": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/absence"
+            },
+            "items": {
+              "type": "array",
+              "maxItems": 200,
+              "x-uniqueBy": "service",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "service",
+                  "facts"
+                ],
+                "properties": {
+                  "service": {
+                    "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/serviceKey"
+                  },
+                  "facts": {
+                    "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/facts"
+                  },
+                  "selected": {
+                    "const": true
+                  }
+                },
+                "$comment": "A service the condition read covers (U20), with whether it is observed and since when (RI5): never drawn healthy for want of an observation."
+              }
+            }
+          },
+          "$comment": "The services the condition read covers (U20): none when it covers none (4.3 rule 1)."
+        },
+        "condition": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "state"
+          ],
+          "properties": {
+            "state": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/absence"
+            },
+            "facts": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/facts",
+              "$comment": "The service’s observed fact, drawn by the frame (3.4, RI5)."
+            },
+            "conditionId": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+            },
+            "restsOn": {
+              "type": "array",
+              "maxItems": 500,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "signalId",
+                  "kind"
+                ],
+                "properties": {
+                  "signalId": {
+                    "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/signalId"
+                  },
+                  "kind": {
+                    "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/signalKind"
+                  }
+                }
+              },
+              "$comment": "The signals of this read classified into it, by identity and kind (RI1)."
+            },
+            "model": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/outcome-model/v2.json",
+              "$comment": "The condition’s record as drawn through its view: its state’s label and tone are the view’s, never the frame’s (RI12)."
+            }
+          },
+          "allOf": [
+            {
+              "if": {
+                "type": "object",
+                "required": [
+                  "model"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "state": {
+                    "enum": [
+                      "ok",
+                      "unobserved"
+                    ]
+                  }
+                },
+                "type": "object"
+              }
+            },
+            {
+              "if": {
+                "type": "object",
+                "required": [
+                  "state"
+                ],
+                "properties": {
+                  "state": {
+                    "const": "unobserved"
+                  }
+                }
+              },
+              "then": {
+                "required": [
+                  "facts"
+                ],
+                "type": "object"
+              }
+            }
+          ],
+          "$comment": "The selected service’s current condition: ok with its record, unobserved (the read’s own member says so, with since when, RI5) with its record when one was classified, none when the service is observed and no condition was classified, or the read’s state."
+        },
+        "objectives": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "state",
+            "evaluate"
+          ],
+          "properties": {
+            "state": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/absence"
+            },
+            "evaluation": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "sequence",
+                "runId",
+                "asRead"
+              ],
+              "properties": {
+                "sequence": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 999999999
+                },
+                "runId": {
+                  "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId"
+                },
+                "asRead": {
+                  "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/asRead"
+                },
+                "window": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "from",
+                    "to"
+                  ],
+                  "properties": {
+                    "from": {
+                      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"
+                    },
+                    "to": {
+                      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"
+                    }
+                  }
+                },
+                "model": {
+                  "$ref": "https://www.sidefx.io/contracts/workbench/outcome-model/v2.json",
+                  "$comment": "The evaluation record as drawn through its view (counts first, RD10, is the view’s), or generically; absent only when the record is past policy/workbench operations.recordMaxBytes (X4)."
+                }
+              },
+              "$comment": "The latest kept evaluation of the service (GD10): whose approved run it was, when it was read, its digest, and its record as drawn."
+            },
+            "kept": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 999999999,
+              "$comment": "How many evaluations of this service are kept (every one is; the latest is shown)."
+            },
+            "evaluate": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "state"
+              ],
+              "properties": {
+                "state": {
+                  "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/absence"
+                }
+              },
+              "$comment": "The evaluate act (“Evaluate now”, the GCP plan’s M2 and A1): not-declared while policy/workbench actions declares no evaluate action, which is the truth today (unit 9)."
+            }
+          },
+          "allOf": [
+            {
+              "if": {
+                "type": "object",
+                "required": [
+                  "evaluation"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "state": {
+                    "const": "as-read"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          ],
+          "$comment": "Each objective with its counts first (RD10), from the latest kept evaluation (GD10, M2): as-read with whose run it was, or not-declared while no evaluation capability is declared and none is kept."
+        },
+        "signals": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "state",
+            "channels"
+          ],
+          "properties": {
+            "state": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/absence"
+            },
+            "since": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp",
+              "$comment": "With unobserved: since when (RI5)."
+            },
+            "items": {
+              "type": "array",
+              "maxItems": 500,
+              "x-uniqueBy": "signalId",
+              "items": {
+                "$ref": "#/$defs/signalRow"
+              },
+              "$comment": "Newest first, bounded by policy/workbench operations.signalsShown."
+            },
+            "more": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 999999999,
+              "$comment": "How many signals the read named beyond the bound (X4): said, never hidden."
+            },
+            "channels": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "state"
+              ],
+              "properties": {
+                "state": {
+                  "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/absence"
+                },
+                "items": {
+                  "type": "array",
+                  "maxItems": 10,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "model"
+                    ],
+                    "properties": {
+                      "model": {
+                        "$ref": "https://www.sidefx.io/contracts/workbench/outcome-model/v2.json"
+                      }
+                    }
+                  }
+                }
+              },
+              "$comment": "How the service’s signals reach the estate: each channel’s record as drawn through its view (RD11). none when the read names no channel."
+            }
+          },
+          "allOf": [
+            {
+              "if": {
+                "type": "object",
+                "required": [
+                  "state"
+                ],
+                "properties": {
+                  "state": {
+                    "const": "unobserved"
+                  }
+                }
+              },
+              "then": {
+                "required": [
+                  "since"
+                ],
+                "type": "object"
+              }
+            },
+            {
+              "if": {
+                "type": "object",
+                "required": [
+                  "items"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "state": {
+                    "const": "ok"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          ],
+          "$comment": "The selected service’s signals (screen 2): ok with each (0..n is none), unobserved with since when (silence is never health, RI5), or the read’s state."
+        },
+        "measures": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "state"
+          ],
+          "properties": {
+            "state": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/absence"
+            },
+            "asRead": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/asRead"
+            },
+            "sequence": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 999999999
+            },
+            "window": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "from",
+                "to"
+              ],
+              "properties": {
+                "from": {
+                  "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"
+                },
+                "to": {
+                  "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"
+                }
+              }
+            },
+            "measures": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/evaluation/v1.json#/$defs/measures"
+            },
+            "history": {
+              "type": "array",
+              "maxItems": 100,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "sequence",
+                  "readAt"
+                ],
+                "properties": {
+                  "sequence": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 999999999
+                  },
+                  "readAt": {
+                    "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"
+                  },
+                  "window": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "from",
+                      "to"
+                    ],
+                    "properties": {
+                      "from": {
+                        "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"
+                      },
+                      "to": {
+                        "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"
+                      }
+                    }
+                  },
+                  "measures": {
+                    "$ref": "https://www.sidefx.io/contracts/workbench/evaluation/v1.json#/$defs/measures"
+                  }
+                },
+                "$comment": "One kept evaluation’s measures, for the measures over time; none when that evaluation answered none."
+              },
+              "$comment": "Each kept evaluation, newest first, bounded by policy/workbench operations.capturesShown: the measures over time, with their counts."
+            }
+          },
+          "allOf": [
+            {
+              "if": {
+                "type": "object",
+                "required": [
+                  "measures"
+                ]
+              },
+              "then": {
+                "required": [
+                  "asRead"
+                ],
+                "properties": {
+                  "state": {
+                    "const": "as-read"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          ],
+          "$comment": "The six measures side by side, from kept evaluations (RI15, screen 20): as-read from the latest that answers them, the two cohorts apart; none when the kept evaluations answer none; not-declared while no evaluation is kept."
+        },
+        "query": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/query-capture/v1.json#/$defs/query",
+          "$comment": "read-service-conditions (3.5, U20): not declared, so nothing is offered."
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "type": "object",
+            "required": [
+              "read"
+            ],
+            "properties": {
+              "read": {
+                "type": "object",
+                "properties": {
+                  "state": {
+                    "not": {
+                      "const": "as-read"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "type": "object",
+            "properties": {
+              "signals": {
+                "type": "object",
+                "not": {
+                  "required": [
+                    "items"
+                  ]
+                }
+              },
+              "condition": {
+                "type": "object",
+                "not": {
+                  "required": [
+                    "model"
+                  ]
+                }
+              },
+              "services": {
+                "type": "object",
+                "not": {
+                  "required": [
+                    "items"
+                  ]
+                }
+              }
+            }
+          },
+          "$comment": "Services, a condition and signals come only from a kept outcome."
+        }
+      ],
+      "$comment": "The tab’s three sections for one service, with the services the read covers. Only the active section carries its content; every section carries its state.",
+      "examples": [
+        {
+          "tab": "objectives",
+          "read": {
+            "state": "not-declared"
+          },
+          "services": {
+            "state": "not-declared"
+          },
+          "condition": {
+            "state": "not-declared"
+          },
+          "objectives": {
+            "state": "not-declared",
+            "evaluate": {
+              "state": "not-declared"
+            }
+          },
+          "signals": {
+            "state": "not-declared",
+            "channels": {
+              "state": "not-declared"
+            }
+          },
+          "measures": {
+            "state": "not-declared"
+          },
+          "query": {
+            "state": "not-declared"
+          }
+        }
+      ]
+    },
+    "signal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "signalId",
+        "state",
+        "read",
+        "query"
+      ],
+      "properties": {
+        "signalId": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/signalId"
+        },
+        "state": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/absence"
+        },
+        "service": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/serviceKey"
+        },
+        "read": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/query-capture/v1.json#/$defs/shown",
+          "$comment": "The conditions capture the signal is drawn from (U20), whose and how old."
+        },
+        "facts": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/facts",
+          "$comment": "Its service’s observed fact (3.4)."
+        },
+        "signal": {
+          "$ref": "#/$defs/signalRow",
+          "$comment": "The signal, with its record as drawn."
+        },
+        "pair": {
+          "type": "array",
+          "maxItems": 50,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "signalId"
+            ],
+            "properties": {
+              "signalId": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/signalId"
+              },
+              "signal": {
+                "$ref": "#/$defs/signalRow"
+              }
+            },
+            "$comment": "A signal it was correlated with, by identity: with the signal when it resolves within the read, else unresolved (X8)."
+          },
+          "$comment": "What it was correlated with, side by side with it (RI1: linked, never merged; neither proves the other)."
+        },
+        "classified": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "state"
+          ],
+          "properties": {
+            "state": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/absence"
+            },
+            "conditionId": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+            },
+            "incidentId": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/incidentId"
+            },
+            "model": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/outcome-model/v2.json"
+            }
+          },
+          "$comment": "The condition it was classified into: ok with the condition’s record when it is its service’s current condition, none when no condition rests on it."
+        },
+        "also": {
+          "type": "array",
+          "maxItems": 50,
+          "items": {
+            "$ref": "#/$defs/signalRow"
+          },
+          "$comment": "Other signals correlated with it that it does not name: observed, not established (a provider-reported event may affect, 3.3)."
+        },
+        "query": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/query-capture/v1.json#/$defs/query"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "type": "object",
+            "required": [
+              "signal"
+            ]
+          },
+          "then": {
+            "type": "object",
+            "properties": {
+              "state": {
+                "const": "as-read"
+              }
+            }
+          },
+          "$comment": "A signal is drawn only from a kept outcome."
+        }
+      ],
+      "$comment": "One signal (screen 3), found in the condition read: ok, unavailable (shown as last read when this person read it before), or the read’s state.",
+      "examples": [
+        {
+          "signalId": "2a7d9e51-6c04-4f3b-9d82-b1e5a07c3f16",
+          "state": "not-declared",
+          "read": {
+            "state": "not-declared"
+          },
+          "query": {
+            "state": "not-declared"
+          }
+        }
+      ]
+    }
+  }
+}

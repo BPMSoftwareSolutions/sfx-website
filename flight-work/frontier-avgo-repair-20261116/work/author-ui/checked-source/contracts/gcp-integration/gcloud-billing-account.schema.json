@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/gcp-integration/gcloud-billing-account/v1.json",
+  "title": "gcloud answer: the billing account",
+  "description": "What `gcloud billing accounts describe <account> --format=json` prints for owner-bootstrap-step-1.mjs: whether the billing account is open. The answer names the billing account, which no record keeps: the runbook reads `open` only, after it validated the answer. An answer that violates this contract is never partly used, and the billing step records `failed` with this contract's verdict (places and rules, never a value). Strict on what is read, tolerant of the rest.",
+  "type": "object",
+  "required": ["open"],
+  "properties": {
+    "open": { "type": "boolean" }
+  },
+  "examples": [{ "open": true, "displayName": "My billing account" }]
+}

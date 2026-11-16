@@ -1,0 +1,409 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/outcome-model/v2.json",
+  "title": "Resolved workbench outcome",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "text"
+      ],
+      "properties": {
+        "kind": {
+          "const": "prose"
+        },
+        "text": {
+          "type": "string",
+          "maxLength": 64000
+        },
+        "replyOmitted": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "data",
+        "items"
+      ],
+      "properties": {
+        "kind": {
+          "const": "generic"
+        },
+        "contractId": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/namedContractId"
+        },
+        "data": {
+          "type": "string",
+          "minLength": 2
+        },
+        "items": {
+          "type": "array",
+          "maxItems": 2000,
+          "items": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/outcome-model/v2.json#/$defs/genericNode"
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "contractId",
+        "data",
+        "view",
+        "blocks",
+        "also"
+      ],
+      "properties": {
+        "kind": {
+          "const": "view"
+        },
+        "contractId": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/contractId"
+        },
+        "data": {
+          "type": "string",
+          "minLength": 2
+        },
+        "view": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "name",
+            "revision"
+          ],
+          "properties": {
+            "name": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"
+            },
+            "revision": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 999999
+            }
+          }
+        },
+        "status": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/displayValue"
+        },
+        "blocks": {
+          "type": "array",
+          "maxItems": 40,
+          "items": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/outcome-model/v2.json#/$defs/block"
+          }
+        },
+        "also": {
+          "type": "array",
+          "maxItems": 2000,
+          "items": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/outcome-model/v2.json#/$defs/genericNode"
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "contractId",
+        "data",
+        "view",
+        "mismatch",
+        "items"
+      ],
+      "properties": {
+        "kind": {
+          "const": "mismatch"
+        },
+        "contractId": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/contractId"
+        },
+        "data": {
+          "type": "string",
+          "minLength": 2
+        },
+        "view": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "name",
+            "revision"
+          ],
+          "properties": {
+            "name": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"
+            },
+            "revision": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 999999
+            }
+          }
+        },
+        "mismatch": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-model/v2.json#/$defs/issue"
+        },
+        "items": {
+          "type": "array",
+          "maxItems": 2000,
+          "items": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/outcome-model/v2.json#/$defs/genericNode"
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "block": {
+      "type": "object",
+      "required": [
+        "primitive"
+      ],
+      "properties": {
+        "primitive": {
+          "$ref": "https://www.sidefx.io/contracts/generated/outcome-primitives.json"
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "https://www.sidefx.io/contracts/generated/outcome-model-blocks.json"
+        }
+      ]
+    },
+    "issue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pointer",
+        "expected",
+        "actual"
+      ],
+      "properties": {
+        "pointer": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointer"
+        },
+        "expected": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "actual": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        }
+      }
+    },
+    "genericNode": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "value"
+          ],
+          "properties": {
+            "kind": {
+              "const": "value"
+            },
+            "label": {
+              "type": "string"
+            },
+            "value": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/displayValue"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "text"
+          ],
+          "properties": {
+            "kind": {
+              "const": "markdown"
+            },
+            "label": {
+              "type": "string"
+            },
+            "text": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "items"
+          ],
+          "properties": {
+            "kind": {
+              "const": "group"
+            },
+            "label": {
+              "type": "string"
+            },
+            "items": {
+              "type": "array",
+              "maxItems": 2000,
+              "items": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/outcome-model/v2.json#/$defs/genericNode"
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "columns",
+            "rows",
+            "remaining"
+          ],
+          "properties": {
+            "kind": {
+              "const": "table"
+            },
+            "label": {
+              "type": "string"
+            },
+            "columns": {
+              "type": "array",
+              "maxItems": 6,
+              "items": {
+                "type": "string"
+              }
+            },
+            "rows": {
+              "type": "array",
+              "maxItems": 100,
+              "items": {
+                "type": "array",
+                "maxItems": 6,
+                "items": {
+                  "$ref": "https://www.sidefx.io/contracts/workbench/outcome-model/v2.json#/$defs/genericNode"
+                }
+              }
+            },
+            "remaining": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2000
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "items"
+          ],
+          "properties": {
+            "kind": {
+              "const": "chips"
+            },
+            "label": {
+              "type": "string"
+            },
+            "items": {
+              "type": "array",
+              "maxItems": 2000,
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind"
+          ],
+          "properties": {
+            "kind": {
+              "const": "deeper"
+            },
+            "label": {
+              "type": "string"
+            }
+          }
+        }
+      ]
+    },
+    "sample": {
+      "type": "object",
+      "required": [
+        "contractId"
+      ],
+      "properties": {
+        "contractId": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/contractId"
+        }
+      },
+      "examples": [
+        {
+          "contractId": "equity-market-price-evidence.v1",
+          "disposition": "EQUITY_MARKET_PRICE_EVIDENCE_RESOLVED",
+          "payload": {
+            "symbol": "NVDA",
+            "region": "US",
+            "currency": "USD",
+            "observedPrice": 173.73,
+            "observedMarketTime": 1794430800,
+            "marketState": "PRE",
+            "exchange": "NMS",
+            "sourceAttribution": "Nasdaq Real Time Price"
+          },
+          "providerTestimony": {
+            "bindingId": "example-price-binding.v1",
+            "providerId": "example/market-data",
+            "nativeShape": "quoteSummary.result.0.price"
+          }
+        },
+        {
+          "contractId": "executive-financial-report.v1",
+          "status": "GENERATED",
+          "ticker": "MSFT",
+          "companyName": "Microsoft Corporation",
+          "analysisStatus": "REFUSED",
+          "fpaScore": 2.75,
+          "fpaGrade": "D+",
+          "report": {
+            "artifactId": "b66d9389-9e57-48fd-9822-3ceb744a9e33",
+            "contentDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "byteLength": 23070,
+            "name": "Example-MSFT-executive-financial-report.md",
+            "mediaType": "text/markdown",
+            "ownerPrincipalId": "00000000-0000-4000-8000-000000000001",
+            "action": "MINTED"
+          },
+          "retentionDisposition": "COMMITTED",
+          "deliveryDisposition": "DELIVERED",
+          "delivery": {
+            "contractId": "artifact-delivery-receipt.v1",
+            "status": "DELIVERED"
+          }
+        }
+      ]
+    }
+  }
+}

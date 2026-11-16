@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/external/sfx-api/declared-admission/v1.json",
+  "title": "Established capability admission envelope",
+  "description": "The existing POST /runs capability/observe envelope, with a target and input resolved from the authenticated catalogue and root declaration. Source: the installed Host CLI module 2d41ff928c0c3bcca3e41d6f7d8526e6bb3fb9c7582b885fd1b520a6c29d190a, parseArgs submission builder, verified 2026-11-14. No Host operation or answer is added. This envelope is necessary but is not authorization; the invocation service also resolves and validates the target and complete payload before approval and admission.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "object",
+    "operation",
+    "subject",
+    "namespace",
+    "input"
+  ],
+  "properties": {
+    "object": {
+      "const": "capability"
+    },
+    "operation": {
+      "const": "observe"
+    },
+    "subject": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9.-]{0,199}$"
+    },
+    "namespace": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "input": {
+      "type": "object",
+      "$comment": "Exactly the root input instance. Contract identifiers and payload wrappers exist here only when the selected declared input schema requires them."
+    }
+  }
+}

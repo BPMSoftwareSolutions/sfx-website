@@ -1,0 +1,117 @@
+{
+  "$schema": "../../contracts/editor/content/integrations.schema.json",
+  "categories": [
+    {
+      "id": "source-control",
+      "title": "Source control & CI",
+      "icon": "branch",
+      "blurb": "Planned, not available yet: linking branches, changes and checks to the issues and intents they implement.",
+      "items": [
+        {
+          "name": "GitHub",
+          "text": "Would link branches and pull requests to issues, and bring check results into receipts."
+        },
+        {
+          "name": "GitLab",
+          "text": "Would connect merge requests and pipelines so status moves with the work."
+        },
+        {
+          "name": "Azure DevOps",
+          "text": "Would track repos and pipeline runs alongside the issues they belong to."
+        },
+        {
+          "name": "Bitbucket",
+          "text": "Would link pull requests and build status to issues and review gates."
+        }
+      ]
+    },
+    {
+      "id": "chat-email",
+      "title": "Chat & email",
+      "icon": "message",
+      "blurb": "Planned, not available yet: capturing asks where people already work, and posting updates back to the same thread.",
+      "items": [
+        {
+          "name": "Slack",
+          "text": "Would turn messages into asks and post status updates in the original thread."
+        },
+        {
+          "name": "Microsoft Teams",
+          "text": "Would let people ask from a channel and follow progress without leaving Teams."
+        },
+        {
+          "name": "Email",
+          "text": "Would let people forward requests to a team address, with replies kept on the request."
+        }
+      ]
+    },
+    {
+      "id": "agents-models",
+      "title": "Agents & models",
+      "icon": "agent",
+      "blurb": "Planned, not available yet: running SideFX agents, your own, or both under the same scopes, receipts and gates.",
+      "items": [
+        {
+          "name": "Agent API",
+          "text": "Would let any agent runtime take assignments, report progress and attach evidence."
+        },
+        {
+          "name": "Webhooks",
+          "text": "Would deliver routed outcomes and issue events as they happen."
+        },
+        {
+          "name": "MCP server",
+          "text": "Would give MCP-capable agents scoped access to issues, specs and receipts."
+        },
+        {
+          "name": "Model providers",
+          "text": "Would let you choose the models your agents run on, per workspace or per scope."
+        }
+      ]
+    },
+    {
+      "id": "support-observability",
+      "title": "Support & observability",
+      "icon": "eye",
+      "blurb": "Planned, not available yet: bringing customer reports and production signals into intake with their context intact.",
+      "items": [
+        {
+          "name": "Zendesk",
+          "text": "Would escalate tickets into intake and notify the customer when the fix ships."
+        },
+        {
+          "name": "Intercom",
+          "text": "Would send conversations to triage with the transcript attached."
+        },
+        {
+          "name": "Sentry",
+          "text": "Would turn recurring errors into findings that agents can triage."
+        },
+        {
+          "name": "Azure Monitor",
+          "text": "Would route alerts into intake with the query and timeline linked."
+        }
+      ]
+    },
+    {
+      "id": "identity-admin",
+      "title": "Identity & admin",
+      "icon": "lock",
+      "blurb": "Planned, not available yet: controls for who — and which agents — can access what.",
+      "items": [
+        {
+          "name": "SAML SSO",
+          "text": "Would let members sign in through your identity provider."
+        },
+        {
+          "name": "SCIM provisioning",
+          "text": "Would create, update and remove members automatically."
+        },
+        {
+          "name": "Audit log export",
+          "text": "Would stream workspace and agent activity to your own storage."
+        }
+      ]
+    }
+  ]
+}

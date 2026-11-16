@@ -1,0 +1,291 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json",
+  "title": "Consumer flight composition: grammar",
+  "$defs": {
+    "pin": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "revision",
+        "digest"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "revision": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]*$"
+        },
+        "digest": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/digest"
+        }
+      }
+    },
+    "snapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "revision",
+        "digest",
+        "schemaText"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "revision": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]*$"
+        },
+        "digest": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/digest"
+        },
+        "schemaText": {
+          "type": "string",
+          "minLength": 2
+        }
+      }
+    },
+    "bound": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "capability",
+        "namespace",
+        "execution",
+        "input",
+        "output",
+        "projection",
+        "bindings",
+        "acceptance"
+      ],
+      "properties": {
+        "capability": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json#/$defs/pin"
+        },
+        "namespace": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "execution": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json#/$defs/pin"
+        },
+        "input": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json#/$defs/snapshot"
+        },
+        "output": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json#/$defs/snapshot"
+        },
+        "projection": {
+          "type": "array",
+          "items": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/authoring-profile/v2.json#/$defs/rule"
+          }
+        },
+        "bindings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "step",
+              "from",
+              "to",
+              "valueType",
+              "encoding"
+            ],
+            "properties": {
+              "step": {
+                "enum": [
+                  "entry",
+                  "candidate",
+                  "validate",
+                  "prove",
+                  "admit",
+                  "publish",
+                  "discover",
+                  "return"
+                ]
+              },
+              "from": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json#/$defs/jsonPath"
+              },
+              "to": {
+                "type": "string",
+                "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+                "maxLength": 400
+              },
+              "valueType": {
+                "enum": [
+                  "null",
+                  "boolean",
+                  "number",
+                  "string",
+                  "array",
+                  "object"
+                ]
+              },
+              "encoding": {
+                "enum": [
+                  "json",
+                  "json-text"
+                ]
+              }
+            }
+          }
+        },
+        "inference": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "role",
+            "provider",
+            "frontierRequired"
+          ],
+          "properties": {
+            "role": {
+              "enum": [
+                "generate",
+                "repair",
+                "judge",
+                "explain"
+              ]
+            },
+            "provider": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json#/$defs/pin"
+            },
+            "frontierRequired": {
+              "const": false
+            }
+          }
+        },
+        "acceptance": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "expect",
+            "obligations"
+          ],
+          "properties": {
+            "expect": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json#/$defs/expectation"
+            },
+            "obligations": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json#/$defs/obligationIds"
+            }
+          }
+        }
+      }
+    },
+    "stages": {
+      "const": [
+        {
+          "id": "entry",
+          "dependsOn": [],
+          "obligation": "entry-material"
+        },
+        {
+          "id": "candidate",
+          "dependsOn": [
+            "entry"
+          ],
+          "obligation": "candidate-lineage"
+        },
+        {
+          "id": "validate",
+          "dependsOn": [
+            "candidate"
+          ],
+          "obligation": "consumer-validation"
+        },
+        {
+          "id": "prove",
+          "dependsOn": [
+            "validate"
+          ],
+          "obligation": "actual-proof-execution"
+        },
+        {
+          "id": "admit",
+          "dependsOn": [
+            "prove"
+          ],
+          "obligation": "proven-candidate-admission"
+        },
+        {
+          "id": "publish",
+          "dependsOn": [
+            "admit"
+          ],
+          "obligation": "requested-products-publication"
+        },
+        {
+          "id": "discover",
+          "dependsOn": [
+            "publish"
+          ],
+          "obligation": "revision-rediscovery"
+        },
+        {
+          "id": "return",
+          "dependsOn": [
+            "discover"
+          ],
+          "obligation": "complete-retained-result"
+        }
+      ]
+    },
+    "minimum": {
+      "const": {
+        "authorization": "existing-approval-required",
+        "evidence": "execution-pinned",
+        "proof": "actual-cases-required",
+        "repair": "new-candidate-revision",
+        "completion": "all-obligations-and-full-result",
+        "inputValidation": "complete-bound-payload-before-invocation",
+        "acceptance": "explicit-stage-expectation-and-obligation-coverage"
+      }
+    },
+    "jsonPath": {
+      "type": "string",
+      "maxLength": 4000,
+      "pattern": "^\\$(?:\\.[A-Za-z_][A-Za-z0-9_-]*|\\.\"(?:[^\"\\\\\\u0000-\\u001f]|\\\\[\"\\\\/bfnrt]|\\\\u[0-9a-fA-F]{4})*\"|\\[(?:0|[1-9][0-9]*)\\])*$"
+    },
+    "expectation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "equals"
+      ],
+      "properties": {
+        "path": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json#/$defs/jsonPath"
+        },
+        "equals": true,
+        "jsonPath": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json#/$defs/jsonPath"
+        }
+      }
+    },
+    "obligationIds": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      }
+    }
+  },
+  "description": "Version 2 pins explicit stage acceptance and maps typed product bindings directly to the existing executor JSON-path grammar. Composition and projection perform no effects; execution and recovery remain with their existing owners."
+}

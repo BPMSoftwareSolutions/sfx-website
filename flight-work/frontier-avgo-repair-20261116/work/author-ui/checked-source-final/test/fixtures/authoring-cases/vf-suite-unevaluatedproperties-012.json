@@ -1,0 +1,212 @@
+{
+  "caseId": "vf-suite-unevaluatedproperties-012",
+  "corpora": ["JSON-Schema-Test-Suite"],
+  "subject": "unevaluatedProperties: unevaluatedProperties with anyOf",
+  "description": "JSON-Schema-Test-Suite 38dea932b029, validation/tests/unevaluatedProperties.json, \"unevaluatedProperties with anyOf\": the group's schema as the suite writes it, with the suite's verdict for each of its object instances.",
+  "submit": {
+    "json": {
+      "grammar": {
+        "id": "sidefx-capability-authoring",
+        "version": 1
+      },
+      "profile": {
+        "id": "sql-procedure-capability-scaffold.v1"
+      },
+      "feature": {
+        "capabilityId": "vf-suite-unevaluatedproperties-012",
+        "intent": "Plan the legs of a refrigerated consignment between two depots",
+        "outcome": "A route whose legs keep the consignment within its temperature band",
+        "inquiries": [
+          "Which depots does the consignment pass through?",
+          "Which leg risks the temperature band?",
+          "When does it arrive?"
+        ],
+        "scenario": {
+          "given": "a consignment of two sealed pallets at two degrees",
+          "when": "its route is planned",
+          "then": "every leg names its depot and its expected temperature"
+        }
+      },
+      "contracts": {
+        "output": {
+          "contractId": "vf-suite-unevaluatedproperties-012-outcome.v1",
+          "schema": {
+            "type": "object",
+            "required": [
+              "status",
+              "legs"
+            ],
+            "properties": {
+              "status": {
+                "enum": [
+                  "DISPATCHED",
+                  "HELD"
+                ]
+              },
+              "legs": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "depot"
+                  ],
+                  "properties": {
+                    "depot": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "variants": [
+          {
+            "variantId": "DISPATCHED",
+            "classification": "success"
+          },
+          {
+            "variantId": "HELD",
+            "classification": "failure"
+          }
+        ],
+        "input": {
+          "contractId": "vf-suite-unevaluatedproperties-012-request.v1",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "foo": {
+                "type": "string"
+              }
+            },
+            "anyOf": [
+              {
+                "properties": {
+                  "bar": {
+                    "const": "bar"
+                  }
+                },
+                "required": [
+                  "bar"
+                ]
+              },
+              {
+                "properties": {
+                  "baz": {
+                    "const": "baz"
+                  }
+                },
+                "required": [
+                  "baz"
+                ]
+              },
+              {
+                "properties": {
+                  "quux": {
+                    "const": "quux"
+                  }
+                },
+                "required": [
+                  "quux"
+                ]
+              }
+            ],
+            "unevaluatedProperties": false
+          }
+        }
+      },
+      "mechanic": {
+        "language": "sql",
+        "provider": "cold-chain-routing-database",
+        "source": {
+          "mediaType": "text/plain",
+          "text": "select depot from consignment_legs where consignment_id = @consignmentId"
+        },
+        "references": [
+          {
+            "role": "database",
+            "ref": "cold-chain-routing-database"
+          }
+        ]
+      },
+      "proof": {
+        "cases": [
+          {
+            "name": "01 when one matches and has no unevaluated properties",
+            "input": {
+              "foo": "foo",
+              "bar": "bar"
+            }
+          },
+          {
+            "name": "02 when one matches and has unevaluated properties",
+            "input": {
+              "foo": "foo",
+              "bar": "bar",
+              "baz": "not-baz"
+            }
+          },
+          {
+            "name": "03 when two match and has no unevaluated properties",
+            "input": {
+              "foo": "foo",
+              "bar": "bar",
+              "baz": "baz"
+            }
+          },
+          {
+            "name": "04 when two match and has unevaluated properties",
+            "input": {
+              "foo": "foo",
+              "bar": "bar",
+              "baz": "baz",
+              "quux": "not-quux"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "expect": {
+    "import": "stored",
+    "cases": {
+      "01 when one matches and has no unevaluated properties": "valid",
+      "02 when one matches and has unevaluated properties": "invalid",
+      "03 when two match and has no unevaluated properties": "valid",
+      "04 when two match and has unevaluated properties": "invalid"
+    },
+    "provenance": {
+      "cases": {
+        "01 when one matches and has no unevaluated properties": {
+          "kind": "suite",
+          "commit": "38dea932b02986f496345bf007108277777630bf",
+          "file": "unevaluatedProperties.json",
+          "group": "unevaluatedProperties with anyOf",
+          "test": "when one matches and has no unevaluated properties"
+        },
+        "02 when one matches and has unevaluated properties": {
+          "kind": "suite",
+          "commit": "38dea932b02986f496345bf007108277777630bf",
+          "file": "unevaluatedProperties.json",
+          "group": "unevaluatedProperties with anyOf",
+          "test": "when one matches and has unevaluated properties"
+        },
+        "03 when two match and has no unevaluated properties": {
+          "kind": "suite",
+          "commit": "38dea932b02986f496345bf007108277777630bf",
+          "file": "unevaluatedProperties.json",
+          "group": "unevaluatedProperties with anyOf",
+          "test": "when two match and has no unevaluated properties"
+        },
+        "04 when two match and has unevaluated properties": {
+          "kind": "suite",
+          "commit": "38dea932b02986f496345bf007108277777630bf",
+          "file": "unevaluatedProperties.json",
+          "group": "unevaluatedProperties with anyOf",
+          "test": "when two match and has unevaluated properties"
+        }
+      }
+    }
+  },
+  "checks": []
+}

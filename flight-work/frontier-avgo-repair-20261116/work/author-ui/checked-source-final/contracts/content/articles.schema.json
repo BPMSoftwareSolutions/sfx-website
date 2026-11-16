@@ -1,0 +1,343 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/content/articles/v1.json",
+  "title": "Articles and videos copy",
+  "description": "src/content/articles.json: the copy of the public CMS pages (the articles listing, an article, the videos page, the articles feed) and the share targets offered under every article. The articles themselves are not here: they are data in the content store. Placeholders in braces are filled by the views.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "listing",
+    "article",
+    "videos",
+    "feed",
+    "share",
+    "months"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "../../contracts/editor/content/articles.schema.json"
+    },
+    "listing": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kicker",
+        "title",
+        "sub",
+        "searchLabel",
+        "searchButton",
+        "topicsLabel",
+        "allTopics",
+        "categoryLabel",
+        "allCategories",
+        "resultCount",
+        "resultCountOne",
+        "resultsFor",
+        "empty",
+        "noResults",
+        "clear",
+        "newer",
+        "older",
+        "pageOf",
+        "paginationLabel",
+        "feedLabel",
+        "videosLink"
+      ],
+      "properties": {
+        "kicker": {
+          "$ref": "#/$defs/line"
+        },
+        "title": {
+          "$ref": "#/$defs/line"
+        },
+        "sub": {
+          "$ref": "#/$defs/line"
+        },
+        "searchLabel": {
+          "$ref": "#/$defs/line"
+        },
+        "searchButton": {
+          "$ref": "#/$defs/line"
+        },
+        "topicsLabel": {
+          "$ref": "#/$defs/line"
+        },
+        "allTopics": {
+          "$ref": "#/$defs/line"
+        },
+        "categoryLabel": {
+          "$ref": "#/$defs/line"
+        },
+        "allCategories": {
+          "$ref": "#/$defs/line"
+        },
+        "resultCount": {
+          "type": "string",
+          "$ref": "#/$defs/line",
+          "pattern": "\\{count\\}",
+          "$comment": "More than one result; {count} is the number."
+        },
+        "resultCountOne": {
+          "$ref": "#/$defs/line"
+        },
+        "resultsFor": {
+          "type": "string",
+          "$ref": "#/$defs/line",
+          "pattern": "\\{q\\}",
+          "$comment": "Heading of search results; {q} is the search text."
+        },
+        "empty": {
+          "$ref": "#/$defs/line",
+          "$comment": "Nothing published yet: the empty state is copy, so an empty collection is a normal state."
+        },
+        "noResults": {
+          "$ref": "#/$defs/line"
+        },
+        "clear": {
+          "$ref": "#/$defs/line"
+        },
+        "newer": {
+          "$ref": "#/$defs/line"
+        },
+        "older": {
+          "$ref": "#/$defs/line"
+        },
+        "pageOf": {
+          "type": "string",
+          "$ref": "#/$defs/line",
+          "pattern": "\\{page\\}.*\\{pages\\}"
+        },
+        "paginationLabel": {
+          "$ref": "#/$defs/line"
+        },
+        "feedLabel": {
+          "$ref": "#/$defs/line"
+        },
+        "videosLink": {
+          "$ref": "#/$defs/line"
+        }
+      }
+    },
+    "article": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kinds",
+        "by",
+        "published",
+        "updated",
+        "topicsLabel",
+        "videosHeading",
+        "watchOnYouTube",
+        "channelLink",
+        "videoFrameTitle",
+        "relatedHeading",
+        "shareHeading",
+        "copyLink",
+        "copied",
+        "permalink",
+        "archivedNotice",
+        "previewNotice",
+        "backToArticles",
+        "breadcrumbLabel"
+      ],
+      "properties": {
+        "kinds": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "article",
+            "post"
+          ],
+          "properties": {
+            "article": {
+              "$ref": "#/$defs/line"
+            },
+            "post": {
+              "$ref": "#/$defs/line"
+            }
+          },
+          "$comment": "A label per article kind in contracts/cms/article.schema.json."
+        },
+        "by": {
+          "$ref": "#/$defs/line"
+        },
+        "published": {
+          "$ref": "#/$defs/line"
+        },
+        "updated": {
+          "$ref": "#/$defs/line"
+        },
+        "topicsLabel": {
+          "$ref": "#/$defs/line"
+        },
+        "videosHeading": {
+          "$ref": "#/$defs/line"
+        },
+        "watchOnYouTube": {
+          "$ref": "#/$defs/line"
+        },
+        "channelLink": {
+          "type": "string",
+          "$ref": "#/$defs/line",
+          "pattern": "\\{channel\\}"
+        },
+        "videoFrameTitle": {
+          "type": "string",
+          "$ref": "#/$defs/line",
+          "pattern": "\\{title\\}",
+          "$comment": "Accessible title of an embedded player; {title} is the video title."
+        },
+        "relatedHeading": {
+          "$ref": "#/$defs/line"
+        },
+        "shareHeading": {
+          "$ref": "#/$defs/line"
+        },
+        "copyLink": {
+          "$ref": "#/$defs/line"
+        },
+        "copied": {
+          "$ref": "#/$defs/line"
+        },
+        "permalink": {
+          "$ref": "#/$defs/line"
+        },
+        "archivedNotice": {
+          "$ref": "#/$defs/line"
+        },
+        "previewNotice": {
+          "$ref": "#/$defs/line"
+        },
+        "backToArticles": {
+          "$ref": "#/$defs/line"
+        },
+        "breadcrumbLabel": {
+          "$ref": "#/$defs/line"
+        }
+      }
+    },
+    "videos": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kicker",
+        "title",
+        "sub",
+        "empty",
+        "featuredIn",
+        "watch",
+        "channel",
+        "articlesLink"
+      ],
+      "properties": {
+        "kicker": {
+          "$ref": "#/$defs/line"
+        },
+        "title": {
+          "$ref": "#/$defs/line"
+        },
+        "sub": {
+          "$ref": "#/$defs/line"
+        },
+        "empty": {
+          "$ref": "#/$defs/line"
+        },
+        "featuredIn": {
+          "$ref": "#/$defs/line"
+        },
+        "watch": {
+          "$ref": "#/$defs/line"
+        },
+        "channel": {
+          "type": "string",
+          "$ref": "#/$defs/line",
+          "pattern": "\\{channel\\}"
+        },
+        "articlesLink": {
+          "$ref": "#/$defs/line"
+        }
+      }
+    },
+    "feed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "subtitle",
+        "linkTitle"
+      ],
+      "properties": {
+        "title": {
+          "type": "string",
+          "$ref": "#/$defs/line",
+          "pattern": "\\{site\\}",
+          "$comment": "Atom feed title; {site} is the site name."
+        },
+        "subtitle": {
+          "$ref": "#/$defs/line"
+        },
+        "linkTitle": {
+          "$ref": "#/$defs/line",
+          "$comment": "Title of the feed link in every page head."
+        }
+      }
+    },
+    "share": {
+      "type": "array",
+      "maxItems": 6,
+      "x-uniqueBy": "id",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "label",
+          "url"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "maxLength": 20
+          },
+          "label": {
+            "$ref": "#/$defs/line"
+          },
+          "url": {
+            "type": "string",
+            "maxLength": 300,
+            "allOf": [
+              {
+                "pattern": "^(?:https://[a-z0-9-]+(?:\\.[a-z0-9-]+)+/[^\\s\"'<>]*|mailto:[^\\s\"'<>]*)$"
+              },
+              {
+                "pattern": "\\{url\\}"
+              }
+            ],
+            "$comment": "A share target: an https URL template (the network's own share endpoint) or a mailto: template, carrying {url} (and optionally {title}), both filled URL-encoded. Rendered as a link with rel=noopener; the page never loads anything from the network. Channels without a share endpoint (Slack, Toptal community) use the copy-link control."
+          }
+        }
+      },
+      "$comment": "0..n: removing every target leaves the copy-link control and the permanent link."
+    },
+    "months": {
+      "type": "array",
+      "minItems": 12,
+      "maxItems": 12,
+      "items": {
+        "$ref": "#/$defs/line"
+      },
+      "$comment": "Month names for publication dates, January first."
+    }
+  },
+  "$defs": {
+    "line": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "pattern": "^[^\\u0000-\\u001f]*$"
+    }
+  }
+}

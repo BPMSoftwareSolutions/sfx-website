@@ -1,0 +1,303 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/content/workbench-views/v1.json",
+  "title": "Outcome views editor copy",
+  "description": "Chrome and notices for managing outcome views from the OV3 network.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "overview",
+    "views",
+    "navigation",
+    "heading",
+    "intro",
+    "publishedCount",
+    "draftCount",
+    "missingCount",
+    "contract",
+    "view",
+    "state",
+    "blocks",
+    "runs",
+    "actions",
+    "published",
+    "draft",
+    "archived",
+    "missing",
+    "design",
+    "edit",
+    "empty",
+    "noSample",
+    "invalidPreview",
+    "preview",
+    "history",
+    "newDraft",
+    "save",
+    "publish",
+    "archive",
+    "restore",
+    "name",
+    "json",
+    "sample",
+    "chooseSample",
+    "openRun",
+    "phone",
+    "desktop",
+    "selectBlock",
+    "addBlock",
+    "up",
+    "down",
+    "remove",
+    "addItem",
+    "condition",
+    "fields",
+    "inspector",
+    "maps",
+    "mapName",
+    "addMap",
+    "code",
+    "label",
+    "tone",
+    "addCode",
+    "checks",
+    "clear",
+    "unaccounted",
+    "checkIssue",
+    "root",
+    "refreshing",
+    "previewFailed",
+    "unsaved",
+    "revision",
+    "by",
+    "when",
+    "action",
+    "saveAction",
+    "publishAction",
+    "restoreAction",
+    "archiveAction",
+    "restoredFrom"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "../../contracts/editor/content/workbench-views.schema.json"
+    },
+    "overview": {
+      "$ref": "#/$defs/copy"
+    },
+    "views": {
+      "$ref": "#/$defs/copy"
+    },
+    "navigation": {
+      "$ref": "#/$defs/copy"
+    },
+    "heading": {
+      "$ref": "#/$defs/copy"
+    },
+    "intro": {
+      "$ref": "#/$defs/copy"
+    },
+    "publishedCount": {
+      "$ref": "#/$defs/copy"
+    },
+    "draftCount": {
+      "$ref": "#/$defs/copy"
+    },
+    "missingCount": {
+      "$ref": "#/$defs/copy"
+    },
+    "contract": {
+      "$ref": "#/$defs/copy"
+    },
+    "view": {
+      "$ref": "#/$defs/copy"
+    },
+    "state": {
+      "$ref": "#/$defs/copy"
+    },
+    "blocks": {
+      "$ref": "#/$defs/copy"
+    },
+    "runs": {
+      "$ref": "#/$defs/copy"
+    },
+    "actions": {
+      "$ref": "#/$defs/copy"
+    },
+    "published": {
+      "$ref": "#/$defs/copy"
+    },
+    "draft": {
+      "$ref": "#/$defs/copy"
+    },
+    "archived": {
+      "$ref": "#/$defs/copy"
+    },
+    "missing": {
+      "$ref": "#/$defs/copy"
+    },
+    "design": {
+      "$ref": "#/$defs/copy"
+    },
+    "edit": {
+      "$ref": "#/$defs/copy"
+    },
+    "empty": {
+      "$ref": "#/$defs/copy"
+    },
+    "noSample": {
+      "$ref": "#/$defs/copy"
+    },
+    "invalidPreview": {
+      "$ref": "#/$defs/copy"
+    },
+    "preview": {
+      "$ref": "#/$defs/copy"
+    },
+    "history": {
+      "$ref": "#/$defs/copy"
+    },
+    "newDraft": {
+      "$ref": "#/$defs/copy"
+    },
+    "save": {
+      "$ref": "#/$defs/copy"
+    },
+    "publish": {
+      "$ref": "#/$defs/copy"
+    },
+    "archive": {
+      "$ref": "#/$defs/copy"
+    },
+    "restore": {
+      "$ref": "#/$defs/copy"
+    },
+    "name": {
+      "$ref": "#/$defs/copy"
+    },
+    "json": {
+      "$ref": "#/$defs/copy"
+    },
+    "sample": {
+      "$ref": "#/$defs/copy"
+    },
+    "chooseSample": {
+      "$ref": "#/$defs/copy"
+    },
+    "openRun": {
+      "$ref": "#/$defs/copy"
+    },
+    "phone": {
+      "$ref": "#/$defs/copy"
+    },
+    "desktop": {
+      "$ref": "#/$defs/copy"
+    },
+    "selectBlock": {
+      "$ref": "#/$defs/copy"
+    },
+    "addBlock": {
+      "$ref": "#/$defs/copy"
+    },
+    "up": {
+      "$ref": "#/$defs/copy"
+    },
+    "down": {
+      "$ref": "#/$defs/copy"
+    },
+    "remove": {
+      "$ref": "#/$defs/copy"
+    },
+    "addItem": {
+      "$ref": "#/$defs/copy"
+    },
+    "condition": {
+      "$ref": "#/$defs/copy"
+    },
+    "fields": {
+      "$ref": "#/$defs/copy"
+    },
+    "inspector": {
+      "$ref": "#/$defs/copy"
+    },
+    "maps": {
+      "$ref": "#/$defs/copy"
+    },
+    "mapName": {
+      "$ref": "#/$defs/copy"
+    },
+    "addMap": {
+      "$ref": "#/$defs/copy"
+    },
+    "code": {
+      "$ref": "#/$defs/copy"
+    },
+    "label": {
+      "$ref": "#/$defs/copy"
+    },
+    "tone": {
+      "$ref": "#/$defs/copy"
+    },
+    "addCode": {
+      "$ref": "#/$defs/copy"
+    },
+    "checks": {
+      "$ref": "#/$defs/copy"
+    },
+    "clear": {
+      "$ref": "#/$defs/copy"
+    },
+    "unaccounted": {
+      "$ref": "#/$defs/copy"
+    },
+    "checkIssue": {
+      "$ref": "#/$defs/copy"
+    },
+    "root": {
+      "$ref": "#/$defs/copy"
+    },
+    "refreshing": {
+      "$ref": "#/$defs/copy"
+    },
+    "previewFailed": {
+      "$ref": "#/$defs/copy"
+    },
+    "unsaved": {
+      "$ref": "#/$defs/copy"
+    },
+    "revision": {
+      "$ref": "#/$defs/copy"
+    },
+    "by": {
+      "$ref": "#/$defs/copy"
+    },
+    "when": {
+      "$ref": "#/$defs/copy"
+    },
+    "action": {
+      "$ref": "#/$defs/copy"
+    },
+    "saveAction": {
+      "$ref": "#/$defs/copy"
+    },
+    "publishAction": {
+      "$ref": "#/$defs/copy"
+    },
+    "restoreAction": {
+      "$ref": "#/$defs/copy"
+    },
+    "archiveAction": {
+      "$ref": "#/$defs/copy"
+    },
+    "restoredFrom": {
+      "$ref": "#/$defs/copy"
+    }
+  },
+  "$defs": {
+    "copy": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 240
+    }
+  }
+}

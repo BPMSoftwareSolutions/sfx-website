@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/content/blocks/cta-band/v1.json",
+  "title": "Call-to-action band",
+  "description": "Closing band with a title, a sub line and two buttons.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["type", "title", "sub", "primary", "secondary"],
+  "properties": {
+    "type": { "const": "ctaBand" },
+    "title": { "type": "string", "minLength": 1, "maxLength": 100 },
+    "sub": { "type": "string", "minLength": 1, "maxLength": 200 },
+    "primary": { "$ref": "https://www.sidefx.io/contracts/content/pages/rich-text/v1.json#/$defs/action" },
+    "secondary": { "$ref": "https://www.sidefx.io/contracts/content/pages/rich-text/v1.json#/$defs/action" }
+  }
+}

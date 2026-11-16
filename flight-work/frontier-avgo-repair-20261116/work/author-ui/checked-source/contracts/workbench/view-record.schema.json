@@ -1,0 +1,573 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/view-record/v2.json",
+  "title": "Outcome view record",
+  "description": "The conditionally written head of an outcome view. A draft may name the last published revision while editors prepare its replacement.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "view", "updatedBy", "updatedAt", "action"],
+  "properties": {
+    "id": { "$ref": "#/$defs/contractId" },
+    "view": { "$ref": "https://www.sidefx.io/contracts/workbench/outcome-view/v2.json" },
+    "updatedBy": { "$ref": "https://www.sidefx.io/contracts/identity/actor/v1.json" },
+    "updatedAt": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp" },
+    "action": { "$ref": "#/$defs/action" },
+    "publishedRevision": { "$ref": "#/$defs/revision" },
+    "restoredFrom": { "$ref": "#/$defs/revision" }
+  },
+  "$defs": {
+    "contractId": { "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/contractId", "examples": ["example-outcome.v1"] },
+    "revision": { "type": "integer", "minimum": 1, "maximum": 999999 },
+    "action": { "enum": ["save", "publish", "restore", "archive"] },
+    "etag": { "type": "string", "minLength": 1, "maxLength": 200, "pattern": "^[^\\u0000-\\u001f\\u007f]+$", "examples": ["new", "\"b62f52bead613650\""] }
+  },
+  "$comment": "Examples (the runs track's fixtures, docs/incident-operations-plan.md 7.8): the published outcome views of the three run outcomes the run pages draw, as their owners would author them on the Views tab, from the design's views (designs/incident-operations/js/records.js VIEWS); flight-plan-closure.v1 is the design's invented flight outcome (screen 29). The crawl publishes them so a run's codes take their views' words (W10).",
+  "examples": [
+    {
+      "id": "objective-pursuit.v1",
+      "view": {
+        "contractId": "objective-pursuit.v1",
+        "name": "Objective pursuit",
+        "revision": 1,
+        "state": "published",
+        "outcomeStatus": {
+          "pointer": "/objectiveFulfillment",
+          "map": "fulfillment"
+        },
+        "blocks": [
+          {
+            "primitive": "status",
+            "items": [
+              {
+                "label": "Objective",
+                "value": {
+                  "pointer": "/objectiveFulfillment",
+                  "as": "code",
+                  "map": "fulfillment"
+                }
+              },
+              {
+                "label": "Disposition",
+                "value": {
+                  "pointer": "/disposition",
+                  "as": "code",
+                  "map": "dispositions"
+                }
+              },
+              {
+                "label": "Pursuit",
+                "value": {
+                  "pointer": "/pursuitDisposition",
+                  "as": "code",
+                  "map": "pursuit"
+                }
+              },
+              {
+                "label": "Summary",
+                "value": {
+                  "pointer": "/summaryStatus",
+                  "as": "code",
+                  "map": "summary",
+                  "optional": true,
+                  "absence": "Not answered"
+                }
+              }
+            ]
+          },
+          {
+            "primitive": "facts",
+            "label": "Counted",
+            "rows": [
+              {
+                "label": "Turns",
+                "value": {
+                  "pointer": "/turnCount",
+                  "as": "integer"
+                }
+              },
+              {
+                "label": "Calls failed",
+                "value": {
+                  "pointer": "/callsFailed",
+                  "as": "integer"
+                }
+              },
+              {
+                "label": "Calls deviated",
+                "value": {
+                  "pointer": "/callsDeviated",
+                  "as": "integer"
+                }
+              }
+            ]
+          },
+          {
+            "primitive": "table",
+            "label": "Turns",
+            "rows": {
+              "pointer": "/turns"
+            },
+            "columns": [
+              {
+                "label": "Turn",
+                "value": {
+                  "pointer": "/turn",
+                  "as": "integer"
+                }
+              },
+              {
+                "label": "Kind",
+                "value": {
+                  "pointer": "/action",
+                  "as": "code",
+                  "map": "actions"
+                }
+              },
+              {
+                "label": "Decision",
+                "value": {
+                  "pointer": "/detail",
+                  "as": "code",
+                  "map": "details",
+                  "optional": true,
+                  "absence": "None"
+                }
+              }
+            ]
+          },
+          {
+            "primitive": "nested",
+            "label": "Continuation",
+            "pointer": "/continuation",
+            "optional": true,
+            "absence": "No continuation was kept."
+          }
+        ],
+        "omitted": [],
+        "maps": {
+          "fulfillment": {
+            "FULFILLED": {
+              "label": "Fulfilled",
+              "tone": "positive"
+            },
+            "NOT_FULFILLED": {
+              "label": "Not fulfilled",
+              "tone": "negative"
+            },
+            "PARTIALLY_FULFILLED": {
+              "label": "Partly fulfilled",
+              "tone": "caution"
+            }
+          },
+          "dispositions": {
+            "NO_DISPATCH_EVIDENCE": {
+              "label": "No capability was called",
+              "tone": "caution"
+            },
+            "RETURNED": {
+              "label": "Returned",
+              "tone": "neutral"
+            }
+          },
+          "pursuit": {
+            "CONTINUATION_REQUIRED": {
+              "label": "Continuation required",
+              "tone": "caution"
+            },
+            "ANSWERED": {
+              "label": "Answered",
+              "tone": "neutral"
+            }
+          },
+          "summary": {
+            "UNAVAILABLE": {
+              "label": "Not available",
+              "tone": "caution"
+            },
+            "AVAILABLE": {
+              "label": "Available",
+              "tone": "neutral"
+            }
+          },
+          "actions": {
+            "CONTROL": {
+              "label": "Control"
+            },
+            "CALL": {
+              "label": "Call"
+            },
+            "ANSWER": {
+              "label": "Answer"
+            }
+          },
+          "details": {
+            "INTERPRET_OBJECTIVE": {
+              "label": "Interpreted the objective"
+            },
+            "ADMIT_OBJECTIVE": {
+              "label": "Admitted the objective"
+            },
+            "NEXT_CATALOGUE_PAGE": {
+              "label": "Read the next catalogue page"
+            },
+            "ARGUMENT_EVIDENCE_REQUIRED": {
+              "label": "Argument evidence required",
+              "tone": "caution"
+            },
+            "SEGMENT_BUDGET_RETAINED_CONTINUATION": {
+              "label": "Turn budget reached: continuation kept",
+              "tone": "caution"
+            }
+          }
+        }
+      },
+      "updatedBy": {
+        "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+        "name": "Sidney Jones"
+      },
+      "updatedAt": "2026-11-13T12:00:00.000Z",
+      "action": "publish",
+      "publishedRevision": 1
+    },
+    {
+      "id": "infrastructure-plan.v1",
+      "view": {
+        "contractId": "infrastructure-plan.v1",
+        "name": "Infrastructure plan",
+        "revision": 1,
+        "state": "published",
+        "outcomeStatus": {
+          "pointer": "/status",
+          "map": "statuses"
+        },
+        "blocks": [
+          {
+            "primitive": "facts",
+            "rows": [
+              {
+                "label": "Status",
+                "value": {
+                  "pointer": "/status",
+                  "as": "code",
+                  "map": "statuses"
+                }
+              },
+              {
+                "label": "Workspace",
+                "value": {
+                  "pointer": "/workspace",
+                  "as": "id"
+                }
+              },
+              {
+                "label": "Plan digest",
+                "value": {
+                  "pointer": "/planDigest",
+                  "as": "id"
+                }
+              }
+            ]
+          },
+          {
+            "primitive": "facts",
+            "label": "Diagnostics: init",
+            "rows": [
+              {
+                "label": "Exit code",
+                "value": {
+                  "pointer": "/diagnostics/init/exitCode",
+                  "as": "integer",
+                  "optional": true,
+                  "absence": "None"
+                }
+              },
+              {
+                "label": "Standard error",
+                "value": {
+                  "pointer": "/diagnostics/init/stderr",
+                  "as": "verbatim",
+                  "optional": true,
+                  "absence": "None"
+                }
+              }
+            ]
+          },
+          {
+            "primitive": "facts",
+            "label": "Diagnostics: plan",
+            "rows": [
+              {
+                "label": "Exit code",
+                "value": {
+                  "pointer": "/diagnostics/plan/exitCode",
+                  "as": "integer",
+                  "optional": true,
+                  "absence": "None"
+                }
+              },
+              {
+                "label": "Standard error",
+                "value": {
+                  "pointer": "/diagnostics/plan/stderr",
+                  "as": "verbatim",
+                  "optional": true,
+                  "absence": "None"
+                }
+              }
+            ]
+          }
+        ],
+        "omitted": [
+          {
+            "pointer": "/plan",
+            "reason": "No plan was saved"
+          },
+          {
+            "pointer": "/diagnostics/showExitCode",
+            "reason": "Not reached"
+          },
+          {
+            "pointer": "/diagnostics/showStderr",
+            "reason": "Not reached"
+          }
+        ],
+        "maps": {
+          "statuses": {
+            "PLANNED": {
+              "label": "Planned",
+              "tone": "neutral"
+            },
+            "PLAN_FAILED": {
+              "label": "Plan failed",
+              "tone": "negative"
+            },
+            "NO_CHANGES": {
+              "label": "No changes",
+              "tone": "neutral"
+            }
+          }
+        }
+      },
+      "updatedBy": {
+        "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+        "name": "Sidney Jones"
+      },
+      "updatedAt": "2026-11-13T12:00:00.000Z",
+      "action": "publish",
+      "publishedRevision": 1
+    },
+    {
+      "id": "flight-plan-closure.v1",
+      "view": {
+        "contractId": "flight-plan-closure.v1",
+        "name": "Flight closure",
+        "revision": 1,
+        "state": "published",
+        "outcomeStatus": {
+          "pointer": "/closure",
+          "map": "verdicts"
+        },
+        "blocks": [
+          {
+            "primitive": "headline",
+            "kicker": "Flight",
+            "title": {
+              "pointer": "/promise",
+              "as": "text"
+            },
+            "status": {
+              "pointer": "/verdict",
+              "as": "code",
+              "map": "verdicts"
+            }
+          },
+          {
+            "primitive": "facts",
+            "label": "Its flight",
+            "rows": [
+              {
+                "label": "Plan",
+                "value": {
+                  "pointer": "/planDigest",
+                  "as": "digest"
+                }
+              },
+              {
+                "label": "Clearance",
+                "value": {
+                  "pointer": "/clearance/kind",
+                  "as": "code",
+                  "map": "authority"
+                }
+              },
+              {
+                "label": "Profile",
+                "value": {
+                  "pointer": "/clearance/profile",
+                  "as": "text"
+                }
+              },
+              {
+                "label": "Recording",
+                "value": {
+                  "pointer": "/recording",
+                  "as": "id"
+                }
+              },
+              {
+                "label": "Verdict",
+                "value": {
+                  "pointer": "/verdict",
+                  "as": "code",
+                  "map": "verdicts"
+                }
+              },
+              {
+                "label": "Closure",
+                "value": {
+                  "pointer": "/closure",
+                  "as": "code",
+                  "map": "verdicts"
+                }
+              },
+              {
+                "label": "Closure digest",
+                "value": {
+                  "pointer": "/closureDigest",
+                  "as": "digest"
+                }
+              }
+            ]
+          },
+          {
+            "primitive": "table",
+            "label": "Each obligation, with its evidence",
+            "rows": {
+              "pointer": "/obligations"
+            },
+            "columns": [
+              {
+                "label": "Obligation",
+                "value": {
+                  "pointer": "/obligation",
+                  "as": "text"
+                }
+              },
+              {
+                "label": "Its evidence",
+                "value": {
+                  "pointer": "/evidence",
+                  "as": "text"
+                }
+              },
+              {
+                "label": "State",
+                "value": {
+                  "pointer": "/state",
+                  "as": "code",
+                  "map": "obligations"
+                }
+              }
+            ]
+          },
+          {
+            "primitive": "table",
+            "label": "Its steps",
+            "rows": {
+              "pointer": "/steps"
+            },
+            "columns": [
+              {
+                "label": "Step",
+                "value": {
+                  "pointer": "/step",
+                  "as": "text"
+                }
+              },
+              {
+                "label": "At",
+                "value": {
+                  "pointer": "/at",
+                  "as": "date-time"
+                }
+              },
+              {
+                "label": "Verdict",
+                "value": {
+                  "pointer": "/verdict",
+                  "as": "code",
+                  "map": "verdicts"
+                }
+              }
+            ]
+          }
+        ],
+        "omitted": [
+          {
+            "pointer": "/clearance/digest",
+            "reason": "Shown on the clearance’s own record"
+          },
+          {
+            "pointer": "/recordingDigest",
+            "reason": "Shown on the recording’s own record"
+          }
+        ],
+        "maps": {
+          "verdicts": {
+            "CLEARED": {
+              "label": "Cleared",
+              "tone": "neutral"
+            },
+            "COMPLETE": {
+              "label": "Complete",
+              "tone": "neutral"
+            },
+            "DEVIATED": {
+              "label": "Deviated",
+              "tone": "caution"
+            },
+            "NOT_CLEARED": {
+              "label": "Not cleared",
+              "tone": "negative"
+            },
+            "PROMISE_CLOSED": {
+              "label": "Promise closed",
+              "tone": "neutral"
+            }
+          },
+          "authority": {
+            "DELEGATED": {
+              "label": "Delegated in advance",
+              "tone": "neutral"
+            },
+            "APPROVAL": {
+              "label": "Needs an approval",
+              "tone": "caution"
+            }
+          },
+          "obligations": {
+            "MET": {
+              "label": "Met",
+              "tone": "neutral"
+            },
+            "MISSED": {
+              "label": "Missed",
+              "tone": "negative"
+            },
+            "LATE": {
+              "label": "Late",
+              "tone": "caution"
+            }
+          }
+        }
+      },
+      "updatedBy": {
+        "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+        "name": "Sidney Jones"
+      },
+      "updatedAt": "2026-11-13T12:00:00.000Z",
+      "action": "publish",
+      "publishedRevision": 1
+    }
+  ]
+}

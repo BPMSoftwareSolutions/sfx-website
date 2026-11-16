@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/gcp-integration/gcloud-cluster/v1.json",
+  "title": "gcloud answer: the cluster",
+  "description": "What `gcloud container clusters describe <cluster> --location=<region> --project=<project> --format=json` prints for owner-bootstrap-step-2.mjs and store-assessor-token.mjs: the cluster's status and its DNS-based control plane endpoint, the only host either script calls the Kubernetes API on (so the endpoint must be a host name, nothing else), and whether Kubernetes tokens are allowed on it. Each script validates the answer before it reads a member: an answer that violates this contract is never partly used, and the cluster step (step 2) or the token read (the assessor token) records `failed` with this contract's verdict. Strict on what is read, tolerant of the rest.",
+  "type": "object",
+  "required": ["status", "controlPlaneEndpointsConfig"],
+  "properties": {
+    "name": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/clusterName" },
+    "location": { "type": "string", "pattern": "^[a-z]+-[a-z]+[0-9]+(?:-[a-z])?$" },
+    "status": { "type": "string", "pattern": "^[A-Z][A-Z_]{0,39}$", "$comment": "RUNNING when the cluster serves." },
+    "currentMasterVersion": { "type": "string", "maxLength": 64, "pattern": "^[0-9A-Za-z][0-9A-Za-z.+_-]*$" },
+    "controlPlaneEndpointsConfig": {
+      "type": "object",
+      "required": ["dnsEndpointConfig"],
+      "properties": {
+        "dnsEndpointConfig": {
+          "type": "object",
+          "required": ["endpoint"],
+          "properties": {
+            "endpoint": {
+              "type": "string",
+              "maxLength": 253,
+              "pattern": "^[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?(?:\\.[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?)+$",
+              "$comment": "A DNS host name: the scripts call https://<endpoint>/<path>, so no scheme, port, path or user part may hide in it."
+            },
+            "enableK8sTokensViaDns": { "type": "boolean" }
+          }
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "sfx-development",
+      "location": "us-east4",
+      "status": "RUNNING",
+      "currentMasterVersion": "1.33.5-gke.1080000",
+      "controlPlaneEndpointsConfig": { "dnsEndpointConfig": { "endpoint": "gke-0123456789abcdef-123456789012.us-east4.gke.goog", "enableK8sTokensViaDns": true } }
+    }
+  ]
+}

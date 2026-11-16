@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/observed/robots/v1.json",
+  "title": "robots.txt model",
+  "description": "The model src/lib/seo.js robotsModel() builds from the crawler policy; /robots.txt is exactly its serialization (robotsTxtFrom). Observed in tests against the live app.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["rules", "sitemap"],
+  "properties": {
+    "rules": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["userAgent", "allow", "disallow"],
+        "properties": {
+          "userAgent": { "type": "string", "pattern": "^[A-Za-z0-9*_.-]+$" },
+          "allow": { "type": "array", "items": { "type": "string", "pattern": "^/[A-Za-z0-9/_.*$-]*$" } },
+          "disallow": { "type": "array", "items": { "type": "string", "pattern": "^/[A-Za-z0-9/_.*$-]*$" } }
+        }
+      },
+      "contains": { "type": "object", "required": ["userAgent", "disallow"], "properties": { "userAgent": { "const": "*" }, "disallow": { "type": "array", "contains": { "const": "/admin" } } } }
+    },
+    "sitemap": { "type": "string", "pattern": "^https?://[^\\s/]+/sitemap\\.xml$", "$comment": "Absolute URL on this site's origin." }
+  }
+}

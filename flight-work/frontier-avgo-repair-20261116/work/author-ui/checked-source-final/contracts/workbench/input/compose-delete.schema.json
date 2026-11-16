@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/input/compose-delete/v1.json",
+  "title": "Delete a composition",
+  "description": "Deleting the composition the route names and its kept revisions, from its confirmation (CD18).",
+  "$comment": "Its conversation stays, as any conversation does.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "_token",
+    "intent"
+  ],
+  "properties": {
+    "_token": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/formToken"
+    },
+    "intent": {
+      "const": "compose-delete"
+    }
+  },
+  "examples": [
+    {
+      "_token": "token",
+      "intent": "compose-delete"
+    }
+  ]
+}

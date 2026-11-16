@@ -1,0 +1,285 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/external/sfx-estate/incident-protocol/v1.json",
+  "title": "Estate declaration incident-protocol.v1",
+  "description": "A declaration, not a record: how authorized responders may act in a named scenario (plan 3.2). Rules, not evidence, so no cohort. RI3: every permitted act names its authority, delegated in advance by a response profile (by revision and digest) or approved by a person; what is not permitted is listed; when a person is required is stated. A protocol with no permitted act is meaningful (4.3 rule 5), so the list is 0..n. Its restoration condition is required (RV1). Admitted through the governed change, at its digest. A proposal of docs/incident-operations-plan.md (3.2, 4.2, 7.6), not declared to the estate: its unit declares it with its build, and closes only after it reads its record back and validates it against this contract as flown (tool-validator, 7.6). Its examples are the design’s sample records (designs/incident-operations/js/records.js, DS3).",
+  "examples": [
+    {
+      "contractId": "incident-protocol.v1",
+      "protocolId": "renderer-unavailable-during-render",
+      "revision": 1,
+      "state": "ADMITTED",
+      "digest": "sha256:4c70bef30514ace2840442330dc2630448f4ed2511f52f3fe245a64ed1597343",
+      "scenario": "The renderer on GKE is delayed or unavailable while a review’s page is rendered",
+      "service": "executive-financial-review",
+      "admittedAt": "2026-11-25T17:30:00.000Z",
+      "admittedBy": {
+        "capability": "approve-flight-plan",
+        "statement": "Approve protocol renderer-unavailable-during-render revision 1 at this digest."
+      },
+      "permittedActs": [
+        {
+          "act": "Restart the renderer’s workload",
+          "capability": "coordinate-incident-response",
+          "operation": "a rollout restart of Deployment sfx-renderer",
+          "kind": "NEW_EFFECT",
+          "authority": "DELEGATED",
+          "delegation": {
+            "profile": "renderer-recovery",
+            "revision": 2,
+            "digest": "sha256:cf4fa1c4d0ae7db9ec485a1d474858474f449eb23d2efe9367378d132484a390"
+          },
+          "mayRepeat": "Once; a second restart needs a person"
+        },
+        {
+          "act": "Switch the page capability to the in-kernel renderer",
+          "capability": "approve-flight-plan",
+          "operation": "route revision 3 → 4 until reverted",
+          "kind": "NEW_EFFECT",
+          "authority": "APPROVAL",
+          "approver": {
+            "role": "The accountable owner"
+          },
+          "mayRepeat": "No: a new effect"
+        }
+      ],
+      "notPermitted": [
+        {
+          "act": "Generate the review again",
+          "why": "The analysis is kept; generating it again is a new effect the protocol does not admit"
+        }
+      ],
+      "routeRecovery": {
+        "statement": "Rendering again from the kept review is not an act of the response: it is the route’s own declared recovery, inside the person’s request",
+        "declaredBy": "executive-financial-review route r3",
+        "kind": "CONTINUE_RETAINED",
+        "mayRepeat": "Yes: a render is repeated, the review is not generated again"
+      },
+      "personRequiredWhen": [
+        "The restart’s effect is not established within 5 minutes",
+        "A second restart would be needed",
+        "No permitted act applies"
+      ],
+      "restorationCondition": {
+        "statement": "A new review renders through the route and passes its acceptance checks within the 120 s deadline, observed after the last act",
+        "observation": "verify-service-restoration",
+        "within": 120
+      }
+    }
+  ],
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contractId",
+    "protocolId",
+    "revision",
+    "state",
+    "scenario",
+    "service",
+    "permittedActs",
+    "notPermitted",
+    "personRequiredWhen",
+    "restorationCondition"
+  ],
+  "properties": {
+    "contractId": {
+      "const": "incident-protocol.v1"
+    },
+    "protocolId": {
+      "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/identifier"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "state": {
+      "enum": [
+        "PROPOSED",
+        "ADMITTED",
+        "WITHDRAWN"
+      ]
+    },
+    "digest": {
+      "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/digest"
+    },
+    "scenario": {
+      "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/text"
+    },
+    "service": {
+      "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/identifier"
+    },
+    "admittedAt": {
+      "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/instant"
+    },
+    "admittedBy": {
+      "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/declaredBy"
+    },
+    "permittedActs": {
+      "type": "array",
+      "maxItems": 50,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "act",
+          "capability",
+          "kind",
+          "authority",
+          "mayRepeat"
+        ],
+        "properties": {
+          "act": {
+            "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/text"
+          },
+          "capability": {
+            "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/capabilityId"
+          },
+          "operation": {
+            "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/text"
+          },
+          "kind": {
+            "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/actKind"
+          },
+          "authority": {
+            "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/authorityKind"
+          },
+          "delegation": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "profile",
+              "revision",
+              "digest"
+            ],
+            "properties": {
+              "profile": {
+                "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/identifier"
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "digest": {
+                "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/digest"
+              }
+            }
+          },
+          "approver": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "role"
+            ],
+            "properties": {
+              "role": {
+                "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/text"
+              }
+            }
+          },
+          "mayRepeat": {
+            "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/text"
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "authority": {
+                  "const": "DELEGATED"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "delegation"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "authority": {
+                  "const": "APPROVAL"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "approver"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "notPermitted": {
+      "type": "array",
+      "maxItems": 50,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "act",
+          "why"
+        ],
+        "properties": {
+          "act": {
+            "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/text"
+          },
+          "why": {
+            "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/text"
+          }
+        }
+      }
+    },
+    "routeRecovery": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "statement",
+        "declaredBy",
+        "kind",
+        "mayRepeat"
+      ],
+      "properties": {
+        "statement": {
+          "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/text"
+        },
+        "declaredBy": {
+          "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/text"
+        },
+        "kind": {
+          "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/actKind"
+        },
+        "mayRepeat": {
+          "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/text"
+        }
+      },
+      "$comment": "The route’s own declared recovery inside the person’s request: not an act of the response (RD8)."
+    },
+    "personRequiredWhen": {
+      "type": "array",
+      "maxItems": 20,
+      "items": {
+        "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/text"
+      }
+    },
+    "restorationCondition": {
+      "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/restorationCondition"
+    }
+  },
+  "if": {
+    "properties": {
+      "state": {
+        "const": "ADMITTED"
+      }
+    }
+  },
+  "then": {
+    "required": [
+      "digest",
+      "admittedAt",
+      "admittedBy"
+    ]
+  }
+}

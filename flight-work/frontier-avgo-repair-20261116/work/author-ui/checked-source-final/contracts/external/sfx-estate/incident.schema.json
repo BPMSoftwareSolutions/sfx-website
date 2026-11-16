@@ -1,0 +1,2535 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/external/sfx-estate/incident/v1.json",
+  "title": "Estate record incident.v1",
+  "description": "One identity and one response context for an operational situation: a record, evidence and not rules (plan 3.2), produced by establish-incident. RI1: its conditions and signals are unique lists of identities, never copies. RI6: CLOSED_RESTORED requires its restoration assessment and a verified recovery. RI7: each obligation keeps met, late and missed apart, and on a closed incident every obligation has ended in one of them. RI8: the accountable owner is required, and the severity with at least one criterion. An incident begun by a condition rests on at least one; one begun by an invariant violation names the invariant. RI15: its cohort. When the record carries the three facts of 3.4 (active, condition.observed, recovery.verified), they agree with its codes. A proposal of docs/incident-operations-plan.md (3.2, 4.2, 7.6), not declared to the estate: its unit declares it with its build, and closes only after it reads its record back and validates it against this contract as flown (tool-validator, 7.6). Its examples are the design’s sample records (designs/incident-operations/js/records.js, DS3).",
+  "examples": [
+    {
+      "contractId": "incident.v1",
+      "incidentId": "5b2d8e40-71c3-4a96-b0f7-3c9e1a6d2f58",
+      "cohort": "SERVICE",
+      "begunBy": "CONDITION",
+      "title": "Executive reviews can’t render: the page renderer on GKE is unavailable",
+      "service": "executive-financial-review",
+      "state": "RESPONDING",
+      "establishedAt": "2026-12-03T19:16:20.155Z",
+      "closedAt": null,
+      "condition": {
+        "state": "DEGRADED",
+        "at": "2026-12-03T19:16:12.930Z",
+        "observed": true
+      },
+      "recovery": {
+        "state": "UNVERIFIED",
+        "at": "2026-12-03T19:17:02.118Z",
+        "verified": false
+      },
+      "stateHistory": [
+        {
+          "state": "ESTABLISHED",
+          "at": "2026-12-03T19:16:20.155Z"
+        },
+        {
+          "state": "RESPONDING",
+          "at": "2026-12-03T19:16:41.022Z"
+        }
+      ],
+      "conditions": [
+        "4c8e1f3a-6b2d-4d97-a0e5-9f7c3b1d5e28"
+      ],
+      "signals": [
+        "2a7d9e51-6c04-4f3b-9d82-b1e5a07c3f16",
+        "9f6c2a14-3d7e-4b81-a5c0-8e2f1d6b4a79"
+      ],
+      "obligations": [
+        {
+          "run": "c4e1b7a2-58d3-4f09-9a6e-2b71d0f3e845",
+          "state": "THREATENED",
+          "deadline": "2026-12-03T19:16:05.214Z",
+          "owner": "8c2f5e17-4b90-4d3a-a6e1-0f7d9b2c5e48"
+        }
+      ],
+      "impactId": "6d1a9c3e-8f5b-4a2d-b7e0-3c4f9a1e8d62",
+      "severity": {
+        "code": "S3",
+        "criteria": [
+          {
+            "criterion": "One obligation threatened",
+            "basis": "1 request of the executive financial review in its render step"
+          },
+          {
+            "criterion": "Retained work is safe",
+            "basis": "The analysis is kept by digest; nothing has to be generated again"
+          },
+          {
+            "criterion": "A delegated recovery exists",
+            "basis": "Protocol renderer-unavailable-during-render r1 permits a restart; the route’s own recovery repeats the render from the kept review"
+          }
+        ]
+      },
+      "owner": {
+        "name": "Sidney Jones",
+        "principal": "565de6d4-ebcd-408b-9359-04d21dc62183",
+        "delegation": "executive-financial-review · accountable owner"
+      },
+      "responsibilities": [
+        {
+          "role": "COMMAND",
+          "holder": "Sidney Jones",
+          "delegation": "incident-command · executive-financial-review"
+        },
+        {
+          "role": "OPERATIONS",
+          "holder": "Sidney Jones",
+          "delegation": "renderer-operations · sfx-development"
+        },
+        {
+          "role": "COMMUNICATIONS",
+          "holder": "Sidney Jones",
+          "delegation": "pilot-communications"
+        }
+      ],
+      "steps": [
+        {
+          "step": "SIGNAL_CORRELATED",
+          "state": "DONE",
+          "at": "2026-12-03T19:16:12.930Z"
+        },
+        {
+          "step": "IMPACT_ESTABLISHED",
+          "state": "DONE",
+          "at": "2026-12-03T19:16:18.402Z"
+        },
+        {
+          "step": "RESPONSE_IN_PROGRESS",
+          "state": "CURRENT",
+          "at": "2026-12-03T19:16:41.022Z"
+        },
+        {
+          "step": "RESTORATION_PENDING_VERIFICATION",
+          "state": "WAITING",
+          "at": null
+        }
+      ],
+      "protocol": {
+        "id": "renderer-unavailable-during-render",
+        "revision": 1
+      },
+      "responsePlanId": "0f3c7a8e-2d6b-4e15-9a4c-7b8e1d0f5c93",
+      "restorationId": null,
+      "learningId": null,
+      "timeline": [
+        {
+          "at": "2026-12-03T19:15:40.000Z",
+          "actor": "Cloud Monitoring",
+          "kind": "SIGNAL",
+          "line": "Cloud Monitoring alert opened: Renderer workload unavailable (alerting-policy condition: available replicas below 1 for 30 s); 3 notifications, one alert",
+          "evidence": [
+            {
+              "kind": "signal",
+              "label": "Alert",
+              "value": "0.nf2k7c4r1x9d"
+            }
+          ]
+        },
+        {
+          "at": "2026-12-03T19:15:52.611Z",
+          "actor": "The estate",
+          "kind": "SIGNAL",
+          "line": "A run’s render step is not established; its deadline is near",
+          "evidence": [
+            {
+              "kind": "run",
+              "label": "Another person’s run",
+              "value": "c4e1b7a2-58d3-4f09-9a6e-2b71d0f3e845",
+              "owner": "8c2f5e17-4b90-4d3a-a6e1-0f7d9b2c5e48"
+            }
+          ]
+        },
+        {
+          "at": "2026-12-03T19:16:12.930Z",
+          "actor": "observe-service-condition",
+          "kind": "CONDITION",
+          "line": "The two signals correlated: the service is degraded",
+          "evidence": [
+            {
+              "kind": "record",
+              "label": "Condition",
+              "value": "sha256:3ddcd0d807f5c6bfa9567b74da94f4ccea4ba0225b4baf7ace965c46560cbac5"
+            }
+          ]
+        },
+        {
+          "at": "2026-12-03T19:16:18.402Z",
+          "actor": "resolve-incident-impact",
+          "kind": "IMPACT",
+          "line": "One obligation threatened, one consumer, severity 3",
+          "evidence": [
+            {
+              "kind": "record",
+              "label": "Impact",
+              "value": "sha256:669d6d1217b5807f342b6319f1086f42cbaecc3d6852aa05e00a0eaf7027a919"
+            }
+          ]
+        },
+        {
+          "at": "2026-12-03T19:16:20.155Z",
+          "actor": "establish-incident",
+          "kind": "ESTABLISHED",
+          "line": "Incident established; accountable owner: Sidney Jones",
+          "evidence": [
+            {
+              "kind": "record",
+              "label": "Incident",
+              "value": "sha256:4de49de22f6f3804b2f80413d2f592487e14d630210ee63a8dc2fefc9fd8fbff"
+            }
+          ]
+        },
+        {
+          "at": "2026-12-03T19:16:24.870Z",
+          "actor": "coordinate-incident-response",
+          "kind": "COMMUNICATION",
+          "line": "Responders told: incident established",
+          "evidence": [
+            {
+              "kind": "record",
+              "label": "Communication",
+              "value": "sha256:0d4e7a91c3b5f28e6a1d9c0b4f7e2a5d8c1b3e6f9a0d2c5b8e1f4a7d0c3b6e95"
+            }
+          ]
+        },
+        {
+          "at": "2026-12-03T19:16:31.507Z",
+          "actor": "resolve-incident-response",
+          "kind": "RESPONSE_RESOLVED",
+          "line": "Protocol renderer-unavailable-during-render r1 applies; the plan was reviewed conformant",
+          "evidence": [
+            {
+              "kind": "digest",
+              "label": "Flight plan",
+              "value": "sha256:8f8ee0ea30dd934c6c0b6d039e55328e70a23bad75dc309a7a2eda2ed90e9d0e"
+            }
+          ]
+        },
+        {
+          "at": "2026-12-03T19:16:44.316Z",
+          "actor": "coordinate-incident-response",
+          "kind": "ADVISORY",
+          "line": "The affected person told: delayed, retained, working",
+          "evidence": [
+            {
+              "kind": "record",
+              "label": "Advisory",
+              "value": "sha256:562dc5570de0a4f45ec97196fe901e50698db76824983de9dc2c8efbe5d8a6de"
+            }
+          ]
+        },
+        {
+          "at": "2026-12-03T19:16:58.740Z",
+          "actor": "coordinate-incident-response",
+          "kind": "ACT",
+          "line": "Restart the renderer’s workload (delegated: renderer-recovery r2)",
+          "evidence": [
+            {
+              "kind": "flight",
+              "label": "Flight",
+              "value": "a1f4c9e2-7b3d-4e58-9c06-d2e8b4f1a735"
+            }
+          ]
+        },
+        {
+          "at": "2026-12-03T19:17:02.118Z",
+          "actor": "coordinate-incident-response",
+          "kind": "ACT_EFFECT",
+          "line": "Restart submitted; its effect is not established",
+          "evidence": [
+            {
+              "kind": "source",
+              "label": "Kubernetes",
+              "value": "Deployment sfx-renderer · 0/1 replicas ready"
+            }
+          ]
+        }
+      ],
+      "establishedBy": {
+        "capability": "establish-incident",
+        "run": "d7c3a1e9-4f2b-4b60-8e5d-a9f1c3b7e048"
+      },
+      "digest": "sha256:4de49de22f6f3804b2f80413d2f592487e14d630210ee63a8dc2fefc9fd8fbff",
+      "times": {
+        "detectionToRecognition": 40,
+        "response": 39,
+        "restoration": null
+      },
+      "active": true
+    },
+    {
+      "contractId": "incident.v1",
+      "incidentId": "5b2d8e40-71c3-4a96-b0f7-3c9e1a6d2f58",
+      "cohort": "SERVICE",
+      "begunBy": "CONDITION",
+      "title": "Executive reviews can’t render: the page renderer on GKE is unavailable",
+      "service": "executive-financial-review",
+      "state": "RESTORATION_PENDING",
+      "establishedAt": "2026-12-03T19:16:20.155Z",
+      "closedAt": null,
+      "condition": {
+        "state": "DEGRADED",
+        "at": "2026-12-03T19:16:12.930Z",
+        "observed": true
+      },
+      "recovery": {
+        "state": "UNVERIFIED",
+        "at": "2026-12-03T19:19:12.604Z",
+        "verified": false
+      },
+      "stateHistory": [
+        {
+          "state": "ESTABLISHED",
+          "at": "2026-12-03T19:16:20.155Z"
+        },
+        {
+          "state": "RESPONDING",
+          "at": "2026-12-03T19:16:41.022Z"
+        },
+        {
+          "state": "RESTORATION_PENDING",
+          "at": "2026-12-03T19:19:53.010Z"
+        }
+      ],
+      "conditions": [
+        "4c8e1f3a-6b2d-4d97-a0e5-9f7c3b1d5e28"
+      ],
+      "signals": [
+        "2a7d9e51-6c04-4f3b-9d82-b1e5a07c3f16",
+        "9f6c2a14-3d7e-4b81-a5c0-8e2f1d6b4a79"
+      ],
+      "obligations": [
+        {
+          "run": "c4e1b7a2-58d3-4f09-9a6e-2b71d0f3e845",
+          "state": "LATE",
+          "deadline": "2026-12-03T19:16:05.214Z",
+          "deliveredAt": "2026-12-03T19:19:52.417Z",
+          "lateBySeconds": 227,
+          "owner": "8c2f5e17-4b90-4d3a-a6e1-0f7d9b2c5e48"
+        }
+      ],
+      "impactId": "6d1a9c3e-8f5b-4a2d-b7e0-3c4f9a1e8d62",
+      "severity": {
+        "code": "S3",
+        "criteria": [
+          {
+            "criterion": "One obligation threatened",
+            "basis": "1 request of the executive financial review in its render step"
+          },
+          {
+            "criterion": "Retained work is safe",
+            "basis": "The analysis is kept by digest; nothing has to be generated again"
+          },
+          {
+            "criterion": "A delegated recovery exists",
+            "basis": "Protocol renderer-unavailable-during-render r1 permits a restart; the route’s own recovery repeats the render from the kept review"
+          }
+        ]
+      },
+      "owner": {
+        "name": "Sidney Jones",
+        "principal": "565de6d4-ebcd-408b-9359-04d21dc62183",
+        "delegation": "executive-financial-review · accountable owner"
+      },
+      "responsibilities": [
+        {
+          "role": "COMMAND",
+          "holder": "Sidney Jones",
+          "delegation": "incident-command · executive-financial-review"
+        },
+        {
+          "role": "OPERATIONS",
+          "holder": "Sidney Jones",
+          "delegation": "renderer-operations · sfx-development"
+        },
+        {
+          "role": "COMMUNICATIONS",
+          "holder": "Sidney Jones",
+          "delegation": "pilot-communications"
+        }
+      ],
+      "steps": [
+        {
+          "step": "SIGNAL_CORRELATED",
+          "state": "DONE",
+          "at": "2026-12-03T19:16:12.930Z"
+        },
+        {
+          "step": "IMPACT_ESTABLISHED",
+          "state": "DONE",
+          "at": "2026-12-03T19:16:18.402Z"
+        },
+        {
+          "step": "RESPONSE_IN_PROGRESS",
+          "state": "DONE",
+          "at": "2026-12-03T19:19:12.604Z"
+        },
+        {
+          "step": "RESTORATION_PENDING_VERIFICATION",
+          "state": "CURRENT",
+          "at": "2026-12-03T19:19:53.010Z"
+        }
+      ],
+      "protocol": {
+        "id": "renderer-unavailable-during-render",
+        "revision": 1
+      },
+      "responsePlanId": "0f3c7a8e-2d6b-4e15-9a4c-7b8e1d0f5c93",
+      "restorationId": "e5c2a8d1-3f9b-4e70-a4c6-b1d8e3f7a092",
+      "learningId": null,
+      "timeline": [
+        {
+          "at": "2026-12-03T19:15:40.000Z",
+          "actor": "Cloud Monitoring",
+          "kind": "SIGNAL",
+          "line": "Cloud Monitoring alert opened: Renderer workload unavailable (alerting-policy condition: available replicas below 1 for 30 s); 3 notifications, one alert",
+          "evidence": [
+            {
+              "kind": "signal",
+              "label": "Alert",
+              "value": "0.nf2k7c4r1x9d"
+            }
+          ]
+        },
+        {
+          "at": "2026-12-03T19:15:52.611Z",
+          "actor": "The estate",
+          "kind": "SIGNAL",
+          "line": "A run’s render step is not established; its deadline is near",
+          "evidence": [
+            {
+              "kind": "run",
+              "label": "Another person’s run",
+              "value": "c4e1b7a2-58d3-4f09-9a6e-2b71d0f3e845",
+              "owner": "8c2f5e17-4b90-4d3a-a6e1-0f7d9b2c5e48"
+            }
+          ]
+        },
+        {
+          "at": "2026-12-03T19:16:12.930Z",
+          "actor": "observe-service-condition",
+          "kind": "CONDITION",
+          "line": "The two signals correlated: the service is degraded",
+          "evidence": [
+            {
+              "kind": "record",
+              "label": "Condition",
+              "value": "sha256:3ddcd0d807f5c6bfa9567b74da94f4ccea4ba0225b4baf7ace965c46560cbac5"
+            }
+          ]
+        },
+        {
+          "at": "2026-12-03T19:16:18.402Z",
+          "actor": "resolve-incident-impact",
+          "kind": "IMPACT",
+          "line": "One obligation threatened, one consumer, severity 3",
+          "evidence": [
+            {
+              "kind": "record",
+              "label": "Impact",
+              "value": "sha256:669d6d1217b5807f342b6319f1086f42cbaecc3d6852aa05e00a0eaf7027a919"
+            }
+          ]
+        },
+        {
+          "at": "2026-12-03T19:16:20.155Z",
+          "actor": "establish-incident",
+          "kind": "ESTABLISHED",
+          "line": "Incident established; accountable owner: Sidney Jones",
+          "evidence": [
+            {
+              "kind": "record",
+              "label": "Incident",
+              "value": "sha256:4de49de22f6f3804b2f80413d2f592487e14d630210ee63a8dc2fefc9fd8fbff"
+            }
+          ]
+        },
+        {
+          "at": "2026-12-03T19:16:24.870Z",
+          "actor": "coordinate-incident-response",
+          "kind": "COMMUNICATION",
+          "line": "Responders told: incident established",
+          "evidence": [
+            {
+              "kind": "record",
+              "label": "Communication",
+              "value": "sha256:0d4e7a91c3b5f28e6a1d9c0b4f7e2a5d8c1b3e6f9a0d2c5b8e1f4a7d0c3b6e95"
+            }
+          ]
+        },
+        {
+          "at": "2026-12-03T19:16:31.507Z",
+          "actor": "resolve-incident-response",
+          "kind": "RESPONSE_RESOLVED",
+          "line": "Protocol renderer-unavailable-during-render r1 applies; the plan was reviewed conformant",
+          "evidence": [
+            {
+              "kind": "digest",
+              "label": "Flight plan",
+              "value": "sha256:8f8ee0ea30dd934c6c0b6d039e55328e70a23bad75dc309a7a2eda2ed90e9d0e"
+            }
+          ]
+        },
+        {
+          "at": "2026-12-03T19:16:44.316Z",
+          "actor": "coordinate-incident-response",
+          "kind": "ADVISORY",
+          "line": "The affected person told: delayed, retained, working",
+          "evidence": [
+            {
+              "kind": "record",
+              "label": "Advisory",
+              "value": "sha256:562dc5570de0a4f45ec97196fe901e50698db76824983de9dc2c8efbe5d8a6de"
+            }
+          ]
+        },
+        {
+          "at": "2026-12-03T19:16:58.740Z",
+          "actor": "coordinate-incident-response",
+          "kind": "ACT",
+          "line": "Restart the renderer’s workload (delegated: renderer-recovery r2)",
+          "evidence": [
+            {
+              "kind": "flight",
+              "label": "Flight",
+              "value": "a1f4c9e2-7b3d-4e58-9c06-d2e8b4f1a735"
+            }
+          ]
+        },
+        {
+          "at": "2026-12-03T19:17:02.118Z",
+          "actor": "coordinate-incident-response",
+          "kind": "ACT_EFFECT",
+          "line": "Restart submitted; its effect is not established",
+          "evidence": [
+            {
+              "kind": "source",
+              "label": "Kubernetes",
+              "value": "Deployment sfx-renderer · 0/1 replicas ready"
+            }
+          ]
+        },
+        {
+          "at": "2026-12-03T19:18:05.611Z",
+          "actor": "resolve-incident-response",
+          "kind": "APPROVAL_WAITING",
+          "line": "Switching to the in-kernel renderer waits for the accountable owner’s approval",
+          "evidence": [
+            {
+              "kind": "digest",
+              "label": "Plan",
+              "value": "sha256:4fb38f54adeb4128f6dc8eb716c1e6b77cf7298550c0b2eb107b7b3648f637ab"
+            }
+          ]
+        },
+        {
+          "at": "2026-12-03T19:19:12.604Z",
+          "actor": "Kubernetes",
+          "kind": "ACT_EFFECT",
+          "line": "The restart’s effect is established: 1 of 1 replicas ready. Recovery stays unverified",
+          "evidence": [
+            {
+              "kind": "source",
+              "label": "Kubernetes",
+              "value": "Deployment sfx-renderer · 1/1 replicas ready"
+            }
+          ]
+        },
+        {
+          "at": "2026-12-03T19:19:40.288Z",
+          "actor": "The person’s request",
+          "kind": "ROUTE_RECOVERY",
+          "line": "The person’s request repeated its render from the kept review: the route’s own declared recovery, not an act of the response",
+          "evidence": [
+            {
+              "kind": "run",
+              "label": "Another person’s run",
+              "value": "c4e1b7a2-58d3-4f09-9a6e-2b71d0f3e845",
+              "owner": "8c2f5e17-4b90-4d3a-a6e1-0f7d9b2c5e48"
+            },
+            {
+              "kind": "digest",
+              "label": "Kept review",
+              "value": "sha256:57dafa549e1a31709f24b1e1e6eec08e8c770a2a633478059938ffa478fef6d4"
+            }
+          ]
+        },
+        {
+          "at": "2026-12-03T19:19:52.417Z",
+          "actor": "The route",
+          "kind": "DELIVERED",
+          "line": "The page was delivered, 3m 47s after its deadline. The obligation stays late",
+          "evidence": [
+            {
+              "kind": "digest",
+              "label": "Page",
+              "value": "sha256:515a2f8d309ff6fbedeca5a12835a0375328a0ae4f1ef3dae9abda5d56c3b1a9"
+            }
+          ]
+        },
+        {
+          "at": "2026-12-03T19:19:52.690Z",
+          "actor": "coordinate-incident-response",
+          "kind": "ADVISORY",
+          "line": "The affected person told: delivered after its deadline",
+          "evidence": [
+            {
+              "kind": "record",
+              "label": "Advisory",
+              "value": "sha256:8b119aa28b4903a38cecbc9f06b1f167cab47b0203ce2cff0dc907c80f9a9ed6"
+            }
+          ]
+        }
+      ],
+      "establishedBy": {
+        "capability": "establish-incident",
+        "run": "d7c3a1e9-4f2b-4b60-8e5d-a9f1c3b7e048"
+      },
+      "digest": "sha256:4de49de22f6f3804b2f80413d2f592487e14d630210ee63a8dc2fefc9fd8fbff",
+      "times": {
+        "detectionToRecognition": 40,
+        "response": 39,
+        "restoration": null
+      },
+      "active": true
+    },
+    {
+      "contractId": "incident.v1",
+      "incidentId": "5b2d8e40-71c3-4a96-b0f7-3c9e1a6d2f58",
+      "cohort": "SERVICE",
+      "begunBy": "CONDITION",
+      "title": "Executive reviews can’t render: the page renderer on GKE is unavailable",
+      "service": "executive-financial-review",
+      "state": "RESTORATION_PENDING",
+      "establishedAt": "2026-12-03T19:16:20.155Z",
+      "closedAt": null,
+      "condition": {
+        "state": "WITHIN_OBJECTIVE",
+        "at": "2026-12-03T19:22:31.845Z",
+        "observed": true
+      },
+      "recovery": {
+        "state": "VERIFIED",
+        "at": "2026-12-03T19:22:31.845Z",
+        "verified": true
+      },
+      "stateHistory": [
+        {
+          "state": "ESTABLISHED",
+          "at": "2026-12-03T19:16:20.155Z"
+        },
+        {
+          "state": "RESPONDING",
+          "at": "2026-12-03T19:16:41.022Z"
+        },
+        {
+          "state": "RESTORATION_PENDING",
+          "at": "2026-12-03T19:19:53.010Z"
+        }
+      ],
+      "conditions": [
+        "4c8e1f3a-6b2d-4d97-a0e5-9f7c3b1d5e28"
+      ],
+      "signals": [
+        "2a7d9e51-6c04-4f3b-9d82-b1e5a07c3f16",
+        "9f6c2a14-3d7e-4b81-a5c0-8e2f1d6b4a79"
+      ],
+      "obligations": [
+        {
+          "run": "c4e1b7a2-58d3-4f09-9a6e-2b71d0f3e845",
+          "state": "LATE",
+          "deadline": "2026-12-03T19:16:05.214Z",
+          "deliveredAt": "2026-12-03T19:19:52.417Z",
+          "lateBySeconds": 227,
+          "owner": "8c2f5e17-4b90-4d3a-a6e1-0f7d9b2c5e48"
+        }
+      ],
+      "impactId": "6d1a9c3e-8f5b-4a2d-b7e0-3c4f9a1e8d62",
+      "severity": {
+        "code": "S3",
+        "criteria": [
+          {
+            "criterion": "One obligation threatened",
+            "basis": "1 request of the executive financial review in its render step"
+          },
+          {
+            "criterion": "Retained work is safe",
+            "basis": "The analysis is kept by digest; nothing has to be generated again"
+          },
+          {
+            "criterion": "A delegated recovery exists",
+            "basis": "Protocol renderer-unavailable-during-render r1 permits a restart; the route’s own recovery repeats the render from the kept review"
+          }
+        ]
+      },
+      "owner": {
+        "name": "Sidney Jones",
+        "principal": "565de6d4-ebcd-408b-9359-04d21dc62183",
+        "delegation": "executive-financial-review · accountable owner"
+      },
+      "responsibilities": [
+        {
+          "role": "COMMAND",
+          "holder": "Sidney Jones",
+          "delegation": "incident-command · executive-financial-review"
+        },
+        {
+          "role": "OPERATIONS",
+          "holder": "Sidney Jones",
+          "delegation": "renderer-operations · sfx-development"
+        },
+        {
+          "role": "COMMUNICATIONS",
+          "holder": "Sidney Jones",
+          "delegation": "pilot-communications"
+        }
+      ],
+      "steps": [
+        {
+          "step": "SIGNAL_CORRELATED",
+          "state": "DONE",
+          "at": "2026-12-03T19:16:12.930Z"
+        },
+        {
+          "step": "IMPACT_ESTABLISHED",
+          "state": "DONE",
+          "at": "2026-12-03T19:16:18.402Z"
+        },
+        {
+          "step": "RESPONSE_IN_PROGRESS",
+          "state": "DONE",
+          "at": "2026-12-03T19:19:12.604Z"
+        },
+        {
+          "step": "RESTORATION_PENDING_VERIFICATION",
+          "state": "DONE",
+          "at": "2026-12-03T19:22:31.845Z"
+        }
+      ],
+      "protocol": {
+        "id": "renderer-unavailable-during-render",
+        "revision": 1
+      },
+      "responsePlanId": "0f3c7a8e-2d6b-4e15-9a4c-7b8e1d0f5c93",
+      "restorationId": "e5c2a8d1-3f9b-4e70-a4c6-b1d8e3f7a092",
+      "learningId": null,
+      "timeline": [
+        {
+          "at": "2026-12-03T19:15:40.000Z",
+          "actor": "Cloud Monitoring",
+          "kind": "SIGNAL",
+          "line": "Cloud Monitoring alert opened: Renderer workload unavailable (alerting-policy condition: available replicas below 1 for 30 s); 3 notifications, one alert",
+          "evidence": [
+            {
+              "kind": "signal",
+              "label": "Alert",
+              "value": "0.nf2k7c4r1x9d"
+            }
+          ]
+        },
+        {
+          "at": "2026-12-03T19:15:52.611Z",
+          "actor": "The estate",
+          "kind": "SIGNAL",
+          "line": "A run’s render step is not established; its deadline is near",
+          "evidence": [
+            {
+              "kind": "run",
+              "label": "Another person’s run",
+              "value": "c4e1b7a2-58d3-4f09-9a6e-2b71d0f3e845",
+              "owner": "8c2f5e17-4b90-4d3a-a6e1-0f7d9b2c5e48"
+            }
+          ]
+        },
+        {
+          "at": "2026-12-03T19:16:12.930Z",
+          "actor": "observe-service-condition",
+          "kind": "CONDITION",
+          "line": "The two signals correlated: the service is degraded",
+          "evidence": [
+            {
+              "kind": "record",
+              "label": "Condition",
+              "value": "sha256:3ddcd0d807f5c6bfa9567b74da94f4ccea4ba0225b4baf7ace965c46560cbac5"
+            }
+          ]
+        },
+        {
+          "at": "2026-12-03T19:16:18.402Z",
+          "actor": "resolve-incident-impact",
+          "kind": "IMPACT",
+          "line": "One obligation threatened, one consumer, severity 3",
+          "evidence": [
+            {
+              "kind": "record",
+              "label": "Impact",
+              "value": "sha256:669d6d1217b5807f342b6319f1086f42cbaecc3d6852aa05e00a0eaf7027a919"
+            }
+          ]
+        },
+        {
+          "at": "2026-12-03T19:16:20.155Z",
+          "actor": "establish-incident",
+          "kind": "ESTABLISHED",
+          "line": "Incident established; accountable owner: Sidney Jones",
+          "evidence": [
+            {
+              "kind": "record",
+              "label": "Incident",
+              "value": "sha256:4de49de22f6f3804b2f80413d2f592487e14d630210ee63a8dc2fefc9fd8fbff"
+            }
+          ]
+        },
+        {
+          "at": "2026-12-03T19:16:24.870Z",
+          "actor": "coordinate-incident-response",
+          "kind": "COMMUNICATION",
+          "line": "Responders told: incident established",
+          "evidence": [
+            {
+              "kind": "record",
+              "label": "Communication",
+              "value": "sha256:0d4e7a91c3b5f28e6a1d9c0b4f7e2a5d8c1b3e6f9a0d2c5b8e1f4a7d0c3b6e95"
+            }
+          ]
+        },
+        {
+          "at": "2026-12-03T19:16:31.507Z",
+          "actor": "resolve-incident-response",
+          "kind": "RESPONSE_RESOLVED",
+          "line": "Protocol renderer-unavailable-during-render r1 applies; the plan was reviewed conformant",
+          "evidence": [
+            {
+              "kind": "digest",
+              "label": "Flight plan",
+              "value": "sha256:8f8ee0ea30dd934c6c0b6d039e55328e70a23bad75dc309a7a2eda2ed90e9d0e"
+            }
+          ]
+        },
+        {
+          "at": "2026-12-03T19:16:44.316Z",
+          "actor": "coordinate-incident-response",
+          "kind": "ADVISORY",
+          "line": "The affected person told: delayed, retained, working",
+          "evidence": [
+            {
+              "kind": "record",
+              "label": "Advisory",
+              "value": "sha256:562dc5570de0a4f45ec97196fe901e50698db76824983de9dc2c8efbe5d8a6de"
+            }
+          ]
+        },
+        {
+          "at": "2026-12-03T19:16:58.740Z",
+          "actor": "coordinate-incident-response",
+          "kind": "ACT",
+          "line": "Restart the renderer’s workload (delegated: renderer-recovery r2)",
+          "evidence": [
+            {
+              "kind": "flight",
+              "label": "Flight",
+              "value": "a1f4c9e2-7b3d-4e58-9c06-d2e8b4f1a735"
+            }
+          ]
+        },
+        {
+          "at": "2026-12-03T19:17:02.118Z",
+          "actor": "coordinate-incident-response",
+          "kind": "ACT_EFFECT",
+          "line": "Restart submitted; its effect is not established",
+          "evidence": [
+            {
+              "kind": "source",
+              "label": "Kubernetes",
+              "value": "Deployment sfx-renderer · 0/1 replicas ready"
+            }
+          ]
+        },
+        {
+          "at": "2026-12-03T19:18:05.611Z",
+          "actor": "resolve-incident-response",
+          "kind": "APPROVAL_WAITING",
+          "line": "Switching to the in-kernel renderer waits for the accountable owner’s approval",
+          "evidence": [
+            {
+              "kind": "digest",
+              "label": "Plan",
+              "value": "sha256:4fb38f54adeb4128f6dc8eb716c1e6b77cf7298550c0b2eb107b7b3648f637ab"
+            }
+          ]
+        },
+        {
+          "at": "2026-12-03T19:19:12.604Z",
+          "actor": "Kubernetes",
+          "kind": "ACT_EFFECT",
+          "line": "The restart’s effect is established: 1 of 1 replicas ready. Recovery stays unverified",
+          "evidence": [
+            {
+              "kind": "source",
+              "label": "Kubernetes",
+              "value": "Deployment sfx-renderer · 1/1 replicas ready"
+            }
+          ]
+        },
+        {
+          "at": "2026-12-03T19:19:40.288Z",
+          "actor": "The person’s request",
+          "kind": "ROUTE_RECOVERY",
+          "line": "The person’s request repeated its render from the kept review: the route’s own declared recovery, not an act of the response",
+          "evidence": [
+            {
+              "kind": "run",
+              "label": "Another person’s run",
+              "value": "c4e1b7a2-58d3-4f09-9a6e-2b71d0f3e845",
+              "owner": "8c2f5e17-4b90-4d3a-a6e1-0f7d9b2c5e48"
+            },
+            {
+              "kind": "digest",
+              "label": "Kept review",
+              "value": "sha256:57dafa549e1a31709f24b1e1e6eec08e8c770a2a633478059938ffa478fef6d4"
+            }
+          ]
+        },
+        {
+          "at": "2026-12-03T19:19:52.417Z",
+          "actor": "The route",
+          "kind": "DELIVERED",
+          "line": "The page was delivered, 3m 47s after its deadline. The obligation stays late",
+          "evidence": [
+            {
+              "kind": "digest",
+              "label": "Page",
+              "value": "sha256:515a2f8d309ff6fbedeca5a12835a0375328a0ae4f1ef3dae9abda5d56c3b1a9"
+            }
+          ]
+        },
+        {
+          "at": "2026-12-03T19:19:52.690Z",
+          "actor": "coordinate-incident-response",
+          "kind": "ADVISORY",
+          "line": "The affected person told: delivered after its deadline",
+          "evidence": [
+            {
+              "kind": "record",
+              "label": "Advisory",
+              "value": "sha256:8b119aa28b4903a38cecbc9f06b1f167cab47b0203ce2cff0dc907c80f9a9ed6"
+            }
+          ]
+        },
+        {
+          "at": "2026-12-03T19:22:31.845Z",
+          "actor": "verify-service-restoration",
+          "kind": "RESTORATION",
+          "line": "A new review rendered through the route met the restoration condition: verified",
+          "evidence": [
+            {
+              "kind": "record",
+              "label": "Restoration",
+              "value": "sha256:ec113bf8edc09673b993d63ea63e7ce3c9adacf5befc5f70527f89cdd1a33c23"
+            }
+          ]
+        }
+      ],
+      "establishedBy": {
+        "capability": "establish-incident",
+        "run": "d7c3a1e9-4f2b-4b60-8e5d-a9f1c3b7e048"
+      },
+      "digest": "sha256:9f2c6a1e4d8b0f3a7c5e9d1b3f6a8c0e2d4b7f9a1c3e5d8b0a2f4c6e9d1b3a57",
+      "times": {
+        "detectionToRecognition": 40,
+        "response": 39,
+        "restoration": null
+      },
+      "active": true
+    },
+    {
+      "contractId": "incident.v1",
+      "incidentId": "5b2d8e40-71c3-4a96-b0f7-3c9e1a6d2f58",
+      "cohort": "SERVICE",
+      "begunBy": "CONDITION",
+      "title": "Executive reviews can’t render: the page renderer on GKE is unavailable",
+      "service": "executive-financial-review",
+      "state": "CLOSED_RESTORED",
+      "establishedAt": "2026-12-03T19:16:20.155Z",
+      "closedAt": "2026-12-03T19:24:10.336Z",
+      "condition": {
+        "state": "WITHIN_OBJECTIVE",
+        "at": "2026-12-03T19:22:31.845Z",
+        "observed": true
+      },
+      "recovery": {
+        "state": "VERIFIED",
+        "at": "2026-12-03T19:22:31.845Z",
+        "verified": true
+      },
+      "stateHistory": [
+        {
+          "state": "ESTABLISHED",
+          "at": "2026-12-03T19:16:20.155Z"
+        },
+        {
+          "state": "RESPONDING",
+          "at": "2026-12-03T19:16:41.022Z"
+        },
+        {
+          "state": "RESTORATION_PENDING",
+          "at": "2026-12-03T19:19:53.010Z"
+        },
+        {
+          "state": "CLOSED_RESTORED",
+          "at": "2026-12-03T19:24:10.336Z"
+        }
+      ],
+      "conditions": [
+        "4c8e1f3a-6b2d-4d97-a0e5-9f7c3b1d5e28"
+      ],
+      "signals": [
+        "2a7d9e51-6c04-4f3b-9d82-b1e5a07c3f16",
+        "9f6c2a14-3d7e-4b81-a5c0-8e2f1d6b4a79"
+      ],
+      "obligations": [
+        {
+          "run": "c4e1b7a2-58d3-4f09-9a6e-2b71d0f3e845",
+          "state": "LATE",
+          "deadline": "2026-12-03T19:16:05.214Z",
+          "deliveredAt": "2026-12-03T19:19:52.417Z",
+          "lateBySeconds": 227,
+          "owner": "8c2f5e17-4b90-4d3a-a6e1-0f7d9b2c5e48"
+        }
+      ],
+      "impactId": "6d1a9c3e-8f5b-4a2d-b7e0-3c4f9a1e8d62",
+      "severity": {
+        "code": "S3",
+        "criteria": [
+          {
+            "criterion": "One obligation threatened",
+            "basis": "1 request of the executive financial review in its render step"
+          },
+          {
+            "criterion": "Retained work is safe",
+            "basis": "The analysis is kept by digest; nothing has to be generated again"
+          },
+          {
+            "criterion": "A delegated recovery exists",
+            "basis": "Protocol renderer-unavailable-during-render r1 permits a restart; the route’s own recovery repeats the render from the kept review"
+          }
+        ]
+      },
+      "owner": {
+        "name": "Sidney Jones",
+        "principal": "565de6d4-ebcd-408b-9359-04d21dc62183",
+        "delegation": "executive-financial-review · accountable owner"
+      },
+      "responsibilities": [
+        {
+          "role": "COMMAND",
+          "holder": "Sidney Jones",
+          "delegation": "incident-command · executive-financial-review"
+        },
+        {
+          "role": "OPERATIONS",
+          "holder": "Sidney Jones",
+          "delegation": "renderer-operations · sfx-development"
+        },
+        {
+          "role": "COMMUNICATIONS",
+          "holder": "Sidney Jones",
+          "delegation": "pilot-communications"
+        }
+      ],
+      "steps": [
+        {
+          "step": "SIGNAL_CORRELATED",
+          "state": "DONE",
+          "at": "2026-12-03T19:16:12.930Z"
+        },
+        {
+          "step": "IMPACT_ESTABLISHED",
+          "state": "DONE",
+          "at": "2026-12-03T19:16:18.402Z"
+        },
+        {
+          "step": "RESPONSE_IN_PROGRESS",
+          "state": "DONE",
+          "at": "2026-12-03T19:19:12.604Z"
+        },
+        {
+          "step": "RESTORATION_PENDING_VERIFICATION",
+          "state": "DONE",
+          "at": "2026-12-03T19:22:31.845Z"
+        }
+      ],
+      "protocol": {
+        "id": "renderer-unavailable-during-render",
+        "revision": 1
+      },
+      "responsePlanId": "0f3c7a8e-2d6b-4e15-9a4c-7b8e1d0f5c93",
+      "restorationId": "e5c2a8d1-3f9b-4e70-a4c6-b1d8e3f7a092",
+      "learningId": "c1e7f3a9-5b2d-4c86-9e0a-d4b8f2c6e173",
+      "timeline": [
+        {
+          "at": "2026-12-03T19:15:40.000Z",
+          "actor": "Cloud Monitoring",
+          "kind": "SIGNAL",
+          "line": "Cloud Monitoring alert opened: Renderer workload unavailable (alerting-policy condition: available replicas below 1 for 30 s); 3 notifications, one alert",
+          "evidence": [
+            {
+              "kind": "signal",
+              "label": "Alert",
+              "value": "0.nf2k7c4r1x9d"
+            }
+          ]
+        },
+        {
+          "at": "2026-12-03T19:15:52.611Z",
+          "actor": "The estate",
+          "kind": "SIGNAL",
+          "line": "A run’s render step is not established; its deadline is near",
+          "evidence": [
+            {
+              "kind": "run",
+              "label": "Another person’s run",
+              "value": "c4e1b7a2-58d3-4f09-9a6e-2b71d0f3e845",
+              "owner": "8c2f5e17-4b90-4d3a-a6e1-0f7d9b2c5e48"
+            }
+          ]
+        },
+        {
+          "at": "2026-12-03T19:16:12.930Z",
+          "actor": "observe-service-condition",
+          "kind": "CONDITION",
+          "line": "The two signals correlated: the service is degraded",
+          "evidence": [
+            {
+              "kind": "record",
+              "label": "Condition",
+              "value": "sha256:3ddcd0d807f5c6bfa9567b74da94f4ccea4ba0225b4baf7ace965c46560cbac5"
+            }
+          ]
+        },
+        {
+          "at": "2026-12-03T19:16:18.402Z",
+          "actor": "resolve-incident-impact",
+          "kind": "IMPACT",
+          "line": "One obligation threatened, one consumer, severity 3",
+          "evidence": [
+            {
+              "kind": "record",
+              "label": "Impact",
+              "value": "sha256:669d6d1217b5807f342b6319f1086f42cbaecc3d6852aa05e00a0eaf7027a919"
+            }
+          ]
+        },
+        {
+          "at": "2026-12-03T19:16:20.155Z",
+          "actor": "establish-incident",
+          "kind": "ESTABLISHED",
+          "line": "Incident established; accountable owner: Sidney Jones",
+          "evidence": [
+            {
+              "kind": "record",
+              "label": "Incident",
+              "value": "sha256:4de49de22f6f3804b2f80413d2f592487e14d630210ee63a8dc2fefc9fd8fbff"
+            }
+          ]
+        },
+        {
+          "at": "2026-12-03T19:16:24.870Z",
+          "actor": "coordinate-incident-response",
+          "kind": "COMMUNICATION",
+          "line": "Responders told: incident established",
+          "evidence": [
+            {
+              "kind": "record",
+              "label": "Communication",
+              "value": "sha256:0d4e7a91c3b5f28e6a1d9c0b4f7e2a5d8c1b3e6f9a0d2c5b8e1f4a7d0c3b6e95"
+            }
+          ]
+        },
+        {
+          "at": "2026-12-03T19:16:31.507Z",
+          "actor": "resolve-incident-response",
+          "kind": "RESPONSE_RESOLVED",
+          "line": "Protocol renderer-unavailable-during-render r1 applies; the plan was reviewed conformant",
+          "evidence": [
+            {
+              "kind": "digest",
+              "label": "Flight plan",
+              "value": "sha256:8f8ee0ea30dd934c6c0b6d039e55328e70a23bad75dc309a7a2eda2ed90e9d0e"
+            }
+          ]
+        },
+        {
+          "at": "2026-12-03T19:16:44.316Z",
+          "actor": "coordinate-incident-response",
+          "kind": "ADVISORY",
+          "line": "The affected person told: delayed, retained, working",
+          "evidence": [
+            {
+              "kind": "record",
+              "label": "Advisory",
+              "value": "sha256:562dc5570de0a4f45ec97196fe901e50698db76824983de9dc2c8efbe5d8a6de"
+            }
+          ]
+        },
+        {
+          "at": "2026-12-03T19:16:58.740Z",
+          "actor": "coordinate-incident-response",
+          "kind": "ACT",
+          "line": "Restart the renderer’s workload (delegated: renderer-recovery r2)",
+          "evidence": [
+            {
+              "kind": "flight",
+              "label": "Flight",
+              "value": "a1f4c9e2-7b3d-4e58-9c06-d2e8b4f1a735"
+            }
+          ]
+        },
+        {
+          "at": "2026-12-03T19:17:02.118Z",
+          "actor": "coordinate-incident-response",
+          "kind": "ACT_EFFECT",
+          "line": "Restart submitted; its effect is not established",
+          "evidence": [
+            {
+              "kind": "source",
+              "label": "Kubernetes",
+              "value": "Deployment sfx-renderer · 0/1 replicas ready"
+            }
+          ]
+        },
+        {
+          "at": "2026-12-03T19:18:05.611Z",
+          "actor": "resolve-incident-response",
+          "kind": "APPROVAL_WAITING",
+          "line": "Switching to the in-kernel renderer waits for the accountable owner’s approval",
+          "evidence": [
+            {
+              "kind": "digest",
+              "label": "Plan",
+              "value": "sha256:4fb38f54adeb4128f6dc8eb716c1e6b77cf7298550c0b2eb107b7b3648f637ab"
+            }
+          ]
+        },
+        {
+          "at": "2026-12-03T19:19:12.604Z",
+          "actor": "Kubernetes",
+          "kind": "ACT_EFFECT",
+          "line": "The restart’s effect is established: 1 of 1 replicas ready. Recovery stays unverified",
+          "evidence": [
+            {
+              "kind": "source",
+              "label": "Kubernetes",
+              "value": "Deployment sfx-renderer · 1/1 replicas ready"
+            }
+          ]
+        },
+        {
+          "at": "2026-12-03T19:19:40.288Z",
+          "actor": "The person’s request",
+          "kind": "ROUTE_RECOVERY",
+          "line": "The person’s request repeated its render from the kept review: the route’s own declared recovery, not an act of the response",
+          "evidence": [
+            {
+              "kind": "run",
+              "label": "Another person’s run",
+              "value": "c4e1b7a2-58d3-4f09-9a6e-2b71d0f3e845",
+              "owner": "8c2f5e17-4b90-4d3a-a6e1-0f7d9b2c5e48"
+            },
+            {
+              "kind": "digest",
+              "label": "Kept review",
+              "value": "sha256:57dafa549e1a31709f24b1e1e6eec08e8c770a2a633478059938ffa478fef6d4"
+            }
+          ]
+        },
+        {
+          "at": "2026-12-03T19:19:52.417Z",
+          "actor": "The route",
+          "kind": "DELIVERED",
+          "line": "The page was delivered, 3m 47s after its deadline. The obligation stays late",
+          "evidence": [
+            {
+              "kind": "digest",
+              "label": "Page",
+              "value": "sha256:515a2f8d309ff6fbedeca5a12835a0375328a0ae4f1ef3dae9abda5d56c3b1a9"
+            }
+          ]
+        },
+        {
+          "at": "2026-12-03T19:19:52.690Z",
+          "actor": "coordinate-incident-response",
+          "kind": "ADVISORY",
+          "line": "The affected person told: delivered after its deadline",
+          "evidence": [
+            {
+              "kind": "record",
+              "label": "Advisory",
+              "value": "sha256:8b119aa28b4903a38cecbc9f06b1f167cab47b0203ce2cff0dc907c80f9a9ed6"
+            }
+          ]
+        },
+        {
+          "at": "2026-12-03T19:22:31.845Z",
+          "actor": "verify-service-restoration",
+          "kind": "RESTORATION",
+          "line": "A new review rendered through the route met the restoration condition: verified",
+          "evidence": [
+            {
+              "kind": "record",
+              "label": "Restoration",
+              "value": "sha256:ec113bf8edc09673b993d63ea63e7ce3c9adacf5befc5f70527f89cdd1a33c23"
+            }
+          ]
+        },
+        {
+          "at": "2026-12-03T19:24:10.336Z",
+          "actor": "establish-incident",
+          "kind": "CLOSED",
+          "line": "Closed as restored; the obligation stays late",
+          "evidence": [
+            {
+              "kind": "record",
+              "label": "Incident",
+              "value": "sha256:83d6e892b014b5a180cd2d4cfb6b327e49b0be86c787676bb7dc1e245743370b"
+            }
+          ]
+        }
+      ],
+      "establishedBy": {
+        "capability": "establish-incident",
+        "run": "d7c3a1e9-4f2b-4b60-8e5d-a9f1c3b7e048"
+      },
+      "digest": "sha256:83d6e892b014b5a180cd2d4cfb6b327e49b0be86c787676bb7dc1e245743370b",
+      "times": {
+        "detectionToRecognition": 40,
+        "response": 39,
+        "restoration": 372
+      },
+      "active": false
+    },
+    {
+      "contractId": "incident.v1",
+      "incidentId": "5b2d8e40-71c3-4a96-b0f7-3c9e1a6d2f58",
+      "cohort": "SERVICE",
+      "begunBy": "CONDITION",
+      "title": "Executive reviews can’t render: the page renderer on GKE is unavailable",
+      "service": "executive-financial-review",
+      "state": "CLOSED_UNRESOLVED",
+      "establishedAt": "2026-12-03T19:16:20.155Z",
+      "closedAt": "2026-12-03T19:24:10.336Z",
+      "condition": {
+        "state": "DEGRADED",
+        "at": "2026-12-03T19:22:31.845Z",
+        "observed": true
+      },
+      "recovery": {
+        "state": "NOT_RESTORED",
+        "at": "2026-12-03T19:22:31.845Z",
+        "verified": false
+      },
+      "stateHistory": [
+        {
+          "state": "ESTABLISHED",
+          "at": "2026-12-03T19:16:20.155Z"
+        },
+        {
+          "state": "RESPONDING",
+          "at": "2026-12-03T19:16:41.022Z"
+        },
+        {
+          "state": "RESTORATION_PENDING",
+          "at": "2026-12-03T19:19:53.010Z"
+        },
+        {
+          "state": "CLOSED_RESTORED",
+          "at": "2026-12-03T19:24:10.336Z"
+        }
+      ],
+      "conditions": [
+        "4c8e1f3a-6b2d-4d97-a0e5-9f7c3b1d5e28"
+      ],
+      "signals": [
+        "2a7d9e51-6c04-4f3b-9d82-b1e5a07c3f16",
+        "9f6c2a14-3d7e-4b81-a5c0-8e2f1d6b4a79"
+      ],
+      "obligations": [
+        {
+          "run": "c4e1b7a2-58d3-4f09-9a6e-2b71d0f3e845",
+          "state": "MISSED",
+          "deadline": "2026-12-03T19:16:05.214Z",
+          "owner": "8c2f5e17-4b90-4d3a-a6e1-0f7d9b2c5e48"
+        }
+      ],
+      "impactId": "6d1a9c3e-8f5b-4a2d-b7e0-3c4f9a1e8d62",
+      "severity": {
+        "code": "S3",
+        "criteria": [
+          {
+            "criterion": "One obligation threatened",
+            "basis": "1 request of the executive financial review in its render step"
+          },
+          {
+            "criterion": "Retained work is safe",
+            "basis": "The analysis is kept by digest; nothing has to be generated again"
+          },
+          {
+            "criterion": "A delegated recovery exists",
+            "basis": "Protocol renderer-unavailable-during-render r1 permits a restart; the route’s own recovery repeats the render from the kept review"
+          }
+        ]
+      },
+      "owner": {
+        "name": "Sidney Jones",
+        "principal": "565de6d4-ebcd-408b-9359-04d21dc62183",
+        "delegation": "executive-financial-review · accountable owner"
+      },
+      "responsibilities": [
+        {
+          "role": "COMMAND",
+          "holder": "Sidney Jones",
+          "delegation": "incident-command · executive-financial-review"
+        },
+        {
+          "role": "OPERATIONS",
+          "holder": "Sidney Jones",
+          "delegation": "renderer-operations · sfx-development"
+        },
+        {
+          "role": "COMMUNICATIONS",
+          "holder": "Sidney Jones",
+          "delegation": "pilot-communications"
+        }
+      ],
+      "steps": [
+        {
+          "step": "SIGNAL_CORRELATED",
+          "state": "DONE",
+          "at": "2026-12-03T19:16:12.930Z"
+        },
+        {
+          "step": "IMPACT_ESTABLISHED",
+          "state": "DONE",
+          "at": "2026-12-03T19:16:18.402Z"
+        },
+        {
+          "step": "RESPONSE_IN_PROGRESS",
+          "state": "DONE",
+          "at": "2026-12-03T19:19:12.604Z"
+        },
+        {
+          "step": "RESTORATION_PENDING_VERIFICATION",
+          "state": "DONE",
+          "at": "2026-12-03T19:22:31.845Z"
+        }
+      ],
+      "protocol": {
+        "id": "renderer-unavailable-during-render",
+        "revision": 1
+      },
+      "responsePlanId": "0f3c7a8e-2d6b-4e15-9a4c-7b8e1d0f5c93",
+      "restorationId": "f4a8c2e6-1b9d-4d37-a5f0-c8e2b6d1a943",
+      "learningId": "c1e7f3a9-5b2d-4c86-9e0a-d4b8f2c6e173",
+      "timeline": [
+        {
+          "at": "2026-12-03T19:15:40.000Z",
+          "actor": "Cloud Monitoring",
+          "kind": "SIGNAL",
+          "line": "Cloud Monitoring alert opened: Renderer workload unavailable (alerting-policy condition: available replicas below 1 for 30 s); 3 notifications, one alert",
+          "evidence": [
+            {
+              "kind": "signal",
+              "label": "Alert",
+              "value": "0.nf2k7c4r1x9d"
+            }
+          ]
+        },
+        {
+          "at": "2026-12-03T19:15:52.611Z",
+          "actor": "The estate",
+          "kind": "SIGNAL",
+          "line": "A run’s render step is not established; its deadline is near",
+          "evidence": [
+            {
+              "kind": "run",
+              "label": "Another person’s run",
+              "value": "c4e1b7a2-58d3-4f09-9a6e-2b71d0f3e845",
+              "owner": "8c2f5e17-4b90-4d3a-a6e1-0f7d9b2c5e48"
+            }
+          ]
+        },
+        {
+          "at": "2026-12-03T19:16:12.930Z",
+          "actor": "observe-service-condition",
+          "kind": "CONDITION",
+          "line": "The two signals correlated: the service is degraded",
+          "evidence": [
+            {
+              "kind": "record",
+              "label": "Condition",
+              "value": "sha256:3ddcd0d807f5c6bfa9567b74da94f4ccea4ba0225b4baf7ace965c46560cbac5"
+            }
+          ]
+        },
+        {
+          "at": "2026-12-03T19:16:18.402Z",
+          "actor": "resolve-incident-impact",
+          "kind": "IMPACT",
+          "line": "One obligation threatened, one consumer, severity 3",
+          "evidence": [
+            {
+              "kind": "record",
+              "label": "Impact",
+              "value": "sha256:669d6d1217b5807f342b6319f1086f42cbaecc3d6852aa05e00a0eaf7027a919"
+            }
+          ]
+        },
+        {
+          "at": "2026-12-03T19:16:20.155Z",
+          "actor": "establish-incident",
+          "kind": "ESTABLISHED",
+          "line": "Incident established; accountable owner: Sidney Jones",
+          "evidence": [
+            {
+              "kind": "record",
+              "label": "Incident",
+              "value": "sha256:4de49de22f6f3804b2f80413d2f592487e14d630210ee63a8dc2fefc9fd8fbff"
+            }
+          ]
+        },
+        {
+          "at": "2026-12-03T19:16:24.870Z",
+          "actor": "coordinate-incident-response",
+          "kind": "COMMUNICATION",
+          "line": "Responders told: incident established",
+          "evidence": [
+            {
+              "kind": "record",
+              "label": "Communication",
+              "value": "sha256:0d4e7a91c3b5f28e6a1d9c0b4f7e2a5d8c1b3e6f9a0d2c5b8e1f4a7d0c3b6e95"
+            }
+          ]
+        },
+        {
+          "at": "2026-12-03T19:16:31.507Z",
+          "actor": "resolve-incident-response",
+          "kind": "RESPONSE_RESOLVED",
+          "line": "Protocol renderer-unavailable-during-render r1 applies; the plan was reviewed conformant",
+          "evidence": [
+            {
+              "kind": "digest",
+              "label": "Flight plan",
+              "value": "sha256:8f8ee0ea30dd934c6c0b6d039e55328e70a23bad75dc309a7a2eda2ed90e9d0e"
+            }
+          ]
+        },
+        {
+          "at": "2026-12-03T19:16:44.316Z",
+          "actor": "coordinate-incident-response",
+          "kind": "ADVISORY",
+          "line": "The affected person told: delayed, retained, working",
+          "evidence": [
+            {
+              "kind": "record",
+              "label": "Advisory",
+              "value": "sha256:562dc5570de0a4f45ec97196fe901e50698db76824983de9dc2c8efbe5d8a6de"
+            }
+          ]
+        },
+        {
+          "at": "2026-12-03T19:16:58.740Z",
+          "actor": "coordinate-incident-response",
+          "kind": "ACT",
+          "line": "Restart the renderer’s workload (delegated: renderer-recovery r2)",
+          "evidence": [
+            {
+              "kind": "flight",
+              "label": "Flight",
+              "value": "a1f4c9e2-7b3d-4e58-9c06-d2e8b4f1a735"
+            }
+          ]
+        },
+        {
+          "at": "2026-12-03T19:17:02.118Z",
+          "actor": "coordinate-incident-response",
+          "kind": "ACT_EFFECT",
+          "line": "Restart submitted; its effect is not established",
+          "evidence": [
+            {
+              "kind": "source",
+              "label": "Kubernetes",
+              "value": "Deployment sfx-renderer · 0/1 replicas ready"
+            }
+          ]
+        },
+        {
+          "at": "2026-12-03T19:18:05.611Z",
+          "actor": "resolve-incident-response",
+          "kind": "APPROVAL_WAITING",
+          "line": "Switching to the in-kernel renderer waits for the accountable owner’s approval",
+          "evidence": [
+            {
+              "kind": "digest",
+              "label": "Plan",
+              "value": "sha256:4fb38f54adeb4128f6dc8eb716c1e6b77cf7298550c0b2eb107b7b3648f637ab"
+            }
+          ]
+        },
+        {
+          "at": "2026-12-03T19:19:12.604Z",
+          "actor": "Kubernetes",
+          "kind": "ACT_EFFECT",
+          "line": "The restart’s effect is established: 1 of 1 replicas ready. Recovery stays unverified",
+          "evidence": [
+            {
+              "kind": "source",
+              "label": "Kubernetes",
+              "value": "Deployment sfx-renderer · 1/1 replicas ready"
+            }
+          ]
+        },
+        {
+          "at": "2026-12-03T19:19:40.288Z",
+          "actor": "The person’s request",
+          "kind": "ROUTE_RECOVERY",
+          "line": "The person’s request repeated its render from the kept review: the route’s own declared recovery, not an act of the response",
+          "evidence": [
+            {
+              "kind": "run",
+              "label": "Another person’s run",
+              "value": "c4e1b7a2-58d3-4f09-9a6e-2b71d0f3e845",
+              "owner": "8c2f5e17-4b90-4d3a-a6e1-0f7d9b2c5e48"
+            },
+            {
+              "kind": "digest",
+              "label": "Kept review",
+              "value": "sha256:57dafa549e1a31709f24b1e1e6eec08e8c770a2a633478059938ffa478fef6d4"
+            }
+          ]
+        },
+        {
+          "at": "2026-12-03T19:19:52.417Z",
+          "actor": "The route",
+          "kind": "DELIVERED",
+          "line": "The page was delivered, 3m 47s after its deadline. The obligation stays late",
+          "evidence": [
+            {
+              "kind": "digest",
+              "label": "Page",
+              "value": "sha256:515a2f8d309ff6fbedeca5a12835a0375328a0ae4f1ef3dae9abda5d56c3b1a9"
+            }
+          ]
+        },
+        {
+          "at": "2026-12-03T19:19:52.690Z",
+          "actor": "coordinate-incident-response",
+          "kind": "ADVISORY",
+          "line": "The affected person told: delivered after its deadline",
+          "evidence": [
+            {
+              "kind": "record",
+              "label": "Advisory",
+              "value": "sha256:8b119aa28b4903a38cecbc9f06b1f167cab47b0203ce2cff0dc907c80f9a9ed6"
+            }
+          ]
+        },
+        {
+          "at": "2026-12-03T19:22:31.845Z",
+          "actor": "verify-service-restoration",
+          "kind": "RESTORATION",
+          "line": "A new review rendered through the route met the restoration condition: verified",
+          "evidence": [
+            {
+              "kind": "record",
+              "label": "Restoration",
+              "value": "sha256:ec113bf8edc09673b993d63ea63e7ce3c9adacf5befc5f70527f89cdd1a33c23"
+            }
+          ]
+        },
+        {
+          "at": "2026-12-03T19:24:10.336Z",
+          "actor": "establish-incident",
+          "kind": "CLOSED",
+          "line": "Closed as restored; the obligation stays late",
+          "evidence": [
+            {
+              "kind": "record",
+              "label": "Incident",
+              "value": "sha256:83d6e892b014b5a180cd2d4cfb6b327e49b0be86c787676bb7dc1e245743370b"
+            }
+          ]
+        }
+      ],
+      "establishedBy": {
+        "capability": "establish-incident",
+        "run": "d7c3a1e9-4f2b-4b60-8e5d-a9f1c3b7e048"
+      },
+      "digest": "sha256:2b6e9f1c4a7d0e3b5c8f1a4d7e0b3c6f9a2d5e8b1c4f7a0d3e6b9c2f5a8d1e47",
+      "times": {
+        "detectionToRecognition": 40,
+        "response": 39,
+        "restoration": 372
+      },
+      "unresolved": {
+        "statement": "The workload is ready but no review renders through the route; the cause is not established",
+        "handedTo": "A person: the accountable owner",
+        "at": "2026-12-03T19:24:10.336Z"
+      },
+      "active": false
+    },
+    {
+      "contractId": "incident.v1",
+      "incidentId": "a83f0d2c-5e71-4b96-8c04-2d9e6f1a7b35",
+      "cohort": "SERVICE",
+      "begunBy": "CONDITION",
+      "title": "The renderer’s workload refuses its own image: the image digest is not admitted",
+      "service": "executive-financial-review",
+      "state": "ESTABLISHED",
+      "establishedAt": "2026-12-05T15:41:09.000Z",
+      "closedAt": null,
+      "condition": {
+        "state": "UNAVAILABLE",
+        "at": "2026-12-05T15:40:51.000Z",
+        "observed": true
+      },
+      "recovery": {
+        "state": "UNVERIFIED",
+        "at": "2026-12-05T15:41:09.000Z",
+        "verified": false
+      },
+      "stateHistory": [
+        {
+          "state": "ESTABLISHED",
+          "at": "2026-12-05T15:41:09.000Z"
+        }
+      ],
+      "conditions": [
+        "7c2e9b4f-1d6a-4f38-a0c5-e8b3d1f6a924"
+      ],
+      "signals": [
+        "5e1a8d3c-9f4b-4c27-b6e0-a2d7f1c9e358"
+      ],
+      "obligations": [],
+      "impactId": "2f9c6e1a-4b8d-4d03-a7e5-c1f3b9d6e284",
+      "severity": {
+        "code": "S2",
+        "criteria": [
+          {
+            "criterion": "The service cannot accept work",
+            "basis": "Every render would be refused"
+          },
+          {
+            "criterion": "No protocol applies",
+            "basis": "No admitted protocol names an image that is not admitted"
+          }
+        ]
+      },
+      "owner": {
+        "name": "Sidney Jones",
+        "principal": "565de6d4-ebcd-408b-9359-04d21dc62183",
+        "delegation": "executive-financial-review · accountable owner"
+      },
+      "responsibilities": [
+        {
+          "role": "COMMAND",
+          "holder": null,
+          "delegation": null
+        },
+        {
+          "role": "OPERATIONS",
+          "holder": "Sidney Jones",
+          "delegation": "renderer-operations · sfx-development"
+        },
+        {
+          "role": "COMMUNICATIONS",
+          "holder": null,
+          "delegation": null
+        }
+      ],
+      "steps": [
+        {
+          "step": "SIGNAL_CORRELATED",
+          "state": "DONE",
+          "at": "2026-12-05T15:40:51.000Z"
+        },
+        {
+          "step": "IMPACT_ESTABLISHED",
+          "state": "DONE",
+          "at": "2026-12-05T15:41:02.000Z"
+        },
+        {
+          "step": "RESPONSE_IN_PROGRESS",
+          "state": "WAITING",
+          "at": null
+        },
+        {
+          "step": "RESTORATION_PENDING_VERIFICATION",
+          "state": "WAITING",
+          "at": null
+        }
+      ],
+      "protocol": null,
+      "responsePlanId": "e7a3c9f1-2b5d-4e86-9c04-d1f8b6a2e359",
+      "restorationId": null,
+      "learningId": null,
+      "timeline": [
+        {
+          "at": "2026-12-05T15:40:51.000Z",
+          "actor": "Cloud Monitoring",
+          "kind": "SIGNAL",
+          "line": "Alert: renderer pods failing to start (ErrImagePull)",
+          "evidence": [
+            {
+              "kind": "signal",
+              "label": "Alert",
+              "value": "0.nk4p8s2v6y1c"
+            }
+          ]
+        },
+        {
+          "at": "2026-12-05T15:41:09.000Z",
+          "actor": "establish-incident",
+          "kind": "ESTABLISHED",
+          "line": "Incident established; no one holds command",
+          "evidence": [
+            {
+              "kind": "record",
+              "label": "Incident",
+              "value": "sha256:6c0f3a8e1d5b9c2f7a4e0d3b6c9f2a5e8d1b4c7f0a3e6d9b2c5f8a1e4d7b0c63"
+            }
+          ]
+        },
+        {
+          "at": "2026-12-05T15:41:15.000Z",
+          "actor": "resolve-incident-response",
+          "kind": "RESPONSE_RESOLVED",
+          "line": "No protocol applies: a person is required",
+          "evidence": [
+            {
+              "kind": "record",
+              "label": "Response plan",
+              "value": "sha256:9a2d5f8b1e4c7a0d3f6b9e2c5a8d1f4b7e0c3a6d9f2b5e8c1a4d7f0b3e6c9a12"
+            }
+          ]
+        }
+      ],
+      "digest": "sha256:6c0f3a8e1d5b9c2f7a4e0d3b6c9f2a5e8d1b4c7f0a3e6d9b2c5f8a1e4d7b0c63",
+      "active": true,
+      "establishedBy": {
+        "capability": "establish-incident",
+        "run": "8e3c1a5f-2b7d-4c94-a6e0-d5f9b2c8e417"
+      }
+    },
+    {
+      "contractId": "incident.v1",
+      "incidentId": "3d7b1e94-0a62-4c5f-b8d1-6e2a9f4c0b73",
+      "cohort": "SERVICE",
+      "begunBy": "INVARIANT_VIOLATION",
+      "invariant": {
+        "code": "X3",
+        "statement": "A page is served only when its bytes match the digest the retained outcome named",
+        "observed": "A page’s bytes did not match the digest its outcome named"
+      },
+      "title": "A delivered page did not match its retained digest",
+      "service": "executive-financial-review",
+      "state": "ESTABLISHED",
+      "establishedAt": "2026-12-07T13:05:22.000Z",
+      "closedAt": null,
+      "condition": {
+        "state": "WITHIN_OBJECTIVE",
+        "at": "2026-12-07T13:00:00.000Z",
+        "observed": true
+      },
+      "recovery": {
+        "state": "UNVERIFIED",
+        "at": "2026-12-07T13:05:22.000Z",
+        "verified": false
+      },
+      "stateHistory": [
+        {
+          "state": "ESTABLISHED",
+          "at": "2026-12-07T13:05:22.000Z"
+        }
+      ],
+      "conditions": [],
+      "signals": [],
+      "obligations": [],
+      "impactId": null,
+      "severity": {
+        "code": "S2",
+        "criteria": [
+          {
+            "criterion": "An integrity invariant was violated",
+            "basis": "X3: the bytes and the digest disagree"
+          }
+        ]
+      },
+      "owner": {
+        "name": "Sidney Jones",
+        "principal": "565de6d4-ebcd-408b-9359-04d21dc62183",
+        "delegation": "executive-financial-review · accountable owner"
+      },
+      "responsibilities": [
+        {
+          "role": "COMMAND",
+          "holder": "Sidney Jones",
+          "delegation": "incident-command · executive-financial-review"
+        },
+        {
+          "role": "OPERATIONS",
+          "holder": "Sidney Jones",
+          "delegation": "renderer-operations · sfx-development"
+        },
+        {
+          "role": "COMMUNICATIONS",
+          "holder": "Sidney Jones",
+          "delegation": "pilot-communications"
+        }
+      ],
+      "steps": [
+        {
+          "step": "SIGNAL_CORRELATED",
+          "state": "DONE",
+          "at": "2026-12-07T13:05:20.000Z"
+        },
+        {
+          "step": "IMPACT_ESTABLISHED",
+          "state": "WAITING",
+          "at": null
+        },
+        {
+          "step": "RESPONSE_IN_PROGRESS",
+          "state": "WAITING",
+          "at": null
+        },
+        {
+          "step": "RESTORATION_PENDING_VERIFICATION",
+          "state": "WAITING",
+          "at": null
+        }
+      ],
+      "protocol": null,
+      "responsePlanId": null,
+      "restorationId": null,
+      "learningId": null,
+      "timeline": [],
+      "digest": "sha256:1c4f7a0d3e6b9c2f5a8d1e4b7c0f3a6d9e2b5c8f1a4d7e0b3c6f9a2d5e8b1c47",
+      "active": true,
+      "establishedBy": {
+        "capability": "establish-incident",
+        "run": "4b9e2d7a-6c1f-4e38-b5a0-c7d3f9e1a264"
+      }
+    }
+  ],
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contractId",
+    "incidentId",
+    "cohort",
+    "begunBy",
+    "title",
+    "service",
+    "state",
+    "establishedAt",
+    "closedAt",
+    "condition",
+    "recovery",
+    "stateHistory",
+    "conditions",
+    "signals",
+    "obligations",
+    "severity",
+    "owner",
+    "responsibilities",
+    "establishedBy"
+  ],
+  "properties": {
+    "contractId": {
+      "const": "incident.v1"
+    },
+    "incidentId": {
+      "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/uuid"
+    },
+    "cohort": {
+      "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/cohort"
+    },
+    "begunBy": {
+      "enum": [
+        "CONDITION",
+        "INVARIANT_VIOLATION"
+      ]
+    },
+    "invariant": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "statement",
+        "observed"
+      ],
+      "properties": {
+        "code": {
+          "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/code"
+        },
+        "statement": {
+          "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/text"
+        },
+        "observed": {
+          "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/text"
+        }
+      }
+    },
+    "title": {
+      "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/text"
+    },
+    "service": {
+      "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/identifier"
+    },
+    "state": {
+      "enum": [
+        "ESTABLISHED",
+        "RESPONDING",
+        "RESTORATION_PENDING",
+        "CLOSED_RESTORED",
+        "CLOSED_UNRESOLVED"
+      ],
+      "$comment": "“Unresolved” is a truthful closure (3.4)."
+    },
+    "establishedAt": {
+      "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/instant"
+    },
+    "closedAt": {
+      "anyOf": [
+        {
+          "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/instant"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "condition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "at"
+      ],
+      "properties": {
+        "state": {
+          "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/conditionState"
+        },
+        "at": {
+          "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/instant"
+        },
+        "observed": {
+          "type": "boolean"
+        }
+      },
+      "if": {
+        "properties": {
+          "state": {
+            "const": "UNOBSERVED"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "observed": {
+            "const": false
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "observed": {
+            "const": true
+          }
+        }
+      }
+    },
+    "recovery": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "at"
+      ],
+      "properties": {
+        "state": {
+          "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/recoveryState"
+        },
+        "at": {
+          "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/instant"
+        },
+        "verified": {
+          "type": "boolean"
+        }
+      },
+      "if": {
+        "properties": {
+          "state": {
+            "const": "VERIFIED"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "verified": {
+            "const": true
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "verified": {
+            "const": false
+          }
+        }
+      }
+    },
+    "stateHistory": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "state",
+          "at"
+        ],
+        "properties": {
+          "state": {
+            "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/code"
+          },
+          "at": {
+            "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/instant"
+          }
+        }
+      }
+    },
+    "conditions": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/uuid"
+      },
+      "maxItems": 100
+    },
+    "signals": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/uuid"
+      },
+      "maxItems": 1000
+    },
+    "obligations": {
+      "type": "array",
+      "maxItems": 1000,
+      "items": {
+        "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/obligation"
+      }
+    },
+    "impactId": {
+      "anyOf": [
+        {
+          "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/uuid"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "severity": {
+      "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/severity"
+    },
+    "owner": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "principal",
+        "delegation"
+      ],
+      "properties": {
+        "name": {
+          "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/personName"
+        },
+        "principal": {
+          "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/principal"
+        },
+        "delegation": {
+          "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/text"
+        }
+      },
+      "$comment": "RI8: the accountable owner the estate’s delegation names."
+    },
+    "responsibilities": {
+      "type": "array",
+      "maxItems": 10,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "role",
+          "holder",
+          "delegation"
+        ],
+        "properties": {
+          "role": {
+            "enum": [
+              "COMMAND",
+              "OPERATIONS",
+              "COMMUNICATIONS"
+            ]
+          },
+          "holder": {
+            "anyOf": [
+              {
+                "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/personName"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "delegation": {
+            "anyOf": [
+              {
+                "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/text"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "$comment": "Who holds each responsibility, as the estate’s delegations answer it; none is null."
+    },
+    "steps": {
+      "type": "array",
+      "maxItems": 10,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "step",
+          "state",
+          "at"
+        ],
+        "properties": {
+          "step": {
+            "enum": [
+              "SIGNAL_CORRELATED",
+              "IMPACT_ESTABLISHED",
+              "RESPONSE_IN_PROGRESS",
+              "RESTORATION_PENDING_VERIFICATION"
+            ]
+          },
+          "state": {
+            "enum": [
+              "DONE",
+              "CURRENT",
+              "WAITING"
+            ]
+          },
+          "at": {
+            "anyOf": [
+              {
+                "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/instant"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "protocol": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "revision"
+          ],
+          "properties": {
+            "id": {
+              "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/identifier"
+            },
+            "revision": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "responsePlanId": {
+      "anyOf": [
+        {
+          "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/uuid"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "restorationId": {
+      "anyOf": [
+        {
+          "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/uuid"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "learningId": {
+      "anyOf": [
+        {
+          "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/uuid"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "timeline": {
+      "type": "array",
+      "maxItems": 1000,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "at",
+          "actor",
+          "kind",
+          "line",
+          "evidence"
+        ],
+        "properties": {
+          "at": {
+            "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/instant"
+          },
+          "actor": {
+            "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/text"
+          },
+          "kind": {
+            "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/code"
+          },
+          "line": {
+            "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/text"
+          },
+          "evidence": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/evidenceRef"
+            }
+          }
+        }
+      }
+    },
+    "establishedBy": {
+      "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/by"
+    },
+    "digest": {
+      "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/digest"
+    },
+    "times": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "detectionToRecognition",
+        "response",
+        "restoration"
+      ],
+      "properties": {
+        "detectionToRecognition": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "response": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "restoration": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "$comment": "Seconds, each a measure of its own (RI15)."
+    },
+    "unresolved": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "statement",
+        "handedTo",
+        "at"
+      ],
+      "properties": {
+        "statement": {
+          "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/text"
+        },
+        "handedTo": {
+          "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/text"
+        },
+        "at": {
+          "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/instant"
+        }
+      }
+    },
+    "active": {
+      "type": "boolean"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "enum": [
+              "CLOSED_RESTORED",
+              "CLOSED_UNRESOLVED"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "closedAt": {
+            "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/instant"
+          },
+          "active": {
+            "const": false
+          },
+          "obligations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "state": {
+                  "enum": [
+                    "MET",
+                    "LATE",
+                    "MISSED"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "$comment": "RI7: a closed incident keeps how each obligation ended."
+      },
+      "else": {
+        "properties": {
+          "closedAt": {
+            "type": "null"
+          },
+          "active": {
+            "const": true
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "const": "CLOSED_RESTORED"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "restorationId": {
+            "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/uuid"
+          },
+          "recovery": {
+            "type": "object",
+            "properties": {
+              "state": {
+                "const": "VERIFIED"
+              }
+            }
+          }
+        },
+        "$comment": "RI6: only a verified restoration closes an incident as restored."
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "const": "CLOSED_UNRESOLVED"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "unresolved"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "begunBy": {
+            "const": "INVARIANT_VIOLATION"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "invariant"
+        ]
+      },
+      "else": {
+        "properties": {
+          "conditions": {
+            "type": "array",
+            "minItems": 1
+          }
+        },
+        "$comment": "An incident begun by a condition rests on at least one (composition, 4.3 rule 5)."
+      }
+    }
+  ]
+}

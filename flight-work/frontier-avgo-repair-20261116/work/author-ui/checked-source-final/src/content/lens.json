@@ -1,0 +1,199 @@
+{
+  "$schema": "../../contracts/editor/content/lens.schema.json",
+  "name": "The Observational Lens",
+  "version": "1.0",
+  "status": "published",
+  "author": "Sidney Jones",
+  "signature": "Close the Loop. Open the Mind.",
+  "tagline": "A stable foundation for observation. An open field of architectural discovery.",
+  "summary": "A disciplined way to see an unfamiliar system before you decide anything about it. Observe its boundaries, relationships, contracts, invariants, variability and volatility, and the gaps between what it declares and what it does. Let its architectural character emerge from that evidence. Then decide, with your own engineering judgment, and look again at what your decision did.",
+  "license": { "name": "CC BY 4.0", "url": "https://creativecommons.org/licenses/by/4.0/" },
+  "loop": [
+    { "id": "observe", "name": "Observe", "text": "Find out what the system actually is: its parts, how they connect, what they promise each other, what stays fixed and what changes. Record each observation with its evidence." },
+    { "id": "characterize", "name": "Characterize", "text": "Draw conclusions from the observations: where the stable core is, where change concentrates, which boundaries hold. Each characterization cites the observations it rests on." },
+    { "id": "decide", "name": "Decide", "text": "Choose what to do, citing the characterizations it rests on and naming the future options it keeps open or rules out." },
+    { "id": "act", "name": "Act", "text": "Make the change." },
+    { "id": "look-again", "name": "Look again", "text": "Observe the result. Did the system respond the way your characterization predicted? What you learn starts the next loop." }
+  ],
+  "discipline": [
+    { "title": "Observe before you characterize", "text": "An observation is something you can point to: a file, a call, a document, a conversation, a measurement. A characterization is what you conclude from observations. Keep them apart, and write the observations down first." },
+    { "title": "Let the system reveal its character", "text": "Don’t arrive with a pattern in mind. Every system has an architecture, whatever anyone intended. Your first job is to find it, not to measure it against the one you prefer." },
+    { "title": "Every conclusion cites its evidence", "text": "A characterization names the observations it rests on; a decision names the characterizations it rests on. If you can’t point to the evidence, it’s a question, not a conclusion: record it as one." },
+    { "title": "Gaps are findings", "text": "Where what the system declares and what it does diverge, record the gap. Gaps are often the most valuable thing you’ll find, and the easiest to explain away." },
+    { "title": "Close the loop", "text": "After you act, look again. The system’s response is the evidence for your next observation, and the test of your last characterization." }
+  ],
+  "facets": [
+    {
+      "id": "boundaries",
+      "name": "Boundaries",
+      "definition": "Where one part of the system ends and another begins: modules, services, data stores, deployment units, teams, vendors, trust zones. A boundary is wherever something crosses from one owner, process or responsibility to another.",
+      "ask": [
+        "Where do data, control or responsibility cross from one part to another?",
+        "Which parts are deployed, owned or changed separately?",
+        "Where does trust change: user input, other services, third parties, operators?",
+        "Which boundaries are enforced, and which exist only on a diagram?"
+      ],
+      "evidence": [
+        "Import graphs, service calls and message flows",
+        "Deployment units, repositories and who changes what",
+        "Network, permission and data-protection boundaries",
+        "Where data is validated, converted or copied"
+      ],
+      "traps": [
+        "Taking the architecture diagram or the org chart for the boundaries",
+        "Assuming a folder is a boundary because it has a name",
+        "Missing boundaries that cross teams or vendors"
+      ]
+    },
+    {
+      "id": "relationships",
+      "name": "Relationships",
+      "definition": "How the parts depend on, call, share with and know about each other, including the dependencies nobody declared.",
+      "ask": [
+        "What depends on what, and in which direction?",
+        "Which parts have to change together?",
+        "What do parts share: data, configuration, libraries, people?",
+        "Which dependencies are implicit: timing, file layout, naming conventions?"
+      ],
+      "evidence": [
+        "Dependency graphs and call traces",
+        "Change history: files and services that change together",
+        "Shared databases, schemas and configuration",
+        "Incidents that crossed parts"
+      ],
+      "traps": [
+        "Reading a dependency from the call instead of from the knowledge: who must change when the other does",
+        "Missing coupling through shared data or conventions",
+        "Treating every dependency as equally important"
+      ]
+    },
+    {
+      "id": "contracts",
+      "name": "Contracts",
+      "definition": "What one part promises another at a boundary: the shape, meaning, timing and guarantees of what crosses it, whether it is written down, enforced, or only assumed.",
+      "ask": [
+        "For each boundary, what exactly crosses it, and who decides its shape?",
+        "Is the promise written down? Is it enforced, and where?",
+        "What happens when one side breaks it?",
+        "Which promises exist only in people’s heads?"
+      ],
+      "evidence": [
+        "Schemas, API specifications, type definitions and tests",
+        "Validation at the boundary, or its absence",
+        "Versioning and deprecation practice",
+        "Failures after one side changed"
+      ],
+      "traps": [
+        "Assuming a contract is enforced because it is documented",
+        "Taking implementation details for the contract",
+        "Overlooking contracts with operators, platforms and deployment tooling"
+      ]
+    },
+    {
+      "id": "invariants",
+      "name": "Invariants",
+      "definition": "What must stay true for the system to keep working, and what other parts rely on not changing: rules, identities, formats, guarantees. Stable invariants are what make change elsewhere safe.",
+      "ask": [
+        "What would break many things at once if it changed?",
+        "What do other parts rely on staying exactly as it is?",
+        "Where is each invariant stated, and where is it enforced?",
+        "Which invariants sit next to things that change often?"
+      ],
+      "evidence": [
+        "How many parts depend on a module, field or format",
+        "Stored data formats and identifiers that outlive the code",
+        "Security, privacy and compliance rules",
+        "Assertions, constraints and checks, or incidents where none existed"
+      ],
+      "traps": [
+        "Mistaking something that hasn’t changed for something that must not change",
+        "Missing invariants that live in data rather than code",
+        "Treating every rule as invariant, which freezes what should vary"
+      ]
+    },
+    {
+      "id": "variability",
+      "name": "Variability",
+      "definition": "Where the system is meant to differ or be configured: across customers, products, regions, content and features. Variability is designed difference; the question is whether the design gives it room.",
+      "ask": [
+        "Where does the system legitimately differ, and how is each difference expressed: data, configuration or code?",
+        "Which kinds of difference does the business expect more of?",
+        "Does adding a variant touch the core, or only the edge?",
+        "Which variation is written in code where it should be data?"
+      ],
+      "evidence": [
+        "Configuration, feature flags, content and per-customer data",
+        "Code that branches on type, tenant or product",
+        "How the last few variants were added, and what they touched",
+        "Requests turned down because a variant was too costly"
+      ],
+      "traps": [
+        "Confusing variability (designed difference) with volatility (the rate of change)",
+        "Building flexibility nobody needs",
+        "Missing variation that hides in copied code"
+      ]
+    },
+    {
+      "id": "volatility",
+      "name": "Volatility",
+      "definition": "Where and how often the system actually changes, and why: business rules, integrations, regulation, user experience, technology. Volatility is observed in the history, not predicted from opinion.",
+      "ask": [
+        "Which parts changed most often, and for what reasons?",
+        "Which changes rippled across boundaries?",
+        "Which sources of change are outside the team’s control?",
+        "Where is change likely to come next, and what would it touch?"
+      ],
+      "evidence": [
+        "Version-control history: change per file, module and boundary",
+        "Tickets and change requests, grouped by cause",
+        "Release notes and incident timelines",
+        "Outside drivers: vendors, regulation, the market"
+      ],
+      "traps": [
+        "Predicting volatility from intuition instead of history",
+        "Counting lines changed rather than reasons for change",
+        "Ignoring change the team avoided because it was too hard"
+      ]
+    },
+    {
+      "id": "contractual-gaps",
+      "name": "Contractual gaps",
+      "definition": "Where what the system declares and what it does diverge: a contract nothing enforces, an undeclared dependency, a rule that holds only by habit, a boundary that leaks.",
+      "ask": [
+        "Where does behavior differ from the documentation, the schemas or the names?",
+        "Which promises does nothing check?",
+        "Which failures surprised people, and which assumption broke?",
+        "Where do two parts disagree about the same thing?"
+      ],
+      "evidence": [
+        "Documentation, schemas and tests compared with real traffic and data",
+        "Incidents and their causes",
+        "Validation that exists in one place and not in another",
+        "Workarounds, and comments that say “don’t change this”"
+      ],
+      "traps": [
+        "Fixing a gap before understanding why it exists",
+        "Recording only the gaps that are easy to see",
+        "Assuming the documented side is the correct one"
+      ]
+    }
+  ],
+  "notIt": [
+    "Not a pattern. It doesn’t tell you to use layers, services, events or anything else.",
+    "Not a preferred architecture. Every system it is applied to is allowed to reveal its own.",
+    "Not a technology stack, a framework or a product.",
+    "Not a score. It records what is there and why you believe it, not a grade."
+  ],
+  "terms": [
+    { "id": "observation", "term": "Observation", "definition": "Something about the system you can point to, with its evidence: a file, a call, a document, a conversation, a measurement." },
+    { "id": "evidence", "term": "Evidence", "definition": "What an observation rests on: a source anyone could check." },
+    { "id": "characterization", "term": "Characterization", "definition": "A conclusion about the system’s architecture, drawn from observations and citing them." },
+    { "id": "architectural-character", "term": "Architectural character", "definition": "What a system’s architecture actually is, as its observations reveal it, whatever anyone intended." },
+    { "id": "decision", "term": "Decision", "definition": "A choice about what to do, citing the characterizations it rests on and the future options it keeps open or rules out." },
+    { "id": "open-question", "term": "Open question", "definition": "Something you believe but can’t yet point to evidence for. Recorded, not concluded." },
+    { "id": "optionality", "term": "Optionality", "definition": "The valuable future choices a decision keeps open." }
+  ],
+  "changelog": [
+    { "version": "1.0", "date": "2026-11-10", "summary": "First published version, written from the mission discussion and approved by the owner." }
+  ]
+}

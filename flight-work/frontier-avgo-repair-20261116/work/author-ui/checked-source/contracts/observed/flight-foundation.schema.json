@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/observed/flight-foundation/v1.json",
+  "title": "Independent flight foundation observations",
+  "description": "What the shared observation measures for every flight foundation case (test/helpers/flight-foundation.js): the expected disposition; the same bytes and digest for the same mission (also from a re-ordered copy); the mission left unchanged; the foundation pinned at its independently computed digest; the foundation-derived parts identical across missions; a mission edit changing only what derives from it; exact refusal with no plan; a projection faithful to the mission (steps one to one, pins, binds, expectations, promise coverage) that holds to its contracts; and no route (recover, retry, fallback, waitWhen, alternate, skip) in any projection. Every fact is required true.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "caseId",
+    "expectationMet",
+    "deterministic",
+    "inputUnchanged",
+    "foundationPinned",
+    "envelopeInvariant",
+    "variabilityIsolated",
+    "refusalExact",
+    "projectionFaithful",
+    "noRoutes"
+  ],
+  "properties": {
+    "caseId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "expectationMet": {
+      "const": true
+    },
+    "deterministic": {
+      "const": true
+    },
+    "inputUnchanged": {
+      "const": true
+    },
+    "foundationPinned": {
+      "const": true
+    },
+    "envelopeInvariant": {
+      "const": true
+    },
+    "variabilityIsolated": {
+      "const": true
+    },
+    "refusalExact": {
+      "const": true
+    },
+    "projectionFaithful": {
+      "const": true
+    },
+    "noRoutes": {
+      "const": true
+    }
+  }
+}

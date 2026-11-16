@@ -1,0 +1,213 @@
+{
+  "caseId": "invoke-digest",
+  "corpora": [],
+  "subject": "outpatient clinic scheduling",
+  "description": "Generic declared invocation: digest",
+  "submit": {
+    "json": {
+      "grammar": {
+        "id": "sidefx-capability-authoring",
+        "version": 1
+      },
+      "profile": {
+        "id": "python-function-capability.v1"
+      },
+      "feature": {
+        "capabilityId": "triage-clinic-referral",
+        "intent": "Place an outpatient referral on the right clinic list",
+        "outcome": "The clinic list and priority the referral joins",
+        "inquiries": [
+          "Which clinic sees this referral?"
+        ],
+        "scenario": {
+          "given": "a referral with a symptom code",
+          "when": "it is triaged",
+          "then": "it names one clinic list and a priority"
+        }
+      },
+      "contracts": {
+        "input": {
+          "contractId": "triage-clinic-referral-request.v1",
+          "schema": {
+            "type": "object",
+            "required": [
+              "referralId",
+              "receivedOn"
+            ],
+            "properties": {
+              "referralId": {
+                "type": "string"
+              },
+              "receivedOn": {
+                "type": "string",
+                "format": "date"
+              }
+            }
+          }
+        },
+        "output": {
+          "contractId": "triage-clinic-referral.v1",
+          "schema": {
+            "type": "object",
+            "required": [
+              "outcome"
+            ],
+            "properties": {
+              "outcome": {
+                "const": "LISTED"
+              }
+            }
+          }
+        },
+        "variants": [
+          {
+            "variantId": "LISTED",
+            "classification": "success"
+          }
+        ]
+      },
+      "mechanic": {
+        "language": "python",
+        "references": [
+          {
+            "role": "function",
+            "ref": "clinic-triage-rules"
+          }
+        ]
+      },
+      "proof": {
+        "cases": [
+          {
+            "name": "routine referral",
+            "input": {
+              "referralId": "R-77",
+              "receivedOn": "2026-11-02"
+            },
+            "expect": {
+              "path": "$.outcome",
+              "equals": "LISTED"
+            }
+          },
+          {
+            "name": "date not a date",
+            "input": {
+              "referralId": "R-78",
+              "receivedOn": "yesterday"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "expect": {
+    "import": "stored"
+  },
+  "invocations": [
+    {
+      "catalog": [
+        {
+          "capabilityId": "review-triage-clinic-referral",
+          "namespaceId": "sidefx:capabilities",
+          "definitionDigest": "sha256:eac40d649a770f104853afb899453b377a09a13f1cf3f051e4461b9afb621781",
+          "name": "review-triage-clinic-referral",
+          "mode": "capability",
+          "declaredRootCount": 1,
+          "declaredRootScenarioId": "review-triage-clinic-referral",
+          "scenarioCount": 5,
+          "userStory": "{\"actor\":\"role\",\"intent\":\"admit one canonical circuit blueprint\",\"outcome\":\"immutable blueprint authority with a stable digest is emitted\"}",
+          "promise": "immutable blueprint authority is emitted only when every obligation closes",
+          "circuitAvailable": false
+        }
+      ],
+      "reads": {
+        "details": {
+          "contractId": "capability-details.v1",
+          "status": "READ",
+          "capabilityId": "review-triage-clinic-referral",
+          "namespaceId": "sidefx:capabilities",
+          "estateModelPk": 34,
+          "capabilityVersionPk": 906,
+          "readingDefinitionSha256": "0decec6451db3a562453f5dcf38fa4b5c9c85d2fabb25dcdcff05b25fe7db6bf",
+          "readAt": "2026-11-11T18:58:13.2717446Z",
+          "sets": {
+            "scenarios": [
+              {
+                "result_set": "scenarios",
+                "row_state": "ROW",
+                "capability_id": "review-triage-clinic-referral",
+                "scenario_id": "review-triage-clinic-referral",
+                "is_root": true,
+                "scenario_name": "review-triage-clinic-referral",
+                "variants": "COMPLETE"
+              }
+            ],
+            "contracts": [
+              {
+                "result_set": "contracts",
+                "row_state": "ROW",
+                "capability_id": "review-triage-clinic-referral",
+                "contract_role": "INPUT",
+                "contract_id": "review-triage-clinic-referral-request.v1",
+                "contract_version_pk": 706,
+                "definition_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "schema_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+                "scenario_id": "review-triage-clinic-referral"
+              }
+            ]
+          }
+        },
+        "scenarios": {
+          "contract:706": {
+            "contractId": "live-scenario-circuit.v1",
+            "status": "AVAILABLE",
+            "capabilityId": "review-triage-clinic-referral",
+            "namespaceId": "sidefx:capabilities",
+            "identity": {
+              "capabilityVersionPk": "906"
+            },
+            "navigation": {
+              "items": []
+            },
+            "detail": {
+              "id": "contract:706",
+              "kind": "contract",
+              "label": "review-triage-clinic-referral-request.v1",
+              "status": "DECLARED",
+              "body": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "request"
+                ],
+                "properties": {
+                  "request": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "fields": {
+        "target": "sidefx:capabilities|review-triage-clinic-referral",
+        "concern": "feature",
+        "inputContract": "",
+        "encoding": "text",
+        "pointer": "/request"
+      },
+      "expect": {
+        "prepared": false,
+        "admissions": 0,
+        "notice": "invocation-unavailable"
+      },
+      "output": {
+        "contractId": "review-triage-clinic-referral-result.v1",
+        "payload": {
+          "status": "REVIEWED",
+          "findings": []
+        }
+      }
+    }
+  ]
+}

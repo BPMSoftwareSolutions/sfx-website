@@ -1,0 +1,228 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/retained-result/v1.json",
+  "title": "Workbench retained result",
+  "description": "What a finished turn retains (W5; workbench/conversation v6 turn.result, and the view data that draws it): the run's end state, its times, exit code and failure, the SHA-256 of the answer it came from and when it was read, and a bounded snapshot of OV3's output. Past turns render from this, never from a new API call. v1 (Consumer Stability C09, prerequisite for C04; docs/consumer-stability-audit.md F03) is workbench/defs v2's result, unchanged, with the final capability's structured outcome: the JSON object or array OV3's output carries at policy/workbench retained.structuredPointer, kept whole, exactly as answered, in its own document (workbench/retained-outcome), and referenced here by its digest (output.structured). The retention refuses nothing the established API can deliver (policy/sfx-api readRunOutput.maxResponseBytes); a part, a selection of fields, a summary or a digest alone never stands in for it.",
+  "$comment": "The conversation keeps the reference, not the text, so it stays small to read on every page and poll however large the outcome is (up to the delivery bound). The outcome views' parse bounds decide only whether the structured view is drawn (src/lib/outcome.js classifyKept); its Data tab is the whole text. Every v5 conversation's result validates unchanged: structured is optional and nothing else changed (X10).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "readAt",
+    "runState"
+  ],
+  "properties": {
+    "readAt": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"
+    },
+    "runState": {
+      "enum": [
+        "completed",
+        "failed"
+      ]
+    },
+    "digest": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/digest"
+    },
+    "startedAt": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"
+    },
+    "endedAt": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"
+    },
+    "exitCode": {
+      "type": "integer"
+    },
+    "failure": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/code"
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        }
+      }
+    },
+    "output": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "steps"
+      ],
+      "dependentRequired": {
+        "replyOmitted": [
+          "reply"
+        ]
+      },
+      "properties": {
+        "contractId": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/code"
+        },
+        "conversationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "pattern": "^[^\\u0000-\\u001f\\u007f]*$",
+          "$comment": "OV3's own conversation id (OI-01), shown as provenance."
+        },
+        "disposition": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/code"
+        },
+        "pursuitDisposition": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/code"
+        },
+        "objectiveFulfillment": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/code"
+        },
+        "reply": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64000,
+          "examples": [
+            "{\"summary\":\"Several records were returned.\",\"rows\":[{\"name\":\"Primary\",\"count\":2,\"ok\":true},{\"name\":\"Secondary\",\"count\":1,\"ok\":false}],\"tags\":[\"Current\",\"Retained\"],\"selected\":null}",
+            "## Observations\n\nA **retained answer** with two points.\n\n- First point\n- Second point"
+          ]
+        },
+        "replyOmitted": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991,
+          "$comment": "Code points removed when retaining a reply. Absent on complete replies and on earlier conversations."
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64000
+        },
+        "turnCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "callsFailed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "callsDeviated": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "steps": {
+          "type": "array",
+          "maxItems": 200,
+          "items": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/step"
+          }
+        },
+        "stepsOmitted": {
+          "type": "integer",
+          "minimum": 1,
+          "$comment": "How many turns beyond the policy's stepsMax weren't retained."
+        },
+        "structured": {
+          "$ref": "#/$defs/reference"
+        }
+      },
+      "$comment": "A bounded snapshot of OV3's output: its codes, OV3's conversation id, the reply and summary (cut at policy/workbench retained.replyMaxChars, the cut recorded), its counts and its turns as steps; and the final capability's structured outcome, kept whole in its own document and referenced here (structured, v1, C09)."
+    }
+  },
+  "$defs": {
+    "reference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "digest",
+        "bytes"
+      ],
+      "$comment": "The final capability's structured outcome, kept whole: the run's workbench/retained-outcome document (collection retained-outcomes, key p<principal>.<runId>) whose digest this is, its json the outcome's exact JSON text. Its bytes and the contract it names, so the conversation can say what it keeps without reading it.",
+      "properties": {
+        "digest": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/digest"
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 8388608
+        },
+        "contractId": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/namedContractId"
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "readAt": "2026-11-11T18:10:24.000Z",
+      "runState": "completed",
+      "digest": "sha256:43836543ee2d792483090be4750617e6743836543ee2d792483090be4750617e",
+      "startedAt": "2026-11-11T18:08:47.848Z",
+      "endedAt": "2026-11-11T18:10:23.965Z",
+      "exitCode": 0,
+      "output": {
+        "contractId": "objective-pursuit.v1",
+        "conversationId": "capabilities-by-namespace-20261111",
+        "disposition": "RETURNED",
+        "pursuitDisposition": "ANSWERED",
+        "objectiveFulfillment": "FULFILLED",
+        "reply": "The catalog declares 740 capabilities in 3 namespaces. Every capability names an owner.",
+        "turnCount": 2,
+        "callsFailed": 0,
+        "callsDeviated": 0,
+        "steps": [
+          {
+            "turn": 1,
+            "action": "CALL",
+            "capability": "list-capabilities",
+            "disposition": "RETURNED",
+            "status": "SUCCEEDED"
+          },
+          {
+            "turn": 2,
+            "action": "ANSWER",
+            "disposition": "RETURNED"
+          }
+        ]
+      }
+    },
+    {
+      "readAt": "2026-11-11T18:10:24.000Z",
+      "runState": "completed",
+      "digest": "sha256:43836543ee2d792483090be4750617e6743836543ee2d792483090be4750617e",
+      "startedAt": "2026-11-11T18:08:47.848Z",
+      "endedAt": "2026-11-11T18:10:23.965Z",
+      "exitCode": 0,
+      "output": {
+        "contractId": "objective-pursuit.v1",
+        "conversationId": "capabilities-by-namespace-20261111",
+        "disposition": "RETURNED",
+        "pursuitDisposition": "ANSWERED",
+        "objectiveFulfillment": "FULFILLED",
+        "reply": "The review page is published and verified.",
+        "turnCount": 2,
+        "callsFailed": 0,
+        "callsDeviated": 0,
+        "steps": [
+          {
+            "turn": 1,
+            "action": "CALL",
+            "capability": "list-capabilities",
+            "disposition": "RETURNED",
+            "status": "SUCCEEDED"
+          },
+          {
+            "turn": 2,
+            "action": "ANSWER",
+            "disposition": "RETURNED"
+          }
+        ],
+        "structured": {
+          "digest": "sha256:09fd1676f902af4b4e4499bcf8a396c00863dd5732db6712c6761ff76861ac6f",
+          "bytes": 572,
+          "contractId": "markdown-page-publication.v1"
+        }
+      }
+    }
+  ]
+}

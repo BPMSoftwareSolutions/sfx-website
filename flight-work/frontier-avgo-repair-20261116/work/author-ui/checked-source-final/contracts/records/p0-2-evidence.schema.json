@@ -1,0 +1,462 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/records/p0-2-evidence/v1.json",
+  "title": "P0.2 evidence record",
+  "description": "docs/records/p0-2-evidence-<date>[-n].json (format 1, docs/records/README.md): the first evidence against the declared SideFX API, written by scripts/records/p0-2-evidence.mjs and validated before it is written. It holds shapes, codes, counts, cursors, timings, capability and contract ids, the declared actions' contract schemas and every answer's contract verdict. A shape is a value's structure with every scalar reduced to its kind, so no member can hold a token, a session id, a password, an identifier typed in or an objective's text.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["record", "format", "recordedAt", "api", "website", "items", "answers", "signIn", "signOut", "seconds", "contracts"],
+  "properties": {
+    "record": { "const": "p0-2-evidence" },
+    "format": { "const": 1 },
+    "recordedAt": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/scriptInstant", "$comment": "When the run started, UTC." },
+    "api": { "type": "string", "maxLength": 253, "pattern": "^[a-z0-9.-]+(?::[0-9]{1,5})?$", "$comment": "The API's host." },
+    "website": { "anyOf": [{ "type": "string", "pattern": "^[0-9a-f]{4,40}$" }, { "type": "null" }], "$comment": "The website's commit the script ran from." },
+    "items": { "$ref": "#/$defs/items" },
+    "answers": { "type": "array", "maxItems": 5000, "items": { "$ref": "#/$defs/answer" } },
+    "signIn": {
+      "oneOf": [
+        { "type": "object", "additionalProperties": false, "required": ["disposition", "exercised"], "properties": { "disposition": { "const": "cli-session" }, "exercised": { "const": false } } },
+        { "type": "object", "additionalProperties": false, "required": ["disposition"], "properties": { "disposition": { "const": "signed-in" } } }
+      ]
+    },
+    "admission": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["disposition"],
+      "properties": {
+        "disposition": { "enum": ["admitted", "refused", "ended", "uncertain", "invalid-request"] },
+        "status": { "type": "integer", "minimum": 100, "maximum": 599 },
+        "code": { "type": "string", "maxLength": 100 }
+      }
+    },
+    "run": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state"],
+      "properties": { "state": { "anyOf": [{ "type": "string", "pattern": "^[a-z][a-z_-]{0,30}$" }, { "type": "null" }], "$comment": "The run's end state, or why it could not be read." } }
+    },
+    "signOut": {
+      "oneOf": [
+        { "type": "object", "additionalProperties": false, "required": ["disposition", "reason"], "properties": { "disposition": { "const": "not-exercised" }, "reason": { "type": "string", "maxLength": 200 } } },
+        { "type": "object", "additionalProperties": false, "required": ["disposition"], "properties": { "disposition": { "enum": ["revoked", "ended", "unconfirmed"] } } }
+      ]
+    },
+    "seconds": { "type": "number", "minimum": 0 },
+    "contracts": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["contract", "answers", "passed", "failed", "problems"],
+        "properties": {
+          "contract": { "type": "string", "pattern": "^external/sfx-api/[a-z]+$" },
+          "answers": { "$ref": "#/$defs/count" },
+          "passed": { "$ref": "#/$defs/count" },
+          "failed": { "$ref": "#/$defs/count" },
+          "problems": { "type": "array", "maxItems": 20, "items": { "$ref": "#/$defs/problem" } }
+        }
+      },
+      "$comment": "Per contract: how many answers it read, how many passed and failed, and the distinct rules broken."
+    }
+  },
+  "$defs": {
+    "count": { "type": "integer", "minimum": 0 },
+    "id": { "type": "string", "maxLength": 200, "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]*$", "$comment": "A capability, contract, provider, event kind or navigation id: the API's vocabulary, never anyone's words." },
+    "maybeId": { "anyOf": [{ "$ref": "#/$defs/id" }, { "type": "null" }] },
+    "label": { "type": "string", "maxLength": 1000, "pattern": "^[^\\u0000-\\u001f\\u007f]*$", "$comment": "A navigation item's label as the scenario read answered it: a declared name, at the API's own bound." },
+    "problem": { "type": "string", "maxLength": 400, "pattern": "^(?:\\(root\\)|/[^\\s]*) .+$", "$comment": "A rule an answer broke: its place and the rule, never the value." },
+    "read": { "enum": ["answer", "not-found", "ended", "unavailable"] },
+    "shape": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^(?:null|boolean|integer|number|uuid|instant|sha256-digest|hex64|event-id|identifier|undefined|array\\(…\\)|object\\(…\\)|text\\([0-9]+\\)|code:[A-Z][A-Z0-9_]{0,79}|not JSON \\([0-9]+ characters\\))$",
+          "$comment": "A scalar's kind: an UPPER_SNAKE code is kept (the API's vocabulary); any other text is only its length."
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["array", "items"],
+          "properties": { "array": { "$ref": "#/$defs/count" }, "items": { "type": "array", "maxItems": 3, "items": { "$ref": "#/$defs/shape" } } },
+          "$comment": "An array: its length and up to three distinct item shapes."
+        },
+        {
+          "type": "object",
+          "maxProperties": 500,
+          "propertyNames": { "maxLength": 200 },
+          "additionalProperties": { "$ref": "#/$defs/shape" },
+          "$comment": "An object: its member names, each with its value's shape."
+        }
+      ]
+    },
+    "answer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["operation", "status", "ms", "contract"],
+      "properties": {
+        "operation": { "type": "string", "maxLength": 400, "pattern": "^[A-Z]+ /[^\\s?]*(?: \\?[^\\s]*)?$", "$comment": "Method and path, run ids as {runId}, query keys only." },
+        "status": { "type": "integer", "minimum": 100, "maximum": 599 },
+        "ms": { "$ref": "#/$defs/count" },
+        "bytes": { "$ref": "#/$defs/count" },
+        "contract": { "anyOf": [{ "type": "string", "pattern": "^[a-z]+$" }, { "type": "null" }], "$comment": "The website contract it was read with (external/sfx-api/<contract>), stream for a stream, refusal for a 4xx or 5xx." },
+        "passed": { "type": "boolean" },
+        "problems": { "type": "array", "maxItems": 10, "items": { "$ref": "#/$defs/problem" } },
+        "shape": { "$ref": "#/$defs/shape" }
+      },
+      "allOf": [
+        {
+          "$comment": "A session or sign-out answer carries credentials: nothing of it but its status is kept.",
+          "if": { "properties": { "contract": { "enum": ["session", "signout"] } } },
+          "then": { "not": { "required": ["shape"] } }
+        }
+      ]
+    },
+    "kindCounts": { "type": "object", "maxProperties": 200, "propertyNames": { "$ref": "#/$defs/id" }, "additionalProperties": { "$ref": "#/$defs/count" } },
+    "skipped": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["skipped"],
+      "properties": { "skipped": { "const": "not confirmed" } }
+    },
+    "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["d", "e"],
+      "properties": {
+        "d": { "$ref": "#/$defs/declarations" },
+        "e": { "$ref": "#/$defs/inspection" },
+        "a": { "oneOf": [{ "$ref": "#/$defs/skipped" }, { "$ref": "#/$defs/stream" }] },
+        "b": { "$ref": "#/$defs/retainedEvents" },
+        "c": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["disposition", "graphs"],
+          "properties": {
+            "disposition": { "enum": ["graph", "not-found", "ended", "unavailable"] },
+            "graphs": { "anyOf": [{ "const": "null" }, { "$ref": "#/$defs/count" }, { "type": "null" }], "$comment": "\"null\" when the answer's graphs were null; their number otherwise." }
+          }
+        },
+        "f": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["status", "code"],
+          "properties": { "status": { "type": "integer", "minimum": 100, "maximum": 599 }, "code": { "anyOf": [{ "type": "string", "maxLength": 100 }, { "type": "null" }] } }
+        },
+        "g": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["disposition"],
+          "properties": {
+            "disposition": { "enum": ["retained", "not-found", "ended", "unavailable"] },
+            "captureStatus": { "anyOf": [{ "enum": ["capturing", "complete", "incomplete"] }, { "type": "null" }] },
+            "traceComplete": { "anyOf": [{ "type": "boolean" }, { "type": "null" }] },
+            "latestCursor": { "anyOf": [{ "$ref": "#/$defs/count" }, { "type": "null" }] }
+          }
+        },
+        "h": {
+          "oneOf": [
+            { "$ref": "#/$defs/skipped" },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["disposition", "sameRun", "shape"],
+              "properties": {
+                "disposition": { "enum": ["admitted", "refused", "ended", "uncertain", "invalid-request"] },
+                "sameRun": { "anyOf": [{ "type": "boolean" }, { "type": "null" }] },
+                "shape": { "anyOf": [{ "$ref": "#/$defs/shape" }, { "type": "null" }] }
+              }
+            }
+          ]
+        },
+        "i": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["output", "outputShape", "finalOutcome", "inEvents", "inGraph"],
+          "properties": {
+            "output": { "enum": ["output", "not-found", "ended", "unavailable"] },
+            "outputShape": { "anyOf": [{ "$ref": "#/$defs/shape" }, { "type": "null" }] },
+            "finalOutcome": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["contractId", "status", "digestMembers"],
+                  "properties": {
+                    "contractId": { "$ref": "#/$defs/maybeId" },
+                    "status": { "anyOf": [{ "type": "string", "maxLength": 80, "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$" }, { "type": "null" }] },
+                    "digestMembers": { "type": "array", "maxItems": 50, "items": { "type": "string", "maxLength": 200 } }
+                  }
+                },
+                { "type": "null" }
+              ]
+            },
+            "inEvents": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["returns", "outcomeShapes"],
+              "properties": { "returns": { "$ref": "#/$defs/count" }, "outcomeShapes": { "$ref": "#/$defs/count" } }
+            },
+            "inGraph": { "type": "boolean" }
+          }
+        }
+      },
+      "$comment": "d and e always; a, then (when the run was admitted) b, c, f, g, h and i."
+    },
+    "declarations": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["declarations", "actionContracts"],
+      "properties": {
+        "declarations": {
+          "type": "object",
+          "maxProperties": 20,
+          "propertyNames": { "$ref": "#/$defs/id" },
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["details", "members", "scenario"],
+            "properties": {
+              "details": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["disposition", "status", "sets"],
+                "properties": {
+                  "disposition": { "$ref": "#/$defs/read" },
+                  "status": { "anyOf": [{ "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/code" }, { "type": "null" }] },
+                  "sets": {
+                    "anyOf": [
+                      { "type": "object", "maxProperties": 100, "propertyNames": { "$ref": "#/$defs/id" }, "additionalProperties": { "anyOf": [{ "$ref": "#/$defs/count" }, { "const": "not an array" }] } },
+                      { "type": "null" }
+                    ],
+                    "$comment": "Each result set's row count."
+                  }
+                }
+              },
+              "members": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["name", "promise", "userStory", "inputs", "outcomes", "scenarios", "steps", "variants", "meanings"],
+                    "properties": {
+                      "name": { "type": "boolean" },
+                      "promise": { "type": "boolean" },
+                      "userStory": { "type": "boolean" },
+                      "inputs": { "type": "array", "maxItems": 50, "items": { "$ref": "#/$defs/maybeId" } },
+                      "outcomes": { "type": "array", "maxItems": 50, "items": { "$ref": "#/$defs/maybeId" } },
+                      "scenarios": { "$ref": "#/$defs/count" },
+                      "steps": { "$ref": "#/$defs/count" },
+                      "variants": {
+                        "type": "array",
+                        "maxItems": 100,
+                        "items": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": ["variant", "classification"],
+                          "properties": { "variant": { "$ref": "#/$defs/maybeId" }, "classification": { "$ref": "#/$defs/maybeId" } }
+                        }
+                      },
+                      "meanings": { "$ref": "#/$defs/count" }
+                    },
+                    "$comment": "Which members the declaration has, never their words."
+                  },
+                  { "type": "null" }
+                ]
+              },
+              "scenario": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["disposition", "status", "contracts"],
+                "properties": {
+                  "disposition": { "$ref": "#/$defs/read" },
+                  "status": { "anyOf": [{ "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/code" }, { "type": "null" }] },
+                  "contracts": {
+                    "type": "array",
+                    "maxItems": 100,
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": ["id"],
+                      "properties": { "id": { "$ref": "#/$defs/id" }, "label": { "$ref": "#/$defs/label" } }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "actionContracts": {
+          "type": "object",
+          "maxProperties": 20,
+          "propertyNames": { "$ref": "#/$defs/id" },
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["disposition", "contracts"],
+            "properties": {
+              "disposition": { "$ref": "#/$defs/read" },
+              "contracts": {
+                "type": "array",
+                "maxItems": 12,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["id", "disposition", "definitionDigest", "schema"],
+                  "properties": {
+                    "id": { "$ref": "#/$defs/id" },
+                    "contract": { "$ref": "#/$defs/label" },
+                    "definitionDigest": { "anyOf": [{ "type": "string", "maxLength": 200, "pattern": "^[A-Za-z0-9:+/=_-]*$" }, { "type": "null" }] },
+                    "disposition": { "$ref": "#/$defs/read" },
+                    "schema": { "$comment": "The declared contract's JSON Schema as the scenario's detail answered it: a declaration, not anyone's content." }
+                  }
+                }
+              }
+            }
+          },
+          "$comment": "The declared actions' contracts, so a later round can pin those actions in policy/workbench."
+        }
+      }
+    },
+    "inspection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["provider", "disposition", "ms", "resultSets"],
+      "properties": {
+        "provider": { "$ref": "#/$defs/id" },
+        "disposition": { "$ref": "#/$defs/read" },
+        "ms": { "$ref": "#/$defs/count" },
+        "resultSets": {
+          "anyOf": [
+            {
+              "type": "array",
+              "maxItems": 100,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["name", "columns", "rows"],
+                "properties": {
+                  "name": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_.-]{0,63}$" },
+                  "columns": { "type": "array", "maxItems": 200, "items": { "type": "string", "minLength": 1, "maxLength": 200 } },
+                  "rows": { "$ref": "#/$defs/count", "$comment": "How many rows: never a value." }
+                }
+              }
+            },
+            { "type": "null" }
+          ]
+        }
+      }
+    },
+    "stream": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["events", "kinds", "cursors", "closing", "drop", "seconds", "connections"],
+      "properties": {
+        "events": { "$ref": "#/$defs/count" },
+        "kinds": { "$ref": "#/$defs/kindCounts" },
+        "cursors": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["first", "last", "contiguous"],
+          "properties": {
+            "first": { "anyOf": [{ "$ref": "#/$defs/cursor" }, { "type": "null" }] },
+            "last": { "anyOf": [{ "$ref": "#/$defs/cursor" }, { "type": "null" }] },
+            "contiguous": { "type": "boolean" }
+          }
+        },
+        "closing": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type"],
+          "properties": {
+            "type": { "enum": ["end", "session-ended", "dropped", "none within the bound"] },
+            "state": { "type": "string", "maxLength": 40 },
+            "reason": { "enum": ["network", "timeout", "idle", "status", "ended", "not-found", "refused", "invalid", "contract", "too-large", "limit"] }
+          }
+        },
+        "drop": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["afterCursor", "resumedAt", "resumedOnNext"],
+              "properties": {
+                "afterCursor": { "$ref": "#/$defs/cursor" },
+                "resumedAt": { "anyOf": [{ "$ref": "#/$defs/cursor" }, { "type": "null" }] },
+                "resumedOnNext": { "type": "boolean" }
+              }
+            },
+            { "type": "null" }
+          ]
+        },
+        "seconds": { "type": "number", "minimum": 0 },
+        "connections": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["frames", "keepalives", "firstFrameMs", "gapsMs", "framesWithoutId", "endData", "sessionEndedData", "eventShapes", "passedEventContract"],
+            "properties": {
+              "frames": { "$ref": "#/$defs/count" },
+              "keepalives": { "$ref": "#/$defs/count" },
+              "firstFrameMs": { "anyOf": [{ "$ref": "#/$defs/count" }, { "type": "null" }] },
+              "gapsMs": { "type": "array", "maxItems": 200, "items": { "$ref": "#/$defs/count" } },
+              "framesWithoutId": { "type": "array", "items": { "type": "string", "maxLength": 100 } },
+              "endData": { "$ref": "#/$defs/shape" },
+              "sessionEndedData": { "$ref": "#/$defs/shape" },
+              "eventShapes": { "type": "object", "maxProperties": 30, "propertyNames": { "maxLength": 100 }, "additionalProperties": { "$ref": "#/$defs/shape" } },
+              "passedEventContract": { "type": "boolean" }
+            }
+          }
+        }
+      }
+    },
+    "cursor": { "type": "string", "maxLength": 40, "pattern": "^[0-9]+$" },
+    "retainedEvents": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["disposition", "events", "kinds", "nestedExecutions", "sameAsStream"],
+      "properties": {
+        "disposition": { "enum": ["events", "not-found", "ended", "unavailable"] },
+        "events": { "$ref": "#/$defs/count" },
+        "kinds": { "$ref": "#/$defs/kindCounts" },
+        "nestedExecutions": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["appear", "capabilities", "carryCapability", "carryMessage", "digests", "returns", "payloadMembers"],
+          "properties": {
+            "appear": { "type": "boolean" },
+            "capabilities": { "type": "array", "maxItems": 200, "items": { "$ref": "#/$defs/maybeId" } },
+            "carryCapability": { "type": "boolean" },
+            "carryMessage": { "type": "boolean" },
+            "digests": { "$ref": "#/$defs/kindCounts" },
+            "returns": {
+              "type": "array",
+              "maxItems": 500,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["outcomeContractId", "outcomeVariant", "disposition"],
+                "properties": {
+                  "outcomeContractId": { "$ref": "#/$defs/maybeId" },
+                  "outcomeVariant": { "$ref": "#/$defs/maybeId" },
+                  "disposition": { "$ref": "#/$defs/maybeId" }
+                }
+              }
+            },
+            "payloadMembers": {
+              "type": "object",
+              "maxProperties": 200,
+              "propertyNames": { "$ref": "#/$defs/id" },
+              "additionalProperties": { "type": "array", "maxItems": 200, "items": { "type": "string", "maxLength": 200 } },
+              "$comment": "Per event kind, the names of the payload members it carries: never their values."
+            }
+          }
+        },
+        "sameAsStream": { "type": "boolean" }
+      }
+    }
+  }
+}

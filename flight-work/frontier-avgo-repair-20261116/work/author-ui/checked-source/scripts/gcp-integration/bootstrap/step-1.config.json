@@ -1,0 +1,43 @@
+{
+  "$schema": "../../../contracts/editor/gcp-integration/bootstrap-step-1-config.schema.json",
+  "$comment": "Owner bootstrap step 1 for the development environment (docs/gcp-integration/first-plan-2026-11-11.md, Owner bootstrap; implementation-plan.md, Owner inputs 4 and 6, supplied by the owner on 2026-11-12). The billing account identifier is never written here: the runbook reads it from SFX_GCP_BILLING_ACCOUNT and records only its SHA-256.",
+  "project": "sidefx-514513",
+  "region": "us-east4",
+  "budget": {
+    "displayName": "sidefx-514513 development",
+    "amount": "100",
+    "thresholds": [0.5, 0.9, 1.0],
+    "forecastThreshold": 1.0,
+    "$comment": "100 in the billing account's own currency (no currency code given), as the owner set it."
+  },
+  "stateBucket": {
+    "name": "sidefx-bucket",
+    "storageClass": "STANDARD",
+    "keepNoncurrentVersions": 20,
+    "$comment": "Protected: uniform bucket-level access, public access prevention enforced, object versioning on, noncurrent versions beyond the newest 20 removed; only the infrastructure account (objects) and the owner hold access."
+  },
+  "services": [
+    "serviceusage.googleapis.com",
+    "cloudresourcemanager.googleapis.com",
+    "cloudbilling.googleapis.com",
+    "billingbudgets.googleapis.com",
+    "iam.googleapis.com",
+    "iamcredentials.googleapis.com",
+    "storage.googleapis.com",
+    "compute.googleapis.com",
+    "container.googleapis.com"
+  ],
+  "infrastructureAccount": {
+    "id": "sfx-infrastructure",
+    "displayName": "SideFX infrastructure (OpenTofu)",
+    "description": "Plans and applies the GCP environment profile through the estate's infrastructure capabilities. Its roles cover only what the profile manages: the network, the Autopilot cluster and the project services.",
+    "projectRoles": [
+      "roles/compute.networkAdmin",
+      "roles/container.clusterAdmin",
+      "roles/serviceusage.serviceUsageAdmin"
+    ],
+    "bucketRoles": ["roles/storage.objectAdmin"],
+    "actAsComputeDefault": true,
+    "$comment": "actAsComputeDefault: an Autopilot cluster runs its nodes as the Compute Engine default service account, so creating one needs iam.serviceAccounts.actAs on that account alone (roles/iam.serviceAccountUser bound on the account, not the project)."
+  }
+}

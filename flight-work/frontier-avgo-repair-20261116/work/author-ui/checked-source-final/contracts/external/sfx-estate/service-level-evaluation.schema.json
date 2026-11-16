@@ -1,0 +1,459 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/external/sfx-estate/service-level-evaluation/v1.json",
+  "title": "Estate record service-level-evaluation.v1",
+  "description": "A service’s performance against its declared objectives over a window (plan 3.2), produced by the program’s unit 9 capability. Counts first: every objective requires eligible, good, late, failed, unresolved and pending, and no ratio is a member, so an empty cohort has none (RI5); late is its own count (RI7). Each bad outcome is one request with how it was counted. RI15: its cohort. A proposal of docs/incident-operations-plan.md (3.2, 4.2, 7.6), not declared to the estate: its unit declares it with its build, and closes only after it reads its record back and validates it against this contract as flown (tool-validator, 7.6). Its examples are the design’s sample records (designs/incident-operations/js/records.js, DS3).",
+  "examples": [
+    {
+      "contractId": "service-level-evaluation.v1",
+      "evaluationId": "b8f2d6a1-0c4e-4b7f-9e3a-5d1c8f2b6a40",
+      "cohort": "SERVICE",
+      "service": "executive-financial-review",
+      "window": {
+        "from": "2026-11-26T20:00:00.000Z",
+        "to": "2026-12-03T20:00:00.000Z"
+      },
+      "evaluatedAt": "2026-12-03T20:00:00.000Z",
+      "evaluatedBy": {
+        "capability": "evaluate-review-service-levels",
+        "run": "6e2b9d14-7c3f-4a08-b5e1-d9a4c7f2e036"
+      },
+      "objectivesRevision": 1,
+      "objectivesState": "PROPOSED",
+      "monitoring": {
+        "service": "projects/sidefx-514513/services/executive-financial-review",
+        "serviceKind": "custom service",
+        "sli": "request-based · TimeSeriesRatio (goodServiceFilter / totalServiceFilter)",
+        "compliancePeriod": "rolling 7 days",
+        "metric": {
+          "type": "custom.googleapis.com/sfx/review/fulfillment",
+          "kind": "DELTA",
+          "labels": [
+            "objective",
+            "classification"
+          ]
+        }
+      },
+      "objectives": [
+        {
+          "objective": "submit",
+          "question": "Could you submit work?",
+          "target": 0.99,
+          "counts": {
+            "eligible": 47,
+            "good": 47,
+            "late": 0,
+            "failed": 0,
+            "unresolved": 0,
+            "pending": 0
+          },
+          "measure": "Acknowledged within 2 s"
+        },
+        {
+          "objective": "on-time",
+          "question": "Did accepted work reach its promised outcome on time?",
+          "target": 0.95,
+          "counts": {
+            "eligible": 41,
+            "good": 36,
+            "late": 2,
+            "failed": 2,
+            "unresolved": 1,
+            "pending": 3
+          },
+          "measure": "Delivered within the 120 s deadline"
+        },
+        {
+          "objective": "shown",
+          "question": "Did the workbench show each change accurately?",
+          "target": 0.99,
+          "counts": {
+            "eligible": 188,
+            "good": 186,
+            "late": 2,
+            "failed": 0,
+            "unresolved": 0,
+            "pending": 0
+          },
+          "measure": "Within 5 s"
+        },
+        {
+          "objective": "retrieve",
+          "question": "Could you retrieve it?",
+          "target": 0.99,
+          "counts": {
+            "eligible": 73,
+            "good": 73,
+            "late": 0,
+            "failed": 0,
+            "unresolved": 0,
+            "pending": 0
+          },
+          "measure": "Correct within 3 s"
+        }
+      ],
+      "badOutcomes": [
+        {
+          "run": "c4e1b7a2-58d3-4f09-9a6e-2b71d0f3e845",
+          "countedAs": "LATE",
+          "outcome": "DELIVERED",
+          "lateBySeconds": 227,
+          "incidentId": "5b2d8e40-71c3-4a96-b0f7-3c9e1a6d2f58",
+          "at": "2026-12-03T19:19:52.417Z",
+          "owner": "8c2f5e17-4b90-4d3a-a6e1-0f7d9b2c5e48"
+        },
+        {
+          "run": "b20c4e91-6a3f-4d28-9e17-c05b8a2d4f61",
+          "countedAs": "FAILED",
+          "outcome": "NOT_DELIVERED",
+          "incidentId": null,
+          "at": "2026-12-02T21:30:00.000Z",
+          "owner": "8c2f5e17-4b90-4d3a-a6e1-0f7d9b2c5e48"
+        },
+        {
+          "run": "e58a13d7-2c94-4b6a-8f30-d17e9b5c2a08",
+          "countedAs": "UNRESOLVED",
+          "outcome": null,
+          "incidentId": null,
+          "at": "2026-12-02T21:43:00.000Z",
+          "owner": "565de6d4-ebcd-408b-9359-04d21dc62183"
+        },
+        {
+          "run": "51f7a2c0-8d3e-4b19-a6f4-0c2e9b7d5a31",
+          "countedAs": "LATE",
+          "outcome": "DELIVERED",
+          "lateBySeconds": 41,
+          "incidentId": null,
+          "at": "2026-12-01T18:05:00.000Z",
+          "owner": "8c2f5e17-4b90-4d3a-a6e1-0f7d9b2c5e48"
+        },
+        {
+          "run": "7a40be19-3c5d-4e82-9b06-f1d4a8c2e573",
+          "countedAs": "FAILED",
+          "outcome": "PARTIAL",
+          "incidentId": null,
+          "at": "2026-11-30T15:20:00.000Z",
+          "owner": "8c2f5e17-4b90-4d3a-a6e1-0f7d9b2c5e48"
+        }
+      ],
+      "reconciliation": {
+        "matches": true,
+        "good": 36,
+        "total": 41,
+        "through": "2026-12-03T20:00:00.000Z",
+        "restarts": 2,
+        "emptyExports": 2
+      },
+      "burnSignals": [
+        {
+          "policy": "On time · SLO burn rate, fast: lookback 1 h, threshold 14.4",
+          "alertPolicy": "projects/sidefx-514513/alertPolicies/4127905563318840502",
+          "selector": "select_slo_burn_rate(…, 3600s)",
+          "state": "open",
+          "signalId": null,
+          "at": "2026-12-03T19:15:40.000Z"
+        },
+        {
+          "policy": "On time · SLO burn rate, slow: lookback 6 h, threshold 6",
+          "alertPolicy": "projects/sidefx-514513/alertPolicies/4127905563318840519",
+          "selector": "select_slo_burn_rate(…, 21600s)",
+          "state": "closed",
+          "signalId": null,
+          "at": null
+        }
+      ],
+      "digest": "sha256:0257f52b782a9e42dadfcdfd4e971a8e0cb661b8e41309de52622db99f7abc29"
+    }
+  ],
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contractId",
+    "evaluationId",
+    "cohort",
+    "service",
+    "window",
+    "evaluatedAt",
+    "evaluatedBy",
+    "objectivesRevision",
+    "objectivesState",
+    "objectives",
+    "badOutcomes"
+  ],
+  "properties": {
+    "contractId": {
+      "const": "service-level-evaluation.v1"
+    },
+    "evaluationId": {
+      "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/uuid"
+    },
+    "cohort": {
+      "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/cohort"
+    },
+    "service": {
+      "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/identifier"
+    },
+    "window": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "from",
+        "to"
+      ],
+      "properties": {
+        "from": {
+          "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/instant"
+        },
+        "to": {
+          "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/instant"
+        }
+      }
+    },
+    "evaluatedAt": {
+      "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/instant"
+    },
+    "evaluatedBy": {
+      "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/by"
+    },
+    "objectivesRevision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "objectivesState": {
+      "enum": [
+        "PROPOSED",
+        "ADOPTED"
+      ]
+    },
+    "monitoring": {
+      "type": "object",
+      "$comment": "Cloud Monitoring’s side as configured (Service Monitoring: the service, its SLOs and SLIs), in Google’s terms."
+    },
+    "objectives": {
+      "type": "array",
+      "maxItems": 20,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "objective",
+          "target",
+          "counts"
+        ],
+        "properties": {
+          "objective": {
+            "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/identifier"
+          },
+          "question": {
+            "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/text"
+          },
+          "target": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "measure": {
+            "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/text"
+          },
+          "counts": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "eligible",
+              "good",
+              "late",
+              "failed",
+              "unresolved",
+              "pending"
+            ],
+            "properties": {
+              "eligible": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "good": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "late": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "failed": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "unresolved": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "pending": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          }
+        }
+      }
+    },
+    "badOutcomes": {
+      "type": "array",
+      "maxItems": 1000,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "run",
+          "countedAs",
+          "outcome",
+          "incidentId",
+          "at",
+          "owner"
+        ],
+        "properties": {
+          "run": {
+            "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/uuid"
+          },
+          "countedAs": {
+            "enum": [
+              "LATE",
+              "FAILED",
+              "UNRESOLVED"
+            ]
+          },
+          "outcome": {
+            "anyOf": [
+              {
+                "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/code"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "lateBySeconds": {
+            "type": "number",
+            "minimum": 0
+          },
+          "incidentId": {
+            "anyOf": [
+              {
+                "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "at": {
+            "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/instant"
+          },
+          "owner": {
+            "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/principal"
+          }
+        },
+        "if": {
+          "properties": {
+            "countedAs": {
+              "const": "LATE"
+            }
+          }
+        },
+        "then": {
+          "required": [
+            "lateBySeconds"
+          ]
+        }
+      }
+    },
+    "reconciliation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "matches",
+        "good",
+        "total",
+        "through"
+      ],
+      "properties": {
+        "matches": {
+          "type": "boolean"
+        },
+        "good": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "total": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "through": {
+          "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/instant"
+        },
+        "restarts": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "emptyExports": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "burnSignals": {
+      "type": "array",
+      "maxItems": 20,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "policy",
+          "alertPolicy",
+          "state",
+          "signalId",
+          "at"
+        ],
+        "properties": {
+          "policy": {
+            "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/text"
+          },
+          "alertPolicy": {
+            "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/sourceIdentity"
+          },
+          "selector": {
+            "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/text"
+          },
+          "state": {
+            "enum": [
+              "open",
+              "closed"
+            ]
+          },
+          "signalId": {
+            "anyOf": [
+              {
+                "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "at": {
+            "anyOf": [
+              {
+                "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/instant"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "digest": {
+      "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/digest"
+    }
+  }
+}

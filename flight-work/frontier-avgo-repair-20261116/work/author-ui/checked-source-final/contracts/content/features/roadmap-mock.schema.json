@@ -1,0 +1,138 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/content/features/roadmap-mock/v1.json",
+  "title": "Roadmap mock",
+  "description": "Decorative roadmap timeline (src/views/features/mocks.js). Up to eight bars, styled p-bar-a…h by position.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "type",
+    "name",
+    "windowTitle",
+    "head",
+    "months",
+    "bars",
+    "legend"
+  ],
+  "properties": {
+    "type": {
+      "const": "feature"
+    },
+    "name": {
+      "const": "roadmap-mock"
+    },
+    "windowTitle": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60
+    },
+    "head": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "chip"
+      ],
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "chip": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "text"
+          ],
+          "properties": {
+            "text": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "tone": {
+              "enum": [
+                "ok",
+                "prog",
+                "pending",
+                "fail",
+                "warn"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "months": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 10
+      }
+    },
+    "bars": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "state",
+          "label",
+          "id"
+        ],
+        "properties": {
+          "state": {
+            "enum": [
+              "done",
+              "prog",
+              "planned"
+            ]
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 30
+          }
+        }
+      }
+    },
+    "legend": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "state",
+          "label"
+        ],
+        "properties": {
+          "state": {
+            "enum": [
+              "done",
+              "prog",
+              "planned"
+            ]
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 30
+          }
+        }
+      }
+    }
+  }
+}

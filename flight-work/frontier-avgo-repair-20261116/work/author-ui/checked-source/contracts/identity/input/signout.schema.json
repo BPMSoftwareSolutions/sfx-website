@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/identity/input/signout/v1.json",
+  "title": "Sign-out post",
+  "description": "The sign-out form post (endpoint adminSignOut), an ordinary admin post: same-origin, content type, body limit, then a signed form token bound to the signed-in viewer.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["_token"],
+  "properties": {
+    "_token": { "$ref": "https://www.sidefx.io/contracts/identity/defs/v1.json#/$defs/formToken" }
+  },
+  "examples": [{ "_token": "1762884000000.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA" }]
+}

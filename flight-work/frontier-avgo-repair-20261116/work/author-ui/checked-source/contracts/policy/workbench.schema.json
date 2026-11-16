@@ -1,0 +1,1628 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/policy/workbench/v13.json",
+  "title": "Workbench policy",
+  "description": "src/policy/workbench.json: the objective entry the workbench admits runs to (OV3), the declared actions it may admit, and the workbench's bounds (docs/workbench-plan.md, invariant W7; docs/outcome-views-plan.md, VD6 and the outcome bounds of 4.1 and 4.3; docs/gcp-integration-plan.md, invariant X4). The entry's and every action's fields are const, so pointing the workbench at another capability is a schema change (section 5.1). v4 (docs/capability-composer-plan.md 7.3): compose, the Capability Composer's bounds and the contract roles that are a card's inputs and products. v6 (docs/incident-operations-plan.md 4.2, 7.2, 7.8, 8): surfaces, the role each workbench surface needs (RI11), the operations bounds (RI16) and the run account's (7.8), and the OV3 entry's continuation input contract (4.5's last row, U23). v7 (docs/gcp-integration-plan.md U8, corrected 2026-11-14): the declared action retrieve-page, the Page tab's artifact retrieval through the estate capability read-retained-artifact, and the keeps value artifact.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "ov3",
+    "limits",
+    "pollSeconds",
+    "stateCacheSeconds",
+    "catalogCacheSeconds",
+    "admittingMaxSeconds",
+    "formBodyBytes",
+    "retained",
+    "outcomes",
+    "observe",
+    "evidence",
+    "review",
+    "declarationCacheSeconds",
+    "inspection",
+    "actions",
+    "compose",
+    "surfaces",
+    "operations",
+    "runs",
+    "authoring"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "../../contracts/editor/policy/workbench.schema.json"
+    },
+    "ov3": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "object",
+        "operation",
+        "capability",
+        "namespace",
+        "inputContract",
+        "continuationContract",
+        "payloadContract"
+      ],
+      "$comment": "The fixed parts of the admission body (contracts/external/sfx-api/admission.schema.json pins the same values): the objective entry's capability, its namespace, and its input contract (agent-objective-request.v1, the one sfx-platform's browser client admitted objectives with when recorded on 2026-10-26; provenance only).",
+      "properties": {
+        "object": {
+          "const": "capability"
+        },
+        "operation": {
+          "const": "observe"
+        },
+        "capability": {
+          "const": "request-capability-from-objective-v3"
+        },
+        "namespace": {
+          "const": "sidefx:capabilities"
+        },
+        "inputContract": {
+          "const": "agent-objective-request.v1"
+        },
+        "continuationContract": {
+          "const": "objective-pursuit-request.v1",
+          "$comment": "v6 (4.5's last row, 7.8, RN3; U23 met, read 2026-11-13): the input contract request-capability-from-objective-v3 declares for a run that continues a kept continuation (schema digest 457dd1626800548eb45da70d2b36381784fe1d52d87d7ca4c92660298a84b7de; input fields conversationId, objective, principalId). A turn that continues a kept continuation is admitted with it (external/sfx-api/admission v2), approved once by the approve post like any turn (W1)."
+        },
+        "payloadContract": {
+          "const": "objective-pursuit-request.v1",
+          "$comment": "v9 (docs/authoring-conformance-plan.md 6.6): the input contract request-capability-from-objective-v3 declares (EV6, docs/records/compose-evidence-2026-11-13.json: properties objective, principalId, conversationId, contractId, payload; required none) and an authoring check's turn is admitted with: the objective, the person's principal and the exact request as payload.input (external/sfx-api/admission v3), approved once by the approve post like any turn (W1). Schema permission only: forwarding is qualified separately."
+        }
+      }
+    },
+    "limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "objectiveMaxChars",
+        "titleMaxChars",
+        "conversationsPerPrincipal",
+        "turnsPerConversation",
+        "admissionsPerHour"
+      ],
+      "properties": {
+        "objectiveMaxChars": {
+          "type": "integer",
+          "minimum": 200,
+          "maximum": 8000,
+          "$comment": "At most the objective input contract's own bound (8000)."
+        },
+        "titleMaxChars": {
+          "type": "integer",
+          "minimum": 20,
+          "maximum": 200,
+          "$comment": "At most the conversation contract's title bound (200)."
+        },
+        "conversationsPerPrincipal": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 500
+        },
+        "turnsPerConversation": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50,
+          "$comment": "At most the conversation contract's turns bound (50)."
+        },
+        "admissionsPerHour": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 120,
+          "$comment": "Runs one person may admit in a rolling hour: each run spends estate and model capacity."
+        }
+      }
+    },
+    "pollSeconds": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 30,
+      "$comment": "How often an open conversation asks for the state of its running turns."
+    },
+    "stateCacheSeconds": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 30,
+      "$comment": "A run is read from the API at most once per this many seconds, however many pages poll it."
+    },
+    "catalogCacheSeconds": {
+      "type": "integer",
+      "minimum": 30,
+      "maximum": 3600,
+      "$comment": "How long the network page reuses the circuit catalog it read."
+    },
+    "admittingMaxSeconds": {
+      "type": "integer",
+      "minimum": 30,
+      "maximum": 3600,
+      "$comment": "How long a turn may stay admitting before a refresh records it as uncertain (reason timeout): the admission's answer never reached the store, e.g. the server restarted during the call (W2). Well beyond the API client's request timeout (policy/sfx-api requestTimeoutSeconds), so an admission still in flight is never overtaken."
+    },
+    "formBodyBytes": {
+      "type": "integer",
+      "minimum": 4096,
+      "maximum": 262144,
+      "$comment": "The largest workbench post read (larger ones answer 413 unread): an objective of objectiveMaxChars characters, URL-encoded (up to 12 bytes each), with the form's other fields."
+    },
+    "outcomes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "parseMaxDepth",
+        "parseMaxMembers",
+        "maxBlocks",
+        "maxBindings",
+        "maxMapEntries",
+        "maxLabelChars",
+        "maxCalloutChars",
+        "maxTableRows",
+        "maxNestedDepth",
+        "maxViewBytes",
+        "maxDocumentBytes",
+        "cacheSeconds",
+        "formBodyBytes"
+      ],
+      "properties": {
+        "parseMaxDepth": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 32
+        },
+        "parseMaxMembers": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2000
+        },
+        "maxBlocks": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 40
+        },
+        "maxBindings": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200
+        },
+        "maxMapEntries": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200
+        },
+        "maxLabelChars": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 120
+        },
+        "maxCalloutChars": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 400
+        },
+        "maxTableRows": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "maxNestedDepth": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2
+        },
+        "maxViewBytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 65536
+        },
+        "maxDocumentBytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1048576
+        },
+        "cacheSeconds": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 60
+        },
+        "formBodyBytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 262144
+        }
+      }
+    },
+    "retained": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "replyMaxChars",
+        "stepsMax",
+        "reasonMaxChars",
+        "structuredPointer",
+        "producerPointer"
+      ],
+      "$comment": "What a finished turn keeps of OV3's output (workbench/conversation#/$defs/result): bounded, so one run can't grow a document without limit. v9: and the final capability's structured outcome, kept whole whatever its size within the delivery bound (policy/sfx-api readRunOutput.maxResponseBytes), apart from the conversation (C09, F03).",
+      "properties": {
+        "replyMaxChars": {
+          "type": "integer",
+          "minimum": 1000,
+          "maximum": 64000
+        },
+        "stepsMax": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200
+        },
+        "reasonMaxChars": {
+          "type": "integer",
+          "minimum": 50,
+          "maximum": 400
+        },
+        "structuredPointer": {
+          "const": "/invocationResult/result",
+          "$comment": "v9 (Consumer Stability C09; docs/consumer-stability-audit.md F03): where OV3's output (objective-pursuit.v1) carries the final capability's whole structured outcome, as a JSON pointer: the consumer names no member of the estate's output in code. The declared outcome (src/server/workbench/service.js outcomeOf) and the structured outcome a finished turn keeps whole (workbench/retained-outcome, referenced by workbench/retained-result output.structured) are both read through it. Const, as the OV3 entry is: OV3 carrying it elsewhere is a schema change."
+        },
+        "producerPointer": {
+          "const": "/invocationResult/executionTarget",
+          "$comment": "The producing capability named beside the selected nested result. Meaning lookup must also match that capability's declared product contract; the original service is not the producer of every nested result."
+        }
+      }
+    },
+    "observe": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "maxEventBytes",
+        "maxEvents",
+        "maxSeconds",
+        "keepaliveTimeoutSeconds",
+        "idleStopSeconds",
+        "progressWriteSeconds",
+        "stepsMax",
+        "keptMax",
+        "retrySeconds",
+        "reconnectDelaysMs",
+        "maxFollowers"
+      ],
+      "$comment": "v2: the follower of a running turn's event stream (docs/gcp-integration-plan.md 6.5, GD9, X11). Every bound is finite, so one run can never hold a follower, its memory or the person's bearer without limit.",
+      "properties": {
+        "maxEventBytes": {
+          "type": "integer",
+          "minimum": 1024,
+          "maximum": 1048576,
+          "$comment": "One frame's data; the API bounds an observation at 1 MiB (host SLA). A larger frame makes the stream unavailable, never partly used (H4)."
+        },
+        "maxEvents": {
+          "type": "integer",
+          "minimum": 100,
+          "maximum": 50000,
+          "$comment": "Frames one follower reads; the API keeps at most 50,000 events per run."
+        },
+        "maxSeconds": {
+          "type": "integer",
+          "minimum": 60,
+          "maximum": 7200,
+          "$comment": "How long one follower follows a run; past it, the run-state read continues as before."
+        },
+        "keepaliveTimeoutSeconds": {
+          "type": "integer",
+          "minimum": 20,
+          "maximum": 120,
+          "$comment": "Silence after which the stream counts as dropped: the API sends a keep-alive within 15 s."
+        },
+        "idleStopSeconds": {
+          "type": "integer",
+          "minimum": 30,
+          "maximum": 3600,
+          "$comment": "A follower nobody polled for this long stops; the next poll starts one again."
+        },
+        "progressWriteSeconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 30,
+          "$comment": "The progress snapshot is written to the turn at most this often, and at the end."
+        },
+        "stepsMax": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "$comment": "At most the journey contract's progress steps bound (100)."
+        },
+        "keptMax": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50,
+          "$comment": "At most the journey contract's kept bound (50)."
+        },
+        "retrySeconds": {
+          "type": "integer",
+          "minimum": 5,
+          "maximum": 300,
+          "$comment": "How long a dropped stream is retried (resuming after its last cursor) before the observation is unavailable."
+        },
+        "reconnectDelaysMs": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 10,
+          "items": {
+            "type": "integer",
+            "minimum": 100,
+            "maximum": 30000
+          },
+          "$comment": "The pause before each reconnect of a dropped stream, the last one repeating while retrySeconds last: the API is asked again, never hammered. Each reconnect is a read (X5)."
+        },
+        "maxFollowers": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
+          "$comment": "Followers one process runs at once; past it, a running turn shows as polled, as before (observation unavailable)."
+        }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "basisMax",
+        "timingStepsMax",
+        "attemptsMax",
+        "fieldsMax"
+      ],
+      "$comment": "v2: what a finished turn keeps of its run's events and graph (docs/gcp-integration-plan.md 6.4, 6.7; X4).",
+      "properties": {
+        "basisMax": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 40,
+          "$comment": "At most the journey contract's basis bound (40)."
+        },
+        "timingStepsMax": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "$comment": "At most the journey contract's timing steps bound (100)."
+        },
+        "attemptsMax": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20,
+          "$comment": "At most the journey contract's attempts bound (20)."
+        },
+        "fieldsMax": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 60,
+          "$comment": "Outcome fields kept from the top level of a run's declared outcome and one level down; at most the journey contract's bound (60)."
+        }
+      }
+    },
+    "review": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pageMaxBytes",
+        "pageCacheSeconds"
+      ],
+      "$comment": "v2: the delivered page (docs/gcp-integration-plan.md GD3, GD12; X3, X4).",
+      "properties": {
+        "pageMaxBytes": {
+          "type": "integer",
+          "minimum": 1024,
+          "maximum": 8388608,
+          "$comment": "A delivered page larger than this is not read: the panel says so."
+        },
+        "pageCacheSeconds": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 600,
+          "$comment": "Verified bytes are kept in memory under the owner's principal and the run for this long, never stored."
+        }
+      }
+    },
+    "declarationCacheSeconds": {
+      "type": "integer",
+      "minimum": 30,
+      "maximum": 3600,
+      "$comment": "v2: a declaration read (a capability's details and scenario) is reused for this long per person (GD11)."
+    },
+    "inspection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sectionsMax",
+        "rowsMax",
+        "valueMaxChars",
+        "resultSets"
+      ],
+      "$comment": "v2: what a stored provider inspection keeps (workbench/inspection; GD10, X4).",
+      "properties": {
+        "sectionsMax": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20,
+          "$comment": "At most the inspection contract's sections bound (20)."
+        },
+        "rowsMax": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
+          "$comment": "Rows per section; at most the journey contract's bound (200)."
+        },
+        "valueMaxChars": {
+          "type": "integer",
+          "minimum": 20,
+          "maximum": 2000,
+          "$comment": "A row's value is kept to this many characters; at most the journey contract's text bound (2000)."
+        },
+        "resultSets": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 20,
+          "uniqueItems": true,
+          "$comment": "The result sets of a provider inspection (external/sfx-api/inspection) the Providers tab may show, in the order it shows them: an allow-list, so a set the registry adds is never kept until it is reviewed here. Every other set is dropped before anything is stored. Never allowed, whatever their content: provider_update_targets (each row carries a literal SQL update statement), provider_invocations (system_texts carries model system prompts) and provider_instructions (its instruction values are a model's instructions). Set names from sfx-embody sql/migrations/declare-provider-details-screen-read.sql and the answer recorded for sfx-vault-file-host on 2026-11-04.",
+          "items": {
+            "anyOf": [
+              {
+                "const": "provider_identity",
+                "$comment": "Who the provider is: its declared name, state (DECLARED, ENGAGED_UNDECLARED, ABSENT), namespace, definition digest and engagement counts."
+              },
+              {
+                "const": "provider_configuration",
+                "$comment": "How it is declared and where it runs: its profile and the states of its configuration, runtime, package, implementation and method."
+              },
+              {
+                "const": "provider_mechanics",
+                "$comment": "The mechanics it is declared with and where they execute."
+              },
+              {
+                "const": "provider_bindings",
+                "$comment": "Its binding slots and their states."
+              },
+              {
+                "const": "provider_summary",
+                "$comment": "Counts of what the registry holds for it, as measure and value."
+              },
+              {
+                "const": "provider_credentials",
+                "$comment": "Whether a credential reference is declared and its state; the reader never emits a credential's value."
+              },
+              {
+                "const": "provider_engagements",
+                "$comment": "The capabilities and ports that engage it, with the states of their endpoints and credentials (states only)."
+              },
+              {
+                "const": "provider_reference_joins",
+                "$comment": "Whether each engagement's references resolve."
+              }
+            ]
+          }
+        }
+      }
+    },
+    "actions": {
+      "type": "object",
+      "additionalProperties": false,
+      "$comment": "v2: the declared actions the workbench may admit (docs/gcp-integration-plan.md 6.8): a closed set, each pinned to its capability, namespace and input contract with const, as the OV3 entry is. Which capabilities the workbench may admit is an invariant, so adding one is a schema version: an action joins only once its capability is declared (section 5.1), and one whose declaration is missing is not offered, never stubbed (X8). Source of the generated enum workbench-action-ids (scripts/contracts/sources/actions.mjs reads these properties: every action this contract permits, so a stored action turn stays readable whatever the shipped file declares, X10). v6 (A1; PERSON TRACK shared edit, this member and $defs declaredAction only): each entry is a declaredAction, every member const: approve-plan, whose capability is declared and whose input contract P0.2(j) read on 2026-11-14 (docs/records/incident-evidence-2026-11-14.json p02j), with its body contract external/sfx-api/action-approve-plan and its role operations (RI3); optional, so the shipped src/policy/workbench.json declares none and nothing is offered (X8); a crawl's policy declares it (the U8 precedent). Pinning it in the shipped file is a policy change and a review (RI3), not this build. render-page joins when its input contract's constants are read (P0.2(j) recorded render-markdown-html-page-request.v1's members and keywords, not its const, oneOf and pattern values) and an outcome names it (A2, U11); evaluate joins when unit 9 declares its capability (FE1, 2026-11-14: the catalogue does not), with keeps evaluation. v7 (U8, corrected 2026-11-14): retrieve-page, the review's Page tab retrieving the delivered page through the estate capability read-retained-artifact (declared: the catalogue read of 2026-11-14), the established admission and the run output read; it keeps artifact. Track PA (2026-11-14, docs/consumer-stability-audit.md F02, migration step 2): program-decision, a program board asking the estate for its decision about the person's progression and assessment, through the estate capability read-program-decision, which keeps program (workbench/query-capture). The catalogue read of 2026-11-14 (840 entries, GET only) declares no capability that issues or reads a program's progression or assessment (read-project-tracker, read-task-priority-queue and read-task-disposition read the estate's own project tracker's tasks, read-flight-progress and read-flight-closure an agent's flight, verify-objective-fulfillment one published artifact), so read-program-decision is authored as an estate unit for the owner's approval (scripts/gcp-integration/queries/, external/sfx-estate/program-decision*): the entry is permitted here so that a crawl's policy can declare it (the U8 precedent) and the decision is observed arriving through the established admission and run output read; the shipped src/policy/workbench.json declares none, so nothing is offered (X8) and every board says not declared until the estate declares the capability and the policy declares the action (a policy change and a review, RI3).",
+      "properties": {
+        "approve-plan": {
+          "type": "object",
+          "allOf": [
+            {
+              "$ref": "#/$defs/declaredAction"
+            }
+          ],
+          "$comment": "The governed change's approval (docs/gcp-integration-plan.md 6.8, A4) and an incident's \"Approve one act of the plan\" and \"Promote a correction\" (docs/incident-operations-plan.md 7.5): approve-flight-plan (declared: definition sha256:a4d33f35…, the evidence record of 2026-11-14), admitted with the person's own bearer on its card, once (W1, W2), proposed and approved only by a viewer holding operations (RI3). Its input is flight-plan-approval-request.v1 (contract:125357, schema sha256 507a57a5…: closed; principalId, agentId, planDigest and ownerStatement, each a string, all required), mirrored by external/sfx-api/action-approve-plan. Its result is kept nowhere but the turn (keeps absent).",
+          "properties": {
+            "capability": {
+              "const": "approve-flight-plan"
+            },
+            "namespace": {
+              "const": "sidefx:capabilities"
+            },
+            "inputContract": {
+              "const": "flight-plan-approval-request.v1"
+            },
+            "approval": {
+              "const": "card"
+            },
+            "about": {
+              "const": "none"
+            },
+            "role": {
+              "const": "operations"
+            },
+            "keeps": false
+          }
+        },
+        "retrieve-page": {
+          "type": "object",
+          "allOf": [
+            {
+              "$ref": "#/$defs/declaredAction"
+            }
+          ],
+          "$comment": "The review's Page tab (docs/gcp-integration-plan.md GD3, U8, X3; docs/sfx-api-foundation-boundary.md): read-retained-artifact (\"Expose a retained content-addressed artifact for authenticated retrieval by any authorized consumer\"), declared in the catalogue (details read 2026-11-14: capabilityVersionPk 4902248, definition sha256:eb8d38c5…; root scenario read-retained-artifact, variants READ and NOT_FOUND). Its input is retained-artifact-request.v1 (contract:124773, schema sha256 7d5b8a1f…: closed; contentDigest, a string of 71 characters, required), mirrored by external/sfx-api/action-retrieve-page; its outcome is retained-artifact.v1 (contract:124782, schema sha256 419dfebb…), mirrored by external/sfx-estate/retained-artifact. Proposed from the Page tab of a delivered turn whose outcome names the digest (about required), approved on its card (W1), admitted once with the person's own bearer through the established admission (W2), followed and read through the established run and run output reads; a viewer holding workbench may propose and approve it, since the page is their own delivered turn's (W6). Its result is kept as artifact: by reference only, never its bytes.",
+          "properties": {
+            "capability": {
+              "const": "read-retained-artifact"
+            },
+            "namespace": {
+              "const": "sidefx:capabilities"
+            },
+            "inputContract": {
+              "const": "retained-artifact-request.v1"
+            },
+            "approval": {
+              "const": "card"
+            },
+            "about": {
+              "const": "required"
+            },
+            "role": {
+              "const": "workbench"
+            },
+            "keeps": {
+              "const": "artifact"
+            }
+          }
+        },
+        "program-decision": {
+          "type": "object",
+          "allOf": [
+            {
+              "$ref": "#/$defs/declaredAction"
+            }
+          ],
+          "$comment": "A program's board (docs/gcp-integration-plan.md 6.10; track PA, C05): read-program-decision, authored as an estate unit (scripts/gcp-integration/queries/wiring.json, flight Q7) and not declared in the catalogue of 2026-11-14. Its input is program-decision-request.v1 (external/sfx-estate/program-decision-request: closed; principalId and programId, both required), mirrored by external/sfx-api/action-program-decision; its outcome is program-decision-read.v1 (external/sfx-estate/program-decision-read: the latest decision retained about the caller's progression through the program, program-decision.v1, or null). Proposed from the board (about none), its payload the viewer and the board's program (the consumer's grammar, workbench/program-decision), approved on its card (W1), admitted once with the person's own bearer through the established admission (W2), followed and read through the established run and run output reads; a viewer holding workbench may propose and approve it, since the decision is about their own progression (W6). Its result is kept as program: the kept decision the board displays with receipts.",
+          "properties": {
+            "capability": {
+              "const": "read-program-decision"
+            },
+            "namespace": {
+              "const": "sidefx:capabilities"
+            },
+            "inputContract": {
+              "const": "program-decision-request.v1"
+            },
+            "approval": {
+              "const": "card"
+            },
+            "about": {
+              "const": "none"
+            },
+            "role": {
+              "const": "workbench"
+            },
+            "keeps": {
+              "const": "program"
+            }
+          }
+        }
+      }
+    },
+    "compose": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "roles",
+        "compositionsPerPrincipal",
+        "cardsMax",
+        "bindingsMax",
+        "revisionsKept",
+        "historyMax",
+        "titleMaxChars",
+        "searchMaxChars",
+        "catalogRowsShown",
+        "instructionMaxChars",
+        "walkthroughStepsMax",
+        "grid",
+        "card",
+        "gridPixels",
+        "circuitItemsShown",
+        "replayRunsShown",
+        "proposal",
+        "proposalsKept",
+        "promotion",
+        "callKinds",
+        "tree",
+        "derive"
+      ],
+      "$comment": "v4 (docs/capability-composer-plan.md 7.3, CC15): every bound of the Capability Composer, each within the stored contracts' own (workbench/composition, workbench/compose-defs), so a value here can only tighten them. A check's timeout and how long its answer is reused join with the check (U31); the proposal contract OV3's answer must name to change a canvas joins as compose.proposal, const, when the estate declares it (CC9).",
+      "properties": {
+        "roles": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "inputs",
+            "products"
+          ],
+          "$comment": "CC14: which contract roles, as the details read answers them (contract_role), are a card's inputs and which its products. A role in neither list is a declared contract of the card, not a port (V5). The literal `INPUT` that src/server/workbench/declarations.js held moved here. Values from the catalogue baseline of 2026-11-11 (every recorded contract row is INPUT or OUTCOME); EV2 confirmed them on 2026-11-13: every contract row of 31 capabilities' details reads is INPUT or OUTCOME.",
+          "properties": {
+            "inputs": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 10,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "pattern": "^[A-Z][A-Z0-9_]{0,39}$"
+              }
+            },
+            "products": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 10,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "pattern": "^[A-Z][A-Z0-9_]{0,39}$"
+              }
+            }
+          }
+        },
+        "compositionsPerPrincipal": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 500,
+          "$comment": "Compositions one person keeps."
+        },
+        "cardsMax": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
+          "$comment": "Cards per candidate: at most the stored contract's 200."
+        },
+        "bindingsMax": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 400,
+          "$comment": "Bindings per candidate: at most the stored contract's 400."
+        },
+        "revisionsKept": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000,
+          "$comment": "Candidate revisions kept per composition (the trail); older ones are removed."
+        },
+        "historyMax": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
+          "$comment": "Undo and redo steps kept: at most the stored history's 200."
+        },
+        "titleMaxChars": {
+          "type": "integer",
+          "minimum": 20,
+          "maximum": 200,
+          "$comment": "A composition's title: at most the stored contract's 200."
+        },
+        "searchMaxChars": {
+          "type": "integer",
+          "minimum": 10,
+          "maximum": 80,
+          "$comment": "The catalog search text: at most query/workbench q's 80."
+        },
+        "catalogRowsShown": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 500,
+          "$comment": "Catalog rows the panel shows for one search."
+        },
+        "instructionMaxChars": {
+          "type": "integer",
+          "minimum": 20,
+          "maximum": 8000,
+          "$comment": "An instruction to OV3: at most the post contract's 8000. The composed objective is bounded by limits.objectiveMaxChars (CD9)."
+        },
+        "walkthroughStepsMax": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 500,
+          "$comment": "A walkthrough's steps shown (U32)."
+        },
+        "grid": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "columns",
+            "rows"
+          ],
+          "$comment": "The canvas's extent, in grid units: at most the stored coordinate's 999.",
+          "properties": {
+            "columns": {
+              "type": "integer",
+              "minimum": 20,
+              "maximum": 999
+            },
+            "rows": {
+              "type": "integer",
+              "minimum": 20,
+              "maximum": 999
+            }
+          }
+        },
+        "card": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "columns",
+            "rows"
+          ],
+          "$comment": "A card's footprint in grid units, for placing and arranging: the renderer draws within it.",
+          "properties": {
+            "columns": {
+              "type": "integer",
+              "minimum": 4,
+              "maximum": 40
+            },
+            "rows": {
+              "type": "integer",
+              "minimum": 3,
+              "maximum": 40
+            }
+          }
+        },
+        "gridPixels": {
+          "type": "integer",
+          "minimum": 8,
+          "maximum": 64,
+          "$comment": "The size of one grid unit when the canvas is drawn, in CSS pixels."
+        },
+        "circuitItemsShown": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
+          "$comment": "The deeper items an expanded card draws from its circuit read (the navigation's items, by kind; docs/capability-composer-plan.md 3.5). The read may answer thousands; the rest are counted, never dropped silently (V5)."
+        },
+        "replayRunsShown": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
+          "$comment": "The person's finished runs an evidence replay lists to choose from, newest first (RP2): at most the simulate view's 200; how many older ones are not listed is said (X4)."
+        },
+        "proposal": {
+          "const": "composition-change-proposal.v1",
+          "$comment": "v5, CC9: the outcome contract id that makes an OV3 answer a proposal for a composition: the composed objective names it to OV3 (content/workbench-compose ask.format {contract}), and an answer naming it is validated against workbench/composition-proposal v1, whose contractId is the same const. No module names it (plan 4.5). The estate declares no outcome contract for a change proposal yet (U34), so the website declares this one; when the estate declares its own, this pin moves to it, a schema change."
+        },
+        "proposalsKept": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50,
+          "$comment": "v5, CC15: how many proposals' dispositions a composition keeps (workbench/composition proposals; at most its maxItems), the newest kept."
+        },
+        "promotion": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "import",
+            "promote",
+            "proofCases"
+          ],
+          "$comment": "v11 (flight frontier-compose-promotion-20261115): import reads a declared capability's complete authority into a composition (an approved run); promote proposes the saved candidate's promotion under a target identity with these proof cases. Identities are data; no module names one.",
+          "properties": {
+            "import": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "capability",
+                "namespace"
+              ],
+              "$comment": "The declared capability an import invokes, by identity: a selection the invocation preparation resolves against the person's catalog and its declared root input contract (src/server/workbench/invocations.js).",
+              "properties": {
+                "capability": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9][a-z0-9.-]{0,199}$"
+                },
+                "namespace": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,99}$"
+                },
+                "inputContract": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                }
+              }
+            },
+            "promote": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "capability",
+                "namespace"
+              ],
+              "$comment": "The declared capability a promotion invokes, by identity: a selection the invocation preparation resolves against the person's catalog and its declared root input contract (src/server/workbench/invocations.js).",
+              "properties": {
+                "capability": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9][a-z0-9.-]{0,199}$"
+                },
+                "namespace": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,99}$"
+                },
+                "inputContract": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                }
+              }
+            },
+            "proofCases": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 4,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "caseId",
+                  "kind"
+                ],
+                "properties": {
+                  "caseId": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9][a-z0-9-]{0,63}$"
+                  },
+                  "kind": {
+                    "enum": [
+                      "compiled-equivalence",
+                      "installed-equivalence"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "callKinds": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "platforms",
+            "kinds",
+            "unmapped"
+          ],
+          "$comment": "v12 (docs/compose-orchestration-plan.md OD4, OD6; flight frontier-compose-orchestration-f1-20261115): the estate's kinds of call, as data (not a second graph vocabulary: the kinds and their words are the estate's, and a new one is a data edit). platforms: the calling cell's port platform (its authorityId without operation:) to the kind; kinds: each kind's word, icon and tone (workbench/outcome-defs v2 tone; the design's orchid is neutral, told apart by its icon); unmapped: how a platform no entry maps is drawn, with the platform itself as its word (truthful). No module names a kind or a platform.",
+          "properties": {
+            "platforms": {
+              "type": "object",
+              "maxProperties": 100,
+              "propertyNames": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$"
+              },
+              "additionalProperties": {
+                "type": "string",
+                "pattern": "^[A-Z][A-Z0-9_]{0,39}$"
+              }
+            },
+            "kinds": {
+              "type": "object",
+              "maxProperties": 40,
+              "propertyNames": {
+                "type": "string",
+                "pattern": "^[A-Z][A-Z0-9_]{0,39}$"
+              },
+              "additionalProperties": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "word",
+                  "icon",
+                  "tone"
+                ],
+                "properties": {
+                  "word": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80,
+                    "pattern": "^[^\\u0000-\\u001f\\u007f]*\\S[^\\u0000-\\u001f\\u007f]*$"
+                  },
+                  "icon": {
+                    "$ref": "https://www.sidefx.io/contracts/generated/workbench-icon-names.json",
+                    "$comment": "An icon of the workbench's sprite (src/views/workbench/icons.js), by name."
+                  },
+                  "tone": {
+                    "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/tone"
+                  }
+                }
+              }
+            },
+            "unmapped": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "icon",
+                "tone"
+              ],
+              "properties": {
+                "icon": {
+                  "$ref": "https://www.sidefx.io/contracts/generated/workbench-icon-names.json",
+                  "$comment": "An icon of the workbench's sprite (src/views/workbench/icons.js), by name."
+                },
+                "tone": {
+                  "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/tone"
+                }
+              }
+            }
+          }
+        },
+        "tree": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "width",
+            "gap",
+            "head",
+            "row",
+            "foot",
+            "vgap",
+            "callsMax",
+            "operationsMax"
+          ],
+          "$comment": "v12: the orchestration's and the scenario's tree (src/lib/orchestration-view.js tidyLayout), in CSS pixels: a card's width, the gap between columns, a card's head, one row, its foot and the gap between stacked cards; callsMax, the calls the Orchestration tab draws (compose/orchestration-defs orchestration cards: at most its 501 less the run's own); operationsMax, a scenario's operations (at most its 400).",
+          "properties": {
+            "width": {
+              "type": "integer",
+              "minimum": 120,
+              "maximum": 600
+            },
+            "gap": {
+              "type": "integer",
+              "minimum": 16,
+              "maximum": 300
+            },
+            "head": {
+              "type": "integer",
+              "minimum": 20,
+              "maximum": 120
+            },
+            "row": {
+              "type": "integer",
+              "minimum": 16,
+              "maximum": 80
+            },
+            "foot": {
+              "type": "integer",
+              "minimum": 12,
+              "maximum": 80
+            },
+            "vgap": {
+              "type": "integer",
+              "minimum": 4,
+              "maximum": 120
+            },
+            "callsMax": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 500
+            },
+            "operationsMax": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 400
+            }
+          }
+        },
+        "derive": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operation"
+          ],
+          "$comment": "v12 (flight frontier-compose-orchestration-f1-20261115, docs/compose-orchestration-plan.md OD1): where the Orchestration tab's Derive starts by default: the call the run's own capability made from this operation, when that capability is the OV3 entry (ov3.capability): OV3's act, the objective's work, not OV3's own pursuit. Any call card of any run still offers Derive.",
+          "properties": {
+            "operation": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,299}$",
+              "$comment": "An operation's name within the OV3 entry (compose/orchestration-defs local), never its capability-prefixed id."
+            }
+          }
+        }
+      }
+    },
+    "surfaces": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "workbench",
+        "overview",
+        "providers",
+        "service-levels",
+        "incidents",
+        "rehearsals",
+        "runs",
+        "views"
+      ],
+      "$comment": "v6, RI11 (docs/incident-operations-plan.md 4.5, 7.2): the role each workbench surface needs, each const and each from the access contract's role list (H8). The admin gate (src/server/workbench/admin.js) reads it for every route, and the network's tab bar shows a tab only to a viewer whose roles include its surface's role. The two literals src/server/workbench/admin.js held (roles.includes('operations'), twice) and the gate's own ('views', 'workbench') moved here, so no role literal remains under src/server/workbench/. Changing a surface's role is a schema version and a review.",
+      "properties": {
+        "workbench": {
+          "allOf": [
+            {
+              "$ref": "https://www.sidefx.io/contracts/policy/access/v4.json#/$defs/role"
+            },
+            {
+              "const": "workbench"
+            }
+          ],
+          "$comment": "Every workbench route that is not a network surface: conversations, projects, the Capability Composer, the archive (docs/workbench.md, Who can use it)."
+        },
+        "overview": {
+          "allOf": [
+            {
+              "$ref": "https://www.sidefx.io/contracts/policy/access/v4.json#/$defs/role"
+            },
+            {
+              "const": "workbench"
+            }
+          ],
+          "$comment": "The network's Overview."
+        },
+        "providers": {
+          "allOf": [
+            {
+              "$ref": "https://www.sidefx.io/contracts/policy/access/v4.json#/$defs/role"
+            },
+            {
+              "const": "workbench"
+            }
+          ],
+          "$comment": "The network's Providers tab."
+        },
+        "service-levels": {
+          "allOf": [
+            {
+              "$ref": "https://www.sidefx.io/contracts/policy/access/v4.json#/$defs/role"
+            },
+            {
+              "const": "operations"
+            }
+          ],
+          "$comment": "The Service levels tab and one signal (GD6, RD3)."
+        },
+        "incidents": {
+          "allOf": [
+            {
+              "$ref": "https://www.sidefx.io/contracts/policy/access/v4.json#/$defs/role"
+            },
+            {
+              "const": "operations"
+            }
+          ],
+          "$comment": "The Incidents tab, an incident's page, its state answer and its propose post (RD3, RI11)."
+        },
+        "rehearsals": {
+          "allOf": [
+            {
+              "$ref": "https://www.sidefx.io/contracts/policy/access/v4.json#/$defs/role"
+            },
+            {
+              "const": "operations"
+            }
+          ],
+          "$comment": "The Rehearsals tab and one rehearsal (LR2)."
+        },
+        "runs": {
+          "allOf": [
+            {
+              "$ref": "https://www.sidefx.io/contracts/policy/access/v4.json#/$defs/role"
+            },
+            {
+              "const": "workbench"
+            }
+          ],
+          "$comment": "The Runs tab and a run's page (7.8): every workbench user, for their own runs only; operations adds nothing here."
+        },
+        "views": {
+          "allOf": [
+            {
+              "$ref": "https://www.sidefx.io/contracts/policy/access/v4.json#/$defs/role"
+            },
+            {
+              "const": "views"
+            }
+          ],
+          "$comment": "The Views tab, the view editor and its history (VD3: granted only with workbench)."
+        }
+      }
+    },
+    "operations": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pollSeconds",
+        "incidentsShown",
+        "signalsShown",
+        "rehearsalsShown",
+        "recordsKept",
+        "recordMaxBytes",
+        "capturesShown",
+        "timelineShown",
+        "advisoryStatementsMax",
+        "advisoryTextMaxChars",
+        "evidenceRefsMax",
+        "captureMaxBytes",
+        "advisoryContract"
+      ],
+      "$comment": "v6, RI16 (docs/incident-operations-plan.md 4.2, 7.2, RD7, RD8): every interval and bound the incident, health and person tracks keep or show, each with a range within its contract's own bound, so a value here can only tighten them (X4). v7: captureMaxBytes and advisoryContract; readCacheSeconds removed with the live reads it cached.",
+      "properties": {
+        "pollSeconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 60,
+          "$comment": "How often an incident's page polls its content-free state answer while its latest capture says it is open (workbench/incident-state; RD7, GD9): the answer reads the store only, so a poll observes a capture an approved run kept and never admits or reads anything (X2)."
+        },
+        "incidentsShown": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 500,
+          "$comment": "Incidents the Incidents tab lists (at most the read's 500); how many more is said (X4)."
+        },
+        "signalsShown": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 500,
+          "$comment": "Signals a service's list shows (at most the read's 500)."
+        },
+        "rehearsalsShown": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 500,
+          "$comment": "Scenarios and rehearsals the Rehearsals tab lists (at most the read's 500)."
+        },
+        "recordsKept": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
+          "$comment": "Records an incident's page draws of its latest capture (workbench/query-capture incident records maxItems 200); past it the page says it was cut (truncated)."
+        },
+        "recordMaxBytes": {
+          "type": "integer",
+          "minimum": 1024,
+          "maximum": 1048576,
+          "$comment": "One record as answered, serialized: a larger one is not shown or kept, and the page says so (4.2: bounded)."
+        },
+        "capturesShown": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
+          "$comment": "Kept captures a surface lists over time (each create-only, RI7); the page renders the latest."
+        },
+        "timelineShown": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 500,
+          "$comment": "Entries an incident's timeline shows; how many more is said."
+        },
+        "advisoryStatementsMax": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20,
+          "$comment": "RD8: statements an advisory kept with a turn holds (operations-defs advisory statements maxItems 20)."
+        },
+        "advisoryTextMaxChars": {
+          "type": "integer",
+          "minimum": 20,
+          "maximum": 600,
+          "$comment": "RD8: one statement's text as kept (operations-defs statement text maxLength 600)."
+        },
+        "evidenceRefsMax": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10,
+          "$comment": "Evidence references one statement or fact shows (operations-defs statement evidence maxItems 10)."
+        },
+        "captureMaxBytes": {
+          "type": "integer",
+          "minimum": 65536,
+          "maximum": 4194304,
+          "$comment": "X4, RD7: a declared query's outcome as read from its run's output, serialized: a larger one is not kept (workbench/query-capture), and the turn's own result says what it answered."
+        },
+        "advisoryContract": {
+          "const": "run-advisory.v1",
+          "$comment": "RD8, U21: the contract id the person's advisory names (the estate's run-advisory.v1, contracts/external/sfx-estate/run-advisory; workbench/carried-advisory). The advisory is the record naming it in the person's own run's events (observed while the run is open) and output (read once at its end): found by this id, never by a literal in code, and never by a Host operation of its own (no /advisory read: docs/sfx-api-foundation-boundary.md)."
+        }
+      }
+    },
+    "runs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "runsShown",
+        "accountsPerPrincipal",
+        "kindsMax",
+        "iterationsMax",
+        "invocationsMax",
+        "codesMax",
+        "digestsMax",
+        "spansMax",
+        "turnsMax",
+        "textMaxChars"
+      ],
+      "$comment": "v6, 7.8 (RN1, RN2): the run pages' and the kept run account's bounds (workbench/run-account), each within the account contract's own, so a value here can only tighten them (X4). The account holds counts, codes, times, digests and spans, never a payload.",
+      "properties": {
+        "runsShown": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
+          "$comment": "Runs the Runs tab lists, newest first; how many more is said."
+        },
+        "accountsPerPrincipal": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000,
+          "$comment": "Run accounts one person keeps; past it the oldest is no longer listed (each is create-only)."
+        },
+        "kindsMax": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "$comment": "Event kinds an account counts (run-account events.kinds maxItems 100); the rest are counted together."
+        },
+        "iterationsMax": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 500,
+          "$comment": "Iterations (control turns) an account keeps (run-account iterations maxItems 500)."
+        },
+        "invocationsMax": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "$comment": "Nested invocations counted per iteration (run-account maxItems 100)."
+        },
+        "codesMax": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "$comment": "Outcome codes an account keeps (run-account outcome.codes maxItems 100)."
+        },
+        "digestsMax": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "$comment": "Digests an account keeps (run-account digests maxItems 100)."
+        },
+        "spansMax": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 500,
+          "$comment": "Spans an account keeps (run-account spans maxItems 500)."
+        },
+        "turnsMax": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 500,
+          "$comment": "Turns the Turns tab shows from a read that was not kept."
+        },
+        "textMaxChars": {
+          "type": "integer",
+          "minimum": 20,
+          "maximum": 2000,
+          "$comment": "A failure as answered, shown verbatim and bounded (screen 27): never kept in an account."
+        }
+      }
+    },
+    "authoring": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "draftsPerPrincipal",
+        "revisionsKept",
+        "titleMaxChars",
+        "importMaxChars",
+        "documentMaxBytes",
+        "lineMaxChars",
+        "inquiriesMax",
+        "variantsMax",
+        "casesMax",
+        "referencesMax",
+        "schemaMaxChars",
+        "sourceMaxChars",
+        "evaluationMs",
+        "checksKept",
+        "evidenceMaxBytes",
+        "projection",
+        "grammarForms",
+        "delivery",
+        "verification",
+        "profilesKept",
+        "proposalsShown"
+      ],
+      "$comment": "v7 (docs/capability-authoring-port-assessment.md): every bound of the capability drafts, each within its stored or input contract's own (workbench/authoring-defs, workbench/authoring-draft, workbench/input/author-*), so a value here can only tighten them. evaluationMs bounds one evaluation of a declared schema against a draft's cases (src/lib/json-schema.js runs it in a vm context with this timeout): past it the cases are unavailable, never valid.",
+      "properties": {
+        "draftsPerPrincipal": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 500,
+          "$comment": "Drafts one person keeps."
+        },
+        "revisionsKept": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000,
+          "$comment": "Kept revisions per draft; older ones are removed."
+        },
+        "titleMaxChars": {
+          "type": "integer",
+          "minimum": 20,
+          "maximum": 200,
+          "$comment": "A draft's title: at most the stored contract's 200."
+        },
+        "importMaxChars": {
+          "type": "integer",
+          "minimum": 100,
+          "maximum": 60000,
+          "$comment": "An imported document's JSON text: at most the import post's 60000."
+        },
+        "documentMaxBytes": {
+          "type": "integer",
+          "minimum": 4096,
+          "maximum": 400000,
+          "$comment": "A document's canonical-json.v1 text, in UTF-8 bytes: an edit or import that would pass it changes nothing (too-large)."
+        },
+        "lineMaxChars": {
+          "type": "integer",
+          "minimum": 40,
+          "maximum": 2000,
+          "$comment": "One feature line: at most the stored contract's 2000."
+        },
+        "inquiriesMax": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50,
+          "$comment": "Inquiries per feature: at most the stored contract's 50."
+        },
+        "variantsMax": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50,
+          "$comment": "Outcome variants: at most the stored contract's 50."
+        },
+        "casesMax": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
+          "$comment": "Proof cases: at most the stored contract's 200."
+        },
+        "referencesMax": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50,
+          "$comment": "Mechanic references: at most the stored contract's 50."
+        },
+        "schemaMaxChars": {
+          "type": "integer",
+          "minimum": 100,
+          "maximum": 30000,
+          "$comment": "A declared schema's JSON text as posted: at most the contracts post's 30000."
+        },
+        "sourceMaxChars": {
+          "type": "integer",
+          "minimum": 100,
+          "maximum": 60000,
+          "$comment": "A source artifact: at most the stored contract's 65536 and the mechanic post's 60000."
+        },
+        "evaluationMs": {
+          "type": "integer",
+          "minimum": 10,
+          "maximum": 2000,
+          "$comment": "One declared-schema evaluation's time bound."
+        },
+        "checksKept": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "$comment": "Checks a draft keeps: at most the stored contract's 100. The oldest go first."
+        },
+        "evidenceMaxBytes": {
+          "type": "integer",
+          "minimum": 1024,
+          "maximum": 262144,
+          "$comment": "The estate result a check's evidence keeps verbatim, as canonical-json.v1 bytes; past it only its digest is kept and the evidence is incomplete."
+        },
+        "projection": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "rulesMax",
+            "outputMaxBytes",
+            "omittedListed"
+          ],
+          "properties": {
+            "rulesMax": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "$comment": "Rules one form may apply: at most workbench/authoring-profile v1 rules' 200. A form with more is refused (rules-exceeded). 64: the grammar's largest form has 7 rules and the qualified declared forms at most 5, so a form an order of magnitude larger still applies; the work stays bounded (each rule copies at most the source once per array index its * segments reach, and the copying stops at outputMaxBytes)."
+            },
+            "outputMaxBytes": {
+              "type": "integer",
+              "minimum": 1024,
+              "maximum": 1048576,
+              "$comment": "A projected request's canonical-json.v1 text, in UTF-8 bytes: at most the request view's and the attachment's 1048576. A projection past it is refused (expansion-exceeded), never cut. Twice documentMaxBytes: the grammar's own forms carry each member of an accepted document at most once (with the capability id and member names), so every grammar request fits with half the bound to spare, and a declared form may carry the document's members about twice over (a member copied to two places) before it is refused."
+            },
+            "omittedListed": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "$comment": "The members of the document a request leaves out that the page lists one by one: at most workbench/author/requests v1 omitted's 200; past it the page says how many more there are (omittedMore), never drops them silently. 200: the grammar's forms leave out at most about a dozen members, so only a declared form that copies a few members of every element of a long array reaches it."
+            }
+          },
+          "$comment": "The closed, data-only projection grammar's work and expansion bounds (src/lib/authoring-projection.js receives them injected)."
+        },
+        "grammarForms": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "feature",
+            "contracts",
+            "mechanic",
+            "proof",
+            "profile"
+          ],
+          "properties": {
+            "feature": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/authoring-profile/v2.json#/$defs/rules"
+            },
+            "contracts": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/authoring-profile/v2.json#/$defs/rules"
+            },
+            "mechanic": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/authoring-profile/v2.json#/$defs/rules"
+            },
+            "proof": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/authoring-profile/v2.json#/$defs/rules"
+            },
+            "profile": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/authoring-profile/v2.json#/$defs/rules"
+            }
+          },
+          "$comment": "The consumer grammar's own request form per check concern, as projection rules over the source {document, candidate}: what a check sends when no retained profile definition's form is selected. Each reproduces the grammar v1 request text exactly (a capability id and the concern's part; the profile concern's {profile})."
+        },
+        "delivery": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "admissionMaxBytes",
+            "attachmentMaxBytes"
+          ],
+          "properties": {
+            "admissionMaxBytes": {
+              "type": "integer",
+              "minimum": 4096,
+              "maximum": 2228224,
+              "$comment": "The complete serialized admission of a check's turn (UTF-8, after projection and JSON escaping, envelope included), measured before it is proposed: past it the check is refused (check-too-large, with the measured bytes), never cut. Chosen to cover the accepted document domain: embedding a projected request (at most projection.outputMaxBytes) in a JSON string at most doubles it, and the envelope with its objective takes at most 64 KiB more."
+            },
+            "attachmentMaxBytes": {
+              "type": "integer",
+              "minimum": 1024,
+              "maximum": 1048576,
+              "$comment": "The exact request a check's turn carries as its attachment (workbench/conversation v6 turn attachment), in UTF-8 bytes: at most the conversation contract's 1048576."
+            }
+          },
+          "$comment": "Delivery budgets of a check (docs/authoring-conformance-plan.md 6.6): explicit and measured, a test budget never being proof of a deployed Host cap."
+        },
+        "verification": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "obligationClaims",
+            "execution",
+            "snapshotMaxBytes"
+          ],
+          "properties": {
+            "snapshotMaxBytes": {
+              "type": "integer",
+              "minimum": 1024,
+              "maximum": 262144,
+              "$comment": "The execution-pinned producer schema a check's evidence keeps verbatim, as canonical-json.v1 bytes (authoring-check v1 snapshot). Past it the schema is not kept, so it pins nothing: conformance is unavailable (snapshot-too-large) and the evidence is only correlated."
+            },
+            "obligationClaims": {
+              "type": "string",
+              "maxLength": 200,
+              "pattern": "^(?:/(?:[^~/]|~[01])*)*$",
+              "$comment": "Where in a producer's result its obligation claims are ([{id, state}]): data the consumer verifies, never a member name in code."
+            },
+            "execution": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "resultContract",
+                "profile"
+              ],
+              "properties": {
+                "resultContract": {
+                  "type": "string",
+                  "maxLength": 200,
+                  "pattern": "^(?:/(?:[^~/]|~[01])*)*$",
+                  "$comment": "Where the final CALL turn names the producer result contract it executed under ({id, revision, digest})."
+                },
+                "profile": {
+                  "type": "string",
+                  "maxLength": 200,
+                  "pattern": "^(?:/(?:[^~/]|~[01])*)*$",
+                  "$comment": "Where the final CALL turn names the execution profile ({id, revision, digest})."
+                }
+              }
+            }
+          },
+          "$comment": "Pointers into estate data the consumer verification reads (docs/authoring-conformance-plan.md 6.4): injected, so no producer member name is code."
+        },
+        "profilesKept": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 500,
+          "$comment": "Retained profile definitions one person keeps (collection authoring-profiles): at most the profile view's 500."
+        },
+        "proposalsShown": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        }
+      }
+    }
+  },
+  "$defs": {
+    "declaredAction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "capability",
+        "namespace",
+        "inputContract",
+        "approval",
+        "about",
+        "role"
+      ],
+      "$comment": "One declared action (docs/gcp-integration-plan.md 6.8; docs/incident-operations-plan.md RI3; the person track): what each entry of actions holds, each entry pinning every member it carries with const. Read by src/server/workbench/actions.js and the service's approve and finish paths; no module names an action or a capability (X1).",
+      "properties": {
+        "capability": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/capabilityId",
+          "$comment": "The capability it admits, as the catalogue declares it."
+        },
+        "namespace": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/namespaceId"
+        },
+        "inputContract": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/code",
+          "$comment": "The declared input contract its body mirrors (external/sfx-api/action-<id>)."
+        },
+        "approval": {
+          "enum": [
+            "card",
+            "send"
+          ],
+          "$comment": "card: approved on its card by the action post; send: its Send post (A3), which no declared action uses yet."
+        },
+        "about": {
+          "enum": [
+            "required",
+            "none"
+          ],
+          "$comment": "Whether it concerns an earlier delivered turn."
+        },
+        "role": {
+          "$ref": "https://www.sidefx.io/contracts/policy/access/v4.json#/$defs/role",
+          "$comment": "RI3, H8 (as surfaces): the role a viewer must hold for the action to be proposed or admitted for them; from the access contract's role list. The engine refuses a viewer without it: the propose and action posts answer 403, nothing is stored and nothing is admitted (X2)."
+        },
+        "keeps": {
+          "$comment": "H2: what the action's finished turn keeps its run's result as, once (absent: kept nowhere but the turn). evaluation: the run's output, the evaluation record as answered, in the collection evaluations (workbench/evaluation, the health track's conditions.keepEvaluation), as the person's own run; the service's finish reads this member through src/server/workbench/actions.js keepsOf, and admin.js hands the keeper in. A closed enum: a new kind of kept result is a schema version. No declared action keeps a result yet: the chain is observed when the first declared action whose result is an evaluation enters this contract (the evaluate act, once unit 9 declares its capability; the catalogue does not, FE1 2026-11-14). v7: artifact (U8, X3, GD3): the run's result is the delivered artifact of the turn the action is about, kept by reference only: the finished turn keeps its run id and its outcome's contract, variant, digests and sizes, never its output or any other value, and the review reads the bytes again with the run's output (readRunOutput) on a Page view, verifies them and keeps them in memory only (review.pageCacheSeconds). The review offers the declared action that keeps artifact; none is named in code (X1). v7 (the boundary correction of 2026-11-14): or the surface a declared estate query capability answers (workbench/query-capture surface: service-conditions, incidents, incident, rehearsals, rehearsal; docs/incident-operations-plan.md 3.5, RD7): the run's outcome, kept in the collection captures with whose approved run it was, the run, when it was read and its digest, which that surface renders as its latest capture (src/server/workbench/captures.js). No query capability is declared (the catalogue read of 2026-11-14), so no action keeps one yet.",
+          "anyOf": [
+            {
+              "enum": [
+                "evaluation",
+                "artifact"
+              ]
+            },
+            {
+              "$ref": "https://www.sidefx.io/contracts/workbench/query-capture/v1.json#/$defs/surface"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "$comment": "v6: surfaces (RI11: no role literal remains under src/server/workbench/), operations and runs (RI16, 7.8: every interval and bound with a range), ov3.continuationContract (U23 met: OV3's declaration names objective-pursuit-request.v1). actions declares none in the shipped file: no incident act is declared (the catalogue declares none of the plan's nine capabilities, 2026-11-13); the contract permits approve-plan (A1) and each entry names its role (RI3, $defs declaredAction). v7, on the authoring branch (docs/capability-authoring-port-assessment.md): authoring, the capability drafts' bounds. v7, on the boundary-correction branch (the boundary correction of 2026-11-14, docs/sfx-api-foundation-boundary.md): the shipped retrieve-page action keeps artifact (U8); declaredAction keeps also names the surface a declared estate query capability answers (workbench/query-capture surface), so a query, once declared, is an action entry and nothing else; operations.advisoryContract pins the contract id of the advisory record found in the person's own run's events and output (RD8); operations.captureMaxBytes bounds a kept query outcome (X4); operations.readCacheSeconds, the cache of the removed live reads, is gone. v8: the two v7s, taken independently on two branches, merged into one version (the authoring conformance build, docs/authoring-conformance-plan.md). v9 (docs/authoring-conformance-plan.md, FD): ov3.payloadContract, the input contract OV3 declares for an objective that carries its exact request outside the objective (objective-pursuit-request.v1, EV6; external/sfx-api/admission v3); authoring.projection (the projection's work and expansion bounds), authoring.grammarForms (the consumer grammar's own request form per check concern, as projection rules), authoring.delivery (the complete serialized admission's and the attachment's budgets), authoring.verification (the pointers the consumer reads the producer's obligation claims and the final call's execution association at) and authoring.profilesKept. v9 (docs/consumer-stability-audit.md F03, Consumer Stability C09): retained.structuredPointer, where OV3's output carries the final capability's structured outcome, kept whole (no retention bound of its own: the delivery bound is policy/sfx-api readRunOutput.maxResponseBytes). v12 (flight frontier-compose-orchestration-f1-20261115, docs/compose-orchestration-plan.md 7.1): compose.callKinds, compose.tree and compose.derive (OD1: where Derive starts by default)."
+}

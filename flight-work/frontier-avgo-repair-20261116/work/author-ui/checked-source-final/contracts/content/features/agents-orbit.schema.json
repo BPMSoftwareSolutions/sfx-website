@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/content/features/agents-orbit/v1.json",
+  "title": "Agents orbit",
+  "description": "Copy with bullets and a link beside the orbit illustration (src/views/features/home.js).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "type",
+    "name",
+    "kicker",
+    "title",
+    "text",
+    "bullets",
+    "link",
+    "orbitLabel"
+  ],
+  "properties": {
+    "type": {
+      "const": "feature"
+    },
+    "name": {
+      "const": "agents-orbit"
+    },
+    "kicker": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+    },
+    "bullets": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 6,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 120
+      }
+    },
+    "link": {
+      "$ref": "https://www.sidefx.io/contracts/content/pages/rich-text/v1.json#/$defs/link"
+    },
+    "orbitLabel": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60
+    }
+  }
+}

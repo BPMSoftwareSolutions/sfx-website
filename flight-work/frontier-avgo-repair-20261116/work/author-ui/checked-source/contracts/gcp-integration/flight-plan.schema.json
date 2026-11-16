@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/gcp-integration/flight-plan/v2.json",
+  "title": "Flight plan",
+  "description": "The plan a flight of the GCP OpenTofu path or of the incident operations queries (queries.mjs) records (record-flight-plan's stepsJson is the header followed by the steps, as JSON text): an execution flight of capability-build work that declares no unknowns, and its steps, each a capability call with the historical basis it repeats, the obligations it serves and the value it must read back. build.mjs validates the header and the steps before it serializes them; each step's input must satisfy what that capability takes (gcp-integration/estate-call), so a plan or apply step, or a query's first call, carries a request the estate's own contract accepts. v2 lets a step call the six query capabilities and read-program-decision (their first calls).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["header", "steps"],
+  "properties": {
+    "header": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["stepId", "contractId", "promiseId", "flightType", "workClass", "unknowns"],
+      "properties": {
+        "stepId": { "const": "plan-header" },
+        "contractId": { "const": "estate-flight-plan.v1" },
+        "promiseId": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/promiseId" },
+        "flightType": { "const": "execution" },
+        "workClass": { "const": "capability-build" },
+        "unknowns": { "type": "array", "maxItems": 0, "$comment": "An execution flight declares no unknowns." }
+      }
+    },
+    "steps": { "type": "array", "minItems": 1, "maxItems": 100, "x-uniqueBy": "stepId", "items": { "$ref": "#/$defs/step" } }
+  },
+  "$defs": {
+    "step": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["stepId", "capabilityId", "historicalBasis", "input", "obligationIds", "expect"],
+      "properties": {
+        "stepId": { "type": "string", "maxLength": 120, "pattern": "^[a-z0-9][a-z0-9.-]*$" },
+        "capabilityId": {
+          "enum": [
+            "model-declare-semantic-object",
+            "analysis-read-selected-definition",
+            "model-declare-platform-capability",
+            "model-declare-provider-identity",
+            "model-set-definition-label",
+            "model-declare-port-provider-binding",
+            "sql-database-reader",
+            "apply-declared-change",
+            "model-reconcile-scenario-variants",
+            "read-declared-capability-document",
+            "read-topology-conformance",
+            "plan-gcp-infrastructure",
+            "apply-gcp-infrastructure-plan",
+            "read-service-conditions",
+            "list-incidents",
+            "read-incident",
+            "list-rehearsals",
+            "read-rehearsal",
+            "read-run-advisory",
+            "read-program-decision"
+          ]
+        },
+        "historicalBasis": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose", "$comment": "The earlier flight or run whose call this step repeats." },
+        "input": true,
+        "obligationIds": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/obligationId" } },
+        "expect": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["path", "equals"],
+          "properties": {
+            "path": { "type": "string", "maxLength": 200, "pattern": "^\\$(?:\\.[A-Za-z_][A-Za-z0-9_]*(?:\\[[0-9]+\\])?)+$" },
+            "equals": { "anyOf": [{ "type": "string", "minLength": 1, "maxLength": 200 }, { "type": "integer" }] }
+          }
+        }
+      },
+      "allOf": [{ "$ref": "https://www.sidefx.io/contracts/gcp-integration/estate-call/v2.json#/$defs/dispatch" }]
+    }
+  }
+}

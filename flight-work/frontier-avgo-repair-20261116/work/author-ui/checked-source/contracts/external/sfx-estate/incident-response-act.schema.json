@@ -1,0 +1,558 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/external/sfx-estate/incident-response-act/v1.json",
+  "title": "Estate record incident-response-act.v1",
+  "description": "One executed step of the response, human or automated, with its own flight recording (plan 3.2), produced by coordinate-incident-response. RI9: its effect is required with whether it is established (its state), UNCERTAIN is in the enum, and a flight whose own verdict is COMPLETE or whose closure is PROMISE_CLOSED requires an established effect, resting on at least one piece of evidence. RI6: no member states restoration. RI3: its authority is explicit, a delegation by profile, revision and digest or a person’s approval of the plan’s digest. RI15: its cohort. A proposal of docs/incident-operations-plan.md (3.2, 4.2, 7.6), not declared to the estate: its unit declares it with its build, and closes only after it reads its record back and validates it against this contract as flown (tool-validator, 7.6). Its examples are the design’s sample records (designs/incident-operations/js/records.js, DS3).",
+  "examples": [
+    {
+      "contractId": "incident-response-act.v1",
+      "actId": "act-restart-5b2d8e40",
+      "incidentId": "5b2d8e40-71c3-4a96-b0f7-3c9e1a6d2f58",
+      "cohort": "SERVICE",
+      "act": "Restart the renderer’s workload",
+      "capability": "coordinate-incident-response",
+      "kind": "NEW_EFFECT",
+      "authority": {
+        "kind": "DELEGATED",
+        "profile": "renderer-recovery",
+        "revision": 2,
+        "digest": "sha256:cf4fa1c4d0ae7db9ec485a1d474858474f449eb23d2efe9367378d132484a390",
+        "protocol": "renderer-unavailable-during-render r1"
+      },
+      "actor": {
+        "kind": "CAPABILITY",
+        "name": "coordinate-incident-response"
+      },
+      "run": "a1f4c9e2-7b3d-4e58-9c06-d2e8b4f1a735",
+      "flight": {
+        "planDigest": "sha256:4a5223ceec95530a45308830bf561f970b7e8ec0c26069b68b193478a1dff100",
+        "recording": "flight-recording:a1f4c9e2-7b3d-4e58-9c06-d2e8b4f1a735",
+        "recordingDigest": "sha256:8db657ec46b3dffcfe1664452c0a8e7f63b20a4afbaee3e507c92e6c0f6e92d8",
+        "verdict": "COMPLETE",
+        "closure": "PROMISE_CLOSED",
+        "closureDigest": "sha256:a9801a6a6b30a9b5de81c8f9c65aef205ee424780ec6e4a6c0389f46a174a3ba"
+      },
+      "effect": {
+        "statement": "Deployment sfx-renderer rolled out again: 1 of 1 replicas ready, its readiness probe passing",
+        "state": "ESTABLISHED",
+        "at": "2026-12-03T19:19:12.604Z",
+        "evidence": [
+          {
+            "kind": "trace",
+            "label": "Cloud Audit Logs · Admin Activity",
+            "value": "methodName io.k8s.apps.v1.deployments.patch · resourceName apps/v1/namespaces/default/deployments/sfx-renderer"
+          },
+          {
+            "kind": "source",
+            "label": "Kubernetes",
+            "value": "Deployment sfx-renderer · 1/1 replicas ready"
+          }
+        ]
+      },
+      "mayRepeat": "Once; a second restart needs a person",
+      "startedAt": "2026-12-03T19:16:58.740Z",
+      "endedAt": "2026-12-03T19:19:12.604Z"
+    },
+    {
+      "contractId": "incident-response-act.v1",
+      "actId": "act-restart-5b2d8e40",
+      "incidentId": "5b2d8e40-71c3-4a96-b0f7-3c9e1a6d2f58",
+      "cohort": "SERVICE",
+      "act": "Restart the renderer’s workload",
+      "capability": "coordinate-incident-response",
+      "kind": "NEW_EFFECT",
+      "authority": {
+        "kind": "DELEGATED",
+        "profile": "renderer-recovery",
+        "revision": 2,
+        "digest": "sha256:cf4fa1c4d0ae7db9ec485a1d474858474f449eb23d2efe9367378d132484a390",
+        "protocol": "renderer-unavailable-during-render r1"
+      },
+      "actor": {
+        "kind": "CAPABILITY",
+        "name": "coordinate-incident-response"
+      },
+      "run": "a1f4c9e2-7b3d-4e58-9c06-d2e8b4f1a735",
+      "flight": {
+        "planDigest": "sha256:4a5223ceec95530a45308830bf561f970b7e8ec0c26069b68b193478a1dff100",
+        "recording": "flight-recording:a1f4c9e2-7b3d-4e58-9c06-d2e8b4f1a735",
+        "recordingDigest": null,
+        "verdict": null,
+        "closure": null,
+        "closureDigest": null
+      },
+      "effect": {
+        "statement": "Rollout restart submitted; the new Pod is not Ready",
+        "state": "UNCERTAIN",
+        "at": "2026-12-03T19:17:02.118Z",
+        "evidence": [
+          {
+            "kind": "source",
+            "label": "Kubernetes",
+            "value": "Deployment sfx-renderer · 0/1 replicas ready"
+          }
+        ]
+      },
+      "mayRepeat": "Once; a second restart needs a person",
+      "startedAt": "2026-12-03T19:16:58.740Z",
+      "endedAt": null
+    },
+    {
+      "contractId": "incident-response-act.v1",
+      "actId": "act-switch-5b2d8e40",
+      "incidentId": "5b2d8e40-71c3-4a96-b0f7-3c9e1a6d2f58",
+      "cohort": "SERVICE",
+      "act": "Switch the page capability to the in-kernel renderer",
+      "capability": "approve-flight-plan",
+      "kind": "NEW_EFFECT",
+      "authority": {
+        "kind": "APPROVAL",
+        "approver": "Sidney Jones",
+        "protocol": "renderer-unavailable-during-render r1",
+        "planDigest": "sha256:4fb38f54adeb4128f6dc8eb716c1e6b77cf7298550c0b2eb107b7b3648f637ab"
+      },
+      "actor": {
+        "kind": "PERSON",
+        "name": "Sidney Jones"
+      },
+      "run": null,
+      "flight": {
+        "planDigest": "sha256:4fb38f54adeb4128f6dc8eb716c1e6b77cf7298550c0b2eb107b7b3648f637ab",
+        "recording": null,
+        "recordingDigest": null,
+        "verdict": null,
+        "closure": null,
+        "closureDigest": null
+      },
+      "effect": {
+        "statement": "Not started: waiting for the accountable owner’s approval",
+        "state": "NOT_STARTED",
+        "at": "2026-12-03T19:18:05.611Z",
+        "evidence": []
+      },
+      "on": "Route executive-financial-review, revision 3 → 4, until reverted",
+      "expected": "Renders go to the in-kernel renderer (Python Markdown libraries) until the route is reverted",
+      "mayRepeat": "No: a new effect",
+      "startedAt": null,
+      "endedAt": null
+    },
+    {
+      "contractId": "incident-response-act.v1",
+      "actId": "act-switch-5b2d8e40",
+      "incidentId": "5b2d8e40-71c3-4a96-b0f7-3c9e1a6d2f58",
+      "cohort": "SERVICE",
+      "act": "Switch the page capability to the in-kernel renderer",
+      "capability": "approve-flight-plan",
+      "kind": "NEW_EFFECT",
+      "authority": {
+        "kind": "APPROVAL",
+        "approver": "Sidney Jones",
+        "protocol": "renderer-unavailable-during-render r1",
+        "planDigest": "sha256:4fb38f54adeb4128f6dc8eb716c1e6b77cf7298550c0b2eb107b7b3648f637ab"
+      },
+      "actor": {
+        "kind": "PERSON",
+        "name": "Sidney Jones"
+      },
+      "run": null,
+      "flight": {
+        "planDigest": "sha256:4fb38f54adeb4128f6dc8eb716c1e6b77cf7298550c0b2eb107b7b3648f637ab",
+        "recording": null,
+        "recordingDigest": null,
+        "verdict": null,
+        "closure": null,
+        "closureDigest": null
+      },
+      "effect": {
+        "statement": "The estate refused the approval",
+        "state": "REFUSED",
+        "at": "2026-12-03T19:18:31.002Z",
+        "evidence": []
+      },
+      "on": "Route executive-financial-review, revision 3 → 4, until reverted",
+      "expected": "Renders go to the in-kernel renderer (Python Markdown libraries) until the route is reverted",
+      "mayRepeat": "No: a new effect",
+      "startedAt": null,
+      "endedAt": null,
+      "refusal": {
+        "code": "APPROVER_NOT_DELEGATED",
+        "message": "The approver holds no delegation for route changes in this environment"
+      }
+    }
+  ],
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contractId",
+    "actId",
+    "incidentId",
+    "cohort",
+    "act",
+    "capability",
+    "kind",
+    "authority",
+    "actor",
+    "run",
+    "flight",
+    "effect",
+    "mayRepeat",
+    "startedAt",
+    "endedAt"
+  ],
+  "properties": {
+    "contractId": {
+      "const": "incident-response-act.v1"
+    },
+    "actId": {
+      "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/recordId"
+    },
+    "incidentId": {
+      "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/uuid"
+    },
+    "cohort": {
+      "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/cohort"
+    },
+    "act": {
+      "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/text"
+    },
+    "capability": {
+      "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/capabilityId"
+    },
+    "kind": {
+      "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/actKind"
+    },
+    "authority": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "protocol"
+      ],
+      "properties": {
+        "kind": {
+          "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/authorityKind"
+        },
+        "profile": {
+          "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/identifier"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "digest": {
+          "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/digest"
+        },
+        "protocol": {
+          "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/text"
+        },
+        "approver": {
+          "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/personName"
+        },
+        "planDigest": {
+          "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/digest"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "DELEGATED"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "profile",
+              "revision",
+              "digest"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "APPROVAL"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "approver",
+              "planDigest"
+            ]
+          }
+        }
+      ]
+    },
+    "actor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "name"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "CAPABILITY",
+            "PERSON"
+          ]
+        },
+        "name": {
+          "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/text"
+        }
+      }
+    },
+    "run": {
+      "anyOf": [
+        {
+          "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/uuid"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "flight": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "planDigest",
+        "recording",
+        "recordingDigest",
+        "verdict",
+        "closure",
+        "closureDigest"
+      ],
+      "properties": {
+        "planDigest": {
+          "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/digest"
+        },
+        "recording": {
+          "anyOf": [
+            {
+              "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/recordId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "recordingDigest": {
+          "anyOf": [
+            {
+              "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/digest"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "verdict": {
+          "anyOf": [
+            {
+              "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/code"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "closure": {
+          "anyOf": [
+            {
+              "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/code"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "closureDigest": {
+          "anyOf": [
+            {
+              "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/digest"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "$comment": "The flight’s own declared verdicts, as fly-flight-plan and read-flight-closure answer them."
+    },
+    "effect": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "statement",
+        "state",
+        "at",
+        "evidence"
+      ],
+      "properties": {
+        "statement": {
+          "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/text"
+        },
+        "state": {
+          "enum": [
+            "NOT_STARTED",
+            "UNCERTAIN",
+            "ESTABLISHED",
+            "NOT_ESTABLISHED",
+            "REFUSED"
+          ]
+        },
+        "at": {
+          "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/instant"
+        },
+        "evidence": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/evidenceRef"
+          }
+        }
+      }
+    },
+    "on": {
+      "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/text"
+    },
+    "expected": {
+      "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/text"
+    },
+    "mayRepeat": {
+      "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/text"
+    },
+    "startedAt": {
+      "anyOf": [
+        {
+          "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/instant"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "endedAt": {
+      "anyOf": [
+        {
+          "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/instant"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "refusal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "message"
+      ],
+      "properties": {
+        "code": {
+          "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/code"
+        },
+        "message": {
+          "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/text"
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "anyOf": [
+          {
+            "properties": {
+              "flight": {
+                "type": "object",
+                "properties": {
+                  "verdict": {
+                    "const": "COMPLETE"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "properties": {
+              "flight": {
+                "type": "object",
+                "properties": {
+                  "closure": {
+                    "const": "PROMISE_CLOSED"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "then": {
+        "properties": {
+          "effect": {
+            "type": "object",
+            "properties": {
+              "state": {
+                "const": "ESTABLISHED"
+              }
+            }
+          }
+        }
+      },
+      "$comment": "RI9: a done act has an established effect."
+    },
+    {
+      "if": {
+        "properties": {
+          "effect": {
+            "type": "object",
+            "properties": {
+              "state": {
+                "const": "ESTABLISHED"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "effect": {
+            "type": "object",
+            "properties": {
+              "evidence": {
+                "type": "array",
+                "minItems": 1
+              }
+            }
+          }
+        }
+      },
+      "$comment": "An established effect rests on at least one piece of evidence (composition)."
+    },
+    {
+      "if": {
+        "properties": {
+          "effect": {
+            "type": "object",
+            "properties": {
+              "state": {
+                "const": "REFUSED"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "refusal"
+        ]
+      }
+    }
+  ]
+}

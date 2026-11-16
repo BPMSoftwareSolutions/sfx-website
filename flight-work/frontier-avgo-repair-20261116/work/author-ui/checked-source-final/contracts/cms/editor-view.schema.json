@@ -1,0 +1,922 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/cms/editor-view/v3.json",
+  "title": "Editor view data",
+  "description": "ctx.data of every page of the content-management interface (src/views/pages/admin-content*.js), one definition per view key. src/server/cms/admin.js builds it; contracts/page-context.schema.json selects the definition by the page key, and the observation crawl checks every context the editor renders.",
+  "$defs": {
+    "section": {
+      "enum": [
+        "articles",
+        "authors",
+        "categories",
+        "videos",
+        "media",
+        "readings",
+        "settings"
+      ],
+      "$comment": "Which part of the editor a page belongs to (the navigation highlights it)."
+    },
+    "notice": {
+      "$ref": "https://www.sidefx.io/contracts/query/editor/v3.json#/properties/notice"
+    },
+    "token": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "$comment": "A fresh signed form token for the page's forms."
+    },
+    "visibility": {
+      "enum": [
+        "listed",
+        "unlisted",
+        "hidden"
+      ]
+    },
+    "transition": {
+      "enum": [
+        "publish",
+        "schedule",
+        "unpublish",
+        "archive"
+      ]
+    },
+    "fieldError": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "field",
+        "rule"
+      ],
+      "properties": {
+        "field": {
+          "type": "string",
+          "maxLength": 60,
+          "$comment": "The form field the refusal is shown next to; an empty string is a form-level refusal."
+        },
+        "rule": {
+          "enum": [
+            "contract",
+            "unique",
+            "frozen",
+            "unknown",
+            "placement",
+            "past",
+            "state",
+            "inUse",
+            "type",
+            "tooLarge",
+            "expired",
+            "missing"
+          ],
+          "$comment": "The service's FieldError rules (src/server/cms/service.js), plus the editor's own: expired (the form token outlived its lifetime; the values are kept) and missing (an upload without a file). src/content/cms-admin.json has a message for each."
+        },
+        "keyword": {
+          "type": "string",
+          "maxLength": 40,
+          "$comment": "For rule contract: the violated JSON Schema keyword."
+        },
+        "params": {
+          "type": "object",
+          "$comment": "Value-free details the message may use (limit, id, status, articles)."
+        }
+      }
+    },
+    "titledRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "title"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/id"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        }
+      },
+      "$comment": "An article that references something, for refusals and the media library."
+    },
+    "refused": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "articles"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "articles": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/titledRef"
+          }
+        }
+      },
+      "$comment": "A delete the service refused because these articles still reference the document."
+    },
+    "mediaItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "media",
+        "url"
+      ],
+      "properties": {
+        "media": {
+          "$ref": "https://www.sidefx.io/contracts/cms/media/v2.json"
+        },
+        "url": {
+          "type": "string",
+          "pattern": "^/[a-z0-9-]+/[a-f0-9]{24}\\.[a-z0-9]{2,5}$",
+          "$comment": "Where the public site serves it (media endpoint)."
+        }
+      }
+    },
+    "articleRow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "article",
+        "visibility"
+      ],
+      "properties": {
+        "article": {
+          "$ref": "https://www.sidefx.io/contracts/cms/article/v2.json"
+        },
+        "visibility": {
+          "$ref": "#/$defs/visibility"
+        },
+        "publicUrl": {
+          "$ref": "#/$defs/publicUrl"
+        }
+      }
+    },
+    "publicUrl": {
+      "type": "string",
+      "pattern": "^https?://[^/\\s]+/[a-z0-9-/]+$",
+      "$comment": "The absolute permanent URL of an article (request origin + the articles route + slug)."
+    },
+    "articleValues": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "slug",
+        "kind",
+        "title",
+        "summary",
+        "body",
+        "category",
+        "tags",
+        "authors",
+        "heroImage",
+        "heroAlt",
+        "videos",
+        "seoTitle",
+        "seoDescription",
+        "seoImage",
+        "seoNoindex",
+        "publishAt"
+      ],
+      "properties": {
+        "slug": {
+          "$ref": "https://www.sidefx.io/contracts/cms/input/article/v1.json#/properties/slug"
+        },
+        "kind": {
+          "$ref": "https://www.sidefx.io/contracts/cms/input/article/v1.json#/properties/kind"
+        },
+        "title": {
+          "$ref": "https://www.sidefx.io/contracts/cms/input/article/v1.json#/properties/title"
+        },
+        "summary": {
+          "$ref": "https://www.sidefx.io/contracts/cms/input/article/v1.json#/properties/summary"
+        },
+        "body": {
+          "$ref": "https://www.sidefx.io/contracts/cms/input/article/v1.json#/properties/body"
+        },
+        "category": {
+          "$ref": "https://www.sidefx.io/contracts/cms/input/article/v1.json#/properties/category"
+        },
+        "tags": {
+          "$ref": "https://www.sidefx.io/contracts/cms/input/article/v1.json#/properties/tags"
+        },
+        "authors": {
+          "$ref": "https://www.sidefx.io/contracts/cms/input/article/v1.json#/properties/authors"
+        },
+        "heroImage": {
+          "$ref": "https://www.sidefx.io/contracts/cms/input/article/v1.json#/properties/heroImage"
+        },
+        "heroAlt": {
+          "$ref": "https://www.sidefx.io/contracts/cms/input/article/v1.json#/properties/heroAlt"
+        },
+        "videos": {
+          "$ref": "https://www.sidefx.io/contracts/cms/input/article/v1.json#/properties/videos"
+        },
+        "seoTitle": {
+          "$ref": "https://www.sidefx.io/contracts/cms/input/article/v1.json#/properties/seoTitle"
+        },
+        "seoDescription": {
+          "$ref": "https://www.sidefx.io/contracts/cms/input/article/v1.json#/properties/seoDescription"
+        },
+        "seoImage": {
+          "$ref": "https://www.sidefx.io/contracts/cms/input/article/v1.json#/properties/seoImage"
+        },
+        "seoNoindex": {
+          "type": "boolean"
+        },
+        "publishAt": {
+          "$ref": "https://www.sidefx.io/contracts/cms/input/article/v1.json#/properties/publishAt"
+        }
+      },
+      "$comment": "What the article form shows: the stored article, or exactly what was posted when the post was refused (nothing the editor typed is lost)."
+    },
+    "entityValues": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "maxLength": 10000
+      },
+      "propertyNames": {
+        "enum": [
+          "id",
+          "name",
+          "role",
+          "bio",
+          "avatar",
+          "avatarAlt",
+          "links",
+          "description",
+          "title",
+          "topics",
+          "duration",
+          "recordedAt",
+          "thumbnail",
+          "thumbnailAlt",
+          "channelName",
+          "channelUrl",
+          "alt"
+        ]
+      },
+      "$comment": "What an author, category, video, settings or upload form shows: field names of the matching input contract (contracts/cms/input/), as text."
+    },
+    "dashboard": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "section",
+        "status",
+        "counts",
+        "articles",
+        "unreadable",
+        "publicBase"
+      ],
+      "properties": {
+        "section": {
+          "const": "articles"
+        },
+        "notice": {
+          "$ref": "#/$defs/notice"
+        },
+        "status": {
+          "$ref": "https://www.sidefx.io/contracts/query/editor/v3.json#/properties/status"
+        },
+        "counts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "all",
+            "draft",
+            "scheduled",
+            "published",
+            "archived"
+          ],
+          "properties": {
+            "all": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "draft": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "scheduled": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "published": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "archived": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "articles": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/articleRow"
+          },
+          "$comment": "Most recently updated first, filtered by `status`."
+        },
+        "unreadable": {
+          "type": "integer",
+          "minimum": 0,
+          "$comment": "Stored articles excluded because they violate the article contract."
+        },
+        "publicBase": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^https?://[^/\\s]+/[a-z0-9-/]+$"
+            }
+          ],
+          "$comment": "Absolute URL of the articles listing; null while no route lists the articles collection."
+        }
+      }
+    },
+    "articleEditor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "section",
+        "mode",
+        "token",
+        "values",
+        "errors",
+        "conflict",
+        "transitions",
+        "publicUrl",
+        "options"
+      ],
+      "properties": {
+        "section": {
+          "const": "articles"
+        },
+        "mode": {
+          "enum": [
+            "new",
+            "edit"
+          ]
+        },
+        "notice": {
+          "$ref": "#/$defs/notice"
+        },
+        "token": {
+          "$ref": "#/$defs/token"
+        },
+        "values": {
+          "$ref": "#/$defs/articleValues"
+        },
+        "errors": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/fieldError"
+          }
+        },
+        "conflict": {
+          "type": "boolean",
+          "$comment": "The post carried a stale revision: someone saved in between. Nothing was written."
+        },
+        "transitions": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/transition"
+          },
+          "$comment": "The status changes the stored status allows (the buttons offered)."
+        },
+        "publicUrl": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/publicUrl"
+            }
+          ],
+          "$comment": "The permanent URL; null until the article has a slug and a route lists articles."
+        },
+        "article": {
+          "$ref": "https://www.sidefx.io/contracts/cms/article/v2.json"
+        },
+        "visibility": {
+          "$ref": "#/$defs/visibility"
+        },
+        "options": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "authors",
+            "categories",
+            "videos",
+            "media"
+          ],
+          "properties": {
+            "authors": {
+              "type": "array",
+              "items": {
+                "$ref": "https://www.sidefx.io/contracts/cms/author/v2.json"
+              }
+            },
+            "categories": {
+              "type": "array",
+              "items": {
+                "$ref": "https://www.sidefx.io/contracts/cms/category/v2.json"
+              }
+            },
+            "videos": {
+              "type": "array",
+              "items": {
+                "$ref": "https://www.sidefx.io/contracts/cms/video/v2.json"
+              }
+            },
+            "media": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/mediaItem"
+              }
+            }
+          }
+        }
+      },
+      "if": {
+        "type": "object",
+        "properties": {
+          "mode": {
+            "const": "edit"
+          }
+        },
+        "required": [
+          "mode"
+        ]
+      },
+      "then": {
+        "type": "object",
+        "required": [
+          "article",
+          "visibility"
+        ]
+      },
+      "else": {
+        "not": {
+          "anyOf": [
+            {
+              "type": "object",
+              "required": [
+                "article"
+              ]
+            },
+            {
+              "type": "object",
+              "required": [
+                "visibility"
+              ]
+            }
+          ]
+        }
+      },
+      "$comment": "Editing shows the stored article (status, revision, dates); a new article has none."
+    },
+    "revisions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "section",
+        "article",
+        "revisions",
+        "token"
+      ],
+      "properties": {
+        "section": {
+          "const": "articles"
+        },
+        "notice": {
+          "$ref": "#/$defs/notice"
+        },
+        "article": {
+          "$ref": "https://www.sidefx.io/contracts/cms/article/v2.json"
+        },
+        "revisions": {
+          "type": "array",
+          "items": {
+            "$ref": "https://www.sidefx.io/contracts/cms/revision/v2.json"
+          },
+          "$comment": "Newest first, up to the policy's revisionsLimit."
+        },
+        "token": {
+          "$ref": "#/$defs/token"
+        }
+      }
+    },
+    "revision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "section",
+        "article",
+        "revision",
+        "token",
+        "conflict"
+      ],
+      "properties": {
+        "section": {
+          "const": "articles"
+        },
+        "article": {
+          "$ref": "https://www.sidefx.io/contracts/cms/article/v2.json",
+          "$comment": "The current article."
+        },
+        "revision": {
+          "$ref": "https://www.sidefx.io/contracts/cms/revision/v2.json"
+        },
+        "token": {
+          "$ref": "#/$defs/token"
+        },
+        "conflict": {
+          "type": "boolean",
+          "$comment": "The restore carried a stale revision: the article changed since this page was rendered. Nothing was written; the page shows the latest article."
+        }
+      }
+    },
+    "entities": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "section",
+        "items",
+        "token"
+      ],
+      "properties": {
+        "section": {
+          "enum": [
+            "authors",
+            "categories",
+            "videos"
+          ]
+        },
+        "notice": {
+          "$ref": "#/$defs/notice"
+        },
+        "items": {
+          "type": "array"
+        },
+        "token": {
+          "$ref": "#/$defs/token"
+        },
+        "refused": {
+          "$ref": "#/$defs/refused"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "type": "object",
+            "properties": {
+              "section": {
+                "const": "authors"
+              }
+            },
+            "required": [
+              "section"
+            ]
+          },
+          "then": {
+            "type": "object",
+            "properties": {
+              "items": {
+                "type": "array",
+                "items": {
+                  "$ref": "https://www.sidefx.io/contracts/cms/author/v2.json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "properties": {
+              "section": {
+                "const": "categories"
+              }
+            },
+            "required": [
+              "section"
+            ]
+          },
+          "then": {
+            "type": "object",
+            "properties": {
+              "items": {
+                "type": "array",
+                "items": {
+                  "$ref": "https://www.sidefx.io/contracts/cms/category/v2.json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "properties": {
+              "section": {
+                "const": "videos"
+              }
+            },
+            "required": [
+              "section"
+            ]
+          },
+          "then": {
+            "type": "object",
+            "properties": {
+              "items": {
+                "type": "array",
+                "items": {
+                  "$ref": "https://www.sidefx.io/contracts/cms/video/v2.json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "entity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "section",
+        "mode",
+        "token",
+        "values",
+        "errors",
+        "options"
+      ],
+      "properties": {
+        "section": {
+          "enum": [
+            "authors",
+            "categories",
+            "videos"
+          ]
+        },
+        "mode": {
+          "enum": [
+            "new",
+            "edit"
+          ]
+        },
+        "notice": {
+          "$ref": "#/$defs/notice"
+        },
+        "token": {
+          "$ref": "#/$defs/token"
+        },
+        "values": {
+          "$ref": "#/$defs/entityValues"
+        },
+        "errors": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/fieldError"
+          }
+        },
+        "refused": {
+          "$ref": "#/$defs/refused"
+        },
+        "options": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "media"
+          ],
+          "properties": {
+            "media": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/mediaItem"
+              }
+            }
+          }
+        }
+      }
+    },
+    "media": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "section",
+        "items",
+        "token",
+        "values",
+        "errors",
+        "maxBytes"
+      ],
+      "properties": {
+        "section": {
+          "const": "media"
+        },
+        "notice": {
+          "$ref": "#/$defs/notice"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "item",
+              "referencedBy"
+            ],
+            "properties": {
+              "item": {
+                "$ref": "#/$defs/mediaItem"
+              },
+              "referencedBy": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/titledRef"
+                }
+              }
+            }
+          }
+        },
+        "token": {
+          "$ref": "#/$defs/token"
+        },
+        "values": {
+          "$ref": "#/$defs/entityValues"
+        },
+        "errors": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/fieldError"
+          }
+        },
+        "refused": {
+          "$ref": "#/$defs/refused"
+        },
+        "maxBytes": {
+          "type": "integer",
+          "minimum": 1,
+          "$comment": "The upload limit (src/policy/cms.json), shown next to the file input."
+        }
+      }
+    },
+    "settings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "section",
+        "token",
+        "values",
+        "errors"
+      ],
+      "properties": {
+        "section": {
+          "const": "settings"
+        },
+        "notice": {
+          "$ref": "#/$defs/notice"
+        },
+        "token": {
+          "$ref": "#/$defs/token"
+        },
+        "values": {
+          "$ref": "#/$defs/entityValues"
+        },
+        "errors": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/fieldError"
+          }
+        }
+      }
+    },
+    "captureRefusal": {
+      "enum": [
+        "disabled",
+        "needs-identity",
+        "ended",
+        "unavailable",
+        "unusable"
+      ],
+      "$comment": "Why a capture stored nothing (src/server/cms/readings.js CaptureResult): SideFX sign-in is off; the viewer holds no SideFX session (break-glass); the API no longer knows the session; the API is down, slow, refused or answered outside its contract; or a valid answer gave no storable value. src/content/cms-admin.json has a message for each."
+    },
+    "readings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "section",
+        "token",
+        "capture",
+        "kinds",
+        "errors"
+      ],
+      "properties": {
+        "section": {
+          "const": "readings"
+        },
+        "notice": {
+          "$ref": "#/$defs/notice"
+        },
+        "token": {
+          "$ref": "#/$defs/token"
+        },
+        "capture": {
+          "enum": [
+            "available",
+            "disabled",
+            "needs-identity"
+          ],
+          "$comment": "Whether this viewer can capture now: available (SideFX sign-in is on and the viewer signed in with it); disabled (SideFX sign-in is off, so there is no API to read); needs-identity (a break-glass or Basic viewer, who holds no SideFX session to read with)."
+        },
+        "kinds": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind",
+              "title",
+              "operation",
+              "method",
+              "path",
+              "projection",
+              "history"
+            ],
+            "properties": {
+              "kind": {
+                "$ref": "https://www.sidefx.io/contracts/policy/estate-readings/v1.json#/$defs/kind"
+              },
+              "title": {
+                "$ref": "https://www.sidefx.io/contracts/policy/estate-readings/v1.json#/$defs/reading/properties/title"
+              },
+              "operation": {
+                "$ref": "https://www.sidefx.io/contracts/policy/estate-readings/v1.json#/$defs/operation"
+              },
+              "method": {
+                "$ref": "https://www.sidefx.io/contracts/cms/estate-reading/v1.json#/properties/source/properties/method"
+              },
+              "path": {
+                "$ref": "https://www.sidefx.io/contracts/cms/estate-reading/v1.json#/properties/source/properties/path"
+              },
+              "projection": {
+                "$ref": "https://www.sidefx.io/contracts/policy/estate-readings/v1.json#/$defs/projection"
+              },
+              "history": {
+                "type": "array",
+                "maxItems": 1000,
+                "items": {
+                  "$ref": "https://www.sidefx.io/contracts/cms/estate-reading/v1.json"
+                },
+                "$comment": "The kind's stored readings, newest first, at most policy/cms admin.revisionsLimit: the first is the one public pages render."
+              }
+            }
+          },
+          "$comment": "Every kind src/policy/estate-readings.json declares, in its order (src/server/cms/readings.js kinds())."
+        },
+        "refused": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "disposition"
+          ],
+          "properties": {
+            "kind": {
+              "$ref": "https://www.sidefx.io/contracts/policy/estate-readings/v1.json#/$defs/kind"
+            },
+            "disposition": {
+              "$ref": "#/$defs/captureRefusal"
+            }
+          },
+          "$comment": "A capture that stored nothing, shown next to its kind."
+        },
+        "errors": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/fieldError"
+          },
+          "$comment": "Form-level refusals: a capture form left open past its token lifetime (rule expired)."
+        }
+      }
+    }
+  },
+  "$comment": "v2: references contracts bumped for identity actors (docs/sfx-api-integration-plan.md I1.6)."
+}

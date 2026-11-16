@@ -1,0 +1,37 @@
+{
+  "record": "infrastructure-key",
+  "account": "sfx-infrastructure@sidefx-514513.iam.gserviceaccount.com",
+  "reference": "gcp-sidefx-514513-infrastructure",
+  "startedAt": "2026-11-12T14:51:34.873Z",
+  "steps": [
+    {
+      "step": "sentinel",
+      "runId": "7e300c39-ea7f-065e-e986-93ecf1011e65",
+      "disposition": "CREDENTIAL_STORED",
+      "evidenceChars": 18589,
+      "markerFound": 0
+    },
+    {
+      "step": "existing user-managed keys",
+      "count": 0
+    },
+    {
+      "step": "key created",
+      "result": "created",
+      "keyId": "98efeb9025f456d4ebeb66dad86328a5093e2649"
+    },
+    {
+      "step": "stored",
+      "runId": "d62f549e-befe-4f8a-6200-c90f0d31205c",
+      "receipt": {
+        "disposition": "CREDENTIAL_STORED",
+        "referenceName": "gcp-sidefx-514513-infrastructure",
+        "entryId": "vault-entry:gcp-sidefx-514513-infrastructure",
+        "storedAt": "2026-11-12T14:51:58.6383125Z",
+        "formatVersion": "sda-secret-vault.v1",
+        "nonDisclosureVerified": true
+      }
+    }
+  ],
+  "endedAt": "2026-11-12T14:52:02.531Z"
+}

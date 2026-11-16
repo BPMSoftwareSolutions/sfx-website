@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/cms/category/v2.json",
+  "title": "Category",
+  "description": "An article category (collection `categories`): the primary topic an article is filed under, used by the topic navigation.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "name",
+    "createdAt",
+    "updatedAt",
+    "updatedBy"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "$ref": "https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/slug",
+      "maxLength": 40
+    },
+    "name": {
+      "type": "string",
+      "$ref": "https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/line",
+      "maxLength": 60
+    },
+    "description": {
+      "type": "string",
+      "$ref": "https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/line",
+      "maxLength": 300
+    },
+    "createdAt": {
+      "$ref": "https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/timestamp"
+    },
+    "updatedAt": {
+      "$ref": "https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/timestamp"
+    },
+    "updatedBy": {
+      "$ref": "https://www.sidefx.io/contracts/identity/actor/v1.json"
+    }
+  },
+  "examples": [
+    {
+      "id": "method",
+      "name": "Method",
+      "description": "How SideFX closes the loop between intent and evidence.",
+      "createdAt": "2026-10-30T12:00:00.000Z",
+      "updatedAt": "2026-10-30T12:00:00.000Z",
+      "updatedBy": "admin"
+    }
+  ],
+  "$comment": "v2: the actor is contracts/identity/actor (a Basic user name, or a SideFX identity), docs/sfx-api-integration-plan.md I1.6."
+}

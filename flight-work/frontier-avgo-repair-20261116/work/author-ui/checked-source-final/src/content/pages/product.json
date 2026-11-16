@@ -1,0 +1,93 @@
+{
+  "$schema": "../../../contracts/editor/content/pages/page.schema.json",
+  "styles": ["/css/product.css"],
+  "blocks": [
+    {
+      "type": "hero",
+      "kicker": "Product",
+      "title": ["From intent to ", { "text": "shipped outcome", "span": "grad" }],
+      "sub": "Intake, Plan, Agents and Build — four stages of product development in one system that people and agents share. Nothing falls between tools, because there is only one.",
+      "actions": [
+        { "href": "/get-started", "label": "Get started" },
+        { "href": "/method", "label": "Read the method", "variant": "ghost" }
+      ],
+      "visual": {
+        "type": "feature",
+        "name": "flow-pipeline",
+        "label": "The SideFX flow: intent, contract, execution, evidence, gates, reviewable output",
+        "steps": [
+          { "title": "Intent", "state": "Declared" },
+          { "title": "Contract", "state": "Gates defined" },
+          { "title": "Execution", "state": "People + agents" },
+          { "title": "Evidence", "state": "Observed" },
+          { "title": "Gates", "state": "Passed" },
+          { "title": "Output", "state": "Reviewable" }
+        ]
+      }
+    },
+    {
+      "type": "section",
+      "id": "stages",
+      "head": {
+        "kicker": "The system",
+        "title": "Four stages. One shared record.",
+        "sub": "Each stage hands the next a declared artifact — a routed request, an approved spec, a receipt, a reviewed change — so context never has to be rebuilt."
+      },
+      "content": [{ "type": "feature", "name": "stage-cards", "moreLabel": "Explore" }]
+    },
+    {
+      "type": "section",
+      "id": "principles",
+      "head": {
+        "kicker": "Why SideFX",
+        "title": "Built around how product work really moves",
+        "sub": "Opinionated where it matters, quiet everywhere else."
+      },
+      "content": [
+        {
+          "type": "featureGrid",
+          "items": [
+            { "icon": "lines", "fig": "Fig 0.1", "title": "Purpose-built", "text": "Requests, intents, specs, issues and releases are first-class objects with real relationships — not custom fields bolted onto a generic tracker." },
+            { "icon": "orbit", "fig": "Fig 0.2", "title": "Powered by agents", "text": "Agents triage, draft, build and verify inside declared scopes. People set direction and approve outcomes at the gates that matter." },
+            { "icon": "bolt", "fig": "Fig 0.3", "title": "Designed for speed", "text": "Keyboard-first and quiet by default. Status updates itself from the work, so nobody spends Friday writing it." }
+          ]
+        },
+        {
+          "type": "feature",
+          "name": "stats",
+          "items": [
+            { "label": "Declared capabilities", "evidence": { "kind": "estate-reading", "reading": "declared-capabilities" } }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "features",
+      "head": {
+        "kicker": "Features",
+        "title": "Everything around the core loop",
+        "sub": "The pieces that keep the rest of the company connected to what product is building."
+      },
+      "content": [
+        {
+          "type": "featureGrid",
+          "cols": 4,
+          "items": [
+            { "icon": "message", "title": "Asks", "href": "/asks", "text": "Anyone can ask from chat, email or the web. Asks become routed, tracked work with the requester kept in the loop." },
+            { "icon": "chart", "title": "Insights", "href": "/insights", "text": "Cycle time, throughput, agent contribution and evidence coverage — computed from receipts, not self-reported." },
+            { "icon": "plug", "title": "Integrations", "href": "/integrations", "text": "Planned connections to source control, chat, support and your own agents. None are available yet." },
+            { "icon": "receipt", "title": "Changelog", "href": "/changelog", "text": "What changes in SideFX, and why." }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "ctaBand",
+      "title": "See the whole system on your own work.",
+      "sub": "Start with one team and one agent. Bring the rest when the evidence says it works.",
+      "primary": { "href": "/get-started", "label": "Get started" },
+      "secondary": { "href": "/contact", "label": "Contact sales" }
+    }
+  ]
+}

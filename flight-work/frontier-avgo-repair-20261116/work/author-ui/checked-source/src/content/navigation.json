@@ -1,0 +1,120 @@
+{
+  "$schema": "../../contracts/editor/content/navigation.schema.json",
+  "main": [
+    {
+      "label": "Product",
+      "href": "/product"
+    },
+    {
+      "label": "Workbench",
+      "href": "/workbench"
+    },
+    {
+      "label": "Agents",
+      "href": "/agents"
+    },
+    {
+      "label": "Lens",
+      "href": "/observe"
+    },
+    {
+      "label": "Method",
+      "href": "/method"
+    },
+    {
+      "label": "Use cases",
+      "href": "/customers"
+    },
+    {
+      "label": "Articles",
+      "href": "/articles"
+    }
+  ],
+  "footer": [
+    {
+      "heading": "Product",
+      "links": [
+        {
+          "label": "Intake",
+          "href": "/intake"
+        },
+        {
+          "label": "Plan",
+          "href": "/plan"
+        },
+        {
+          "label": "Agents",
+          "href": "/agents"
+        },
+        {
+          "label": "Build",
+          "href": "/build"
+        }
+      ]
+    },
+    {
+      "heading": "Features",
+      "links": [
+        {
+          "label": "Asks",
+          "href": "/asks"
+        },
+        {
+          "label": "Insights",
+          "href": "/insights"
+        },
+        {
+          "label": "Integrations",
+          "href": "/integrations"
+        },
+        {
+          "label": "Changelog",
+          "href": "/changelog"
+        }
+      ]
+    },
+    {
+      "heading": "Company",
+      "links": [
+        {
+          "label": "About",
+          "href": "/about"
+        },
+        {
+          "label": "Use cases",
+          "href": "/customers"
+        },
+        {
+          "label": "Careers",
+          "href": "/careers"
+        },
+        {
+          "label": "Method",
+          "href": "/method"
+        },
+        {
+          "label": "Articles",
+          "href": "/articles"
+        },
+        {
+          "label": "Videos",
+          "href": "/videos"
+        }
+      ]
+    }
+  ],
+  "legal": [
+    {
+      "label": "Privacy",
+      "href": "/privacy"
+    },
+    {
+      "label": "Terms",
+      "href": "/terms"
+    },
+    {
+      "label": "Contact",
+      "href": "/contact"
+    }
+  ]
+}

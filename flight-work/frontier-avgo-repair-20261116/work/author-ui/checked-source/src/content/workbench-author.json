@@ -1,0 +1,502 @@
+{
+  "$schema": "../../contracts/editor/content/workbench-author.schema.json",
+  "nav": {
+    "rail": "Author · Capability drafts",
+    "side": "Capability drafts"
+  },
+  "pages": {
+    "author-list": {
+      "title": "Capability drafts",
+      "description": "Capabilities you are authoring: their feature, contracts, mechanic and proof, constructed locally and checked by the estate."
+    },
+    "author": {
+      "title": "Capability draft",
+      "description": "One capability draft: its document, its candidate and the estate's checks."
+    }
+  },
+  "list": {
+    "heading": "Capability drafts",
+    "lede": "Write a capability's feature, contracts, mechanic and proof. The website constructs a candidate from them and keeps every revision; only the estate can check, admit or run it.",
+    "newHeading": "Start a draft",
+    "titleLabel": "Title",
+    "create": "Create draft",
+    "importHeading": "Import a document",
+    "importLabel": "Authoring document (JSON)",
+    "importHint": "A document written elsewhere, as JSON. It is stored only whole: an unsupported grammar or a member the grammar does not declare is refused and named.",
+    "import": "Import",
+    "empty": "No drafts yet. Start one above, or import a document.",
+    "columns": {
+      "title": "Draft",
+      "capability": "Capability",
+      "revision": "Revision",
+      "updated": "Updated",
+      "state": "Candidate"
+    },
+    "complete": "Complete",
+    "incomplete": "{count} to resolve",
+    "noCapability": "Not named yet",
+    "origin": {
+      "import": "Imported",
+      "copy": "Copy"
+    },
+    "limit": "{count} of {max} drafts"
+  },
+  "draft": {
+    "back": "All drafts",
+    "revision": "Revision {revision}",
+    "updated": "Updated {at}",
+    "digest": "Candidate digest",
+    "complete": "Complete under grammar v1",
+    "incomplete": "{count} to resolve before the estate's checks can say much",
+    "notAuthority": "Constructed locally. This is not a check, an admission or a verdict: those are the estate's.",
+    "originImport": "Imported (submitted digest {digest})",
+    "originCopy": "Copied from revision {revision} of another draft, with its capability {capability} replaced. Not checked: a copy is a new candidate.",
+    "sections": {
+      "feature": "Feature",
+      "contracts": "Contracts",
+      "mechanic": "Mechanic",
+      "proof": "Proof",
+      "candidate": "Candidate",
+      "profile": "Profile",
+      "checks": "Estate checks",
+      "revisions": "Revisions",
+      "document": "Document",
+      "settings": "Draft",
+      "proposal": "Assistant proposal"
+    },
+    "save": "Save",
+    "saveHint": "Saving makes a new revision. A form shown for an earlier revision changes nothing.",
+    "fieldError": "Check this field: it is not what the grammar accepts.",
+    "jsonError": "This is not JSON the grammar accepts.",
+    "feature": {
+      "capabilityId": "Capability id",
+      "intent": "Intent",
+      "outcome": "Outcome",
+      "inquiries": "Inquiries",
+      "inquiriesHint": "The questions a person asks that this capability answers, one per line.",
+      "given": "Given",
+      "when": "When",
+      "then": "Then",
+      "text": "Line form"
+    },
+    "contracts": {
+      "inputId": "Input contract id",
+      "inputSchema": "Input schema (JSON Schema)",
+      "outputId": "Outcome contract id",
+      "outputSchema": "Outcome schema (JSON Schema)",
+      "variants": "Outcome variants",
+      "variantsHint": "One per line: the variant id, a space, and success or failure.",
+      "discriminator": "Discriminator: {name}"
+    },
+    "mechanic": {
+      "profile": "Profile",
+      "profileHint": "A declared profile the estate admits. The website keeps the reference; the estate's check says whether the candidate conforms.",
+      "language": "Language",
+      "provider": "Provider",
+      "mediaType": "Source media type",
+      "source": "Source",
+      "sourceHint": "Kept byte for byte. The website never runs, compiles or rewrites it.",
+      "references": "References",
+      "referencesHint": "One per line: the role, a space, and the reference."
+    },
+    "proof": {
+      "empty": "No cases yet.",
+      "add": "Add a case",
+      "name": "Name",
+      "input": "Input (JSON object)",
+      "expectPath": "Expect at",
+      "expectEquals": "Expected value (JSON)",
+      "expectHint": "Leave both blank for a case without an expectation.",
+      "saveCase": "Save case",
+      "remove": "Remove case",
+      "case": "Case {number}"
+    },
+    "candidate": {
+      "artifacts": "Artifacts",
+      "artifact": {
+        "feature": "Feature line form",
+        "input": "Input schema",
+        "output": "Outcome schema",
+        "source": "Source",
+        "proof": "Cases"
+      },
+      "domain": "{domain}",
+      "bytes": "{bytes} bytes",
+      "schemas": "Declared schemas",
+      "schema": {
+        "input": "Input",
+        "output": "Outcome"
+      },
+      "schemaState": {
+        "absent": "Not written",
+        "supported": "Evaluated completely",
+        "unsupported": "Uses vocabulary the website does not evaluate",
+        "invalid": "Does not compile"
+      },
+      "cases": "Cases against the input contract",
+      "caseState": {
+        "valid": "Valid",
+        "invalid": "Invalid",
+        "unvalidated": "Not validated",
+        "unavailable": "Evaluation timed out"
+      },
+      "errors": "{count} places refused",
+      "errorsOne": "1 place refused",
+      "diagnostics": "To resolve",
+      "noDiagnostics": "Nothing to resolve.",
+      "at": "at {pointer}",
+      "keyword": "keyword {keyword}"
+    },
+    "concerns": {
+      "feature": "feature",
+      "contracts": "contracts",
+      "mechanic": "mechanic",
+      "proof": "proof",
+      "profile": "profile"
+    },
+    "requests": {
+      "lede": "Ask OV3 to run the estate's own check of one concern with the exact request below. Nothing runs until you approve the turn in its conversation, and only the estate's answer to exactly this text counts as evidence about this candidate.",
+      "request": "Request text",
+      "requestDigest": "Request digest",
+      "size": "Size",
+      "chars": "{count} characters",
+      "bytes": "{count} bytes",
+      "ask": "Ask the estate to check the {concern}",
+      "tooLarge": "This request is longer than an objective can carry ({max} characters), so it cannot be sent whole. It is never cut.",
+      "overBudget": "The complete admission that would carry this request is {bytes} bytes, past its budget of {max} bytes, so it is not offered. It is never cut.",
+      "admission": {
+        "label": "Admission",
+        "value": "{bytes} of {max} bytes"
+      },
+      "readOnly": "Checks are asked for the current revision.",
+      "noRun": "Approving runs needs a SideFX session.",
+      "form": {
+        "label": "Form",
+        "grammar": "The grammar's own form ({id}, version {revision})",
+        "profile": "Declared by profile {id}, revision {revision}",
+        "contract": "request contract {contractId}",
+        "digest": "Form digest"
+      },
+      "omitted": {
+        "label": "Left out of this request",
+        "none": "Nothing: the request carries every member of the document.",
+        "more": "and {count} more"
+      },
+      "diagnostics": {
+        "label": "Projection",
+        "rule": "rule {rule}",
+        "at": "at {pointer}",
+        "count": "{count} places",
+        "code": {
+          "source-missing": "Not in the document, so not in the request",
+          "destination-conflict": "Two values for the same place in the request",
+          "wildcard-mismatch": "The rule's * segments do not pair up",
+          "rules-exceeded": "More rules than the website applies ({max})",
+          "expansion-exceeded": "The request would be larger than {max} bytes",
+          "unsupported-construct": "A rule the projection grammar cannot apply"
+        }
+      },
+      "notProjected": "This form cannot be applied to the document, so no check is offered with it. The form is shown as declared, never repaired, and the document is unchanged.",
+      "otherForms": "Choose other forms",
+      "conformance": {
+        "conforms": "The request matches the form's declared schema.",
+        "violates": "The request does not match the form's declared schema. It is shown as projected, never repaired.",
+        "error": "at {pointer}, keyword {keyword}",
+        "unavailable": "The website could not judge the request against the form's declared schema.",
+        "reasons": {
+          "schema-unsupported": "The form's declared schema names another dialect than the website evaluates, so the request was not judged.",
+          "schema-invalid": "The form's declared schema is not a valid schema (or refers outside itself), so the request was not judged.",
+          "time": "Judging the request ran past its time bound.",
+          "depth": "Judging the request ran past its depth bound.",
+          "error": "Judging the request failed unexpectedly; it was not judged either way."
+        }
+      }
+    },
+    "checks": {
+      "asked": "Asked {at} for revision {revision}",
+      "open": "Open the conversation",
+      "empty": "No checks asked for yet.",
+      "state": {
+        "proposed": "Waiting for your approval",
+        "running": "Running",
+        "bound": "Verified: the estate's answer about this candidate",
+        "stale": "Verified for revision {revision}, not for the candidate as it stands",
+        "correlated": "The estate answered exactly this request, but nothing verified the answer yet",
+        "nonconforming": "The estate's answer breaks its own pinned contract or the website's minimum, so it is kept but not trusted",
+        "unbound": "The run judged another input, so it says nothing about this candidate",
+        "incomplete": "The estate's answer is incomplete",
+        "ended": "Ended without an answer",
+        "unavailable": "The answer could not be read just now"
+      },
+      "evidence": {
+        "run": "Run",
+        "readAt": "Read",
+        "target": "Answered by",
+        "output": "Output digest",
+        "call": "Request the call received",
+        "result": "Result digest",
+        "omitted": "The result was past its bound: only its digest is kept.",
+        "contract": "Executed under contract",
+        "profile": "Execution profile",
+        "pin": "{id}, revision {revision}",
+        "schema": "The contract {id}, revision {revision}, as the run executed under it",
+        "unverified": "This answer was kept without a verification: it is correlated with the request, nothing more.",
+        "obligations": "Obligations",
+        "claim": "claimed at {pointer}",
+        "obligation": {
+          "pending": "Pending",
+          "fulfilled": "Fulfilled",
+          "refused": "Refused",
+          "unavailable": "Unavailable"
+        }
+      },
+      "conformance": {
+        "label": "Result against its contract",
+        "state": {
+          "conforms": "Conforms",
+          "violates": "Violates it",
+          "unavailable": "Not evaluated"
+        },
+        "reason": {
+          "execution-contract-absent": "The run's final call named no result contract, so there is nothing to hold the result to.",
+          "snapshot-unavailable": "The estate no longer has the contract revision the run executed under.",
+          "snapshot-mismatch": "The estate answered another revision or other bytes than the run executed under, so a current read cannot stand in for it.",
+          "snapshot-too-large": "The contract the run executed under is larger than the website keeps, so it cannot be pinned.",
+          "schema-unsupported": "The contract the run executed under uses keywords the website does not evaluate.",
+          "schema-invalid": "The contract the run executed under is not a schema the website can compile.",
+          "evaluation-unavailable": "Evaluating the result against its contract ran past its time or depth bound."
+        },
+        "findings": "Where the result breaks its contract ({count})"
+      },
+      "minimum": {
+        "label": "The website's minimum",
+        "state": {
+          "met": "Met",
+          "violated": "Refused",
+          "unavailable": "Not assessed"
+        },
+        "reason": {
+          "execution-profile-absent": "The run's final call named no execution profile.",
+          "snapshot-absent": "No executed contract is pinned, so there is no complete record to assess.",
+          "profile-mismatch": "The execution profile is not the document's profile, or not the definition you kept for that revision.",
+          "obligation-claims-malformed": "The result's obligation claims are malformed.",
+          "record-invalid": "The verification record does not meet the website's minimum."
+        },
+        "problems": "What the minimum refused ({count})"
+      }
+    },
+    "profile": {
+      "lede": "A profile check asks the estate for the definition of this document's profile. Its assessment is about this candidate only: a change of meaning makes it stale, and a copy starts without one.",
+      "state": {
+        "unresolved": "Not assessed for this candidate yet",
+        "verified": "Assessed for this candidate",
+        "stale": "Assessed, but not for this candidate and these forms"
+      },
+      "staleWhy": {
+        "candidate": "It was made for an earlier candidate. Ask for the profile check again to assess this one.",
+        "profile": "It was made against another revision of the profile than the forms in use. Ask for the profile check again to assess that revision."
+      },
+      "facts": {
+        "profile": "Profile",
+        "candidate": "Candidate",
+        "request": "Request digest",
+        "run": "Run",
+        "output": "Output digest",
+        "obligations": "Obligations",
+        "noObligations": "The definition declares no obligations, and the answer claimed none.",
+        "obligation": {
+          "pending": "Pending",
+          "fulfilled": "Fulfilled",
+          "refused": "Refused",
+          "unavailable": "Unavailable"
+        }
+      },
+      "earlier": {
+        "heading": "Earlier assessments",
+        "lede": "Kept as they were made, each marked for this candidate and the forms in use."
+      },
+      "deliveries": {
+        "heading": "Delivered definitions",
+        "lede": "What became of the definition each answered profile check delivered.",
+        "check": "Check {checkId}",
+        "outcome": {
+          "retained": "Kept",
+          "conflict": "Not kept",
+          "not-kept": "Not kept",
+          "refused": "Not kept"
+        },
+        "why": {
+          "conflict": "Another definition with this id and revision is kept, and a kept revision is never rewritten.",
+          "not-kept": "It is not kept now: only so many definitions are kept, the oldest unused first.",
+          "result-omitted": "The answer was larger than a check keeps, so its definition could not be read.",
+          "not-a-delivery": "The answer does not hold a profile and its definition in the form this website reads.",
+          "definition-mismatch": "The definition's id or revision is not the profile's.",
+          "digest-mismatch": "The profile's digest is not the digest of the definition delivered with it.",
+          "profile-mismatch": "The definition is for another profile than this document named when the check was asked.",
+          "nonconforming": "The answer did not conform to its own contract or to this website's minimum, so nothing it delivered is kept."
+        }
+      },
+      "forms": {
+        "heading": "Request forms",
+        "lede": "Checks send requests in the forms chosen here. A check already asked keeps the form it was asked with.",
+        "grammar": "The grammar's own forms",
+        "profile": "{id}, revision {revision}",
+        "concerns": "Forms for: {concerns}",
+        "noConcerns": "Declares no forms of its own, so the grammar's are used.",
+        "inUse": "In use",
+        "use": "Use these forms",
+        "notApplicable": "The chosen definition is not for this document's profile, so the grammar's own forms are used.",
+        "notKept": "The chosen definition is no longer kept, so the grammar's own forms are used.",
+        "none": "No definition of this document's profile is kept yet. An approved profile check keeps one.",
+        "noProfile": "This document names no profile, so its checks use the grammar's own forms."
+      }
+    },
+    "delivery": {
+      "objective": "Check a capability draft's {concern} with the estate's own capability that composes a capability's {concern}. The exact request is attached to this turn ({bytes} bytes, {digest}). Call it once, with the attached request as its input, exactly as attached (do not change a character), and answer with its result.",
+      "title": "Estate check of a capability draft",
+      "label": "Exact {concern} request"
+    },
+    "revisions": {
+      "columns": {
+        "revision": "Revision",
+        "at": "When",
+        "by": "Made by",
+        "digest": "Digest",
+        "state": "Candidate"
+      },
+      "by": {
+        "new": "Started",
+        "import": "Imported",
+        "copy": "Copied",
+        "feature": "Feature edited",
+        "contracts": "Contracts edited",
+        "mechanic": "Mechanic edited",
+        "case": "Case written",
+        "case-remove": "Case removed",
+        "restore": "Restored revision {from}",
+        "proposal": "Reviewed assistant proposal"
+      },
+      "current": "Current",
+      "view": "View",
+      "restore": "Restore",
+      "viewing": "You are viewing revision {revision}, read-only.",
+      "backToCurrent": "Back to the current revision"
+    },
+    "document": {
+      "lede": "The whole authoring document at this revision. Importing it makes a draft with the same candidate digest."
+    },
+    "settings": {
+      "rename": "Rename",
+      "title": "Title",
+      "copyHeading": "Copy under a new identity",
+      "copyHint": "A new draft from this revision with its capability id replaced. Nothing else is rewritten, and the copy starts unchecked.",
+      "copyCapability": "New capability id",
+      "copyTitle": "Title of the copy",
+      "copy": "Copy",
+      "delete": "Delete draft",
+      "deleteConfirm": "Delete this draft and its kept revisions? Checks already asked for stay in their conversation.",
+      "deleteYes": "Delete",
+      "deleteNo": "Keep it"
+    },
+    "proposal": {
+      "heading": "Review an assistant proposal",
+      "lede": "Ask the assistant for an authoring document, then select the completed conversation turn and the JSON pointer to that document in its raw output. Review the complete proposed document before applying it.",
+      "conversationId": "Conversation ID",
+      "turnId": "Turn ID",
+      "pointer": "Document JSON pointer",
+      "pointerHint": "An empty pointer selects the whole output. Use /outcome/document to select a nested document.",
+      "review": "Read and review proposal",
+      "apply": "Apply reviewed proposal",
+      "document": "Proposed document",
+      "source": "Source conversation",
+      "stale": "This proposal targets an earlier revision. Review a new proposal before applying changes.",
+      "empty": "No proposal has been reviewed for this draft.",
+      "encoding": "Document representation",
+      "object": "JSON object",
+      "json": "JSON encoded text"
+    },
+    "invocation": {
+      "heading": "Invoke a declared checker directly",
+      "lede": "Select an authorized declaration and how its input carries this request. The complete input is validated against the declared root contract and shown for approval before anything runs.",
+      "target": "Authorized capability",
+      "concern": "Candidate request",
+      "contract": "Input contract",
+      "contractHint": "Leave blank when the root scenario declares one input contract. Otherwise name one of its declared input contracts.",
+      "encoding": "Request representation",
+      "json": "JSON value",
+      "text": "Complete JSON text",
+      "pointer": "Destination JSON pointer",
+      "pointerHint": "Leave blank for the whole input. Use /input to place the complete request in an input member. The declaration decides which form is valid.",
+      "prepare": "Validate and review invocation",
+      "unavailable": "Direct invocation needs a readable authorized catalogue and a signed-in SideFX session.",
+      "objective": "Run the selected declared capability with the complete input shown on this approval card.",
+      "approval": "Complete invocation for approval",
+      "capabilityRevision": "Capability revision",
+      "contractRevision": "Input contract revision",
+      "schema": "Reviewed input schema",
+      "executionNote": "Approval sends this complete payload to the selected capability. A reviewed declaration does not prove which revision executed; returned results stay unverified until execution evidence establishes that association."
+    }
+  },
+  "diagnostics": {
+    "capability-id-required": "Name the capability.",
+    "intent-required": "Write the intent.",
+    "outcome-required": "Write the outcome.",
+    "given-required": "Write the scenario's given.",
+    "when-required": "Write the scenario's when.",
+    "then-required": "Write the scenario's then.",
+    "inquiry-duplicate": "This inquiry repeats an earlier one.",
+    "contract-id-required": "Name the contract.",
+    "contract-id-unversioned": "A contract id ends with its version (.v1, .v2, ...).",
+    "contract-ids-not-distinct": "The input and outcome contracts need different ids.",
+    "schema-required": "Write the schema.",
+    "schema-not-object": "The contract describes a JSON object: its schema's type is object.",
+    "schema-unsupported": "This schema uses vocabulary the website does not evaluate, so nothing is called valid against it.",
+    "schema-invalid": "This schema does not compile.",
+    "variant-duplicate": "This variant id repeats an earlier one.",
+    "variant-success-missing": "Classify at least one variant as success.",
+    "discriminator-missing": "No property of the outcome schema names every variant in its const or enum.",
+    "discriminator-optional": "The outcome schema must require the property that names its variants.",
+    "profile-required": "Name the profile the mechanic follows.",
+    "mechanic-empty": "Write a source or name a reference.",
+    "cases-required": "Write at least one case.",
+    "case-name-duplicate": "This case name repeats an earlier one.",
+    "case-input-invalid": "This case's input is refused by the input contract.",
+    "case-input-unvalidated": "This case's input cannot be validated until the input schema is supported and compiles.",
+    "case-evaluation-unavailable": "Validating this case's input took longer than its bound.",
+    "document-too-large": "The document is larger than a draft may be."
+  },
+  "notices": {
+    "draft-created": "Draft created.",
+    "draft-imported": "Document imported as a new draft.",
+    "draft-copied": "Copy created under its new identity. It starts unchecked.",
+    "draft-renamed": "Draft renamed. The candidate is unchanged.",
+    "draft-deleted": "Draft deleted.",
+    "draft-saved": "Saved as a new revision.",
+    "draft-unchanged": "Nothing changed, so no revision was made.",
+    "draft-restored": "Revision restored as the newest.",
+    "case-removed": "Case removed.",
+    "check-asked": "The check is proposed in your conversation. Approve it there to run it.",
+    "stale": "That form was for an earlier revision, so nothing changed. Here is the draft as it stands.",
+    "conflict": "The draft changed while you were saving. Nothing was lost; try again.",
+    "not-found": "That draft or revision is not here.",
+    "limit-drafts": "You have as many drafts as you can keep. Delete one first.",
+    "limit-checks": "You keep as many conversations as you can. Archive or delete one, then ask for the check again.",
+    "too-large": "That is larger than a draft may be.",
+    "not-json": "That is not JSON.",
+    "unsupported-grammar": "That document names a grammar or version the website does not support, so nothing was imported.",
+    "outside-grammar": "That document has members the grammar does not declare, so nothing was imported.",
+    "check-too-large": "That request is larger than the complete admission may be, so no check was asked for. Nothing was cut and your draft is unchanged.",
+    "needs-identity": "Drafts are kept for a SideFX identity. Sign in with SideFX.",
+    "disabled": "Runs are off while SideFX sign-in is off, so checks cannot be asked for.",
+    "busy": "The draft's conversation has a turn in flight. Wait for it, then ask again.",
+    "expired": "That form expired. Nothing changed; here it is again.",
+    "forms-selected": "Request forms changed. Checks you ask from now on use them.",
+    "forms-unchanged": "Those forms were already in use, so nothing changed.",
+    "forms-unavailable": "Those forms are not available for this draft, so nothing changed.",
+    "proposal-reviewed": "Proposal ready for review. Applying it saves a new candidate revision; it does not admit a capability.",
+    "proposal-unavailable": "The selected approved run has no readable proposal at that location.",
+    "proposal-invalid": "The delivered value does not satisfy the authoring document grammar. Nothing was changed.",
+    "invocation-unavailable": "The selected target or its root input contract could not be resolved from your authorized declarations. Nothing was proposed.",
+    "invocation-invalid": "The complete input does not satisfy the declared input contract. Review its representation and destination. Nothing was proposed."
+  }
+}

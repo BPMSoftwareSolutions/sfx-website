@@ -1,0 +1,73 @@
+{
+  "$schema": "../../contracts/editor/design/walkthrough.schema.json",
+  "title": "SideFX Sign-in Experience",
+  "eyebrow": "www.sidefx.io · build {build}",
+  "heading": "Signing in to sidefx.io",
+  "lede": "What a person sees, from looking for Sign in to signing out. Each screen is the site's real HTML and CSS, shown at true desktop or phone width.",
+  "access": {
+    "label": "Who can get in today:",
+    "text": "only people on the website's access list: {names}.",
+    "other": "Any other SideFX account is turned away with “{notAdmitted}” Adding someone is one entry in `src/policy/access.json`."
+  },
+  "frames": {
+    "label": "Screen width",
+    "note": "Links and buttons inside the screens are inert.",
+    "desktop": { "label": "Desktop", "width": 1280, "height": 720 },
+    "phone": { "label": "Phone", "width": 390, "height": 760 }
+  },
+  "steps": [
+    {
+      "id": "find",
+      "screen": "home",
+      "title": "Find Sign in",
+      "caption": "Every page has Sign in in the header, next to Get started (outlined here).",
+      "annotate": ".navsignin",
+      "crop": true
+    },
+    {
+      "id": "enter",
+      "screen": "sign-in",
+      "title": "Enter a SideFX username and password",
+      "caption": "The page keeps the site's header and footer. “Forgot your password?” goes to Contact, since SideFX has no self-service reset yet. “Don't have an account?” goes to Get started. The emergency-password link is for the site owner when SideFX sign-in is down."
+    },
+    {
+      "id": "wrong",
+      "screen": "refused",
+      "title": "Get the password wrong",
+      "caption": "The username stays filled in and the password is cleared. An unknown username gets the same message, so the page never reveals which accounts exist. Repeated failures lock that address out for a while.",
+      "annotate": ".form-notice"
+    },
+    {
+      "id": "in",
+      "screen": "landing",
+      "title": "Land where they were going",
+      "caption": "After signing in, people go to the page they asked for, or to their admin home: the workbench, for everyone whose access includes it. Every admin page shows who is signed in and offers Sign out; in the workbench, that's the account menu at the foot of the sidebar (outlined). This screen comes from a local run with no conversations; on sidefx.io it lists yours.",
+      "annotate": ".wb-account"
+    },
+    {
+      "id": "out",
+      "screen": "signed-out",
+      "title": "Sign out",
+      "caption": "Sign out ends the session with SideFX as well, then confirms it on the sign-in page.",
+      "annotate": ".form-notice"
+    }
+  ],
+  "messages": {
+    "heading": "Every message the sign-in page can show",
+    "intro": "Pick one to see it on the page.",
+    "initial": "rejected",
+    "annotate": ".form-notice",
+    "when": {
+      "rejected": "Wrong username or password",
+      "input-invalid": "Username or password left empty",
+      "throttled": "SideFX is limiting attempts after many tries",
+      "unavailable": "SideFX sign-in can't be reached",
+      "not-admitted": "A SideFX account that isn't on the access list",
+      "ended": "The session ended or was signed out elsewhere",
+      "expired-form": "The page sat open too long before Sign in",
+      "signed-out": "Right after Sign out",
+      "revocation-unconfirmed": "Signed out here, but SideFX didn't confirm"
+    }
+  },
+  "footer": "Rendered on {date} from build {build} against the test stand-in for the SideFX API, so no real account or password was used. Regenerate with `node scripts/design/sign-in-experience.mjs`."
+}

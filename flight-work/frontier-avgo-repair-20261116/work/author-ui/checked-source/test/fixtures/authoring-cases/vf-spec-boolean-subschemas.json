@@ -1,0 +1,151 @@
+{
+  "caseId": "vf-spec-boolean-subschemas",
+  "corpora": ["JSON-Schema-Test-Suite"],
+  "subject": "Qualification case: boolean subschemas",
+  "description": "true accepts every instance and false refuses every instance wherever a subschema may stand.",
+  "submit": {
+    "json": {
+      "grammar": {
+        "id": "sidefx-capability-authoring",
+        "version": 1
+      },
+      "profile": {
+        "id": "sql-procedure-capability-scaffold.v1"
+      },
+      "feature": {
+        "capabilityId": "vf-spec-boolean-subschemas",
+        "intent": "Plan the legs of a refrigerated consignment between two depots",
+        "outcome": "A route whose legs keep the consignment within its temperature band",
+        "inquiries": [
+          "Which depots does the consignment pass through?",
+          "Which leg risks the temperature band?",
+          "When does it arrive?"
+        ],
+        "scenario": {
+          "given": "a consignment of two sealed pallets at two degrees",
+          "when": "its route is planned",
+          "then": "every leg names its depot and its expected temperature"
+        }
+      },
+      "contracts": {
+        "output": {
+          "contractId": "vf-spec-boolean-subschemas-outcome.v1",
+          "schema": {
+            "type": "object",
+            "required": [
+              "status",
+              "legs"
+            ],
+            "properties": {
+              "status": {
+                "enum": [
+                  "DISPATCHED",
+                  "HELD"
+                ]
+              },
+              "legs": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "depot"
+                  ],
+                  "properties": {
+                    "depot": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "variants": [
+          {
+            "variantId": "DISPATCHED",
+            "classification": "success"
+          },
+          {
+            "variantId": "HELD",
+            "classification": "failure"
+          }
+        ],
+        "input": {
+          "contractId": "vf-spec-boolean-subschemas-request.v1",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "a": true,
+              "b": false
+            }
+          }
+        }
+      },
+      "mechanic": {
+        "language": "sql",
+        "provider": "cold-chain-routing-database",
+        "source": {
+          "mediaType": "text/plain",
+          "text": "select depot from consignment_legs where consignment_id = @consignmentId"
+        },
+        "references": [
+          {
+            "role": "database",
+            "ref": "cold-chain-routing-database"
+          }
+        ]
+      },
+      "proof": {
+        "cases": [
+          {
+            "name": "01 a member under true",
+            "input": {
+              "a": 1
+            }
+          },
+          {
+            "name": "02 a member under false",
+            "input": {
+              "b": 1
+            }
+          },
+          {
+            "name": "03 neither member",
+            "input": {}
+          }
+        ]
+      }
+    }
+  },
+  "expect": {
+    "import": "stored",
+    "cases": {
+      "01 a member under true": "valid",
+      "02 a member under false": "invalid",
+      "03 neither member": "valid"
+    },
+    "provenance": {
+      "cases": {
+        "01 a member under true": {
+          "kind": "specification",
+          "document": "draft-bhutton-json-schema-01",
+          "section": "4.3.2",
+          "note": "the boolean schema true always passes"
+        },
+        "02 a member under false": {
+          "kind": "specification",
+          "document": "draft-bhutton-json-schema-01",
+          "section": "4.3.2",
+          "note": "the boolean schema false always fails"
+        },
+        "03 neither member": {
+          "kind": "specification",
+          "document": "draft-bhutton-json-schema-01",
+          "section": "10.3.2.1",
+          "note": "properties applies only to members present"
+        }
+      }
+    }
+  },
+  "checks": []
+}

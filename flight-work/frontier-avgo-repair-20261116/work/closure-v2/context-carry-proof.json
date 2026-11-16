@@ -1,0 +1,17 @@
+{
+  "contextPreservedOutsideModel": true,
+  "sourcePath": "flight-work/frontier-avgo-repair-20261116/work/source/ask-system-one.authority.json",
+  "sourceDigest": "sha256:a8de8ebb81b0c56bb3f9bd10a49bed7d40a00a8ebdbf2344bba644988848a706",
+  "capabilityId": "ask-system-one",
+  "ports": [
+    "ask-system-one-compose",
+    "ask-system-one-answer"
+  ],
+  "assertions": {
+    "requestBodyMembersOnlyModelStateQuestions": true,
+    "callerContextAddedOutsideBody": true,
+    "returnedContextFromExchangeMetadata": true
+  },
+  "observedSourceMechanism": "Compose sends only model,state,questions to TypeSafe. Original context is carried as http-exchange context.callerContext. Answer obtains context from exchange result.callerContext; answers/model/usage alone are read from responseBodyText.",
+  "runtimeVerification": "Actual AVGO verifier receipt must remain bound to admitted revision and result receipt; this source review does not claim a rerun has occurred."
+}

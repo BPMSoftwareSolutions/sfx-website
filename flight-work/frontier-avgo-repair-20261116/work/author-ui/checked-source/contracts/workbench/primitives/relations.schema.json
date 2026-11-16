@@ -1,0 +1,353 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/primitives/relations/v1.json",
+  "title": "Relations outcome primitive",
+  "$comment": "What depends on what, from the service down to the workload: nodes (an identity, a name, a kind, a state) and edges between their identities (docs/incident-operations-plan.md 6.8; the design found it needed, 13). V3: a new primitive is code (src/lib/outcome-primitives/relations.js, src/views/workbench/outcome/relations.js), this contract and a review. The resolver lays the graph out on the server as rows in levels from the roots, so the page needs no script: connected cards on a wide container and the same nested list, indented, on a phone (6.7: the graph has a list form). A node reached a second time is drawn once and referred to after (again); an identity an edge names that no node has is shown as unresolved (RI1, X8), never dropped. New in this build (v1).",
+  "$ref": "#/$defs/declaration",
+  "examples": [
+    {
+      "primitive": "relations",
+      "label": "From the service down to the workload",
+      "nodes": {
+        "pointer": "/graph/nodes"
+      },
+      "id": {
+        "pointer": "/id",
+        "as": "id"
+      },
+      "name": {
+        "pointer": "/label",
+        "as": "text"
+      },
+      "kind": {
+        "pointer": "/kind",
+        "as": "code",
+        "map": "nodeKinds"
+      },
+      "state": {
+        "pointer": "/state",
+        "as": "code",
+        "map": "nodeStates"
+      },
+      "edges": {
+        "pointer": "/graph/edges"
+      },
+      "from": {
+        "pointer": "/from",
+        "as": "id"
+      },
+      "to": {
+        "pointer": "/to",
+        "as": "id"
+      },
+      "empty": "Nothing is affected"
+    }
+  ],
+  "$defs": {
+    "declaration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "primitive",
+        "nodes",
+        "id",
+        "name",
+        "edges",
+        "from",
+        "to"
+      ],
+      "properties": {
+        "primitive": {
+          "const": "relations"
+        },
+        "label": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"
+        },
+        "nodes": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointerBinding",
+          "$comment": "An array of objects, one per node."
+        },
+        "id": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/binding",
+          "$comment": "Relative to a node: its identity, which the edges name."
+        },
+        "name": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/binding",
+          "$comment": "Relative to a node."
+        },
+        "kind": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/binding",
+          "$comment": "Relative to a node: what it is (a service, a capability, a provider, a workload), a code through the view's map."
+        },
+        "state": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/binding",
+          "$comment": "Relative to a node: a code through the view's map, whose tone also marks the node's card."
+        },
+        "edges": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointerBinding",
+          "$comment": "An array of objects, one per edge. Optional (with its absence) when a record may name no edges: the nodes are then drawn as roots."
+        },
+        "from": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/binding",
+          "$comment": "Relative to an edge: a node's identity."
+        },
+        "to": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/binding",
+          "$comment": "Relative to an edge: a node's identity."
+        },
+        "empty": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label",
+          "$comment": "What no nodes says (4.3). Without it, the frame's words."
+        }
+      },
+      "examples": [
+        {
+          "primitive": "relations",
+          "label": "From the service down to the workload",
+          "nodes": {
+            "pointer": "/graph/nodes"
+          },
+          "id": {
+            "pointer": "/id",
+            "as": "id"
+          },
+          "name": {
+            "pointer": "/label",
+            "as": "text"
+          },
+          "kind": {
+            "pointer": "/kind",
+            "as": "code",
+            "map": "nodeKinds"
+          },
+          "state": {
+            "pointer": "/state",
+            "as": "code",
+            "map": "nodeStates"
+          },
+          "edges": {
+            "pointer": "/graph/edges"
+          },
+          "from": {
+            "pointer": "/from",
+            "as": "id"
+          },
+          "to": {
+            "pointer": "/to",
+            "as": "id"
+          },
+          "empty": "Nothing is affected"
+        }
+      ]
+    },
+    "row": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "depth"
+      ],
+      "properties": {
+        "name": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/displayValue"
+        },
+        "kind": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/displayValue"
+        },
+        "state": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/displayValue"
+        },
+        "depth": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 12,
+          "$comment": "Its level from a root: a row is a child of the nearest row above it one level up."
+        },
+        "again": {
+          "const": true,
+          "$comment": "A node already drawn above (reached by a second edge, or deeper than the bound): referred to, not drawn twice."
+        },
+        "unresolved": {
+          "const": true,
+          "$comment": "An identity an edge names that no node of the record has (RI1, X8): shown, never dropped."
+        }
+      },
+      "not": {
+        "required": [
+          "again",
+          "unresolved"
+        ]
+      }
+    },
+    "model": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "primitive",
+        "rows",
+        "remaining"
+      ],
+      "properties": {
+        "primitive": {
+          "const": "relations"
+        },
+        "label": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"
+        },
+        "rows": {
+          "type": "array",
+          "maxItems": 400,
+          "items": {
+            "$ref": "#/$defs/row"
+          },
+          "$comment": "The graph in drawing order: each root, then its children depth first."
+        },
+        "remaining": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000,
+          "$comment": "Rows beyond policy/workbench outcomes.maxTableRows (in drawing order), left to the Data tab."
+        },
+        "empty": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"
+        },
+        "absence": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/displayValue"
+        }
+      },
+      "if": {
+        "type": "object",
+        "required": [
+          "absence"
+        ]
+      },
+      "then": {
+        "properties": {
+          "rows": {
+            "type": "array",
+            "maxItems": 0
+          }
+        }
+      },
+      "examples": [
+        {
+          "primitive": "relations",
+          "label": "From the service down to the workload",
+          "rows": [
+            {
+              "name": {
+                "text": "Executive financial review"
+              },
+              "kind": {
+                "text": "Service",
+                "kind": "code",
+                "tone": "neutral",
+                "detail": "SERVICE"
+              },
+              "state": {
+                "text": "Affected",
+                "kind": "code",
+                "tone": "caution",
+                "detail": "AFFECTED"
+              },
+              "depth": 0
+            },
+            {
+              "name": {
+                "text": "Render the review's page"
+              },
+              "kind": {
+                "text": "Capability",
+                "kind": "code",
+                "tone": "neutral",
+                "detail": "CAPABILITY"
+              },
+              "state": {
+                "text": "Affected",
+                "kind": "code",
+                "tone": "caution",
+                "detail": "AFFECTED"
+              },
+              "depth": 1
+            },
+            {
+              "name": {
+                "text": "The renderer on GKE"
+              },
+              "kind": {
+                "text": "Workload",
+                "kind": "code",
+                "tone": "neutral",
+                "detail": "WORKLOAD"
+              },
+              "state": {
+                "text": "Unavailable",
+                "kind": "code",
+                "tone": "negative",
+                "detail": "UNAVAILABLE"
+              },
+              "depth": 2
+            },
+            {
+              "name": {
+                "text": "Resolve the financial analysis"
+              },
+              "kind": {
+                "text": "Capability",
+                "kind": "code",
+                "tone": "neutral",
+                "detail": "CAPABILITY"
+              },
+              "state": {
+                "text": "Not affected",
+                "kind": "code",
+                "tone": "neutral",
+                "detail": "NOT_AFFECTED"
+              },
+              "depth": 1
+            },
+            {
+              "name": {
+                "text": "The renderer on GKE"
+              },
+              "depth": 2,
+              "again": true
+            },
+            {
+              "name": {
+                "text": "gke-node-pool",
+                "kind": "id"
+              },
+              "depth": 2,
+              "unresolved": true
+            }
+          ],
+          "remaining": 0
+        },
+        {
+          "primitive": "relations",
+          "label": "Affected",
+          "rows": [],
+          "remaining": 0,
+          "empty": "Nothing is affected"
+        },
+        {
+          "primitive": "relations",
+          "label": "Depends on",
+          "rows": [],
+          "remaining": 0
+        },
+        {
+          "primitive": "relations",
+          "label": "Affected, as read",
+          "rows": [],
+          "remaining": 0,
+          "absence": {
+            "text": "Not reported",
+            "kind": "absent"
+          }
+        }
+      ]
+    }
+  }
+}

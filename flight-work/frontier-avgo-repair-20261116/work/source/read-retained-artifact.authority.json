@@ -1,0 +1,94 @@
+{
+  "document": "sidefx-capability-authority.v1",
+  "capabilityId": "read-retained-artifact",
+  "meaning": {
+    "intent": "Expose a retained content-addressed artifact for authenticated retrieval by any authorized consumer - the estate side of publish/retrieve; the consumer realizes any local effect in its own environment",
+    "outcome": "The artifact bytes with its digest, byte length and text or base64 form; or an explicit NOT_FOUND"
+  },
+  "cli": {
+    "input": {
+      "type": "json",
+      "contract": "retained-artifact-request.v1"
+    },
+    "display": {
+      "select": "outcome",
+      "as": "json"
+    }
+  },
+  "contracts": [
+    {
+      "id": "retained-artifact-request.v1",
+      "schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "contentDigest": {
+            "type": "string",
+            "minLength": 71,
+            "maxLength": 71
+          }
+        },
+        "required": [
+          "contentDigest"
+        ]
+      }
+    },
+    {
+      "id": "retained-artifact.v1",
+      "schema": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": [
+          "contractId",
+          "status"
+        ],
+        "properties": {
+          "contractId": {
+            "const": "retained-artifact.v1"
+          },
+          "status": {
+            "enum": [
+              "READ",
+              "NOT_FOUND"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "scenarios": [
+    {
+      "scenarioId": "read-retained-artifact",
+      "name": "Read retained artifact",
+      "inputId": "read-retained-artifact-request",
+      "inputContract": "retained-artifact-request.v1",
+      "eventId": "read-retained-artifact-requested",
+      "eventAuthority": "read-retained-artifact.v1",
+      "outcomeId": "read-retained-artifact-outcome",
+      "outcomeContract": "retained-artifact.v1",
+      "root": true,
+      "terminal": true,
+      "given": "a retained artifact content digest",
+      "when": "the estate read resolves the digest against the retained content store",
+      "then": "the artifact bytes return for the calling consumer, or NOT_FOUND is explicit",
+      "operations": [
+        {
+          "operationId": "read-retained-artifact.read",
+          "kind": "invoke-port",
+          "portId": "retained-artifact-read-port"
+        }
+      ],
+      "portBindings": [
+        {
+          "portId": "retained-artifact-read-port",
+          "platformCapabilityId": "sda-embodiment-plan-port.v1",
+          "configuration": {
+            "statement": "EXEC analysis.read_retained_artifact @input=@input,@estate_model_pk=@estate_model_pk;",
+            "resultColumn": "value",
+            "providerId": "sda-declared-read-graph-provider.v1"
+          }
+        }
+      ]
+    }
+  ]
+}

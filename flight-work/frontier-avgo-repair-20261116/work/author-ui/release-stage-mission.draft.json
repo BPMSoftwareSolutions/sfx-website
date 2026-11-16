@@ -1,0 +1,72 @@
+{
+  "contractId": "flight-mission.v2",
+  "class": "general",
+  "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+  "agentId": "frontier-avgo-ui-release-stage-20261116",
+  "promiseId": "avgo-ui-release-stage-20261116",
+  "workClass": "owner-authorized-release",
+  "objective": "Stage the exact verified consumer UI repair for release to user testing. This draft covers staging only; root separately pins commit, push, deployment and production verification before executing those release effects.",
+  "inputs": {
+    "ownerRequest": "we need to get this into hands user for testing",
+    "parentFlight": "frontier-avgo-repair-20261116",
+    "patch": "flight-work/frontier-avgo-repair-20261116/work/author-ui/owned.patch",
+    "candidateInventory": "flight-work/frontier-avgo-repair-20261116/work/author-ui/validation-final/candidate-files.tsv",
+    "fullSuite": "flight-work/frontier-avgo-repair-20261116/work/author-ui/validation-final/full-tests-dependency-ready.log",
+    "verification": {
+      "passed": 711,
+      "failed": 0,
+      "skipped": 0,
+      "initialFixtureFailures": 4,
+      "intermediateSnapshotSetupFailures": 2
+    },
+    "scope": "Existing AVGO repair only; no new UX, capabilities or proof objectives."
+  },
+  "obligations": [
+    {
+      "obligationId": "owned-candidate-staged",
+      "statement": "Only the 27 authored and 41 generated verified blobs are staged, with exact base and initially clean index; all concurrent working files remain unchanged."
+    }
+  ],
+  "steps": [
+    {
+      "stepId": "stage-owned",
+      "purpose": "Execute the pinned staging script with canonical input {stage:true}; verify all input digests and the clean original index, stage only the exact candidate blobs, and verify the resulting index without a checkout, commit or push.",
+      "dependsOn": [],
+      "executor": "frontier",
+      "action": {
+        "script": "flight-work/frontier-avgo-repair-20261116/work/author-ui/stage-owned.mjs",
+        "scriptDigest": "sha256:963407b9d03ed13d4dcbf7a88b541a66817bac79d12630d9d8d21f980a11edc4",
+        "cwd": "C:/lab/repos/sfx-website",
+        "input": {
+          "id": "avgo-ui-stage-input.v1",
+          "revision": "1",
+          "schemaText": "{\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"stage\"],\"properties\":{\"stage\":{\"const\":true}}}",
+          "digest": "sha256:3ff0186c9674d6547ea045eede5085396cb557fe9ab7c5e65ed4d4f4f81066dc"
+        },
+        "output": {
+          "id": "avgo-ui-stage-output.v1",
+          "revision": "1",
+          "schemaText": "{\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"ok\",\"dryRun\",\"head\",\"indexBefore\",\"indexAfter\",\"stagedFiles\",\"patchSha256\",\"inventorySha256\",\"fullSuiteSha256\",\"workingFilesWritten\",\"committed\",\"pushed\"],\"properties\":{\"ok\":{\"const\":true},\"dryRun\":{\"const\":false},\"head\":{\"const\":\"7b52b80f16531049821eee89a93664fe3131fcbd\"},\"indexBefore\":{\"type\":\"string\",\"pattern\":\"^[0-9a-f]{64}$\"},\"indexAfter\":{\"type\":\"string\",\"pattern\":\"^[0-9a-f]{64}$\"},\"stagedFiles\":{\"const\":68},\"patchSha256\":{\"const\":\"32c4ba9f449b9b22697063ed9f87d5fdcb9a263e70490950d27a7699d9bbc60c\"},\"inventorySha256\":{\"const\":\"fa306f7fb95a94590189964bf1045e47293cc7281c144179972d4e1099e5d0e7\"},\"fullSuiteSha256\":{\"const\":\"207f348c34b2bac9e30bdb9124faa88e05fa6fa8bfb4380930708632e6db1c23\"},\"workingFilesWritten\":{\"const\":0},\"committed\":{\"const\":false},\"pushed\":{\"const\":false}}}",
+          "digest": "sha256:abf46ffcacaa287d9cac862460360433c77ca9145774cb59ae0bd0ded6c7c3e9"
+        }
+      },
+      "input": {
+        "stage": true
+      },
+      "acceptance": {
+        "path": "$.ok",
+        "equals": true
+      },
+      "establishes": [
+        "owned-candidate-staged"
+      ]
+    }
+  ],
+  "constraints": [
+    "Draft only until composed, retained and approved through the existing flight foundation.",
+    "No working-source checkout or overwrite; preserve concurrent Compose, README, workshop and other flight changes.",
+    "Only the exact 68 candidate files belong to this stage; snapshot directories, node_modules junctions, caches and local evidence are excluded.",
+    "Root retains validation history and candidate evidence in the identity database before discarding local duplicates.",
+    "Commit, push, deployment and production UI verification are outside this staging draft and require root-owned pinned release steps."
+  ]
+}

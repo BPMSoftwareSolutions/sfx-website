@@ -1,0 +1,23 @@
+SIDEFX — FIRST ARTICLE / INTEGRATION REVISION
+
+This revision replaces the earlier reading-experience example with an illustrative integration and makes repeated, staged closure the central structure.
+The title and slug remain unchanged. No website content has been published or updated by this file.
+
+Title: Close the Loop. Open the Mind: A Foundation for Seeing Architecture
+URL slug: close-the-loop-open-the-mind
+Type: Article
+Summary: Architecture begins with what needs to change for the user and what must remain stable to support it. Follow an integration example to see how repeatedly closing loops around invariants, boundaries, and contracts opens practical options throughout the system.
+Category: Architecture
+Topics: architecture-principles, architectural-observation, invariants, variability, boundaries, contracts, integration-architecture, optionality, user-experience
+Authors: Sidney Jones — select your author profile
+Hero image: No hero image selected
+Hero image alternative text:
+Videos: None associated yet; no placeholder embed in the article
+Search and social title: Close the Loop. Open the Mind. | Architecture That Enables Change
+Search and social description: Follow a Salesforce-to-Oracle integration to see how closing loops around invariants, boundaries, and contracts creates room to learn and change.
+Social preview image: Use the hero image (no image selected yet)
+Ask search engines not to index this article: Unchecked
+Publishing: Create or update the draft
+Body Markdown file: close-the-loop-open-the-mind-integration-revision.md
+
+The integration is explicitly illustrative. The draft makes no claims about a completed client engagement, particular vendor APIs, or measured project outcomes.

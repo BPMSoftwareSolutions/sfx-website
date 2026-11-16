@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/declared-invocation/v1.json",
+  "title": "Approved declaration and complete invocation",
+  "description": "Internal consumer approval record. Catalogue membership, root input declaration and exact serialized schema are read with the owner session. The payload must conform; approval re-reads the declaration. The executed revision still requires independent execution evidence.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "body",
+    "bodyDigest",
+    "preparedAt",
+    "declaration"
+  ],
+  "properties": {
+    "body": {
+      "$ref": "https://www.sidefx.io/contracts/external/sfx-api/declared-admission/v1.json"
+    },
+    "bodyDigest": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/digest"
+    },
+    "preparedAt": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"
+    },
+    "declaration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "capabilityRevision",
+        "contractRevision",
+        "contractDigest",
+        "schemaText",
+        "catalogDigest",
+        "detailsDigest",
+        "scenarioDigest",
+        "contractId"
+      ],
+      "properties": {
+        "capabilityRevision": {
+          "type": "string",
+          "pattern": "^[0-9]{1,18}$"
+        },
+        "contractRevision": {
+          "type": "string",
+          "pattern": "^[0-9]{1,18}$"
+        },
+        "contractDigest": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/digest"
+        },
+        "schemaText": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 262144
+        },
+        "catalogDigest": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/digest"
+        },
+        "detailsDigest": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/digest"
+        },
+        "scenarioDigest": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/digest"
+        },
+        "contractId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      }
+    }
+  }
+}

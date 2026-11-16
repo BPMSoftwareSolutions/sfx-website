@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/content/pages/page/v3.json",
+  "title": "Page content",
+  "description": "src/content/pages/<key>.json: the copy of one page as an ordered list of typed blocks. Block types are the files in contracts/content/blocks/; bespoke visuals are feature blocks (contracts/content/features/).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "blocks"],
+  "properties": {
+    "$schema": { "type": "string", "pattern": "^\\.\\./\\.\\./\\.\\./contracts/editor/content/pages/[a-z-]+\\.schema\\.json$", "$comment": "The editor bundle of this file's contract: this one, or a stricter page contract such as method-page. The contract suite checks the exact pointer per file." },
+    "styles": {
+      "description": "Extra stylesheets this page loads after site.css.",
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "allOf": [{ "$ref": "https://www.sidefx.io/contracts/generated/public-assets.json" }, { "type": "string", "pattern": "^/css/[a-z0-9-]+\\.css$" }] },
+      "$comment": "v3: any stylesheet in public/css (a generated list), so a page stylesheet is a file, not a contract change"
+    },
+    "headSpacing": {
+      "description": "Whitespace around a section body that starts with a section head: none (product pages), a leading newline (company pages) or leading and trailing (home). Formatting only; defaults to none.",
+      "enum": ["none", "lead", "both"],
+      "$comment": "v3: page formatting is page data, so a page made only of blocks needs no module (architecture.md A1)."
+    },
+    "meta": {
+      "description": "Overrides for pages outside the route registry (error pages).",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "description": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "noindex": { "type": "boolean" }
+      }
+    },
+    "blocks": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/block" } }
+  },
+  "$defs": {
+    "block": {
+      "type": "object",
+      "required": ["type"],
+      "properties": { "type": { "$ref": "https://www.sidefx.io/contracts/generated/block-types.json" } },
+      "$ref": "https://www.sidefx.io/contracts/generated/page-blocks.json"
+    },
+    "feature": {
+      "description": "A block that must be a feature (hero and split visuals).",
+      "type": "object",
+      "required": ["type"],
+      "properties": { "type": { "const": "feature" } },
+      "$ref": "https://www.sidefx.io/contracts/generated/page-blocks.json"
+    }
+  }
+}

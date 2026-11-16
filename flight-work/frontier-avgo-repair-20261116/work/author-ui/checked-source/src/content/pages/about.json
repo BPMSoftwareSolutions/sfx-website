@@ -1,0 +1,108 @@
+{
+  "$schema": "../../../contracts/editor/content/pages/page.schema.json",
+  "headSpacing": "lead",
+  "styles": ["/css/company.css"],
+  "blocks": [
+    {
+      "type": "hero",
+      "kicker": "About",
+      "title": "Building the system that builds products",
+      "sub": "Product development is becoming a collaboration between people and agents. SideFX exists to keep that collaboration coherent — from intent to shipped outcome."
+    },
+    {
+      "type": "section",
+      "label": "Mission",
+      "content": [
+        {
+          "type": "paragraph",
+          "className": "c-mission-text",
+          "text": [
+            "Our mission is to give every product team — ",
+            { "text": "people and agents alike", "span": "c-hl" },
+            " — one shared system for turning intent into outcomes they can stand behind."
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "label": "Why now",
+      "head": {
+        "kicker": "Why now",
+        "title": "More hands on the work. Less shared context.",
+        "sub": "Agents can draft specs, triage requests and push changes end to end. But bolting them onto tools that were built for a different era can mean more activity with less clarity. We think the system itself has to change."
+      },
+      "content": [
+        {
+          "type": "feature",
+          "name": "compare",
+          "before": {
+            "title": "Without a shared system",
+            "items": [
+              "Requests scattered across chat, email and hallway conversations",
+              "Specs in one tool, status in another, decisions in someone’s head",
+              "Agents running in browser tabs with no shared context",
+              "“Done” means whatever the last person said it meant"
+            ]
+          },
+          "after": {
+            "title": "With SideFX",
+            "items": [
+              "One intake that captures every request and routes it",
+              "Intent, plans and specs declared where the work happens",
+              "Agents working as scoped teammates in the same system",
+              "Every outcome backed by evidence and a receipt"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "label": "What we believe",
+      "head": { "kicker": "What we believe", "title": "Principles that shape the product — and the company" },
+      "content": [
+        {
+          "type": "featureGrid",
+          "cols": 3,
+          "items": [
+            { "icon": "target", "fig": "Value 01", "title": "Intent before activity", "text": "We write down what should change and why before we build. It keeps us honest about what matters." },
+            { "icon": "receipt", "fig": "Value 02", "title": "Evidence over assertion", "text": "We trust what we can observe. Claims are welcome; receipts are better." },
+            { "icon": "agent", "fig": "Value 03", "title": "Agents are teammates", "text": "Agents deserve clear scope, good context and real review — the same things people need to do great work." },
+            { "icon": "spark", "fig": "Value 04", "title": "Craft compounds", "text": "Small details, done well and done consistently, add up to software people love to use every day." },
+            { "icon": "clock", "fig": "Value 05", "title": "Calm by design", "text": "Good tools reduce noise. We design for focus, momentum and fewer interruptions." },
+            { "icon": "users", "fig": "Value 06", "title": "Small teams, high leverage", "text": "We believe a focused team with the right system can outbuild organisations many times its size." }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "label": "How we work",
+      "content": [
+        {
+          "type": "feature",
+          "name": "agreements-split",
+          "kicker": "How we work",
+          "title": "We build SideFX the way we hope you’ll use it",
+          "text": "Written intent before code. Small, reviewable changes. Agents in the loop with clear scope. Evidence attached to every release. If a practice doesn’t help us ship better work, we drop it.",
+          "link": { "href": "/method", "label": "Read the SideFX Method →" },
+          "noteKicker": "Working agreements",
+          "agreements": [
+            "Decisions are written down where the work lives.",
+            "Every change can be traced to an intent.",
+            "Review is for evidence, not opinions.",
+            "We remove process that no longer earns its keep."
+          ]
+        }
+      ]
+    },
+    {
+      "type": "ctaBand",
+      "title": "Built for the future.",
+      "sub": "Bring your teams and your agents into one system.",
+      "primary": { "href": "/get-started", "label": "Get started" },
+      "secondary": { "href": "/contact", "label": "Contact sales" }
+    }
+  ]
+}

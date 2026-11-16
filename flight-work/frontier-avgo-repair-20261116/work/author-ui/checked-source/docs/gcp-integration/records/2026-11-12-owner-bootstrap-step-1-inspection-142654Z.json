@@ -1,0 +1,53 @@
+{
+  "record": "owner-bootstrap-step-1",
+  "mode": "inspect",
+  "project": "sidefx-514513",
+  "region": "us-east4",
+  "billingAccount": "sha256:c7871556fd8631c3defebc420ad2d46ad5cd83a2e63e16bbf4a40e400cecb1e8",
+  "startedAt": "2026-11-12T14:26:54.993Z",
+  "endedAt": "2026-11-12T14:27:32.625Z",
+  "gcloud": "593.0.0",
+  "outcome": "INCOMPLETE",
+  "operations": [
+    {
+      "step": "identity",
+      "result": "reused",
+      "resource": "the signed-in owner account",
+      "evidence": "sha256:356106bc767c8329d6ab342be7f634f065e9eed4d6f1d890e6e128faab9a8c73"
+    },
+    {
+      "step": "project",
+      "result": "reused",
+      "resource": "projects/sidefx-514513 (number 146446375475)",
+      "evidence": "sha256:50edff23f1c1f67b7f97596c779fa92a25c21a8a53d3941fb0217afb71a5d2eb"
+    },
+    {
+      "step": "billing",
+      "result": "reused",
+      "resource": "projects/sidefx-514513 → the supplied billing account (sha256:c7871556fd86…)",
+      "evidence": "sha256:8ef29400ff6e61e98368d08d56cb88211c8fcc8fda68e5e237c8ad491bb08d8f"
+    },
+    {
+      "step": "services",
+      "result": "would-change",
+      "resource": "cloudresourcemanager.googleapis.com, cloudbilling.googleapis.com, billingbudgets.googleapis.com, iam.googleapis.com, iamcredentials.googleapis.com, compute.googleapis.com, container.googleapis.com"
+    },
+    {
+      "step": "budget",
+      "result": "failed",
+      "resource": "budgets",
+      "detail": "  reason: SERVICE_DISABLED"
+    },
+    {
+      "step": "state bucket",
+      "result": "would-change",
+      "resource": "gs://sidefx-bucket",
+      "detail": "uniform access, public access prevention or versioning missing"
+    },
+    {
+      "step": "infrastructure account",
+      "result": "would-create",
+      "resource": "sfx-infrastructure@sidefx-514513.iam.gserviceaccount.com"
+    }
+  ]
+}

@@ -1,0 +1,805 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/authoring-case/v7.json",
+  "title": "Capability authoring conformance case",
+  "description": "One case the generic authoring driver submits through the consumer path (test/fixtures/authoring-cases/, a manifest directory source; docs/capability-authoring-port-assessment.md, Contract-driven qualification): an authoring document as JSON (or raw text that is not JSON), the business subject it stands for, its expected import classification, the expected validity of its proof cases, the edits to make, and the estate checks to ask for with the answer the fake estate gives each and the state the page must draw. Variation lives here, never in code. v2: qualified boundary contracts, generic JSON-pointer requirements and multiple calls to the same capability expose transport, request, profile and result-association gaps. v4 (docs/authoring-conformance-plan.md): a check may expect correlated (exact correlation, unverified) or nonconforming (a kept result its pinned schema or the consumer minimum refuses), and the estate may deliver the final call's request as a structured payload. v4 (docs/authoring-conformance-plan.md 6.1, 6.7; contract-driven qualification): a case that qualifies the evaluation semantics states each verdict it expects (expect.cases) and the state of its input schema (expect.schema) together with where the expectation comes from (expect.provenance): a section of the specification, a group and test of the pinned corpus (the JSON-Schema-Test-Suite revision the evaluation profile names), or the evaluation profile itself. Neither the consumer nor the reference implementation supplies an expectation; observed/authoring-validation holds the reference, the stored and the rendered verdicts to it.",
+  "$comment": "The document is deliberately unconstrained: adversarial cases submit unknown grammars, members outside the grammar and wrong nested types. The estate answer is what the fake API's run output carries for the check's run: exact (a call that received exactly the check's request text, with the capability's result), other-input (a call that received another text), no-call, no-result (the matching call without a result), failed (the run fails without an output). target and result are the estate capability's identity and result as data.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "caseId",
+    "subject",
+    "description",
+    "submit",
+    "expect",
+    "corpora"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "caseId": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "subject": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1000
+    },
+    "submit": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "json"
+          ],
+          "properties": {
+            "json": true
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "text"
+          ],
+          "properties": {
+            "text": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 20000
+            }
+          }
+        }
+      ]
+    },
+    "expect": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "import"
+      ],
+      "properties": {
+        "import": {
+          "enum": [
+            "stored",
+            "unsupported-grammar",
+            "outside-grammar",
+            "not-json"
+          ]
+        },
+        "cases": {
+          "type": "object",
+          "additionalProperties": {
+            "enum": [
+              "valid",
+              "invalid"
+            ]
+          },
+          "$comment": "By case name: the input's validity against the declared input contract."
+        },
+        "schema": {
+          "enum": [
+            "evaluable",
+            "invalid",
+            "unsupported"
+          ],
+          "$comment": "The expected state of the declared input schema under the evaluation profile (policy/authoring-evaluation): evaluable (it is a Draft 2020-12 schema the evaluator can apply), invalid (it is not one, or a reference in it resolves to nothing in the document) or unsupported (another dialect)."
+        },
+        "provenance": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "schema": {
+              "$ref": "#/$defs/provenance"
+            },
+            "cases": {
+              "type": "object",
+              "additionalProperties": {
+                "$ref": "#/$defs/provenance"
+              },
+              "$comment": "By case name, for each verdict in expect.cases."
+            }
+          },
+          "$comment": "Every expectation names its independent justification (observed/authoring-validation requires one wherever an expectation is stated)."
+        }
+      }
+    },
+    "edits": {
+      "type": "array",
+      "maxItems": 20,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "edit"
+        ],
+        "properties": {
+          "edit": {
+            "enum": [
+              "feature",
+              "contracts",
+              "mechanic",
+              "case",
+              "case-remove",
+              "restore",
+              "rename",
+              "copy"
+            ]
+          },
+          "fields": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "maxLength": 20000
+            },
+            "$comment": "The form fields the edit posts, beside the revision the driver reads from the page."
+          }
+        }
+      }
+    },
+    "checks": {
+      "type": "array",
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "concern",
+          "estate"
+        ],
+        "properties": {
+          "concern": {
+            "enum": [
+              "feature",
+              "contracts",
+              "mechanic",
+              "proof",
+              "profile"
+            ]
+          },
+          "estate": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "answer"
+            ],
+            "properties": {
+              "answer": {
+                "enum": [
+                  "exact",
+                  "other-input",
+                  "no-call",
+                  "no-result",
+                  "failed"
+                ]
+              },
+              "target": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/identifier"
+              },
+              "result": {
+                "type": "object"
+              },
+              "structured": {
+                "type": "boolean",
+                "$comment": "True: the final CALL received its request as a structured JSON value (the request text parsed), not as text: correlation compares its canonical-json.v1 text with the request. Default false."
+              },
+              "calls": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "request"
+                  ],
+                  "properties": {
+                    "target": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "request": {
+                      "oneOf": [
+                        {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "from"
+                          ],
+                          "properties": {
+                            "from": {
+                              "const": "requested"
+                            }
+                          }
+                        },
+                        {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "text"
+                          ],
+                          "properties": {
+                            "text": {
+                              "type": "string"
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              },
+              "producerContract": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "revision",
+                  "schema"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "revision": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "schema": {
+                    "anyOf": [
+                      {
+                        "type": "object"
+                      },
+                      {
+                        "type": "boolean"
+                      }
+                    ]
+                  }
+                }
+              },
+              "currentContract": {
+                "anyOf": [
+                  {
+                    "$ref": "#/properties/checks/items/properties/estate/properties/producerContract"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "profile": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "revision",
+                  "digest"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "revision": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "digest": {
+                    "type": "string",
+                    "pattern": "^sha256:[a-f0-9]{64}$"
+                  }
+                }
+              }
+            }
+          },
+          "expect": {
+            "enum": [
+              "proposed",
+              "running",
+              "bound",
+              "stale",
+              "correlated",
+              "nonconforming",
+              "unbound",
+              "incomplete",
+              "ended",
+              "unavailable"
+            ]
+          },
+          "approve": {
+            "type": "boolean",
+            "$comment": "False: leave the turn proposed (default true)."
+          },
+          "then": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "edit"
+            ],
+            "properties": {
+              "edit": {
+                "enum": [
+                  "feature",
+                  "contracts",
+                  "mechanic",
+                  "case",
+                  "case-remove",
+                  "restore",
+                  "rename",
+                  "copy"
+                ]
+              },
+              "fields": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string",
+                  "maxLength": 20000
+                }
+              },
+              "expect": {
+                "enum": [
+                  "proposed",
+                  "running",
+                  "bound",
+                  "stale",
+                  "correlated",
+                  "nonconforming",
+                  "unbound",
+                  "incomplete",
+                  "ended",
+                  "unavailable"
+                ]
+              }
+            },
+            "$comment": "An edit after the evidence is kept, and the state the check must be drawn in afterwards (stale after a change of meaning)."
+          },
+          "requestContract": {
+            "$ref": "#/$defs/qualificationContract"
+          },
+          "resultContract": {
+            "$ref": "#/$defs/qualificationContract"
+          },
+          "transport": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "maxBytes"
+            ],
+            "properties": {
+              "maxBytes": {
+                "type": "integer",
+                "minimum": 1
+              }
+            },
+            "description": "Consumer qualification budget for the full UTF-8 admission envelope. Does not certify a deployed Host limit."
+          },
+          "requestForm": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "projection"
+            ],
+            "properties": {
+              "projection": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "from",
+                    "to"
+                  ],
+                  "properties": {
+                    "from": {
+                      "type": "string",
+                      "pattern": "^/"
+                    },
+                    "to": {
+                      "type": "string",
+                      "pattern": "^/"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "requirements": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "boundary",
+          "subject",
+          "pointer",
+          "contract"
+        ],
+        "properties": {
+          "boundary": {
+            "type": "string",
+            "minLength": 1
+          },
+          "subject": {
+            "enum": [
+              "stored",
+              "view"
+            ]
+          },
+          "pointer": {
+            "type": "string",
+            "pattern": "^(?:/(?:[^~/]|~[01])*)*$"
+          },
+          "contract": {
+            "$ref": "#/$defs/qualificationContract"
+          },
+          "after": {
+            "enum": [
+              "import",
+              "checks"
+            ]
+          }
+        }
+      }
+    },
+    "estateModes": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "normal",
+          "down",
+          "garbage"
+        ]
+      }
+    },
+    "corpora": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "Explicit qualification corpus identities. Empty for cases outside a qualification corpus; case names never select governance."
+    },
+    "proposal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pointer",
+        "review"
+      ],
+      "properties": {
+        "pointer": {
+          "type": "string"
+        },
+        "review": {
+          "enum": [
+            "proposal-reviewed",
+            "proposal-invalid",
+            "proposal-unavailable"
+          ]
+        },
+        "apply": {
+          "enum": [
+            "draft-saved",
+            "stale"
+          ]
+        },
+        "edit": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "edit"
+          ],
+          "properties": {
+            "edit": {
+              "enum": [
+                "feature",
+                "contracts",
+                "mechanic",
+                "case",
+                "case-remove",
+                "restore",
+                "rename",
+                "copy"
+              ]
+            },
+            "fields": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string",
+                "maxLength": 20000
+              },
+              "$comment": "The form fields the edit posts, beside the revision the driver reads from the page."
+            }
+          }
+        },
+        "duplicate": {
+          "type": "boolean"
+        },
+        "encoding": {
+          "enum": [
+            "object",
+            "json"
+          ]
+        }
+      }
+    },
+    "invocations": {
+      "type": "array",
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "catalog",
+          "reads",
+          "fields",
+          "expect",
+          "output"
+        ],
+        "properties": {
+          "catalog": {
+            "$ref": "https://www.sidefx.io/contracts/external/sfx-api/circuits/v2.json"
+          },
+          "reads": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "details",
+              "scenarios"
+            ],
+            "properties": {
+              "details": {
+                "$ref": "https://www.sidefx.io/contracts/external/sfx-api/details/v2.json"
+              },
+              "scenarios": {
+                "type": "object",
+                "additionalProperties": {
+                  "$ref": "https://www.sidefx.io/contracts/external/sfx-api/scenario/v1.json"
+                }
+              }
+            }
+          },
+          "changedReads": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "details",
+              "scenarios"
+            ],
+            "properties": {
+              "details": {
+                "$ref": "https://www.sidefx.io/contracts/external/sfx-api/details/v2.json"
+              },
+              "scenarios": {
+                "type": "object",
+                "additionalProperties": {
+                  "$ref": "https://www.sidefx.io/contracts/external/sfx-api/scenario/v1.json"
+                }
+              }
+            }
+          },
+          "fields": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "target",
+              "concern",
+              "inputContract",
+              "pointer",
+              "encoding"
+            ],
+            "properties": {
+              "target": {
+                "type": "string",
+                "maxLength": 401,
+                "pattern": "^[^|]+[|][^|]+$"
+              },
+              "concern": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/authoring-check/v2.json#/$defs/concern"
+              },
+              "inputContract": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "pointer": {
+                "type": "string",
+                "maxLength": 2000,
+                "pattern": "^(?:/(?:[^~/]|~[01])*)*$"
+              },
+              "encoding": {
+                "enum": [
+                  "text",
+                  "json"
+                ]
+              }
+            }
+          },
+          "expect": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "prepared",
+              "admissions"
+            ],
+            "properties": {
+              "prepared": {
+                "type": "boolean"
+              },
+              "admissions": {
+                "enum": [
+                  0,
+                  1
+                ]
+              },
+              "approval": {
+                "type": "string"
+              },
+              "notice": {
+                "type": "string"
+              }
+            }
+          },
+          "output": {
+            "type": "object"
+          }
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "caseId": "example-case",
+      "subject": "example subject",
+      "description": "An empty document of the supported grammar.",
+      "submit": {
+        "json": {
+          "grammar": {
+            "id": "sidefx-capability-authoring",
+            "version": 1
+          },
+          "profile": null,
+          "feature": {
+            "inquiries": [],
+            "scenario": {}
+          },
+          "contracts": {
+            "input": {},
+            "output": {},
+            "variants": []
+          },
+          "mechanic": {
+            "references": []
+          },
+          "proof": {
+            "cases": []
+          }
+        }
+      },
+      "expect": {
+        "import": "stored"
+      },
+      "corpora": []
+    }
+  ],
+  "$defs": {
+    "qualificationContract": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "provenance"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^https://www\\.sidefx\\.io/contracts/[^ ]+/v[1-9][0-9]*\\.json(?:#.*)?$"
+        },
+        "provenance": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        }
+      }
+    },
+    "provenance": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "document",
+            "section"
+          ],
+          "properties": {
+            "kind": {
+              "const": "specification"
+            },
+            "document": {
+              "enum": [
+                "draft-bhutton-json-schema-01",
+                "draft-bhutton-json-schema-validation-01"
+              ]
+            },
+            "section": {
+              "type": "string",
+              "pattern": "^[0-9]+(?:.[0-9]+)*$"
+            },
+            "note": {
+              "type": "string",
+              "maxLength": 500
+            }
+          },
+          "$comment": "A section of JSON Schema Draft 2020-12: Core (draft-bhutton-json-schema-01) or Validation (draft-bhutton-json-schema-validation-01)."
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "commit",
+            "file",
+            "group",
+            "test"
+          ],
+          "properties": {
+            "kind": {
+              "const": "suite"
+            },
+            "commit": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{40}$"
+            },
+            "file": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_.-]+.json$"
+            },
+            "group": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1000
+            },
+            "test": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1000
+            }
+          },
+          "$comment": "The JSON-Schema-Test-Suite at a commit: the file under validation/tests, the test case (group) description and the test description, exactly as the suite writes them."
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "pointer"
+          ],
+          "properties": {
+            "kind": {
+              "const": "profile"
+            },
+            "pointer": {
+              "type": "string",
+              "pattern": "^(?:/[^/]+)+$"
+            }
+          },
+          "$comment": "A declared behaviour of the evaluation profile (policy/authoring-evaluation) that the specification leaves to the implementation, as a JSON pointer into it (for example /references/unresolved)."
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,887 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/operations/runs/v2.json",
+  "title": "Incident operations view data: runs, inspected",
+  "description": "The Runs tab (screen 23: the person's own runs, its filters and \"Inspect a run by its id\"), a run's page and its tabs (screens 24 to 29: summary, turns, evidence, timing, data), and a turn that continues a kept continuation (docs/incident-operations-plan.md 7.8, RN1 to RN3).",
+  "$comment": "The runs track's part of the incident operations' view data (workbench/operations-view and workbench/view v6 reference its definitions). New in this build (v1): it changes freely until it merges. 6.4: every block has its state. 7.8: the run (the run store's state and exit code), the outcome (what the capability answered) and the evidence (capture, trace, events, payloads) are three facets kept apart, and \"completed\" never reads as success. X1, W10: every code arrives as answered, with its words only when the outcome's published view maps it (word); the workbench diagnoses nothing. RI16: what a page shows of a kept account is counts, codes, times, digests and spans; the outcome's own texts (a failure verbatim, the reply, a continuation's next obligation) come from the outcome read with the person's own session when the page is viewed, each bounded by policy/workbench runs.textMaxChars. H4: a read that failed, broke its contract or passed its bound is unavailable and the page says which (reads); nothing of it is used. v2 (flight frontier-compose-orchestration-f1-20261115, docs/compose-orchestration-plan.md 7.1): a run page's tab (tab: operations-defs runTab or orchestration) and its orchestration (compose/orchestration-defs v1 orchestration).",
+  "$defs": {
+    "read": {
+      "enum": [
+        "readRun",
+        "readRunOutput",
+        "readRunEvents",
+        "readRetainedRun"
+      ],
+      "$comment": "The four published run reads (policy/sfx-api), by their operation names: every fact on a run's page names the read that answered it."
+    },
+    "word": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code"
+      ],
+      "properties": {
+        "code": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/code"
+        },
+        "label": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"
+        },
+        "tone": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/tone"
+        }
+      },
+      "dependentRequired": {
+        "label": [
+          "tone"
+        ],
+        "tone": [
+          "label"
+        ]
+      },
+      "$comment": "A code as answered, and its label and tone when the outcome's published view maps it (W10, V7). Without them the page shows the code as itself, neutral, and says no published view labels it."
+    },
+    "named": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "word"
+      ],
+      "properties": {
+        "name": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/run-account/v1.json#/$defs/name"
+        },
+        "word": {
+          "$ref": "#/$defs/word"
+        }
+      }
+    },
+    "filter": {
+      "enum": [
+        "all",
+        "not-fulfilled",
+        "failed",
+        "not-kept",
+        "running"
+      ],
+      "$comment": "The Runs tab's filters (query/workbench filter), declared once here: all; not-fulfilled (an outcome its published view marks caution or negative); failed (the run store says failed); not-kept (no account is kept: its evidence was incomplete or is not read yet); running (no end is recorded)."
+    },
+    "origin": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "conversation",
+            "unit",
+            "incident",
+            "inspected"
+          ],
+          "$comment": "Where it started: a conversation of the person's; a program board's unit (the conversation records it); an incident's act (the conversation records the incident, or the turn is an act about it); inspected: reached by its id and kept, started outside the workbench (the SideFX CLI, another consumer: no read says which, U25)."
+        },
+        "conversationId": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/conversationId"
+        },
+        "turnId": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/turnId"
+        },
+        "title": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/label",
+          "$comment": "The conversation's title, as the person keeps it."
+        },
+        "unit": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/unitRef"
+        },
+        "incidentId": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/incidentId"
+        },
+        "incidentLink": {
+          "const": true,
+          "$comment": "RI11: the viewer holds the incidents surface's role, so the incident links."
+        }
+      }
+    },
+    "runs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "filter",
+        "counts",
+        "runs",
+        "more"
+      ],
+      "properties": {
+        "state": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/absence"
+        },
+        "filter": {
+          "$ref": "#/$defs/filter"
+        },
+        "counts": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "required": [
+            "all",
+            "not-fulfilled",
+            "failed",
+            "not-kept",
+            "running"
+          ],
+          "propertyNames": {
+            "$ref": "#/$defs/filter"
+          },
+          "$comment": "How many of the person's runs each filter shows."
+        },
+        "runs": {
+          "type": "array",
+          "maxItems": 200,
+          "x-uniqueBy": "runId",
+          "items": {
+            "$ref": "#/$defs/row"
+          },
+          "$comment": "The person's runs the filter shows, newest first (0..n), at most policy/workbench runs.runsShown. No published read lists a person's runs (U25): those started elsewhere appear once inspected by their id and kept."
+        },
+        "more": {
+          "type": "integer",
+          "minimum": 0,
+          "$comment": "How many more runs the filter shows than are listed."
+        },
+        "inspect": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "state"
+          ],
+          "properties": {
+            "state": {
+              "enum": [
+                "invalid",
+                "not-found"
+              ],
+              "$comment": "invalid: ?run= was not a run id (policy/sfx-api's runId pattern), and it is never echoed. not-found: the API answered that run's read 404: it is not one of the person's own (another principal's answers the same, W6)."
+            },
+            "runId": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId",
+              "$comment": "With not-found: the id asked for."
+            }
+          }
+        }
+      },
+      "examples": [
+        {
+          "state": "ok",
+          "filter": "all",
+          "counts": {
+            "all": 2,
+            "not-fulfilled": 1,
+            "failed": 0,
+            "not-kept": 1,
+            "running": 0
+          },
+          "more": 0,
+          "runs": [
+            {
+              "runId": "82edb03d-1f36-41c2-aa2b-80e132a90051",
+              "at": "2026-11-12T20:10:10.210Z",
+              "what": "Demonstration 1, unit 3: The provider service",
+              "capabilityId": "request-capability-from-objective-v3",
+              "origin": {
+                "kind": "unit",
+                "conversationId": "c5h1d3u7n9b2q",
+                "turnId": "t0a1b2c3d4e",
+                "title": "Demonstration 1, unit 3: The provider service",
+                "unit": {
+                  "programId": "gcp-integration",
+                  "demonstration": 1,
+                  "unit": 3
+                }
+              },
+              "run": {
+                "state": "completed",
+                "exitCode": 0
+              },
+              "outcome": {
+                "code": "NOT_FULFILLED",
+                "label": "Not fulfilled",
+                "tone": "negative"
+              },
+              "kept": true
+            },
+            {
+              "runId": "5f9df689-cb27-3654-1e40-336d7ea741c1",
+              "at": "2026-11-12T17:42:07.351Z",
+              "capabilityId": "plan-gcp-infrastructure",
+              "origin": {
+                "kind": "inspected"
+              },
+              "run": {
+                "phase": "running"
+              }
+            }
+          ]
+        },
+        {
+          "state": "none",
+          "filter": "all",
+          "counts": {
+            "all": 0,
+            "not-fulfilled": 0,
+            "failed": 0,
+            "not-kept": 0,
+            "running": 0
+          },
+          "more": 0,
+          "runs": [],
+          "inspect": {
+            "state": "not-found",
+            "runId": "00000000-0000-4000-8000-000000000000"
+          }
+        }
+      ]
+    },
+    "row": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "runId",
+        "origin",
+        "run"
+      ],
+      "properties": {
+        "runId": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId"
+        },
+        "at": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp",
+          "$comment": "When it was admitted (or, for a turn, approved), as the workbench or the kept account knows it."
+        },
+        "what": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/label",
+          "$comment": "The first line of what the person asked, bounded; absent for a run reached by its id."
+        },
+        "capabilityId": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/capabilityId"
+        },
+        "origin": {
+          "$ref": "#/$defs/origin"
+        },
+        "run": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "state": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/code",
+              "$comment": "The run store's state as last read (the kept account's, or the finished turn's result)."
+            },
+            "exitCode": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "phase": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/phase",
+              "$comment": "The conversation turn's phase when the run store's state was not read at its end (running, uncertain): the workbench's word, never the run store's."
+            }
+          },
+          "minProperties": 1
+        },
+        "outcome": {
+          "$ref": "#/$defs/word",
+          "$comment": "The outcome's status as its view's outcomeStatus pointer reads it, with the view's words when it maps it."
+        },
+        "kept": {
+          "const": true,
+          "$comment": "A kept account exists: its evidence was complete when read (RN2)."
+        }
+      }
+    },
+    "facets": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "run",
+        "outcome",
+        "evidence"
+      ],
+      "properties": {
+        "run": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "state"
+          ],
+          "properties": {
+            "state": {
+              "enum": [
+                "ok",
+                "none",
+                "unavailable"
+              ],
+              "$comment": "none: the run store has no document for it yet."
+            },
+            "run": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/run-account/v1.json#/$defs/run"
+            }
+          }
+        },
+        "outcome": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "state"
+          ],
+          "properties": {
+            "state": {
+              "enum": [
+                "ok",
+                "none",
+                "unavailable"
+              ],
+              "$comment": "none: the run answered no output (it has not ended, or its output is not available)."
+            },
+            "contractId": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/code"
+            },
+            "status": {
+              "$ref": "#/$defs/word"
+            }
+          }
+        },
+        "evidence": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "state"
+          ],
+          "properties": {
+            "state": {
+              "enum": [
+                "ok",
+                "none",
+                "unavailable"
+              ],
+              "$comment": "none: the run store retains nothing for it yet."
+            },
+            "captureStatus": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/code"
+            },
+            "traceComplete": {
+              "type": "boolean"
+            },
+            "retained": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/run-account/v1.json#/$defs/retained"
+            }
+          }
+        }
+      },
+      "$comment": "The three facets, apart (7.8)."
+    },
+    "run": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "runId",
+        "tab",
+        "state"
+      ],
+      "properties": {
+        "runId": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId"
+        },
+        "tab": {
+          "$ref": "#/$defs/tab"
+        },
+        "state": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/absence",
+          "$comment": "as-read: drawn from the kept account (whose read it is and when). partial: read now, its evidence incomplete, so nothing is kept and Check now reads it again. unavailable: a read failed (reads says which). needs-identity, disabled: no read could be made."
+        },
+        "readAt": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp",
+          "$comment": "When the account was read (as-read), or when this page read the run (partial, unavailable)."
+        },
+        "kept": {
+          "const": true
+        },
+        "reads": {
+          "type": "array",
+          "maxItems": 4,
+          "x-uniqueBy": "read",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "read",
+              "state"
+            ],
+            "properties": {
+              "read": {
+                "$ref": "#/$defs/read"
+              },
+              "state": {
+                "enum": [
+                  "ok",
+                  "kept",
+                  "none",
+                  "unavailable",
+                  "not-read"
+                ],
+                "$comment": "ok: it answered just now. kept: what it answered is in the kept account. none: it answered nothing yet (no document, no output, no chunks). unavailable: it failed, broke its contract or passed its bound, and nothing of it is used (H4). not-read: this page did not need it."
+              },
+              "cause": {
+                "enum": [
+                  "failed",
+                  "contract",
+                  "bound"
+                ],
+                "$comment": "Why the read was unavailable (7.8: \"unavailable and says which\"; src/sfx-api/client.js ReadFailure): failed, no answer to use (a timeout, the network, a status, a refusal); contract, an answer outside its contract (not JSON, a body its contract refuses, an answer about another run, chunks that are not what they say); bound, an answer past its response bound or expanding past its decoded bound. Nothing of the answer is carried (H4)."
+              }
+            },
+            "if": {
+              "type": "object",
+              "required": [
+                "state"
+              ],
+              "properties": {
+                "state": {
+                  "const": "unavailable"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "cause"
+              ]
+            },
+            "else": {
+              "not": {
+                "type": "object",
+                "required": [
+                  "cause"
+                ]
+              }
+            }
+          },
+          "$comment": "What each of the four reads answered for this page."
+        },
+        "origin": {
+          "$ref": "#/$defs/origin"
+        },
+        "what": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/text",
+          "$comment": "What the person asked, as their conversation keeps it (their own words), bounded by policy/workbench runs.textMaxChars."
+        },
+        "continues": {
+          "$ref": "#/$defs/continues"
+        },
+        "continuedBy": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "conversationId",
+              "turnId",
+              "phase"
+            ],
+            "properties": {
+              "conversationId": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/conversationId"
+              },
+              "turnId": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/turnId"
+              },
+              "phase": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/phase"
+              },
+              "runId": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId"
+              }
+            }
+          },
+          "$comment": "The person's turns that continue this run's kept continuation (RN3), ready, running or finished."
+        },
+        "facets": {
+          "$ref": "#/$defs/facets"
+        },
+        "events": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/run-account/v1.json#/$defs/events"
+        },
+        "payloads": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/run-account/v1.json#/$defs/payloads"
+        },
+        "codes": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "$ref": "#/$defs/named"
+          },
+          "$comment": "The outcome's codes as answered, with the view's words."
+        },
+        "counts": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/run-account/v1.json#/$defs/outcome/properties/counts"
+        },
+        "nested": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/run-account/v1.json#/$defs/nested"
+        },
+        "iterations": {
+          "type": "array",
+          "maxItems": 500,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "turn",
+              "codes"
+            ],
+            "properties": {
+              "turn": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "codes": {
+                "type": "array",
+                "maxItems": 20,
+                "items": {
+                  "$ref": "#/$defs/named"
+                }
+              }
+            }
+          },
+          "$comment": "The outcome's own turns, each code with the view's words (the view's binding of that member inside its rows)."
+        },
+        "spans": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/run-account/v1.json#/$defs/spans"
+        },
+        "outcome": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-model/v2.json",
+          "$comment": "The outcome as answered, drawn through its published view or generically, with its Data tab (RI12, W10)."
+        },
+        "verbatim": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "pointer",
+              "member",
+              "text",
+              "length",
+              "beside"
+            ],
+            "properties": {
+              "pointer": {
+                "type": "string",
+                "maxLength": 400,
+                "pattern": "^(?:/[^\\u0000-\\u001f\\u007f/]{1,80}){0,8}$",
+                "$comment": "The object holding the text, as a JSON pointer into the outcome ('' for the outcome itself)."
+              },
+              "member": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/run-account/v1.json#/$defs/name"
+              },
+              "text": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2000,
+                "pattern": "^[^\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f\\u007f]*$",
+                "$comment": "Exactly as answered, at most policy/workbench runs.textMaxChars characters."
+              },
+              "length": {
+                "type": "integer",
+                "minimum": 1,
+                "$comment": "The text's length as answered: more than the text's own when it was cut at the bound."
+              },
+              "beside": {
+                "type": "array",
+                "maxItems": 20,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "name",
+                    "value"
+                  ],
+                  "properties": {
+                    "name": {
+                      "$ref": "https://www.sidefx.io/contracts/workbench/run-account/v1.json#/$defs/name"
+                    },
+                    "value": {
+                      "type": "string",
+                      "maxLength": 200,
+                      "pattern": "^[^\\u0000-\\u001f\\u007f]*$"
+                    }
+                  }
+                },
+                "$comment": "The scalar members beside the text, as answered (exitCode 1)."
+              }
+            }
+          },
+          "$comment": "Screen 27: every text of the outcome that spans lines, verbatim and bounded, with the members beside it. Nothing is edited or explained."
+        },
+        "emptyDigests": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "type": "string",
+            "maxLength": 400,
+            "pattern": "^(?:/[^\\u0000-\\u001f\\u007f/]{1,80}){1,8}$"
+          },
+          "$comment": "Members of the outcome whose value is the SHA-256 of zero bytes (in hex or in base64): a digest that names no bytes at all."
+        },
+        "reply": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/text",
+          "$comment": "The outcome's reply as answered, bounded by policy/workbench runs.textMaxChars."
+        },
+        "continuation": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "contractId",
+            "reason",
+            "conversationId",
+            "act"
+          ],
+          "properties": {
+            "contractId": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/code"
+            },
+            "reason": {
+              "$ref": "#/$defs/word"
+            },
+            "conversationId": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/continues/properties/conversationId"
+            },
+            "nextObligation": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/text",
+              "$comment": "Its next obligation as answered, from the outcome read now."
+            },
+            "act": {
+              "enum": [
+                "offered",
+                "proposed",
+                "no-objective"
+              ],
+              "$comment": "offered: the Continue act's card is shown with its form post (RN3). proposed: a turn continuing it already waits for approval or has run (continuedBy). no-objective: the original objective is in neither the person's conversation nor the outcome, so nothing can be proposed."
+            }
+          },
+          "$comment": "A kept continuation (RN3): the run's account keeps its codes; its words are the outcome's."
+        },
+        "stream": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "eventsSeen",
+            "updatedAt"
+          ],
+          "properties": {
+            "eventsSeen": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "cursor": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9:._-]{0,63}$"
+            },
+            "lastEvent": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "kind",
+                "at"
+              ],
+              "properties": {
+                "kind": {
+                  "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/code"
+                },
+                "at": {
+                  "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"
+                }
+              }
+            },
+            "updatedAt": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"
+            }
+          },
+          "$comment": "What the conversation's follower last saw of the run's stream (the turn's progress), for a run of the person's own conversation."
+        },
+        "truncated": {
+          "const": true,
+          "$comment": "The account reached a bound of policy/workbench runs: what is shown says so (X4)."
+        },
+        "orchestration": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v1.json#/$defs/orchestration",
+          "$comment": "v2: with tab orchestration, the run's calls as a tree from its retained events (compose/orchestration-defs orchestration)."
+        }
+      },
+      "$comment": "A run's page: the run, the outcome and the evidence apart (7.8), read with the person's own session, or drawn from the kept account.",
+      "examples": [
+        {
+          "runId": "82edb03d-1f36-41c2-aa2b-80e132a90051",
+          "tab": "summary",
+          "state": "as-read",
+          "kept": true,
+          "readAt": "2026-11-12T22:41:07.000Z",
+          "reads": [
+            {
+              "read": "readRun",
+              "state": "kept"
+            },
+            {
+              "read": "readRetainedRun",
+              "state": "kept"
+            },
+            {
+              "read": "readRunEvents",
+              "state": "kept"
+            },
+            {
+              "read": "readRunOutput",
+              "state": "ok"
+            }
+          ],
+          "origin": {
+            "kind": "inspected"
+          },
+          "facets": {
+            "run": {
+              "state": "ok",
+              "run": {
+                "capabilityId": "request-capability-from-objective-v3",
+                "state": "completed",
+                "exitCode": 0
+              }
+            },
+            "outcome": {
+              "state": "ok",
+              "contractId": "objective-pursuit.v1",
+              "status": {
+                "code": "NOT_FULFILLED",
+                "label": "Not fulfilled",
+                "tone": "negative"
+              }
+            },
+            "evidence": {
+              "state": "ok",
+              "captureStatus": "complete",
+              "traceComplete": true
+            }
+          },
+          "continuation": {
+            "contractId": "objective-loop-continuation.v1",
+            "reason": {
+              "code": "SEGMENT_BUDGET_RETAINED_CONTINUATION"
+            },
+            "conversationId": "4c4d2509-2ae4-406f-98ce-4d08afeb7015",
+            "act": "offered"
+          }
+        },
+        {
+          "runId": "e94b1c07-3f6a-4d28-b5e9-1a7c0d4f8b62",
+          "tab": "summary",
+          "state": "partial",
+          "readAt": "2026-12-02T14:49:12.000Z",
+          "reads": [
+            {
+              "read": "readRun",
+              "state": "ok"
+            },
+            {
+              "read": "readRetainedRun",
+              "state": "ok"
+            },
+            {
+              "read": "readRunEvents",
+              "state": "none"
+            },
+            {
+              "read": "readRunOutput",
+              "state": "not-read"
+            }
+          ],
+          "facets": {
+            "run": {
+              "state": "ok",
+              "run": {
+                "state": "running",
+                "exitCode": null
+              }
+            },
+            "outcome": {
+              "state": "none"
+            },
+            "evidence": {
+              "state": "ok",
+              "captureStatus": "capturing",
+              "traceComplete": false
+            }
+          }
+        }
+      ],
+      "allOf": [
+        {
+          "$comment": "v2: only the Orchestration tab carries the orchestration.",
+          "if": {
+            "type": "object",
+            "required": [
+              "orchestration"
+            ]
+          },
+          "then": {
+            "type": "object",
+            "required": [
+              "tab"
+            ],
+            "properties": {
+              "tab": {
+                "const": "orchestration"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "continues": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "runId"
+      ],
+      "properties": {
+        "runId": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId"
+        }
+      },
+      "$comment": "RN3: the run a turn continues (the stored turn's continues.runId): the new run's page names the one it continues.",
+      "examples": [
+        {
+          "runId": "82edb03d-1f36-41c2-aa2b-80e132a90051"
+        }
+      ]
+    },
+    "tab": {
+      "anyOf": [
+        {
+          "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/runTab"
+        },
+        {
+          "const": "orchestration"
+        }
+      ],
+      "$comment": "v2: a run page's tabs: operations-defs runTab (7.8) and orchestration (docs/compose-orchestration-plan.md 7.4), declared here once for the query, the page and the copy."
+    }
+  }
+}

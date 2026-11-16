@@ -1,0 +1,173 @@
+{
+  "caseId": "vf-suite-patternproperties-003",
+  "corpora": ["JSON-Schema-Test-Suite"],
+  "subject": "patternProperties: regexes are not anchored by default and are case sensitive",
+  "description": "JSON-Schema-Test-Suite 38dea932b029, validation/tests/patternProperties.json, \"regexes are not anchored by default and are case sensitive\": the group's schema as the suite writes it, with the suite's verdict for each of its object instances.",
+  "submit": {
+    "json": {
+      "grammar": {
+        "id": "sidefx-capability-authoring",
+        "version": 1
+      },
+      "profile": {
+        "id": "sql-procedure-capability-scaffold.v1"
+      },
+      "feature": {
+        "capabilityId": "vf-suite-patternproperties-003",
+        "intent": "Plan the legs of a refrigerated consignment between two depots",
+        "outcome": "A route whose legs keep the consignment within its temperature band",
+        "inquiries": [
+          "Which depots does the consignment pass through?",
+          "Which leg risks the temperature band?",
+          "When does it arrive?"
+        ],
+        "scenario": {
+          "given": "a consignment of two sealed pallets at two degrees",
+          "when": "its route is planned",
+          "then": "every leg names its depot and its expected temperature"
+        }
+      },
+      "contracts": {
+        "output": {
+          "contractId": "vf-suite-patternproperties-003-outcome.v1",
+          "schema": {
+            "type": "object",
+            "required": [
+              "status",
+              "legs"
+            ],
+            "properties": {
+              "status": {
+                "enum": [
+                  "DISPATCHED",
+                  "HELD"
+                ]
+              },
+              "legs": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "depot"
+                  ],
+                  "properties": {
+                    "depot": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "variants": [
+          {
+            "variantId": "DISPATCHED",
+            "classification": "success"
+          },
+          {
+            "variantId": "HELD",
+            "classification": "failure"
+          }
+        ],
+        "input": {
+          "contractId": "vf-suite-patternproperties-003-request.v1",
+          "schema": {
+            "patternProperties": {
+              "[0-9]{2,}": {
+                "type": "boolean"
+              },
+              "X_": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "mechanic": {
+        "language": "sql",
+        "provider": "cold-chain-routing-database",
+        "source": {
+          "mediaType": "text/plain",
+          "text": "select depot from consignment_legs where consignment_id = @consignmentId"
+        },
+        "references": [
+          {
+            "role": "database",
+            "ref": "cold-chain-routing-database"
+          }
+        ]
+      },
+      "proof": {
+        "cases": [
+          {
+            "name": "01 non recognized members are ignored",
+            "input": {
+              "answer 1": "42"
+            }
+          },
+          {
+            "name": "02 recognized members are accounted for",
+            "input": {
+              "a31b": null
+            }
+          },
+          {
+            "name": "03 regexes are case sensitive",
+            "input": {
+              "a_x_3": 3
+            }
+          },
+          {
+            "name": "04 regexes are case sensitive 2",
+            "input": {
+              "a_X_3": 3
+            }
+          }
+        ]
+      }
+    }
+  },
+  "expect": {
+    "import": "stored",
+    "cases": {
+      "01 non recognized members are ignored": "valid",
+      "02 recognized members are accounted for": "invalid",
+      "03 regexes are case sensitive": "valid",
+      "04 regexes are case sensitive 2": "invalid"
+    },
+    "provenance": {
+      "cases": {
+        "01 non recognized members are ignored": {
+          "kind": "suite",
+          "commit": "38dea932b02986f496345bf007108277777630bf",
+          "file": "patternProperties.json",
+          "group": "regexes are not anchored by default and are case sensitive",
+          "test": "non recognized members are ignored"
+        },
+        "02 recognized members are accounted for": {
+          "kind": "suite",
+          "commit": "38dea932b02986f496345bf007108277777630bf",
+          "file": "patternProperties.json",
+          "group": "regexes are not anchored by default and are case sensitive",
+          "test": "recognized members are accounted for"
+        },
+        "03 regexes are case sensitive": {
+          "kind": "suite",
+          "commit": "38dea932b02986f496345bf007108277777630bf",
+          "file": "patternProperties.json",
+          "group": "regexes are not anchored by default and are case sensitive",
+          "test": "regexes are case sensitive"
+        },
+        "04 regexes are case sensitive 2": {
+          "kind": "suite",
+          "commit": "38dea932b02986f496345bf007108277777630bf",
+          "file": "patternProperties.json",
+          "group": "regexes are not anchored by default and are case sensitive",
+          "test": "regexes are case sensitive, 2"
+        }
+      }
+    }
+  },
+  "checks": []
+}

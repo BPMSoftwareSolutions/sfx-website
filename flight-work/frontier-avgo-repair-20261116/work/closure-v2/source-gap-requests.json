@@ -1,0 +1,10 @@
+{
+  "documentWriter": {
+    "capability": "sql-database-reader",
+    "input": {
+      "dataSource": "sfx-estate-database",
+      "resultColumn": "value",
+      "statement": "SELECT (SELECT n.name,OBJECT_DEFINITION(OBJECT_ID(n.name)) definition FROM (VALUES(N'model.apply_declared_change'),(N'model.apply_capability_from_dsl')) n(name) FOR JSON PATH,INCLUDE_NULL_VALUES) value;"
+    }
+  }
+}

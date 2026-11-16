@@ -1,0 +1,264 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/flight/mission/v2.json",
+  "title": "Flight mission (flight-mission.v1): the variability of one flight",
+  "description": "Everything that makes a flight this flight, and nothing else: its identities, objective, obligations, steps (purpose, dependencies, executor, pinned action, typed input, typed bindings, acceptance and the obligations it establishes), optional inputs, outputs, constraints and the class subject. Open, close, step obligations and transitions are the foundation's: a mission naming them is refused (ENVELOPE_OVERRIDE), and a step naming a route (recover, retry, fallback, waitWhen, alternate, skip) is refused (ROUTE_NOT_PERMITTED).",
+  "$comment": "v1. Steps run in the order listed; a step depends only on steps listed before it. subject: the class subject's pins (the authoring class carries its authoring plan digest, grammar digest, recipe and profile pins), carried into the projection header unchanged.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contractId",
+    "class",
+    "principalId",
+    "agentId",
+    "promiseId",
+    "workClass",
+    "objective",
+    "obligations",
+    "steps"
+  ],
+  "properties": {
+    "contractId": {
+      "const": "flight-mission.v2"
+    },
+    "class": {
+      "enum": [
+        "general",
+        "authoring"
+      ]
+    },
+    "principalId": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "agentId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 255,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+    },
+    "promiseId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+    },
+    "workClass": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100,
+      "pattern": "^[a-z0-9][a-z0-9-]*$"
+    },
+    "objective": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2000
+    },
+    "subject": {
+      "type": "object",
+      "maxProperties": 20
+    },
+    "inputs": {
+      "type": "object"
+    },
+    "obligations": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 200,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "obligationId",
+          "statement"
+        ],
+        "properties": {
+          "obligationId": {
+            "$ref": "https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/obligationId"
+          },
+          "statement": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
+          }
+        }
+      }
+    },
+    "steps": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 100,
+      "items": {
+        "$ref": "#/$defs/step"
+      }
+    },
+    "outputs": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "fromStep",
+          "path"
+        ],
+        "properties": {
+          "name": {
+            "$ref": "https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/id"
+          },
+          "fromStep": {
+            "$ref": "https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/id"
+          },
+          "path": {
+            "$ref": "https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/jsonPath"
+          },
+          "consumers": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          }
+        }
+      }
+    },
+    "constraints": {
+      "type": "array",
+      "maxItems": 50,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 400
+      }
+    }
+  },
+  "$defs": {
+    "step": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "stepId",
+        "purpose",
+        "dependsOn",
+        "executor",
+        "action",
+        "input",
+        "acceptance",
+        "establishes"
+      ],
+      "properties": {
+        "stepId": {
+          "$ref": "https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/id"
+        },
+        "purpose": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "dependsOn": {
+          "type": "array",
+          "uniqueItems": true,
+          "maxItems": 100,
+          "items": {
+            "$ref": "https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/id"
+          }
+        },
+        "executor": {
+          "enum": [
+            "estate",
+            "frontier"
+          ]
+        },
+        "action": {
+          "oneOf": [
+            {
+              "$ref": "https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/estateAction"
+            },
+            {
+              "$ref": "https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/frontierAction"
+            }
+          ]
+        },
+        "input": {
+          "type": "object"
+        },
+        "bind": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "$ref": "https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/bind"
+          }
+        },
+        "acceptance": {
+          "$ref": "https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/expectation"
+        },
+        "establishes": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/obligationId"
+          }
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "contractId": "flight-mission.v2",
+      "class": "general",
+      "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+      "agentId": "example-read-flight",
+      "promiseId": "example-read-flight",
+      "workClass": "flight-foundation-proof",
+      "objective": "Read one capability declaration and hold its digest.",
+      "obligations": [
+        {
+          "obligationId": "declaration-read",
+          "statement": "The declaration is read at its pinned digest."
+        }
+      ],
+      "steps": [
+        {
+          "stepId": "read-declaration",
+          "purpose": "Read the declaration.",
+          "dependsOn": [],
+          "executor": "estate",
+          "action": {
+            "capability": {
+              "id": "read-declared-capability-document",
+              "revision": "1",
+              "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+            },
+            "namespace": "sidefx:capabilities",
+            "input": {
+              "id": "read-declared-capability-document-request.v1",
+              "revision": "2",
+              "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+              "schemaText": "{\"type\":\"object\"}"
+            },
+            "output": {
+              "id": "declared-capability-document.v1",
+              "revision": "3",
+              "digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+              "schemaText": "{\"type\":\"object\"}"
+            }
+          },
+          "input": {
+            "capabilityId": "read-widget-state",
+            "namespaceId": "sidefx:capabilities"
+          },
+          "acceptance": {
+            "path": "$.documentInstalled",
+            "equals": true
+          },
+          "establishes": [
+            "declaration-read"
+          ]
+        }
+      ]
+    }
+  ]
+}

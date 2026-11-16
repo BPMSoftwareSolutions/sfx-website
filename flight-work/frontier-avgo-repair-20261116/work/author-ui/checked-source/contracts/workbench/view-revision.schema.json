@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/view-revision/v2.json",
+  "title": "Outcome view revision",
+  "description": "An immutable snapshot of an outcome view after a save, publication, restoration or archive.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "contractId", "revision", "action", "by", "at", "view"],
+  "properties": {
+    "id": { "type": "string", "maxLength": 100, "pattern": "^[a-z0-9]+(-[a-z0-9]+)*\\.v[0-9]+\\.[0-9]{6}$", "examples": ["example-outcome.v1.000001"] },
+    "contractId": { "$ref": "https://www.sidefx.io/contracts/workbench/view-record/v2.json#/$defs/contractId" },
+    "revision": { "$ref": "https://www.sidefx.io/contracts/workbench/view-record/v2.json#/$defs/revision" },
+    "action": { "$ref": "https://www.sidefx.io/contracts/workbench/view-record/v2.json#/$defs/action" },
+    "by": { "$ref": "https://www.sidefx.io/contracts/identity/actor/v1.json" },
+    "at": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp" },
+    "view": { "$ref": "https://www.sidefx.io/contracts/workbench/outcome-view/v2.json" },
+    "restoredFrom": { "$ref": "https://www.sidefx.io/contracts/workbench/view-record/v2.json#/$defs/revision" }
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/input/compose-segment-remove/v1.json",
+  "title": "Remove the segment",
+  "description": "The composition's segment removed (slice 1: its one segment, the source capability's operations, moved and removed as one): the candidate's next revision carries no scenario; the cards its claims named and the imported source stay (src/lib/composition.js removeSegment; revision intent remove-segment).",
+  "$comment": "v1 (flight frontier-compose-orchestration-f1-20261115; docs/compose-orchestration-plan.md 7.3). at: the candidate revision the form was rendered at.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "_token",
+    "intent",
+    "at"
+  ],
+  "properties": {
+    "_token": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/formToken"
+    },
+    "intent": {
+      "const": "compose-segment-remove"
+    },
+    "at": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/revisionField"
+    }
+  },
+  "examples": [
+    {
+      "_token": "token",
+      "intent": "compose-segment-remove",
+      "at": "1"
+    }
+  ]
+}

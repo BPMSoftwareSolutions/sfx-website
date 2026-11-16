@@ -1,0 +1,423 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/views-page/v9.json",
+  "title": "Outcome view editor page data",
+  "description": "The Views index, editor preview, checks and history. Sample ids and preview data belong to the viewing editor's retained turns.",
+  "$comment": "v2: every page's base is workbench/view v3's (the GCP integration's merge); nothing else changed. v4: references workbench/view v5 (CC9). v5 (docs/incident-operations-plan.md 4.5, V8): a preview sample may be a kept incident's record; references workbench/view v6 and the outcome contracts at v2. v7: the workbench view definitions it shares are workbench/view v8 (the consumer outcome continuity build, docs/consumer-stability-audit.md F03); nothing else changed. v9 (flight frontier-compose-orchestration-f1-20261115, docs/compose-orchestration-plan.md 7.1): its references at their next versions (workbench/view v10); nothing else changed.",
+  "$defs": {
+    "contractId": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/view-record/v2.json#/$defs/contractId"
+    },
+    "revision": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/view-record/v2.json#/$defs/revision"
+    },
+    "etag": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/view-record/v2.json#/$defs/etag"
+    },
+    "action": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/view-record/v2.json#/$defs/action"
+    },
+    "timestamp": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"
+    },
+    "actor": {
+      "$ref": "https://www.sidefx.io/contracts/identity/actor/v1.json"
+    },
+    "turnId": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/turnId"
+    },
+    "state": {
+      "enum": [
+        "missing",
+        "draft",
+        "published",
+        "archived"
+      ]
+    },
+    "pointer": {
+      "type": "string",
+      "maxLength": 131072
+    },
+    "sample": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "conversationId",
+            "at"
+          ],
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/turnId"
+            },
+            "conversationId": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/conversationId"
+            },
+            "at": {
+              "$ref": "#/$defs/timestamp"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "incidentId",
+            "at"
+          ],
+          "properties": {
+            "id": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/keptRecordRef"
+            },
+            "incidentId": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/incidentId"
+            },
+            "at": {
+              "$ref": "#/$defs/timestamp"
+            }
+          },
+          "$comment": "v5 (docs/incident-operations-plan.md 4.5, V8): one record of a kept incident, for an editor who also holds operations: a record the circuit produced is in no turn of the editor's, so without it its view could not be previewed. A view still stores no outcome data."
+        }
+      ],
+      "$comment": "A preview sample: one of the editor's own retained turns, or (v5) a record of a kept incident."
+    },
+    "checks": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "blocking",
+        "unaccounted",
+        "warnings",
+        "fields"
+      ],
+      "properties": {
+        "blocking": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "pointer",
+              "expected",
+              "actual"
+            ],
+            "properties": {
+              "pointer": {
+                "$ref": "#/$defs/pointer"
+              },
+              "expected": {
+                "type": "string",
+                "maxLength": 65536
+              },
+              "actual": {
+                "type": "string",
+                "maxLength": 65536
+              }
+            }
+          }
+        },
+        "unaccounted": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/pointer"
+          }
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 65536
+          }
+        },
+        "fields": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/pointer"
+          }
+        }
+      }
+    },
+    "views": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "token",
+        "nav",
+        "network",
+        "views"
+      ],
+      "allOf": [
+        {
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v10.json#/$defs/base"
+        }
+      ],
+      "properties": {
+        "token": true,
+        "nav": true,
+        "network": true,
+        "notice": true,
+        "views": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "contractId",
+              "state",
+              "sampleCount"
+            ],
+            "properties": {
+              "contractId": {
+                "$ref": "#/$defs/contractId"
+              },
+              "state": {
+                "$ref": "#/$defs/state"
+              },
+              "sampleCount": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "sample": {
+                "$ref": "#/$defs/sampleId"
+              },
+              "lastSeen": {
+                "$ref": "#/$defs/timestamp"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "revision": {
+                "$ref": "#/$defs/revision"
+              },
+              "publishedRevision": {
+                "$ref": "#/$defs/revision"
+              },
+              "blockCount": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 40
+              },
+              "updatedAt": {
+                "$ref": "#/$defs/timestamp"
+              },
+              "updatedBy": {
+                "$ref": "#/$defs/actor"
+              }
+            }
+          }
+        },
+        "tabs": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v10.json#/$defs/networkTabs",
+          "$comment": "v5 (docs/incident-operations-plan.md 6.7, RI11): the network's tab bar as data, the tabs the viewer's roles open (policy/workbench surfaces)."
+        }
+      }
+    },
+    "view-editor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "token",
+        "nav",
+        "network",
+        "editor"
+      ],
+      "allOf": [
+        {
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v10.json#/$defs/base"
+        }
+      ],
+      "properties": {
+        "token": true,
+        "nav": true,
+        "network": true,
+        "notice": true,
+        "editor": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "contractId",
+            "etag",
+            "name",
+            "state",
+            "revision",
+            "declaration",
+            "samples",
+            "checks",
+            "canPublish",
+            "canArchive",
+            "maxViewBytes",
+            "maxBlocks"
+          ],
+          "properties": {
+            "contractId": {
+              "$ref": "#/$defs/contractId"
+            },
+            "etag": {
+              "$ref": "#/$defs/etag"
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            "state": {
+              "$ref": "#/$defs/state"
+            },
+            "revision": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 999999
+            },
+            "publishedRevision": {
+              "$ref": "#/$defs/revision"
+            },
+            "declaration": {
+              "type": "string",
+              "maxLength": 65536
+            },
+            "samples": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/sample"
+              }
+            },
+            "selectedSample": {
+              "$ref": "#/$defs/sampleId"
+            },
+            "preview": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/outcome-model/v2.json"
+            },
+            "checks": {
+              "$ref": "#/$defs/checks"
+            },
+            "canPublish": {
+              "type": "boolean"
+            },
+            "canArchive": {
+              "type": "boolean"
+            },
+            "maxViewBytes": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 65536
+            },
+            "maxBlocks": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 40
+            }
+          }
+        },
+        "tabs": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v10.json#/$defs/networkTabs",
+          "$comment": "v5 (docs/incident-operations-plan.md 6.7, RI11): the network's tab bar as data, the tabs the viewer's roles open (policy/workbench surfaces)."
+        }
+      }
+    },
+    "view-history": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "token",
+        "nav",
+        "network",
+        "history"
+      ],
+      "allOf": [
+        {
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v10.json#/$defs/base"
+        }
+      ],
+      "properties": {
+        "token": true,
+        "nav": true,
+        "network": true,
+        "notice": true,
+        "history": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "contractId",
+            "name",
+            "etag",
+            "revision",
+            "revisions"
+          ],
+          "properties": {
+            "contractId": {
+              "$ref": "#/$defs/contractId"
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            "etag": {
+              "$ref": "#/$defs/etag"
+            },
+            "revision": {
+              "$ref": "#/$defs/revision"
+            },
+            "revisions": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "revision",
+                  "action",
+                  "by",
+                  "at",
+                  "state"
+                ],
+                "properties": {
+                  "revision": {
+                    "$ref": "#/$defs/revision"
+                  },
+                  "action": {
+                    "$ref": "#/$defs/action"
+                  },
+                  "by": {
+                    "$ref": "#/$defs/actor"
+                  },
+                  "at": {
+                    "$ref": "#/$defs/timestamp"
+                  },
+                  "state": {
+                    "$ref": "#/$defs/state"
+                  },
+                  "restoredFrom": {
+                    "$ref": "#/$defs/revision"
+                  }
+                }
+              }
+            },
+            "detail": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/view-revision/v2.json"
+            }
+          }
+        },
+        "tabs": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v10.json#/$defs/networkTabs",
+          "$comment": "v5 (docs/incident-operations-plan.md 6.7, RI11): the network's tab bar as data, the tabs the viewer's roles open (policy/workbench surfaces)."
+        }
+      }
+    },
+    "sampleId": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/turnId"
+        },
+        {
+          "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/keptRecordRef"
+        }
+      ],
+      "$comment": "v5: a sample's id: a turn, or a kept incident's record."
+    }
+  }
+}

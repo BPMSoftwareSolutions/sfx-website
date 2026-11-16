@@ -1,0 +1,1011 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/content/cms-admin/v3.json",
+  "title": "Content-management interface copy",
+  "description": "src/content/cms-admin.json: every string the editor shows: page titles (injected into src/server/cms/admin.js by src/app.js), navigation, labels and hints of every form field, button labels, status names, the notice after each kind of write, a message for every reason an edit can be refused, and the estate readings section (v3). The editor views (src/views/pages/admin-content*.js) read it directly. Placeholders in braces are filled at render time and must be present where the view supplies them.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "pages",
+    "nav",
+    "status",
+    "visibility",
+    "kinds",
+    "notices",
+    "dashboard",
+    "article",
+    "revisions",
+    "entities",
+    "media",
+    "readings",
+    "settings",
+    "errors"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "../../contracts/editor/content/cms-admin.schema.json"
+    },
+    "pages": {
+      "type": "object",
+      "required": [
+        "dashboard",
+        "articleNew",
+        "articleEdit",
+        "revisions",
+        "revision",
+        "authors",
+        "authorNew",
+        "authorEdit",
+        "categories",
+        "categoryNew",
+        "categoryEdit",
+        "videos",
+        "videoNew",
+        "videoEdit",
+        "media",
+        "readings",
+        "settings"
+      ],
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[a-z][A-Za-z]*$"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/titled"
+      },
+      "$comment": "One title and description per editor page; the server builds each page's PageDef from them."
+    },
+    "nav": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "label",
+        "articles",
+        "authors",
+        "categories",
+        "videos",
+        "media",
+        "readings",
+        "settings",
+        "leads",
+        "viewSite"
+      ],
+      "properties": {
+        "label": {
+          "$ref": "#/$defs/short"
+        },
+        "articles": {
+          "$ref": "#/$defs/short"
+        },
+        "authors": {
+          "$ref": "#/$defs/short"
+        },
+        "categories": {
+          "$ref": "#/$defs/short"
+        },
+        "videos": {
+          "$ref": "#/$defs/short"
+        },
+        "media": {
+          "$ref": "#/$defs/short"
+        },
+        "readings": {
+          "$ref": "#/$defs/short"
+        },
+        "settings": {
+          "$ref": "#/$defs/short"
+        },
+        "leads": {
+          "$ref": "#/$defs/short"
+        },
+        "viewSite": {
+          "$ref": "#/$defs/short"
+        }
+      }
+    },
+    "status": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "draft",
+        "scheduled",
+        "published",
+        "archived"
+      ],
+      "propertyNames": {
+        "$ref": "https://www.sidefx.io/contracts/cms/article/v2.json#/properties/status"
+      },
+      "patternProperties": {
+        "": {
+          "$ref": "#/$defs/short"
+        }
+      },
+      "$comment": "A name for every article status (the article contract's enum)."
+    },
+    "visibility": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "listed",
+        "unlisted",
+        "hidden"
+      ],
+      "propertyNames": {
+        "$ref": "https://www.sidefx.io/contracts/cms/editor-view/v3.json#/$defs/visibility"
+      },
+      "patternProperties": {
+        "": {
+          "$ref": "#/$defs/short"
+        }
+      }
+    },
+    "kinds": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "article",
+        "post"
+      ],
+      "propertyNames": {
+        "$ref": "https://www.sidefx.io/contracts/cms/article/v2.json#/properties/kind"
+      },
+      "patternProperties": {
+        "": {
+          "$ref": "#/$defs/short"
+        }
+      }
+    },
+    "notices": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "created",
+        "saved",
+        "published",
+        "scheduled",
+        "unpublished",
+        "archived",
+        "restored",
+        "deleted",
+        "uploaded",
+        "captured"
+      ],
+      "propertyNames": {
+        "$ref": "https://www.sidefx.io/contracts/query/editor/v3.json#/properties/notice"
+      },
+      "patternProperties": {
+        "": {
+          "$ref": "#/$defs/text"
+        }
+      },
+      "$comment": "A message for every notice code the editor's query contract allows, and nothing else."
+    },
+    "dashboard": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "newArticle",
+        "filtersLabel",
+        "all",
+        "caption",
+        "columns",
+        "empty",
+        "emptyFiltered",
+        "edit",
+        "preview",
+        "history",
+        "viewLive",
+        "unreadableNote",
+        "listingLink"
+      ],
+      "properties": {
+        "newArticle": {
+          "$ref": "#/$defs/short"
+        },
+        "filtersLabel": {
+          "$ref": "#/$defs/short"
+        },
+        "all": {
+          "$ref": "#/$defs/short"
+        },
+        "caption": {
+          "$ref": "#/$defs/short"
+        },
+        "columns": {
+          "type": "object",
+          "$ref": "#/$defs/labels",
+          "required": [
+            "title",
+            "status",
+            "updated",
+            "published",
+            "actions"
+          ]
+        },
+        "empty": {
+          "$ref": "#/$defs/text"
+        },
+        "emptyFiltered": {
+          "$ref": "#/$defs/text"
+        },
+        "edit": {
+          "$ref": "#/$defs/short"
+        },
+        "preview": {
+          "$ref": "#/$defs/short"
+        },
+        "history": {
+          "$ref": "#/$defs/short"
+        },
+        "viewLive": {
+          "$ref": "#/$defs/short"
+        },
+        "unreadableNote": {
+          "type": "string",
+          "$ref": "#/$defs/text",
+          "pattern": "\\{count\\}"
+        },
+        "listingLink": {
+          "$ref": "#/$defs/short"
+        }
+      }
+    },
+    "article": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sections",
+        "fields",
+        "actions",
+        "statusLine",
+        "publishedOn",
+        "scheduledFor",
+        "publicUrl",
+        "conflict",
+        "errorSummary",
+        "cheatSheet"
+      ],
+      "properties": {
+        "sections": {
+          "type": "object",
+          "$ref": "#/$defs/labels",
+          "required": [
+            "content",
+            "topics",
+            "media",
+            "seo",
+            "publishing"
+          ]
+        },
+        "fields": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "slug",
+            "kind",
+            "title",
+            "summary",
+            "body",
+            "category",
+            "tags",
+            "authors",
+            "heroImage",
+            "heroAlt",
+            "videos",
+            "seoTitle",
+            "seoDescription",
+            "seoImage",
+            "seoNoindex",
+            "publishAt"
+          ],
+          "propertyNames": {
+            "$ref": "#/$defs/articleField"
+          },
+          "patternProperties": {
+            "": {
+              "$ref": "#/$defs/field"
+            }
+          },
+          "$comment": "A label for every editable field of the article form (the input contract's fields)."
+        },
+        "actions": {
+          "type": "object",
+          "$ref": "#/$defs/labels",
+          "required": [
+            "create",
+            "save",
+            "publish",
+            "schedule",
+            "unpublish",
+            "archive",
+            "preview",
+            "history"
+          ]
+        },
+        "statusLine": {
+          "$ref": "#/$defs/text",
+          "allOf": [
+            {
+              "type": "string",
+              "pattern": "\\{status\\}"
+            },
+            {
+              "type": "string",
+              "pattern": "\\{revision\\}"
+            },
+            {
+              "type": "string",
+              "pattern": "\\{updated\\}"
+            },
+            {
+              "type": "string",
+              "pattern": "\\{by\\}"
+            },
+            {
+              "type": "string",
+              "pattern": "\\{visibility\\}"
+            }
+          ]
+        },
+        "publishedOn": {
+          "type": "string",
+          "$ref": "#/$defs/text",
+          "pattern": "\\{date\\}"
+        },
+        "scheduledFor": {
+          "type": "string",
+          "$ref": "#/$defs/text",
+          "pattern": "\\{date\\}"
+        },
+        "publicUrl": {
+          "$ref": "#/$defs/field"
+        },
+        "conflict": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "text",
+            "reload"
+          ],
+          "properties": {
+            "text": {
+              "$ref": "#/$defs/text"
+            },
+            "reload": {
+              "$ref": "#/$defs/short"
+            }
+          }
+        },
+        "errorSummary": {
+          "$ref": "#/$defs/text"
+        },
+        "cheatSheet": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "title",
+            "items"
+          ],
+          "properties": {
+            "title": {
+              "$ref": "#/$defs/short"
+            },
+            "items": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "syntax",
+                  "meaning"
+                ],
+                "properties": {
+                  "syntax": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120,
+                    "$comment": "Markdown as the editor types it (angle brackets included); always rendered as escaped text in <code>."
+                  },
+                  "meaning": {
+                    "$ref": "#/$defs/short"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "revisions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "caption",
+        "columns",
+        "actions",
+        "restoredFrom",
+        "current",
+        "view",
+        "restore",
+        "restoreHint",
+        "back",
+        "backToHistory",
+        "heading",
+        "contentHeading"
+      ],
+      "properties": {
+        "caption": {
+          "$ref": "#/$defs/short"
+        },
+        "columns": {
+          "type": "object",
+          "$ref": "#/$defs/labels",
+          "required": [
+            "revision",
+            "action",
+            "by",
+            "at",
+            "actions"
+          ]
+        },
+        "actions": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "create",
+            "save",
+            "publish",
+            "schedule",
+            "unpublish",
+            "archive",
+            "restore"
+          ],
+          "propertyNames": {
+            "$ref": "https://www.sidefx.io/contracts/cms/revision/v2.json#/properties/action"
+          },
+          "patternProperties": {
+            "": {
+              "$ref": "#/$defs/short"
+            }
+          },
+          "$comment": "A name for every revision action (the revision contract's enum)."
+        },
+        "restoredFrom": {
+          "type": "string",
+          "$ref": "#/$defs/short",
+          "pattern": "\\{revision\\}"
+        },
+        "current": {
+          "$ref": "#/$defs/short"
+        },
+        "view": {
+          "$ref": "#/$defs/short"
+        },
+        "restore": {
+          "$ref": "#/$defs/short"
+        },
+        "restoreHint": {
+          "$ref": "#/$defs/text"
+        },
+        "back": {
+          "$ref": "#/$defs/short"
+        },
+        "backToHistory": {
+          "$ref": "#/$defs/short"
+        },
+        "heading": {
+          "type": "string",
+          "$ref": "#/$defs/short",
+          "pattern": "\\{revision\\}"
+        },
+        "contentHeading": {
+          "$ref": "#/$defs/short"
+        }
+      }
+    },
+    "entities": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "authors",
+        "categories",
+        "videos",
+        "actions",
+        "refused",
+        "deleteHint"
+      ],
+      "properties": {
+        "authors": {
+          "type": "object",
+          "$ref": "#/$defs/entityCopy",
+          "properties": {
+            "fields": {
+              "type": "object",
+              "required": [
+                "id",
+                "name",
+                "role",
+                "bio",
+                "avatar",
+                "avatarAlt",
+                "links"
+              ]
+            }
+          }
+        },
+        "categories": {
+          "type": "object",
+          "$ref": "#/$defs/entityCopy",
+          "properties": {
+            "fields": {
+              "type": "object",
+              "required": [
+                "id",
+                "name",
+                "description"
+              ]
+            }
+          }
+        },
+        "videos": {
+          "type": "object",
+          "$ref": "#/$defs/entityCopy",
+          "properties": {
+            "fields": {
+              "type": "object",
+              "required": [
+                "id",
+                "title",
+                "description",
+                "topics",
+                "duration",
+                "recordedAt",
+                "thumbnail",
+                "thumbnailAlt"
+              ]
+            }
+          }
+        },
+        "actions": {
+          "type": "object",
+          "$ref": "#/$defs/labels",
+          "required": [
+            "create",
+            "save",
+            "delete",
+            "edit",
+            "back"
+          ]
+        },
+        "refused": {
+          "$ref": "#/$defs/text"
+        },
+        "deleteHint": {
+          "$ref": "#/$defs/text"
+        }
+      },
+      "$comment": "Field labels per section: exactly the fields of that section's input contract (contracts/cms/input/)."
+    },
+    "media": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "upload",
+        "caption",
+        "empty",
+        "columns",
+        "size",
+        "sizeNoDimensions",
+        "unused",
+        "delete"
+      ],
+      "properties": {
+        "upload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "heading",
+            "file",
+            "fileHint",
+            "alt",
+            "altHint",
+            "button"
+          ],
+          "properties": {
+            "heading": {
+              "$ref": "#/$defs/short"
+            },
+            "file": {
+              "$ref": "#/$defs/short"
+            },
+            "fileHint": {
+              "type": "string",
+              "$ref": "#/$defs/text",
+              "pattern": "\\{megabytes\\}"
+            },
+            "alt": {
+              "$ref": "#/$defs/short"
+            },
+            "altHint": {
+              "$ref": "#/$defs/text"
+            },
+            "button": {
+              "$ref": "#/$defs/short"
+            }
+          }
+        },
+        "caption": {
+          "$ref": "#/$defs/short"
+        },
+        "empty": {
+          "$ref": "#/$defs/text"
+        },
+        "columns": {
+          "type": "object",
+          "$ref": "#/$defs/labels",
+          "required": [
+            "preview",
+            "details",
+            "snippet",
+            "usedBy",
+            "actions"
+          ]
+        },
+        "size": {
+          "type": "string",
+          "$ref": "#/$defs/short",
+          "pattern": "\\{kilobytes\\}"
+        },
+        "unused": {
+          "$ref": "#/$defs/short"
+        },
+        "delete": {
+          "$ref": "#/$defs/short"
+        },
+        "sizeNoDimensions": {
+          "type": "string",
+          "$ref": "#/$defs/short",
+          "pattern": "\\{kilobytes\\}"
+        }
+      }
+    },
+    "readings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "intro",
+        "request",
+        "projection",
+        "latest",
+        "empty",
+        "noKinds",
+        "fields",
+        "historyCaption",
+        "columns",
+        "capture",
+        "captureHint",
+        "refusals"
+      ],
+      "properties": {
+        "intro": {
+          "$ref": "#/$defs/text",
+          "$comment": "What a reading is, above the kinds."
+        },
+        "request": {
+          "$ref": "#/$defs/short",
+          "$comment": "The request a kind makes; placeholders {method} and {path}."
+        },
+        "projection": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "count",
+            "value",
+            "root",
+            "at"
+          ],
+          "properties": {
+            "count": {
+              "$ref": "#/$defs/short",
+              "$comment": "A count projection; placeholder {target}."
+            },
+            "value": {
+              "$ref": "#/$defs/short",
+              "$comment": "A value projection; placeholder {target}."
+            },
+            "root": {
+              "$ref": "#/$defs/short",
+              "$comment": "The {target} of a projection whose pointer is empty: the whole answer."
+            },
+            "at": {
+              "$ref": "#/$defs/short",
+              "$comment": "The {target} of a projection with a pointer; placeholder {pointer}."
+            }
+          },
+          "$comment": "How the value is computed from the answer, one sentence per projection of the closed set (contracts/policy/estate-readings.schema.json#/$defs/projection)."
+        },
+        "latest": {
+          "$ref": "#/$defs/short",
+          "$comment": "Heading of the latest reading, the one public pages render."
+        },
+        "empty": {
+          "$ref": "#/$defs/text",
+          "$comment": "A kind with no reading yet."
+        },
+        "noKinds": {
+          "$ref": "#/$defs/text",
+          "$comment": "No kind is declared (src/policy/estate-readings.json may declare none)."
+        },
+        "fields": {
+          "type": "object",
+          "$ref": "#/$defs/labels",
+          "required": [
+            "value",
+            "observed",
+            "by",
+            "digest",
+            "origin"
+          ],
+          "$comment": "Labels of a reading's value and provenance."
+        },
+        "historyCaption": {
+          "$ref": "#/$defs/short"
+        },
+        "columns": {
+          "type": "object",
+          "$ref": "#/$defs/labels",
+          "required": [
+            "value",
+            "observed",
+            "by",
+            "digest"
+          ]
+        },
+        "capture": {
+          "$ref": "#/$defs/short",
+          "$comment": "The capture button."
+        },
+        "captureHint": {
+          "$ref": "#/$defs/text"
+        },
+        "refusals": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "disabled",
+            "needs-identity",
+            "ended",
+            "unavailable",
+            "unusable"
+          ],
+          "propertyNames": {
+            "$ref": "https://www.sidefx.io/contracts/cms/editor-view/v3.json#/$defs/captureRefusal"
+          },
+          "patternProperties": {
+            "": {
+              "$ref": "#/$defs/text"
+            }
+          },
+          "$comment": "A message for every reason a capture can store nothing (cms/editor-view captureRefusal), and nothing else. The disabled and needs-identity messages also explain, above the kinds, why capture is not offered."
+        }
+      }
+    },
+    "settings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "heading",
+        "fields",
+        "save"
+      ],
+      "properties": {
+        "heading": {
+          "$ref": "#/$defs/short"
+        },
+        "fields": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "channelName",
+            "channelUrl"
+          ],
+          "properties": {
+            "channelName": {
+              "$ref": "#/$defs/field"
+            },
+            "channelUrl": {
+              "$ref": "#/$defs/field"
+            }
+          }
+        },
+        "save": {
+          "$ref": "#/$defs/short"
+        }
+      }
+    },
+    "errors": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rules",
+        "keywords"
+      ],
+      "properties": {
+        "rules": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "contract",
+            "unique",
+            "frozen",
+            "unknown",
+            "placement",
+            "past",
+            "state",
+            "inUse",
+            "type",
+            "tooLarge",
+            "expired",
+            "missing"
+          ],
+          "propertyNames": {
+            "$ref": "https://www.sidefx.io/contracts/cms/editor-view/v3.json#/$defs/fieldError/properties/rule"
+          },
+          "patternProperties": {
+            "": {
+              "$ref": "#/$defs/text"
+            }
+          },
+          "$comment": "A message for every reason an edit can be refused (the FieldError rule enum of contracts/cms/editor-view.schema.json, which mirrors src/server/cms/service.js). `required` lists every rule, `propertyNames` allows nothing else: a new rule without a message fails validation."
+        },
+        "keywords": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "required",
+            "additionalProperties",
+            "minLength",
+            "maxLength",
+            "pattern",
+            "enum",
+            "const",
+            "minItems",
+            "maxItems",
+            "uniqueItems",
+            "minimum",
+            "maximum"
+          ],
+          "patternProperties": {
+            "^[a-zA-Z]+$": {
+              "$ref": "#/$defs/text"
+            }
+          },
+          "$comment": "A message for every validation keyword the CMS document contracts (contracts/cms/*.schema.json) use, so any contract refusal reads as a sentence next to its field."
+        }
+      }
+    }
+  },
+  "$defs": {
+    "short": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120,
+      "pattern": "^[^<>]*$"
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 400,
+      "pattern": "^[^<>]*$"
+    },
+    "titled": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "description"
+      ],
+      "properties": {
+        "title": {
+          "$ref": "#/$defs/short"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        }
+      }
+    },
+    "labels": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[a-z][A-Za-z]*$"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/short"
+      }
+    },
+    "field": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "label"
+      ],
+      "properties": {
+        "label": {
+          "$ref": "#/$defs/short"
+        },
+        "hint": {
+          "$ref": "#/$defs/text"
+        },
+        "none": {
+          "$ref": "#/$defs/short",
+          "$comment": "The empty choice of a select."
+        }
+      }
+    },
+    "articleField": {
+      "enum": [
+        "slug",
+        "kind",
+        "title",
+        "summary",
+        "body",
+        "category",
+        "tags",
+        "authors",
+        "heroImage",
+        "heroAlt",
+        "videos",
+        "seoTitle",
+        "seoDescription",
+        "seoImage",
+        "seoNoindex",
+        "publishAt"
+      ],
+      "$comment": "The editable fields of contracts/cms/input/article.schema.json (everything but _token, revision and intent)."
+    },
+    "entityCopy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "new",
+        "empty",
+        "columns",
+        "fields"
+      ],
+      "properties": {
+        "new": {
+          "$ref": "#/$defs/short"
+        },
+        "empty": {
+          "$ref": "#/$defs/text"
+        },
+        "columns": {
+          "type": "object",
+          "$ref": "#/$defs/labels",
+          "required": [
+            "name",
+            "id",
+            "detail"
+          ]
+        },
+        "fields": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[a-z][A-Za-z]*$"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/field"
+          }
+        }
+      }
+    }
+  },
+  "$comment": "v2: references contracts bumped for identity actors (docs/sfx-api-integration-plan.md I1.6)."
+}

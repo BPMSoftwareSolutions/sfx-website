@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/input/author-feature/v1.json",
+  "title": "Edit a draft's feature",
+  "description": "The feature of the draft the route names, at the revision the form showed: a new revision. A blank field is a member not written yet; construction names it (diagnostics).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "_token",
+    "intent",
+    "revision"
+  ],
+  "properties": {
+    "_token": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/formToken"
+    },
+    "intent": {
+      "const": "author-feature"
+    },
+    "revision": {
+      "type": "string",
+      "pattern": "^(?:0|[1-9][0-9]{0,5})$",
+      "$comment": "The revision the form showed. A post for an earlier revision changes nothing (stale)."
+    },
+    "capabilityId": {
+      "anyOf": [
+        {
+          "const": ""
+        },
+        {
+          "$ref": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/identifier"
+        }
+      ]
+    },
+    "featureIntent": {
+      "anyOf": [
+        {
+          "const": ""
+        },
+        {
+          "$ref": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/line"
+        }
+      ],
+      "$comment": "The feature's intent (the form names it apart from the post's own intent)."
+    },
+    "outcome": {
+      "anyOf": [
+        {
+          "const": ""
+        },
+        {
+          "$ref": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/line"
+        }
+      ]
+    },
+    "inquiries": {
+      "type": "string",
+      "maxLength": 20000,
+      "pattern": "^[^\\u0000-\\u0009\\u000b\\u000c\\u000e-\\u001f\\u007f]*$",
+      "$comment": "One inquiry per line; blank lines are ignored. Each must be a feature line (workbench/authoring-defs line), which the server checks before anything is written."
+    },
+    "given": {
+      "anyOf": [
+        {
+          "const": ""
+        },
+        {
+          "$ref": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/line"
+        }
+      ]
+    },
+    "when": {
+      "anyOf": [
+        {
+          "const": ""
+        },
+        {
+          "$ref": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/line"
+        }
+      ]
+    },
+    "then": {
+      "anyOf": [
+        {
+          "const": ""
+        },
+        {
+          "$ref": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/line"
+        }
+      ]
+    }
+  },
+  "examples": [
+    {
+      "_token": "token",
+      "intent": "author-feature",
+      "revision": "0",
+      "capabilityId": "pick-warehouse-order",
+      "featureIntent": "Pick the lines of a warehouse order from their bins",
+      "outcome": "A pick list ordered by bin",
+      "inquiries": "Which bins does this order visit?\nIn what order are they walked?",
+      "given": "an order with three lines",
+      "when": "its pick list is requested",
+      "then": "each line names its bin"
+    }
+  ]
+}

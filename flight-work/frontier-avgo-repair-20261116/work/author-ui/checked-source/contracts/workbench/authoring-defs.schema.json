@@ -1,0 +1,836 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json",
+  "title": "Capability authoring definitions",
+  "description": "Shared definitions of the capability authoring grammar sidefx-capability-authoring v1 (docs/capability-authoring-port-assessment.md; docs/architecture.md section 3, the authoring foundation): the local, unadmitted authoring document a person edits (feature, contracts, mechanic, proof), the candidate the website constructs from it deterministically, its diagnostics, and the estate checks the person asked for with the estate's evidence bound to the exact candidate. Capability identity, business subject, provider, language and profile are data here: no member selects code.",
+  "$comment": "Local construction confers no execution, admission or fulfillment authority (the foundational invariant): nothing here can say ready, admitted, verified or equivalent. Profile restrictions (exactly three inquiries, scalar expectations, a case limit, an identifier rule of one writer) are not grammar rules: the estate's check of a profile answers them. Digest domains are named: canonical-json.v1 (objects' keys in code-point order, no whitespace, arrays as given, UTF-8, SHA-256: src/lib/authoring.js canonicalJson) and utf8-text.v1 (the exact UTF-8 bytes of a text). A source artifact's digest, a candidate's digest and an evidence reference are distinct values and never compared across domains.",
+  "$defs": {
+    "draftId": {
+      "type": "string",
+      "pattern": "^a[0-9a-z]{12}$",
+      "$comment": "a and 12 random base-36 characters; part of the draft's URL (/admin/workbench/author/{draftId}).",
+      "examples": [
+        "a0a1b2c3d4e5f"
+      ]
+    },
+    "documentId": {
+      "type": "string",
+      "pattern": "^p[0-9a-f]{32}\\.a[0-9a-z]{12}$",
+      "$comment": "A draft's storage key: p and the principal id without dashes, then the draft id. The prefix comes from the session, never the request (W6)."
+    },
+    "revisionDocumentId": {
+      "type": "string",
+      "pattern": "^p[0-9a-f]{32}\\.a[0-9a-z]{12}\\.(?:0|[1-9][0-9]{0,5})$",
+      "$comment": "A kept revision's storage key: the draft's key and the revision number."
+    },
+    "checkId": {
+      "type": "string",
+      "pattern": "^k[0-9a-z]{10}$",
+      "$comment": "k and 10 random base-36 characters: one estate check the person asked for."
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 999999,
+      "$comment": "A document's revision: 0 when made empty, one more for each change of meaning (an edit, a restore). A rename is not a change of meaning."
+    },
+    "digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "pattern": "^[^\\u0000-\\u001f\\u007f]*$",
+      "not": {
+        "pattern": "^\\s*$",
+        "type": "string"
+      },
+      "$comment": "A draft's title, the person's own words: presentation only, outside the candidate's digest. policy/workbench authoring.titleMaxChars bounds it further."
+    },
+    "line": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2000,
+      "pattern": "^[^\\u0000-\\u001f\\u007f]*$",
+      "not": {
+        "pattern": "^\\s*$",
+        "type": "string"
+      },
+      "$comment": "One line of a feature: no line break or other control character, never blank. policy/workbench authoring.lineMaxChars bounds it further."
+    },
+    "identifier": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/+-]*$",
+      "$comment": "An identifier as data: a capability, a contract, a profile, a provider, a language or a reference. Its syntax only; which identifiers a profile admits is the estate's to answer."
+    },
+    "concern": {
+      "enum": [
+        "grammar",
+        "feature",
+        "contracts",
+        "mechanic",
+        "proof"
+      ],
+      "$comment": "The authoring concern a diagnostic or a check is about (the assessment's grammar table)."
+    },
+    "checkConcern": {
+      "enum": [
+        "feature",
+        "contracts",
+        "mechanic",
+        "proof"
+      ],
+      "$comment": "The concerns a person can ask the estate to check: each has one request text (src/lib/authoring.js requestOf)."
+    },
+    "grammar": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "version"
+      ],
+      "properties": {
+        "id": {
+          "const": "sidefx-capability-authoring"
+        },
+        "version": {
+          "const": 1
+        }
+      },
+      "$comment": "The supported grammar. A document naming any other grammar or version is an explicit unsupported result at import (author-import), never stored and never partly read."
+    },
+    "profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/identifier"
+        }
+      },
+      "$comment": "A reference to a declared profile (for example an execution profile the estate admits). Data only: the website neither interprets nor executes it; whether the candidate conforms to it is the estate's check to answer."
+    },
+    "scenario": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "given": {
+          "$ref": "#/$defs/line"
+        },
+        "when": {
+          "$ref": "#/$defs/line"
+        },
+        "then": {
+          "$ref": "#/$defs/line"
+        }
+      }
+    },
+    "feature": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "inquiries",
+        "scenario"
+      ],
+      "properties": {
+        "capabilityId": {
+          "$ref": "#/$defs/identifier"
+        },
+        "intent": {
+          "$ref": "#/$defs/line"
+        },
+        "outcome": {
+          "$ref": "#/$defs/line"
+        },
+        "inquiries": {
+          "type": "array",
+          "maxItems": 50,
+          "items": {
+            "$ref": "#/$defs/line"
+          },
+          "$comment": "The questions a person asks that this capability answers, 0..n: how many a profile requires is the estate's. policy/workbench authoring.inquiriesMax bounds the list further."
+        },
+        "scenario": {
+          "$ref": "#/$defs/scenario"
+        }
+      },
+      "$comment": "Intent: what the capability is for and what it answers. A member absent is not written yet; construction names it (diagnostics)."
+    },
+    "declaredSchema": {
+      "type": "object",
+      "$comment": "A declared JSON Schema, kept exactly as the person wrote it (no member dropped or rewritten). Whether its vocabulary is supported is workbench/authoring/vocabulary's to say at construction, never here: an unsupported keyword is kept and reported, not refused into silence."
+    },
+    "contract": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "contractId": {
+          "$ref": "#/$defs/identifier"
+        },
+        "schema": {
+          "$ref": "#/$defs/declaredSchema"
+        }
+      }
+    },
+    "variant": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "variantId",
+        "classification"
+      ],
+      "properties": {
+        "variantId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,199}$"
+        },
+        "classification": {
+          "enum": [
+            "success",
+            "failure"
+          ]
+        }
+      }
+    },
+    "contracts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "input",
+        "output",
+        "variants"
+      ],
+      "properties": {
+        "input": {
+          "$ref": "#/$defs/contract"
+        },
+        "output": {
+          "$ref": "#/$defs/contract"
+        },
+        "variants": {
+          "type": "array",
+          "maxItems": 50,
+          "items": {
+            "$ref": "#/$defs/variant"
+          },
+          "$comment": "The declared outcome variants; the outcome schema's discriminator is derived from them (src/lib/authoring.js discriminatorOf), never chosen by a capability's name."
+        }
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mediaType",
+        "text"
+      ],
+      "properties": {
+        "mediaType": {
+          "type": "string",
+          "pattern": "^[a-z]+/[a-z0-9.+-]{1,100}$"
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 65536
+        }
+      },
+      "$comment": "A source artifact, kept byte for byte as written: never normalized, rewritten, parsed or executed by the website. Its digest is utf8-text.v1 over exactly these bytes. policy/workbench authoring.sourceMaxChars bounds it further."
+    },
+    "reference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "role",
+        "ref"
+      ],
+      "properties": {
+        "role": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{0,63}$"
+        },
+        "ref": {
+          "$ref": "#/$defs/identifier"
+        }
+      },
+      "$comment": "A binding or provider reference by role, as data."
+    },
+    "mechanic": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "references"
+      ],
+      "properties": {
+        "language": {
+          "$ref": "#/$defs/identifier"
+        },
+        "provider": {
+          "$ref": "#/$defs/identifier"
+        },
+        "source": {
+          "$ref": "#/$defs/source"
+        },
+        "references": {
+          "type": "array",
+          "maxItems": 50,
+          "items": {
+            "$ref": "#/$defs/reference"
+          }
+        }
+      },
+      "$comment": "Mechanic: artifact and reference editing only. No member asks the website to run, compile, install or rewrite anything (the assessment: keep the SQL implementation external)."
+    },
+    "expectation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "equals"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400,
+          "pattern": "^[^\\u0000-\\u001f\\u007f]*$"
+        },
+        "equals": true
+      },
+      "$comment": "What a case expects: a path into the outcome, as the estate's proof evaluates it, and the expected value with its JSON type (any JSON value: scalar-only is a profile restriction). The website never evaluates it."
+    },
+    "case": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "input"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9 ._-]{0,199}$"
+        },
+        "input": {
+          "type": "object",
+          "$comment": "The case's input as written; validated against the declared input contract at construction (P01)."
+        },
+        "expect": {
+          "$ref": "#/$defs/expectation"
+        }
+      }
+    },
+    "proof": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "cases"
+      ],
+      "properties": {
+        "cases": {
+          "type": "array",
+          "maxItems": 200,
+          "items": {
+            "$ref": "#/$defs/case"
+          }
+        }
+      },
+      "$comment": "Proof authoring only: running a case and its verdict are the estate's."
+    },
+    "document": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "grammar",
+        "profile",
+        "feature",
+        "contracts",
+        "mechanic",
+        "proof"
+      ],
+      "properties": {
+        "grammar": {
+          "$ref": "#/$defs/grammar"
+        },
+        "profile": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/profile"
+            }
+          ]
+        },
+        "feature": {
+          "$ref": "#/$defs/feature"
+        },
+        "contracts": {
+          "$ref": "#/$defs/contracts"
+        },
+        "mechanic": {
+          "$ref": "#/$defs/mechanic"
+        },
+        "proof": {
+          "$ref": "#/$defs/proof"
+        }
+      },
+      "$comment": "The authoring document: the candidate's whole meaning. Closed at every level: a member the grammar does not declare (a receipt, an owner, a status, a readiness flag) is refused at import with its pointer, never dropped (the assessment's supported-grammar observation)."
+    },
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "domain",
+        "digest"
+      ],
+      "properties": {
+        "domain": {
+          "enum": [
+            "canonical-json.v1",
+            "utf8-text.v1"
+          ]
+        },
+        "digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "$comment": "One constructed artifact: the digest domain it is in and its digest."
+    },
+    "diagnostic": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "concern",
+        "code",
+        "pointer"
+      ],
+      "properties": {
+        "concern": {
+          "$ref": "#/$defs/concern"
+        },
+        "code": {
+          "$ref": "#/$defs/diagnosticCode"
+        },
+        "pointer": {
+          "type": "string",
+          "maxLength": 400,
+          "pattern": "^(?:/(?:[^~/]|~[01])*)*$",
+          "$comment": "A JSON pointer into the authoring document."
+        },
+        "keyword": {
+          "type": "string",
+          "maxLength": 100,
+          "$comment": "The schema keyword a schema diagnostic names."
+        },
+        "at": {
+          "type": "string",
+          "maxLength": 400,
+          "$comment": "For a case input: the JSON pointer into the input the declared schema refused."
+        }
+      }
+    },
+    "diagnosticCode": {
+      "enum": [
+        "capability-id-required",
+        "intent-required",
+        "outcome-required",
+        "given-required",
+        "when-required",
+        "then-required",
+        "inquiry-duplicate",
+        "contract-id-required",
+        "contract-id-unversioned",
+        "contract-ids-not-distinct",
+        "schema-required",
+        "schema-not-object",
+        "schema-unsupported",
+        "schema-invalid",
+        "variant-duplicate",
+        "variant-success-missing",
+        "discriminator-missing",
+        "discriminator-optional",
+        "profile-required",
+        "mechanic-empty",
+        "cases-required",
+        "case-name-duplicate",
+        "case-input-invalid",
+        "case-input-unvalidated",
+        "case-evaluation-unavailable",
+        "document-too-large"
+      ],
+      "$comment": "Every diagnostic grammar v1 can name. content/workbench-author has one message per code."
+    },
+    "schemaState": {
+      "enum": [
+        "absent",
+        "supported",
+        "unsupported",
+        "invalid"
+      ],
+      "$comment": "A declared schema at construction: absent (not written), supported (its vocabulary is workbench/authoring/vocabulary's and it compiles: evaluated completely), unsupported (it uses a keyword the website does not evaluate: named, never treated as satisfied), invalid (a pattern that is not a regular expression, a reference that resolves to nothing, a reference cycle that consumes no input)."
+    },
+    "caseState": {
+      "enum": [
+        "valid",
+        "invalid",
+        "unvalidated",
+        "unavailable"
+      ],
+      "$comment": "A proof case's input against the declared input contract: valid or invalid only when the schema is supported and was evaluated completely; unvalidated when it is absent, unsupported or invalid (no claim either way); unavailable when the evaluation passed its time bound (policy/workbench authoring.evaluationMs)."
+    },
+    "candidate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "grammar",
+        "digest",
+        "artifacts",
+        "schemas",
+        "cases",
+        "diagnostics",
+        "complete"
+      ],
+      "properties": {
+        "grammar": {
+          "$ref": "#/$defs/grammar"
+        },
+        "digest": {
+          "$ref": "#/$defs/digest",
+          "$comment": "canonical-json.v1 over the authoring document (the draft's title, ids, times and checks are outside it): the same document always makes the same digest, and a rename never changes it."
+        },
+        "artifacts": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "feature": {
+              "$ref": "#/$defs/artifact",
+              "$comment": "utf8-text.v1 over the feature's text (src/lib/authoring.js featureText), only when the feature has no diagnostic."
+            },
+            "input": {
+              "$ref": "#/$defs/artifact",
+              "$comment": "canonical-json.v1 over the declared input schema."
+            },
+            "output": {
+              "$ref": "#/$defs/artifact",
+              "$comment": "canonical-json.v1 over the declared outcome schema."
+            },
+            "source": {
+              "$ref": "#/$defs/artifact",
+              "$comment": "utf8-text.v1 over the source artifact's exact bytes."
+            },
+            "proof": {
+              "$ref": "#/$defs/artifact",
+              "$comment": "canonical-json.v1 over the cases."
+            }
+          }
+        },
+        "discriminator": {
+          "type": "string",
+          "maxLength": 200,
+          "$comment": "The outcome property that names every declared variant, when the variants and the outcome schema declare one."
+        },
+        "schemas": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "input",
+            "output"
+          ],
+          "properties": {
+            "input": {
+              "$ref": "#/$defs/schemaState"
+            },
+            "output": {
+              "$ref": "#/$defs/schemaState"
+            }
+          }
+        },
+        "cases": {
+          "type": "array",
+          "maxItems": 200,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "state"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "state": {
+                "$ref": "#/$defs/caseState"
+              },
+              "errors": {
+                "type": "integer",
+                "minimum": 0,
+                "$comment": "How many places of the input the declared schema refused (invalid only)."
+              }
+            },
+            "if": {
+              "properties": {
+                "state": {
+                  "const": "invalid"
+                }
+              },
+              "type": "object"
+            },
+            "then": {
+              "required": [
+                "errors"
+              ],
+              "properties": {
+                "errors": {
+                  "minimum": 1,
+                  "type": "number"
+                }
+              },
+              "type": "object"
+            },
+            "else": {
+              "not": {
+                "required": [
+                  "errors"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "$comment": "Each proof case's state, in the document's order."
+        },
+        "diagnostics": {
+          "type": "array",
+          "maxItems": 500,
+          "items": {
+            "$ref": "#/$defs/diagnostic"
+          }
+        },
+        "complete": {
+          "type": "boolean",
+          "$comment": "Locally complete under grammar v1: no diagnostic. Not readiness, not validity in the estate and not admission: those are the estate's checks."
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "complete": {
+                "const": true
+              }
+            },
+            "type": "object"
+          },
+          "then": {
+            "properties": {
+              "diagnostics": {
+                "maxItems": 0,
+                "type": "array"
+              }
+            },
+            "type": "object"
+          },
+          "else": {
+            "properties": {
+              "diagnostics": {
+                "minItems": 1,
+                "type": "array"
+              }
+            },
+            "type": "object"
+          }
+        }
+      ]
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "runId",
+        "readAt",
+        "outputDigest",
+        "binding"
+      ],
+      "properties": {
+        "runId": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId"
+        },
+        "readAt": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"
+        },
+        "outputDigest": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/digest",
+          "$comment": "The SHA-256 of the run's output answer as the API delivered it (readRunOutput, the person's own bearer)."
+        },
+        "binding": {
+          "enum": [
+            "exact",
+            "other-input",
+            "no-call",
+            "no-result"
+          ],
+          "$comment": "exact: the estate capability the run called received exactly the candidate's request text for this check, and its own result is kept. other-input: it called a capability with another input (the candidate was not what it judged). no-call: the run called no capability with a request text. no-result: the matching call left no result in the output. Only exact evidence is ever drawn as about this candidate."
+        },
+        "target": {
+          "$ref": "#/$defs/identifier",
+          "$comment": "The capability the estate says it executed, as the output names it: data, never matched against a list."
+        },
+        "callDigest": {
+          "$ref": "#/$defs/digest",
+          "$comment": "utf8-text.v1 over the request text the estate's call received, as its own record names it; equal to the check's requestDigest exactly when binding is exact."
+        },
+        "result": {
+          "type": "object",
+          "$comment": "The estate capability's own result, verbatim, when it fits policy/workbench authoring.evidenceMaxBytes."
+        },
+        "resultDigest": {
+          "$ref": "#/$defs/digest",
+          "$comment": "canonical-json.v1 over the estate's result."
+        },
+        "resultOmitted": {
+          "const": true,
+          "$comment": "The result was past its bound: only its digest is kept, and the evidence is drawn as incomplete."
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "binding": {
+                "const": "exact"
+              }
+            },
+            "type": "object"
+          },
+          "then": {
+            "required": [
+              "callDigest",
+              "resultDigest"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "binding": {
+                "const": "other-input"
+              }
+            },
+            "type": "object"
+          },
+          "then": {
+            "required": [
+              "callDigest"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "not": {
+            "required": [
+              "result",
+              "resultOmitted"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "resultDigest"
+            ],
+            "type": "object"
+          },
+          "then": {
+            "anyOf": [
+              {
+                "required": [
+                  "result"
+                ],
+                "type": "object"
+              },
+              {
+                "required": [
+                  "resultOmitted"
+                ],
+                "type": "object"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "check": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "checkId",
+        "concern",
+        "revision",
+        "candidateDigest",
+        "requestDigest",
+        "conversationId",
+        "turnId",
+        "requestedAt"
+      ],
+      "properties": {
+        "checkId": {
+          "$ref": "#/$defs/checkId"
+        },
+        "concern": {
+          "$ref": "#/$defs/checkConcern"
+        },
+        "revision": {
+          "$ref": "#/$defs/revision"
+        },
+        "candidateDigest": {
+          "$ref": "#/$defs/digest",
+          "$comment": "The candidate the check was asked about."
+        },
+        "requestDigest": {
+          "$ref": "#/$defs/digest",
+          "$comment": "utf8-text.v1 over the exact request text the objective carried."
+        },
+        "conversationId": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/conversationId"
+        },
+        "turnId": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/turnId"
+        },
+        "requestedAt": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"
+        },
+        "evidence": {
+          "$ref": "#/$defs/evidence"
+        }
+      },
+      "$comment": "One estate check the person asked for: an OV3 turn proposed in their own conversation, admitted only by their approval there (W1). Evidence is kept once, from the run the turn admitted, read through the established readRunOutput with their own bearer: a pasted or imported receipt has no member here."
+    },
+    "evidenceState": {
+      "enum": [
+        "proposed",
+        "running",
+        "bound",
+        "stale",
+        "unbound",
+        "incomplete",
+        "ended",
+        "unavailable"
+      ],
+      "$comment": "A check as the draft page draws it: proposed (waiting for the person's approval in the conversation), running, bound (exact evidence about the candidate as it stands), stale (exact evidence about an earlier revision), unbound (the run judged another input or called nothing), incomplete (the matching call's result is missing or past its bound), ended (the turn ended without a run output: cancelled, refused, failed, superseded), unavailable (the output could not be read just now)."
+    }
+  }
+}

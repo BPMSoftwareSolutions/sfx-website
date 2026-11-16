@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/external/sfx-api/signout/v1.json",
+  "title": "SideFX API sign-out answer",
+  "description": "What POST /sfx/v1/session/logout answers with status 200 when it revoked the session. Anything else means the revocation is unconfirmed, and the website says so (plan H10).",
+  "$comment": "revoke-api-session answers what sfx-identity answered; sfx-platform's gateway accepts REVOKED under either `status` or `disposition`, so this contract does too. Not yet observed with a real account (plan I0.1).",
+  "type": "object",
+  "anyOf": [
+    { "type": "object", "required": ["status"], "properties": { "status": { "const": "REVOKED" } } },
+    { "type": "object", "required": ["disposition"], "properties": { "disposition": { "const": "REVOKED" } } }
+  ],
+  "examples": [{ "status": "REVOKED" }]
+}

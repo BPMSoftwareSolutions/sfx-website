@@ -1,0 +1,125 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/defs/v2.json",
+  "title": "Workbench shared definitions",
+  "description": "Definitions shared by the stored conversation, the workbench's posts, its query, its view data and its state answer (docs/workbench-plan.md). One definition per concept.",
+  "$defs": {
+    "timestamp": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$",
+      "$comment": "UTC, as Date.prototype.toISOString writes it. The service normalizes the API's instants to this form before storing them.",
+      "examples": ["2026-11-11T18:08:47.848Z"]
+    },
+    "principalId": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+      "$comment": "The viewer's SideFX principal, lower case: whose conversation this is (W6)."
+    },
+    "conversationId": { "type": "string", "pattern": "^c[0-9a-z]{12}$", "$comment": "c and 12 random base-36 characters; part of the conversation's URL." },
+    "documentId": {
+      "type": "string",
+      "pattern": "^p[0-9a-f]{32}\\.c[0-9a-z]{12}$",
+      "$comment": "The storage key: p and the principal id without dashes, then the conversation id. A person's conversations share the prefix, and the key comes from the session, never the request (W6)."
+    },
+    "turnId": { "type": "string", "pattern": "^t[0-9a-z]{10}$", "$comment": "t and 10 random base-36 characters." },
+    "runId": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+      "$comment": "An API run id (sfx-api mints them; observed as UUID-shaped)."
+    },
+    "idempotencyKey": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+      "$comment": "Minted with the turn and sent with its one admission (the API doesn't honor it yet; W2)."
+    },
+    "objective": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 8000,
+      "pattern": "^[^\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f\\u007f]*$",
+      "not": { "pattern": "^\\s*$" },
+      "$comment": "What the person asked, verbatim: tabs and line breaks allowed, other control characters not, never blank. Two linear patterns rather than one with a required non-space, so a long blank post can't backtrack. The policy's objectiveMaxChars bounds it further."
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "pattern": "^[^\\u0000-\\u001f\\u007f]*$",
+      "not": { "pattern": "^\\s*$" }
+    },
+    "projectId": { "$ref": "https://www.sidefx.io/contracts/generated/workbench-project-ids.json" },
+    "phase": {
+      "enum": ["ready", "admitting", "running", "completed", "failed", "uncertain", "refused", "cancelled", "superseded"],
+      "$comment": "A turn's life (docs/workbench-plan.md section 6). ready: proposed, waiting for approval. admitting: approved, the admission is in flight. running: admitted, with a run id. completed and failed: the run ended, with its result. uncertain: the admission's answer never arrived. refused: the API refused the admission. cancelled: the person cancelled it before approving. superseded: a newer objective replaced it before approval."
+    },
+    "code": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,63}$", "$comment": "An API or OV3 code, shown as answered (OI-11)." },
+    "capabilityId": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$" },
+    "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$", "$comment": "The SHA-256 of an API answer's bytes exactly as received." },
+    "formToken": { "$ref": "https://www.sidefx.io/contracts/identity/defs/v1.json#/$defs/formToken" },
+    "step": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["turn"],
+      "$comment": "One of OV3's turns, as its output answered it (objective-pursuit.v1 turns[]), bounded.",
+      "properties": {
+        "turn": { "type": "integer", "minimum": 0 },
+        "action": { "$ref": "#/$defs/code" },
+        "capability": { "$ref": "#/$defs/capabilityId" },
+        "disposition": { "$ref": "#/$defs/code" },
+        "status": { "$ref": "#/$defs/code" },
+        "reason": { "type": "string", "minLength": 1, "maxLength": 400 }
+      }
+    },
+    "result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["readAt", "runState"],
+      "$comment": "What a finished turn retains (W5): the run's end state and a bounded snapshot of OV3's output, with the digest of the answer it came from and when it was read. Past turns render from this, never from a new API call.",
+      "properties": {
+        "readAt": { "$ref": "#/$defs/timestamp" },
+        "runState": { "enum": ["completed", "failed"] },
+        "digest": { "$ref": "#/$defs/digest" },
+        "startedAt": { "$ref": "#/$defs/timestamp" },
+        "endedAt": { "$ref": "#/$defs/timestamp" },
+        "exitCode": { "type": "integer" },
+        "failure": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "code": { "$ref": "#/$defs/code" },
+            "message": { "type": "string", "minLength": 1, "maxLength": 400 }
+          }
+        },
+        "output": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["steps"],
+          "dependentRequired": { "replyOmitted": ["reply"] },
+          "properties": {
+            "contractId": { "$ref": "#/$defs/code" },
+            "conversationId": { "type": "string", "minLength": 1, "maxLength": 200, "pattern": "^[^\\u0000-\\u001f\\u007f]*$", "$comment": "OV3's own conversation id (OI-01), shown as provenance." },
+            "disposition": { "$ref": "#/$defs/code" },
+            "pursuitDisposition": { "$ref": "#/$defs/code" },
+            "objectiveFulfillment": { "$ref": "#/$defs/code" },
+            "reply": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64000,
+              "examples": [
+                "{\"summary\":\"Several records were returned.\",\"rows\":[{\"name\":\"Primary\",\"count\":2,\"ok\":true},{\"name\":\"Secondary\",\"count\":1,\"ok\":false}],\"tags\":[\"Current\",\"Retained\"],\"selected\":null}",
+                "## Observations\n\nA **retained answer** with two points.\n\n- First point\n- Second point"
+              ]
+            },
+            "replyOmitted": { "type": "integer", "minimum": 1, "maximum": 9007199254740991, "$comment": "Code points removed when retaining a reply. Absent on complete replies and on earlier conversations." },
+            "summary": { "type": "string", "minLength": 1, "maxLength": 64000 },
+            "turnCount": { "type": "integer", "minimum": 0 },
+            "callsFailed": { "type": "integer", "minimum": 0 },
+            "callsDeviated": { "type": "integer", "minimum": 0 },
+            "steps": { "type": "array", "maxItems": 200, "items": { "$ref": "#/$defs/step" } },
+            "stepsOmitted": { "type": "integer", "minimum": 1, "$comment": "How many turns beyond the policy's stepsMax weren't retained." }
+          }
+        }
+      }
+    }
+  }
+}

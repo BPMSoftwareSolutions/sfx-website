@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/input/author-invoke/v1.json",
+  "title": "Propose a direct declared check",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "_token",
+    "intent",
+    "revision",
+    "concern",
+    "target",
+    "inputContract",
+    "pointer",
+    "encoding"
+  ],
+  "properties": {
+    "_token": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/formToken"
+    },
+    "intent": {
+      "const": "author-invoke"
+    },
+    "revision": {
+      "type": "string",
+      "pattern": "^(?:0|[1-9][0-9]{0,5})$"
+    },
+    "concern": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/authoring-check/v2.json#/$defs/concern"
+    },
+    "target": {
+      "type": "string",
+      "maxLength": 401,
+      "pattern": "^[^|]+[|][^|]+$"
+    },
+    "inputContract": {
+      "type": "string",
+      "maxLength": 200
+    },
+    "pointer": {
+      "type": "string",
+      "maxLength": 2000,
+      "pattern": "^(?:/(?:[^~/]|~[01])*)*$"
+    },
+    "encoding": {
+      "enum": [
+        "text",
+        "json"
+      ]
+    }
+  }
+}

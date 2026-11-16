@@ -1,0 +1,94 @@
+{
+  "requestTemplate": {
+    "contractId": "agent-objective-request.v1",
+    "payload": {
+      "objective": "Generate the executive financial report for AVGO."
+    },
+    "rankedCapabilities": [
+      "deliver-financial-report",
+      "generate-executive-financial-report",
+      "download-artifact",
+      "generate-capability-dsl-lineage-workbook",
+      "generate-engineering-change-report",
+      "generate-estate-markdown-report",
+      "generate-flight-execution-report-md",
+      "generate-flight-plan-report-md",
+      "generate-project-plan-report",
+      "generate-python-library-report",
+      "score-financial-performance",
+      "analysis-capability-composition-mechanic",
+      "analyze-financial-position",
+      "analyze-financial-position-modules",
+      "analyze-provider-bindings",
+      "apply-engineering-change",
+      "assemble-python-library-report",
+      "assess-run-timing",
+      "assess-summary-fidelity",
+      "compose-implementation-design",
+      "construct-port-provider-binding",
+      "count-owned-artifacts-by-kind",
+      "design-feature-gherkin",
+      "design-intent-and-scope",
+      "design-providers-and-bindings",
+      "design-scenario-contracts",
+      "design-topology-and-verification",
+      "fetch-financial-fundamentals",
+      "fly-workflow-run",
+      "generate-executable-capability-scaffold",
+      "map-input-to-command",
+      "model-scaffold-estate-provider-capability",
+      "model-set-capability-generate-summary",
+      "normalize-financial-position",
+      "plan-capability-flight",
+      "propose-python-library-binding",
+      "publish-provider-pages",
+      "publish-workflow-verification",
+      "read-agent-capability-network",
+      "read-artifacts"
+    ],
+    "route": "LOOP",
+    "status": "LOOP"
+  },
+  "originalEntryEvidence": {
+    "runId": "9e2ea824-c8ca-2d37-6972-c5b6352600f3",
+    "sourcePath": "flight-work/frontier-avgo-repair-20261116/work/source/closure-v3-install-source.json",
+    "stage": "ACTIVE",
+    "entryKind": null,
+    "objectiveRevision": "sha256:1b3d24f9b960268333f882c42c163ae020e59db79a5f631a57848d3f2cc2d9d6",
+    "artifacts": [
+      {
+        "artifactKind": "objective-pursuit:bd456550-d3d7-4a15-817e-87b2c8c5f021#1",
+        "contentDigest": "sha256:9c464999805be8a93ded3c267c74f3bf5e5f77277c2ad0f3518a2a0d9a85112a"
+      },
+      {
+        "artifactKind": "objective-pursuit:bd456550-d3d7-4a15-817e-87b2c8c5f021#2",
+        "contentDigest": "sha256:55f7c038f780a3f6738b487a0e395db4e189c3896d2d82b60ddaad5b001c5a5d"
+      }
+    ]
+  },
+  "prerequisiteRepairEvidence": [],
+  "sourcePaths": [
+    "flight-work/frontier-avgo-repair-20261116/work/source/closure-v3-install-source.json",
+    "flight-work/frontier-avgo-repair-20261116/work/closure-v4/preflight-document-install-registry.json",
+    "flight-work/frontier-avgo-repair-20261116/work/source/finance-report-modules.json",
+    "flight-work/frontier-avgo-repair-20261116/work/finance/candidate-authority.json",
+    "flight-work/frontier-avgo-repair-20261116/work/finance/proof-cases.json",
+    "flight-work/frontier-avgo-repair-20261116/work/closure-v2/candidate-manifest.json"
+  ],
+  "reportLedgerPolicy": {
+    "deliveryContentDigestPath": "artifactRef",
+    "deliveryReadbackDigestPath": "readbackDigest",
+    "bindingId": "rapidapi-yahoo-finance15-stock-modules.v1",
+    "endpointAuthorityDigest": "sha256:a818e9d78f9227befe68aefc5baa76a4eeb777746211e8b4ca25a02c2d1844fc",
+    "modules": [
+      {
+        "module": "financial-data",
+        "source": "rapidapi:financial-data"
+      },
+      {
+        "module": "statistics",
+        "source": "rapidapi:statistics"
+      }
+    ]
+  }
+}

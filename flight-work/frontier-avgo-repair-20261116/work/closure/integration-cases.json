@@ -1,0 +1,52 @@
+{
+  "contractId": "objective-closure-integration-cases.v1",
+  "required": [
+    {
+      "id": "avgo",
+      "kind": "actual_run",
+      "request": "Generate the executive financial report for AVGO.",
+      "assert": [
+        "all actual finance fetch invocations terminated with their declared successful outcome",
+        "generated report retained/delivered with matching digest",
+        "objectiveFulfillment FULFILLED",
+        "pursuit closes without continuation",
+        "consumer shows declared generated outcome and completion"
+      ]
+    },
+    {
+      "id": "structured_multi_obligation_reuse",
+      "kind": "actual_run",
+      "request": "Generate a greeting addressed to Ada and a separate greeting addressed to Grace. Each greeting must include the exact requested name. Return both generated greetings.",
+      "assert": [
+        "admitted structured non-atomic objective preserves both obligations",
+        "verificationKind STRUCTURED_ACCEPTANCE",
+        "all original scope/predicate/constraint answers established",
+        "receipt objectiveRevision/publicationReceiptDigest/evidenceSetDigest match retained sources",
+        "objectiveFulfillment FULFILLED"
+      ]
+    },
+    {
+      "id": "structured_different_subject_reuse",
+      "kind": "actual_run",
+      "request": "Generate a greeting addressed to Marie and a separate greeting addressed to Katherine. Each greeting must include the exact requested name. Return both generated greetings.",
+      "assert": [
+        "fresh original objective digest and conversation",
+        "same unchanged installed helper/mechanics used",
+        "STRUCTURED_ACCEPTANCE verified whole accepted objective",
+        "objectiveFulfillment FULFILLED"
+      ]
+    },
+    {
+      "id": "bound_input_identity",
+      "kind": "direct_verifier",
+      "assert": [
+        "changed expectedObjectiveRevision rejected",
+        "changed expectedPublicationReceiptDigest rejected",
+        "supplied objective longer than4000 and unequal rejected",
+        "missing/corrupt retained frontier HOLD",
+        "any applicable old publication profile failure HOLD",
+        "unsuccessful/blocked observations visible to assessor"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "$schema": "../../contracts/editor/policy/estate-readings.schema.json",
+  "readings": {
+    "declared-capabilities": {
+      "title": "Declared capabilities",
+      "operation": "readCircuits",
+      "projection": { "kind": "count", "pointer": "" }
+    }
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/content/form-copy/v2.json",
+  "title": "Lead-form copy and presentation",
+  "description": "src/content/form-copy.json: what a person reads on the lead forms, in admin and in the CSV export. Field names, limits and option VALUES are not declared here: they come from the lead-form contracts (contracts/lead-form). src/content/forms.js merges the two and refuses to load if the fields or option values here differ from a contract.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "formLabels", "presentation", "validationMessages"],
+  "properties": {
+    "$schema": { "const": "../../contracts/editor/content/form-copy.schema.json" },
+    "formLabels": {
+      "description": "Display name of each lead form (admin filters, lead type labels). One entry per lead form (generated from contracts/lead-form).",
+      "type": "object",
+      "$ref": "https://www.sidefx.io/contracts/generated/lead-form-fields.json#/$defs/everyKey",
+      "propertyNames": { "$ref": "https://www.sidefx.io/contracts/generated/form-ids.json" },
+      "additionalProperties": { "$ref": "#/$defs/shortText" }
+    },
+    "presentation": {
+      "description": "How each contract field is presented, per lead form, in render order. Every lead form must be presented with EXACTLY its contract's fields (generated from contracts/lead-form).",
+      "type": "object",
+      "$ref": "https://www.sidefx.io/contracts/generated/lead-form-fields.json",
+      "propertyNames": { "$ref": "https://www.sidefx.io/contracts/generated/form-ids.json" },
+      "additionalProperties": { "$ref": "#/$defs/formPresentation" }
+    },
+    "validationMessages": {
+      "description": "Lookup order: field + keyword, then keyword, then fallback.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["fields", "keywords", "fallback"],
+      "properties": {
+        "fields": { "type": "object", "propertyNames": { "$ref": "#/$defs/fieldName" }, "additionalProperties": { "$ref": "#/$defs/keywordMessages" } },
+        "keywords": { "$ref": "#/$defs/keywordMessages" },
+        "fallback": { "$ref": "#/$defs/message" }
+      }
+    }
+  },
+  "$defs": {
+    "shortText": { "type": "string", "minLength": 1, "maxLength": 40 },
+    "fieldName": { "type": "string", "pattern": "^[a-z][A-Za-z0-9]*$" },
+    "formPresentation": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": { "$ref": "#/$defs/fieldName" },
+      "additionalProperties": { "$ref": "#/$defs/fieldPresentation" }
+    },
+    "fieldPresentation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["control", "label", "column"],
+      "properties": {
+        "control": { "enum": ["text", "email", "select", "textarea", "checkbox", "hidden"] },
+        "label": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "column": { "type": "string", "minLength": 1, "maxLength": 40, "$comment": "CSV header in the admin export." },
+        "optionLabels": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": { "$ref": "#/$defs/shortText" },
+          "$comment": "Labels for a select's option values. The keys must equal the contract's enum (checked when src/content/forms.js loads)."
+        }
+      }
+    },
+    "keywordMessages": {
+      "type": "object",
+      "propertyNames": { "enum": ["required", "minLength", "maxLength", "enum", "const", "pattern"] },
+      "additionalProperties": { "$ref": "#/$defs/message" }
+    },
+    "message": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160,
+      "pattern": "^(?:[^{}]|\\{label\\}|\\{limit\\})*$",
+      "$comment": "Placeholders: {label} (the field label) and {limit} (a number from the schema). No other braces."
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/env-ports/v1.json",
+  "title": "Container port agreement",
+  "description": "The container listens on one port, declared in three places that must agree: Dockerfile ENV PORT, Dockerfile EXPOSE, and the WEBSITES_PORT app setting written by scripts/deploy-container.ps1. Extracted by scripts/contracts/sources/env.mjs (containerPorts).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["dockerfilePort", "dockerfileExpose", "websitesPort"],
+  "properties": {
+    "dockerfilePort": { "$ref": "#/$defs/port" },
+    "dockerfileExpose": { "$ref": "#/$defs/port" },
+    "websitesPort": { "$ref": "#/$defs/port" }
+  },
+  "$defs": {
+    "port": { "const": "8080" }
+  }
+}

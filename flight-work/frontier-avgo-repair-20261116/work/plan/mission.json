@@ -1,0 +1,81 @@
+{
+  "contractId": "flight-mission.v2",
+  "class": "general",
+  "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+  "agentId": "frontier-avgo-repair-20261116",
+  "promiseId": "avgo-repair-20261116",
+  "workClass": "owner-authorized-repair-and-proof",
+  "objective": "Repair OV3 objective closure, finance fetch authority/execution, and generic UI status presentation; rerun AVGO and verify successful finance data, fulfilled objective, report retention/delivery and correct UI. Revision 1 discovers and authors scoped candidates; successor revisions pin exact mutations and proof before effects.",
+  "inputs": {
+    "ownerRequest": "Let us fix all three issues, then rerun the AVGO report and verify that the finance fetches succeed, OV3 closes the objective, and the UI shows the correct status.",
+    "frontierActions": [
+      "Read complete live catalogue, authenticated session and current declarations/scenarios via existing GET operations.",
+      "Inspect local consumer code/contracts, estate declaration source and prior run evidence.",
+      "Use parallel Frontier agents to author minimal candidate source, schemas and proof cases under this flight work directory, and generic consumer changes in this repository; record exact diffs and commands.",
+      "Record a successor revision before estate mutations or report execution. Qualify candidate contracts and code; do not weaken acceptance or existing checks."
+    ],
+    "allowedLocalTools": [
+      "rg",
+      "Get-Content",
+      "git read/status/diff",
+      "apply_patch",
+      "node syntax checks",
+      "node existing schema generation and focused registered observations"
+    ],
+    "scope": "Frontier tools perform source analysis and candidate authorship; the pinned read script captures current authority inputs only and is not claimed to author or repair."
+  },
+  "obligations": [
+    {
+      "obligationId": "authority-captured",
+      "statement": "The full catalogue and current closure, finance, outcome and report authority are captured with verified API contracts and source digests for candidate authorship."
+    }
+  ],
+  "steps": [
+    {
+      "stepId": "inspect",
+      "purpose": "Capture authority inputs, then inspect code and author scoped candidates with the explicitly listed Frontier tools. Actual authoring is separately recorded as Frontier work, not as script execution.",
+      "dependsOn": [],
+      "executor": "frontier",
+      "action": {
+        "script": "flight-work/frontier-avgo-repair-20261116/work/inspect/read.mjs",
+        "scriptDigest": "sha256:27eafd4682518b8b831a433eab57c6a0c4415a8a4486669fef3716182bbf2552",
+        "cwd": "C:/lab/repos/sfx-website",
+        "input": {
+          "id": "repair-inspection-input.v1",
+          "revision": "1",
+          "schemaText": "{\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"directory\",\"capabilities\"],\"properties\":{\"directory\":{\"type\":\"string\"},\"capabilities\":{\"type\":\"array\",\"items\":{\"type\":\"string\"}}}}",
+          "digest": "sha256:0de49105d90b2dba9c44df5e389493ba4fb34f74aae064ccc88134f3a5f4870d"
+        },
+        "output": {
+          "id": "repair-inspection-output.v1",
+          "revision": "1",
+          "schemaText": "{\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"ok\",\"artifacts\",\"catalogueDigest\",\"readAt\"],\"properties\":{\"ok\":{\"type\":\"boolean\"},\"artifacts\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"required\":[\"path\",\"bytes\",\"digest\"],\"properties\":{\"path\":{\"type\":\"string\"},\"bytes\":{\"type\":\"integer\"},\"digest\":{\"type\":\"string\"}}}},\"catalogueDigest\":{\"type\":\"string\"},\"readAt\":{\"type\":\"string\"}}}",
+          "digest": "sha256:2cc0b246ccc1020311a0ac15d51f59555ec1f938a4e2de0bb38202325859f40f"
+        }
+      },
+      "input": {
+        "directory": "flight-work/frontier-avgo-repair-20261116/work/source",
+        "capabilities": [
+          "request-capability-from-objective-v3",
+          "fetch-finance15-module",
+          "declare-objective-outcome",
+          "generate-executive-financial-report"
+        ]
+      },
+      "acceptance": {
+        "path": "$.ok",
+        "equals": true
+      },
+      "establishes": [
+        "authority-captured"
+      ]
+    }
+  ],
+  "constraints": [
+    "No dependency on or access to sfx-platform. Use admitted estate capabilities and the fixed Host API only.",
+    "Preserve unrelated README and retirement-workshop changes and all earlier investigation files.",
+    "No provider/estate mutation or AVGO execution until an exact successor plan is retained and approved under the owner request.",
+    "No production push without the owner word required by repository rule 9. Prepare concrete consumer change and all verification first.",
+    "Bootstrap governance reads and this mission scaffold preceded recording; retain their provenance without retrospective planned-work claims."
+  ]
+}

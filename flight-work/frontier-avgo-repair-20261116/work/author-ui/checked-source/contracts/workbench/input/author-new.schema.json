@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/input/author-new/v1.json",
+  "title": "Start a capability draft",
+  "description": "A new, empty capability draft with a title (docs/capability-authoring-port-assessment.md). policy/workbench authoring.titleMaxChars bounds the title further.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "_token",
+    "intent",
+    "title"
+  ],
+  "properties": {
+    "_token": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/formToken"
+    },
+    "intent": {
+      "const": "author-new"
+    },
+    "title": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/title"
+    }
+  },
+  "examples": [
+    {
+      "_token": "token",
+      "intent": "author-new",
+      "title": "Warehouse pick list"
+    }
+  ]
+}

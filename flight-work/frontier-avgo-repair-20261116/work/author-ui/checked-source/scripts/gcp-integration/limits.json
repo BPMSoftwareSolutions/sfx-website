@@ -1,0 +1,11 @@
+{
+  "$schema": "../../contracts/editor/gcp-integration/limits.schema.json",
+  "$comment": "The GCP integration tooling's waits, timeouts and limits (contract gcp-integration/limits). The values are the ones the scripts used as literals until 2026-11-12; the output bound is the larger of the two they used (64 MiB for the bootstrap runbooks' gcloud, 256 MiB elsewhere).",
+  "processOutputBytes": 268435456,
+  "iamReadBack": { "attempts": 12, "intervalSeconds": 5 },
+  "tokenSecretFill": { "attempts": 12, "intervalSeconds": 5 },
+  "subjectAvailable": { "timeoutSeconds": 900, "intervalSeconds": 15 },
+  "cliRunTimeoutSeconds": 1800,
+  "flightStepsChars": 55000,
+  "dslMaxChars": 65536
+}

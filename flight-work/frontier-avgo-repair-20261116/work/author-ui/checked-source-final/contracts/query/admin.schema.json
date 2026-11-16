@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/query/admin/v1.json",
+  "title": "Query parameters of /admin and /admin/leads.csv",
+  "description": "?type=<lead form id> filters the lead listing and the CSV export; \"all\" (or no/invalid type) shows every form. Validated with the generated validator (src/generated/query.js); an invalid value is ignored.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "type": { "anyOf": [{ "const": "all" }, { "$ref": "https://www.sidefx.io/contracts/generated/form-ids.json" }] }
+  }
+}

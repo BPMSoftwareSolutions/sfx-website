@@ -1,0 +1,22 @@
+{
+  "contractId": "declared-change-receipt.v1",
+  "changeId": "install-content-artifact-change",
+  "changeKind": "content-artifact-change",
+  "authorityDigest": "sha256:81e29300537b4123a2859761dd3b38c7fbfc251d1d881507fcd77616b76a5f39",
+  "parametersDigest": "sha256:20e358f1d95564f10287a7c99662c1e223afcb873ea5f37e52a8462707bfceed",
+  "modelId": "34",
+  "mode": "install",
+  "disposition": "COMMITTED",
+  "guardsRestored": 0,
+  "before": {
+    "disposition": "ADMITTED",
+    "reason": "content-artifact-change_ADMITTED"
+  },
+  "result": [
+    [
+      {
+        "value": "{\"result_set\":\"content_artifact\",\"action\":\"MINTED\",\"content_digest\":\"sha256:d7ae62615f58832a61d2df7560898d29a7dd0d748ae7cc88c6f331b672faf2ab\",\"byte_length\":103040,\"artifact_kind\":\"engineering-source:analysis.objective_agent_step_typed_v1\"}"
+      }
+    ]
+  ]
+}

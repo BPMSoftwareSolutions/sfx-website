@@ -1,0 +1,817 @@
+{
+  "$schema": "../../contracts/editor/content/workbench.schema.json",
+  "pages": {
+    "home": {
+      "title": "New objective",
+      "description": "State an objective; OV3 runs it once you approve, and shows its turns and outcome."
+    },
+    "conversation": {
+      "title": "Conversation",
+      "description": "An objective, OV3's run and its outcome."
+    },
+    "project": {
+      "title": "Project",
+      "description": "The conversations in this project."
+    },
+    "projects": {
+      "title": "Projects",
+      "description": "Projects group related objectives. Managing them is coming soon."
+    },
+    "capabilities": {
+      "title": "Capability groups",
+      "description": "Reviewed sets of capabilities an objective may use. Coming soon."
+    },
+    "network": {
+      "title": "OV3 network",
+      "description": "The SideFX estate's objective entry and the capabilities it can call."
+    },
+    "archived": {
+      "title": "Archived",
+      "description": "Conversations you archived, which you can restore."
+    },
+    "views": {
+      "title": "Views",
+      "description": "Published outcome views and contracts seen in your runs."
+    },
+    "view-editor": {
+      "title": "Outcome view editor",
+      "description": "Edit and preview how an outcome is displayed."
+    },
+    "view-history": {
+      "title": "View history",
+      "description": "Browse and restore earlier revisions of an outcome view."
+    },
+    "review": {
+      "title": "The review",
+      "description": "A delivered review: the page, its basis and why it took that long. Opening it runs nothing."
+    },
+    "network-providers": {
+      "title": "Providers",
+      "description": "The providers the estate declares, from inspections read from the registry."
+    },
+    "network-service-levels": {
+      "title": "Service levels",
+      "description": "How the service met its objectives, from evaluations someone approved."
+    },
+    "project-after": {
+      "title": "After the MVP",
+      "description": "What comes after the first demonstrations, from the program's declared plan."
+    },
+    "compose-list": {
+      "title": "Capability Composer",
+      "description": "Your compositions of declared capabilities, and the assemblies the estate admits."
+    },
+    "compose": {
+      "title": "Composition",
+      "description": "A composition of declared capabilities: placed, connected and played, with the estate as the authority."
+    },
+    "compose-simulate": {
+      "title": "Simulate",
+      "description": "Three simulations of a composition, each with its own evidence basis: a walkthrough, a fixture test and an evidence replay."
+    },
+    "compose-review": {
+      "title": "Review",
+      "description": "A composition before admission: every capability at its revision and every binding with its finding."
+    },
+    "compose-assembly": {
+      "title": "Assembly",
+      "description": "An assembly the estate admitted, read-only, at its revision."
+    },
+    "network-incidents": {
+      "title": "Incidents",
+      "description": "Active incidents as read with your session, and closed ones as they were kept."
+    },
+    "network-incident": {
+      "title": "Incident",
+      "description": "One incident: its service, its three states, its response and its records, as answered."
+    },
+    "network-signal": {
+      "title": "Signal",
+      "description": "One signal from one source, with its evidence as the source gave it."
+    },
+    "network-rehearsals": {
+      "title": "Rehearsals",
+      "description": "The declared scenarios and the rehearsals run of each, with their verdicts."
+    },
+    "network-rehearsal": {
+      "title": "Rehearsal",
+      "description": "One rehearsal: its disturbance, where it was confined, and the predicted circuit beside the recording."
+    },
+    "network-runs": {
+      "title": "Your runs",
+      "description": "Your own runs: the run, the outcome and the evidence of each, apart."
+    },
+    "network-run": {
+      "title": "Run",
+      "description": "One of your runs, inspected: where it stopped and why, what it did, and what its evidence holds."
+    }
+  },
+  "notices": {
+    "created": "Review the workplan below, then approve it to run.",
+    "added": "Your follow-up is ready to approve.",
+    "admitted": "OV3 admitted the run.",
+    "cancelled": "Cancelled. Nothing ran.",
+    "restored": "The workplan is ready to approve again.",
+    "renamed": "Renamed.",
+    "moved": "Moved to {project}.",
+    "removed": "Removed from {project}.",
+    "pinned": "Pinned.",
+    "unpinned": "Unpinned.",
+    "archived": "Archived.",
+    "unarchived": "Restored from the archive.",
+    "deleted": "Conversation deleted.",
+    "expired": "This page was open too long. Check it and try again.",
+    "busy": "OV3 is still working on this conversation. Wait for the run to finish.",
+    "conflict": "This changed since you opened it, in another tab or by another edit. Check it as it is now and try again.",
+    "limit-conversations": "You've reached the number of conversations you can keep, archived ones included. Delete one to start another.",
+    "limit-turns": "This conversation has as many objectives as it can hold. Start a new conversation.",
+    "limit-admissions": "You've started as many runs as you can this hour. Try again later.",
+    "needs-identity": "Running needs a SideFX sign-in. Sign in with SideFX to run objectives.",
+    "disabled": "SideFX sign-in is off, so OV3 can't be reached.",
+    "ended": "Your SideFX session ended. Sign in again, then approve.",
+    "unavailable": "The SideFX API isn't answering right now. Nothing was sent; try again shortly.",
+    "refused": "OV3 refused the run. Nothing is running.",
+    "uncertain": "OV3 didn't confirm the run. It may still be running.",
+    "view-saved": "Draft saved.",
+    "view-published": "Outcome view published.",
+    "view-restored": "Revision restored as a draft.",
+    "view-archived": "Outcome view archived.",
+    "view-conflict": "This view changed in another tab. Review the latest revision and try again.",
+    "not-found": "That conversation doesn't exist, or isn't yours.",
+    "not-declared": "That service isn’t declared in the estate yet, so it can’t be started.",
+    "provider-read": "Read from the registry. The inspection below is the one you just read.",
+    "composition-created": "Composition started.",
+    "composition-renamed": "Composition renamed.",
+    "composition-duplicated": "Composition duplicated. This is the copy.",
+    "composition-deleted": "Composition deleted.",
+    "card-placed": "Capability placed, pinned at the revision your read answered.",
+    "card-moved": "Card moved. Only the layout changed.",
+    "cards-arranged": "Cards arranged. Only the layout changed.",
+    "card-expanded": "Card expanded.",
+    "card-collapsed": "Card folded.",
+    "card-removed": "Card removed, with its bindings.",
+    "card-repinned": "Took the newer revision.",
+    "card-repinned-unbound": "Took the newer revision. The bindings its declaration no longer allows were removed.",
+    "bound": "Binding drawn. It stays unchecked until the estate answers.",
+    "unbound": "Binding removed.",
+    "already-bound": "Those two are already bound.",
+    "undone": "Undone.",
+    "redone": "Redone.",
+    "revision-restored": "Restored, as the next revision.",
+    "nothing-to-undo": "Nothing to undo.",
+    "nothing-to-redo": "Nothing to redo.",
+    "asked": "Your instruction is ready for approval. Nothing runs until you approve it.",
+    "too-large": "The candidate is too large to send to OV3, so nothing was proposed.",
+    "not-pinnable": "The catalog names no revision for that capability, so a card can’t pin it.",
+    "not-in-catalog": "Your catalog doesn’t list that capability, so it can’t be placed.",
+    "limit-compositions": "You keep as many compositions as you can. Delete one to start another.",
+    "limit-cards": "This composition holds as many cards as it can.",
+    "limit-bindings": "This composition holds as many bindings as it can.",
+    "off-canvas": "That position is outside the canvas.",
+    "canvas-full": "There’s no room left on the canvas. Arrange or move cards first.",
+    "unchanged": "Nothing changed.",
+    "proposal-layout-applied": "The proposal’s layout part is applied. Nothing else changed.",
+    "proposal-meaning-applied": "The proposal’s meaning part is applied: the candidate is at its next revision.",
+    "proposal-dismissed": "Proposal dismissed. Nothing on the canvas changed.",
+    "proposal-stale": "That proposal was made for an earlier revision of the candidate, so nothing was applied. Ask OV3 again for the candidate as it stands.",
+    "proposal-not-applicable": "Nothing was applied: that part of the proposal doesn’t fit the candidate as declared.",
+    "act-proposed": "The act is in your conversation, waiting for your approval. Nothing has run.",
+    "continuation-proposed": "Continuing is in your conversation, waiting for your approval. Nothing has run.",
+    "no-continuation": "This run kept no continuation to resume, so there is nothing to continue.",
+    "composition-derived": "Derived: the composition carries the run’s operations in order, each call claimed as what the run called.",
+    "not-derivable": "Nothing was derived: that call can’t be, because the run kept no graph of its capability or one operation called two capabilities.",
+    "card-called": "That card stays: a claimed call names it. Remove the segment first.",
+    "segment-removed": "The segment is removed. Its cards stay on the canvas."
+  },
+  "ui": {
+    "brand": "Workbench",
+    "tag": "OV3",
+    "skip": "Skip to content",
+    "soon": "Soon",
+    "comingSoon": "Coming soon",
+    "utc": "UTC",
+    "rail": {
+      "label": "Workbench",
+      "brand": "Workbench: new objective",
+      "home": "Workbench",
+      "projects": "Projects · coming soon",
+      "capabilities": "Capability groups · coming soon",
+      "network": "OV3 network",
+      "archived": "Archived",
+      "keys": "Keyboard shortcuts",
+      "openSidebar": "Open sidebar",
+      "closeSidebar": "Close sidebar",
+      "account": "Account: {name}",
+      "compose": "Compose · Capability Composer"
+    },
+    "side": {
+      "label": "Sidebar",
+      "nav": "Conversations and projects",
+      "destinations": "Workbench destinations",
+      "newObjective": "New objective",
+      "search": "Search",
+      "home": "Workbench",
+      "projects": "Projects",
+      "capabilities": "Capability groups",
+      "network": "OV3 network",
+      "archived": "Archived",
+      "pinned": "Pinned",
+      "projectsSection": "Projects",
+      "conversations": "Conversations",
+      "groups": {
+        "today": "Today",
+        "yesterday": "Yesterday",
+        "week": "Previous 7 days",
+        "older": "Older"
+      },
+      "empty": "No conversations yet",
+      "emptyProject": "Drag a conversation here",
+      "newProject": "New project · coming soon",
+      "showProject": "Show the conversations in {project}",
+      "closeNavigation": "Close navigation",
+      "countOne": "1 conversation",
+      "countMany": "{count} conversations",
+      "needsApproval": "Needs approval",
+      "starting": "Starting",
+      "running": "Running",
+      "moveHere": "Move here",
+      "moveOut": "Move out of project",
+      "compose": "Compose"
+    },
+    "account": {
+      "menu": "Account",
+      "identity": "SideFX session",
+      "basic": "Admin password",
+      "settings": "Settings",
+      "shortcuts": "Keyboard shortcuts",
+      "site": "SideFX website",
+      "signOut": "Sign out"
+    },
+    "top": {
+      "openNavigation": "Open navigation",
+      "newObjective": "New objective",
+      "options": "Conversation options",
+      "netTitle": "The SideFX API at the workbench’s last call. Open the OV3 network.",
+      "net": {
+        "ok": "Reachable",
+        "unavailable": "Unreachable",
+        "unknown": "Not checked",
+        "disabled": "Off",
+        "running": "Running"
+      }
+    },
+    "menu": {
+      "options": "Options for {title}",
+      "rename": "Rename",
+      "title": "Title",
+      "save": "Save the title",
+      "move": "Move to project",
+      "current": "Current project",
+      "remove": "Remove from {project}",
+      "newProject": "New project",
+      "pin": "Pin",
+      "unpin": "Unpin",
+      "archive": "Archive",
+      "unarchive": "Restore from archive",
+      "delete": "Delete"
+    },
+    "keys": {
+      "title": "Keyboard shortcuts",
+      "close": "Close",
+      "search": "Search and jump",
+      "newObjective": "New objective",
+      "sidebar": "Open or close the sidebar",
+      "focus": "Focus the composer",
+      "send": "Send the objective",
+      "newline": "New line",
+      "escape": "Close a menu or dialog",
+      "help": "Keyboard shortcuts",
+      "ctrl": "Ctrl",
+      "shift": "Shift",
+      "enter": "Enter",
+      "esc": "Esc"
+    },
+    "palette": {
+      "label": "Search and jump",
+      "placeholder": "Search conversations, projects and pages",
+      "actions": "Actions",
+      "goTo": "Go to",
+      "projects": "Projects",
+      "conversations": "Conversations",
+      "empty": "No matches",
+      "move": "Move",
+      "open": "Open",
+      "close": "Close",
+      "review": "Open the latest review"
+    },
+    "composer": {
+      "label": "Objective",
+      "placeholder": "Describe the outcome you want…",
+      "placeholderFollow": "State a follow-up objective…",
+      "placeholderAdjust": "Adjust the objective, or state a new one…",
+      "placeholderRunning": "OV3 is running. Send a follow-up when it finishes…",
+      "placeholderProject": "New objective in {project}…",
+      "add": "Add context",
+      "group": "Attach a capability group",
+      "groupSub": "Reuse a reviewed set of capabilities",
+      "files": "Add files",
+      "filesSub": "Documents, logs and specs",
+      "mic": "Dictation · coming soon",
+      "send": "Send objective",
+      "netTitle": "The OV3 objective entry. Open the OV3 network.",
+      "note": "Nothing runs until you approve it. Every run uses your own SideFX session.",
+      "errors": {
+        "empty": "Write an objective first.",
+        "too-long": "That objective is longer than {max} characters.",
+        "limit-conversations": "You’ve reached the number of conversations you can keep, archived ones included. Delete one to start another.",
+        "limit-turns": "This conversation holds as many objectives as it can. Start a new conversation.",
+        "busy": "OV3 is still working on this conversation. Send this when the run finishes.",
+        "input": "That doesn’t fit what this service asks for. Check it and try again.",
+        "not-declared": "This service isn’t declared in the estate yet, so it can’t be started."
+      },
+      "blocked": {
+        "needs-identity": "Approving a run needs a SideFX sign-in. You can still write objectives.",
+        "disabled": "SideFX sign-in is off, so OV3 can’t run objectives right now."
+      }
+    },
+    "home": {
+      "title": "What’s the objective?",
+      "lede": "Describe an outcome. OV3 proposes a workplan, runs it once you approve, and shows its real turns and outcome.",
+      "view": "View the network",
+      "footnote": "Nothing runs until you approve it. Every run uses your own SideFX session."
+    },
+    "turn": {
+      "you": "You",
+      "ov3": "OV3 network",
+      "proposed": "Proposed workplan",
+      "proposedSub": "Nothing runs until you approve it",
+      "objective": "Objective",
+      "entry": "Objective entry",
+      "session": "Runs as",
+      "sessionText": "You, with your SideFX session",
+      "approve": "Approve and run",
+      "edit": "Edit",
+      "cancel": "Cancel",
+      "approveNote": "Nothing runs until you approve",
+      "waiting": "Waiting for approval",
+      "admitting": "Starting the run",
+      "admittingSub": "Sending the approved objective to OV3",
+      "running": "OV3 is pursuing the objective",
+      "completed": "Run completed",
+      "failed": "Run failed",
+      "runState": "Run state",
+      "unavailable": "The run’s status couldn’t be read just now. This is its last known state.",
+      "elapsed": "Elapsed",
+      "approvedAt": "Approved {time}",
+      "admittedAt": "Admitted {time}",
+      "fulfillment": "Objective fulfillment",
+      "disposition": "Disposition",
+      "pursuit": "Pursuit",
+      "steps": "Turns",
+      "stepTurn": "Turn {n}",
+      "stepsOmitted": "{count} more turns weren’t kept",
+      "noSteps": "OV3 answered no turns.",
+      "callsFailed": "Calls failed",
+      "callsDeviated": "Calls deviated",
+      "duration": "Duration",
+      "exitCode": "Exit code",
+      "failure": "What failed",
+      "failureNone": "The run ended as failed, with no reason given.",
+      "noOutput": "The run’s output wasn’t available when it was read.",
+      "receipts": "Receipts",
+      "runId": "Run",
+      "digest": "Digest",
+      "readAt": "Read {time}",
+      "conversation": "OV3 conversation",
+      "contract": "Output",
+      "copy": "Copy {what}",
+      "details": "Run details",
+      "uncertain": "OV3 didn’t confirm this run. It may exist and may still be running; the workbench never assumes it ran.",
+      "uncertainWhy": "Why: {reason}.",
+      "uncertainNext": "Starting it again could make a second run.",
+      "uncertainReasons": {
+        "timeout": "the answer timed out",
+        "network": "the network failed",
+        "status": "the API answered an unexpected status",
+        "not-json": "the answer wasn’t JSON",
+        "too-large": "the answer was too large",
+        "contract": "the answer broke its contract"
+      },
+      "refused": "The SideFX API refused this run. Nothing is running.",
+      "refusedStatus": "Status {status}",
+      "refusedCode": "Code {code}",
+      "cancelled": "Cancelled. Nothing ran.",
+      "restore": "Review the workplan again",
+      "superseded": "Replaced by a newer objective before approval. Nothing ran.",
+      "archived": "This conversation is archived.",
+      "archivedRestore": "Restore",
+      "pill": {
+        "ready": "Needs approval",
+        "admitting": "Starting",
+        "running": "Running",
+        "completed": "Execution completed",
+        "failed": "Execution failed",
+        "uncertain": "Unconfirmed",
+        "refused": "Refused",
+        "cancelled": "Cancelled",
+        "superseded": "Replaced"
+      },
+      "attachment": "The attached request",
+      "attachmentFacts": "{label}: {bytes} bytes, {digest}",
+      "attachmentShow": "Show the whole attached request",
+      "outcome": "Objective outcome",
+      "reason": "Reason",
+      "continuation": "Continuation retained",
+      "continuationDetails": "Review continuation"
+    },
+    "toast": {
+      "dismiss": "Dismiss",
+      "undo": "Undo"
+    },
+    "confirm": {
+      "title": "Delete this conversation?",
+      "text": "“{title}” and its objectives will be deleted from the workbench. Runs that already happened stay in the SideFX estate.",
+      "cancel": "Cancel",
+      "delete": "Delete conversation"
+    },
+    "list": {
+      "noProject": "No project",
+      "updated": "Updated {time}"
+    },
+    "projectsPage": {
+      "kicker": "Projects",
+      "title": "Projects",
+      "lede": "Keep related objectives together. Moving conversations into projects works today; managing projects is coming soon.",
+      "heroTitle": "Your conversations can live in projects today",
+      "heroText": "Move a conversation into a project from its menu, or drag it onto a project in the sidebar. Creating and managing projects comes next.",
+      "newObjective": "New objective",
+      "newProject": "New project",
+      "yours": "Your projects",
+      "next": "Coming next",
+      "features": {
+        "organize": {
+          "title": "Create and organize",
+          "text": "Create, rename, color and archive projects."
+        },
+        "instructions": {
+          "title": "Project instructions",
+          "text": "Standing guidance that every objective in the project inherits."
+        },
+        "context": {
+          "title": "Shared context",
+          "text": "Files and repositories every run in the project can read."
+        },
+        "members": {
+          "title": "Members and roles",
+          "text": "Who can see, run and approve work inside the project."
+        },
+        "groups": {
+          "title": "Default capability groups",
+          "text": "The capabilities the project’s objectives may use."
+        },
+        "receipts": {
+          "title": "Project receipts",
+          "text": "The receipts of every run in the project, in one place."
+        }
+      }
+    },
+    "projectPage": {
+      "manage": "Manage",
+      "soon": "Managing projects is coming soon",
+      "conversations": "Conversations",
+      "dragHint": "Drag one in from the sidebar, or use Move to project",
+      "empty": "No conversations yet",
+      "emptyText": "Start an objective above, or move a conversation here from its menu.",
+      "workspace": "Project workspace"
+    },
+    "capabilitiesPage": {
+      "kicker": "Capability groups",
+      "title": "Build capability groups",
+      "lede": "Bundle the capabilities an objective may use into a named group you review once and reuse.",
+      "heroTitle": "Review a set of capabilities once. Reuse it on every objective.",
+      "heroText": "A group will name what OV3 may use for one kind of work. Attach it to an objective or a project, and every proposed workplan stays inside it.",
+      "today": "Today OV3 chooses from every capability the estate declares.",
+      "viewNetwork": "See the OV3 network",
+      "how": "How it will work",
+      "newGroup": "New group",
+      "steps": {
+        "pick": {
+          "title": "Pick capabilities",
+          "text": "Choose from the capabilities the estate’s catalog declares."
+        },
+        "scope": {
+          "title": "Set scope and gates",
+          "text": "What a run may read and change, and the checks it must pass."
+        },
+        "attach": {
+          "title": "Attach and reuse",
+          "text": "Attach the group to an objective or a project. A change to a group is reviewed like code."
+        }
+      }
+    },
+    "networkPage": {
+      "kicker": "OV3",
+      "title": "OV3 network",
+      "lede": "The SideFX estate’s objective entry, and the capabilities it can call, as the estate’s catalog declares them.",
+      "entry": "Objective entry",
+      "namespace": "Namespace",
+      "input": "Input contract",
+      "catalog": "Catalog",
+      "capabilities": "Capabilities declared",
+      "namespaces": "Namespaces",
+      "readAt": "Read {time}",
+      "api": "SideFX API",
+      "byNamespace": "Capabilities by namespace",
+      "more": "+{count} more",
+      "graph": "The OV3 entry at the center, and the namespaces of the catalog with how many capabilities each declares",
+      "recent": "Recent runs",
+      "recentEmpty": "No runs yet. Approve a workplan to start one.",
+      "newObjective": "New objective",
+      "catalogState": {
+        "ok": "Catalog read",
+        "unavailable": "Catalog unavailable",
+        "disabled": "SideFX sign-in is off",
+        "needs-identity": "Needs a SideFX sign-in"
+      },
+      "catalogText": {
+        "ok": "Read with your SideFX session.",
+        "unavailable": "The catalog couldn’t be read just now. Try again shortly.",
+        "disabled": "SideFX sign-in is off, so the catalog can’t be read.",
+        "needs-identity": "Reading the catalog needs a SideFX sign-in."
+      },
+      "apiState": {
+        "ok": "Answered the last call",
+        "unavailable": "Didn’t answer the last call",
+        "unknown": "Not called yet",
+        "disabled": "Sign-in is off"
+      }
+    },
+    "archivedPage": {
+      "kicker": "Archived",
+      "title": "Archived",
+      "lede": "Archived conversations leave the sidebar. Restore one to bring it back.",
+      "restore": "Restore",
+      "empty": "Nothing archived",
+      "emptyText": "Archive a conversation from its menu to put it here."
+    },
+    "services": {
+      "title": "Start from a declared service",
+      "source": {
+        "ok": "Read from the estate’s declarations · {count}",
+        "unavailable": "The estate’s declarations couldn’t be read just now",
+        "needs-identity": "Reading the declarations needs a SideFX sign-in",
+        "disabled": "SideFX sign-in is off, so the declarations can’t be read"
+      },
+      "countOne": "1 service",
+      "countMany": "{count} services",
+      "empty": "No services are declared for the workbench yet.",
+      "state": {
+        "declared": "Declared",
+        "not-declared": "Not declared",
+        "unavailable": "Not read"
+      },
+      "stateText": {
+        "declared": "Its declaration states no promise.",
+        "not-declared": "The estate doesn’t declare this capability, so it can’t be started.",
+        "unavailable": "Its declaration hasn’t been read, so none of its words are shown. You can still start it: nothing runs until you approve."
+      },
+      "scenarioOne": "1 declared scenario",
+      "scenarioMany": "{count} declared scenarios",
+      "revision": "Revision {revision}",
+      "input": "One input: {name}",
+      "use": "Use it",
+      "picked": "In the composer",
+      "menu": "Start from a declared service",
+      "menuSub": "A service the estate declares, with its scope",
+      "remove": "Remove the service",
+      "inputHint": "The one input the service declares",
+      "from": "From the service: {name}",
+      "again": "Start again from this service"
+    },
+    "scope": {
+      "service": "The service you started from",
+      "title": "What you’ll get",
+      "outcomes": "Outcomes",
+      "deadline": "Deadline",
+      "notNamed": "The declaration doesn’t name them",
+      "notGiven": "Not given",
+      "state": {
+        "ok": "Read from the service’s declaration. Reading it ran nothing.",
+        "not-declared": "The estate doesn’t declare this service’s capability, so its scope can’t be read. Nothing about it is assumed.",
+        "unavailable": "The service’s declaration couldn’t be read just now, so its scope isn’t shown. Nothing about it is assumed."
+      },
+      "readAt": "Read {time}",
+      "entry": "OV3 resolves the route when it runs",
+      "revision": "Revision {revision}"
+    },
+    "progress": {
+      "observation": {
+        "following": "Following the run’s events",
+        "reconnecting": "Reconnecting to the run’s events",
+        "unavailable": "The run’s events can’t be followed right now",
+        "ended": "No longer following the run’s events"
+      },
+      "observationText": {
+        "following": "Each step shows its state as the run’s events say it.",
+        "reconnecting": "The connection dropped. Your run continues on SideFX, and this is its last known state. Events missed meanwhile are read back when it returns, so none is skipped.",
+        "unavailable": "Your run continues on SideFX. Its state is still read as this page asks, as before.",
+        "ended": "Its state is still read as this page asks."
+      },
+      "lastEvent": "Last event {time}",
+      "steps": "The run, step by step",
+      "stepState": {
+        "pending": "Not started",
+        "running": "Running",
+        "done": "Done",
+        "failed": "Failed",
+        "unknown": "Unknown: the run’s events stopped saying"
+      },
+      "eventsOne": "1 event seen",
+      "eventsMany": "{count} events seen",
+      "lastKind": "Last: {kind} at {time}",
+      "noEvents": "No events seen yet.",
+      "kept": "Kept so far",
+      "keptDone": "Kept",
+      "truncated": "The run reported more than the workbench keeps, so only the first part is shown.",
+      "leave": "You can close this page. The run continues on SideFX, and this conversation shows its true state when you come back.",
+      "check": "Check now",
+      "checkNote": "A read: it runs nothing",
+      "announce": "{done} of {total} steps done",
+      "route": "Steps"
+    },
+    "outcome": {
+      "label": "Outcome",
+      "noMeaning": "No matching declared meaning is available for this outcome.",
+      "fields": "What the outcome names",
+      "review": "The review",
+      "evidence": {
+        "ok": "Its basis and timing were kept when the run ended.",
+        "partial": "Only part of its evidence could be read when the run ended.",
+        "unavailable": "Its evidence couldn’t be read when the run ended."
+      },
+      "basisOne": "1 basis row",
+      "basisMany": "{count} basis rows",
+      "timing": "Timing kept",
+      "attemptsOne": "1 provider attempt",
+      "attemptsMany": "{count} provider attempts",
+      "open": "Open the review",
+      "basis": "Basis",
+      "timingLink": "Timing",
+      "asDelivered": "Run record kept {time}.",
+      "asDeliveredText": "Opening this conversation ran nothing. These are the outcome and evidence retained when the execution ended; objective fulfillment is shown separately.",
+      "title": "Outcome",
+      "status": "Outcome status",
+      "view": "View",
+      "data": "Data",
+      "noContract": "No contract named",
+      "generic": "Generic view",
+      "viewRevision": "{name} r{revision}",
+      "shownWith": "Shown with {view}",
+      "mismatchTitle": "Doesn’t match its view ({view})",
+      "mismatchDetail": "Expected {expected} at {pointer}. Received {actual}.",
+      "also": "Also in this outcome",
+      "design": "Design a view",
+      "edit": "Edit view",
+      "noView": "No view for this outcome yet",
+      "truncated": "This answer was longer than the workbench keeps ({limit} characters). {count} characters were omitted.",
+      "dataCaption": "Outcome data, pretty-printed",
+      "copyData": "Copy data",
+      "moreRows": "{count} more rows in the Data tab",
+      "deeper": "More detail in the Data tab",
+      "empty": "Empty",
+      "documentUnavailable": "The report’s bytes aren’t readable through the SideFX API yet",
+      "documentId": "Artifact ID",
+      "digest": "Digest",
+      "mediaType": "Media type",
+      "bytes": "Size",
+      "draftRevision": "Draft preview",
+      "structuredUnread": "This run’s structured outcome is kept apart from the conversation, and it couldn’t be read just now. Its reply is shown meanwhile."
+    },
+    "review": {
+      "label": "The review",
+      "close": "Close the review",
+      "closeHint": "Close (Esc)",
+      "download": "Download the page",
+      "tabs": {
+        "page": "Page",
+        "basis": "Basis",
+        "timing": "Timing"
+      },
+      "delivered": "Delivered {time}",
+      "turn": "Run {n} of {count}",
+      "turnItem": "Run {n}",
+      "turns": "Choose a run",
+      "ranNothing": "Opening this ran nothing",
+      "frame": "The delivered page",
+      "digest": "Digest",
+      "size": "Size",
+      "page": {
+        "verified": "Digest verified",
+        "offered": "Retrieve the delivered page",
+        "retrieving": "Retrieving the page",
+        "not-found": "SideFX holds no page at this digest",
+        "unverified": "The bytes didn’t match",
+        "unavailable": "The page couldn’t be read",
+        "not-declared": "Retrieval isn’t declared",
+        "none": "No page"
+      },
+      "pageText": {
+        "verified": "These are the delivered bytes, checked against the digest the outcome named.",
+        "offered": "Retrieving the page this run delivered asks SideFX for it by its digest: one read with your own session, after you approve it. The bytes are shown only if they match the digest the outcome named.",
+        "retrieving": "The retrieval is in your conversation. Approve it on its card, and the page shows here once its bytes match the digest the outcome named.",
+        "not-found": "The retrieval answered that SideFX holds no artifact at the digest the outcome named, so nothing is shown.",
+        "unverified": "The bytes read didn’t match the digest the outcome named, so nothing is shown.",
+        "unavailable": "The page couldn’t be retrieved or read just now. Nothing is shown until it can be read and checked.",
+        "not-declared": "No retrieval of delivered pages is declared to the workbench, so the bytes can’t be shown or checked here.",
+        "none": "This run’s outcome names no page to retrieve."
+      },
+      "expected": "Expected",
+      "read": "Read",
+      "retrieve": "Retrieve the page",
+      "retrieveNote": "Nothing runs until you approve it",
+      "retrievalCard": "Go to its card",
+      "units": {
+        "bytes": "{n} B",
+        "kilobytes": "{n} KB",
+        "megabytes": "{n} MB"
+      }
+    },
+    "basis": {
+      "title": "What produced this",
+      "sub": "Retained with the run",
+      "lede": "Each part names its exact revision or release as the run answered it. A later change never rewrites it.",
+      "keys": {
+        "request": "Request",
+        "route": "Route",
+        "source": "Sources",
+        "review": "Review",
+        "renderer": "Renderer",
+        "profile": "Presentation",
+        "delivery": "Delivery",
+        "other": "Also named"
+      },
+      "questions": {
+        "route": "Which contract governed it",
+        "renderer": "Which provider ran"
+      },
+      "state": {
+        "ok": "Read from the run’s retained evidence.",
+        "partial": "Only one of the run’s two evidence reads answered, so part of its basis may be missing.",
+        "unavailable": "The run’s evidence couldn’t be read when it ended, so its basis isn’t shown.",
+        "none": "No evidence was kept for this run, so there’s no basis to show."
+      },
+      "empty": "The evidence names no basis for this run.",
+      "truncated": "The evidence named more than the workbench keeps; the first rows are shown.",
+      "note": "This basis is part of the run’s retained evidence. A later change never rewrites it, and opening this tab ran nothing.",
+      "readAt": "Read {time}"
+    },
+    "timing": {
+      "title": "Where the time went",
+      "sub": "From the run’s retained evidence · reading it ran nothing",
+      "total": "from admission to the answer that showed it complete",
+      "situations": {
+        "before": "Before the renderer began",
+        "inside": "Inside the renderer",
+        "after": "After the page was ready"
+      },
+      "steps": "Step by step",
+      "stepsSub": "Seconds after admission",
+      "startsAt": "starts at {time}",
+      "attempts": "Provider attempts",
+      "attempt": "Attempt {n}",
+      "answered": "Answered in {time}",
+      "fields": {
+        "release": "Release",
+        "workload": "Workload",
+        "request": "Request",
+        "answer": "Answer",
+        "seconds": "Took",
+        "trace": "Trace",
+        "span": "Span"
+      },
+      "linksNothing": "The attempt’s own process figures stay with the provider, under this trace. The workbench links nothing there.",
+      "state": {
+        "ok": "Read from the run’s retained evidence.",
+        "unavailable": "The run’s timing couldn’t be read when it ended.",
+        "none": "No timing was kept for this run."
+      },
+      "noSteps": "The evidence names no steps.",
+      "noAttempts": "The evidence names no provider attempt."
+    },
+    "action": {
+      "head": "Proposed action",
+      "proposed": "Approve this action",
+      "proposedSub": "Nothing runs until you approve it",
+      "runs": "What runs",
+      "payload": "Exactly this input",
+      "noPayload": "It takes no input.",
+      "about": "About",
+      "aboutLink": "The run it follows",
+      "approve": "Approve and run",
+      "note": "One run, as you",
+      "running": "The action is running",
+      "completed": "Action completed",
+      "failed": "Action failed"
+    }
+  }
+}

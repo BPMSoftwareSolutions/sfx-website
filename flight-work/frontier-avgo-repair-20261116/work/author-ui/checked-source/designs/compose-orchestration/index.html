@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<!--
+  Design review: Compose orchestrations (draft 1, 2026-11-15). Every screen below is the live prototype (workbench.html)
+  in a frame, frozen at one state through its hash ("+still" stops motion, "+embed" hides the prototype's controls).
+  Open workbench.html directly to use it. Owner direction, 2026-11-15: "option 2: Teach the Composer how the estate
+  composes." Extends designs/capability-composer and docs/capability-composer-plan.md.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Compose Orchestrations Review</title>
+<meta name="description" content="Design review: the Capability Composer drawing, deriving and promoting compositions the way the estate composes them, from a planned OV3 run.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='9' fill='none' stroke='%234b53c4' stroke-width='1.6'/%3E%3Ccircle cx='12' cy='12' r='3.4' fill='%234b53c4'/%3E%3Ccircle cx='12' cy='3' r='1.6' fill='%238a6100'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* A review sheet in the family of designs/capability-composer: one column of sections, the screens as framed browser windows. */
+:root {
+  --bg: #f4f4f8; --surface: #ffffff; --fg: #17181e; --muted: #5b5e6d; --line: #dddee8;
+  --accent: #4b53c4; --accent-soft: #e6e7fa; --frame: #e8e8f0; --gold: #8a6100; --gold-soft: #f8eccc;
+  --green: #0f7a58; --green-soft: #dcf3ea; --orchid: #8a3fb0; --orchid-soft: #f3e6fa; --danger: #b4232a; --danger-soft: #fbe3e4;
+  --code-bg: #f6f6fa; --j-key: #3540a8; --j-str: #0f7a58; --j-num: #8a6100; --j-lit: #8a3fb0;
+  --site: #08090a;
+  --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f1014; --surface: #16181e; --fg: #eceef4; --muted: #9a9eac; --line: #2a2d37;
+  --accent: #8b93f0; --accent-soft: #23264a; --frame: #20222b; --gold: #e2b53e; --gold-soft: #2e2716;
+  --green: #4ec9a0; --green-soft: #13291f; --orchid: #d08bf0; --orchid-soft: #2a1d33; --danger: #ff8f8f; --danger-soft: #331b1d;
+  --code-bg: #12141a; --j-key: #9aa0ff; --j-str: #4ec9a0; --j-num: #e2b53e; --j-lit: #d08bf0; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #0f1014; --surface: #16181e; --fg: #eceef4; --muted: #9a9eac; --line: #2a2d37;
+  --accent: #8b93f0; --accent-soft: #23264a; --frame: #20222b; --gold: #e2b53e; --gold-soft: #2e2716;
+  --green: #4ec9a0; --green-soft: #13291f; --orchid: #d08bf0; --orchid-soft: #2a1d33; --danger: #ff8f8f; --danger-soft: #331b1d;
+  --code-bg: #12141a; --j-key: #9aa0ff; --j-str: #4ec9a0; --j-num: #e2b53e; --j-lit: #d08bf0; color-scheme: dark; }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.6 var(--sans); }
+a { color: var(--accent); }
+code, .mono { font-family: var(--mono); font-size: .88em; }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+header.hero { padding: 48px 0 28px; border-bottom: 1px solid var(--line); background: var(--surface); }
+.eyebrow { margin: 0 0 6px; font-size: 12.5px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+h1 { margin: 0 0 10px; font-size: 34px; line-height: 1.15; letter-spacing: -.025em; }
+.lede { max-width: 820px; margin: 0 0 14px; font-size: 18px; line-height: 1.55; color: var(--fg); }
+.meta { max-width: 860px; margin: 0; font-size: 13.5px; color: var(--muted); }
+.toc { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 18px; font-size: 13.5px; }
+.toc a { text-decoration: none; }
+.toc a:hover { text-decoration: underline; }
+section { padding: 40px 0 8px; }
+section > .wrap > h2 { margin: 0 0 6px; font-size: 24px; letter-spacing: -.015em; }
+section > .wrap > .sub { max-width: 860px; margin: 0 0 18px; color: var(--muted); }
+p { max-width: 860px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin: 16px 0; }
+.card { padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+.card h3 { margin: 0 0 6px; font-size: 15px; }
+.card p { margin: 0; font-size: 14px; color: var(--muted); }
+.card .big { display: block; font-size: 28px; font-weight: 600; letter-spacing: -.02em; color: var(--fg); }
+.callout { display: flex; gap: 12px; max-width: 900px; margin: 16px 0; padding: 14px 16px; border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 10px; background: var(--surface); }
+.callout.gold { border-left-color: var(--gold); } .callout.green { border-left-color: var(--green); } .callout.orchid { border-left-color: var(--orchid); }
+.callout p { margin: 0; }
+table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+th { text-align: left; padding: 10px 12px; font-size: 12px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); background: var(--code-bg); border-bottom: 1px solid var(--line); }
+td { padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+td code { white-space: nowrap; }
+td.wrapcode code { white-space: normal; overflow-wrap: anywhere; }
+.tag { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.tag.gold { color: var(--gold); background: var(--gold-soft); } .tag.green { color: var(--green); background: var(--green-soft); }
+.tag.orchid { color: var(--orchid); background: var(--orchid-soft); } .tag.accent { color: var(--accent); background: var(--accent-soft); }
+.tag.muted { color: var(--muted); background: var(--code-bg); } .tag.danger { color: var(--danger); background: var(--danger-soft); }
+/* the screens */
+.shots { display: grid; gap: 34px; }
+figure.shot { margin: 0; }
+.browser { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--frame); box-shadow: 0 18px 40px rgba(20, 22, 40, .12); }
+.chrome { display: flex; align-items: center; gap: 10px; height: 34px; padding: 0 12px; border-bottom: 1px solid var(--line); background: var(--frame); }
+.dots { display: flex; gap: 6px; } .dots i { width: 10px; height: 10px; border-radius: 50%; background: var(--line); }
+.url { flex: 1; min-width: 0; height: 22px; padding: 0 10px; border-radius: 6px; background: var(--surface); font: 12px/22px var(--mono); color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.frame { position: relative; width: 100%; aspect-ratio: 1440 / 900; overflow: hidden; background: var(--site); }
+.frame iframe { position: absolute; top: 0; left: 0; width: 1440px; height: 900px; border: 0; transform-origin: 0 0; transform: scale(var(--s, .7)); pointer-events: none; }
+.frame a.open { position: absolute; right: 10px; bottom: 10px; z-index: 2; padding: 5px 10px; border-radius: 8px; background: rgba(255,255,255,.92); color: #17181e; font-size: 12.5px; font-weight: 600; text-decoration: none; }
+figcaption { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 12px; margin-top: 10px; }
+figcaption .n { grid-row: span 2; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-weight: 600; font-size: 13px; }
+figcaption b { font-size: 15px; }
+figcaption span { color: var(--muted); font-size: 14px; }
+/* the anatomy figure */
+.anatomy { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; align-items: start; margin: 16px 0; }
+.ops { border: 1px solid var(--line); border-radius: 12px; background: var(--surface); overflow: hidden; font-size: 13.5px; }
+.ops .head { padding: 10px 12px; border-bottom: 1px solid var(--line); background: var(--code-bg); }
+.ops .head b { display: block; } .ops .head span { font: 12px var(--mono); color: var(--muted); }
+.ops .row { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 6px 12px; border-bottom: 1px solid var(--line); }
+.ops .row:last-child { border-bottom: 0; }
+.ops .row .i { font: 12px var(--mono); color: var(--muted); text-align: right; }
+.ops .row code { font-size: 12.5px; }
+.ops .row.step code { color: var(--muted); }
+.ops .row .to { grid-column: 2 / 4; font: 12px var(--mono); color: var(--muted); }
+.legend-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+.legend-list li { padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); font-size: 14px; }
+.legend-list li b { display: block; margin-bottom: 2px; }
+.loop { counter-reset: l; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 16px 0; padding: 0; list-style: none; }
+.loop li { counter-increment: l; position: relative; padding: 14px 12px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); font-size: 13.5px; }
+.loop li::before { content: counter(l); position: absolute; top: -10px; left: 12px; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 12px; font-weight: 600; }
+.loop li b { display: block; font-size: 14.5px; }
+.loop li .who { display: block; margin-top: 6px; font-size: 12px; font-weight: 600; color: var(--muted); }
+pre.json { max-width: 100%; margin: 14px 0; padding: 16px; overflow: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--code-bg); font: 12.5px/1.6 var(--mono); }
+.jk { color: var(--j-key); } .js { color: var(--j-str); } .jn { color: var(--j-num); } .jl { color: var(--j-lit); } .jc { color: var(--muted); font-style: italic; }
+ul.plain { padding-left: 20px; }
+ul.plain li { margin: 4px 0; }
+footer { padding: 40px 0 60px; color: var(--muted); font-size: 13px; }
+@media (max-width: 760px) {
+  .wrap { padding: 0 16px; }
+  h1 { font-size: 27px; } .lede { font-size: 16px; }
+  .anatomy { grid-template-columns: minmax(0, 1fr); }
+  table { display: block; overflow-x: auto; }
+}
+</style>
+</head>
+<body>
+<header class="hero"><div class="wrap">
+  <p class="eyebrow">Design · draft 1 · 2026-11-15</p>
+  <h1>Compose orchestrations</h1>
+  <p class="lede">The Capability Composer learns how the estate composes, so what OV3 orchestrates for an objective can be drawn, derived into your own composition, changed, and promoted into a capability OV3 can reuse.</p>
+  <p class="meta">Owner direction, 2026-11-15: “option 2: Teach the Composer how the estate composes.” Extends <a href="../capability-composer/index.html">the Capability Composer design</a> and <code>docs/capability-composer-plan.md</code>. Prototype: <a href="workbench.html">workbench.html</a>. Every capability, call and operation drawn is from real reads of 2026-11-15; the flight, its run id and the derived composition are samples of what the build produces (<a href="#evidence">section 10</a>).</p>
+  <nav class="toc" aria-label="Contents"><a href="#why">1. Why</a><a href="#screens">2. Screens</a><a href="#estate">3. How the estate composes</a><a href="#data">4. A composition is data</a><a href="#loop">5. The loop</a><a href="#changes">6. What changes</a><a href="#choices">7. Design choices</a><a href="#reads">8. Reads and the estate’s half</a><a href="#build">9. How it gets built</a><a href="#evidence">10. Evidence</a><a href="#files">11. Files</a></nav>
+</div></header>
+<main>
+
+<section id="why"><div class="wrap">
+  <h2>1. Why the Composer can’t draw this today</h2>
+  <p class="sub">The Composer and the estate compose in two different ways.</p>
+  <div class="cards">
+    <div class="card"><h3>The Composer today</h3><p>Cards and <b>bindings</b>: one card’s product offered to another card’s input, by contract id. Whether it holds is the estate’s answer (CC4); the workbench never invents a conversion (CC6). Promotion clones one imported capability under a new name.</p></div>
+    <div class="card"><h3>The estate</h3><p>A capability is a scenario of <b>operations in order</b>. A <b>step</b> builds the next request through the capability’s own port (a declared statement, a transformation). A <b>call</b> invokes another capability, usually one a step <b>names at run time</b>.</p></div>
+    <div class="card"><h3>What OV3 ran</h3><p>For “Generate a financial performance report for MSFT” (run <code>94573e62</code>): <b>33 calls</b> to 14 capabilities, nested five deep. Between capabilities nothing is a product handed to an input; every link is a step and a run-time call.</p></div>
+  </div>
+  <div class="callout gold"><p>Drawing bindings from that run would mean inventing them, which CC6 forbids. So the Composer learns the estate’s own form: operations, steps and calls, with the run naming what each run-time call reached.</p></div>
+  <p>One more fact shaped the design: both kept MSFT runs were OV3 asked directly, with no flight. Work that was not planned cannot be promoted later (architecture.md section 3; AGENTS rule 12). So the first real proof pursues the objective <i>as a flight</i>, and the composition is derived from that flight’s run.</p>
+</div></section>
+
+<section id="screens"><div class="wrap">
+  <h2>2. The screens</h2>
+  <p class="sub">The prototype in frames, at desktop width. Each URL is the route the build would serve; a selection is part of the URL, so every state works without scripts.</p>
+  <div class="shots" id="shots"></div>
+</div></section>
+
+<section id="estate"><div class="wrap">
+  <h2>3. How the estate composes</h2>
+  <p class="sub">Three published sources each answer part of it. The canvas draws all three and says which source showed what.</p>
+  <div class="anatomy">
+    <div class="ops" aria-label="The report capability's first operations">
+      <div class="head"><b>generate-executive-financial-report</b><span>r4952561 · executive-financial-report-request.v3 → executive-financial-report.v1</span></div>
+      <div class="row step"><span class="i">1</span><code>prepare</code><span class="tag muted">step</span><span class="to">sda-embodiment-plan-port.v1 · sets executionTarget</span></div>
+      <div class="row"><span class="i">2</span><code>analyze</code><span class="tag gold">named at run time</span><span class="to">→ this run: analyze-financial-position r4952552</span></div>
+      <div class="row step"><span class="i">3</span><code>identify</code><span class="tag muted">step</span></div>
+      <div class="row"><span class="i">4</span><code>scrape</code><span class="tag gold">named at run time</span><span class="to">→ this run: scrape-web-page r4952544</span></div>
+      <div class="row step"><span class="i">5</span><code>compose</code><span class="tag muted">step</span></div>
+      <div class="row step"><span class="i">6</span><code>compose-model</code><span class="tag muted">step</span><span class="to">sda-authority-transformation-port.v1</span></div>
+      <div class="row"><span class="i">7</span><code>model</code><span class="tag orchid">shown by the run</span><span class="to">→ ask-model r4992980, through the projected-invocation port</span></div>
+      <div class="row step"><span class="i">…</span><code>11 more: review, review-model, render, validate, …, deliver, return</code><span class="tag muted">18 in all</span></div>
+    </div>
+    <ul class="legend-list">
+      <li><b>The declaration</b> (<code>read-declared-capability-document</code>) answers every operation in order, its port and that port’s configuration: 18 for the report capability, 12 of them steps.</li>
+      <li><b>The declared composition</b> (<code>read-declared-composition</code>) answers each call: its operation, its kind and its callee, or the path that names it at run time. Kinds: <span class="tag gold">REQUEST_NAMED</span> named at run time, <span class="tag green">SCENARIO_CHILD</span> a declared child, <span class="tag accent">PORT_MECHANIC</span> through a port.</li>
+      <li><b>A run’s kept evidence</b> answers which capability each call reached and from which operation (<code>nested-capability-invocation.v1</code>), and the order. It also shows two calls the composition read does not list: <code>model</code> and <code>review-model</code> reach <code>ask-model</code> through the projected-invocation port.</li>
+    </ul>
+  </div>
+</div></section>
+
+<section id="data"><div class="wrap">
+  <h2>4. A composition is data</h2>
+  <p class="sub">The candidate gains a <code>scenario</code>: its contracts and its operations in order. Cards stay capabilities (CD3); bindings stay claims (CC4). Every v4 document is a valid v5 document, so nothing stored needs migrating.</p>
+  <pre class="json" id="json"></pre>
+  <p>A <b>step</b> carries where it was copied from and its configuration digest; the workbench never writes one. A <b>call</b> carries what the declaration said and what the run showed, and names a card. Layout stays outside the candidate and its digest (CC2).</p>
+</div></section>
+
+<section id="loop"><div class="wrap">
+  <h2>5. The loop</h2>
+  <p class="sub">The composer’s purpose (plan, owner clarification of 2026-11-15) made concrete for orchestrations.</p>
+  <ol class="loop">
+    <li><b>Pursue</b>The objective, as a planned step of a flight.<span class="who">OV3 and the estate</span></li>
+    <li><b>Draw</b>The run’s orchestration, from its kept evidence.<span class="who">The workbench</span></li>
+    <li><b>Derive</b>A composition rooted at what the act called.<span class="who">The person</span></li>
+    <li><b>Change</b>Pin, re-pin, call another, move, remove, copy a step.<span class="who">The person</span></li>
+    <li><b>Review</b>Every call pinned, every step by digest, every pin current.<span class="who">The workbench</span></li>
+    <li><b>Promote</b>The estate writes, compiles, proves and declares it.<span class="who">The estate, approved by the person</span></li>
+    <li><b>Reuse</b>OV3 selects it when pursuing the objective again, in a flight.<span class="who">OV3</span></li>
+  </ol>
+  <p>Promotion is not reuse. Reuse is shown only by the next flight’s orchestration calling the new capability.</p>
+</div></section>
+
+<section id="changes"><div class="wrap">
+  <h2>6. What changes in the plan</h2>
+  <p class="sub">Every statement of <code>docs/capability-composer-plan.md</code> and the governing documents this design touches, kept or changed, and the contract that carries each.</p>
+  <table>
+    <thead><tr><th>Statement</th><th>Today</th><th>With this design</th><th>Carried by</th></tr></thead>
+    <tbody>
+      <tr><td>“Not a second graph vocabulary”: the canvas adds no node or edge kind of its own (plan, 1)</td><td>Draws cards and bindings only</td><td><span class="tag green">kept</span> Also draws the estate’s own composition: operations, steps, and calls of the estate’s three declared kinds. The kinds and their words are policy data, none the workbench’s</td><td class="wrapcode"><code>policy/workbench</code> <code>compose.callKinds</code> (new data)</td></tr>
+      <tr><td>The candidate is cards and bindings (plan 3.2)</td><td><code>workbench/composition</code> v4</td><td><span class="tag accent">extended</span> The candidate may carry a <code>scenario</code>: contracts and ordered operations, each a step or a call. Additive</td><td class="wrapcode"><code>workbench/composition</code> v5, <code>workbench/compose-defs</code> v2</td></tr>
+      <tr><td>CC4: a binding is a claim until the estate answers</td><td>The only relation</td><td><span class="tag green">kept</span> A call is not a claim: it is what a declaration or a run showed, pinned by the person</td><td>—</td></tr>
+      <tr><td>CC6: no conversion is invented</td><td>No coerced contract, no rewritten binding</td><td><span class="tag accent">extended</span> No step is written either: a step enters only as a copy of a declared operation, held to its configuration digest</td><td class="wrapcode">v5 <code>step</code> requires source, revision, operation, digest</td></tr>
+      <tr><td>CC8: no order of execution derived from bindings</td><td>—</td><td><span class="tag green">kept</span> A composition’s order is its operations’ order, as declared or as a run showed it</td><td>—</td></tr>
+      <tr><td>CD3: a card is always a capability</td><td><code>kind</code> const</td><td><span class="tag green">kept</span> A call names a card; a step is an operation, never a card</td><td>—</td></tr>
+      <tr><td>CC11: an admitted assembly is read, never edited; changing it derives a composition</td><td>From an assembly (U30)</td><td><span class="tag accent">extended</span> A capability’s declared composition, and a run’s resolution of it, are read, never edited; deriving starts a composition from them</td><td class="wrapcode"><code>compose-derive</code> input v2: from an assembly, a capability, or a run’s operation</td></tr>
+      <tr><td>Promotion clones one imported capability (plan, “Import and promotion”, 2026-11-15)</td><td>Requires <code>candidate.source</code></td><td><span class="tag accent">extended</span> A candidate with operations promotes through the estate writing its DSL from them. Cloning stays as it is</td><td class="wrapcode"><code>composition-promotion-request</code> v2 (source <i>or</i> scenario), <code>composition-promotion-result</code> v2</td></tr>
+      <tr><td>Planned work: ad hoc calls never become planned work later (architecture.md 3)</td><td>—</td><td><span class="tag accent">applied</span> Deriving works from any kept run; promotion requires the derivation run to belong to a landed flight</td><td class="wrapcode">v5 <code>derivedFrom</code>; refusal <code>NOT_QUALIFYING_WORK</code></td></tr>
+      <tr><td>EV7: what a real multi-capability run keeps per step (plan 9.2, not started)</td><td>Unknown</td><td><span class="tag green">answered</span> Each call’s capability and the operation that made it, each capability’s graph, the order</td><td>The plan’s EV7 row</td></tr>
+    </tbody>
+  </table>
+</div></section>
+
+<section id="choices"><div class="wrap">
+  <h2>7. Design choices</h2>
+  <p class="sub">Each is settled by something already decided; none is left open.</p>
+  <table>
+    <thead><tr><th>Choice</th><th>Settled by</th></tr></thead>
+    <tbody>
+      <tr><td><b>Derive from what OV3’s act called</b>, by default, not OV3’s whole pursuit</td><td>OV3’s declaration: its operations (select, model, act, retain, remember, record) are its pursuit for any objective. Promotion exists so OV3 can select the result next time</td></tr>
+      <tr><td><b>Pin every call to what the run called</b></td><td>A promoted capability must name its calls (plans are deterministic); the run is the evidence (<code>nested-capability-invocation.v1</code>)</td></tr>
+      <tr><td><b>Steps by digest only</b></td><td>CC6</td></tr>
+      <tr><td><b>Draw every source; mark where they differ</b> (“shown by the run”)</td><td>The plan: every screen shows only what the estate declared, answered or kept. The read misses two calls the run shows</td></tr>
+      <tr><td><b>Steps hidden on the orchestration, shown in a capability’s operations and in a composition</b></td><td>Layout is not meaning (CC2): 12 steps beside 6 calls would bury the calls</td></tr>
+      <tr><td><b>Kind words are policy data</b></td><td>The kinds are the estate’s (consumer stability C02); a new kind is data, not a release</td></tr>
+      <tr><td><b>An ad hoc run can be viewed and drafted from, not promoted</b></td><td>Architecture.md section 3; AGENTS rule 12</td></tr>
+      <tr><td><b>Times as offsets from the run’s start</b></td><td>A replay shows what was kept, relative to the run (the plan’s replay, 3.1)</td></tr>
+    </tbody>
+  </table>
+</div></section>
+
+<section id="reads"><div class="wrap">
+  <h2>8. What it reads, and the estate’s half</h2>
+  <table>
+    <thead><tr><th>Read</th><th>Answers</th><th>Today</th></tr></thead>
+    <tbody>
+      <tr><td><code>read-declared-composition</code></td><td>Each capability’s calls: operation, kind, callee or the path that names it, configuration digest; paged by 50</td><td>A declared capability: each read is a run the person approves (GD14), kept with the composition</td></tr>
+      <tr><td><code>read-declared-capability-document</code></td><td>Operations in order, ports, contracts, intent</td><td>A declared capability, as above; already the import read (<code>compose.promotion.import</code>)</td></tr>
+      <tr><td>A finished turn’s kept evidence</td><td>Which capability each call reached, from which operation; order and dispositions</td><td>The run read the workbench already makes for a turn</td></tr>
+      <tr><td>The catalog and the details read</td><td>Each capability’s current revision and definition digest</td><td>Published reads, used today for every card</td></tr>
+    </tbody>
+  </table>
+  <p><b>The estate’s half.</b> Two things the estate does, each through its existing authoring path and flights:</p>
+  <ul class="plain">
+    <li><b>Promotion of the operations form</b> (needed to promote): <code>promote-capability-composition</code> writes the capability’s DSL from the operations (steps by their declared configuration, calls as declared children at their revisions), compiles it, proves its declared calls equal the candidate’s, declares it, reads it back, and flies it once with the derivation run’s request. A new estate mechanism; its direction is the owner’s option 2.</li>
+    <li><b>Calls through the projected-invocation port in the composition read</b> (not needed): until <code>read-declared-composition</code> lists them, the canvas draws them from the run and says so.</li>
+  </ul>
+</div></section>
+
+<section id="build"><div class="wrap">
+  <h2>9. How it gets built</h2>
+  <p class="sub">After this design is approved, one plan, then flights, each planned, flown and landed.</p>
+  <div class="cards">
+    <div class="card"><h3>The consumer</h3><p><code>workbench/composition</code> v5 and its defs; derive from a capability or a run’s operation; the orchestration view, a capability’s operations, the composition canvas and inspector edits; the outline; review and promotion request v2. Generic: no capability id in code.</p></div>
+    <div class="card"><h3>The estate</h3><p>The operations form of <code>promote-capability-composition</code>, with its result v2, through the estate’s existing authoring path; qualified on the shared composition-promotion cases.</p></div>
+    <div class="card"><h3>The proof</h3><p>A flight pursues “Generate a financial performance report for MSFT” as a planned OV3 step, derives the composition from that run, and promotes it. A second flight pursues the objective again; its orchestration calling the promoted capability is the reuse.</p></div>
+  </div>
+</div></section>
+
+<section id="evidence"><div class="wrap">
+  <h2>10. Evidence</h2>
+  <p class="sub">Every real record in the prototype comes from these reads of 2026-11-15, each itself a retained run.</p>
+  <table>
+    <thead><tr><th>What</th><th>Runs</th></tr></thead>
+    <tbody>
+      <tr><td>The kept MSFT pursuits: two, both outside any flight (<code>94573e62</code>, <code>be00f30a</code>, 2026-11-12); the call chain of <code>94573e62</code>; the identity database’s evidence schema</td><td class="wrapcode"><code>02689ca6</code> <code>35d04cd1</code> <code>9b675388</code> <code>eb0af0ef</code> <code>7feb4365</code></td></tr>
+      <tr><td>Declared composition of every capability in the tree</td><td class="wrapcode"><code>5a32e81b</code> (the read itself) <code>ea90b10e</code> <code>2d2d86a6</code> <code>f40dc3b2</code> <code>aacb035f</code> <code>4c811710</code> <code>673f98ea</code> <code>205d91ba</code> <code>442d30f4</code> <code>86efbd4f</code> <code>7aa7a2d3</code></td></tr>
+      <tr><td>Revisions and definition digests (the estate model)</td><td class="wrapcode"><code>ead0217a</code></td></tr>
+      <tr><td>Declarations: contracts, operations and intent</td><td class="wrapcode"><code>4d482cd5</code> <code>1f9c2505</code> <code>a9cb526a</code> <code>2ad90741</code> <code>fbc7420d</code> <code>671a9819</code> <code>e2ed4bfd</code> <code>0c02511e</code> <code>ea58aa51</code> <code>67939503</code> <code>6bebf692</code> <code>b1e10d4b</code> <code>fd2de497</code></td></tr>
+    </tbody>
+  </table>
+  <p>Samples, not reads: the flight <code>frontier-compose-orchestration-20261116</code>, its run <code>a7c3e9d1</code> (drawn with the real call tree of <code>94573e62</code>), the composition <code>m4rk7q2v9x1p3</code>, and the promotion’s answer.</p>
+</div></section>
+
+<section id="files"><div class="wrap">
+  <h2>11. Files</h2>
+  <table>
+    <thead><tr><th>File</th><th>Holds</th></tr></thead>
+    <tbody>
+      <tr><td><code>index.html</code></td><td>This review</td></tr>
+      <tr><td><code>workbench.html</code></td><td>The prototype: ten screens as hash routes</td></tr>
+      <tr><td><code>js/data.js</code></td><td>Every record the screens draw, real or sample, each marked</td></tr>
+      <tr><td><code>js/app.js</code></td><td>The shell, the one canvas renderer, the screens, the router</td></tr>
+      <tr><td><code>css/orchestration.css</code></td><td>This design’s components (<code>oc-</code>) and the prototype’s controls (<code>gx-</code>)</td></tr>
+      <tr><td><code>../capability-composer/css/*.css</code>, <code>js/art.js</code></td><td>Reused: the Capability Composer design’s snapshots of the live stylesheets and icon sprite</td></tr>
+    </tbody>
+  </table>
+</div></section>
+</main>
+<footer><div class="wrap">Compose orchestrations · design draft 1 · 2026-11-15 · a design never ships; the build follows its plan.</div></footer>
+
+<script>
+(() => {
+  const C = 'm4rk7q2v9x1p3';
+  const shots = [
+    ['orchestration', 'What ran: a pursuit’s orchestration', 'A flight’s OV3 run, drawn from its evidence: every capability it called, from which operation, in order, coloured by the estate’s declared kind of call. The financial chain is open; leaves are folded.', `/admin/workbench/c/msft-report/turns/1/orchestration`],
+    ['operations', 'A capability’s own operations', 'The report capability opened to all 18 operations: 12 steps through its own ports and 6 calls. Four calls are named at run time; two are shown by the run only.', `/admin/workbench/c/msft-report/turns/1/orchestration?open=act&steps=act`],
+    ['derive', 'Derive a composition', 'Start from what OV3’s act called (the work), OV3’s whole pursuit, or any capability in the run. The sheet says what the composition carries and whether the run is planned work.', `/admin/workbench/c/msft-report/turns/1/orchestration?derive=act`],
+    ['composition', 'The derived composition', 'Your candidate: the report capability’s operations, every call pinned to what the flight’s run called. What the called capabilities do inside is read-only.', `/admin/workbench/compose/${C}`],
+    ['call', 'A call, selected', 'Declared as named at run time, pinned by the composition to what the run called, with the edits a call allows.', `/admin/workbench/compose/${C}?inspect=operation&op=analyze`],
+    ['step', 'A step, selected', 'The declaration’s own work, carried by digest. The workbench never writes a step; it can move or remove one, or copy one in from a declared operation.', `/admin/workbench/compose/${C}?inspect=operation&op=prepare`],
+    ['review', 'Review for promotion', 'Every operation as it would be proposed, the new capability’s identity, the checks, and what the estate does after approval.', `/admin/workbench/compose/${C}/review`],
+    ['promoted', 'Promotion answered', 'The estate’s answer and its proof. Reuse is not claimed: it is shown by the next flight’s orchestration.', `/admin/workbench/compose/${C}/promotion`],
+    ['states', 'States', 'A call named at run time that no run made, calls shown by the run only, a pin gone stale, work that was not planned, calls declared but not made, promotion not declared yet, and a proof that differs.', `/admin/workbench/compose/${C}?states`],
+    ['outline', 'The outline', 'The same composition as a list, for keyboards, screen readers and phones.', `/admin/workbench/compose/${C}?view=outline`],
+  ];
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  document.getElementById('shots').innerHTML = shots.map(([k, t, n, url], i) => `<figure class="shot" id="s-${k}"><div class="browser"><div class="chrome"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="url">sidefx.io${esc(url)}</span></div><div class="frame"><iframe src="workbench.html#${k}+still+embed" title="${esc(t)}" loading="lazy" tabindex="-1" aria-hidden="true"></iframe><a class="open" href="workbench.html#${k}">Open in the prototype</a></div></div><figcaption><span class="n">${i + 1}</span><b>${esc(t)}</b><span>${esc(n)}</span></figcaption></figure>`).join('');
+  const fit = () => document.querySelectorAll('.frame').forEach((f) => f.style.setProperty('--s', String(f.clientWidth / 1440)));
+  fit(); window.addEventListener('resize', fit);
+
+  // Section 4's record, highlighted.
+  const record = {
+    revision: 1, digest: 'sha256:9b1f4c7e2a6d…',
+    cards: [{ id: 'c1', kind: 'capability', capability: { capabilityId: 'analyze-financial-position', namespaceId: 'sidefx:capabilities', revision: '4952552', definitionDigest: 'sha256:0e7b4e9e2b78983c…', readAt: '2026-11-16T14:05:40Z', readBy: '565de6d4-…' }, contracts: [{ role: 'INPUT', contractId: 'financial-position-request.v2' }, { role: 'OUTCOME', contractId: 'financial-analysis-result.v2' }] }, '… 5 more cards'],
+    bindings: [],
+    scenario: {
+      input: 'executive-financial-report-request.v3', outcome: 'executive-financial-report.v1',
+      derivedFrom: { runId: 'a7c3e9d1-…', flightRecordingId: '3e5a7c90-…', operationId: 'request-capability-from-objective-v3.act', capabilityId: 'generate-executive-financial-report', revision: '4952561' },
+      operations: [
+        { id: 'o1', step: { capabilityId: 'generate-executive-financial-report', revision: '4952561', operationId: 'generate-executive-financial-report.prepare', port: 'sda-embodiment-plan-port.v1', configurationDigest: 'sha256:45246d3898da…' } },
+        { id: 'o2', call: { card: 'c1', declared: { kind: 'REQUEST_NAMED', path: 'executionTarget', configurationDigest: 'sha256:fdf7a4e7ba8d…' }, shownBy: { runId: 'a7c3e9d1-…', operationId: 'generate-executive-financial-report.analyze' } } },
+        '… 16 more operations',
+      ],
+    },
+  };
+  const hl = (v, ind = '') => {
+    const pad = ind + '  ';
+    if (typeof v === 'string') return v.startsWith('…') ? `<span class="jc">${esc(v)}</span>` : `<span class="js">"${esc(v)}"</span>`;
+    if (typeof v === 'number') return `<span class="jn">${v}</span>`;
+    if (v === null || typeof v === 'boolean') return `<span class="jl">${v}</span>`;
+    if (Array.isArray(v)) return v.length ? `[\n${v.map((x) => pad + hl(x, pad)).join(',\n')}\n${ind}]` : '[]';
+    return `{\n${Object.entries(v).map(([k, x]) => `${pad}<span class="jk">"${esc(k)}"</span>: ${hl(x, pad)}`).join(',\n')}\n${ind}}`;
+  };
+  document.getElementById('json').innerHTML = `<span class="jc">// workbench/composition v5: the candidate of the derived composition (abridged)</span>\n${hl(record)}`;
+})();
+</script>
+</body>
+</html>

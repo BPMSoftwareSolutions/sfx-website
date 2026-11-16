@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/content/blocks/embodiment/v1.json",
+  "title": "Embodiment block",
+  "description": "A clearly labeled aside about how SideFX applies an idea. On method pages it is the only place SideFX may appear (contracts/content/pages/method-page.schema.json, mission invariant M1).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["type", "label", "title", "text", "link"],
+  "properties": {
+    "type": { "const": "embodiment" },
+    "label": { "type": "string", "minLength": 1, "maxLength": 40, "description": "The visible label, e.g. \"Embodiment\"." },
+    "title": { "type": "string", "minLength": 1, "maxLength": 100 },
+    "text": { "$ref": "https://www.sidefx.io/contracts/content/pages/rich-text/v1.json#/$defs/rich" },
+    "link": { "$ref": "https://www.sidefx.io/contracts/content/pages/rich-text/v1.json#/$defs/link" }
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/content/footer/v2.json",
+  "title": "Footer features",
+  "description": "src/content/footer.json: features shown in the footer brand column, in order. Content decides WHICH features appear and their props; src/views/layout.js decides HOW each named feature renders. Every URL a feature links to must be in the outbound-link allowlist (src/content/outbound-links.json, via the generated outbound-links enum).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "features"],
+  "properties": {
+    "$schema": { "const": "../../contracts/editor/content/footer.schema.json" },
+    "features": { "type": "array", "x-uniqueBy": "feature", "items": { "$ref": "#/$defs/feature" } }
+  },
+  "$defs": {
+    "feature": {
+      "type": "object",
+      "required": ["feature", "props"],
+      "properties": { "feature": { "$ref": "https://www.sidefx.io/contracts/generated/footer-features.json" } },
+      "allOf": [
+        { "if": { "type": "object", "properties": { "feature": { "const": "toptal-badge" } } }, "then": { "properties": { "props": { "$ref": "#/$defs/toptalBadge" } } } }
+      ],
+      "unevaluatedProperties": false
+    },
+    "toptalBadge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "url"],
+      "$comment": "Toptal 'Top 3% talent' badge: the profile owner's name (announced to screen readers) and their profile URL.",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "url": { "$ref": "https://www.sidefx.io/contracts/generated/outbound-links.json" }
+      }
+    }
+  }
+}

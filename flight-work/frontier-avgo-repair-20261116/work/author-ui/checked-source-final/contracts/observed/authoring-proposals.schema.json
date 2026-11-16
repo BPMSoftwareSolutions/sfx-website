@@ -1,0 +1,149 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/observed/authoring-proposals/v2.json",
+  "title": "Reviewed proposal handoff and revision fidelity",
+  "description": "Measured through the existing authoring HTTP crawl. Approved output data is preserved whole, reviewed before applying, and refused when malformed or stale. No proposal post admits a run. Historical revisions and authenticated read provenance remain exact.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "cases"
+  ],
+  "properties": {
+    "cases": {
+      "type": "array",
+      "minItems": 7,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "caseId",
+          "review",
+          "stagingUnchanged",
+          "admissions",
+          "historyUnchanged",
+          "receivedMatches",
+          "applied",
+          "currentMatches",
+          "provenanceMatches",
+          "duplicateUnchanged",
+          "encoding"
+        ],
+        "properties": {
+          "caseId": {
+            "type": "string"
+          },
+          "review": {
+            "type": "array",
+            "uniqueItems": true,
+            "minItems": 1,
+            "maxItems": 1,
+            "items": {
+              "type": "string"
+            }
+          },
+          "apply": {
+            "type": "array",
+            "uniqueItems": true,
+            "minItems": 1,
+            "maxItems": 1,
+            "items": {
+              "type": "string"
+            }
+          },
+          "stagingUnchanged": {
+            "const": true
+          },
+          "admissions": {
+            "const": 0
+          },
+          "historyUnchanged": {
+            "const": true
+          },
+          "receivedMatches": {
+            "const": true
+          },
+          "applied": {
+            "type": "boolean"
+          },
+          "currentMatches": {
+            "const": true
+          },
+          "provenanceMatches": {
+            "const": true
+          },
+          "duplicateUnchanged": {
+            "const": true
+          },
+          "encoding": {
+            "enum": [
+              "object",
+              "json"
+            ]
+          }
+        }
+      },
+      "allOf": [
+        {
+          "contains": {
+            "properties": {
+              "applied": {
+                "const": true
+              }
+            },
+            "required": [
+              "applied"
+            ],
+            "type": "object"
+          },
+          "minContains": 2
+        },
+        {
+          "contains": {
+            "properties": {
+              "review": {
+                "contains": {
+                  "const": "proposal-invalid"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "review"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "contains": {
+            "properties": {
+              "apply": {
+                "contains": {
+                  "const": "stale"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "apply"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": [
+              "encoding"
+            ],
+            "properties": {
+              "encoding": {
+                "const": "json"
+              }
+            }
+          },
+          "minContains": 2
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,2002 @@
+/* public/css/workbench-compose.css: the Capability Composer, lifted from designs/capability-composer/css/compose.css
+ * (docs/capability-composer-plan.md 6.1 and 7.1) without the prototype's own controls (gx-). The design's header follows. */
+/* The Capability Composer (designs/capability-composer; docs/capability-composer-plan.md 6.7, 6.9): the page of 6.7 at
+ * desktop, tablet and phone width, the canvas's SVG classes, the frame's three facts, the simulation banners, the
+ * outline, the catalog, the finding's frame and OV3's frame. Built on the live workbench stylesheets (css/site.css,
+ * css/workbench.css, css/workbench-views.css and css/workbench-machinery.css, snapshots) and their tokens: no new token.
+ * Every class is new and wb- prefixed, so a build can lift this file as it is (public/css/workbench-compose.css); gx-
+ * marks the prototype's own controls, which a build drops. Dark only. No inline style anywhere (CSP): SVG geometry is
+ * attributes, everything else is these classes.
+ * Motion rule (the workbench's): an element's base style is its final state; animations run from a "from" frame and
+ * only for something being played or followed. Reduced motion and +still show finished UI.
+ *
+ * Colour carries meaning, never alone (6.5): a binding's state is also its line pattern, its mark and its label; a
+ * declaration's state is also its tab, its border pattern and its label; a simulation's kind is also its icon, its
+ * border pattern and its words.
+ *   positive (green)  a binding the estate answered holds; a record's positive tone through its view
+ *   negative (danger) a binding that does not hold; no longer declared; a record's negative tone
+ *   caution (gold)    stale; a newer revision; a record's caution tone
+ *   neutral (muted)   unchecked, not published, unavailable, unreadable, current
+ *   orchid            OV3's inference: a proposal, an explanation (never the estate's tones or marks)
+ *   white, dashed     projected: a walkthrough (no tone at all: nothing happened)
+ *   indigo, solid     on fixtures: a run you approved
+ *   lavender, double  replayed: what a finished run kept
+ */
+/* ================================================================== the frame's facts (3.4) */
+.wb-fact {display:inline-flex;align-items:center;gap:6px;min-height:24px;max-width:100%;padding:2px 9px 2px 7px;border-radius:7px;border:1px solid var(--line-2);background:rgba(255,255,255,.03);font-size:12px;font-weight:600;line-height:1.3;color:var(--muted);white-space:nowrap}
+.wb-fact .wb-i {flex:none}
+.wb-fact small {font-weight:500;color:var(--muted-2)}
+/* a binding: checked and holds earns the positive tone, and nothing else does (CC4) */
+.wb-fact-b.st-holds {color:var(--green);border-color:rgba(var(--green-rgb),.42);background:rgba(var(--green-rgb),.08)}
+.wb-fact-b.st-fails {color:var(--danger);border-color:var(--danger-line);background:var(--danger-bg)}
+.wb-fact-b.st-unchecked {border-style:dashed}
+.wb-fact-b.st-not-published {border-style:dashed;color:var(--muted-2)}
+.wb-fact-b.st-stale {color:var(--gold);border-color:rgba(var(--gold-rgb),.4);border-style:dashed;background:rgba(var(--gold-rgb),.06)}
+.wb-fact-b.st-unavailable {border-style:dotted}
+/* a declaration */
+.wb-fact-d.dc-current {color:var(--muted)}
+.wb-fact-d.dc-newer {color:var(--gold);border-color:rgba(var(--gold-rgb),.42);background:rgba(var(--gold-rgb),.07)}
+.wb-fact-d.dc-gone {color:var(--danger);border-color:var(--danger-line);border-style:dashed;background:var(--danger-bg)}
+.wb-fact-d.dc-unreadable {border-style:dotted;color:var(--muted)}
+/* a simulation's kind: three that never look alike */
+.wb-fact-s.sk-projected {color:var(--text);border:1px dashed rgba(255,255,255,.5);background:transparent}
+.wb-fact-s.sk-fixtures {color:var(--accent-light);border-color:rgba(var(--accent-2-rgb),.55);background:rgba(var(--accent-rgb),.16)}
+.wb-fact-s.sk-replayed {color:var(--accent-light);border:3px double rgba(var(--accent-2-rgb),.45);padding:0 8px 0 6px;background:transparent}
+/* ======================================================================= the page (6.7) */
+.wb-cc-main .wb-top {border-bottom-color:var(--line);background:rgba(var(--bg-rgb),.72)}
+.wb-cc-main .wb-ambient::before {opacity:.35}
+.wb-cc-main .wb-ambient::after {opacity:.08}
+.wb-cc-bar {position:relative;z-index:4;flex:none;display:flex;align-items:center;gap:4px 16px;min-height:46px;padding:0 12px 0 6px;border-bottom:1px solid var(--line);background:rgba(var(--bg-rgb),.66)}
+.wb-cc-bar .wb-cc-modes {flex:none;margin:0;border-bottom:0}
+.wb-cc-bar .wbm-tab {height:45px}
+.wb-cc-status {flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:center;justify-content:safe flex-end;gap:5px 6px;padding:6px 0}
+.wb-cc-sx {flex:none;display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 9px;border-radius:8px;border:1px solid var(--line);background:rgba(255,255,255,.02);font-size:12px;color:var(--muted);white-space:nowrap}
+a.wb-cc-sx:hover {color:var(--text);border-color:var(--line-2)}
+.wb-cc-sx .wb-i {color:var(--muted-2)}
+.wb-cc-sx code {font-size:11.5px;color:var(--accent-light)}
+.wb-cc-sx time {color:var(--text)}
+.wb-cc-sx .wb-copy {width:20px;height:20px;margin-right:-5px}
+.wb-cc-sx.is-stale {color:var(--gold);border-color:rgba(var(--gold-rgb),.38);border-style:dashed}
+.wb-cc-sx.is-stale .wb-i {color:var(--gold)}
+.wb-cc-sx.is-warn {color:var(--muted);border-style:dotted}
+.wb-cc-sx-quiet {border-color:transparent;background:none;padding:0 4px}
+.wb-cc-checknow {flex:none}
+.wb-cc-here {font-size:11px;font-weight:600;color:var(--accent-3)}
+.wb-cc {position:relative;flex:1;min-height:0;display:flex}
+.wb-cc:focus {outline:none}
+.wb-cc-panel {position:relative;z-index:3;flex:none;min-height:0;display:flex;flex-direction:column;background:var(--side)}
+.wb-cc-cat {width:316px;border-right:1px solid var(--line)}
+.wb-cc-insp {width:332px;border-left:1px solid var(--line)}
+.wb-cc-ov3 {width:376px;border-left:1px solid var(--line)}
+.wb-cc-ph {flex:none;display:flex;align-items:center;gap:10px;min-height:54px;padding:10px 8px 10px 14px;border-bottom:1px solid var(--line)}
+.wb-cc-ph-ico {width:30px;height:30px;flex:none;display:grid;place-items:center;border-radius:9px;color:var(--accent-3);background:rgba(var(--accent-rgb),.12);border:1px solid rgba(var(--accent-2-rgb),.3)}
+.wb-cc-ov3-ico {background:radial-gradient(circle at 50% 40%,rgba(var(--accent-2-rgb),.3),rgba(var(--accent-rgb),.06))}
+.wb-cc-ov3-ico svg {width:24px;height:24px}
+.wb-cc-ph-t {flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.3}
+.wb-body .wb-cc-ph-t h2 {font-size:14px;font-weight:600;letter-spacing:-0.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wb-cc-ph-t>span {font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wb-cc-pb {flex:1;min-height:0;overflow:auto;padding:12px 14px 20px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.12) transparent}
+.wb-cc-pf {flex:none;padding:10px 12px 12px;border-top:1px solid var(--line)}
+.wb-cc-fold {position:relative;z-index:3;flex:none;width:44px;display:flex;flex-direction:column;align-items:center;gap:10px;padding-top:14px;border-right:1px solid var(--line);background:var(--side);color:var(--muted);font-size:11.5px;font-weight:500}
+.wb-cc-fold span {writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap}
+.wb-cc-fold:hover {color:var(--text);background:var(--panel-2)}
+/* the stage: the toolbar, a simulation's banner, the canvas (or the outline) */
+.wb-cc-stage {position:relative;flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;background:var(--bg-2);container:cc-stage/inline-size}
+.wb-cc-stagebar {position:relative;z-index:2;flex:none;display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--line);background:rgba(var(--bg-rgb),.4)}
+.wb-cc-tools {display:flex;align-items:center;flex-wrap:wrap;gap:6px;min-width:0}
+.wb-cc-tgroup {display:inline-flex;align-items:center;gap:1px;padding:2px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.02)}
+.wb-cc-tool {position:relative;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:30px;height:30px;padding:0 6px;border-radius:8px;font-size:12.5px;font-weight:500;color:var(--muted);white-space:nowrap;cursor:pointer;transition:background .15s,color .15s}
+.wb-cc-tool:hover,
+.wb-menu[open]>.wb-cc-tool {background:var(--panel-2);color:var(--text)}
+.wb-cc-tool[aria-disabled="true"] {opacity:.38;cursor:default}
+.wb-cc-tool[aria-disabled="true"]:hover {background:none;color:var(--muted)}
+.wb-cc-tool.is-on {color:var(--text);background:rgba(var(--accent-rgb),.18);box-shadow:inset 0 0 0 1px rgba(var(--accent-2-rgb),.32)}
+.wb-cc-tool-wide {padding:0 9px}
+.wb-cc-tool .wb-i-xs {color:var(--muted-2)}
+.wb-cc-zoom {min-width:40px;text-align:center;font:500 11.5px var(--mono);color:var(--muted)}
+.wb-cc-tmenu .wb-pop {width:268px}
+.wb-cc-askbtn {margin-left:auto}
+.wb-cc-askbtn svg.wb-mini-e {width:20px;height:20px}
+.wb-cc-canvas {position:relative;flex:1;min-height:0;overflow:auto;padding:18px 20px 40px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.14) transparent}
+.wb-cc-olwrap {display:none}
+.wb-cc-stage.is-outline .wb-cc-canvas {display:none}
+.wb-cc-stage.is-outline .wb-cc-olwrap {display:block;flex:1;min-height:0;overflow:auto;padding:18px 20px 40px}
+.wb-cc-sheetbar {display:none}
+/* an HTML layer over the canvas: the empty state's two ways to begin */
+.wb-cc-begin {position:absolute;left:50%;top:max(220px,42%);z-index:2;width:min(420px,calc(100% - 32px));transform:translate(-50%,-50%);display:grid;justify-items:center;gap:10px;text-align:center}
+.wb-body:has(.wb-cc-main) .wb-toasts {top:112px;bottom:auto}
+.wb-cc-begin h2 {font-size:17px;font-weight:600;letter-spacing:-0.015em}
+.wb-cc-begin p {font-size:13.5px;line-height:1.55;color:var(--muted)}
+.wb-cc-begin .wb-row {justify-content:center;margin-top:6px}
+/* ============================================================== the canvas's SVG (7.7) */
+.wb-cv {display:block;max-width:100%;height:auto;margin:0 auto;overflow:visible;font-family:var(--font);-webkit-user-select:none;user-select:none}
+.wb-cv.is-zoomed {max-width:none}
+.wb-cv-gdot {fill:rgba(255,255,255,.075)}
+.wb-cv-ico {fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;color:var(--muted)}
+.wb-cv-dim {color:var(--muted-2)}
+.wb-cv a {cursor:pointer;color:inherit}
+.wb-cv a:focus {outline:none}
+.wb-cv-card {cursor:grab}
+.wb-cv.is-readonly .wb-cv-card {cursor:default}
+/* a card */
+.wb-cv-box {fill:#111317;stroke:var(--line-2);stroke-width:1;transition:stroke .2s}
+.wb-cv-card a:hover .wb-cv-box {stroke:rgba(255,255,255,.26)}
+.wb-cv-card a:focus-visible .wb-cv-box,
+.wb-cv-card.is-focused .wb-cv-box {stroke:var(--focus);stroke-width:2.2}
+.wb-cv-card.is-selected .wb-cv-box {stroke:var(--accent-2);stroke-width:2;filter:drop-shadow(0 0 10px rgba(var(--accent-rgb),.55))}
+.wb-cv-name {font-size:13px;font-weight:600;fill:var(--text)}
+.wb-cv-id {font-family:var(--mono);font-size:10.5px;font-weight:500;fill:var(--muted)}
+.wb-cv-meta {font-size:11px;font-weight:500;fill:var(--muted-2)}
+.wb-cv-mono {font-family:var(--mono);fill:var(--muted)}
+.wb-cv-cur {color:var(--muted)}
+.wb-cv-cur text {font-size:11px;font-weight:500;fill:var(--muted)}
+.wb-cv-rule {stroke:var(--line)}
+.wb-cv-glabel {font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;fill:var(--muted-2)}
+.wb-cv-contract {font-family:var(--mono);font-size:10.5px;font-weight:500;fill:var(--accent-light)}
+.wb-cv-variants {font-family:var(--mono);font-size:9.5px;font-weight:500;letter-spacing:.02em;fill:var(--muted-2)}
+.wb-cv-more {font-size:9.5px;font-weight:600;fill:var(--muted)}
+.wb-cv-absent {font-size:10.5px;font-weight:500;fill:var(--muted)}
+/* its marks: an input is a ring on the left edge, a product a disc on the right (shape, not colour) */
+.wb-cv-mark {fill:var(--bg);stroke:var(--muted);stroke-width:1.6}
+.wb-cv-port.is-out .wb-cv-mark {fill:#9aa0aa;stroke:#9aa0aa}
+.wb-cv-dot {fill:var(--text)}
+.wb-cv-port.is-target .wb-cv-mark {stroke:var(--text);stroke-width:2.2}
+.wb-cv-port.is-from .wb-cv-mark {fill:var(--accent-3);stroke:var(--accent-3)}
+.wb-cv-port.is-from .wb-cv-contract {fill:var(--text)}
+/* a card as it resolves */
+.wb-cv-skel {fill:rgba(255,255,255,.08)}
+.wb-cv-card.is-resolving .wb-cv-box {stroke-dasharray:4 4}
+/* a card's declaration (frame fact 2): a tab on its top edge and its border pattern */
+.wb-cv-tab path {fill:#16181d;stroke:var(--line-2);stroke-width:1.2}
+.wb-cv-tab text {font-size:10.5px;font-weight:600;fill:var(--muted)}
+.wb-cv-tab .wb-cv-ico {color:var(--muted)}
+.wb-cv-tab.dc-newer path {stroke:rgba(var(--gold-rgb),.7);fill:#1d1a10}
+.wb-cv-tab.dc-newer text,
+.wb-cv-tab.dc-newer .wb-cv-ico {fill:var(--gold);color:var(--gold)}
+.wb-cv-tab.dc-gone path {stroke:var(--danger);stroke-dasharray:4 3;fill:#1e1214}
+.wb-cv-tab.dc-gone text,
+.wb-cv-tab.dc-gone .wb-cv-ico {fill:var(--danger);color:var(--danger)}
+.wb-cv-tab.dc-unreadable path {stroke:rgba(255,255,255,.4);stroke-dasharray:1.5 3}
+.wb-cv-card.dc-newer .wb-cv-box {stroke:rgba(var(--gold-rgb),.62);stroke-width:1.5}
+.wb-cv-card.dc-gone .wb-cv-box {stroke:var(--danger-line);stroke-width:1.5;stroke-dasharray:7 4}
+.wb-cv-card.dc-gone .wb-cv-hit-card>text,
+.wb-cv-card.dc-gone .wb-cv-port {opacity:.62}
+.wb-cv-card.dc-unreadable .wb-cv-box {stroke:rgba(255,255,255,.34);stroke-width:1.5;stroke-dasharray:1.5 3.5}
+/* an expanded card: its capability circuit in place */
+.wb-cv-circuit {fill:rgba(0,0,0,.2);stroke:var(--line);stroke-dasharray:3 3}
+.wb-cv-citem {font-family:var(--mono);font-size:10px;font-weight:500;fill:var(--muted)}
+.wb-cv-citem.is-in {fill:var(--accent-light)}
+.wb-cv-citem.is-out {fill:var(--text)}
+.wb-cv-cdot {fill:var(--muted-2)}
+.wb-cv-ckind {font-family:var(--mono);font-size:8.5px;font-weight:700;letter-spacing:.06em;fill:var(--muted-2)}
+.wb-cv-citem.is-deep {fill:var(--muted)}
+.wb-cv-cdot.is-deep {fill:none;stroke:var(--muted-2);stroke-width:1}
+.wb-cv-cdot.is-in {fill:var(--accent-light)}
+.wb-cv-carrow {fill:none;stroke:var(--muted-2);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+/* a connector: the claim a binding makes, in each of its states (frame fact 1) */
+.wb-cv-hit {fill:none;stroke:transparent;stroke-width:14;pointer-events:stroke}
+.wb-cv-line {fill:none;stroke-width:1.7;stroke-linecap:round}
+.wb-cv-arrow {fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.wb-cv-bind {color:var(--muted)}
+.wb-cv-bind .wb-cv-line,
+.wb-cv-bind .wb-cv-arrow {stroke:currentColor}
+.wb-cv-bind.st-unchecked .wb-cv-line,
+.wb-cv-bind.st-not-published .wb-cv-line {stroke-dasharray:6 5}
+.wb-cv-bind.st-holds {color:var(--green)}
+.wb-cv-bind.st-holds .wb-cv-line {stroke-width:2}
+.wb-cv-bind.st-fails {color:var(--danger)}
+.wb-cv-bind.st-fails .wb-cv-line {stroke-width:2}
+.wb-cv-bind.st-stale {color:var(--gold)}
+.wb-cv-bind.st-stale .wb-cv-line {stroke-dasharray:11 4 2 4}
+.wb-cv-bind.st-unavailable .wb-cv-line {stroke-dasharray:1.5 4.5;stroke-width:2}
+.wb-cv-bind a:hover .wb-cv-line {stroke-width:2.6}
+.wb-cv-bind a:focus-visible .wb-cv-line,
+.wb-cv-bind.is-selected .wb-cv-line {stroke-width:3}
+.wb-cv-bind.is-selected .wb-cv-pill rect {stroke-width:2;filter:drop-shadow(0 0 8px rgba(var(--accent-rgb),.6))}
+.wb-cv-bind.is-quiet {color:rgba(255,255,255,.3)}
+.wb-cv-bind.is-quiet .wb-cv-line {stroke-dasharray:none}
+.wb-cv-bind.is-lit {color:rgba(255,255,255,.82)}
+.wb-cv-bind.is-lit .wb-cv-line {stroke-dasharray:none;stroke-width:2}
+.wb-cv-bind.is-flow {color:var(--text)}
+.wb-cv-bind.is-flow .wb-cv-line {stroke-dasharray:4 6;animation:wb-flow 1.3s linear infinite}
+.wb-cv-bind.is-struck .wb-cv-line {opacity:.4}
+.wb-cv-mid circle {fill:#111317;stroke:currentColor;stroke-width:1.6}
+.wb-cv-mid .wb-cv-ico {color:currentColor}
+/* the pills a canvas carries: a binding's fact, a verdict, a kept step, a proposal, the kind of a simulation */
+.wb-cv-pill rect {fill:#15171c;stroke:var(--line-2);stroke-width:1.2}
+.wb-cv-pill text {font-size:10.5px;font-weight:600;fill:var(--text)}
+.wb-cv-pill .wb-cv-ico {color:currentColor}
+.wb-cv-fact rect {stroke:currentColor}
+.wb-cv-fact text {fill:currentColor}
+.st-holds .wb-cv-fact rect {fill:#0e1a16}
+.st-fails .wb-cv-fact rect {fill:#1e1214}
+.st-unchecked .wb-cv-fact rect,
+.st-not-published .wb-cv-fact rect {stroke-dasharray:3 2.5}
+.st-unchecked .wb-cv-fact text,
+.st-not-published .wb-cv-fact text {fill:var(--muted)}
+.st-stale .wb-cv-fact rect {fill:#1d1a10;stroke-dasharray:6 2 1.5 2}
+.st-unavailable .wb-cv-fact rect {stroke-dasharray:1.2 2.6}
+.wb-cv-proposed {color:var(--orchid)}
+.wb-cv-proposed rect {fill:#1a1320;stroke:var(--orchid);stroke-dasharray:4 3}
+.wb-cv-proposed text {fill:var(--orchid)}
+.wb-cv-hint {color:var(--accent-3)}
+.wb-cv-hint rect {fill:#151830;stroke:rgba(var(--accent-2-rgb),.6)}
+.wb-cv-hint text {fill:var(--accent-light)}
+.wb-cv-kind.sk-projected {color:var(--text)}
+.wb-cv-kind.sk-projected rect {fill:#121418;stroke:rgba(255,255,255,.55);stroke-dasharray:4 3}
+.wb-cv-kind.sk-fixtures {color:var(--accent-light)}
+.wb-cv-kind.sk-fixtures rect {fill:#161a35;stroke:rgba(var(--accent-2-rgb),.6)}
+.wb-cv-kind.sk-fixtures text,
+.wb-cv-kind.sk-replayed text {fill:var(--accent-light)}
+.wb-cv-kind.sk-replayed {color:var(--accent-light)}
+.wb-cv-kind.sk-replayed rect {fill:#121418;stroke:rgba(var(--accent-2-rgb),.5);stroke-width:3;paint-order:stroke}
+.wb-cv-badge.tone-positive,
+.wb-cv-verdict.tone-positive {color:var(--green)}
+.wb-cv-badge.tone-negative,
+.wb-cv-verdict.tone-negative {color:var(--danger)}
+.wb-cv-badge.tone-caution,
+.wb-cv-verdict.tone-caution {color:var(--gold)}
+.wb-cv-badge.tone-neutral,
+.wb-cv-verdict.tone-neutral {color:var(--muted)}
+.wb-cv-badge rect,
+.wb-cv-verdict rect {stroke:currentColor}
+.wb-cv-badge text,
+.wb-cv-verdict text {fill:currentColor}
+.wb-cv-verdict.is-running {color:var(--accent-3)}
+.wb-cv-verdict.is-running rect {fill:#161a35;animation:wb-cc-ring 1.6s ease-in-out infinite}
+.wb-cv-verdict.is-waiting {color:var(--muted-2)}
+.wb-cv-verdict.is-waiting rect {stroke-dasharray:3 3}
+.wb-cv-kept {color:var(--accent-light)}
+.wb-cv-kept rect {fill:#141628;stroke:rgba(var(--accent-2-rgb),.55);stroke-width:3;paint-order:stroke}
+.wb-cv-kept text {fill:var(--accent-light)}
+.wb-cv-steptag {color:var(--text)}
+.wb-cv-steptag rect {fill:#14161b;stroke:rgba(255,255,255,.5);stroke-dasharray:4 3}
+/* a walkthrough (projected): white, dashed, no tone; the step's cards lit */
+.wb-cv-step circle {fill:#111317;stroke:rgba(255,255,255,.4);stroke-width:1.3;stroke-dasharray:2.5 2}
+.wb-cv-step text {font-family:var(--mono);font-size:11px;font-weight:600;fill:var(--muted)}
+.wb-cv-step.is-now circle {fill:#1b1e24;stroke:var(--text);stroke-width:1.6;stroke-dasharray:none}
+.wb-cv-step.is-now text {fill:var(--text)}
+.wb-cv-step.is-done circle {stroke:rgba(255,255,255,.3);stroke-dasharray:none}
+.wb-cv-span {fill:rgba(255,255,255,.02);stroke:rgba(255,255,255,.55);stroke-width:1.3;stroke-dasharray:6 5}
+.wb-cv-card.wt-now .wb-cv-box {stroke:var(--text);stroke-width:1.6}
+.wb-cv-card.wt-next {opacity:.46}
+.wb-cv-card.wt-done {opacity:.78}
+/* a fixture test (on fixtures): each card's verdict, its tone from the result's view */
+.wb-cv-card.fx-positive .wb-cv-box {stroke:rgba(var(--green-rgb),.62);stroke-width:1.6}
+.wb-cv-card.fx-negative .wb-cv-box {stroke:var(--danger);stroke-width:2}
+.wb-cv-card.fx-caution .wb-cv-box {stroke:rgba(var(--gold-rgb),.7);stroke-width:1.6}
+.wb-cv-card.fx-running .wb-cv-box {stroke:var(--accent-3);stroke-width:2}
+.wb-cv-card.fx-waiting {opacity:.5}
+/* an evidence replay (replayed): the cards a kept step names */
+.wb-cv-card.rp-kept .wb-cv-box,
+.wb-cv-card.rp-now .wb-cv-box {stroke:rgba(var(--accent-2-rgb),.62);stroke-width:1.6}
+.wb-cv-card.rp-now .wb-cv-box {stroke:var(--accent-light);stroke-width:2.2}
+.wb-cv-card.rp-none {opacity:.42}
+/* OV3's proposal, ghosted: its own colour, dashed, its author named */
+.wb-cv-card.is-proposed .wb-cv-box {fill:rgba(var(--orchid-rgb),.05);stroke:var(--orchid);stroke-width:1.5;stroke-dasharray:6 4}
+.wb-cv-card.is-proposed text {opacity:.86}
+.wb-cv-card.is-proposed .wb-cv-mark {stroke:var(--orchid)}
+.wb-cv-tab.is-proposed path {stroke:var(--orchid);stroke-dasharray:4 3;fill:#1a1320}
+.wb-cv-tab.is-proposed text,
+.wb-cv-tab.is-proposed .wb-cv-ico {fill:var(--orchid);color:var(--orchid)}
+.wb-cv-moveto>rect {fill:none;stroke:var(--orchid);stroke-width:1.5;stroke-dasharray:5 4}
+.wb-cv-moveto>path {fill:none;stroke:var(--orchid);stroke-width:1.5;stroke-dasharray:2 4;stroke-linecap:round}
+.wb-cv-moveto circle {fill:var(--orchid)}
+.wb-cv-bind.is-proposed {color:var(--orchid)}
+.wb-cv-bind.is-proposed .wb-cv-line {stroke-dasharray:3 4}
+.wb-cv-bind.is-unresolved .wb-cv-line {stroke-dasharray:1.5 5;stroke-width:2}
+/* the connector being drawn, a dragged card */
+.wb-cv-drawing path {fill:none;stroke:var(--accent-3);stroke-width:2;stroke-linecap:round}
+.wb-cv-drawing circle {fill:var(--accent-3)}
+.wb-cv-origin {fill:rgba(255,255,255,.015);stroke:rgba(255,255,255,.3);stroke-width:1.2;stroke-dasharray:5 5}
+.wb-cv-card.is-dragged {cursor:grabbing}
+.wb-cv-card.is-dragged .wb-cv-box {stroke:var(--accent-2);stroke-width:1.6;filter:drop-shadow(0 18px 26px rgba(0,0,0,.65))}
+/* the empty canvas, and a viewpoint not published */
+.wb-cv-drop {fill:rgba(255,255,255,.012);stroke:rgba(255,255,255,.16);stroke-width:1.5;stroke-dasharray:8 7}
+.wb-cv-dropi {color:var(--muted-2)}
+.wb-cv-droptext {font-size:14px;font-weight:500;fill:var(--muted-2)}
+.wb-cv-cards.is-muted {opacity:.28}
+.wb-cv-np rect {fill:#15171c;stroke:rgba(var(--gold-rgb),.45);stroke-dasharray:5 4}
+.wb-cv-np text {font-size:13px;font-weight:500;fill:var(--text)}
+.wb-cv-np .wb-cv-ico {color:var(--gold)}
+/* the generic highlights (CC.canvas lit and dim): a card lit so it reads first, a card dimmed so another does */
+.wb-cv-card.is-lit .wb-cv-box {stroke:rgba(255,255,255,.62);stroke-width:1.6}
+.wb-cv-card.is-dim {opacity:.34}
+/* the Contracts viewpoint: the contracts come forward, the capability's own lines step back */
+.vp-contracts .wb-cv-name {fill:var(--muted)}
+.vp-contracts .wb-cv-contract {fill:var(--text);font-weight:600}
+.vp-contracts .wb-cv-id,
+.vp-contracts .wb-cv-meta,
+.vp-contracts .wb-cv-cur,
+.vp-contracts .wb-cv-variants,
+.vp-contracts .wb-cv-more,
+.vp-contracts .wb-cv-card .wb-cv-dim {opacity:.5}
+.vp-contracts .wb-cv-glabel {fill:var(--muted)}
+.vp-contracts .wb-cv-port.is-in .wb-cv-mark {stroke:var(--text)}
+.vp-contracts .wb-cv-port.is-out .wb-cv-mark {fill:var(--text);stroke:var(--text)}
+.wb-ol.vp-contracts .wb-ol-name b {color:var(--muted);font-weight:500}
+.wb-ol.vp-contracts .wb-ol-contract {color:var(--text);font-weight:600}
+.wb-cv-end {font-family:var(--mono);font-size:9.5px;font-weight:600;fill:var(--accent-light)}
+/* a record drawn through its view inside a panel or a document: the live outcome card, compacted */
+.wb-cc-panel .wb-out-card,
+.wb-cc-doc .wb-out-card {margin-top:0;border-radius:14px}
+.wb-cc-panel .wb-out-header,
+.wb-cc-doc .wb-out-header {gap:6px 10px;padding:9px 10px}
+.wb-cc-panel .wb-out-panel,
+.wb-cc-doc .wb-out-panel {gap:12px;padding:12px}
+.wb-cc-panel .wb-out-headline h3,
+.wb-cc-doc .wb-out-headline h3 {font-size:16.5px;line-height:1.3;letter-spacing:-.015em}
+.wb-cc-panel .wb-out-md,
+.wb-cc-doc .wb-out-md {font-size:13.5px;line-height:1.6}
+.wb-cc-panel .wb-out-facts {grid-template-columns:minmax(0,1fr)}
+.wb-cc-panel .wb-out-facts>div {grid-template-columns:minmax(0,76px) minmax(0,1fr);gap:10px;align-items:baseline;padding:7px 10px;box-shadow:0 1px 0 var(--line)}
+.wb-cc-doc .wb-out-facts {grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
+.wb-cc-doc .wb-out-facts>div {padding:8px 12px}
+.wb-cc-panel .wb-out-facts dd code,
+.wb-cc-doc .wb-out-facts dd code {font-size:11.5px}
+.wb-cc-panel .wb-out-table table,
+.wb-cc-doc .wb-out-table table {font-size:12px}
+.wb-cc-panel .wb-out-table th,
+.wb-cc-panel .wb-out-table td,
+.wb-cc-doc .wb-out-table th,
+.wb-cc-doc .wb-out-table td {padding:6px 8px}
+.wb-cc-panel .wb-out-chip,
+.wb-cc-doc .wb-out-chip {font-size:11.5px;white-space:nowrap}
+.wb-cc-panel .wb-out-footer,
+.wb-cc-doc .wb-out-footer {padding:8px 10px}
+/* a table in a panel (or a phone's sheet) can't hold five columns: two cells to a line, the view's column order and its
+   header words kept (the header row pairs up the same way) */
+.wb-cc-panel .wb-out-table {overflow-x:visible}
+.wb-cc-panel .wb-out-table table,
+.wb-cc-panel .wb-out-table caption,
+.wb-cc-panel .wb-out-table thead,
+.wb-cc-panel .wb-out-table tbody {display:block}
+.wb-cc-panel .wb-out-table tr {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-bottom:1px solid var(--line)}
+.wb-cc-panel .wb-out-table tbody tr:last-child {border-bottom:0}
+.wb-cc-panel .wb-out-table th,
+.wb-cc-panel .wb-out-table td {display:block;min-width:0;max-width:none;padding:5px 10px;border-bottom:0}
+.wb-cc-panel .wb-out-table thead th {padding-top:4px;padding-bottom:4px}
+.wb-cc-panel .wb-out-table tbody td:first-child,
+.wb-cc-panel .wb-out-table tbody td:nth-child(2) {padding-top:8px}
+.wb-cc-panel .wb-out-table tbody td:last-child {padding-bottom:9px}
+.wb-cc-panel .wb-out-table code {overflow-wrap:anywhere}
+/* a document in the canvas's place (CC.page doc): it scrolls as the canvas would, at every width */
+.wb-cc-doc {position:relative;flex:1;min-height:0;overflow:auto;padding:18px 20px 40px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.14) transparent}
+/* ===================================================================== the legend */
+.wb-cc-legend {display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}
+.wb-cc-legend>b {font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--muted-2);margin-right:2px}
+/* ====================================================== a simulation's banner (CC7) */
+.wb-sim {flex:none;display:flex;align-items:center;flex-wrap:wrap;gap:10px 12px;margin:10px 12px 0;padding:10px 12px;border-radius:12px}
+.wb-sim-ico {width:32px;height:32px;flex:none;display:grid;place-items:center;border-radius:10px}
+.wb-sim-t {flex:1;min-width:220px;display:flex;flex-wrap:wrap;align-items:center;gap:3px 8px;font-size:13px}
+.wb-sim-t b {font-weight:600}
+.wb-sim-t>span:not(.wb-fact) {color:var(--muted)}
+.wb-sim-t small {flex-basis:100%;font-size:11.5px;color:var(--muted-2)}
+.wb-sim-ctl {display:inline-flex;align-items:center;gap:2px;padding:2px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.2)}
+.wb-sim-step {padding:0 8px;font:500 12px var(--mono);color:var(--text)}
+.wb-sim-run {display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+.wb-sim-run code {font-size:11.5px;color:var(--accent-light)}
+.wb-sim-projected {border:1px dashed rgba(255,255,255,.42);background:rgba(255,255,255,.02)}
+.wb-sim-projected .wb-sim-ico {color:var(--text);border:1px dashed rgba(255,255,255,.5)}
+.wb-sim-fixtures {border:1px solid rgba(var(--accent-2-rgb),.45);background:linear-gradient(180deg,rgba(var(--accent-rgb),.12),rgba(var(--accent-rgb),.04))}
+.wb-sim-fixtures .wb-sim-ico {color:var(--accent-3);background:rgba(var(--accent-rgb),.16);border:1px solid rgba(var(--accent-2-rgb),.4)}
+.wb-sim-replayed {border:3px double rgba(var(--accent-2-rgb),.38);background:rgba(var(--accent-2-rgb),.03)}
+.wb-sim-replayed .wb-sim-ico {color:var(--accent-light);border:3px double rgba(var(--accent-2-rgb),.45)}
+/* ========================================================================= the outline */
+.wb-ol {max-width:900px;margin:0 auto}
+.wb-ol-top {display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;margin-bottom:12px}
+.wb-body .wb-ol-top h2 {display:inline-flex;align-items:center;gap:8px;font-size:15px;font-weight:600}
+.wb-ol-top h2 .wb-i {color:var(--accent-3)}
+.wb-ol-counts {font-size:12.5px;color:var(--muted)}
+.wb-ol-rev {margin-left:auto;font-size:12px;color:var(--muted)}
+.wb-ol-rev code {font-size:11.5px;color:var(--accent-light)}
+.wb-ol-cards {list-style:none;display:grid;gap:10px}
+.wb-ol-card {border:1px solid var(--line-2);border-radius:14px;background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.01))}
+.wb-ol-card.dc-newer {border-color:rgba(var(--gold-rgb),.45)}
+.wb-ol-card.dc-gone {border-color:var(--danger-line);border-style:dashed}
+.wb-ol-card.dc-unreadable {border-style:dotted}
+.wb-ol-card.is-lit {box-shadow:0 0 0 1px rgba(255,255,255,.55)}
+.wb-ol-card.is-selected {border-color:rgba(var(--accent-2-rgb),.6);box-shadow:0 0 0 3px rgba(var(--accent-rgb),.16)}
+.wb-ol-head {display:flex;align-items:flex-start;flex-wrap:wrap;gap:8px 10px;padding:12px 10px 10px 12px}
+.wb-ol-ico {width:30px;height:30px;flex:none;display:grid;place-items:center;border-radius:9px;color:var(--muted);background:var(--panel-2);border:1px solid var(--line)}
+.wb-ol-name {flex:1;min-width:180px;display:flex;flex-direction:column;gap:1px}
+.wb-ol-name b {font-size:14px;font-weight:600;overflow-wrap:anywhere}
+.wb-ol-name>code {font-size:11.5px;color:var(--muted);overflow-wrap:anywhere}
+.wb-ol-meta {display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;margin-top:3px;font-size:11.5px;color:var(--muted-2)}
+.wb-ol-meta code {font-size:11px;color:var(--accent-light)}
+.wb-ol-meta .wb-i {color:var(--muted-2)}
+.wb-ol-bid {font-size:10.5px;color:var(--muted-2);padding:0 5px;border:1px solid var(--line);border-radius:5px}
+.wb-ol-menu .wb-pop {width:280px}
+.wb-ol-pos {display:flex;align-items:center;gap:6px;padding:2px 8px 6px}
+.wb-ol-pos label {display:flex;align-items:center;gap:5px;font-size:12px;color:var(--muted)}
+.wb-ol-pos .wb-minput {width:64px;height:30px}
+.wb-ol-ports {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:1px solid var(--line)}
+.wb-ol-group {min-width:0;padding:10px 14px 12px}
+.wb-ol-group+.wb-ol-group {border-left:1px solid var(--line)}
+.wb-ol-gl {display:flex;align-items:center;gap:6px;margin-bottom:6px;font-size:10.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted-2)}
+.wb-ol-group>ul {list-style:none;display:grid;gap:10px}
+.wb-ol-port {display:grid;grid-template-columns:minmax(0,1fr);gap:5px;min-width:0}
+.wb-ol-contract {font-size:12px;color:var(--accent-light);overflow-wrap:anywhere}
+.wb-ol-binds {list-style:none;display:grid;gap:5px}
+.wb-ol-bind {display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;font-size:12.5px;color:var(--muted)}
+.wb-ol-bind.is-selected {margin:0 -6px;padding:4px 6px;border-radius:9px;background:rgba(var(--accent-rgb),.12);box-shadow:inset 0 0 0 1px rgba(var(--accent-2-rgb),.45)}
+.wb-ol-bind.is-struck .wb-ol-to {text-decoration:line-through;text-decoration-color:rgba(var(--orchid-rgb),.7)}
+.wb-ol-card.is-proposed {border:1px dashed rgba(var(--orchid-rgb),.6);background:rgba(var(--orchid-rgb),.04)}
+.wb-ol-card.is-proposed .wb-ol-ico {color:var(--orchid);border-color:rgba(var(--orchid-rgb),.35);background:rgba(var(--orchid-rgb),.08)}
+.wb-ol-card.is-resolving {border-style:dashed}
+.wb-ol-card.is-resolving .wb-ol-name b {color:var(--muted);font-weight:500}
+.wb-fact-p {color:var(--orchid);border-color:rgba(var(--orchid-rgb),.45);border-style:dashed;background:rgba(var(--orchid-rgb),.06)}
+.wb-ol-to {min-width:0;overflow-wrap:anywhere}
+.wb-ol-to b {font-weight:600;color:var(--text)}
+.wb-ol-to code {font-size:11px;color:var(--accent-light)}
+.wb-ol-none {font-size:12px;color:var(--muted-2)}
+.wb-ol-offer {display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.wb-ol-select {flex:1 1 180px;width:0;min-width:0;max-width:100%;height:30px;padding:0 8px;border-radius:8px;border:1px solid var(--line-2);background:rgba(0,0,0,.3);color:var(--text);font-size:12.5px}
+.wb-ol-others {grid-column:1/-1;padding:8px 14px 10px;border-top:1px dashed var(--line);font-size:12px;color:var(--muted)}
+.wb-ol-others code {font-size:11px;color:var(--accent-light)}
+.wb-ol-badge {margin-left:auto}
+.wb-ol-badge.tone-positive {color:var(--green);border-color:rgba(var(--green-rgb),.4)}
+.wb-ol-badge.tone-negative {color:var(--danger);border-color:var(--danger-line)}
+.wb-ol-place {display:flex;align-items:center;flex-wrap:wrap;gap:10px 14px;margin-top:12px;padding:12px 14px;border:1px dashed var(--line-2);border-radius:14px}
+.wb-ol-pl {display:flex;align-items:center;gap:10px;font-size:13.5px;font-weight:600}
+.wb-ol-pl .wb-i {color:var(--muted)}
+.wb-ol-pl span {display:flex;flex-direction:column}
+.wb-ol-pl small {font-size:12px;font-weight:400;color:var(--muted)}
+.wb-ol-placerow {flex:1 1 260px;display:flex;gap:8px;min-width:0}
+.wb-ol-empty {display:flex;align-items:center;gap:8px;padding:22px;border:1px dashed var(--line-2);border-radius:14px;font-size:13.5px;color:var(--muted)}
+/* ===================================================================== the catalog */
+.wb-cc-search .wb-field {display:flex;max-width:none;width:100%;height:36px}
+.wb-cc-search .wb-field>.wb-i {color:var(--muted-2)}
+.wb-cc-secs {display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 6px}
+.wb-cc-sec {display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 9px;border-radius:999px;border:1px solid var(--line);font-size:12px;color:var(--muted);white-space:nowrap}
+.wb-cc-sec code {font-size:11px;color:inherit}
+.wb-cc-sec small {font:500 10.5px var(--mono);color:var(--muted-2)}
+.wb-cc-sec:hover {color:var(--text);border-color:var(--line-2)}
+.wb-cc-sec.is-on {color:var(--text);background:rgba(var(--accent-rgb),.15);border-color:rgba(var(--accent-2-rgb),.35)}
+.wb-cc-read {display:flex;align-items:center;gap:6px;margin:4px 0 10px;font-size:11.5px;color:var(--muted-2)}
+.wb-cat-list {list-style:none;display:grid;gap:8px}
+.wb-cat-row {position:relative;display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:0 6px;align-items:start;padding:9px 9px 10px 5px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.02);cursor:grab;transition:border-color .15s,background .15s}
+.wb-cat-row:hover {border-color:var(--line-2);background:rgba(255,255,255,.035)}
+.wb-cat-row.is-hi {border-color:rgba(var(--accent-2-rgb),.55);box-shadow:0 0 0 3px rgba(var(--accent-rgb),.12)}
+.wb-cat-row.is-placed {border-color:rgba(var(--accent-2-rgb),.28)}
+.wb-cat-grip {padding-top:3px;color:var(--muted-2)}
+.wb-cat-head {min-width:0;padding-top:1px}
+.wb-cat-body {grid-column:2/4;min-width:0}
+.wb-cat-name {display:block;font-size:13px;font-weight:600;line-height:1.35}
+.wb-cat-name.is-id {font-family:var(--mono);font-size:12px;overflow-wrap:anywhere}
+.wb-cat-noname {display:inline-flex;margin-top:3px;padding:0 6px;border:1px dashed var(--line-2);border-radius:5px;font-size:10.5px;color:var(--muted)}
+.wb-cat-id {display:block;margin-top:1px;font-size:11px;color:var(--muted);overflow-wrap:anywhere}
+.wb-cat-promise {margin-top:5px;font-size:12px;line-height:1.45;color:var(--muted-2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.wb-cat-facts {display:flex;flex-wrap:wrap;gap:2px 9px;margin-top:6px;font-size:11.5px;color:var(--muted)}
+.wb-cat-facts>span {display:inline-flex;align-items:center;gap:4px}
+.wb-cat-facts code {font-size:11px;color:var(--accent-light)}
+.wb-cat-facts .wb-i {color:var(--muted-2)}
+.wb-cat-facts .wb-cat-off {color:var(--muted-2);text-decoration:line-through;text-decoration-color:rgba(255,255,255,.25)}
+.wb-cat-on {display:flex;align-items:center;gap:5px;margin-top:6px;font-size:11.5px;color:var(--accent-light)}
+.wb-cat-add .wb-btn {padding:0 9px;height:28px}
+.wb-cc-hint {display:flex;align-items:center;gap:6px;margin-top:12px;font-size:11.5px;color:var(--muted-2)}
+.wb-cc-idle {display:grid;justify-items:center;gap:8px;margin-top:14px;padding:26px 16px;border:1px dashed var(--line-2);border-radius:14px;text-align:center}
+.wb-cc-idle .wb-i {color:var(--muted-2)}
+.wb-cc-idle b {font-size:13.5px;font-weight:600}
+.wb-cc-idle span {font-size:12.5px;line-height:1.5;color:var(--muted)}
+.wb-cc-cat.is-last-read .wb-cat-list {opacity:.6}
+.wb-cc-absence {margin-top:10px;animation:none}
+.wb-cc-absence-act {margin-top:10px}
+/* ===================================================================== the inspector */
+.wb-cc-section {display:grid;gap:8px}
+.wb-cc-section+.wb-cc-section {margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.wb-cc-h {display:flex;align-items:center;gap:8px;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted-2)}
+.wb-cc-kv {display:grid;gap:6px;font-size:12.5px}
+.wb-cc-kv>div {display:grid;grid-template-columns:minmax(0,104px) minmax(0,1fr);gap:8px;align-items:baseline}
+.wb-cc-kv dt {color:var(--muted-2)}
+.wb-cc-kv dd {min-width:0;overflow-wrap:anywhere}
+.wb-cc-kv code {font-size:11.5px;color:var(--accent-light)}
+/* ============================================ the estate's finding: the frame's fact above its view */
+.wb-fd {display:grid;gap:10px}
+.wb-fd-fact {display:grid;gap:7px;padding:10px 11px;border-radius:12px;border:1px solid var(--line-2);background:rgba(0,0,0,.28)}
+.wb-fd-l1 {display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px}
+.wb-fd-l2 {display:flex;align-items:center;flex-wrap:wrap;gap:2px 12px;font-size:11.5px;color:var(--muted)}
+.wb-fd-l2 time {color:var(--text)}
+.wb-fd-by {display:inline-flex;align-items:center;flex-wrap:wrap;gap:4px 6px;font-size:12.5px;color:var(--muted)}
+.wb-fd-by b {font-weight:600;color:var(--text)}
+.wb-fd-by .wb-i {color:var(--muted-2)}
+.wb-fd-ans {display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:var(--muted-2)}
+.wb-fd-ans code {font-size:11px;color:var(--muted)}
+.wb-fd .wb-out-card {margin-top:0}
+.wb-fd.is-stale>.wb-out-card {opacity:.62;filter:saturate(.3)}
+.wb-fd-rem {padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--panel)}
+.wb-fd-rem h4 {display:flex;align-items:center;gap:6px}
+.wb-fd-rem ul {list-style:none;display:grid;gap:9px;margin-top:9px}
+.wb-fd-r {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:start}
+.wb-fd-r>.wb-out-chip {grid-column:1/-1;justify-self:start}
+.wb-fd-rt {min-width:0;font-size:12.5px;overflow-wrap:anywhere}
+.wb-fd-rt b {font-weight:600}
+.wb-fd-rt code {font-size:11px;color:var(--accent-light)}
+.wb-fd-rt small {display:block;margin-top:2px;font-size:11.5px;color:var(--muted)}
+.wb-fd-on {display:flex!important;align-items:center;gap:5px;color:var(--accent-light)!important}
+.wb-fd-note {margin-top:9px;font-size:11.5px;color:var(--muted-2)}
+/* ====================== OV3's inference (CC9): never the finding's frame, tone or mark; named as OV3's */
+.wb-inf {border:1px dashed rgba(var(--orchid-rgb),.55);border-radius:16px;background:linear-gradient(180deg,rgba(var(--orchid-rgb),.065),rgba(255,255,255,.008) 55%);overflow:hidden}
+.wb-inf-h {display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px dashed rgba(var(--orchid-rgb),.32)}
+.wb-inf-ava {width:30px;height:30px;flex:none;display:grid;place-items:center;border-radius:10px;background:rgba(var(--orchid-rgb),.1);border:1px solid rgba(var(--orchid-rgb),.35)}
+.wb-inf-ava svg {width:24px;height:24px}
+.wb-inf-h>div {flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.3}
+.wb-inf-h b {display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--orchid)}
+.wb-inf-h span {font-size:11.5px;color:var(--muted)}
+.wb-inf-turn {display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--muted)}
+.wb-inf-turn:hover {color:var(--text)}
+.wb-inf-note {padding:8px 12px 0;font-size:12px;color:var(--muted)}
+.wb-inf-b {padding:10px 12px 12px}
+.wb-inf-b .wb-out-card {margin-top:0}
+/* =============================================================== the OV3 panel */
+.wb-cc-thread {display:flex;flex-direction:column;gap:24px;padding:14px 14px 20px}
+.wb-cc-ov3 .wb-msg-user {max-width:94%}
+.wb-cc-ov3 .wb-bubble {font-size:14px;padding:10px 14px}
+.wb-cc-ov3 .wb-msg-net {grid-template-columns:28px minmax(0,1fr);gap:10px}
+.wb-cc-ov3 .wb-net-ava {width:28px;height:28px}
+.wb-cc-ov3 .wb-net-ava svg {width:22px;height:22px}
+.wb-cc-ov3 .wb-plan-grid {grid-template-columns:minmax(0,1fr)}
+.wb-cc-ov3 .wb-plan-objective {max-height:200px;overflow:auto;font:12px/1.55 var(--mono);color:var(--muted)}
+.wb-cc-ov3 .wb-approve-note {margin-left:0;width:100%}
+.wb-cc-ov3 .wb-run-head {flex-wrap:wrap}
+.wb-cc-ov3 .wb-payload>div {grid-template-columns:minmax(0,1fr);gap:2px}
+.wb-cc-ov3 .wb-payload dd code {font-size:11.5px}
+.wb-cc-ov3 .wb-approve-head {flex-wrap:wrap;row-gap:8px}
+.wb-cc-ov3 .wb-ah-txt {flex:1 1 160px}
+.wb-cc-ov3 .wb-kept-row {flex-wrap:wrap;row-gap:2px}
+.wb-cc-ov3 .wb-kept-row>.wb-muted {flex:none}
+.wb-cc-ask {border-radius:16px;border:1px solid var(--line-2);background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.03))}
+.wb-cc-ask:focus-within {border-color:rgba(var(--accent-2-rgb),.4);box-shadow:0 0 0 4px rgba(var(--accent-rgb),.1)}
+.wb-cc-ask.is-over {border-color:rgba(var(--gold-rgb),.5)}
+.wb-cc-ask-l {display:flex;align-items:center;gap:8px;padding:10px 12px 0;font-size:12.5px;font-weight:600;color:var(--text)}
+.wb-cc-ask-l svg {width:20px;height:20px}
+.wb-cc-ask-in {display:block;width:100%;min-height:48px;max-height:160px;resize:none;border:0;outline:none;background:transparent;padding:6px 12px 2px;font-size:14px;line-height:1.5;color:var(--text)}
+.wb-cc-ask-in::placeholder {color:var(--muted-2)}
+.wb-body .wb-cc-ask-in:focus-visible {outline:none}
+.wb-cc-ask-over {display:flex;align-items:flex-start;gap:7px;margin:4px 12px 0;font-size:12.5px;line-height:1.45;color:var(--gold)}
+.wb-cc-ask-over .wb-i {flex:none;margin-top:2px}
+.wb-cc-ask-bar {display:flex;align-items:center;gap:8px;padding:4px 6px 6px 12px}
+.wb-cc-ask-note {flex:1;min-width:0;display:flex;align-items:center;gap:6px;font-size:11.5px;line-height:1.35;color:var(--muted-2)}
+.wb-cc-ask-note .wb-i {flex:none}
+.wb-cc-refused {margin:0 14px 14px}
+/* ============================================================== the compositions (screen 1) */
+.wb-comp-list {display:grid;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.015)}
+.wb-comp {position:relative;display:grid;grid-template-columns:132px minmax(0,1fr) auto auto;align-items:center;gap:16px;padding:12px 10px 12px 12px;border-top:1px solid var(--line);transition:background .15s}
+.wb-comp:first-child {border-top:0;border-radius:14px 14px 0 0}
+.wb-comp:last-child {border-radius:0 0 14px 14px}
+.wb-comp:only-child {border-radius:14px}
+.wb-comp:hover {background:rgba(255,255,255,.03)}
+.wb-comp-thumb {width:132px;height:72px;display:grid;place-items:center;overflow:hidden;border-radius:10px;border:1px solid var(--line);background:var(--bg-2);pointer-events:none}
+.wb-comp-thumb .wb-cv {width:auto;max-width:118px;max-height:60px}
+.wb-comp-thumb .wb-cv text,
+.wb-comp-thumb .wb-cv-pill,
+.wb-comp-thumb .wb-cv-tab,
+.wb-comp-thumb .wb-cv-gdot,
+.wb-comp-thumb .wb-cv-mid,
+.wb-comp-thumb .wb-cv-ico {display:none}
+.wb-comp-thumb .wb-cv-box {fill:rgba(255,255,255,.07);stroke:rgba(255,255,255,.3);stroke-width:1;vector-effect:non-scaling-stroke}
+.wb-comp-thumb .wb-cv-rule {display:none}
+.wb-comp-thumb .wb-cv-line,
+.wb-comp-thumb .wb-cv-arrow {stroke-width:1.4;vector-effect:non-scaling-stroke}
+.wb-comp-thumb .wb-cv-mark {stroke-width:1;vector-effect:non-scaling-stroke}
+.wb-comp-check .wb-cc-sx {height:auto;padding:0;border:0;background:none}
+.wb-comp-main {min-width:0;display:flex;flex-direction:column;gap:3px}
+.wb-comp-link {color:var(--text);font-size:14.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wb-comp-link:hover {color:var(--text)}
+.wb-comp-link::after {content:"";position:absolute;inset:0}
+.wb-comp-meta {display:flex;align-items:center;flex-wrap:wrap;gap:3px 12px;font-size:12.5px;color:var(--muted)}
+.wb-comp-meta>span {display:inline-flex;align-items:center;gap:5px}
+.wb-comp-meta code {font-size:11.5px;color:var(--accent-light)}
+.wb-comp-meta .wb-i {color:var(--muted-2)}
+.wb-comp-check {position:relative;z-index:1;display:flex;flex-direction:column;align-items:flex-end;gap:3px;text-align:right}
+.wb-comp-check small {font-size:11.5px;color:var(--muted-2)}
+.wb-comp .wb-menu {position:relative;z-index:1}
+.wb-asm-list {display:grid;gap:10px}
+.wb-asm {position:relative;display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:14px;align-items:center;padding:14px 16px;border-radius:14px;border:1px solid var(--line-2);background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.012))}
+.wb-asm-ico {width:44px;height:44px;display:grid;place-items:center;border-radius:12px;color:var(--accent-3);background:rgba(var(--accent-rgb),.13);border:1px solid rgba(var(--accent-2-rgb),.32)}
+.wb-asm-main {min-width:0;display:flex;flex-direction:column;gap:3px}
+.wb-asm-main b {font-size:14.5px;font-weight:600}
+.wb-asm-main a {color:var(--text)}
+.wb-asm-main a::after {content:"";position:absolute;inset:0}
+.wb-asm-meta {display:flex;flex-wrap:wrap;gap:3px 12px;font-size:12.5px;color:var(--muted)}
+.wb-asm-meta code {font-size:11.5px;color:var(--accent-light)}
+.wb-asm-tag {position:relative;z-index:1}
+.wb-cc-sample {display:flex;align-items:flex-start;gap:8px;margin-top:22px;padding:10px 12px;border-radius:12px;border:1px dashed rgba(var(--gold-rgb),.35);font-size:12px;line-height:1.5;color:var(--muted)}
+.wb-cc-sample .wb-i {flex:none;margin-top:1px;color:var(--gold)}
+.wb-cc-sample b {color:var(--gold);font-weight:600}
+/* ====================================================================== responsive */
+@container cc-stage (max-width:820px) {
+  .wb-cc-tool-wide>span,
+  .wb-cc-askbtn>span {display:none}
+  .wb-cc-tool-wide {padding:0 6px}
+}
+@media (max-width:1279px) and (min-width:768px) {
+  .wb-cc-cat,
+  .wb-cc-insp,
+  .wb-cc-ov3 {position:absolute;top:0;bottom:0;z-index:6;box-shadow:0 0 60px -20px rgba(0,0,0,.95)}
+  .wb-cc-cat {left:0}
+  .wb-cc-insp,
+  .wb-cc-ov3 {right:0}
+  .wb-cc-status .wb-cc-sx-quiet {display:none}
+}
+@media (max-width:767px) {
+  .wb-cc-bar {flex-wrap:wrap;gap:0;padding:0 6px}
+  .wb-cc-bar .wb-cc-modes {width:100%;overflow-x:auto}
+  .wb-cc-bar .wbm-tab {height:42px}
+  .wb-cc-status {width:100%;flex-wrap:wrap;justify-content:flex-start;gap:5px;padding:2px 2px 8px;overflow:visible}
+  .wb-cc-status .wb-cc-sx-quiet {display:none}
+  .wb-cc-sx {flex:0 1 auto;max-width:100%;height:auto;min-height:26px;padding:3px 7px;font-size:11.5px;line-height:1.35;white-space:normal}
+  .wb-cc-checknow .wb-btn {height:26px}
+  .wb-cc {display:block;overflow-y:auto;overflow-x:hidden}
+  .wb-cc-stage {min-height:100%;display:block}
+  .wb-cc-stagebar,
+  .wb-cc-canvas,
+  .wb-cc-fold {display:none}
+  .wb-cc-olwrap,
+  .wb-cc-stage.is-outline .wb-cc-olwrap {display:block;padding:12px 12px 88px;overflow:visible}
+  .wb-cc-main.has-sheet .wb-cc-olwrap {padding-bottom:62vh}
+  .wb-cc-stage.is-doc .wb-cc-doc {display:block;padding:12px 12px 96px;overflow:visible}
+  .wb-cc-main.has-sheet .wb-cc-stage.is-doc .wb-cc-doc {padding-bottom:calc(64dvh + 24px)}
+  .wb-cc-doc .wb-out-facts {grid-template-columns:minmax(0,1fr)}
+  .wb-cc-doc .wb-out-table {overflow-x:visible}
+  .wb-cc-doc .wb-out-table table,
+  .wb-cc-doc .wb-out-table caption,
+  .wb-cc-doc .wb-out-table thead,
+  .wb-cc-doc .wb-out-table tbody {display:block}
+  .wb-cc-doc .wb-out-table tr {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-bottom:1px solid var(--line)}
+  .wb-cc-doc .wb-out-table tbody tr:last-child {border-bottom:0}
+  .wb-cc-doc .wb-out-table th,
+  .wb-cc-doc .wb-out-table td {display:block;min-width:0;max-width:none;padding:5px 10px;border-bottom:0}
+  .wb-cc-doc .wb-out-table code {overflow-wrap:anywhere}
+  .wb-sim {margin:10px 12px 0}
+  .wb-cc-panel {display:none}
+  .wb-cc-panel.is-sheet {display:flex;position:fixed;left:0;right:0;bottom:0;z-index:44;width:auto;max-height:64dvh;border:1px solid var(--line-2);border-bottom:0;border-radius:18px 18px 0 0;background:var(--raise);box-shadow:0 -30px 70px -24px rgba(0,0,0,.95);animation:wb-sheet-up .35s var(--ease) backwards}
+  .wb-cc-main.mode-simulate .wb-cc-panel.is-sheet {max-height:42dvh}
+  .wb-cc-main.mode-simulate.has-sheet .wb-cc-olwrap {padding-bottom:calc(42dvh + 24px)}
+  .wb-cc-main.mode-simulate .wb-sim {position:sticky;top:0;z-index:4;background-color:var(--bg-2);box-shadow:0 10px 18px -14px rgba(0,0,0,.95)}
+  .wb-cc-panel.is-sheet::before {content:"";position:absolute;left:50%;top:6px;width:36px;height:4px;margin-left:-18px;border-radius:4px;background:rgba(255,255,255,.18)}
+  .wb-cc-panel.is-sheet .wb-cc-ph {padding-top:16px}
+  .wb-cc-sheetbar {position:fixed;left:0;right:0;bottom:0;z-index:43;display:flex;gap:4px;padding:6px 8px max(8px,env(safe-area-inset-bottom,0px));border-top:1px solid var(--line-2);background:rgba(var(--bg-rgb),.94)}
+  .wb-cc-sheetbar a {flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px;border-radius:10px;font-size:11.5px;font-weight:500;color:var(--muted)}
+  .wb-cc-sheetbar a[aria-current="true"] {color:var(--text);background:rgba(var(--accent-rgb),.16)}
+  .wb-cc-main.has-sheet .wb-cc-sheetbar {display:none}
+  .wb-ol-ports {grid-template-columns:minmax(0,1fr)}
+  .wb-ol-group+.wb-ol-group {border-left:0;border-top:1px solid var(--line)}
+  .wb-ol-head .wb-fact {order:3}
+  .wb-ol-rev {margin-left:0}
+  .wb-comp {grid-template-columns:minmax(0,1fr) auto;gap:10px}
+  .wb-comp-thumb {display:none}
+  .wb-comp-check {grid-column:1;grid-row:2;align-items:flex-start;text-align:left}
+  .wb-comp .wb-menu {grid-column:2;grid-row:1}
+  .wb-asm {grid-template-columns:40px minmax(0,1fr)}
+  .wb-asm-ico {width:40px;height:40px}
+  .wb-asm-tag {grid-column:2}
+  .wb-cc-begin {position:static;transform:none;width:auto;margin:0 0 12px}
+  .wb-body:has(.wb-cc-main) .wb-toasts {top:102px;bottom:auto;z-index:47}
+  .wb-cc-main .wb-title-menu>.wb-pop {position:fixed;left:8px;right:8px;top:52px;width:auto}
+  .wb-cc-ov3 .wb-msg-net {grid-template-columns:minmax(0,1fr)}
+}
+/* reduced motion: finished UI (workbench.css already stops every animation and transition) */
+@media (prefers-reduced-motion:reduce) {
+  .wb-cv-bind.is-flow .wb-cv-line,
+  .wb-cv-verdict.is-running rect {animation:none}
+}
+@keyframes wb-cc-ring {50%{stroke-opacity:.35}}
+/* ================================================ the prototype's own controls (dropped by a build) */
+/* ==================================================================== compose screens (js/screens/compose.js) */
+/* Screens 4-9 (owner: the compose screen agent): place, inspect-capability, connect, binding-holds, binding-fails,
+ * inspect-binding. New classes only, wb- prefixed (a build can lift them) or gx- for the prototype's own annotations and
+ * links (a build drops them). Built on css/compose.css and the live stylesheets' tokens: no new token. Dark only. An
+ * element's base style is its final state; the one animation here is the live workbench's pulse on a read being followed.
+ *
+ *   wb-cc-float     a note the frame lays over the canvas's lower edge: the keyboard for the focused card, a connector
+ *                   being drawn, a candidate binding dropped, a declaration being read
+ *   wb-ci-          the inspector on a card (screen 5)
+ *   wb-bi-          the inspector on a binding (screens 7, 8, 9 and 6's dropped state)
+ *   wb-cn-          connecting with no pointer: the two-step form (screen 6's menu)
+ *   wb-cv-hover, wb-cv-pair, wb-cv-picked   the canvas's own overlays while connecting (SVG)
+ *   gx-anat         the card's anatomy, a design note beside the card (screen 4; SVG)
+ */
+/* =============================================== notes over the canvas: keys, a drag, a drop, a read */
+.wb-cc-float {position:absolute;left:20px;bottom:18px;z-index:2;display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;max-width:calc(100% - 40px);padding:8px 12px;border-radius:12px;border:1px solid var(--line-2);background:rgba(20,22,27,.94);box-shadow:0 18px 40px -18px rgba(0,0,0,.9);font-size:12.5px;line-height:1.4;color:var(--muted)}
+.wb-cc-float[hidden] {display:none}
+.wb-cc-float code {font-size:11.5px;color:var(--accent-light)}
+.wb-kh-i {flex:none;color:var(--muted-2)}
+.wb-kh-lead {font-weight:600;color:var(--text)}
+.wb-kh {display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.wb-kh .wb-keys {gap:2px}
+.wb-kh-row {display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--muted-2)}
+.wb-kh-row kbd {font-size:10.5px}
+/* a connector being drawn: the drawing's own colour (accent), and words that judge nothing */
+.wb-cn-drag,
+.wb-cn-drop,
+.wb-pl-reading {flex-wrap:nowrap;align-items:flex-start;gap:12px;max-width:min(640px,calc(100% - 40px));padding:10px 14px 10px 10px}
+.wb-cn-drag {border-color:rgba(var(--accent-2-rgb),.5)}
+.wb-cn-ico {width:30px;height:30px;flex:none;display:grid;place-items:center;border-radius:9px;color:var(--accent-3);background:rgba(var(--accent-rgb),.14);border:1px solid rgba(var(--accent-2-rgb),.35)}
+.wb-cn-drop .wb-cn-ico {color:var(--muted);background:rgba(255,255,255,.03);border:1px dashed var(--line-2)}
+.wb-cn-dt,
+.wb-pl-rt {flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.wb-cn-dt b,
+.wb-pl-rt b {font-size:13px;font-weight:600;color:var(--text)}
+.wb-cn-drag>.wb-kh {align-self:center}
+.wb-pl-reading>.wb-pulse {margin:7px 4px 0 6px}
+/* the prototype's link that carries the story on (dropped by a build, hidden when framed) */
+/* ================================================================ the canvas while connecting (SVG) */
+/* the input under the pointer: a ring that only says "here"; every input gets the same ring (CC4) */
+.wb-cv-hover {fill:none;stroke:var(--text);stroke-width:1.4;stroke-dasharray:3 3}
+.wb-cv-drop-at {cursor:copy}
+/* the two contracts, side by side in one neutral tag: no tone, no mark of a match */
+.wb-cv-pair rect {fill:#14161b;stroke:var(--line-2);stroke-width:1.2}
+.wb-cv-pair-l {font-size:10.5px;font-weight:600;fill:var(--muted)}
+.wb-cv-pair-c {font-family:var(--mono);font-size:10.5px;font-weight:500;fill:var(--accent-light)}
+/* from the menu: the product picked (1) and the input chosen in the list (2), numbered as the form's steps */
+.wb-cv-picked-r {fill:none;stroke:var(--accent-3);stroke-width:1.8}
+.wb-cv-picked.is-to .wb-cv-picked-r {stroke:var(--text);stroke-dasharray:3 2.5}
+.wb-cv-picked g circle {fill:#161a35;stroke:rgba(var(--accent-2-rgb),.7);stroke-width:1.2}
+.wb-cv-picked text {font-family:var(--mono);font-size:10px;font-weight:700;fill:var(--accent-light)}
+/* ================================================== the card's anatomy: a design note beside it (SVG, gx) */
+/* ===================================================== the frame's fact, pinned while an inspector scrolls */
+/* A binding's fact and a card's declaration stay in view above the record they head: what scrolls passes beneath
+ * them, so their ground is opaque (the panel's, darkened as the strip's own translucent ground darkens it). */
+.wb-ci-fact,
+.wb-bi-finding .wb-fd-fact {position:sticky;top:-12px;z-index:3;background:#08090a;box-shadow:0 12px 18px -14px rgba(0,0,0,.95)}
+/* ================================================================ the inspector on a card (screen 5) */
+.wb-ci-fact {display:grid;gap:7px;padding:10px 11px;border-radius:12px;border:1px solid var(--line-2)}
+.wb-ci-f1 {display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px}
+.wb-ci-pin {display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--muted)}
+.wb-ci-pin .wb-i {color:var(--muted-2)}
+.wb-ci-pin code {font-size:11px;color:var(--accent-light)}
+.wb-ci-pin .wb-copy {width:20px;height:20px}
+.wb-ci-f2 {display:flex;align-items:center;flex-wrap:wrap;gap:2px 12px;font-size:11.5px;color:var(--muted)}
+.wb-ci-f2 time {color:var(--text)}
+.wb-ci-ans {display:inline-flex;align-items:center;gap:5px;color:var(--muted-2)}
+.wb-ci-ans code {font-size:11px;color:var(--muted)}
+.wb-ci-ft {font-size:11.5px;line-height:1.45;color:var(--muted-2)}
+/* a newer revision: what differs, member by member, then Take (a change of meaning) */
+.wb-ci-newer {display:grid;gap:8px;margin-top:12px;padding:11px 12px;border-radius:12px;border:1px solid rgba(var(--gold-rgb),.38);background:rgba(var(--gold-rgb),.045)}
+.wb-ci-nh {display:flex;align-items:center;gap:8px;font-size:13px}
+.wb-ci-nh .wb-i {color:var(--gold)}
+.wb-ci-nh b {font-weight:600}
+.wb-ci-nt {font-size:12.5px;line-height:1.5;color:var(--muted)}
+.wb-ci-nt code {font-size:11px;color:var(--accent-light)}
+.wb-ci-nt time {color:var(--text)}
+.wb-ci-dh {margin-top:2px;font-size:10.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted-2)}
+.wb-ci-diff {list-style:none;display:grid;border:1px solid var(--line);border-radius:10px;background:rgba(0,0,0,.18)}
+.wb-ci-diff li {display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 10px;font-size:12.5px;color:var(--muted)}
+.wb-ci-diff li+li {border-top:1px solid var(--line)}
+.wb-ci-diff b {font-weight:600;color:var(--text)}
+.wb-ci-diff .is-same b {font-weight:500;color:var(--muted-2)}
+.wb-ci-take {margin-top:2px}
+.wb-ci-note {font-size:11.5px;line-height:1.45;color:var(--muted-2)}
+/* what it says, as declared: the promise shows four lines, then Show all (a checkbox, as the record's tabs are radios) */
+.wb-ci-intent {display:grid;gap:10px}
+.wb-ci-count {margin-left:auto;font:500 11px var(--mono);letter-spacing:0;color:var(--muted-2)}
+.wb-ci-txt {display:grid;gap:3px}
+.wb-ci-l {font-size:11.5px;font-weight:600;color:var(--muted)}
+.wb-ci-p {font-size:13px;line-height:1.55;color:var(--text);overflow-wrap:anywhere}
+.wb-ci-clamp .wb-ci-more-in+.wb-ci-p {display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
+.wb-ci-clamp .wb-ci-more-in:checked+.wb-ci-p {display:block;overflow:visible}
+.wb-ci-more {justify-self:start;margin-top:2px;font-size:12px;font-weight:500;color:var(--accent-light);cursor:pointer}
+.wb-ci-more:hover {color:var(--text)}
+.wb-ci-open,
+.wb-ci-more-in:checked~.wb-ci-more .wb-ci-closed {display:none}
+.wb-ci-more-in:checked~.wb-ci-more .wb-ci-open {display:inline}
+.wb-ci-more-in:focus-visible~.wb-ci-more {outline:2px solid var(--focus);outline-offset:2px;border-radius:4px}
+.wb-ci-none {font-size:12px;line-height:1.45;color:var(--muted-2)}
+.wb-ci-sub {font-size:11.5px;line-height:1.45;color:var(--muted-2)}
+/* contracts by role, each with what it is bound to on this canvas */
+.wb-ci-group {display:grid;gap:6px}
+.wb-ci-group+.wb-ci-group {margin-top:6px}
+.wb-ci-gl {display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;color:var(--muted)}
+.wb-ci-gl small {font:500 10.5px var(--mono);color:var(--muted-2)}
+.wb-ci-group>ul {list-style:none;display:grid;gap:6px}
+.wb-ci-port {display:grid;gap:5px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.02)}
+.wb-ci-ph {display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;min-width:0}
+.wb-ci-ph>.wb-i {flex:none;color:var(--muted)}
+.wb-ci-contract {min-width:0;font-size:12px;color:var(--accent-light);overflow-wrap:anywhere}
+.wb-ci-role {margin-left:auto;padding:0 5px;border-radius:5px;border:1px solid var(--line);font-size:9.5px;font-weight:600;letter-spacing:.06em;color:var(--muted-2)}
+.wb-ci-binds {list-style:none;display:grid;gap:4px}
+.wb-ci-b {display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;font-size:12px;color:var(--muted)}
+.wb-ci-b a {color:var(--muted)}
+.wb-ci-b a b {font-weight:600;color:var(--text)}
+.wb-ci-b a:hover b {text-decoration:underline;text-underline-offset:2px}
+.wb-ci-port>.wb-ci-none {display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px}
+.wb-ci-connect {display:inline-flex;align-items:center;gap:5px;font-weight:500;color:var(--accent-light)}
+.wb-ci-connect:hover {color:var(--text)}
+/* scenarios, outcome variants */
+.wb-ci-scens {list-style:none;display:grid;gap:8px}
+.wb-ci-scen {display:grid;gap:6px;padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.02)}
+.wb-ci-scen>code {font-size:11.5px;color:var(--muted);overflow-wrap:anywhere}
+.wb-ci-scen dl {display:grid;gap:4px}
+.wb-ci-scen dl>div {display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px;font-size:12.5px;line-height:1.45}
+.wb-ci-scen dt {font-size:11px;font-weight:600;color:var(--muted-2);padding-top:1px}
+.wb-ci-scen dd {color:var(--text)}
+.wb-ci-vars {list-style:none;display:grid;gap:7px}
+.wb-ci-vars li {display:grid;gap:2px;font-size:12.5px;line-height:1.45;color:var(--text)}
+.wb-ci-vars code {justify-self:start;font-size:11px;font-weight:600;letter-spacing:.02em;color:var(--muted);padding:1px 6px;border-radius:6px;border:1px solid var(--line);background:rgba(255,255,255,.02)}
+/* from a card: its circuit */
+.wb-ci-link {display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;border:1px solid var(--line);font-size:13px;color:var(--text)}
+.wb-ci-link:hover {border-color:var(--line-2);background:var(--panel-2);color:var(--text)}
+.wb-ci-link>span {flex:1}
+.wb-ci-link .wb-i {color:var(--muted)}
+.wb-ci-foot {display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px}
+.wb-ci-undo {flex:1;min-width:150px;font-size:11.5px;line-height:1.4;color:var(--muted-2)}
+.wb-ci-del,
+.wb-ci-del .wb-i {color:var(--danger)}
+.wb-ci-del:hover {color:var(--danger);border-color:var(--danger-line);background:var(--danger-bg)}
+.wb-ci-del .wb-keys {margin-left:2px}
+.wb-ci-del kbd {min-width:0;padding:2px 4px 1px;font-size:10px}
+/* ============================================================ the inspector on a binding (7, 8, 9) */
+.wb-bi-ends {display:grid;gap:8px}
+.wb-bi-pair {display:grid;grid-template-columns:minmax(0,1fr) 18px minmax(0,1fr);align-items:stretch;gap:4px}
+.wb-bi-end {min-width:0;display:flex;flex-direction:column;gap:4px;padding:9px 10px;border-radius:10px;border:1px solid var(--line-2);background:rgba(255,255,255,.025)}
+.wb-bi-dir {display:flex;align-items:center;gap:5px;font-size:11px;font-weight:500;white-space:nowrap;color:var(--muted-2)}
+.wb-bi-dir .wb-i {flex:none}
+.wb-bi-cap {font-size:12.5px;font-weight:600;line-height:1.3;color:var(--text);overflow-wrap:anywhere}
+.wb-bi-cap:hover {color:var(--text);text-decoration:underline;text-underline-offset:2px}
+.wb-bi-ids {display:flex;align-items:center;flex-wrap:wrap;gap:4px}
+.wb-bi-ids .wb-ci-role {margin-left:0}
+.wb-bi-contract {margin-top:auto;font-size:11px;line-height:1.35;color:var(--accent-light);overflow-wrap:anywhere}
+.wb-bi-arrow {display:grid;place-items:center;color:var(--muted-2)}
+.wb-bi-note {font-size:11.5px;line-height:1.45;color:var(--muted-2)}
+.wb-bi-origin {display:flex;align-items:flex-start;flex-wrap:wrap;gap:4px 8px;margin-top:10px;font-size:11.5px;line-height:1.45;color:var(--muted)}
+.wb-bi-origin>.wb-i {flex:none;margin-top:2px;color:var(--muted-2)}
+.wb-bi-origin>span {flex:1;min-width:180px}
+.wb-bi-origin time {color:var(--text)}
+.wb-bi-origin a {display:inline-flex;align-items:center;gap:5px;color:var(--muted)}
+.wb-bi-origin a:hover {color:var(--text)}
+.wb-bi-whole {display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;margin-top:10px;font-size:12px;color:var(--muted)}
+.wb-bi-whole>.wb-i {color:var(--muted-2)}
+.wb-bi-whole>span {flex:1;min-width:160px}
+.wb-bi-whole a {display:inline-flex;align-items:center;gap:4px;font-weight:500;color:var(--accent-light)}
+.wb-bi-whole a:hover {color:var(--text)}
+.wb-bi-foot {display:grid;gap:8px}
+.wb-bi-acts {display:flex;flex-wrap:wrap;gap:8px}
+.wb-bi-ask svg.wb-mini-e {width:20px;height:20px}
+.wb-bi-ask {border-color:rgba(var(--orchid-rgb),.4)}
+.wb-bi-asknote {display:flex;align-items:flex-start;gap:6px;font-size:11.5px;line-height:1.4;color:var(--muted-2)}
+.wb-bi-asknote .wb-i {flex:none;margin-top:1px}
+/* ==================================================== connecting with no pointer: the two steps (screen 6) */
+.wb-cn-form {display:grid;gap:14px}
+.wb-cn-lede {font-size:12.5px;line-height:1.5;color:var(--muted)}
+.wb-cn-step {display:grid;gap:7px;min-width:0;margin:0;padding:0;border:0}
+.wb-cn-step legend {display:flex;align-items:center;gap:8px;padding:0;margin-bottom:7px;font-size:12px;font-weight:600;color:var(--text)}
+.wb-cn-n {width:20px;height:20px;display:grid;place-items:center;border-radius:50%;font:700 10.5px var(--mono);color:var(--accent-light);background:#161a35;border:1px solid rgba(var(--accent-2-rgb),.6)}
+.wb-cn-note {display:flex;align-items:flex-start;gap:6px;font-size:11.5px;line-height:1.45;color:var(--muted)}
+.wb-cn-note .wb-i {flex:none;margin-top:1px;color:var(--muted-2)}
+.wb-cn-group {display:grid;gap:5px}
+.wb-cn-group+.wb-cn-group {margin-top:4px}
+.wb-cn-gh {display:flex;align-items:center;flex-wrap:wrap;gap:5px 7px;font-size:12px;color:var(--muted)}
+.wb-cn-gh b {font-weight:600;color:var(--text)}
+.wb-cn-gh .wb-i {color:var(--muted-2)}
+.wb-cn-opt {display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.02);cursor:pointer}
+.wb-cn-opt:hover {border-color:var(--line-2);background:rgba(255,255,255,.035)}
+.wb-cn-opt input {flex:none;width:15px;height:15px;margin:0;accent-color:var(--accent-2)}
+.wb-cn-opt:has(input:checked) {border-color:rgba(var(--accent-2-rgb),.55);background:rgba(var(--accent-rgb),.09)}
+.wb-cn-opt:has(input:focus-visible) {outline:2px solid var(--focus);outline-offset:2px}
+.wb-cn-ot {flex:1;min-width:0;display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px}
+.wb-cn-ot>.wb-i {flex:none;color:var(--muted)}
+.wb-cn-acts {display:flex;flex-wrap:wrap;gap:8px}
+.wb-cn-sub {font-size:11.5px;line-height:1.45;color:var(--muted-2)}
+/* ====================================================================== phones */
+/* No drag on a phone: the outline's forms and the card's menu are the way (6.8), so the keyboard's hints step aside;
+ * a panel foot that holds only those hints goes with them. */
+@media (max-width:767px) {
+  .wb-bi-pair {grid-template-columns:minmax(0,1fr) 16px minmax(0,1fr)}
+  .wb-bi-end {padding:8px}
+  .wb-ci-del .wb-keys,
+  .wb-kh-row {display:none}
+  .wb-cc-pf:has(>.wb-kh-row:only-child) {display:none}
+}
+/* ==================================================================== compose-more screens (js/screens/compose-more.js) */
+/* Styles for screens 10-15 (owner: the compose-more screen agent): findings, expand, altitudes, viewpoints, drift, outline.
+ * New wb- classes only, built on the live tokens and compose.css; no new token. An element's base style is its final state.
+ *   wb-cf-     the candidate's findings panel (10)         wb-circ-   a capability circuit, as the inspector lists it (11, 12)
+ *   wb-alt-    the altitude bar (12)                       wb-vpb-    the viewpoint bar (13)
+ *   wb-drift-  what the catalog says now (14)              wb-olx-    the outline bar and the canvas's keyboard (15)
+ */
+/* ============================================================ 10 the candidate's findings */
+.wb-cf {display:grid;gap:0}
+.wb-cf-check {display:grid;gap:8px;padding:10px 11px;border-radius:12px;border:1px solid var(--line-2);background:rgba(0,0,0,.24)}
+.wb-cf-check .wb-cc-kv {gap:4px}
+.wb-cf-check.is-stale {border-color:rgba(var(--gold-rgb),.42);border-style:dashed}
+.wb-cf-check .wb-cc-kv>div {grid-template-columns:minmax(0,62px) minmax(0,1fr)}
+.wb-cf-check dd time {color:var(--text)}
+.wb-cf-when {display:block;color:var(--text)}
+.wb-cf-when.is-stale {color:var(--gold)}
+/* a digest and its copy button, kept on one line */
+.wb-cf-dg {display:inline-flex;align-items:center;gap:4px;max-width:100%}
+.wb-cf-dg code {font-size:11.5px;color:var(--accent-light);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wb-cf .wb-copy,
+.wb-circ-panel .wb-copy,
+.wb-drift .wb-copy {width:20px;height:20px;flex:none}
+.wb-cf-note {display:flex;align-items:flex-start;gap:7px;font-size:12px;line-height:1.5;color:var(--gold)}
+.wb-cf-note .wb-i {flex:none;margin-top:2px}
+.wb-cf-now {display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px}
+.wb-cf-now span {font-size:11.5px;line-height:1.4;color:var(--muted-2)}
+.wb-cf-check>.wb-cc-absence {margin-top:0}
+.wb-cf .wb-cc-section {margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.wb-cf .wb-cc-h .wb-count {margin-left:2px}
+.wb-cf-for {margin-left:auto;padding:1px 7px;border:1px dashed rgba(var(--gold-rgb),.45);border-radius:6px;font:600 10.5px var(--mono);letter-spacing:0;text-transform:none;color:var(--gold)}
+.wb-cf-verdict {display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px}
+.wb-cf-count {font-size:12px;color:var(--muted)}
+/* admissible, as answered: the estate's answer about the whole, read by the frame (CC5); words carry it, tone follows */
+.wb-cf-adm.ad-yes {color:var(--green);border-color:rgba(var(--green-rgb),.42);background:rgba(var(--green-rgb),.08)}
+.wb-cf-adm.ad-no {color:var(--danger);border-color:var(--danger-line);background:var(--danger-bg)}
+.wb-cf-adm.ad-stale {color:var(--gold);border-color:rgba(var(--gold-rgb),.4);border-style:dashed;background:rgba(var(--gold-rgb),.06)}
+.wb-cf-graph {display:flex;align-items:center;flex-wrap:wrap;gap:4px 7px;font-size:12px;color:var(--muted)}
+.wb-cf-graph code {font-size:11.5px;color:var(--accent-light)}
+.wb-cf-graph .wb-i {color:var(--muted-2)}
+.wb-cf-graph .wb-copy {width:20px;height:20px}
+.wb-cf-graph.is-none {color:var(--muted-2);font-style:italic}
+/* a stale check's records about the whole, drawn by CC.view: muted as compose.css mutes a stale finding (.wb-fd.is-stale) */
+.wb-cf-whole.is-stale .wb-out-card {opacity:.62;filter:saturate(.3)}
+.wb-cf-list {list-style:none;display:grid;gap:6px}
+.wb-cf-b {border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.02)}
+.wb-cf-b>details>summary {list-style:none;cursor:pointer}
+.wb-cf-b>details>summary::-webkit-details-marker {display:none}
+.wb-cf-b>details[open]>summary {border-bottom:1px solid var(--line)}
+.wb-cf-b>details>summary:hover {background:rgba(255,255,255,.025)}
+.wb-cf-bs {position:relative;display:flex;align-items:center;flex-wrap:wrap;gap:5px 8px;padding:8px 30px 8px 10px;border-radius:12px}
+.wb-cf-b.is-plain .wb-cf-bs {padding-right:10px}
+.wb-cf-bid {font-size:11px;color:var(--muted);padding:0 5px;border:1px solid var(--line);border-radius:5px}
+.wb-cf-ends {flex-basis:100%;display:grid;gap:2px;min-width:0;font-size:12px;line-height:1.45;color:var(--muted)}
+.wb-cf-end {display:block;min-width:0;overflow-wrap:anywhere}
+.wb-cf-end.is-to {padding-left:0}
+.wb-cf-end b {font-weight:600;color:var(--text)}
+.wb-cf-end code {font-size:11px;color:var(--accent-light)}
+.wb-cf-to {margin-right:5px;vertical-align:-2px;color:var(--muted-2)}
+.wb-cf-bs .wb-out-chip {font-size:11.5px;min-height:22px;padding:1px 8px}
+.wb-cf-chev {position:absolute;right:10px;top:13px;color:var(--muted-2);transition:transform .2s}
+details[open]>summary .wb-cf-chev {transform:rotate(180deg)}
+.wb-cf-bb {display:grid;gap:10px;padding:10px}
+.wb-cf-insp {display:inline-flex;align-items:center;gap:6px;justify-self:start;font-size:12.5px;color:var(--muted)}
+.wb-cf-insp:hover {color:var(--text)}
+.wb-cf-dep {display:flex;align-items:flex-start;gap:7px;margin-top:8px;font-size:12px;color:var(--muted)}
+.wb-cf-dep code {font-size:11px}
+/* ======================================================== 11 a capability circuit, listed */
+.wb-circ-panel .wb-cc-section {margin-top:0}
+.wb-circ-panel .wb-cc-section+.wb-cc-section {margin-top:16px;padding-top:14px}
+.wb-circ-line {display:flex;align-items:flex-start;gap:7px;font-size:12.5px;line-height:1.5;color:var(--muted)}
+.wb-circ-line .wb-i {flex:none;margin-top:3px;color:var(--muted-2)}
+.wb-circ-line code {font-size:11.5px;color:var(--accent-light)}
+.wb-circ-act {justify-self:start}
+.wb-circ {list-style:none;display:grid;gap:0;margin-top:2px}
+.wb-circ-step {position:relative;padding:0 0 14px 20px}
+.wb-circ-step::before {content:"";position:absolute;left:4px;top:7px;width:7px;height:7px;border-radius:50%;border:1.5px solid var(--muted-2);background:var(--side)}
+.wb-circ-step:not(:last-child)::after {content:"";position:absolute;left:7.5px;top:17px;bottom:0;border-left:1px dashed var(--line-2)}
+.wb-circ-step.is-in::before {border-color:var(--accent-light)}
+.wb-circ-step.is-out::before {background:var(--muted)}
+.wb-circ-sl {margin-bottom:6px;font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted-2)}
+.wb-circ-items {list-style:none;display:grid;gap:7px}
+.wb-circ-items>li {display:grid;gap:2px;min-width:0}
+.wb-circ-items code {font-size:11.5px;color:var(--text);overflow-wrap:anywhere}
+.wb-circ-items code.is-in {color:var(--accent-light)}
+.wb-circ-items small {font-size:12px;line-height:1.45;color:var(--muted)}
+.wb-circ-gwt {display:grid;gap:2px;margin-top:2px;font-size:12px;line-height:1.45}
+.wb-circ-gwt>div {display:grid;grid-template-columns:42px minmax(0,1fr);gap:6px}
+.wb-circ-gwt dt {color:var(--muted-2)}
+.wb-circ-gwt dd {color:var(--muted)}
+.wb-circ-deep {margin-top:10px;padding:9px 10px 10px;border-radius:10px;border:1px dashed var(--line-2);background:rgba(0,0,0,.18)}
+.wb-circ-dl {display:flex;align-items:center;gap:6px;margin-bottom:4px;font-size:12px;font-weight:600;color:var(--text)}
+.wb-circ-dl .wb-i {color:var(--muted-2)}
+.wb-circ-kind {margin:8px 0 4px;font:700 9.5px var(--mono);letter-spacing:.06em;color:var(--muted-2)}
+.wb-circ-items.is-deep {gap:2px}
+.wb-circ-items.is-deep a {display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:28px;padding:3px 6px 3px 8px;border-radius:7px;color:var(--muted)}
+.wb-circ-items.is-deep a:hover {background:var(--panel-2);color:var(--text)}
+.wb-circ-items.is-deep code {color:var(--muted);font-size:11px}
+.wb-circ-items.is-deep a:hover code {color:var(--text)}
+.wb-circ-items.is-deep .wb-i {flex:none;color:var(--muted-2)}
+.wb-circ-none {display:flex;align-items:flex-start;gap:7px;margin-top:10px;padding:9px 10px;border-radius:10px;border:1px dashed var(--line-2);font-size:12px;line-height:1.5;color:var(--muted)}
+.wb-circ-none .wb-i {flex:none;margin-top:2px;color:var(--muted-2)}
+.wb-circ-data {margin-top:4px;border:1px solid var(--line);border-radius:10px}
+.wb-circ-data>summary {position:relative;list-style:none;display:flex;align-items:center;gap:6px;padding:8px 30px 8px 10px;font-size:12.5px;color:var(--muted);cursor:pointer}
+.wb-circ-data>summary::-webkit-details-marker {display:none}
+.wb-circ-data>summary .wb-cf-chev {top:11px}
+.wb-circ-data>summary:hover {color:var(--text)}
+.wb-circ-data[open]>summary {border-bottom:1px solid var(--line)}
+.wb-circ-data .wb-out-data-head,
+.wb-circ-data .wb-out-json {margin:0}
+.wb-circ-data .wb-out-json {max-height:260px;overflow:auto;font-size:11px}
+/* ===================================================================== 12 the altitude bar */
+.wb-alt {flex:none;display:grid;gap:10px;margin:10px 12px 0;padding:10px 12px 12px;border-radius:12px;border:1px solid var(--line-2);background:rgba(255,255,255,.02)}
+.wb-alt-head {display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px}
+.wb-alt-ico {width:32px;height:32px;flex:none;display:grid;place-items:center;border-radius:10px;color:var(--accent-3);background:rgba(var(--accent-rgb),.12);border:1px solid rgba(var(--accent-2-rgb),.3)}
+.wb-alt-t {flex:1;min-width:200px;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;font-size:13px}
+.wb-alt-t b {font-weight:600}
+.wb-alt-t span {color:var(--muted)}
+.wb-alt-steps {list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0}
+.wb-alt-step {position:relative;min-width:0}
+.wb-alt-step+.wb-alt-step::before {content:"";position:absolute;left:-7px;top:50%;width:12px;height:12px;margin-top:-6px;border-top:1.5px solid var(--muted-2);border-right:1.5px solid var(--muted-2);transform:rotate(45deg) scale(.6);z-index:1}
+.wb-alt-step>a {display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;align-items:center;gap:2px 9px;height:100%;margin:0 6px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);color:var(--muted);background:rgba(0,0,0,.14)}
+.wb-alt-step:first-child>a {margin-left:0}
+.wb-alt-step:last-child>a {margin-right:0}
+.wb-alt-step>a:hover {color:var(--text);border-color:var(--line-2)}
+.wb-alt-step>a>.wb-i {grid-row:1/3;color:var(--muted-2)}
+.wb-alt-st {display:flex;flex-direction:column;min-width:0;line-height:1.3}
+.wb-alt-st b {font-size:12.5px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wb-alt-st small {font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wb-alt-step>a>:last-child {grid-column:2;justify-self:start}
+.wb-alt-from {font-size:11px;color:var(--muted-2)}
+.wb-alt-state {display:inline-flex;align-items:center;gap:8px}
+.wb-alt-step.is-here>a {color:var(--text);border-color:rgba(var(--accent-2-rgb),.55);background:rgba(var(--accent-rgb),.13);box-shadow:inset 0 0 0 1px rgba(var(--accent-2-rgb),.2)}
+.wb-alt-step.is-here>a>.wb-i {color:var(--accent-3)}
+.wb-alt-step.is-np>a {border-style:dashed}
+.wb-alt-step.is-np .wb-alt-st b {color:var(--muted)}
+.wb-alt-step.is-inner>a {border-color:rgba(var(--accent-2-rgb),.3);border-style:dashed}
+.wb-alt-np,
+.wb-alt-dim {display:flex;align-items:flex-start;gap:7px;font-size:12.5px;line-height:1.5;color:var(--muted)}
+.wb-alt-np {padding:8px 10px;border-radius:10px;border:1px dashed rgba(var(--gold-rgb),.45);color:var(--text)}
+.wb-alt-np .wb-i {flex:none;margin-top:3px;color:var(--gold)}
+.wb-alt-dim .wb-i {flex:none;margin-top:3px;color:var(--muted-2)}
+.wb-alt-back {margin-left:auto}
+/* the canvas at an altitude with no published read: the assembly stays, muted, under the plate */
+.wb-cv:has(.wb-alt-plate) .wb-cv-cards,
+.wb-cv:has(.wb-alt-plate) .wb-cv-wires {opacity:.26}
+/* ==================================================================== 13 the viewpoint bar */
+.wb-vpb {flex:none;display:grid;gap:10px;margin:10px 12px 0;padding:10px 12px 12px;border-radius:12px;border:1px solid var(--line-2);background:rgba(255,255,255,.02)}
+.wb-vpb-head {display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px}
+.wb-vpb-ico {width:32px;height:32px;flex:none;display:grid;place-items:center;border-radius:10px;color:var(--accent-3);background:rgba(var(--accent-rgb),.12);border:1px solid rgba(var(--accent-2-rgb),.3)}
+.wb-vpb-t {flex:1;min-width:220px;display:flex;flex-direction:column;gap:1px;font-size:13px;line-height:1.4}
+.wb-vpb-t b {font-weight:600}
+.wb-vpb-t span {color:var(--muted)}
+.wb-vpb-same {display:inline-flex;align-items:center;flex-wrap:wrap;gap:4px 7px;padding:5px 10px;border-radius:9px;border:1px solid var(--line);background:rgba(0,0,0,.2);font-size:12px;color:var(--muted)}
+.wb-vpb-same code {font-size:11.5px;color:var(--accent-light)}
+.wb-vpb-same small {font-size:11.5px;color:var(--muted-2)}
+.wb-vpb-same .wb-i {color:var(--muted-2)}
+.wb-vpb-tabs {display:flex;flex-wrap:wrap;gap:6px}
+.wb-vpb-tab {display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 11px;border-radius:9px;border:1px solid var(--line);font-size:12.5px;font-weight:500;color:var(--muted);white-space:nowrap}
+.wb-vpb-tab:hover {color:var(--text);border-color:var(--line-2)}
+.wb-vpb-tab .wb-i {color:var(--muted-2)}
+.wb-vpb-tab[aria-current="page"] {color:var(--text);border-color:rgba(var(--accent-2-rgb),.5);background:rgba(var(--accent-rgb),.15)}
+.wb-vpb-tab[aria-current="page"] .wb-i {color:var(--accent-3)}
+.wb-vpb-tab.is-np {border-style:dashed}
+.wb-vpb-tab .wb-badge-soon {height:18px;padding:0 6px;font-size:10px}
+.wb-vpb-np,
+.wb-vpb-note {display:flex;align-items:flex-start;gap:7px;font-size:12.5px;line-height:1.5;color:var(--muted)}
+.wb-vpb-np {padding:8px 10px;border-radius:10px;border:1px dashed rgba(var(--gold-rgb),.45);color:var(--text)}
+.wb-vpb-np .wb-i {flex:none;margin-top:3px;color:var(--gold)}
+.wb-vpb-note .wb-i {flex:none;margin-top:3px;color:var(--muted-2)}
+/* ==================================================================== 14 the estate moved */
+.wb-drift .wb-cc-section {margin-top:0}
+.wb-drift .wb-cc-section+.wb-cc-section {margin-top:16px;padding-top:14px}
+.wb-drift-intro {font-size:12.5px;line-height:1.5;color:var(--muted)}
+.wb-drift-list {list-style:none;display:grid;gap:10px}
+.wb-drift-card {display:grid;gap:9px;padding:10px 11px 11px;border-radius:12px;border:1px solid var(--line-2);background:rgba(255,255,255,.02)}
+.wb-drift-card.dc-newer {border-color:rgba(var(--gold-rgb),.5)}
+.wb-drift-card.dc-gone {border-color:var(--danger-line);border-style:dashed}
+.wb-drift-card.dc-unreadable {border-color:rgba(255,255,255,.3);border-style:dotted}
+.wb-drift-h {display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px}
+.wb-drift-h b {flex:1;min-width:120px;font-size:13px;font-weight:600}
+.wb-drift-h .wb-ol-bid {font-size:10.5px}
+.wb-drift-card .wb-cc-kv>div {grid-template-columns:minmax(0,84px) minmax(0,1fr)}
+.wb-drift-card dd,
+.wb-circ-panel .wb-cc-kv dd {display:flex;align-items:center;flex-wrap:wrap;gap:2px 4px}
+.wb-drift-card dd code,
+.wb-circ-panel .wb-cc-kv dd code {white-space:nowrap}
+.wb-drift-card dd small {flex-basis:100%;font-size:11.5px;color:var(--muted-2)}
+.wb-drift-card dd small time {color:var(--muted)}
+.wb-drift-note {font-size:12.5px;line-height:1.5;color:var(--muted)}
+.wb-drift-sub {font-size:10.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted-2)}
+.wb-drift-bl {list-style:none;display:grid;gap:6px}
+.wb-drift-b {display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;padding:7px 9px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.14)}
+.wb-drift-danger {color:var(--danger)}
+.wb-drift-danger:hover {color:var(--danger);background:var(--danger-bg)}
+.wb-drift-cur {display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;margin-top:10px;font-size:12px;color:var(--muted)}
+.wb-drift-cur code {font-size:11px}
+/* ==================================================================== 15 the outline bar */
+.wb-olx {flex:none;display:grid;gap:8px;width:calc(100% - 40px);max-width:900px;margin:14px auto 0;padding:10px 12px;border-radius:12px;border:1px solid var(--line-2);background:rgba(255,255,255,.02)}
+.wb-olx-head {display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px}
+.wb-olx-ico {width:32px;height:32px;flex:none;display:grid;place-items:center;border-radius:10px;color:var(--accent-3);background:rgba(var(--accent-rgb),.12);border:1px solid rgba(var(--accent-2-rgb),.3)}
+.wb-olx-t {flex:1;min-width:220px;display:flex;flex-direction:column;gap:1px;font-size:13px;line-height:1.45}
+.wb-olx-t b {font-weight:600}
+.wb-olx-t span {color:var(--muted)}
+.wb-olx-keys {border-top:1px solid var(--line);padding-top:8px}
+.wb-olx-keys>summary {position:relative;list-style:none;display:inline-flex;align-items:center;gap:7px;padding-right:24px;font-size:12px;font-weight:600;color:var(--muted);cursor:pointer}
+.wb-olx-keys>summary::-webkit-details-marker {display:none}
+.wb-olx-keys>summary .wb-cf-chev {right:0;top:2px}
+.wb-olx-kl {list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 16px;margin-top:8px}
+.wb-olx-kl li {display:flex;align-items:center;gap:8px;min-width:0;font-size:12px;color:var(--muted)}
+.wb-olx-kl .wb-keys {flex:none}
+.wb-olx-modes {list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 16px;margin-top:8px}
+.wb-olx-modes li {display:flex;align-items:baseline;gap:7px;min-width:0;font-size:12px;line-height:1.45;color:var(--muted)}
+.wb-olx-modes b {flex:none;font-weight:600;color:var(--text)}
+.wb-olx-modes .wb-i {flex:none;align-self:center;color:var(--muted-2)}
+/* ====================================================================== phones */
+@media (max-width:767px) {
+  .wb-alt,
+  .wb-vpb,
+  .wb-olx {width:auto;margin:10px 12px 0}
+  .wb-alt-steps {grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .wb-alt-step>a {margin:0}
+  .wb-alt-step+.wb-alt-step::before {display:none}
+  .wb-alt-back {margin-left:0}
+  .wb-vpb-tab {height:30px;padding:0 9px}
+  /* on a phone the outline states a viewpoint not published itself (CC.outline's note), so the bar's line steps aside */
+  .wb-vpb-np {display:none}
+  /* a phone has no canvas: the outline is its form, so the canvas's keyboard and the way back to it step aside */
+  .wb-olx-keys,
+  .wb-olx-back {display:none}
+}
+/* ==================================================================== simulate screens (js/screens/simulate.js) */
+/* Styles for screens 16-20 (owner: the simulate screen agent): simulate, walkthrough, fixture-approve, fixture-run, replay.
+ * Every class is new and wb- prefixed (gx- marks the prototype's own notes, which a build drops). An element's base style
+ * is its final state; nothing here animates. The three simulations keep the identities compose.css gives their banners
+ * and kinds, so they never look alike (CC7):
+ *   walkthrough (projected)  white, dashed, and no positive or negative tone anywhere on its frame (CC8)
+ *   fixture test (fixtures)  indigo, solid: a run you approved
+ *   evidence replay          lavender, double: what a finished run kept
+ */
+/* ============================================================ 16: the three side by side */
+.wb-simc-wrap {flex:none;margin:12px 12px 0}
+.wb-simc-top {display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 12px;margin:0 2px 10px}
+.wb-body .wb-simc-top h2 {font-size:14px;font-weight:600;letter-spacing:-.01em}
+.wb-simc-top p {font-size:12.5px;line-height:1.45;color:var(--muted)}
+.wb-simc-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.wb-simc {min-width:0;display:flex;flex-direction:column;gap:10px;padding:12px 14px 13px;border-radius:14px}
+.wb-simc.wb-sim-replayed {padding:10px 12px 11px}
+.wb-simc-h {display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px}
+.wb-body .wb-simc-h h3 {font-size:14.5px;font-weight:600;letter-spacing:-.01em}
+.wb-simc-what {font-size:13px;line-height:1.5;color:var(--text)}
+.wb-simc-dl {display:grid;gap:5px;font-size:12.5px;line-height:1.45}
+.wb-simc-dl>div {display:grid;grid-template-columns:minmax(0,104px) minmax(0,1fr);gap:10px}
+.wb-simc-dl dt {color:var(--muted-2)}
+.wb-simc-dl dd {min-width:0;color:var(--muted)}
+.wb-simc .wb-cc-absence {margin-top:0}
+.wb-simc-foot {margin-top:auto;display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;padding-top:2px}
+/* each simulation's own control (never one Play): its kind's pattern, so the three never look alike */
+.wb-simc-act {display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 14px;border-radius:10px;font-size:13px;font-weight:600;line-height:1;white-space:nowrap;transition:background .15s,border-color .15s}
+.wb-simc-act.is-projected {color:var(--text);border:1px dashed rgba(255,255,255,.6);background:rgba(255,255,255,.03)}
+a.wb-simc-act.is-projected:hover {color:var(--text);background:rgba(255,255,255,.07)}
+.wb-simc-act.is-fixtures {color:#fff;border:1px solid rgba(var(--accent-2-rgb),.75);background:rgba(var(--accent-rgb),.42)}
+a.wb-simc-act.is-fixtures:hover {color:#fff;background:rgba(var(--accent-rgb),.58)}
+.wb-simc-act.is-replayed {height:36px;color:var(--accent-light);border:3px double rgba(var(--accent-2-rgb),.6);background:transparent}
+a.wb-simc-act.is-replayed:hover {color:var(--text);background:rgba(var(--accent-2-rgb),.07)}
+.wb-simc-act[aria-disabled="true"] {opacity:.42;cursor:default}
+/* the review's note of what a screen needs to be real (the prototype's, dropped by a build) */
+/* ============================================ the provenance of a simulation's record */
+.wb-sim-prov {display:grid;gap:5px;font-size:12px;color:var(--muted)}
+.wb-sim-prov>span {display:inline-flex;align-items:center;flex-wrap:wrap;gap:6px}
+.wb-sim-prov code {font-size:11px;color:var(--muted)}
+.wb-sim-prov time {color:var(--text)}
+.wb-sim-prov .wb-i {color:var(--muted-2)}
+.wb-sim-prov .wb-copy {width:20px;height:20px}
+/* ============================================ 17: the walkthrough's steps (white, dashed, no tone) */
+.wb-wt-steps {list-style:none;display:grid;gap:8px}
+.wb-wt-a {display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;align-items:start;padding:10px 11px;border-radius:12px;border:1px dashed rgba(255,255,255,.24);color:var(--text);transition:background .15s,border-color .15s}
+.wb-wt-a:hover {color:var(--text);background:rgba(255,255,255,.035)}
+.wb-wt-n {width:26px;height:26px;display:grid;place-items:center;border-radius:50%;border:1px dashed rgba(255,255,255,.4);font:600 11.5px var(--mono);color:var(--muted)}
+.wb-wt-step.is-now .wb-wt-a {border:1px solid rgba(255,255,255,.82);background:rgba(255,255,255,.045);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+.wb-wt-step.is-now .wb-wt-n {border:1.5px solid var(--text);color:var(--text);background:#1b1e24}
+.wb-wt-step.is-done .wb-wt-a {border-style:solid;border-color:var(--line-2)}
+.wb-wt-step.is-done .wb-wt-n {border-style:solid;border-color:rgba(255,255,255,.3)}
+.wb-wt-step.is-next .wb-wt-b {opacity:.6}
+.wb-wt-b {min-width:0;display:grid;gap:5px}
+.wb-wt-k {display:flex;align-items:center;flex-wrap:wrap;gap:4px 7px;font-size:11.5px;color:var(--muted-2)}
+.wb-wt-k .wb-i {color:var(--muted)}
+.wb-wt-k b {font-size:12.5px;font-weight:600;color:var(--text)}
+.wb-wt-card {display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 8px;font-size:13px;line-height:1.35}
+.wb-wt-card code,
+.wb-wt-from code {padding:0 5px;border:1px solid var(--line);border-radius:5px;font-size:10.5px;color:var(--muted)}
+.wb-wt-from {display:flex;align-items:center;flex-wrap:wrap;gap:5px;font-size:12px;color:var(--muted)}
+.wb-wt-keys {display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:2px;font-size:12px;color:var(--muted-2)}
+.wb-wt-note {display:flex;align-items:flex-start;gap:8px;font-size:12.5px;line-height:1.5;color:var(--muted)}
+.wb-wt-note .wb-i {flex:none;margin-top:3px;color:var(--text)}
+/* ===================================== 18: the fixtures the approval names (indigo, solid) */
+.wb-fxs {margin-top:12px;padding:12px 12px 10px;border-radius:14px;border:1px solid rgba(var(--accent-2-rgb),.32);background:rgba(var(--accent-rgb),.05)}
+.wb-fxs-h {display:flex;align-items:center;gap:7px;font-size:13px;color:var(--accent-3)}
+.wb-fxs-h b {font-weight:600;color:var(--text)}
+.wb-fxs-sub {margin-top:3px;font-size:11.5px;line-height:1.45;color:var(--muted)}
+.wb-fxs-sub time {color:var(--text)}
+.wb-fxs-list {list-style:none;display:grid;gap:9px;margin-top:10px}
+.wb-fxs-row {min-width:0;display:grid;gap:2px;padding-left:10px;border-left:2px solid rgba(var(--accent-2-rgb),.4)}
+.wb-fxs-card {display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;font-size:12.5px}
+.wb-fxs-card b {font-weight:600}
+.wb-fxs-fx {font-size:11.5px;color:var(--accent-light);overflow-wrap:anywhere}
+.wb-fxs-row small {font-size:11px;color:var(--muted-2);overflow-wrap:anywhere}
+.wb-fxs-row small code {font-size:10.5px;color:var(--muted)}
+.wb-fxs-set {display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:10px;font-size:12px;color:var(--muted)}
+.wb-fxs-set code {font-size:11px;color:var(--accent-light)}
+.wb-fxs-set .wb-copy {width:20px;height:20px}
+.wb-fxs-data {margin-top:8px}
+.wb-fxs-data>summary,
+.wb-rp-rec>summary {display:inline-flex;align-items:center;gap:6px;list-style:none;font-size:12px;font-weight:500;color:var(--muted);cursor:pointer}
+.wb-fxs-data>summary::-webkit-details-marker,
+.wb-rp-rec>summary::-webkit-details-marker {display:none}
+.wb-fxs-data>summary:hover,
+.wb-rp-rec>summary:hover {color:var(--text)}
+.wb-fxs-data[open]>summary {margin-bottom:8px}
+.wb-fxs-data .wb-out-json,
+.wb-rp-rec .wb-out-json {max-height:300px;font-size:11.5px}
+.wb-fx-refusal {gap:6px}
+.wb-fx-refusal code {padding:1px 6px;border-radius:6px;border:1px solid var(--danger-line);color:var(--danger)}
+/* ====================================== 19: the result's place while the run is followed */
+.wb-fx-pending {display:flex;align-items:flex-start;gap:8px;margin-top:12px;padding:10px 12px;border-radius:12px;border:1px dashed var(--line-2);font-size:12.5px;line-height:1.5;color:var(--muted)}
+.wb-fx-pending .wb-i {flex:none;margin-top:3px}
+/* ===================================== 20: evidence replay (lavender, double) */
+.wb-rp-h {display:flex;align-items:center;gap:8px}
+.wb-rp-h .wb-count {margin-left:auto}
+.wb-rp-sub,
+.wb-rp-sum {font-size:12px;line-height:1.45;color:var(--muted)}
+.wb-rp-runs {list-style:none;display:grid;gap:8px}
+.wb-rp-run {display:grid;grid-template-columns:16px minmax(0,1fr);gap:10px;align-items:start;padding:10px 11px;border-radius:12px;border:1px solid var(--line);color:var(--text);transition:background .15s,border-color .15s}
+.wb-rp-run:hover {color:var(--text);border-color:var(--line-2);background:rgba(255,255,255,.025)}
+.wb-rp-run.is-chosen {padding:8px 9px;border:3px double rgba(var(--accent-2-rgb),.55);background:rgba(var(--accent-2-rgb),.05)}
+.wb-rp-radio {width:15px;height:15px;margin-top:2px;border-radius:50%;border:1.5px solid var(--muted-2)}
+.wb-rp-run.is-chosen .wb-rp-radio {border-color:var(--accent-light);box-shadow:inset 0 0 0 3px var(--side),inset 0 0 0 8px var(--accent-light)}
+.wb-rp-run-b {min-width:0;display:grid;gap:4px}
+.wb-rp-run-b b {font-size:13px;font-weight:600;line-height:1.35}
+.wb-rp-run-m {display:flex;flex-wrap:wrap;gap:2px 10px;font-size:11.5px;color:var(--muted)}
+.wb-rp-run-m>span {display:inline-flex;align-items:center;gap:5px}
+.wb-rp-run-m .wb-i {color:var(--muted-2)}
+.wb-rp-steps {list-style:none;display:grid;gap:6px}
+.wb-rp-a {display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px;align-items:start;padding:9px 10px;border-radius:12px;border:1px dashed var(--line-2);color:var(--text);transition:background .15s}
+.wb-rp-a:hover {color:var(--text);background:rgba(255,255,255,.025)}
+.wb-rp-n {width:24px;height:24px;display:grid;place-items:center;border-radius:7px;border:1px solid var(--line-2);font:600 11px var(--mono);color:var(--muted)}
+.wb-rp-step.is-lit .wb-rp-a {padding:7px 8px;border:3px double rgba(var(--accent-2-rgb),.5)}
+.wb-rp-step.is-lit .wb-rp-n {color:var(--accent-light);border-color:rgba(var(--accent-2-rgb),.5)}
+.wb-rp-step.is-now .wb-rp-a {border-color:var(--accent-light);background:rgba(var(--accent-2-rgb),.07)}
+.wb-rp-step.is-now.is-none .wb-rp-a {border-color:rgba(255,255,255,.55)}
+.wb-rp-step.is-later .wb-rp-b {opacity:.55}
+.wb-rp-b {min-width:0;display:grid;gap:3px}
+.wb-rp-b b {font-size:13px;font-weight:600;line-height:1.35}
+.wb-rp-id {font-size:11px;color:var(--muted);overflow-wrap:anywhere}
+.wb-rp-m {display:flex;align-items:center;flex-wrap:wrap;gap:2px 10px;margin-top:1px;font-size:11.5px;color:var(--muted-2)}
+.wb-rp-m code {font-size:10.5px;color:var(--muted)}
+.wb-rp-later {color:var(--muted)}
+.wb-rp-where {display:inline-flex;align-items:center;gap:5px;margin-left:auto;font-size:12px;color:var(--muted)}
+.wb-rp-step.is-lit .wb-rp-where {color:var(--accent-light)}
+.wb-rp-step.is-none .wb-rp-where {color:var(--muted-2)}
+.wb-rp-open {display:inline-flex;align-items:center;gap:6px;margin-top:8px;font-size:12.5px;color:var(--muted)}
+.wb-rp-open:hover {color:var(--text)}
+.wb-rp-rec {margin-top:10px}
+.wb-rp-rec[open]>summary {margin-bottom:8px}
+.wb-rp-note {display:flex;align-items:flex-start;gap:8px;font-size:12.5px;line-height:1.5;color:var(--muted)}
+.wb-rp-note .wb-i {flex:none;margin-top:3px;color:var(--accent-light)}
+/* ============================================================================ responsive */
+@container cc-stage (max-width:860px) {
+  .wb-simc-grid {grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:767px) {
+  .wb-simc-dl>div {grid-template-columns:minmax(0,96px) minmax(0,1fr)}
+}
+/* ==================================================================== collaborate screens (js/screens/collaborate.js) */
+/* Styles for screens 21-26 (owner: the collaborate screen agent): ask, proposal, proposal-meaning, applied, why,
+ * not-a-proposal. New wb- classes only, on the live tokens (no new token). Families:
+ *   wb-ask-  how an objective is composed from an instruction and the candidate (CD9), and the objective as approved
+ *   wb-pp-   the proposal tray (6.9): what it was made for, its layout and meaning parts apart, each with its own Apply
+ *   wb-apl-  after applying: the candidate's next revision, its facts, the trail with meaning and layout apart
+ *   wb-why-  the estate's finding brought beside OV3's explanation where the two panels cannot sit side by side (phones)
+ *   wb-nap   an answer that is not a proposal, or that names the proposal contract and does not meet it
+ * What OV3 drafted sits inside its own frame (.wb-inf: orchid, dashed), and its operations' verbs are orchid; the frame's
+ * facts keep the frame's tones. An element's base style is its final state. */
+/* ======================================================= a turn in the composition's conversation */
+.wb-net-body>.wb-inf,
+.wb-net-body>.wb-out-card,
+.wb-net-body>.wb-nap,
+.wb-net-body>.wb-why-answer {margin-top:14px}
+.wb-net-body>.wb-nap+.wb-answer {margin-top:12px}
+.wb-cc-ov3 .wb-receipts {gap:5px}
+.wb-cc-ov3 .wb-receipts .wb-rc {min-height:26px;font-size:11.5px}
+/* how the objective is composed (CD9): the template + the instruction + the candidate whole, and its size */
+.wb-ask-made {margin-bottom:10px;padding:10px 12px 11px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.018)}
+.wb-ask-made-h {display:flex;align-items:center;flex-wrap:wrap;gap:4px 7px;font-size:12.5px}
+.wb-ask-made-h b {font-weight:600}
+.wb-ask-made-h .wb-i {color:var(--muted-2)}
+.wb-ask-made-h span {margin-left:auto;font:500 11px var(--mono);color:var(--muted)}
+.wb-ask-eq {display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:9px}
+.wb-ask-term {display:inline-flex;align-items:center;flex-wrap:wrap;gap:3px 6px;min-height:26px;padding:3px 9px;border-radius:8px;border:1px solid var(--line-2);background:rgba(0,0,0,.2);font-size:12px;color:var(--text)}
+.wb-ask-term .wb-i {color:var(--muted-2)}
+.wb-ask-term code {font-size:11px;color:var(--accent-light)}
+.wb-ask-term small {font-size:11px;color:var(--muted)}
+.wb-ask-term.is-cand {border-color:rgba(var(--accent-2-rgb),.38);background:rgba(var(--accent-rgb),.08)}
+.wb-ask-plus {font:600 12px var(--mono);color:var(--muted-2)}
+.wb-ask-whole {display:flex;align-items:flex-start;gap:7px;margin-top:9px;font-size:11.5px;line-height:1.45;color:var(--muted-2)}
+.wb-ask-whole .wb-i {flex:none;margin-top:2px}
+/* a finished ask: the objective as approved, one step away (W1) */
+.wb-ask-was {margin-bottom:10px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.015)}
+.wb-ask-was>summary {list-style:none;display:flex;align-items:center;flex-wrap:wrap;gap:2px 8px;padding:7px 10px;cursor:pointer;font-size:12.5px;color:var(--text)}
+.wb-ask-was>summary::-webkit-details-marker {display:none}
+.wb-ask-was>summary .wb-i {color:var(--muted-2)}
+.wb-ask-was>summary small {font-size:11.5px;color:var(--muted-2)}
+.wb-ask-chev {margin-left:auto;transition:transform .2s}
+.wb-ask-was[open] .wb-ask-chev {transform:rotate(180deg)}
+.wb-ask-text {margin:0 8px 8px;max-height:220px;overflow:auto;padding:8px 10px;border-radius:9px;background:var(--bg-2);font:11.5px/1.55 var(--mono);color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere}
+/* a candidate too large to send: nothing sent, by how much */
+.wb-ask-none {display:grid;gap:10px}
+.wb-ask-none .wb-cc-absence {margin-top:0}
+.wb-ask-size {display:grid;padding:4px 12px;border-radius:12px;border:1px solid var(--line);font-size:12.5px}
+.wb-ask-size>div {display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:7px 0}
+.wb-ask-size>div+div {border-top:1px solid var(--line)}
+.wb-ask-size dt {display:inline-flex;align-items:center;gap:6px;color:var(--muted)}
+.wb-ask-size dd {font:500 12px var(--mono);color:var(--text);text-align:right}
+.wb-ask-size .is-over dt,
+.wb-ask-size .is-over dd {color:var(--gold)}
+/* ====================================================================== the proposal tray (6.9) */
+.wb-pp {display:grid;gap:10px}
+.wb-pp-for {display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;font-size:12px;color:var(--muted)}
+.wb-pp-for code {font-size:11px;color:var(--accent-light)}
+.wb-pp-by {display:flex;align-items:center;flex-wrap:wrap;gap:3px 10px;margin-top:-4px;font-size:11.5px;color:var(--muted)}
+.wb-pp-by>.wb-i {color:var(--orchid)}
+.wb-pp-by>span:first-of-type {margin-left:-4px;color:var(--orchid)}
+.wb-pp-by code {font-size:10.5px;color:var(--muted)}
+.wb-pp-st.is-current {color:var(--text)}
+.wb-pp-st.is-stale {color:var(--gold);border-color:rgba(var(--gold-rgb),.4);border-style:dashed;background:rgba(var(--gold-rgb),.06)}
+.wb-pp-sum {font-size:13.5px;line-height:1.55;color:var(--text)}
+/* its two parts: separate groups, each with its own Apply (CC2) */
+.wb-pp-g {min-width:0;padding:8px 10px 10px 11px;border-radius:12px;border:1px solid var(--line-2);background:rgba(0,0,0,.24)}
+.wb-pp-gh {display:flex;align-items:center;gap:8px;min-height:30px}
+.wb-pp-gh>.wb-i {color:var(--muted)}
+/* the meaning part changes what the candidate is: its group stands a little forward of the layout part */
+.wb-pp-meaning {border-color:rgba(255,255,255,.2)}
+.wb-pp-meaning .wb-pp-gh>.wb-i {color:var(--accent-3)}
+.wb-pp-layout .wb-pp-gh>.wb-i {color:var(--muted)}
+.wb-pp-gh b {font-size:13px;font-weight:600}
+.wb-pp-gh>.wb-inline-form,
+.wb-pp-gh>.wb-btn {margin-left:auto}
+.wb-pp-gh .wb-btn-sm {height:28px;padding:0 10px;font-size:12.5px}
+.wb-pp-hint {display:flex;align-items:flex-start;gap:6px;margin-top:2px;font-size:11.5px;line-height:1.45;color:var(--muted-2)}
+.wb-pp-hint .wb-i {flex:none;margin-top:2px}
+.wb-pp-hint code {font-size:11px;color:var(--accent-light)}
+.wb-pp-ops {list-style:none;display:grid;gap:8px;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}
+.wb-pp-op {min-width:0;display:grid;gap:1px;font-size:12.5px;line-height:1.4;overflow-wrap:anywhere}
+.wb-pp-line {display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 7px;min-width:0}
+.wb-pp-line b,
+.wb-pp-name {font-weight:600;color:var(--text)}
+.wb-pp-op small {font-size:11px;line-height:1.45;color:var(--muted)}
+.wb-pp-op small code {font-size:10.5px;color:var(--accent-light)}
+.wb-pp-verb {display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--orchid);white-space:nowrap}
+.wb-pp-verb .wb-i {flex:none;align-self:center}
+.wb-pp-cid {flex:none;font-size:10.5px;color:var(--muted);padding:0 5px;border:1px solid var(--line);border-radius:5px}
+.wb-pp-xy {font-family:var(--mono)}
+.wb-pp-op.is-with .wb-pp-xy {color:var(--orchid)}
+.wb-pp-more {display:inline-flex;align-items:center;gap:6px;margin-top:9px;font-size:12px;color:var(--muted)}
+.wb-pp-more:hover {color:var(--text)}
+.wb-pp-act {display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:6px;margin-top:10px}
+.wb-pp-act .wb-inline-form {display:inline-flex}
+.wb-pp-foot {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.wb-pp-data {min-width:0}
+.wb-pp-data[open] {flex-basis:100%}
+.wb-pp-data>summary {list-style:none;display:inline-flex;align-items:center;gap:6px;padding:4px 2px;cursor:pointer;font-size:12px;color:var(--muted)}
+.wb-pp-data>summary::-webkit-details-marker {display:none}
+.wb-pp-data>summary:hover {color:var(--text)}
+.wb-pp-data .wb-out-data-head {margin-top:6px}
+.wb-pp-data .wb-out-json {max-height:260px;font-size:11.5px}
+.wb-pp .wb-btn[aria-disabled="true"],
+.wb-pp-acts .wb-btn[aria-disabled="true"] {opacity:.45;cursor:not-allowed}
+/* made for an earlier revision: shown as what it was, never as current (6.4) */
+.wb-pp.is-stale .wb-pp-g {border-style:dashed;background:none}
+.wb-pp.is-stale .wb-pp-ops {opacity:.75}
+.wb-pp-why {display:flex;align-items:flex-start;gap:7px;font-size:12px;line-height:1.45;color:var(--gold)}
+.wb-pp-why .wb-i {flex:none;margin-top:2px}
+.wb-pp-was {display:grid;gap:6px;margin:0;padding:8px;border-radius:12px;border:1px dashed rgba(var(--gold-rgb),.35)}
+.wb-pp-was figcaption {display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--gold)}
+.wb-pp-thumb {display:grid;place-items:center;height:118px;overflow:hidden;border-radius:9px;background:var(--bg-2);pointer-events:none}
+.wb-pp-thumb .wb-cv {width:auto;max-width:100%;max-height:110px}
+.wb-pp-thumb .wb-cv text,
+.wb-pp-thumb .wb-cv-pill,
+.wb-pp-thumb .wb-cv-tab,
+.wb-pp-thumb .wb-cv-gdot,
+.wb-pp-thumb .wb-cv-mid,
+.wb-pp-thumb .wb-cv-ico,
+.wb-pp-thumb .wb-cv-rule {display:none}
+.wb-pp-thumb .wb-cv-box {fill:rgba(255,255,255,.06);stroke:rgba(255,255,255,.28);stroke-width:1;vector-effect:non-scaling-stroke}
+.wb-pp-thumb .wb-cv-line,
+.wb-pp-thumb .wb-cv-arrow,
+.wb-pp-thumb .wb-cv-mark {stroke-width:1.3;vector-effect:non-scaling-stroke}
+/* the meaning part, inspected (screen 23): each operation, each capability resolved, the contracts involved */
+.wb-pp-opsx {list-style:none;display:grid;gap:12px}
+.wb-pp-opx {display:grid;gap:8px;padding-top:12px;border-top:1px dashed var(--line)}
+.wb-pp-oph {display:flex;align-items:center;gap:8px}
+.wb-pp-i {width:20px;height:20px;flex:none;display:grid;place-items:center;border-radius:50%;border:1px solid rgba(var(--orchid-rgb),.45);font:600 10.5px var(--mono);color:var(--orchid)}
+.wb-pp-k {display:flex;align-items:center;gap:6px;font-size:10.5px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--muted-2)}
+.wb-pp-cap {display:grid;gap:7px;padding:10px 11px;border-radius:11px;border:1px solid var(--line-2);background:var(--side)}
+.wb-pp-cap-h {display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px}
+.wb-pp-cap-h b {font-size:13.5px;font-weight:600}
+.wb-pp-cap-id {display:flex;flex-wrap:wrap;gap:2px 10px}
+.wb-pp-cap-id code {font-size:11px;color:var(--muted)}
+.wb-pp-cap .wb-cc-kv>div {grid-template-columns:minmax(0,72px) minmax(0,1fr)}
+.wb-pp-cap .wb-cc-kv dd {display:flex;flex-wrap:wrap;gap:3px 8px}
+.wb-pp-cap .wb-cc-kv code {font-size:11px}
+.wb-pp-cap-read {display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted-2)}
+.wb-pp-cap-read time {color:var(--muted)}
+.wb-pp-opx .wb-cc-absence {margin-top:0}
+.wb-pp-ends {display:grid;gap:6px}
+.wb-pp-end {display:grid;grid-template-columns:38px minmax(0,1fr);gap:8px;align-items:baseline;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--side)}
+.wb-pp-endk {font-size:10.5px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--muted-2)}
+.wb-pp-endv {min-width:0;font-size:12.5px;color:var(--muted);overflow-wrap:anywhere}
+.wb-pp-endv b {font-weight:600;color:var(--text)}
+.wb-pp-endv small {display:block;margin-top:2px;font-size:11.5px;color:var(--muted)}
+.wb-pp-endv small code {font-size:11px;color:var(--accent-light)}
+.wb-pp-claim {display:flex;align-items:flex-start;gap:6px;font-size:11.5px;line-height:1.45;color:var(--muted-2)}
+.wb-pp-claim .wb-i {flex:none;margin-top:2px}
+.wb-pp-contracts {display:grid;gap:8px;padding:10px 11px;border-radius:12px;border:1px solid var(--line)}
+.wb-pp-contracts ul {list-style:none;display:grid;gap:7px}
+.wb-pp-contracts li {display:grid;gap:1px}
+.wb-pp-contracts li code {font-size:11.5px;color:var(--accent-light);overflow-wrap:anywhere}
+.wb-pp-contracts li span {font-size:11.5px;color:var(--muted)}
+.wb-pp-acts {display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.wb-pp-footnote {display:flex;align-items:flex-start;gap:6px;margin-top:8px;font-size:11.5px;line-height:1.45;color:var(--muted-2)}
+.wb-pp-footnote .wb-i {flex:none;margin-top:2px}
+/* ============================================================ after applying (screen 24) */
+.wb-apl-head {display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:12px;border:1px solid var(--line-2);background:rgba(255,255,255,.025)}
+.wb-apl-head>.wb-i {flex:none;margin-top:1px;color:var(--accent-3)}
+.wb-apl-head b {font-size:13px;font-weight:600}
+.wb-apl-head p {margin-top:3px;font-size:12.5px;line-height:1.5;color:var(--muted)}
+.wb-apl-head p time {color:var(--text)}
+.wb-apl-pending {display:flex;align-items:center;gap:8px;font-size:12px;line-height:1.45;color:var(--muted)}
+.wb-apl-pending .wb-pulse {flex:none}
+.wb-apl-pending time {color:var(--text)}
+.wb-apl-facts {list-style:none;display:grid;gap:8px}
+.wb-apl-facts li {display:grid;gap:3px;min-width:0}
+.wb-apl-fl {display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.wb-apl-ends {min-width:0;padding-left:2px;font-size:11.5px;color:var(--muted);overflow-wrap:anywhere}
+.wb-apl-ask {display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:8px;padding:8px 8px 8px 11px;border-radius:11px;border:1px solid var(--danger-line);background:var(--danger-bg)}
+.wb-apl-ask p {display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--text)}
+.wb-apl-ask p .wb-i {color:var(--danger)}
+.wb-apl-trail ol {list-style:none;display:grid;gap:5px}
+.wb-apl-g {display:grid;gap:6px}
+.wb-apl-g+.wb-apl-g {margin-top:6px}
+.wb-apl-gh {display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--muted)}
+.wb-apl-r {display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 6px 6px 9px;border-radius:10px;border:1px solid var(--line)}
+.wb-apl-r.is-now {border-color:rgba(var(--accent-2-rgb),.42);background:rgba(var(--accent-rgb),.07)}
+.wb-apl-rev {font:600 11.5px var(--mono);color:var(--text)}
+.wb-apl-by {min-width:0;display:flex;align-items:flex-start;gap:6px;font-size:12px;line-height:1.4;color:var(--muted)}
+.wb-apl-by>.wb-i {flex:none;margin-top:2px;color:var(--muted-2)}
+.wb-apl-by>span {min-width:0;display:grid;gap:1px;overflow-wrap:anywhere}
+.wb-apl-what {color:var(--text)}
+.wb-apl-what b {font-weight:600}
+.wb-apl-by small {font-size:11px;color:var(--muted-2)}
+.wb-apl-by code {font-size:10.5px;color:var(--muted)}
+.wb-apl-r.is-proposal .wb-apl-by>.wb-i {color:var(--orchid)}
+.wb-apl-now {padding:0 4px;font-size:11px;font-weight:600;color:var(--accent-3)}
+.wb-apl-r .wb-btn-sm {height:26px;padding:0 8px;font-size:12px}
+.wb-apl-mini {display:flex;align-items:flex-start;gap:8px;padding:9px 11px;border-radius:12px;border:1px dashed rgba(var(--orchid-rgb),.5);background:rgba(var(--orchid-rgb),.05);font-size:12px;line-height:1.45;color:var(--muted)}
+.wb-apl-mini>.wb-i {flex:none;margin-top:2px;color:var(--orchid)}
+.wb-apl-mini b {display:block;font-size:12.5px;font-weight:600;color:var(--orchid)}
+.wb-apl-still .wb-pp-act {margin-top:0}
+/* ============================================================== why (screen 25) */
+.wb-why-aside {display:none}
+.wb-why-aside .wb-cc-h {margin-bottom:8px}
+/* ======================================================= not a proposal (screen 26) */
+.wb-nap {display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:12px;border:1px dashed var(--line-2);font-size:12.5px;line-height:1.5;color:var(--muted)}
+.wb-nap>.wb-i {flex:none;margin-top:1px;color:var(--muted)}
+.wb-nap b {font-size:13px;font-weight:600;color:var(--text)}
+.wb-nap p {margin-top:3px}
+.wb-nap code {font-size:11px;color:var(--accent-light)}
+.wb-nap.is-violation {border:1px solid rgba(var(--gold-rgb),.38);border-style:solid;background:rgba(var(--gold-rgb),.05)}
+.wb-nap.is-violation>.wb-i {color:var(--gold)}
+/* ====================================================================== phones */
+@media (max-width:767px) {
+  .wb-why-aside {display:block}
+  .wb-why-aside+.wb-inf {margin-top:12px}
+}
+/* ==================================================================== promote screens (js/screens/promote.js) */
+/* Screens 27-31 (Preserve and promote; owner: the promote screen agent): review, promote-approve, promotion, assembly,
+ * difference. New wb-pm- classes on the live tokens (no new token); the live components they sit beside (the approval
+ * card, the run card, the outcome card, wb-lin, wb-asm, wb-cc-section) keep their own styles.
+ * Colour is never alone: a flight step's state is also its icon, its node and its words; the derived admission state is
+ * also its icon and its words; the difference's marks are neutral, each a shape and a word, because it judges nothing.
+ * Motion: only the step being followed moves (the live spinner and pulse), and +still or reduced motion stops it. */
+/* ===================== the documents CC.page draws in the canvas's place (doc): the review, the change followed */
+.wb-pm-doc {max-width:1120px;margin:0 auto;padding:4px 4px 24px}
+.wb-pm-flight {max-width:960px}
+.wb-pm-head {margin-bottom:18px}
+.wb-pm-head .wb-kicker {margin-bottom:9px}
+.wb-body .wb-pm-head h2 {font-size:24px;font-weight:600;line-height:1.25;letter-spacing:-0.02em}
+.wb-pm-head .wb-lede {max-width:760px;margin-top:6px;font-size:14.5px}
+.wb-pm-titlerow {display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px}
+.wb-pm-rcpt {display:grid;gap:4px;margin-top:22px}
+.wb-pm-rcpt .wb-receipts {margin-top:4px}
+.wb-pm-rcpt .wb-rc {min-width:0}
+.wb-pm-head .wb-pm-adm {margin-top:12px}
+.wb-pm-grid {display:grid;grid-template-columns:minmax(0,1fr);gap:20px;align-items:start}
+@container cc-stage (min-width:900px) {
+  .wb-pm-grid {grid-template-columns:minmax(0,1fr) 316px}
+  .wb-pm-aside {position:sticky;top:0}
+}
+.wb-pm-main {min-width:0;display:grid;gap:22px;align-content:start}
+.wb-pm-h3 {display:flex;align-items:center;gap:7px;font-size:11px;font-weight:600;letter-spacing:.08em;line-height:1.3;text-transform:uppercase;color:var(--muted-2)}
+.wb-pm-h3 .wb-i {flex:none}
+.wb-pm-card {display:grid;gap:10px;min-width:0;padding:13px 15px 14px;border-radius:14px;border:1px solid var(--line-2);background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.012))}
+.wb-pm-sec {display:grid;gap:10px;min-width:0}
+.wb-pm-sech {display:flex;align-items:center;justify-content:space-between;gap:10px}
+.wb-pm-sech>span {font:500 11.5px var(--mono);color:var(--muted-2)}
+.wb-pm-ico {width:30px;height:30px;flex:none;display:grid;place-items:center;border-radius:9px;color:var(--muted);background:var(--panel-2);border:1px solid var(--line)}
+.wb-pm-cid {flex:none;padding:0 5px;border:1px solid var(--line);border-radius:5px;font-size:10.5px;color:var(--muted-2)}
+.wb-pm-capid {font-size:11.5px;color:var(--muted);overflow-wrap:anywhere}
+.wb-pm-meta {display:flex;align-items:center;flex-wrap:wrap;gap:3px 12px;font-size:11.5px;color:var(--muted-2)}
+.wb-pm-meta>span {display:inline-flex;align-items:center;gap:4px;min-width:0}
+.wb-pm-meta code {font-size:11px;color:var(--accent-light)}
+.wb-pm-meta .wb-copy {width:20px;height:20px}
+.wb-pm-meta time {color:var(--muted)}
+.wb-pm-ns {color:var(--muted)!important}
+.wb-pm-foot {display:flex;align-items:flex-start;gap:6px;font-size:11.5px;line-height:1.45;color:var(--muted-2)}
+.wb-pm-foot .wb-i {flex:none;margin-top:2px}
+.wb-pm-foot>span {min-width:0}
+.wb-pm-say {font-size:12.5px;line-height:1.55;color:var(--muted)}
+.wb-pm-say code {font-size:11.5px;color:var(--accent-light)}
+/* the candidate and the check kept about it: the frame's facts, each with its exact value */
+.wb-pm-kv {display:grid;font-size:13px}
+.wb-pm-kv>div {display:grid;grid-template-columns:minmax(0,120px) minmax(0,1fr);gap:4px 12px;align-items:baseline;padding:8px 0;border-top:1px solid var(--line)}
+.wb-pm-kv>div:first-child {border-top:0;padding-top:2px}
+.wb-pm-kv dt {font-size:12.5px;color:var(--muted-2)}
+.wb-pm-kv dd {min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;line-height:1.5}
+.wb-pm-kv dd>b {font-weight:600}
+.wb-pm-kv dd.is-stale {color:var(--gold)}
+.wb-pm-kv dd.is-stale .wb-i {color:var(--gold)}
+.wb-pm-kv code {font-size:11.5px;color:var(--accent-light)}
+.wb-pm-kv time {color:var(--text)}
+.wb-pm-kv .wb-copy {width:22px;height:22px}
+.wb-pm-kv-sm {font-size:12.5px}
+.wb-pm-kv-sm>div {grid-template-columns:minmax(0,74px) minmax(0,1fr);padding:6px 0}
+.wb-pm-whole {display:inline-flex;align-items:flex-start;gap:2px;min-width:0;max-width:100%}
+.wb-pm-whole code {min-width:0;font-size:11.5px;line-height:1.55;color:var(--accent-light);overflow-wrap:anywhere;word-break:break-all}
+.wb-pm-whole .wb-copy {flex:none;margin-top:-1px}
+.wb-pm-line {display:inline-flex;align-items:baseline;gap:6px;min-width:0}
+.wb-pm-line .wb-i {flex:none;align-self:center;color:var(--muted-2)}
+.wb-pm-sub {flex-basis:100%;font-size:11.5px;color:var(--muted-2)}
+.wb-pm-sub code {font-size:11px}
+/* what blocks a proposal, and why */
+.wb-pm-blocks {border-color:rgba(var(--gold-rgb),.36);background:linear-gradient(180deg,rgba(var(--gold-rgb),.06),rgba(var(--gold-rgb),.015))}
+.wb-pm-blocks .wb-pm-h3 {color:var(--gold)}
+.wb-pm-bl {list-style:none;display:grid;gap:8px}
+.wb-pm-bl>li {display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:baseline}
+.wb-pm-bl p {font-size:12.5px;line-height:1.55;color:var(--muted)}
+.wb-pm-bl code {font-size:11.5px;color:var(--accent-light)}
+.wb-pm-bl time {color:var(--text)}
+.wb-pm-nd {border-style:dashed}
+.wb-pm-why {font-size:12.5px;line-height:1.55;color:var(--muted)}
+.wb-pm-blocks form {justify-self:start}
+/* each capability, at its exact revision */
+.wb-pm-caps,
+.wb-pm-binds {list-style:none;display:grid;gap:8px}
+.wb-pm-cap {display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:4px 12px;align-items:start;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.02)}
+.wb-pm-cap-main {min-width:0;display:grid;gap:2px}
+.wb-pm-cap-h {display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px}
+.wb-pm-cap-h b {font-size:14px;font-weight:600;line-height:1.35}
+.wb-pm-cap .wb-pm-meta {margin-top:3px}
+.wb-pm-cap>.wb-fact {margin-top:3px}
+/* each binding, with its finding one step away */
+.wb-pm-bd {border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.02)}
+.wb-pm-bd[open] {border-color:var(--line-2);background:rgba(255,255,255,.028)}
+.wb-pm-bd>summary {list-style:none;display:grid;grid-template-columns:auto minmax(0,1fr) auto 14px;align-items:center;gap:6px 12px;padding:10px 12px;border-radius:12px;cursor:pointer}
+.wb-pm-bd>summary::-webkit-details-marker {display:none}
+.wb-pm-bd>summary:hover {background:rgba(255,255,255,.025)}
+.wb-pm-bd>summary:focus-visible {outline:2px solid var(--focus);outline-offset:-2px}
+.wb-pm-ends {min-width:0;display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px}
+.wb-pm-end {min-width:0;display:inline-flex;flex-direction:column;line-height:1.35}
+.wb-pm-end b {font-size:13px;font-weight:600;overflow-wrap:anywhere}
+.wb-pm-end code {font-size:11px;color:var(--accent-light);overflow-wrap:anywhere}
+.wb-pm-arrow {flex:none;color:var(--muted-2)}
+.wb-pm-bd-facts {display:flex;align-items:center;flex-wrap:wrap;justify-content:flex-end;gap:6px}
+.wb-pm-chev {color:var(--muted-2);transition:transform .2s}
+.wb-pm-bd[open] .wb-pm-chev {transform:rotate(180deg)}
+.wb-pm-bd-body {padding:2px 12px 12px}
+.wb-pm-whole-list {display:grid;gap:10px;min-width:0}
+.wb-pm-whole-list .wb-cc-absence,
+.wb-pm-out .wb-cc-absence {margin-top:0}
+/* not part of it: the layout */
+.wb-pm-apart {display:flex;align-items:flex-start;gap:12px;padding:12px 14px;border-radius:14px;border:1px dashed var(--line-2)}
+.wb-pm-apart h3 {font-size:13.5px;font-weight:600;line-height:1.4}
+.wb-pm-apart p {margin-top:2px;font-size:12.5px;line-height:1.55;color:var(--muted)}
+/* the act beside the review: Propose for admission */
+.wb-pm-aside {min-width:0}
+.wb-pm-act {display:grid;gap:12px;padding:14px 14px 15px;border-radius:16px;border:1px solid rgba(var(--accent-2-rgb),.3);background:linear-gradient(180deg,rgba(var(--accent-rgb),.1),rgba(var(--accent-rgb),.02) 60%)}
+.wb-pm-act-h {display:flex;align-items:center;gap:10px}
+.wb-pm-act-ico {width:34px;height:34px;flex:none;display:grid;place-items:center;border-radius:10px;color:var(--accent-3);background:rgba(var(--accent-rgb),.16);border:1px solid rgba(var(--accent-2-rgb),.36)}
+.wb-pm-act-h>div {min-width:0;display:flex;flex-direction:column;line-height:1.3}
+.wb-body .wb-pm-act-h h3 {font-size:15px;font-weight:600;letter-spacing:-0.01em}
+.wb-pm-act-h span {font-size:12px;color:var(--muted)}
+.wb-pm-act .wb-pm-kv {padding:4px 10px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.18)}
+.wb-pm-clear,
+.wb-pm-held {display:flex;align-items:flex-start;gap:8px;font-size:12.5px;line-height:1.5;color:var(--text)}
+.wb-pm-clear .wb-i,
+.wb-pm-held .wb-i {flex:none;margin-top:2px;color:var(--muted)}
+.wb-pm-held {color:var(--muted)}
+.wb-pm-held .wb-i {color:var(--gold)}
+.wb-pm-act form {display:block}
+.wb-pm-go {width:100%}
+.wb-pm-act .wb-cc-absence,
+.wb-pm-act .wb-note {margin-top:0}
+.wb-pm-next {display:grid;gap:8px;padding-top:12px;border-top:1px dashed var(--line-2)}
+.wb-pm-next ol {list-style:none;display:grid;gap:5px;counter-reset:pm-next}
+.wb-pm-next li {display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted)}
+.wb-pm-next li .wb-i {flex:none;color:var(--muted-2)}
+.wb-pm-next small {padding:0 6px;border:1px solid var(--line);border-radius:6px;font-size:11px;color:var(--muted)}
+/* what became of the composition, derived from its conversation's turns (GD7): the frame's fact */
+.wb-pm-adm {display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;padding:7px 11px;border-radius:10px;border:1px solid var(--line-2);background:rgba(255,255,255,.03);font-size:12.5px;color:var(--muted)}
+.wb-pm-adm b {font-weight:600;color:var(--text)}
+.wb-pm-adm small {font-size:11.5px;color:var(--muted-2)}
+.wb-pm-adm small time {color:var(--muted)}
+.wb-pm-adm.is-waiting {border-color:rgba(var(--gold-rgb),.42)}
+.wb-pm-adm.is-waiting>.wb-i {color:var(--gold)}
+.wb-pm-adm.is-refused {border-color:var(--danger-line);background:var(--danger-bg)}
+.wb-pm-adm.is-refused>.wb-i,
+.wb-pm-adm.is-refused b {color:var(--danger)}
+.wb-pm-adm.is-proposed,
+.wb-pm-adm.is-admitted {border-color:rgba(var(--accent-2-rgb),.4);background:rgba(var(--accent-rgb),.08)}
+.wb-pm-adm.is-proposed>.wb-i,
+.wb-pm-adm.is-admitted>.wb-i {color:var(--accent-3)}
+.wb-pm-adm.is-uncertain {border-color:rgba(var(--gold-rgb),.5);border-style:dashed}
+.wb-pm-adm.is-uncertain>.wb-i {color:var(--gold)}
+/* ============================================================== the change, followed (screen 29) */
+.wb-pm-chain {list-style:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin:0 0 22px;padding:14px 6px 12px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.015)}
+.wb-pm-cn {position:relative;min-width:0}
+.wb-pm-cn::before {content:"";position:absolute;top:16px;left:calc(-50% + 20px);right:calc(50% + 20px);height:1.5px;background:var(--line-2)}
+.wb-pm-cn:first-child::before {display:none}
+.wb-pm-cn.is-done::before {background:rgba(var(--green-rgb),.5)}
+.wb-pm-cn.is-running::before {background:linear-gradient(90deg,rgba(var(--green-rgb),.5),rgba(var(--accent-2-rgb),.6))}
+.wb-pm-cn>a {display:grid;justify-items:center;gap:5px;padding:0 4px;border-radius:10px;text-align:center;color:var(--text)}
+.wb-pm-cn>a:hover {color:var(--text)}
+.wb-pm-cn>a:hover .wb-pm-node {border-color:rgba(255,255,255,.4)}
+.wb-pm-node {position:relative;width:32px;height:32px;display:grid;place-items:center;border-radius:50%;border:1.5px solid var(--line-2);background:var(--bg);color:var(--muted-2);font:600 11px/1 var(--mono)}
+.wb-pm-cn b {font-size:12.5px;font-weight:600;line-height:1.3}
+.wb-pm-cn>a>span:last-child {font-size:11.5px;line-height:1.35;color:var(--muted)}
+.wb-pm-cn.is-done .wb-pm-node {border-color:rgba(var(--green-rgb),.65);background:rgba(var(--green-rgb),.13);color:var(--green)}
+.wb-pm-cn.is-running .wb-pm-node {border-color:var(--accent-3);color:var(--accent-light);box-shadow:0 0 0 4px rgba(var(--accent-rgb),.15)}
+.wb-pm-cn.is-running .wb-pm-node::after {content:"";position:absolute;inset:-5px;border-radius:50%;border:1.5px solid transparent;border-top-color:var(--accent-3);border-right-color:rgba(var(--accent-2-rgb),.35);animation:wb-spin 1.1s linear infinite}
+.wb-pm-cn.is-running>a>span:last-child {color:var(--accent-light)}
+.wb-pm-cn.is-waiting .wb-pm-node {border-color:rgba(var(--gold-rgb),.75);color:var(--gold);background:rgba(var(--gold-rgb),.08)}
+.wb-pm-cn.is-waiting>a>span:last-child {color:var(--gold)}
+.wb-pm-cn.is-unknown .wb-pm-node {border-style:dashed;border-color:rgba(var(--gold-rgb),.75);color:var(--gold);background:rgba(var(--gold-rgb),.08)}
+.wb-pm-cn.is-unknown>a>span:last-child {color:var(--gold)}
+.wb-pm-cn.is-pending .wb-pm-node {border-style:dashed}
+.wb-pm-cn.is-pending b {color:var(--muted)}
+.wb-pm-steps {margin-top:4px}
+.wb-pm-step:focus {outline:none}
+.wb-pm-step:focus-visible .wb-pm-step-h b {text-decoration:underline;text-underline-offset:3px}
+.wb-pm-step.is-pending .wb-lin-ico,
+.wb-pm-step.is-unknown .wb-lin-ico {border-style:dashed}
+.wb-pm-step.is-pending {padding-bottom:8px}
+.wb-pm-step-b {min-width:0;display:grid;gap:10px;padding-bottom:4px}
+.wb-pm-step-h {display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;min-height:34px}
+.wb-pm-step-n {font:600 11px var(--mono);color:var(--muted-2)}
+.wb-pm-step-h>b {font-size:14.5px;font-weight:600;letter-spacing:-0.01em}
+.wb-pm-step-h>code {font-size:11.5px;color:var(--muted)}
+.wb-pm-step-t {margin-left:auto;font-size:12px;color:var(--muted)}
+.wb-pm-step.is-pending .wb-pm-step-h>b {color:var(--muted)}
+/* a finished step: its record one step away (open once the change has closed; the view's status names it when folded) */
+.wb-pm-stepd>summary {list-style:none;cursor:pointer;border-radius:10px}
+.wb-pm-stepd>summary::-webkit-details-marker {display:none}
+.wb-pm-stepd>summary:focus-visible {outline:2px solid var(--focus);outline-offset:2px}
+.wb-pm-stepd>summary:hover>b {text-decoration:underline;text-decoration-color:rgba(255,255,255,.3);text-underline-offset:3px}
+.wb-pm-stepd[open]>summary>.wb-out-chip {display:none}
+.wb-pm-stepd[open]>summary .wb-pm-chev {transform:rotate(180deg)}
+.wb-pm-stepd-b {display:grid;gap:10px;margin-top:8px}
+.wb-pm-st {display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 9px;border-radius:999px;border:1px solid var(--line-2);font-size:12px;font-weight:500;color:var(--muted);white-space:nowrap}
+.wb-pm-st .wb-pulse {width:6px;height:6px}
+.wb-pm-st.is-running {color:var(--accent-light);background:rgba(var(--accent-rgb),.14);border-color:rgba(var(--accent-2-rgb),.38)}
+.wb-pm-st.is-waiting {color:var(--gold);background:rgba(var(--gold-rgb),.08);border-color:rgba(var(--gold-rgb),.38)}
+.wb-pm-st.is-unknown {color:var(--gold);border-style:dashed;border-color:rgba(var(--gold-rgb),.55)}
+.wb-pm-st.is-pending {border-style:dashed}
+.wb-pm-by {display:flex;align-items:flex-start;gap:7px;font-size:12.5px;line-height:1.5;color:var(--muted)}
+.wb-pm-by .wb-i {flex:none;margin-top:3px;color:var(--muted-2)}
+.wb-pm-by time {color:var(--text)}
+.wb-pm-live {padding:9px 12px;border-radius:12px;border:1px solid rgba(var(--accent-2-rgb),.3);background:rgba(var(--accent-rgb),.06)}
+.wb-pm-check {display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;font-size:12px}
+.wb-pm-yours {display:flex;align-items:flex-start;gap:12px;padding:12px 14px;border-radius:14px;border:1px solid rgba(var(--gold-rgb),.42);background:rgba(var(--gold-rgb),.05)}
+.wb-pm-yours .wb-pm-ico {color:var(--gold);border-color:rgba(var(--gold-rgb),.38);background:rgba(var(--gold-rgb),.08)}
+.wb-pm-yours b {font-size:13.5px;font-weight:600}
+.wb-pm-yours p {margin-top:2px;font-size:12.5px;line-height:1.55;color:var(--muted)}
+.wb-pm-yours code {font-size:11.5px;color:var(--accent-light)}
+.wb-pm-step-b .wb-note {animation:none}
+.wb-pm-step-b .wb-note code {color:var(--accent-light)}
+.wb-pm-out {display:grid;gap:10px;margin-top:18px}
+/* ============================================================== an admitted assembly (screen 30) */
+.wb-pm-rev {flex:none;margin-left:6px}
+.wb-pm-ro {flex:none;display:grid;grid-template-columns:30px minmax(0,1fr) auto;grid-template-areas:"ico title act" "ico text act";align-items:center;gap:1px 12px;margin:10px 12px 0;padding:10px 12px;border-radius:12px;border:1px solid var(--line-2);background:rgba(255,255,255,.025)}
+.wb-pm-ro>.wb-pm-ico {grid-area:ico;align-self:center}
+.wb-pm-ro-b {grid-area:title;font-size:13px;font-weight:600;line-height:1.4}
+.wb-pm-ro-s {grid-area:text;font-size:12.5px;line-height:1.45;color:var(--muted)}
+.wb-pm-ro-act {grid-area:act}
+.wb-pm-n {margin-left:auto;font:500 11px var(--mono);letter-spacing:0;color:var(--muted-2)}
+.wb-cc-section .wb-cc-kv dd code {overflow-wrap:anywhere}
+.wb-cc-section .wb-pm-whole code {font-size:11px}
+.wb-pm-rcs {display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:2px}
+.wb-pm-circs,
+.wb-pm-abinds,
+.wb-pm-deriveds {list-style:none;display:grid;gap:6px}
+.wb-pm-circ {display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.02)}
+.wb-pm-circ-m {min-width:0;display:flex;flex-direction:column;gap:1px}
+.wb-pm-circ-m b {font-size:13px;font-weight:600;line-height:1.35}
+.wb-pm-circ-m>code {font-size:11px;color:var(--muted);overflow-wrap:anywhere}
+.wb-pm-circ .wb-fact {flex:none}
+.wb-pm-abind {display:flex;align-items:flex-start;gap:8px;padding:9px 10px;border-radius:10px;border:1px solid var(--line)}
+.wb-pm-abind .wb-pm-cid {margin-top:2px}
+.wb-pm-derived>a {display:flex;align-items:center;gap:10px;padding:10px;border-radius:12px;border:1px solid var(--line-2);background:rgba(255,255,255,.025);color:var(--text)}
+.wb-pm-derived>a:hover {color:var(--text);background:var(--panel-2)}
+.wb-pm-dv {flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;line-height:1.4}
+.wb-pm-dv b {font-size:13px;font-weight:600}
+.wb-pm-dv span {font-size:11.5px;color:var(--muted)}
+.wb-pm-dv code {font-size:11px;color:var(--accent-light)}
+.wb-pm-go-i {flex:none;color:var(--muted-2)}
+.wb-pm-empty {padding:18px 14px;font-size:12.5px;line-height:1.5}
+.wb-cc-section .wb-note {animation:none;font-size:12.5px}
+.wb-cc-section .wb-cc-sample,
+.wb-cc-pb>.wb-cc-sample {margin-top:18px}
+/* ====================================================================== what differs (screen 31) */
+.wb-pm-cmp {display:grid;gap:6px}
+.wb-pm-side {display:flex;align-items:flex-start;gap:10px;padding:10px;border-radius:12px;border:1px solid var(--line-2);background:rgba(255,255,255,.02);color:var(--text)}
+a.wb-pm-side:hover {color:var(--text);background:var(--panel-2)}
+.wb-pm-side>span:last-child {min-width:0;display:flex;flex-direction:column;gap:1px;line-height:1.4}
+.wb-pm-side small {font-size:10.5px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--muted-2)}
+.wb-pm-side b {font-size:13px;font-weight:600}
+.wb-pm-side span span {font-size:11.5px;color:var(--muted)}
+.wb-pm-side code {font-size:11px;color:var(--accent-light)}
+.wb-pm-sum {margin-top:12px;font-size:13px;font-weight:600}
+.wb-pm-how {margin-top:4px;font-size:12px;line-height:1.5;color:var(--muted-2)}
+.wb-pm-dg {margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.wb-pm-dg>.wb-cc-h .wb-pm-hs {font-size:10.5px;font-weight:500;letter-spacing:0;text-transform:none;color:var(--muted-2)}
+.wb-pm-dh {margin:12px 0 6px;font-size:12px;font-weight:600;color:var(--text)}
+.wb-pm-dlist {list-style:none;display:grid;gap:6px}
+.wb-pm-d {display:grid;gap:5px;padding:8px 10px 9px;border-radius:10px;border:1px solid var(--line-2);background:rgba(255,255,255,.025)}
+.wb-pm-dk {justify-self:start;display:inline-flex;align-items:center;gap:5px;height:20px;padding:0 7px 0 5px;border-radius:6px;border:1px solid var(--line-2);font-size:11px;font-weight:600;color:var(--text);white-space:nowrap}
+.wb-pm-dk .wb-i {flex:none;color:var(--muted)}
+.wb-pm-dt {min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:3px 8px;font-size:12.5px}
+.wb-pm-d.is-none {grid-template-columns:auto minmax(0,1fr);align-items:center;gap:10px}
+.wb-pm-dt .wb-pm-meta,
+.wb-pm-dt .wb-pm-pin {flex-basis:100%}
+.wb-pm-dt b {font-weight:600}
+.wb-pm-dt>code:not(.wb-pm-cid) {font-size:11px;color:var(--muted);overflow-wrap:anywhere}
+.wb-pm-d.is-repinned {border-style:dashed}
+.wb-pm-d.is-removed .wb-pm-dt b {text-decoration:line-through;text-decoration-color:rgba(255,255,255,.4)}
+.wb-pm-d.is-none {border-style:dashed;border-color:var(--line);background:none}
+.wb-pm-d.is-none .wb-pm-dk {color:var(--muted)}
+.wb-pm-pin {display:inline-flex;align-items:center;flex-wrap:wrap;gap:4px}
+.wb-pm-pin code {font-size:11px;color:var(--accent-light)}
+.wb-pm-pin .wb-i {color:var(--muted-2)}
+.wb-pm-pin .wb-copy {width:20px;height:20px}
+.wb-pm-same {display:flex;align-items:flex-start;gap:7px;margin-top:10px;font-size:12px;line-height:1.5;color:var(--muted)}
+.wb-pm-same .wb-i {flex:none;margin-top:2px;color:var(--muted-2)}
+.wb-pm-same code {font-size:11px;color:var(--muted)}
+.wb-pm-dg .wb-pm-foot {margin-top:8px}
+.wb-pm-dg .wb-cc-absence {margin-top:4px}
+/* the difference over the canvas: neutral marks, no tone (CC11) */
+.wb-pm-halo {fill:none;stroke:rgba(255,255,255,.6);stroke-width:1.4;stroke-linecap:round;stroke-dasharray:1.5 5}
+.wb-pm-halo.is-repinned {stroke-dasharray:10 4 2 4}
+.wb-pm-dwire {fill:none;stroke:rgba(255,255,255,.16);stroke-width:9;stroke-linecap:round;pointer-events:none}
+.wb-pm-dtag rect {fill:#15171c;stroke:rgba(255,255,255,.5);stroke-width:1.2;stroke-dasharray:3 2.5}
+.wb-pm-dtag text {font-size:10.5px;font-weight:600;fill:var(--text)}
+.wb-pm-dtag .wb-cv-ico {color:var(--text)}
+/* ======================================================================== phones */
+@media (max-width:767px) {
+  .wb-body .wb-pm-head h2 {font-size:20px}
+  .wb-pm-head .wb-lede {font-size:13.5px}
+  .wb-pm-kv>div {grid-template-columns:minmax(0,1fr);gap:2px}
+  .wb-pm-kv-sm>div {grid-template-columns:minmax(0,74px) minmax(0,1fr)}
+  .wb-pm-cap {grid-template-columns:30px minmax(0,1fr)}
+  .wb-pm-cap>.wb-fact {grid-column:2;justify-self:start}
+  .wb-pm-bd>summary {grid-template-columns:minmax(0,1fr) 14px;padding:10px}
+  .wb-pm-bd>summary>.wb-pm-cid {grid-column:1;justify-self:start}
+  .wb-pm-bd>summary>.wb-pm-ends {grid-column:1}
+  .wb-pm-bd>summary>.wb-pm-bd-facts {grid-column:1;justify-content:flex-start}
+  .wb-pm-bd>summary>.wb-pm-chev {grid-column:2;grid-row:1}
+  .wb-pm-bd-body {padding:2px 8px 10px}
+  .wb-pm-chain {padding:12px 0 10px}
+  .wb-pm-cn::before {left:calc(-50% + 17px);right:calc(50% + 17px)}
+  .wb-pm-cn>a {padding:0 1px}
+  .wb-pm-cn b {font-size:11px}
+  .wb-pm-cn>a>span:last-child {font-size:10.5px}
+  .wb-pm-node {width:30px;height:30px}
+  .wb-pm-step-t {margin-left:0}
+  .wb-pm-stepd>summary .wb-pm-chev {margin-left:auto}
+  /* the bottom sheet takes the lower part of the screen: the act stays on the banner's first row, above it */
+  .wb-pm-ro {grid-template-columns:30px minmax(0,1fr) auto;grid-template-areas:"ico title act" "text text text";margin:10px 12px 0;padding:9px 10px;gap:6px 10px}
+  .wb-pm-ro-s {font-size:12px}
+  .wb-pm-d {grid-template-columns:minmax(0,1fr)}
+}
+@media (prefers-reduced-motion:reduce) {
+  .wb-pm-cn.is-running .wb-pm-node::after {animation:none}
+}
+/* ==================================================================== states screens (js/screens/states.js) */
+/* Styles for screen 32 (owner: the states screen agent): states. The reference sheet's own layout (wb-sts-), and the few
+ * overrides that let the real components sit in a sheet instead of their page slots: a panel in a grid rather than beside
+ * the canvas (and shown at every width), a toast in place rather than fixed, a status strip left-aligned and wrapping.
+ * No component is restyled: its look is compose.css's and the live stylesheets'. */
+.wb-sts {position:relative;max-width:1200px;margin:0 auto;padding:30px 32px 90px}
+.wb-sts-head {display:grid;gap:8px;margin-bottom:8px}
+.wb-body .wb-sts-head h1 {max-width:none;margin:0;text-align:left;font-size:clamp(24px,2.6vw,30px);font-weight:600;letter-spacing:-0.025em}
+.wb-sts-head .wb-lede {margin-top:0;max-width:760px;font-size:14.5px}
+.wb-sts-nav {display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.wb-sts-nav a {display:inline-flex;align-items:center;height:30px;padding:0 11px;border-radius:999px;border:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+.wb-sts-nav a:hover {color:var(--text);border-color:var(--line-2)}
+.wb-sts-nav a[aria-current="page"] {color:var(--text);background:rgba(var(--accent-rgb),.15);border-color:rgba(var(--accent-2-rgb),.4)}
+.wb-sts-sec {margin-top:30px;padding-top:22px;border-top:1px solid var(--line)}
+.wb-sts-sh {display:grid;gap:4px;margin-bottom:14px}
+.wb-body .wb-sts-sh h2 {font-size:16px;font-weight:600;letter-spacing:-0.01em}
+.wb-sts-sh p {max-width:820px;font-size:13px;line-height:1.55;color:var(--muted)}
+.wb-sts-sub {display:flex;align-items:center;gap:7px;margin:22px 0 10px;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted-2)}
+/* the three facts: each chip beside what it says */
+.wb-sts-facts {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.wb-sts-fg {padding:12px 14px 14px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.015)}
+.wb-sts-fg h3 {margin-bottom:10px;font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--muted-2)}
+.wb-sts-fg ul {list-style:none;display:grid;gap:10px}
+.wb-sts-fg li {display:grid;justify-items:start;gap:4px}
+.wb-sts-fg li>span:not(.wb-fact) {font-size:12px;line-height:1.45;color:var(--muted)}
+/* specimens */
+.wb-sts-grid {display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.wb-sts-grid.is-two {grid-template-columns:repeat(auto-fill,minmax(420px,1fr))}
+.wb-sts-tile {min-width:0;display:grid;grid-template-rows:auto 1fr;gap:10px;margin:0;padding:12px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.015)}
+.wb-sts-tile figcaption {display:grid;gap:3px;align-content:start;font-size:12px;line-height:1.45;color:var(--muted)}
+.wb-sts-tile figcaption b {font-size:13px;font-weight:600;color:var(--text)}
+.wb-sts-spec {min-width:0;display:grid;gap:8px}
+.wb-sts-tile.is-card .wb-sts-spec {justify-items:center;padding:8px 0 4px;border-radius:10px;background:var(--bg-2)}
+.wb-sts-tile.is-card .wb-cv {width:auto;max-width:100%}
+.wb-sts-tile.is-sim .wb-sts-spec {padding-top:18px}
+/* a connector specimen: the one renderer's two-card canvas, cropped to the claim between them */
+.wb-sts-crop {height:150px;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:10px;background:var(--bg-2)}
+.wb-sts-crop .wb-cv {flex:none;max-width:none;margin:0}
+.wb-sts-chip {display:flex;align-items:center;min-height:26px}
+.wb-sts-ov3 {display:inline-flex;align-items:center;gap:6px;min-height:24px;padding:2px 9px 2px 7px;border-radius:7px;border:1px dashed var(--orchid);font-size:12px;font-weight:600;color:var(--orchid)}
+/* banners: the status strip, left-aligned and wrapping; a simulation's banner beside a card under it */
+.wb-sts-strips {list-style:none;display:grid;gap:10px}
+.wb-sts-strip {display:grid;gap:7px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.015)}
+.wb-sts-strip>p {display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;font-size:12px;color:var(--muted)}
+.wb-sts-strip>p b {font-size:13px;font-weight:600;color:var(--text)}
+.wb-sts .wb-cc-status {flex:none;justify-content:flex-start;flex-wrap:wrap;overflow:visible}
+.wb-sts .wb-cc-status .wb-cc-sx-quiet {display:inline-flex}
+.wb-sts-sims {list-style:none;display:grid;gap:12px;margin:16px 0 14px}
+.wb-sts-simb {display:grid;gap:7px;align-content:start}
+.wb-sts-simb>p {font-size:13px}
+.wb-sts-simb>p b {font-weight:600}
+.wb-sts .wb-sim {margin:0}
+.wb-sts-grid.is-three {grid-template-columns:repeat(3,minmax(0,1fr))}
+/* panels: the real panels, in a grid instead of beside the canvas, and shown at every width */
+.wb-sts-grid.is-panels {align-items:start}
+.wb-sts .wb-cc-panel {position:relative;top:auto;bottom:auto;left:auto;right:auto;z-index:auto;display:flex;width:auto;max-height:none;border:1px solid var(--line-2);border-radius:14px;box-shadow:none;overflow:hidden;animation:none}
+.wb-sts .wb-cc-panel .wb-cc-pb {overflow:visible}
+.wb-sts-tile.is-panel .wb-sts-spec,
+.wb-sts-tile.is-wide .wb-sts-spec {align-content:start}
+.wb-sts-grid.is-panels+.wb-sts-grid.is-panels {margin-top:14px}
+.wb-sts-tile.is-stale .wb-inf {border-color:rgba(var(--gold-rgb),.5)}
+.wb-sts-tile .wb-cc-absence {margin-top:0}
+.wb-sts .wb-toasts {position:static;left:auto;top:auto;transform:none;z-index:auto;justify-items:start;pointer-events:auto}
+.wb-sts .wb-toast {animation:none;min-width:0;max-width:100%}
+/* the index: every state, what it says, where it is drawn */
+.wb-sts-table {overflow:hidden;border:1px solid var(--line);border-radius:14px}
+.wb-sts-table+.wb-sts-table {margin-top:14px}
+.wb-sts-table table {width:100%;border-collapse:collapse;font-size:12.5px;line-height:1.5}
+.wb-sts-table caption {padding:10px 14px;text-align:left;font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--muted-2);border-bottom:1px solid var(--line)}
+.wb-sts-table th,
+.wb-sts-table td {padding:9px 14px;text-align:left;vertical-align:top;border-top:1px solid var(--line)}
+.wb-sts-table thead th {border-top:0;font-size:11px;font-weight:600;color:var(--muted-2);background:rgba(255,255,255,.02)}
+.wb-sts-table tbody th {width:180px;font-weight:600;color:var(--text)}
+.wb-sts-table td {color:var(--muted)}
+.wb-sts-table td:last-child {width:210px}
+.wb-sts-where {display:inline-flex;margin:0 6px 4px 0;padding:1px 8px;border-radius:999px;border:1px solid var(--line);font-size:11.5px;color:var(--muted);white-space:nowrap}
+.wb-sts-where:hover {color:var(--text);border-color:var(--line-2)}
+@media (max-width:1100px) {
+  .wb-sts-facts {grid-template-columns:minmax(0,1fr)}
+  .wb-sts-grid.is-three {grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+}
+@media (max-width:767px) {
+  .wb-sts {padding:22px 16px 90px}
+  .wb-sts-grid,
+  .wb-sts-grid.is-two,
+  .wb-sts-grid.is-three {grid-template-columns:minmax(0,1fr)}
+  .wb-sts-table thead {display:none}
+  .wb-sts-table tr {display:grid;gap:4px;padding:10px 12px;border-top:1px solid var(--line)}
+  .wb-sts-table th,
+  .wb-sts-table td,
+  .wb-sts-table tbody th,
+  .wb-sts-table td:last-child {display:block;width:auto;padding:0;border:0}
+}
+/* ======================================================================== the build: the canvas track */
+/* What the script moves is rendered by the server and hidden (plan 7.7): an SVG element has no [hidden] rule of its own. */
+.wb-cv [hidden] {display:none}
+/* ======================================================================== the build: the script track (7.7, 6.8, CC16) */
+/* The states public/js/workbench-compose.js sets (contracts/ui/workbench-compose-hooks.json); without it none occurs.
+ * is-live: the script runs this canvas, so a touch drags a card, draws a connector or pans, and two touches zoom;
+ * is-panning: the canvas is being dragged by its ground. */
+.wb-cc-canvas.is-live {touch-action:none}
+.wb-cc-canvas.is-live .wb-cv a {-webkit-touch-callout:none}
+.wb-cc-canvas.is-live .wb-cv-port.is-out .wb-cv-mark {cursor:crosshair}
+.wb-cc-canvas.is-panning,
+.wb-cc-canvas.is-panning .wb-cv a,
+.wb-cc-canvas.is-panning .wb-cv-card {cursor:grabbing}
+/* what the script moves only shows where something is or will be: the pointer passes through it */
+.wb-cv-origin,
+.wb-cv-drawing,
+.wb-cv-card.is-resolving {pointer-events:none}
+/* a catalog row being dragged onto the canvas: its place in the list stays, quietened */
+.wb-cat-row.is-dragging {opacity:.5}
+/* the OV3 panel's width (6.7): a viewer's convenience, set from their browser; its separator on the panel's edge */
+.wb-cc-ov3 {width:var(--wb-cc-ov3-w,376px)}
+.wb-cc-sizer {position:absolute;left:-5px;top:0;bottom:0;z-index:5;width:10px;cursor:col-resize;touch-action:none}
+.wb-cc-sizer::after {content:"";position:absolute;left:4px;top:0;bottom:0;width:2px;border-radius:2px;background:transparent;transition:background .15s}
+.wb-cc-sizer:hover::after {background:var(--line-2)}
+.wb-cc-sizer:focus-visible {outline:none}
+.wb-cc-sizer:focus-visible::after {background:var(--focus)}
+@media (max-width:767px) {
+  .wb-cc-sizer {display:none}
+}
+/* ======================================================================== the build: finishing (canvas, simulate, list) */
+/* Tablet widths (6.7): the OV3 panel takes its own column beside the work area, narrower than on a wide screen, so it
+ * never covers the canvas or the outline's products; the inspector opens over the stage's right edge (the work area's
+ * rule below); the catalog stays a drawer over the stage's left edge (the script folds it to a strip). The OV3 panel
+ * keeps the width its viewer chose, within what leaves the stage room. */
+@media (max-width:1279px) and (min-width:768px) {
+  .wb-cc-insp,
+  .wb-cc-ov3 {position:relative;top:auto;bottom:auto;right:auto;z-index:3;box-shadow:none}
+  .wb-cc-insp {width:300px}
+  .wb-cc-ov3 {width:min(var(--wb-cc-ov3-w,340px),44vw)}
+  .wb-cc-cat {width:288px}
+}
+/* A narrow stage stacks a card's inputs over its products in the outline, so neither column is squeezed out of view. */
+@container cc-stage (max-width:600px) {
+  .wb-ol-ports {grid-template-columns:minmax(0,1fr)}
+  .wb-ol-group+.wb-ol-group {border-left:0;border-top:1px solid var(--line)}
+}
+/* A finding's records in review (CD12, W10): each through its outcome view, one under another. */
+.wb-pm-recs {display:grid;gap:10px;margin-top:8px}
+/* ======================================================================== OV3 always beside the canvas (6.7) */
+/* The work area: the stage and, while something is selected, the inspector. The OV3 panel stays right of it at every
+ * width above a phone's, whatever is selected, so the person can ask OV3 at any moment. Where the work area leaves the
+ * stage room, the inspector is a column between the stage and the OV3 panel (the design's page); where it does not, the
+ * inspector opens over the stage's right edge and closes with its close link or Esc. The query container is set only
+ * above a phone's width, so a phone's sheets stay fixed to the viewport; there the wrapper makes no box at all, and the
+ * stage and the panels are laid out as before (the outline form; each panel a sheet). */
+.wb-cc-work {position:relative;flex:1;min-width:0;min-height:0;display:flex}
+@media (min-width:768px) {
+  .wb-cc-work {container:cc-work/inline-size}
+}
+@container cc-work (max-width:860px) {
+  .wb-cc-work>.wb-cc-insp {position:absolute;top:0;right:0;bottom:0;z-index:6;box-shadow:0 0 60px -20px rgba(0,0,0,.95)}
+}
+@media (max-width:767px) {
+  .wb-cc-work {display:contents}
+}
+/* === CB2: the proposal tray and its meaning part (server track) */
+/* The tray's and the meaning part's rules came with the design's collaborate section above (wb-inf, wb-pp-, wb-nap,
+ * wb-apl-). These are what the live tray draws beyond the design's samples: a part applied says when, in its group's
+ * head where its Apply was; and why a proposed meaning part cannot be applied sits under its operations. */
+.wb-pp-gh>.wb-pp-applied {margin-left:auto}
+.wb-pp-applied .wb-i {color:var(--accent-3)}
+.wb-pp-g>.wb-pp-why {margin-top:8px}
+/* === CB2: the ghosted proposal on the canvas and in the outline (views track) */
+/* OV3's proposal over the candidate as it stands (docs/capability-composer-plan.md CC9; screens 22 to 24): the rules of
+ * designs/capability-composer css/compose.css "OV3's proposal, ghosted" above draw a placed card (.wb-cv-card.is-proposed,
+ * its tab naming its author), a move's outline (.wb-cv-moveto: the outline, the line from where the card sits, the dot
+ * where it would go), a proposed connector (.wb-cv-bind.is-proposed, dotted where an end meets its card's edge) and a
+ * binding it would remove (.wb-cv-bind.is-struck), each with its mark (.wb-cv-proposed). These add what the live canvas
+ * needs beside them. What OV3 drafted is in OV3's colour, never the estate's tones; what the person's catalog read says
+ * of a placed card's capability is the frame's fact, in the frame's tones. On the live tokens (no new token), dark
+ * only, and no motion: an element's base style is its final state, so reduced motion has nothing to stop. */
+/* A ghost is no card or connector of the candidate: never pressed, focused or dragged. A press passes to what lies
+ * beneath it (a card, a connector, or the ground, which pans). */
+.wb-cv-ghost {pointer-events:none}
+/* where a card would move steps back with the card: inside another card's circuit, and in a viewpoint not published */
+.wb-cv-moveto.is-dim {opacity:.34}
+.wb-cv-moveto.is-muted {opacity:.28}
+/* a placed card's products are discs and its inputs rings, as a card's are (shape, not colour) */
+.wb-cv-card.is-proposed .wb-cv-port.is-out .wb-cv-mark {fill:rgba(var(--orchid-rgb),.5)}
+/* a placed card whose capability the catalog does not list, or whose declaration could not be read just now: said where
+ * its revision would be, in the frame's words and marks for a declaration (3.4), and in its border's pattern */
+.wb-cv-card.is-proposed.is-undeclared .wb-cv-box {stroke-dasharray:2 4}
+.wb-cv-card.is-proposed.is-unread .wb-cv-box {stroke-dasharray:1.5 3.5}
+.wb-cv-gstate {color:var(--muted)}
+text.wb-cv-gstate {font-weight:600;fill:currentColor}
+.wb-cv-card.is-undeclared .wb-cv-gstate {color:var(--danger)}
+/* the outline: OV3's proposal in its own section above the cards, in OV3's frame (orchid, dashed), its two parts apart */
+.wb-ol-pp {margin:0 0 12px;padding:12px 12px 12px 14px;border:1px dashed rgba(var(--orchid-rgb),.55);border-radius:14px;background:rgba(var(--orchid-rgb),.04)}
+.wb-body .wb-ol-pp-h {display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:14px;font-weight:600;letter-spacing:-0.01em;color:var(--orchid)}
+.wb-ol-pp-done {margin-left:auto;font-weight:500;white-space:normal}
+.wb-ol-pp .wb-pp-op .wb-ol-to {font-size:12px;color:var(--muted)}
+.wb-ol-pp .wb-pp-line .wb-fact {min-height:22px;padding:1px 8px 1px 6px;font-size:11.5px}
+/* It is the phone's canvas, so it is never wider than the screen: an id or a name as long as its contract allows (a
+ * capability id, a contract id, a run, OV3's summary, a declared name) breaks anywhere rather than widen a column; every
+ * column, row and item may shrink, and each row of marks wraps. */
+.wb-ol-pp {min-width:0;overflow-wrap:anywhere}
+.wb-ol-pp .wb-pp,
+.wb-ol-pp .wb-pp-ops,
+.wb-ol-pp .wb-pp-op {grid-template-columns:minmax(0,1fr)}
+.wb-ol-pp .wb-pp-gh {flex-wrap:wrap}
+.wb-ol-pp .wb-pp-gh>*,
+.wb-ol-pp .wb-pp-by>*,
+.wb-ol-pp .wb-pp-line>*,
+.wb-ol-pp .wb-pp-hint>*,
+.wb-ol-pp .wb-pp-claim>* {min-width:0}
+/* the marks on the cards and bindings listed below it wrap within their row as well */
+.wb-ol-head .wb-fact-p,
+.wb-ol-bind .wb-fact-p {min-width:0;white-space:normal}

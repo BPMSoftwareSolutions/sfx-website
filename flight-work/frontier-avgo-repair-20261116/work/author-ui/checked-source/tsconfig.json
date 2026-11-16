@@ -1,0 +1,17 @@
+{
+  "//": "Type-checks every authored file that opts in with // @ts-check (all of src/ does; generated code does not). Dev-time only: `npm run typecheck`. Nothing is emitted.",
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": false,
+    "noEmit": true,
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "target": "ES2022",
+    "lib": ["ES2023"],
+    "types": ["node"],
+    "strict": false,
+    "skipLibCheck": true,
+    "resolveJsonModule": true
+  },
+  "include": ["src/**/*.js", "server.js"]
+}

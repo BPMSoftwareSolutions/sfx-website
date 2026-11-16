@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/identity/session/v1.json",
+  "title": "Sealed admin session",
+  "description": "The payload sealed into the admin session cookie (src/lib/seal.js: AES-256-GCM under SESSION_KEY). The browser holds it and sends it back, so after unsealing it is validated like any stored record read back (src/server/session.js). Two kinds: a SideFX identity session, which carries the API bearer and is rechecked against the API (plan H9), and a break-glass session issued after Basic authentication (decision HD6), which carries no API credential.",
+  "$comment": "The browser can't read or alter the payload: it is ciphertext with an authentication tag. A leaked cookie works only against the website's admin surfaces, never as an API session (plan section 4.4).",
+  "type": "object",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["v", "kind", "token", "sessionId", "principalId", "expiresAt", "verifiedAt"],
+      "properties": {
+        "v": { "const": 1 },
+        "kind": { "const": "identity" },
+        "token": { "$ref": "https://www.sidefx.io/contracts/external/sfx-api-defs/v1.json#/$defs/bearer" },
+        "sessionId": { "$ref": "https://www.sidefx.io/contracts/external/sfx-api-defs/v1.json#/$defs/uuid" },
+        "principalId": { "$ref": "https://www.sidefx.io/contracts/external/sfx-api-defs/v1.json#/$defs/uuid" },
+        "expiresAt": { "$ref": "https://www.sidefx.io/contracts/identity/defs/v1.json#/$defs/timestamp", "$comment": "The API's expiry, or the policy's maxAgeSeconds after sign-in, whichever is sooner." },
+        "verifiedAt": { "$ref": "https://www.sidefx.io/contracts/identity/defs/v1.json#/$defs/timestamp", "$comment": "When the API last confirmed this session (sign-in or a recheck)." }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["v", "kind", "name", "expiresAt", "verifiedAt"],
+      "properties": {
+        "v": { "const": 1 },
+        "kind": { "const": "basic" },
+        "name": { "$ref": "https://www.sidefx.io/contracts/identity/defs/v1.json#/$defs/basicName" },
+        "expiresAt": { "$ref": "https://www.sidefx.io/contracts/identity/defs/v1.json#/$defs/timestamp" },
+        "verifiedAt": { "$ref": "https://www.sidefx.io/contracts/identity/defs/v1.json#/$defs/timestamp", "$comment": "When the Basic credentials were checked." }
+      }
+    }
+  ],
+  "examples": [
+    {
+      "v": 1,
+      "kind": "identity",
+      "token": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+      "sessionId": "ca674d69-5f0e-4d6b-8a7e-0c9b3d2e1f40",
+      "principalId": "565de6d4-0b8e-4c4f-9d1a-2f6c0a7e9b31",
+      "expiresAt": "2026-11-12T06:00:00.000Z",
+      "verifiedAt": "2026-11-11T18:00:00.000Z"
+    },
+    { "v": 1, "kind": "basic", "name": "admin", "expiresAt": "2026-11-12T06:00:00.000Z", "verifiedAt": "2026-11-11T18:00:00.000Z" }
+  ]
+}

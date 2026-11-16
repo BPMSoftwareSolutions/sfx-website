@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/content/features/integration-catalog/v1.json",
+  "title": "Integration catalog feature",
+  "description": "Category jump-nav and one section per category on /integrations (src/views/features/integrations.js). Categories come from src/content/integrations.json.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "type",
+    "name",
+    "navLabel",
+    "extraLink"
+  ],
+  "properties": {
+    "type": {
+      "const": "feature"
+    },
+    "name": {
+      "const": "integration-catalog"
+    },
+    "navLabel": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60
+    },
+    "extraLink": {
+      "$ref": "https://www.sidefx.io/contracts/content/pages/rich-text/v1.json#/$defs/link"
+    }
+  }
+}

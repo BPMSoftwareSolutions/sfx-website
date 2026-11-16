@@ -1,0 +1,14 @@
+# Files excluded from the App Service package (azd). Only server.js, package.json, src/ and public/ are needed at runtime.
+.azure/
+.git/
+.github/
+.vscode/
+data/
+docs/
+infra/
+node_modules/
+scripts/
+test/
+*.md
+.env
+.env.*

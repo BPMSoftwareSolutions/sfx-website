@@ -1,0 +1,353 @@
+{
+  "caseId": "ev-structured-verification",
+  "corpora": [],
+  "subject": "seed bank germination trial",
+  "description": "Evidence binding and consumer verification with structured payloads: the final call receives the request as a structured JSON value. Verified (bound) when the final call's canonical payload is the request, its result conforms to the contract the run executed under (read back by revision and canonical digest) and the consumer minimum is met; an earlier call with another input is kept for inspection and never borrowed; a structured payload with another member is another input (unbound). A producer schema of true conforms, and the consumer minimum still applies: malformed obligation claims are refused (nonconforming, the result preserved).",
+  "submit": {
+    "json": {
+      "grammar": {
+        "id": "sidefx-capability-authoring",
+        "version": 1
+      },
+      "profile": {
+        "id": "germination-trial-profile.v1"
+      },
+      "feature": {
+        "capabilityId": "score-germination-trial",
+        "intent": "Score a germination trial of one seed lot in a growth chamber",
+        "outcome": "Whether the lot is viable, with its germination rate",
+        "inquiries": [
+          "How many seeds germinated?",
+          "Was the chamber within its temperature band?",
+          "Is the lot viable?"
+        ],
+        "scenario": {
+          "given": "a lot of one hundred seeds sown at twenty degrees",
+          "when": "its trial is scored",
+          "then": "the lot is viable with its germination rate"
+        }
+      },
+      "contracts": {
+        "input": {
+          "contractId": "score-germination-trial-request.v1",
+          "schema": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "lotId",
+              "seeds"
+            ],
+            "properties": {
+              "lotId": {
+                "type": "string",
+                "pattern": "^LOT-[0-9]{3}$"
+              },
+              "seeds": {
+                "type": "integer",
+                "minimum": 10,
+                "maximum": 400
+              },
+              "chamber": {
+                "type": "object",
+                "required": [
+                  "celsius"
+                ],
+                "properties": {
+                  "celsius": {
+                    "type": "number",
+                    "minimum": 5,
+                    "maximum": 35
+                  }
+                }
+              }
+            }
+          }
+        },
+        "output": {
+          "contractId": "score-germination-trial.v1",
+          "schema": {
+            "type": "object",
+            "required": [
+              "status",
+              "rate"
+            ],
+            "properties": {
+              "status": {
+                "enum": [
+                  "VIABLE",
+                  "DORMANT"
+                ]
+              },
+              "rate": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            }
+          }
+        },
+        "variants": [
+          {
+            "variantId": "VIABLE",
+            "classification": "success"
+          },
+          {
+            "variantId": "DORMANT",
+            "classification": "failure"
+          }
+        ]
+      },
+      "mechanic": {
+        "language": "sql",
+        "provider": "seed-bank-ledger",
+        "source": {
+          "mediaType": "text/plain",
+          "text": "select germinated, sown from trial_counts where lot_id = @lotId"
+        },
+        "references": [
+          {
+            "role": "database",
+            "ref": "seed-bank-ledger"
+          }
+        ]
+      },
+      "proof": {
+        "cases": [
+          {
+            "name": "one hundred seeds at twenty degrees",
+            "input": {
+              "lotId": "LOT-118",
+              "seeds": 100,
+              "chamber": {
+                "celsius": 20
+              }
+            },
+            "expect": {
+              "path": "$.status",
+              "equals": "VIABLE"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "expect": {
+    "import": "stored",
+    "cases": {
+      "one hundred seeds at twenty degrees": "valid"
+    },
+    "provenance": {
+      "cases": {
+        "one hundred seeds at twenty degrees": {
+          "kind": "specification",
+          "document": "draft-bhutton-json-schema-validation-01",
+          "section": "6.1.1",
+          "note": "every declared keyword holds: member types, the pattern, the bounds and the required members"
+        }
+      }
+    }
+  },
+  "checks": [
+    {
+      "concern": "proof",
+      "estate": {
+        "answer": "exact",
+        "target": "review-germination-trial",
+        "structured": true,
+        "producerContract": {
+          "id": "germination-review-result.v1",
+          "revision": "3",
+          "schema": {
+            "type": "object",
+            "required": [
+              "status",
+              "obligations"
+            ],
+            "properties": {
+              "status": {
+                "const": "SCORED"
+              },
+              "obligations": {
+                "type": "array"
+              }
+            }
+          }
+        },
+        "profile": {
+          "id": "germination-trial-profile.v1",
+          "revision": "4",
+          "digest": "sha256:85eebd7e16757b28f998178bceca2bb81e4f1a243271a81b0fa91a80dc3a4298"
+        },
+        "result": {
+          "status": "SCORED",
+          "obligations": [
+            {
+              "id": "trial-reviewed",
+              "state": "fulfilled"
+            },
+            {
+              "id": "seed-lot-traced",
+              "state": "pending"
+            }
+          ]
+        }
+      },
+      "expect": "bound"
+    },
+    {
+      "concern": "proof",
+      "estate": {
+        "answer": "exact",
+        "target": "review-germination-trial",
+        "structured": true,
+        "producerContract": {
+          "id": "germination-review-result.v1",
+          "revision": "3",
+          "schema": {
+            "type": "object",
+            "required": [
+              "status",
+              "obligations"
+            ],
+            "properties": {
+              "status": {
+                "const": "SCORED"
+              },
+              "obligations": {
+                "type": "array"
+              }
+            }
+          }
+        },
+        "profile": {
+          "id": "germination-trial-profile.v1",
+          "revision": "4",
+          "digest": "sha256:85eebd7e16757b28f998178bceca2bb81e4f1a243271a81b0fa91a80dc3a4298"
+        },
+        "calls": [
+          {
+            "request": {
+              "text": "{\"capabilityId\":\"score-another-trial\",\"proof\":{\"cases\":[]}}"
+            }
+          },
+          {
+            "request": {
+              "from": "requested"
+            }
+          }
+        ],
+        "result": {
+          "status": "SCORED",
+          "obligations": [
+            {
+              "id": "trial-reviewed",
+              "state": "fulfilled"
+            }
+          ]
+        }
+      },
+      "expect": "bound"
+    },
+    {
+      "concern": "proof",
+      "estate": {
+        "answer": "other-input",
+        "target": "review-germination-trial",
+        "structured": true,
+        "producerContract": {
+          "id": "germination-review-result.v1",
+          "revision": "3",
+          "schema": {
+            "type": "object",
+            "required": [
+              "status",
+              "obligations"
+            ],
+            "properties": {
+              "status": {
+                "const": "SCORED"
+              },
+              "obligations": {
+                "type": "array"
+              }
+            }
+          }
+        },
+        "profile": {
+          "id": "germination-trial-profile.v1",
+          "revision": "4",
+          "digest": "sha256:85eebd7e16757b28f998178bceca2bb81e4f1a243271a81b0fa91a80dc3a4298"
+        }
+      },
+      "expect": "unbound"
+    },
+    {
+      "concern": "proof",
+      "estate": {
+        "answer": "exact",
+        "target": "review-germination-trial",
+        "structured": true,
+        "producerContract": {
+          "id": "germination-review-result.v1",
+          "revision": "4",
+          "schema": true
+        },
+        "profile": {
+          "id": "germination-trial-profile.v1",
+          "revision": "4",
+          "digest": "sha256:85eebd7e16757b28f998178bceca2bb81e4f1a243271a81b0fa91a80dc3a4298"
+        },
+        "result": {
+          "status": "SCORED",
+          "obligations": [
+            {
+              "id": "trial-reviewed",
+              "state": "fulfilled"
+            }
+          ]
+        }
+      },
+      "expect": "bound"
+    },
+    {
+      "concern": "proof",
+      "estate": {
+        "answer": "exact",
+        "target": "review-germination-trial",
+        "structured": true,
+        "producerContract": {
+          "id": "germination-review-result.v1",
+          "revision": "4",
+          "schema": true
+        },
+        "profile": {
+          "id": "germination-trial-profile.v1",
+          "revision": "4",
+          "digest": "sha256:85eebd7e16757b28f998178bceca2bb81e4f1a243271a81b0fa91a80dc3a4298"
+        },
+        "result": {
+          "status": "SCORED",
+          "obligations": [
+            {
+              "id": "trial-reviewed",
+              "state": "done"
+            }
+          ]
+        }
+      },
+      "expect": "nonconforming"
+    }
+  ],
+  "requirements": [
+    {
+      "after": "checks",
+      "boundary": "permissive contract, malformed claims",
+      "subject": "view",
+      "pointer": "/checks/0",
+      "contract": {
+        "id": "https://www.sidefx.io/contracts/workbench/author/checks/v2.json#/$defs/drawnClaimsRefused",
+        "provenance": "Consumer verification qualification: a producer result schema of true accepts any result, so the result conforms; its obligation claim names a state outside the consumer grammar, so the consumer minimum refuses the record and the answer is nonconforming, preserved and never verified."
+      }
+    }
+  ]
+}

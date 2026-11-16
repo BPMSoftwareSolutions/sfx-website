@@ -1,0 +1,268 @@
+[
+  {
+    "caseId": "avgo-financial-data",
+    "input": {
+      "ticker": "AVGO",
+      "module": "financial-data"
+    },
+    "requestContract": "fetch-finance15-module-request.v1",
+    "outputSchema": {
+      "type": "object",
+      "required": [
+        "status",
+        "providerId",
+        "bindingId",
+        "endpointAuthorityDigest",
+        "httpStatus",
+        "responseBodyHash",
+        "response"
+      ],
+      "properties": {
+        "status": {
+          "const": "FETCHED"
+        },
+        "providerId": {
+          "const": "rapidapi/yahoo-finance15"
+        },
+        "bindingId": {
+          "const": "rapidapi-yahoo-finance15-stock-modules.v1"
+        },
+        "endpointAuthorityDigest": {
+          "const": "sha256:a818e9d78f9227befe68aefc5baa76a4eeb777746211e8b4ca25a02c2d1844fc"
+        },
+        "httpStatus": {
+          "type": "integer",
+          "minimum": 200,
+          "maximum": 299
+        },
+        "responseBodyHash": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "response": {
+          "type": "object",
+          "minProperties": 1
+        }
+      }
+    },
+    "financialMetricNames": [
+      "currentPrice",
+      "targetHighPrice",
+      "targetLowPrice",
+      "targetMeanPrice",
+      "targetMedianPrice",
+      "totalCash",
+      "totalCashPerShare",
+      "totalDebt",
+      "totalRevenue",
+      "revenuePerShare",
+      "freeCashflow",
+      "operatingCashflow",
+      "returnOnAssets",
+      "returnOnEquity",
+      "revenueGrowth",
+      "earningsGrowth",
+      "grossMargins",
+      "operatingMargins",
+      "profitMargins",
+      "ebitda",
+      "ebitdaMargins"
+    ],
+    "observationSchema": {
+      "type": "object",
+      "required": [
+        "module",
+        "outputValid",
+        "financialValues"
+      ],
+      "properties": {
+        "module": {
+          "const": "financial-data"
+        },
+        "outputValid": {
+          "const": true
+        },
+        "financialValues": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": [
+              "metric",
+              "path",
+              "value"
+            ],
+            "properties": {
+              "metric": {
+                "enum": [
+                  "currentPrice",
+                  "targetHighPrice",
+                  "targetLowPrice",
+                  "targetMeanPrice",
+                  "targetMedianPrice",
+                  "totalCash",
+                  "totalCashPerShare",
+                  "totalDebt",
+                  "totalRevenue",
+                  "revenuePerShare",
+                  "freeCashflow",
+                  "operatingCashflow",
+                  "returnOnAssets",
+                  "returnOnEquity",
+                  "revenueGrowth",
+                  "earningsGrowth",
+                  "grossMargins",
+                  "operatingMargins",
+                  "profitMargins",
+                  "ebitda",
+                  "ebitdaMargins"
+                ]
+              },
+              "path": {
+                "type": "string"
+              },
+              "value": {
+                "type": "number"
+              }
+            }
+          }
+        }
+      }
+    },
+    "evidence": [
+      "Direct capability run must satisfy the output schema and expose a finite value for an expected financial metric, not only HTTP metadata",
+      "Full report run must call the same admitted revision successfully with zero failed finance exchanges"
+    ]
+  },
+  {
+    "caseId": "avgo-statistics",
+    "input": {
+      "ticker": "AVGO",
+      "module": "statistics"
+    },
+    "requestContract": "fetch-finance15-module-request.v1",
+    "outputSchema": {
+      "type": "object",
+      "required": [
+        "status",
+        "providerId",
+        "bindingId",
+        "endpointAuthorityDigest",
+        "httpStatus",
+        "responseBodyHash",
+        "response"
+      ],
+      "properties": {
+        "status": {
+          "const": "FETCHED"
+        },
+        "providerId": {
+          "const": "rapidapi/yahoo-finance15"
+        },
+        "bindingId": {
+          "const": "rapidapi-yahoo-finance15-stock-modules.v1"
+        },
+        "endpointAuthorityDigest": {
+          "const": "sha256:a818e9d78f9227befe68aefc5baa76a4eeb777746211e8b4ca25a02c2d1844fc"
+        },
+        "httpStatus": {
+          "type": "integer",
+          "minimum": 200,
+          "maximum": 299
+        },
+        "responseBodyHash": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "response": {
+          "type": "object",
+          "minProperties": 1
+        }
+      }
+    },
+    "financialMetricNames": [
+      "marketCap",
+      "enterpriseValue",
+      "sharesOutstanding",
+      "floatShares",
+      "trailingEps",
+      "forwardEps",
+      "bookValue",
+      "priceToBook",
+      "enterpriseToRevenue",
+      "enterpriseToEbitda",
+      "trailingPE",
+      "forwardPE",
+      "pegRatio",
+      "beta",
+      "52WeekChange",
+      "fiftyTwoWeekLow",
+      "fiftyTwoWeekHigh",
+      "heldPercentInsiders",
+      "heldPercentInstitutions"
+    ],
+    "observationSchema": {
+      "type": "object",
+      "required": [
+        "module",
+        "outputValid",
+        "financialValues"
+      ],
+      "properties": {
+        "module": {
+          "const": "statistics"
+        },
+        "outputValid": {
+          "const": true
+        },
+        "financialValues": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": [
+              "metric",
+              "path",
+              "value"
+            ],
+            "properties": {
+              "metric": {
+                "enum": [
+                  "marketCap",
+                  "enterpriseValue",
+                  "sharesOutstanding",
+                  "floatShares",
+                  "trailingEps",
+                  "forwardEps",
+                  "bookValue",
+                  "priceToBook",
+                  "enterpriseToRevenue",
+                  "enterpriseToEbitda",
+                  "trailingPE",
+                  "forwardPE",
+                  "pegRatio",
+                  "beta",
+                  "52WeekChange",
+                  "fiftyTwoWeekLow",
+                  "fiftyTwoWeekHigh",
+                  "heldPercentInsiders",
+                  "heldPercentInstitutions"
+                ]
+              },
+              "path": {
+                "type": "string"
+              },
+              "value": {
+                "type": "number"
+              }
+            }
+          }
+        }
+      }
+    },
+    "evidence": [
+      "Direct capability run must satisfy the output schema and expose a finite value for an expected financial metric, not only HTTP metadata",
+      "Full report run must call the same admitted revision successfully with zero failed finance exchanges"
+    ]
+  }
+]

@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/cms/estate-reading/v1.json",
+  "title": "Estate reading",
+  "description": "One captured reading of a fact from the SideFX estate (collection `readings`, key `<kind>.<sequence>`): the value projected from one API answer, when the website observed it, a digest of the answer's bytes, the API origin, operation and projection it came from, and the editor who captured it with their own session (docs/sfx-api-integration-plan.md, H12). Public pages render the latest reading of a kind from the store, never from the API.",
+  "$comment": "Readings are immutable: a capture writes a new document and never changes one, so the collection is the history. The provenance fields are patterns, not the policy's enums, so a reading stays readable after the policy drops its kind or operation (architecture rule 9: removing content never removes the record of it). The service keeps `id` and `kind` consistent (the id starts with the kind), which one document's schema can't compare. The digest and observedAt are this site's own: the pair was chosen on 2026-11-11 to match the source kind reader-observation of sfx-platform's ui-claim.v1 as read then, and the contract follows no other project's vocabulary (docs/estate-readings.md).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "kind", "value", "observedAt", "digest", "source", "capturedBy"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "maxLength": 47,
+      "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*\\.[0-9]{6}$",
+      "$comment": "<kind>.<sequence as 6 digits>, so ids sort in capture order and a kind's history is one prefix."
+    },
+    "kind": { "$ref": "https://www.sidefx.io/contracts/policy/estate-readings/v1.json#/$defs/kind" },
+    "value": {
+      "oneOf": [
+        { "type": "string", "minLength": 1, "maxLength": 200, "pattern": "^[^\\x00-\\x1F\\x7F]+$" },
+        { "type": "number" },
+        { "type": "boolean" }
+      ],
+      "$comment": "What the projection computed: a count is a non-negative integer (below); a value projection keeps the scalar as the API answered it."
+    },
+    "observedAt": {
+      "$ref": "https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/timestamp",
+      "$comment": "When the website received the answer, by its own clock."
+    },
+    "digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "$comment": "SHA-256 of the answer's bytes exactly as received, before parsing: anyone holding the same answer can check it."
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["origin", "operation", "method", "path", "projection"],
+      "properties": {
+        "origin": {
+          "type": "string",
+          "maxLength": 200,
+          "pattern": "^https?://[A-Za-z0-9.-]+(?::[0-9]{1,5})?$",
+          "$comment": "SFX_API_ORIGIN when the reading was captured (the env contract requires https in production)."
+        },
+        "operation": {
+          "type": "string",
+          "maxLength": 40,
+          "pattern": "^[a-z][A-Za-z0-9]*$",
+          "$comment": "The policy/sfx-api operation the reading came from, e.g. readCircuits."
+        },
+        "method": { "const": "GET", "$comment": "Every estate read is a GET (policy/sfx-api)." },
+        "path": {
+          "type": "string",
+          "maxLength": 200,
+          "pattern": "^/sfx/v1(?:/[A-Za-z0-9._~-]+)+$",
+          "$comment": "The full request path, prefix included."
+        },
+        "projection": { "$ref": "https://www.sidefx.io/contracts/policy/estate-readings/v1.json#/$defs/projection" }
+      }
+    },
+    "capturedBy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["principalId", "name"],
+      "properties": {
+        "principalId": { "$ref": "https://www.sidefx.io/contracts/external/sfx-api-defs/v1.json#/$defs/uuid" },
+        "name": { "$ref": "https://www.sidefx.io/contracts/identity/defs/v1.json#/$defs/editorName" }
+      },
+      "$comment": "The identity actor (contracts/identity/actor.schema.json, its object form): a capture runs with the editor's own SideFX session, so a break-glass (Basic) viewer, who holds none, never captures."
+    }
+  },
+  "if": {
+    "type": "object",
+    "required": ["source"],
+    "properties": {
+      "source": {
+        "type": "object",
+        "required": ["projection"],
+        "properties": { "projection": { "type": "object", "required": ["kind"], "properties": { "kind": { "const": "count" } } } }
+      }
+    }
+  },
+  "then": { "type": "object", "properties": { "value": { "type": "integer", "minimum": 0 } } },
+  "examples": [
+    {
+      "id": "declared-capabilities.000001",
+      "kind": "declared-capabilities",
+      "value": 740,
+      "observedAt": "2026-11-11T16:00:00.000Z",
+      "digest": "sha256:9f2c6a0e5b8d4c1f7a3e6b9d0c2f5a8e1b4d7c0a3f6e9b2d5c8a1f4e7b0d3c6a",
+      "source": {
+        "origin": "https://sfx-api-test.azurewebsites.net",
+        "operation": "readCircuits",
+        "method": "GET",
+        "path": "/sfx/v1/circuits",
+        "projection": { "kind": "count", "pointer": "" }
+      },
+      "capturedBy": { "principalId": "565de6d4-0b8e-4c4f-9d1a-2f6c0a7e9b31", "name": "Sidney Jones" }
+    }
+  ]
+}

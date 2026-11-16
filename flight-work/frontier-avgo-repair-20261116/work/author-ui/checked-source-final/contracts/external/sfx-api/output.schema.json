@@ -1,0 +1,509 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/external/sfx-api/output/v1.json",
+  "title": "Run output",
+  "description": "The answer to GET /sfx/v1/runs/{runId}/output (operation readRunOutput): the run's scenario output. For OV3 that is objective-pursuit.v1 (sfx-platform: the retained run in docs/sla/agent-loop-baseline-2026-11-08.json and the regression in docs/sla/agent-loop-verifications/2026-11-08-msft-ev2-regression). OV3 owns its shape and can change it by declaration, so the contract is strict on the envelope and tolerant inside: the service keeps only what is a string, number or code where it expects one, bounded (contracts/workbench/defs.schema.json#/$defs/result).",
+  "$comment": "The second example is a route-shaped output, assembled from OV3 output members recorded on 2026-11-09 (sfx-platform docs/sla/agent-loop-verifications/2026-11-09-tool-selection-outcome/msft-run.json: calls, invocationResult carrying the last call's whole outcome, CALL turns with disposition terminated) and the members a consumer reads of markdown-page-publication.v1 (sfx-embody examples/json-authoring/read-principal-html-receipts.dsl); its page digest is the delivered page of external/sfx-estate/retained-artifact's example (what a retrieval of it answers, U8), and its renderer and profile digests are illustrative. Examples 3 and 4: The owner's retained runs 82edb03d (OV3, Demonstration 1 unit 3: completed, objective not fulfilled, a continuation kept) and 5f9df689 (plan-gcp-infrastructure: completed, PLAN_FAILED), read on 2026-11-12 with the owner's CLI session (nothing admitted) and reduced to counts, times, codes and digests in designs/incident-operations/js/records.js (REAL); the fake API serves them as runs the API holds for a principal (docs/incident-operations-plan.md 7.8). Example 5 (the runs track, screen 29): an incident act's run, which is a flight (fly-flight-plan), invented as the design's RUNS.act (designs/incident-operations/js/records.js): no such run exists, and its outcome contract flight-plan-closure.v1 is the design's, not a declared one. It proves the run page is generic over the evidence (X1): its promise, clearance, recording, verdict and closure per obligation are drawn through its outcome's view. A route result with a completed child and unfinished parent exercises their independent retained status and continuation in the conversation.",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "status",
+    "runId",
+    "output"
+  ],
+  "properties": {
+    "status": {
+      "const": "READ"
+    },
+    "runId": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/runId"
+    },
+    "output": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "contractId": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "turnCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "turns": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "status": "READ",
+      "runId": "6f891600-ebec-8848-b8b9-22a780323cce",
+      "output": {
+        "contractId": "objective-pursuit.v1",
+        "conversationId": "capabilities-by-namespace-20261111",
+        "disposition": "RETURNED",
+        "pursuitDisposition": "ANSWERED",
+        "objectiveFulfillment": "FULFILLED",
+        "reply": "The catalog declares 740 capabilities in 3 namespaces. Every capability names an owner.",
+        "callsFailed": 0,
+        "callsDeviated": 0,
+        "turnCount": 2,
+        "turns": [
+          {
+            "turn": 1,
+            "action": "CALL",
+            "capability": "list-capabilities",
+            "input": {},
+            "disposition": "RETURNED",
+            "status": "SUCCEEDED",
+            "reason": "The catalog answers every declared capability."
+          },
+          {
+            "turn": 2,
+            "action": "ANSWER",
+            "disposition": "RETURNED"
+          }
+        ]
+      }
+    },
+    {
+      "status": "READ",
+      "runId": "737ba2e5-1de1-caf0-90b3-d64a4ed0f219",
+      "output": {
+        "contractId": "objective-pursuit.v1",
+        "conversationId": "e80a7608-df81-4020-bbc9-9cd85711a06c",
+        "status": "RETURNED",
+        "pursuitDisposition": "ANSWERED",
+        "disposition": "RETURNED",
+        "objectiveFulfillment": "FULFILLED",
+        "reply": "The review page is published and verified.",
+        "callsFailed": 0,
+        "callsDeviated": 0,
+        "calls": [
+          {
+            "turn": 2,
+            "capabilityId": "render-markdown-html-page",
+            "status": "COMPLETE",
+            "outcome": "RETURNED"
+          }
+        ],
+        "capabilityId": "render-markdown-html-page",
+        "invocationDisposition": "terminated",
+        "childStatus": "COMPLETE",
+        "invocationResult": {
+          "executionTarget": "render-markdown-html-page",
+          "disposition": "terminated",
+          "result": {
+            "contractId": "markdown-page-publication.v1",
+            "status": "COMPLETE",
+            "contentDigest": "sha256:975e5ffe2ac2992d8057e631624300a8ab2a2fe6b292c2a483368cb2552a0cf4",
+            "filename": "executive-financial-review.html",
+            "rendererId": "python-markdown-page-libraries-v1",
+            "rendererDigest": "sha256:5546209d0b6f2c8a4e1d7f3b9c0a6e2d4f8b1c3a5e7d9f0b2c4a6e8d0f1b3c5a",
+            "profileDigest": "sha256:cd359023a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b59",
+            "verification": {
+              "status": "VERIFIED",
+              "outputDigest": "sha256:975e5ffe2ac2992d8057e631624300a8ab2a2fe6b292c2a483368cb2552a0cf4",
+              "utf8Bytes": 332
+            }
+          }
+        },
+        "turnCount": 2,
+        "turns": [
+          {
+            "turn": 1,
+            "action": "CONTROL"
+          },
+          {
+            "turn": 2,
+            "action": "CALL",
+            "capability": "render-markdown-html-page",
+            "input": {
+              "contractId": "render-markdown-html-page-request.v1",
+              "payload": {
+                "title": "Executive financial review",
+                "lang": "en",
+                "profile": "technical-report-v1",
+                "filename": "executive-financial-review.html"
+              }
+            },
+            "disposition": "terminated",
+            "status": "COMPLETE",
+            "reason": "The objective asks for the review page."
+          }
+        ],
+        "remembered": []
+      }
+    },
+    {
+      "status": "READ",
+      "runId": "82edb03d-1f36-41c2-aa2b-80e132a90051",
+      "output": {
+        "contractId": "objective-pursuit.v1",
+        "conversationId": "4c4d2509-2ae4-406f-98ce-4d08afeb7015",
+        "objective": "Demonstration 1, unit 3: The provider service: a Java renderer, its acceptance tests against the reference reviews, its image by digest and its release. Its own endpoint is the connectivity check.\n\nFrom the GCP integration implementation plan (sfx-website docs/gcp-integration/implementation-plan.md, fifth revision, 2026-11-11). The realization of each unit is in docs/gcp-integration/realization.md.",
+        "status": "RETURNED",
+        "pursuitDisposition": "CONTINUATION_REQUIRED",
+        "disposition": "NO_DISPATCH_EVIDENCE",
+        "objectiveFulfillment": "NOT_FULFILLED",
+        "callsFailed": 0,
+        "callsDeviated": 0,
+        "calls": [],
+        "summaryStatus": "UNAVAILABLE",
+        "summaryDisposition": "CONTINUATION_REQUIRED",
+        "summary": "The original request and completed work are retained. Resume using the returned continuation; unresolved work is not fulfilled.",
+        "reply": "The original request and completed work are retained. Resume using the returned continuation; unresolved work is not fulfilled.",
+        "turnCount": 32,
+        "continuation": {
+          "contractId": "objective-loop-continuation.v1",
+          "reason": "SEGMENT_BUDGET_RETAINED_CONTINUATION",
+          "nextObligation": "Resume the first unfinished obligation using this conversationId; retain the original objective and prior effects.",
+          "resumeInput": {
+            "conversationId": "4c4d2509-2ae4-406f-98ce-4d08afeb7015"
+          }
+        },
+        "remembered": [],
+        "retention": {
+          "memoryKind": "agent-memory:565de6d4-ebcd-408b-9359-04d21dc62183",
+          "memoryFactsAdded": 0,
+          "recordKind": "objective-pursuit:4c4d2509-2ae4-406f-98ce-4d08afeb7015",
+          "recordDisposition": "COMMITTED",
+          "turnKind": "objective-pursuit:4c4d2509-2ae4-406f-98ce-4d08afeb7015#<turn>"
+        },
+        "turns": [
+          {
+            "turn": 1,
+            "action": "CONTROL",
+            "detail": "INTERPRET_OBJECTIVE"
+          },
+          {
+            "turn": 2,
+            "action": "CONTROL",
+            "detail": "ADMIT_OBJECTIVE"
+          },
+          {
+            "turn": 3,
+            "action": "CONTROL",
+            "detail": "NEXT_CATALOGUE_PAGE"
+          },
+          {
+            "turn": 4,
+            "action": "CONTROL",
+            "detail": "NEXT_CATALOGUE_PAGE"
+          },
+          {
+            "turn": 5,
+            "action": "CONTROL",
+            "detail": "NEXT_CATALOGUE_PAGE"
+          },
+          {
+            "turn": 6,
+            "action": "CONTROL",
+            "detail": "NEXT_CATALOGUE_PAGE"
+          },
+          {
+            "turn": 7,
+            "action": "CONTROL",
+            "detail": "ARGUMENT_EVIDENCE_REQUIRED"
+          },
+          {
+            "turn": 8,
+            "action": "CONTROL",
+            "detail": "NEXT_CATALOGUE_PAGE"
+          },
+          {
+            "turn": 9,
+            "action": "CONTROL",
+            "detail": "NEXT_CATALOGUE_PAGE"
+          },
+          {
+            "turn": 10,
+            "action": "CONTROL",
+            "detail": "NEXT_CATALOGUE_PAGE"
+          },
+          {
+            "turn": 11,
+            "action": "CONTROL",
+            "detail": "NEXT_CATALOGUE_PAGE"
+          },
+          {
+            "turn": 12,
+            "action": "CONTROL",
+            "detail": "ARGUMENT_EVIDENCE_REQUIRED"
+          },
+          {
+            "turn": 13,
+            "action": "CONTROL",
+            "detail": "NEXT_CATALOGUE_PAGE"
+          },
+          {
+            "turn": 14,
+            "action": "CONTROL",
+            "detail": "NEXT_CATALOGUE_PAGE"
+          },
+          {
+            "turn": 15,
+            "action": "CONTROL",
+            "detail": "NEXT_CATALOGUE_PAGE"
+          },
+          {
+            "turn": 16,
+            "action": "CONTROL",
+            "detail": "NEXT_CATALOGUE_PAGE"
+          },
+          {
+            "turn": 17,
+            "action": "CONTROL",
+            "detail": "ARGUMENT_EVIDENCE_REQUIRED"
+          },
+          {
+            "turn": 18,
+            "action": "CONTROL",
+            "detail": "NEXT_CATALOGUE_PAGE"
+          },
+          {
+            "turn": 19,
+            "action": "CONTROL",
+            "detail": "NEXT_CATALOGUE_PAGE"
+          },
+          {
+            "turn": 20,
+            "action": "CONTROL",
+            "detail": "NEXT_CATALOGUE_PAGE"
+          },
+          {
+            "turn": 21,
+            "action": "CONTROL",
+            "detail": "NEXT_CATALOGUE_PAGE"
+          },
+          {
+            "turn": 22,
+            "action": "CONTROL",
+            "detail": "ARGUMENT_EVIDENCE_REQUIRED"
+          },
+          {
+            "turn": 23,
+            "action": "CONTROL",
+            "detail": "NEXT_CATALOGUE_PAGE"
+          },
+          {
+            "turn": 24,
+            "action": "CONTROL",
+            "detail": "NEXT_CATALOGUE_PAGE"
+          },
+          {
+            "turn": 25,
+            "action": "CONTROL",
+            "detail": "NEXT_CATALOGUE_PAGE"
+          },
+          {
+            "turn": 26,
+            "action": "CONTROL",
+            "detail": "NEXT_CATALOGUE_PAGE"
+          },
+          {
+            "turn": 27,
+            "action": "CONTROL",
+            "detail": "ARGUMENT_EVIDENCE_REQUIRED"
+          },
+          {
+            "turn": 28,
+            "action": "CONTROL",
+            "detail": "NEXT_CATALOGUE_PAGE"
+          },
+          {
+            "turn": 29,
+            "action": "CONTROL",
+            "detail": "NEXT_CATALOGUE_PAGE"
+          },
+          {
+            "turn": 30,
+            "action": "CONTROL",
+            "detail": "NEXT_CATALOGUE_PAGE"
+          },
+          {
+            "turn": 31,
+            "action": "CONTROL",
+            "detail": "NEXT_CATALOGUE_PAGE"
+          },
+          {
+            "turn": 32,
+            "action": "CONTROL",
+            "detail": "SEGMENT_BUDGET_RETAINED_CONTINUATION"
+          }
+        ]
+      }
+    },
+    {
+      "status": "READ",
+      "runId": "5f9df689-cb27-3654-1e40-336d7ea741c1",
+      "output": {
+        "contractId": "infrastructure-plan.v1",
+        "status": "PLAN_FAILED",
+        "workspace": "sidefx-514513-development",
+        "planDigest": "47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU=",
+        "plan": null,
+        "diagnostics": {
+          "init": {
+            "exitCode": 1,
+            "stderr": "Error: Failed to resolve provider packages\n\nCould not resolve provider hashicorp/google: locked provider\nregistry.opentofu.org/hashicorp/google 6.50.0 does not match configured\nversion constraint ~> 7.0; must use tofu init -upgrade to allow selection of\nnew versions"
+          },
+          "plan": {
+            "exitCode": 1,
+            "stderr": "Error: Inconsistent dependency lock file\n\nThe following dependency selections recorded in the lock file are\ninconsistent with the current configuration:\n  - provider registry.opentofu.org/hashicorp/google: locked version selection 6.50.0 doesn't match the updated version constraints \"~> 7.0\"\n\nTo update the locked dependency selections to match a changed configuration,\nrun:\n  tofu init -upgrade"
+          },
+          "showExitCode": {
+            "exitCode": null,
+            "stderr": ""
+          },
+          "showStderr": {
+            "exitCode": null,
+            "stderr": ""
+          }
+        }
+      }
+    },
+    {
+      "status": "READ",
+      "runId": "a1f4c9e2-7b3d-4e58-9c06-d2e8b4f1a735",
+      "output": {
+        "contractId": "flight-plan-closure.v1",
+        "promise": "Restart the renderer’s workload under renderer-recovery r2 and report whether its effect is established",
+        "planDigest": "sha256:4a5223ceec95530a45308830bf561f970b7e8ec0c26069b68b193478a1dff100",
+        "clearance": {
+          "kind": "DELEGATED",
+          "profile": "renderer-recovery r2",
+          "digest": "sha256:cf4fa1c4d0ae7db9ec485a1d474858474f449eb23d2efe9367378d132484a390"
+        },
+        "recording": "flight-recording:a1f4c9e2-7b3d-4e58-9c06-d2e8b4f1a735",
+        "recordingDigest": "sha256:8db657ec46b3dffcfe1664452c0a8e7f63b20a4afbaee3e507c92e6c0f6e92d8",
+        "verdict": "COMPLETE",
+        "closure": "PROMISE_CLOSED",
+        "closureDigest": "sha256:a9801a6a6b30a9b5de81c8f9c65aef205ee424780ec6e4a6c0389f46a174a3ba",
+        "obligations": [
+          {
+            "obligation": "The restart is admitted under the delegation",
+            "evidence": "Cloud Audit Logs (Admin Activity): methodName io.k8s.apps.v1.deployments.patch, authenticationInfo.principalEmail renderer-operations@sidefx-514513.iam.gserviceaccount.com",
+            "state": "MET"
+          },
+          {
+            "obligation": "The workload reports ready",
+            "evidence": "Deployment sfx-renderer: 1 of 1 replicas ready",
+            "state": "MET"
+          },
+          {
+            "obligation": "Nothing else changes",
+            "evidence": "No other resourceName in the Admin Activity audit log during the flight",
+            "state": "MET"
+          }
+        ],
+        "steps": [
+          {
+            "step": "Open the flight recording",
+            "at": "2026-12-03T19:16:58.740Z",
+            "verdict": "COMPLETE"
+          },
+          {
+            "step": "Submit the rollout restart",
+            "at": "2026-12-03T19:17:02.118Z",
+            "verdict": "COMPLETE"
+          },
+          {
+            "step": "Wait for the workload’s readiness (bounded: 5 min)",
+            "at": "2026-12-03T19:19:12.604Z",
+            "verdict": "COMPLETE"
+          },
+          {
+            "step": "Close the recording",
+            "at": "2026-12-03T19:19:12.604Z",
+            "verdict": "COMPLETE"
+          }
+        ]
+      }
+    },
+    {
+      "status": "READ",
+      "runId": "737ba2e5-1de1-caf0-90b3-d64a4ed0f219",
+      "output": {
+        "contractId": "objective-pursuit.v1",
+        "conversationId": "e80a7608-df81-4020-bbc9-9cd85711a06c",
+        "status": "RETURNED",
+        "pursuitDisposition": "CONTINUATION_REQUIRED",
+        "disposition": "RETURNED",
+        "objectiveFulfillment": "NOT_FULFILLED",
+        "reply": "The original request and completed work are retained. Resume using the returned continuation; unresolved work is not fulfilled.",
+        "callsFailed": 0,
+        "callsDeviated": 0,
+        "calls": [
+          {
+            "turn": 2,
+            "capabilityId": "render-markdown-html-page",
+            "status": "COMPLETE",
+            "outcome": "RETURNED"
+          }
+        ],
+        "capabilityId": "render-markdown-html-page",
+        "invocationDisposition": "terminated",
+        "childStatus": "COMPLETE",
+        "invocationResult": {
+          "executionTarget": "render-markdown-html-page",
+          "disposition": "terminated",
+          "result": {
+            "contractId": "markdown-page-publication.v1",
+            "status": "COMPLETE",
+            "contentDigest": "sha256:975e5ffe2ac2992d8057e631624300a8ab2a2fe6b292c2a483368cb2552a0cf4",
+            "filename": "executive-financial-review.html",
+            "rendererId": "python-markdown-page-libraries-v1",
+            "rendererDigest": "sha256:5546209d0b6f2c8a4e1d7f3b9c0a6e2d4f8b1c3a5e7d9f0b2c4a6e8d0f1b3c5a",
+            "profileDigest": "sha256:cd359023a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b59",
+            "verification": {
+              "status": "VERIFIED",
+              "outputDigest": "sha256:975e5ffe2ac2992d8057e631624300a8ab2a2fe6b292c2a483368cb2552a0cf4",
+              "utf8Bytes": 332
+            }
+          }
+        },
+        "turnCount": 2,
+        "turns": [
+          {
+            "turn": 1,
+            "action": "CONTROL"
+          },
+          {
+            "turn": 2,
+            "action": "CALL",
+            "capability": "render-markdown-html-page",
+            "input": {
+              "contractId": "render-markdown-html-page-request.v1",
+              "payload": {
+                "title": "Executive financial review",
+                "lang": "en",
+                "profile": "technical-report-v1",
+                "filename": "executive-financial-review.html"
+              }
+            },
+            "disposition": "terminated",
+            "status": "COMPLETE",
+            "reason": "The objective asks for the review page."
+          }
+        ],
+        "remembered": [],
+        "continuation": {
+          "contractId": "objective-loop-continuation.v1",
+          "reason": "SEGMENT_BUDGET_RETAINED_CONTINUATION",
+          "nextObligation": "Resume the first unfinished obligation using this conversationId; retain the original objective and prior effects.",
+          "resumeInput": {
+            "conversationId": "4c4d2509-2ae4-406f-98ce-4d08afeb7015"
+          }
+        },
+        "reason": "SEGMENT_BUDGET_RETAINED_CONTINUATION",
+        "summary": "The original request and completed work are retained. Resume using the returned continuation; unresolved work is not fulfilled."
+      }
+    }
+  ]
+}

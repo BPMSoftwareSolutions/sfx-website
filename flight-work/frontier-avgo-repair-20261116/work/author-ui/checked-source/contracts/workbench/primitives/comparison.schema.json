@@ -1,0 +1,406 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/primitives/comparison/v1.json",
+  "title": "Comparison outcome primitive",
+  "$comment": "A rehearsal's prediction beside its recording: two bound arrays matched by a key, with a verdict per row (docs/incident-operations-plan.md 6.8, used as specified, 13). V3: a new primitive is code (src/lib/outcome-primitives/comparison.js, src/views/workbench/outcome/comparison.js), this contract and a review. Rows keep the left side's order, then the right side's own; a key repeated on one side is matched in order. A row on one side only is drawn as missing on the other, never dropped. The verdict is read from the right-hand row, else from the left; a row with neither says so. New in this build (v1).",
+  "$ref": "#/$defs/declaration",
+  "examples": [
+    {
+      "primitive": "comparison",
+      "label": "The predicted circuit beside the recording",
+      "left": {
+        "label": "Predicted",
+        "rows": {
+          "pointer": "/predicted"
+        }
+      },
+      "right": {
+        "label": "Recorded",
+        "rows": {
+          "pointer": "/recorded"
+        }
+      },
+      "key": {
+        "pointer": "/step",
+        "label": "Step"
+      },
+      "line": {
+        "pointer": "/line",
+        "as": "text"
+      },
+      "verdict": {
+        "pointer": "/verdict",
+        "as": "code",
+        "map": "stepVerdicts"
+      },
+      "verdictLabel": "Verdict",
+      "empty": "Nothing was predicted or recorded"
+    }
+  ],
+  "$defs": {
+    "side": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "label",
+        "rows"
+      ],
+      "properties": {
+        "label": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"
+        },
+        "rows": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointerBinding",
+          "$comment": "An array of objects, one per row of this side."
+        }
+      }
+    },
+    "declaration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "primitive",
+        "left",
+        "right",
+        "key",
+        "line"
+      ],
+      "properties": {
+        "primitive": {
+          "const": "comparison"
+        },
+        "label": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"
+        },
+        "left": {
+          "$ref": "#/$defs/side"
+        },
+        "right": {
+          "$ref": "#/$defs/side"
+        },
+        "key": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "pointer",
+            "label"
+          ],
+          "properties": {
+            "pointer": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointer",
+              "$comment": "Relative to a row of either side: the member (a string) the two sides are matched by."
+            },
+            "label": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label",
+              "$comment": "The key column's heading."
+            }
+          }
+        },
+        "line": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/binding",
+          "$comment": "Relative to a row of either side."
+        },
+        "at": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/binding",
+          "$comment": "Relative to a row of either side, where it is present: when that side's row happened (a recording's time), drawn under its line."
+        },
+        "verdict": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/binding",
+          "$comment": "Relative to a row: read from the right-hand row, else the left-hand one, where it is present."
+        },
+        "verdictLabel": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label",
+          "$comment": "The verdict column's heading. Without it, the frame's word."
+        },
+        "empty": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label",
+          "$comment": "What two empty sides say (4.3). Without it, the frame's words."
+        }
+      },
+      "dependentRequired": {
+        "verdictLabel": [
+          "verdict"
+        ]
+      },
+      "examples": [
+        {
+          "primitive": "comparison",
+          "label": "The predicted circuit beside the recording",
+          "left": {
+            "label": "Predicted",
+            "rows": {
+              "pointer": "/predicted"
+            }
+          },
+          "right": {
+            "label": "Recorded",
+            "rows": {
+              "pointer": "/recorded"
+            }
+          },
+          "key": {
+            "pointer": "/step",
+            "label": "Step"
+          },
+          "line": {
+            "pointer": "/line",
+            "as": "text"
+          },
+          "verdict": {
+            "pointer": "/verdict",
+            "as": "code",
+            "map": "stepVerdicts"
+          },
+          "verdictLabel": "Verdict",
+          "empty": "Nothing was predicted or recorded"
+        }
+      ]
+    },
+    "model": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "primitive",
+        "keyLabel",
+        "columns",
+        "rows",
+        "remaining"
+      ],
+      "properties": {
+        "primitive": {
+          "const": "comparison"
+        },
+        "label": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"
+        },
+        "keyLabel": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"
+        },
+        "columns": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"
+          },
+          "$comment": "The left side's label, then the right side's."
+        },
+        "verdict": {
+          "type": "boolean",
+          "$comment": "Whether the view declares a verdict: the column is drawn, and a row without one says so."
+        },
+        "verdictLabel": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"
+        },
+        "rows": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "key"
+            ],
+            "anyOf": [
+              {
+                "required": [
+                  "left"
+                ]
+              },
+              {
+                "required": [
+                  "right"
+                ]
+              }
+            ],
+            "properties": {
+              "key": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/displayValue",
+                "$comment": "The value both sides are matched by, as read."
+              },
+              "left": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/displayValue"
+              },
+              "right": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/displayValue"
+              },
+              "leftAt": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/displayValue"
+              },
+              "rightAt": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/displayValue"
+              },
+              "verdict": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/displayValue"
+              }
+            },
+            "dependentRequired": {
+              "leftAt": [
+                "left"
+              ],
+              "rightAt": [
+                "right"
+              ]
+            }
+          }
+        },
+        "remaining": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "empty": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"
+        },
+        "absence": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/displayValue"
+        }
+      },
+      "dependentRequired": {
+        "verdictLabel": [
+          "verdict"
+        ]
+      },
+      "if": {
+        "type": "object",
+        "required": [
+          "absence"
+        ]
+      },
+      "then": {
+        "properties": {
+          "rows": {
+            "type": "array",
+            "maxItems": 0
+          }
+        }
+      },
+      "examples": [
+        {
+          "primitive": "comparison",
+          "label": "The predicted circuit beside the recording",
+          "keyLabel": "Step",
+          "columns": [
+            "Predicted",
+            "Recorded"
+          ],
+          "verdict": true,
+          "verdictLabel": "Verdict",
+          "rows": [
+            {
+              "key": {
+                "text": "SIGNAL"
+              },
+              "left": {
+                "text": "A Cloud Monitoring alert opens on the renderer's workload"
+              },
+              "right": {
+                "text": "A Cloud Monitoring alert opened on the renderer's workload"
+              },
+              "rightAt": {
+                "text": "+70 s"
+              },
+              "verdict": {
+                "text": "As predicted",
+                "kind": "code",
+                "tone": "neutral",
+                "detail": "AS_PREDICTED"
+              }
+            },
+            {
+              "key": {
+                "text": "RESTORATION"
+              },
+              "left": {
+                "text": "The renderer serves the page again within its objective"
+              },
+              "right": {
+                "text": "The page rendered after 165 s, past its objective"
+              },
+              "verdict": {
+                "text": "Deviated",
+                "kind": "code",
+                "tone": "caution",
+                "detail": "DEVIATED"
+              }
+            },
+            {
+              "key": {
+                "text": "CLOSURE"
+              },
+              "left": {
+                "text": "The incident closes restored"
+              },
+              "verdict": {
+                "text": "Not reached",
+                "kind": "code",
+                "tone": "caution",
+                "detail": "NOT_REACHED"
+              }
+            },
+            {
+              "key": {
+                "text": "HANDOVER"
+              },
+              "right": {
+                "text": "A person was paged"
+              }
+            }
+          ],
+          "remaining": 0
+        },
+        {
+          "primitive": "comparison",
+          "label": "Expected and observed",
+          "keyLabel": "Check",
+          "columns": [
+            "Expected",
+            "Observed"
+          ],
+          "rows": [
+            {
+              "key": {
+                "text": "pages"
+              },
+              "left": {
+                "text": "7"
+              },
+              "right": {
+                "text": "7"
+              }
+            }
+          ],
+          "remaining": 3
+        },
+        {
+          "primitive": "comparison",
+          "label": "Predicted and recorded",
+          "keyLabel": "Step",
+          "columns": [
+            "Predicted",
+            "Recorded"
+          ],
+          "verdict": true,
+          "rows": [],
+          "remaining": 0,
+          "empty": "Nothing was predicted or recorded"
+        },
+        {
+          "primitive": "comparison",
+          "label": "Predicted and recorded, as read",
+          "keyLabel": "Step",
+          "columns": [
+            "Predicted",
+            "Recorded"
+          ],
+          "rows": [],
+          "remaining": 0,
+          "absence": {
+            "text": "Not reported",
+            "kind": "absent"
+          }
+        }
+      ]
+    }
+  }
+}

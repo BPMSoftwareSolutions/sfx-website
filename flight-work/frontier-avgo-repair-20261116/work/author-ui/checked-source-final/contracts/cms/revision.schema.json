@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/cms/revision/v2.json",
+  "title": "Article revision",
+  "description": "An immutable snapshot of an article after one write (collection `revisions`, id <articleId>.<revision as 6 digits>). The publication history: what changed, when, by whom, and the exact article it produced. Restoring a revision writes a new revision; history is never rewritten.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "articleId",
+    "revision",
+    "action",
+    "at",
+    "by",
+    "article"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]{12,32}\\.[0-9]{6}$"
+    },
+    "articleId": {
+      "$ref": "https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/id"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "action": {
+      "enum": [
+        "create",
+        "save",
+        "publish",
+        "schedule",
+        "unpublish",
+        "archive",
+        "restore"
+      ]
+    },
+    "at": {
+      "$ref": "https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/timestamp"
+    },
+    "by": {
+      "$ref": "https://www.sidefx.io/contracts/identity/actor/v1.json"
+    },
+    "restoredFrom": {
+      "type": "integer",
+      "minimum": 1,
+      "$comment": "For a restore: the revision whose content was restored."
+    },
+    "article": {
+      "$ref": "https://www.sidefx.io/contracts/cms/article/v2.json"
+    }
+  },
+  "$comment": "v2: the actor is contracts/identity/actor (a Basic user name, or a SideFX identity), docs/sfx-api-integration-plan.md I1.6."
+}

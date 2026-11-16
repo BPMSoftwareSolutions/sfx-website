@@ -1,0 +1,108 @@
+{
+  "$schema": "../../contracts/editor/policy/http.schema.json",
+  "csp": {
+    "directives": {
+      "default-src": ["'self'"],
+      "script-src": ["'self'"],
+      "style-src": ["'self'"],
+      "img-src": ["'self'", "data:", "https://i.ytimg.com"],
+      "font-src": ["'self'"],
+      "connect-src": ["'self'"],
+      "frame-src": ["https://www.youtube-nocookie.com"],
+      "form-action": ["'self'"],
+      "frame-ancestors": ["'none'"],
+      "base-uri": ["'self'"],
+      "object-src": ["'none'"]
+    },
+    "productionDirectives": ["upgrade-insecure-requests"]
+  },
+  "headers": {
+    "contentTypeOptions": "nosniff",
+    "referrerPolicy": "strict-origin-when-cross-origin",
+    "frameOptions": "DENY",
+    "permissionsPolicy": {
+      "camera": [],
+      "microphone": [],
+      "geolocation": [],
+      "payment": [],
+      "usb": [],
+      "browsing-topics": []
+    },
+    "crossOriginOpenerPolicy": "same-origin",
+    "crossOriginResourcePolicy": "same-origin",
+    "hsts": { "maxAgeSeconds": 31536000, "includeSubDomains": false, "preload": false, "appliesWhen": "production-or-https" },
+    "privateRobots": "noindex, nofollow"
+  },
+  "responseClasses": {
+    "deliveredDocument": {
+      "csp": {
+        "sandbox": [],
+        "directives": {
+          "default-src": ["'none'"],
+          "style-src": ["'unsafe-inline'"],
+          "img-src": ["data:"],
+          "frame-ancestors": ["'self'"],
+          "base-uri": ["'none'"],
+          "form-action": ["'none'"]
+        }
+      },
+      "frameOptions": "SAMEORIGIN",
+      "cacheControl": "private, no-store",
+      "contentTypeOptions": "nosniff",
+      "contentType": "text/html; charset=utf-8",
+      "disposition": { "inline": "inline", "download": "attachment" }
+    },
+    "reviewPage": { "frameSrc": ["'self'"] }
+  },
+  "cache": {
+    "page": { "noCache": true },
+    "private": { "noStore": true },
+    "versionedAsset": { "public": true, "maxAgeSeconds": 31536000, "immutable": true },
+    "unversionedAsset": { "public": true, "maxAgeSeconds": 300 },
+    "feed": { "public": true, "maxAgeSeconds": 3600 }
+  },
+  "compression": {
+    "encodings": ["br", "gzip"],
+    "dynamic": { "compressAboveBytes": 1024, "brotliQuality": 5, "gzipLevel": 6 },
+    "static": { "compressAboveBytes": 256, "brotliQuality": 11, "gzipLevel": 9 }
+  },
+  "static": {
+    "contentTypes": {
+      ".css": "text/css; charset=utf-8",
+      ".js": "text/javascript; charset=utf-8",
+      ".mjs": "text/javascript; charset=utf-8",
+      ".svg": "image/svg+xml",
+      ".png": "image/png",
+      ".jpg": "image/jpeg",
+      ".jpeg": "image/jpeg",
+      ".gif": "image/gif",
+      ".webp": "image/webp",
+      ".avif": "image/avif",
+      ".ico": "image/x-icon",
+      ".webmanifest": "application/manifest+json; charset=utf-8",
+      ".json": "application/json; charset=utf-8",
+      ".xml": "application/xml; charset=utf-8",
+      ".txt": "text/plain; charset=utf-8",
+      ".html": "text/html; charset=utf-8",
+      ".woff2": "font/woff2",
+      ".woff": "font/woff",
+      ".pdf": "application/pdf"
+    },
+    "defaultContentType": "application/octet-stream",
+    "compressibleExtensions": [".css", ".js", ".mjs", ".svg", ".webmanifest", ".json", ".xml", ".txt", ".html", ".ico"]
+  },
+  "limits": {
+    "formBodyBytes": 32768,
+    "rateLimiterMaxKeys": 10000
+  },
+  "formTokens": {
+    "maxAgeSeconds": 86400,
+    "maxClockSkewSeconds": 60
+  },
+  "health": { "readinessTimeoutSeconds": 5 },
+  "admin": {
+    "listLimit": 500,
+    "csvExportLimit": 10000,
+    "authFailures": { "max": 10, "windowSeconds": 900 }
+  }
+}

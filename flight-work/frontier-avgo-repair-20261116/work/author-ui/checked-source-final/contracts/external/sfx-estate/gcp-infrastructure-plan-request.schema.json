@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/external/sfx-estate/gcp-infrastructure-plan-request/v1.json",
+  "title": "Estate contract gcp-infrastructure-plan-request.v1",
+  "description": "The input of the estate capability plan-gcp-infrastructure, as the estate declares it (flight F2, 2026-11-12, from scripts/gcp-integration/capabilities/plan-gcp-infrastructure.dsl). Its validation keywords are the declared schema exactly: scripts/gcp-integration/capabilities/build.mjs derives the declared text from this file (without $schema, $id and annotations) and checks it against the DSL it was flown from. The GCP tooling validates every plan request against it before the request is written or sent, the not-pattern on configuration included: the estate's admission does not enforce `not` (docs/gcp-integration/records/2026-11-12-opentofu-guard-finding.md), so this repository itself refuses a configuration with a line that sets credentials or access_token.",
+  "examples": [
+    {
+      "workspace": "sidefx-514513-development",
+      "configuration": "terraform {\n  backend \"gcs\" {\n    bucket = \"sidefx-bucket\"\n    prefix = \"environments/development\"\n  }\n}\n",
+      "credentialReference": "gcp-sidefx-514513-infrastructure"
+    }
+  ],
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["workspace", "configuration", "credentialReference"],
+  "properties": {
+    "workspace": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,62}$" },
+    "configuration": { "type": "string", "minLength": 1, "maxLength": 1048576, "not": { "pattern": "(^|\\n)[ \\t]*(credentials|access_token)[ \\t]*=" } },
+    "credentialReference": { "type": "string", "minLength": 1, "maxLength": 200, "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$" },
+    "storeLocator": { "const": "%LOCALAPPDATA%\\sfx\\vault" }
+  }
+}

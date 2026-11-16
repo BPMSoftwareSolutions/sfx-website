@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/input/author-rename/v1.json",
+  "title": "Rename a capability draft",
+  "description": "Renaming the draft the route names: presentation only, so no revision is made and the candidate digest is unchanged.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "_token",
+    "intent",
+    "title"
+  ],
+  "properties": {
+    "_token": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/formToken"
+    },
+    "intent": {
+      "const": "author-rename"
+    },
+    "title": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/title"
+    }
+  },
+  "examples": [
+    {
+      "_token": "token",
+      "intent": "author-rename",
+      "title": "Warehouse pick list (bins)"
+    }
+  ]
+}

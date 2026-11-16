@@ -1,0 +1,37 @@
+{
+  "promiseId": "flight-foundation-consumer-20261115",
+  "workClass": "owner-authorized-build-and-invoke",
+  "objective": "Build the generic deterministic flight foundation in the consumer (normative source and DR backup): one versioned foundation contract and one pure composer turning a mission (variability only) into a deterministic plan in the existing estate recording format, with a contracted composition answer and a reproducible release document, authoring as its first class, qualified by shared JSON cases, deployed, and proven by a consumer-composed flight flown to COMPLETE by the existing estate executor.",
+  "stepIds": [
+    "pin-revision",
+    "revise-contracts",
+    "revise-composer",
+    "requalify",
+    "deploy-and-prove-dr",
+    "land-foundation-release"
+  ],
+  "authorization": "Recorded for the owner as the successor of revision 1. Approval of this revision authorizes its steps, including the pushes of steps 5 and 6 and the proof records and proof flight it names.",
+  "constraints": [
+    "No fallbacks, defensive branches, recovery routes or retries in the foundation or in any plan it composes.",
+    "One composer: the authoring flight composes through the generic foundation; no parallel composition mechanism.",
+    "No new Host API operation, framework, runtime, scheduler or sfx-platform dependency; recording, review, approval, execution and evidence stay with their existing owners.",
+    "Contracts first; every changed contract is a new version; no check is weakened.",
+    "Mission identities and values are data; no capability-specific code."
+  ],
+  "consumers": [
+    {
+      "flight": "frontier-flight-foundation-estate-20261115",
+      "consumes": "the landed foundation release"
+    },
+    {
+      "flight": "frontier-compose-draft-20261115",
+      "consumes": "revision 2 composed by the foundation"
+    }
+  ],
+  "completion": "Foundation version 2 is the normative consumer source: policy in docs/architecture.md, versioned contracts including the composition answer and the release document, one pure composer (authoring as a class), qualified by shared cases, deployed; a consumer-composed plan reviewed CONFORMANT and flown COMPLETE by the existing estate executor; the release document landed for the estate declaration.",
+  "supersedes": {
+    "revision": 1,
+    "planDigest": "6dce6b0887326093f5960efc50b10f869938153aafef8880061c7ae7ab945b5b",
+    "flightRecordingId": "6687dc95-899a-43db-b555-43058ecf86f6"
+  }
+}

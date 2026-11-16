@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/cms/input/video/v1.json",
+  "title": "Video editor post",
+  "description": "The video form (src/views/pages/admin-content-entity.js) as posted.",
+  "$comment": "The bounds here only frame the raw post (no unknown fields, nothing unbounded); what a valid value is, is decided by the document contract after mapping, and comes back to the editor as field errors.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "_token",
+    "intent"
+  ],
+  "properties": {
+    "_token": {
+      "type": "string",
+      "maxLength": 200,
+      "$comment": "The signed form token the editor rendered (src/lib/form-token.js), bound to the signed-in editor. Verified before anything else is read from the post."
+    },
+    "intent": {
+      "const": "save"
+    },
+    "id": {
+      "type": "string",
+      "maxLength": 300,
+      "$comment": "Only read when creating: a YouTube id, or a youtube.com / youtu.be link the id is taken from."
+    },
+    "title": {
+      "type": "string",
+      "maxLength": 500
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 10000
+    },
+    "topics": {
+      "type": "string",
+      "maxLength": 1000,
+      "$comment": "Comma-separated topic slugs."
+    },
+    "duration": {
+      "type": "string",
+      "maxLength": 40
+    },
+    "recordedAt": {
+      "type": "string",
+      "maxLength": 20
+    },
+    "thumbnail": {
+      "type": "string",
+      "maxLength": 40
+    },
+    "thumbnailAlt": {
+      "type": "string",
+      "maxLength": 500
+    }
+  }
+}

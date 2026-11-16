@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/identity/defs/v1.json",
+  "title": "Admin identity shared definitions",
+  "description": "Definitions shared by the sealed session, the sign-in and sign-out posts, their query, their view data and their copy (docs/sfx-api-integration-plan.md, Phase 1). One definition per concept.",
+  "$defs": {
+    "timestamp": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$",
+      "$comment": "UTC, as Date.prototype.toISOString writes it. The website normalizes the API's instants to this form before sealing them.",
+      "examples": ["2026-11-12T06:00:00.000Z"]
+    },
+    "formToken": {
+      "type": "string",
+      "maxLength": 200,
+      "$comment": "A signed form token (src/lib/form-token.js). Sign-in carries one bound to the sign-in form, because nobody is signed in yet to bind it to, with no minimum fill time (a password manager submits within a second; the shared lockout damps guessing); sign-out carries one bound to the signed-in viewer, as editor posts do."
+    },
+    "returnPath": {
+      "type": "string",
+      "maxLength": 512,
+      "pattern": "^/admin(?:/[A-Za-z0-9._~-]+)*(?:\\?[A-Za-z0-9._~=&%+-]*)?$",
+      "$comment": "Where to go after signing in: a path in the admin URL space (policy/endpoints keeps admin const at /admin), never another origin, never // or a backslash (G6: no redirect leaves the site).",
+      "examples": ["/admin/content"]
+    },
+    "role": {
+      "enum": ["content", "leads"],
+      "$comment": "The admin surfaces a viewer may use (contracts/policy/access.schema.json)."
+    },
+    "basicName": {
+      "type": "string",
+      "pattern": "^[^:\\s]{1,64}$",
+      "$comment": "The break-glass Basic user name (env ADMIN_USER)."
+    },
+    "editorName": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100,
+      "pattern": "^[^\\u0000-\\u001f\\u007f]*\\S[^\\u0000-\\u001f\\u007f]*$",
+      "$comment": "An editor's name as the access policy records it."
+    },
+    "disposition": {
+      "enum": ["input-invalid", "rejected", "throttled", "unavailable", "not-admitted", "ended", "expired-form", "signed-out", "revocation-unconfirmed"],
+      "$comment": "Every outcome the sign-in page can explain (plan section 4.5). The copy must cover each one (contracts/content/identity.schema.json)."
+    }
+  }
+}

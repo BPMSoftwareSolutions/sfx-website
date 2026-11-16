@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/gcp-integration/estate-read-request/v1.json",
+  "title": "Estate database read",
+  "description": "The input the GCP tooling gives the estate capability sql-database-reader: one read-only statement against the estate's own database, returning one JSON value. scripts/gcp-integration/capabilities/read-dependency.request.json (the DEPENDENCY opentofu-cli's selected definition, read before a build) and the runner-binding reads build.mjs writes (B1-runner-before.json and the prove-bindings steps). A statement that would write is refused: the tooling writes SQL keywords in upper case, and none of them may change anything.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["dataSource", "statement", "resultColumn", "input"],
+  "properties": {
+    "dataSource": { "const": "sfx-estate-database" },
+    "statement": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 65536,
+      "pattern": "^SET NOCOUNT ON; ",
+      "not": { "pattern": "\\b(?:INSERT|UPDATE|DELETE|MERGE|DROP|ALTER|CREATE|TRUNCATE|EXEC|EXECUTE|GRANT|REVOKE|DENY|BACKUP|RESTORE|DBCC|BULK)\\b" }
+    },
+    "resultColumn": { "const": "value" },
+    "input": { "type": "object", "maxProperties": 0, "$comment": "The statements take no parameters." }
+  }
+}

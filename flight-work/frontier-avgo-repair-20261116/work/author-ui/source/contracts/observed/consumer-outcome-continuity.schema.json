@@ -1,0 +1,115 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/observed/consumer-outcome-continuity/v2.json",
+  "title": "Consumer structured outcome continuity",
+  "description": "C09: an accepted structured outcome must survive retention and reach the rendered outcome's raw data unchanged. The observer joins actual API answers, stored turns and rendered models by runId; it reports JSON pointers to exact structural matches, including JSON serialized in a string. No capability, domain, status vocabulary or field whitelist determines acceptance. v2 measures parent execution/fulfillment separation and continuation on the same HTTP crawl. A successful child never substitutes for the parent outcome.",
+  "$comment": "Target contract, intentionally red at introduction (2026-11-14). This checks the existing crawl's small, accepted invocationResult.result documents. It does not authorize unbounded retention or remote reads. A future bounded artifact-reference alternative requires an observed retrieval proof and a versioned contract change; a digest alone is not preservation. See docs/consumer-stability-audit.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "runId",
+    "contractId",
+    "sourceBytes",
+    "retainedMatches",
+    "renderedMatches",
+    "parentStatus",
+    "statusMeanings"
+  ],
+  "properties": {
+    "runId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "contractId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sourceBytes": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "retainedMatches": {
+      "$ref": "#/$defs/stage"
+    },
+    "renderedMatches": {
+      "$ref": "#/$defs/stage"
+    },
+    "parentStatus": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "codesKept",
+          "reasonKept",
+          "continuationKept",
+          "codesBeforeChild",
+          "continuationShown"
+        ],
+        "properties": {
+          "codesKept": {
+            "const": true
+          },
+          "reasonKept": {
+            "const": true
+          },
+          "continuationKept": {
+            "const": true
+          },
+          "codesBeforeChild": {
+            "const": true
+          },
+          "continuationShown": {
+            "const": true
+          }
+        }
+      },
+      "$comment": "On each rendered conversation turn, parent status survives storage and is shown before the child result; a retained continuation and reason are visible. Empty for surfaces without a conversation turn."
+    },
+    "statusMeanings": {
+      "type": "array",
+      "items": {
+        "const": true
+      },
+      "$comment": "Every displayed meaning must equal an explicit mapping for that exact variant in the actual producer declaration, whose product contract matches. An omitted meaning makes no semantic claim."
+    }
+  },
+  "$defs": {
+    "stage": {
+      "description": "Every observed terminal snapshot must preserve the source; one good snapshot cannot mask another that loses it. A stage that was never observed fails too.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/matches"
+      }
+    },
+    "matches": {
+      "description": "At least one observed location contains the complete source document. An empty list is loss, not an unsupported-domain exemption.",
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "examples": [
+    {
+      "runId": "example-run",
+      "contractId": "example-outcome.v1",
+      "sourceBytes": 49,
+      "retainedMatches": [
+        [
+          "/output/structured"
+        ]
+      ],
+      "renderedMatches": [
+        [
+          "#json"
+        ]
+      ],
+      "parentStatus": [],
+      "statusMeanings": []
+    }
+  ]
+}

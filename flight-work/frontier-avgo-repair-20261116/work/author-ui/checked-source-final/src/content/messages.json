@@ -1,0 +1,47 @@
+{
+  "$schema": "../../contracts/editor/content/messages.schema.json",
+  "notices": {
+    "rateLimited": { "kind": "error", "text": "Too many submissions from your network. Please wait a few minutes and try again." },
+    "tooFast": { "kind": "info", "text": "That was quick! Please check your details and submit again." },
+    "expired": { "kind": "info", "text": "This form expired. Please review your details and submit again." },
+    "storeFailed": { "kind": "error", "text": "We couldn’t save your request — please try again in a minute." }
+  },
+  "protocol": {
+    "backTo": "Back to {site}",
+    "badRequest": { "title": "Bad request", "text": "The request URL could not be understood." },
+    "methodNotAllowed": { "title": "Method not allowed", "text": "This address accepts {methods} requests only." },
+    "requestTooLarge": { "title": "Request too large" },
+    "requestError": { "title": "Request error" },
+    "forbidden": { "title": "Forbidden", "text": "Forms can only be submitted from this website." },
+    "unsupportedEncoding": { "title": "Unsupported form encoding", "text": "Please submit the form from the website." },
+    "notFoundFallback": { "text": "The page you were looking for doesn’t exist or has moved." },
+    "errorFallback": { "text": "An unexpected error occurred. Please try again in a moment." }
+  },
+  "illustrative": { "label": "Illustrative" },
+  "admin": {
+    "realm": "SideFX admin",
+    "csvFilename": "sidefx-leads-{type}-{date}.csv",
+    "storageError": "Leads could not be loaded from storage. Check the storage configuration and try again.",
+    "page": { "title": "Leads", "description": "Lead administration" },
+    "csvColumns": { "createdAt": "Received (UTC)", "type": "Type", "source": "Source page", "id": "Id" },
+    "tooManyAttempts": { "title": "Too many attempts", "text": "Too many failed sign-in attempts. Try again later." },
+    "signIn": { "title": "Sign in required", "text": "Enter the admin credentials to view leads." },
+    "view": {
+      "downloadCsv": "Download CSV",
+      "filtersLabel": "Filter leads",
+      "allFilter": "All",
+      "caption": "Leads, newest first",
+      "columns": ["Received", "Type", "Name", "Email", "Company", "Details", "Message"],
+      "empty": "No leads yet. Submissions from /get-started and /contact appear here.",
+      "limitNote": "Showing the {limit} most recent. Download the CSV for the full export.",
+      "unreadableNote": "{count} stored record(s) don’t match the current lead contract and are not shown. Run scripts/data/check-leads.mjs for details.",
+      "details": {
+        "topic": "Topic: {value}",
+        "role": "Role: {value}",
+        "position": "Applying for: {value}",
+        "teamSize": "Team: {value}",
+        "updates": "Opted in to updates"
+      }
+    }
+  }
+}
