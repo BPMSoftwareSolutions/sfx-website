@@ -1,3 +1,0 @@
-{"capability":"register-run-evidence","runId":"411b8025-8fde-5a3a-56f3-d9c3cf5e9696","ok":true,"status":"REGISTERED"}
-{"capability":"append-run-trace-chunks","runId":"db902367-3688-e1d2-4769-8ae7c8a65d5e","ok":true,"status":"STORED"}
-{"capability":"complete-run-evidence","runId":"485151d6-2951-91dd-5434-40e9caee3919","ok":false,"output":null,"error":"[sfx-api] failed Resume with: sfx-api run 485151d6-2951-91dd-5434-40e9caee3919 --json"}

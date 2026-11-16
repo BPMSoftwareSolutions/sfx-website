@@ -1,6 +1,0 @@
-{
-  "ok": false,
-  "elapsedMs": 10189,
-  "error": "AssertionError [ERR_ASSERTION]: orchestration case derive-whole-run-34193871: derive the entire run: status\n\n500 !== 303\n\n    at submit (file:///C:/lab/repos/sfx-website/test/helpers/workbench-compose.js:221:12)\n    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)\n    at async driveRoot (file:///C:/lab/repos/sfx-website/test/helpers/workbench-compose-orchestration.js:184:19)\n    at async driveOrchestration (file:///C:/lab/repos/sfx-website/test/helpers/workbench-compose-orchestration.js:245:32)\n    at async driveCompose (file:///C:/lab/repos/sfx-website/test/helpers/workbench-compose.js:337:30)\n    at async observeWorkbenchCompose (file:///C:/lab/repos/sfx-website/test/helpers/workbench-compose.js:369:56)\n    at async file:///C:/lab/repos/sfx-website/[eval1]:8:16",
-  "observations": 11922
-}
