@@ -1,6 +1,6 @@
 # F1: compose orchestrations, slice 1 — review
 
-**Status: revision 2 recorded, composed by the flight foundation v2. Estate review: CONFORMANT (0 findings). Execution awaits the owner’s authorization.**
+**Status: revision 2 LANDED on 2026-11-16 (recording `e2f1d24c-d9a4-4045-82da-bbadee66c6da`): `41643e7` is on main and in production. Revision 1 stopped at `tests` (below).**
 
 | Field | Value |
 |---|---|
@@ -93,3 +93,30 @@ This work ran on 2026-11-16 from the session’s scratchpad. Its scripts are now
   - `push` sends exactly the commit `head` held, bound from its output, rather than whatever `main` is by then.
   - `ci` looks the run up every 5 s until it is registered, for up to 2 minutes.
 - **`fly.mjs`.** It retains this discovery with the flight’s local work and attaches revision 1’s runs, which revision 1’s close could not attach, as evidence revision 2 was planned from.
+
+## Landing of revision 2: LANDED (2026-11-16)
+
+- **Open.** Read `4089faf9-c7f1-0975-51dd-c995caf5a75c` and verified the digest. Approved with the owner’s statement “approved” (`35cac9e0-1504-54a1-c168-debe7ba4f921`, CLEARED). Began recording `e2f1d24c-d9a4-4045-82da-bbadee66c6da` (`47b1b7f8-f4f5-0972-4694-f1aa5c54c586`).
+- **Steps.** Every step passed.
+
+  | Step | Result |
+  |---|---|
+  | `head` | `41643e7`, 9 files after the pinned change, none foreign. The other flight’s 8 paths were left uncommitted. |
+  | `generate`, `typecheck` | Passed |
+  | `compat` | 465 contracts versioned against `95d8d79` |
+  | `tests` | 711 of 711 (11:45:18 to 11:52:42Z) |
+  | `push` | `95d8d79..41643e7` to main |
+  | `ci` | CI/CD run 43861585580 succeeded: test, deploy-script-tests and deploy (11:52:47 to 12:03:23Z) |
+  | `deploy` | Production `/healthz` reported build `41643e7f6ff7` |
+
+- **Close.**
+  - **Local work.** `local-45eb197a-3a6e-464b-a90b-126d9ee45c28` was retained and attached, with the flight’s events and the discovery between revisions.
+  - **Attaching stopped early.** It stopped at `FLIGHT_RECORDING_RUN_CONFLICT` (attach run `d927b9dc-b3ee-6a51-43fd-a4157ad8a203`): revision 1’s begin run `04b04716` already belongs to revision 1’s recording, because `begin-flight-recording` attaches its own run.
+  - **Attached** to `e2f1d24c`: revision 1’s planning runs (`422ceb50`, `4cca9c6e`, `7b9cc4c6`, `d7fd026d`), revision 1’s plan read and approval (`82153374`, `519b514d`), and revision 2’s begin run.
+  - **Retained but not attached:** revision 1’s close runs (`904132bb`, `b604b834`, `3cec74db`), revision 2’s planning runs (`03694592`, `cd2bed15`, `6275cf44`, `ffa5a2d3`), and revision 2’s plan read and approval (`4089faf9`, `35cac9e0`). Linking them, and changing the helper to try every attach and skip runs the estate attaches itself, is planned work for F2.
+  - **Completion.** The recording was completed with the LANDED landing (`75e5a604-f96d-f1ed-0385-2e88732078f0`, read back in `3384e75e-00a7-f768-59d0-f1a7a5c5c2e2`).
+  - **After the landing.** One read of each run’s recording through `sql-database-reader` (`227d86ff-8e28-e27c-42dc-8a15151a77df`) produced the attachment state above.
+- **Pages.** These are on https://www.sidefx.io, signed in:
+  - https://www.sidefx.io/admin/workbench/network/runs/94573e62-be18-41c2-e323-8a39bb79d7a6?tab=orchestration
+  - https://www.sidefx.io/admin/workbench/network/runs/be00f30a-389b-778e-3011-279cc8811b72?tab=orchestration
+  - https://www.sidefx.io/admin/workbench/compose: derive from a call card, then the composition with `?inspect=operation&op=`, `?compare={run}`, `?outline=1` and `/review`
