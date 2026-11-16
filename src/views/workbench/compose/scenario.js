@@ -51,7 +51,6 @@ export function runCapturePanel(d, review = false) {
     <p class="wb-sc-note">${fill(R.source, { run: c.source.runId })} · ${time(c.source.readAt)}</p>
     <p class="wb-sc-note">${fill(R.counts, { executions: c.run.executions.length, calls: c.run.calls.length, graphs: c.graphs.length })}</p>
     <p class="wb-sc-note">${c.bindingState === 'flow-only' ? R.flowOnly : R.unavailable}</p>
-    <p class="wb-sc-note">${R.notExecutable}</p>
     ${capturedOrchestration(v.orchestration, path)}
     <details class="wb-rp-rec"><summary>${R.details}</summary><p>${R.eventsDigest}: <code>${c.source.eventsDigest}</code></p><pre class="wb-out-json" tabindex="0" aria-label="${R.details}"><code>${JSON.stringify({ graphs: c.graphs, flow: c.flow }, null, 2)}</code></pre></details>
   </section>`;

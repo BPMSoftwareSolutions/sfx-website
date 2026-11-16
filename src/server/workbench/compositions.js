@@ -428,7 +428,7 @@ export function createCompositions({ store, declarations, policy, logger, now })
           if (refused(placed)) return placed;
           const p = /** @type {import('../../lib/composition.js').Candidate} */ (placed);
           // The whole meaning carried: a scenario stays with the source it was copied from (Ring 0 integrity holds them together).
-          const candidate = revised({ basis: p.basis, source, scenario: p.scenario, cards: p.cards, bindings: p.bindings }, p.revision);
+          const candidate = revised({ basis: p.basis, source, scenario: p.scenario, runCapture: p.runCapture, cards: p.cards, bindings: p.bindings }, p.revision);
           const moved = moveTo(doc.layout, cardId, 0, 0, layoutBounds);
           return { candidate, counters: { ...doc.counters, card: doc.counters.card + 1 }, ...(refused(moved) ? {} : { layout: /** @type {Layout} */ (moved) }), subject: cardId };
         },

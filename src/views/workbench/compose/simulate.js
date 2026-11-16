@@ -472,10 +472,12 @@ function admission(d) {
   const P = cc.promotion;
   const cand = d.composition.candidate;
   const a = d.review.admission;
-  const form = a.state === 'capture-only'
-    ? absence({ icon: 'gap', title: cc.runCapture.title, text: cc.runCapture.notExecutable })
-    : a.state === 'no-source'
-    ? absence({ icon: 'gap', title: P.sourceTitle, text: P.noSource })
+  const root = d.runCapture?.capture.run.root;
+  const form = a.state === 'no-source'
+    ? root
+      ? html`<p>${fill(P.importPending, { capability: root.capabilityId })}</p>
+        ${post({ cls: 'wb-row', action: paths.composition(d.composition.id), intent: 'compose-import', token: d.token, fields: { title: d.composition.title, capabilityId: root.capabilityId }, body: html`<button class="wb-btn wb-btn-primary wb-btn-sm" type="submit">${icon('plus', 'wb-i-sm')}${P.importAction}</button>` })}`
+      : absence({ icon: 'gap', title: P.sourceTitle, text: P.noSource })
     : html`<p>${P.promoteLede}</p>
     <p class="wb-muted">${fill(P.promoteCapability, { capability: a.capability })}</p>
     <p class="wb-muted">${P.proofCases}: ${(a.proofCases ?? []).map((/** @type {any} */ c, /** @type {number} */ i) => html`${i ? ', ' : ''}<code>${c.kind}</code>`)}</p>

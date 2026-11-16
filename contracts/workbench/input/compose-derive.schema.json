@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/workbench/input/compose-derive/v2.json",
+  "$id": "https://www.sidefx.io/contracts/workbench/input/compose-derive/v3.json",
   "title": "Derive a composition from a whole run or one call",
   "description": "The root selector keeps the complete captured run and observed flow as a candidate through the existing revision boundary, without admission. A numeric selector preserves the one-call declaration import and approval flow. The server reads retained events using the viewer’s session; posted capability identities or graphs are never trusted.",
   "$comment": "v1 (flight frontier-compose-orchestration-f1-20261115; docs/compose-orchestration-plan.md OD11, OD12). A selection only, as compose-import's capability is: the run is read with the person's own bearer, and the call must be one of its nested invocations whose capability's graph it kept (src/lib/composition-derive.js calleesOf); the capability is the run's answer, never the post's.",
@@ -27,7 +27,7 @@
       "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId"
     },
     "call": {
-      "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v2.json#/$defs/executionKey"
+      "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v3.json#/$defs/executionKey"
     }
   },
   "examples": [

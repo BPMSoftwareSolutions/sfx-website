@@ -6613,7 +6613,7 @@ validate996.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false}
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
 export const validate_compose_derive = validate997;
-const schema1412 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/input/compose-derive/v2.json","title":"Derive a composition from a whole run or one call","description":"The root selector keeps the complete captured run and observed flow as a candidate through the existing revision boundary, without admission. A numeric selector preserves the one-call declaration import and approval flow. The server reads retained events using the viewer’s session; posted capability identities or graphs are never trusted.","$comment":"v1 (flight frontier-compose-orchestration-f1-20261115; docs/compose-orchestration-plan.md OD11, OD12). A selection only, as compose-import's capability is: the run is read with the person's own bearer, and the call must be one of its nested invocations whose capability's graph it kept (src/lib/composition-derive.js calleesOf); the capability is the run's answer, never the post's.","type":"object","additionalProperties":false,"required":["_token","intent","title","runId","call"],"properties":{"_token":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/formToken"},"intent":{"const":"compose-derive"},"title":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/title"},"runId":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId"},"call":{"$ref":"https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v2.json#/$defs/executionKey"}},"examples":[{"_token":"token","intent":"compose-derive","title":"Financial performance report","runId":"94573e62-be18-41c2-e323-8a39bb79d7a6","call":"150"},{"_token":"token","intent":"compose-derive","title":"Captured run","runId":"94573e62-be18-41c2-e323-8a39bb79d7a6","call":"root"}]};
+const schema1412 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/input/compose-derive/v3.json","title":"Derive a composition from a whole run or one call","description":"The root selector keeps the complete captured run and observed flow as a candidate through the existing revision boundary, without admission. A numeric selector preserves the one-call declaration import and approval flow. The server reads retained events using the viewer’s session; posted capability identities or graphs are never trusted.","$comment":"v1 (flight frontier-compose-orchestration-f1-20261115; docs/compose-orchestration-plan.md OD11, OD12). A selection only, as compose-import's capability is: the run is read with the person's own bearer, and the call must be one of its nested invocations whose capability's graph it kept (src/lib/composition-derive.js calleesOf); the capability is the run's answer, never the post's.","type":"object","additionalProperties":false,"required":["_token","intent","title","runId","call"],"properties":{"_token":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/formToken"},"intent":{"const":"compose-derive"},"title":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/title"},"runId":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId"},"call":{"$ref":"https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v3.json#/$defs/executionKey"}},"examples":[{"_token":"token","intent":"compose-derive","title":"Financial performance report","runId":"94573e62-be18-41c2-e323-8a39bb79d7a6","call":"150"},{"_token":"token","intent":"compose-derive","title":"Captured run","runId":"94573e62-be18-41c2-e323-8a39bb79d7a6","call":"root"}]};
 const schema682 = {"type":"string","minLength":1,"maxLength":200,"pattern":"^[^\\u0000-\\u001f\\u007f]*$","not":{"pattern":"^\\s*$"},"$comment":"A composition's title, the person's own words. policy/workbench compose.titleMaxChars bounds it further."};
 const schema161 = {"type":"string","pattern":"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$","$comment":"An API run id (sfx-api mints them; observed as UUID-shaped)."};
 const schema754 = {"type":"string","pattern":"^(?:root|[1-9][0-9]{0,15})$","$comment":"One executed capability of a run: root, the run's own capability, or the cursor of the call that reached it. The Orchestration tab's open and steps (query/workbench) name one."};
@@ -6621,7 +6621,7 @@ const pattern121 = new RegExp("^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-
 const pattern387 = new RegExp("^(?:root|[1-9][0-9]{0,15})$", "u");
 
 function validate997(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
-/*# sourceURL="https://www.sidefx.io/contracts/workbench/input/compose-derive/v2.json" */;
+/*# sourceURL="https://www.sidefx.io/contracts/workbench/input/compose-derive/v3.json" */;
 let vErrors = null;
 let errors = 0;
 const evaluated0 = validate997.evaluated;
@@ -6841,7 +6841,7 @@ if(data.call !== undefined){
 let data4 = data.call;
 if(typeof data4 === "string"){
 if(!pattern387.test(data4)){
-const err17 = {instancePath:instancePath+"/call",schemaPath:"https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v2.json#/$defs/executionKey/pattern",keyword:"pattern",params:{pattern: "^(?:root|[1-9][0-9]{0,15})$"},message:"must match pattern \""+"^(?:root|[1-9][0-9]{0,15})$"+"\""};
+const err17 = {instancePath:instancePath+"/call",schemaPath:"https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v3.json#/$defs/executionKey/pattern",keyword:"pattern",params:{pattern: "^(?:root|[1-9][0-9]{0,15})$"},message:"must match pattern \""+"^(?:root|[1-9][0-9]{0,15})$"+"\""};
 if(vErrors === null){
 vErrors = [err17];
 }
@@ -6852,7 +6852,7 @@ errors++;
 }
 }
 else {
-const err18 = {instancePath:instancePath+"/call",schemaPath:"https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v2.json#/$defs/executionKey/type",keyword:"type",params:{type: "string"},message:"must be string"};
+const err18 = {instancePath:instancePath+"/call",schemaPath:"https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v3.json#/$defs/executionKey/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err18];
 }
@@ -7447,7 +7447,7 @@ validate1001.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
 export const validate_compose_import = validate1002;
-const schema1429 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/input/compose-import/v1.json","title":"Import a declared capability into a new composition","description":"A new composition whose candidate will carry a declared capability's complete authority: the server prepares the declared read the policy names (policy/workbench compose.promotion.import) for this capability with the person's own session and proposes it as a turn in the composition's conversation. Nothing is read or run until the person approves that turn (W1); applying its answer is compose-import-apply.","$comment":"Flight frontier-compose-promotion-20261115. The capability is a selection only: catalogue membership and the read's declared input are established by the invocation preparation (src/server/workbench/invocations.js), never by the post. The namespace is the policy's.","type":"object","additionalProperties":false,"required":["_token","intent","title","capabilityId"],"properties":{"_token":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/formToken"},"intent":{"const":"compose-import"},"title":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/title"},"capabilityId":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/capabilityId"}},"examples":[{"_token":"token","intent":"compose-import","title":"Executive report","capabilityId":"generate-executive-financial-report"}]};
+const schema1429 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/input/compose-import/v1.json","title":"Import a declared capability into a composition","description":"A new composition, or an existing whole-run composition, whose candidate will carry a declared capability's complete authority: the server prepares the declared read the policy names (policy/workbench compose.promotion.import) with the person's own session and proposes it as a turn in the composition's conversation. For an existing whole-run composition, its saved run root determines the capability. Nothing is read or run until the person approves that turn (W1); applying its answer is compose-import-apply.","$comment":"Flight frontier-compose-promotion-20261115. The capability is a selection only: catalogue membership and the read's declared input are established by the invocation preparation (src/server/workbench/invocations.js), never by the post. The namespace is the policy's.","type":"object","additionalProperties":false,"required":["_token","intent","title","capabilityId"],"properties":{"_token":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/formToken"},"intent":{"const":"compose-import"},"title":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/title"},"capabilityId":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/capabilityId"}},"examples":[{"_token":"token","intent":"compose-import","title":"Executive report","capabilityId":"generate-executive-financial-report"}]};
 const schema700 = {"type":"string","pattern":"^[a-z0-9][a-z0-9.-]{0,199}$","$comment":"A capability id, by the pattern policy/sfx-api gives the capabilityId path parameter (CC3): a card's capability can always be read again by its details read."};
 const pattern228 = new RegExp("^[a-z0-9][a-z0-9.-]{0,199}$", "u");
 
@@ -8065,14 +8065,14 @@ validate1004.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
 export const validate_compose_place = validate1005;
-const schema1441 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/input/compose-place/v5.json","title":"Place a capability","description":"Placing a declared capability on the canvas (screens 3 and 4): the capability's id and namespace, and, from a drop, its first position. The server resolves the rest from the person's own validated catalog and details reads, never from the post, and answers 422 for a capability the catalog does not list (CC3).","$comment":"CC3: no member for a name, a digest, a contract or a port. CC2: the one post that carries both a capability and a position. q and section only say which catalog search to show again. v2: references query/workbench v5 (CC9). v4 (flight frontier-compose-orchestration-f1-20261115, docs/compose-orchestration-plan.md 7.1): its references at their next versions (query/workbench v7); nothing else changed.","type":"object","additionalProperties":false,"required":["_token","intent","at","capability","namespace"],"properties":{"_token":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/formToken"},"intent":{"const":"compose-place"},"at":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/revisionField","$comment":"The candidate revision the form was rendered at: a form made for an earlier revision changes nothing and answers the conflict notice (plan 7.5)."},"capability":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/capabilityId"},"namespace":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/namespaceId"},"x":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/gridField"},"y":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/gridField"},"q":{"$ref":"https://www.sidefx.io/contracts/query/workbench/v8.json#/properties/q"},"section":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/namespaceId"}},"dependentRequired":{"x":["y"],"y":["x"]},"examples":[{"_token":"token","intent":"compose-place","at":"3","capability":"normalize-financial-position","namespace":"sidefx:capabilities","x":"17","y":"4"}]};
+const schema1441 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/input/compose-place/v6.json","title":"Place a capability","description":"Placing a declared capability on the canvas (screens 3 and 4): the capability's id and namespace, and, from a drop, its first position. The server resolves the rest from the person's own validated catalog and details reads, never from the post, and answers 422 for a capability the catalog does not list (CC3).","$comment":"CC3: no member for a name, a digest, a contract or a port. CC2: the one post that carries both a capability and a position. q and section only say which catalog search to show again. v2: references query/workbench v5 (CC9). v4 (flight frontier-compose-orchestration-f1-20261115, docs/compose-orchestration-plan.md 7.1): its references at their next versions (query/workbench v7); nothing else changed.","type":"object","additionalProperties":false,"required":["_token","intent","at","capability","namespace"],"properties":{"_token":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/formToken"},"intent":{"const":"compose-place"},"at":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/revisionField","$comment":"The candidate revision the form was rendered at: a form made for an earlier revision changes nothing and answers the conflict notice (plan 7.5)."},"capability":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/capabilityId"},"namespace":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/namespaceId"},"x":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/gridField"},"y":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/gridField"},"q":{"$ref":"https://www.sidefx.io/contracts/query/workbench/v9.json#/properties/q"},"section":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/namespaceId"}},"dependentRequired":{"x":["y"],"y":["x"]},"examples":[{"_token":"token","intent":"compose-place","at":"3","capability":"normalize-financial-position","namespace":"sidefx:capabilities","x":"17","y":"4"}]};
 const schema701 = {"type":"string","pattern":"^[A-Za-z0-9][A-Za-z0-9._:/-]{0,99}$","$comment":"An estate namespace as the API names it (workbench/journey namespaceId's rule)."};
 const schema1448 = {"type":"string","minLength":1,"maxLength":80,"pattern":"^[\\p{L}\\p{N} ._:/'’&()+,-]+$","$comment":"v4: the catalog panel's search text: a plain filter over what the catalog answered (CD14), in the characters an id or a name uses. policy/workbench compose.searchMaxChars bounds it further. Never logged (CC15)."};
 const pattern156 = new RegExp("^[A-Za-z0-9][A-Za-z0-9._:/-]{0,99}$", "u");
 const pattern701 = new RegExp("^[\\p{L}\\p{N} ._:/'’&()+,-]+$", "u");
 
 function validate1005(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
-/*# sourceURL="https://www.sidefx.io/contracts/workbench/input/compose-place/v5.json" */;
+/*# sourceURL="https://www.sidefx.io/contracts/workbench/input/compose-place/v6.json" */;
 let vErrors = null;
 let errors = 0;
 const evaluated0 = validate1005.evaluated;
@@ -8311,7 +8311,7 @@ if(data.q !== undefined){
 let data7 = data.q;
 if(typeof data7 === "string"){
 if(func1(data7) > 80){
-const err19 = {instancePath:instancePath+"/q",schemaPath:"https://www.sidefx.io/contracts/query/workbench/v8.json#/properties/q/maxLength",keyword:"maxLength",params:{limit: 80},message:"must NOT have more than 80 characters"};
+const err19 = {instancePath:instancePath+"/q",schemaPath:"https://www.sidefx.io/contracts/query/workbench/v9.json#/properties/q/maxLength",keyword:"maxLength",params:{limit: 80},message:"must NOT have more than 80 characters"};
 if(vErrors === null){
 vErrors = [err19];
 }
@@ -8321,7 +8321,7 @@ vErrors.push(err19);
 errors++;
 }
 if(func1(data7) < 1){
-const err20 = {instancePath:instancePath+"/q",schemaPath:"https://www.sidefx.io/contracts/query/workbench/v8.json#/properties/q/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"};
+const err20 = {instancePath:instancePath+"/q",schemaPath:"https://www.sidefx.io/contracts/query/workbench/v9.json#/properties/q/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"};
 if(vErrors === null){
 vErrors = [err20];
 }
@@ -8331,7 +8331,7 @@ vErrors.push(err20);
 errors++;
 }
 if(!pattern701.test(data7)){
-const err21 = {instancePath:instancePath+"/q",schemaPath:"https://www.sidefx.io/contracts/query/workbench/v8.json#/properties/q/pattern",keyword:"pattern",params:{pattern: "^[\\p{L}\\p{N} ._:/'’&()+,-]+$"},message:"must match pattern \""+"^[\\p{L}\\p{N} ._:/'’&()+,-]+$"+"\""};
+const err21 = {instancePath:instancePath+"/q",schemaPath:"https://www.sidefx.io/contracts/query/workbench/v9.json#/properties/q/pattern",keyword:"pattern",params:{pattern: "^[\\p{L}\\p{N} ._:/'’&()+,-]+$"},message:"must match pattern \""+"^[\\p{L}\\p{N} ._:/'’&()+,-]+$"+"\""};
 if(vErrors === null){
 vErrors = [err21];
 }
@@ -8342,7 +8342,7 @@ errors++;
 }
 }
 else {
-const err22 = {instancePath:instancePath+"/q",schemaPath:"https://www.sidefx.io/contracts/query/workbench/v8.json#/properties/q/type",keyword:"type",params:{type: "string"},message:"must be string"};
+const err22 = {instancePath:instancePath+"/q",schemaPath:"https://www.sidefx.io/contracts/query/workbench/v9.json#/properties/q/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err22];
 }
@@ -13986,7 +13986,7 @@ export const schemas = {
   },
   "compose-derive": {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
-    "$id": "https://www.sidefx.io/contracts/workbench/input/compose-derive/v2.json",
+    "$id": "https://www.sidefx.io/contracts/workbench/input/compose-derive/v3.json",
     "title": "Derive a composition from a whole run or one call",
     "description": "The root selector keeps the complete captured run and observed flow as a candidate through the existing revision boundary, without admission. A numeric selector preserves the one-call declaration import and approval flow. The server reads retained events using the viewer’s session; posted capability identities or graphs are never trusted.",
     "$comment": "v1 (flight frontier-compose-orchestration-f1-20261115; docs/compose-orchestration-plan.md OD11, OD12). A selection only, as compose-import's capability is: the run is read with the person's own bearer, and the call must be one of its nested invocations whose capability's graph it kept (src/lib/composition-derive.js calleesOf); the capability is the run's answer, never the post's.",
@@ -14013,7 +14013,7 @@ export const schemas = {
         "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId"
       },
       "call": {
-        "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v2.json#/$defs/executionKey"
+        "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v3.json#/$defs/executionKey"
       }
     },
     "examples": [
@@ -14173,8 +14173,8 @@ export const schemas = {
   "compose-import": {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "$id": "https://www.sidefx.io/contracts/workbench/input/compose-import/v1.json",
-    "title": "Import a declared capability into a new composition",
-    "description": "A new composition whose candidate will carry a declared capability's complete authority: the server prepares the declared read the policy names (policy/workbench compose.promotion.import) for this capability with the person's own session and proposes it as a turn in the composition's conversation. Nothing is read or run until the person approves that turn (W1); applying its answer is compose-import-apply.",
+    "title": "Import a declared capability into a composition",
+    "description": "A new composition, or an existing whole-run composition, whose candidate will carry a declared capability's complete authority: the server prepares the declared read the policy names (policy/workbench compose.promotion.import) with the person's own session and proposes it as a turn in the composition's conversation. For an existing whole-run composition, its saved run root determines the capability. Nothing is read or run until the person approves that turn (W1); applying its answer is compose-import-apply.",
     "$comment": "Flight frontier-compose-promotion-20261115. The capability is a selection only: catalogue membership and the read's declared input are established by the invocation preparation (src/server/workbench/invocations.js), never by the post. The namespace is the policy's.",
     "type": "object",
     "additionalProperties": false,
@@ -14282,7 +14282,7 @@ export const schemas = {
   },
   "compose-place": {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
-    "$id": "https://www.sidefx.io/contracts/workbench/input/compose-place/v5.json",
+    "$id": "https://www.sidefx.io/contracts/workbench/input/compose-place/v6.json",
     "title": "Place a capability",
     "description": "Placing a declared capability on the canvas (screens 3 and 4): the capability's id and namespace, and, from a drop, its first position. The server resolves the rest from the person's own validated catalog and details reads, never from the post, and answers 422 for a capability the catalog does not list (CC3).",
     "$comment": "CC3: no member for a name, a digest, a contract or a port. CC2: the one post that carries both a capability and a position. q and section only say which catalog search to show again. v2: references query/workbench v5 (CC9). v4 (flight frontier-compose-orchestration-f1-20261115, docs/compose-orchestration-plan.md 7.1): its references at their next versions (query/workbench v7); nothing else changed.",
@@ -14319,7 +14319,7 @@ export const schemas = {
         "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/gridField"
       },
       "q": {
-        "$ref": "https://www.sidefx.io/contracts/query/workbench/v8.json#/properties/q"
+        "$ref": "https://www.sidefx.io/contracts/query/workbench/v9.json#/properties/q"
       },
       "section": {
         "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/namespaceId"

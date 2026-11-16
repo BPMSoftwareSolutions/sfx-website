@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/workbench/composition-promotion-case/v3.json",
+  "$id": "https://www.sidefx.io/contracts/workbench/composition-promotion-case/v4.json",
   "title": "Composition promotion case",
   "description": "One source the shared crawl imports and promotes through the Capability Composer (test/fixtures/composition-promotion-cases): the source capability pinned as the estate answered it (identity, revision, document digest, the complete authority and its retained DSL pins) and the target identity. Expected contracts and topology are derived from the pinned source by the observation, never restated here. v2: or a derivation case: a run's events, the call derived from and what the derivation must carry. v3 adds an entire-run capture case, retaining the source event projection and its native digest without a declaration import.",
   "$comment": "v1 (flight frontier-compose-promotion-20261115). Pins read in step pin-inputs-and-reuse: read-declared-capability-document runs 10ecf1dc and 2ee96ecc, DSL by digest through sql-database-reader 5727d4fd and 145997fa, capability versions ef31dd0e. v2 (flight frontier-compose-orchestration-f1-20261115, docs/compose-orchestration-plan.md 7.1): a case is the clone case of v1 or a derivation case (the plan's section 9).",
@@ -54,7 +54,7 @@
               "pattern": "^sha256:[0-9a-f]{64}$"
             },
             "document": {
-              "$ref": "https://www.sidefx.io/contracts/workbench/compose/promotion-defs/v2.json#/$defs/authority"
+              "$ref": "https://www.sidefx.io/contracts/workbench/compose/promotion-defs/v3.json#/$defs/authority"
             },
             "dsl": {
               "type": "object",
@@ -226,7 +226,7 @@
                   "maxItems": 2000,
                   "uniqueItems": true,
                   "items": {
-                    "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v2.json#/$defs/cursor"
+                    "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v3.json#/$defs/cursor"
                   },
                   "$comment": "The graph captures left out, by cursor (their capabilities draw without steps)."
                 },
@@ -256,7 +256,7 @@
           ],
           "properties": {
             "call": {
-              "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v2.json#/$defs/cursor"
+              "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v3.json#/$defs/cursor"
             },
             "sourceCase": {
               "type": "string",
@@ -284,7 +284,7 @@
               "minItems": 1,
               "maxItems": 400,
               "items": {
-                "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v2.json#/$defs/local"
+                "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v3.json#/$defs/local"
               }
             },
             "calls": {
@@ -299,7 +299,7 @@
                 ],
                 "properties": {
                   "local": {
-                    "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v2.json#/$defs/local"
+                    "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v3.json#/$defs/local"
                   },
                   "capabilityId": {
                     "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/capabilityId"
@@ -325,9 +325,10 @@
         "run",
         "events",
         "derive",
-        "expect"
+        "expect",
+        "promotion"
       ],
-      "$comment": "Entire-run derivation: raw admission, invocation, graph and edge-flow testimony establish the expected relationships independently. No imported declaration or executable clone is implied.",
+      "$comment": "Entire-run derivation preserves raw admission, invocation, graph and edge-flow testimony independently. The separate promotion fixture exercises the existing imported-declaration promotion path; its authority is fixture data, not a declaration reconstructed from captured execution evidence.",
       "properties": {
         "caseId": {
           "type": "string",
@@ -387,7 +388,7 @@
                   "maxItems": 2000,
                   "uniqueItems": true,
                   "items": {
-                    "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v2.json#/$defs/cursor"
+                    "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v3.json#/$defs/cursor"
                   },
                   "$comment": "The graph captures left out, by cursor (their capabilities draw without steps)."
                 },
@@ -439,6 +440,22 @@
               "type": "string",
               "minLength": 1,
               "maxLength": 2000
+            }
+          }
+        },
+        "promotion": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "source",
+            "target"
+          ],
+          "properties": {
+            "source": {
+              "$ref": "#/oneOf/0/properties/source"
+            },
+            "target": {
+              "$ref": "#/oneOf/0/properties/target"
             }
           }
         }

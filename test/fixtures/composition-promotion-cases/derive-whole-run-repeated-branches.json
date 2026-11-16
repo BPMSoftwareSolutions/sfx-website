@@ -677,6 +677,175 @@
   },
   "expect": {
     "capabilityId": "sample-orchestrator",
-    "provenance": "Synthetic event corpus: the same operation calls one capability twice and another once; each repeated worker has its own nested probe, equal graph digests are reused, a fork preserves port endpoints and group metadata, and edge flow identifies actual operation occurrences. The fixture claims no field argument mapping or executable promotion."
+    "provenance": "Synthetic event corpus: the same operation calls one capability twice and another once; each repeated worker has its own nested probe, equal graph digests are reused, a fork preserves port endpoints and group metadata, and edge flow identifies actual operation occurrences. The fixture claims no field argument mapping or executable promotion. Promotion uses the existing generic authority fixture with owned identities mapped to this root solely to exercise the browser import/promotion path; it does not stand for the root’s live declaration or a frozen replay."
+  },
+  "promotion": {
+    "source": {
+      "capabilityId": "sample-orchestrator",
+      "namespaceId": "sidefx:capabilities",
+      "capabilityRevision": "4922304",
+      "documentDigest": "sha256:5ed9de0ef76c0c09d1f0f6ed22ca03fb787124bdc9ae8179b7d9c4453f9c4786",
+      "document": {
+        "document": "sidefx-capability-authority.v1",
+        "capabilityId": "sample-orchestrator",
+        "meaning": {
+          "intent": "Invoke the existing stored procedure analysis.read_estate_model_identity through a governed capability without rewriting its SQL logic",
+          "outcome": "The rows analysis.read_estate_model_identity returns, with row count and the promoted capability identity, or a named refusal"
+        },
+        "cli": {
+          "input": {
+            "type": "json",
+            "contract": "analysis-read-estate-model-identity-request.v1"
+          },
+          "display": {
+            "select": "outcome",
+            "as": "json"
+          }
+        },
+        "contracts": [
+          {
+            "id": "analysis-read-estate-model-identity-request.v1",
+            "schema": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {},
+              "required": []
+            }
+          },
+          {
+            "id": "analysis-read-estate-model-identity-result.v1",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true,
+              "required": [
+                "contractId",
+                "capabilityId"
+              ],
+              "properties": {
+                "contractId": {
+                  "const": "analysis-read-estate-model-identity-result.v1"
+                },
+                "capabilityId": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string"
+                },
+                "rowCount": {
+                  "type": "integer"
+                },
+                "rows": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": true
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "scenarios": [
+          {
+            "scenarioId": "sample-orchestrator",
+            "name": "Sample orchestrator",
+            "inputId": "sample-orchestrator-request",
+            "inputContract": "analysis-read-estate-model-identity-request.v1",
+            "eventId": "sample-orchestrator-requested",
+            "eventAuthority": "sample-orchestrator.v1",
+            "outcomeId": "sample-orchestrator-outcome",
+            "outcomeContract": "analysis-read-estate-model-identity-result.v1",
+            "root": true,
+            "terminal": true,
+            "given": "the parameter values for analysis.read_estate_model_identity",
+            "when": "the promoted stored procedure executes through the declared SQL provider and its first result set is mapped to the declared value carrier",
+            "then": "the rows return under the declared result contract with the promoted capability identity",
+            "operations": [
+              {
+                "operationId": "sample-orchestrator.vault",
+                "kind": "invoke-port",
+                "portId": "sample-orchestrator-vault"
+              },
+              {
+                "operationId": "sample-orchestrator.credential",
+                "kind": "invoke-port",
+                "portId": "sample-orchestrator-credential"
+              },
+              {
+                "operationId": "sample-orchestrator.open",
+                "kind": "invoke-port",
+                "portId": "sample-orchestrator-open"
+              },
+              {
+                "operationId": "sample-orchestrator.read",
+                "kind": "invoke-port",
+                "portId": "sample-orchestrator-read-port"
+              }
+            ],
+            "portBindings": [
+              {
+                "portId": "sample-orchestrator-vault",
+                "platformCapabilityId": "sfx-vault-host-read-port.v1",
+                "configuration": {
+                  "providerId": "sfx-vault-file-host",
+                  "dependency": {
+                    "objectKind": "DEPENDENCY",
+                    "namespace": "sidefx:dependencies",
+                    "id": "sfx-vault-file"
+                  }
+                }
+              },
+              {
+                "portId": "sample-orchestrator-credential",
+                "platformCapabilityId": "sfx-estate-credential-port.v1",
+                "configuration": {
+                  "providerId": "sfx-estate-database-credential",
+                  "dependency": {
+                    "objectKind": "DEPENDENCY",
+                    "namespace": "sidefx:dependencies",
+                    "id": "sfx-estate-database"
+                  }
+                }
+              },
+              {
+                "portId": "sample-orchestrator-open",
+                "platformCapabilityId": "sfx-vault-reference-open-port.v1",
+                "configuration": {
+                  "providerId": "sfx-vault-secret-service-reference",
+                  "dependency": {
+                    "objectKind": "DEPENDENCY",
+                    "namespace": "sidefx:dependencies",
+                    "id": "sfx-vault-secret-service"
+                  }
+                }
+              },
+              {
+                "portId": "sample-orchestrator-read-port",
+                "platformCapabilityId": "sfx-estate-run-statement-port.v1",
+                "configuration": {
+                  "providerId": "sfx-estate-database-run-statement",
+                  "dependency": {
+                    "objectKind": "DEPENDENCY",
+                    "namespace": "sidefx:dependencies",
+                    "id": "sfx-estate-database"
+                  },
+                  "statement": "SET ARITHABORT ON;\nDECLARE @t TABLE([result_set] nvarchar(21),[estate_model_pk] bigint); INSERT @t EXEC analysis.read_estate_model_identity; DECLARE @rows nvarchar(max)=(SELECT * FROM @t FOR JSON PATH); SELECT (SELECT N'analysis-read-estate-model-identity-result.v1' AS contractId,N'READ' AS status,N'analysis-read-estate-model-identity' AS capabilityId,(SELECT COUNT(*) FROM @t) AS [rowCount],JSON_QUERY(@rows) AS rows FOR JSON PATH,WITHOUT_ARRAY_WRAPPER,INCLUDE_NULL_VALUES) AS value;",
+                  "resultColumn": "value",
+                  "commandTimeout": 120
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "dsl": {
+        "digest": "sha256:d6996b279b7d763aa66a9a07f3daa8c6ada2adf570ff1138038e15232fb8c152",
+        "bytes": 3305
+      }
+    },
+    "target": {
+      "capabilityId": "derive-whole-run-repeated-branches-promoted",
+      "namespaceId": "sidefx:capabilities"
+    }
   }
 }

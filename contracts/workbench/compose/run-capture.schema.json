@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/workbench/compose/run-capture/v1.json",
+  "$id": "https://www.sidefx.io/contracts/workbench/compose/run-capture/v2.json",
   "title": "Whole-run composition capture",
   "description": "The source run from its root: every invocation occurrence in cursor order, its hierarchy and invoking execution, shared graph definitions with their exact cells and port edges, and observed edge-execution flow. Reader identity and time are provenance. No field-level input mapping is inferred from port adjacency or observed payload values.",
   "$comment": "Stored and versioned through the existing composition candidate and composition-revision boundaries. Graph cells/edges preserve declaration extensions; strict fields type what the consumer uses. Referential integrity is checked by captureRun before storage. This evidence form cannot be promoted as a clone of the root source declaration.",
@@ -296,10 +296,10 @@
           "maxLength": 400
         },
         "cursor": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v2.json#/$defs/cursor"
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v3.json#/$defs/cursor"
         },
         "at": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v2.json#/$defs/instant"
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v3.json#/$defs/instant"
         }
       }
     },
@@ -321,7 +321,7 @@
           "maxLength": 400
         },
         "operationId": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v2.json#/$defs/operationId"
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v3.json#/$defs/operationId"
         },
         "scenario": {
           "type": "string",
@@ -333,13 +333,13 @@
           "maxLength": 400
         },
         "role": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v2.json#/$defs/role"
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v3.json#/$defs/role"
         },
         "calls": {
           "type": "array",
           "maxItems": 20000,
           "items": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v2.json#/$defs/cursor"
+            "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v3.json#/$defs/cursor"
           }
         }
       }
@@ -359,7 +359,7 @@
       ],
       "properties": {
         "key": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v2.json#/$defs/executionKey"
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v3.json#/$defs/executionKey"
         },
         "capabilityId": {
           "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/capabilityId"
@@ -383,7 +383,7 @@
               "type": "null"
             },
             {
-              "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v2.json#/$defs/cursor"
+              "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v3.json#/$defs/cursor"
             }
           ]
         },
@@ -404,7 +404,7 @@
           "type": "array",
           "maxItems": 20000,
           "items": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v2.json#/$defs/cursor"
+            "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v3.json#/$defs/cursor"
           }
         },
         "returned": {
@@ -430,10 +430,10 @@
       ],
       "properties": {
         "cursor": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v2.json#/$defs/cursor"
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v3.json#/$defs/cursor"
         },
         "at": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v2.json#/$defs/instant"
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v3.json#/$defs/instant"
         },
         "capabilityId": {
           "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/capabilityId"
@@ -467,7 +467,7 @@
           "maxLength": 4000
         },
         "operationId": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v2.json#/$defs/operationId"
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v3.json#/$defs/operationId"
         },
         "parent": {
           "anyOf": [
@@ -475,7 +475,7 @@
               "type": "null"
             },
             {
-              "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v2.json#/$defs/cursor"
+              "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v3.json#/$defs/cursor"
             }
           ]
         },
@@ -488,7 +488,7 @@
           "type": "array",
           "maxItems": 20000,
           "items": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v2.json#/$defs/cursor"
+            "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v3.json#/$defs/cursor"
           }
         },
         "returned": {
@@ -548,7 +548,7 @@
               "type": "null"
             },
             {
-              "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v2.json#/$defs/instant"
+              "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v3.json#/$defs/instant"
             }
           ]
         },
@@ -558,7 +558,7 @@
               "type": "null"
             },
             {
-              "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v2.json#/$defs/instant"
+              "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v3.json#/$defs/instant"
             }
           ]
         }
@@ -575,7 +575,7 @@
       ],
       "properties": {
         "cursor": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v2.json#/$defs/cursor"
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v3.json#/$defs/cursor"
         },
         "sourceCellExecutionId": {
           "type": "string",

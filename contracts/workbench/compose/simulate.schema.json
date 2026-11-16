@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/workbench/compose/simulate/v6.json",
+  "$id": "https://www.sidefx.io/contracts/workbench/compose/simulate/v7.json",
   "title": "Capability Composer: simulate, review and assemblies",
   "description": "The simulate page (screens 16 to 20), review before admission (27 to 29) and the assemblies (screen 1's second list, 30, 31) as their views receive them (docs/capability-composer-plan.md 3.6, 6.3, RP1, RP2, PM1 to PM3).",
   "$comment": "CC7: three simulations, three controls, three evidence bases; a simulation's kind is a member of its own (the frame's third fact, 3.4), never a code, and each kind requires its own basis. CC8: the walkthrough draws no outcome, duration or cost; today it has nothing to draw (U32). CC13: every block has a state from compose-defs absence and content members only when it is ok; each state is narrowed to the ones today's reads can reach, and a state joins with the read that makes it reachable (the projection U32, the fixture test U33 and A1, the check U31, assemblies U30, the proposal for admission U35, A1 and A4). CC12: a replay draws only the viewer's own finished turn, from what it kept (CD13): nothing here is read from the API. CC14: every word about a capability, a contract, a finding or a step is data as read or as kept; the frame's words are content/workbench-compose simulate. CC4, CC5: a binding is checked only for the candidate as it stands, and holds is the estate's own boolean; a check for another digest is stale and its answer is never used as current (H4). v2 (2026-11-13): finishing what docs/capability-composer-plan.md 6.3, 6.7 and 6.8 ask of this region. Also in v2: the outline, read only, on every frame (6.7, 6.8: on a phone the canvas gives way to it), built by the edits region's outlineOf as the composer page builds it, so a simulation's frame draws the cards, their inputs, products and bindings and what it lights, and edits nothing; review's records are drawn through their published outcome views (workbench/outcome-model; CD12, W10), generically with their Data tab while none is published, as the inspector draws a kept check's records (src/server/workbench/compose-records.js); a binding's fact is src/lib/composition.js bindingFacts's, the one implementation every screen draws (3.4), so a binding no usable check judged is not published today (U31); a chosen run older than those listed is listed, chosen. v5 (flight frontier-compose-orchestration-f1-20261115, docs/compose-orchestration-plan.md 7.1): its references at their next versions (compose/edits v5); nothing else changed.",
@@ -37,7 +37,7 @@
           "$ref": "https://www.sidefx.io/contracts/workbench/compose/canvas/v2.json#/$defs/status"
         },
         "outline": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose/edits/v6.json#/$defs/outline",
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose/edits/v7.json#/$defs/outline",
           "$comment": "v2: the composition as a list (screen 15), as the edits region's outlineOf builds it for the composer page, drawn read only here: its cards with their declarations, inputs, products and bindings (their facts, except while a simulation plays: CC7, every connector neutral), and what the simulation lights. No form: nothing is edited while simulating."
         }
       },
@@ -498,14 +498,14 @@
           }
         },
         "admission": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose/promotion-defs/v2.json#/$defs/admission",
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose/promotion-defs/v3.json#/$defs/admission",
           "$comment": "v4: proposing for admission is declared (promote-capability-composition, policy/workbench compose.promotion): the promotion's state for an imported candidate."
         },
         "status": {
           "$ref": "https://www.sidefx.io/contracts/workbench/compose/canvas/v2.json#/$defs/status"
         },
         "source": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose/promotion-defs/v2.json#/$defs/sourceSummary",
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose/promotion-defs/v3.json#/$defs/sourceSummary",
           "$comment": "v4: the imported declaration under review, when the candidate carries one."
         }
       }

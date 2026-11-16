@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/content/workbench-operations/v4.json",
+  "$id": "https://www.sidefx.io/contracts/content/workbench-operations/v5.json",
   "title": "Incident operations copy",
   "description": "src/content/workbench-operations.json: the incident operations' own words (docs/incident-operations-plan.md 6.6, 4.4 \"The frame's words\"): the frame's (the network's tabs, the absence states of 6.4, the three facts, the cohorts, the signal kinds, whose read it is) and each region's (health, rehearsals, incident, runs, person, views), every empty state as data (4.3 rule 1). Page titles and notices are content/workbench's.",
   "$comment": "RI12 (X1, V1): the frame's words only. Every word about a service, a step, a state or a record arrives as data from a read or a kept record and its outcome view, so no string here may be shaped like a capability id or a contract id ($defs/text). Words of 6.6: an advisory is never a \"notice\" or a \"status update\"; unobserved is never \"healthy\". Each keyed map words exactly the list workbench/operations-defs declares, and nothing else. v2 (the boundary correction of 2026-11-14, docs/sfx-api-foundation-boundary.md): the words of the surfaces that render kept outcomes of approved estate query runs (whose and how old) and of their query acts, not declared with their requests (U19, U20, U21); the words of the removed live reads (read now, last read, not published, read on viewing) are gone. The incident's part refers to workbench/query-capture part. v3 (flight frontier-compose-orchestration-f1-20261115, docs/compose-orchestration-plan.md 7.1): the Orchestration tab's words (runs.tabs.orchestration, runs.orchestration); its references at workbench/operations/runs v2.",
@@ -1773,7 +1773,7 @@
             "orchestration"
           ],
           "propertyNames": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/operations/runs/v3.json#/$defs/tab"
+            "$ref": "https://www.sidefx.io/contracts/workbench/operations/runs/v4.json#/$defs/tab"
           },
           "additionalProperties": {
             "$ref": "#/$defs/text"
@@ -1836,7 +1836,7 @@
             "running"
           ],
           "propertyNames": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/operations/runs/v3.json#/$defs/filter"
+            "$ref": "https://www.sidefx.io/contracts/workbench/operations/runs/v4.json#/$defs/filter"
           },
           "additionalProperties": {
             "$ref": "#/$defs/text"
@@ -1853,7 +1853,7 @@
             "running"
           ],
           "propertyNames": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/operations/runs/v3.json#/$defs/filter"
+            "$ref": "https://www.sidefx.io/contracts/workbench/operations/runs/v4.json#/$defs/filter"
           },
           "additionalProperties": {
             "$ref": "#/$defs/text"
@@ -1916,7 +1916,7 @@
             "inspected"
           ],
           "propertyNames": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/operations/runs/v3.json#/$defs/origin/properties/kind"
+            "$ref": "https://www.sidefx.io/contracts/workbench/operations/runs/v4.json#/$defs/origin/properties/kind"
           },
           "additionalProperties": {
             "$ref": "#/$defs/text"
@@ -1973,7 +1973,7 @@
             "bound"
           ],
           "propertyNames": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/operations/runs/v3.json#/$defs/run/properties/reads/items/properties/cause"
+            "$ref": "https://www.sidefx.io/contracts/workbench/operations/runs/v4.json#/$defs/run/properties/reads/items/properties/cause"
           },
           "additionalProperties": {
             "$ref": "#/$defs/text"
@@ -1990,7 +1990,7 @@
             "not-read"
           ],
           "propertyNames": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/operations/runs/v3.json#/$defs/run/properties/reads/items/properties/state"
+            "$ref": "https://www.sidefx.io/contracts/workbench/operations/runs/v4.json#/$defs/run/properties/reads/items/properties/state"
           },
           "additionalProperties": {
             "$ref": "#/$defs/text"
@@ -3258,7 +3258,7 @@
                     "incomplete-evidence"
                   ],
                   "propertyNames": {
-                    "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v2.json#/$defs/deriveSheet/properties/refusal"
+                    "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v3.json#/$defs/deriveSheet/properties/refusal"
                   },
                   "additionalProperties": {
                     "$ref": "#/$defs/text"

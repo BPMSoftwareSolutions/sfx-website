@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v2.json",
+  "$id": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v3.json",
   "title": "Compose orchestrations: definitions",
   "description": "What the workbench keeps and draws for compose orchestrations (docs/compose-orchestration-plan.md, slice 1): a candidate's scenario (the operations of one source capability in their order, each a step or a call, every call claimed as what a run called), the v5 candidate that carries it, the pending derivation a composition keeps, and the view data the run page's Orchestration tab and the Capability Composer draw from a run's own kept evidence: the call tree as placed cards and links, the derive sheet, the scenario with its tree, one operation inspected, and the claims beside another run.",
   "$comment": "v1 (flight frontier-compose-orchestration-f1-20261115; the plan's OD7: new definitions in a new file, so compose-defs v1 and its 40 dependants stay). Slice 1 draws a run's own evidence only (external/sfx-api/event v2: nested-capability-invocation.v1, execution-graph-captured.v1, execution-outcome-returned.v1), so viewing reads no capability and admits nothing. A call is identified by the cursor of its nested invocation (OD12). A cell is a step or a call: a call is a cell a nested invocation names as its invokingCellId (src/lib/run-calls.js). Kinds are the estate's, mapped from the calling cell's port platform by policy/workbench compose.callKinds, with their words, icons and tones (workbench/outcome-defs v2 tone; OD6); an unmapped platform is drawn as itself. derivedFrom and every shownBy are provenance: src/lib/composition.js canonicalCandidate leaves them out of the digest, as it does a source's read (OD8). Every box and link is placed by src/lib/orchestration-view.js (Ring 0), so views only draw. What a schema cannot state (a claim names a card of the candidate holding the capability it claims; the scenario's segment is the imported source's; each operation once) is Ring 0 structure in src/lib/composition.js integrityProblems.",
@@ -231,7 +231,7 @@
         "cards",
         "bindings"
       ],
-      "$comment": "A composition candidate may carry a single source/scenario or an entire run capture. These forms cannot coexist: whole-run evidence is never silently promoted by cloning the source root declaration.",
+      "$comment": "A composition candidate carries its source declaration and scenario when imported, and retains the complete run capture when derived from a run. Importing the source declaration preserves the capture through the existing promotion workflow.",
       "properties": {
         "revision": {
           "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/revision"
@@ -243,7 +243,7 @@
           "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/basis"
         },
         "source": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose/promotion-defs/v2.json#/$defs/source"
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose/promotion-defs/v3.json#/$defs/source"
         },
         "scenario": {
           "$ref": "#/$defs/scenario"
@@ -265,32 +265,14 @@
           }
         },
         "runCapture": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose/run-capture/v1.json"
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose/run-capture/v2.json"
         }
       },
       "dependentRequired": {
         "scenario": [
           "source"
         ]
-      },
-      "allOf": [
-        {
-          "not": {
-            "required": [
-              "runCapture",
-              "source"
-            ]
-          }
-        },
-        {
-          "not": {
-            "required": [
-              "runCapture",
-              "scenario"
-            ]
-          }
-        }
-      ]
+      }
     },
     "derivationRef": {
       "type": "object",

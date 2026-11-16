@@ -91,7 +91,7 @@ function setUp(fake, c, source) {
   const derived = shown.find((x) => x.cursor === c.derive.call);
   const callees = [...new Set(shown.filter((x) => x.parent === c.derive.call).map((x) => x.capabilityId))];
   const row = (/** @type {string} */ id) => ({ capabilityId: id, namespaceId: 'sidefx:capabilities', definitionDigest: `sha256:${sha(`pin:${id}`)}`, name: id, scenarioCount: 1, circuitAvailable: true });
-  const ids = [declared.import.capability, declared.promote.capability, ...(derived ? [derived.capabilityId] : []), ...callees];
+  const ids = [...new Set([declared.import.capability, declared.promote.capability, source.source.capabilityId, ...(derived ? [derived.capabilityId] : []), ...callees])];
   const rows = (Array.isArray(before) ? before : []).filter((/** @type {any} */ r) => !ids.includes(r.capabilityId));
   fake.setCatalog([...rows, ...ids.map(row)]);
   const importSchema = { type: 'object', additionalProperties: false, required: ['capabilityId', 'namespaceId'], properties: { capabilityId: { type: 'string', minLength: 1 }, namespaceId: { type: 'string', minLength: 1 } } };
@@ -131,7 +131,7 @@ export async function driveOrchestration(drive) {
     const at = paths.conversation(conversationId);
     const page = await expect(b, `${label}: the conversation`, at, 200);
     const done = await submit(b, label, page, at, { intent: 'approve', turn: turnId });
-    return { notice: noticeIn(done.location), page: done.page };
+    return { notice: noticeIn(done.location), page: done.page, approvalPage: page };
   };
   /** Pursue the objective as OV3 does, its run carrying a script: the run's id, once it ended. @param {string} label @param {string} objective @param {any[]} script */
   const pursue = async (label, objective, script) => {
@@ -169,6 +169,8 @@ export async function driveOrchestration(drive) {
    * evidence that the existing GET already returned. @param {any} c */
   const driveRoot = async (c) => {
     const L = (/** @type {string} */ s) => `orchestration case ${c.caseId}: ${s}`;
+    const restore = setUp(owner.fake, c, c.promotion);
+    const src = c.promotion.source;
     clock.t += 60 * 60 * 1000; // Independent case; do not consume the preceding case's admission allowance.
     const first = await pursue(L('the pursuit'),c.run.objective,c.events);
     const tab = paths.networkRun(first.runId);
@@ -184,12 +186,12 @@ export async function driveOrchestration(drive) {
     const expectedOperations=graphs.reduce((/** @type {number} */ n,/** @type {any} */ e)=>n+e.payload.cells.filter((/** @type {any} */ x)=>e.payload.cells.some((/** @type {any} */ p)=>p.kind==='scenario'&&p.cellId===x.parentCellId)&&x.kind!=='scenario').length,0);
     const admissionsBefore=owner.fake.admissions.length;
     const derived=await submit(b,L('derive the entire run'),sheet.page,paths.compose(),{intent:'compose-derive',call:'root'},{set:{title:c.run.objective.slice(0,workbenchPolicy.compose.titleMaxChars)}}).catch((error)=>{throw new Error(`${error.message}\n${JSON.stringify(owner.app.logs().slice(-4))}`,{cause:error});});
-    assert.equal(noticeIn(derived.location),'composition-derived',L('the whole capture is kept directly'));
+    assert.equal(noticeIn(derived.location),'act-proposed',L('the whole capture is kept and its declaration read is proposed'));
     const id=compositionIn(derived.location),at=paths.composition(id);
     const doc=(await stored()).find((x)=>x.compositionId===id);
-    const capture=doc.candidate.runCapture;
+    const capture=structuredClone(doc.candidate.runCapture);
     const initialData=drawn();
-    const derivedWithoutAdmission=owner.fake.admissions.length===admissionsBefore&&!!capture&&capture.source.runId===first.runId&&capture.run.root.capabilityId===c.expect.capabilityId&&!doc.import&&!doc.derivation&&!doc.candidate.source&&!doc.candidate.scenario&&doc.candidate.cards.length===0;
+    const derivedWithoutAdmission=owner.fake.admissions.length===admissionsBefore&&!!capture&&capture.source.runId===first.runId&&capture.run.root.capabilityId===c.expect.capabilityId&&doc.import?.capabilityId===c.expect.capabilityId&&!doc.derivation&&!doc.candidate.source&&!doc.candidate.scenario&&doc.candidate.cards.length===0;
 
     // Open every nested card through its own rendered navigation. Each occurrence has a cursor, even when the
     // capability and invoking operation are repeated; no capability-name set can satisfy this relation.
@@ -229,18 +231,69 @@ export async function driveOrchestration(drive) {
       &&sourceRootGraph.edges.filter((/** @type {any} */ x)=>x.kind==='sequence'&&rowAt.has(opOf(x.from.cellId))&&rowAt.has(opOf(x.to.cellId))).every((/** @type {any} */ x)=>Number(rowAt.get(opOf(x.from.cellId)))<Number(rowAt.get(opOf(x.to.cellId))))
       &&same(drawn()?.runCapture?.capture.flow,capture.flow)&&same(drawn()?.runCapture?.capture.graphs,capture.graphs)
       &&stepped.page.text.includes(capture.source.eventsDigest)&&stepped.page.text.includes(capture.flow.at(-1).edgeId)&&stepped.page.text.includes(composeCopy.runCapture.details);
-    const bindingTruth=initialData?.runCapture?.capture.bindingState==='flow-only'&&derived.page.text.includes(composeCopy.runCapture.flowOnly)&&derived.page.text.includes(composeCopy.runCapture.notExecutable)&&initialData.ov3!==undefined;
+    const bindingTruth=initialData?.runCapture?.capture.bindingState==='flow-only'&&derived.page.text.includes(composeCopy.runCapture.flowOnly)&&initialData.ov3!==undefined;
     const undone=await submit(b,L('undo capture'),derived.page,at,{intent:'compose-undo'});
     const empty=(await stored()).find((x)=>x.compositionId===id);
     const redone=await submit(b,L('redo capture'),undone.page,at,{intent:'compose-redo'});
     const restored=(await stored()).find((x)=>x.compositionId===id);
     const historyWhole=noticeIn(undone.location)==='undone'&&!empty.candidate.runCapture&&noticeIn(redone.location)==='redone'&&same(restored.candidate.runCapture,capture)&&restored.candidate.digest===doc.candidate.digest;
-    const review=await expect(b,L('review captured run'),paths.composeReview(id),200);
-    const reviewData=drawn();
-    const refused=await postBody(b,L('captured run cannot clone its root'),redone.page,at,{intent:'compose-promote',at:String(restored.candidate.revision),digest:restored.candidate.digest,target:'sample-derived-target'});
+    // The existing declaration import and promotion stay available beside the complete retained run.
+    // The fake authority is explicitly fixture data; it makes no frozen-replay claim about the observed run.
+    const savedReview=await expect(b,L('review the saved capture'),paths.composeReview(id),200);
+    const savedImport=await submit(b,L('import the saved capture root'),savedReview,at,{intent:'compose-import'});
+    const saved=(await stored()).find((x)=>x.compositionId===id);
+    const existingCaptureImport=noticeIn(savedImport.location)==='act-proposed'&&compositionIn(savedImport.location)===id&&same(saved.candidate,restored.candidate)&&saved.import?.capabilityId===capture.run.root.capabilityId&&owner.fake.admissions.length===admissionsBefore;
+    const pending=saved.import;
+    assert.ok(pending,L('the root declaration read is proposed'));
+    owner.fake.planRuns({given:{capabilityId:src.capabilityId,documentInstalled:true,documentDigest:src.documentDigest,document:src.document}});
+    const read=await approveRead(drive,L('approve the root declaration read'),savedImport.page,id,pending);
+    assert.equal(read.notice,'admitted',L('the root declaration read is admitted by approval'));
+    await settle(L('the root declaration read'),pending.conversationId);
+    owner.fake.planRuns();
+    const band=await expect(b,L('the root declaration read completed'),at,200);
+    const applied=await submit(b,L('apply the root declaration'),band,at,{intent:'compose-import-apply'});
+    const imported=(await stored()).find((x)=>x.compositionId===id);
+    const sourceApplied=existingCaptureImport&&noticeIn(applied.location)==='card-placed'&&same(imported.candidate.source?.document,src.document)&&imported.candidate.source?.capabilityRevision===src.capabilityRevision&&imported.candidate.source?.documentDigest===src.documentDigest&&!imported.import&&imported.candidate.cards.length===1;
+    const kept=(await owner.app.content.list('composition-revisions')).map((/** @type {any} */ r)=>r.doc).find((r)=>r.compositionId===id&&r.candidate.revision===imported.candidate.revision);
+    let capturePreserved=same(imported.candidate.runCapture,capture)&&same(kept?.candidate.runCapture,capture)&&candidateDigest(imported.candidate)===imported.candidate.digest;
+    const target=c.promotion.target.capabilityId;
+    let review=await expect(b,L('review captured run and declaration'),paths.composeReview(id),200);
+    const proposed=await submit(b,L('propose promotion'),review,at,{intent:'compose-promote'},{set:{target}});
+    const firstPromotion=(await stored()).find((x)=>x.compositionId===id).promotion;
+    const request=(await conversations()).find((x)=>x.conversationId===firstPromotion.conversationId)?.turns.find((/** @type {any} */ t)=>t.turnId===firstPromotion.turnId)?.invocation?.body.input;
+    const promotionPrepared=noticeIn(proposed.location)==='act-proposed'&&request?.candidate.revision===imported.candidate.revision&&request?.candidate.digest===imported.candidate.digest&&same(request?.candidate.source?.document,src.document)&&request?.candidate.source?.documentDigest===src.documentDigest&&request?.target.capabilityId===target;
+    capturePreserved&&=same((await stored()).find((x)=>x.compositionId===id).candidate.runCapture,capture);
+    const card=imported.candidate.cards[0];
+    const removed=await postBody(b,L('remove the source card'),review,at,{intent:'compose-remove',at:String(imported.candidate.revision),card:card.id});
+    const stale=await approve(L('approve the promotion prepared before the edit'),firstPromotion.conversationId,firstPromotion.turnId);
+    const changed=(await stored()).find((x)=>x.compositionId===id);
+    const semanticEditInvalidates=noticeIn(removed.location)==='card-removed'&&stale.notice==='conflict'&&same(changed.candidate.runCapture,capture);
+    await submit(b,L('undo the source card removal'),removed.page,at,{intent:'compose-undo'});
+    const back=(await stored()).find((x)=>x.compositionId===id);
+    capturePreserved&&=same(back.candidate.runCapture,capture)&&back.candidate.digest===imported.candidate.digest;
+    review=await expect(b,L('review restored candidate'),paths.composeReview(id),200);
+    const again=await submit(b,L('propose promotion again'),review,at,{intent:'compose-promote'},{set:{target}});
+    const promotion=(await stored()).find((x)=>x.compositionId===id).promotion;
+    const result={contractId:'composition-promotion-result.v1',status:'PROMOTED',principalId:request.principalId,compositionId:id,
+      candidate:{revision:promotion.revision,digest:promotion.digest},source:{capabilityId:src.capabilityId,namespaceId:src.namespaceId,capabilityRevision:src.capabilityRevision,documentDigest:src.documentDigest},
+      target:{capabilityId:target,namespaceId:'sidefx:capabilities'},mapping:identityMapping(src.document,target),
+      dsl:{digest:`sha256:${'4'.repeat(64)}`,bytes:1,text:`capability ${target}`},compiled:{status:'COMPILED'},
+      proof:[{kind:'compiled-equivalence',passed:true,comparedNodes:1,differences:null},{kind:'installed-equivalence',passed:true,comparedNodes:1,differences:null}],
+      proofCases:declared.proofCases,disposition:'COMMITTED',admission:{disposition:'COMMITTED'},installed:{documentInstalled:true,documentDigest:`sha256:${'5'.repeat(64)}`,capabilityRevision:'1'},isMcpTooling:true};
+    owner.fake.planRuns({given:result});
+    const beforePromotion=owner.fake.admissions.length;
+    const admitted=await approve(L('approve the promotion'),promotion.conversationId,promotion.turnId);
+    const promotionAdmitted=noticeIn(again.location)==='act-proposed'&&admitted.notice==='admitted'&&promotion.digest===back.candidate.digest;
+    await submit(b,L('approve the promotion twice'),admitted.approvalPage,paths.conversation(promotion.conversationId),{intent:'approve',turn:promotion.turnId});
+    const duplicateSingle=owner.fake.admissions.length===beforePromotion+1;
+    await settle(L('the promotion'),promotion.conversationId);
+    owner.fake.planRuns();
+    review=await expect(b,L('the promotion result'),paths.composeReview(id),200);
     const after=(await stored()).find((x)=>x.compositionId===id);
-    const promotionRefused=reviewData?.review?.admission?.state==='capture-only'&&workbenchForm(review.text,at,{intent:'compose-promote'})===null&&noticeIn(refused.location)==='conflict'&&!after.promotion&&owner.fake.admissions.length===admissionsBefore&&after.candidate.digest===doc.candidate.digest;
-    facts.set(c.caseId,{rootDefault:defaultRoot&&rootLinks.length>=2&&childKept&&offered?.call==='root'&&offered.derivable&&offered.counts.executions===shown.length+1&&offered.counts.calls===shown.length&&offered.counts.operations===expectedOperations,derivedWithoutAdmission,hierarchyDrawn,stepsAndFlowDrawn,bindingTruth,historyWhole,promotionRefused});
+    capturePreserved&&=same(after.candidate.runCapture,capture)&&after.candidate.digest===back.candidate.digest&&after.candidate.revision===back.candidate.revision;
+    const resultDrawn=drawn()?.review?.admission?.result?.status==='PROMOTED'&&review.text.includes(target)&&same(drawn()?.runCapture?.capture,capture);
+    facts.set(c.caseId,{rootDefault:defaultRoot&&rootLinks.length>=2&&childKept&&offered?.call==='root'&&offered.derivable&&offered.counts.executions===shown.length+1&&offered.counts.calls===shown.length&&offered.counts.operations===expectedOperations,derivedWithoutAdmission,hierarchyDrawn,stepsAndFlowDrawn,bindingTruth,historyWhole,sourceApplied,capturePreserved,promotionPrepared,semanticEditInvalidates,promotionAdmitted,duplicateSingle,resultDrawn});
+    restore();
   };
 
   for (const c of derivationCases()) {

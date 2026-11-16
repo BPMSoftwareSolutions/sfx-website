@@ -62826,6 +62826,175 @@
   },
   "expect": {
     "capabilityId": "request-capability-from-objective-v3",
-    "provenance": "Source run 34193871-4572-f179-b63c-a192a3714ebc, native event answer sha256:8278a0e3428d4ebac715ca23c7ecbce58cdfec78ba00477a27b6430eb37a3772. All admissions, nested invocations, complete graph captures, returns, exit, and every edge-execution-testimony are retained unchanged. Other observation and delivery telemetry are omitted. The read timestamp is a fixture clock, not a claim about the original read."
+    "provenance": "Source run 34193871-4572-f179-b63c-a192a3714ebc, native event answer sha256:8278a0e3428d4ebac715ca23c7ecbce58cdfec78ba00477a27b6430eb37a3772. All admissions, nested invocations, complete graph captures, returns, exit, and every edge-execution-testimony are retained unchanged. Other observation and delivery telemetry are omitted. The read timestamp is a fixture clock, not a claim about the original read. Promotion uses the existing generic authority fixture with owned identities mapped to this root solely to exercise the browser import/promotion path; it does not stand for the root’s live declaration or a frozen replay."
+  },
+  "promotion": {
+    "source": {
+      "capabilityId": "request-capability-from-objective-v3",
+      "namespaceId": "sidefx:capabilities",
+      "capabilityRevision": "4922304",
+      "documentDigest": "sha256:cf7ad45c8d9988c8d09729cd552e0a25bcf6e3f21639f7919e8e666668231d2b",
+      "document": {
+        "document": "sidefx-capability-authority.v1",
+        "capabilityId": "request-capability-from-objective-v3",
+        "meaning": {
+          "intent": "Invoke the existing stored procedure analysis.read_estate_model_identity through a governed capability without rewriting its SQL logic",
+          "outcome": "The rows analysis.read_estate_model_identity returns, with row count and the promoted capability identity, or a named refusal"
+        },
+        "cli": {
+          "input": {
+            "type": "json",
+            "contract": "analysis-read-estate-model-identity-request.v1"
+          },
+          "display": {
+            "select": "outcome",
+            "as": "json"
+          }
+        },
+        "contracts": [
+          {
+            "id": "analysis-read-estate-model-identity-request.v1",
+            "schema": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {},
+              "required": []
+            }
+          },
+          {
+            "id": "analysis-read-estate-model-identity-result.v1",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true,
+              "required": [
+                "contractId",
+                "capabilityId"
+              ],
+              "properties": {
+                "contractId": {
+                  "const": "analysis-read-estate-model-identity-result.v1"
+                },
+                "capabilityId": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string"
+                },
+                "rowCount": {
+                  "type": "integer"
+                },
+                "rows": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": true
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "scenarios": [
+          {
+            "scenarioId": "request-capability-from-objective-v3",
+            "name": "Request capability from objective v3",
+            "inputId": "request-capability-from-objective-v3-request",
+            "inputContract": "analysis-read-estate-model-identity-request.v1",
+            "eventId": "request-capability-from-objective-v3-requested",
+            "eventAuthority": "request-capability-from-objective-v3.v1",
+            "outcomeId": "request-capability-from-objective-v3-outcome",
+            "outcomeContract": "analysis-read-estate-model-identity-result.v1",
+            "root": true,
+            "terminal": true,
+            "given": "the parameter values for analysis.read_estate_model_identity",
+            "when": "the promoted stored procedure executes through the declared SQL provider and its first result set is mapped to the declared value carrier",
+            "then": "the rows return under the declared result contract with the promoted capability identity",
+            "operations": [
+              {
+                "operationId": "request-capability-from-objective-v3.vault",
+                "kind": "invoke-port",
+                "portId": "request-capability-from-objective-v3-vault"
+              },
+              {
+                "operationId": "request-capability-from-objective-v3.credential",
+                "kind": "invoke-port",
+                "portId": "request-capability-from-objective-v3-credential"
+              },
+              {
+                "operationId": "request-capability-from-objective-v3.open",
+                "kind": "invoke-port",
+                "portId": "request-capability-from-objective-v3-open"
+              },
+              {
+                "operationId": "request-capability-from-objective-v3.read",
+                "kind": "invoke-port",
+                "portId": "request-capability-from-objective-v3-read-port"
+              }
+            ],
+            "portBindings": [
+              {
+                "portId": "request-capability-from-objective-v3-vault",
+                "platformCapabilityId": "sfx-vault-host-read-port.v1",
+                "configuration": {
+                  "providerId": "sfx-vault-file-host",
+                  "dependency": {
+                    "objectKind": "DEPENDENCY",
+                    "namespace": "sidefx:dependencies",
+                    "id": "sfx-vault-file"
+                  }
+                }
+              },
+              {
+                "portId": "request-capability-from-objective-v3-credential",
+                "platformCapabilityId": "sfx-estate-credential-port.v1",
+                "configuration": {
+                  "providerId": "sfx-estate-database-credential",
+                  "dependency": {
+                    "objectKind": "DEPENDENCY",
+                    "namespace": "sidefx:dependencies",
+                    "id": "sfx-estate-database"
+                  }
+                }
+              },
+              {
+                "portId": "request-capability-from-objective-v3-open",
+                "platformCapabilityId": "sfx-vault-reference-open-port.v1",
+                "configuration": {
+                  "providerId": "sfx-vault-secret-service-reference",
+                  "dependency": {
+                    "objectKind": "DEPENDENCY",
+                    "namespace": "sidefx:dependencies",
+                    "id": "sfx-vault-secret-service"
+                  }
+                }
+              },
+              {
+                "portId": "request-capability-from-objective-v3-read-port",
+                "platformCapabilityId": "sfx-estate-run-statement-port.v1",
+                "configuration": {
+                  "providerId": "sfx-estate-database-run-statement",
+                  "dependency": {
+                    "objectKind": "DEPENDENCY",
+                    "namespace": "sidefx:dependencies",
+                    "id": "sfx-estate-database"
+                  },
+                  "statement": "SET ARITHABORT ON;\nDECLARE @t TABLE([result_set] nvarchar(21),[estate_model_pk] bigint); INSERT @t EXEC analysis.read_estate_model_identity; DECLARE @rows nvarchar(max)=(SELECT * FROM @t FOR JSON PATH); SELECT (SELECT N'analysis-read-estate-model-identity-result.v1' AS contractId,N'READ' AS status,N'analysis-read-estate-model-identity' AS capabilityId,(SELECT COUNT(*) FROM @t) AS [rowCount],JSON_QUERY(@rows) AS rows FOR JSON PATH,WITHOUT_ARRAY_WRAPPER,INCLUDE_NULL_VALUES) AS value;",
+                  "resultColumn": "value",
+                  "commandTimeout": 120
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "dsl": {
+        "digest": "sha256:d6996b279b7d763aa66a9a07f3daa8c6ada2adf570ff1138038e15232fb8c152",
+        "bytes": 3305
+      }
+    },
+    "target": {
+      "capabilityId": "derive-whole-run-34193871-promoted",
+      "namespaceId": "sidefx:capabilities"
+    }
   }
 }
