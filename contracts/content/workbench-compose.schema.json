@@ -1,9 +1,9 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/content/workbench-compose/v8.json",
+  "$id": "https://www.sidefx.io/contracts/content/workbench-compose/v9.json",
   "title": "Capability Composer copy",
   "description": "src/content/workbench-compose.json: the Capability Composer's own words (docs/capability-composer-plan.md 6.6 and 8): the frame's, and each region's (the compositions page, the catalog panel, the canvas and its status strip, the inspector and the outline, the simulate and review pages, the OV3 panel), every empty state, and the template that composes an ask. Page titles and notices are content/workbench's. v2: the frame's facts worded once (frame.facts).",
-  "$comment": "CC14 (X1, V1): the frame's words only. Every word about a capability, a port, a contract, a finding or a step is data from a read or a kept answer, so no string here may be shaped like a capability id or a contract id ($defs/text). Words of 6.6: \"Composer\" alone is the objective's text box, never this surface (CD16). v3: ask.format and the template that asks for a proposal; the proposal's words (CC9). v5 (flight frontier-compose-orchestration-f1-20261115, docs/compose-orchestration-plan.md 7.1): the scenario's words (scenario). v6: a pending declaration read, step by step (promotion importReady, importDone, importEnded, importFollow, importAgain, importGone; scenario.derivation ready, done, ended, again): the read is a turn of the composition’s own conversation, approved in its OV3 panel.",
+  "$comment": "CC14 (X1, V1): the frame's words only. Every word about a capability, a port, a contract, a finding or a step is data from a read or a kept answer, so no string here may be shaped like a capability id or a contract id ($defs/text). Words of 6.6: \"Composer\" alone is the objective's text box, never this surface (CD16). v3: ask.format and the template that asks for a proposal; the proposal's words (CC9). v5 (flight frontier-compose-orchestration-f1-20261115, docs/compose-orchestration-plan.md 7.1): the scenario's words (scenario). v6: a pending declaration read, step by step (promotion importReady, importDone, importEnded, importFollow, importAgain, importGone; scenario.derivation ready, done, ended, again): the read is a turn of the composition’s own conversation, approved in its OV3 panel. v9 (flight frontier-derive-producer-20261116): a whole-run composition’s own step while it carries no declaration (runCapture noDeclaration, propose): the read of what produced the run’s outcome is proposed from the composition itself. runCapture notExecutable is gone: it said promotion needed an estate projection, and a whole-run composition promotes through the declaration it derives.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -4338,12 +4338,13 @@
         "counts",
         "flowOnly",
         "unavailable",
-        "notExecutable",
         "openRun",
         "details",
         "eventsDigest",
         "review",
-        "objectiveBound"
+        "objectiveBound",
+        "noDeclaration",
+        "propose"
       ],
       "properties": {
         "title": {
@@ -4364,9 +4365,6 @@
         "unavailable": {
           "$ref": "#/$defs/text"
         },
-        "notExecutable": {
-          "$ref": "#/$defs/text"
-        },
         "openRun": {
           "$ref": "#/$defs/text"
         },
@@ -4380,6 +4378,12 @@
           "$ref": "#/$defs/text"
         },
         "objectiveBound": {
+          "$ref": "#/$defs/text"
+        },
+        "noDeclaration": {
+          "$ref": "#/$defs/text"
+        },
+        "propose": {
           "$ref": "#/$defs/text"
         }
       }
@@ -5486,12 +5490,13 @@
         "counts": "{executions} executions · {calls} invocation instances · {graphs} retained graphs",
         "flowOnly": "Observed port and flow connections are preserved. Field-level argument mappings were not retained and have not been inferred.",
         "unavailable": "Field-level argument mappings and flow connections were not retained. The execution hierarchy and retained graphs remain available.",
-        "notExecutable": "This is an observed run, not an executable or reusable workflow. Promotion requires an estate-declared projection that preserves its execution meaning.",
         "openRun": "Open source run",
         "details": "Retained graphs and flow connections",
         "eventsDigest": "Events evidence digest",
         "review": "Review captured run",
-        "objectiveBound": "The candidate includes a complete retained run and exceeds the objective limit. Removing cards leaves that capture intact. The whole candidate cannot be sent through this objective."
+        "objectiveBound": "The candidate includes a complete retained run and exceeds the objective limit. Removing cards leaves that capture intact. The whole candidate cannot be sent through this objective.",
+        "noDeclaration": "This composition keeps the whole run and carries no declaration yet, so there is nothing to promote. Propose the read of what produced the run’s outcome; nothing is read or run until you approve it.",
+        "propose": "Propose the declaration read"
       }
     }
   ]

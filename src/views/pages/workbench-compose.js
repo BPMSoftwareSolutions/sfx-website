@@ -47,7 +47,8 @@ import { fill } from '../workbench/copy.js';
 function importBand(d) {
   const P = cc.promotion;
   const c = d.composition;
-  if (c.import) return readBand(d);
+  // A read pending, or a whole-run composition that has proposed none yet (./compose/pending.js).
+  if (c.import || (c.runCapture && !c.source)) return readBand(d);
   if (c.source) {
     return html`<div class="wb-pm-card" role="region" aria-label="${P.sourceTitle}"><b>${P.sourceTitle}</b> <code>${c.source.capabilityId}</code> <span class="wb-muted">${P.sourceRevision} ${c.source.capabilityRevision} · ${fill(P.sourceCounts, { scenarios: c.source.scenarios, operations: c.source.operations, ports: c.source.ports })}</span>
       <a class="wb-btn wb-btn-ghost wb-btn-sm" href="${paths.composeReview(c.id)}">${icon('admission', 'wb-i-sm')}${P.sourceReview}</a></div>`;
@@ -73,6 +74,9 @@ export default function render(ctx) {
   const thread = d.ov3.thread;
   // While a declaration read is pending, the empty canvas says what comes next in place of its two ways to begin.
   const step = readStep(d);
+  // A whole-run composition with nothing on its canvas yet draws its captured run in the canvas's place: the band above
+  // says what comes next, so no empty canvas repeats it.
+  const bare = Boolean(d.runCapture) && !d.canvas.cards.length && !d.proposal?.shown;
   return composePage(ctx, {
     title: `${d.composition.title} · ${cc.frame.surface}`,
     top: html`${composeCrumb()}${compositionTitle(d)}`,
@@ -85,12 +89,11 @@ export default function render(ctx) {
     body: html`<div class="wb-cc" id="wb-view" tabindex="-1">
       ${catalogPanel(d, { sheet: sheet === 'catalog', close: at })}
       <div class="wb-cc-work">
-        <section class="${cx('wb-cc-stage', d.outline && 'is-outline')}" aria-label="${R.canvas}">
+        <section class="${cx('wb-cc-stage', d.outline && !bare && 'is-outline')}" aria-label="${R.canvas}">
           ${canvasToolbar(d)}
           ${deleteConfirm(d)}${sessionNote(d.run)}${importBand(d)}
-          ${runCapturePanel(d)}
-          <div class="wb-cc-canvas">${scenarioPanel(d)}${d.runCapture && !d.canvas.cards.length && !d.proposal?.shown ? '' : canvasSvg(d.canvas, { proposal: d.proposal, ...(step ? { begin: { text: step.text, actions: step.actions } } : {}) })}</div>
-          ${d.runCapture && !d.canvas.cards.length ? '' : outlineForm(d)}
+          <div class="${cx('wb-cc-canvas', d.runCapture && 'has-capture', bare && 'is-bare')}">${scenarioPanel(d)}${bare ? '' : canvasSvg(d.canvas, { proposal: d.proposal, ...(step ? { begin: { text: step.text, actions: step.actions } } : {}) })}${runCapturePanel(d)}</div>
+          ${bare ? '' : outlineForm(d)}
         </section>
         ${inspector ? (d.selection.inspect === 'proposal' ? proposalInspector : d.selection.inspect === 'operation' ? operationInspector : inspectorPanel)(d, { sheet: sheet === 'inspector' }) : ''}
       </div>

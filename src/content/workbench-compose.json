@@ -1060,11 +1060,12 @@
     "counts": "{executions} executions · {calls} invocation instances · {graphs} retained graphs",
     "flowOnly": "Observed port and flow connections are preserved. Field-level argument mappings were not retained and have not been inferred.",
     "unavailable": "Field-level argument mappings and flow connections were not retained. The execution hierarchy and retained graphs remain available.",
-    "notExecutable": "This is an observed run, not an executable or reusable workflow. Promotion requires an estate-declared projection that preserves its execution meaning.",
     "openRun": "Open source run",
     "details": "Retained graphs and flow connections",
     "eventsDigest": "Events evidence digest",
     "review": "Review captured run",
-    "objectiveBound": "The candidate includes a complete retained run and exceeds the objective limit. Removing cards leaves that capture intact. The whole candidate cannot be sent through this objective."
+    "objectiveBound": "The candidate includes a complete retained run and exceeds the objective limit. Removing cards leaves that capture intact. The whole candidate cannot be sent through this objective.",
+    "noDeclaration": "This composition keeps the whole run and carries no declaration yet, so there is nothing to promote. Propose the read of what produced the run’s outcome; nothing is read or run until you approve it.",
+    "propose": "Propose the declaration read"
   }
 }

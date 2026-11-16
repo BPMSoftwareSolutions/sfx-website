@@ -1456,6 +1456,9 @@ a.wb-oc-ft:hover{color:var(--text);background:rgba(255,255,255,.03)}
 .wb-sc-opid code{color:var(--accent-light)}
 .wb-sc-kv{margin-top:2px}
 .wb-sc-note{margin:6px 0 0;font-size:12px;line-height:1.5;color:var(--muted)}
+/* A captured run's body: the retained hierarchy and its graphs and flow, inside the panel's own gutter. */
+.wb-sc-in{display:grid;gap:10px;min-width:0;padding:0 12px 12px}
+.wb-sc-in>.wb-sc-note{margin:0}
 .wb-sc-kept{display:grid;gap:4px;font-size:12px;line-height:1.5;color:var(--muted)}
 .wb-sc-kept p{margin:0}
 .wb-sc-kept code{color:var(--accent-light)}

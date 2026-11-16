@@ -127,7 +127,8 @@ export function applyDerivation(candidate, derivation, bounds) {
   if (derivation.cards.some((c) => ids.has(c.id)) || new Set(derivation.cards.map((c) => c.id)).size !== derivation.cards.length) return { error: 'duplicate' };
   const cards = [...candidate.cards, ...derivation.cards];
   if (cards.length > bounds.cardsMax) return { error: 'limit-cards' };
-  return revised({ basis: candidate.basis, source: derivation.source, scenario: derivation.scenario, cards, bindings: candidate.bindings }, candidate.revision + 1);
+  // A whole-run composition keeps its captured run beside the segment derived from it.
+  return revised({ basis: candidate.basis, source: derivation.source, scenario: derivation.scenario, runCapture: candidate.runCapture, cards, bindings: candidate.bindings }, candidate.revision + 1);
 }
 
 /**

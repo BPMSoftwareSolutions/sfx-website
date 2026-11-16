@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/observed/compose-orchestration/v3.json",
+  "$id": "https://www.sidefx.io/contracts/observed/compose-orchestration/v4.json",
   "title": "Independent compose orchestration observations",
   "description": "What the shared crawl measures for every derivation case of test/fixtures/composition-promotion-cases (test/helpers/compose-orchestration.js; docs/compose-orchestration-plan.md 7.2, 9): the run's calls and every executed capability's operations read from its own evidence (src/lib/run-calls.js), the composition derived from one call (src/lib/composition-derive.js) and carried by every edit (src/lib/composition.js), its claims beside other runs, and the trees placed (src/lib/orchestration-view.js), each computed again independently from the case's events, its pinned source and its stated expectation. And what a person sees: each case driven through the rendered pages and forms of the compose crawl (screens). Every fact is required true: a fact the implementation does not meet is red. views holds what the builders made, so each is held to its view contract. v2 also observes whole-run capture by independent source relationships; the existing single-call observations and acceptance remain.",
   "oneOf": [
@@ -270,6 +270,7 @@
         "editsCarryCapture",
         "captureRestorable",
         "refusalsNamed",
+        "producerFromOutput",
         "screens",
         "views"
       ],
@@ -325,12 +326,17 @@
           "const": true,
           "$comment": "Missing root admission, graph, invocation parent, or terminal exit is refused explicitly."
         },
+        "producerFromOutput": {
+          "const": true,
+          "$comment": "The call a whole-run derivation takes its declaration from (src/lib/composition-run-capture.js producerCall) is the root's last call that reached the capability the case's output names at policy/workbench retained.producerPointer, computed here from the events alone; none for an output that names no capability the root called, a capability only a nested call reached, or no output."
+        },
         "screens": {
           "type": "object",
           "additionalProperties": false,
           "required": [
             "rootDefault",
             "derivedWithoutAdmission",
+            "declarationFromProducer",
             "hierarchyDrawn",
             "stepsAndFlowDrawn",
             "bindingTruth",
@@ -351,6 +357,10 @@
             "derivedWithoutAdmission": {
               "const": true,
               "$comment": "Deriving creates the captured composition through rendered forms without a declaration read or new estate admission."
+            },
+            "declarationFromProducer": {
+              "const": true,
+              "$comment": "The whole run's derive sheet names, and its post proposes the read of, the declaration the case expects (the outcome producer's, with the derivation kept pending from the root's call that reached it; the root's own otherwise), never the root's when the output names a capability the root called; a read that ended is proposed again from the composition itself, for the same declaration, without another composition or capture."
             },
             "hierarchyDrawn": {
               "const": true,
@@ -410,5 +420,5 @@
       }
     }
   ],
-  "$comment": " v3 restores the existing declaration import and promotion path beside whole-run capture: the shared crawl observes retained capture equality across import/history, exact pinned source preparation, stale approval refusal, one promotion admission and the displayed result. No frozen execution replay is claimed."
+  "$comment": " v3 restores the existing declaration import and promotion path beside whole-run capture: the shared crawl observes retained capture equality across import/history, exact pinned source preparation, stale approval refusal, one promotion admission and the displayed result. No frozen execution replay is claimed. v4 (flight frontier-derive-producer-20261116): a whole-run composition's declaration is the run's outcome producer's, not its root's (producerFromOutput, screens.declarationFromProducer): the shared crawl follows the derivation from the producer's call through its approved read, its application with the scenario and the capture kept, and the promotion of that declaration."
 }

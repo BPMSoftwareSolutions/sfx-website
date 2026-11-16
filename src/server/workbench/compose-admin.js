@@ -74,8 +74,9 @@ export const COMPOSE_INTENTS = Object.freeze({
     'compose-undo', 'compose-redo', 'compose-restore',
     'compose-ask',
     'compose-apply', 'compose-dismiss',
-    'compose-import', 'compose-import-apply', 'compose-promote',
-    'compose-derive-apply', 'compose-segment-remove',
+    'compose-import-apply', 'compose-promote',
+    // compose-derive here: a whole-run composition proposing its declaration read again (./compose-derive.js).
+    'compose-derive', 'compose-derive-apply', 'compose-segment-remove',
   ],
 });
 

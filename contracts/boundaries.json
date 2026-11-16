@@ -897,7 +897,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/content/workbench-compose/v8.json",
+          "schema": "https://www.sidefx.io/contracts/content/workbench-compose/v9.json",
           "enforcedBy": [
             "runtime-data",
             "manifest-source",
@@ -2942,7 +2942,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/workbench/composition-promotion-case/v4.json",
+          "schema": "https://www.sidefx.io/contracts/workbench/composition-promotion-case/v5.json",
           "enforcedBy": [
             "manifest-source"
           ]
@@ -2954,7 +2954,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/observed/compose-orchestration/v3.json",
+          "schema": "https://www.sidefx.io/contracts/observed/compose-orchestration/v4.json",
           "enforcedBy": [
             "observed"
           ]

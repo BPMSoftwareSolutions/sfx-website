@@ -6,8 +6,13 @@
  * names every capability and operation; the import read is policy data (policy/workbench compose.promotion.import),
  * resolved like any declared invocation (./invocations.js prepare); no capability selects code here.
  *
- *   compose-derive        root: keep the complete captured run through existing candidate revision/history storage
- *                         and propose its root declaration read through the existing import flow.
+ *   compose-derive        root: keep the complete captured run through existing candidate revision/history storage,
+ *                         and derive its segment from the call that produced the run's outcome: the root's own call
+ *                         that reached the capability the run's output names (policy/workbench retained.producerPointer,
+ *                         read with the person's own bearer; src/lib/composition-run-capture.js producerCall). A
+ *                         pursuit's root is its router: its declaration is read only when the output names no
+ *                         capability the root called (the run's work is then the root's own). Posted to a whole-run
+ *                         composition that carries no declaration yet, the same read is proposed for it again.
  *                         call cursor: a new composition from the Orchestration tab's derive sheet, retained events read
  *                         with the person's own bearer, the call found by its cursor (src/lib/composition-derive.js
  *                         calleesOf: a nested invocation whose capability's graph the run kept), the declaration read of
@@ -27,9 +32,10 @@
  * viewing and comparing read only (X2). A read that failed, broke its contract or passed its bound is used for nothing
  * (H4). Log lines name compositions, runs, calls, turns and dispositions only (CC15).
  */
-import { runCalls } from '../../lib/run-calls.js';
+import { executionOf, runCalls } from '../../lib/run-calls.js';
 import { calleesOf, deriveScenario } from '../../lib/composition-derive.js';
-import { captureRun } from '../../lib/composition-run-capture.js';
+import { captureRun, producerCall } from '../../lib/composition-run-capture.js';
+import { resolvePointer } from '../../lib/projection.js';
 import { comparisonView, operationView, orchestrationView, scenarioView } from '../../lib/orchestration-view.js';
 import { validate as validateImported } from '../../generated/validators/workbench-compose-imported-declaration.js';
 import { principalOf } from './store.js';
@@ -90,31 +96,56 @@ export function createComposeDerive(deps) {
    * @param {ComposeCtx} ctx
    */
   async function derive(ctx) {
-    const { res, principal, token } = ctx;
+    const { res, principal, token, route } = ctx;
     const input = /** @type {NonNullable<ComposeCtx['post']>} */ (ctx.post).input;
-    const back = (/** @type {string} */ notice) => done(res, paths.networkRun(input.runId), notice, { tab: 'orchestration', derive: input.call });
+    // Posted to a composition: a whole-run composition proposing its declaration read again, answered on its own page.
+    const own = 'id' in route ? route.id : undefined;
+    const back = (/** @type {string} */ notice) => (own ? done(res, paths.composition(own), notice) : done(res, paths.networkRun(input.runId), notice, { tab: 'orchestration', derive: input.call }));
     if (ctx.post?.expired) return back('expired');
     if (!principal || !token) return back(ctx.run.reason === 'disabled' ? 'disabled' : 'needs-identity');
+    const existing = own ? await compositions.get(principal, own) : null;
+    if (own) {
+      if (!existing) return deps.renderer.notFound(ctx.req, res, ctx.url);
+      // Only the run it captured, whole, and only while it carries no declaration: nothing posted replaces either.
+      const kept = existing.doc.candidate.runCapture;
+      if (!kept || kept.source.runId !== input.runId || input.call !== 'root' || existing.doc.candidate.source) return back('conflict');
+    }
     const read = await callsOf(ctx, input.runId);
     if (!('run' in read)) return back(read.state === 'none' ? 'not-derivable' : read.state);
     /** @type {import('../../lib/composition-run-capture.js').RunCapture | undefined} */
     let runCapture;
     let target;
+    /** The call the scenario is derived from, when one is: the derivation is applied with its import (OD11). @type {number | undefined} */
+    let call;
     if (input.call === 'root') {
-      const captured = captureRun(/** @type {any[]} */ (read.events), { runId: input.runId, eventsDigest: read.digest, readAt: iso(), readBy: principalOf(principal) });
-      if ('error' in captured) return back('not-derivable');
-      runCapture = captured.runCapture;
-      target = read.run.root;
+      if (!existing) {
+        const captured = captureRun(/** @type {any[]} */ (read.events), { runId: input.runId, eventsDigest: read.digest, readAt: iso(), readBy: principalOf(principal) });
+        if ('error' in captured) return back('not-derivable');
+        runCapture = captured.runCapture;
+      }
+      // What produced the run's outcome, as its own output names it: a run that answered none has no producer; a read
+      // that failed is used for nothing (H4), so nothing is derived from a guess.
+      const out = readOutput ? await readOutput({ runId: input.runId, token }) : { kind: 'unavailable' };
+      if (out.kind === 'ended') return back('needs-identity');
+      if (out.kind !== 'output' && out.kind !== 'not-found') return back('unavailable');
+      const work = out.kind === 'output' ? producerCall(read.run, resolvePointer(out.output, policy.retained.producerPointer)) : undefined;
+      target = (work && executionOf(read.run, work.cursor)) || read.run.root;
+      // Its operations and claims come with it when the run kept them (calleesOf); otherwise its declaration alone.
+      if (work && !('error' in calleesOf(read.run, work.cursor))) call = work.cursor;
     } else {
       // The selected call and its capability come from the run, never from the posted identity.
       const found = calleesOf(read.run, Number(input.call));
       if ('error' in found) return back('not-derivable');
       target = found.execution;
+      call = Number(input.call);
     }
-    const title = input.title.trim().slice(0, policy.compose.titleMaxChars);
-    const made = await compositions.create(principal, title);
-    if (made.disposition !== 'composition-created') return back(made.disposition);
-    const id = made.compositionId;
+    const title = existing ? existing.doc.title : input.title.trim().slice(0, policy.compose.titleMaxChars);
+    let id = own;
+    if (!id) {
+      const made = await compositions.create(principal, title);
+      if (made.disposition !== 'composition-created') return back(made.disposition);
+      id = made.compositionId;
+    }
     if (runCapture) {
       const kept = await compositions.applyRunCapture(principal, id, 0, runCapture);
       if (kept.disposition !== 'ok') return done(res, paths.composition(id), 'conflict');
@@ -127,15 +158,12 @@ export function createComposeDerive(deps) {
     const proposed = await proposeOwn(deps, principal, { compositionId: id, title }, { objective: fill(composeCopy.promotion.importPending, { capability: target.capabilityId }), invocation: prepared.invocation });
     if (proposed.disposition !== 'proposed' || !('turnId' in proposed)) return done(res, paths.composition(id), proposed.disposition === 'busy' ? 'busy' : 'conflict');
     const requestedAt = iso();
-    // The import first, the derivation beside it (workbench/composition v5: no derivation without its import).
+    // The import first, the derivation beside it (workbench/composition v5: no derivation without its import). A read
+    // proposed again replaces what was pending: its derivation is this one's, or none.
     await compositions.setReference(principal, id, 'import', { capabilityId: target.capabilityId, namespaceId, conversationId: proposed.conversationId, turnId: proposed.turnId, requestedAt });
-    if (runCapture) {
-      logger.info('workbench run captured and root import proposed', { compositionId: id, runId: input.runId, conversationId: proposed.conversationId, turnId: proposed.turnId, disposition: 'act-proposed' });
-      return done(res, paths.composition(id), 'act-proposed');
-    }
-    const kept = await compositions.setReference(principal, id, 'derivation', { runId: input.runId, call: Number(input.call), capabilityId: target.capabilityId, requestedAt });
+    const kept = await compositions.setReference(principal, id, 'derivation', call === undefined ? null : { runId: input.runId, call, capabilityId: target.capabilityId, requestedAt });
     if (kept !== 'ok') return done(res, paths.composition(id), 'conflict');
-    logger.info('workbench composition derivation proposed', { compositionId: id, runId: input.runId, call: Number(input.call), conversationId: proposed.conversationId, turnId: proposed.turnId, disposition: 'act-proposed' });
+    logger.info('workbench composition derivation proposed', { compositionId: id, runId: input.runId, ...(call === undefined ? {} : { call }), whole: input.call === 'root', conversationId: proposed.conversationId, turnId: proposed.turnId, disposition: 'act-proposed' });
     return done(res, paths.composition(id), 'act-proposed');
   }
 
@@ -214,11 +242,10 @@ export function createComposeDerive(deps) {
      */
     async viewOf(ctx, doc, query) {
       const candidate = doc.candidate;
-      if (candidate.runCapture) return { runCapture: captureView(candidate.runCapture, query) };
-      if (!candidate.scenario) return {};
+      /** A whole-run composition draws its captured run beside whatever it derived from it. @type {Record<string, any>} */
+      const out = candidate.runCapture ? { runCapture: captureView(candidate.runCapture, query) } : {};
+      if (!candidate.scenario) return out;
       const viewer = ctx.principal ? principalOf(ctx.principal) : undefined;
-      /** @type {Record<string, any>} */
-      const out = {};
       if (query.compare) {
         const calls = await callsOf(ctx, query.compare);
         if ('run' in calls) {

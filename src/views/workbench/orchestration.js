@@ -245,7 +245,7 @@ function sheet(o, d) {
   const title = root ? D.rootTitle : D.title;
   const close = hrefOf(o, {});
   const from = html`<div class="wb-oc-from"><p class="wb-oc-sheet-k">${D.from}</p>
-      <div class="wb-oc-choice">${icon('card', 'wb-i-sm')}<div><b>${root ? D.fromRoot : fill(D.fromCall, { operation: s.local ?? s.operationId ?? String(s.call) })}</b><code>${s.capabilityId}</code><small>${root ? D.rootFromNote : D.fromNote}</small></div></div>
+      <div class="wb-oc-choice">${icon('card', 'wb-i-sm')}<div><b>${root && !s.local && !s.operationId ? D.fromRoot : fill(D.fromCall, { operation: s.local ?? s.operationId ?? String(s.call) })}</b><code>${s.capabilityId}</code><small>${root ? D.rootFromNote : D.fromNote}</small></div></div>
       <p class="wb-oc-hint">${icon('info', 'wb-i-xs')}<span>${root ? D.rootAnother : D.another}</span></p></div>`;
   const head = html`<div class="wb-oc-sheet-h">${icon('derive', 'wb-i-sm')}<h3 id="wb-oc-sheet-t">${title}</h3><a class="wb-icon-btn wb-sm" href="${close}" aria-label="${D.cancel}" title="${D.cancel}">${icon('x', 'wb-i-sm')}</a></div>`;
   if (!s.derivable) {
