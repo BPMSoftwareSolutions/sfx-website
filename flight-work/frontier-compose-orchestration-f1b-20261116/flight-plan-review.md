@@ -1,6 +1,6 @@
 # F1b: deriving and importing in the composer — review
 
-**Status: revision 1 recorded, composed by the flight foundation v2. Estate review: CONFORMANT (0 findings). Execution awaits the owner’s authorization.**
+**Status: revision 1 LANDED on 2026-11-16 (recording `96b052de-fbcd-41c4-8792-f3e8a415c95b`): `f817f09` is on main and in production.**
 
 | Field | Value |
 |---|---|
@@ -68,3 +68,26 @@ Every step runs `flight-work/frontier-compose-orchestration-f1b-20261116/work/la
 Verdict **CONFORMANT**.
 
 No findings.
+
+## Landing of revision 1: LANDED (2026-11-16)
+
+- **Open.** Read `d3dc885f-0d1f-3f4a-3294-97c2e4c9975a` and verified the digest. Approved with the owner’s statement “approved” (`0bdcec56-d2c8-0125-7a1f-cb23e550a41b`, CLEARED). Began recording `96b052de-fbcd-41c4-8792-f3e8a415c95b` (`c9d44941-43e4-8e1f-586d-bedf12729c0e`).
+- **Steps.** Every step passed.
+
+  | Step | Result |
+  |---|---|
+  | `head` | `f817f09`. The others’ named paths were left uncommitted. |
+  | `generate`, `typecheck` | Passed |
+  | `compat` | Versioned against `6f50dac` |
+  | `tests` | 711 of 711 (13:57:27 to 14:03:40Z) |
+  | `push` | `f817f09` to main |
+  | `ci` | CI/CD run 43881860512 succeeded: test, deploy-script-tests and deploy (14:03:43 to 14:11:36Z) |
+  | `deploy` | Production `/healthz` reported build `f817f09392d0` |
+
+- **Close.**
+  - **Local work.** `local-b46fa224-c27b-45cc-9478-0dc6f04fd1aa` was retained and verified (material `sha256:be935c28…`). It holds the flight’s events and the discovery: the owner’s report, the root cause, the build agent’s report with its suite runs and screenshot digests, and the pre-flight gates and suite.
+  - **Attachments.** 10 runs attached and none refused.
+  - **Completion.** The recording was completed (`d1af0b30-33fa-ab7d-6623-d178d42a9517`) and read back (`d54c963b-4cbf-f305-5777-06ae28f1f0f3`).
+- **Pages.** These are on https://www.sidefx.io, signed in:
+  - Derive from a call card on https://www.sidefx.io/admin/workbench/network/runs/94573e62-be18-41c2-e323-8a39bb79d7a6?tab=orchestration or https://www.sidefx.io/admin/workbench/network/runs/be00f30a-389b-778e-3011-279cc8811b72?tab=orchestration.
+  - Then, on the new composition: the read’s approval in its OV3 panel, the phase in the band, and Apply the derivation once it has finished.
