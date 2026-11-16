@@ -9,7 +9,7 @@
 //   Close: retain the local work, attach every run, complete the recording with the outcomes, the pages the flight
 //   landed and the deviations, read it back.
 //   node fly.mjs --check                                   compose and pre-check every step locally; no estate call
-//   node fly.mjs '{"planDigest":"…","ownerStatement":"…","planningRuns":["…"],"deviations":["…"]}'
+//   node fly.mjs '{"planDigest":"…","ownerStatement":"…","planningRuns":["…"],"deviations":["…"],"discoveryFile":"…"}'
 import { spawn, spawnSync } from 'node:child_process';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
@@ -87,6 +87,13 @@ if (check) {
     console.log(JSON.stringify({ check: s.stepId, dependsOn: s.dependsOn, bind: s.bind ?? [], scriptPinned: `sha256:${sha(fs.readFileSync(new URL(s.action.script, repo)))}` === s.action.scriptDigest, input: literal ? judged(s.action.input.schemaText, s.input) : 'bound at run time' }));
   }
   process.exit(0);
+}
+
+// The discovery between revisions (what was run and found while this revision was prepared, with its outputs), retained
+// with the flight's local work: a JSON array of events read from `discoveryFile` (outputs too large for an argument).
+for (const d of args.discoveryFile ? JSON.parse(fs.readFileSync(args.discoveryFile, 'utf8')) : []) {
+  events.push({ at: now(), part: 'discovery', ...d });
+  console.log(JSON.stringify({ part: 'discovery', id: d.id, bytes: JSON.stringify(d).length }));
 }
 
 // Open.

@@ -16,9 +16,17 @@ const sha = (b) => crypto.createHash('sha256').update(b).digest('hex');
 const snapshot = (id, schema) => { const schemaText = JSON.stringify(schema); return { id, revision: '1', digest: `sha256:${sha(schemaText)}`, schemaText }; };
 
 const SHA = { type: 'string', pattern: '^[0-9a-f]{40}$' };
+// Another flight's uncommitted work in this checkout (frontier-retirement-wealth-strategy-20261116, found 2026-11-16 while
+// revision 2 was prepared): no check reads these paths (tests, helpers, tsconfig's include, the contract scripts), and the
+// push sends the commit the head check held, so they are neither tested nor published. Committed, they would be foreign.
+const OTHERS = ['README.md', 'docs/retirement-wealth-workshop-strategy.md', 'flight-work/frontier-retirement-wealth-strategy-20261116/'];
 const input = snapshot('land-check-input.v1', {
   $schema: 'https://json-schema.org/draft/2020-12/schema', type: 'object', additionalProperties: false, required: ['check'],
-  properties: { check: { enum: ['head', 'generate', 'typecheck', 'compat', 'tests', 'push', 'ci', 'deploy'] }, commit: SHA, base: SHA, contains: SHA, flightDir: { type: 'string', pattern: '^flight-work/[a-z0-9-]+/$' } },
+  properties: {
+    check: { enum: ['head', 'generate', 'typecheck', 'compat', 'tests', 'push', 'ci', 'deploy'] }, commit: SHA, base: SHA, contains: SHA, ref: SHA,
+    flightDir: { type: 'string', pattern: '^flight-work/[a-z0-9-]+/$' },
+    others: { type: 'array', maxItems: 20, uniqueItems: true, items: { type: 'string', minLength: 1, maxLength: 200, pattern: '^[A-Za-z0-9._/-]+$' } },
+  },
 });
 const output = snapshot('land-check-output.v1', {
   $schema: 'https://json-schema.org/draft/2020-12/schema', type: 'object', required: ['check', 'ok'],
@@ -30,6 +38,7 @@ const step = (stepId, purpose, dependsOn, check, establishes, bind) => ({
   acceptance: { path: '$.ok', equals: true }, establishes: [establishes],
 });
 const fromPush = [{ fromStep: 'push', path: '$.remote', target: 'commit', valueType: 'string' }];
+const fromHead = [{ fromStep: 'head', path: '$.head', target: 'ref', valueType: 'string' }];
 
 const mission = {
   contractId: 'flight-mission.v2',
@@ -40,22 +49,22 @@ const mission = {
   workClass: 'owner-authorized-build-and-invoke',
   objective: 'Land slice 1 of compose orchestrations with its screens: the orchestration of any run, deriving a composition from a call, its claims, their comparison with a run, and review, held to the CI checks and deployed.',
   obligations: [
-    { obligationId: 'change-pinned', statement: `The pinned change ${commit} is what lands; nothing after it but this flight's own working files.` },
+    { obligationId: 'change-pinned', statement: `The pinned change ${commit} is what lands; every commit after it is this flight's own working files, and nothing uncommitted is foreign but another flight's work at the named paths.` },
     { obligationId: 'generated-current', statement: 'Every generated file matches its contracts.' },
     { obligationId: 'types-hold', statement: 'The project type-checks.' },
     { obligationId: 'contracts-versioned', statement: 'Every changed contract carries its new version against the base.' },
     { obligationId: 'tests-pass', statement: 'Every test passes, the observed suites through rendered pages included.' },
-    { obligationId: 'pushed', statement: 'main on the origin is the landed commit.' },
+    { obligationId: 'pushed', statement: 'main on the origin is the commit the head check held, which contains the pinned change.' },
     { obligationId: 'ci-green', statement: 'The CI/CD run of the landed commit concludes success.' },
     { obligationId: 'deployed', statement: 'Production names the landed commit\'s build.' },
   ],
   steps: [
-    step('head', 'Hold the working tree to the pinned change.', [], { check: 'head', commit, flightDir: FLIGHT_DIR }, 'change-pinned'),
+    step('head', 'Hold the working tree to the pinned change.', [], { check: 'head', commit, flightDir: FLIGHT_DIR, others: OTHERS }, 'change-pinned'),
     step('generate', 'Generated files match the contracts.', ['head'], { check: 'generate' }, 'generated-current'),
     step('typecheck', 'The project type-checks.', ['generate'], { check: 'typecheck' }, 'types-hold'),
     step('compat', 'Every changed contract is versioned against the base.', ['typecheck'], { check: 'compat', base }, 'contracts-versioned'),
     step('tests', 'Every test passes.', ['compat'], { check: 'tests' }, 'tests-pass'),
-    step('push', 'Push main.', ['tests'], { check: 'push', contains: commit }, 'pushed'),
+    step('push', 'Push the commit the head check held to main.', ['head', 'tests'], { check: 'push', contains: commit }, 'pushed', fromHead),
     step('ci', 'Watch the pushed commit\'s CI/CD run to its end.', ['push'], { check: 'ci' }, 'ci-green', fromPush),
     step('deploy', 'Production names the pushed build.', ['push', 'ci'], { check: 'deploy' }, 'deployed', fromPush),
   ],
@@ -65,6 +74,7 @@ const mission = {
   constraints: [
     'No estate change and no estate call but the flight\'s own recording.',
     'Push only through this plan\'s approval; every page it lands is listed in the landing.',
+    'Another flight\'s uncommitted work in this checkout (the named paths) is left as it is: no check reads it, and it is not changed, committed or pushed.',
   ],
 };
 fs.writeFileSync(new URL('mission.json', import.meta.url), `${JSON.stringify(mission, null, 2)}\n`);

@@ -9,7 +9,7 @@
   "obligations": [
     {
       "obligationId": "change-pinned",
-      "statement": "The pinned change 9dcc82aeb9527cb8d5d84d67bd457e1d41cf2dbd is what lands; nothing after it but this flight's own working files."
+      "statement": "The pinned change ce9cfca465912080b9e37622d4e0e40688e51e06 is what lands; every commit after it is this flight's own working files, and nothing uncommitted is foreign but another flight's work at the named paths."
     },
     {
       "obligationId": "generated-current",
@@ -29,7 +29,7 @@
     },
     {
       "obligationId": "pushed",
-      "statement": "main on the origin is the landed commit."
+      "statement": "main on the origin is the commit the head check held, which contains the pinned change."
     },
     {
       "obligationId": "ci-green",
@@ -48,13 +48,13 @@
       "executor": "frontier",
       "action": {
         "script": "flight-work/frontier-compose-orchestration-f1-20261115/work/land/land.mjs",
-        "scriptDigest": "sha256:a2fc2cf7a9a555e0296282417eb87b83e390adc51e973828c0f783b34a290b5c",
+        "scriptDigest": "sha256:f6a24f50c683c1b7708723f14a33c9562154e27660e63842cc3e4fd2b88df8ff",
         "cwd": "C:/lab/repos/sfx-website",
         "input": {
           "id": "land-check-input.v1",
           "revision": "1",
-          "digest": "sha256:6d5e737e31a2b1d8fc9f16745d4e0f9c622277e5f243a54f1ebac4865024fd34",
-          "schemaText": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"check\"],\"properties\":{\"check\":{\"enum\":[\"head\",\"generate\",\"typecheck\",\"compat\",\"tests\",\"push\",\"ci\",\"deploy\"]},\"commit\":{\"type\":\"string\",\"pattern\":\"^[0-9a-f]{40}$\"},\"base\":{\"type\":\"string\",\"pattern\":\"^[0-9a-f]{40}$\"},\"contains\":{\"type\":\"string\",\"pattern\":\"^[0-9a-f]{40}$\"},\"flightDir\":{\"type\":\"string\",\"pattern\":\"^flight-work/[a-z0-9-]+/$\"}}}"
+          "digest": "sha256:66f98c01eb7a39b939aaebf8d06a710839da348859c9b76d2bb812565771c111",
+          "schemaText": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"check\"],\"properties\":{\"check\":{\"enum\":[\"head\",\"generate\",\"typecheck\",\"compat\",\"tests\",\"push\",\"ci\",\"deploy\"]},\"commit\":{\"type\":\"string\",\"pattern\":\"^[0-9a-f]{40}$\"},\"base\":{\"type\":\"string\",\"pattern\":\"^[0-9a-f]{40}$\"},\"contains\":{\"type\":\"string\",\"pattern\":\"^[0-9a-f]{40}$\"},\"ref\":{\"type\":\"string\",\"pattern\":\"^[0-9a-f]{40}$\"},\"flightDir\":{\"type\":\"string\",\"pattern\":\"^flight-work/[a-z0-9-]+/$\"},\"others\":{\"type\":\"array\",\"maxItems\":20,\"uniqueItems\":true,\"items\":{\"type\":\"string\",\"minLength\":1,\"maxLength\":200,\"pattern\":\"^[A-Za-z0-9._/-]+$\"}}}}"
         },
         "output": {
           "id": "land-check-output.v1",
@@ -65,8 +65,13 @@
       },
       "input": {
         "check": "head",
-        "commit": "9dcc82aeb9527cb8d5d84d67bd457e1d41cf2dbd",
-        "flightDir": "flight-work/frontier-compose-orchestration-f1-20261115/"
+        "commit": "ce9cfca465912080b9e37622d4e0e40688e51e06",
+        "flightDir": "flight-work/frontier-compose-orchestration-f1-20261115/",
+        "others": [
+          "README.md",
+          "docs/retirement-wealth-workshop-strategy.md",
+          "flight-work/frontier-retirement-wealth-strategy-20261116/"
+        ]
       },
       "acceptance": {
         "path": "$.ok",
@@ -85,13 +90,13 @@
       "executor": "frontier",
       "action": {
         "script": "flight-work/frontier-compose-orchestration-f1-20261115/work/land/land.mjs",
-        "scriptDigest": "sha256:a2fc2cf7a9a555e0296282417eb87b83e390adc51e973828c0f783b34a290b5c",
+        "scriptDigest": "sha256:f6a24f50c683c1b7708723f14a33c9562154e27660e63842cc3e4fd2b88df8ff",
         "cwd": "C:/lab/repos/sfx-website",
         "input": {
           "id": "land-check-input.v1",
           "revision": "1",
-          "digest": "sha256:6d5e737e31a2b1d8fc9f16745d4e0f9c622277e5f243a54f1ebac4865024fd34",
-          "schemaText": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"check\"],\"properties\":{\"check\":{\"enum\":[\"head\",\"generate\",\"typecheck\",\"compat\",\"tests\",\"push\",\"ci\",\"deploy\"]},\"commit\":{\"type\":\"string\",\"pattern\":\"^[0-9a-f]{40}$\"},\"base\":{\"type\":\"string\",\"pattern\":\"^[0-9a-f]{40}$\"},\"contains\":{\"type\":\"string\",\"pattern\":\"^[0-9a-f]{40}$\"},\"flightDir\":{\"type\":\"string\",\"pattern\":\"^flight-work/[a-z0-9-]+/$\"}}}"
+          "digest": "sha256:66f98c01eb7a39b939aaebf8d06a710839da348859c9b76d2bb812565771c111",
+          "schemaText": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"check\"],\"properties\":{\"check\":{\"enum\":[\"head\",\"generate\",\"typecheck\",\"compat\",\"tests\",\"push\",\"ci\",\"deploy\"]},\"commit\":{\"type\":\"string\",\"pattern\":\"^[0-9a-f]{40}$\"},\"base\":{\"type\":\"string\",\"pattern\":\"^[0-9a-f]{40}$\"},\"contains\":{\"type\":\"string\",\"pattern\":\"^[0-9a-f]{40}$\"},\"ref\":{\"type\":\"string\",\"pattern\":\"^[0-9a-f]{40}$\"},\"flightDir\":{\"type\":\"string\",\"pattern\":\"^flight-work/[a-z0-9-]+/$\"},\"others\":{\"type\":\"array\",\"maxItems\":20,\"uniqueItems\":true,\"items\":{\"type\":\"string\",\"minLength\":1,\"maxLength\":200,\"pattern\":\"^[A-Za-z0-9._/-]+$\"}}}}"
         },
         "output": {
           "id": "land-check-output.v1",
@@ -120,13 +125,13 @@
       "executor": "frontier",
       "action": {
         "script": "flight-work/frontier-compose-orchestration-f1-20261115/work/land/land.mjs",
-        "scriptDigest": "sha256:a2fc2cf7a9a555e0296282417eb87b83e390adc51e973828c0f783b34a290b5c",
+        "scriptDigest": "sha256:f6a24f50c683c1b7708723f14a33c9562154e27660e63842cc3e4fd2b88df8ff",
         "cwd": "C:/lab/repos/sfx-website",
         "input": {
           "id": "land-check-input.v1",
           "revision": "1",
-          "digest": "sha256:6d5e737e31a2b1d8fc9f16745d4e0f9c622277e5f243a54f1ebac4865024fd34",
-          "schemaText": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"check\"],\"properties\":{\"check\":{\"enum\":[\"head\",\"generate\",\"typecheck\",\"compat\",\"tests\",\"push\",\"ci\",\"deploy\"]},\"commit\":{\"type\":\"string\",\"pattern\":\"^[0-9a-f]{40}$\"},\"base\":{\"type\":\"string\",\"pattern\":\"^[0-9a-f]{40}$\"},\"contains\":{\"type\":\"string\",\"pattern\":\"^[0-9a-f]{40}$\"},\"flightDir\":{\"type\":\"string\",\"pattern\":\"^flight-work/[a-z0-9-]+/$\"}}}"
+          "digest": "sha256:66f98c01eb7a39b939aaebf8d06a710839da348859c9b76d2bb812565771c111",
+          "schemaText": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"check\"],\"properties\":{\"check\":{\"enum\":[\"head\",\"generate\",\"typecheck\",\"compat\",\"tests\",\"push\",\"ci\",\"deploy\"]},\"commit\":{\"type\":\"string\",\"pattern\":\"^[0-9a-f]{40}$\"},\"base\":{\"type\":\"string\",\"pattern\":\"^[0-9a-f]{40}$\"},\"contains\":{\"type\":\"string\",\"pattern\":\"^[0-9a-f]{40}$\"},\"ref\":{\"type\":\"string\",\"pattern\":\"^[0-9a-f]{40}$\"},\"flightDir\":{\"type\":\"string\",\"pattern\":\"^flight-work/[a-z0-9-]+/$\"},\"others\":{\"type\":\"array\",\"maxItems\":20,\"uniqueItems\":true,\"items\":{\"type\":\"string\",\"minLength\":1,\"maxLength\":200,\"pattern\":\"^[A-Za-z0-9._/-]+$\"}}}}"
         },
         "output": {
           "id": "land-check-output.v1",
@@ -155,13 +160,13 @@
       "executor": "frontier",
       "action": {
         "script": "flight-work/frontier-compose-orchestration-f1-20261115/work/land/land.mjs",
-        "scriptDigest": "sha256:a2fc2cf7a9a555e0296282417eb87b83e390adc51e973828c0f783b34a290b5c",
+        "scriptDigest": "sha256:f6a24f50c683c1b7708723f14a33c9562154e27660e63842cc3e4fd2b88df8ff",
         "cwd": "C:/lab/repos/sfx-website",
         "input": {
           "id": "land-check-input.v1",
           "revision": "1",
-          "digest": "sha256:6d5e737e31a2b1d8fc9f16745d4e0f9c622277e5f243a54f1ebac4865024fd34",
-          "schemaText": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"check\"],\"properties\":{\"check\":{\"enum\":[\"head\",\"generate\",\"typecheck\",\"compat\",\"tests\",\"push\",\"ci\",\"deploy\"]},\"commit\":{\"type\":\"string\",\"pattern\":\"^[0-9a-f]{40}$\"},\"base\":{\"type\":\"string\",\"pattern\":\"^[0-9a-f]{40}$\"},\"contains\":{\"type\":\"string\",\"pattern\":\"^[0-9a-f]{40}$\"},\"flightDir\":{\"type\":\"string\",\"pattern\":\"^flight-work/[a-z0-9-]+/$\"}}}"
+          "digest": "sha256:66f98c01eb7a39b939aaebf8d06a710839da348859c9b76d2bb812565771c111",
+          "schemaText": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"check\"],\"properties\":{\"check\":{\"enum\":[\"head\",\"generate\",\"typecheck\",\"compat\",\"tests\",\"push\",\"ci\",\"deploy\"]},\"commit\":{\"type\":\"string\",\"pattern\":\"^[0-9a-f]{40}$\"},\"base\":{\"type\":\"string\",\"pattern\":\"^[0-9a-f]{40}$\"},\"contains\":{\"type\":\"string\",\"pattern\":\"^[0-9a-f]{40}$\"},\"ref\":{\"type\":\"string\",\"pattern\":\"^[0-9a-f]{40}$\"},\"flightDir\":{\"type\":\"string\",\"pattern\":\"^flight-work/[a-z0-9-]+/$\"},\"others\":{\"type\":\"array\",\"maxItems\":20,\"uniqueItems\":true,\"items\":{\"type\":\"string\",\"minLength\":1,\"maxLength\":200,\"pattern\":\"^[A-Za-z0-9._/-]+$\"}}}}"
         },
         "output": {
           "id": "land-check-output.v1",
@@ -191,13 +196,13 @@
       "executor": "frontier",
       "action": {
         "script": "flight-work/frontier-compose-orchestration-f1-20261115/work/land/land.mjs",
-        "scriptDigest": "sha256:a2fc2cf7a9a555e0296282417eb87b83e390adc51e973828c0f783b34a290b5c",
+        "scriptDigest": "sha256:f6a24f50c683c1b7708723f14a33c9562154e27660e63842cc3e4fd2b88df8ff",
         "cwd": "C:/lab/repos/sfx-website",
         "input": {
           "id": "land-check-input.v1",
           "revision": "1",
-          "digest": "sha256:6d5e737e31a2b1d8fc9f16745d4e0f9c622277e5f243a54f1ebac4865024fd34",
-          "schemaText": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"check\"],\"properties\":{\"check\":{\"enum\":[\"head\",\"generate\",\"typecheck\",\"compat\",\"tests\",\"push\",\"ci\",\"deploy\"]},\"commit\":{\"type\":\"string\",\"pattern\":\"^[0-9a-f]{40}$\"},\"base\":{\"type\":\"string\",\"pattern\":\"^[0-9a-f]{40}$\"},\"contains\":{\"type\":\"string\",\"pattern\":\"^[0-9a-f]{40}$\"},\"flightDir\":{\"type\":\"string\",\"pattern\":\"^flight-work/[a-z0-9-]+/$\"}}}"
+          "digest": "sha256:66f98c01eb7a39b939aaebf8d06a710839da348859c9b76d2bb812565771c111",
+          "schemaText": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"check\"],\"properties\":{\"check\":{\"enum\":[\"head\",\"generate\",\"typecheck\",\"compat\",\"tests\",\"push\",\"ci\",\"deploy\"]},\"commit\":{\"type\":\"string\",\"pattern\":\"^[0-9a-f]{40}$\"},\"base\":{\"type\":\"string\",\"pattern\":\"^[0-9a-f]{40}$\"},\"contains\":{\"type\":\"string\",\"pattern\":\"^[0-9a-f]{40}$\"},\"ref\":{\"type\":\"string\",\"pattern\":\"^[0-9a-f]{40}$\"},\"flightDir\":{\"type\":\"string\",\"pattern\":\"^flight-work/[a-z0-9-]+/$\"},\"others\":{\"type\":\"array\",\"maxItems\":20,\"uniqueItems\":true,\"items\":{\"type\":\"string\",\"minLength\":1,\"maxLength\":200,\"pattern\":\"^[A-Za-z0-9._/-]+$\"}}}}"
         },
         "output": {
           "id": "land-check-output.v1",
@@ -219,20 +224,21 @@
     },
     {
       "stepId": "push",
-      "purpose": "Push main.",
+      "purpose": "Push the commit the head check held to main.",
       "dependsOn": [
+        "head",
         "tests"
       ],
       "executor": "frontier",
       "action": {
         "script": "flight-work/frontier-compose-orchestration-f1-20261115/work/land/land.mjs",
-        "scriptDigest": "sha256:a2fc2cf7a9a555e0296282417eb87b83e390adc51e973828c0f783b34a290b5c",
+        "scriptDigest": "sha256:f6a24f50c683c1b7708723f14a33c9562154e27660e63842cc3e4fd2b88df8ff",
         "cwd": "C:/lab/repos/sfx-website",
         "input": {
           "id": "land-check-input.v1",
           "revision": "1",
-          "digest": "sha256:6d5e737e31a2b1d8fc9f16745d4e0f9c622277e5f243a54f1ebac4865024fd34",
-          "schemaText": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"check\"],\"properties\":{\"check\":{\"enum\":[\"head\",\"generate\",\"typecheck\",\"compat\",\"tests\",\"push\",\"ci\",\"deploy\"]},\"commit\":{\"type\":\"string\",\"pattern\":\"^[0-9a-f]{40}$\"},\"base\":{\"type\":\"string\",\"pattern\":\"^[0-9a-f]{40}$\"},\"contains\":{\"type\":\"string\",\"pattern\":\"^[0-9a-f]{40}$\"},\"flightDir\":{\"type\":\"string\",\"pattern\":\"^flight-work/[a-z0-9-]+/$\"}}}"
+          "digest": "sha256:66f98c01eb7a39b939aaebf8d06a710839da348859c9b76d2bb812565771c111",
+          "schemaText": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"check\"],\"properties\":{\"check\":{\"enum\":[\"head\",\"generate\",\"typecheck\",\"compat\",\"tests\",\"push\",\"ci\",\"deploy\"]},\"commit\":{\"type\":\"string\",\"pattern\":\"^[0-9a-f]{40}$\"},\"base\":{\"type\":\"string\",\"pattern\":\"^[0-9a-f]{40}$\"},\"contains\":{\"type\":\"string\",\"pattern\":\"^[0-9a-f]{40}$\"},\"ref\":{\"type\":\"string\",\"pattern\":\"^[0-9a-f]{40}$\"},\"flightDir\":{\"type\":\"string\",\"pattern\":\"^flight-work/[a-z0-9-]+/$\"},\"others\":{\"type\":\"array\",\"maxItems\":20,\"uniqueItems\":true,\"items\":{\"type\":\"string\",\"minLength\":1,\"maxLength\":200,\"pattern\":\"^[A-Za-z0-9._/-]+$\"}}}}"
         },
         "output": {
           "id": "land-check-output.v1",
@@ -243,8 +249,16 @@
       },
       "input": {
         "check": "push",
-        "contains": "9dcc82aeb9527cb8d5d84d67bd457e1d41cf2dbd"
+        "contains": "ce9cfca465912080b9e37622d4e0e40688e51e06"
       },
+      "bind": [
+        {
+          "fromStep": "head",
+          "path": "$.head",
+          "target": "ref",
+          "valueType": "string"
+        }
+      ],
       "acceptance": {
         "path": "$.ok",
         "equals": true
@@ -262,13 +276,13 @@
       "executor": "frontier",
       "action": {
         "script": "flight-work/frontier-compose-orchestration-f1-20261115/work/land/land.mjs",
-        "scriptDigest": "sha256:a2fc2cf7a9a555e0296282417eb87b83e390adc51e973828c0f783b34a290b5c",
+        "scriptDigest": "sha256:f6a24f50c683c1b7708723f14a33c9562154e27660e63842cc3e4fd2b88df8ff",
         "cwd": "C:/lab/repos/sfx-website",
         "input": {
           "id": "land-check-input.v1",
           "revision": "1",
-          "digest": "sha256:6d5e737e31a2b1d8fc9f16745d4e0f9c622277e5f243a54f1ebac4865024fd34",
-          "schemaText": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"check\"],\"properties\":{\"check\":{\"enum\":[\"head\",\"generate\",\"typecheck\",\"compat\",\"tests\",\"push\",\"ci\",\"deploy\"]},\"commit\":{\"type\":\"string\",\"pattern\":\"^[0-9a-f]{40}$\"},\"base\":{\"type\":\"string\",\"pattern\":\"^[0-9a-f]{40}$\"},\"contains\":{\"type\":\"string\",\"pattern\":\"^[0-9a-f]{40}$\"},\"flightDir\":{\"type\":\"string\",\"pattern\":\"^flight-work/[a-z0-9-]+/$\"}}}"
+          "digest": "sha256:66f98c01eb7a39b939aaebf8d06a710839da348859c9b76d2bb812565771c111",
+          "schemaText": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"check\"],\"properties\":{\"check\":{\"enum\":[\"head\",\"generate\",\"typecheck\",\"compat\",\"tests\",\"push\",\"ci\",\"deploy\"]},\"commit\":{\"type\":\"string\",\"pattern\":\"^[0-9a-f]{40}$\"},\"base\":{\"type\":\"string\",\"pattern\":\"^[0-9a-f]{40}$\"},\"contains\":{\"type\":\"string\",\"pattern\":\"^[0-9a-f]{40}$\"},\"ref\":{\"type\":\"string\",\"pattern\":\"^[0-9a-f]{40}$\"},\"flightDir\":{\"type\":\"string\",\"pattern\":\"^flight-work/[a-z0-9-]+/$\"},\"others\":{\"type\":\"array\",\"maxItems\":20,\"uniqueItems\":true,\"items\":{\"type\":\"string\",\"minLength\":1,\"maxLength\":200,\"pattern\":\"^[A-Za-z0-9._/-]+$\"}}}}"
         },
         "output": {
           "id": "land-check-output.v1",
@@ -306,13 +320,13 @@
       "executor": "frontier",
       "action": {
         "script": "flight-work/frontier-compose-orchestration-f1-20261115/work/land/land.mjs",
-        "scriptDigest": "sha256:a2fc2cf7a9a555e0296282417eb87b83e390adc51e973828c0f783b34a290b5c",
+        "scriptDigest": "sha256:f6a24f50c683c1b7708723f14a33c9562154e27660e63842cc3e4fd2b88df8ff",
         "cwd": "C:/lab/repos/sfx-website",
         "input": {
           "id": "land-check-input.v1",
           "revision": "1",
-          "digest": "sha256:6d5e737e31a2b1d8fc9f16745d4e0f9c622277e5f243a54f1ebac4865024fd34",
-          "schemaText": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"check\"],\"properties\":{\"check\":{\"enum\":[\"head\",\"generate\",\"typecheck\",\"compat\",\"tests\",\"push\",\"ci\",\"deploy\"]},\"commit\":{\"type\":\"string\",\"pattern\":\"^[0-9a-f]{40}$\"},\"base\":{\"type\":\"string\",\"pattern\":\"^[0-9a-f]{40}$\"},\"contains\":{\"type\":\"string\",\"pattern\":\"^[0-9a-f]{40}$\"},\"flightDir\":{\"type\":\"string\",\"pattern\":\"^flight-work/[a-z0-9-]+/$\"}}}"
+          "digest": "sha256:66f98c01eb7a39b939aaebf8d06a710839da348859c9b76d2bb812565771c111",
+          "schemaText": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"check\"],\"properties\":{\"check\":{\"enum\":[\"head\",\"generate\",\"typecheck\",\"compat\",\"tests\",\"push\",\"ci\",\"deploy\"]},\"commit\":{\"type\":\"string\",\"pattern\":\"^[0-9a-f]{40}$\"},\"base\":{\"type\":\"string\",\"pattern\":\"^[0-9a-f]{40}$\"},\"contains\":{\"type\":\"string\",\"pattern\":\"^[0-9a-f]{40}$\"},\"ref\":{\"type\":\"string\",\"pattern\":\"^[0-9a-f]{40}$\"},\"flightDir\":{\"type\":\"string\",\"pattern\":\"^flight-work/[a-z0-9-]+/$\"},\"others\":{\"type\":\"array\",\"maxItems\":20,\"uniqueItems\":true,\"items\":{\"type\":\"string\",\"minLength\":1,\"maxLength\":200,\"pattern\":\"^[A-Za-z0-9._/-]+$\"}}}}"
         },
         "output": {
           "id": "land-check-output.v1",
@@ -353,6 +367,7 @@
   ],
   "constraints": [
     "No estate change and no estate call but the flight's own recording.",
-    "Push only through this plan's approval; every page it lands is listed in the landing."
+    "Push only through this plan's approval; every page it lands is listed in the landing.",
+    "Another flight's uncommitted work in this checkout (the named paths) is left as it is: no check reads it, and it is not changed, committed or pushed."
   ]
 }

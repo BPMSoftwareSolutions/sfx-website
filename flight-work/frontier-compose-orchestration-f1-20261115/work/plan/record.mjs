@@ -18,6 +18,8 @@ function line(step, r, met, detail) {
   if (!met) { console.log(JSON.stringify({ stopped: step, output: r?.output ?? null, error: r?.error ?? null })); process.exit(1); }
 }
 
+// The flight's earlier revisions and what the recorded one changes (prior.md beside this script, kept with the plan).
+const PRIOR = fs.existsSync(new URL('prior.md', import.meta.url)) ? fs.readFileSync(new URL('prior.md', import.meta.url), 'utf8').trim() : '';
 const answer = JSON.parse(spawnSync(process.execPath, ['scripts/flight/compose.mjs', MISSION_FILE], { cwd: repo, encoding: 'utf8' }).stdout);
 const x = answer.execution;
 line('compose', null, answer.disposition === 'composed' && sha(`${x.record.objective}\u0000${x.record.stepsJson}`) === x.recordDigest,
@@ -54,7 +56,7 @@ const doc = `# F1: compose orchestrations, slice 1 — review
 | Recorded revision | **${b.planRevision}** (record run \`${recorded.runId}\`; read back in \`${back.runId}\`) |
 | Recorded digest | \`${x.recordDigest}\` (SHA-256 of \`objective + NUL + stepsJson\`) |
 | Composition | Mission \`${MISSION_FILE}\`, built by \`work/plan/mission.mjs\`, composed by \`scripts/flight/compose.mjs\`; foundation \`${answer.plan.foundation.id}\` v${answer.plan.foundation.version}; plan \`${answer.plan.digest}\` |
-| The change it lands | Commit \`${commit}\` (slice 1 of [the plan](../../docs/compose-orchestration-plan.md): contracts, Ring 0, server and screens) |
+| The change it lands | Commit \`${commit}\` and the commits before it that are not on the origin’s main: ${spawnSync('git', ['log', '--reverse', '--format=`%h` (%s)', `origin/main..${commit}`], { cwd: repo, encoding: 'utf8' }).stdout.trim().split('\n').join('; ')}. The push also carries this revision’s plan commit |
 | Review | run \`${review.runId}\` |
 | Receipts, evidence and transactional data | \`sfx-identity-database\` |
 
@@ -93,6 +95,6 @@ ${(m.constraints ?? []).map((c) => `- ${c}`).join('\n')}
 Verdict **${review.output.verdict}**.
 
 ${findings.length ? `| Step | Code | Detail |\n|---|---|---|\n${findings.join('\n')}` : 'No findings.'}
-`;
+${PRIOR ? `\n${PRIOR}\n` : ''}`;
 fs.writeFileSync(new URL(`flight-work/${FLIGHT}/flight-plan-review.md`, repo), doc);
 console.log(JSON.stringify({ step: 'review-document', chars: doc.length }));
