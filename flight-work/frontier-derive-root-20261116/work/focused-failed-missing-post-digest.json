@@ -1,0 +1,6 @@
+{
+  "ok": false,
+  "elapsedMs": 15322,
+  "error": "AssertionError [ERR_ASSERTION]: orchestration case derive-whole-run-34193871: captured run cannot clone its root: status\n\n400 !== 303\n\n    at postBody (file:///C:/lab/repos/sfx-website/test/helpers/workbench-compose.js:236:12)\n    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)\n    at async driveRoot (file:///C:/lab/repos/sfx-website/test/helpers/workbench-compose-orchestration.js:240:19)\n    at async driveOrchestration (file:///C:/lab/repos/sfx-website/test/helpers/workbench-compose-orchestration.js:247:32)\n    at async driveCompose (file:///C:/lab/repos/sfx-website/test/helpers/workbench-compose.js:337:30)\n    at async observeWorkbenchCompose (file:///C:/lab/repos/sfx-website/test/helpers/workbench-compose.js:369:56)\n    at async file:///C:/lab/repos/sfx-website/[eval1]:1:322",
+  "observations": 14723
+}

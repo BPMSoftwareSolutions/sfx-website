@@ -30,7 +30,7 @@ import { absence, cc, paths, ui } from './frame.js';
 import { post } from '../forms.js';
 import { bindingChip, canvasSvg, declarationChip, simulationChip, viewToolbar } from './canvas.js';
 import { outlineView } from './outline.js';
-import { scenarioReview } from './scenario.js';
+import { runCapturePanel, scenarioReview } from './scenario.js';
 
 /** @typedef {'walkthrough'|'fixtures'|'replay'} Kind */
 
@@ -313,11 +313,14 @@ function candidateCard(d) {
       ? html`${ck.admissible ? K.admissible : K.notAdmissible}`
       : html`<span class="wb-muted">${fill(K.staleAnswer, { revision: ck.revision })}</span>`;
   const N = V.candidate;
+  const authored = `${counted(cand.cards, N.capabilitiesOne, N.capabilities)} · ${counted(cand.bindings, N.bindingsOne, N.bindings)}`;
+  const capture = d.composition.runCapture;
+  const contains = capture ? `${fill(cc.runCapture.counts, capture)}${cand.cards || cand.bindings ? ` · ${authored}` : ''}` : authored;
   return html`<section class="wb-pm-card" aria-labelledby="pm-cand-h">
     <h3 class="wb-pm-h3" id="pm-cand-h">${icon('meaning', 'wb-i-xs')}${N.title}</h3>
     <dl class="wb-pm-kv">
       <div><dt>${N.candidate}</dt><dd><b>r${String(cand.revision)}</b>${whole(cand.digest, N.digest)}</dd></div>
-      <div><dt>${N.contains}</dt><dd>${counted(cand.cards, N.capabilitiesOne, N.capabilities)} · ${counted(cand.bindings, N.bindingsOne, N.bindings)}</dd></div>
+      <div><dt>${N.contains}</dt><dd>${contains}</dd></div>
       <div><dt>${N.check}</dt>${checkRow}</div>
       <div><dt>${N.admissible}</dt><dd>${admissible}</dd></div>
       <div><dt>${N.graph}</dt><dd><span class="wb-muted">${stateWord(d.review.graph.state)}</span></dd></div>
@@ -469,7 +472,9 @@ function admission(d) {
   const P = cc.promotion;
   const cand = d.composition.candidate;
   const a = d.review.admission;
-  const form = a.state === 'no-source'
+  const form = a.state === 'capture-only'
+    ? absence({ icon: 'gap', title: cc.runCapture.title, text: cc.runCapture.notExecutable })
+    : a.state === 'no-source'
     ? absence({ icon: 'gap', title: P.sourceTitle, text: P.noSource })
     : html`<p>${P.promoteLede}</p>
     <p class="wb-muted">${fill(P.promoteCapability, { capability: a.capability })}</p>
@@ -501,6 +506,7 @@ export function reviewBody(d) {
         <div class="wb-pm-main">
           ${candidateCard(d)}
           ${sourceSection(d)}
+          ${runCapturePanel(d, true)}
           ${scenarioReview(d)}
           ${blocks(d)}
           ${capabilities(d)}

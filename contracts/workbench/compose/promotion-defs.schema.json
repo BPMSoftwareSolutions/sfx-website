@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/workbench/compose/promotion-defs/v1.json",
+  "$id": "https://www.sidefx.io/contracts/workbench/compose/promotion-defs/v2.json",
   "title": "Capability Composer: import and promotion definitions",
   "description": "What the Capability Composer keeps and draws for importing a declared capability into a saved composition and promoting that composition into a new admitted capability (flight frontier-compose-promotion-20261115): the candidate with its imported source, the pending import and promotion references a composition keeps, the declaration read's answer an import applies, and the review's promotion state.",
   "$comment": "v1. The candidate is workbench/compose-defs v1's candidate with one more member, source: the complete authority of the imported capability as the estate answered it (read-declared-capability-document, an approved run), with its identity, revision and digests. It is meaning: src/lib/composition.js canonicalCandidate covers source (identity, revision, digests and the whole document) and leaves its provenance (the read run, when and by whom) out, as it does a card's. A source carries its document whole; nothing is cut or summarized. The capability identities are data (policy/workbench compose.promotion); no module names one.",
@@ -371,6 +371,7 @@
         "state": {
           "enum": [
             "no-source",
+            "capture-only",
             "ready",
             "proposed",
             "finished"

@@ -112,7 +112,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/query/workbench/v7.json",
+          "schema": "https://www.sidefx.io/contracts/query/workbench/v8.json",
           "enforcedBy": [
             "runtime-validator",
             "observed"
@@ -154,7 +154,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/page-context/v22.json",
+          "schema": "https://www.sidefx.io/contracts/page-context/v23.json",
           "enforcedBy": [
             "observed"
           ]
@@ -437,14 +437,14 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/workbench/composition/v5.json",
+          "schema": "https://www.sidefx.io/contracts/workbench/composition/v6.json",
           "enforcedBy": [
             "runtime-validator",
             "observed"
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/workbench/composition-revision/v3.json",
+          "schema": "https://www.sidefx.io/contracts/workbench/composition-revision/v4.json",
           "enforcedBy": [
             "runtime-validator",
             "observed"
@@ -571,14 +571,14 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/workbench/composition/v5.json",
+          "schema": "https://www.sidefx.io/contracts/workbench/composition/v6.json",
           "enforcedBy": [
             "runtime-validator",
             "observed"
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/workbench/composition-revision/v3.json",
+          "schema": "https://www.sidefx.io/contracts/workbench/composition-revision/v4.json",
           "enforcedBy": [
             "runtime-validator",
             "observed"
@@ -841,7 +841,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/content/workbench/v11.json",
+          "schema": "https://www.sidefx.io/contracts/content/workbench/v12.json",
           "enforcedBy": [
             "runtime-data",
             "manifest-source",
@@ -897,7 +897,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/content/workbench-compose/v6.json",
+          "schema": "https://www.sidefx.io/contracts/content/workbench-compose/v7.json",
           "enforcedBy": [
             "runtime-data",
             "manifest-source",
@@ -905,7 +905,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/content/workbench-operations/v3.json",
+          "schema": "https://www.sidefx.io/contracts/content/workbench-operations/v4.json",
           "enforcedBy": [
             "runtime-data",
             "manifest-source",
@@ -1462,7 +1462,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/workbench/input/compose-place/v4.json",
+          "schema": "https://www.sidefx.io/contracts/workbench/input/compose-place/v5.json",
           "enforcedBy": [
             "runtime-validator",
             "observed"
@@ -1679,7 +1679,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/workbench/input/compose-derive/v1.json",
+          "schema": "https://www.sidefx.io/contracts/workbench/input/compose-derive/v2.json",
           "enforcedBy": [
             "runtime-validator",
             "observed"
@@ -1830,7 +1830,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/workbench/compose/imported-declaration/v1.json",
+          "schema": "https://www.sidefx.io/contracts/workbench/compose/imported-declaration/v2.json",
           "enforcedBy": [
             "runtime-validator",
             "observed"
@@ -2942,7 +2942,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/workbench/composition-promotion-case/v2.json",
+          "schema": "https://www.sidefx.io/contracts/workbench/composition-promotion-case/v3.json",
           "enforcedBy": [
             "manifest-source"
           ]
@@ -2954,7 +2954,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/observed/compose-orchestration/v1.json",
+          "schema": "https://www.sidefx.io/contracts/observed/compose-orchestration/v2.json",
           "enforcedBy": [
             "observed"
           ]

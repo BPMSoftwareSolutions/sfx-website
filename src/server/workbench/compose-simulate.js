@@ -285,7 +285,8 @@ export function createComposeSimulate(deps) {
       const review = { ...(await reviewOf(/** @type {string} */ (ctx.principal), doc, await driftOf(ctx, doc))), status: statusOf(ctx, doc), admission: await promotion.admissionOf(ctx, doc), ...(source ? { source } : {}) };
       // A derived composition's scenario as it would be proposed: every operation and claim (compose-view v9 review scenario).
       const scenario = derive.reviewOf(ctx, doc);
-      return render(req, res, url, viewer, 'compose-review', { ...ctx.base, run: ctx.run, composition: summaryOf(doc), review, ...(scenario ? { scenario } : {}) }, { title: doc.title });
+      const runCapture = derive.captureReviewOf(doc, ctx.query);
+      return render(req, res, url, viewer, 'compose-review', { ...ctx.base, run: ctx.run, composition: summaryOf(doc), review, ...(scenario ? { scenario } : {}), ...(runCapture ? { runCapture } : {}) }, { title: doc.title });
     },
 
     /** An admitted assembly (screens 30, 31): not published (U30). @param {ComposeCtx} ctx */

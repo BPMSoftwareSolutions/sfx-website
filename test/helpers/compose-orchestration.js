@@ -14,7 +14,8 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import { executionOf, runCalls } from '../../src/lib/run-calls.js';
 import { applyDerivation, calleesOf, deriveScenario } from '../../src/lib/composition-derive.js';
-import { bind, candidateDigest, integrityProblems, emptyCandidate, place, refused, remove, removeSegment, repin, restored, unbind } from '../../src/lib/composition.js';
+import { captureRun } from '../../src/lib/composition-run-capture.js';
+import { bind, candidateDigest, integrityProblems, emptyCandidate, place, refused, remove, removeSegment, repin, restored, revised, unbind } from '../../src/lib/composition.js';
 import { applyMeaning } from '../../src/lib/composition-proposal.js';
 import { comparisonView, operationView, orchestrationView, scenarioSummary, scenarioView } from '../../src/lib/orchestration-view.js';
 import { workbenchPolicy } from '../../src/policy/workbench.js';
@@ -25,6 +26,81 @@ const GRAPH = 'execution-graph-captured.v1';
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 /** The operation a cell id names: what follows cell:<altitude>:. @param {string} cellId */
 const opOf = (cellId) => cellId.split(':').slice(2).join(':');
+
+/** Whole-run relationships are measured from the native event projection, independently of captureRun/runCalls.
+ * This is the root variant of the existing observer, not a second test entry point.
+ * @param {(file:string,label:string,value:unknown)=>void} add @param {any} c @param {Record<string,any>|undefined} screens */
+function observeRoot(add, c, screens) {
+  const events = /** @type {any[]} */ (c.events);
+  const reader = 'f0e1d2c3-b4a5-4697-8879-6a5b4c3d2e1f';
+  const source = { runId: c.run.runId, eventsDigest: c.run.eventsDigest, readAt: c.run.readAt, readBy: reader };
+  const result = captureRun(events, source);
+  if ('error' in result) throw new Error(`compose orchestration case ${c.caseId}: root refused (${result.error})`);
+  const capture = result.runCapture;
+  const run = capture.run;
+  const invocations = events.filter((e) => e.kind === INVOKED).sort((a,b) => a.cursor-b.cursor);
+  const graphs = events.filter((e) => e.kind === GRAPH);
+  const admission = events.find((e) => e.kind === 'run.admitted');
+  const rootFromAdmission = run.root.capabilityId === admission?.payload.capability.subject && run.root.capabilityId === c.expect.capabilityId && run.root.call === null;
+  const callsInCursorOrder = same(run.calls.map((x) => [x.cursor,x.capabilityId,x.rootExecutionId]), invocations.map((e) => [e.cursor,e.payload.capabilityId,e.payload.rootExecutionId]));
+  const parentsFromEvidence = invocations.every((e) => {
+    const call = run.calls.find((x) => x.cursor === e.cursor);
+    const parent = invocations.find((p) => p.payload.rootExecutionId === e.payload.parentRootExecutionId);
+    return call?.parent === (parent?.cursor ?? null) && call?.parentRootExecutionId === e.payload.parentRootExecutionId
+      && call?.invokingCellId === e.payload.invokingCellId && call?.invokingCellExecutionId === e.payload.invokingCellExecutionId
+      && call?.operationId === opOf(e.payload.invokingCellId);
+  });
+  const operationsFromEvidence = graphs.length === run.executions.length && graphs.every((g) => {
+    const execution = run.executions.find((x) => x.rootExecutionId === g.payload.rootExecutionId);
+    if (!execution) return false;
+    const scenarios = g.payload.cells.filter((/** @type {any} */ x) => x.kind === 'scenario').map((/** @type {any} */ x) => x.cellId);
+    const operations = g.payload.cells.filter((/** @type {any} */ x) => scenarios.includes(x.parentCellId) && x.kind !== 'scenario');
+    const index = new Map(execution.operations.map((x,i) => [x.cellId,i]));
+    return operations.length === execution.operations.length && operations.every((/** @type {any} */ x) => {
+      const kept = execution.operations.find((o) => o.cellId === x.cellId);
+      const made = invocations.filter((e) => e.payload.parentRootExecutionId === execution.rootExecutionId && e.payload.invokingCellId === x.cellId).map((e) => e.cursor);
+      return kept?.operationId === opOf(x.cellId) && same(kept.calls,made) && kept.role === (made.length ? 'call' : 'step');
+    }) && g.payload.edges.filter((/** @type {any} */ x) => x.kind === 'sequence' && index.has(x.from?.cellId) && index.has(x.to?.cellId)).every((/** @type {any} */ x) => /** @type {number} */ (index.get(x.from.cellId)) < /** @type {number} */ (index.get(x.to.cellId)));
+  });
+  const graphIds = [...new Set(graphs.map((g) => g.payload.canonicalGraphDigest))];
+  const graphsExact = same(capture.graphs.map((g) => g.digest),graphIds) && graphs.every((g) => {
+    const kept = capture.graphs.find((x) => x.digest === g.payload.canonicalGraphDigest);
+    return same(kept?.cells,g.payload.cells) && same(kept?.edges,g.payload.edges)
+      && run.executions.find((x) => x.rootExecutionId === g.payload.rootExecutionId)?.graphDigest === kept?.digest;
+  });
+  const edgeEvents = events.filter((e) => e.payload?.testimonyType === 'edge-execution-testimony.v1').sort((a,b) => a.cursor-b.cursor);
+  const fields = ['sourceCellExecutionId','edgeId','destinationCellId','logicalOrder','admissionDisposition','iterationId'];
+  const flowExact = same(capture.flow,edgeEvents.map((e) => Object.fromEntries([['cursor',e.cursor],...fields.filter((k) => e.payload[k] !== undefined).map((k) => [k,e.payload[k]])])));
+  const candidate = revised({ ...emptyCandidate(), runCapture: capture },1);
+  const digest = candidateDigest(candidate);
+  const changed = (/** @type {(x:any)=>void} */ change) => { const copy=structuredClone(candidate); change(copy.runCapture); return candidateDigest(copy)!==digest; };
+  const digestCoversCapture = changed((x) => { x.run.calls[0].capabilityId+='-changed'; })
+    && changed((x) => { x.run.calls[0].parentRootExecutionId+='-changed'; })
+    && changed((x) => { x.graphs[0].edges[0].to.portId+='-changed'; })
+    && changed((x) => { x.flow[0].destinationCellId+='-changed'; })
+    && changed((x) => { x.run.calls.reverse(); });
+  const elsewhere = structuredClone(candidate);
+  elsewhere.runCapture.source = { ...source,runId:reader,eventsDigest:`sha256:${'a'.repeat(64)}`,readAt:'2026-01-01T00:00:00.000Z',readBy:c.run.runId };
+  const provenanceOutsideDigest = candidateDigest(elsewhere)===digest;
+  const card = { id:'c1',kind:/** @type {const} */ ('capability'),capability:{capabilityId:'sample-added',namespaceId:'sidefx:capabilities',definitionDigest:`sha256:${'1'.repeat(64)}`,readAt:c.run.readAt,readBy:reader},contracts:[] };
+  const placed=place(candidate,card,workbenchPolicy.compose);
+  const removed=refused(placed)?placed:remove(placed,'c1');
+  const back=restored(candidate,5);
+  const editsCarryCapture=[placed,removed,back].every((x)=>!refused(x)&&same(x.runCapture,capture));
+  const cleared=restored(emptyCandidate(),2);
+  const captureRestorable=!('runCapture' in cleared)&&same(cleared.cards,candidate.cards)&&same(cleared.bindings,candidate.bindings)&&same(back.runCapture,capture)&&cleared.digest!==digest;
+  const noAdmission=captureRun(events.filter((e)=>e.kind!=='run.admitted'),source);
+  const absentGraph=graphs.find((g)=>g.payload.rootExecutionId===invocations[0].payload.rootExecutionId);
+  const noGraph=captureRun(events.filter((e)=>e!==absentGraph),source);
+  const orphan=captureRun(events.map((e)=>e===invocations[0]?{...e,payload:{...e.payload,parentRootExecutionId:'missing-parent'}}:e),source);
+  const prefix=captureRun(events.filter((e)=>e.kind!=='run.exited'),source);
+  const refusalsNamed='error' in noAdmission&&noAdmission.error==='not-found'&&'error' in noGraph&&noGraph.error==='no-graph'&&'error' in orphan&&orphan.error==='incomplete-evidence'&&'error' in prefix&&prefix.error==='incomplete-evidence';
+  add('observed/compose-orchestration.schema.json',`compose orchestration case ${c.caseId}`,{
+    caseId:c.caseId,mode:'root',rootFromAdmission,callsInCursorOrder,parentsFromEvidence,operationsFromEvidence,graphsExact,flowExact,
+    bindingTruth:capture.bindingState===(edgeEvents.length?'flow-only':'unavailable')&&candidate.bindings.length===0&&candidate.source===undefined&&candidate.scenario===undefined,
+    digestCoversCapture,provenanceOutsideDigest,editsCarryCapture,captureRestorable,refusalsNamed,...(screens?{screens}:{}),views:{candidate},
+  });
+}
 
 /**
  * A graph's operations in order, by an independent walk: the scenarios from the entry one breadth first along the
@@ -83,6 +159,7 @@ export function observeComposeOrchestration(add, screens = new Map()) {
   const directory = new URL('../fixtures/composition-promotion-cases/', import.meta.url);
   const cases = fs.readdirSync(directory).filter((n) => n.endsWith('.json')).sort().map((n) => JSON.parse(fs.readFileSync(new URL(n, directory), 'utf8')));
   for (const c of cases.filter((x) => 'events' in x)) {
+    if(c.derive.call==='root') { observeRoot(add,c,screens.get(c.caseId)); continue; }
     const events = /** @type {any[]} */ (c.events);
     const invocations = events.filter((e) => e.kind === INVOKED).sort((a, b) => a.cursor - b.cursor);
     const run = runCalls(events);

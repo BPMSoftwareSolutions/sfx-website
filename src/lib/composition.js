@@ -47,7 +47,7 @@ import crypto from 'node:crypto';
  *   evidence it was and when: provenance.
  * @typedef {{derivedFrom: DerivedFrom, operations: ScenarioOperation[]}} Scenario
  *   compose/orchestration-defs scenario: one segment, the source capability's operations in their order.
- * @typedef {{revision: number, digest: string, basis?: Basis, source?: Source, scenario?: Scenario, cards: Card[], bindings: Binding[]}} Candidate
+ * @typedef {{revision: number, digest: string, basis?: Basis, source?: Source, scenario?: Scenario, runCapture?: import('./composition-run-capture.js').RunCapture, cards: Card[], bindings: Binding[]}} Candidate
  * @typedef {{revision: number, positions: {card: string, x: number, y: number}[], expanded: string[]}} Layout
  * @typedef {{card: number, binding: number}} Counters
  * @typedef {{inputs: readonly string[], products: readonly string[]}} Roles
@@ -105,7 +105,7 @@ export function canonicalJson(value) {
  * definition digest) and its contracts as answered; each binding by id with its two ends; the basis when derived. Who
  * read a declaration, when, and the words it carried are provenance, not meaning, so they are left out: two people
  * placing the same capability revisions and bindings make the same candidate. Nothing of the layout is here.
- * @param {Pick<Candidate, 'cards'|'bindings'|'basis'|'source'|'scenario'>} candidate
+ * @param {Pick<Candidate, 'cards'|'bindings'|'basis'|'source'|'scenario'|'runCapture'>} candidate
  */
 export function canonicalCandidate(candidate) {
   return canonicalJson({
@@ -116,6 +116,7 @@ export function canonicalCandidate(candidate) {
     // A scenario's operations are meaning, in their order (CC8: never sorted); where it was derived from and which run
     // showed each claim are provenance (OD8).
     ...(candidate.scenario ? { scenario: scenarioMeaning(candidate.scenario) } : {}),
+    ...(candidate.runCapture ? { runCapture: runCaptureMeaning(candidate.runCapture) } : {}),
     cards: [...candidate.cards].sort(byId).map((c) => ({
       id: c.id,
       kind: c.kind,
@@ -138,7 +139,15 @@ export const scenarioMeaning = (scenario) => ({
   operations: scenario.operations.map((o) => ({ id: o.id, operationId: o.operationId, role: o.role, port: o.port, ...(o.claim ? { claim: { card: o.claim.card, capabilityId: o.claim.capabilityId } } : {}) })),
 });
 
-/** The SHA-256 of a candidate's canonical form, as sha256:<hex>. @param {Pick<Candidate, 'cards'|'bindings'|'basis'|'source'|'scenario'>} candidate */
+/** The captured structure is meaning. Reader identity, wall-clock times and return times are provenance.
+ * @param {import('./composition-run-capture.js').RunCapture} capture */
+function runCaptureMeaning(capture) {
+  const {run}=capture;
+  const execution = (/** @type {import('./run-calls.js').Execution} */ e) => ({...e,returned:e.returned?{...e.returned,at:undefined}:undefined});
+  return {root:execution(run.root),executions:run.executions.map(execution),calls:run.calls.map(c=>({...c,at:undefined,returned:c.returned?{...c.returned,at:undefined}:undefined})),graphs:capture.graphs,flow:capture.flow,bindingState:capture.bindingState};
+}
+
+/** The SHA-256 of a candidate's canonical form, as sha256:<hex>. @param {Pick<Candidate, 'cards'|'bindings'|'basis'|'source'|'scenario'|'runCapture'>} candidate */
 export function candidateDigest(candidate) {
   return `sha256:${crypto.createHash('sha256').update(canonicalCandidate(candidate), 'utf8').digest('hex')}`;
 }
@@ -146,7 +155,7 @@ export function candidateDigest(candidate) {
 /**
  * The candidate at its next revision: the same meaning, re-digested. Every change of meaning goes through this, so no
  * candidate is ever stored with a digest of another.
- * @param {Pick<Candidate, 'cards'|'bindings'|'basis'|'source'|'scenario'>} next @param {number} revision
+ * @param {Pick<Candidate, 'cards'|'bindings'|'basis'|'source'|'scenario'|'runCapture'>} next @param {number} revision
  * @returns {Candidate}
  */
 export function revised(next, revision) {
@@ -156,6 +165,7 @@ export function revised(next, revision) {
     ...(next.basis ? { basis: next.basis } : {}),
     ...(next.source ? { source: next.source } : {}),
     ...(next.scenario ? { scenario: next.scenario } : {}),
+    ...(next.runCapture ? { runCapture: next.runCapture } : {}),
     cards: next.cards,
     bindings: next.bindings,
   };
@@ -163,8 +173,8 @@ export function revised(next, revision) {
   return candidate;
 }
 
-/** What every edit carries over unchanged: the basis, the imported source and the scenario. @param {Pick<Candidate, 'basis'|'source'|'scenario'>} c */
-const carried = (c) => ({ basis: c.basis, source: c.source, scenario: c.scenario });
+/** What every edit carries over unchanged. @param {Pick<Candidate, 'basis'|'source'|'scenario'|'runCapture'>} c */
+const carried = (c) => ({ basis: c.basis, source: c.source, scenario: c.scenario, runCapture: c.runCapture });
 
 /** The cards the scenario's claims name. @param {Pick<Candidate, 'scenario'>} candidate @returns {Set<string>} */
 export const claimedCards = (candidate) => new Set((candidate.scenario?.operations ?? []).flatMap((o) => (o.claim ? [o.claim.card] : [])));

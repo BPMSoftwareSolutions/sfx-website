@@ -37,7 +37,7 @@ const AUTHORITY_PREFIX = /^operation:/;
  *   What a root's execution-outcome-returned.v1 answered.
  * @typedef {{
  *   cursor: number, at: string, capabilityId: string, namespaceId?: string, scenarioId?: string,
- *   rootExecutionId: string, parentRootExecutionId?: string, invokingCellId?: string, operationId?: string,
+ *   rootExecutionId: string, parentRootExecutionId?: string, invokingCellId?: string, invokingCellExecutionId?: string, operationId?: string,
  *   parent: number | null, depth: number, children: number[], returned?: Returned,
  * }} Call
  *   One call (a nested-capability-invocation.v1 event, identified by its cursor): the capability it reached, the operation
@@ -162,6 +162,7 @@ export function runCalls(events) {
       rootExecutionId: p.rootExecutionId,
       ...(isText(p.parentRootExecutionId) ? { parentRootExecutionId: p.parentRootExecutionId } : {}),
       ...(isText(p.invokingCellId) ? { invokingCellId: p.invokingCellId, operationId: operationOf(p.invokingCellId) } : {}),
+      ...(isText(p.invokingCellExecutionId) ? { invokingCellExecutionId: p.invokingCellExecutionId } : {}),
       parent: parent !== undefined && parent !== e.cursor ? parent : null,
       depth: 1,
       children: [],

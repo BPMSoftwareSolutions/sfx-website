@@ -1,0 +1,682 @@
+{
+  "caseId": "derive-whole-run-repeated-branches",
+  "role": "unrelated",
+  "run": {
+    "runId": "bac356f1-b0f0-45d9-9267-7800bc520001",
+    "objective": "Inspect the declared sample twice and retain the observed branch order.",
+    "readAt": "2026-11-16T18:00:00.000Z",
+    "eventsDigest": "sha256:92b3e53bc493854ed6911009428237b1d601504c0beb175aba8fe2b9ccdfc5f0",
+    "abridged": {
+      "kinds": [
+        "run.admitted",
+        "nested-capability-invocation.v1",
+        "execution-graph-captured.v1",
+        "execution-outcome-returned.v1",
+        "run.exited",
+        "observation"
+      ],
+      "graphsLeftOut": [],
+      "events": 24
+    }
+  },
+  "events": [
+    {
+      "eventId": "urn:sfx-api:run-event:bac356f1-b0f0-45d9-9267-7800bc520001:1",
+      "cursor": 1,
+      "at": "2026-11-16T18:00:00.000Z",
+      "kind": "run.admitted",
+      "payload": {
+        "capability": {
+          "subject": "sample-orchestrator",
+          "namespace": "sidefx:capabilities"
+        }
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:bac356f1-b0f0-45d9-9267-7800bc520001:2",
+      "cursor": 2,
+      "at": "2026-11-16T18:00:00.000Z",
+      "kind": "execution-graph-captured.v1",
+      "payload": {
+        "rootExecutionId": "root:sample-orchestrator",
+        "canonicalGraphDigest": "sha256:bc08cb97dd3ae900eeaa7389744f449ddbd653b7781fa578996f1cb20e1df227",
+        "cells": [
+          {
+            "cellId": "cell:scenario:sample-orchestrator",
+            "kind": "scenario",
+            "parentCellId": null,
+            "ports": {
+              "input": {
+                "portId": "cell:scenario:sample-orchestrator:input",
+                "contractId": "sample-orchestrator.input"
+              },
+              "outcome": {
+                "portId": "cell:scenario:sample-orchestrator:outcome",
+                "contractId": "sample-orchestrator.output"
+              }
+            }
+          },
+          {
+            "cellId": "cell:mechanic:sample-orchestrator.prepare",
+            "kind": "mechanic",
+            "parentCellId": "cell:scenario:sample-orchestrator",
+            "authorityId": "operation:generic-capability-invocation.v1",
+            "ports": {
+              "input": {
+                "portId": "cell:mechanic:sample-orchestrator.prepare:input",
+                "contractId": "semantic-value.v1"
+              },
+              "outcome": {
+                "portId": "cell:mechanic:sample-orchestrator.prepare:outcome",
+                "contractId": "semantic-value.v1"
+              }
+            }
+          },
+          {
+            "cellId": "cell:mechanic:sample-orchestrator.act",
+            "kind": "mechanic",
+            "parentCellId": "cell:scenario:sample-orchestrator",
+            "authorityId": "operation:generic-capability-invocation.v1",
+            "ports": {
+              "input": {
+                "portId": "cell:mechanic:sample-orchestrator.act:input",
+                "contractId": "semantic-value.v1"
+              },
+              "outcome": {
+                "portId": "cell:mechanic:sample-orchestrator.act:outcome",
+                "contractId": "semantic-value.v1"
+              }
+            }
+          },
+          {
+            "cellId": "cell:mechanic:sample-orchestrator.verify",
+            "kind": "mechanic",
+            "parentCellId": "cell:scenario:sample-orchestrator",
+            "authorityId": "operation:generic-capability-invocation.v1",
+            "ports": {
+              "input": {
+                "portId": "cell:mechanic:sample-orchestrator.verify:input",
+                "contractId": "semantic-value.v1"
+              },
+              "outcome": {
+                "portId": "cell:mechanic:sample-orchestrator.verify:outcome",
+                "contractId": "semantic-value.v1"
+              }
+            }
+          },
+          {
+            "cellId": "cell:mechanic:sample-orchestrator.finish",
+            "kind": "mechanic",
+            "parentCellId": "cell:scenario:sample-orchestrator",
+            "authorityId": "operation:generic-capability-invocation.v1",
+            "ports": {
+              "input": {
+                "portId": "cell:mechanic:sample-orchestrator.finish:input",
+                "contractId": "semantic-value.v1"
+              },
+              "outcome": {
+                "portId": "cell:mechanic:sample-orchestrator.finish:outcome",
+                "contractId": "semantic-value.v1"
+              }
+            }
+          }
+        ],
+        "edges": [
+          {
+            "edgeId": "edge:sample-orchestrator:1",
+            "kind": "sequence",
+            "from": {
+              "cellId": "cell:mechanic:sample-orchestrator.prepare",
+              "portId": "cell:mechanic:sample-orchestrator.prepare:outcome"
+            },
+            "to": {
+              "cellId": "cell:mechanic:sample-orchestrator.act",
+              "portId": "cell:mechanic:sample-orchestrator.act:input"
+            },
+            "groupId": "sample-orchestrator.branch"
+          },
+          {
+            "edgeId": "edge:sample-orchestrator:2",
+            "kind": "sequence",
+            "from": {
+              "cellId": "cell:mechanic:sample-orchestrator.act",
+              "portId": "cell:mechanic:sample-orchestrator.act:outcome"
+            },
+            "to": {
+              "cellId": "cell:mechanic:sample-orchestrator.verify",
+              "portId": "cell:mechanic:sample-orchestrator.verify:input"
+            },
+            "groupId": "sample-orchestrator.branch"
+          },
+          {
+            "edgeId": "edge:sample-orchestrator:3",
+            "kind": "sequence",
+            "from": {
+              "cellId": "cell:mechanic:sample-orchestrator.act",
+              "portId": "cell:mechanic:sample-orchestrator.act:outcome"
+            },
+            "to": {
+              "cellId": "cell:mechanic:sample-orchestrator.finish",
+              "portId": "cell:mechanic:sample-orchestrator.finish:input"
+            },
+            "groupId": "sample-orchestrator.branch"
+          }
+        ]
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:bac356f1-b0f0-45d9-9267-7800bc520001:3",
+      "cursor": 3,
+      "at": "2026-11-16T18:00:00.000Z",
+      "kind": "observation",
+      "payload": {
+        "testimonyType": "edge-execution-testimony.v1",
+        "sourceCellExecutionId": "root:sample-orchestrator:cell:mechanic:sample-orchestrator.prepare:1",
+        "edgeId": "edge:sample-orchestrator:1",
+        "destinationCellId": "cell:mechanic:sample-orchestrator.act",
+        "logicalOrder": 1,
+        "admissionDisposition": "admitted",
+        "iterationId": "1"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:bac356f1-b0f0-45d9-9267-7800bc520001:4",
+      "cursor": 4,
+      "at": "2026-11-16T18:00:00.000Z",
+      "kind": "nested-capability-invocation.v1",
+      "payload": {
+        "rootExecutionId": "child:worker:1",
+        "parentRootExecutionId": "root:sample-orchestrator",
+        "invokingCellId": "cell:mechanic:sample-orchestrator.act",
+        "invokingCellExecutionId": "root:sample-orchestrator:cell:mechanic:sample-orchestrator.act:1",
+        "capabilityId": "sample-worker",
+        "namespaceId": "sidefx:capabilities",
+        "scenarioId": "sample-worker"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:bac356f1-b0f0-45d9-9267-7800bc520001:5",
+      "cursor": 5,
+      "at": "2026-11-16T18:00:00.000Z",
+      "kind": "execution-graph-captured.v1",
+      "payload": {
+        "rootExecutionId": "child:worker:1",
+        "canonicalGraphDigest": "sha256:5d7fe4b82e47644679be46915f2a0e2d2c5123e4f01d7011fd89b4cf671aa5ff",
+        "cells": [
+          {
+            "cellId": "cell:scenario:sample-worker",
+            "kind": "scenario",
+            "parentCellId": null,
+            "ports": {
+              "input": {
+                "portId": "cell:scenario:sample-worker:input",
+                "contractId": "sample-worker.input"
+              },
+              "outcome": {
+                "portId": "cell:scenario:sample-worker:outcome",
+                "contractId": "sample-worker.output"
+              }
+            }
+          },
+          {
+            "cellId": "cell:mechanic:sample-worker.prepare",
+            "kind": "mechanic",
+            "parentCellId": "cell:scenario:sample-worker",
+            "authorityId": "operation:generic-capability-invocation.v1",
+            "ports": {
+              "input": {
+                "portId": "cell:mechanic:sample-worker.prepare:input",
+                "contractId": "semantic-value.v1"
+              },
+              "outcome": {
+                "portId": "cell:mechanic:sample-worker.prepare:outcome",
+                "contractId": "semantic-value.v1"
+              }
+            }
+          },
+          {
+            "cellId": "cell:mechanic:sample-worker.inspect",
+            "kind": "mechanic",
+            "parentCellId": "cell:scenario:sample-worker",
+            "authorityId": "operation:generic-capability-invocation.v1",
+            "ports": {
+              "input": {
+                "portId": "cell:mechanic:sample-worker.inspect:input",
+                "contractId": "semantic-value.v1"
+              },
+              "outcome": {
+                "portId": "cell:mechanic:sample-worker.inspect:outcome",
+                "contractId": "semantic-value.v1"
+              }
+            }
+          }
+        ],
+        "edges": [
+          {
+            "edgeId": "edge:sample-worker:1",
+            "kind": "sequence",
+            "from": {
+              "cellId": "cell:mechanic:sample-worker.prepare",
+              "portId": "cell:mechanic:sample-worker.prepare:outcome"
+            },
+            "to": {
+              "cellId": "cell:mechanic:sample-worker.inspect",
+              "portId": "cell:mechanic:sample-worker.inspect:input"
+            },
+            "groupId": "sample-worker.branch"
+          }
+        ]
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:bac356f1-b0f0-45d9-9267-7800bc520001:6",
+      "cursor": 6,
+      "at": "2026-11-16T18:00:00.000Z",
+      "kind": "observation",
+      "payload": {
+        "testimonyType": "edge-execution-testimony.v1",
+        "sourceCellExecutionId": "child:worker:1:cell:mechanic:sample-worker.prepare:1",
+        "edgeId": "edge:sample-worker:1",
+        "destinationCellId": "cell:mechanic:sample-worker.inspect",
+        "logicalOrder": 1,
+        "admissionDisposition": "admitted",
+        "iterationId": "1"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:bac356f1-b0f0-45d9-9267-7800bc520001:7",
+      "cursor": 7,
+      "at": "2026-11-16T18:00:00.000Z",
+      "kind": "nested-capability-invocation.v1",
+      "payload": {
+        "rootExecutionId": "child:probe:1",
+        "parentRootExecutionId": "child:worker:1",
+        "invokingCellId": "cell:mechanic:sample-worker.inspect",
+        "invokingCellExecutionId": "child:worker:1:cell:mechanic:sample-worker.inspect:1",
+        "capabilityId": "sample-probe",
+        "namespaceId": "sidefx:capabilities",
+        "scenarioId": "sample-probe"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:bac356f1-b0f0-45d9-9267-7800bc520001:8",
+      "cursor": 8,
+      "at": "2026-11-16T18:00:00.000Z",
+      "kind": "execution-graph-captured.v1",
+      "payload": {
+        "rootExecutionId": "child:probe:1",
+        "canonicalGraphDigest": "sha256:a10bf275279da3cd7ce2bae538a00aa900c8abb5b202dc8b5037d823444ca39f",
+        "cells": [
+          {
+            "cellId": "cell:scenario:sample-probe",
+            "kind": "scenario",
+            "parentCellId": null,
+            "ports": {
+              "input": {
+                "portId": "cell:scenario:sample-probe:input",
+                "contractId": "sample-probe.input"
+              },
+              "outcome": {
+                "portId": "cell:scenario:sample-probe:outcome",
+                "contractId": "sample-probe.output"
+              }
+            }
+          },
+          {
+            "cellId": "cell:mechanic:sample-probe.read",
+            "kind": "mechanic",
+            "parentCellId": "cell:scenario:sample-probe",
+            "authorityId": "operation:generic-capability-invocation.v1",
+            "ports": {
+              "input": {
+                "portId": "cell:mechanic:sample-probe.read:input",
+                "contractId": "semantic-value.v1"
+              },
+              "outcome": {
+                "portId": "cell:mechanic:sample-probe.read:outcome",
+                "contractId": "semantic-value.v1"
+              }
+            }
+          }
+        ],
+        "edges": []
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:bac356f1-b0f0-45d9-9267-7800bc520001:9",
+      "cursor": 9,
+      "at": "2026-11-16T18:00:00.000Z",
+      "kind": "execution-outcome-returned.v1",
+      "payload": {
+        "rootExecutionId": "child:probe:1",
+        "disposition": "completed",
+        "outcomeVariant": "COMPLETE"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:bac356f1-b0f0-45d9-9267-7800bc520001:10",
+      "cursor": 10,
+      "at": "2026-11-16T18:00:00.000Z",
+      "kind": "execution-outcome-returned.v1",
+      "payload": {
+        "rootExecutionId": "child:worker:1",
+        "disposition": "completed",
+        "outcomeVariant": "COMPLETE"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:bac356f1-b0f0-45d9-9267-7800bc520001:11",
+      "cursor": 11,
+      "at": "2026-11-16T18:00:00.000Z",
+      "kind": "nested-capability-invocation.v1",
+      "payload": {
+        "rootExecutionId": "child:worker:2",
+        "parentRootExecutionId": "root:sample-orchestrator",
+        "invokingCellId": "cell:mechanic:sample-orchestrator.act",
+        "invokingCellExecutionId": "root:sample-orchestrator:cell:mechanic:sample-orchestrator.act:2",
+        "capabilityId": "sample-worker",
+        "namespaceId": "sidefx:capabilities",
+        "scenarioId": "sample-worker"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:bac356f1-b0f0-45d9-9267-7800bc520001:12",
+      "cursor": 12,
+      "at": "2026-11-16T18:00:00.000Z",
+      "kind": "execution-graph-captured.v1",
+      "payload": {
+        "rootExecutionId": "child:worker:2",
+        "canonicalGraphDigest": "sha256:5d7fe4b82e47644679be46915f2a0e2d2c5123e4f01d7011fd89b4cf671aa5ff",
+        "cells": [
+          {
+            "cellId": "cell:scenario:sample-worker",
+            "kind": "scenario",
+            "parentCellId": null,
+            "ports": {
+              "input": {
+                "portId": "cell:scenario:sample-worker:input",
+                "contractId": "sample-worker.input"
+              },
+              "outcome": {
+                "portId": "cell:scenario:sample-worker:outcome",
+                "contractId": "sample-worker.output"
+              }
+            }
+          },
+          {
+            "cellId": "cell:mechanic:sample-worker.prepare",
+            "kind": "mechanic",
+            "parentCellId": "cell:scenario:sample-worker",
+            "authorityId": "operation:generic-capability-invocation.v1",
+            "ports": {
+              "input": {
+                "portId": "cell:mechanic:sample-worker.prepare:input",
+                "contractId": "semantic-value.v1"
+              },
+              "outcome": {
+                "portId": "cell:mechanic:sample-worker.prepare:outcome",
+                "contractId": "semantic-value.v1"
+              }
+            }
+          },
+          {
+            "cellId": "cell:mechanic:sample-worker.inspect",
+            "kind": "mechanic",
+            "parentCellId": "cell:scenario:sample-worker",
+            "authorityId": "operation:generic-capability-invocation.v1",
+            "ports": {
+              "input": {
+                "portId": "cell:mechanic:sample-worker.inspect:input",
+                "contractId": "semantic-value.v1"
+              },
+              "outcome": {
+                "portId": "cell:mechanic:sample-worker.inspect:outcome",
+                "contractId": "semantic-value.v1"
+              }
+            }
+          }
+        ],
+        "edges": [
+          {
+            "edgeId": "edge:sample-worker:1",
+            "kind": "sequence",
+            "from": {
+              "cellId": "cell:mechanic:sample-worker.prepare",
+              "portId": "cell:mechanic:sample-worker.prepare:outcome"
+            },
+            "to": {
+              "cellId": "cell:mechanic:sample-worker.inspect",
+              "portId": "cell:mechanic:sample-worker.inspect:input"
+            },
+            "groupId": "sample-worker.branch"
+          }
+        ]
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:bac356f1-b0f0-45d9-9267-7800bc520001:13",
+      "cursor": 13,
+      "at": "2026-11-16T18:00:00.000Z",
+      "kind": "observation",
+      "payload": {
+        "testimonyType": "edge-execution-testimony.v1",
+        "sourceCellExecutionId": "child:worker:2:cell:mechanic:sample-worker.prepare:2",
+        "edgeId": "edge:sample-worker:1",
+        "destinationCellId": "cell:mechanic:sample-worker.inspect",
+        "logicalOrder": 1,
+        "admissionDisposition": "admitted",
+        "iterationId": "2"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:bac356f1-b0f0-45d9-9267-7800bc520001:14",
+      "cursor": 14,
+      "at": "2026-11-16T18:00:00.000Z",
+      "kind": "nested-capability-invocation.v1",
+      "payload": {
+        "rootExecutionId": "child:probe:2",
+        "parentRootExecutionId": "child:worker:2",
+        "invokingCellId": "cell:mechanic:sample-worker.inspect",
+        "invokingCellExecutionId": "child:worker:2:cell:mechanic:sample-worker.inspect:1",
+        "capabilityId": "sample-probe",
+        "namespaceId": "sidefx:capabilities",
+        "scenarioId": "sample-probe"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:bac356f1-b0f0-45d9-9267-7800bc520001:15",
+      "cursor": 15,
+      "at": "2026-11-16T18:00:00.000Z",
+      "kind": "execution-graph-captured.v1",
+      "payload": {
+        "rootExecutionId": "child:probe:2",
+        "canonicalGraphDigest": "sha256:a10bf275279da3cd7ce2bae538a00aa900c8abb5b202dc8b5037d823444ca39f",
+        "cells": [
+          {
+            "cellId": "cell:scenario:sample-probe",
+            "kind": "scenario",
+            "parentCellId": null,
+            "ports": {
+              "input": {
+                "portId": "cell:scenario:sample-probe:input",
+                "contractId": "sample-probe.input"
+              },
+              "outcome": {
+                "portId": "cell:scenario:sample-probe:outcome",
+                "contractId": "sample-probe.output"
+              }
+            }
+          },
+          {
+            "cellId": "cell:mechanic:sample-probe.read",
+            "kind": "mechanic",
+            "parentCellId": "cell:scenario:sample-probe",
+            "authorityId": "operation:generic-capability-invocation.v1",
+            "ports": {
+              "input": {
+                "portId": "cell:mechanic:sample-probe.read:input",
+                "contractId": "semantic-value.v1"
+              },
+              "outcome": {
+                "portId": "cell:mechanic:sample-probe.read:outcome",
+                "contractId": "semantic-value.v1"
+              }
+            }
+          }
+        ],
+        "edges": []
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:bac356f1-b0f0-45d9-9267-7800bc520001:16",
+      "cursor": 16,
+      "at": "2026-11-16T18:00:00.000Z",
+      "kind": "execution-outcome-returned.v1",
+      "payload": {
+        "rootExecutionId": "child:probe:2",
+        "disposition": "completed",
+        "outcomeVariant": "COMPLETE"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:bac356f1-b0f0-45d9-9267-7800bc520001:17",
+      "cursor": 17,
+      "at": "2026-11-16T18:00:00.000Z",
+      "kind": "execution-outcome-returned.v1",
+      "payload": {
+        "rootExecutionId": "child:worker:2",
+        "disposition": "completed",
+        "outcomeVariant": "COMPLETE"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:bac356f1-b0f0-45d9-9267-7800bc520001:18",
+      "cursor": 18,
+      "at": "2026-11-16T18:00:00.000Z",
+      "kind": "nested-capability-invocation.v1",
+      "payload": {
+        "rootExecutionId": "child:other:1",
+        "parentRootExecutionId": "root:sample-orchestrator",
+        "invokingCellId": "cell:mechanic:sample-orchestrator.act",
+        "invokingCellExecutionId": "root:sample-orchestrator:cell:mechanic:sample-orchestrator.act:3",
+        "capabilityId": "sample-other",
+        "namespaceId": "sidefx:capabilities",
+        "scenarioId": "sample-other"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:bac356f1-b0f0-45d9-9267-7800bc520001:19",
+      "cursor": 19,
+      "at": "2026-11-16T18:00:00.000Z",
+      "kind": "execution-graph-captured.v1",
+      "payload": {
+        "rootExecutionId": "child:other:1",
+        "canonicalGraphDigest": "sha256:0065f5f7f303b1ec3489f71b1e3ba94ef144af03a92297e13cf693e967ef3b9e",
+        "cells": [
+          {
+            "cellId": "cell:scenario:sample-other",
+            "kind": "scenario",
+            "parentCellId": null,
+            "ports": {
+              "input": {
+                "portId": "cell:scenario:sample-other:input",
+                "contractId": "sample-other.input"
+              },
+              "outcome": {
+                "portId": "cell:scenario:sample-other:outcome",
+                "contractId": "sample-other.output"
+              }
+            }
+          },
+          {
+            "cellId": "cell:mechanic:sample-other.read",
+            "kind": "mechanic",
+            "parentCellId": "cell:scenario:sample-other",
+            "authorityId": "operation:generic-capability-invocation.v1",
+            "ports": {
+              "input": {
+                "portId": "cell:mechanic:sample-other.read:input",
+                "contractId": "semantic-value.v1"
+              },
+              "outcome": {
+                "portId": "cell:mechanic:sample-other.read:outcome",
+                "contractId": "semantic-value.v1"
+              }
+            }
+          }
+        ],
+        "edges": []
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:bac356f1-b0f0-45d9-9267-7800bc520001:20",
+      "cursor": 20,
+      "at": "2026-11-16T18:00:00.000Z",
+      "kind": "execution-outcome-returned.v1",
+      "payload": {
+        "rootExecutionId": "child:other:1",
+        "disposition": "completed",
+        "outcomeVariant": "COMPLETE"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:bac356f1-b0f0-45d9-9267-7800bc520001:21",
+      "cursor": 21,
+      "at": "2026-11-16T18:00:00.000Z",
+      "kind": "observation",
+      "payload": {
+        "testimonyType": "edge-execution-testimony.v1",
+        "sourceCellExecutionId": "root:sample-orchestrator:cell:mechanic:sample-orchestrator.act:1",
+        "edgeId": "edge:sample-orchestrator:2",
+        "destinationCellId": "cell:mechanic:sample-orchestrator.verify",
+        "logicalOrder": 2,
+        "admissionDisposition": "admitted",
+        "iterationId": "1"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:bac356f1-b0f0-45d9-9267-7800bc520001:22",
+      "cursor": 22,
+      "at": "2026-11-16T18:00:00.000Z",
+      "kind": "observation",
+      "payload": {
+        "testimonyType": "edge-execution-testimony.v1",
+        "sourceCellExecutionId": "root:sample-orchestrator:cell:mechanic:sample-orchestrator.act:1",
+        "edgeId": "edge:sample-orchestrator:3",
+        "destinationCellId": "cell:mechanic:sample-orchestrator.finish",
+        "logicalOrder": 3,
+        "admissionDisposition": "admitted",
+        "iterationId": "1"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:bac356f1-b0f0-45d9-9267-7800bc520001:23",
+      "cursor": 23,
+      "at": "2026-11-16T18:00:00.000Z",
+      "kind": "execution-outcome-returned.v1",
+      "payload": {
+        "rootExecutionId": "root:sample-orchestrator",
+        "disposition": "completed",
+        "outcomeVariant": "COMPLETE"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:bac356f1-b0f0-45d9-9267-7800bc520001:24",
+      "cursor": 24,
+      "at": "2026-11-16T18:00:00.000Z",
+      "kind": "run.exited",
+      "payload": {
+        "state": "completed",
+        "exitCode": 0,
+        "endedAt": "2026-11-16T18:00:00.000Z"
+      }
+    }
+  ],
+  "derive": {
+    "call": "root"
+  },
+  "expect": {
+    "capabilityId": "sample-orchestrator",
+    "provenance": "Synthetic event corpus: the same operation calls one capability twice and another once; each repeated worker has its own nested probe, equal graph digests are reused, a fork preserves port endpoints and group metadata, and edge flow identifies actual operation occurrences. The fixture claims no field argument mapping or executable promotion."
+  }
+}

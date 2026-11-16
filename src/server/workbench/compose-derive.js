@@ -1,12 +1,14 @@
 // @ts-check
 /**
- * Compose orchestrations in the Capability Composer (docs/compose-orchestration-plan.md 7.3, OD1, OD11, OD12; flight
- * frontier-compose-orchestration-f1-20261115): a composition derived from one call of a run, the way the estate composes
+ * Compose orchestrations in the Capability Composer: a complete retained run capture, or a composition derived from
+ * one explicit call of a run (docs/compose-orchestration-plan.md 7.3, OD1, OD11, OD12), the way the estate composes
  * (its operations in order, each call claimed as what the run called), and the views of it. Generic: the run's evidence
  * names every capability and operation; the import read is policy data (policy/workbench compose.promotion.import),
  * resolved like any declared invocation (./invocations.js prepare); no capability selects code here.
  *
- *   compose-derive        a new composition from the Orchestration tab's derive sheet: the run's retained events read
+ *   compose-derive        root: keep the complete captured run through existing candidate revision/history storage;
+ *                         no declaration import or admission, and no claim that observed flow is executable.
+ *                         call cursor: a new composition from the Orchestration tab's derive sheet, retained events read
  *                         with the person's own bearer, the call found by its cursor (src/lib/composition-derive.js
  *                         calleesOf: a nested invocation whose capability's graph the run kept), the declaration read of
  *                         that capability proposed as a turn of the composition's own conversation exactly as
@@ -21,13 +23,14 @@
  *                         read with the person's own bearer, src/lib/orchestration-view.js comparisonView)
  *   reviewOf              the review's scenario: every operation and claim as it would be proposed
  *
- * Nothing here admits a run (CC1, W1): deriving proposes a turn the person approves in the composition's OV3 panel;
+ * Nothing here admits a run (CC1, W1): only the explicit call derivation proposes a declaration-read turn for approval;
  * viewing and comparing read only (X2). A read that failed, broke its contract or passed its bound is used for nothing
  * (H4). Log lines name compositions, runs, calls, turns and dispositions only (CC15).
  */
 import { runCalls } from '../../lib/run-calls.js';
 import { calleesOf, deriveScenario } from '../../lib/composition-derive.js';
-import { comparisonView, operationView, scenarioView } from '../../lib/orchestration-view.js';
+import { captureRun } from '../../lib/composition-run-capture.js';
+import { comparisonView, operationView, orchestrationView, scenarioView } from '../../lib/orchestration-view.js';
 import { validate as validateImported } from '../../generated/validators/workbench-compose-imported-declaration.js';
 import { principalOf } from './store.js';
 import { proposeOwn } from './compose-ask.js';
@@ -40,6 +43,9 @@ import { proposeOwn } from './compose-ask.js';
 const noticeOf = (d) => (d === 'not-declared' ? 'not-declared' : d === 'too-large' ? 'too-large' : d === 'invalid-input' ? 'conflict' : 'unavailable');
 /** A card resolution's refusal as its notice. @param {string} e */
 const resolvedNotice = (e) => (e === 'unavailable' ? 'unavailable' : e);
+
+/** The captured candidate's retained size, independent of authored cards. @param {import('../../lib/composition-run-capture.js').RunCapture} capture */
+export const runCaptureSummary = (capture) => ({ runId: capture.source.runId, executions: capture.run.executions.length, calls: capture.run.calls.length, graphs: capture.graphs.length });
 
 /**
  * @param {import('./compose-admin.js').ComposeDeps & {
@@ -67,7 +73,7 @@ export function createComposeDerive(deps) {
    * (needs-identity: the session ended; unavailable: the read failed, broke its contract or passed its bound; disabled:
    * SideFX sign-in is off).
    * @param {ComposeCtx} ctx @param {string} runId
-   * @returns {Promise<{run: import('../../lib/run-calls.js').RunCalls} | {state: 'needs-identity'|'unavailable'|'disabled'|'none'}>}
+   * @returns {Promise<{run: import('../../lib/run-calls.js').RunCalls, events: Record<string, unknown>[], digest: string} | {state: 'needs-identity'|'unavailable'|'disabled'|'none'}>}
    */
   async function callsOf(ctx, runId) {
     if (!readEvents) return { state: 'disabled' };
@@ -76,7 +82,7 @@ export function createComposeDerive(deps) {
     if (read.kind === 'ended') return { state: 'needs-identity' };
     if (read.kind !== 'events') return { state: read.kind === 'not-found' ? 'none' : 'unavailable' };
     if (!read.events.length) return { state: 'none' };
-    return { run: runCalls(/** @type {any[]} */ (read.events)) };
+    return { run: runCalls(/** @type {any[]} */ (read.events)), events: read.events, digest: read.digest };
   }
 
   /**
@@ -91,6 +97,16 @@ export function createComposeDerive(deps) {
     if (!principal || !token) return back(ctx.run.reason === 'disabled' ? 'disabled' : 'needs-identity');
     const read = await callsOf(ctx, input.runId);
     if (!('run' in read)) return back(read.state === 'none' ? 'not-derivable' : read.state);
+    if (input.call === 'root') {
+      const captured = captureRun(/** @type {any[]} */ (read.events), { runId: input.runId, eventsDigest: read.digest, readAt: iso(), readBy: principalOf(principal) });
+      if ('error' in captured) return back('not-derivable');
+      const made = await compositions.create(principal, input.title.trim().slice(0, policy.compose.titleMaxChars));
+      if (made.disposition !== 'composition-created') return back(made.disposition);
+      const kept = await compositions.applyRunCapture(principal, made.compositionId, 0, captured.runCapture);
+      if (kept.disposition !== 'ok') return done(res, paths.composition(made.compositionId), 'conflict');
+      logger.info('workbench run captured in composition', { compositionId: made.compositionId, runId: input.runId, revision: kept.doc.candidate.revision, disposition: 'composition-derived' });
+      return done(res, paths.composition(made.compositionId), 'composition-derived');
+    }
     // The call must be one of the run's nested invocations whose capability's graph it kept: the capability is the
     // run's answer, never the post's.
     const found = calleesOf(read.run, Number(input.call));
@@ -191,6 +207,7 @@ export function createComposeDerive(deps) {
      */
     async viewOf(ctx, doc, query) {
       const candidate = doc.candidate;
+      if (candidate.runCapture) return { runCapture: captureView(candidate.runCapture, query) };
       if (!candidate.scenario) return {};
       const viewer = ctx.principal ? principalOf(ctx.principal) : undefined;
       /** @type {Record<string, any>} */
@@ -215,7 +232,24 @@ export function createComposeDerive(deps) {
       if (!doc.candidate.scenario) return undefined;
       return scenarioView(doc.candidate, { kinds: callKinds, metrics: tree, ...(ctx.principal ? { viewer: principalOf(ctx.principal) } : {}) });
     },
+
+    /** The retained capture in review, without another estate read. @param {any} doc @param {Record<string, string>} query */
+    captureReviewOf(doc, query) {
+      return doc.candidate.runCapture ? captureView(doc.candidate.runCapture, query) : undefined;
+    },
   };
+
+  /** @param {any} capture @param {Record<string, string>} query */
+  function captureView(capture, query) {
+    return {
+      capture,
+      orchestration: {
+        state: 'ok',
+        ...orchestrationView(capture.run, { runId: capture.source.runId, kinds: callKinds, metrics: tree, callsMax: tree.callsMax, ...(query.open ? { open: query.open } : {}), ...(query.steps ? { steps: query.steps } : {}) }),
+        ...(query.outline === '1' ? { outline: true } : {}),
+      },
+    };
+  }
 }
 
 /**
