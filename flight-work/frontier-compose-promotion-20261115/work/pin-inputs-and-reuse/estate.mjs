@@ -65,6 +65,12 @@ export async function runOutput(runId, opts = {}) {
   return { runId, exitCode: r.code, output, text: r.out, error: r.err.trim() };
 }
 
+/** The client's authenticated session ({sessionId, principalId, expiresAt}), or null when it has none. */
+export async function session() {
+  const r = await client(['whoami', '--json'], null);
+  try { const s = JSON.parse(r.out); return r.code === 0 && s.disposition === 'AUTHENTICATED' ? s : null; } catch { return null; }
+}
+
 if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'))) {
   const [cap, json, outFile] = process.argv.slice(2);
   const input = json.startsWith('@') ? fs.readFileSync(json.slice(1), 'utf8') : json;

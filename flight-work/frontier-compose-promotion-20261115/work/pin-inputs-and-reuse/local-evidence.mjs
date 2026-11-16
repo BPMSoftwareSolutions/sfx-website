@@ -6,11 +6,12 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import zlib from 'node:zlib';
-import { observe } from './estate.mjs';
+import { observe, session } from './estate.mjs';
 
+// The evidence session is the client's current one, read when the work is retained: a session named here expires
+// (EVIDENCE_SESSION_REQUIRED, flight frontier-compose-orchestration-f1-20261115 revision 1).
 export const FLIGHT = Object.freeze({
   principalId: '565de6d4-ebcd-408b-9359-04d21dc62183',
-  sessionId: 'ecbf6263-ddd4-47c5-85c5-44f57a0e7295',
   flightRecordingId: '640e2446-c193-448f-b004-6cea208d977e',
   agentId: 'frontier-compose-promotion-20261115',
   writerId: 'frontier',
@@ -50,7 +51,9 @@ function chunksOf(events) {
  */
 export async function retainLocalWork(e) {
   // The flight this work belongs to (its agent, recording and plan pin); the promotion flight's when none is named.
-  const F = { ...FLIGHT, ...(e.flight ?? {}) };
+  const current = await session();
+  if (!current) throw new Error('no authenticated sfx-api session: run sfx login');
+  const F = { ...FLIGHT, sessionId: current.sessionId, ...(e.flight ?? {}) };
   const runId = `local-${crypto.randomUUID()}`;
   const ledger = [];
   const reg = await must('register-run-evidence', { runId, principalId: F.principalId, sessionId: F.sessionId, capabilityId: F.agentId, namespaceId: 'frontier:local-work', writerId: F.writerId }, ['REGISTERED']);
