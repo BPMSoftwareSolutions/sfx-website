@@ -1,0 +1,273 @@
+{
+  "recordedAt": "2026-11-16T17:32:04.025Z",
+  "scope": "Read-only static source and contract inspection; no application edits, POST, composition creation/admission, publication or deployment.",
+  "flight": {
+    "flightRecordingId": "227b83a8-fc75-4e61-9d05-a72f8272ddf5",
+    "planDigest": "d5617c2e5de62c21a55b1ee9989b77e1683d8ccbe95a504ca1d336944dd5534a"
+  },
+  "repositoryHead": "9a0c5dcae0d9fa264a49e2bea16c9adda1aab429",
+  "runId": "34193871-4572-f179-b63c-a192a3714ebc",
+  "selectedCursor": 150,
+  "conclusion": "The toolbar defaults to the first direct OV3 act invocation. In this run that is the fingerprint read at cursor150, so its one-operation/zero-call preview is accurate for the selected call. The existing report-card Derive action selects cursor522 and previews the report capability segment, not the whole pursuit.",
+  "findings": [
+    {
+      "id": "toolbar-default",
+      "claim": "The top toolbar uses o.work. The server obtains work by Array.find over root calls whose local operation matches policy.compose.derive.operation, which is act. runCalls orders invocation events by ascending cursor. There is no report relevance, final outcome, or success criterion in this default.",
+      "references": [
+        {
+          "path": "src/server/workbench/runs.js",
+          "line": 606
+        },
+        {
+          "path": "src/lib/run-calls.js",
+          "line": 129
+        },
+        {
+          "path": "src/policy/workbench.json",
+          "line": 193
+        },
+        {
+          "path": "src/views/workbench/orchestration.js",
+          "line": 283
+        }
+      ]
+    },
+    {
+      "id": "explicit-selection",
+      "claim": "An explicit derive cursor selects exactly that nested invocation. The sheet takes its capability identity and counts from that execution. The form posts the same runId and call cursor; the server finds that call again before proposing its declaration read.",
+      "references": [
+        {
+          "path": "contracts/query/workbench.schema.json",
+          "line": 247
+        },
+        {
+          "path": "src/server/workbench/runs.js",
+          "line": 600
+        },
+        {
+          "path": "src/lib/orchestration-view.js",
+          "line": 277
+        },
+        {
+          "path": "src/lib/orchestration-view.js",
+          "line": 288
+        },
+        {
+          "path": "src/views/workbench/orchestration.js",
+          "line": 261
+        },
+        {
+          "path": "src/server/workbench/compose-derive.js",
+          "line": 96
+        }
+      ]
+    },
+    {
+      "id": "copy-boundary",
+      "claim": "Derivation copies the selected capability execution graph operations, in graph order, into one candidate scenario/segment. Graph operation extraction traverses its captured scenarios; it is not a union of all calls in the run. A direct invocation at an operation makes that operation a call; otherwise it is a step. Each called capability becomes a claim with the first matching call as shownBy. Direct called capabilities are represented as claimed cards; their descendants are not recursively imported or flattened into this operation sequence.",
+      "references": [
+        {
+          "path": "src/lib/run-calls.js",
+          "line": 86
+        },
+        {
+          "path": "src/lib/run-calls.js",
+          "line": 189
+        },
+        {
+          "path": "src/lib/run-calls.js",
+          "line": 193
+        },
+        {
+          "path": "src/lib/composition-derive.js",
+          "line": 91
+        },
+        {
+          "path": "src/lib/composition-derive.js",
+          "line": 99
+        },
+        {
+          "path": "src/lib/composition-derive.js",
+          "line": 105
+        },
+        {
+          "path": "contracts/workbench/compose/orchestration-defs.schema.json",
+          "line": 208
+        }
+      ]
+    },
+    {
+      "id": "whole-pursuit-boundary",
+      "claim": "The current Derive flow does not derive the root/whole pursuit: the root card has no Derive action, calleesOf rejects executions with call=null, and the contract requires a positive numeric invocation cursor. The design plan explicitly narrowed whole-pursuit derivation to one call in slice1.",
+      "references": [
+        {
+          "path": "src/views/workbench/orchestration.js",
+          "line": 131
+        },
+        {
+          "path": "src/lib/composition-derive.js",
+          "line": 65
+        },
+        {
+          "path": "contracts/workbench/compose/orchestration-defs.schema.json",
+          "line": 14
+        },
+        {
+          "path": "contracts/workbench/input/compose-derive.schema.json",
+          "line": 5
+        },
+        {
+          "path": "docs/compose-orchestration-plan.md",
+          "line": 85
+        }
+      ]
+    },
+    {
+      "id": "existing-alternative",
+      "claim": "Each non-root card with a captured graph offers Derive using its own cursor. The sheet explicitly directs the user to another capability card. For this run the report invocation is cursor522; the parent observed its existing preview with18operations,12steps,6calls and left it open without a POST.",
+      "references": [
+        {
+          "path": "src/views/workbench/orchestration.js",
+          "line": 131
+        },
+        {
+          "path": "src/content/workbench-operations.json",
+          "line": 821
+        },
+        {
+          "path": "src/server/workbench/compose-derive.js",
+          "line": 142
+        }
+      ],
+      "observationSource": "flight-work/frontier-derive-inspect-20261116/work/inspect/browser-observation.json",
+      "url": "/admin/workbench/network/runs/34193871-4572-f179-b63c-a192a3714ebc?tab=orchestration&derive=522"
+    },
+    {
+      "id": "no-execution-loss-claim",
+      "claim": "The narrow cursor150 preview does not establish that report operations or calls were lost from the run. It accurately describes a different selected capability. A report-card derivation remains one report segment and does not include the sibling fingerprint and objective-verification calls.",
+      "references": [
+        {
+          "path": "src/lib/orchestration-view.js",
+          "line": 276
+        },
+        {
+          "path": "src/lib/composition-derive.js",
+          "line": 112
+        }
+      ],
+      "observationSource": "flight-work/frontier-derive-inspect-20261116/work/inspect/actual-facts.json"
+    }
+  ],
+  "observedSelection": {
+    "capabilityId": "read-dsl-authoring-fingerprint",
+    "operations": 1,
+    "directCalls": 0,
+    "descendantInvocations": 0,
+    "rootActSequence": [
+      {
+        "cursor": 150,
+        "capabilityId": "read-dsl-authoring-fingerprint"
+      },
+      {
+        "cursor": 312,
+        "capabilityId": "read-dsl-authoring-fingerprint"
+      },
+      {
+        "cursor": 522,
+        "capabilityId": "generate-executive-financial-report"
+      },
+      {
+        "cursor": 2250,
+        "capabilityId": "verify-objective-fulfillment"
+      }
+    ]
+  },
+  "evidence": [
+    {
+      "path": "flight-work/frontier-derive-inspect-20261116/work/inspect/actual-facts.json",
+      "digest": "sha256:12145fb0da49235db5b158c1203306b243733db5fa8fcc075dca7247424c979d",
+      "bytes": 41004
+    },
+    {
+      "path": "flight-work/frontier-derive-inspect-20261116/work/inspect/browser-observation.json",
+      "digest": "sha256:f2817b3a0df2ff7f74e9a2725f4be596fd539e0e3b113163d2ee5aec29124d9b",
+      "bytes": 1133
+    }
+  ],
+  "sourceProvenance": [
+    {
+      "path": "src/server/workbench/runs.js",
+      "digest": "sha256:167e1f5ec1996a38dbf2c14915fbbe714065437c3eac40cb82254ce281fb7b4a",
+      "bytes": 50343
+    },
+    {
+      "path": "src/views/workbench/orchestration.js",
+      "digest": "sha256:526be726b78ff8eb4ff440babf2f9190748a3c2266155406f647179896162165",
+      "bytes": 22205
+    },
+    {
+      "path": "src/lib/run-calls.js",
+      "digest": "sha256:67b9bdc164a489117524f45f46b41a4bfef31b10a7e9e800feb725ebe8208866",
+      "bytes": 13863
+    },
+    {
+      "path": "src/lib/orchestration-view.js",
+      "digest": "sha256:1a11e45c93e77ccb14040e254497458e420e642a69215e403dc61ce8f711f987",
+      "bytes": 21939
+    },
+    {
+      "path": "src/lib/composition-derive.js",
+      "digest": "sha256:1773b7be4cee695e8a3b89205d79b2758dfb62e6bee2c25ca8106f42e4c98995",
+      "bytes": 9817
+    },
+    {
+      "path": "src/server/workbench/compose-derive.js",
+      "digest": "sha256:dcab7c90be244b4b5ffe3cc515f99b2f0f898a0fbc1ab89c1b48b1af4348f26d",
+      "bytes": 16265
+    },
+    {
+      "path": "src/server/workbench/compositions.js",
+      "digest": "sha256:0603842f118a2f692c472e5cd2460f1bbd5aba0b10a675479de122d2a0c5be4e",
+      "bytes": 28541
+    },
+    {
+      "path": "src/policy/workbench.json",
+      "digest": "sha256:e9ffbbf3bc74cce49a80b5ce344ad456c7342f03414edaeba6ff30367433a470",
+      "bytes": 8247
+    },
+    {
+      "path": "src/content/workbench-operations.json",
+      "digest": "sha256:5fc0ebd193e14b89d63075b451458c8d4ab99eff42c9bf7dfd64a31503981c3c",
+      "bytes": 48759
+    },
+    {
+      "path": "contracts/query/workbench.schema.json",
+      "digest": "sha256:c96a652d16cce0625a35acfb99ebb8ad1288703d27a1811de198f3d96d2d744a",
+      "bytes": 13298
+    },
+    {
+      "path": "contracts/workbench/input/compose-derive.schema.json",
+      "digest": "sha256:4c1dd1c3bf5bfc9fdc76ff0f6e05e56e569190a183f7dd4e6f903cca2c57ee26",
+      "bytes": 2115
+    },
+    {
+      "path": "contracts/workbench/input/compose-derive-apply.schema.json",
+      "digest": "sha256:3d33d09924348f7ac4b214e856dae89115fbe261b2b8dfcd829b7adb73287d78",
+      "bytes": 1647
+    },
+    {
+      "path": "contracts/workbench/compose/orchestration-defs.schema.json",
+      "digest": "sha256:f5223cc9d4b130b56a8745ee2a03520152576f25ddb38f509ad5fa0884ac3a77",
+      "bytes": 45779
+    },
+    {
+      "path": "docs/compose-orchestration-plan.md",
+      "digest": "sha256:c1cf94d0af1498caca55bca6a22c107e4b4631b031c2ebbdb01e1255ba0de2d5",
+      "bytes": 29321
+    }
+  ],
+  "limitations": [
+    "Static findings do not prove why the user chose a URL; the current toolbar/default and actual retained selection are separately evidenced.",
+    "No new derivation was posted or composition admitted. No source fix was authored."
+  ]
+}

@@ -1,0 +1,65 @@
+[
+  {
+    "file": "git",
+    "args": [
+      "rev-parse",
+      "HEAD"
+    ],
+    "exitCode": 0,
+    "elapsedMilliseconds": 43,
+    "stdout": "89f2faf8fe7c0e3bda618a209b7e624519abf518\n",
+    "stderr": "",
+    "error": null
+  },
+  {
+    "file": "git",
+    "args": [
+      "diff",
+      "--name-only",
+      "9a0c5dcae0d9fa264a49e2bea16c9adda1aab429"
+    ],
+    "exitCode": 0,
+    "elapsedMilliseconds": 58,
+    "stdout": "contracts/boundaries.json\ncontracts/content/workbench-compose.schema.json\ncontracts/content/workbench-operations.schema.json\ncontracts/content/workbench.schema.json\ncontracts/editor/content/workbench-compose.schema.json\ncontracts/editor/content/workbench-operations.schema.json\ncontracts/editor/content/workbench.schema.json\ncontracts/manifest.json\ncontracts/observed/compose-orchestration.schema.json\ncontracts/page-context.schema.json\ncontracts/query/workbench.schema.json\ncontracts/workbench/author-view.schema.json\ncontracts/workbench/compose-view.schema.json\ncontracts/workbench/compose/ask.schema.json\ncontracts/workbench/compose/catalog.schema.json\ncontracts/workbench/compose/edits.schema.json\ncontracts/workbench/compose/imported-declaration.schema.json\ncontracts/workbench/compose/orchestration-defs.schema.json\ncontracts/workbench/compose/promotion-defs.schema.json\ncontracts/workbench/compose/run-capture.schema.json\ncontracts/workbench/compose/simulate.schema.json\ncontracts/workbench/composition-promotion-case.schema.json\ncontracts/workbench/composition-revision.schema.json\ncontracts/workbench/composition.schema.json\ncontracts/workbench/input/compose-derive.schema.json\ncontracts/workbench/input/compose-place.schema.json\ncontracts/workbench/operations-view.schema.json\ncontracts/workbench/operations/runs.schema.json\ncontracts/workbench/view.schema.json\ncontracts/workbench/views-page.schema.json\ndocs/compose-orchestration-plan.md\ndocs/testing.md\nscripts/gcp-integration/generated/gcp-integration.js\nscripts/gcp-integration/generated/sfx-estate.js\nscripts/records/generated/records.js\nsrc/content/workbench-compose.json\nsrc/content/workbench-operations.json\nsrc/generated/authoring-flight.js\nsrc/generated/cms-input.js\nsrc/generated/data-contracts.js\nsrc/generated/flight.js\nsrc/generated/identity-input.js\nsrc/generated/query.js\nsrc/generated/request.js\nsrc/generated/sfx-api.js\nsrc/generated/validators/workbench-authoring-document.js\nsrc/generated/validators/workbench-authoring-draft.js\nsrc/generated/validators/workbench-authoring-profile.js\nsrc/generated/validators/workbench-authoring-proposal.js\nsrc/generated/validators/workbench-authoring-revision.js\nsrc/generated/validators/workbench-authoring-verification.js\nsrc/generated/validators/workbench-carried-advisory.js\nsrc/generated/validators/workbench-compose-imported-declaration.js\nsrc/generated/validators/workbench-compose-promotion-request.js\nsrc/generated/validators/workbench-compose-promotion-result.js\nsrc/generated/validators/workbench-composition-proposal.js\nsrc/generated/validators/workbench-composition-revision.js\nsrc/generated/validators/workbench-composition.js\nsrc/generated/validators/workbench-evaluation.js\nsrc/generated/validators/workbench-incident-state.js\nsrc/generated/validators/workbench-query-capture.js\nsrc/generated/validators/workbench-retained-outcome.js\nsrc/generated/validators/workbench-run-account.js\nsrc/generated/workbench-authoring.js\nsrc/generated/workbench-input.js\nsrc/lib/composition-proposal.js\nsrc/lib/composition-run-capture.js\nsrc/lib/composition.js\nsrc/lib/run-calls.js\nsrc/server/workbench/compose-admin.js\nsrc/server/workbench/compose-derive.js\nsrc/server/workbench/compose-documents.js\nsrc/server/workbench/compose-promotion.js\nsrc/server/workbench/compose-simulate.js\nsrc/server/workbench/compositions.js\nsrc/server/workbench/runs.js\nsrc/store/content/documents.js\nsrc/views/pages/workbench-compose-list.js\nsrc/views/pages/workbench-compose.js\nsrc/views/workbench/compose/canvas.js\nsrc/views/workbench/compose/ov3.js\nsrc/views/workbench/compose/scenario.js\nsrc/views/workbench/compose/simulate.js\nsrc/views/workbench/orchestration.js\ntest/fixtures/composition-promotion-cases/derive-whole-run-34193871.json\ntest/fixtures/composition-promotion-cases/derive-whole-run-repeated-branches.json\ntest/helpers/compose-orchestration.js\ntest/helpers/workbench-compose-orchestration.js\n",
+    "stderr": "",
+    "error": null
+  },
+  {
+    "file": "git",
+    "args": [
+      "ls-files",
+      "--others",
+      "--exclude-standard"
+    ],
+    "exitCode": 0,
+    "elapsedMilliseconds": 90,
+    "stdout": "flight-work/frontier-derive-inspect-20261116/work/inspect/actual-api-answers.json\nflight-work/frontier-derive-inspect-20261116/work/inspect/actual-facts.json\nflight-work/frontier-derive-inspect-20261116/work/inspect/browser-observation.json\nflight-work/frontier-derive-inspect-20261116/work/inspect/executor-result.jsonl\nflight-work/frontier-derive-inspect-20261116/work/inspect/read.mjs\nflight-work/frontier-derive-inspect-20261116/work/inspect/static-findings.json\nflight-work/frontier-derive-inspect-20261116/work/landing-input.json\nflight-work/frontier-derive-inspect-20261116/work/landing-result.jsonl\nflight-work/frontier-derive-inspect-20261116/work/plan/bootstrap-observation.json\nflight-work/frontier-derive-inspect-20261116/work/plan/mission.json\nflight-work/frontier-derive-inspect-20261116/work/plan/mission.mjs\nflight-work/frontier-derive-inspect-20261116/work/plan/open-result.jsonl\nflight-work/frontier-derive-inspect-20261116/work/plan/open.mjs\nflight-work/frontier-derive-root-20261116/work/browser-observation.json\nflight-work/frontier-derive-root-20261116/work/checkpoint-implementation.jsonl\nflight-work/frontier-derive-root-20261116/work/checkpoint-scope.jsonl\nflight-work/frontier-derive-root-20261116/work/checkpoint.mjs\nflight-work/frontier-derive-root-20261116/work/commands-implementation.json\nflight-work/frontier-derive-root-20261116/work/commands-verify.json\nflight-work/frontier-derive-root-20261116/work/commit-verified.mjs\nflight-work/frontier-derive-root-20261116/work/commit.json\nflight-work/frontier-derive-root-20261116/work/final-commit-check.jsonl\nflight-work/frontier-derive-root-20261116/work/final-plan/mission.json\nflight-work/frontier-derive-root-20261116/work/final-plan/open-result.jsonl\nflight-work/frontier-derive-root-20261116/work/final-plan/open.mjs\nflight-work/frontier-derive-root-20261116/work/final-verify.jsonl\nflight-work/frontier-derive-root-20261116/work/finish-implementation-result.jsonl\nflight-work/frontier-derive-root-20261116/work/finish-implementation.mjs\nflight-work/frontier-derive-root-20261116/work/focused-failed-derive.json\nflight-work/frontier-derive-root-20261116/work/focused-failed-history-ref.json\nflight-work/frontier-derive-root-20261116/work/focused-failed-missing-post-digest.json\nflight-work/frontier-derive-root-20261116/work/focused-failed-observation-key.json\nflight-work/frontier-derive-root-20261116/work/focused-failed-oracle-id.json\nflight-work/frontier-derive-root-20261116/work/focused-final-result.json\nflight-work/frontier-derive-root-20261116/work/focused-result.json\nflight-work/frontier-derive-root-20261116/work/implementation-landing-input.json\nflight-work/frontier-derive-root-20261116/work/implementation-landing-result.jsonl\nflight-work/frontier-derive-root-20261116/work/implementation-material.json\nflight-work/frontier-derive-root-20261116/work/plan/mission.json\nflight-work/frontier-derive-root-20261116/work/plan/mission.mjs\nflight-work/frontier-derive-root-20261116/work/plan/open-result.jsonl\nflight-work/frontier-derive-root-20261116/work/plan/open.mjs\nflight-work/frontier-derive-root-20261116/work/prepare-final-plan.mjs\nflight-work/frontier-derive-root-20261116/work/prepare-successor.mjs\nflight-work/frontier-derive-root-20261116/work/preview-ready.json\nflight-work/frontier-derive-root-20261116/work/preview.mjs\nflight-work/frontier-derive-root-20261116/work/qualify-plan/mission.json\nflight-work/frontier-derive-root-20261116/work/qualify-plan/open-result.jsonl\nflight-work/frontier-derive-root-20261116/work/qualify-plan/open.mjs\nflight-work/frontier-derive-root-20261116/work/read-bindings.mjs\nflight-work/frontier-derive-root-20261116/work/record-step.mjs\nflight-work/frontier-derive-root-20261116/work/result-implementation.json\nflight-work/frontier-derive-root-20261116/work/result-verify.json\nflight-work/frontier-derive-root-20261116/work/retention-reconcile.jsonl\nflight-work/frontier-derive-root-20261116/work/root-composition.png\nflight-work/frontier-derive-root-20261116/work/schema-version-map.json\nflight-work/frontier-derive-root-20261116/work/scope-landing-input.json\nflight-work/frontier-derive-root-20261116/work/scope-landing-result.jsonl\nflight-work/frontier-derive-root-20261116/work/source-events.json\nflight-work/frontier-derive-root-20261116/work/version-capture-contracts.mjs\nflight-work/frontier-derive-root-20261116/work/write-capture-schema.mjs\n",
+    "stderr": "",
+    "error": null
+  },
+  {
+    "file": "git",
+    "args": [
+      "diff",
+      "--check"
+    ],
+    "exitCode": 0,
+    "elapsedMilliseconds": 54,
+    "stdout": "",
+    "stderr": "",
+    "error": null
+  },
+  {
+    "file": "git",
+    "args": [
+      "status",
+      "--porcelain",
+      "--untracked-files=no"
+    ],
+    "exitCode": 0,
+    "elapsedMilliseconds": 62,
+    "stdout": "",
+    "stderr": "",
+    "error": null
+  }
+]

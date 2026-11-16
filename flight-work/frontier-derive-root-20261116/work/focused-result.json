@@ -1,0 +1,114 @@
+{
+  "ok": false,
+  "observations": 17105,
+  "elapsedMs": 17667,
+  "orchestration": [
+    {
+      "caseId": "derive-msft-report-94573e62",
+      "facts": {
+        "rootFromAdmission": true,
+        "callsInCursorOrder": true,
+        "parentsFromEvidence": true,
+        "operationsFromInvokingCells": true,
+        "graphOrderIndependent": true,
+        "rolesFromInvocations": true,
+        "declarationAgrees": true,
+        "expectationMet": true,
+        "derivedInOrder": true,
+        "claimsFromRun": true,
+        "stepsUnclaimed": true,
+        "cardsPlaced": true,
+        "integrityWhole": true,
+        "digestCoversScenario": true,
+        "provenanceOutsideDigest": true,
+        "editsCarryScenario": true,
+        "claimedCardKept": true,
+        "segmentRemovable": true,
+        "refusalsNamed": true,
+        "compareSameRunEqual": true,
+        "compareDiffers": true,
+        "compareMissing": true,
+        "layoutContained": true,
+        "layoutDisjoint": true,
+        "linksAnchored": true,
+        "kindsFromPolicy": true
+      },
+      "screens": {
+        "orchestrationDrawn": true,
+        "derived": true,
+        "operationsInOrder": true,
+        "claimsFromRun": true,
+        "claimsCompared": true,
+        "segmentsWhole": true,
+        "digestCoversScenario": true,
+        "semanticEditInvalidates": true,
+        "promotionAdmitted": true,
+        "resultDrawn": true
+      }
+    },
+    {
+      "caseId": "derive-whole-run-34193871",
+      "facts": {
+        "rootFromAdmission": true,
+        "callsInCursorOrder": true,
+        "parentsFromEvidence": true,
+        "operationsFromEvidence": true,
+        "graphsExact": true,
+        "flowExact": true,
+        "bindingTruth": true,
+        "digestCoversCapture": true,
+        "provenanceOutsideDigest": true,
+        "editsCarryCapture": true,
+        "captureRestorable": true,
+        "refusalsNamed": true
+      },
+      "screens": {
+        "rootDefault": true,
+        "derivedWithoutAdmission": true,
+        "hierarchyDrawn": true,
+        "stepsAndFlowDrawn": true,
+        "bindingTruth": true,
+        "historyWhole": true,
+        "promotionRefused": true
+      }
+    },
+    {
+      "caseId": "derive-whole-run-repeated-branches",
+      "facts": {
+        "rootFromAdmission": true,
+        "callsInCursorOrder": true,
+        "parentsFromEvidence": true,
+        "operationsFromEvidence": true,
+        "graphsExact": true,
+        "flowExact": true,
+        "bindingTruth": true,
+        "digestCoversCapture": true,
+        "provenanceOutsideDigest": true,
+        "editsCarryCapture": true,
+        "captureRestorable": true,
+        "refusalsNamed": true
+      },
+      "screens": {
+        "rootDefault": true,
+        "derivedWithoutAdmission": true,
+        "hierarchyDrawn": true,
+        "stepsAndFlowDrawn": true,
+        "bindingTruth": true,
+        "historyWhole": true,
+        "promotionRefused": true
+      }
+    }
+  ],
+  "failures": [
+    {
+      "file": "observed/compose-orchestration.schema.json",
+      "label": "compose orchestration case derive-whole-run-34193871",
+      "message": "compose orchestration case derive-whole-run-34193871 violates https://www.sidefx.io/contracts/observed/compose-orchestration/v2.json:\n  (root) must have required property 'operationsFromInvokingCells' {\"missingProperty\":\"operationsFromInvokingCells\"}\n  (root) must have required property 'graphOrderIndependent' {\"missingProperty\":\"graphOrderIndependent\"}\n  (root) must have required property 'rolesFromInvocations' {\"missingProperty\":\"rolesFromInvocations\"}\n  (root) must have required property 'declarationAgrees' {\"missingProperty\":\"declarationAgrees\"}\n  (root) must have required property 'expectationMet' {\"missingProperty\":\"expectationMet\"}\n  (root) must have required property 'derivedInOrder' {\"missingProperty\":\"derivedInOrder\"}\n  (root) must have required property 'claimsFromRun' {\"missingProperty\":\"claimsFromRun\"}\n  (root) must have required property 'stepsUnclaimed' {\"missingProperty\":\"stepsUnclaimed\"}\n  (root) must have required property 'cardsPlaced' {\"missingProperty\":\"cardsPlaced\"}\n  (root) must have required property 'integrityWhole' {\"missingProperty\":\"integrityWhole\"}\n  (root) must have required property 'digestCoversScenario' {\"missingProperty\":\"digestCoversScenario\"}\n  (root) must have required property 'editsCarryScenario' {\"missingProperty\":\"editsCarryScenario\"}\n  (root) must have required property 'claimedCardKept' {\"missingProperty\":\"claimedCardKept\"}\n  (root) must have required property 'segmentRemovable' {\"missingProperty\":\"segmentRemovable\"}\n  (root) must have required property 'compareSameRunEqual' {\"missingProperty\":\"compareSameRunEqual\"}\n  (root) must have required property 'compareDiffers' {\"missingProperty\":\"compareDiffers\"}\n  (root) must have required property 'compareMissing' {\"missingProperty\":\"compareMissing\"}\n  (root) must have required property 'layoutContained' {\"missingProperty\":\"layoutContained\"}\n  (root) must have required property 'layoutDisjoint' {\"missingProperty\":\"layoutDisjoint\"}\n  (root) must have required property 'linksAnchored' {\"missingProperty\":\"linksAnchored\"}\n  (root) must have required property 'kindsFromPolicy' {\"missingProperty\":\"kindsFromPolicy\"}\n  (root) must NOT have additional properties {\"additionalProperty\":\"mode\"}\n  (root) must NOT have additional properties {\"additionalProperty\":\"operationsFromEvidence\"}\n  (root) must NOT have additional properties {\"additionalProperty\":\"graphsExact\"}\n  (root) must NOT have additional properties {\"additionalProperty\":\"flowExact\"}\n  (root) must NOT have additional properties {\"additionalProperty\":\"bindingTruth\"}\n  (root) must NOT have additional properties {\"additionalProperty\":\"digestCoversCapture\"}\n  (root) must NOT have additional properties {\"additionalProperty\":\"editsCarryCapture\"}\n  (root) must NOT have additional properties {\"additionalProperty\":\"captureRestorable\"}\n  /views must have required property 'orchestrations' {\"missingProperty\":\"orchestrations\"}\n  /views must have required property 'summary' {\"missingProperty\":\"summary\"}\n  /views must have required property 'scenario' {\"missingProperty\":\"scenario\"}\n  /views must have required property 'operations' {\"missingProperty\":\"operations\"}\n  /views must have required property 'comparisons' {\"missingProperty\":\"comparisons\"}\n  /screens must have required property 'orchestrationDrawn' {\"missingProperty\":\"orchestrationDrawn\"}\n  /screens must have required property 'derived' {\"missingProperty\":\"derived\"}\n  /screens must have required property 'operationsInOrder' {\"missingProperty\":\"operationsInOrder\"}\n  /screens must have required property 'claimsFromRun' {\"missingProperty\":\"claimsFromRun\"}\n  /screens must have required property 'claimsCompared' {\"missingProperty\":\"claimsCompared\"}\n  /screens must have required property 'segmentsWhole' {\"missingProperty\":\"segmentsWhole\"}\n  /screens must have required property 'digestCoversScenario' {\"missingProperty\":\"digestCoversScenario\"}\n  /screens must have required property 'semanticEditInvalidates' {\"missingProperty\":\"semanticEditInvalidates\"}\n  /screens must have required property 'promotionAdmitted' {\"missingProperty\":\"promotionAdmitted\"}\n  /screens must have required property 'resultDrawn' {\"missingProperty\":\"resultDrawn\"}\n  /screens must NOT have additional properties {\"additionalProperty\":\"rootDefault\"}\n  /screens must NOT have additional properties {\"additionalProperty\":\"derivedWithoutAdmission\"}\n  /screens must NOT have additional properties {\"additionalProperty\":\"hierarchyDrawn\"}\n  /screens must NOT have additional properties {\"additionalProperty\":\"stepsAndFlowDrawn\"}\n  /screens must NOT have additional properties {\"additionalProperty\":\"bindingTruth\"}\n  /screens must NOT have additional properties {\"additionalProperty\":\"historyWhole\"}\n  /screens must NOT have additional properties {\"additionalProperty\":\"promotionRefused\"}\n  (root) must have required property 'captureRemovable' {\"missingProperty\":\"captureRemovable\"}\n  (root) must NOT have additional properties {\"additionalProperty\":\"captureRestorable\"}\n  (root) must match exactly one schema in oneOf {\"passingSchemas\":null}"
+    },
+    {
+      "file": "observed/compose-orchestration.schema.json",
+      "label": "compose orchestration case derive-whole-run-repeated-branches",
+      "message": "compose orchestration case derive-whole-run-repeated-branches violates https://www.sidefx.io/contracts/observed/compose-orchestration/v2.json:\n  (root) must have required property 'operationsFromInvokingCells' {\"missingProperty\":\"operationsFromInvokingCells\"}\n  (root) must have required property 'graphOrderIndependent' {\"missingProperty\":\"graphOrderIndependent\"}\n  (root) must have required property 'rolesFromInvocations' {\"missingProperty\":\"rolesFromInvocations\"}\n  (root) must have required property 'declarationAgrees' {\"missingProperty\":\"declarationAgrees\"}\n  (root) must have required property 'expectationMet' {\"missingProperty\":\"expectationMet\"}\n  (root) must have required property 'derivedInOrder' {\"missingProperty\":\"derivedInOrder\"}\n  (root) must have required property 'claimsFromRun' {\"missingProperty\":\"claimsFromRun\"}\n  (root) must have required property 'stepsUnclaimed' {\"missingProperty\":\"stepsUnclaimed\"}\n  (root) must have required property 'cardsPlaced' {\"missingProperty\":\"cardsPlaced\"}\n  (root) must have required property 'integrityWhole' {\"missingProperty\":\"integrityWhole\"}\n  (root) must have required property 'digestCoversScenario' {\"missingProperty\":\"digestCoversScenario\"}\n  (root) must have required property 'editsCarryScenario' {\"missingProperty\":\"editsCarryScenario\"}\n  (root) must have required property 'claimedCardKept' {\"missingProperty\":\"claimedCardKept\"}\n  (root) must have required property 'segmentRemovable' {\"missingProperty\":\"segmentRemovable\"}\n  (root) must have required property 'compareSameRunEqual' {\"missingProperty\":\"compareSameRunEqual\"}\n  (root) must have required property 'compareDiffers' {\"missingProperty\":\"compareDiffers\"}\n  (root) must have required property 'compareMissing' {\"missingProperty\":\"compareMissing\"}\n  (root) must have required property 'layoutContained' {\"missingProperty\":\"layoutContained\"}\n  (root) must have required property 'layoutDisjoint' {\"missingProperty\":\"layoutDisjoint\"}\n  (root) must have required property 'linksAnchored' {\"missingProperty\":\"linksAnchored\"}\n  (root) must have required property 'kindsFromPolicy' {\"missingProperty\":\"kindsFromPolicy\"}\n  (root) must NOT have additional properties {\"additionalProperty\":\"mode\"}\n  (root) must NOT have additional properties {\"additionalProperty\":\"operationsFromEvidence\"}\n  (root) must NOT have additional properties {\"additionalProperty\":\"graphsExact\"}\n  (root) must NOT have additional properties {\"additionalProperty\":\"flowExact\"}\n  (root) must NOT have additional properties {\"additionalProperty\":\"bindingTruth\"}\n  (root) must NOT have additional properties {\"additionalProperty\":\"digestCoversCapture\"}\n  (root) must NOT have additional properties {\"additionalProperty\":\"editsCarryCapture\"}\n  (root) must NOT have additional properties {\"additionalProperty\":\"captureRestorable\"}\n  /views must have required property 'orchestrations' {\"missingProperty\":\"orchestrations\"}\n  /views must have required property 'summary' {\"missingProperty\":\"summary\"}\n  /views must have required property 'scenario' {\"missingProperty\":\"scenario\"}\n  /views must have required property 'operations' {\"missingProperty\":\"operations\"}\n  /views must have required property 'comparisons' {\"missingProperty\":\"comparisons\"}\n  /screens must have required property 'orchestrationDrawn' {\"missingProperty\":\"orchestrationDrawn\"}\n  /screens must have required property 'derived' {\"missingProperty\":\"derived\"}\n  /screens must have required property 'operationsInOrder' {\"missingProperty\":\"operationsInOrder\"}\n  /screens must have required property 'claimsFromRun' {\"missingProperty\":\"claimsFromRun\"}\n  /screens must have required property 'claimsCompared' {\"missingProperty\":\"claimsCompared\"}\n  /screens must have required property 'segmentsWhole' {\"missingProperty\":\"segmentsWhole\"}\n  /screens must have required property 'digestCoversScenario' {\"missingProperty\":\"digestCoversScenario\"}\n  /screens must have required property 'semanticEditInvalidates' {\"missingProperty\":\"semanticEditInvalidates\"}\n  /screens must have required property 'promotionAdmitted' {\"missingProperty\":\"promotionAdmitted\"}\n  /screens must have required property 'resultDrawn' {\"missingProperty\":\"resultDrawn\"}\n  /screens must NOT have additional properties {\"additionalProperty\":\"rootDefault\"}\n  /screens must NOT have additional properties {\"additionalProperty\":\"derivedWithoutAdmission\"}\n  /screens must NOT have additional properties {\"additionalProperty\":\"hierarchyDrawn\"}\n  /screens must NOT have additional properties {\"additionalProperty\":\"stepsAndFlowDrawn\"}\n  /screens must NOT have additional properties {\"additionalProperty\":\"bindingTruth\"}\n  /screens must NOT have additional properties {\"additionalProperty\":\"historyWhole\"}\n  /screens must NOT have additional properties {\"additionalProperty\":\"promotionRefused\"}\n  (root) must have required property 'captureRemovable' {\"missingProperty\":\"captureRemovable\"}\n  (root) must NOT have additional properties {\"additionalProperty\":\"captureRestorable\"}\n  (root) must match exactly one schema in oneOf {\"passingSchemas\":null}"
+    }
+  ]
+}
