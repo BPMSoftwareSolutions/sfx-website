@@ -1,0 +1,99 @@
+{
+  "runId": "f47b064d-9bca-6df5-da07-606b130ac75b",
+  "root": {
+    "contractId": "objective-pursuit.v1",
+    "objectiveFulfillment": "FULFILLED",
+    "pursuitDisposition": "ANSWERED",
+    "outputDigest": "sha256:ff6a438ca3ad9c6dc435549d479966a68d20f1c427fa4cae643c7074b99133fb"
+  },
+  "retainedEvidence": {
+    "readRunId": "5c563edd-54d6-90f8-da68-2af550aa54cc",
+    "keys": [
+      "status",
+      "runId",
+      "capabilityId",
+      "namespaceId",
+      "admittedAt",
+      "sessionId",
+      "captureStatus",
+      "traceComplete",
+      "latestCursor",
+      "materialDigest",
+      "run",
+      "graph",
+      "graphs",
+      "output",
+      "trust"
+    ],
+    "captureStatus": "complete",
+    "traceComplete": true,
+    "latestCursor": 3,
+    "materialDigest": "caec07d6f71860841a694cdf3d498043f847349f1e034ce19c668bcf453c3d7e"
+  },
+  "publishedViews": [
+    {
+      "contractId": "executive-financial-report.v1",
+      "revision": 2,
+      "canonicalViewDigest": "sha256:ce934ae0ba708fa57b89ae6ae5ecbb5268853e0918ef7999bc698f68b825a490",
+      "headEtag": "\"0x8DF43F2AE03DAA4\""
+    },
+    {
+      "contractId": "objective-pursuit.v1",
+      "revision": 2,
+      "canonicalViewDigest": "sha256:7ed26cb5a29e673e7e92a0041c32f3fe7b6833b6c62d65ff84fccf79af1d6bb5",
+      "headEtag": "\"0x8DF43F2AE6DF91F\""
+    }
+  ],
+  "reads": [
+    {
+      "operation": "readRunOutput",
+      "runId": "5c563edd-54d6-90f8-da68-2af550aa54cc",
+      "kind": "answer",
+      "digest": "sha256:1d0bab7db90d4f1c9276eff5996828865b790ff2bcadb545ff08e92c2c1f67ef",
+      "bytes": 4047
+    },
+    {
+      "operation": "readRunOutput",
+      "runId": "f47b064d-9bca-6df5-da07-606b130ac75b",
+      "kind": "answer",
+      "digest": "sha256:ff6a438ca3ad9c6dc435549d479966a68d20f1c427fa4cae643c7074b99133fb",
+      "bytes": 41538
+    },
+    {
+      "operation": "readRun",
+      "runId": "f47b064d-9bca-6df5-da07-606b130ac75b",
+      "kind": "answer",
+      "digest": "sha256:36778559a8ea4b2d466c867835a197f8bbf27f1c868d262eb7048eaebc411bdd",
+      "bytes": 432
+    }
+  ],
+  "logs": [
+    {
+      "level": "debug",
+      "message": "sfx-api call"
+    },
+    {
+      "level": "debug",
+      "message": "sfx-api call"
+    },
+    {
+      "level": "debug",
+      "message": "sfx-api call"
+    }
+  ],
+  "adapter": {
+    "ok": false,
+    "name": "ContentContractError",
+    "message": "workbench document violates https://www.sidefx.io/contracts/workbench/conversation/v7.json: (root) must have required property 'projectId' (projectId)",
+    "stack": [
+      "ContentContractError: workbench document violates https://www.sidefx.io/contracts/workbench/conversation/v7.json: (root) must have required property 'projectId' (projectId)",
+      "    at assertDocument (file:///C:/lab/repos/sfx-website/src/store/content/documents.js:134:29)",
+      "    at Object.put (file:///C:/lab/repos/sfx-website/src/store/content/memory.js:43:7)",
+      "    at Object.create (file:///C:/lab/repos/sfx-website/src/server/workbench/store.js:56:27)",
+      "    at Object.start (file:///C:/lab/repos/sfx-website/src/server/workbench/service.js:712:23)",
+      "    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)",
+      "    at async renderReadback (file:///C:/lab/repos/sfx-website/flight-work/frontier-avgo-delivery-20261116/work/prove/render-readback.mjs:61:16)",
+      "    at async file:///C:/lab/repos/sfx-website/flight-work/frontier-avgo-delivery-20261116/work/ui-readback/diagnose.mjs:29:11"
+    ]
+  }
+}

@@ -1,0 +1,744 @@
+{
+  "contractId": "flight-mission.v2",
+  "class": "general",
+  "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+  "agentId": "frontier-avgo-acceptance-install-20261116",
+  "promiseId": "avgo-acceptance-install-20261116",
+  "workClass": "owner-authorized-repair-and-proof",
+  "objective": "Install only the qualified instruction change in the existing objective-fulfillment helper, preserving Choice, confidence thresholds, deterministic gates and all runtime owners.",
+  "inputs": {
+    "ownerRequest": "Let us fix all three issues, then rerun the AVGO report and verify that the finance fetches succeed, OV3 closes the objective, and the UI shows the correct status.",
+    "parentFlight": "frontier-avgo-delivery-20261116",
+    "readyToOpen": true,
+    "qualification": {
+      "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-gate/actual-summary.json",
+      "digest": "sha256:16a67cd60d9279082963b2a549cfbf900c595a18645857cbe2d8ae78bab072ce",
+      "policyValueDigest": "sha256:518d828976c1acf4440bdad76e86c05548e8047fbd9c1034fe028581ac091be2",
+      "priorSummary": {
+        "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question-v2/actual-summary.json",
+        "digest": "sha256:a7ed184ce5b20f0a4a3350fa53ac4b331492e3e25256cb4105215a351ed2314b"
+      },
+      "provenance": {
+        "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-gate/provenance.json",
+        "digest": "sha256:b836b6b2c86f5323571ecc8849f1ac57c1dd5776402c0f627241ba0353939fe5"
+      },
+      "cases": {
+        "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-gate/cases.json",
+        "digest": "sha256:07646d48ecd91f4a9ed6f00ef4577ae0de5773421337b15192d554eb2099117e"
+      },
+      "candidateSource": {
+        "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question/analysis.objective_fulfillment_verification_v1.candidate.sql",
+        "digest": "sha256:9dcf8614b16ff702a5822c62561f72f262726dc1da9e74356dbd6c378f14ff68"
+      }
+    },
+    "qualificationRationale": "The prior planned raw-choice oracle failed. Production acceptance additionally requires confidence and ESTABLISHED probability each at least0.9. The claim-only ESTABLISHED label has confidence0.19/probability0.46, so it cannot fulfill even in isolation.",
+    "qualificationBoundary": "This new qualification exercises only the installed deterministic decide phase. Each input context is explicitly a fixture derived from the actual evidence context; questions/answers are projected per case and current policy replaces the candidate prompt policy. It does not claim an unchanged production replay, install the candidate, or close any real objective.",
+    "sourceDelta": {
+      "originalSource": {
+        "path": "flight-work/frontier-avgo-repair-20261116/work/closure-v2/analysis.objective_fulfillment_verification_v1.candidate.sql",
+        "digest": "sha256:9a5f2016b4a16b318846b15eafbdbde62ca1fb6802a3f48bf6d17edc2a28496b"
+      },
+      "candidateSource": {
+        "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question/analysis.objective_fulfillment_verification_v1.candidate.sql",
+        "digest": "sha256:9dcf8614b16ff702a5822c62561f72f262726dc1da9e74356dbd6c378f14ff68"
+      },
+      "change": "Exactly two embedded policy JSON literals replaced. Only instructions differs; Choice choices, both 0.9 acceptance gates and all mechanics unchanged.",
+      "originalPolicyDigest": "sha256:703b0f12ecd11c251918178a8e8f337adc691886cafeff3d62e9c5a72cee7d63",
+      "candidatePolicyDigest": "sha256:518d828976c1acf4440bdad76e86c05548e8047fbd9c1034fe028581ac091be2",
+      "regressionCases": 12,
+      "regressionChange": "Only context.reviewPolicy.instructions changed; all expected outcomes and adversarial mutations unchanged.",
+      "actualSource": {
+        "path": "flight-work/frontier-avgo-delivery-20261116/work/diagnose/actual-turns-controller.json",
+        "digest": "sha256:35ce46a2ff8bf878387e16995b63e3c16d8423c378339d8e93d19b9bd92fd20e"
+      },
+      "readyForInstallation": false
+    },
+    "scope": "Helper instructions only, two embedded literals. No capability authority, feature, controller, report, consumer or deployment changes."
+  },
+  "obligations": [
+    {
+      "obligationId": "retain",
+      "statement": "Retain the exact instruction-only helper candidate."
+    },
+    {
+      "obligationId": "preflight",
+      "statement": "Apply and roll back that retained source without execution grants."
+    },
+    {
+      "obligationId": "commit",
+      "statement": "Commit the exact preflighted helper with its existing execution grant."
+    },
+    {
+      "obligationId": "readback",
+      "statement": "Compare complete normalized installed source and execution permission."
+    },
+    {
+      "obligationId": "regression",
+      "statement": "Run the unchanged twelve decision cases with only review instructions updated; preserve adversarial mutations and expected outcomes."
+    }
+  ],
+  "steps": [
+    {
+      "stepId": "helper-retain",
+      "purpose": "Retain the exact instruction-only helper candidate.",
+      "dependsOn": [],
+      "executor": "frontier",
+      "action": {
+        "script": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-install/step.mjs",
+        "scriptDigest": "sha256:b03b05520511887ecaa660ea6164d3f938468cb05c25ad23ba6146dcda2ab6a4",
+        "cwd": "C:/lab/repos/sfx-website",
+        "input": {
+          "id": "acceptance-question-install-input.v1",
+          "revision": "1",
+          "schemaText": "{\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"pins\",\"requestsPath\",\"sourcePath\",\"qualificationPath\",\"qualificationDigest\",\"priorQualificationPath\",\"qualificationProvenancePath\",\"qualificationCasesPath\",\"policyValueDigest\",\"decisionCount\",\"mode\",\"outputPath\"],\"properties\":{\"pins\":{\"const\":[{\"path\":\"flight-work/frontier-avgo-delivery-20261116/work/acceptance-install/build.mjs\",\"digest\":\"sha256:e8bb9784077e3850495758e20d0a38c742447dae6e5d03d306c988e9c2637829\"},{\"path\":\"flight-work/frontier-avgo-delivery-20261116/work/acceptance-install/requests.json\",\"digest\":\"sha256:eafbb50a9aeb3808e01da5200b3103ef8d1001bc20642033c1f87598fb9ddef0\"},{\"path\":\"flight-work/frontier-avgo-delivery-20261116/work/acceptance-question/analysis.objective_fulfillment_verification_v1.candidate.sql\",\"digest\":\"sha256:9dcf8614b16ff702a5822c62561f72f262726dc1da9e74356dbd6c378f14ff68\"},{\"path\":\"flight-work/frontier-avgo-delivery-20261116/work/acceptance-question/acceptance-policy.json\",\"digest\":\"sha256:0e9c3d8f61369bc749c9c64c1179ff6ff4ccf447b33db9e1a5b2174c1d2eac28\"},{\"path\":\"flight-work/frontier-avgo-delivery-20261116/work/acceptance-question/source-delta.json\",\"digest\":\"sha256:2297b43bc08b8d08095689b20fda6d1cfc10888e4c2e48ba605f9aa8222c536e\"},{\"path\":\"flight-work/frontier-avgo-delivery-20261116/work/acceptance-question/decision-cases.json\",\"digest\":\"sha256:db95a250ddff32ddf6c38c743a119c13556bba3088913e24b9152a303adc0ce2\"},{\"path\":\"flight-work/frontier-avgo-delivery-20261116/work/acceptance-question/qualification-requests.json\",\"digest\":\"sha256:c1e14799fd844f951589a73be7d9140c8937b847221d374b2790b3109f813c9d\"},{\"path\":\"flight-work/frontier-avgo-repair-20261116/work/closure-v6/requests.json\",\"digest\":\"sha256:6d4793d9231e773d207747267aaeb93dac49b33bdd0e54f9779474b1e48f0bea\"},{\"path\":\"flight-work/frontier-avgo-repair-20261116/work/closure-v2/analysis.objective_fulfillment_verification_v1.candidate.sql\",\"digest\":\"sha256:9a5f2016b4a16b318846b15eafbdbde62ca1fb6802a3f48bf6d17edc2a28496b\"},{\"path\":\"flight-work/frontier-avgo-repair-20261116/work/closure-v2/decision-cases.json\",\"digest\":\"sha256:f74dc8918edb5b6c33b807aca0a1d7d32c58d5dfa4262c41f3ac198ecbcc6561\"},{\"path\":\"flight-work/frontier-avgo-repair-20261116/work/closure-v2/acceptance-policy.json\",\"digest\":\"sha256:1dd8b4c5f07860e8c5b415dcc121e66e32ee5e29e268032d0440783ed1c861f3\"},{\"path\":\"flight-work/frontier-avgo-delivery-20261116/work/acceptance-question-v2/actual-summary.json\",\"digest\":\"sha256:a7ed184ce5b20f0a4a3350fa53ac4b331492e3e25256cb4105215a351ed2314b\"},{\"path\":\"flight-work/frontier-avgo-delivery-20261116/work/acceptance-gate/provenance.json\",\"digest\":\"sha256:b836b6b2c86f5323571ecc8849f1ac57c1dd5776402c0f627241ba0353939fe5\"},{\"path\":\"flight-work/frontier-avgo-delivery-20261116/work/acceptance-gate/cases.json\",\"digest\":\"sha256:07646d48ecd91f4a9ed6f00ef4577ae0de5773421337b15192d554eb2099117e\"},{\"path\":\"flight-work/frontier-avgo-delivery-20261116/work/acceptance-question-v2/actual-evidence-read.json\",\"digest\":\"sha256:1ed0d1fca75b78b30d77ade4e907c3b734b4db089d2b6d81893f67e000acae49\"},{\"path\":\"flight-work/frontier-avgo-delivery-20261116/work/acceptance-question-v2/actual-actual-answer.json\",\"digest\":\"sha256:d5dd097fd8c10a91c8d53737f29127b0932cb333700b31037c6ad26247de6e4b\"},{\"path\":\"flight-work/frontier-avgo-delivery-20261116/work/acceptance-question-v2/actual-claim-answer.json\",\"digest\":\"sha256:74ff78212f73c036680d66807eb5a0b8da8bda99bdd1b4c381d8a23d24e534a8\"},{\"path\":\"flight-work/frontier-avgo-delivery-20261116/work/acceptance-question-v2/actual-actual-request.json\",\"digest\":\"sha256:aca4351add697c2db2d81d2a851d29194232a62434d0a97a8ed49f455ce2524e\"},{\"path\":\"flight-work/frontier-avgo-delivery-20261116/work/acceptance-question-v2/actual-claim-request.json\",\"digest\":\"sha256:706737cc7eabfddb93301f1733cd2ee89ca5508ca3f9fd51d29f2c3ffbcc4c71\"},{\"path\":\"flight-work/frontier-avgo-delivery-20261116/work/acceptance-question-v2/qualification-input.json\",\"digest\":\"sha256:acba6147402647e4b6ca8820004fa0fc79477a194720a39e1b35e42d8c9ee2b9\"},{\"path\":\"flight-work/frontier-avgo-delivery-20261116/work/acceptance-gate/actual-summary.json\",\"digest\":\"sha256:16a67cd60d9279082963b2a549cfbf900c595a18645857cbe2d8ae78bab072ce\"}]},\"requestsPath\":{\"const\":\"flight-work/frontier-avgo-delivery-20261116/work/acceptance-install/requests.json\"},\"sourcePath\":{\"const\":\"flight-work/frontier-avgo-delivery-20261116/work/acceptance-question/analysis.objective_fulfillment_verification_v1.candidate.sql\"},\"qualificationPath\":{\"const\":\"flight-work/frontier-avgo-delivery-20261116/work/acceptance-gate/actual-summary.json\"},\"qualificationDigest\":{\"const\":\"sha256:16a67cd60d9279082963b2a549cfbf900c595a18645857cbe2d8ae78bab072ce\"},\"priorQualificationPath\":{\"const\":\"flight-work/frontier-avgo-delivery-20261116/work/acceptance-question-v2/actual-summary.json\"},\"qualificationProvenancePath\":{\"const\":\"flight-work/frontier-avgo-delivery-20261116/work/acceptance-gate/provenance.json\"},\"qualificationCasesPath\":{\"const\":\"flight-work/frontier-avgo-delivery-20261116/work/acceptance-gate/cases.json\"},\"policyValueDigest\":{\"const\":\"sha256:518d828976c1acf4440bdad76e86c05548e8047fbd9c1034fe028581ac091be2\"},\"decisionCount\":{\"const\":12},\"mode\":{\"enum\":[\"retain\",\"preflight\",\"commit\",\"readback\",\"regression\"]},\"outputPath\":{\"type\":\"string\"}}}",
+          "digest": "sha256:bb0ed6e34879b01bfc7ff63b7b4247aeb1c65127770d1350985f7ad48de2aa07"
+        },
+        "output": {
+          "id": "acceptance-question-install-output.v1",
+          "revision": "1",
+          "schemaText": "{\"type\":\"object\",\"required\":[\"ok\",\"stage\",\"runId\",\"outputPath\",\"outputDigest\"],\"properties\":{\"ok\":{\"type\":\"boolean\"},\"stage\":{\"enum\":[\"retain\",\"preflight\",\"commit\",\"readback\",\"regression\"]},\"runId\":{\"type\":[\"string\",\"null\"]},\"outputPath\":{\"type\":\"string\"},\"outputDigest\":{\"type\":\"string\"},\"engineeringReceipt\":{\"type\":[\"object\",\"null\"]},\"caseCount\":{\"type\":[\"integer\",\"null\"]},\"error\":{}}}",
+          "digest": "sha256:e1f890a44f5d88e82bd0199d465c18a8c1179925c0d332019a1f024d5a84903e"
+        }
+      },
+      "input": {
+        "pins": [
+          {
+            "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-install/build.mjs",
+            "digest": "sha256:e8bb9784077e3850495758e20d0a38c742447dae6e5d03d306c988e9c2637829"
+          },
+          {
+            "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-install/requests.json",
+            "digest": "sha256:eafbb50a9aeb3808e01da5200b3103ef8d1001bc20642033c1f87598fb9ddef0"
+          },
+          {
+            "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question/analysis.objective_fulfillment_verification_v1.candidate.sql",
+            "digest": "sha256:9dcf8614b16ff702a5822c62561f72f262726dc1da9e74356dbd6c378f14ff68"
+          },
+          {
+            "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question/acceptance-policy.json",
+            "digest": "sha256:0e9c3d8f61369bc749c9c64c1179ff6ff4ccf447b33db9e1a5b2174c1d2eac28"
+          },
+          {
+            "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question/source-delta.json",
+            "digest": "sha256:2297b43bc08b8d08095689b20fda6d1cfc10888e4c2e48ba605f9aa8222c536e"
+          },
+          {
+            "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question/decision-cases.json",
+            "digest": "sha256:db95a250ddff32ddf6c38c743a119c13556bba3088913e24b9152a303adc0ce2"
+          },
+          {
+            "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question/qualification-requests.json",
+            "digest": "sha256:c1e14799fd844f951589a73be7d9140c8937b847221d374b2790b3109f813c9d"
+          },
+          {
+            "path": "flight-work/frontier-avgo-repair-20261116/work/closure-v6/requests.json",
+            "digest": "sha256:6d4793d9231e773d207747267aaeb93dac49b33bdd0e54f9779474b1e48f0bea"
+          },
+          {
+            "path": "flight-work/frontier-avgo-repair-20261116/work/closure-v2/analysis.objective_fulfillment_verification_v1.candidate.sql",
+            "digest": "sha256:9a5f2016b4a16b318846b15eafbdbde62ca1fb6802a3f48bf6d17edc2a28496b"
+          },
+          {
+            "path": "flight-work/frontier-avgo-repair-20261116/work/closure-v2/decision-cases.json",
+            "digest": "sha256:f74dc8918edb5b6c33b807aca0a1d7d32c58d5dfa4262c41f3ac198ecbcc6561"
+          },
+          {
+            "path": "flight-work/frontier-avgo-repair-20261116/work/closure-v2/acceptance-policy.json",
+            "digest": "sha256:1dd8b4c5f07860e8c5b415dcc121e66e32ee5e29e268032d0440783ed1c861f3"
+          },
+          {
+            "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question-v2/actual-summary.json",
+            "digest": "sha256:a7ed184ce5b20f0a4a3350fa53ac4b331492e3e25256cb4105215a351ed2314b"
+          },
+          {
+            "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-gate/provenance.json",
+            "digest": "sha256:b836b6b2c86f5323571ecc8849f1ac57c1dd5776402c0f627241ba0353939fe5"
+          },
+          {
+            "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-gate/cases.json",
+            "digest": "sha256:07646d48ecd91f4a9ed6f00ef4577ae0de5773421337b15192d554eb2099117e"
+          },
+          {
+            "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question-v2/actual-evidence-read.json",
+            "digest": "sha256:1ed0d1fca75b78b30d77ade4e907c3b734b4db089d2b6d81893f67e000acae49"
+          },
+          {
+            "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question-v2/actual-actual-answer.json",
+            "digest": "sha256:d5dd097fd8c10a91c8d53737f29127b0932cb333700b31037c6ad26247de6e4b"
+          },
+          {
+            "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question-v2/actual-claim-answer.json",
+            "digest": "sha256:74ff78212f73c036680d66807eb5a0b8da8bda99bdd1b4c381d8a23d24e534a8"
+          },
+          {
+            "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question-v2/actual-actual-request.json",
+            "digest": "sha256:aca4351add697c2db2d81d2a851d29194232a62434d0a97a8ed49f455ce2524e"
+          },
+          {
+            "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question-v2/actual-claim-request.json",
+            "digest": "sha256:706737cc7eabfddb93301f1733cd2ee89ca5508ca3f9fd51d29f2c3ffbcc4c71"
+          },
+          {
+            "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question-v2/qualification-input.json",
+            "digest": "sha256:acba6147402647e4b6ca8820004fa0fc79477a194720a39e1b35e42d8c9ee2b9"
+          },
+          {
+            "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-gate/actual-summary.json",
+            "digest": "sha256:16a67cd60d9279082963b2a549cfbf900c595a18645857cbe2d8ae78bab072ce"
+          }
+        ],
+        "requestsPath": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-install/requests.json",
+        "sourcePath": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question/analysis.objective_fulfillment_verification_v1.candidate.sql",
+        "qualificationPath": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-gate/actual-summary.json",
+        "qualificationDigest": "sha256:16a67cd60d9279082963b2a549cfbf900c595a18645857cbe2d8ae78bab072ce",
+        "priorQualificationPath": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question-v2/actual-summary.json",
+        "qualificationProvenancePath": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-gate/provenance.json",
+        "qualificationCasesPath": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-gate/cases.json",
+        "policyValueDigest": "sha256:518d828976c1acf4440bdad76e86c05548e8047fbd9c1034fe028581ac091be2",
+        "decisionCount": 12,
+        "mode": "retain",
+        "outputPath": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-install/result-retain.json"
+      },
+      "acceptance": {
+        "path": "$.ok",
+        "equals": true
+      },
+      "establishes": [
+        "retain"
+      ]
+    },
+    {
+      "stepId": "helper-preflight",
+      "purpose": "Apply and roll back that retained source without execution grants.",
+      "dependsOn": [
+        "helper-retain"
+      ],
+      "executor": "frontier",
+      "action": {
+        "script": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-install/step.mjs",
+        "scriptDigest": "sha256:b03b05520511887ecaa660ea6164d3f938468cb05c25ad23ba6146dcda2ab6a4",
+        "cwd": "C:/lab/repos/sfx-website",
+        "input": {
+          "id": "acceptance-question-install-input.v1",
+          "revision": "1",
+          "schemaText": "{\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"pins\",\"requestsPath\",\"sourcePath\",\"qualificationPath\",\"qualificationDigest\",\"priorQualificationPath\",\"qualificationProvenancePath\",\"qualificationCasesPath\",\"policyValueDigest\",\"decisionCount\",\"mode\",\"outputPath\"],\"properties\":{\"pins\":{\"const\":[{\"path\":\"flight-work/frontier-avgo-delivery-20261116/work/acceptance-install/build.mjs\",\"digest\":\"sha256:e8bb9784077e3850495758e20d0a38c742447dae6e5d03d306c988e9c2637829\"},{\"path\":\"flight-work/frontier-avgo-delivery-20261116/work/acceptance-install/requests.json\",\"digest\":\"sha256:eafbb50a9aeb3808e01da5200b3103ef8d1001bc20642033c1f87598fb9ddef0\"},{\"path\":\"flight-work/frontier-avgo-delivery-20261116/work/acceptance-question/analysis.objective_fulfillment_verification_v1.candidate.sql\",\"digest\":\"sha256:9dcf8614b16ff702a5822c62561f72f262726dc1da9e74356dbd6c378f14ff68\"},{\"path\":\"flight-work/frontier-avgo-delivery-20261116/work/acceptance-question/acceptance-policy.json\",\"digest\":\"sha256:0e9c3d8f61369bc749c9c64c1179ff6ff4ccf447b33db9e1a5b2174c1d2eac28\"},{\"path\":\"flight-work/frontier-avgo-delivery-20261116/work/acceptance-question/source-delta.json\",\"digest\":\"sha256:2297b43bc08b8d08095689b20fda6d1cfc10888e4c2e48ba605f9aa8222c536e\"},{\"path\":\"flight-work/frontier-avgo-delivery-20261116/work/acceptance-question/decision-cases.json\",\"digest\":\"sha256:db95a250ddff32ddf6c38c743a119c13556bba3088913e24b9152a303adc0ce2\"},{\"path\":\"flight-work/frontier-avgo-delivery-20261116/work/acceptance-question/qualification-requests.json\",\"digest\":\"sha256:c1e14799fd844f951589a73be7d9140c8937b847221d374b2790b3109f813c9d\"},{\"path\":\"flight-work/frontier-avgo-repair-20261116/work/closure-v6/requests.json\",\"digest\":\"sha256:6d4793d9231e773d207747267aaeb93dac49b33bdd0e54f9779474b1e48f0bea\"},{\"path\":\"flight-work/frontier-avgo-repair-20261116/work/closure-v2/analysis.objective_fulfillment_verification_v1.candidate.sql\",\"digest\":\"sha256:9a5f2016b4a16b318846b15eafbdbde62ca1fb6802a3f48bf6d17edc2a28496b\"},{\"path\":\"flight-work/frontier-avgo-repair-20261116/work/closure-v2/decision-cases.json\",\"digest\":\"sha256:f74dc8918edb5b6c33b807aca0a1d7d32c58d5dfa4262c41f3ac198ecbcc6561\"},{\"path\":\"flight-work/frontier-avgo-repair-20261116/work/closure-v2/acceptance-policy.json\",\"digest\":\"sha256:1dd8b4c5f07860e8c5b415dcc121e66e32ee5e29e268032d0440783ed1c861f3\"},{\"path\":\"flight-work/frontier-avgo-delivery-20261116/work/acceptance-question-v2/actual-summary.json\",\"digest\":\"sha256:a7ed184ce5b20f0a4a3350fa53ac4b331492e3e25256cb4105215a351ed2314b\"},{\"path\":\"flight-work/frontier-avgo-delivery-20261116/work/acceptance-gate/provenance.json\",\"digest\":\"sha256:b836b6b2c86f5323571ecc8849f1ac57c1dd5776402c0f627241ba0353939fe5\"},{\"path\":\"flight-work/frontier-avgo-delivery-20261116/work/acceptance-gate/cases.json\",\"digest\":\"sha256:07646d48ecd91f4a9ed6f00ef4577ae0de5773421337b15192d554eb2099117e\"},{\"path\":\"flight-work/frontier-avgo-delivery-20261116/work/acceptance-question-v2/actual-evidence-read.json\",\"digest\":\"sha256:1ed0d1fca75b78b30d77ade4e907c3b734b4db089d2b6d81893f67e000acae49\"},{\"path\":\"flight-work/frontier-avgo-delivery-20261116/work/acceptance-question-v2/actual-actual-answer.json\",\"digest\":\"sha256:d5dd097fd8c10a91c8d53737f29127b0932cb333700b31037c6ad26247de6e4b\"},{\"path\":\"flight-work/frontier-avgo-delivery-20261116/work/acceptance-question-v2/actual-claim-answer.json\",\"digest\":\"sha256:74ff78212f73c036680d66807eb5a0b8da8bda99bdd1b4c381d8a23d24e534a8\"},{\"path\":\"flight-work/frontier-avgo-delivery-20261116/work/acceptance-question-v2/actual-actual-request.json\",\"digest\":\"sha256:aca4351add697c2db2d81d2a851d29194232a62434d0a97a8ed49f455ce2524e\"},{\"path\":\"flight-work/frontier-avgo-delivery-20261116/work/acceptance-question-v2/actual-claim-request.json\",\"digest\":\"sha256:706737cc7eabfddb93301f1733cd2ee89ca5508ca3f9fd51d29f2c3ffbcc4c71\"},{\"path\":\"flight-work/frontier-avgo-delivery-20261116/work/acceptance-question-v2/qualification-input.json\",\"digest\":\"sha256:acba6147402647e4b6ca8820004fa0fc79477a194720a39e1b35e42d8c9ee2b9\"},{\"path\":\"flight-work/frontier-avgo-delivery-20261116/work/acceptance-gate/actual-summary.json\",\"digest\":\"sha256:16a67cd60d9279082963b2a549cfbf900c595a18645857cbe2d8ae78bab072ce\"}]},\"requestsPath\":{\"const\":\"flight-work/frontier-avgo-delivery-20261116/work/acceptance-install/requests.json\"},\"sourcePath\":{\"const\":\"flight-work/frontier-avgo-delivery-20261116/work/acceptance-question/analysis.objective_fulfillment_verification_v1.candidate.sql\"},\"qualificationPath\":{\"const\":\"flight-work/frontier-avgo-delivery-20261116/work/acceptance-gate/actual-summary.json\"},\"qualificationDigest\":{\"const\":\"sha256:16a67cd60d9279082963b2a549cfbf900c595a18645857cbe2d8ae78bab072ce\"},\"priorQualificationPath\":{\"const\":\"flight-work/frontier-avgo-delivery-20261116/work/acceptance-question-v2/actual-summary.json\"},\"qualificationProvenancePath\":{\"const\":\"flight-work/frontier-avgo-delivery-20261116/work/acceptance-gate/provenance.json\"},\"qualificationCasesPath\":{\"const\":\"flight-work/frontier-avgo-delivery-20261116/work/acceptance-gate/cases.json\"},\"policyValueDigest\":{\"const\":\"sha256:518d828976c1acf4440bdad76e86c05548e8047fbd9c1034fe028581ac091be2\"},\"decisionCount\":{\"const\":12},\"mode\":{\"enum\":[\"retain\",\"preflight\",\"commit\",\"readback\",\"regression\"]},\"outputPath\":{\"type\":\"string\"}}}",
+          "digest": "sha256:bb0ed6e34879b01bfc7ff63b7b4247aeb1c65127770d1350985f7ad48de2aa07"
+        },
+        "output": {
+          "id": "acceptance-question-install-output.v1",
+          "revision": "1",
+          "schemaText": "{\"type\":\"object\",\"required\":[\"ok\",\"stage\",\"runId\",\"outputPath\",\"outputDigest\"],\"properties\":{\"ok\":{\"type\":\"boolean\"},\"stage\":{\"enum\":[\"retain\",\"preflight\",\"commit\",\"readback\",\"regression\"]},\"runId\":{\"type\":[\"string\",\"null\"]},\"outputPath\":{\"type\":\"string\"},\"outputDigest\":{\"type\":\"string\"},\"engineeringReceipt\":{\"type\":[\"object\",\"null\"]},\"caseCount\":{\"type\":[\"integer\",\"null\"]},\"error\":{}}}",
+          "digest": "sha256:e1f890a44f5d88e82bd0199d465c18a8c1179925c0d332019a1f024d5a84903e"
+        }
+      },
+      "input": {
+        "pins": [
+          {
+            "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-install/build.mjs",
+            "digest": "sha256:e8bb9784077e3850495758e20d0a38c742447dae6e5d03d306c988e9c2637829"
+          },
+          {
+            "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-install/requests.json",
+            "digest": "sha256:eafbb50a9aeb3808e01da5200b3103ef8d1001bc20642033c1f87598fb9ddef0"
+          },
+          {
+            "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question/analysis.objective_fulfillment_verification_v1.candidate.sql",
+            "digest": "sha256:9dcf8614b16ff702a5822c62561f72f262726dc1da9e74356dbd6c378f14ff68"
+          },
+          {
+            "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question/acceptance-policy.json",
+            "digest": "sha256:0e9c3d8f61369bc749c9c64c1179ff6ff4ccf447b33db9e1a5b2174c1d2eac28"
+          },
+          {
+            "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question/source-delta.json",
+            "digest": "sha256:2297b43bc08b8d08095689b20fda6d1cfc10888e4c2e48ba605f9aa8222c536e"
+          },
+          {
+            "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question/decision-cases.json",
+            "digest": "sha256:db95a250ddff32ddf6c38c743a119c13556bba3088913e24b9152a303adc0ce2"
+          },
+          {
+            "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question/qualification-requests.json",
+            "digest": "sha256:c1e14799fd844f951589a73be7d9140c8937b847221d374b2790b3109f813c9d"
+          },
+          {
+            "path": "flight-work/frontier-avgo-repair-20261116/work/closure-v6/requests.json",
+            "digest": "sha256:6d4793d9231e773d207747267aaeb93dac49b33bdd0e54f9779474b1e48f0bea"
+          },
+          {
+            "path": "flight-work/frontier-avgo-repair-20261116/work/closure-v2/analysis.objective_fulfillment_verification_v1.candidate.sql",
+            "digest": "sha256:9a5f2016b4a16b318846b15eafbdbde62ca1fb6802a3f48bf6d17edc2a28496b"
+          },
+          {
+            "path": "flight-work/frontier-avgo-repair-20261116/work/closure-v2/decision-cases.json",
+            "digest": "sha256:f74dc8918edb5b6c33b807aca0a1d7d32c58d5dfa4262c41f3ac198ecbcc6561"
+          },
+          {
+            "path": "flight-work/frontier-avgo-repair-20261116/work/closure-v2/acceptance-policy.json",
+            "digest": "sha256:1dd8b4c5f07860e8c5b415dcc121e66e32ee5e29e268032d0440783ed1c861f3"
+          },
+          {
+            "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question-v2/actual-summary.json",
+            "digest": "sha256:a7ed184ce5b20f0a4a3350fa53ac4b331492e3e25256cb4105215a351ed2314b"
+          },
+          {
+            "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-gate/provenance.json",
+            "digest": "sha256:b836b6b2c86f5323571ecc8849f1ac57c1dd5776402c0f627241ba0353939fe5"
+          },
+          {
+            "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-gate/cases.json",
+            "digest": "sha256:07646d48ecd91f4a9ed6f00ef4577ae0de5773421337b15192d554eb2099117e"
+          },
+          {
+            "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question-v2/actual-evidence-read.json",
+            "digest": "sha256:1ed0d1fca75b78b30d77ade4e907c3b734b4db089d2b6d81893f67e000acae49"
+          },
+          {
+            "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question-v2/actual-actual-answer.json",
+            "digest": "sha256:d5dd097fd8c10a91c8d53737f29127b0932cb333700b31037c6ad26247de6e4b"
+          },
+          {
+            "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question-v2/actual-claim-answer.json",
+            "digest": "sha256:74ff78212f73c036680d66807eb5a0b8da8bda99bdd1b4c381d8a23d24e534a8"
+          },
+          {
+            "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question-v2/actual-actual-request.json",
+            "digest": "sha256:aca4351add697c2db2d81d2a851d29194232a62434d0a97a8ed49f455ce2524e"
+          },
+          {
+            "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question-v2/actual-claim-request.json",
+            "digest": "sha256:706737cc7eabfddb93301f1733cd2ee89ca5508ca3f9fd51d29f2c3ffbcc4c71"
+          },
+          {
+            "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question-v2/qualification-input.json",
+            "digest": "sha256:acba6147402647e4b6ca8820004fa0fc79477a194720a39e1b35e42d8c9ee2b9"
+          },
+          {
+            "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-gate/actual-summary.json",
+            "digest": "sha256:16a67cd60d9279082963b2a549cfbf900c595a18645857cbe2d8ae78bab072ce"
+          }
+        ],
+        "requestsPath": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-install/requests.json",
+        "sourcePath": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question/analysis.objective_fulfillment_verification_v1.candidate.sql",
+        "qualificationPath": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-gate/actual-summary.json",
+        "qualificationDigest": "sha256:16a67cd60d9279082963b2a549cfbf900c595a18645857cbe2d8ae78bab072ce",
+        "priorQualificationPath": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question-v2/actual-summary.json",
+        "qualificationProvenancePath": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-gate/provenance.json",
+        "qualificationCasesPath": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-gate/cases.json",
+        "policyValueDigest": "sha256:518d828976c1acf4440bdad76e86c05548e8047fbd9c1034fe028581ac091be2",
+        "decisionCount": 12,
+        "mode": "preflight",
+        "outputPath": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-install/result-preflight.json"
+      },
+      "acceptance": {
+        "path": "$.ok",
+        "equals": true
+      },
+      "establishes": [
+        "preflight"
+      ]
+    },
+    {
+      "stepId": "helper-commit",
+      "purpose": "Commit the exact preflighted helper with its existing execution grant.",
+      "dependsOn": [
+        "helper-preflight"
+      ],
+      "executor": "frontier",
+      "action": {
+        "script": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-install/step.mjs",
+        "scriptDigest": "sha256:b03b05520511887ecaa660ea6164d3f938468cb05c25ad23ba6146dcda2ab6a4",
+        "cwd": "C:/lab/repos/sfx-website",
+        "input": {
+          "id": "acceptance-question-install-input.v1",
+          "revision": "1",
+          "schemaText": "{\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"pins\",\"requestsPath\",\"sourcePath\",\"qualificationPath\",\"qualificationDigest\",\"priorQualificationPath\",\"qualificationProvenancePath\",\"qualificationCasesPath\",\"policyValueDigest\",\"decisionCount\",\"mode\",\"outputPath\"],\"properties\":{\"pins\":{\"const\":[{\"path\":\"flight-work/frontier-avgo-delivery-20261116/work/acceptance-install/build.mjs\",\"digest\":\"sha256:e8bb9784077e3850495758e20d0a38c742447dae6e5d03d306c988e9c2637829\"},{\"path\":\"flight-work/frontier-avgo-delivery-20261116/work/acceptance-install/requests.json\",\"digest\":\"sha256:eafbb50a9aeb3808e01da5200b3103ef8d1001bc20642033c1f87598fb9ddef0\"},{\"path\":\"flight-work/frontier-avgo-delivery-20261116/work/acceptance-question/analysis.objective_fulfillment_verification_v1.candidate.sql\",\"digest\":\"sha256:9dcf8614b16ff702a5822c62561f72f262726dc1da9e74356dbd6c378f14ff68\"},{\"path\":\"flight-work/frontier-avgo-delivery-20261116/work/acceptance-question/acceptance-policy.json\",\"digest\":\"sha256:0e9c3d8f61369bc749c9c64c1179ff6ff4ccf447b33db9e1a5b2174c1d2eac28\"},{\"path\":\"flight-work/frontier-avgo-delivery-20261116/work/acceptance-question/source-delta.json\",\"digest\":\"sha256:2297b43bc08b8d08095689b20fda6d1cfc10888e4c2e48ba605f9aa8222c536e\"},{\"path\":\"flight-work/frontier-avgo-delivery-20261116/work/acceptance-question/decision-cases.json\",\"digest\":\"sha256:db95a250ddff32ddf6c38c743a119c13556bba3088913e24b9152a303adc0ce2\"},{\"path\":\"flight-work/frontier-avgo-delivery-20261116/work/acceptance-question/qualification-requests.json\",\"digest\":\"sha256:c1e14799fd844f951589a73be7d9140c8937b847221d374b2790b3109f813c9d\"},{\"path\":\"flight-work/frontier-avgo-repair-20261116/work/closure-v6/requests.json\",\"digest\":\"sha256:6d4793d9231e773d207747267aaeb93dac49b33bdd0e54f9779474b1e48f0bea\"},{\"path\":\"flight-work/frontier-avgo-repair-20261116/work/closure-v2/analysis.objective_fulfillment_verification_v1.candidate.sql\",\"digest\":\"sha256:9a5f2016b4a16b318846b15eafbdbde62ca1fb6802a3f48bf6d17edc2a28496b\"},{\"path\":\"flight-work/frontier-avgo-repair-20261116/work/closure-v2/decision-cases.json\",\"digest\":\"sha256:f74dc8918edb5b6c33b807aca0a1d7d32c58d5dfa4262c41f3ac198ecbcc6561\"},{\"path\":\"flight-work/frontier-avgo-repair-20261116/work/closure-v2/acceptance-policy.json\",\"digest\":\"sha256:1dd8b4c5f07860e8c5b415dcc121e66e32ee5e29e268032d0440783ed1c861f3\"},{\"path\":\"flight-work/frontier-avgo-delivery-20261116/work/acceptance-question-v2/actual-summary.json\",\"digest\":\"sha256:a7ed184ce5b20f0a4a3350fa53ac4b331492e3e25256cb4105215a351ed2314b\"},{\"path\":\"flight-work/frontier-avgo-delivery-20261116/work/acceptance-gate/provenance.json\",\"digest\":\"sha256:b836b6b2c86f5323571ecc8849f1ac57c1dd5776402c0f627241ba0353939fe5\"},{\"path\":\"flight-work/frontier-avgo-delivery-20261116/work/acceptance-gate/cases.json\",\"digest\":\"sha256:07646d48ecd91f4a9ed6f00ef4577ae0de5773421337b15192d554eb2099117e\"},{\"path\":\"flight-work/frontier-avgo-delivery-20261116/work/acceptance-question-v2/actual-evidence-read.json\",\"digest\":\"sha256:1ed0d1fca75b78b30d77ade4e907c3b734b4db089d2b6d81893f67e000acae49\"},{\"path\":\"flight-work/frontier-avgo-delivery-20261116/work/acceptance-question-v2/actual-actual-answer.json\",\"digest\":\"sha256:d5dd097fd8c10a91c8d53737f29127b0932cb333700b31037c6ad26247de6e4b\"},{\"path\":\"flight-work/frontier-avgo-delivery-20261116/work/acceptance-question-v2/actual-claim-answer.json\",\"digest\":\"sha256:74ff78212f73c036680d66807eb5a0b8da8bda99bdd1b4c381d8a23d24e534a8\"},{\"path\":\"flight-work/frontier-avgo-delivery-20261116/work/acceptance-question-v2/actual-actual-request.json\",\"digest\":\"sha256:aca4351add697c2db2d81d2a851d29194232a62434d0a97a8ed49f455ce2524e\"},{\"path\":\"flight-work/frontier-avgo-delivery-20261116/work/acceptance-question-v2/actual-claim-request.json\",\"digest\":\"sha256:706737cc7eabfddb93301f1733cd2ee89ca5508ca3f9fd51d29f2c3ffbcc4c71\"},{\"path\":\"flight-work/frontier-avgo-delivery-20261116/work/acceptance-question-v2/qualification-input.json\",\"digest\":\"sha256:acba6147402647e4b6ca8820004fa0fc79477a194720a39e1b35e42d8c9ee2b9\"},{\"path\":\"flight-work/frontier-avgo-delivery-20261116/work/acceptance-gate/actual-summary.json\",\"digest\":\"sha256:16a67cd60d9279082963b2a549cfbf900c595a18645857cbe2d8ae78bab072ce\"}]},\"requestsPath\":{\"const\":\"flight-work/frontier-avgo-delivery-20261116/work/acceptance-install/requests.json\"},\"sourcePath\":{\"const\":\"flight-work/frontier-avgo-delivery-20261116/work/acceptance-question/analysis.objective_fulfillment_verification_v1.candidate.sql\"},\"qualificationPath\":{\"const\":\"flight-work/frontier-avgo-delivery-20261116/work/acceptance-gate/actual-summary.json\"},\"qualificationDigest\":{\"const\":\"sha256:16a67cd60d9279082963b2a549cfbf900c595a18645857cbe2d8ae78bab072ce\"},\"priorQualificationPath\":{\"const\":\"flight-work/frontier-avgo-delivery-20261116/work/acceptance-question-v2/actual-summary.json\"},\"qualificationProvenancePath\":{\"const\":\"flight-work/frontier-avgo-delivery-20261116/work/acceptance-gate/provenance.json\"},\"qualificationCasesPath\":{\"const\":\"flight-work/frontier-avgo-delivery-20261116/work/acceptance-gate/cases.json\"},\"policyValueDigest\":{\"const\":\"sha256:518d828976c1acf4440bdad76e86c05548e8047fbd9c1034fe028581ac091be2\"},\"decisionCount\":{\"const\":12},\"mode\":{\"enum\":[\"retain\",\"preflight\",\"commit\",\"readback\",\"regression\"]},\"outputPath\":{\"type\":\"string\"}}}",
+          "digest": "sha256:bb0ed6e34879b01bfc7ff63b7b4247aeb1c65127770d1350985f7ad48de2aa07"
+        },
+        "output": {
+          "id": "acceptance-question-install-output.v1",
+          "revision": "1",
+          "schemaText": "{\"type\":\"object\",\"required\":[\"ok\",\"stage\",\"runId\",\"outputPath\",\"outputDigest\"],\"properties\":{\"ok\":{\"type\":\"boolean\"},\"stage\":{\"enum\":[\"retain\",\"preflight\",\"commit\",\"readback\",\"regression\"]},\"runId\":{\"type\":[\"string\",\"null\"]},\"outputPath\":{\"type\":\"string\"},\"outputDigest\":{\"type\":\"string\"},\"engineeringReceipt\":{\"type\":[\"object\",\"null\"]},\"caseCount\":{\"type\":[\"integer\",\"null\"]},\"error\":{}}}",
+          "digest": "sha256:e1f890a44f5d88e82bd0199d465c18a8c1179925c0d332019a1f024d5a84903e"
+        }
+      },
+      "input": {
+        "pins": [
+          {
+            "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-install/build.mjs",
+            "digest": "sha256:e8bb9784077e3850495758e20d0a38c742447dae6e5d03d306c988e9c2637829"
+          },
+          {
+            "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-install/requests.json",
+            "digest": "sha256:eafbb50a9aeb3808e01da5200b3103ef8d1001bc20642033c1f87598fb9ddef0"
+          },
+          {
+            "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question/analysis.objective_fulfillment_verification_v1.candidate.sql",
+            "digest": "sha256:9dcf8614b16ff702a5822c62561f72f262726dc1da9e74356dbd6c378f14ff68"
+          },
+          {
+            "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question/acceptance-policy.json",
+            "digest": "sha256:0e9c3d8f61369bc749c9c64c1179ff6ff4ccf447b33db9e1a5b2174c1d2eac28"
+          },
+          {
+            "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question/source-delta.json",
+            "digest": "sha256:2297b43bc08b8d08095689b20fda6d1cfc10888e4c2e48ba605f9aa8222c536e"
+          },
+          {
+            "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question/decision-cases.json",
+            "digest": "sha256:db95a250ddff32ddf6c38c743a119c13556bba3088913e24b9152a303adc0ce2"
+          },
+          {
+            "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question/qualification-requests.json",
+            "digest": "sha256:c1e14799fd844f951589a73be7d9140c8937b847221d374b2790b3109f813c9d"
+          },
+          {
+            "path": "flight-work/frontier-avgo-repair-20261116/work/closure-v6/requests.json",
+            "digest": "sha256:6d4793d9231e773d207747267aaeb93dac49b33bdd0e54f9779474b1e48f0bea"
+          },
+          {
+            "path": "flight-work/frontier-avgo-repair-20261116/work/closure-v2/analysis.objective_fulfillment_verification_v1.candidate.sql",
+            "digest": "sha256:9a5f2016b4a16b318846b15eafbdbde62ca1fb6802a3f48bf6d17edc2a28496b"
+          },
+          {
+            "path": "flight-work/frontier-avgo-repair-20261116/work/closure-v2/decision-cases.json",
+            "digest": "sha256:f74dc8918edb5b6c33b807aca0a1d7d32c58d5dfa4262c41f3ac198ecbcc6561"
+          },
+          {
+            "path": "flight-work/frontier-avgo-repair-20261116/work/closure-v2/acceptance-policy.json",
+            "digest": "sha256:1dd8b4c5f07860e8c5b415dcc121e66e32ee5e29e268032d0440783ed1c861f3"
+          },
+          {
+            "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question-v2/actual-summary.json",
+            "digest": "sha256:a7ed184ce5b20f0a4a3350fa53ac4b331492e3e25256cb4105215a351ed2314b"
+          },
+          {
+            "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-gate/provenance.json",
+            "digest": "sha256:b836b6b2c86f5323571ecc8849f1ac57c1dd5776402c0f627241ba0353939fe5"
+          },
+          {
+            "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-gate/cases.json",
+            "digest": "sha256:07646d48ecd91f4a9ed6f00ef4577ae0de5773421337b15192d554eb2099117e"
+          },
+          {
+            "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question-v2/actual-evidence-read.json",
+            "digest": "sha256:1ed0d1fca75b78b30d77ade4e907c3b734b4db089d2b6d81893f67e000acae49"
+          },
+          {
+            "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question-v2/actual-actual-answer.json",
+            "digest": "sha256:d5dd097fd8c10a91c8d53737f29127b0932cb333700b31037c6ad26247de6e4b"
+          },
+          {
+            "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question-v2/actual-claim-answer.json",
+            "digest": "sha256:74ff78212f73c036680d66807eb5a0b8da8bda99bdd1b4c381d8a23d24e534a8"
+          },
+          {
+            "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question-v2/actual-actual-request.json",
+            "digest": "sha256:aca4351add697c2db2d81d2a851d29194232a62434d0a97a8ed49f455ce2524e"
+          },
+          {
+            "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question-v2/actual-claim-request.json",
+            "digest": "sha256:706737cc7eabfddb93301f1733cd2ee89ca5508ca3f9fd51d29f2c3ffbcc4c71"
+          },
+          {
+            "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question-v2/qualification-input.json",
+            "digest": "sha256:acba6147402647e4b6ca8820004fa0fc79477a194720a39e1b35e42d8c9ee2b9"
+          },
+          {
+            "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-gate/actual-summary.json",
+            "digest": "sha256:16a67cd60d9279082963b2a549cfbf900c595a18645857cbe2d8ae78bab072ce"
+          }
+        ],
+        "requestsPath": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-install/requests.json",
+        "sourcePath": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question/analysis.objective_fulfillment_verification_v1.candidate.sql",
+        "qualificationPath": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-gate/actual-summary.json",
+        "qualificationDigest": "sha256:16a67cd60d9279082963b2a549cfbf900c595a18645857cbe2d8ae78bab072ce",
+        "priorQualificationPath": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question-v2/actual-summary.json",
+        "qualificationProvenancePath": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-gate/provenance.json",
+        "qualificationCasesPath": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-gate/cases.json",
+        "policyValueDigest": "sha256:518d828976c1acf4440bdad76e86c05548e8047fbd9c1034fe028581ac091be2",
+        "decisionCount": 12,
+        "mode": "commit",
+        "outputPath": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-install/result-commit.json"
+      },
+      "acceptance": {
+        "path": "$.ok",
+        "equals": true
+      },
+      "establishes": [
+        "commit"
+      ]
+    },
+    {
+      "stepId": "helper-readback",
+      "purpose": "Compare complete normalized installed source and execution permission.",
+      "dependsOn": [
+        "helper-commit"
+      ],
+      "executor": "frontier",
+      "action": {
+        "script": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-install/step.mjs",
+        "scriptDigest": "sha256:b03b05520511887ecaa660ea6164d3f938468cb05c25ad23ba6146dcda2ab6a4",
+        "cwd": "C:/lab/repos/sfx-website",
+        "input": {
+          "id": "acceptance-question-install-input.v1",
+          "revision": "1",
+          "schemaText": "{\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"pins\",\"requestsPath\",\"sourcePath\",\"qualificationPath\",\"qualificationDigest\",\"priorQualificationPath\",\"qualificationProvenancePath\",\"qualificationCasesPath\",\"policyValueDigest\",\"decisionCount\",\"mode\",\"outputPath\"],\"properties\":{\"pins\":{\"const\":[{\"path\":\"flight-work/frontier-avgo-delivery-20261116/work/acceptance-install/build.mjs\",\"digest\":\"sha256:e8bb9784077e3850495758e20d0a38c742447dae6e5d03d306c988e9c2637829\"},{\"path\":\"flight-work/frontier-avgo-delivery-20261116/work/acceptance-install/requests.json\",\"digest\":\"sha256:eafbb50a9aeb3808e01da5200b3103ef8d1001bc20642033c1f87598fb9ddef0\"},{\"path\":\"flight-work/frontier-avgo-delivery-20261116/work/acceptance-question/analysis.objective_fulfillment_verification_v1.candidate.sql\",\"digest\":\"sha256:9dcf8614b16ff702a5822c62561f72f262726dc1da9e74356dbd6c378f14ff68\"},{\"path\":\"flight-work/frontier-avgo-delivery-20261116/work/acceptance-question/acceptance-policy.json\",\"digest\":\"sha256:0e9c3d8f61369bc749c9c64c1179ff6ff4ccf447b33db9e1a5b2174c1d2eac28\"},{\"path\":\"flight-work/frontier-avgo-delivery-20261116/work/acceptance-question/source-delta.json\",\"digest\":\"sha256:2297b43bc08b8d08095689b20fda6d1cfc10888e4c2e48ba605f9aa8222c536e\"},{\"path\":\"flight-work/frontier-avgo-delivery-20261116/work/acceptance-question/decision-cases.json\",\"digest\":\"sha256:db95a250ddff32ddf6c38c743a119c13556bba3088913e24b9152a303adc0ce2\"},{\"path\":\"flight-work/frontier-avgo-delivery-20261116/work/acceptance-question/qualification-requests.json\",\"digest\":\"sha256:c1e14799fd844f951589a73be7d9140c8937b847221d374b2790b3109f813c9d\"},{\"path\":\"flight-work/frontier-avgo-repair-20261116/work/closure-v6/requests.json\",\"digest\":\"sha256:6d4793d9231e773d207747267aaeb93dac49b33bdd0e54f9779474b1e48f0bea\"},{\"path\":\"flight-work/frontier-avgo-repair-20261116/work/closure-v2/analysis.objective_fulfillment_verification_v1.candidate.sql\",\"digest\":\"sha256:9a5f2016b4a16b318846b15eafbdbde62ca1fb6802a3f48bf6d17edc2a28496b\"},{\"path\":\"flight-work/frontier-avgo-repair-20261116/work/closure-v2/decision-cases.json\",\"digest\":\"sha256:f74dc8918edb5b6c33b807aca0a1d7d32c58d5dfa4262c41f3ac198ecbcc6561\"},{\"path\":\"flight-work/frontier-avgo-repair-20261116/work/closure-v2/acceptance-policy.json\",\"digest\":\"sha256:1dd8b4c5f07860e8c5b415dcc121e66e32ee5e29e268032d0440783ed1c861f3\"},{\"path\":\"flight-work/frontier-avgo-delivery-20261116/work/acceptance-question-v2/actual-summary.json\",\"digest\":\"sha256:a7ed184ce5b20f0a4a3350fa53ac4b331492e3e25256cb4105215a351ed2314b\"},{\"path\":\"flight-work/frontier-avgo-delivery-20261116/work/acceptance-gate/provenance.json\",\"digest\":\"sha256:b836b6b2c86f5323571ecc8849f1ac57c1dd5776402c0f627241ba0353939fe5\"},{\"path\":\"flight-work/frontier-avgo-delivery-20261116/work/acceptance-gate/cases.json\",\"digest\":\"sha256:07646d48ecd91f4a9ed6f00ef4577ae0de5773421337b15192d554eb2099117e\"},{\"path\":\"flight-work/frontier-avgo-delivery-20261116/work/acceptance-question-v2/actual-evidence-read.json\",\"digest\":\"sha256:1ed0d1fca75b78b30d77ade4e907c3b734b4db089d2b6d81893f67e000acae49\"},{\"path\":\"flight-work/frontier-avgo-delivery-20261116/work/acceptance-question-v2/actual-actual-answer.json\",\"digest\":\"sha256:d5dd097fd8c10a91c8d53737f29127b0932cb333700b31037c6ad26247de6e4b\"},{\"path\":\"flight-work/frontier-avgo-delivery-20261116/work/acceptance-question-v2/actual-claim-answer.json\",\"digest\":\"sha256:74ff78212f73c036680d66807eb5a0b8da8bda99bdd1b4c381d8a23d24e534a8\"},{\"path\":\"flight-work/frontier-avgo-delivery-20261116/work/acceptance-question-v2/actual-actual-request.json\",\"digest\":\"sha256:aca4351add697c2db2d81d2a851d29194232a62434d0a97a8ed49f455ce2524e\"},{\"path\":\"flight-work/frontier-avgo-delivery-20261116/work/acceptance-question-v2/actual-claim-request.json\",\"digest\":\"sha256:706737cc7eabfddb93301f1733cd2ee89ca5508ca3f9fd51d29f2c3ffbcc4c71\"},{\"path\":\"flight-work/frontier-avgo-delivery-20261116/work/acceptance-question-v2/qualification-input.json\",\"digest\":\"sha256:acba6147402647e4b6ca8820004fa0fc79477a194720a39e1b35e42d8c9ee2b9\"},{\"path\":\"flight-work/frontier-avgo-delivery-20261116/work/acceptance-gate/actual-summary.json\",\"digest\":\"sha256:16a67cd60d9279082963b2a549cfbf900c595a18645857cbe2d8ae78bab072ce\"}]},\"requestsPath\":{\"const\":\"flight-work/frontier-avgo-delivery-20261116/work/acceptance-install/requests.json\"},\"sourcePath\":{\"const\":\"flight-work/frontier-avgo-delivery-20261116/work/acceptance-question/analysis.objective_fulfillment_verification_v1.candidate.sql\"},\"qualificationPath\":{\"const\":\"flight-work/frontier-avgo-delivery-20261116/work/acceptance-gate/actual-summary.json\"},\"qualificationDigest\":{\"const\":\"sha256:16a67cd60d9279082963b2a549cfbf900c595a18645857cbe2d8ae78bab072ce\"},\"priorQualificationPath\":{\"const\":\"flight-work/frontier-avgo-delivery-20261116/work/acceptance-question-v2/actual-summary.json\"},\"qualificationProvenancePath\":{\"const\":\"flight-work/frontier-avgo-delivery-20261116/work/acceptance-gate/provenance.json\"},\"qualificationCasesPath\":{\"const\":\"flight-work/frontier-avgo-delivery-20261116/work/acceptance-gate/cases.json\"},\"policyValueDigest\":{\"const\":\"sha256:518d828976c1acf4440bdad76e86c05548e8047fbd9c1034fe028581ac091be2\"},\"decisionCount\":{\"const\":12},\"mode\":{\"enum\":[\"retain\",\"preflight\",\"commit\",\"readback\",\"regression\"]},\"outputPath\":{\"type\":\"string\"}}}",
+          "digest": "sha256:bb0ed6e34879b01bfc7ff63b7b4247aeb1c65127770d1350985f7ad48de2aa07"
+        },
+        "output": {
+          "id": "acceptance-question-install-output.v1",
+          "revision": "1",
+          "schemaText": "{\"type\":\"object\",\"required\":[\"ok\",\"stage\",\"runId\",\"outputPath\",\"outputDigest\"],\"properties\":{\"ok\":{\"type\":\"boolean\"},\"stage\":{\"enum\":[\"retain\",\"preflight\",\"commit\",\"readback\",\"regression\"]},\"runId\":{\"type\":[\"string\",\"null\"]},\"outputPath\":{\"type\":\"string\"},\"outputDigest\":{\"type\":\"string\"},\"engineeringReceipt\":{\"type\":[\"object\",\"null\"]},\"caseCount\":{\"type\":[\"integer\",\"null\"]},\"error\":{}}}",
+          "digest": "sha256:e1f890a44f5d88e82bd0199d465c18a8c1179925c0d332019a1f024d5a84903e"
+        }
+      },
+      "input": {
+        "pins": [
+          {
+            "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-install/build.mjs",
+            "digest": "sha256:e8bb9784077e3850495758e20d0a38c742447dae6e5d03d306c988e9c2637829"
+          },
+          {
+            "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-install/requests.json",
+            "digest": "sha256:eafbb50a9aeb3808e01da5200b3103ef8d1001bc20642033c1f87598fb9ddef0"
+          },
+          {
+            "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question/analysis.objective_fulfillment_verification_v1.candidate.sql",
+            "digest": "sha256:9dcf8614b16ff702a5822c62561f72f262726dc1da9e74356dbd6c378f14ff68"
+          },
+          {
+            "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question/acceptance-policy.json",
+            "digest": "sha256:0e9c3d8f61369bc749c9c64c1179ff6ff4ccf447b33db9e1a5b2174c1d2eac28"
+          },
+          {
+            "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question/source-delta.json",
+            "digest": "sha256:2297b43bc08b8d08095689b20fda6d1cfc10888e4c2e48ba605f9aa8222c536e"
+          },
+          {
+            "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question/decision-cases.json",
+            "digest": "sha256:db95a250ddff32ddf6c38c743a119c13556bba3088913e24b9152a303adc0ce2"
+          },
+          {
+            "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question/qualification-requests.json",
+            "digest": "sha256:c1e14799fd844f951589a73be7d9140c8937b847221d374b2790b3109f813c9d"
+          },
+          {
+            "path": "flight-work/frontier-avgo-repair-20261116/work/closure-v6/requests.json",
+            "digest": "sha256:6d4793d9231e773d207747267aaeb93dac49b33bdd0e54f9779474b1e48f0bea"
+          },
+          {
+            "path": "flight-work/frontier-avgo-repair-20261116/work/closure-v2/analysis.objective_fulfillment_verification_v1.candidate.sql",
+            "digest": "sha256:9a5f2016b4a16b318846b15eafbdbde62ca1fb6802a3f48bf6d17edc2a28496b"
+          },
+          {
+            "path": "flight-work/frontier-avgo-repair-20261116/work/closure-v2/decision-cases.json",
+            "digest": "sha256:f74dc8918edb5b6c33b807aca0a1d7d32c58d5dfa4262c41f3ac198ecbcc6561"
+          },
+          {
+            "path": "flight-work/frontier-avgo-repair-20261116/work/closure-v2/acceptance-policy.json",
+            "digest": "sha256:1dd8b4c5f07860e8c5b415dcc121e66e32ee5e29e268032d0440783ed1c861f3"
+          },
+          {
+            "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question-v2/actual-summary.json",
+            "digest": "sha256:a7ed184ce5b20f0a4a3350fa53ac4b331492e3e25256cb4105215a351ed2314b"
+          },
+          {
+            "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-gate/provenance.json",
+            "digest": "sha256:b836b6b2c86f5323571ecc8849f1ac57c1dd5776402c0f627241ba0353939fe5"
+          },
+          {
+            "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-gate/cases.json",
+            "digest": "sha256:07646d48ecd91f4a9ed6f00ef4577ae0de5773421337b15192d554eb2099117e"
+          },
+          {
+            "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question-v2/actual-evidence-read.json",
+            "digest": "sha256:1ed0d1fca75b78b30d77ade4e907c3b734b4db089d2b6d81893f67e000acae49"
+          },
+          {
+            "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question-v2/actual-actual-answer.json",
+            "digest": "sha256:d5dd097fd8c10a91c8d53737f29127b0932cb333700b31037c6ad26247de6e4b"
+          },
+          {
+            "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question-v2/actual-claim-answer.json",
+            "digest": "sha256:74ff78212f73c036680d66807eb5a0b8da8bda99bdd1b4c381d8a23d24e534a8"
+          },
+          {
+            "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question-v2/actual-actual-request.json",
+            "digest": "sha256:aca4351add697c2db2d81d2a851d29194232a62434d0a97a8ed49f455ce2524e"
+          },
+          {
+            "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question-v2/actual-claim-request.json",
+            "digest": "sha256:706737cc7eabfddb93301f1733cd2ee89ca5508ca3f9fd51d29f2c3ffbcc4c71"
+          },
+          {
+            "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question-v2/qualification-input.json",
+            "digest": "sha256:acba6147402647e4b6ca8820004fa0fc79477a194720a39e1b35e42d8c9ee2b9"
+          },
+          {
+            "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-gate/actual-summary.json",
+            "digest": "sha256:16a67cd60d9279082963b2a549cfbf900c595a18645857cbe2d8ae78bab072ce"
+          }
+        ],
+        "requestsPath": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-install/requests.json",
+        "sourcePath": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question/analysis.objective_fulfillment_verification_v1.candidate.sql",
+        "qualificationPath": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-gate/actual-summary.json",
+        "qualificationDigest": "sha256:16a67cd60d9279082963b2a549cfbf900c595a18645857cbe2d8ae78bab072ce",
+        "priorQualificationPath": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question-v2/actual-summary.json",
+        "qualificationProvenancePath": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-gate/provenance.json",
+        "qualificationCasesPath": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-gate/cases.json",
+        "policyValueDigest": "sha256:518d828976c1acf4440bdad76e86c05548e8047fbd9c1034fe028581ac091be2",
+        "decisionCount": 12,
+        "mode": "readback",
+        "outputPath": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-install/result-readback.json"
+      },
+      "acceptance": {
+        "path": "$.ok",
+        "equals": true
+      },
+      "establishes": [
+        "readback"
+      ]
+    },
+    {
+      "stepId": "helper-regression",
+      "purpose": "Run the unchanged twelve decision cases with only review instructions updated; preserve adversarial mutations and expected outcomes.",
+      "dependsOn": [
+        "helper-readback"
+      ],
+      "executor": "frontier",
+      "action": {
+        "script": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-install/step.mjs",
+        "scriptDigest": "sha256:b03b05520511887ecaa660ea6164d3f938468cb05c25ad23ba6146dcda2ab6a4",
+        "cwd": "C:/lab/repos/sfx-website",
+        "input": {
+          "id": "acceptance-question-install-input.v1",
+          "revision": "1",
+          "schemaText": "{\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"pins\",\"requestsPath\",\"sourcePath\",\"qualificationPath\",\"qualificationDigest\",\"priorQualificationPath\",\"qualificationProvenancePath\",\"qualificationCasesPath\",\"policyValueDigest\",\"decisionCount\",\"mode\",\"outputPath\"],\"properties\":{\"pins\":{\"const\":[{\"path\":\"flight-work/frontier-avgo-delivery-20261116/work/acceptance-install/build.mjs\",\"digest\":\"sha256:e8bb9784077e3850495758e20d0a38c742447dae6e5d03d306c988e9c2637829\"},{\"path\":\"flight-work/frontier-avgo-delivery-20261116/work/acceptance-install/requests.json\",\"digest\":\"sha256:eafbb50a9aeb3808e01da5200b3103ef8d1001bc20642033c1f87598fb9ddef0\"},{\"path\":\"flight-work/frontier-avgo-delivery-20261116/work/acceptance-question/analysis.objective_fulfillment_verification_v1.candidate.sql\",\"digest\":\"sha256:9dcf8614b16ff702a5822c62561f72f262726dc1da9e74356dbd6c378f14ff68\"},{\"path\":\"flight-work/frontier-avgo-delivery-20261116/work/acceptance-question/acceptance-policy.json\",\"digest\":\"sha256:0e9c3d8f61369bc749c9c64c1179ff6ff4ccf447b33db9e1a5b2174c1d2eac28\"},{\"path\":\"flight-work/frontier-avgo-delivery-20261116/work/acceptance-question/source-delta.json\",\"digest\":\"sha256:2297b43bc08b8d08095689b20fda6d1cfc10888e4c2e48ba605f9aa8222c536e\"},{\"path\":\"flight-work/frontier-avgo-delivery-20261116/work/acceptance-question/decision-cases.json\",\"digest\":\"sha256:db95a250ddff32ddf6c38c743a119c13556bba3088913e24b9152a303adc0ce2\"},{\"path\":\"flight-work/frontier-avgo-delivery-20261116/work/acceptance-question/qualification-requests.json\",\"digest\":\"sha256:c1e14799fd844f951589a73be7d9140c8937b847221d374b2790b3109f813c9d\"},{\"path\":\"flight-work/frontier-avgo-repair-20261116/work/closure-v6/requests.json\",\"digest\":\"sha256:6d4793d9231e773d207747267aaeb93dac49b33bdd0e54f9779474b1e48f0bea\"},{\"path\":\"flight-work/frontier-avgo-repair-20261116/work/closure-v2/analysis.objective_fulfillment_verification_v1.candidate.sql\",\"digest\":\"sha256:9a5f2016b4a16b318846b15eafbdbde62ca1fb6802a3f48bf6d17edc2a28496b\"},{\"path\":\"flight-work/frontier-avgo-repair-20261116/work/closure-v2/decision-cases.json\",\"digest\":\"sha256:f74dc8918edb5b6c33b807aca0a1d7d32c58d5dfa4262c41f3ac198ecbcc6561\"},{\"path\":\"flight-work/frontier-avgo-repair-20261116/work/closure-v2/acceptance-policy.json\",\"digest\":\"sha256:1dd8b4c5f07860e8c5b415dcc121e66e32ee5e29e268032d0440783ed1c861f3\"},{\"path\":\"flight-work/frontier-avgo-delivery-20261116/work/acceptance-question-v2/actual-summary.json\",\"digest\":\"sha256:a7ed184ce5b20f0a4a3350fa53ac4b331492e3e25256cb4105215a351ed2314b\"},{\"path\":\"flight-work/frontier-avgo-delivery-20261116/work/acceptance-gate/provenance.json\",\"digest\":\"sha256:b836b6b2c86f5323571ecc8849f1ac57c1dd5776402c0f627241ba0353939fe5\"},{\"path\":\"flight-work/frontier-avgo-delivery-20261116/work/acceptance-gate/cases.json\",\"digest\":\"sha256:07646d48ecd91f4a9ed6f00ef4577ae0de5773421337b15192d554eb2099117e\"},{\"path\":\"flight-work/frontier-avgo-delivery-20261116/work/acceptance-question-v2/actual-evidence-read.json\",\"digest\":\"sha256:1ed0d1fca75b78b30d77ade4e907c3b734b4db089d2b6d81893f67e000acae49\"},{\"path\":\"flight-work/frontier-avgo-delivery-20261116/work/acceptance-question-v2/actual-actual-answer.json\",\"digest\":\"sha256:d5dd097fd8c10a91c8d53737f29127b0932cb333700b31037c6ad26247de6e4b\"},{\"path\":\"flight-work/frontier-avgo-delivery-20261116/work/acceptance-question-v2/actual-claim-answer.json\",\"digest\":\"sha256:74ff78212f73c036680d66807eb5a0b8da8bda99bdd1b4c381d8a23d24e534a8\"},{\"path\":\"flight-work/frontier-avgo-delivery-20261116/work/acceptance-question-v2/actual-actual-request.json\",\"digest\":\"sha256:aca4351add697c2db2d81d2a851d29194232a62434d0a97a8ed49f455ce2524e\"},{\"path\":\"flight-work/frontier-avgo-delivery-20261116/work/acceptance-question-v2/actual-claim-request.json\",\"digest\":\"sha256:706737cc7eabfddb93301f1733cd2ee89ca5508ca3f9fd51d29f2c3ffbcc4c71\"},{\"path\":\"flight-work/frontier-avgo-delivery-20261116/work/acceptance-question-v2/qualification-input.json\",\"digest\":\"sha256:acba6147402647e4b6ca8820004fa0fc79477a194720a39e1b35e42d8c9ee2b9\"},{\"path\":\"flight-work/frontier-avgo-delivery-20261116/work/acceptance-gate/actual-summary.json\",\"digest\":\"sha256:16a67cd60d9279082963b2a549cfbf900c595a18645857cbe2d8ae78bab072ce\"}]},\"requestsPath\":{\"const\":\"flight-work/frontier-avgo-delivery-20261116/work/acceptance-install/requests.json\"},\"sourcePath\":{\"const\":\"flight-work/frontier-avgo-delivery-20261116/work/acceptance-question/analysis.objective_fulfillment_verification_v1.candidate.sql\"},\"qualificationPath\":{\"const\":\"flight-work/frontier-avgo-delivery-20261116/work/acceptance-gate/actual-summary.json\"},\"qualificationDigest\":{\"const\":\"sha256:16a67cd60d9279082963b2a549cfbf900c595a18645857cbe2d8ae78bab072ce\"},\"priorQualificationPath\":{\"const\":\"flight-work/frontier-avgo-delivery-20261116/work/acceptance-question-v2/actual-summary.json\"},\"qualificationProvenancePath\":{\"const\":\"flight-work/frontier-avgo-delivery-20261116/work/acceptance-gate/provenance.json\"},\"qualificationCasesPath\":{\"const\":\"flight-work/frontier-avgo-delivery-20261116/work/acceptance-gate/cases.json\"},\"policyValueDigest\":{\"const\":\"sha256:518d828976c1acf4440bdad76e86c05548e8047fbd9c1034fe028581ac091be2\"},\"decisionCount\":{\"const\":12},\"mode\":{\"enum\":[\"retain\",\"preflight\",\"commit\",\"readback\",\"regression\"]},\"outputPath\":{\"type\":\"string\"}}}",
+          "digest": "sha256:bb0ed6e34879b01bfc7ff63b7b4247aeb1c65127770d1350985f7ad48de2aa07"
+        },
+        "output": {
+          "id": "acceptance-question-install-output.v1",
+          "revision": "1",
+          "schemaText": "{\"type\":\"object\",\"required\":[\"ok\",\"stage\",\"runId\",\"outputPath\",\"outputDigest\"],\"properties\":{\"ok\":{\"type\":\"boolean\"},\"stage\":{\"enum\":[\"retain\",\"preflight\",\"commit\",\"readback\",\"regression\"]},\"runId\":{\"type\":[\"string\",\"null\"]},\"outputPath\":{\"type\":\"string\"},\"outputDigest\":{\"type\":\"string\"},\"engineeringReceipt\":{\"type\":[\"object\",\"null\"]},\"caseCount\":{\"type\":[\"integer\",\"null\"]},\"error\":{}}}",
+          "digest": "sha256:e1f890a44f5d88e82bd0199d465c18a8c1179925c0d332019a1f024d5a84903e"
+        }
+      },
+      "input": {
+        "pins": [
+          {
+            "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-install/build.mjs",
+            "digest": "sha256:e8bb9784077e3850495758e20d0a38c742447dae6e5d03d306c988e9c2637829"
+          },
+          {
+            "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-install/requests.json",
+            "digest": "sha256:eafbb50a9aeb3808e01da5200b3103ef8d1001bc20642033c1f87598fb9ddef0"
+          },
+          {
+            "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question/analysis.objective_fulfillment_verification_v1.candidate.sql",
+            "digest": "sha256:9dcf8614b16ff702a5822c62561f72f262726dc1da9e74356dbd6c378f14ff68"
+          },
+          {
+            "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question/acceptance-policy.json",
+            "digest": "sha256:0e9c3d8f61369bc749c9c64c1179ff6ff4ccf447b33db9e1a5b2174c1d2eac28"
+          },
+          {
+            "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question/source-delta.json",
+            "digest": "sha256:2297b43bc08b8d08095689b20fda6d1cfc10888e4c2e48ba605f9aa8222c536e"
+          },
+          {
+            "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question/decision-cases.json",
+            "digest": "sha256:db95a250ddff32ddf6c38c743a119c13556bba3088913e24b9152a303adc0ce2"
+          },
+          {
+            "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question/qualification-requests.json",
+            "digest": "sha256:c1e14799fd844f951589a73be7d9140c8937b847221d374b2790b3109f813c9d"
+          },
+          {
+            "path": "flight-work/frontier-avgo-repair-20261116/work/closure-v6/requests.json",
+            "digest": "sha256:6d4793d9231e773d207747267aaeb93dac49b33bdd0e54f9779474b1e48f0bea"
+          },
+          {
+            "path": "flight-work/frontier-avgo-repair-20261116/work/closure-v2/analysis.objective_fulfillment_verification_v1.candidate.sql",
+            "digest": "sha256:9a5f2016b4a16b318846b15eafbdbde62ca1fb6802a3f48bf6d17edc2a28496b"
+          },
+          {
+            "path": "flight-work/frontier-avgo-repair-20261116/work/closure-v2/decision-cases.json",
+            "digest": "sha256:f74dc8918edb5b6c33b807aca0a1d7d32c58d5dfa4262c41f3ac198ecbcc6561"
+          },
+          {
+            "path": "flight-work/frontier-avgo-repair-20261116/work/closure-v2/acceptance-policy.json",
+            "digest": "sha256:1dd8b4c5f07860e8c5b415dcc121e66e32ee5e29e268032d0440783ed1c861f3"
+          },
+          {
+            "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question-v2/actual-summary.json",
+            "digest": "sha256:a7ed184ce5b20f0a4a3350fa53ac4b331492e3e25256cb4105215a351ed2314b"
+          },
+          {
+            "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-gate/provenance.json",
+            "digest": "sha256:b836b6b2c86f5323571ecc8849f1ac57c1dd5776402c0f627241ba0353939fe5"
+          },
+          {
+            "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-gate/cases.json",
+            "digest": "sha256:07646d48ecd91f4a9ed6f00ef4577ae0de5773421337b15192d554eb2099117e"
+          },
+          {
+            "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question-v2/actual-evidence-read.json",
+            "digest": "sha256:1ed0d1fca75b78b30d77ade4e907c3b734b4db089d2b6d81893f67e000acae49"
+          },
+          {
+            "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question-v2/actual-actual-answer.json",
+            "digest": "sha256:d5dd097fd8c10a91c8d53737f29127b0932cb333700b31037c6ad26247de6e4b"
+          },
+          {
+            "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question-v2/actual-claim-answer.json",
+            "digest": "sha256:74ff78212f73c036680d66807eb5a0b8da8bda99bdd1b4c381d8a23d24e534a8"
+          },
+          {
+            "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question-v2/actual-actual-request.json",
+            "digest": "sha256:aca4351add697c2db2d81d2a851d29194232a62434d0a97a8ed49f455ce2524e"
+          },
+          {
+            "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question-v2/actual-claim-request.json",
+            "digest": "sha256:706737cc7eabfddb93301f1733cd2ee89ca5508ca3f9fd51d29f2c3ffbcc4c71"
+          },
+          {
+            "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question-v2/qualification-input.json",
+            "digest": "sha256:acba6147402647e4b6ca8820004fa0fc79477a194720a39e1b35e42d8c9ee2b9"
+          },
+          {
+            "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-gate/actual-summary.json",
+            "digest": "sha256:16a67cd60d9279082963b2a549cfbf900c595a18645857cbe2d8ae78bab072ce"
+          }
+        ],
+        "requestsPath": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-install/requests.json",
+        "sourcePath": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question/analysis.objective_fulfillment_verification_v1.candidate.sql",
+        "qualificationPath": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-gate/actual-summary.json",
+        "qualificationDigest": "sha256:16a67cd60d9279082963b2a549cfbf900c595a18645857cbe2d8ae78bab072ce",
+        "priorQualificationPath": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question-v2/actual-summary.json",
+        "qualificationProvenancePath": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-gate/provenance.json",
+        "qualificationCasesPath": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-gate/cases.json",
+        "policyValueDigest": "sha256:518d828976c1acf4440bdad76e86c05548e8047fbd9c1034fe028581ac091be2",
+        "decisionCount": 12,
+        "mode": "regression",
+        "outputPath": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-install/result-regression.json"
+      },
+      "acceptance": {
+        "path": "$.ok",
+        "equals": true
+      },
+      "establishes": [
+        "regression"
+      ]
+    }
+  ],
+  "constraints": [
+    "Do not open or execute before the exact production-gate qualification summary exists, reports ok:true with all five cases passed, qualificationOnly:true and productionClosureClaim:false, and matches the candidate policy digest.",
+    "Preserve and pin the failed v2 raw-choice summary and its source provenance; successful gate qualification does not rewrite that failure or claim actual objective closure.",
+    "Use existing content-artifact-change, engineering-change and SQL reader capabilities only; no new runtime or workflow mechanism.",
+    "No grants on rollback preflight. Commit carries only the existing exact helper execute grant.",
+    "Preserve every field of the existing declared-change envelope except the exact source digest, mode, source text, artifact kind and explanatory note.",
+    "All twelve expected outcomes and adversarial mutations remain unchanged; only reviewPolicy.instructions changes.",
+    "Stop immediately at failed acceptance and retain actual partial outcomes. No report or inference call occurs in this installation; the separate successor proof remains gated on successful install/readback."
+  ]
+}

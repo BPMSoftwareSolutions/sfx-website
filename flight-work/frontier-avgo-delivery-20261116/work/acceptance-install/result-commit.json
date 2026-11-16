@@ -1,0 +1,30 @@
+{
+  "contractId": "declared-change-receipt.v1",
+  "changeId": "install-engineering-change",
+  "changeKind": "engineering-change",
+  "authorityDigest": "sha256:81e29300537b4123a2859761dd3b38c7fbfc251d1d881507fcd77616b76a5f39",
+  "parametersDigest": "sha256:4b260f41683aa98f82beeb0eb0fa7633d8aae3187e1941859a0808cfc8628f16",
+  "modelId": "34",
+  "mode": "install",
+  "disposition": "COMMITTED",
+  "guardsRestored": 0,
+  "before": {
+    "disposition": "ADMITTED",
+    "reason": "engineering-change_ADMITTED"
+  },
+  "grants": [
+    {
+      "object": "analysis.objective_fulfillment_verification_v1",
+      "objectId": 196403969,
+      "type": "P",
+      "grantee": "sidefx_reader"
+    }
+  ],
+  "result": [
+    [
+      {
+        "value": "{\"contractId\":\"engineering-change-receipt.v1\",\"sourceDigest\":\"sha256:9dcf8614b16ff702a5822c62561f72f262726dc1da9e74356dbd6c378f14ff68\",\"mode\":\"commit\",\"disposition\":\"APPLIED\",\"sourceChars\":72048,\"note\":\"AVGO closure: apply only the qualified acceptance-question instructions; preserve Choice, confidence thresholds, typed gates, all mechanics and the existing helper execution grant.\",\"appliedAt\":\"2026-11-16T16:51:49.4422058\",\"note2\":\"the change ran inside the declared-change transaction; the lifecycle commits or rolls it back\",\"ledger\":{\"changeId\":\"a82fb06f-47a9-4d18-ad67-e7bfc59131ad\",\"disposition\":\"RECORDED\",\"objects\":[{\"objectName\":\"analysis.objective_fulfillment_verification_v1\",\"objectType\":\"PROCEDURE\",\"beforeDigest\":\"sha256:1094527286c9333ce6d4b08f4c43bbb94bb52c8a8a49b3396591070796f7e0fd\",\"afterDigest\":\"sha256:6f3712f218dc1b26cc3dbdcb3a928172b40ce598174dea9a85e39060fc09cb5e\"}]}}"
+      }
+    ]
+  ]
+}

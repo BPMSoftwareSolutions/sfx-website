@@ -1,0 +1,178 @@
+{
+  "sharedEvidence": {
+    "runId": "local-112ab14a-9afc-4a79-b93c-2b558add1e76",
+    "materialDigest": "7a7b1a81f8cdb1b196b5d50162a23e5f019a74556ec80e5bdd8f43e2cb1599d1",
+    "verified": true,
+    "readRun": "d992c28c-75d0-cc0f-3897-77db71df6f0f",
+    "sourceRecordingId": "f03e5126-2297-48e6-b2b4-cf1934271804"
+  },
+  "previouslyRetained": [
+    {
+      "kind": "root_install",
+      "flightRecordingId": "4255a0de-839b-4bdf-a817-eb06d1a545dc",
+      "runId": "local-3a5f99ec-3534-4cb6-8608-e6b29bb76b0d",
+      "materialDigest": "42f66c1a8097c546b856a2bc1dcd27016dd40dea92fe45891bea96c41cf700df",
+      "readBackRun": "0463195e-9aca-d422-d1fe-8341450ddb08",
+      "inputPath": "flight-work/frontier-avgo-repair-20261116/work/landing/root-delivery.json"
+    },
+    {
+      "kind": "failed_avgo_proof",
+      "flightRecordingId": "5b56cae7-d919-4233-9904-594e7e9d9456",
+      "runId": "local-00bc98d3-001c-4e41-a1d5-d514a1186bbc",
+      "materialDigest": "f6d685157d6753f1a338069584fdc3b2e8344d8ff9133c53c6f0ebfce7cf0637",
+      "readBackRun": "9d3d27bb-3f24-f96f-4821-6a901afa719e",
+      "inputPath": "flight-work/frontier-avgo-delivery-20261116/work/prove/failed-landing-input.json"
+    },
+    {
+      "kind": "failed_question_read",
+      "flightRecordingId": "1144e939-65ca-4cb1-bee2-785f564067a6",
+      "runId": "local-dc4af5d4-020f-495b-8970-556a139b5dda",
+      "materialDigest": "4b860d8217e370c382cb29a2c152ac83c5fb33aa8ac392da9ff60d0b83766789",
+      "readBackRun": "03fa5d48-08b1-cfad-8eb7-e7f23d06b897",
+      "inputPath": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question/failed-landing-input.json"
+    },
+    {
+      "kind": "failed_raw_choice_oracle",
+      "flightRecordingId": "8da28338-4e56-4c46-b270-b675ce40d239",
+      "runId": "local-d3894302-73d9-4f42-9387-a645b8e09cbd",
+      "materialDigest": "56b1163e67f3d059ff8534d0784d39c6b7892acf17d9ce3524aa459612549246",
+      "readBackRun": "ab4c74c7-4035-54e4-a6b3-d2b86e5bac4a",
+      "inputPath": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question-v2/failed-landing-input.json"
+    }
+  ],
+  "nativeReference": {
+    "runId": "f47b064d-9bca-6df5-da07-606b130ac75b",
+    "trace": {
+      "runId": "f47b064d-9bca-6df5-da07-606b130ac75b",
+      "captureStatus": "complete",
+      "traceComplete": true,
+      "eventCount": 1919,
+      "latestCursor": 1919,
+      "eventsDigest": "sha256:efa6723446753b9a482c740f2114825f8c808c9b6a96e091946420b37a4e3246",
+      "retainedDigest": "sha256:19ab2c2d30cf837d2f90481961f3fa348d00e678c6dadd9013e958cb6d35cf89",
+      "outputDigest": "sha256:ff6a438ca3ad9c6dc435549d479966a68d20f1c427fa4cae643c7074b99133fb",
+      "materialDigest": "f9ce7188b4620ee11ddc7714a9671b2faab5b2dc2976659a2c75e3ab6bd26608"
+    },
+    "originalLocalEvidence": {
+      "runId": "local-c0afa707-3ac5-4f1b-ab5d-67f2add1e85c",
+      "materialDigest": "caec07d6f71860841a694cdf3d498043f847349f1e034ce19c668bcf453c3d7e",
+      "readRunId": "5c563edd-54d6-90f8-da68-2af550aa54cc",
+      "verified": true
+    },
+    "reason": "Native run and original proof evidence remain retained; this bundle carries their identities and recovered proof, not duplicate trace bytes."
+  },
+  "completedRecordingCalls": [
+    {
+      "callId": "close-0",
+      "capability": "complete-flight-recording",
+      "flightRecordingId": "f03e5126-2297-48e6-b2b4-cf1934271804",
+      "runId": "5be7b912-d691-62d3-ebe1-5565c1d856ad",
+      "ok": true
+    },
+    {
+      "callId": "readback-0",
+      "capability": "read-flight-recording",
+      "flightRecordingId": "f03e5126-2297-48e6-b2b4-cf1934271804",
+      "runId": "a86e5ae0-7fe2-1409-bdf2-fce9d516d6b6",
+      "ok": true
+    },
+    {
+      "callId": "close-1",
+      "capability": "complete-flight-recording",
+      "flightRecordingId": "8a2fa501-d3c7-4f69-a4ee-31865f4a4375",
+      "runId": "b3e0dd24-c150-2629-88a0-35cfc235f1c4",
+      "ok": true
+    },
+    {
+      "callId": "readback-1",
+      "capability": "read-flight-recording",
+      "flightRecordingId": "8a2fa501-d3c7-4f69-a4ee-31865f4a4375",
+      "runId": "1058738a-660f-4df2-1e38-b18600f25c07",
+      "ok": true
+    },
+    {
+      "callId": "close-2",
+      "capability": "complete-flight-recording",
+      "flightRecordingId": "11f5d01e-3654-467d-8d5d-c9bc49860986",
+      "runId": "6ce7e17d-5e62-fecc-6889-a2b705fa491e",
+      "ok": true
+    },
+    {
+      "callId": "readback-2",
+      "capability": "read-flight-recording",
+      "flightRecordingId": "11f5d01e-3654-467d-8d5d-c9bc49860986",
+      "runId": "18018014-19d8-ffa5-131b-a9dc027b0888",
+      "ok": true
+    },
+    {
+      "callId": "close-3",
+      "capability": "complete-flight-recording",
+      "flightRecordingId": "289fe4d0-da8b-409b-b273-25811bf1b3f9",
+      "runId": "d24aba8f-9aa3-db1d-ed9e-a682da310293",
+      "ok": true
+    },
+    {
+      "callId": "readback-3",
+      "capability": "read-flight-recording",
+      "flightRecordingId": "289fe4d0-da8b-409b-b273-25811bf1b3f9",
+      "runId": "128efa5c-3815-882b-fc78-037d759767dc",
+      "ok": true
+    },
+    {
+      "callId": "close-4",
+      "capability": "complete-flight-recording",
+      "flightRecordingId": "39917b30-da93-4d37-8af3-1718eef04510",
+      "runId": "100fa579-3348-35a1-1dba-4d534a794336",
+      "ok": true
+    },
+    {
+      "callId": "readback-4",
+      "capability": "read-flight-recording",
+      "flightRecordingId": "39917b30-da93-4d37-8af3-1718eef04510",
+      "runId": "aa525598-5632-732a-c443-6708f4e11f34",
+      "ok": true
+    },
+    {
+      "callId": "close-5",
+      "capability": "complete-flight-recording",
+      "flightRecordingId": "ec9b696b-6aed-4ad2-8893-abf7cb990370",
+      "runId": "a8bb404d-4ae4-4bb3-a609-8c9873c84053",
+      "ok": true
+    },
+    {
+      "callId": "readback-5",
+      "capability": "read-flight-recording",
+      "flightRecordingId": "ec9b696b-6aed-4ad2-8893-abf7cb990370",
+      "runId": "0c22cbe8-edcc-4d1c-6e6b-aefce7d2df58",
+      "ok": true
+    },
+    {
+      "callId": "close-6",
+      "capability": "complete-flight-recording",
+      "flightRecordingId": "4dc1c427-9dd9-4ad4-81b5-068d513f6219",
+      "runId": "99784690-9c36-ef40-1505-9dc6d7579103",
+      "ok": true
+    },
+    {
+      "callId": "readback-6",
+      "capability": "read-flight-recording",
+      "flightRecordingId": "4dc1c427-9dd9-4ad4-81b5-068d513f6219",
+      "runId": "ae1c2c00-fb4c-5e97-6e0a-c4e4968ad7f7",
+      "ok": true
+    },
+    {
+      "callId": "close-7",
+      "capability": "complete-flight-recording",
+      "flightRecordingId": "33c3bb51-3557-4ba6-a3d5-d0130c28d6b8",
+      "runId": "9ba9e102-ec34-6f62-0f34-ba800b879a0a",
+      "ok": true
+    },
+    {
+      "callId": "readback-7",
+      "capability": "read-flight-recording",
+      "flightRecordingId": "33c3bb51-3557-4ba6-a3d5-d0130c28d6b8",
+      "runId": "49bbe690-8240-875c-f2c7-5677fc73f148",
+      "ok": true
+    }
+  ]
+}

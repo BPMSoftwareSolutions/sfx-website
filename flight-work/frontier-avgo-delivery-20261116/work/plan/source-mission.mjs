@@ -1,0 +1,13 @@
+import fs from 'node:fs';
+import crypto from 'node:crypto';
+const base=JSON.parse(fs.readFileSync(new URL('mission.json',import.meta.url),'utf8'));
+const prior=JSON.parse(fs.readFileSync('flight-work/frontier-avgo-repair-20261116/work/plan/read-mission.json','utf8'));
+const dir='flight-work/frontier-avgo-delivery-20261116/work/';
+const sha=x=>'sha256:'+crypto.createHash('sha256').update(x).digest('hex');
+const script='flight-work/frontier-avgo-repair-20261116/work/inspect/read-estate.mjs';
+const step={...prior.steps[0],action:{...prior.steps[0].action,scriptDigest:sha(fs.readFileSync(script))},input:{requests:[{label:'report-and-controller',capability:'sql-database-reader',input:{dataSource:'sfx-estate-database',resultColumn:'value',statement:fs.readFileSync(dir+'inspect/report-source.sql','utf8')},sourceMember:'value',sourcePath:dir+'inspect/report-source.json'}]}};
+const mission={...base,agentId:'frontier-avgo-delivery-source-20261116',promiseId:'avgo-delivery-source-20261116',objective:'Read the digest-verified retained first MSFT report and adjacent objective-control turns of run 7955274c-2678-a7ed-7bff-ba223d0e9344 to bind the report view and verify the exact closure defect.',inputs:{...base.inputs,readOnly:true,sourceQueryDigest:sha(fs.readFileSync(dir+'inspect/report-source.sql'))},obligations:prior.obligations,steps:[step],constraints:['One exact SQL read through the existing sql-database-reader capability. No source change, report execution or publication.','Keep the observed historical run unchanged. Local extracted report is temporary preview input, not a second evidence store.']};
+fs.writeFileSync(new URL('source-mission.json',import.meta.url),JSON.stringify(mission,null,2)+'\n');
+let opener=fs.readFileSync(new URL('open.mjs',import.meta.url),'utf8').replaceAll("const agentId='frontier-avgo-delivery-20261116'","const agentId='frontier-avgo-delivery-source-20261116'").replaceAll('work/plan/mission.json','work/plan/source-mission.json');
+fs.writeFileSync(new URL('source-open.mjs',import.meta.url),opener);
+console.log(JSON.stringify({agentId:mission.agentId,steps:1}));

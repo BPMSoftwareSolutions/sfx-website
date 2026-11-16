@@ -1,0 +1,216 @@
+{
+  "contentStore": {
+    "blobEndpoint": "https://sfxweb878efc24.blob.core.windows.net",
+    "contentContainer": "content"
+  },
+  "publishedViews": [
+    {
+      "contractId": "executive-financial-report.v1",
+      "revision": 2,
+      "canonicalViewDigest": "sha256:ce934ae0ba708fa57b89ae6ae5ecbb5268853e0918ef7999bc698f68b825a490",
+      "headEtag": "\"0x8DF43F2AE03DAA4\""
+    },
+    {
+      "contractId": "objective-pursuit.v1",
+      "revision": 2,
+      "canonicalViewDigest": "sha256:7ed26cb5a29e673e7e92a0041c32f3fe7b6833b6c62d65ff84fccf79af1d6bb5",
+      "headEtag": "\"0x8DF43F2AE6DF91F\""
+    }
+  ],
+  "viewPublicationEvidence": [
+    {
+      "flightRecordingId": "8a2fa501-d3c7-4f69-a4ee-31865f4a4375",
+      "disposition": "ACCEPTED",
+      "reportBodyRendered": true,
+      "contracts": [
+        "executive-financial-report.v1",
+        "objective-pursuit.v1"
+      ]
+    }
+  ],
+  "expectedControllerRevision": "sha256:be54af1b400355976b719416b5504eaebe44bf48b4e14e47985595bb87db4e74",
+  "requestTemplate": {
+    "contractId": "agent-objective-request.v1",
+    "payload": {
+      "objective": "Generate the executive financial report for AVGO."
+    },
+    "rankedCapabilities": [
+      "deliver-financial-report",
+      "generate-executive-financial-report",
+      "download-artifact",
+      "generate-capability-dsl-lineage-workbook",
+      "generate-engineering-change-report",
+      "generate-estate-markdown-report",
+      "generate-flight-execution-report-md",
+      "generate-flight-plan-report-md",
+      "generate-project-plan-report",
+      "generate-python-library-report",
+      "score-financial-performance",
+      "analysis-capability-composition-mechanic",
+      "analyze-financial-position",
+      "analyze-financial-position-modules",
+      "analyze-provider-bindings",
+      "apply-engineering-change",
+      "assemble-python-library-report",
+      "assess-run-timing",
+      "assess-summary-fidelity",
+      "compose-implementation-design",
+      "construct-port-provider-binding",
+      "count-owned-artifacts-by-kind",
+      "design-feature-gherkin",
+      "design-intent-and-scope",
+      "design-providers-and-bindings",
+      "design-scenario-contracts",
+      "design-topology-and-verification",
+      "fetch-financial-fundamentals",
+      "fly-workflow-run",
+      "generate-executable-capability-scaffold",
+      "map-input-to-command",
+      "model-scaffold-estate-provider-capability",
+      "model-set-capability-generate-summary",
+      "normalize-financial-position",
+      "plan-capability-flight",
+      "propose-python-library-binding",
+      "publish-provider-pages",
+      "publish-workflow-verification",
+      "read-agent-capability-network",
+      "read-artifacts"
+    ],
+    "route": "LOOP",
+    "status": "LOOP"
+  },
+  "originalEntryEvidence": {
+    "runId": "9e2ea824-c8ca-2d37-6972-c5b6352600f3",
+    "sourcePath": "flight-work/frontier-avgo-repair-20261116/work/source/closure-v3-install-source.json",
+    "stage": "ACTIVE",
+    "entryKind": null,
+    "objectiveRevision": "sha256:1b3d24f9b960268333f882c42c163ae020e59db79a5f631a57848d3f2cc2d9d6",
+    "artifacts": [
+      {
+        "artifactKind": "objective-pursuit:bd456550-d3d7-4a15-817e-87b2c8c5f021#1",
+        "contentDigest": "sha256:9c464999805be8a93ded3c267c74f3bf5e5f77277c2ad0f3518a2a0d9a85112a"
+      },
+      {
+        "artifactKind": "objective-pursuit:bd456550-d3d7-4a15-817e-87b2c8c5f021#2",
+        "contentDigest": "sha256:55f7c038f780a3f6738b487a0e395db4e189c3896d2d82b60ddaad5b001c5a5d"
+      }
+    ]
+  },
+  "prerequisiteRepairEvidence": [
+    {
+      "repair": "finance",
+      "runId": "9bc87995-a021-dd5f-6fa8-9d2b8456a79f",
+      "status": "FETCHED",
+      "httpStatus": 200,
+      "numericMetrics": 21
+    },
+    {
+      "repair": "finance-in-report",
+      "sourceReadRunId": "0762151c-cece-eaaa-b335-aedbdc973510",
+      "sourcePath": "flight-work/frontier-avgo-delivery-20261116/work/inspect/report-source.json",
+      "sourceDigest": "sha256:27431fc92345b76a1a61f016923bf06209de4fb5b224c0ac13d8e7aafec20668",
+      "originalRunId": "7955274c-2678-a7ed-7bff-ba223d0e9344",
+      "turn": 3,
+      "modules": [
+        "financial-data",
+        "statistics"
+      ],
+      "status": "FETCHED",
+      "httpStatus": 200
+    },
+    {
+      "repair": "helper-commit",
+      "path": "flight-work/frontier-avgo-repair-20261116/work/closure-install/result-helper-helper-commit.json",
+      "outputDigest": "sha256:201059c4ae8e67636f8d8d557671b965eed7b1732e9e5cf948850d25cd72bed2",
+      "changeId": "663a8312-707c-460a-ba9c-f4348e85d13d",
+      "sourceDigest": "sha256:9a5f2016b4a16b318846b15eafbdbde62ca1fb6802a3f48bf6d17edc2a28496b",
+      "runId": "9c2c49aa-6c76-50b4-4db9-2536abf535e3"
+    },
+    {
+      "repair": "helper-readback",
+      "path": "flight-work/frontier-avgo-repair-20261116/work/closure-install/result-helper-helper-readback.json",
+      "outputDigest": "sha256:cee4c7cdd796eaa43a1fe7cfb7eb62a46f2f2394b6578d6f729a04086914f097",
+      "canExecute": 1,
+      "runId": "44cb6c7b-b19d-357c-9fce-8adbabe03bc9"
+    },
+    {
+      "repair": "typed-regression",
+      "path": "flight-work/frontier-avgo-repair-20261116/work/closure-install/result-helper-typed-regression.json",
+      "outputDigest": "sha256:3d37137434735b1add44ad1c8557b2dcf47b9447a03a6bf9493eadef171406d1",
+      "passed": 12,
+      "runId": "014563f4-4a44-9830-7467-716be7176205"
+    },
+    {
+      "repair": "verifier-commit",
+      "path": "flight-work/frontier-avgo-repair-20261116/work/closure-feature/result-verifier-handoff-commit.json",
+      "outputDigest": "sha256:884ee1b590445da68b5d5d6151fa61986d5a1709005b6ad757d0894ead81f5af",
+      "changeId": "ebeb122b-757c-40bb-aa04-a0bc0fd24163",
+      "featureDigest": "sha256:fdf7011c9fb3d5d611d2eafa4b69ca23402bdb63cabbc5d2458328e78241108d",
+      "runId": "1e6afe6b-1a89-7fb5-63f1-860ee9af1911"
+    },
+    {
+      "repair": "verifier-document",
+      "path": "flight-work/frontier-avgo-repair-20261116/work/closure-feature/result-verifier-verifier-document.json",
+      "outputDigest": "sha256:0ae34aaf150a2066700e8fec73d20cd75444f11923a23a6679eea3de56e33125",
+      "runId": "d15810a5-57b1-3092-f166-01c429ae3b37"
+    },
+    {
+      "repair": "verifier-projection",
+      "path": "flight-work/frontier-avgo-repair-20261116/work/closure-feature/result-verifier-verifier-projection.json",
+      "outputDigest": "sha256:5ddf97eb539fc44f410667b25599f8367c05aa9dfa435c70042a00d1f09a3946",
+      "runId": "b3f29759-9743-ca7d-8760-4a4f8906d6ad"
+    },
+    {
+      "repair": "root-commit",
+      "path": "flight-work/frontier-avgo-repair-20261116/work/closure-root-delivery/result-commit.json",
+      "outputDigest": "sha256:47489c1d0ca356853839d3be524976ee238d1161acba02fd0cc5659e02c8dd3b",
+      "runId": "701885b6-fe27-af04-44dc-9fbebd97e02e",
+      "sourceDigest": "sha256:687afafe67db32481ff1553fbf0cf9285d97d2b3bcabe8c772859c9a00678598"
+    },
+    {
+      "repair": "root-readback",
+      "path": "flight-work/frontier-avgo-repair-20261116/work/closure-root-delivery/result-readback.json",
+      "outputDigest": "sha256:78c59a7b37cda15ed657f359f61e05afaedface59cb7a41cc8f0c072d2cef951",
+      "runId": "ace4791b-1347-e4c0-4be4-6b0b95de14cd",
+      "canExecute": 1,
+      "controllerRevision": "sha256:be54af1b400355976b719416b5504eaebe44bf48b4e14e47985595bb87db4e74"
+    }
+  ],
+  "sourcePaths": [
+    "flight-work/frontier-avgo-repair-20261116/work/source/closure-v3-install-source.json",
+    "flight-work/frontier-avgo-repair-20261116/work/closure-v4/preflight-document-install-registry.json",
+    "flight-work/frontier-avgo-repair-20261116/work/source/finance-report-modules.json",
+    "flight-work/frontier-avgo-repair-20261116/work/finance/candidate-authority.json",
+    "flight-work/frontier-avgo-repair-20261116/work/finance/proof-cases.json",
+    "flight-work/frontier-avgo-repair-20261116/work/closure-v2/candidate-manifest.json",
+    "flight-work/frontier-avgo-delivery-20261116/work/inspect/report-source.json",
+    "flight-work/frontier-avgo-repair-20261116/work/closure-install/result-helper-helper-commit.json",
+    "flight-work/frontier-avgo-repair-20261116/work/closure-install/result-helper-helper-readback.json",
+    "flight-work/frontier-avgo-repair-20261116/work/closure-install/result-helper-typed-regression.json",
+    "flight-work/frontier-avgo-repair-20261116/work/closure-feature/result-verifier-handoff-commit.json",
+    "flight-work/frontier-avgo-repair-20261116/work/closure-feature/result-verifier-verifier-document.json",
+    "flight-work/frontier-avgo-repair-20261116/work/closure-feature/result-verifier-verifier-projection.json",
+    "flight-work/frontier-avgo-repair-20261116/work/closure-root-delivery/result-commit.json",
+    "flight-work/frontier-avgo-repair-20261116/work/closure-root-delivery/result-readback.json",
+    "flight-work/frontier-avgo-repair-20261116/work/closure-root-delivery/analysis.objective_agent_step_typed_v1.candidate.sql",
+    "flight-work/frontier-avgo-repair-20261116/work/closure-root-delivery/source-delta.json",
+    "flight-work/frontier-avgo-repair-20261116/work/closure-feature/verify-objective-fulfillment.candidate.authority.json",
+    "flight-work/frontier-avgo-repair-20261116/work/closure-feature/handoff-provenance.json"
+  ],
+  "reportLedgerPolicy": {
+    "deliveryContentDigestPath": "artifactRef",
+    "deliveryReadbackDigestPath": "readbackDigest",
+    "bindingId": "rapidapi-yahoo-finance15-stock-modules.v1",
+    "endpointAuthorityDigest": "sha256:a818e9d78f9227befe68aefc5baa76a4eeb777746211e8b4ca25a02c2d1844fc",
+    "modules": [
+      {
+        "module": "financial-data",
+        "source": "rapidapi:financial-data"
+      },
+      {
+        "module": "statistics",
+        "source": "rapidapi:statistics"
+      }
+    ]
+  }
+}

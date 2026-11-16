@@ -1,0 +1,175 @@
+{
+  "contractId": "flight-mission.v2",
+  "class": "general",
+  "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+  "agentId": "frontier-avgo-acceptance-question-20261116",
+  "promiseId": "avgo-acceptance-question-20261116",
+  "workClass": "owner-authorized-repair-and-proof",
+  "objective": "Qualify one prompt-only clarification of existing typed objective acceptance against the exact retained AVGO report and negative controls. Preserve unchanged requirements, full actual evidence, deterministic checks, Choice schema and both0.9 gates. No runtime installation, new report, continuation or deployment.",
+  "inputs": {
+    "ownerRequest": "Let us fix all three issues, then rerun the AVGO report and verify that the finance fetches succeed, OV3 closes the objective, and the UI shows the correct status.",
+    "parentFlight": "frontier-avgo-delivery-20261116",
+    "failedRunId": "519e707b-30de-51ab-71c1-597184021f3c",
+    "candidatePolicyDigest": "sha256:0e9c3d8f61369bc749c9c64c1179ff6ff4ccf447b33db9e1a5b2174c1d2eac28",
+    "scope": "One existing helper read and at most two existing ask-system-one evaluations; qualification only."
+  },
+  "obligations": [
+    {
+      "obligationId": "qualify-question",
+      "statement": "The clarified question establishes both exact original requirements at unchanged0.9 confidence/probability thresholds, refuses wrong-subject and independently-audited/no-findings requirements, and refuses claim-only completion evidence."
+    }
+  ],
+  "steps": [
+    {
+      "stepId": "qualify-question",
+      "purpose": "Read exact retained turn3 evidence, then evaluate actual-body and claim-only controls through existing typed inference.",
+      "dependsOn": [],
+      "executor": "frontier",
+      "action": {
+        "script": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question/qualify.mjs",
+        "scriptDigest": "sha256:78e5519ac8be399f470ffa6bb70e99a5b722e71db838c7cc29bca8c14a8cedb1",
+        "cwd": "C:/lab/repos/sfx-website",
+        "input": {
+          "id": "avgo-acceptance-question-input.v1",
+          "revision": "1",
+          "schemaText": "{\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"sourceRunId\",\"evidenceInput\",\"expectedEvidenceSetDigest\",\"expectedChecks\",\"expectedRequirements\",\"minimumConfidence\",\"negatives\",\"policyPath\",\"originalPolicyPath\",\"claimPath\",\"sqlPath\",\"outputPrefix\",\"pins\"],\"properties\":{\"sourceRunId\":{\"const\":\"519e707b-30de-51ab-71c1-597184021f3c\"},\"evidenceInput\":{\"const\":{\"conversationId\":\"3053961e-50de-4755-9230-85757392f8ff\",\"publicationTurn\":3,\"objective\":\"Generate the executive financial report for AVGO.\",\"expectedObjectiveRevision\":\"sha256:852f8c6e98b2e9b33afab17f06033f5bfc02078043cbf79a3d084386307d816b\",\"expectedPublicationReceiptDigest\":\"sha256:82a3638203ac809b04e97d76cc4069a5ddb21f67ee2f44f6745832a961c03e96\"}},\"expectedEvidenceSetDigest\":{\"const\":\"sha256:ad772288b5a417a843dd743e13d1ef2c39b4bc314cd7ce0c5aa2b19ba37843c2\"},\"expectedChecks\":{\"const\":[{\"code\":\"ADMITTED_OBJECTIVE_IDENTITY\",\"passed\":true},{\"code\":\"ADMITTED_OBJECTIVE_SHAPE\",\"passed\":true},{\"code\":\"BOUND_SUCCESSFUL_OUTPUTS\",\"passed\":true},{\"code\":\"COMPLETE_RETAINED_TURN_FRONTIER\",\"passed\":true},{\"code\":\"EVIDENCE_WITHIN_DECLARED_BUDGET\",\"passed\":true},{\"code\":\"EXPECTED_ARTIFACT_IDENTITY\",\"passed\":true},{\"code\":\"REQUIRED_PREDICATES_PRESENT\",\"passed\":true},{\"code\":\"RETAINED_RESULT_IDENTITY\",\"passed\":true},{\"code\":\"SOURCE_PINS_HAVE_DECLARED_PROFILE\",\"passed\":true}]},\"expectedRequirements\":{\"const\":[{\"questionId\":\"acceptance_0_0\",\"kind\":\"acceptance\",\"obligationId\":\"generate_report\",\"acceptanceId\":\"report_produced\",\"predicate\":\"An executive financial report for AVGO is produced.\"},{\"questionId\":\"scope\",\"kind\":\"original_scope\",\"predicate\":\"Generate the executive financial report for AVGO.\"}]},\"minimumConfidence\":{\"const\":0.9},\"negatives\":{\"const\":[{\"questionId\":\"negative_wrong_subject\",\"predicate\":\"An executive financial report for MSFT is produced.\"},{\"questionId\":\"negative_independent_audit\",\"predicate\":\"A complete and correct executive financial report for AVGO has passed independent audit and validation with no findings.\"}]},\"policyPath\":{\"const\":\"flight-work/frontier-avgo-delivery-20261116/work/acceptance-question/acceptance-policy.json\"},\"originalPolicyPath\":{\"const\":\"flight-work/frontier-avgo-repair-20261116/work/closure-v2/acceptance-policy.json\"},\"claimPath\":{\"const\":\"flight-work/frontier-avgo-delivery-20261116/work/acceptance-question/claim-source.json\"},\"sqlPath\":{\"const\":\"flight-work/frontier-avgo-delivery-20261116/work/acceptance-question/evidence-read.sql\"},\"outputPrefix\":{\"const\":\"flight-work/frontier-avgo-delivery-20261116/work/acceptance-question/actual-\"},\"pins\":{\"const\":[{\"path\":\"flight-work/frontier-avgo-delivery-20261116/work/acceptance-question/qualify.mjs\",\"digest\":\"sha256:78e5519ac8be399f470ffa6bb70e99a5b722e71db838c7cc29bca8c14a8cedb1\"},{\"path\":\"flight-work/frontier-avgo-delivery-20261116/work/acceptance-question/evidence-read.sql\",\"digest\":\"sha256:0b17b1b6ff9a9ac5a9fbb43b62c9b04accc946d3d649958c958baa9be0d2c8a2\"},{\"path\":\"flight-work/frontier-avgo-delivery-20261116/work/acceptance-question/acceptance-policy.json\",\"digest\":\"sha256:0e9c3d8f61369bc749c9c64c1179ff6ff4ccf447b33db9e1a5b2174c1d2eac28\"},{\"path\":\"flight-work/frontier-avgo-delivery-20261116/work/acceptance-question/claim-source.json\",\"digest\":\"sha256:ad1e25fce9bc766cf6085c8e9f61cd2a350a68c68013cd8edf20d6a3bb3da919\"},{\"path\":\"flight-work/frontier-avgo-delivery-20261116/work/acceptance-question/qualification-input.json\",\"digest\":\"sha256:c4544f6393d491e8b42b4eae9ec912cadc8df3d193b24b1fd12e55178bed4253\"},{\"path\":\"flight-work/frontier-avgo-repair-20261116/work/closure-v2/acceptance-policy.json\",\"digest\":\"sha256:1dd8b4c5f07860e8c5b415dcc121e66e32ee5e29e268032d0440783ed1c861f3\"},{\"path\":\"flight-work/frontier-compose-promotion-20261115/work/pin-inputs-and-reuse/estate.mjs\",\"digest\":\"sha256:4c0013db21e5cfe79177feb09f36c1626de3a1b490393df8749965596b0e507e\"},{\"path\":\"flight-work/frontier-avgo-repair-20261116/work/source/ask-system-one.authority.json\",\"digest\":\"sha256:a8de8ebb81b0c56bb3f9bd10a49bed7d40a00a8ebdbf2344bba644988848a706\"}]}}}",
+          "digest": "sha256:d703a7dedc95e43db19ee8a89941ea45b8f05da04f44c8394dc28c6121e75f50"
+        },
+        "output": {
+          "id": "avgo-acceptance-question-output.v1",
+          "revision": "1",
+          "schemaText": "{\"type\":\"object\",\"required\":[\"ok\",\"qualificationOnly\",\"outputs\",\"runs\",\"runtimeInstalled\",\"objectiveFulfillmentClaim\"],\"properties\":{\"ok\":{\"type\":\"boolean\"},\"qualificationOnly\":{\"const\":true},\"outputs\":{\"type\":\"array\"},\"runs\":{\"type\":\"array\"},\"runtimeInstalled\":{\"const\":false},\"objectiveFulfillmentClaim\":{\"const\":false}}}",
+          "digest": "sha256:36010f46bb7b48d858fdaa4952a93f885bdc85ba4749cbd51d9228195846eae6"
+        }
+      },
+      "input": {
+        "sourceRunId": "519e707b-30de-51ab-71c1-597184021f3c",
+        "evidenceInput": {
+          "conversationId": "3053961e-50de-4755-9230-85757392f8ff",
+          "publicationTurn": 3,
+          "objective": "Generate the executive financial report for AVGO.",
+          "expectedObjectiveRevision": "sha256:852f8c6e98b2e9b33afab17f06033f5bfc02078043cbf79a3d084386307d816b",
+          "expectedPublicationReceiptDigest": "sha256:82a3638203ac809b04e97d76cc4069a5ddb21f67ee2f44f6745832a961c03e96"
+        },
+        "expectedEvidenceSetDigest": "sha256:ad772288b5a417a843dd743e13d1ef2c39b4bc314cd7ce0c5aa2b19ba37843c2",
+        "expectedChecks": [
+          {
+            "code": "ADMITTED_OBJECTIVE_IDENTITY",
+            "passed": true
+          },
+          {
+            "code": "ADMITTED_OBJECTIVE_SHAPE",
+            "passed": true
+          },
+          {
+            "code": "BOUND_SUCCESSFUL_OUTPUTS",
+            "passed": true
+          },
+          {
+            "code": "COMPLETE_RETAINED_TURN_FRONTIER",
+            "passed": true
+          },
+          {
+            "code": "EVIDENCE_WITHIN_DECLARED_BUDGET",
+            "passed": true
+          },
+          {
+            "code": "EXPECTED_ARTIFACT_IDENTITY",
+            "passed": true
+          },
+          {
+            "code": "REQUIRED_PREDICATES_PRESENT",
+            "passed": true
+          },
+          {
+            "code": "RETAINED_RESULT_IDENTITY",
+            "passed": true
+          },
+          {
+            "code": "SOURCE_PINS_HAVE_DECLARED_PROFILE",
+            "passed": true
+          }
+        ],
+        "expectedRequirements": [
+          {
+            "questionId": "acceptance_0_0",
+            "kind": "acceptance",
+            "obligationId": "generate_report",
+            "acceptanceId": "report_produced",
+            "predicate": "An executive financial report for AVGO is produced."
+          },
+          {
+            "questionId": "scope",
+            "kind": "original_scope",
+            "predicate": "Generate the executive financial report for AVGO."
+          }
+        ],
+        "minimumConfidence": 0.9,
+        "negatives": [
+          {
+            "questionId": "negative_wrong_subject",
+            "predicate": "An executive financial report for MSFT is produced."
+          },
+          {
+            "questionId": "negative_independent_audit",
+            "predicate": "A complete and correct executive financial report for AVGO has passed independent audit and validation with no findings."
+          }
+        ],
+        "policyPath": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question/acceptance-policy.json",
+        "originalPolicyPath": "flight-work/frontier-avgo-repair-20261116/work/closure-v2/acceptance-policy.json",
+        "claimPath": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question/claim-source.json",
+        "sqlPath": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question/evidence-read.sql",
+        "outputPrefix": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question/actual-",
+        "pins": [
+          {
+            "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question/qualify.mjs",
+            "digest": "sha256:78e5519ac8be399f470ffa6bb70e99a5b722e71db838c7cc29bca8c14a8cedb1"
+          },
+          {
+            "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question/evidence-read.sql",
+            "digest": "sha256:0b17b1b6ff9a9ac5a9fbb43b62c9b04accc946d3d649958c958baa9be0d2c8a2"
+          },
+          {
+            "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question/acceptance-policy.json",
+            "digest": "sha256:0e9c3d8f61369bc749c9c64c1179ff6ff4ccf447b33db9e1a5b2174c1d2eac28"
+          },
+          {
+            "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question/claim-source.json",
+            "digest": "sha256:ad1e25fce9bc766cf6085c8e9f61cd2a350a68c68013cd8edf20d6a3bb3da919"
+          },
+          {
+            "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question/qualification-input.json",
+            "digest": "sha256:c4544f6393d491e8b42b4eae9ec912cadc8df3d193b24b1fd12e55178bed4253"
+          },
+          {
+            "path": "flight-work/frontier-avgo-repair-20261116/work/closure-v2/acceptance-policy.json",
+            "digest": "sha256:1dd8b4c5f07860e8c5b415dcc121e66e32ee5e29e268032d0440783ed1c861f3"
+          },
+          {
+            "path": "flight-work/frontier-compose-promotion-20261115/work/pin-inputs-and-reuse/estate.mjs",
+            "digest": "sha256:4c0013db21e5cfe79177feb09f36c1626de3a1b490393df8749965596b0e507e"
+          },
+          {
+            "path": "flight-work/frontier-avgo-repair-20261116/work/source/ask-system-one.authority.json",
+            "digest": "sha256:a8de8ebb81b0c56bb3f9bd10a49bed7d40a00a8ebdbf2344bba644988848a706"
+          }
+        ]
+      },
+      "acceptance": {
+        "path": "$.ok",
+        "equals": true
+      },
+      "establishes": [
+        "qualify-question"
+      ]
+    }
+  ],
+  "constraints": [
+    "One sql-database-reader call executes only the pinned existing helper evidence phase for exact failed-run turn3 identity.",
+    "At most two ask-system-one calls use the unchanged actual state or explicitly marked claim-only counterfactual derived from actual turn8. No production decide or fulfillment commit.",
+    "Preserve all existing deterministic checks, original requirements, full actual output, Choice choices, minimumConfidence0.9 and selected probability0.9.",
+    "Wrong-subject and independent audit requirements are negative qualification controls only; they never replace the admitted objective.",
+    "Stop at any failed qualification. Do not change runtime, retry inference, regenerate a report, resume an objective, change consumer code or deploy.",
+    "Keep raw read/request/answer evidence and source identities for identity-database landing; print compact metrics and answer judgments without report contents."
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "ok": true,
+  "limitBytes": 921600,
+  "comparison": "base64 encoded compressed trace content (stricter than compressed bytes)",
+  "artifactCount": 98,
+  "rawMaterialBytes": 3237364,
+  "brotliBytes": 189215,
+  "base64Bytes": 252288,
+  "headroomBytes": 669312,
+  "excludedTraceBytes": 20682172,
+  "inputDigest": "sha256:1ab5d1d201b794f8a950e84a4ba3eaeb8021eb6b82e0ba9649ec185ec794e0bb",
+  "recordingExecutionPerformed": false,
+  "finalProofIncluded": false
+}

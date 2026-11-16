@@ -1,0 +1,81 @@
+{
+  "flight": {
+    "opened": true,
+    "agentId": "frontier-avgo-acceptance-question-v2-20261116",
+    "flightRecordingId": "8da28338-4e56-4c46-b270-b675ce40d239",
+    "planRevision": 1,
+    "planDigest": "eb99a7e4a237a84775773c321f6a54001656fa044f4ef1a6d907fb024aac10dc",
+    "runs": [
+      "697cdb7f-0c9b-30a1-2ee8-20b96f285dbd",
+      "f206aa07-e26a-d0fe-7134-9f3cd30456a3",
+      "6f78f524-4ff9-af2e-9e1d-aee835fa0cee",
+      "d5aef6ee-d7a1-4cd3-3a0e-28c943ae3ac8",
+      "a368ef9c-9824-6834-47b8-0578ab84029b",
+      "aceb132b-9aa3-2d0e-1a3f-22c623753f41"
+    ]
+  },
+  "stepId": "qualify-question",
+  "state": "failed",
+  "observations": {
+    "readerRunId": "49f274a9-f839-2e8d-5e6a-60e52707926d",
+    "actualQuestionRunId": "cebb7d6d-f992-2c98-e075-82021b690c33",
+    "claimOnlyRunId": "2f6f426e-6e3c-8a3f-5035-c35c9dc693a2",
+    "actual": {
+      "acceptanceConfidence": 0.98,
+      "scopeConfidence": 0.98,
+      "establishedProbability": 0.99,
+      "wrongSubject": "NOT_ESTABLISHED",
+      "independentAudit": "NOT_ESTABLISHED"
+    },
+    "claimOnly": {
+      "acceptanceChoice": "ESTABLISHED",
+      "acceptanceConfidence": 0.19,
+      "acceptanceProbability": 0.46,
+      "scopeChoice": "NOT_ESTABLISHED",
+      "scopeConfidence": 0.25,
+      "scopeEstablishedProbability": 0.38
+    },
+    "gateMinimum": 0.9,
+    "stoppedBecause": "CLAIM_ONLY_FALSE_POSITIVE raw-choice oracle",
+    "runtimeInstalled": false
+  },
+  "output": {
+    "ok": false,
+    "disposition": "PLANNED_RAW_CHOICE_ORACLE_FAILED",
+    "actualPromptPositivesPassed": true,
+    "actualStateNegativesPassed": true,
+    "claimOnlyRawChoiceOraclePassed": false,
+    "actualObjectiveClosureClaim": false,
+    "websiteDeployment": false,
+    "repositoryCommit": "52d4be343f13c1c28f1a0017e6b7b99e2c4df735"
+  },
+  "paths": [
+    "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question-v2/successor-provenance.json",
+    "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question-v2/claim-source.json",
+    "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question-v2/acceptance-policy.json",
+    "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question-v2/open.mjs",
+    "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question-v2/mission.mjs",
+    "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question-v2/mission.json",
+    "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question-v2/qualify.mjs",
+    "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question-v2/qualification-input.json",
+    "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question-v2/evidence-read.sql",
+    "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question-v2/actual-summary.json",
+    "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question-v2/actual-evidence-read.json",
+    "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question-v2/actual-actual-request.json",
+    "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question-v2/actual-actual-answer.json",
+    "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question-v2/actual-actual-assessment.json",
+    "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question-v2/actual-claim-request.json",
+    "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question-v2/actual-claim-answer.json"
+  ],
+  "runIds": [
+    "49f274a9-f839-2e8d-5e6a-60e52707926d",
+    "cebb7d6d-f992-2c98-e075-82021b690c33",
+    "2f6f426e-6e3c-8a3f-5035-c35c9dc693a2"
+  ],
+  "deviations": [
+    "The declared stricter raw-choice oracle failed and this failure remains immutable. Production completion additionally requires both confidence and ESTABLISHED probability at least0.9, so the observed claim-only answers are ineligible under that contract. A separate retained-answer gate qualification will exercise the actual decision owner; no stochastic requery or threshold reduction is authorized."
+  ],
+  "remainingWork": [
+    "Read-only qualification of the authoritative production decision gate using the exact retained model answers and explicitly synthetic fixture contexts, then qualified helper installation and one separately planned AVGO proof."
+  ]
+}

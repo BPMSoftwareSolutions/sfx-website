@@ -1,0 +1,84 @@
+{
+  "flight": {
+    "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+    "agentId": "frontier-avgo-closure-feature-20261116",
+    "flightRecordingId": "39917b30-da93-4d37-8af3-1718eef04510",
+    "planDigest": "f313643585378752a676f84bac9f1ddd1d58e41ca0169d82b30b381875c2950c"
+  },
+  "stepId": "install-corrected-verifier",
+  "state": "completed",
+  "runIds": [
+    "93e4bec8-0fdd-1e27-320d-023516428e53",
+    "4aa20006-0679-5cfb-6d71-3655807d9636",
+    "b8889e6b-ea79-ac58-248a-a7d467f48d1a",
+    "5423ca86-3b6b-084e-fec5-4a6d299a1c21",
+    "b8999b58-cea2-9184-725a-7e2ae8889c4f",
+    "40c2d098-482f-9736-e541-3cfe09dbb02a",
+    "f917c3d7-1ada-8f98-140e-6697a6bf7db5",
+    "353a3d78-16ad-25be-4eb4-24b8a835aa29",
+    "e80412f3-d1ac-efa9-6a8a-bd5563441faa",
+    "873cbebd-17cf-780a-8bbb-815cf6f44844",
+    "1e6afe6b-1a89-7fb5-63f1-860ee9af1911",
+    "d15810a5-57b1-3092-f166-01c429ae3b37",
+    "b3f29759-9743-ca7d-8760-4a4f8906d6ad"
+  ],
+  "paths": [
+    "flight-work/frontier-avgo-repair-20261116/work/plan/closure-feature-mission.json",
+    "flight-work/frontier-avgo-repair-20261116/work/plan/closure-feature-step.mjs",
+    "flight-work/frontier-avgo-repair-20261116/work/closure-feature/requests.json",
+    "flight-work/frontier-avgo-repair-20261116/work/closure-feature/verify-objective-fulfillment.feature",
+    "flight-work/frontier-avgo-repair-20261116/work/closure-feature/verify-objective-fulfillment.candidate.authority.json",
+    "flight-work/frontier-avgo-repair-20261116/work/closure-feature/verifier-document-install.sql",
+    "flight-work/frontier-avgo-repair-20261116/work/closure-feature/handoff-provenance.json",
+    "flight-work/frontier-avgo-repair-20261116/work/closure-feature/result-prepare-retainDocument.json",
+    "flight-work/frontier-avgo-repair-20261116/work/closure-feature/result-prepare-retainFeature.json",
+    "flight-work/frontier-avgo-repair-20261116/work/closure-feature/result-prepare-retainHandoff.json",
+    "flight-work/frontier-avgo-repair-20261116/work/closure-feature/result-verifier-handoff-commit.json",
+    "flight-work/frontier-avgo-repair-20261116/work/closure-feature/result-verifier-handoff-rollback.json",
+    "flight-work/frontier-avgo-repair-20261116/work/closure-feature/result-verifier-verifier-document.json",
+    "flight-work/frontier-avgo-repair-20261116/work/closure-feature/result-verifier-verifier-projection.json"
+  ],
+  "observations": {
+    "retentionRuns": [
+      "f917c3d7-1ada-8f98-140e-6697a6bf7db5",
+      "353a3d78-16ad-25be-4eb4-24b8a835aa29",
+      "e80412f3-d1ac-efa9-6a8a-bd5563441faa"
+    ],
+    "rollbackRun": "873cbebd-17cf-780a-8bbb-815cf6f44844",
+    "commitRun": "1e6afe6b-1a89-7fb5-63f1-860ee9af1911",
+    "documentReadRun": "d15810a5-57b1-3092-f166-01c429ae3b37",
+    "projectionReadRun": "b3f29759-9743-ca7d-8760-4a4f8906d6ad",
+    "changedBindings": 4,
+    "changedVersionTags": 10,
+    "existingFeatureGate": "CONFORMANT",
+    "rollbackDisposition": "APPLIED_AND_ROLLED_BACK",
+    "commitDisposition": "APPLIED",
+    "ledger": "RECORDED",
+    "documentDigest": "sha256:3f606266956d35529a3cdff2ec4dc83b351fba6e5978a7a7bc9552c0765a3e46",
+    "featureDigest": "sha256:fdf7011c9fb3d5d611d2eafa4b69ca23402bdb63cabbc5d2458328e78241108d",
+    "fullDocumentMatches": true,
+    "portBindingsMatched": 32,
+    "executionAuthoritiesMatched": 3,
+    "mcpTooling": true
+  },
+  "output": {
+    "ok": true,
+    "disposition": "COMPLETED",
+    "verifierInstalled": true,
+    "featureGate": "CONFORMANT",
+    "fullAuthorityAndSelectedMetadataMatch": true,
+    "helperChanged": false,
+    "rootChanged": false,
+    "repositoryHeadAtLandingPreparation": "52d4be343f13c1c28f1a0017e6b7b99e2c4df735",
+    "estateOnly": true,
+    "deploymentPerformedByThisFlight": false
+  },
+  "deviations": [],
+  "remainingWork": [
+    {
+      "scope": "parentObjective",
+      "disposition": "pending_separate_proof",
+      "work": "Actual AVGO report verifies the installed closure path and visual delivery; this flight claims installation acceptance only."
+    }
+  ]
+}

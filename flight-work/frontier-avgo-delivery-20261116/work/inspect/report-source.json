@@ -1,0 +1,1713 @@
+{
+  "installedControllerDigest": "sha256:6bfc456b45f09e922bbf67ebedd329d7603322ad065963af537b7a2dd9e77968",
+  "turns": [
+    {
+      "artifactKind": "objective-pursuit:611bcfe7-75a6-482a-9d61-05c80d0dde4f#2",
+      "contentDigest": "sha256:ce604c6ea05c83ae7dad16aab75e29d58b5101edaaa21cd74594a2e548cd3dc7",
+      "retainedTurn": {
+        "turn": 2,
+        "action": "CONTROL",
+        "detail": "ADMIT_OBJECTIVE",
+        "control": {
+          "contractId": "objective-loop-control.v1",
+          "originalRequestId": "611bcfe7-75a6-482a-9d61-05c80d0dde4f",
+          "turnId": 2,
+          "attemptId": 1,
+          "controllerRevision": "sha256:6bfc456b45f09e922bbf67ebedd329d7603322ad065963af537b7a2dd9e77968",
+          "stateDigest": "sha256:59370aa78bbf81b5f9a0b865f49ae3e329decde46672ace0af25512d02f103fd",
+          "startedAt": "2026-11-16T14:14:31.6967251",
+          "cataloguePage": 0,
+          "eligibleCapabilityCount": 284,
+          "admissibleChoices": {
+            "ADMIT_OBJECTIVE": "Every requested outcome and constraint is represented faithfully; acceptance is grounded in the request, quotes support the claims, unknowns name unresolved details, and no invented authority or implementation is introduced.",
+            "REVISE_OBJECTIVE": "A material requested outcome or constraint is missing, contradicted or invented. Correct the interpretation only.",
+            "RETAIN_CONTINUATION": "The objective cannot be interpreted without a concrete missing owner decision."
+          },
+          "segmentStart": 1,
+          "selectorCapability": "ask-system-one",
+          "selectorRole": "objective-agent-control.v1",
+          "variationRole": "objective-argument-variation",
+          "objectiveState": {
+            "stage": "ACTIVE",
+            "attempt": 1,
+            "sourceObjectiveDigest": "sha256:d2de7d79a128ab681eceedbb156f8573ebb8cb79382a7dc66955faa4e382adf1",
+            "candidateDigest": "sha256:2acb93945ac4637b8b0b5455042f4bb0802a918395058c918d659f0666b1643c",
+            "contract": {
+              "body": {
+                "contractId": "structured-objective.v1",
+                "requestId": "611bcfe7-75a6-482a-9d61-05c80d0dde4f",
+                "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+                "revision": 1,
+                "originalObjectiveDigest": "sha256:d2de7d79a128ab681eceedbb156f8573ebb8cb79382a7dc66955faa4e382adf1",
+                "originalRequestDigest": "sha256:a733eaaa45c323b1362121d4a4aba8df4926e75cd7017920c0437baa22ce0c8c",
+                "schemaRevision": "sha256:75901879e6ce65e0097b21342f248df75db91ac402f02baf2f8d4cfd70a87358",
+                "meaning": {
+                  "intendedOutcome": {
+                    "statement": "Generate the executive financial report for MSFT.",
+                    "sourceQuote": "Generate the executive financial report for MSFT."
+                  },
+                  "obligations": [
+                    {
+                      "id": "generate_report",
+                      "outcome": "An executive financial report for MSFT is generated.",
+                      "sourceQuote": "Generate the executive financial report for MSFT.",
+                      "acceptance": [
+                        {
+                          "id": "report_generated",
+                          "predicate": "An executive financial report for MSFT exists as a generated output.",
+                          "sourceQuote": "Generate the executive financial report for MSFT."
+                        }
+                      ]
+                    }
+                  ],
+                  "constraints": [],
+                  "unknowns": [
+                    {
+                      "id": "report_period",
+                      "question": "What reporting period or as-of date should the executive financial report cover?",
+                      "obligationId": "generate_report"
+                    },
+                    {
+                      "id": "report_format",
+                      "question": "What format or structure should the executive financial report use?",
+                      "obligationId": "generate_report"
+                    },
+                    {
+                      "id": "data_sources",
+                      "question": "Which financial data sources or inputs should be used for the report?",
+                      "obligationId": "generate_report"
+                    }
+                  ]
+                },
+                "sourceReferences": [
+                  {
+                    "retainedRef": "objective-dispatch:611bcfe7-75a6-482a-9d61-05c80d0dde4f#2",
+                    "path": "$.originalRequest"
+                  }
+                ],
+                "attachmentReferences": []
+              },
+              "revisionDigest": "sha256:93235df2d92d629ba1be2c0b7b7333101e1ac0f495e8aeb4513dad3c6eab106e",
+              "semanticReview": {
+                "contractId": "system-one-answers.v1",
+                "status": "ANSWERED",
+                "httpStatus": 200,
+                "model": "jev-1.14.0",
+                "answers": {
+                  "next": {
+                    "type": "choice",
+                    "choice": "ADMIT_OBJECTIVE",
+                    "confidence": 0.96,
+                    "probabilities": {
+                      "ADMIT_OBJECTIVE": 0.97,
+                      "REVISE_OBJECTIVE": 0.01,
+                      "RETAIN_CONTINUATION": 0.02
+                    }
+                  }
+                },
+                "usage": {
+                  "input_tokens": 772,
+                  "output_tokens": 60
+                },
+                "detail": null,
+                "context": {
+                  "conversationId": "611bcfe7-75a6-482a-9d61-05c80d0dde4f",
+                  "turn": 2,
+                  "stateDigest": "sha256:59370aa78bbf81b5f9a0b865f49ae3e329decde46672ace0af25512d02f103fd"
+                }
+              }
+            }
+          },
+          "entrySelectionPending": false,
+          "selectorCharacters": 1786,
+          "selectorBudgetExceeded": false,
+          "selectorReceipt": {
+            "contractId": "system-one-answers.v1",
+            "status": "ANSWERED",
+            "httpStatus": 200,
+            "model": "jev-1.14.0",
+            "answers": {
+              "next": {
+                "type": "choice",
+                "choice": "ADMIT_OBJECTIVE",
+                "confidence": 0.96,
+                "probabilities": {
+                  "ADMIT_OBJECTIVE": 0.97,
+                  "REVISE_OBJECTIVE": 0.01,
+                  "RETAIN_CONTINUATION": 0.02
+                }
+              }
+            },
+            "usage": {
+              "input_tokens": 772,
+              "output_tokens": 60
+            },
+            "detail": null,
+            "context": {
+              "conversationId": "611bcfe7-75a6-482a-9d61-05c80d0dde4f",
+              "turn": 2,
+              "stateDigest": "sha256:59370aa78bbf81b5f9a0b865f49ae3e329decde46672ace0af25512d02f103fd"
+            }
+          },
+          "selectedAction": "ADMIT_OBJECTIVE",
+          "variationReceipt": {
+            "requestLineage": [
+              "objective-context:{\"conversationId\":\"611bcfe7-75a6-482a-9d61-05c80d0dde4f\",\"turn\":\"2\",\"stateDigest\":\"sha256:59370aa78bbf81b5f9a0b865f49ae3e329decde46672ace0af25512d02f103fd\"}"
+            ],
+            "evidenceKind": "FIXED_CONTROL_TRANSITION_NO_INFERENCE"
+          },
+          "plannedAt": "2026-11-16T14:14:32.3087988",
+          "progressDisposition": "CONTROL_TRANSITION",
+          "observedAt": "2026-11-16T14:14:32.3480259",
+          "resultDisposition": "terminated"
+        },
+        "originalRequest": {
+          "contractId": "agent-objective-request.v1",
+          "payload": {
+            "objective": "Generate the executive financial report for MSFT."
+          },
+          "rankedCapabilities": [
+            "deliver-financial-report",
+            "generate-executive-financial-report",
+            "analyze-financial-position-modules",
+            "download-artifact",
+            "generate-capability-dsl-lineage-workbook",
+            "generate-engineering-change-report",
+            "generate-estate-markdown-report",
+            "generate-flight-execution-report-md",
+            "generate-flight-plan-report-md",
+            "generate-project-plan-report",
+            "generate-python-library-report",
+            "score-financial-performance",
+            "simulate-financial-provider-streams",
+            "analysis-capability-composition-mechanic",
+            "analyze-financial-position",
+            "analyze-provider-bindings",
+            "apply-engineering-change",
+            "assemble-python-library-report",
+            "assess-run-timing",
+            "assess-summary-fidelity",
+            "compose-implementation-design",
+            "construct-port-provider-binding",
+            "count-owned-artifacts-by-kind",
+            "design-feature-gherkin",
+            "design-intent-and-scope",
+            "design-providers-and-bindings",
+            "design-scenario-contracts",
+            "design-topology-and-verification",
+            "fetch-financial-fundamentals",
+            "fly-workflow-run",
+            "generate-executable-capability-scaffold",
+            "map-input-to-command",
+            "model-scaffold-estate-provider-capability",
+            "model-set-capability-generate-summary",
+            "normalize-financial-position",
+            "plan-capability-flight",
+            "propose-python-library-binding",
+            "publish-provider-pages",
+            "publish-workflow-verification",
+            "read-agent-capability-network"
+          ],
+          "route": "LOOP",
+          "status": "LOOP"
+        },
+        "objective": "Generate the executive financial report for MSFT.",
+        "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+        "originalStartedAt": "2026-11-16T14:14:25.2817948"
+      }
+    },
+    {
+      "artifactKind": "objective-pursuit:611bcfe7-75a6-482a-9d61-05c80d0dde4f#3",
+      "contentDigest": "sha256:06f620b7bd03f862ae51661d75f32022b03a6a5d8428993b304dd3a21fc41553",
+      "retainedTurn": {
+        "turn": 3,
+        "action": "CALL",
+        "capability": "generate-executive-financial-report",
+        "inputText": "{\"ticker\":\"MSFT\",\"ownerPrincipalId\":\"565de6d4-ebcd-408b-9359-04d21dc62183\"}",
+        "reason": "The selected capability requires only a ticker, which is established as MSFT from the objective. The owner principal is supplied by state. Optional fields (scenarioCount, workspaceId, rulesDigest, trial) are not established and are omitted rather than invented.",
+        "final": false,
+        "control": {
+          "contractId": "objective-loop-control.v1",
+          "originalRequestId": "611bcfe7-75a6-482a-9d61-05c80d0dde4f",
+          "turnId": 3,
+          "attemptId": 1,
+          "controllerRevision": "sha256:6bfc456b45f09e922bbf67ebedd329d7603322ad065963af537b7a2dd9e77968",
+          "stateDigest": "sha256:cdbf92a3cb9e3f0b7ad804a565a5a0ddeac2270553a1e439c8c7b898f0085418",
+          "startedAt": "2026-11-16T14:14:33.9242331",
+          "cataloguePage": 0,
+          "eligibleCapabilityCount": 284,
+          "admissibleChoices": {
+            "C111262V4201996": "assess-summary-fidelity: assess whether a caller-supplied summary cites the child declared claims under an explicit null-proof citation law so an uncited or unciteable claim can never p",
+            "C111276V4242024": "read-agent-capability-network: read the agent capability network: every MCP tool (node) with its declared edges - routing-matrix questions with their required flags, inquiry examples and sile",
+            "C111334V4952552": "analyze-financial-position: Analyze one ticker's financial position over fetched evidence - normalize and score it (RapidAPI yahoo-finance15 first, the scraped Yahoo Finance pages as the f",
+            "C111374V4852170": "analyze-financial-position-modules: Resolve simulated financial fundamentals for a ticker through the governed model lane so the whole analysis runs before any live market request",
+            "C111387V5233183": "simulate-financial-provider-streams: Simulate every financial provider stream for a ticker by having each endpoint payload authored through the governed model lane and admitting the accumulated evi",
+            "C111399V4902238": "generate-estate-markdown-report: Generate a professional Markdown engineering report for a project subject from native estate evidence - source-grounded, declared and observed kept distinct, re",
+            "C111408V4962756": "apply-engineering-change: Execute a retained engineering change (source by digest) as the declared-change kind engineering-change: model.apply_declared_change runs it as the declared-cha",
+            "C111413V4942364": "compose-implementation-design: Generate the implementation design documentation in Markdown from a specification: five concurrent capability invocations each produce one design altitude (inte",
+            "C111416V4902272": "design-intent-and-scope: Generate the intent and scope altitude of an implementation design in Markdown from a retained specification - a dedicated governed model invocation so the alti",
+            "C111417V4902274": "design-feature-gherkin: Generate the feature Gherkin altitude of an implementation design in Markdown from a retained specification - a dedicated governed model invocation so the altit",
+            "C111418V4902276": "design-scenario-contracts: Generate the scenario contracts altitude of an implementation design in Markdown from a retained specification - a dedicated governed model invocation so the al",
+            "C111419V4902278": "design-providers-and-bindings: Generate the providers and bindings altitude of an implementation design in Markdown from a retained specification - a dedicated governed model invocation so th",
+            "C111420V4902280": "design-topology-and-verification: Generate the topology and verification altitude of an implementation design in Markdown from a retained specification - a dedicated governed model invocation so",
+            "C111430V4922304": "analysis-read-estate-model-identity: Invoke the existing stored procedure analysis.read_estate_model_identity through a governed capability without rewriting its SQL logic",
+            "C111431V4922306": "analysis-read-active-estate-model: Invoke the existing stored procedure analysis.read_active_estate_model through a governed capability without rewriting its SQL logic",
+            "C111432V4922308": "analysis-read-estate-model-brief: Invoke the existing stored procedure analysis.read_estate_model_brief through a governed capability without rewriting its SQL logic",
+            "C111433V4922310": "analysis-read-estate-model-stamp: Invoke the existing stored procedure analysis.read_estate_model_stamp through a governed capability without rewriting its SQL logic",
+            "C111437V4962783": "analysis-read-execution-orphans: Read the execution orphans of the selected estate - invoke-port operations with no port invocation (analysis.fv_execution_unbound_operations) and the declared t",
+            "C111442V4942333": "analysis-read-capability-readiness: Invoke the existing stored procedure analysis.read_capability_readiness through a governed capability without rewriting its SQL logic",
+            "C111459V4942374": "analysis-read-provider-bindings: Invoke the existing stored procedure analysis.read_provider_bindings through a governed capability without rewriting its SQL logic",
+            "C111460V4942377": "analysis-read-provider-slot-bindings: Invoke the existing stored procedure analysis.read_provider_slot_bindings through a governed capability without rewriting its SQL logic",
+            "C111478V4942413": "model-scaffold-estate-provider-capability: Apply the existing stored procedure model.scaffold_estate_provider_capability as one declared change of kind model-scaffold-estate-provider-capability, without ",
+            "C111483V4942423": "construct-port-provider-binding: Construct from estate rows, without inference, the exact model-bind-provider input for a capability port that declares no provider, from the bound ports on the ",
+            "C111485V4942427": "analysis-read-capability-model-invocation-declaration: Invoke the existing stored procedure analysis.read_capability_model_invocation_declaration through a governed capability without rewriting its SQL logic",
+            "C111486V4942429": "model-set-capability-generate-summary: Apply the existing stored procedure model.set_capability_generate_summary as one declared change of kind model-set-capability-generate-summary, without rewritin",
+            "C111495V4942449": "analysis-read-selected-definition-matches: Invoke the existing stored procedure analysis.read_selected_definition_matches through a governed capability without rewriting its SQL logic",
+            "C111496V4942451": "analysis-draw-seeded-range: Invoke the existing stored procedure analysis.draw_seeded_range through a governed capability without rewriting its SQL logic",
+            "C111497V4942453": "analysis-read-selected-definition: Invoke the existing stored procedure analysis.read_selected_definition through a governed capability without rewriting its SQL logic",
+            "C111498V4942470": "map-input-to-command: Map one input (a key, a button or any input-surface token) to a declared command through declared bindings, or report the input as not admitted",
+            "C111499V4942457": "analysis-read-capability-operator-bindings: Invoke the existing stored procedure analysis.read_capability_operator_bindings through a governed capability without rewriting its SQL logic",
+            "C111506V4942476": "admit-grid-move: Admit a grid move from a position and a delta; return the new position or a wall block",
+            "C111510V4942484": "analysis-read-model-workload: Invoke the existing stored procedure analysis.read_model_workload through a governed capability without rewriting its SQL logic",
+            "C111516V4942506": "generate-flight-plan-report-md: Generate the Markdown report of an agent's current flight plan for the Human User to review before approval, from estate rows only: the plan with every step's c",
+            "C111517V4942508": "generate-flight-execution-report-md: Generate the Markdown report of a flown flight from estate rows only: plan against execution with every step's expectation, actual value, status, reason and att",
+            "C111518V4942515": "generate-capability-dsl-lineage-workbook: Generate the DSL authoring lineage of the estate's capabilities as a batched report job - plan the job's batches (groups of capabilities for admissions, for DSL",
+            "C111522V4942519": "download-artifact: Download one owned artifact from the store - resolve the owner's artifact by its id and deliver its bytes on the calling channel under its name and media type, ",
+            "C111526V4952526": "generate-engineering-change-report: Generate an engineering change report from the estate's engineering change ledger - for one capability, one object, one change kind, one flight or a date range ",
+            "C111528V4952530": "plan-capability-flight: Plan the flight that builds a capability from the owner's draft - read the capability draft, choose the build flight (install the drafted procedure with EXECUTE",
+            "C111530V4952534": "count-owned-artifacts-by-kind: Count owned artifacts grouped by kind for one owner - report the number of artifacts, total bytes and latest timestamp for each kind, ordered newest first, with",
+            "C111533V4952540": "fetch-financial-fundamentals: Fetch one ticker's financial fundamentals live from the declared primary supplier - the financial-data, statistics, balance-sheet and income-statement modules o",
+            "C111536V4952549": "normalize-financial-position: Gather and normalize one ticker's financial position into the FPA score inputs the way the StockScout reference does - RapidAPI yahoo-finance15 financial-data a",
+            "C111537V4952551": "score-financial-performance: Score one ticker's financial performance with the StockScout FPA score - normalize its financial position, value it with the reference DCF (five projections at ",
+            "C111538V4952561": "generate-executive-financial-report: Generate a professional executive financial report for one ticker - analyze its financial position from fetched evidence, name the company, and have the governe",
+            "C111579V4952660": "accept-worker-handoff: Record the receipt of one worker flight handoff: ACCEPTED with the run the watcher admitted for the worker (or FAILED with the admission refusal), the accepted ",
+            "C111581V4952665": "deliver-financial-report: A worker flight capability: deliver the executive financial report of one generate-executive-financial-report run routed to the worker as a worker-message.v1: t",
+            "C111591V4962689": "generate-project-plan-report: Generate the Markdown plan of one project from the estate project tracker for the owner's review: the project's status, approvals, sponsor, actor and task count",
+            "C111598V4962705": "fly-workflow-run: The worker flight capability that runs one unit of work of a workflow run, for any worker of any work group and the runs of any workflow. From the worker messag",
+            "C111606V4962724": "publish-workflow-verification: The verification ICC of a workflow run, run as a stage of the workflow itself: the run's verification report for the owner's formal acceptance (docs/project-tra",
+            "C111607V4962726": "analyze-provider-bindings: Scan the providers a site lists and analyze the binding each would take to integrate with it, so the registry's Connect stage builds the bindings that matter mo",
+            "C111612V4962736": "publish-provider-pages: The Publish stage of the provider capability registry: the pages the person looking up providers reads, generated from rows and run evidence and kept in the own",
+            "C111645V4962795": "assess-run-timing: The P1 evidence product: assess where one stored run of a principal spent its time, attributably and qualified by coverage. read-run-cell-testimony reads its ce",
+            "C111764V5003039": "propose-python-library-binding: Use the web scraper to research one Python standard library module. Propose an estate provider binding with typed input/output contracts, constraints, failure b",
+            "C111765V5003041": "assemble-python-library-report: Publish a single Markdown report from the Python module inventory and proposed provider bindings retained in an OV3 conversation. Use this after researching lib",
+            "C111768V5003047": "generate-python-library-report: Generate the entire Python standard library provider report from https://docs.python.org/3/library/index.html in one invocation. Use the estate web scraper thro",
+            "C111863V5253192": "analysis-capability-composition-feature: Invoke the existing stored procedure analysis.capability_composition_feature through a governed capability without rewriting its SQL logic",
+            "C111864V5253194": "analysis-capability-composition-contracts: Invoke the existing stored procedure analysis.capability_composition_contracts through a governed capability without rewriting its SQL logic",
+            "C111865V5253196": "analysis-capability-composition-mechanic: Invoke the existing stored procedure analysis.capability_composition_mechanic through a governed capability without rewriting its SQL logic",
+            "C111866V5253198": "analysis-capability-composition-proof: Invoke the existing stored procedure analysis.capability_composition_proof through a governed capability without rewriting its SQL logic",
+            "C111867V5253200": "analysis-capability-composition-assemble: Invoke the existing stored procedure analysis.capability_composition_assemble through a governed capability without rewriting its SQL logic",
+            "C111868V5253202": "analysis-capability-composition-decompose: Invoke the existing stored procedure analysis.capability_composition_decompose through a governed capability without rewriting its SQL logic",
+            "C111869V5253204": "analysis-capability-composition-clone: Invoke the existing stored procedure analysis.capability_composition_clone through a governed capability without rewriting its SQL logic",
+            "C111870V5253206": "analysis-capability-composition-scaffold: Invoke the existing stored procedure analysis.capability_composition_scaffold through a governed capability without rewriting its SQL logic",
+            "C111871V5253208": "analysis-capability-composition-draft: Invoke the existing stored procedure analysis.capability_composition_draft through a governed capability without rewriting its SQL logic",
+            "C86V4252065": "generate-executable-capability-scaffold: derive an executable scaffold from supplied admitted design, declared scenarios, topology, slots, estate inventory and mechanic catalog without inventing busine",
+            "NEXT_CATALOGUE_PAGE": "Inspect the next page because no current candidate advances the original obligation. This is not a missing-tool conclusion.",
+            "RETAIN_CONTINUATION": "An actual external decision, authority or unresolved effect reconciliation prevents a justified next dispatch. Preserve the original request and a continuation; never claim fulfillment."
+          },
+          "segmentStart": 1,
+          "selectorCapability": "ask-system-one",
+          "selectorRole": "objective-agent-control.v1",
+          "variationRole": "objective-argument-variation",
+          "objectiveState": {
+            "stage": "ACTIVE",
+            "attempt": 1,
+            "sourceObjectiveDigest": "sha256:d2de7d79a128ab681eceedbb156f8573ebb8cb79382a7dc66955faa4e382adf1",
+            "candidateDigest": "sha256:2acb93945ac4637b8b0b5455042f4bb0802a918395058c918d659f0666b1643c",
+            "contract": {
+              "body": {
+                "contractId": "structured-objective.v1",
+                "requestId": "611bcfe7-75a6-482a-9d61-05c80d0dde4f",
+                "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+                "revision": 1,
+                "originalObjectiveDigest": "sha256:d2de7d79a128ab681eceedbb156f8573ebb8cb79382a7dc66955faa4e382adf1",
+                "originalRequestDigest": "sha256:a733eaaa45c323b1362121d4a4aba8df4926e75cd7017920c0437baa22ce0c8c",
+                "schemaRevision": "sha256:75901879e6ce65e0097b21342f248df75db91ac402f02baf2f8d4cfd70a87358",
+                "meaning": {
+                  "intendedOutcome": {
+                    "statement": "Generate the executive financial report for MSFT.",
+                    "sourceQuote": "Generate the executive financial report for MSFT."
+                  },
+                  "obligations": [
+                    {
+                      "id": "generate_report",
+                      "outcome": "An executive financial report for MSFT is generated.",
+                      "sourceQuote": "Generate the executive financial report for MSFT.",
+                      "acceptance": [
+                        {
+                          "id": "report_generated",
+                          "predicate": "An executive financial report for MSFT exists as a generated output.",
+                          "sourceQuote": "Generate the executive financial report for MSFT."
+                        }
+                      ]
+                    }
+                  ],
+                  "constraints": [],
+                  "unknowns": [
+                    {
+                      "id": "report_period",
+                      "question": "What reporting period or as-of date should the executive financial report cover?",
+                      "obligationId": "generate_report"
+                    },
+                    {
+                      "id": "report_format",
+                      "question": "What format or structure should the executive financial report use?",
+                      "obligationId": "generate_report"
+                    },
+                    {
+                      "id": "data_sources",
+                      "question": "Which financial data sources or inputs should be used for the report?",
+                      "obligationId": "generate_report"
+                    }
+                  ]
+                },
+                "sourceReferences": [
+                  {
+                    "retainedRef": "objective-dispatch:611bcfe7-75a6-482a-9d61-05c80d0dde4f#2",
+                    "path": "$.originalRequest"
+                  }
+                ],
+                "attachmentReferences": []
+              },
+              "revisionDigest": "sha256:93235df2d92d629ba1be2c0b7b7333101e1ac0f495e8aeb4513dad3c6eab106e",
+              "semanticReview": {
+                "contractId": "system-one-answers.v1",
+                "status": "ANSWERED",
+                "httpStatus": 200,
+                "model": "jev-1.14.0",
+                "answers": {
+                  "next": {
+                    "type": "choice",
+                    "choice": "ADMIT_OBJECTIVE",
+                    "confidence": 0.96,
+                    "probabilities": {
+                      "ADMIT_OBJECTIVE": 0.97,
+                      "REVISE_OBJECTIVE": 0.01,
+                      "RETAIN_CONTINUATION": 0.02
+                    }
+                  }
+                },
+                "usage": {
+                  "input_tokens": 772,
+                  "output_tokens": 60
+                },
+                "detail": null,
+                "context": {
+                  "conversationId": "611bcfe7-75a6-482a-9d61-05c80d0dde4f",
+                  "turn": 2,
+                  "stateDigest": "sha256:59370aa78bbf81b5f9a0b865f49ae3e329decde46672ace0af25512d02f103fd"
+                }
+              }
+            }
+          },
+          "handoffs": [
+            {
+              "requestId": "611bcfe7-75a6-482a-9d61-05c80d0dde4f",
+              "contractRevision": "sha256:93235df2d92d629ba1be2c0b7b7333101e1ac0f495e8aeb4513dad3c6eab106e",
+              "fixed": {
+                "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+                "meaning": "sha256:93235df2d92d629ba1be2c0b7b7333101e1ac0f495e8aeb4513dad3c6eab106e"
+              },
+              "remaining": [
+                "obligation",
+                "action",
+                "arguments"
+              ]
+            },
+            {
+              "requestId": "611bcfe7-75a6-482a-9d61-05c80d0dde4f",
+              "contractRevision": "sha256:93235df2d92d629ba1be2c0b7b7333101e1ac0f495e8aeb4513dad3c6eab106e",
+              "fixed": {
+                "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+                "meaning": "sha256:93235df2d92d629ba1be2c0b7b7333101e1ac0f495e8aeb4513dad3c6eab106e",
+                "obligation": "generate_report",
+                "action": "C111538V4952561"
+              },
+              "remaining": [
+                "arguments"
+              ]
+            },
+            {
+              "requestId": "611bcfe7-75a6-482a-9d61-05c80d0dde4f",
+              "contractRevision": "sha256:93235df2d92d629ba1be2c0b7b7333101e1ac0f495e8aeb4513dad3c6eab106e",
+              "fixed": {
+                "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+                "meaning": "sha256:93235df2d92d629ba1be2c0b7b7333101e1ac0f495e8aeb4513dad3c6eab106e",
+                "obligation": "generate_report",
+                "action": "C111538V4952561",
+                "arguments": "sha256:6cca82333c147e35bd94a448ef48b68f089cf286ffcf829a3d94531950e47cea"
+              },
+              "remaining": []
+            }
+          ],
+          "selectorCharacters": 16297,
+          "selectorBudgetExceeded": false,
+          "selectedObligation": {
+            "id": "generate_report",
+            "outcome": "An executive financial report for MSFT is generated.",
+            "sourceQuote": "Generate the executive financial report for MSFT.",
+            "acceptance": [
+              {
+                "id": "report_generated",
+                "predicate": "An executive financial report for MSFT exists as a generated output.",
+                "sourceQuote": "Generate the executive financial report for MSFT."
+              }
+            ]
+          },
+          "selectorReceipt": {
+            "contractId": "system-one-answers.v1",
+            "status": "ANSWERED",
+            "httpStatus": 200,
+            "model": "jev-1.14.0",
+            "answers": {
+              "next": {
+                "type": "choice",
+                "choice": "C111538V4952561",
+                "confidence": 0.83,
+                "probabilities": {
+                  "C111262V4201996": 0,
+                  "C111276V4242024": 0,
+                  "C111334V4952552": 0.01,
+                  "C111374V4852170": 0,
+                  "C111387V5233183": 0,
+                  "C111399V4902238": 0,
+                  "C111408V4962756": 0,
+                  "C111413V4942364": 0,
+                  "C111416V4902272": 0,
+                  "C111417V4902274": 0,
+                  "C111418V4902276": 0,
+                  "C111419V4902278": 0,
+                  "C111420V4902280": 0,
+                  "C111430V4922304": 0,
+                  "C111431V4922306": 0,
+                  "C111432V4922308": 0,
+                  "C111433V4922310": 0,
+                  "C111437V4962783": 0,
+                  "C111442V4942333": 0,
+                  "C111459V4942374": 0,
+                  "C111460V4942377": 0,
+                  "C111478V4942413": 0,
+                  "C111483V4942423": 0,
+                  "C111485V4942427": 0,
+                  "C111486V4942429": 0,
+                  "C111495V4942449": 0,
+                  "C111496V4942451": 0,
+                  "C111497V4942453": 0,
+                  "C111498V4942470": 0,
+                  "C111499V4942457": 0,
+                  "C111506V4942476": 0,
+                  "C111510V4942484": 0,
+                  "C111516V4942506": 0,
+                  "C111517V4942508": 0,
+                  "C111518V4942515": 0,
+                  "C111522V4942519": 0,
+                  "C111526V4952526": 0,
+                  "C111528V4952530": 0,
+                  "C111530V4952534": 0,
+                  "C111533V4952540": 0.08,
+                  "C111536V4952549": 0,
+                  "C111537V4952551": 0,
+                  "C111538V4952561": 0.83,
+                  "C111579V4952660": 0,
+                  "C111581V4952665": 0,
+                  "C111591V4962689": 0,
+                  "C111598V4962705": 0,
+                  "C111606V4962724": 0,
+                  "C111607V4962726": 0,
+                  "C111612V4962736": 0,
+                  "C111645V4962795": 0,
+                  "C111764V5003039": 0,
+                  "C111765V5003041": 0,
+                  "C111768V5003047": 0,
+                  "C111863V5253192": 0,
+                  "C111864V5253194": 0,
+                  "C111865V5253196": 0,
+                  "C111866V5253198": 0,
+                  "C111867V5253200": 0,
+                  "C111868V5253202": 0,
+                  "C111869V5253204": 0,
+                  "C111870V5253206": 0,
+                  "C111871V5253208": 0,
+                  "C86V4252065": 0,
+                  "NEXT_CATALOGUE_PAGE": 0.03,
+                  "RETAIN_CONTINUATION": 0.05
+                }
+              },
+              "evidence": {
+                "type": "choice",
+                "choice": "NONE",
+                "confidence": 0.29,
+                "probabilities": {
+                  "NONE": 0.47,
+                  "T1": 0.08,
+                  "T2": 0.25,
+                  "STRUCTURED_OBJECTIVE": 0.2
+                }
+              },
+              "obligation": {
+                "type": "choice",
+                "choice": "generate_report",
+                "confidence": 1,
+                "probabilities": {
+                  "generate_report": 1
+                }
+              }
+            },
+            "usage": {
+              "input_tokens": 5283,
+              "output_tokens": 1473
+            },
+            "detail": null,
+            "context": {
+              "conversationId": "611bcfe7-75a6-482a-9d61-05c80d0dde4f",
+              "turn": 3,
+              "stateDigest": "sha256:cdbf92a3cb9e3f0b7ad804a565a5a0ddeac2270553a1e439c8c7b898f0085418"
+            }
+          },
+          "selectedAction": "C111538V4952561",
+          "selected": {
+            "capabilityId": "generate-executive-financial-report",
+            "capabilityVersionPk": 4952561,
+            "actionRef": "C111538V4952561",
+            "intent": "Generate a professional executive financial report for one ticker - analyze its financial position from fetched evidence, name the company, and have the governed model lane write the analyst commentary and a second governed pass review it against every writing rule, validate every calculation and the mechanical writing rules deterministically, and run as a trial of candidate rules (headline, executive summary, insights, strengths, risks, what to watch, bottom line, data caveats) from that analysis only, around computed tables (scorecard, valuation, reference DCF, scenario grid, liquidity and leverage, health checks, inputs and sources, reference deviations, evidence chain, model testimony); the report is retained as an owned markdown artifact",
+            "exampleInquiries": [
+              "Generate an executive financial report for this ticker.",
+              "Write a professional executive financial report on this company.",
+              "Prepare an executive financial performance assessment report for this stock."
+            ],
+            "selectable": true,
+            "inputSchema": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "ticker"
+              ],
+              "properties": {
+                "ticker": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 24,
+                  "pattern": "^[A-Za-z0-9.^=-]{1,24}$"
+                },
+                "scenarioCount": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 100000
+                },
+                "ownerPrincipalId": {
+                  "type": "string",
+                  "minLength": 36,
+                  "maxLength": 36
+                },
+                "workspaceId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100
+                },
+                "rulesDigest": {
+                  "type": "string",
+                  "minLength": 71,
+                  "maxLength": 71
+                },
+                "trial": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "outcomeBinding": {
+              "capabilityId": "generate-executive-financial-report",
+              "capabilityVersionPk": 4952561,
+              "scenarioVersionPk": 114043,
+              "contractVersionPk": 125397,
+              "contractId": "executive-financial-report.v1",
+              "schemaDigest": "sha256:73d0146663fd4fa2d4a93f47b553caa64ddb5f9647794e60761659ac27c12a5d",
+              "variants": [
+                {
+                  "variantId": "GENERATED",
+                  "classification": "success"
+                },
+                {
+                  "variantId": "NOT_RETAINED",
+                  "classification": "failure"
+                },
+                {
+                  "variantId": "PARTIAL",
+                  "classification": "failure"
+                }
+              ]
+            }
+          },
+          "nextPage": 0,
+          "variationReceipt": {
+            "requestId": "objective-argument-variation",
+            "requestLineage": [
+              "objective-circuit.v1",
+              "objective-context:{\"conversationId\":\"611bcfe7-75a6-482a-9d61-05c80d0dde4f\",\"turn\":3,\"stateDigest\":\"sha256:cdbf92a3cb9e3f0b7ad804a565a5a0ddeac2270553a1e439c8c7b898f0085418\"}"
+            ],
+            "modelProviderId": "deepseek/deepseek-flash",
+            "model": "deepseek-flash",
+            "httpStatus": 200,
+            "usage": {
+              "inputTokens": 1290,
+              "outputTokens": 97,
+              "cachedInputTokens": 128
+            },
+            "startedAt": "2026-11-16T14:14:35.1369993Z",
+            "completedAt": "2026-11-16T14:14:36.6897723Z"
+          },
+          "variationUsage": {
+            "inputTokens": 1290,
+            "outputTokens": 97,
+            "cachedInputTokens": 128
+          },
+          "variationProvider": "deepseek/deepseek-flash",
+          "variationModel": "deepseek-flash",
+          "plannedAt": "2026-11-16T14:14:37.5005816",
+          "progressDisposition": "DISPATCH_PLANNED",
+          "observedAt": "2026-11-16T14:15:27.7378764",
+          "resultDisposition": "terminated"
+        },
+        "disposition": "terminated",
+        "result": {
+          "contractId": "executive-financial-report.v1",
+          "status": "GENERATED",
+          "ticker": "MSFT",
+          "companyName": "Microsoft Corporation",
+          "analysisStatus": "REFUSED",
+          "fpaScore": 3.95,
+          "fpaGrade": "C+",
+          "report": {
+            "artifactId": "bd0253b0-6221-4ac6-bae2-6952fc88482e",
+            "contentDigest": "sha256:864216df58414e9c675d3d9b5c2fe12eef3488da8360b1594f80eee6aa96dbc6",
+            "byteLength": 28172,
+            "name": "MSFT-executive-financial-report-2026-11-16.md",
+            "mediaType": "text/markdown",
+            "ownerPrincipalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+            "action": "MINTED"
+          },
+          "retentionDisposition": "COMMITTED",
+          "deliveryDisposition": "DELIVERED",
+          "delivery": {
+            "contractId": "artifact-delivery-receipt.v1",
+            "surface": "stdio",
+            "destinationRef": "stdio:caller",
+            "artifactRef": "sha256:864216df58414e9c675d3d9b5c2fe12eef3488da8360b1594f80eee6aa96dbc6",
+            "name": "MSFT-executive-financial-report-2026-11-16.md",
+            "mediaType": "text/markdown",
+            "disposition": "DELIVERED",
+            "byteLength": 28172,
+            "readbackDigest": "sha256:864216df58414e9c675d3d9b5c2fe12eef3488da8360b1594f80eee6aa96dbc6",
+            "deliveredAt": "2026-11-16T14:15:27.5459339",
+            "deliveryNote": "bytes emitted on the calling channel; the caller materializes the artifact (sfx-api --extract or redirection)",
+            "content": "# Microsoft Corporation (MSFT): Executive Financial Assessment\n\n*As of 2026-11-16 | NasdaqGS | Price $523.88 | Analysis **REFUSED** | FPA **3.95 / 7.75 (C+)***\n\n**Microsoft: strong liquidity, incomplete evidence, valuation unresolved**\n\n## Executive summary\n\nMicrosoft's evidence set is partial and the analysis is refused: three of the four declared validation checks could not be evaluated because debt to equity, trailing interest expense and normalized free cash flow are absent, while the current ratio check passed at 1.23. The FPA score is 3.95 out of 7.75, grade C+, with liquidity the strongest component at 1.20 and leverage, profitability and efficiency near zero. Market capitalization is 3.89 trillion dollars at a share price of 523.88 dollars, and enterprise value is 3.96 trillion dollars after net debt of 69.4 billion dollars on the most recent quarter's basis. The trailing P/E is 27.34 on normalized trailing EPS of 19.16 dollars, and EV/EBITDA is 19.25 on enterprise value over EBITDA. The reference DCF is built largely on defaults, so its intrinsic value per share and the deterministic scenario grid cannot be relied on. The picture is of a highly liquid, cash-generative franchise whose valuation rests on inputs the evidence does not supply.\n\n## Scorecard\n\n| Dimension | Score | Max | Driver |\n| --- | ---: | ---: | --- |\n| Liquidity | 1.20 | 1.50 | Current ratio 1.23, quick ratio 1.07 |\n| Leverage | 0.10 | 1.00 | Debt to equity n/a at n/a, interest coverage (EBIT) n/a |\n| Profitability | 0.15 | 0.75 | Return on equity (net income) n/a |\n| Growth | 0.80 | 2.00 | Revenue growth n/a, earnings growth (net income) n/a |\n| Valuation | 0.60 | 1.00 | P/E (trailing EPS) 27.3x, P/B n/a, price / DCF value n/a |\n| Efficiency | 0.20 | 0.50 | EBITDA margin n/a (trailing EBITDA / latest annual revenue) |\n| Stability | 0.40 | 0.50 | Beta 1.05 |\n| Cash flow | 0.50 | 0.50 | Operating cash flow $195.9B |\n| Overvaluation penalty | -0.00 | | Price / DCF value n/a |\n| **Total** | **3.95** | **7.75** | **Grade C+** |\n\n## What the numbers do not say on their own\n\n1. **Defaults drive the DCF:** the reference DCF's operating margin of 15.0% is a default because no annual period had positive estimated free cash flow, and its tax rate of 21.0% is a default because the statements carry no tax rate; both feed directly into free cash flow and therefore into intrinsic value per share, and a lower assumed margin or higher assumed tax rate would reduce it.\n2. **Capital intensity assumption:** the DCF's capital expenditure ratio of 8.0%, averaged over the assumption periods, cannot be checked against trailing intensity because trailing revenue is not in the evidence; the comparison the rule calls for cannot be made, so the 8.0% assumption stands unverified.\n3. **Revenue baseline:** the DCF baseline revenue is the latest annual figure, but the latest annual revenue value itself is missing from the evidence, so the assumption that the trailing run-rate holds cannot be tested; the DCF also applies a historical revenue growth rate of 5.0% fading toward terminal growth of 2.5%.\n4. **Cash conversion gap:** operating cash flow of 196.0 billion dollars against free cash flow of 3.0 billion dollars implies capital expenditure of about 193.0 billion dollars on the same reported basis, a gap so wide that the free cash flow figure should be treated as suspect rather than as a measure of underlying cash generation.\n5. **Scorecard versus balance sheet:** the FPA score of 3.95 out of 7.75 is held up by liquidity of 1.20 and cash flow of 0.50, while leverage scores 0.10 and profitability 0.15 only because the inputs behind them are missing; the scorecard therefore understates or misstates credit quality rather than reflecting a weak balance sheet.\n\n## Valuation\n\n| Market cap | Enterprise value | EV / EBITDA | P/E (annual net income) | P/E (trailing EPS) | P/B | DCF value per share | Price / DCF value |\n| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |\n| $3.89T | $3.96T | 19.3x | n/a | 27.3x | n/a | n/a | n/a |\n\nPrice premium to the DCF value per share: n/a; overvaluation penalty 0.00.\n\nEnterprise value is market capitalization plus net debt of $69.4B (rapidapi:financial-data.totalDebt less totalCash (cash and short-term investments), both the most recent quarter); P/B is market capitalization / total equity.\n\nEarnings quality: trailing net income of n/a includes n/a of unusual items before tax (tax effect n/a), and latest annual net income of n/a includes n/a (tax effect n/a); normalized income, net income less those items after their tax effect, is n/a trailing and n/a for the latest year (yahoo:financials). Earnings growth, return on equity and the P/E use net income; reported earnings growth is n/a.\n\n### Reference DCF\n\nBaseline revenue n/a (latest annual); revenue growth n/a in year 1 fading to n/a in year 5 (compound annual revenue growth over the assumption periods (kept within 5% to 20%), fading by year 5 toward the terminal growth); operating margin 15.0% (defaults (no annual period with positive estimated free cash flow); n/a in the latest year), capital expenditure 8.0% (n/a over the trailing twelve months) and depreciation 5.0% of revenue, each averaged over n/a (the annual periods with positive estimated free cash flow); working capital 1.0% of revenue (2% of operating cash flow over revenue, three-year average, kept within 0.5% to 5%); tax rate 21.0% (21% default (no tax rate in the statements)); WACC 8.0%; terminal growth 2.5%. Normalized free cash flow at the baseline is n/a.\n\n| Year | Growth | Revenue | Free cash flow | Discounted |\n| ---: | ---: | ---: | ---: | ---: |\n(no projections in the evidence)\n\nTerminal value n/a (discounted n/a), n/a of enterprise value. Enterprise value n/a less net debt $69.4B (rapidapi:financial-data.totalDebt less totalCash (cash and short-term investments), both the most recent quarter) gives equity value n/a over 7.426B shares (current shares, rapidapi:statistics.sharesOutstanding, on the net debt's date), or n/a per share. Market capitalization uses 7.426B current shares (rapidapi:statistics.sharesOutstanding).\n\n### DCF sensitivity\n\nValue per share by WACC and terminal growth, on the same projected free cash flows:\n\n| WACC | Terminal growth 2.0% | 2.5% | 3.0% |\n| ---: | ---: | ---: | ---: |\n| 7.0% | n/a | n/a | n/a |\n| 8.0% | n/a | n/a | n/a |\n| 9.0% | n/a | n/a | n/a |\n\n### Scenario grid\n\n2,000 deterministic scenarios, every combination of 50 discount rates (6% to 12%) and 40 growth rates (1% to 4%), capitalize the DCF's normalized free cash flow of n/a as free cash flow x (1 + g) / (r - g): values from n/a to n/a, mean n/a. These are capitalized cash-flow values for the whole firm, not equity or per-share values.\n\n## Liquidity and leverage\n\n| Current ratio | Quick ratio | Cash ratio | Debt to equity | Debt to assets | Interest coverage (EBITDA) | Interest coverage (EBIT) |\n| ---: | ---: | ---: | ---: | ---: | ---: | ---: |\n| 1.23 | 1.07 | n/a | n/a | n/a | n/a | n/a |\n\nTotal debt $133.9B at n/a (rapidapi:financial-data.totalDebt) sets debt to equity and debt to assets, with equity and assets at the same date. At the most recent quarter, total debt is $133.9B and cash and short-term investments $64.5B (rapidapi:financial-data), so net debt is $69.4B; it sets enterprise value and the DCF equity value. Debt issued less repaid over the trailing twelve months: n/a (yahoo:cash-flow). Interest coverage (EBITDA) is trailing EBITDA / latest annual interest expense (no trailing interest expense); interest coverage (EBIT) is the latest annual year's. The cash ratio needs current liabilities, which no source reports.\n\n## Financial health checks\n\n| Check | Observed | Rule | Result |\n| --- | ---: | :---: | :---: |\n| current-ratio-at-least-1 | 1.23 | >= 1 | PASS |\n| debt-to-equity-at-most-2.5 | n/a | <= 2.5 | FAIL |\n| interest-coverage-at-least-1 | n/a | >= 1 | FAIL |\n| scenario-band-non-degenerate | n/a | > 0 | FAIL |\n\nFindings:\n\n- debt-to-equity-at-most-2.5: not evaluable - the evidence lacks a nonzero value for debtToEquity\n- interest-coverage-at-least-1: not evaluable - the evidence lacks a nonzero value for ebitda, interestExpenseTrailing\n- scenario-band-non-degenerate: not evaluable - the evidence lacks a nonzero value for normalizedFreeCashFlow, scenarioCount\n\n## Strengths\n\n- **Liquidity:** the current ratio is 1.23 and the quick ratio 1.07, and the current ratio check passed its threshold of at least 1.\n- **Cash generation:** operating cash flow is 196.0 billion dollars on the reported basis, and the cash flow component of the FPA score is a full 0.50.\n- **Scale:** market capitalization is 3.89 trillion dollars and enterprise value 3.96 trillion dollars, with net debt of 69.4 billion dollars on the most recent quarter's basis, a small fraction of enterprise value.\n- **Earnings multiple:** the trailing P/E is 27.34 on normalized trailing EPS of 19.16 dollars, and EV/EBITDA is 19.25 on enterprise value over EBITDA, both consistent with a premium franchise rather than a distressed one.\n- **Balance sheet capacity:** total debt of 133.9 billion dollars at the balance sheet period against total cash and short-term investments of 64.5 billion dollars in the most recent quarter leaves net debt of 69.4 billion dollars, a modest net position for the enterprise.\n\n## Risks\n\n- **Unverifiable leverage:** debt to equity, debt to assets and interest coverage are all missing, so the leverage check and the interest coverage check could not be evaluated and the leverage component scores only 0.10.\n- **Refused analysis:** the analysis status is refused because three of four declared checks were not evaluable, so no conclusion on solvency or on the scenario band can be drawn from this evidence.\n- **DCF fragility:** the reference DCF rests on default operating margin and default tax rate, and its sensitivity table spans WACC from 7.0% to 9.0% and terminal growth from 2.0% to 3.0%, a range wide enough that the value per share is highly assumption-dependent.\n- **Cash flow inconsistency:** free cash flow of 3.0 billion dollars against operating cash flow of 196.0 billion dollars is implausible on its face and, if taken at face value, would make the DCF normalized free cash flow and the scenario grid meaningless.\n- **Missing profitability data:** return on equity, revenue growth and earnings growth are absent, so the profitability and growth components of the score cannot be read as evidence of performance.\n\n## What to watch\n\n- Whether debt to equity and trailing interest expense are supplied, which would allow the leverage and interest coverage checks to be evaluated.\n- Whether normalized free cash flow is supplied, which would make the deterministic scenario grid non-degenerate and usable.\n- The gap between operating cash flow of 196.0 billion dollars and free cash flow of 3.0 billion dollars, and whether the capital expenditure figure behind it is corrected.\n- The DCF's default operating margin of 15.0% and default tax rate of 21.0%, and whether reported figures replace them.\n- The DCF sensitivity values across WACC of 7.0%, 8.0% and 9.0% and terminal growth of 2.0%, 2.5% and 3.0%, which the evidence lists as rate and growth pairs without value per share figures.\n\n## Bottom line\n\nThe evidence supports a view of high liquidity and large-scale cash generation, but not a view of value: the FPA score of 3.95 out of 7.75, grade C+, is depressed by missing inputs rather than by weak fundamentals, and the reference DCF is built on defaults. Valuation cannot be judged from this evidence set, and the refused analysis status means the checks that would support a conclusion did not run.\n\n## Data caveats\n\n- The DCF operating margin of 15.0% and tax rate of 21.0% are defaults, not company-reported figures, and the working capital ratio of 1.0% is a three-year average bounded between 0.5% and 5.0%.\n- The DCF's capital expenditure ratio of 8.0% and depreciation ratio of 5.0% are averages over the assumption periods, and trailing revenue is absent, so trailing capital intensity cannot be compared with them.\n- The scenario grid is described as deterministic over 50 discount rates from 6.0% to 12.0% and 40 growth rates from 1.0% to 4.0%, but its free cash flow basis and its minimum, maximum, mean and spread are all null, so no grid value can be quoted.\n- Net debt of 69.4 billion dollars is total debt less cash and short-term investments, both the most recent quarter, a basis that differs from a total debt less end cash position definition.\n- The reference deviations note that profitability, efficiency, intrinsic value per share, operating margin, depreciation, interest coverage, earnings growth and net debt were each computed on a basis different from the stated reference, which limits comparability of the score.\n- Normalizer status PARTIAL; missing inputs: debtToEquity, returnOnEquity, revenueGrowth, earningsGrowth, interestCoverage, pbRatio.\n- No fallback was needed: RapidAPI answered every primary input.\n\n## Commentary review\n\nA second governed model pass checked the commentary against every writing rule and the evidence. Verdict: **CORRECTED**.\n\nFindings, corrected in the published commentary:\n\n- Rule 1: 'a lower assumed margin or higher assumed tax rate would reduce it' states a directional causal relation not stated in EVIDENCE; EVIDENCE gives no such relation.\n- Rule 1: 'if actual reinvestment is heavier than 8.0%, the DCF overstates free cash flow and value, and if lighter it understates them' asserts a causal relation not stated in EVIDENCE.\n- Rule 2: 'the DCF baseline revenue is the latest annual figure, but the latest annual revenue value itself is missing' misstates the basis; fpa.dcf.baselineRevenueBasis is 'latest annual' and inputs.revenue is null, so the baseline cannot be tied to a stated revenue value.\n- Rule 2: 'the DCF also applies a historical revenue growth rate of 5.0%' misnames the basis; fpa.dcf.historicalRevenueGrowth is historical revenue growth, while fpa.dcf.revenueGrowthBasis is compound annual growth over the assumption periods fading toward terminal growth.\n- Rule 2: 'the trailing P/E is 27.34 on trailing EPS of 19.16 dollars' is correct as to inputs.peRatio, but the sentence omits that the P/E is on normalized trailing EPS per its source label.\n- Rule 2: 'EV/EBITDA is 19.25' is stated without naming the basis (enterprise value over EBITDA).\n- Rule 4: 'net debt of 69.4 billion dollars on the most recent quarter's basis' is acceptable, but the strength 'total debt of 133.9 billion dollars at the balance sheet period against total cash and short-term investments of 64.5 billion dollars in the most recent quarter' sets figures of different dates side by side without naming each date (rule 12).\n- Rule 6: 'the current ratio check passed at 1.23' is fine, but 'the current ratio check passed its threshold of at least 1' in strengths implies validation of accuracy; passing a threshold does not confirm accuracy.\n- Rule 7: no insight names the DCF assumption that most moves fpa.intrinsicValuePerShare and the direction it moves it; the insights discuss defaults but do not identify the single most influential assumption and its direction.\n- Rule 7: the insight on capital intensity says trailing revenue is absent, but fpa.dcf.trailingRevenue is referenced in the rule; EVIDENCE does not give trailingRevenue, so the comparison cannot be made, but the insight should state that plainly rather than assert over/understatement.\n- Rule 8: all insights, strengths and risks have titles, so no finding.\n- Rule 10: 'C\\u002b' renders as 'C+' which is ASCII, so no finding; however '3.95 out of 7.75' is correct.\n- Rule 12: 'Market capitalization is 3.89 trillion dollars at a share price of 523.88 dollars, and enterprise value is 3.96 trillion dollars after net debt of 69.4 billion dollars on the most recent quarter's basis' mixes current market data with net debt on the most recent quarter; the date is named, so acceptable.\n- Rule 13: 'the FPA score is 3.95 out of 7.75, grade C+' is correct; 'liquidity the strongest component at 1.20' is rounded correctly.\n- Rule 15: no reported net income, EPS or growth is cited, so no finding.\n- Rule 14: dataCaveats repeat the normalizer status and missing inputs already stated in the report, e.g. 'trailing revenue is absent' and 'its free cash flow basis and its minimum, maximum, mean and spread are all null', which the report already states.\n- Rule 3: 'the deterministic scenario grid cannot be relied on' is acceptable, but the watchList says 'the evidence lists as rate and growth pairs without value per share figures' which is a correct description of the grid.\n- Rule 11: no recommendation is given, so no finding.\n- Rule 9: dataCaveats include caveats beyond the report, but some repeat the report's own statements (rule 14).\n\n## Deterministic validation\n\nStatus: **FINDINGS** - 26 calculation checks and 15 rule checks, recomputed and checked without a model; 12 errors, 3 warnings. Writing rules sha256:f7c485031089d38b791f9362cbe453f083e55535ae9580b15d9d90d1a71fbd14.\n\n| Check | Kind | Rule | Severity | Result | Detail |\n| --- | --- | --- | --- | :---: | --- |\n| dcf-terminal-value | calculation | - | ERROR | FAIL | year-5 free cash flow x (1+g)/(WACC-g) = ; reported , discounted  |\n| dcf-enterprise-value | calculation | - | ERROR | FAIL | discounted cash flows  + discounted terminal value  = ; reported  |\n| dcf-equity-value | calculation | - | ERROR | FAIL | enterprise value less net debt = ; reported  |\n| dcf-value-per-share | calculation | - | ERROR | FAIL | equity value / shares = ; reported  |\n| sensitivity-centre | calculation | - | ERROR | FAIL | 9 cells; centre (WACC 8.0%, g 2.5%) ; DCF value per share  |\n| ebitda-margin | calculation | - | ERROR | FAIL | EBITDA / annual revenue = %; reported % |\n| pe-annual | calculation | - | ERROR | FAIL | market cap / market capitalization / net income (latest annual) = ; reported  |\n| one-pb | calculation | - | ERROR | FAIL | valuation P/B , scorecard P/B , price / (equity / balance-sheet shares)  |\n| price-to-dcf | calculation | - | ERROR | FAIL | price / DCF value =  (reported ); penalty bucket 0.00, reported 0.00 |\n| coverage-ebitda | calculation | - | ERROR | FAIL | EBITDA / annual interest expense = ; reported  |\n| coverage-same-period | calculation | - | WARN | FAIL | basis: trailing EBITDA / latest annual interest expense (no trailing interest expense) |\n| fcf-is-ocf-less-capex | calculation | - | WARN | FAIL | operating cash flow 195,877,994,496 less capital expenditure  = ; free cash flow 2,994,125,056 (rapidapi:financial-data.freeCashflow) |\n| scenario-grid | calculation | - | ERROR | FAIL | 50 x 40 = 2000 scenarios on  (from the DCF ratios ); corners  to ; reported  to  |\n| dcf-bases-named | calculation | - | ERROR | FAIL | periods n/a; margin defaults (no annual period with positive estimated free cash flow); tax 21% default (no tax rate in the statements) |\n| figures-in-evidence | rule | 1 | WARN | FAIL | 72 figures, 0 derived from two figures in their sentence, 5 not found in the evidence at their rounding: insights[3] 196.0; insights[3] 193.0; strengths[1] 196.0; risks[3] 196.0; watchList[2] 196.0 |\n| scorecard-sum | calculation | - | ERROR | PASS | components 3.9500 less penalty 0.00 = 3.9500; score 3.9500 |\n| grade | calculation | - | ERROR | PASS | score 3.95 grades C+; reported C+ |\n| sensitivity-monotonic | calculation | - | ERROR | PASS | 0 cells move the wrong way (value must fall as WACC rises and rise as terminal growth rises) |\n| net-debt-one-date | calculation | - | ERROR | PASS | source: rapidapi:financial-data.totalDebt less totalCash (cash and short-term investments), both the most recent quarter; balance sheet at  |\n| market-cap | calculation | - | ERROR | PASS | price x shares = 3,890,434,801,901.76; reported 3,890,434,801,901.76 |\n| one-net-debt | calculation | - | ERROR | PASS | market cap + DCF net debt = 3,959,856,799,981.76; enterprise value 3,959,856,799,981.76; valuation net debt 69,421,998,080.00, DCF net debt 69,421,998,080.00 |\n| ev-to-ebitda | calculation | - | ERROR | PASS | EV / EBITDA = 19.2515; reported 19.2515 |\n| declared-checks | calculation | - | ERROR | PASS | analysis REFUSED with 3 failed declared checks |\n| earnings-normalized | calculation | - | ERROR | PASS | return on equity: ; P/E: reference:marketPrice / trailingEps; earnings growth:  |\n| normalized-income-identity | calculation | - | ERROR | PASS | trailing net income less unusual items plus their tax effect = ; normalized income  |\n| net-debt-reconciles | calculation | - | ERROR | PASS | total debt 133,930,999,808 less cash and short-term investments 64,509,001,728 = 69,421,998,080; net debt 69,421,998,080 |\n| dcf-shares-date | calculation | - | ERROR | PASS | net debt: rapidapi:financial-data.totalDebt less totalCash (cash and short-term investments), both the most recent quarter; shares: current shares, rapidapi:statistics.sharesOutstanding, on the net debt's date |\n| narrative-present | rule | - | ERROR | PASS | commentary present |\n| ascii | rule | 10 | ERROR | PASS | ASCII only |\n| no-markdown | rule | 10 | ERROR | PASS | no markdown |\n| titles | rule | 8 | ERROR | PASS | every insight, strength and risk is titled |\n| counts | rule | lengths | ERROR | PASS | headline 7 words; insights 5, strengths 5, risks 5, watchList 5 |\n| sentences | rule | lengths | WARN | PASS | executive summary about 6 sentences; bottom line about 2 |\n| no-unrounded-figure | rule | 13 | ERROR | PASS | every figure is rounded |\n| score-quoted-exactly | rule | 13 | ERROR | PASS | the score is quoted as 3.95 out of 7.75 wherever it appears |\n| net-debt-described-as-sourced | rule | 4 | ERROR | PASS | net debt source: rapidapi:financial-data.totalDebt less totalCash (cash and short-term investments), both the most recent quarter |\n| no-source-prefix | rule | 2 | ERROR | PASS | no source prefix in the prose |\n| no-monte-carlo | rule | 3 | ERROR | PASS | the scenario grid is deterministic; Monte Carlo appears only as a negation, if at all |\n| measures-bound | rule | 12 | ERROR | PASS | every bound measure is quoted with its value |\n| unusual-items-with-tax-effect | rule | 15 | ERROR | PASS | every sentence relating unusual items to normalized income gives their tax effect |\n| measures-in-evidence | rule | 2 | ERROR | PASS | only measures EVIDENCE gives are named |\n\n## Appendix A: Inputs and sources\n\n| Input | Value | Source |\n| --- | ---: | --- |\n| beta | 1.0450 | rapidapi:statistics.beta |\n| currentRatio | 1.2250 | rapidapi:financial-data.currentRatio |\n| debtToEquity | n/a | (absent) |\n| earningsGrowth | n/a | (absent) |\n| ebit | n/a | (absent) |\n| ebitda | 205,690,994,688 | rapidapi:financial-data.ebitda |\n| freeCashFlow | 2,994,125,056 | rapidapi:financial-data.freeCashflow |\n| interestCoverage | n/a | (absent) |\n| interestExpense | n/a | (absent) |\n| lastDividend | 0.9100 | rapidapi:statistics.lastDividendValue |\n| marketPrice | 523.8800 | rapidapi:financial-data.currentPrice |\n| netDebt | 69,421,998,080 | rapidapi:financial-data.totalDebt less totalCash (cash and short-term investments), both the most recent quarter |\n| netIncome | n/a | (absent) |\n| operatingCashFlow | 195,877,994,496 | rapidapi:financial-data.operatingCashflow |\n| pbRatio | n/a | (absent) |\n| peRatio | 27.3424 | reference:marketPrice / trailingEps |\n| quickRatio | 1.0680 | rapidapi:financial-data.quickRatio |\n| returnOnEquity | n/a | (absent) |\n| revenue | n/a | (absent) |\n| revenueGrowth | n/a | (absent) |\n| sharesOutstanding | 7,426,194,552 | rapidapi:statistics.sharesOutstanding |\n| totalAssets | n/a | (absent) |\n| totalCash | 64,509,001,728 | rapidapi:financial-data.totalCash (cash and short-term investments, most recent quarter) |\n| totalDebt | 133,930,999,808 | rapidapi:financial-data.totalDebt |\n| totalDebtCurrent | 133,930,999,808 | rapidapi:financial-data.totalDebt (most recent quarter) |\n| totalEquity | n/a | (absent) |\n| totalLiabilities | n/a | (absent) |\n| trailingEps | 19.1600 | rapidapi:statistics.trailingEps |\n\n## Appendix B: Reference deviations\n\n| Component | Applied | Reference | Reference value |\n| --- | --- | --- | ---: |\n| profitability | return on equity compared as a fraction: 0.20 / 0.10 / 0.05 | compared against 20 / 10 / 5 (percent thresholds on a fraction) | 0.1500 |\n| efficiency | EBITDA margin (EBITDA / revenue) against 0.3 / 0.2 / 0.1 | EBITDA dollars against 0.3 / 0.2 / 0.1 times revenue growth | 0.5000 |\n| intrinsicValuePerShare | equity value (enterprise value less net debt) per share | enterprise value per share | n/a |\n| operatingMargin | Operating Income / revenue | EBIT / revenue (EBIT includes non-operating items) | n/a |\n| depreciationRatio | averaged over the same periods as the margin and capital expenditure | latest period only | n/a |\n| interestCoverage | Operating Income / interest expense | EBIT / interest expense | n/a |\n| earningsGrowth | normalized income (unusual items excluded) for earnings growth, return on equity and the trailing P/E | net income including unusual items | n/a |\n| netDebt | rapidapi:financial-data.totalDebt less totalCash (cash and short-term investments), both the most recent quarter | Total Debt less End Cash Position, which excludes short-term investments | n/a |\n\n## Appendix C: Evidence chain\n\n| Source | Status | HTTP | Binding or URL | Response hash |\n| --- | --- | ---: | --- | --- |\n| rapidapi:financial-data | FETCHED | 200 | rapidapi-yahoo-finance15-stock-modules.v1, endpoint `sha256:a818e9d78f9227befe68aefc5baa76a4eeb777746211e8b4ca25a02c2d1844fc` | `sha256:e76f4353744f336f9abbcb9ca4383bae7c6c7607b79b92122959de1727d3655a` |\n| rapidapi:statistics | FETCHED | 200 | rapidapi-yahoo-finance15-stock-modules.v1, endpoint `sha256:a818e9d78f9227befe68aefc5baa76a4eeb777746211e8b4ca25a02c2d1844fc` | `sha256:62faa50087e4b83c71e15cb84088f8037ab43fa058b1af86d83a3e777bb57075` |\n| yahoo:statements | NO_STATEMENTS | - | statement pages, listed below | - |\n| yahoo:chart | SCRAPED | 200 | https://query1.finance.yahoo.com/v8/finance/chart/MSFT?range=1d&interval=1d | `sha256:b1c47866db841c6a3b8d03c2a0350c0dee8ade073dc26ef005f50567afab7723` |\n| yahoo:key-statistics | SCRAPED | 200 | https://finance.yahoo.com/quote/MSFT/key-statistics/ | `sha256:a889fe6332bb0c0c28b52b7376c7ab736eef7cabd271086fde673bebbd8907d7` |\n| statement page: balance-sheet | SCRAPED | 200 | https://finance.yahoo.com/quote/MSFT/balance-sheet/ | `sha256:a3a56da9ab162204bb7fefa3f363f202a61c87ed8c9eeb6f994c6a931df7dc7e` |\n| statement page: financials | SCRAPED | 200 | https://finance.yahoo.com/quote/MSFT/financials/ | `sha256:e0f9dab2eee208cc4e75bce67ba2a7b82903fc42a3ce89930a03456159cbf3d9` |\n| statement page: cash-flow | SCRAPED | 200 | https://finance.yahoo.com/quote/MSFT/cash-flow/ | `sha256:acc5406963830b41abe782477e4c3fb234fecbb59b6fbc064a4d03cccb1c21e6` |\n\nCompany identity: Microsoft Corporation, NasdaqGS, USD (Yahoo Finance chart https://query1.finance.yahoo.com/v8/finance/chart/MSFT?range=1d&interval=1d, HTTP 200, response hash `sha256:ff892e05d05d7312b09a796f07cae882c3347380e5e02327a59628542a4dbdea`)\n\n### Model testimony\n\nAnalyst:\n\n- completedAt: `2026-11-16T14:15:14.4266126Z`\n- httpStatus: `200`\n- model: `deepseek-flash`\n- modelProviderId: `deepseek/deepseek-flash`\n- requestId: `executive-financial-report-MSFT`\n- startedAt: `2026-11-16T14:15:04.1112043Z`\n- usage: `{\"inputTokens\":4536,\"outputTokens\":1622,\"cachedInputTokens\":1920}`\n- finishReason: `stop`\n\nReviewer:\n\n- completedAt: `2026-11-16T14:15:25.6953731Z`\n- httpStatus: `200`\n- model: `deepseek-flash`\n- modelProviderId: `deepseek/deepseek-flash`\n- requestId: `executive-financial-report-review-MSFT`\n- startedAt: `2026-11-16T14:15:14.6881458Z`\n- usage: `{\"inputTokens\":6798,\"outputTokens\":2522,\"cachedInputTokens\":2560}`\n- finishReason: `stop`\n\n---\n\n*Not investment advice. The tables are rendered from the analysis of analyze-financial-position (analyzed 2026-11-16T14:15:03.1855754Z); the commentary was written by the governed model lane from that analysis only. Generated by generate-executive-financial-report at 2026-11-16T14:15:25.7428208Z.*\n",
+            "contentBase64": null
+          },
+          "validationStatus": "FINDINGS",
+          "validation": {
+            "contractId": "executive-report-validation.v1",
+            "status": "FINDINGS",
+            "errors": 12,
+            "warnings": 3,
+            "calculationChecks": 26,
+            "ruleChecks": 15,
+            "rulesDigest": "sha256:f7c485031089d38b791f9362cbe453f083e55535ae9580b15d9d90d1a71fbd14",
+            "checks": [
+              {
+                "id": "dcf-terminal-value",
+                "kind": "calculation",
+                "rule": null,
+                "severity": "ERROR",
+                "passed": false,
+                "detail": "year-5 free cash flow x (1+g)/(WACC-g) = ; reported , discounted "
+              },
+              {
+                "id": "dcf-enterprise-value",
+                "kind": "calculation",
+                "rule": null,
+                "severity": "ERROR",
+                "passed": false,
+                "detail": "discounted cash flows  + discounted terminal value  = ; reported "
+              },
+              {
+                "id": "dcf-equity-value",
+                "kind": "calculation",
+                "rule": null,
+                "severity": "ERROR",
+                "passed": false,
+                "detail": "enterprise value less net debt = ; reported "
+              },
+              {
+                "id": "dcf-value-per-share",
+                "kind": "calculation",
+                "rule": null,
+                "severity": "ERROR",
+                "passed": false,
+                "detail": "equity value / shares = ; reported "
+              },
+              {
+                "id": "sensitivity-centre",
+                "kind": "calculation",
+                "rule": null,
+                "severity": "ERROR",
+                "passed": false,
+                "detail": "9 cells; centre (WACC 8.0%, g 2.5%) ; DCF value per share "
+              },
+              {
+                "id": "ebitda-margin",
+                "kind": "calculation",
+                "rule": null,
+                "severity": "ERROR",
+                "passed": false,
+                "detail": "EBITDA / annual revenue = %; reported %"
+              },
+              {
+                "id": "pe-annual",
+                "kind": "calculation",
+                "rule": null,
+                "severity": "ERROR",
+                "passed": false,
+                "detail": "market cap / market capitalization / net income (latest annual) = ; reported "
+              },
+              {
+                "id": "one-pb",
+                "kind": "calculation",
+                "rule": null,
+                "severity": "ERROR",
+                "passed": false,
+                "detail": "valuation P/B , scorecard P/B , price / (equity / balance-sheet shares) "
+              },
+              {
+                "id": "price-to-dcf",
+                "kind": "calculation",
+                "rule": null,
+                "severity": "ERROR",
+                "passed": false,
+                "detail": "price / DCF value =  (reported ); penalty bucket 0.00, reported 0.00"
+              },
+              {
+                "id": "coverage-ebitda",
+                "kind": "calculation",
+                "rule": null,
+                "severity": "ERROR",
+                "passed": false,
+                "detail": "EBITDA / annual interest expense = ; reported "
+              },
+              {
+                "id": "coverage-same-period",
+                "kind": "calculation",
+                "rule": null,
+                "severity": "WARN",
+                "passed": false,
+                "detail": "basis: trailing EBITDA / latest annual interest expense (no trailing interest expense)"
+              },
+              {
+                "id": "fcf-is-ocf-less-capex",
+                "kind": "calculation",
+                "rule": null,
+                "severity": "WARN",
+                "passed": false,
+                "detail": "operating cash flow 195,877,994,496 less capital expenditure  = ; free cash flow 2,994,125,056 (rapidapi:financial-data.freeCashflow)"
+              },
+              {
+                "id": "scenario-grid",
+                "kind": "calculation",
+                "rule": null,
+                "severity": "ERROR",
+                "passed": false,
+                "detail": "50 x 40 = 2000 scenarios on  (from the DCF ratios ); corners  to ; reported  to "
+              },
+              {
+                "id": "dcf-bases-named",
+                "kind": "calculation",
+                "rule": null,
+                "severity": "ERROR",
+                "passed": false,
+                "detail": "periods n/a; margin defaults (no annual period with positive estimated free cash flow); tax 21% default (no tax rate in the statements)"
+              },
+              {
+                "id": "figures-in-evidence",
+                "kind": "rule",
+                "rule": "1",
+                "severity": "WARN",
+                "passed": false,
+                "detail": "72 figures, 0 derived from two figures in their sentence, 5 not found in the evidence at their rounding: insights[3] 196.0; insights[3] 193.0; strengths[1] 196.0; risks[3] 196.0; watchList[2] 196.0"
+              },
+              {
+                "id": "scorecard-sum",
+                "kind": "calculation",
+                "rule": null,
+                "severity": "ERROR",
+                "passed": true,
+                "detail": "components 3.9500 less penalty 0.00 = 3.9500; score 3.9500"
+              },
+              {
+                "id": "grade",
+                "kind": "calculation",
+                "rule": null,
+                "severity": "ERROR",
+                "passed": true,
+                "detail": "score 3.95 grades C+; reported C+"
+              },
+              {
+                "id": "sensitivity-monotonic",
+                "kind": "calculation",
+                "rule": null,
+                "severity": "ERROR",
+                "passed": true,
+                "detail": "0 cells move the wrong way (value must fall as WACC rises and rise as terminal growth rises)"
+              },
+              {
+                "id": "net-debt-one-date",
+                "kind": "calculation",
+                "rule": null,
+                "severity": "ERROR",
+                "passed": true,
+                "detail": "source: rapidapi:financial-data.totalDebt less totalCash (cash and short-term investments), both the most recent quarter; balance sheet at "
+              },
+              {
+                "id": "market-cap",
+                "kind": "calculation",
+                "rule": null,
+                "severity": "ERROR",
+                "passed": true,
+                "detail": "price x shares = 3,890,434,801,901.76; reported 3,890,434,801,901.76"
+              },
+              {
+                "id": "one-net-debt",
+                "kind": "calculation",
+                "rule": null,
+                "severity": "ERROR",
+                "passed": true,
+                "detail": "market cap + DCF net debt = 3,959,856,799,981.76; enterprise value 3,959,856,799,981.76; valuation net debt 69,421,998,080.00, DCF net debt 69,421,998,080.00"
+              },
+              {
+                "id": "ev-to-ebitda",
+                "kind": "calculation",
+                "rule": null,
+                "severity": "ERROR",
+                "passed": true,
+                "detail": "EV / EBITDA = 19.2515; reported 19.2515"
+              },
+              {
+                "id": "declared-checks",
+                "kind": "calculation",
+                "rule": null,
+                "severity": "ERROR",
+                "passed": true,
+                "detail": "analysis REFUSED with 3 failed declared checks"
+              },
+              {
+                "id": "earnings-normalized",
+                "kind": "calculation",
+                "rule": null,
+                "severity": "ERROR",
+                "passed": true,
+                "detail": "return on equity: ; P/E: reference:marketPrice / trailingEps; earnings growth: "
+              },
+              {
+                "id": "normalized-income-identity",
+                "kind": "calculation",
+                "rule": null,
+                "severity": "ERROR",
+                "passed": true,
+                "detail": "trailing net income less unusual items plus their tax effect = ; normalized income "
+              },
+              {
+                "id": "net-debt-reconciles",
+                "kind": "calculation",
+                "rule": null,
+                "severity": "ERROR",
+                "passed": true,
+                "detail": "total debt 133,930,999,808 less cash and short-term investments 64,509,001,728 = 69,421,998,080; net debt 69,421,998,080"
+              },
+              {
+                "id": "dcf-shares-date",
+                "kind": "calculation",
+                "rule": null,
+                "severity": "ERROR",
+                "passed": true,
+                "detail": "net debt: rapidapi:financial-data.totalDebt less totalCash (cash and short-term investments), both the most recent quarter; shares: current shares, rapidapi:statistics.sharesOutstanding, on the net debt's date"
+              },
+              {
+                "id": "narrative-present",
+                "kind": "rule",
+                "rule": "-",
+                "severity": "ERROR",
+                "passed": true,
+                "detail": "commentary present"
+              },
+              {
+                "id": "ascii",
+                "kind": "rule",
+                "rule": "10",
+                "severity": "ERROR",
+                "passed": true,
+                "detail": "ASCII only"
+              },
+              {
+                "id": "no-markdown",
+                "kind": "rule",
+                "rule": "10",
+                "severity": "ERROR",
+                "passed": true,
+                "detail": "no markdown"
+              },
+              {
+                "id": "titles",
+                "kind": "rule",
+                "rule": "8",
+                "severity": "ERROR",
+                "passed": true,
+                "detail": "every insight, strength and risk is titled"
+              },
+              {
+                "id": "counts",
+                "kind": "rule",
+                "rule": "lengths",
+                "severity": "ERROR",
+                "passed": true,
+                "detail": "headline 7 words; insights 5, strengths 5, risks 5, watchList 5"
+              },
+              {
+                "id": "sentences",
+                "kind": "rule",
+                "rule": "lengths",
+                "severity": "WARN",
+                "passed": true,
+                "detail": "executive summary about 6 sentences; bottom line about 2"
+              },
+              {
+                "id": "no-unrounded-figure",
+                "kind": "rule",
+                "rule": "13",
+                "severity": "ERROR",
+                "passed": true,
+                "detail": "every figure is rounded"
+              },
+              {
+                "id": "score-quoted-exactly",
+                "kind": "rule",
+                "rule": "13",
+                "severity": "ERROR",
+                "passed": true,
+                "detail": "the score is quoted as 3.95 out of 7.75 wherever it appears"
+              },
+              {
+                "id": "net-debt-described-as-sourced",
+                "kind": "rule",
+                "rule": "4",
+                "severity": "ERROR",
+                "passed": true,
+                "detail": "net debt source: rapidapi:financial-data.totalDebt less totalCash (cash and short-term investments), both the most recent quarter"
+              },
+              {
+                "id": "no-source-prefix",
+                "kind": "rule",
+                "rule": "2",
+                "severity": "ERROR",
+                "passed": true,
+                "detail": "no source prefix in the prose"
+              },
+              {
+                "id": "no-monte-carlo",
+                "kind": "rule",
+                "rule": "3",
+                "severity": "ERROR",
+                "passed": true,
+                "detail": "the scenario grid is deterministic; Monte Carlo appears only as a negation, if at all"
+              },
+              {
+                "id": "measures-bound",
+                "kind": "rule",
+                "rule": "12",
+                "severity": "ERROR",
+                "passed": true,
+                "detail": "every bound measure is quoted with its value"
+              },
+              {
+                "id": "unusual-items-with-tax-effect",
+                "kind": "rule",
+                "rule": "15",
+                "severity": "ERROR",
+                "passed": true,
+                "detail": "every sentence relating unusual items to normalized income gives their tax effect"
+              },
+              {
+                "id": "measures-in-evidence",
+                "kind": "rule",
+                "rule": "2",
+                "severity": "ERROR",
+                "passed": true,
+                "detail": "only measures EVIDENCE gives are named"
+              }
+            ],
+            "unmatchedFigures": [
+              {
+                "field": "insights[3]",
+                "figure": "196.0"
+              },
+              {
+                "field": "insights[3]",
+                "figure": "193.0"
+              },
+              {
+                "field": "strengths[1]",
+                "figure": "196.0"
+              },
+              {
+                "field": "risks[3]",
+                "figure": "196.0"
+              },
+              {
+                "field": "watchList[2]",
+                "figure": "196.0"
+              }
+            ]
+          },
+          "trial": false,
+          "rulesDigest": "sha256:f7c485031089d38b791f9362cbe453f083e55535ae9580b15d9d90d1a71fbd14",
+          "modelTestimony": {
+            "analyst": {
+              "receipt": {
+                "requestId": "executive-financial-report-MSFT",
+                "requestLineage": [
+                  "generate-executive-financial-report",
+                  "executive-financial-report-MSFT"
+                ],
+                "modelProviderId": "deepseek/deepseek-flash",
+                "model": "deepseek-flash",
+                "httpStatus": 200,
+                "usage": {
+                  "inputTokens": 4536,
+                  "outputTokens": 1622,
+                  "cachedInputTokens": 1920
+                },
+                "startedAt": "2026-11-16T14:15:04.1112043Z",
+                "completedAt": "2026-11-16T14:15:14.4266126Z"
+              },
+              "disposition": "MODEL_RESPONSE_OBTAINED",
+              "finishReason": "stop",
+              "narrative": true
+            },
+            "reviewer": {
+              "receipt": {
+                "requestId": "executive-financial-report-review-MSFT",
+                "requestLineage": [
+                  "generate-executive-financial-report",
+                  "executive-financial-report-review-MSFT"
+                ],
+                "modelProviderId": "deepseek/deepseek-flash",
+                "model": "deepseek-flash",
+                "httpStatus": 200,
+                "usage": {
+                  "inputTokens": 6798,
+                  "outputTokens": 2522,
+                  "cachedInputTokens": 2560
+                },
+                "startedAt": "2026-11-16T14:15:14.6881458Z",
+                "completedAt": "2026-11-16T14:15:25.6953731Z"
+              },
+              "disposition": "MODEL_RESPONSE_OBTAINED",
+              "finishReason": "stop"
+            },
+            "narrative": true
+          },
+          "startedAt": "2026-11-16T14:14:38.7756078Z",
+          "generatedAt": "2026-11-16T14:15:25.7428208Z"
+        },
+        "outcomeReceipt": {
+          "receiptContractId": "capability-outcome-receipt.v1",
+          "binding": {
+            "capabilityId": "generate-executive-financial-report",
+            "capabilityVersionPk": 4952561,
+            "scenarioVersionPk": 114043,
+            "contractVersionPk": 125397,
+            "contractId": "executive-financial-report.v1",
+            "schemaDigest": "sha256:73d0146663fd4fa2d4a93f47b553caa64ddb5f9647794e60761659ac27c12a5d",
+            "variants": [
+              {
+                "variantId": "GENERATED",
+                "classification": "success"
+              },
+              {
+                "variantId": "NOT_RETAINED",
+                "classification": "failure"
+              },
+              {
+                "variantId": "PARTIAL",
+                "classification": "failure"
+              }
+            ]
+          },
+          "variant": "GENERATED",
+          "classification": "success",
+          "discriminator": "status",
+          "resultDigest": "sha256:2c360dfa4a2110e51d550aaff8529057c259f940bfa49a0b855472e823a055ba",
+          "successAuthority": "OUTCOME_CONTRACT"
+        },
+        "originalRequest": {
+          "contractId": "agent-objective-request.v1",
+          "payload": {
+            "objective": "Generate the executive financial report for MSFT."
+          },
+          "rankedCapabilities": [
+            "deliver-financial-report",
+            "generate-executive-financial-report",
+            "analyze-financial-position-modules",
+            "download-artifact",
+            "generate-capability-dsl-lineage-workbook",
+            "generate-engineering-change-report",
+            "generate-estate-markdown-report",
+            "generate-flight-execution-report-md",
+            "generate-flight-plan-report-md",
+            "generate-project-plan-report",
+            "generate-python-library-report",
+            "score-financial-performance",
+            "simulate-financial-provider-streams",
+            "analysis-capability-composition-mechanic",
+            "analyze-financial-position",
+            "analyze-provider-bindings",
+            "apply-engineering-change",
+            "assemble-python-library-report",
+            "assess-run-timing",
+            "assess-summary-fidelity",
+            "compose-implementation-design",
+            "construct-port-provider-binding",
+            "count-owned-artifacts-by-kind",
+            "design-feature-gherkin",
+            "design-intent-and-scope",
+            "design-providers-and-bindings",
+            "design-scenario-contracts",
+            "design-topology-and-verification",
+            "fetch-financial-fundamentals",
+            "fly-workflow-run",
+            "generate-executable-capability-scaffold",
+            "map-input-to-command",
+            "model-scaffold-estate-provider-capability",
+            "model-set-capability-generate-summary",
+            "normalize-financial-position",
+            "plan-capability-flight",
+            "propose-python-library-binding",
+            "publish-provider-pages",
+            "publish-workflow-verification",
+            "read-agent-capability-network"
+          ],
+          "route": "LOOP",
+          "status": "LOOP"
+        },
+        "objective": "Generate the executive financial report for MSFT.",
+        "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+        "originalStartedAt": "2026-11-16T14:14:25.2817948"
+      }
+    },
+    {
+      "artifactKind": "objective-pursuit:611bcfe7-75a6-482a-9d61-05c80d0dde4f#4",
+      "contentDigest": "sha256:fbb8b3de1bb7af86fc26329f884892decbb634050a98780f20b117e1aed39583",
+      "retainedTurn": {
+        "turn": 4,
+        "action": "CALL",
+        "capability": "download-artifact",
+        "inputText": "{\"ownerPrincipalId\":\"565de6d4-ebcd-408b-9359-04d21dc62183\",\"artifactId\":\"bd0253b0-6221-4ac6-bae2-6952fc88482e\"}",
+        "reason": "The selected capability download-artifact requires ownerPrincipalId and artifactId. Both are established by the retained evidence: the report artifact was MINTED with artifactId bd0253b0-6221-4ac6-bae2-6952fc88482e and ownerPrincipalId 565de6d4-ebcd-408b-9359-04d21dc62183, matching the state principalId.",
+        "final": false,
+        "control": {
+          "contractId": "objective-loop-control.v1",
+          "originalRequestId": "611bcfe7-75a6-482a-9d61-05c80d0dde4f",
+          "turnId": 4,
+          "attemptId": 1,
+          "controllerRevision": "sha256:6bfc456b45f09e922bbf67ebedd329d7603322ad065963af537b7a2dd9e77968",
+          "stateDigest": "sha256:845d76f4ed12fc1ec70b4730dbc6f7ef58292a48e7b557a5a9e7db3dae5d322b",
+          "startedAt": "2026-11-16T14:15:28.5405545",
+          "cataloguePage": 0,
+          "eligibleCapabilityCount": 284,
+          "admissibleChoices": {
+            "C111262V4201996": "assess-summary-fidelity: assess whether a caller-supplied summary cites the child declared claims under an explicit null-proof citation law so an uncited or unciteable claim can never p",
+            "C111276V4242024": "read-agent-capability-network: read the agent capability network: every MCP tool (node) with its declared edges - routing-matrix questions with their required flags, inquiry examples and sile",
+            "C111334V4952552": "analyze-financial-position: Analyze one ticker's financial position over fetched evidence - normalize and score it (RapidAPI yahoo-finance15 first, the scraped Yahoo Finance pages as the f",
+            "C111374V4852170": "analyze-financial-position-modules: Resolve simulated financial fundamentals for a ticker through the governed model lane so the whole analysis runs before any live market request",
+            "C111387V5233183": "simulate-financial-provider-streams: Simulate every financial provider stream for a ticker by having each endpoint payload authored through the governed model lane and admitting the accumulated evi",
+            "C111399V4902238": "generate-estate-markdown-report: Generate a professional Markdown engineering report for a project subject from native estate evidence - source-grounded, declared and observed kept distinct, re",
+            "C111408V4962756": "apply-engineering-change: Execute a retained engineering change (source by digest) as the declared-change kind engineering-change: model.apply_declared_change runs it as the declared-cha",
+            "C111413V4942364": "compose-implementation-design: Generate the implementation design documentation in Markdown from a specification: five concurrent capability invocations each produce one design altitude (inte",
+            "C111416V4902272": "design-intent-and-scope: Generate the intent and scope altitude of an implementation design in Markdown from a retained specification - a dedicated governed model invocation so the alti",
+            "C111417V4902274": "design-feature-gherkin: Generate the feature Gherkin altitude of an implementation design in Markdown from a retained specification - a dedicated governed model invocation so the altit",
+            "C111418V4902276": "design-scenario-contracts: Generate the scenario contracts altitude of an implementation design in Markdown from a retained specification - a dedicated governed model invocation so the al",
+            "C111419V4902278": "design-providers-and-bindings: Generate the providers and bindings altitude of an implementation design in Markdown from a retained specification - a dedicated governed model invocation so th",
+            "C111420V4902280": "design-topology-and-verification: Generate the topology and verification altitude of an implementation design in Markdown from a retained specification - a dedicated governed model invocation so",
+            "C111430V4922304": "analysis-read-estate-model-identity: Invoke the existing stored procedure analysis.read_estate_model_identity through a governed capability without rewriting its SQL logic",
+            "C111431V4922306": "analysis-read-active-estate-model: Invoke the existing stored procedure analysis.read_active_estate_model through a governed capability without rewriting its SQL logic",
+            "C111432V4922308": "analysis-read-estate-model-brief: Invoke the existing stored procedure analysis.read_estate_model_brief through a governed capability without rewriting its SQL logic",
+            "C111433V4922310": "analysis-read-estate-model-stamp: Invoke the existing stored procedure analysis.read_estate_model_stamp through a governed capability without rewriting its SQL logic",
+            "C111437V4962783": "analysis-read-execution-orphans: Read the execution orphans of the selected estate - invoke-port operations with no port invocation (analysis.fv_execution_unbound_operations) and the declared t",
+            "C111442V4942333": "analysis-read-capability-readiness: Invoke the existing stored procedure analysis.read_capability_readiness through a governed capability without rewriting its SQL logic",
+            "C111459V4942374": "analysis-read-provider-bindings: Invoke the existing stored procedure analysis.read_provider_bindings through a governed capability without rewriting its SQL logic",
+            "C111460V4942377": "analysis-read-provider-slot-bindings: Invoke the existing stored procedure analysis.read_provider_slot_bindings through a governed capability without rewriting its SQL logic",
+            "C111478V4942413": "model-scaffold-estate-provider-capability: Apply the existing stored procedure model.scaffold_estate_provider_capability as one declared change of kind model-scaffold-estate-provider-capability, without ",
+            "C111483V4942423": "construct-port-provider-binding: Construct from estate rows, without inference, the exact model-bind-provider input for a capability port that declares no provider, from the bound ports on the ",
+            "C111485V4942427": "analysis-read-capability-model-invocation-declaration: Invoke the existing stored procedure analysis.read_capability_model_invocation_declaration through a governed capability without rewriting its SQL logic",
+            "C111486V4942429": "model-set-capability-generate-summary: Apply the existing stored procedure model.set_capability_generate_summary as one declared change of kind model-set-capability-generate-summary, without rewritin",
+            "C111495V4942449": "analysis-read-selected-definition-matches: Invoke the existing stored procedure analysis.read_selected_definition_matches through a governed capability without rewriting its SQL logic",
+            "C111496V4942451": "analysis-draw-seeded-range: Invoke the existing stored procedure analysis.draw_seeded_range through a governed capability without rewriting its SQL logic",
+            "C111497V4942453": "analysis-read-selected-definition: Invoke the existing stored procedure analysis.read_selected_definition through a governed capability without rewriting its SQL logic",
+            "C111498V4942470": "map-input-to-command: Map one input (a key, a button or any input-surface token) to a declared command through declared bindings, or report the input as not admitted",
+            "C111499V4942457": "analysis-read-capability-operator-bindings: Invoke the existing stored procedure analysis.read_capability_operator_bindings through a governed capability without rewriting its SQL logic",
+            "C111506V4942476": "admit-grid-move: Admit a grid move from a position and a delta; return the new position or a wall block",
+            "C111510V4942484": "analysis-read-model-workload: Invoke the existing stored procedure analysis.read_model_workload through a governed capability without rewriting its SQL logic",
+            "C111516V4942506": "generate-flight-plan-report-md: Generate the Markdown report of an agent's current flight plan for the Human User to review before approval, from estate rows only: the plan with every step's c",
+            "C111517V4942508": "generate-flight-execution-report-md: Generate the Markdown report of a flown flight from estate rows only: plan against execution with every step's expectation, actual value, status, reason and att",
+            "C111518V4942515": "generate-capability-dsl-lineage-workbook: Generate the DSL authoring lineage of the estate's capabilities as a batched report job - plan the job's batches (groups of capabilities for admissions, for DSL",
+            "C111522V4942519": "download-artifact: Download one owned artifact from the store - resolve the owner's artifact by its id and deliver its bytes on the calling channel under its name and media type, ",
+            "C111526V4952526": "generate-engineering-change-report: Generate an engineering change report from the estate's engineering change ledger - for one capability, one object, one change kind, one flight or a date range ",
+            "C111528V4952530": "plan-capability-flight: Plan the flight that builds a capability from the owner's draft - read the capability draft, choose the build flight (install the drafted procedure with EXECUTE",
+            "C111530V4952534": "count-owned-artifacts-by-kind: Count owned artifacts grouped by kind for one owner - report the number of artifacts, total bytes and latest timestamp for each kind, ordered newest first, with",
+            "C111533V4952540": "fetch-financial-fundamentals: Fetch one ticker's financial fundamentals live from the declared primary supplier - the financial-data, statistics, balance-sheet and income-statement modules o",
+            "C111536V4952549": "normalize-financial-position: Gather and normalize one ticker's financial position into the FPA score inputs the way the StockScout reference does - RapidAPI yahoo-finance15 financial-data a",
+            "C111537V4952551": "score-financial-performance: Score one ticker's financial performance with the StockScout FPA score - normalize its financial position, value it with the reference DCF (five projections at ",
+            "C111538V4952561": "generate-executive-financial-report: Generate a professional executive financial report for one ticker - analyze its financial position from fetched evidence, name the company, and have the governe",
+            "C111579V4952660": "accept-worker-handoff: Record the receipt of one worker flight handoff: ACCEPTED with the run the watcher admitted for the worker (or FAILED with the admission refusal), the accepted ",
+            "C111581V4952665": "deliver-financial-report: A worker flight capability: deliver the executive financial report of one generate-executive-financial-report run routed to the worker as a worker-message.v1: t",
+            "C111591V4962689": "generate-project-plan-report: Generate the Markdown plan of one project from the estate project tracker for the owner's review: the project's status, approvals, sponsor, actor and task count",
+            "C111598V4962705": "fly-workflow-run: The worker flight capability that runs one unit of work of a workflow run, for any worker of any work group and the runs of any workflow. From the worker messag",
+            "C111606V4962724": "publish-workflow-verification: The verification ICC of a workflow run, run as a stage of the workflow itself: the run's verification report for the owner's formal acceptance (docs/project-tra",
+            "C111607V4962726": "analyze-provider-bindings: Scan the providers a site lists and analyze the binding each would take to integrate with it, so the registry's Connect stage builds the bindings that matter mo",
+            "C111612V4962736": "publish-provider-pages: The Publish stage of the provider capability registry: the pages the person looking up providers reads, generated from rows and run evidence and kept in the own",
+            "C111645V4962795": "assess-run-timing: The P1 evidence product: assess where one stored run of a principal spent its time, attributably and qualified by coverage. read-run-cell-testimony reads its ce",
+            "C111764V5003039": "propose-python-library-binding: Use the web scraper to research one Python standard library module. Propose an estate provider binding with typed input/output contracts, constraints, failure b",
+            "C111765V5003041": "assemble-python-library-report: Publish a single Markdown report from the Python module inventory and proposed provider bindings retained in an OV3 conversation. Use this after researching lib",
+            "C111768V5003047": "generate-python-library-report: Generate the entire Python standard library provider report from https://docs.python.org/3/library/index.html in one invocation. Use the estate web scraper thro",
+            "C111863V5253192": "analysis-capability-composition-feature: Invoke the existing stored procedure analysis.capability_composition_feature through a governed capability without rewriting its SQL logic",
+            "C111864V5253194": "analysis-capability-composition-contracts: Invoke the existing stored procedure analysis.capability_composition_contracts through a governed capability without rewriting its SQL logic",
+            "C111865V5253196": "analysis-capability-composition-mechanic: Invoke the existing stored procedure analysis.capability_composition_mechanic through a governed capability without rewriting its SQL logic",
+            "C111866V5253198": "analysis-capability-composition-proof: Invoke the existing stored procedure analysis.capability_composition_proof through a governed capability without rewriting its SQL logic",
+            "C111867V5253200": "analysis-capability-composition-assemble: Invoke the existing stored procedure analysis.capability_composition_assemble through a governed capability without rewriting its SQL logic",
+            "C111868V5253202": "analysis-capability-composition-decompose: Invoke the existing stored procedure analysis.capability_composition_decompose through a governed capability without rewriting its SQL logic",
+            "C111869V5253204": "analysis-capability-composition-clone: Invoke the existing stored procedure analysis.capability_composition_clone through a governed capability without rewriting its SQL logic",
+            "C111870V5253206": "analysis-capability-composition-scaffold: Invoke the existing stored procedure analysis.capability_composition_scaffold through a governed capability without rewriting its SQL logic",
+            "C111871V5253208": "analysis-capability-composition-draft: Invoke the existing stored procedure analysis.capability_composition_draft through a governed capability without rewriting its SQL logic",
+            "C86V4252065": "generate-executable-capability-scaffold: derive an executable scaffold from supplied admitted design, declared scenarios, topology, slots, estate inventory and mechanic catalog without inventing busine",
+            "NEXT_CATALOGUE_PAGE": "Inspect the next page because no current candidate advances the original obligation. This is not a missing-tool conclusion.",
+            "RETAIN_CONTINUATION": "An actual external decision, authority or unresolved effect reconciliation prevents a justified next dispatch. Preserve the original request and a continuation; never claim fulfillment."
+          },
+          "segmentStart": 1,
+          "selectorCapability": "ask-system-one",
+          "selectorRole": "objective-agent-control.v1",
+          "variationRole": "objective-argument-variation",
+          "objectiveState": {
+            "stage": "ACTIVE",
+            "attempt": 1,
+            "sourceObjectiveDigest": "sha256:d2de7d79a128ab681eceedbb156f8573ebb8cb79382a7dc66955faa4e382adf1",
+            "candidateDigest": "sha256:2acb93945ac4637b8b0b5455042f4bb0802a918395058c918d659f0666b1643c",
+            "contract": {
+              "body": {
+                "contractId": "structured-objective.v1",
+                "requestId": "611bcfe7-75a6-482a-9d61-05c80d0dde4f",
+                "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+                "revision": 1,
+                "originalObjectiveDigest": "sha256:d2de7d79a128ab681eceedbb156f8573ebb8cb79382a7dc66955faa4e382adf1",
+                "originalRequestDigest": "sha256:a733eaaa45c323b1362121d4a4aba8df4926e75cd7017920c0437baa22ce0c8c",
+                "schemaRevision": "sha256:75901879e6ce65e0097b21342f248df75db91ac402f02baf2f8d4cfd70a87358",
+                "meaning": {
+                  "intendedOutcome": {
+                    "statement": "Generate the executive financial report for MSFT.",
+                    "sourceQuote": "Generate the executive financial report for MSFT."
+                  },
+                  "obligations": [
+                    {
+                      "id": "generate_report",
+                      "outcome": "An executive financial report for MSFT is generated.",
+                      "sourceQuote": "Generate the executive financial report for MSFT.",
+                      "acceptance": [
+                        {
+                          "id": "report_generated",
+                          "predicate": "An executive financial report for MSFT exists as a generated output.",
+                          "sourceQuote": "Generate the executive financial report for MSFT."
+                        }
+                      ]
+                    }
+                  ],
+                  "constraints": [],
+                  "unknowns": [
+                    {
+                      "id": "report_period",
+                      "question": "What reporting period or as-of date should the executive financial report cover?",
+                      "obligationId": "generate_report"
+                    },
+                    {
+                      "id": "report_format",
+                      "question": "What format or structure should the executive financial report use?",
+                      "obligationId": "generate_report"
+                    },
+                    {
+                      "id": "data_sources",
+                      "question": "Which financial data sources or inputs should be used for the report?",
+                      "obligationId": "generate_report"
+                    }
+                  ]
+                },
+                "sourceReferences": [
+                  {
+                    "retainedRef": "objective-dispatch:611bcfe7-75a6-482a-9d61-05c80d0dde4f#2",
+                    "path": "$.originalRequest"
+                  }
+                ],
+                "attachmentReferences": []
+              },
+              "revisionDigest": "sha256:93235df2d92d629ba1be2c0b7b7333101e1ac0f495e8aeb4513dad3c6eab106e",
+              "semanticReview": {
+                "contractId": "system-one-answers.v1",
+                "status": "ANSWERED",
+                "httpStatus": 200,
+                "model": "jev-1.14.0",
+                "answers": {
+                  "next": {
+                    "type": "choice",
+                    "choice": "ADMIT_OBJECTIVE",
+                    "confidence": 0.96,
+                    "probabilities": {
+                      "ADMIT_OBJECTIVE": 0.97,
+                      "REVISE_OBJECTIVE": 0.01,
+                      "RETAIN_CONTINUATION": 0.02
+                    }
+                  }
+                },
+                "usage": {
+                  "input_tokens": 772,
+                  "output_tokens": 60
+                },
+                "detail": null,
+                "context": {
+                  "conversationId": "611bcfe7-75a6-482a-9d61-05c80d0dde4f",
+                  "turn": 2,
+                  "stateDigest": "sha256:59370aa78bbf81b5f9a0b865f49ae3e329decde46672ace0af25512d02f103fd"
+                }
+              }
+            }
+          },
+          "handoffs": [
+            {
+              "requestId": "611bcfe7-75a6-482a-9d61-05c80d0dde4f",
+              "contractRevision": "sha256:93235df2d92d629ba1be2c0b7b7333101e1ac0f495e8aeb4513dad3c6eab106e",
+              "fixed": {
+                "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+                "meaning": "sha256:93235df2d92d629ba1be2c0b7b7333101e1ac0f495e8aeb4513dad3c6eab106e"
+              },
+              "remaining": [
+                "obligation",
+                "action",
+                "arguments"
+              ]
+            },
+            {
+              "requestId": "611bcfe7-75a6-482a-9d61-05c80d0dde4f",
+              "contractRevision": "sha256:93235df2d92d629ba1be2c0b7b7333101e1ac0f495e8aeb4513dad3c6eab106e",
+              "fixed": {
+                "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+                "meaning": "sha256:93235df2d92d629ba1be2c0b7b7333101e1ac0f495e8aeb4513dad3c6eab106e",
+                "obligation": "generate_report",
+                "action": "C111522V4942519"
+              },
+              "remaining": [
+                "arguments"
+              ]
+            },
+            {
+              "requestId": "611bcfe7-75a6-482a-9d61-05c80d0dde4f",
+              "contractRevision": "sha256:93235df2d92d629ba1be2c0b7b7333101e1ac0f495e8aeb4513dad3c6eab106e",
+              "fixed": {
+                "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+                "meaning": "sha256:93235df2d92d629ba1be2c0b7b7333101e1ac0f495e8aeb4513dad3c6eab106e",
+                "obligation": "generate_report",
+                "action": "C111522V4942519",
+                "arguments": "sha256:b47d01f94a3c83506fd44e26833d19c4a693a86717e704628d0b19af67426fda"
+              },
+              "remaining": []
+            }
+          ],
+          "selectorCharacters": 17883,
+          "selectorBudgetExceeded": false,
+          "selectedObligation": {
+            "id": "generate_report",
+            "outcome": "An executive financial report for MSFT is generated.",
+            "sourceQuote": "Generate the executive financial report for MSFT.",
+            "acceptance": [
+              {
+                "id": "report_generated",
+                "predicate": "An executive financial report for MSFT exists as a generated output.",
+                "sourceQuote": "Generate the executive financial report for MSFT."
+              }
+            ]
+          },
+          "selectorReceipt": {
+            "contractId": "system-one-answers.v1",
+            "status": "ANSWERED",
+            "httpStatus": 200,
+            "model": "jev-1.14.0",
+            "answers": {
+              "next": {
+                "type": "choice",
+                "choice": "C111522V4942519",
+                "confidence": 0.38,
+                "probabilities": {
+                  "C111262V4201996": 0,
+                  "C111276V4242024": 0,
+                  "C111334V4952552": 0.03,
+                  "C111374V4852170": 0.01,
+                  "C111387V5233183": 0,
+                  "C111399V4902238": 0,
+                  "C111408V4962756": 0,
+                  "C111413V4942364": 0,
+                  "C111416V4902272": 0,
+                  "C111417V4902274": 0,
+                  "C111418V4902276": 0,
+                  "C111419V4902278": 0,
+                  "C111420V4902280": 0,
+                  "C111430V4922304": 0,
+                  "C111431V4922306": 0,
+                  "C111432V4922308": 0,
+                  "C111433V4922310": 0,
+                  "C111437V4962783": 0,
+                  "C111442V4942333": 0,
+                  "C111459V4942374": 0,
+                  "C111460V4942377": 0,
+                  "C111478V4942413": 0,
+                  "C111483V4942423": 0,
+                  "C111485V4942427": 0.02,
+                  "C111486V4942429": 0,
+                  "C111495V4942449": 0,
+                  "C111496V4942451": 0,
+                  "C111497V4942453": 0,
+                  "C111498V4942470": 0,
+                  "C111499V4942457": 0,
+                  "C111506V4942476": 0,
+                  "C111510V4942484": 0,
+                  "C111516V4942506": 0,
+                  "C111517V4942508": 0,
+                  "C111518V4942515": 0,
+                  "C111522V4942519": 0.39,
+                  "C111526V4952526": 0,
+                  "C111528V4952530": 0,
+                  "C111530V4952534": 0,
+                  "C111533V4952540": 0.02,
+                  "C111536V4952549": 0,
+                  "C111537V4952551": 0,
+                  "C111538V4952561": 0.11,
+                  "C111579V4952660": 0,
+                  "C111581V4952665": 0,
+                  "C111591V4962689": 0,
+                  "C111598V4962705": 0,
+                  "C111606V4962724": 0,
+                  "C111607V4962726": 0,
+                  "C111612V4962736": 0,
+                  "C111645V4962795": 0,
+                  "C111764V5003039": 0,
+                  "C111765V5003041": 0,
+                  "C111768V5003047": 0,
+                  "C111863V5253192": 0,
+                  "C111864V5253194": 0,
+                  "C111865V5253196": 0,
+                  "C111866V5253198": 0,
+                  "C111867V5253200": 0,
+                  "C111868V5253202": 0,
+                  "C111869V5253204": 0,
+                  "C111870V5253206": 0,
+                  "C111871V5253208": 0,
+                  "C86V4252065": 0,
+                  "NEXT_CATALOGUE_PAGE": 0.19,
+                  "RETAIN_CONTINUATION": 0.23
+                }
+              },
+              "evidence": {
+                "type": "choice",
+                "choice": "T3",
+                "confidence": 0.87,
+                "probabilities": {
+                  "NONE": 0.07,
+                  "T1": 0,
+                  "T2": 0.01,
+                  "T3": 0.9,
+                  "STRUCTURED_OBJECTIVE": 0.02
+                }
+              },
+              "obligation": {
+                "type": "choice",
+                "choice": "generate_report",
+                "confidence": 1,
+                "probabilities": {
+                  "generate_report": 1
+                }
+              }
+            },
+            "usage": {
+              "input_tokens": 6009,
+              "output_tokens": 1482
+            },
+            "detail": null,
+            "context": {
+              "conversationId": "611bcfe7-75a6-482a-9d61-05c80d0dde4f",
+              "turn": 4,
+              "stateDigest": "sha256:845d76f4ed12fc1ec70b4730dbc6f7ef58292a48e7b557a5a9e7db3dae5d322b"
+            }
+          },
+          "selectedAction": "C111522V4942519",
+          "selected": {
+            "capabilityId": "download-artifact",
+            "capabilityVersionPk": 4942519,
+            "actionRef": "C111522V4942519",
+            "intent": "Download one owned artifact from the store - resolve the owner's artifact by its id and deliver its bytes on the calling channel under its name and media type, where the client listener writes the file and checks it against the content digest",
+            "exampleInquiries": [
+              "Download this artifact.",
+              "Give me the workbook from my report.",
+              "Fetch the document I generated."
+            ],
+            "selectable": true,
+            "inputSchema": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "ownerPrincipalId",
+                "artifactId"
+              ],
+              "properties": {
+                "ownerPrincipalId": {
+                  "type": "string",
+                  "minLength": 36,
+                  "maxLength": 36
+                },
+                "artifactId": {
+                  "type": "string",
+                  "minLength": 36,
+                  "maxLength": 36
+                }
+              }
+            },
+            "outcomeBinding": {
+              "capabilityId": "download-artifact",
+              "capabilityVersionPk": 4942519,
+              "scenarioVersionPk": 114003,
+              "contractVersionPk": 125330,
+              "contractId": "artifact-download.v1",
+              "schemaDigest": "sha256:ac79d5f21b24bc32782380d222adfb19224f8c68945623ee78496c56c56d870e",
+              "variants": [
+                {
+                  "variantId": "RETURNED",
+                  "classification": "success"
+                }
+              ]
+            }
+          },
+          "nextPage": 0,
+          "variationReceipt": {
+            "requestId": "objective-argument-variation",
+            "requestLineage": [
+              "objective-circuit.v1",
+              "objective-context:{\"conversationId\":\"611bcfe7-75a6-482a-9d61-05c80d0dde4f\",\"turn\":4,\"stateDigest\":\"sha256:845d76f4ed12fc1ec70b4730dbc6f7ef58292a48e7b557a5a9e7db3dae5d322b\"}"
+            ],
+            "modelProviderId": "deepseek/deepseek-flash",
+            "model": "deepseek-flash",
+            "httpStatus": 200,
+            "usage": {
+              "inputTokens": 1549,
+              "outputTokens": 151,
+              "cachedInputTokens": 128
+            },
+            "startedAt": "2026-11-16T14:15:29.9434770Z",
+            "completedAt": "2026-11-16T14:15:31.8883226Z"
+          },
+          "variationUsage": {
+            "inputTokens": 1549,
+            "outputTokens": 151,
+            "cachedInputTokens": 128
+          },
+          "variationProvider": "deepseek/deepseek-flash",
+          "variationModel": "deepseek-flash",
+          "plannedAt": "2026-11-16T14:15:31.9402210",
+          "progressDisposition": "DISPATCH_PLANNED",
+          "observedAt": "2026-11-16T14:15:32.1667983",
+          "resultDisposition": "terminated"
+        },
+        "disposition": "terminated",
+        "result": {
+          "contractId": "artifact-download.v1",
+          "artifact": {
+            "artifactId": "bd0253b0-6221-4ac6-bae2-6952fc88482e",
+            "artifactKind": "executive-financial-report",
+            "name": "MSFT-executive-financial-report-2026-11-16.md",
+            "mediaType": "text/markdown",
+            "byteLength": 28172,
+            "contentDigest": "sha256:864216df58414e9c675d3d9b5c2fe12eef3488da8360b1594f80eee6aa96dbc6",
+            "ownerPrincipalId": "565de6d4-ebcd-408b-9359-04d21dc62183"
+          },
+          "disposition": "DELIVERED",
+          "delivery": {
+            "contractId": "artifact-delivery-receipt.v1",
+            "surface": "stdio",
+            "destinationRef": "stdio:caller",
+            "artifactRef": "sha256:864216df58414e9c675d3d9b5c2fe12eef3488da8360b1594f80eee6aa96dbc6",
+            "name": "MSFT-executive-financial-report-2026-11-16.md",
+            "mediaType": "text/markdown",
+            "disposition": "DELIVERED",
+            "byteLength": 28172,
+            "readbackDigest": "sha256:864216df58414e9c675d3d9b5c2fe12eef3488da8360b1594f80eee6aa96dbc6",
+            "deliveredAt": "2026-11-16T14:15:32.0793019",
+            "deliveryNote": "bytes emitted on the calling channel; the caller materializes the artifact (sfx-api --extract or redirection)",
+            "content": "# Microsoft Corporation (MSFT): Executive Financial Assessment\n\n*As of 2026-11-16 | NasdaqGS | Price $523.88 | Analysis **REFUSED** | FPA **3.95 / 7.75 (C+)***\n\n**Microsoft: strong liquidity, incomplete evidence, valuation unresolved**\n\n## Executive summary\n\nMicrosoft's evidence set is partial and the analysis is refused: three of the four declared validation checks could not be evaluated because debt to equity, trailing interest expense and normalized free cash flow are absent, while the current ratio check passed at 1.23. The FPA score is 3.95 out of 7.75, grade C+, with liquidity the strongest component at 1.20 and leverage, profitability and efficiency near zero. Market capitalization is 3.89 trillion dollars at a share price of 523.88 dollars, and enterprise value is 3.96 trillion dollars after net debt of 69.4 billion dollars on the most recent quarter's basis. The trailing P/E is 27.34 on normalized trailing EPS of 19.16 dollars, and EV/EBITDA is 19.25 on enterprise value over EBITDA. The reference DCF is built largely on defaults, so its intrinsic value per share and the deterministic scenario grid cannot be relied on. The picture is of a highly liquid, cash-generative franchise whose valuation rests on inputs the evidence does not supply.\n\n## Scorecard\n\n| Dimension | Score | Max | Driver |\n| --- | ---: | ---: | --- |\n| Liquidity | 1.20 | 1.50 | Current ratio 1.23, quick ratio 1.07 |\n| Leverage | 0.10 | 1.00 | Debt to equity n/a at n/a, interest coverage (EBIT) n/a |\n| Profitability | 0.15 | 0.75 | Return on equity (net income) n/a |\n| Growth | 0.80 | 2.00 | Revenue growth n/a, earnings growth (net income) n/a |\n| Valuation | 0.60 | 1.00 | P/E (trailing EPS) 27.3x, P/B n/a, price / DCF value n/a |\n| Efficiency | 0.20 | 0.50 | EBITDA margin n/a (trailing EBITDA / latest annual revenue) |\n| Stability | 0.40 | 0.50 | Beta 1.05 |\n| Cash flow | 0.50 | 0.50 | Operating cash flow $195.9B |\n| Overvaluation penalty | -0.00 | | Price / DCF value n/a |\n| **Total** | **3.95** | **7.75** | **Grade C+** |\n\n## What the numbers do not say on their own\n\n1. **Defaults drive the DCF:** the reference DCF's operating margin of 15.0% is a default because no annual period had positive estimated free cash flow, and its tax rate of 21.0% is a default because the statements carry no tax rate; both feed directly into free cash flow and therefore into intrinsic value per share, and a lower assumed margin or higher assumed tax rate would reduce it.\n2. **Capital intensity assumption:** the DCF's capital expenditure ratio of 8.0%, averaged over the assumption periods, cannot be checked against trailing intensity because trailing revenue is not in the evidence; the comparison the rule calls for cannot be made, so the 8.0% assumption stands unverified.\n3. **Revenue baseline:** the DCF baseline revenue is the latest annual figure, but the latest annual revenue value itself is missing from the evidence, so the assumption that the trailing run-rate holds cannot be tested; the DCF also applies a historical revenue growth rate of 5.0% fading toward terminal growth of 2.5%.\n4. **Cash conversion gap:** operating cash flow of 196.0 billion dollars against free cash flow of 3.0 billion dollars implies capital expenditure of about 193.0 billion dollars on the same reported basis, a gap so wide that the free cash flow figure should be treated as suspect rather than as a measure of underlying cash generation.\n5. **Scorecard versus balance sheet:** the FPA score of 3.95 out of 7.75 is held up by liquidity of 1.20 and cash flow of 0.50, while leverage scores 0.10 and profitability 0.15 only because the inputs behind them are missing; the scorecard therefore understates or misstates credit quality rather than reflecting a weak balance sheet.\n\n## Valuation\n\n| Market cap | Enterprise value | EV / EBITDA | P/E (annual net income) | P/E (trailing EPS) | P/B | DCF value per share | Price / DCF value |\n| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |\n| $3.89T | $3.96T | 19.3x | n/a | 27.3x | n/a | n/a | n/a |\n\nPrice premium to the DCF value per share: n/a; overvaluation penalty 0.00.\n\nEnterprise value is market capitalization plus net debt of $69.4B (rapidapi:financial-data.totalDebt less totalCash (cash and short-term investments), both the most recent quarter); P/B is market capitalization / total equity.\n\nEarnings quality: trailing net income of n/a includes n/a of unusual items before tax (tax effect n/a), and latest annual net income of n/a includes n/a (tax effect n/a); normalized income, net income less those items after their tax effect, is n/a trailing and n/a for the latest year (yahoo:financials). Earnings growth, return on equity and the P/E use net income; reported earnings growth is n/a.\n\n### Reference DCF\n\nBaseline revenue n/a (latest annual); revenue growth n/a in year 1 fading to n/a in year 5 (compound annual revenue growth over the assumption periods (kept within 5% to 20%), fading by year 5 toward the terminal growth); operating margin 15.0% (defaults (no annual period with positive estimated free cash flow); n/a in the latest year), capital expenditure 8.0% (n/a over the trailing twelve months) and depreciation 5.0% of revenue, each averaged over n/a (the annual periods with positive estimated free cash flow); working capital 1.0% of revenue (2% of operating cash flow over revenue, three-year average, kept within 0.5% to 5%); tax rate 21.0% (21% default (no tax rate in the statements)); WACC 8.0%; terminal growth 2.5%. Normalized free cash flow at the baseline is n/a.\n\n| Year | Growth | Revenue | Free cash flow | Discounted |\n| ---: | ---: | ---: | ---: | ---: |\n(no projections in the evidence)\n\nTerminal value n/a (discounted n/a), n/a of enterprise value. Enterprise value n/a less net debt $69.4B (rapidapi:financial-data.totalDebt less totalCash (cash and short-term investments), both the most recent quarter) gives equity value n/a over 7.426B shares (current shares, rapidapi:statistics.sharesOutstanding, on the net debt's date), or n/a per share. Market capitalization uses 7.426B current shares (rapidapi:statistics.sharesOutstanding).\n\n### DCF sensitivity\n\nValue per share by WACC and terminal growth, on the same projected free cash flows:\n\n| WACC | Terminal growth 2.0% | 2.5% | 3.0% |\n| ---: | ---: | ---: | ---: |\n| 7.0% | n/a | n/a | n/a |\n| 8.0% | n/a | n/a | n/a |\n| 9.0% | n/a | n/a | n/a |\n\n### Scenario grid\n\n2,000 deterministic scenarios, every combination of 50 discount rates (6% to 12%) and 40 growth rates (1% to 4%), capitalize the DCF's normalized free cash flow of n/a as free cash flow x (1 + g) / (r - g): values from n/a to n/a, mean n/a. These are capitalized cash-flow values for the whole firm, not equity or per-share values.\n\n## Liquidity and leverage\n\n| Current ratio | Quick ratio | Cash ratio | Debt to equity | Debt to assets | Interest coverage (EBITDA) | Interest coverage (EBIT) |\n| ---: | ---: | ---: | ---: | ---: | ---: | ---: |\n| 1.23 | 1.07 | n/a | n/a | n/a | n/a | n/a |\n\nTotal debt $133.9B at n/a (rapidapi:financial-data.totalDebt) sets debt to equity and debt to assets, with equity and assets at the same date. At the most recent quarter, total debt is $133.9B and cash and short-term investments $64.5B (rapidapi:financial-data), so net debt is $69.4B; it sets enterprise value and the DCF equity value. Debt issued less repaid over the trailing twelve months: n/a (yahoo:cash-flow). Interest coverage (EBITDA) is trailing EBITDA / latest annual interest expense (no trailing interest expense); interest coverage (EBIT) is the latest annual year's. The cash ratio needs current liabilities, which no source reports.\n\n## Financial health checks\n\n| Check | Observed | Rule | Result |\n| --- | ---: | :---: | :---: |\n| current-ratio-at-least-1 | 1.23 | >= 1 | PASS |\n| debt-to-equity-at-most-2.5 | n/a | <= 2.5 | FAIL |\n| interest-coverage-at-least-1 | n/a | >= 1 | FAIL |\n| scenario-band-non-degenerate | n/a | > 0 | FAIL |\n\nFindings:\n\n- debt-to-equity-at-most-2.5: not evaluable - the evidence lacks a nonzero value for debtToEquity\n- interest-coverage-at-least-1: not evaluable - the evidence lacks a nonzero value for ebitda, interestExpenseTrailing\n- scenario-band-non-degenerate: not evaluable - the evidence lacks a nonzero value for normalizedFreeCashFlow, scenarioCount\n\n## Strengths\n\n- **Liquidity:** the current ratio is 1.23 and the quick ratio 1.07, and the current ratio check passed its threshold of at least 1.\n- **Cash generation:** operating cash flow is 196.0 billion dollars on the reported basis, and the cash flow component of the FPA score is a full 0.50.\n- **Scale:** market capitalization is 3.89 trillion dollars and enterprise value 3.96 trillion dollars, with net debt of 69.4 billion dollars on the most recent quarter's basis, a small fraction of enterprise value.\n- **Earnings multiple:** the trailing P/E is 27.34 on normalized trailing EPS of 19.16 dollars, and EV/EBITDA is 19.25 on enterprise value over EBITDA, both consistent with a premium franchise rather than a distressed one.\n- **Balance sheet capacity:** total debt of 133.9 billion dollars at the balance sheet period against total cash and short-term investments of 64.5 billion dollars in the most recent quarter leaves net debt of 69.4 billion dollars, a modest net position for the enterprise.\n\n## Risks\n\n- **Unverifiable leverage:** debt to equity, debt to assets and interest coverage are all missing, so the leverage check and the interest coverage check could not be evaluated and the leverage component scores only 0.10.\n- **Refused analysis:** the analysis status is refused because three of four declared checks were not evaluable, so no conclusion on solvency or on the scenario band can be drawn from this evidence.\n- **DCF fragility:** the reference DCF rests on default operating margin and default tax rate, and its sensitivity table spans WACC from 7.0% to 9.0% and terminal growth from 2.0% to 3.0%, a range wide enough that the value per share is highly assumption-dependent.\n- **Cash flow inconsistency:** free cash flow of 3.0 billion dollars against operating cash flow of 196.0 billion dollars is implausible on its face and, if taken at face value, would make the DCF normalized free cash flow and the scenario grid meaningless.\n- **Missing profitability data:** return on equity, revenue growth and earnings growth are absent, so the profitability and growth components of the score cannot be read as evidence of performance.\n\n## What to watch\n\n- Whether debt to equity and trailing interest expense are supplied, which would allow the leverage and interest coverage checks to be evaluated.\n- Whether normalized free cash flow is supplied, which would make the deterministic scenario grid non-degenerate and usable.\n- The gap between operating cash flow of 196.0 billion dollars and free cash flow of 3.0 billion dollars, and whether the capital expenditure figure behind it is corrected.\n- The DCF's default operating margin of 15.0% and default tax rate of 21.0%, and whether reported figures replace them.\n- The DCF sensitivity values across WACC of 7.0%, 8.0% and 9.0% and terminal growth of 2.0%, 2.5% and 3.0%, which the evidence lists as rate and growth pairs without value per share figures.\n\n## Bottom line\n\nThe evidence supports a view of high liquidity and large-scale cash generation, but not a view of value: the FPA score of 3.95 out of 7.75, grade C+, is depressed by missing inputs rather than by weak fundamentals, and the reference DCF is built on defaults. Valuation cannot be judged from this evidence set, and the refused analysis status means the checks that would support a conclusion did not run.\n\n## Data caveats\n\n- The DCF operating margin of 15.0% and tax rate of 21.0% are defaults, not company-reported figures, and the working capital ratio of 1.0% is a three-year average bounded between 0.5% and 5.0%.\n- The DCF's capital expenditure ratio of 8.0% and depreciation ratio of 5.0% are averages over the assumption periods, and trailing revenue is absent, so trailing capital intensity cannot be compared with them.\n- The scenario grid is described as deterministic over 50 discount rates from 6.0% to 12.0% and 40 growth rates from 1.0% to 4.0%, but its free cash flow basis and its minimum, maximum, mean and spread are all null, so no grid value can be quoted.\n- Net debt of 69.4 billion dollars is total debt less cash and short-term investments, both the most recent quarter, a basis that differs from a total debt less end cash position definition.\n- The reference deviations note that profitability, efficiency, intrinsic value per share, operating margin, depreciation, interest coverage, earnings growth and net debt were each computed on a basis different from the stated reference, which limits comparability of the score.\n- Normalizer status PARTIAL; missing inputs: debtToEquity, returnOnEquity, revenueGrowth, earningsGrowth, interestCoverage, pbRatio.\n- No fallback was needed: RapidAPI answered every primary input.\n\n## Commentary review\n\nA second governed model pass checked the commentary against every writing rule and the evidence. Verdict: **CORRECTED**.\n\nFindings, corrected in the published commentary:\n\n- Rule 1: 'a lower assumed margin or higher assumed tax rate would reduce it' states a directional causal relation not stated in EVIDENCE; EVIDENCE gives no such relation.\n- Rule 1: 'if actual reinvestment is heavier than 8.0%, the DCF overstates free cash flow and value, and if lighter it understates them' asserts a causal relation not stated in EVIDENCE.\n- Rule 2: 'the DCF baseline revenue is the latest annual figure, but the latest annual revenue value itself is missing' misstates the basis; fpa.dcf.baselineRevenueBasis is 'latest annual' and inputs.revenue is null, so the baseline cannot be tied to a stated revenue value.\n- Rule 2: 'the DCF also applies a historical revenue growth rate of 5.0%' misnames the basis; fpa.dcf.historicalRevenueGrowth is historical revenue growth, while fpa.dcf.revenueGrowthBasis is compound annual growth over the assumption periods fading toward terminal growth.\n- Rule 2: 'the trailing P/E is 27.34 on trailing EPS of 19.16 dollars' is correct as to inputs.peRatio, but the sentence omits that the P/E is on normalized trailing EPS per its source label.\n- Rule 2: 'EV/EBITDA is 19.25' is stated without naming the basis (enterprise value over EBITDA).\n- Rule 4: 'net debt of 69.4 billion dollars on the most recent quarter's basis' is acceptable, but the strength 'total debt of 133.9 billion dollars at the balance sheet period against total cash and short-term investments of 64.5 billion dollars in the most recent quarter' sets figures of different dates side by side without naming each date (rule 12).\n- Rule 6: 'the current ratio check passed at 1.23' is fine, but 'the current ratio check passed its threshold of at least 1' in strengths implies validation of accuracy; passing a threshold does not confirm accuracy.\n- Rule 7: no insight names the DCF assumption that most moves fpa.intrinsicValuePerShare and the direction it moves it; the insights discuss defaults but do not identify the single most influential assumption and its direction.\n- Rule 7: the insight on capital intensity says trailing revenue is absent, but fpa.dcf.trailingRevenue is referenced in the rule; EVIDENCE does not give trailingRevenue, so the comparison cannot be made, but the insight should state that plainly rather than assert over/understatement.\n- Rule 8: all insights, strengths and risks have titles, so no finding.\n- Rule 10: 'C\\u002b' renders as 'C+' which is ASCII, so no finding; however '3.95 out of 7.75' is correct.\n- Rule 12: 'Market capitalization is 3.89 trillion dollars at a share price of 523.88 dollars, and enterprise value is 3.96 trillion dollars after net debt of 69.4 billion dollars on the most recent quarter's basis' mixes current market data with net debt on the most recent quarter; the date is named, so acceptable.\n- Rule 13: 'the FPA score is 3.95 out of 7.75, grade C+' is correct; 'liquidity the strongest component at 1.20' is rounded correctly.\n- Rule 15: no reported net income, EPS or growth is cited, so no finding.\n- Rule 14: dataCaveats repeat the normalizer status and missing inputs already stated in the report, e.g. 'trailing revenue is absent' and 'its free cash flow basis and its minimum, maximum, mean and spread are all null', which the report already states.\n- Rule 3: 'the deterministic scenario grid cannot be relied on' is acceptable, but the watchList says 'the evidence lists as rate and growth pairs without value per share figures' which is a correct description of the grid.\n- Rule 11: no recommendation is given, so no finding.\n- Rule 9: dataCaveats include caveats beyond the report, but some repeat the report's own statements (rule 14).\n\n## Deterministic validation\n\nStatus: **FINDINGS** - 26 calculation checks and 15 rule checks, recomputed and checked without a model; 12 errors, 3 warnings. Writing rules sha256:f7c485031089d38b791f9362cbe453f083e55535ae9580b15d9d90d1a71fbd14.\n\n| Check | Kind | Rule | Severity | Result | Detail |\n| --- | --- | --- | --- | :---: | --- |\n| dcf-terminal-value | calculation | - | ERROR | FAIL | year-5 free cash flow x (1+g)/(WACC-g) = ; reported , discounted  |\n| dcf-enterprise-value | calculation | - | ERROR | FAIL | discounted cash flows  + discounted terminal value  = ; reported  |\n| dcf-equity-value | calculation | - | ERROR | FAIL | enterprise value less net debt = ; reported  |\n| dcf-value-per-share | calculation | - | ERROR | FAIL | equity value / shares = ; reported  |\n| sensitivity-centre | calculation | - | ERROR | FAIL | 9 cells; centre (WACC 8.0%, g 2.5%) ; DCF value per share  |\n| ebitda-margin | calculation | - | ERROR | FAIL | EBITDA / annual revenue = %; reported % |\n| pe-annual | calculation | - | ERROR | FAIL | market cap / market capitalization / net income (latest annual) = ; reported  |\n| one-pb | calculation | - | ERROR | FAIL | valuation P/B , scorecard P/B , price / (equity / balance-sheet shares)  |\n| price-to-dcf | calculation | - | ERROR | FAIL | price / DCF value =  (reported ); penalty bucket 0.00, reported 0.00 |\n| coverage-ebitda | calculation | - | ERROR | FAIL | EBITDA / annual interest expense = ; reported  |\n| coverage-same-period | calculation | - | WARN | FAIL | basis: trailing EBITDA / latest annual interest expense (no trailing interest expense) |\n| fcf-is-ocf-less-capex | calculation | - | WARN | FAIL | operating cash flow 195,877,994,496 less capital expenditure  = ; free cash flow 2,994,125,056 (rapidapi:financial-data.freeCashflow) |\n| scenario-grid | calculation | - | ERROR | FAIL | 50 x 40 = 2000 scenarios on  (from the DCF ratios ); corners  to ; reported  to  |\n| dcf-bases-named | calculation | - | ERROR | FAIL | periods n/a; margin defaults (no annual period with positive estimated free cash flow); tax 21% default (no tax rate in the statements) |\n| figures-in-evidence | rule | 1 | WARN | FAIL | 72 figures, 0 derived from two figures in their sentence, 5 not found in the evidence at their rounding: insights[3] 196.0; insights[3] 193.0; strengths[1] 196.0; risks[3] 196.0; watchList[2] 196.0 |\n| scorecard-sum | calculation | - | ERROR | PASS | components 3.9500 less penalty 0.00 = 3.9500; score 3.9500 |\n| grade | calculation | - | ERROR | PASS | score 3.95 grades C+; reported C+ |\n| sensitivity-monotonic | calculation | - | ERROR | PASS | 0 cells move the wrong way (value must fall as WACC rises and rise as terminal growth rises) |\n| net-debt-one-date | calculation | - | ERROR | PASS | source: rapidapi:financial-data.totalDebt less totalCash (cash and short-term investments), both the most recent quarter; balance sheet at  |\n| market-cap | calculation | - | ERROR | PASS | price x shares = 3,890,434,801,901.76; reported 3,890,434,801,901.76 |\n| one-net-debt | calculation | - | ERROR | PASS | market cap + DCF net debt = 3,959,856,799,981.76; enterprise value 3,959,856,799,981.76; valuation net debt 69,421,998,080.00, DCF net debt 69,421,998,080.00 |\n| ev-to-ebitda | calculation | - | ERROR | PASS | EV / EBITDA = 19.2515; reported 19.2515 |\n| declared-checks | calculation | - | ERROR | PASS | analysis REFUSED with 3 failed declared checks |\n| earnings-normalized | calculation | - | ERROR | PASS | return on equity: ; P/E: reference:marketPrice / trailingEps; earnings growth:  |\n| normalized-income-identity | calculation | - | ERROR | PASS | trailing net income less unusual items plus their tax effect = ; normalized income  |\n| net-debt-reconciles | calculation | - | ERROR | PASS | total debt 133,930,999,808 less cash and short-term investments 64,509,001,728 = 69,421,998,080; net debt 69,421,998,080 |\n| dcf-shares-date | calculation | - | ERROR | PASS | net debt: rapidapi:financial-data.totalDebt less totalCash (cash and short-term investments), both the most recent quarter; shares: current shares, rapidapi:statistics.sharesOutstanding, on the net debt's date |\n| narrative-present | rule | - | ERROR | PASS | commentary present |\n| ascii | rule | 10 | ERROR | PASS | ASCII only |\n| no-markdown | rule | 10 | ERROR | PASS | no markdown |\n| titles | rule | 8 | ERROR | PASS | every insight, strength and risk is titled |\n| counts | rule | lengths | ERROR | PASS | headline 7 words; insights 5, strengths 5, risks 5, watchList 5 |\n| sentences | rule | lengths | WARN | PASS | executive summary about 6 sentences; bottom line about 2 |\n| no-unrounded-figure | rule | 13 | ERROR | PASS | every figure is rounded |\n| score-quoted-exactly | rule | 13 | ERROR | PASS | the score is quoted as 3.95 out of 7.75 wherever it appears |\n| net-debt-described-as-sourced | rule | 4 | ERROR | PASS | net debt source: rapidapi:financial-data.totalDebt less totalCash (cash and short-term investments), both the most recent quarter |\n| no-source-prefix | rule | 2 | ERROR | PASS | no source prefix in the prose |\n| no-monte-carlo | rule | 3 | ERROR | PASS | the scenario grid is deterministic; Monte Carlo appears only as a negation, if at all |\n| measures-bound | rule | 12 | ERROR | PASS | every bound measure is quoted with its value |\n| unusual-items-with-tax-effect | rule | 15 | ERROR | PASS | every sentence relating unusual items to normalized income gives their tax effect |\n| measures-in-evidence | rule | 2 | ERROR | PASS | only measures EVIDENCE gives are named |\n\n## Appendix A: Inputs and sources\n\n| Input | Value | Source |\n| --- | ---: | --- |\n| beta | 1.0450 | rapidapi:statistics.beta |\n| currentRatio | 1.2250 | rapidapi:financial-data.currentRatio |\n| debtToEquity | n/a | (absent) |\n| earningsGrowth | n/a | (absent) |\n| ebit | n/a | (absent) |\n| ebitda | 205,690,994,688 | rapidapi:financial-data.ebitda |\n| freeCashFlow | 2,994,125,056 | rapidapi:financial-data.freeCashflow |\n| interestCoverage | n/a | (absent) |\n| interestExpense | n/a | (absent) |\n| lastDividend | 0.9100 | rapidapi:statistics.lastDividendValue |\n| marketPrice | 523.8800 | rapidapi:financial-data.currentPrice |\n| netDebt | 69,421,998,080 | rapidapi:financial-data.totalDebt less totalCash (cash and short-term investments), both the most recent quarter |\n| netIncome | n/a | (absent) |\n| operatingCashFlow | 195,877,994,496 | rapidapi:financial-data.operatingCashflow |\n| pbRatio | n/a | (absent) |\n| peRatio | 27.3424 | reference:marketPrice / trailingEps |\n| quickRatio | 1.0680 | rapidapi:financial-data.quickRatio |\n| returnOnEquity | n/a | (absent) |\n| revenue | n/a | (absent) |\n| revenueGrowth | n/a | (absent) |\n| sharesOutstanding | 7,426,194,552 | rapidapi:statistics.sharesOutstanding |\n| totalAssets | n/a | (absent) |\n| totalCash | 64,509,001,728 | rapidapi:financial-data.totalCash (cash and short-term investments, most recent quarter) |\n| totalDebt | 133,930,999,808 | rapidapi:financial-data.totalDebt |\n| totalDebtCurrent | 133,930,999,808 | rapidapi:financial-data.totalDebt (most recent quarter) |\n| totalEquity | n/a | (absent) |\n| totalLiabilities | n/a | (absent) |\n| trailingEps | 19.1600 | rapidapi:statistics.trailingEps |\n\n## Appendix B: Reference deviations\n\n| Component | Applied | Reference | Reference value |\n| --- | --- | --- | ---: |\n| profitability | return on equity compared as a fraction: 0.20 / 0.10 / 0.05 | compared against 20 / 10 / 5 (percent thresholds on a fraction) | 0.1500 |\n| efficiency | EBITDA margin (EBITDA / revenue) against 0.3 / 0.2 / 0.1 | EBITDA dollars against 0.3 / 0.2 / 0.1 times revenue growth | 0.5000 |\n| intrinsicValuePerShare | equity value (enterprise value less net debt) per share | enterprise value per share | n/a |\n| operatingMargin | Operating Income / revenue | EBIT / revenue (EBIT includes non-operating items) | n/a |\n| depreciationRatio | averaged over the same periods as the margin and capital expenditure | latest period only | n/a |\n| interestCoverage | Operating Income / interest expense | EBIT / interest expense | n/a |\n| earningsGrowth | normalized income (unusual items excluded) for earnings growth, return on equity and the trailing P/E | net income including unusual items | n/a |\n| netDebt | rapidapi:financial-data.totalDebt less totalCash (cash and short-term investments), both the most recent quarter | Total Debt less End Cash Position, which excludes short-term investments | n/a |\n\n## Appendix C: Evidence chain\n\n| Source | Status | HTTP | Binding or URL | Response hash |\n| --- | --- | ---: | --- | --- |\n| rapidapi:financial-data | FETCHED | 200 | rapidapi-yahoo-finance15-stock-modules.v1, endpoint `sha256:a818e9d78f9227befe68aefc5baa76a4eeb777746211e8b4ca25a02c2d1844fc` | `sha256:e76f4353744f336f9abbcb9ca4383bae7c6c7607b79b92122959de1727d3655a` |\n| rapidapi:statistics | FETCHED | 200 | rapidapi-yahoo-finance15-stock-modules.v1, endpoint `sha256:a818e9d78f9227befe68aefc5baa76a4eeb777746211e8b4ca25a02c2d1844fc` | `sha256:62faa50087e4b83c71e15cb84088f8037ab43fa058b1af86d83a3e777bb57075` |\n| yahoo:statements | NO_STATEMENTS | - | statement pages, listed below | - |\n| yahoo:chart | SCRAPED | 200 | https://query1.finance.yahoo.com/v8/finance/chart/MSFT?range=1d&interval=1d | `sha256:b1c47866db841c6a3b8d03c2a0350c0dee8ade073dc26ef005f50567afab7723` |\n| yahoo:key-statistics | SCRAPED | 200 | https://finance.yahoo.com/quote/MSFT/key-statistics/ | `sha256:a889fe6332bb0c0c28b52b7376c7ab736eef7cabd271086fde673bebbd8907d7` |\n| statement page: balance-sheet | SCRAPED | 200 | https://finance.yahoo.com/quote/MSFT/balance-sheet/ | `sha256:a3a56da9ab162204bb7fefa3f363f202a61c87ed8c9eeb6f994c6a931df7dc7e` |\n| statement page: financials | SCRAPED | 200 | https://finance.yahoo.com/quote/MSFT/financials/ | `sha256:e0f9dab2eee208cc4e75bce67ba2a7b82903fc42a3ce89930a03456159cbf3d9` |\n| statement page: cash-flow | SCRAPED | 200 | https://finance.yahoo.com/quote/MSFT/cash-flow/ | `sha256:acc5406963830b41abe782477e4c3fb234fecbb59b6fbc064a4d03cccb1c21e6` |\n\nCompany identity: Microsoft Corporation, NasdaqGS, USD (Yahoo Finance chart https://query1.finance.yahoo.com/v8/finance/chart/MSFT?range=1d&interval=1d, HTTP 200, response hash `sha256:ff892e05d05d7312b09a796f07cae882c3347380e5e02327a59628542a4dbdea`)\n\n### Model testimony\n\nAnalyst:\n\n- completedAt: `2026-11-16T14:15:14.4266126Z`\n- httpStatus: `200`\n- model: `deepseek-flash`\n- modelProviderId: `deepseek/deepseek-flash`\n- requestId: `executive-financial-report-MSFT`\n- startedAt: `2026-11-16T14:15:04.1112043Z`\n- usage: `{\"inputTokens\":4536,\"outputTokens\":1622,\"cachedInputTokens\":1920}`\n- finishReason: `stop`\n\nReviewer:\n\n- completedAt: `2026-11-16T14:15:25.6953731Z`\n- httpStatus: `200`\n- model: `deepseek-flash`\n- modelProviderId: `deepseek/deepseek-flash`\n- requestId: `executive-financial-report-review-MSFT`\n- startedAt: `2026-11-16T14:15:14.6881458Z`\n- usage: `{\"inputTokens\":6798,\"outputTokens\":2522,\"cachedInputTokens\":2560}`\n- finishReason: `stop`\n\n---\n\n*Not investment advice. The tables are rendered from the analysis of analyze-financial-position (analyzed 2026-11-16T14:15:03.1855754Z); the commentary was written by the governed model lane from that analysis only. Generated by generate-executive-financial-report at 2026-11-16T14:15:25.7428208Z.*\n",
+            "contentBase64": null
+          }
+        },
+        "outcomeReason": "OUTCOME_VARIANT_NOT_UNIQUE_OR_UNDECLARED",
+        "originalRequest": {
+          "contractId": "agent-objective-request.v1",
+          "payload": {
+            "objective": "Generate the executive financial report for MSFT."
+          },
+          "rankedCapabilities": [
+            "deliver-financial-report",
+            "generate-executive-financial-report",
+            "analyze-financial-position-modules",
+            "download-artifact",
+            "generate-capability-dsl-lineage-workbook",
+            "generate-engineering-change-report",
+            "generate-estate-markdown-report",
+            "generate-flight-execution-report-md",
+            "generate-flight-plan-report-md",
+            "generate-project-plan-report",
+            "generate-python-library-report",
+            "score-financial-performance",
+            "simulate-financial-provider-streams",
+            "analysis-capability-composition-mechanic",
+            "analyze-financial-position",
+            "analyze-provider-bindings",
+            "apply-engineering-change",
+            "assemble-python-library-report",
+            "assess-run-timing",
+            "assess-summary-fidelity",
+            "compose-implementation-design",
+            "construct-port-provider-binding",
+            "count-owned-artifacts-by-kind",
+            "design-feature-gherkin",
+            "design-intent-and-scope",
+            "design-providers-and-bindings",
+            "design-scenario-contracts",
+            "design-topology-and-verification",
+            "fetch-financial-fundamentals",
+            "fly-workflow-run",
+            "generate-executable-capability-scaffold",
+            "map-input-to-command",
+            "model-scaffold-estate-provider-capability",
+            "model-set-capability-generate-summary",
+            "normalize-financial-position",
+            "plan-capability-flight",
+            "propose-python-library-binding",
+            "publish-provider-pages",
+            "publish-workflow-verification",
+            "read-agent-capability-network"
+          ],
+          "route": "LOOP",
+          "status": "LOOP"
+        },
+        "objective": "Generate the executive financial report for MSFT.",
+        "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+        "originalStartedAt": "2026-11-16T14:14:25.2817948"
+      }
+    }
+  ]
+}

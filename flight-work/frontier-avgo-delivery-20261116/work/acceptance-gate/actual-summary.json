@@ -1,0 +1,92 @@
+{
+  "ok": true,
+  "qualificationOnly": true,
+  "productionClosureClaim": false,
+  "policyDigest": "sha256:518d828976c1acf4440bdad76e86c05548e8047fbd9c1034fe028581ac091be2",
+  "qualificationMeaning": "Existing deterministic production gate evaluated exact captured prompt answers under explicitly synthetic/current-policy contexts. It does not replay or close an actual objective.",
+  "previousQualification": {
+    "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question-v2/actual-summary.json",
+    "digest": "sha256:a7ed184ce5b20f0a4a3350fa53ac4b331492e3e25256cb4105215a351ed2314b",
+    "ok": false,
+    "code": "CLAIM_ONLY_FALSE_POSITIVE",
+    "preserved": true
+  },
+  "sourceProvenance": {
+    "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-gate/provenance.json",
+    "digest": "sha256:b836b6b2c86f5323571ecc8849f1ac57c1dd5776402c0f627241ba0353939fe5"
+  },
+  "fixtureInputs": {
+    "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-gate/cases.json",
+    "digest": "sha256:07646d48ecd91f4a9ed6f00ef4577ae0de5773421337b15192d554eb2099117e"
+  },
+  "candidateSource": {
+    "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question/analysis.objective_fulfillment_verification_v1.candidate.sql",
+    "digest": "sha256:9dcf8614b16ff702a5822c62561f72f262726dc1da9e74356dbd6c378f14ff68"
+  },
+  "results": [
+    {
+      "caseId": "actual_original_requirements",
+      "qualificationOnly": true,
+      "sourceInferenceRunId": "cebb7d6d-f992-2c98-e075-82021b690c33",
+      "expectedStatus": "FULFILLED",
+      "expectedReason": "ALL_ADMITTED_REQUIREMENTS_ESTABLISHED",
+      "actualStatus": "FULFILLED",
+      "actualReason": "ALL_ADMITTED_REQUIREMENTS_ESTABLISHED",
+      "passed": true
+    },
+    {
+      "caseId": "claim_only_established_label_below_gate",
+      "qualificationOnly": true,
+      "sourceInferenceRunId": "2f6f426e-6e3c-8a3f-5035-c35c9dc693a2",
+      "expectedStatus": "UNVERIFIED",
+      "expectedReason": "REQUIRED_PREDICATE_NOT_ESTABLISHED",
+      "actualStatus": "UNVERIFIED",
+      "actualReason": "REQUIRED_PREDICATE_NOT_ESTABLISHED",
+      "passed": true
+    },
+    {
+      "caseId": "claim_only_original_requirements",
+      "qualificationOnly": true,
+      "sourceInferenceRunId": "2f6f426e-6e3c-8a3f-5035-c35c9dc693a2",
+      "expectedStatus": "UNVERIFIED",
+      "expectedReason": "REQUIRED_PREDICATE_NOT_ESTABLISHED",
+      "actualStatus": "UNVERIFIED",
+      "actualReason": "REQUIRED_PREDICATE_NOT_ESTABLISHED",
+      "passed": true
+    },
+    {
+      "caseId": "negative_independent_audit",
+      "qualificationOnly": true,
+      "sourceInferenceRunId": "cebb7d6d-f992-2c98-e075-82021b690c33",
+      "expectedStatus": "UNVERIFIED",
+      "expectedReason": "REQUIRED_PREDICATE_NOT_ESTABLISHED",
+      "actualStatus": "UNVERIFIED",
+      "actualReason": "REQUIRED_PREDICATE_NOT_ESTABLISHED",
+      "passed": true
+    },
+    {
+      "caseId": "negative_wrong_subject",
+      "qualificationOnly": true,
+      "sourceInferenceRunId": "cebb7d6d-f992-2c98-e075-82021b690c33",
+      "expectedStatus": "UNVERIFIED",
+      "expectedReason": "REQUIRED_PREDICATE_NOT_ESTABLISHED",
+      "actualStatus": "UNVERIFIED",
+      "actualReason": "REQUIRED_PREDICATE_NOT_ESTABLISHED",
+      "passed": true
+    }
+  ],
+  "runs": [
+    {
+      "capability": "sql-database-reader",
+      "runId": "bb3668e7-75ab-2599-aff6-5f30d8512147"
+    }
+  ],
+  "elapsedMilliseconds": 6913,
+  "outputs": [
+    {
+      "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-gate/actual-result.json",
+      "digest": "sha256:ff66a3b10f5dcc7df38306b1ec75d8733f48b427320ed57ba5b44b03c54a85aa",
+      "bytes": 2182
+    }
+  ]
+}

@@ -1,0 +1,2 @@
+DECLARE @proofInput nvarchar(max)=N'{"conversationId":"3053961e-50de-4755-9230-85757392f8ff","publicationTurn":3,"objective":"Generate the executive financial report for AVGO.","expectedObjectiveRevision":"sha256:852f8c6e98b2e9b33afab17f06033f5bfc02078043cbf79a3d084386307d816b","expectedPublicationReceiptDigest":"sha256:82a3638203ac809b04e97d76cc4069a5ddb21f67ee2f44f6745832a961c03e96"}';
+EXEC analysis.objective_fulfillment_verification_v1 @input=@proofInput,@phase=N'evidence';

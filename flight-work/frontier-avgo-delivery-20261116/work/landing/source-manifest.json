@@ -1,0 +1,526 @@
+{
+  "artifacts": [
+    {
+      "path": "designs/report-outcome-delivery/index.html",
+      "bytes": 287562,
+      "digest": "sha256:fec4a3b376128a41425ed253cb80bce758094a884c1fda9892969471e6f897ed"
+    },
+    {
+      "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-gate/actual-result.json",
+      "bytes": 2182,
+      "digest": "sha256:ff66a3b10f5dcc7df38306b1ec75d8733f48b427320ed57ba5b44b03c54a85aa"
+    },
+    {
+      "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-gate/actual-summary.json",
+      "bytes": 3708,
+      "digest": "sha256:16a67cd60d9279082963b2a549cfbf900c595a18645857cbe2d8ae78bab072ce"
+    },
+    {
+      "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-gate/build.mjs",
+      "bytes": 6637,
+      "digest": "sha256:c5ba9067272982f3e737af9507a90a817dd7e1e341644772022a3bf254cf01ac"
+    },
+    {
+      "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-gate/cases.json",
+      "bytes": 32641,
+      "digest": "sha256:07646d48ecd91f4a9ed6f00ef4577ae0de5773421337b15192d554eb2099117e"
+    },
+    {
+      "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-gate/mission.json",
+      "bytes": 18739,
+      "digest": "sha256:da362f22f9f8b7be4acb492cca5e7b2c3e29758e5401fc82a286dbfe3f512403"
+    },
+    {
+      "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-gate/mission.mjs",
+      "bytes": 4845,
+      "digest": "sha256:6164850508b36babbc0af120dfdc43a5db282b3069477221d3625add17f674bb"
+    },
+    {
+      "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-gate/open.mjs",
+      "bytes": 2433,
+      "digest": "sha256:cd07ca04429bb3849b90a88009c36c78032691ab6bb7b3ea3e022aa8737465e8"
+    },
+    {
+      "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-gate/provenance.json",
+      "bytes": 2958,
+      "digest": "sha256:b836b6b2c86f5323571ecc8849f1ac57c1dd5776402c0f627241ba0353939fe5"
+    },
+    {
+      "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-gate/qualify.mjs",
+      "bytes": 3246,
+      "digest": "sha256:1917c69cbb2c96eab511e8c5fe24fb3160c66e7e1fa73e2d96d01a4ed99f7bd1"
+    },
+    {
+      "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-gate/read-only-decide.sql",
+      "bytes": 24314,
+      "digest": "sha256:598a2123380aabfcf32a223aef284b7d0ae2f5c72bd525613da55ee46dafa1a0"
+    },
+    {
+      "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-gate/request.json",
+      "bytes": 25967,
+      "digest": "sha256:42168c36f7f4a56c0ddf7567a1d3fd1f455fd68acbe052472d3f791d940ada82"
+    },
+    {
+      "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-install/build.mjs",
+      "bytes": 13650,
+      "digest": "sha256:e8bb9784077e3850495758e20d0a38c742447dae6e5d03d306c988e9c2637829"
+    },
+    {
+      "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-install/mission.json",
+      "bytes": 72476,
+      "digest": "sha256:45904f20fbee81e7dd38725316ddf2c57435422f7a687c828c9a4f6da590867e"
+    },
+    {
+      "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-install/open.mjs",
+      "bytes": 4534,
+      "digest": "sha256:5bf63ebb028d227fb9ee8aa1c741881afd4bd541d567fdf0f083dcd3a217543b"
+    },
+    {
+      "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-install/requests.json",
+      "bytes": 130676,
+      "digest": "sha256:eafbb50a9aeb3808e01da5200b3103ef8d1001bc20642033c1f87598fb9ddef0"
+    },
+    {
+      "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-install/result-commit.json",
+      "bytes": 1709,
+      "digest": "sha256:b190d4bdf2cb46a33fe7fe92f59f5e0341e3db65967cdf6f778387b099ea3f19"
+    },
+    {
+      "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-install/result-preflight.json",
+      "bytes": 1510,
+      "digest": "sha256:df0945dab1e13e68b2e5b24e6a2c624464b5df081f4532301e7877c33d35e3a7"
+    },
+    {
+      "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-install/result-readback.json",
+      "bytes": 73195,
+      "digest": "sha256:0425f44d6af073312da4c8568c37b337931234be74fb97086f25601e92bba109"
+    },
+    {
+      "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-install/result-regression.json",
+      "bytes": 3313,
+      "digest": "sha256:3d37137434735b1add44ad1c8557b2dcf47b9447a03a6bf9493eadef171406d1"
+    },
+    {
+      "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-install/result-retain.json",
+      "bytes": 857,
+      "digest": "sha256:612d069ec11cd028f2b9140a373b4efcb422c8eb83e90b62b6a0467ba47e1f92"
+    },
+    {
+      "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-install/step.mjs",
+      "bytes": 4216,
+      "digest": "sha256:b03b05520511887ecaa660ea6164d3f938468cb05c25ad23ba6146dcda2ab6a4"
+    },
+    {
+      "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question-v2/failed-landing-input.json",
+      "bytes": 4244,
+      "digest": "sha256:cc38f2c8313434a1463e27a9c68fa6c5b80434e44a7e2d83ab56610931c357b6"
+    },
+    {
+      "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question/failed-landing-input.json",
+      "bytes": 3270,
+      "digest": "sha256:186027f9831ad38cba52b866ab83c9937b6275326b832d763f64a0ccfc0ed93e"
+    },
+    {
+      "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question/source-delta.json",
+      "bytes": 1286,
+      "digest": "sha256:2297b43bc08b8d08095689b20fda6d1cfc10888e4c2e48ba605f9aa8222c536e"
+    },
+    {
+      "path": "flight-work/frontier-avgo-delivery-20261116/work/diagnose/actual-failed-proof-retention.json",
+      "bytes": 359,
+      "digest": "sha256:733a664110dc4d3bb1a2c420e3943f46db667064ef168d6e2018f69d44609c80"
+    },
+    {
+      "path": "flight-work/frontier-avgo-delivery-20261116/work/diagnose/actual-root.json",
+      "bytes": 54181,
+      "digest": "sha256:a0569fc63b2abd6e0a5d8fc0138436a2d08de399fa190b304f6e64da84ddf931"
+    },
+    {
+      "path": "flight-work/frontier-avgo-delivery-20261116/work/diagnose/actual-summary.json",
+      "bytes": 43535,
+      "digest": "sha256:25b485d202cb35906d1128dea60292aa943a41ff4ffde463beb137466c1dd139"
+    },
+    {
+      "path": "flight-work/frontier-avgo-delivery-20261116/work/diagnose/actual-turns-controller.json",
+      "bytes": 1013768,
+      "digest": "sha256:35ce46a2ff8bf878387e16995b63e3c16d8423c378339d8e93d19b9bd92fd20e"
+    },
+    {
+      "path": "flight-work/frontier-avgo-delivery-20261116/work/diagnose/mission.json",
+      "bytes": 8032,
+      "digest": "sha256:81e56ae20e74b39b32ce152265b72dda9598f7927acba2d9803e3d235f21d149"
+    },
+    {
+      "path": "flight-work/frontier-avgo-delivery-20261116/work/diagnose/mission.mjs",
+      "bytes": 3698,
+      "digest": "sha256:106a892c82e5f7108a19b58085894c177799f273ef7b6861b0b4a43d0d02b122"
+    },
+    {
+      "path": "flight-work/frontier-avgo-delivery-20261116/work/diagnose/open.mjs",
+      "bytes": 2421,
+      "digest": "sha256:879d3d47e612b16294a81aaf81aa5ed930fe519ae390425cd2edc1e3c8e2c4c0"
+    },
+    {
+      "path": "flight-work/frontier-avgo-delivery-20261116/work/diagnose/read.mjs",
+      "bytes": 5192,
+      "digest": "sha256:0216c69835d9c564d92439828eab2f2f2f59c9a6ccf15f8f24ff23dbfae371d4"
+    },
+    {
+      "path": "flight-work/frontier-avgo-delivery-20261116/work/diagnose/read.sql",
+      "bytes": 4004,
+      "digest": "sha256:440aca6b42cd043030fdd6376c6425d38b6668dd685e48347e3b919c87260cf0"
+    },
+    {
+      "path": "flight-work/frontier-avgo-delivery-20261116/work/inspect/read.mjs",
+      "bytes": 2725,
+      "digest": "sha256:244bbe09f211ed363d276d09be11030da84f9cb4d526994b2aec5d08960c7950"
+    },
+    {
+      "path": "flight-work/frontier-avgo-delivery-20261116/work/inspect/report-source.json",
+      "bytes": 152793,
+      "digest": "sha256:27431fc92345b76a1a61f016923bf06209de4fb5b224c0ac13d8e7aafec20668"
+    },
+    {
+      "path": "flight-work/frontier-avgo-delivery-20261116/work/inspect/report-source.sql",
+      "bytes": 1025,
+      "digest": "sha256:2da543053e8c1a152383f034f35e30f36c0f7345a724cce2c133430f4630de2b"
+    },
+    {
+      "path": "flight-work/frontier-avgo-delivery-20261116/work/inspect/verifier-feature.json",
+      "bytes": 8540,
+      "digest": "sha256:0cf12609b723c6971a73cfc3ee5257275aae63be98ae875b7f952da217d6be77"
+    },
+    {
+      "path": "flight-work/frontier-avgo-delivery-20261116/work/landing/build.mjs",
+      "bytes": 11929,
+      "digest": "sha256:6521343201bdcdc595de997765d00e0b1690daa066bbacade44feb24cdc33374"
+    },
+    {
+      "path": "flight-work/frontier-avgo-delivery-20261116/work/landing/evidence-references.json",
+      "bytes": 2529,
+      "digest": "sha256:a2f3b15c633e16dff2c12452751fba63652427d88a39dda01751914c2e09aeeb"
+    },
+    {
+      "path": "flight-work/frontier-avgo-delivery-20261116/work/plan/feature-read-landing-input.json",
+      "bytes": 2675,
+      "digest": "sha256:5e881c89700e0da91ebb21019dd006b2902354836c56fb1b11f4875b7be68ca3"
+    },
+    {
+      "path": "flight-work/frontier-avgo-delivery-20261116/work/plan/feature-read-mission.json",
+      "bytes": 4172,
+      "digest": "sha256:22d8d5c32e793ba7cf8f7fa8f94608c90071f2c9ca9542ad86b2992f2a6d9de0"
+    },
+    {
+      "path": "flight-work/frontier-avgo-delivery-20261116/work/plan/feature-read-mission.mjs",
+      "bytes": 2057,
+      "digest": "sha256:98a99b442a1d409fe4250f3d52e9911245d554c70a4db94f258df075e06c7de7"
+    },
+    {
+      "path": "flight-work/frontier-avgo-delivery-20261116/work/plan/feature-read-open.mjs",
+      "bytes": 2270,
+      "digest": "sha256:bbe2cd7e12394d13438c453d57d8b9c7782fad4e01ed5eded9615a3ed7ddd113"
+    },
+    {
+      "path": "flight-work/frontier-avgo-delivery-20261116/work/plan/mission.json",
+      "bytes": 3521,
+      "digest": "sha256:dd73cc24e00123ccc4ef473d080d736cf6826be032a147541b729b0c363298e1"
+    },
+    {
+      "path": "flight-work/frontier-avgo-delivery-20261116/work/plan/mission.mjs",
+      "bytes": 3840,
+      "digest": "sha256:8f0d3e3406cbc650db02f09bb8059dfadc4a3b7900464be7f1510880577fcde0"
+    },
+    {
+      "path": "flight-work/frontier-avgo-delivery-20261116/work/plan/open.mjs",
+      "bytes": 2253,
+      "digest": "sha256:8727d952bb116cd1412c8864c859030140a840a7b95d959d842a94a19c46f227"
+    },
+    {
+      "path": "flight-work/frontier-avgo-delivery-20261116/work/plan/publication-landing-input.json",
+      "bytes": 6216,
+      "digest": "sha256:c15c708fde67d5444bb92169e1cf65a60d7f248c1ae7408e41ff814c56630624"
+    },
+    {
+      "path": "flight-work/frontier-avgo-delivery-20261116/work/plan/publish-mission.json",
+      "bytes": 10566,
+      "digest": "sha256:b57e98080acc66b8e9e166e62f3f69699b2f1b711ddfe1e9657d6031142db6d0"
+    },
+    {
+      "path": "flight-work/frontier-avgo-delivery-20261116/work/plan/publish-mission.mjs",
+      "bytes": 5228,
+      "digest": "sha256:c9efb67daa92455428617f1fd97a1f3a0360e1ec21faf6234ff7aec5b4d6da7e"
+    },
+    {
+      "path": "flight-work/frontier-avgo-delivery-20261116/work/plan/publish-open.mjs",
+      "bytes": 2250,
+      "digest": "sha256:df019ca90f32accc05425aa7ecd3f0e1f0a8dcbfd4b720c587786146d518fe97"
+    },
+    {
+      "path": "flight-work/frontier-avgo-delivery-20261116/work/plan/source-mission.json",
+      "bytes": 5463,
+      "digest": "sha256:421567a132008b724a25e166e924f520b71754ab506b4911303f5faab7862364"
+    },
+    {
+      "path": "flight-work/frontier-avgo-delivery-20261116/work/plan/source-mission.mjs",
+      "bytes": 2115,
+      "digest": "sha256:effeaae51652d1e710fcf3a41e1a8bacf28e065a54047eef9f4ef3d6e01be9c2"
+    },
+    {
+      "path": "flight-work/frontier-avgo-delivery-20261116/work/plan/source-open.mjs",
+      "bytes": 2267,
+      "digest": "sha256:4c8d5fdfeab10daaf47740a74805c6b4beef896b1172a4413bb5b57cc6f7366c"
+    },
+    {
+      "path": "flight-work/frontier-avgo-delivery-20261116/work/prove/failed-landing-input.json",
+      "bytes": 4425,
+      "digest": "sha256:0720a787a672d3ac6b54cbf48354a1f874b073130ac4b1915cd1db8381754fab"
+    },
+    {
+      "path": "flight-work/frontier-avgo-delivery-20261116/work/view/author.mjs",
+      "bytes": 6270,
+      "digest": "sha256:aaacd5d09c045c8309d89663b323cb4da958bf1c53b27d3f43b4bdc6721998d8"
+    },
+    {
+      "path": "flight-work/frontier-avgo-delivery-20261116/work/view/executive-financial-report.v1.json",
+      "bytes": 6251,
+      "digest": "sha256:35475eb4022fd4ca77a7758af45a2c566b95c6fe3b39c1de6925b4611ec197e3"
+    },
+    {
+      "path": "flight-work/frontier-avgo-delivery-20261116/work/view/objective-pursuit.v1.json",
+      "bytes": 5914,
+      "digest": "sha256:b263b81fc54b90b5fed2f799df0e3faaef75141a917cbfe53fb4e9a764782bce"
+    },
+    {
+      "path": "flight-work/frontier-avgo-delivery-20261116/work/view/publish.mjs",
+      "bytes": 9832,
+      "digest": "sha256:d0b3a6b1a071b1a18f303eaf5d649de1195cfcbb821677868108e3e7532569a8"
+    },
+    {
+      "path": "flight-work/frontier-avgo-delivery-20261116/work/view/render-actual.mjs",
+      "bytes": 2623,
+      "digest": "sha256:430a1ebbe94ca0b4814101d6274d0740296ef153ffabc230303bebbcafcbb940"
+    },
+    {
+      "path": "flight-work/frontier-avgo-delivery-20261116/work/view/render-preview.mjs",
+      "bytes": 5058,
+      "digest": "sha256:6dcbbfe4fa5ccd8f9c5d75914121a324c2492add1d019d6c5d610560bd330613"
+    },
+    {
+      "path": "flight-work/frontier-avgo-repair-20261116/work/closure-feature/build.mjs",
+      "bytes": 6505,
+      "digest": "sha256:6aab5e14e9fbc2addad97cf9cacce56e824ff44eb8af1779c064eccfcf44f003"
+    },
+    {
+      "path": "flight-work/frontier-avgo-repair-20261116/work/closure-feature/handoff-provenance.json",
+      "bytes": 4933,
+      "digest": "sha256:bc187c875cc2262892b3a1557c442661932ccf43654aa4f398a1f00cd383d783"
+    },
+    {
+      "path": "flight-work/frontier-avgo-repair-20261116/work/closure-feature/requests.json",
+      "bytes": 137850,
+      "digest": "sha256:f9baf6310b2c1c95d4e2f9aca0ff1a78c54219d4c6ca7f3d9d1cd6f367a8816b"
+    },
+    {
+      "path": "flight-work/frontier-avgo-repair-20261116/work/closure-feature/result-prepare-retainDocument.json",
+      "bytes": 842,
+      "digest": "sha256:9f4549ebb4f583eebe272bef1fbfd99c99dc422bfc6418033cf28b691d1abdf0"
+    },
+    {
+      "path": "flight-work/frontier-avgo-repair-20261116/work/closure-feature/result-prepare-retainFeature.json",
+      "bytes": 838,
+      "digest": "sha256:82619ac7c9abda4668f21dbca1789cbb206857bc50e47c2212885e543892b916"
+    },
+    {
+      "path": "flight-work/frontier-avgo-repair-20261116/work/closure-feature/result-prepare-retainHandoff.json",
+      "bytes": 855,
+      "digest": "sha256:60e63ffa94c8e7bc9f4043e670bcf8065d23f8d74f8e696b22bbfbdf9ca07738"
+    },
+    {
+      "path": "flight-work/frontier-avgo-repair-20261116/work/closure-feature/result-verifier-handoff-commit.json",
+      "bytes": 5281,
+      "digest": "sha256:884ee1b590445da68b5d5d6151fa61986d5a1709005b6ad757d0894ead81f5af"
+    },
+    {
+      "path": "flight-work/frontier-avgo-repair-20261116/work/closure-feature/result-verifier-handoff-rollback.json",
+      "bytes": 5260,
+      "digest": "sha256:a1061fc8578c1be13da3c1c19e2a15fa090199696929dfd64bdc60b9f307015f"
+    },
+    {
+      "path": "flight-work/frontier-avgo-repair-20261116/work/closure-feature/result-verifier-verifier-document.json",
+      "bytes": 117187,
+      "digest": "sha256:0ae34aaf150a2066700e8fec73d20cd75444f11923a23a6679eea3de56e33125"
+    },
+    {
+      "path": "flight-work/frontier-avgo-repair-20261116/work/closure-feature/result-verifier-verifier-projection.json",
+      "bytes": 41102,
+      "digest": "sha256:5ddf97eb539fc44f410667b25599f8367c05aa9dfa435c70042a00d1f09a3946"
+    },
+    {
+      "path": "flight-work/frontier-avgo-repair-20261116/work/closure-feature/verifier-document-install.sql",
+      "bytes": 5214,
+      "digest": "sha256:1a1945ca209b1e48faafb08ce06f0de99ddc078688975d69f46820be8ac08df0"
+    },
+    {
+      "path": "flight-work/frontier-avgo-repair-20261116/work/closure-feature/verify-objective-fulfillment.candidate.authority.json",
+      "bytes": 110903,
+      "digest": "sha256:3f606266956d35529a3cdff2ec4dc83b351fba6e5978a7a7bc9552c0765a3e46"
+    },
+    {
+      "path": "flight-work/frontier-avgo-repair-20261116/work/closure-feature/verify-objective-fulfillment.feature",
+      "bytes": 8072,
+      "digest": "sha256:fdf7011c9fb3d5d611d2eafa4b69ca23402bdb63cabbc5d2458328e78241108d"
+    },
+    {
+      "path": "flight-work/frontier-avgo-repair-20261116/work/closure-install/build.mjs",
+      "bytes": 4090,
+      "digest": "sha256:fd8a2e945468a91e50e50ab1351978f0750697c3a22871f129840665b8a9d04c"
+    },
+    {
+      "path": "flight-work/frontier-avgo-repair-20261116/work/closure-install/handoff-provenance.json",
+      "bytes": 1071,
+      "digest": "sha256:4dbaf83c2e14e768bc72487a05711d4791c6fa6d61b2bf1f06db860b242e4a23"
+    },
+    {
+      "path": "flight-work/frontier-avgo-repair-20261116/work/closure-install/requests.json",
+      "bytes": 177497,
+      "digest": "sha256:f268fbc26d955bc45244aa00267b8684f8917ec673f0a61c930d88da736be3b8"
+    },
+    {
+      "path": "flight-work/frontier-avgo-repair-20261116/work/closure-install/result-helper-helper-commit.json",
+      "bytes": 1581,
+      "digest": "sha256:201059c4ae8e67636f8d8d557671b965eed7b1732e9e5cf948850d25cd72bed2"
+    },
+    {
+      "path": "flight-work/frontier-avgo-repair-20261116/work/closure-install/result-helper-helper-readback.json",
+      "bytes": 71865,
+      "digest": "sha256:cee4c7cdd796eaa43a1fe7cfb7eb62a46f2f2394b6578d6f729a04086914f097"
+    },
+    {
+      "path": "flight-work/frontier-avgo-repair-20261116/work/closure-install/result-helper-typed-regression.json",
+      "bytes": 3313,
+      "digest": "sha256:3d37137434735b1add44ad1c8557b2dcf47b9447a03a6bf9493eadef171406d1"
+    },
+    {
+      "path": "flight-work/frontier-avgo-repair-20261116/work/closure-install/result-prepare-retainDocument.json",
+      "bytes": 842,
+      "digest": "sha256:acd30d9c21b001f25c3d65c5a9d0f04384e5791a78f6750f332cc0fc9a5f9b48"
+    },
+    {
+      "path": "flight-work/frontier-avgo-repair-20261116/work/closure-install/result-prepare-retainHandoff.json",
+      "bytes": 855,
+      "digest": "sha256:dfd8e76f83d88d0464765a4338a018ba97adec7bbbcaf4fe506df3704851bb5d"
+    },
+    {
+      "path": "flight-work/frontier-avgo-repair-20261116/work/closure-install/result-verifier-handoff-rollback.json",
+      "bytes": 5,
+      "digest": "sha256:38e0b9de817f645c4bec37c0d4a3e58baecccb040f5718dc069a72c7385a0bed"
+    },
+    {
+      "path": "flight-work/frontier-avgo-repair-20261116/work/closure-install/verifier-document-install.sql",
+      "bytes": 5214,
+      "digest": "sha256:d09d0c64deae6bd81cf9ab981c43d9bba5a72ea8fc6a1a5e1718310ad9eee477"
+    },
+    {
+      "path": "flight-work/frontier-avgo-repair-20261116/work/inspect/read-estate.mjs",
+      "bytes": 1425,
+      "digest": "sha256:7850cd82c524e49a9c150530fead6a9d2c064f94db6bcd3cf64d4ba2fb5b318b"
+    },
+    {
+      "path": "flight-work/frontier-avgo-repair-20261116/work/landing/closure-feature.json",
+      "bytes": 4111,
+      "digest": "sha256:64eed4d94eb3d0f27f7954398cb8970ddbf669cc253fbecff8e0567c963f948b"
+    },
+    {
+      "path": "flight-work/frontier-avgo-repair-20261116/work/landing/closure-install.json",
+      "bytes": 5252,
+      "digest": "sha256:13e9cf0457b75a5c1c734a0928e4beb94cb1a6bf01fd2d1d970f256a7a73f881"
+    },
+    {
+      "path": "flight-work/frontier-avgo-repair-20261116/work/landing/root-delivery.json",
+      "bytes": 3998,
+      "digest": "sha256:488adddb58db46fac02d8ab0064e3fb0e5d121bfd4c1918948ee2de1a71cb2c5"
+    },
+    {
+      "path": "flight-work/frontier-avgo-repair-20261116/work/plan/closure-feature-mission.json",
+      "bytes": 19815,
+      "digest": "sha256:7ec5177346152164055f22a3f77c5e55583ea3d547d04b00fa3f985b99ec2482"
+    },
+    {
+      "path": "flight-work/frontier-avgo-repair-20261116/work/plan/closure-feature-mission.mjs",
+      "bytes": 6793,
+      "digest": "sha256:fe92cee6ad7b88ec71506ba957d1d29e6cbf5bef0759a8aca9c5131d848e3c7a"
+    },
+    {
+      "path": "flight-work/frontier-avgo-repair-20261116/work/plan/closure-feature-open.mjs",
+      "bytes": 2461,
+      "digest": "sha256:1902b9f45541b0f5bb5306e7f360cd1cee2a8aed2a71bf61f7c44374b2b6e41e"
+    },
+    {
+      "path": "flight-work/frontier-avgo-repair-20261116/work/plan/closure-feature-step.mjs",
+      "bytes": 5065,
+      "digest": "sha256:0c07ad5163e505bcaa269c6a5bdccd5a27d43c90d7c0380c113ed93be6743d8c"
+    },
+    {
+      "path": "flight-work/frontier-avgo-repair-20261116/work/plan/closure-install-mission.json",
+      "bytes": 43621,
+      "digest": "sha256:c914d5148ece227bdbaa254c79e9c90a84bae5e9b2fd33a123788177c83b9119"
+    },
+    {
+      "path": "flight-work/frontier-avgo-repair-20261116/work/plan/closure-install-mission.mjs",
+      "bytes": 7874,
+      "digest": "sha256:fee8a127019b11d79bb9b791dace724eb827de3542735c0f4d11ed3a855d9a84"
+    },
+    {
+      "path": "flight-work/frontier-avgo-repair-20261116/work/plan/closure-install-open.mjs",
+      "bytes": 2437,
+      "digest": "sha256:6f8e6eb6deb67bab8ab5cb38c47fd4da165d83ff6e0abb269a8a3343d6ac3712"
+    },
+    {
+      "path": "flight-work/frontier-avgo-repair-20261116/work/plan/closure-install-step.mjs",
+      "bytes": 5414,
+      "digest": "sha256:af15f692bc9002d02b814609f15d03e4dd5cbe1084e54a5e17a4c61cb40e6ee3"
+    },
+    {
+      "path": "flight-work/frontier-avgo-repair-20261116/work/record-step.mjs",
+      "bytes": 3336,
+      "digest": "sha256:91c5fcfba954816f986a9092b871590049986522c96f9dc927b71939bbdd127d"
+    }
+  ],
+  "excluded": [
+    "flight-work/frontier-avgo-delivery-20261116/work/diagnose/actual-events.json"
+  ],
+  "previouslyRetained": [
+    {
+      "kind": "root_install",
+      "flightRecordingId": "4255a0de-839b-4bdf-a817-eb06d1a545dc",
+      "runId": "local-3a5f99ec-3534-4cb6-8608-e6b29bb76b0d",
+      "materialDigest": "42f66c1a8097c546b856a2bc1dcd27016dd40dea92fe45891bea96c41cf700df",
+      "readBackRun": "0463195e-9aca-d422-d1fe-8341450ddb08",
+      "inputPath": "flight-work/frontier-avgo-repair-20261116/work/landing/root-delivery.json"
+    },
+    {
+      "kind": "failed_avgo_proof",
+      "flightRecordingId": "5b56cae7-d919-4233-9904-594e7e9d9456",
+      "runId": "local-00bc98d3-001c-4e41-a1d5-d514a1186bbc",
+      "materialDigest": "f6d685157d6753f1a338069584fdc3b2e8344d8ff9133c53c6f0ebfce7cf0637",
+      "readBackRun": "9d3d27bb-3f24-f96f-4821-6a901afa719e",
+      "inputPath": "flight-work/frontier-avgo-delivery-20261116/work/prove/failed-landing-input.json"
+    },
+    {
+      "kind": "failed_question_read",
+      "flightRecordingId": "1144e939-65ca-4cb1-bee2-785f564067a6",
+      "runId": "local-dc4af5d4-020f-495b-8970-556a139b5dda",
+      "materialDigest": "4b860d8217e370c382cb29a2c152ac83c5fb33aa8ac392da9ff60d0b83766789",
+      "readBackRun": "03fa5d48-08b1-cfad-8eb7-e7f23d06b897",
+      "inputPath": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question/failed-landing-input.json"
+    },
+    {
+      "kind": "failed_raw_choice_oracle",
+      "flightRecordingId": "8da28338-4e56-4c46-b270-b675ce40d239",
+      "runId": "local-d3894302-73d9-4f42-9387-a645b8e09cbd",
+      "materialDigest": "56b1163e67f3d059ff8534d0784d39c6b7892acf17d9ce3524aa459612549246",
+      "readBackRun": "ab4c74c7-4035-54e4-a6b3-d2b86e5bac4a",
+      "inputPath": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question-v2/failed-landing-input.json"
+    }
+  ]
+}

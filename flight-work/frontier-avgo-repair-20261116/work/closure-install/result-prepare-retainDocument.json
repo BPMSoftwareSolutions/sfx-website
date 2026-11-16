@@ -1,0 +1,22 @@
+{
+  "contractId": "declared-change-receipt.v1",
+  "changeId": "install-content-artifact-change",
+  "changeKind": "content-artifact-change",
+  "authorityDigest": "sha256:81e29300537b4123a2859761dd3b38c7fbfc251d1d881507fcd77616b76a5f39",
+  "parametersDigest": "sha256:c9e6316adbe35440e33984413425c6d778aa72e39ff9a268f18f2b5bad06556c",
+  "modelId": "34",
+  "mode": "install",
+  "disposition": "COMMITTED",
+  "guardsRestored": 0,
+  "before": {
+    "disposition": "ADMITTED",
+    "reason": "content-artifact-change_ADMITTED"
+  },
+  "result": [
+    [
+      {
+        "value": "{\"result_set\":\"content_artifact\",\"action\":\"MINTED\",\"content_digest\":\"sha256:b6dd7b70f4cb2bc3ff3174fb35c08bcef84936bfedbbc7cf8f48be590ca4d7d0\",\"byte_length\":110903,\"artifact_kind\":\"capability-authority:verify-objective-fulfillment\"}"
+      }
+    ]
+  ]
+}

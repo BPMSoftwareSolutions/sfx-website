@@ -1,0 +1,66 @@
+{
+  "contractId": "flight-mission.v2",
+  "class": "general",
+  "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+  "agentId": "frontier-avgo-delivery-20261116",
+  "promiseId": "avgo-delivery-20261116",
+  "workClass": "owner-authorized-run-review-and-delivery-repair",
+  "objective": "Review run 7955274c-2678-a7ed-7bff-ba223d0e9344 for excessive orchestration and missing professional on-screen report. Trace actual retained evidence and existing generic outcome-view delivery, then author only the focused correction; pin effects separately before execution.",
+  "inputs": {
+    "ownerRequest": "Review this run: orchestration seems excessive and no professional report was displayed. The outcome view needs to drive delivery of a professional report visually to the user.",
+    "runId": "7955274c-2678-a7ed-7bff-ba223d0e9344",
+    "localWork": [
+      "Read current consumer code, contracts, report declaration/source and the retained run through existing read APIs.",
+      "Use parallel local source review to identify redundant runtime work versus display density and the missing declared report-view connection.",
+      "Author a minimal existing-outcome-view candidate; any required new visual design is HTML in designs before a written plan.",
+      "No estate mutation, report rerun, view publication or release before an exact successor plan."
+    ]
+  },
+  "obligations": [
+    {
+      "obligationId": "reviewed",
+      "statement": "Actual retained run/output/event evidence is read, with trace digests and complete-capture facts, for the scoped orchestration and delivery review."
+    }
+  ],
+  "steps": [
+    {
+      "stepId": "read-run",
+      "purpose": "Read the specified existing run and digest-validated retained events; inspect current generic delivery sources and author a focused candidate with local tools.",
+      "dependsOn": [],
+      "executor": "frontier",
+      "action": {
+        "script": "flight-work/frontier-avgo-delivery-20261116/work/inspect/read.mjs",
+        "scriptDigest": "sha256:244bbe09f211ed363d276d09be11030da84f9cb4d526994b2aec5d08960c7950",
+        "cwd": "C:/lab/repos/sfx-website",
+        "input": {
+          "id": "avgo-delivery-read-input.v1",
+          "revision": "1",
+          "schemaText": "{\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"runId\"],\"properties\":{\"runId\":{\"const\":\"7955274c-2678-a7ed-7bff-ba223d0e9344\"}}}",
+          "digest": "sha256:9450326ca670cc7b87e93c68947f89916998555f42e0c4c4f7f6fd363a418b47"
+        },
+        "output": {
+          "id": "avgo-delivery-read-output.v1",
+          "revision": "1",
+          "schemaText": "{\"type\":\"object\",\"required\":[\"ok\",\"runId\"],\"properties\":{\"ok\":{\"type\":\"boolean\"},\"runId\":{\"type\":\"string\"}}}",
+          "digest": "sha256:676e4fd61f4f3ccb1cd313d78cf3577974802f6586b80aebe532a3ffa9e086de"
+        }
+      },
+      "input": {
+        "runId": "7955274c-2678-a7ed-7bff-ba223d0e9344"
+      },
+      "acceptance": {
+        "path": "$.ok",
+        "equals": true
+      },
+      "establishes": [
+        "reviewed"
+      ]
+    }
+  ],
+  "constraints": [
+    "Read existing evidence without admitting another report or provider invocation.",
+    "Preserve concurrent repository work and previously retained flight history.",
+    "Reuse generic outcome views and existing primitives; no capability-specific consumer page or Host API extension.",
+    "No expanded lifecycle/compiler work. New effects require exact reviewable successor inputs."
+  ]
+}

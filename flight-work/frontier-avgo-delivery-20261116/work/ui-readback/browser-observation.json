@@ -1,0 +1,39 @@
+{
+  "runId": "f47b064d-9bca-6df5-da07-606b130ac75b",
+  "url": "https://www.sidefx.io/admin/workbench/network/runs/f47b064d-9bca-6df5-da07-606b130ac75b",
+  "observedAt": "2026-11-16T16:59:00Z",
+  "observationTimePrecision": "minute, as displayed by the page",
+  "tool": "cua_repl Chrome DOM snapshot and viewport screenshot",
+  "runState": "completed",
+  "objectiveFulfillment": "FULFILLED",
+  "pursuitDisposition": "ANSWERED",
+  "disposition": "RETURNED",
+  "turnCount": 1,
+  "displayedDurationSeconds": 56,
+  "report": {
+    "contractId": "executive-financial-report.v1",
+    "status": "GENERATED",
+    "company": "Broadcom Inc.",
+    "ticker": "AVGO",
+    "visibleBodyHeadingCount": 1,
+    "formattedScorecardAndTables": true,
+    "analysisStatus": "REFUSED",
+    "validationStatus": "FINDINGS",
+    "validationErrors": 12,
+    "validationWarnings": 2,
+    "qualificationBeforeBody": true,
+    "retention": "COMMITTED",
+    "delivery": "DELIVERED",
+    "bytes": 27924,
+    "digest": "sha256:bd6670e46bda4313c90ac969a0fbcd48441a7d9a24e63957027d3438447d07e3"
+  },
+  "financeLedger": [
+    { "source": "rapidapi:financial-data", "status": "FETCHED", "httpStatus": 200 },
+    { "source": "rapidapi:statistics", "status": "FETCHED", "httpStatus": 200 }
+  ],
+  "publishedViews": [
+    { "contractId": "objective-pursuit.v1", "revision": 2 },
+    { "contractId": "executive-financial-report.v1", "revision": 2 }
+  ],
+  "scope": "Production network run page inspected. No production conversation was created by this verification. Browser navigation admitted nothing. No deployment occurred."
+}

@@ -1,0 +1,9 @@
+{
+  "originalPath": "flight-work/frontier-avgo-delivery-20261116/work/prove/render-readback.mjs",
+  "originalDigest": "sha256:8429a8917b2511e87b8be8a8adfa83e77e73244cca88e383da7d8b7175633700",
+  "candidatePath": "flight-work/frontier-avgo-delivery-20261116/work/ui-readback/render-readback.mjs",
+  "candidateDigest": "sha256:d41876a7371bdbf2fa743fbf37a67a67feb9c6d5146a06d51a43e2c556560289",
+  "change": "Supply projectId:null to the local conversation envelope, as the existing conversation contract and service.start input require. No production source or assertion change.",
+  "before": "{objective,title:'Local retained readback'}",
+  "after": "{objective,projectId:null,title:'Local retained readback'}"
+}

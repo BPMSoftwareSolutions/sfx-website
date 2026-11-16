@@ -1,0 +1,10 @@
+{"capability":"register-run-evidence","runId":"c9204c86-65f3-84d8-8f49-72be00d71b67","ok":true,"status":"REGISTERED"}
+{"capability":"append-run-trace-chunks","runId":"02b3c608-881d-c795-2627-8cf4b429ca6d","ok":true,"status":"STORED"}
+{"capability":"complete-run-evidence","runId":"08fe4393-a0a4-255c-c4ee-35194a9205b0","ok":true,"status":"STORED"}
+{"capability":"attach-run-to-recording","runId":"51433dcc-37ca-32d8-3003-ad39eed990e1","ok":true,"status":"ATTACHED"}
+{"capability":"attach-run-to-recording","runId":"f966f4c1-b0b1-a146-bd1a-91620dfcdb24","ok":true,"status":"ATTACHED"}
+{"capability":"attach-run-to-recording","runId":"74bb64f7-1c0b-3a1f-3534-6f253f7b0417","ok":true,"status":"ATTACHED"}
+{"capability":"attach-run-to-recording","runId":"8aad4cc0-f282-ecb6-a0fd-b71efd9f22f3","ok":true,"status":"ATTACHED"}
+{"capability":"attach-run-to-recording","runId":"64bf1408-61d4-1910-1b0a-29b2588448dd","ok":true,"status":"ATTACHED"}
+{"capability":"attach-run-to-recording","runId":"e2f5f975-e67a-d672-4f3e-dd3a76090f8c","ok":true,"status":"ATTACHED"}
+{"capability":"attach-run-to-recording","runId":"f7a229ec-775e-50d1-3467-44640419cb1e","ok":false,"status":"FAILED","output":{"status":"FAILED","code":"FLIGHT_STORE_FAILED","detail":{"code":"CELL_EXECUTION_FAILED","message":"FLIGHT_RECORDING_RUN_CONFLICT"}},"error":""}

@@ -1,0 +1,109 @@
+{
+  "contractId": "closure-document-handoff-provenance.v1",
+  "sourceReadRunId": "2a29f094-5cae-b108-910c-07dbd6a9c3fc",
+  "sourcePath": "flight-work/frontier-avgo-delivery-20261116/work/inspect/verifier-feature.json",
+  "sourceDigest": "sha256:0cf12609b723c6971a73cfc3ee5257275aae63be98ae875b7f952da217d6be77",
+  "originalFeatureDigest": "sha256:7d21b2780b785cd5447792dce1978934e09e48f4db33897e7ae253ea5a6260e8",
+  "featurePath": "flight-work/frontier-avgo-repair-20261116/work/closure-feature/verify-objective-fulfillment.feature",
+  "featureDigest": "sha256:fdf7011c9fb3d5d611d2eafa4b69ca23402bdb63cabbc5d2458328e78241108d",
+  "changedBindings": [
+    {
+      "scenarioId": "verify-objective-fulfillment",
+      "tag": "input-contract",
+      "before": "verify-objective-fulfillment-request.v1",
+      "after": "verify-objective-fulfillment-request.v2",
+      "occurrences": 3
+    },
+    {
+      "scenarioId": "verify-objective-fulfillment",
+      "tag": "outcome-contract",
+      "before": "objective-verification-review.v1",
+      "after": "objective-verification-review.v2",
+      "occurrences": 3
+    },
+    {
+      "scenarioId": "verify-objective-fulfillment-infer",
+      "tag": "input-contract",
+      "before": "objective-verification-review.v1",
+      "after": "objective-verification-review.v2",
+      "occurrences": 1
+    },
+    {
+      "scenarioId": "verify-objective-fulfillment-hold",
+      "tag": "input-contract",
+      "before": "objective-verification-review.v1",
+      "after": "objective-verification-review.v2",
+      "occurrences": 3
+    }
+  ],
+  "changedLines": [
+    {
+      "line": 10,
+      "before": "  @input-contract:verify-objective-fulfillment-request.v1",
+      "after": "  @input-contract:verify-objective-fulfillment-request.v2"
+    },
+    {
+      "line": 14,
+      "before": "  @outcome-contract:objective-verification-review.v1",
+      "after": "  @outcome-contract:objective-verification-review.v2"
+    },
+    {
+      "line": 29,
+      "before": "  @input-contract:objective-verification-review.v1",
+      "after": "  @input-contract:objective-verification-review.v2"
+    },
+    {
+      "line": 53,
+      "before": "  @input-contract:objective-verification-review.v1",
+      "after": "  @input-contract:objective-verification-review.v2"
+    },
+    {
+      "line": 74,
+      "before": "  @input-contract:objective-verification-review.v1",
+      "after": "  @input-contract:objective-verification-review.v2"
+    },
+    {
+      "line": 95,
+      "before": "  @input-contract:objective-verification-review.v1",
+      "after": "  @input-contract:objective-verification-review.v2"
+    },
+    {
+      "line": 115,
+      "before": "  @input-contract:verify-objective-fulfillment-request.v1",
+      "after": "  @input-contract:verify-objective-fulfillment-request.v2"
+    },
+    {
+      "line": 119,
+      "before": "  @outcome-contract:objective-verification-review.v1",
+      "after": "  @outcome-contract:objective-verification-review.v2"
+    },
+    {
+      "line": 135,
+      "before": "  @input-contract:verify-objective-fulfillment-request.v1",
+      "after": "  @input-contract:verify-objective-fulfillment-request.v2"
+    },
+    {
+      "line": 139,
+      "before": "  @outcome-contract:objective-verification-review.v1",
+      "after": "  @outcome-contract:objective-verification-review.v2"
+    }
+  ],
+  "documentPath": "flight-work/frontier-avgo-repair-20261116/work/closure-feature/verify-objective-fulfillment.candidate.authority.json",
+  "documentDigest": "sha256:3f606266956d35529a3cdff2ec4dc83b351fba6e5978a7a7bc9552c0765a3e46",
+  "originalDocumentPath": "flight-work/frontier-avgo-repair-20261116/work/closure-v2/verify-objective-fulfillment.candidate.authority.json",
+  "originalDocumentDigest": "sha256:b6dd7b70f4cb2bc3ff3174fb35c08bcef84936bfedbbc7cf8f48be590ca4d7d0",
+  "handoffPath": "flight-work/frontier-avgo-repair-20261116/work/closure-feature/verifier-document-install.sql",
+  "handoffDigest": "sha256:1a1945ca209b1e48faafb08ce06f0de99ddc078688975d69f46820be8ac08df0",
+  "handoffCharacters": 5214,
+  "originalHandoffPath": "flight-work/frontier-avgo-repair-20261116/work/closure-install/verifier-document-install.sql",
+  "originalHandoffDigest": "sha256:d09d0c64deae6bd81cf9ab981c43d9bba5a72ea8fc6a1a5e1718310ad9eee477",
+  "existingOwners": [
+    "analysis.engineering_change_apply",
+    "model.declare_capability_document",
+    "model.apply_capability_from_dsl"
+  ],
+  "admissionSource": "flight-work/frontier-avgo-repair-20261116/work/source/closure-v6-install-authority.json",
+  "mcpTooling": true,
+  "compiledDslInstalled": false,
+  "sourceProjection": "Only ten repeated contract version tags for four scenario bindings change in the retained feature. Every case body is unchanged. The full authority changes only its feature digest. The exact previously prepared document handoff changes only its pinned document digest; feature-conformance rejection remains intact."
+}

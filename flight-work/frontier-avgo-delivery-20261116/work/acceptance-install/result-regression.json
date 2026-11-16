@@ -1,0 +1,102 @@
+{
+  "contractId": "sql-database-reader-result.v1",
+  "status": "READ",
+  "value": [
+    {
+      "caseId": "altered_review_policy",
+      "expectedStatus": "UNVERIFIED",
+      "expectedReason": "RETAINED_EVIDENCE_UNPROVED",
+      "actualStatus": "UNVERIFIED",
+      "actualReason": "RETAINED_EVIDENCE_UNPROVED",
+      "passed": true
+    },
+    {
+      "caseId": "applicable_profile_pin_or_readback_failed",
+      "expectedStatus": "UNVERIFIED",
+      "expectedReason": "RETAINED_EVIDENCE_UNPROVED",
+      "actualStatus": "UNVERIFIED",
+      "actualReason": "RETAINED_EVIDENCE_UNPROVED",
+      "passed": true
+    },
+    {
+      "caseId": "inference_unavailable",
+      "expectedStatus": "UNVERIFIED",
+      "expectedReason": "INFERENCE_UNAVAILABLE",
+      "actualStatus": "UNVERIFIED",
+      "actualReason": "INFERENCE_UNAVAILABLE",
+      "passed": true
+    },
+    {
+      "caseId": "missing_prior_retained_receipt",
+      "expectedStatus": "UNVERIFIED",
+      "expectedReason": "RETAINED_EVIDENCE_UNPROVED",
+      "actualStatus": "UNVERIFIED",
+      "actualReason": "RETAINED_EVIDENCE_UNPROVED",
+      "passed": true
+    },
+    {
+      "caseId": "multiple_obligations_all_established",
+      "expectedStatus": "FULFILLED",
+      "expectedReason": "ALL_ADMITTED_REQUIREMENTS_ESTABLISHED",
+      "actualStatus": "FULFILLED",
+      "actualReason": "ALL_ADMITTED_REQUIREMENTS_ESTABLISHED",
+      "passed": true
+    },
+    {
+      "caseId": "no_successful_receipt",
+      "expectedStatus": "UNVERIFIED",
+      "expectedReason": "RETAINED_EVIDENCE_UNPROVED",
+      "actualStatus": "UNVERIFIED",
+      "actualReason": "RETAINED_EVIDENCE_UNPROVED",
+      "passed": true
+    },
+    {
+      "caseId": "one_obligation_unsatisfied",
+      "expectedStatus": "UNVERIFIED",
+      "expectedReason": "REQUIRED_PREDICATE_NOT_ESTABLISHED",
+      "actualStatus": "UNVERIFIED",
+      "actualReason": "REQUIRED_PREDICATE_NOT_ESTABLISHED",
+      "passed": true
+    },
+    {
+      "caseId": "required_assessment_omitted",
+      "expectedStatus": "UNVERIFIED",
+      "expectedReason": "EXACT_REQUIRED_ASSESSMENTS_MISSING",
+      "actualStatus": "UNVERIFIED",
+      "actualReason": "EXACT_REQUIRED_ASSESSMENTS_MISSING",
+      "passed": true
+    },
+    {
+      "caseId": "uncertain_acceptance",
+      "expectedStatus": "UNVERIFIED",
+      "expectedReason": "REQUIRED_PREDICATE_NOT_ESTABLISHED",
+      "actualStatus": "UNVERIFIED",
+      "actualReason": "REQUIRED_PREDICATE_NOT_ESTABLISHED",
+      "passed": true
+    },
+    {
+      "caseId": "unknown_assessment_added",
+      "expectedStatus": "UNVERIFIED",
+      "expectedReason": "EXACT_REQUIRED_ASSESSMENTS_MISSING",
+      "actualStatus": "UNVERIFIED",
+      "actualReason": "EXACT_REQUIRED_ASSESSMENTS_MISSING",
+      "passed": true
+    },
+    {
+      "caseId": "unrelated_child_complete",
+      "expectedStatus": "UNVERIFIED",
+      "expectedReason": "REQUIRED_PREDICATE_NOT_ESTABLISHED",
+      "actualStatus": "UNVERIFIED",
+      "actualReason": "REQUIRED_PREDICATE_NOT_ESTABLISHED",
+      "passed": true
+    },
+    {
+      "caseId": "untyped_probability",
+      "expectedStatus": "UNVERIFIED",
+      "expectedReason": "EXACT_REQUIRED_ASSESSMENTS_MISSING",
+      "actualStatus": "UNVERIFIED",
+      "actualReason": "EXACT_REQUIRED_ASSESSMENTS_MISSING",
+      "passed": true
+    }
+  ]
+}

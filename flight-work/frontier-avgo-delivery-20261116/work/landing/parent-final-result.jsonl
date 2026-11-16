@@ -1,0 +1,11 @@
+{"capability":"register-run-evidence","runId":"4f0257c0-5402-f8d9-c93b-7f9ad46ee94f","ok":true,"status":"REGISTERED"}
+{"capability":"append-run-trace-chunks","runId":"f9dd94bc-38a6-69cc-d17f-1365feac2e81","ok":true,"status":"STORED"}
+{"capability":"complete-run-evidence","runId":"e8c44cd1-ed3e-4995-1091-009c906f15e1","ok":true,"status":"STORED"}
+{"capability":"attach-run-to-recording","runId":"66394522-a8f7-2deb-23e7-f5ee27cde42a","ok":true,"status":"ATTACHED"}
+{"capability":"attach-run-to-recording","runId":"a824b859-8772-4f94-a67f-fed8dbd92e3f","ok":true,"status":"ATTACHED"}
+{"capability":"attach-run-to-recording","runId":"94f80a79-e800-0767-5491-f4264a615b02","ok":true,"status":"ATTACHED"}
+{"capability":"attach-run-to-recording","runId":"92e621e5-d41a-e76a-19af-668eea769b52","ok":true,"status":"ATTACHED"}
+{"capability":"read-run-evidence","runId":"d6d5f130-2806-1b51-65cb-53679faca6ca","ok":true,"status":"READ"}
+{"capability":"complete-flight-recording","runId":"864917c5-1978-a868-ef40-0cfcb97cd580","ok":true,"status":"COMPLETED"}
+{"capability":"read-flight-recording","runId":"8eed16ee-7c16-ffce-be9f-46f87d460cec","ok":true,"status":"READ"}
+{"landed":true,"runId":"local-fd746168-c769-4b84-b1f9-e7af7204277a","materialDigest":"1967a7b02baa04c34068645400e225c1689f23ee66a2d5164751c2aaf347cb30","verified":true,"readRun":"d6d5f130-2806-1b51-65cb-53679faca6ca","readBackRun":"8eed16ee-7c16-ffce-be9f-46f87d460cec","flight":{"principalId":"565de6d4-ebcd-408b-9359-04d21dc62183","agentId":"frontier-avgo-repair-20261116","flightRecordingId":"be06c67f-40bd-47b6-91a9-114c3c15867b","planDigest":"933f572894c7492652f659529af1c819d3d153c237efbec01f68cbbd8fc54bb6"}}

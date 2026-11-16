@@ -1,0 +1,77 @@
+{
+  "flight": {
+    "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+    "agentId": "frontier-avgo-root-delivery-20261116",
+    "flightRecordingId": "4255a0de-839b-4bdf-a817-eb06d1a545dc",
+    "planDigest": "7b0f3fe93477f8dc6573c77915dad0ef1a9005db6721386cc09eb2905fe53965"
+  },
+  "stepId": "root-readback",
+  "state": "completed",
+  "runIds": [
+    "90032b05-8406-50b4-f5ac-a4e5cce29003",
+    "44286540-cb4a-91e0-5437-69088f908be4",
+    "701885b6-fe27-af04-44dc-9fbebd97e02e",
+    "ace4791b-1347-e4c0-4be4-6b0b95de14cd",
+    "55019c8c-f008-9030-8059-854e82dc9f36",
+    "4d8dac95-5e36-4d2d-b711-f12140a85a3f",
+    "1ce52b8f-691b-6bec-b119-c21a6863d500",
+    "ece88629-592b-766f-b984-ceb0bda06cf8",
+    "340e60cb-d9b5-7fdc-5112-894ab7e34944",
+    "12646b00-8110-380a-32d4-12f0f4c742ff"
+  ],
+  "paths": [
+    "flight-work/frontier-avgo-repair-20261116/work/plan/closure-root-delivery-mission.json",
+    "flight-work/frontier-avgo-repair-20261116/work/plan/closure-root-delivery-step.mjs",
+    "flight-work/frontier-avgo-repair-20261116/work/closure-root-delivery/requests.json",
+    "flight-work/frontier-avgo-repair-20261116/work/closure-root-delivery/analysis.objective_agent_step_typed_v1.candidate.sql",
+    "flight-work/frontier-avgo-repair-20261116/work/closure-root-delivery/source-delta.json",
+    "flight-work/frontier-avgo-repair-20261116/work/closure-root-delivery/result-retain.json",
+    "flight-work/frontier-avgo-repair-20261116/work/closure-root-delivery/result-preflight.json",
+    "flight-work/frontier-avgo-repair-20261116/work/closure-root-delivery/result-commit.json",
+    "flight-work/frontier-avgo-repair-20261116/work/closure-root-delivery/result-readback.json"
+  ],
+  "observations": {
+    "retentionRun": "90032b05-8406-50b4-f5ac-a4e5cce29003",
+    "preflightRun": "44286540-cb4a-91e0-5437-69088f908be4",
+    "commitRun": "701885b6-fe27-af04-44dc-9fbebd97e02e",
+    "readbackRun": "ace4791b-1347-e4c0-4be4-6b0b95de14cd",
+    "sourceDigest": "sha256:687afafe67db32481ff1553fbf0cf9285d97d2b3bcabe8c772859c9a00678598",
+    "rollbackDisposition": "APPLIED_AND_ROLLED_BACK",
+    "rollbackLedger": "NOT_RECORDED_PREFLIGHT",
+    "commitDisposition": "APPLIED",
+    "commitLedger": "RECORDED",
+    "sourceReadbackMatches": true,
+    "canExecute": true,
+    "controllerRevision": "sha256:be54af1b400355976b719416b5504eaebe44bf48b4e14e47985595bb87db4e74",
+    "deliveryRule": "Only ANSWERED with non-null equal-byte-length binary-identical reply and full structured child result omits final reply/summary. Structured output and retained turn evidence are unchanged."
+  },
+  "output": {
+    "ok": true,
+    "disposition": "COMPLETED",
+    "closureBridgeInstalled": true,
+    "exactDuplicateSuppressionInstalled": true,
+    "sourceReadbackMatches": true,
+    "canExecute": true,
+    "consumerOrDeploymentChanges": false,
+    "repositoryHeadAtLandingPreparation": "52d4be343f13c1c28f1a0017e6b7b99e2c4df735",
+    "estateOnly": true,
+    "deploymentPerformedByThisFlight": false
+  },
+  "deviations": [
+    {
+      "kind": "superseded_unexecuted_stage",
+      "description": "This separately planned source includes the approved closure bridge and six-line exact duplicate-output suppression. It replaces only the unexecuted root stage of the earlier partial install flight."
+    },
+    {
+      "kind": "additional_readback",
+      "description": "The initial readback output file was retained locally but its invocation receipt was lost from the active conversation during compaction. A fresh identical read-only source/permission check established explicit run provenance; no mutation was repeated."
+    }
+  ],
+  "remainingWork": [
+    {
+      "scope": "parentObjective",
+      "disposition": "pending_separate_proof",
+      "work": "Run one actual AVGO report and verify successful nested finance fetches, objective fulfillment, expected controller revision and exactly one rendered report."
+    }
+  ]
+}

@@ -1,0 +1,154 @@
+{
+  "contractId": "declared-change-receipt.v1",
+  "changeId": "install-engineering-change",
+  "changeKind": "engineering-change",
+  "authorityDigest": "sha256:81e29300537b4123a2859761dd3b38c7fbfc251d1d881507fcd77616b76a5f39",
+  "parametersDigest": "sha256:cc3a89788fb275f26c8ca040eae285904226d7eaf597f6e2c4d446bda238f4e3",
+  "modelId": "34",
+  "mode": "install",
+  "disposition": "COMMITTED",
+  "guardsRestored": 0,
+  "before": {
+    "disposition": "ADMITTED",
+    "reason": "engineering-change_ADMITTED"
+  },
+  "result": [
+    [
+      {
+        "declared_scenario": "verify-objective-fulfillment",
+        "scenario_version_pk": "114625"
+      }
+    ],
+    [
+      {
+        "declared_scenario": "verify-objective-fulfillment-infer",
+        "scenario_version_pk": "114626"
+      }
+    ],
+    [
+      {
+        "declared_scenario": "verify-objective-fulfillment-hold",
+        "scenario_version_pk": "114627"
+      }
+    ],
+    [
+      {
+        "action": "AUTHOR_CAPABILITY_MEANING",
+        "capability_id": "verify-objective-fulfillment",
+        "capability_definition_pk": "268188",
+        "canonical_feature_version_pk": "183778"
+      }
+    ],
+    [
+      {
+        "action": "capability_envelope_declared",
+        "capability_pk": "111769",
+        "version_pk": "5273224",
+        "definition_pk": "268189",
+        "digest": "f41356b54b26be92c04954d75f3b05349040ad488fa628e925da52b3761a7e11"
+      }
+    ],
+    [
+      {
+        "action": "DECLARE_CAPABILITY_DOCUMENT",
+        "disposition": "REDECLARED",
+        "capability_id": "verify-objective-fulfillment",
+        "document_digest": "3f606266956d35529a3cdff2ec4dc83b351fba6e5978a7a7bc9552c0765a3e46",
+        "contracts_declared": "8",
+        "scenarios_declared": "3",
+        "meaning_declared": "1",
+        "interface_declared": "1"
+      }
+    ],
+    [
+      {
+        "action": "MCP_TOOLING_SET",
+        "namespace_id": "sidefx:capabilities",
+        "capability_id": "verify-objective-fulfillment",
+        "is_mcp_tooling": "true",
+        "disposition": "UNCHANGED"
+      }
+    ],
+    [
+      {
+        "action": "capability_envelope_declared",
+        "capability_pk": "111769",
+        "version_pk": "5273225",
+        "definition_pk": "268191",
+        "digest": "b919d176e841a55dadf3046c09c05fe0ba20d48b2637ff71ef69799a4d9c7087"
+      }
+    ],
+    [
+      {
+        "value": "{\"result_set\":\"capability_transformation_carry\",\"capability_id\":\"verify-objective-fulfillment\",\"namespace_id\":\"sidefx:capability:verify-objective-fulfillment\",\"referenced_count\":0,\"carried_count\":0}"
+      }
+    ],
+    [
+      {
+        "result_set": "capability_inquiry_examples",
+        "capability_id": "verify-objective-fulfillment",
+        "action": "UNCHANGED",
+        "inquiry_1": "Does this published artifact satisfy the entire original objective?"
+      }
+    ],
+    [
+      {
+        "result_set": "capability_inquiry_examples_summary",
+        "namespace_id": "sidefx:capabilities",
+        "entries": "1",
+        "updated": "0",
+        "unchanged": "1"
+      }
+    ],
+    [
+      {
+        "result_set": "repointed",
+        "capability_id": "verify-objective-fulfillment",
+        "capability_pk": "111769",
+        "selected_capability_version_pk": "5273225",
+        "feature_version_pk": "183937",
+        "pin_updates": "0",
+        "pin_inserts": "0",
+        "binding_action": "REPOINTED",
+        "changes_made": "1"
+      }
+    ],
+    [
+      {
+        "result_set": "repoint_capability_feature_pins",
+        "scenario_id": "verify-objective-fulfillment",
+        "declared_scenario_version_pk": "114625",
+        "target_scenario_version_pk": "114625",
+        "disposition": "UNCHANGED"
+      },
+      {
+        "result_set": "repoint_capability_feature_pins",
+        "scenario_id": "verify-objective-fulfillment-hold",
+        "declared_scenario_version_pk": "114627",
+        "target_scenario_version_pk": "114627",
+        "disposition": "UNCHANGED"
+      },
+      {
+        "result_set": "repoint_capability_feature_pins",
+        "scenario_id": "verify-objective-fulfillment-infer",
+        "declared_scenario_version_pk": "114626",
+        "target_scenario_version_pk": "114626",
+        "disposition": "UNCHANGED"
+      }
+    ],
+    [
+      {
+        "result_set": "capability_feature_conformance",
+        "status": "CONFORMANT",
+        "signature": "status=CONFORMANT",
+        "feature_digest": "sha256:fdf7011c9fb3d5d611d2eafa4b69ca23402bdb63cabbc5d2458328e78241108d",
+        "feature_version_pk": "183937"
+      }
+    ],
+    [
+      {
+        "value": "{\"contractId\":\"engineering-change-receipt.v1\",\"sourceDigest\":\"sha256:1a1945ca209b1e48faafb08ce06f0de99ddc078688975d69f46820be8ac08df0\",\"mode\":\"commit\",\"disposition\":\"APPLIED\",\"sourceChars\":5214,\"note\":\"AVGO closure repair: align four retained feature contract bindings with the v2 verifier authority; preserve all cases, assertions, operation metadata and the existing feature conformance gate.\",\"appliedAt\":\"2026-11-16T15:19:35.2325759\",\"note2\":\"the change ran inside the declared-change transaction; the lifecycle commits or rolls it back\",\"ledger\":{\"changeId\":\"ebeb122b-757c-40bb-aa04-a0bc0fd24163\",\"disposition\":\"RECORDED\",\"objects\":[]}}"
+      }
+    ]
+  ]
+}

@@ -1,0 +1,223 @@
+{
+  "contractId": "objective-pursuit.v1",
+  "name": "Objective outcome",
+  "revision": 1,
+  "state": "draft",
+  "outcomeStatus": {
+    "pointer": "/objectiveFulfillment",
+    "map": "fulfillment"
+  },
+  "blocks": [
+    {
+      "primitive": "headline",
+      "kicker": "Objective outcome",
+      "title": {
+        "pointer": "/objective",
+        "as": "text",
+        "optional": true,
+        "absence": "Objective outcome"
+      }
+    },
+    {
+      "primitive": "status",
+      "items": [
+        {
+          "label": "Fulfillment",
+          "value": {
+            "pointer": "/objectiveFulfillment",
+            "as": "code",
+            "map": "fulfillment"
+          }
+        },
+        {
+          "label": "Pursuit",
+          "value": {
+            "pointer": "/pursuitDisposition",
+            "as": "code",
+            "map": "pursuit"
+          }
+        },
+        {
+          "label": "Disposition",
+          "value": {
+            "pointer": "/disposition",
+            "as": "code",
+            "map": "dispositions"
+          }
+        }
+      ]
+    },
+    {
+      "primitive": "nested",
+      "label": "Returned outcome",
+      "pointer": "/invocationResult/result",
+      "optional": true,
+      "absence": "No capability outcome was returned."
+    },
+    {
+      "primitive": "markdown",
+      "label": "Objective reason",
+      "value": {
+        "pointer": "/reason",
+        "as": "text",
+        "optional": true,
+        "absence": "No separate reason was supplied."
+      }
+    },
+    {
+      "primitive": "markdown",
+      "label": "Response",
+      "value": {
+        "pointer": "/reply",
+        "as": "text",
+        "optional": true,
+        "absence": "No response text was supplied."
+      }
+    },
+    {
+      "primitive": "nested",
+      "label": "Continuation",
+      "pointer": "/continuation",
+      "optional": true,
+      "absence": "No continuation was retained."
+    }
+  ],
+  "omitted": [
+    {
+      "pointer": "/conversationId",
+      "reason": "Execution and audit detail remains in Data and the run inspection tabs."
+    },
+    {
+      "pointer": "/principalId",
+      "reason": "Execution and audit detail remains in Data and the run inspection tabs."
+    },
+    {
+      "pointer": "/status",
+      "reason": "Execution and audit detail remains in Data and the run inspection tabs."
+    },
+    {
+      "pointer": "/summaryStatus",
+      "reason": "Execution and audit detail remains in Data and the run inspection tabs."
+    },
+    {
+      "pointer": "/summaryDisposition",
+      "reason": "Execution and audit detail remains in Data and the run inspection tabs."
+    },
+    {
+      "pointer": "/summary",
+      "reason": "Execution and audit detail remains in Data and the run inspection tabs."
+    },
+    {
+      "pointer": "/capabilityId",
+      "reason": "Execution and audit detail remains in Data and the run inspection tabs."
+    },
+    {
+      "pointer": "/invocationDisposition",
+      "reason": "Execution and audit detail remains in Data and the run inspection tabs."
+    },
+    {
+      "pointer": "/childDisposition",
+      "reason": "Execution and audit detail remains in Data and the run inspection tabs."
+    },
+    {
+      "pointer": "/childStatus",
+      "reason": "Execution and audit detail remains in Data and the run inspection tabs."
+    },
+    {
+      "pointer": "/turnCount",
+      "reason": "Execution and audit detail remains in Data and the run inspection tabs."
+    },
+    {
+      "pointer": "/callsFailed",
+      "reason": "Execution and audit detail remains in Data and the run inspection tabs."
+    },
+    {
+      "pointer": "/callsDeviated",
+      "reason": "Execution and audit detail remains in Data and the run inspection tabs."
+    },
+    {
+      "pointer": "/calls",
+      "reason": "Execution and audit detail remains in Data and the run inspection tabs."
+    },
+    {
+      "pointer": "/turns",
+      "reason": "Execution and audit detail remains in Data and the run inspection tabs."
+    },
+    {
+      "pointer": "/lastCall",
+      "reason": "Execution and audit detail remains in Data and the run inspection tabs."
+    },
+    {
+      "pointer": "/remembered",
+      "reason": "Execution and audit detail remains in Data and the run inspection tabs."
+    },
+    {
+      "pointer": "/retention",
+      "reason": "Execution and audit detail remains in Data and the run inspection tabs."
+    },
+    {
+      "pointer": "/verification",
+      "reason": "Objective verification evidence remains in Data; its fulfillment is displayed above."
+    },
+    {
+      "pointer": "/invocationResult",
+      "reason": "Invocation metadata remains in Data; its returned outcome is displayed above."
+    }
+  ],
+  "maps": {
+    "fulfillment": {
+      "FULFILLED": {
+        "label": "Fulfilled",
+        "tone": "positive"
+      },
+      "NOT_FULFILLED": {
+        "label": "Not fulfilled",
+        "tone": "negative"
+      },
+      "PARTIALLY_FULFILLED": {
+        "label": "Partly fulfilled",
+        "tone": "caution"
+      },
+      "UNVERIFIED": {
+        "label": "Unverified",
+        "tone": "caution"
+      },
+      "NOT_ESTABLISHED": {
+        "label": "Not established",
+        "tone": "caution"
+      }
+    },
+    "pursuit": {
+      "CONTINUATION_REQUIRED": {
+        "label": "Continuation required",
+        "tone": "caution"
+      },
+      "ANSWERED": {
+        "label": "Answered",
+        "tone": "neutral"
+      }
+    },
+    "dispositions": {
+      "NO_DISPATCH_EVIDENCE": {
+        "label": "No capability was called",
+        "tone": "caution"
+      },
+      "RETURNED": {
+        "label": "Returned",
+        "tone": "neutral"
+      },
+      "terminated": {
+        "label": "Terminated",
+        "tone": "neutral"
+      },
+      "CALL_FAILED": {
+        "label": "Call failed",
+        "tone": "negative"
+      },
+      "CALL_DEVIATED": {
+        "label": "Call deviated",
+        "tone": "caution"
+      }
+    }
+  }
+}

@@ -1,0 +1,133 @@
+{
+  "flight": {
+    "agentId": "frontier-avgo-delivery-publish-20261116",
+    "flightRecordingId": "8a2fa501-d3c7-4f69-a4ee-31865f4a4375",
+    "planDigest": "5729277ae42ce1a24ca5aea1d8500d896f43351b51b16a412b846860446915bb"
+  },
+  "stepId": "publish-views",
+  "state": "completed",
+  "paths": [
+    "flight-work/frontier-avgo-delivery-20261116/work/plan/publish-mission.mjs",
+    "flight-work/frontier-avgo-delivery-20261116/work/plan/publish-mission.json",
+    "flight-work/frontier-avgo-delivery-20261116/work/plan/publish-open.mjs",
+    "flight-work/frontier-avgo-delivery-20261116/work/view/author.mjs",
+    "flight-work/frontier-avgo-delivery-20261116/work/view/executive-financial-report.v1.json",
+    "flight-work/frontier-avgo-delivery-20261116/work/view/objective-pursuit.v1.json",
+    "flight-work/frontier-avgo-delivery-20261116/work/view/publish.mjs",
+    "flight-work/frontier-avgo-delivery-20261116/work/view/render-preview.mjs",
+    "flight-work/frontier-avgo-delivery-20261116/work/view/render-actual.mjs",
+    "flight-work/frontier-avgo-delivery-20261116/work/inspect/report-source.json",
+    "designs/report-outcome-delivery/index.html"
+  ],
+  "runIds": [
+    "9b915e14-3eb2-695d-65f0-55559da908f9",
+    "8b4a61b9-a82e-7869-4401-4121a8186d18",
+    "98dfe7f7-a9b2-3abd-5275-ce625ee8caf4",
+    "ff7869c9-a824-cbb8-a65a-bf28a67ab5ef",
+    "1352664e-532d-d77f-e2f9-715a2b80900e",
+    "f396cc10-a43a-860b-101e-08aed50b8e2c"
+  ],
+  "observations": {
+    "publication": "Parent observed successful conditional publication and readback of both revision 2 views through the existing content-store lifecycle. The receipt pins below are also carried by work/prove/proof-input.json.",
+    "validation": "Both candidate declarations passed existing schema, bounds and actual-sample inspections before publication. Report and root samples had zero blocking binding errors and zero unaccounted fields. The existing formatter reproduced the exact retained report body.",
+    "networkPage": [
+      {
+        "path": "src/server/workbench/admin.js",
+        "line": 253,
+        "fact": "The network run service receives lifecycle.published."
+      },
+      {
+        "path": "src/server/workbench/admin.js",
+        "line": 749,
+        "fact": "The network-run route calls runsInspected.page."
+      },
+      {
+        "path": "src/server/workbench/runs.js",
+        "line": 413,
+        "fact": "The complete root output is resolved through published views; missing nested contracts are fetched and resolution is repeated."
+      },
+      {
+        "path": "src/server/workbench/runs.js",
+        "line": 547,
+        "fact": "The resolved root becomes page.outcome."
+      },
+      {
+        "path": "src/views/workbench/runs.js",
+        "line": 252,
+        "fact": "The network outcome uses the existing outcomeCard renderer."
+      },
+      {
+        "path": "src/views/workbench/runs.js",
+        "line": 447,
+        "fact": "The Summary tab includes the resolved outcome."
+      },
+      {
+        "path": "src/lib/outcome-view.js",
+        "line": 318,
+        "fact": "A nested block resolves the exact nested object's contract through the shared resolver."
+      }
+    ],
+    "visualInspection": "The actual shared formatter ran, but browser navigation to the local preview was blocked. Neither that preview nor the production network page was browser-inspected by this author.",
+    "scope": "Only existing-schema view declarations were published. This step changed no website source, deployed no consumer code and admitted no new report objective."
+  },
+  "output": {
+    "ok": true,
+    "store": {
+      "blobEndpoint": "https://sfxweb878efc24.blob.core.windows.net",
+      "contentContainer": "content"
+    },
+    "publishedViews": [
+      {
+        "contractId": "executive-financial-report.v1",
+        "revision": 2,
+        "canonicalViewDigest": "sha256:ce934ae0ba708fa57b89ae6ae5ecbb5268853e0918ef7999bc698f68b825a490",
+        "headEtag": "\"0x8DF43F2AE03DAA4\""
+      },
+      {
+        "contractId": "objective-pursuit.v1",
+        "revision": 2,
+        "canonicalViewDigest": "sha256:7ed26cb5a29e673e7e92a0041c32f3fe7b6833b6c62d65ff84fccf79af1d6bb5",
+        "headEtag": "\"0x8DF43F2AE6DF91F\""
+      }
+    ],
+    "historicalRoot": {
+      "runId": "7955274c-2678-a7ed-7bff-ba223d0e9344",
+      "objectiveTicker": "MSFT",
+      "outputDigest": "sha256:e36b471065e195e694a0cbdcbab260fa12ec36c3a19c195561ae11138faba0f6",
+      "objectiveFulfillment": "NOT_FULFILLED",
+      "pursuitDisposition": "CONTINUATION_REQUIRED",
+      "selectedChildContract": "declare-objective-outcome-result.v1",
+      "selectedChildStatus": "READ",
+      "selectedChildDisposition": "COMPLETE",
+      "unchanged": true
+    },
+    "actualReportSample": {
+      "readRunId": "0762151c-cece-eaaa-b335-aedbdc973510",
+      "artifactKind": "objective-pursuit:611bcfe7-75a6-482a-9d61-05c80d0dde4f#3",
+      "retainedDigest": "sha256:06f620b7bd03f862ae51661d75f32022b03a6a5d8428993b304dd3a21fc41553",
+      "artifactId": "bd0253b0-6221-4ac6-bae2-6952fc88482e",
+      "ticker": "MSFT",
+      "status": "GENERATED",
+      "analysisStatus": "REFUSED",
+      "validationStatus": "FINDINGS",
+      "trial": false,
+      "bodyDigest": "sha256:864216df58414e9c675d3d9b5c2fe12eef3488da8360b1594f80eee6aa96dbc6",
+      "bodyBytes": 28172,
+      "qualificationBeforeBody": true,
+      "exactBodyRendered": true,
+      "isHistoricalRootSelectedChild": false
+    },
+    "preview": {
+      "path": "designs/report-outcome-delivery/index.html",
+      "digest": "sha256:fec4a3b376128a41425ed253cb80bce758094a884c1fda9892969471e6f897ed",
+      "browserInspected": false
+    },
+    "websiteDeployment": false
+  },
+  "deviations": [
+    "Local browser file navigation was rejected by browser policy; no workaround or browser visual-inspection claim was made."
+  ],
+  "remainingWork": [
+    "The parent flight separately verifies the repaired objective's actual report run and published presentation. Publication does not change the historical MSFT run's unfinished state or its selected child."
+  ]
+}

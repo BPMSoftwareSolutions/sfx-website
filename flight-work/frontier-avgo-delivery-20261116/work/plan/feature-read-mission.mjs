@@ -1,0 +1,12 @@
+import fs from 'node:fs';
+const dir='flight-work/frontier-avgo-delivery-20261116/work/';
+const mission=JSON.parse(fs.readFileSync(dir+'plan/source-mission.json','utf8'));
+mission.agentId='frontier-avgo-feature-read-20261116';mission.promiseId='avgo-feature-read-20261116';
+mission.objective='Read the exact retained verifier feature whose old contract references caused the observed rollback conformance failure, so those references can be updated without weakening the gate.';
+mission.inputs={ownerRequest:'Fix the excessive report orchestration and deliver the report visually, without expanding scope.',failedPreflightRun:'779416ef-4724-d552-02e5-521cb2f29626',featureDigest:'sha256:7d21b2780b785cd5447792dce1978934e09e48f4db33897e7ae253ea5a6260e8'};
+mission.steps[0].input.requests=[{label:'verifier-feature',capability:'sql-database-reader',input:{dataSource:'sfx-estate-database',resultColumn:'value',statement:"SELECT (SELECT N'sha256:'+LOWER(CONVERT(varchar(64),content_digest,2)) contentDigest,N'sha256:'+LOWER(CONVERT(varchar(64),HASHBYTES('SHA2_256',content_bytes),2)) computedDigest,CONVERT(nvarchar(max),CONVERT(varchar(max),content_bytes) COLLATE Latin1_General_100_BIN2_UTF8) featureText FROM source.content_object WHERE content_digest=CONVERT(binary(32),'7d21b2780b785cd5447792dce1978934e09e48f4db33897e7ae253ea5a6260e8',2) FOR JSON PATH,WITHOUT_ARRAY_WRAPPER) value;"},sourceMember:'value',sourcePath:dir+'inspect/verifier-feature.json'}];
+mission.constraints=['One exact source read; no mutation, report run or conformance weakening.','Retain the observed rollback and update only the affected input and outcome contract references.'];
+fs.writeFileSync(dir+'plan/feature-read-mission.json',JSON.stringify(mission,null,2)+'\n');
+const opener=fs.readFileSync(dir+'plan/source-open.mjs','utf8').replaceAll('frontier-avgo-delivery-source-20261116',mission.agentId).replaceAll('source-mission.json','feature-read-mission.json');
+fs.writeFileSync(dir+'plan/feature-read-open.mjs',opener);
+console.log(JSON.stringify({agentId:mission.agentId}));

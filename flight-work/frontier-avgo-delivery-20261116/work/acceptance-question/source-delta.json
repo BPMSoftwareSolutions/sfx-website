@@ -1,0 +1,20 @@
+{
+  "originalSource": {
+    "path": "flight-work/frontier-avgo-repair-20261116/work/closure-v2/analysis.objective_fulfillment_verification_v1.candidate.sql",
+    "digest": "sha256:9a5f2016b4a16b318846b15eafbdbde62ca1fb6802a3f48bf6d17edc2a28496b"
+  },
+  "candidateSource": {
+    "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question/analysis.objective_fulfillment_verification_v1.candidate.sql",
+    "digest": "sha256:9dcf8614b16ff702a5822c62561f72f262726dc1da9e74356dbd6c378f14ff68"
+  },
+  "change": "Exactly two embedded policy JSON literals replaced. Only instructions differs; Choice choices, both 0.9 acceptance gates and all mechanics unchanged.",
+  "originalPolicyDigest": "sha256:703b0f12ecd11c251918178a8e8f337adc691886cafeff3d62e9c5a72cee7d63",
+  "candidatePolicyDigest": "sha256:518d828976c1acf4440bdad76e86c05548e8047fbd9c1034fe028581ac091be2",
+  "regressionCases": 12,
+  "regressionChange": "Only context.reviewPolicy.instructions changed; all expected outcomes and adversarial mutations unchanged.",
+  "actualSource": {
+    "path": "flight-work/frontier-avgo-delivery-20261116/work/diagnose/actual-turns-controller.json",
+    "digest": "sha256:35ce46a2ff8bf878387e16995b63e3c16d8423c378339d8e93d19b9bd92fd20e"
+  },
+  "readyForInstallation": false
+}

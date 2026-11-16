@@ -1,0 +1,17 @@
+{
+  "contractId": "closure-document-handoff-provenance.v1",
+  "documentPath": "flight-work/frontier-avgo-repair-20261116/work/closure-v2/verify-objective-fulfillment.candidate.authority.json",
+  "documentDigest": "sha256:b6dd7b70f4cb2bc3ff3174fb35c08bcef84936bfedbbc7cf8f48be590ca4d7d0",
+  "sourcePath": "flight-work/frontier-avgo-repair-20261116/work/closure-install/verifier-document-install.sql",
+  "sourceDigest": "sha256:d09d0c64deae6bd81cf9ab981c43d9bba5a72ea8fc6a1a5e1718310ad9eee477",
+  "sourceCharacters": 5214,
+  "existingOwners": [
+    "analysis.engineering_change_apply",
+    "model.declare_capability_document",
+    "model.apply_capability_from_dsl"
+  ],
+  "admissionSource": "flight-work/frontier-avgo-repair-20261116/work/source/closure-v6-install-authority.json",
+  "mcpTooling": true,
+  "compiledDslInstalled": false,
+  "sourceProjection": "Declaration, topology, carry, inquiry and feature-gate statements copied from observed apply_capability_from_dsl. Rejected DSL source is not retained. Existing capability is preserved; no scaffold replacement."
+}

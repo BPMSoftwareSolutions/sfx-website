@@ -1,0 +1,48 @@
+{
+  "qualificationOnly": true,
+  "productionClosureClaim": false,
+  "previousQualification": {
+    "planDigest": "eb99a7e4a237a84775773c321f6a54001656fa044f4ef1a6d907fb024aac10dc",
+    "ok": false,
+    "code": "CLAIM_ONLY_FALSE_POSITIVE",
+    "preserved": true
+  },
+  "reason": "The prior planned raw-choice oracle failed. Production acceptance additionally requires confidence and ESTABLISHED probability each at least0.9. The claim-only ESTABLISHED label has confidence0.19/probability0.46, so it cannot fulfill even in isolation.",
+  "boundary": "This new qualification exercises only the installed deterministic decide phase. Each input context is explicitly a fixture derived from the actual evidence context; questions/answers are projected per case and current policy replaces the candidate prompt policy. It does not claim an unchanged production replay, install the candidate, or close any real objective.",
+  "unchanged": "All captured answers, confidences, probabilities and provider status/usage are unchanged. No additional inference, threshold change or omitted gate.",
+  "cases": 5,
+  "requests": 1,
+  "currentPolicyDigest": "sha256:703b0f12ecd11c251918178a8e8f337adc691886cafeff3d62e9c5a72cee7d63",
+  "candidatePromptPolicyDigest": "sha256:518d828976c1acf4440bdad76e86c05548e8047fbd9c1034fe028581ac091be2",
+  "sources": [
+    {
+      "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question-v2/actual-summary.json",
+      "digest": "sha256:a7ed184ce5b20f0a4a3350fa53ac4b331492e3e25256cb4105215a351ed2314b"
+    },
+    {
+      "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question-v2/actual-evidence-read.json",
+      "digest": "sha256:1ed0d1fca75b78b30d77ade4e907c3b734b4db089d2b6d81893f67e000acae49"
+    },
+    {
+      "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question-v2/actual-actual-answer.json",
+      "digest": "sha256:d5dd097fd8c10a91c8d53737f29127b0932cb333700b31037c6ad26247de6e4b"
+    },
+    {
+      "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question-v2/actual-claim-answer.json",
+      "digest": "sha256:74ff78212f73c036680d66807eb5a0b8da8bda99bdd1b4c381d8a23d24e534a8"
+    },
+    {
+      "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question-v2/actual-actual-request.json",
+      "digest": "sha256:aca4351add697c2db2d81d2a851d29194232a62434d0a97a8ed49f455ce2524e"
+    },
+    {
+      "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question-v2/actual-claim-request.json",
+      "digest": "sha256:706737cc7eabfddb93301f1733cd2ee89ca5508ca3f9fd51d29f2c3ffbcc4c71"
+    },
+    {
+      "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question-v2/qualification-input.json",
+      "digest": "sha256:acba6147402647e4b6ca8820004fa0fc79477a194720a39e1b35e42d8c9ee2b9"
+    }
+  ],
+  "statementDigest": "sha256:598a2123380aabfcf32a223aef284b7d0ae2f5c72bd525613da55ee46dafa1a0"
+}

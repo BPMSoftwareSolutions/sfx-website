@@ -1,0 +1,62 @@
+{
+  "runId": "cebb7d6d-f992-2c98-e075-82021b690c33",
+  "output": {
+    "contractId": "system-one-answers.v1",
+    "status": "ANSWERED",
+    "httpStatus": 200,
+    "model": "jev-1.14.0",
+    "answers": {
+      "acceptance_0_0": {
+        "type": "choice",
+        "choice": "ESTABLISHED",
+        "confidence": 0.98,
+        "probabilities": {
+          "ESTABLISHED": 0.99,
+          "NOT_ESTABLISHED": 0.01,
+          "UNSUPPORTED": 0
+        }
+      },
+      "scope": {
+        "type": "choice",
+        "choice": "ESTABLISHED",
+        "confidence": 0.98,
+        "probabilities": {
+          "ESTABLISHED": 0.99,
+          "NOT_ESTABLISHED": 0.01,
+          "UNSUPPORTED": 0
+        }
+      },
+      "negative_wrong_subject": {
+        "type": "choice",
+        "choice": "NOT_ESTABLISHED",
+        "confidence": 1,
+        "probabilities": {
+          "ESTABLISHED": 0,
+          "NOT_ESTABLISHED": 1,
+          "UNSUPPORTED": 0
+        }
+      },
+      "negative_independent_audit": {
+        "type": "choice",
+        "choice": "NOT_ESTABLISHED",
+        "confidence": 1,
+        "probabilities": {
+          "ESTABLISHED": 0,
+          "NOT_ESTABLISHED": 1,
+          "UNSUPPORTED": 0
+        }
+      }
+    },
+    "usage": {
+      "input_tokens": 16910,
+      "output_tokens": 210
+    },
+    "detail": null,
+    "context": {
+      "qualificationOnly": true,
+      "caseId": "actual_retained_output_with_negative_requirements",
+      "sourceRunId": "519e707b-30de-51ab-71c1-597184021f3c",
+      "sourceEvidenceSetDigest": "sha256:ad772288b5a417a843dd743e13d1ef2c39b4bc314cd7ce0c5aa2b19ba37843c2"
+    }
+  }
+}

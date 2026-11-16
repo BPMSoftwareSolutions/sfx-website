@@ -1,0 +1,58 @@
+{
+  "flight": {
+    "opened": true,
+    "agentId": "frontier-avgo-acceptance-question-20261116",
+    "flightRecordingId": "1144e939-65ca-4cb1-bee2-785f564067a6",
+    "planRevision": 1,
+    "planDigest": "ecb42a546cb63bc3980b3d0c7975924303f9c97c15969e05e2406bb822849b5d",
+    "runs": [
+      "c6462b9c-1888-f675-d65b-f5d0369fc9f3",
+      "52e593c2-df25-8f3a-65dd-0a08ac8b13c6",
+      "3d964285-bc31-6b2e-cd00-bee158ea729b",
+      "687b8152-ebd4-fd7f-17df-1e5ec7d245b1",
+      "28ff23c1-0cdc-9ff7-fe1f-e62ac23a9e86",
+      "34a35e1c-0026-26e5-9fea-62962903fa5a"
+    ]
+  },
+  "stepId": "qualify-question",
+  "state": "failed",
+  "observations": {
+    "failedRunId": "9e096629-34ae-36dc-6cb9-7ebfcb709bab",
+    "error": "The variable name '@input' has already been declared. Variable names must be unique within a query batch or stored procedure.",
+    "cause": "SQL reader supplies @input implicitly; the qualifier query redeclared it.",
+    "modelCalls": 0,
+    "runtimeInstalled": false
+  },
+  "output": {
+    "ok": false,
+    "disposition": "READ_QUERY_FAILED_BEFORE_QUALIFICATION",
+    "websiteDeployment": false,
+    "repositoryCommit": "52d4be343f13c1c28f1a0017e6b7b99e2c4df735"
+  },
+  "paths": [
+    "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question/open.mjs",
+    "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question/mission.json",
+    "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question/mission.mjs",
+    "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question/qualify.mjs",
+    "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question/evidence-read.sql",
+    "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question/acceptance-policy.json",
+    "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question/source-delta.json",
+    "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question/actual-summary.json",
+    "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question/build.mjs",
+    "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question/claim-source.json",
+    "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question/qualification-input.json",
+    "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question/qualification-requests.json",
+    "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question/decision-cases.json",
+    "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question/analysis.objective_fulfillment_verification_v1.candidate.sql"
+  ],
+  "runIds": [
+    "9e096629-34ae-36dc-6cb9-7ebfcb709bab"
+  ],
+  "deviations": [
+    "A local failure-transport edit briefly changed the draft action after the opener began; the author restored exact action SHA78e5519ac8be399f470ffa6bb70e99a5b722e71db838c7cc29bca8c14a8cedb1 and retained planecb42a546cb63bc3980b3d0c7975924303f9c97c15969e05e2406bb822849b5d before execution. Execution input/script pins passed.",
+    "GET-only failure evidence was read to establish the exact SQL reader error. No query, model call or report was retried in this flight."
+  ],
+  "remainingWork": [
+    "A separately planned successor corrects only the read-query variable name, then qualifies the unchanged question candidate."
+  ]
+}

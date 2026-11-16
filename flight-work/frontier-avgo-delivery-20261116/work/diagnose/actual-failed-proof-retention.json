@@ -1,0 +1,10 @@
+{
+  "runId": "e552462c-7288-62b6-a05a-e160f91519ba",
+  "digest": "sha256:7df3f7412ec9f8750e75d0ff47e163b3cb598bcd8137e9df5bdc058fd082316e",
+  "output": {
+    "status": "STORED",
+    "runId": "local-126a6be1-f9fd-455b-a6e8-0a87aa85e17f",
+    "traceComplete": true,
+    "materialDigest": "4dbef801a6151492fdae95ae09c8c9f7449a4c57da2bb9b9c4e2415ebb871d5a"
+  }
+}

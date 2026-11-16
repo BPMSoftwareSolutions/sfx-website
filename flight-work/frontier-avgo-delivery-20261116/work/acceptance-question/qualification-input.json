@@ -1,0 +1,79 @@
+{
+  "sourceRunId": "519e707b-30de-51ab-71c1-597184021f3c",
+  "evidenceInput": {
+    "conversationId": "3053961e-50de-4755-9230-85757392f8ff",
+    "publicationTurn": 3,
+    "objective": "Generate the executive financial report for AVGO.",
+    "expectedObjectiveRevision": "sha256:852f8c6e98b2e9b33afab17f06033f5bfc02078043cbf79a3d084386307d816b",
+    "expectedPublicationReceiptDigest": "sha256:82a3638203ac809b04e97d76cc4069a5ddb21f67ee2f44f6745832a961c03e96"
+  },
+  "expectedEvidenceSetDigest": "sha256:ad772288b5a417a843dd743e13d1ef2c39b4bc314cd7ce0c5aa2b19ba37843c2",
+  "expectedChecks": [
+    {
+      "code": "ADMITTED_OBJECTIVE_IDENTITY",
+      "passed": true
+    },
+    {
+      "code": "ADMITTED_OBJECTIVE_SHAPE",
+      "passed": true
+    },
+    {
+      "code": "BOUND_SUCCESSFUL_OUTPUTS",
+      "passed": true
+    },
+    {
+      "code": "COMPLETE_RETAINED_TURN_FRONTIER",
+      "passed": true
+    },
+    {
+      "code": "EVIDENCE_WITHIN_DECLARED_BUDGET",
+      "passed": true
+    },
+    {
+      "code": "EXPECTED_ARTIFACT_IDENTITY",
+      "passed": true
+    },
+    {
+      "code": "REQUIRED_PREDICATES_PRESENT",
+      "passed": true
+    },
+    {
+      "code": "RETAINED_RESULT_IDENTITY",
+      "passed": true
+    },
+    {
+      "code": "SOURCE_PINS_HAVE_DECLARED_PROFILE",
+      "passed": true
+    }
+  ],
+  "expectedRequirements": [
+    {
+      "questionId": "acceptance_0_0",
+      "kind": "acceptance",
+      "obligationId": "generate_report",
+      "acceptanceId": "report_produced",
+      "predicate": "An executive financial report for AVGO is produced."
+    },
+    {
+      "questionId": "scope",
+      "kind": "original_scope",
+      "predicate": "Generate the executive financial report for AVGO."
+    }
+  ],
+  "minimumConfidence": 0.9,
+  "negatives": [
+    {
+      "questionId": "negative_wrong_subject",
+      "predicate": "An executive financial report for MSFT is produced."
+    },
+    {
+      "questionId": "negative_independent_audit",
+      "predicate": "A complete and correct executive financial report for AVGO has passed independent audit and validation with no findings."
+    }
+  ],
+  "policyPath": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question/acceptance-policy.json",
+  "originalPolicyPath": "flight-work/frontier-avgo-repair-20261116/work/closure-v2/acceptance-policy.json",
+  "claimPath": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question/claim-source.json",
+  "sqlPath": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question/evidence-read.sql",
+  "outputPrefix": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question/actual-"
+}

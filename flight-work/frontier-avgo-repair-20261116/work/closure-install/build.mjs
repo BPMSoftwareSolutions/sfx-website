@@ -1,0 +1,21 @@
+import fs from 'node:fs';
+import crypto from 'node:crypto';
+const d='flight-work/frontier-avgo-repair-20261116/work/',out=d+'closure-install/';
+const sha=s=>'sha256:'+crypto.createHash('sha256').update(s).digest('hex');
+const docPath=d+'closure-v2/verify-objective-fulfillment.candidate.authority.json';
+const docText=fs.readFileSync(docPath,'utf8'),docDigest=sha(docText);
+const owner=fs.readFileSync(d+'closure-v3/model.apply_capability_from_dsl.original.sql','utf8');
+// Reuse the observed owner's document-to-projection work and final feature gate.
+const declaration=owner.slice(owner.indexOf('  EXEC model.declare_capability_document @document=@doc;'),owner.indexOf('  DECLARE @retain_doc'));
+const feature=owner.slice(owner.indexOf('  -- The feature binding follows'),owner.indexOf("  SELECT N'capability_from_dsl_applied'"));
+const sql=`-- Exact retained full-document handoff through the existing engineering change owner.\nDECLARE @ref nvarchar(71)=N'${docDigest}',@bytes varbinary(max),@doc nvarchar(max);\nSELECT @bytes=content_bytes FROM source.content_object WHERE content_digest=CONVERT(binary(32),SUBSTRING(@ref,8,64),2);\nIF @bytes IS NULL OR N'sha256:'+LOWER(CONVERT(varchar(64),HASHBYTES('SHA2_256',@bytes),2))<>@ref THROW 51000,N'CLOSURE_DOCUMENT_DIGEST_MISMATCH',1;\nSET @doc=CONVERT(nvarchar(max),CONVERT(varchar(max),@bytes) COLLATE Latin1_General_100_BIN2_UTF8);\nDECLARE @cap nvarchar(200)=JSON_VALUE(@doc,N'$.capabilityId'),@is_mcp bit=1,@estate bigint=(SELECT estate_model_pk FROM source.current_model WHERE singleton_id=1);\nIF @cap<>N'verify-objective-fulfillment' OR JSON_VALUE(@doc,N'$.document')<>N'sidefx-capability-authority.v1' THROW 51000,N'CLOSURE_DOCUMENT_IDENTITY_MISMATCH',1;\n${declaration}${feature}\n`;
+const denied=['xp_cmdshell','sp_configure','create login','create user','grant ','deny ','drop database','alter server','backup ','restore ','dbcc ','msdb','invoke-from-transaction'];
+if(sql.length>131072||denied.some(t=>sql.toLowerCase().includes(t)))throw Error('Engineering source violates installed source bounds');
+fs.writeFileSync(out+'verifier-document-install.sql',sql);
+const base=JSON.parse(fs.readFileSync(d+'closure-v6/requests.json','utf8'));
+const retain=(kind,text)=>{const r=structuredClone(base.retainSource);Object.assign(r.input.payload,{artifactKind:kind,text});return r;};
+const handoff=mode=>{const r=structuredClone(base.engineeringPreflight);Object.assign(r.input.payload,{sourceDigest:sha(sql),mode,note:'AVGO closure repair: exact retained verifier authority through existing document and projection owners; preserve operation metadata and MCP visibility.'});return r;};
+const requests={retainDocument:retain('capability-authority:verify-objective-fulfillment',docText),retainHandoff:retain('engineering-source:verify-objective-fulfillment-document-install',sql),handoffPreflight:handoff('preflight'),helperCommit:base.verifierEngineeringCommit,handoffCommit:handoff('commit'),rootCommit:base.engineeringCommit,readVerifier:base.readVerifier,readRoot:base.readProcedure,decisions:JSON.parse(fs.readFileSync(d+'closure-v2/qualification-requests.json','utf8')).decisionCases};
+fs.writeFileSync(out+'requests.json',JSON.stringify(requests,null,2)+'\n');
+fs.writeFileSync(out+'handoff-provenance.json',JSON.stringify({contractId:'closure-document-handoff-provenance.v1',documentPath:docPath,documentDigest:docDigest,sourcePath:out+'verifier-document-install.sql',sourceDigest:sha(sql),sourceCharacters:sql.length,existingOwners:['analysis.engineering_change_apply','model.declare_capability_document','model.apply_capability_from_dsl'],admissionSource:d+'source/closure-v6-install-authority.json',mcpTooling:true,compiledDslInstalled:false,sourceProjection:'Declaration, topology, carry, inquiry and feature-gate statements copied from observed apply_capability_from_dsl. Rejected DSL source is not retained. Existing capability is preserved; no scaffold replacement.'},null,2)+'\n');
+console.log(JSON.stringify({documentDigest:docDigest,sourceDigest:sha(sql),sourceCharacters:sql.length,requests:Object.keys(requests)}));

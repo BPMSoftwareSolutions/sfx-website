@@ -1,0 +1,769 @@
+{
+  "flight": {
+    "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+    "agentId": "frontier-avgo-delivery-20261116",
+    "flightRecordingId": "f03e5126-2297-48e6-b2b4-cf1934271804",
+    "planDigest": "d3e6475b4e9675de342724ae6a6a2657a5ebefe593880a8bc6e9fb72be43e77d"
+  },
+  "stepId": "read-run",
+  "state": "completed",
+  "paths": [
+    "designs/report-outcome-delivery/index.html",
+    "flight-work/frontier-avgo-delivery-20261116/work/acceptance-gate/actual-result.json",
+    "flight-work/frontier-avgo-delivery-20261116/work/acceptance-gate/actual-summary.json",
+    "flight-work/frontier-avgo-delivery-20261116/work/acceptance-gate/build.mjs",
+    "flight-work/frontier-avgo-delivery-20261116/work/acceptance-gate/cases.json",
+    "flight-work/frontier-avgo-delivery-20261116/work/acceptance-gate/mission.json",
+    "flight-work/frontier-avgo-delivery-20261116/work/acceptance-gate/mission.mjs",
+    "flight-work/frontier-avgo-delivery-20261116/work/acceptance-gate/open.mjs",
+    "flight-work/frontier-avgo-delivery-20261116/work/acceptance-gate/provenance.json",
+    "flight-work/frontier-avgo-delivery-20261116/work/acceptance-gate/qualify.mjs",
+    "flight-work/frontier-avgo-delivery-20261116/work/acceptance-gate/read-only-decide.sql",
+    "flight-work/frontier-avgo-delivery-20261116/work/acceptance-gate/request.json",
+    "flight-work/frontier-avgo-delivery-20261116/work/acceptance-install/build.mjs",
+    "flight-work/frontier-avgo-delivery-20261116/work/acceptance-install/mission.json",
+    "flight-work/frontier-avgo-delivery-20261116/work/acceptance-install/open.mjs",
+    "flight-work/frontier-avgo-delivery-20261116/work/acceptance-install/requests.json",
+    "flight-work/frontier-avgo-delivery-20261116/work/acceptance-install/result-commit.json",
+    "flight-work/frontier-avgo-delivery-20261116/work/acceptance-install/result-preflight.json",
+    "flight-work/frontier-avgo-delivery-20261116/work/acceptance-install/result-readback.json",
+    "flight-work/frontier-avgo-delivery-20261116/work/acceptance-install/result-regression.json",
+    "flight-work/frontier-avgo-delivery-20261116/work/acceptance-install/result-retain.json",
+    "flight-work/frontier-avgo-delivery-20261116/work/acceptance-install/step.mjs",
+    "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question-v2/failed-landing-input.json",
+    "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question/failed-landing-input.json",
+    "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question/source-delta.json",
+    "flight-work/frontier-avgo-delivery-20261116/work/diagnose/actual-failed-proof-retention.json",
+    "flight-work/frontier-avgo-delivery-20261116/work/diagnose/actual-root.json",
+    "flight-work/frontier-avgo-delivery-20261116/work/diagnose/actual-summary.json",
+    "flight-work/frontier-avgo-delivery-20261116/work/diagnose/actual-turns-controller.json",
+    "flight-work/frontier-avgo-delivery-20261116/work/diagnose/mission.json",
+    "flight-work/frontier-avgo-delivery-20261116/work/diagnose/mission.mjs",
+    "flight-work/frontier-avgo-delivery-20261116/work/diagnose/open.mjs",
+    "flight-work/frontier-avgo-delivery-20261116/work/diagnose/read.mjs",
+    "flight-work/frontier-avgo-delivery-20261116/work/diagnose/read.sql",
+    "flight-work/frontier-avgo-delivery-20261116/work/inspect/read.mjs",
+    "flight-work/frontier-avgo-delivery-20261116/work/inspect/report-source.json",
+    "flight-work/frontier-avgo-delivery-20261116/work/inspect/report-source.sql",
+    "flight-work/frontier-avgo-delivery-20261116/work/inspect/verifier-feature.json",
+    "flight-work/frontier-avgo-delivery-20261116/work/landing/build.mjs",
+    "flight-work/frontier-avgo-delivery-20261116/work/landing/evidence-references.json",
+    "flight-work/frontier-avgo-delivery-20261116/work/landing/source-manifest.json",
+    "flight-work/frontier-avgo-delivery-20261116/work/plan/feature-read-landing-input.json",
+    "flight-work/frontier-avgo-delivery-20261116/work/plan/feature-read-mission.json",
+    "flight-work/frontier-avgo-delivery-20261116/work/plan/feature-read-mission.mjs",
+    "flight-work/frontier-avgo-delivery-20261116/work/plan/feature-read-open.mjs",
+    "flight-work/frontier-avgo-delivery-20261116/work/plan/mission.json",
+    "flight-work/frontier-avgo-delivery-20261116/work/plan/mission.mjs",
+    "flight-work/frontier-avgo-delivery-20261116/work/plan/open.mjs",
+    "flight-work/frontier-avgo-delivery-20261116/work/plan/publication-landing-input.json",
+    "flight-work/frontier-avgo-delivery-20261116/work/plan/publish-mission.json",
+    "flight-work/frontier-avgo-delivery-20261116/work/plan/publish-mission.mjs",
+    "flight-work/frontier-avgo-delivery-20261116/work/plan/publish-open.mjs",
+    "flight-work/frontier-avgo-delivery-20261116/work/plan/source-mission.json",
+    "flight-work/frontier-avgo-delivery-20261116/work/plan/source-mission.mjs",
+    "flight-work/frontier-avgo-delivery-20261116/work/plan/source-open.mjs",
+    "flight-work/frontier-avgo-delivery-20261116/work/prove/failed-landing-input.json",
+    "flight-work/frontier-avgo-delivery-20261116/work/view/author.mjs",
+    "flight-work/frontier-avgo-delivery-20261116/work/view/executive-financial-report.v1.json",
+    "flight-work/frontier-avgo-delivery-20261116/work/view/objective-pursuit.v1.json",
+    "flight-work/frontier-avgo-delivery-20261116/work/view/publish.mjs",
+    "flight-work/frontier-avgo-delivery-20261116/work/view/render-actual.mjs",
+    "flight-work/frontier-avgo-delivery-20261116/work/view/render-preview.mjs",
+    "flight-work/frontier-avgo-repair-20261116/work/closure-feature/build.mjs",
+    "flight-work/frontier-avgo-repair-20261116/work/closure-feature/handoff-provenance.json",
+    "flight-work/frontier-avgo-repair-20261116/work/closure-feature/requests.json",
+    "flight-work/frontier-avgo-repair-20261116/work/closure-feature/result-prepare-retainDocument.json",
+    "flight-work/frontier-avgo-repair-20261116/work/closure-feature/result-prepare-retainFeature.json",
+    "flight-work/frontier-avgo-repair-20261116/work/closure-feature/result-prepare-retainHandoff.json",
+    "flight-work/frontier-avgo-repair-20261116/work/closure-feature/result-verifier-handoff-commit.json",
+    "flight-work/frontier-avgo-repair-20261116/work/closure-feature/result-verifier-handoff-rollback.json",
+    "flight-work/frontier-avgo-repair-20261116/work/closure-feature/result-verifier-verifier-document.json",
+    "flight-work/frontier-avgo-repair-20261116/work/closure-feature/result-verifier-verifier-projection.json",
+    "flight-work/frontier-avgo-repair-20261116/work/closure-feature/verifier-document-install.sql",
+    "flight-work/frontier-avgo-repair-20261116/work/closure-feature/verify-objective-fulfillment.candidate.authority.json",
+    "flight-work/frontier-avgo-repair-20261116/work/closure-feature/verify-objective-fulfillment.feature",
+    "flight-work/frontier-avgo-repair-20261116/work/closure-install/build.mjs",
+    "flight-work/frontier-avgo-repair-20261116/work/closure-install/handoff-provenance.json",
+    "flight-work/frontier-avgo-repair-20261116/work/closure-install/requests.json",
+    "flight-work/frontier-avgo-repair-20261116/work/closure-install/result-helper-helper-commit.json",
+    "flight-work/frontier-avgo-repair-20261116/work/closure-install/result-helper-helper-readback.json",
+    "flight-work/frontier-avgo-repair-20261116/work/closure-install/result-helper-typed-regression.json",
+    "flight-work/frontier-avgo-repair-20261116/work/closure-install/result-prepare-retainDocument.json",
+    "flight-work/frontier-avgo-repair-20261116/work/closure-install/result-prepare-retainHandoff.json",
+    "flight-work/frontier-avgo-repair-20261116/work/closure-install/result-verifier-handoff-rollback.json",
+    "flight-work/frontier-avgo-repair-20261116/work/closure-install/verifier-document-install.sql",
+    "flight-work/frontier-avgo-repair-20261116/work/inspect/read-estate.mjs",
+    "flight-work/frontier-avgo-repair-20261116/work/landing/closure-feature.json",
+    "flight-work/frontier-avgo-repair-20261116/work/landing/closure-install.json",
+    "flight-work/frontier-avgo-repair-20261116/work/landing/root-delivery.json",
+    "flight-work/frontier-avgo-repair-20261116/work/plan/closure-feature-mission.json",
+    "flight-work/frontier-avgo-repair-20261116/work/plan/closure-feature-mission.mjs",
+    "flight-work/frontier-avgo-repair-20261116/work/plan/closure-feature-open.mjs",
+    "flight-work/frontier-avgo-repair-20261116/work/plan/closure-feature-step.mjs",
+    "flight-work/frontier-avgo-repair-20261116/work/plan/closure-install-mission.json",
+    "flight-work/frontier-avgo-repair-20261116/work/plan/closure-install-mission.mjs",
+    "flight-work/frontier-avgo-repair-20261116/work/plan/closure-install-open.mjs",
+    "flight-work/frontier-avgo-repair-20261116/work/plan/closure-install-step.mjs",
+    "flight-work/frontier-avgo-repair-20261116/work/record-step.mjs"
+  ],
+  "runIds": [
+    "7955274c-2678-a7ed-7bff-ba223d0e9344",
+    "9b915e14-3eb2-695d-65f0-55559da908f9",
+    "8b4a61b9-a82e-7869-4401-4121a8186d18",
+    "98dfe7f7-a9b2-3abd-5275-ce625ee8caf4",
+    "ff7869c9-a824-cbb8-a65a-bf28a67ab5ef",
+    "1352664e-532d-d77f-e2f9-715a2b80900e",
+    "f396cc10-a43a-860b-101e-08aed50b8e2c",
+    "7381e583-7424-243d-61ab-65711a572ebf",
+    "b21d19e2-e311-f80c-9731-e8e7778b4f05",
+    "cbe997e7-e739-b753-b59a-6be39adf5e1d",
+    "25a3e6a7-8468-932f-30e8-390f480d3946",
+    "1c1f44b7-b802-d245-c6f4-9f8b50e7d792",
+    "f9d34fb3-73a7-0de9-6327-75cf48bdd3b8",
+    "e28646c0-4d14-a576-bb2a-74f38f801dd7",
+    "b24594f3-06c4-b5d4-8a24-d460220cddb6",
+    "9c2c49aa-6c76-50b4-4db9-2536abf535e3",
+    "44cb6c7b-b19d-357c-9fce-8adbabe03bc9",
+    "014563f4-4a44-9830-7467-716be7176205",
+    "779416ef-4724-d552-02e5-521cb2f29626",
+    "d3a8903b-491c-8813-9fee-d4b4501b6c4c",
+    "67315ae0-e85e-3d84-5374-e06bd0500d51",
+    "8d1e4d29-1205-7541-82be-ccadd29205ab",
+    "b00103f5-1f46-118a-e49c-2fa72d0ffb3b",
+    "3f4387d8-5b03-071a-a983-a8eda357e4dd",
+    "77e1ab05-e6e0-a29a-33fd-266312988872",
+    "2a29f094-5cae-b108-910c-07dbd6a9c3fc",
+    "93e4bec8-0fdd-1e27-320d-023516428e53",
+    "4aa20006-0679-5cfb-6d71-3655807d9636",
+    "b8889e6b-ea79-ac58-248a-a7d467f48d1a",
+    "5423ca86-3b6b-084e-fec5-4a6d299a1c21",
+    "b8999b58-cea2-9184-725a-7e2ae8889c4f",
+    "40c2d098-482f-9736-e541-3cfe09dbb02a",
+    "f917c3d7-1ada-8f98-140e-6697a6bf7db5",
+    "353a3d78-16ad-25be-4eb4-24b8a835aa29",
+    "e80412f3-d1ac-efa9-6a8a-bd5563441faa",
+    "873cbebd-17cf-780a-8bbb-815cf6f44844",
+    "1e6afe6b-1a89-7fb5-63f1-860ee9af1911",
+    "d15810a5-57b1-3092-f166-01c429ae3b37",
+    "b3f29759-9743-ca7d-8760-4a4f8906d6ad",
+    "519e707b-30de-51ab-71c1-597184021f3c",
+    "b3feea71-a90c-e190-fd83-074673acc88d",
+    "bb3668e7-75ab-2599-aff6-5f30d8512147",
+    "0268ca2f-a043-5bc6-0955-4ebc39ff74ab",
+    "1d3dbf42-2394-925c-deba-95cfc749e0ac",
+    "fadfa3ba-5d66-e8c0-dad1-09e2ba511961",
+    "local-3a5f99ec-3534-4cb6-8608-e6b29bb76b0d",
+    "0463195e-9aca-d422-d1fe-8341450ddb08",
+    "local-00bc98d3-001c-4e41-a1d5-d514a1186bbc",
+    "9d3d27bb-3f24-f96f-4821-6a901afa719e",
+    "local-dc4af5d4-020f-495b-8970-556a139b5dda",
+    "03fa5d48-08b1-cfad-8eb7-e7f23d06b897",
+    "local-d3894302-73d9-4f42-9387-a645b8e09cbd",
+    "ab4c74c7-4035-54e4-a6b3-d2b86e5bac4a"
+  ],
+  "observations": {
+    "scope": "The review and focused candidate authoring are complete. This shared evidence bundle retains actual completed child effects and failures for separately closing their recordings; it does not assert final AVGO acceptance.",
+    "review": {
+      "runId": "7955274c-2678-a7ed-7bff-ba223d0e9344",
+      "traceEvents": 9295,
+      "askSystemOneCalls": 32,
+      "askModelCalls": 20,
+      "reports": 2,
+      "reportTurns": [
+        3,
+        17
+      ],
+      "secondReportTrial": true,
+      "blockedDuplicates": 9,
+      "finalObjectiveFulfillment": "NOT_FULFILLED",
+      "finalPursuitDisposition": "CONTINUATION_REQUIRED"
+    },
+    "candidateAuthoring": {
+      "reportPresentation": "Published existing-schema report and root views; report body is rendered through generic primitives.",
+      "closure": "Installed deterministic retained-output bridge and exact duplicate suppression, then qualified and installed an instruction-only acceptance question clarification.",
+      "scope": "Estate and declaration-data effects only; no consumer deployment in these flights."
+    },
+    "children": [
+      {
+        "inputPath": "flight-work/frontier-avgo-delivery-20261116/work/plan/publication-landing-input.json",
+        "flight": {
+          "agentId": "frontier-avgo-delivery-publish-20261116",
+          "flightRecordingId": "8a2fa501-d3c7-4f69-a4ee-31865f4a4375",
+          "planDigest": "5729277ae42ce1a24ca5aea1d8500d896f43351b51b16a412b846860446915bb"
+        },
+        "stepId": "publish-views",
+        "state": "completed",
+        "output": {
+          "ok": true,
+          "store": {
+            "blobEndpoint": "https://sfxweb878efc24.blob.core.windows.net",
+            "contentContainer": "content"
+          },
+          "publishedViews": [
+            {
+              "contractId": "executive-financial-report.v1",
+              "revision": 2,
+              "canonicalViewDigest": "sha256:ce934ae0ba708fa57b89ae6ae5ecbb5268853e0918ef7999bc698f68b825a490",
+              "headEtag": "\"0x8DF43F2AE03DAA4\""
+            },
+            {
+              "contractId": "objective-pursuit.v1",
+              "revision": 2,
+              "canonicalViewDigest": "sha256:7ed26cb5a29e673e7e92a0041c32f3fe7b6833b6c62d65ff84fccf79af1d6bb5",
+              "headEtag": "\"0x8DF43F2AE6DF91F\""
+            }
+          ],
+          "historicalRoot": {
+            "runId": "7955274c-2678-a7ed-7bff-ba223d0e9344",
+            "objectiveTicker": "MSFT",
+            "outputDigest": "sha256:e36b471065e195e694a0cbdcbab260fa12ec36c3a19c195561ae11138faba0f6",
+            "objectiveFulfillment": "NOT_FULFILLED",
+            "pursuitDisposition": "CONTINUATION_REQUIRED",
+            "selectedChildContract": "declare-objective-outcome-result.v1",
+            "selectedChildStatus": "READ",
+            "selectedChildDisposition": "COMPLETE",
+            "unchanged": true
+          },
+          "actualReportSample": {
+            "readRunId": "0762151c-cece-eaaa-b335-aedbdc973510",
+            "artifactKind": "objective-pursuit:611bcfe7-75a6-482a-9d61-05c80d0dde4f#3",
+            "retainedDigest": "sha256:06f620b7bd03f862ae51661d75f32022b03a6a5d8428993b304dd3a21fc41553",
+            "artifactId": "bd0253b0-6221-4ac6-bae2-6952fc88482e",
+            "ticker": "MSFT",
+            "status": "GENERATED",
+            "analysisStatus": "REFUSED",
+            "validationStatus": "FINDINGS",
+            "trial": false,
+            "bodyDigest": "sha256:864216df58414e9c675d3d9b5c2fe12eef3488da8360b1594f80eee6aa96dbc6",
+            "bodyBytes": 28172,
+            "qualificationBeforeBody": true,
+            "exactBodyRendered": true,
+            "isHistoricalRootSelectedChild": false
+          },
+          "preview": {
+            "path": "designs/report-outcome-delivery/index.html",
+            "digest": "sha256:fec4a3b376128a41425ed253cb80bce758094a884c1fda9892969471e6f897ed",
+            "browserInspected": false
+          },
+          "websiteDeployment": false
+        },
+        "observations": {
+          "publication": "Parent observed successful conditional publication and readback of both revision 2 views through the existing content-store lifecycle. The receipt pins below are also carried by work/prove/proof-input.json.",
+          "validation": "Both candidate declarations passed existing schema, bounds and actual-sample inspections before publication. Report and root samples had zero blocking binding errors and zero unaccounted fields. The existing formatter reproduced the exact retained report body.",
+          "networkPage": [
+            {
+              "path": "src/server/workbench/admin.js",
+              "line": 253,
+              "fact": "The network run service receives lifecycle.published."
+            },
+            {
+              "path": "src/server/workbench/admin.js",
+              "line": 749,
+              "fact": "The network-run route calls runsInspected.page."
+            },
+            {
+              "path": "src/server/workbench/runs.js",
+              "line": 413,
+              "fact": "The complete root output is resolved through published views; missing nested contracts are fetched and resolution is repeated."
+            },
+            {
+              "path": "src/server/workbench/runs.js",
+              "line": 547,
+              "fact": "The resolved root becomes page.outcome."
+            },
+            {
+              "path": "src/views/workbench/runs.js",
+              "line": 252,
+              "fact": "The network outcome uses the existing outcomeCard renderer."
+            },
+            {
+              "path": "src/views/workbench/runs.js",
+              "line": 447,
+              "fact": "The Summary tab includes the resolved outcome."
+            },
+            {
+              "path": "src/lib/outcome-view.js",
+              "line": 318,
+              "fact": "A nested block resolves the exact nested object's contract through the shared resolver."
+            }
+          ],
+          "visualInspection": "The actual shared formatter ran, but browser navigation to the local preview was blocked. Neither that preview nor the production network page was browser-inspected by this author.",
+          "scope": "Only existing-schema view declarations were published. This step changed no website source, deployed no consumer code and admitted no new report objective."
+        },
+        "runIds": [
+          "9b915e14-3eb2-695d-65f0-55559da908f9",
+          "8b4a61b9-a82e-7869-4401-4121a8186d18",
+          "98dfe7f7-a9b2-3abd-5275-ce625ee8caf4",
+          "ff7869c9-a824-cbb8-a65a-bf28a67ab5ef",
+          "1352664e-532d-d77f-e2f9-715a2b80900e",
+          "f396cc10-a43a-860b-101e-08aed50b8e2c"
+        ],
+        "deviations": [
+          "Local browser file navigation was rejected by browser policy; no workaround or browser visual-inspection claim was made."
+        ],
+        "remainingWork": [
+          "The parent flight separately verifies the repaired objective's actual report run and published presentation. Publication does not change the historical MSFT run's unfinished state or its selected child."
+        ]
+      },
+      {
+        "inputPath": "flight-work/frontier-avgo-repair-20261116/work/landing/closure-install.json",
+        "flight": {
+          "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+          "agentId": "frontier-avgo-closure-install-20261116",
+          "flightRecordingId": "11f5d01e-3654-467d-8d5d-c9bc49860986",
+          "planDigest": "5f980bde42796527b2e9501974a4301b5fc22d3af9d7aec63dd44b94b8d28d84"
+        },
+        "stepId": "install-verifier-authority",
+        "state": "failed",
+        "output": {
+          "ok": false,
+          "disposition": "PARTIAL",
+          "helperInstalled": true,
+          "typedRegressionPassed": 12,
+          "verifierInstalledInThisFlight": false,
+          "rootInstalledInThisFlight": false,
+          "stopReason": "Unchanged feature-conformance gate rejected stale contract references before verifier commit; subsequent stages were not executed.",
+          "repositoryHeadAtLandingPreparation": "52d4be343f13c1c28f1a0017e6b7b99e2c4df735",
+          "estateOnly": true,
+          "deploymentPerformedByThisFlight": false
+        },
+        "observations": {
+          "steps": [
+            {
+              "stepId": "retain-verifier-document",
+              "status": "passed",
+              "runIds": [
+                "e28646c0-4d14-a576-bb2a-74f38f801dd7",
+                "b24594f3-06c4-b5d4-8a24-d460220cddb6"
+              ]
+            },
+            {
+              "stepId": "install-verifier-helper",
+              "status": "passed",
+              "runIds": [
+                "9c2c49aa-6c76-50b4-4db9-2536abf535e3",
+                "44cb6c7b-b19d-357c-9fce-8adbabe03bc9",
+                "014563f4-4a44-9830-7467-716be7176205"
+              ],
+              "sourceDigest": "sha256:9a5f2016b4a16b318846b15eafbdbde62ca1fb6802a3f48bf6d17edc2a28496b",
+              "sourceReadbackMatches": true,
+              "canExecute": true,
+              "typedCasesPassed": 12,
+              "ledger": "RECORDED"
+            },
+            {
+              "stepId": "install-verifier-authority",
+              "status": "failed",
+              "runId": "779416ef-4724-d552-02e5-521cb2f29626",
+              "failureCode": "CAPABILITY_FROM_DSL_FEATURE_DRIFT",
+              "findings": {
+                "INPUT_CONTRACT_MISMATCH": 3,
+                "OUTCOME_CONTRACT_MISMATCH": 1
+              },
+              "rolledBack": true,
+              "verifierCommitted": false
+            },
+            {
+              "stepId": "install-objective-controller",
+              "status": "not_executed",
+              "supersededBy": "frontier-avgo-root-delivery-20261116"
+            }
+          ]
+        },
+        "runIds": [
+          "7381e583-7424-243d-61ab-65711a572ebf",
+          "b21d19e2-e311-f80c-9731-e8e7778b4f05",
+          "cbe997e7-e739-b753-b59a-6be39adf5e1d",
+          "25a3e6a7-8468-932f-30e8-390f480d3946",
+          "1c1f44b7-b802-d245-c6f4-9f8b50e7d792",
+          "f9d34fb3-73a7-0de9-6327-75cf48bdd3b8",
+          "e28646c0-4d14-a576-bb2a-74f38f801dd7",
+          "b24594f3-06c4-b5d4-8a24-d460220cddb6",
+          "9c2c49aa-6c76-50b4-4db9-2536abf535e3",
+          "44cb6c7b-b19d-357c-9fce-8adbabe03bc9",
+          "014563f4-4a44-9830-7467-716be7176205",
+          "779416ef-4724-d552-02e5-521cb2f29626"
+        ],
+        "deviations": [
+          {
+            "kind": "observed_installation_failure",
+            "runId": "779416ef-4724-d552-02e5-521cb2f29626",
+            "description": "The exact existing feature gate rejected the candidate because its retained feature still named prior contract versions. The failure was retained; no gate was weakened and no verifier/root commit occurred in this flight."
+          },
+          {
+            "kind": "successor_scope",
+            "description": "Corrected feature/document installation moved to frontier-avgo-closure-feature-20261116. The unexecuted root stage was superseded by frontier-avgo-root-delivery-20261116 to include the separately reviewed final duplicate-output suppression."
+          }
+        ],
+        "remainingWork": [
+          {
+            "originalStage": "install-verifier-authority",
+            "disposition": "completed_in_successor",
+            "flightRecordingId": "39917b30-da93-4d37-8af3-1718eef04510"
+          },
+          {
+            "originalStage": "install-objective-controller",
+            "disposition": "completed_in_successor",
+            "flightRecordingId": "4255a0de-839b-4bdf-a817-eb06d1a545dc"
+          },
+          {
+            "scope": "parentObjective",
+            "disposition": "pending_separate_proof",
+            "work": "Run the actual AVGO report and verify nested finance fetches, objective fulfillment and single visual report delivery."
+          }
+        ]
+      },
+      {
+        "inputPath": "flight-work/frontier-avgo-delivery-20261116/work/plan/feature-read-landing-input.json",
+        "flight": {
+          "agentId": "frontier-avgo-feature-read-20261116",
+          "flightRecordingId": "289fe4d0-da8b-409b-b273-25811bf1b3f9",
+          "planDigest": "85385fb27401bda70367977246e84549f856c40605e3fb7b2934abc2372bfa62"
+        },
+        "stepId": "read-source",
+        "state": "completed",
+        "output": {
+          "ok": true,
+          "runId": "2a29f094-5cae-b108-910c-07dbd6a9c3fc",
+          "sourcePath": "flight-work/frontier-avgo-delivery-20261116/work/inspect/verifier-feature.json",
+          "sourceDigest": "sha256:0cf12609b723c6971a73cfc3ee5257275aae63be98ae875b7f952da217d6be77",
+          "contentDigest": "sha256:7d21b2780b785cd5447792dce1978934e09e48f4db33897e7ae253ea5a6260e8",
+          "computedDigest": "sha256:7d21b2780b785cd5447792dce1978934e09e48f4db33897e7ae253ea5a6260e8",
+          "decodedTextDigestVerified": true,
+          "triggeringRejectedHandoffRun": "779416ef-4724-d552-02e5-521cb2f29626",
+          "triggeringFailure": "CAPABILITY_FROM_DSL_FEATURE_DRIFT: INPUT_CONTRACT_MISMATCH=3, OUTCOME_CONTRACT_MISMATCH=1",
+          "featureModified": false,
+          "websiteDeployment": false
+        },
+        "observations": {
+          "source": "The approved exact-digest SQL reader returned the retained verifier feature, its stored content digest and an independently computed digest from source.content_object bytes.",
+          "localVerification": "The local capture digest matches the observed readback. SHA-256 of decoded featureText matches both returned feature digests.",
+          "finding": "The retained feature still declares v1 contracts for the four scenario bindings whose full authority candidate declares v2. Those bindings repeat across ten tags in seven cases. Existing cases and assertions were not changed by this read.",
+          "scope": "One approved source read. No estate mutation, report admission, conformance weakening or website deployment occurred in this segment."
+        },
+        "runIds": [
+          "d3a8903b-491c-8813-9fee-d4b4501b6c4c",
+          "67315ae0-e85e-3d84-5374-e06bd0500d51",
+          "8d1e4d29-1205-7541-82be-ccadd29205ab",
+          "b00103f5-1f46-118a-e49c-2fa72d0ffb3b",
+          "3f4387d8-5b03-071a-a983-a8eda357e4dd",
+          "77e1ab05-e6e0-a29a-33fd-266312988872",
+          "2a29f094-5cae-b108-910c-07dbd6a9c3fc"
+        ],
+        "deviations": [],
+        "remainingWork": []
+      },
+      {
+        "inputPath": "flight-work/frontier-avgo-repair-20261116/work/landing/closure-feature.json",
+        "flight": {
+          "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+          "agentId": "frontier-avgo-closure-feature-20261116",
+          "flightRecordingId": "39917b30-da93-4d37-8af3-1718eef04510",
+          "planDigest": "f313643585378752a676f84bac9f1ddd1d58e41ca0169d82b30b381875c2950c"
+        },
+        "stepId": "install-corrected-verifier",
+        "state": "completed",
+        "output": {
+          "ok": true,
+          "disposition": "COMPLETED",
+          "verifierInstalled": true,
+          "featureGate": "CONFORMANT",
+          "fullAuthorityAndSelectedMetadataMatch": true,
+          "helperChanged": false,
+          "rootChanged": false,
+          "repositoryHeadAtLandingPreparation": "52d4be343f13c1c28f1a0017e6b7b99e2c4df735",
+          "estateOnly": true,
+          "deploymentPerformedByThisFlight": false
+        },
+        "observations": {
+          "retentionRuns": [
+            "f917c3d7-1ada-8f98-140e-6697a6bf7db5",
+            "353a3d78-16ad-25be-4eb4-24b8a835aa29",
+            "e80412f3-d1ac-efa9-6a8a-bd5563441faa"
+          ],
+          "rollbackRun": "873cbebd-17cf-780a-8bbb-815cf6f44844",
+          "commitRun": "1e6afe6b-1a89-7fb5-63f1-860ee9af1911",
+          "documentReadRun": "d15810a5-57b1-3092-f166-01c429ae3b37",
+          "projectionReadRun": "b3f29759-9743-ca7d-8760-4a4f8906d6ad",
+          "changedBindings": 4,
+          "changedVersionTags": 10,
+          "existingFeatureGate": "CONFORMANT",
+          "rollbackDisposition": "APPLIED_AND_ROLLED_BACK",
+          "commitDisposition": "APPLIED",
+          "ledger": "RECORDED",
+          "documentDigest": "sha256:3f606266956d35529a3cdff2ec4dc83b351fba6e5978a7a7bc9552c0765a3e46",
+          "featureDigest": "sha256:fdf7011c9fb3d5d611d2eafa4b69ca23402bdb63cabbc5d2458328e78241108d",
+          "fullDocumentMatches": true,
+          "portBindingsMatched": 32,
+          "executionAuthoritiesMatched": 3,
+          "mcpTooling": true
+        },
+        "runIds": [
+          "93e4bec8-0fdd-1e27-320d-023516428e53",
+          "4aa20006-0679-5cfb-6d71-3655807d9636",
+          "b8889e6b-ea79-ac58-248a-a7d467f48d1a",
+          "5423ca86-3b6b-084e-fec5-4a6d299a1c21",
+          "b8999b58-cea2-9184-725a-7e2ae8889c4f",
+          "40c2d098-482f-9736-e541-3cfe09dbb02a",
+          "f917c3d7-1ada-8f98-140e-6697a6bf7db5",
+          "353a3d78-16ad-25be-4eb4-24b8a835aa29",
+          "e80412f3-d1ac-efa9-6a8a-bd5563441faa",
+          "873cbebd-17cf-780a-8bbb-815cf6f44844",
+          "1e6afe6b-1a89-7fb5-63f1-860ee9af1911",
+          "d15810a5-57b1-3092-f166-01c429ae3b37",
+          "b3f29759-9743-ca7d-8760-4a4f8906d6ad"
+        ],
+        "deviations": [],
+        "remainingWork": [
+          {
+            "scope": "parentObjective",
+            "disposition": "pending_separate_proof",
+            "work": "Actual AVGO report verifies the installed closure path and visual delivery; this flight claims installation acceptance only."
+          }
+        ]
+      },
+      {
+        "flight": {
+          "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+          "agentId": "frontier-avgo-delivery-diagnose-20261116",
+          "flightRecordingId": "ec9b696b-6aed-4ad2-8893-abf7cb990370",
+          "planDigest": "b33f8e4bd05441041802cfdd879f91d84f8088c63a38f87ca8532b609d429786"
+        },
+        "stepId": "read-diagnosis",
+        "state": "completed",
+        "output": {
+          "ok": true,
+          "diagnosedRunId": "519e707b-30de-51ab-71c1-597184021f3c",
+          "rootObjectiveFulfillment": "NOT_FULFILLED",
+          "rootPursuitDisposition": "CONTINUATION_REQUIRED",
+          "turnCount": 32,
+          "controllerRevision": "sha256:be54af1b400355976b719416b5504eaebe44bf48b4e14e47985595bb87db4e74"
+        },
+        "observations": {
+          "bridgeExecuted": true,
+          "firstReviewTurn": 4,
+          "firstReviewDeterministicChecks": "PROVED",
+          "firstReviewAnswerChoices": "ESTABLISHED",
+          "firstReviewConfidences": [
+            0.85,
+            0.76
+          ],
+          "minimumConfidence": 0.9,
+          "result": "The installed closure bridge executed. The original semantic question remained below the existing acceptance threshold; no actual objective closure occurred."
+        },
+        "runIds": [
+          "519e707b-30de-51ab-71c1-597184021f3c",
+          "b3feea71-a90c-e190-fd83-074673acc88d"
+        ],
+        "deviations": [],
+        "remainingWork": [
+          {
+            "scope": "parentObjective",
+            "disposition": "pending_final_proof"
+          }
+        ]
+      },
+      {
+        "flight": {
+          "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+          "agentId": "frontier-avgo-acceptance-gate-20261116",
+          "flightRecordingId": "4dc1c427-9dd9-4ad4-81b5-068d513f6219",
+          "planDigest": "7592a8778f9517561685c8a43efb46f828e9753b3651c9e7f2529fe53654958f"
+        },
+        "stepId": "qualify-gate",
+        "state": "completed",
+        "output": {
+          "ok": true,
+          "qualificationOnly": true,
+          "productionClosureClaim": false,
+          "casesPassed": 5,
+          "policyDigest": "sha256:518d828976c1acf4440bdad76e86c05548e8047fbd9c1034fe028581ac091be2"
+        },
+        "observations": {
+          "summaryPath": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-gate/actual-summary.json",
+          "contextBoundary": "Existing deterministic production gate evaluated exact captured prompt answers under explicitly synthetic/current-policy contexts. It does not replay or close an actual objective.",
+          "previousQualification": {
+            "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question-v2/actual-summary.json",
+            "digest": "sha256:a7ed184ce5b20f0a4a3350fa53ac4b331492e3e25256cb4105215a351ed2314b",
+            "ok": false,
+            "code": "CLAIM_ONLY_FALSE_POSITIVE",
+            "preserved": true
+          },
+          "results": [
+            {
+              "caseId": "actual_original_requirements",
+              "qualificationOnly": true,
+              "sourceInferenceRunId": "cebb7d6d-f992-2c98-e075-82021b690c33",
+              "expectedStatus": "FULFILLED",
+              "expectedReason": "ALL_ADMITTED_REQUIREMENTS_ESTABLISHED",
+              "actualStatus": "FULFILLED",
+              "actualReason": "ALL_ADMITTED_REQUIREMENTS_ESTABLISHED",
+              "passed": true
+            },
+            {
+              "caseId": "claim_only_established_label_below_gate",
+              "qualificationOnly": true,
+              "sourceInferenceRunId": "2f6f426e-6e3c-8a3f-5035-c35c9dc693a2",
+              "expectedStatus": "UNVERIFIED",
+              "expectedReason": "REQUIRED_PREDICATE_NOT_ESTABLISHED",
+              "actualStatus": "UNVERIFIED",
+              "actualReason": "REQUIRED_PREDICATE_NOT_ESTABLISHED",
+              "passed": true
+            },
+            {
+              "caseId": "claim_only_original_requirements",
+              "qualificationOnly": true,
+              "sourceInferenceRunId": "2f6f426e-6e3c-8a3f-5035-c35c9dc693a2",
+              "expectedStatus": "UNVERIFIED",
+              "expectedReason": "REQUIRED_PREDICATE_NOT_ESTABLISHED",
+              "actualStatus": "UNVERIFIED",
+              "actualReason": "REQUIRED_PREDICATE_NOT_ESTABLISHED",
+              "passed": true
+            },
+            {
+              "caseId": "negative_independent_audit",
+              "qualificationOnly": true,
+              "sourceInferenceRunId": "cebb7d6d-f992-2c98-e075-82021b690c33",
+              "expectedStatus": "UNVERIFIED",
+              "expectedReason": "REQUIRED_PREDICATE_NOT_ESTABLISHED",
+              "actualStatus": "UNVERIFIED",
+              "actualReason": "REQUIRED_PREDICATE_NOT_ESTABLISHED",
+              "passed": true
+            },
+            {
+              "caseId": "negative_wrong_subject",
+              "qualificationOnly": true,
+              "sourceInferenceRunId": "cebb7d6d-f992-2c98-e075-82021b690c33",
+              "expectedStatus": "UNVERIFIED",
+              "expectedReason": "REQUIRED_PREDICATE_NOT_ESTABLISHED",
+              "actualStatus": "UNVERIFIED",
+              "actualReason": "REQUIRED_PREDICATE_NOT_ESTABLISHED",
+              "passed": true
+            }
+          ]
+        },
+        "runIds": [
+          "bb3668e7-75ab-2599-aff6-5f30d8512147"
+        ],
+        "deviations": [],
+        "remainingWork": []
+      },
+      {
+        "flight": {
+          "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+          "agentId": "frontier-avgo-acceptance-install-20261116",
+          "flightRecordingId": "33c3bb51-3557-4ba6-a3d5-d0130c28d6b8",
+          "planDigest": "f8d441f5141ad45259a59bbf0df49918329aa897ce9facf2f097b1d43dc75540"
+        },
+        "stepId": "helper-regression",
+        "state": "completed",
+        "output": {
+          "ok": true,
+          "helperInstalled": true,
+          "sourceDigest": "sha256:9dcf8614b16ff702a5822c62561f72f262726dc1da9e74356dbd6c378f14ff68",
+          "sourceReadbackMatches": true,
+          "canExecute": true,
+          "typedRegressionPassed": 12,
+          "actualObjectiveClosureClaim": false
+        },
+        "observations": {
+          "delta": "Only two embedded policy instruction literals changed; Choice, both0.9 gates, all deterministic checks and twelve regression expectations remain unchanged.",
+          "sourceDeltaPath": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question/source-delta.json",
+          "qualifiedByFlight": "4dc1c427-9dd9-4ad4-81b5-068d513f6219"
+        },
+        "runIds": [
+          "0268ca2f-a043-5bc6-0955-4ebc39ff74ab",
+          "1d3dbf42-2394-925c-deba-95cfc749e0ac",
+          "fadfa3ba-5d66-e8c0-dad1-09e2ba511961"
+        ],
+        "deviations": [],
+        "remainingWork": [
+          {
+            "scope": "parentObjective",
+            "disposition": "pending_final_proof"
+          }
+        ]
+      }
+    ],
+    "retainedReferences": {
+      "previouslyRetained": [
+        {
+          "kind": "root_install",
+          "flightRecordingId": "4255a0de-839b-4bdf-a817-eb06d1a545dc",
+          "runId": "local-3a5f99ec-3534-4cb6-8608-e6b29bb76b0d",
+          "materialDigest": "42f66c1a8097c546b856a2bc1dcd27016dd40dea92fe45891bea96c41cf700df",
+          "readBackRun": "0463195e-9aca-d422-d1fe-8341450ddb08",
+          "inputPath": "flight-work/frontier-avgo-repair-20261116/work/landing/root-delivery.json"
+        },
+        {
+          "kind": "failed_avgo_proof",
+          "flightRecordingId": "5b56cae7-d919-4233-9904-594e7e9d9456",
+          "runId": "local-00bc98d3-001c-4e41-a1d5-d514a1186bbc",
+          "materialDigest": "f6d685157d6753f1a338069584fdc3b2e8344d8ff9133c53c6f0ebfce7cf0637",
+          "readBackRun": "9d3d27bb-3f24-f96f-4821-6a901afa719e",
+          "inputPath": "flight-work/frontier-avgo-delivery-20261116/work/prove/failed-landing-input.json"
+        },
+        {
+          "kind": "failed_question_read",
+          "flightRecordingId": "1144e939-65ca-4cb1-bee2-785f564067a6",
+          "runId": "local-dc4af5d4-020f-495b-8970-556a139b5dda",
+          "materialDigest": "4b860d8217e370c382cb29a2c152ac83c5fb33aa8ac392da9ff60d0b83766789",
+          "readBackRun": "03fa5d48-08b1-cfad-8eb7-e7f23d06b897",
+          "inputPath": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question/failed-landing-input.json"
+        },
+        {
+          "kind": "failed_raw_choice_oracle",
+          "flightRecordingId": "8da28338-4e56-4c46-b270-b675ce40d239",
+          "runId": "local-d3894302-73d9-4f42-9387-a645b8e09cbd",
+          "materialDigest": "56b1163e67f3d059ff8534d0784d39c6b7892acf17d9ce3524aa459612549246",
+          "readBackRun": "ab4c74c7-4035-54e4-a6b3-d2b86e5bac4a",
+          "inputPath": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question-v2/failed-landing-input.json"
+        }
+      ],
+      "apiRetained": [
+        {
+          "runId": "7955274c-2678-a7ed-7bff-ba223d0e9344",
+          "reason": "Original reviewed MSFT run; full native trace remains API-retained."
+        },
+        {
+          "runId": "519e707b-30de-51ab-71c1-597184021f3c",
+          "excludedLocalPath": "flight-work/frontier-avgo-delivery-20261116/work/diagnose/actual-events.json",
+          "excludedFileDigest": "sha256:ff133ee95c2c72079c6b88fb7ad34b7b3828f93798d824d16dce2093028ed154",
+          "excludedBytes": 20682172,
+          "evidenceDigest": "sha256:70e67f61ea0715ba42b2d1d138f24aab457eb72e724e512753dcc4b84120f413",
+          "eventCount": 9487,
+          "captureComplete": true,
+          "reason": "Do not duplicate the20MB native trace; existing run evidence already retains it."
+        }
+      ]
+    }
+  },
+  "output": {
+    "ok": true,
+    "disposition": "REVIEW_AND_CANDIDATE_AUTHORING_COMPLETED",
+    "sharedChildEvidencePrepared": true,
+    "parentObjectiveProved": false,
+    "finalAvgoProof": "pending",
+    "websiteDeployment": false
+  },
+  "deviations": [
+    {
+      "kind": "preserved_partial_failure",
+      "flightRecordingId": "11f5d01e-3654-467d-8d5d-c9bc49860986",
+      "description": "The first verifier install rolled back at its unchanged feature gate; its successful helper stage and failed verifier stage remain distinct."
+    },
+    {
+      "kind": "preserved_failed_qualification",
+      "flightRecordingId": "8da28338-4e56-4c46-b270-b675ce40d239",
+      "description": "The raw-choice oracle failed. A distinct gate qualification reused exact captured answers under explicitly synthetic/current-policy contexts and passed without lowering acceptance thresholds or claiming production closure."
+    }
+  ],
+  "remainingWork": [
+    {
+      "scope": "parentObjective",
+      "status": "pending",
+      "work": "Complete the one final natural AVGO proof and verify nested finance, objective closure and actual report rendering."
+    }
+  ]
+}

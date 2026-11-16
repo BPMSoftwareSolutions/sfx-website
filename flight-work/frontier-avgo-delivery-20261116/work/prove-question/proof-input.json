@@ -1,0 +1,26 @@
+{
+  "baseMissionPath": "flight-work/frontier-avgo-delivery-20261116/work/prove/proof-mission.json",
+  "baseMissionDigest": "sha256:634fa59452e040b94326c205cebfdbcca8bdf78cd00e6da05e89ef39d391918e",
+  "proofAgentId": "frontier-avgo-delivery-question-proof-20261116",
+  "promiseId": "avgo-delivery-question-proof-20261116",
+  "acceptanceQuestionRepair": {
+    "policyPath": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question/acceptance-policy.json",
+    "policyDigest": "sha256:0e9c3d8f61369bc749c9c64c1179ff6ff4ccf447b33db9e1a5b2174c1d2eac28",
+    "helperSourcePath": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question/analysis.objective_fulfillment_verification_v1.candidate.sql",
+    "helperSourceDigest": "sha256:9dcf8614b16ff702a5822c62561f72f262726dc1da9e74356dbd6c378f14ff68",
+    "install": {
+      "runId": "0268ca2f-a043-5bc6-0955-4ebc39ff74ab",
+      "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-install/result-commit.json",
+      "outputDigest": "sha256:b190d4bdf2cb46a33fe7fe92f59f5e0341e3db65967cdf6f778387b099ea3f19",
+      "accepted": true,
+      "sourceDigest": "sha256:9dcf8614b16ff702a5822c62561f72f262726dc1da9e74356dbd6c378f14ff68"
+    },
+    "readback": {
+      "runId": "1d3dbf42-2394-925c-deba-95cfc749e0ac",
+      "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-install/result-readback.json",
+      "outputDigest": "sha256:0425f44d6af073312da4c8568c37b337931234be74fb97086f25601e92bba109",
+      "accepted": true,
+      "candidateDigest": "sha256:9dcf8614b16ff702a5822c62561f72f262726dc1da9e74356dbd6c378f14ff68"
+    }
+  }
+}

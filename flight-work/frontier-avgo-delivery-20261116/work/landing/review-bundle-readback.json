@@ -1,0 +1,41 @@
+{
+  "capabilityId": "read-run-evidence",
+  "runId": "d992c28c-75d0-cc0f-3897-77db71df6f0f",
+  "key": "8137b4ca-ba9a-4a2f-8111-405301cb56e3",
+  "exitCode": 0,
+  "output": {
+    "status": "READ",
+    "runId": "local-112ab14a-9afc-4a79-b93c-2b558add1e76",
+    "capabilityId": "frontier-avgo-delivery-20261116",
+    "namespaceId": "frontier:local-work",
+    "admittedAt": "2026-11-16T17:00:15.5748315Z",
+    "sessionId": "63714863-6825-4d16-a250-8b9112b5466e",
+    "captureStatus": "complete",
+    "traceComplete": true,
+    "latestCursor": 1,
+    "materialDigest": "7a7b1a81f8cdb1b196b5d50162a23e5f019a74556ec80e5bdd8f43e2cb1599d1",
+    "run": {
+      "runId": "local-112ab14a-9afc-4a79-b93c-2b558add1e76",
+      "kind": "frontier:local-work",
+      "state": "completed",
+      "eventCount": 1,
+      "executor": "frontier",
+      "tool": "Codex",
+      "startedAt": "2026-11-16T17:00:07.268Z",
+      "endedAt": "2026-11-16T17:01:35.861Z"
+    },
+    "graph": null,
+    "graphs": null,
+    "output": {
+      "ok": true,
+      "disposition": "REVIEW_AND_CANDIDATE_AUTHORING_COMPLETED",
+      "sharedChildEvidencePrepared": true,
+      "parentObjectiveProved": false,
+      "finalAvgoProof": "pending",
+      "websiteDeployment": false
+    },
+    "trust": "NOT_EVALUATED"
+  },
+  "text": "{\"status\":\"READ\",\"runId\":\"local-112ab14a-9afc-4a79-b93c-2b558add1e76\",\"capabilityId\":\"frontier-avgo-delivery-20261116\",\"namespaceId\":\"frontier:local-work\",\"admittedAt\":\"2026-11-16T17:00:15.5748315Z\",\"sessionId\":\"63714863-6825-4d16-a250-8b9112b5466e\",\"captureStatus\":\"complete\",\"traceComplete\":true,\"latestCursor\":1,\"materialDigest\":\"7a7b1a81f8cdb1b196b5d50162a23e5f019a74556ec80e5bdd8f43e2cb1599d1\",\"run\":{\"runId\":\"local-112ab14a-9afc-4a79-b93c-2b558add1e76\",\"kind\":\"frontier:local-work\",\"state\":\"completed\",\"eventCount\":1,\"executor\":\"frontier\",\"tool\":\"Codex\",\"startedAt\":\"2026-11-16T17:00:07.268Z\",\"endedAt\":\"2026-11-16T17:01:35.861Z\"},\"graph\":null,\"graphs\":null,\"output\":{\"ok\":true,\"disposition\":\"REVIEW_AND_CANDIDATE_AUTHORING_COMPLETED\",\"sharedChildEvidencePrepared\":true,\"parentObjectiveProved\":false,\"finalAvgoProof\":\"pending\",\"websiteDeployment\":false},\"trust\":\"NOT_EVALUATED\"}\n",
+  "error": ""
+}

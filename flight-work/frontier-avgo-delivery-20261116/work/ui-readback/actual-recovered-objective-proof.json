@@ -1,0 +1,193 @@
+{
+  "sourceEvidenceRunId": "local-c0afa707-3ac5-4f1b-ab5d-67f2add1e85c",
+  "materialDigest": "caec07d6f71860841a694cdf3d498043f847349f1e034ce19c668bcf453c3d7e",
+  "chunkReadRunId": "9d52af9a-1946-c254-2105-6f6b60dc75b8",
+  "eventCursor": 2,
+  "observation": {
+    "ok": true,
+    "caseId": "avgo-delivery-question",
+    "runId": "f47b064d-9bca-6df5-da07-606b130ac75b",
+    "conversationId": "684ef398-2118-4e51-835e-249a8e20a5bb",
+    "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+    "objective": "Generate the executive financial report for AVGO.",
+    "trace": {
+      "runId": "f47b064d-9bca-6df5-da07-606b130ac75b",
+      "captureStatus": "complete",
+      "traceComplete": true,
+      "eventCount": 1919,
+      "latestCursor": 1919,
+      "eventsDigest": "sha256:efa6723446753b9a482c740f2114825f8c808c9b6a96e091946420b37a4e3246",
+      "retainedDigest": "sha256:19ab2c2d30cf837d2f90481961f3fa348d00e678c6dadd9013e958cb6d35cf89",
+      "outputDigest": "sha256:ff6a438ca3ad9c6dc435549d479966a68d20f1c427fa4cae643c7074b99133fb",
+      "materialDigest": "f9ce7188b4620ee11ddc7714a9671b2faab5b2dc2976659a2c75e3ab6bd26608"
+    },
+    "parent": {
+      "objectiveFulfillment": "FULFILLED",
+      "pursuitDisposition": "ANSWERED",
+      "verificationStatus": "FULFILLED",
+      "recordDisposition": "COMMITTED",
+      "entryKind": "ATOMIC_TOOL_REQUEST",
+      "objectiveRevision": "sha256:0f221cc027fda8fab7e022596d72d564ac4f317c46d2e0e5fe175dbb4d1995cd",
+      "controllerRevision": "sha256:be54af1b400355976b719416b5504eaebe44bf48b4e14e47985595bb87db4e74",
+      "verificationKind": null,
+      "structuredBranchExercised": false,
+      "continuation": null,
+      "turnCount": 1,
+      "callsFailed": 0,
+      "callsDeviated": 0,
+      "repeatedCalls": 0,
+      "blockedCalls": 0,
+      "loopClosed": true
+    },
+    "finance": [
+      {
+        "source": "rapidapi:financial-data",
+        "module": "financial-data",
+        "ticker": "AVGO",
+        "status": "FETCHED",
+        "httpStatus": 200,
+        "bindingId": "rapidapi-yahoo-finance15-stock-modules.v1",
+        "endpointAuthorityDigest": "sha256:a818e9d78f9227befe68aefc5baa76a4eeb777746211e8b4ca25a02c2d1844fc",
+        "responseBodyHash": "sha256:f6d0fa5ddf8a77b23ad63064599c3d33523e4e5583057b44633898dae51f6204",
+        "invocationCursor": 186,
+        "returnCursor": 343,
+        "rootExecutionId": "nested:nested:nested:nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:1:cell:mechanic:generate-executive-financial-report.analyze:1:cell:mechanic:analyze-financial-position.score:1:cell:mechanic:score-financial-performance.normalize:1:cell:mechanic:normalize-financial-position.fetch-financial-data:1",
+        "outcomeContractId": null,
+        "declaredOutcomeContractId": "fetch-finance15-module-result.v1",
+        "contractEvidence": "PINNED_PRODUCER_DECLARATION",
+        "outcomeVariant": "FETCHED",
+        "failureCount": 0,
+        "payloadBytesReadFromEvents": false
+      },
+      {
+        "source": "rapidapi:statistics",
+        "module": "statistics",
+        "ticker": "AVGO",
+        "status": "FETCHED",
+        "httpStatus": 200,
+        "bindingId": "rapidapi-yahoo-finance15-stock-modules.v1",
+        "endpointAuthorityDigest": "sha256:a818e9d78f9227befe68aefc5baa76a4eeb777746211e8b4ca25a02c2d1844fc",
+        "responseBodyHash": "sha256:8726efd12010d8a35b6ecf6651f26a290512f51080406bfcb06b6eb24a88477d",
+        "invocationCursor": 348,
+        "returnCursor": 505,
+        "rootExecutionId": "nested:nested:nested:nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:1:cell:mechanic:generate-executive-financial-report.analyze:1:cell:mechanic:analyze-financial-position.score:1:cell:mechanic:score-financial-performance.normalize:1:cell:mechanic:normalize-financial-position.fetch-statistics:1",
+        "outcomeContractId": null,
+        "declaredOutcomeContractId": "fetch-finance15-module-result.v1",
+        "contractEvidence": "PINNED_PRODUCER_DECLARATION",
+        "outcomeVariant": "FETCHED",
+        "failureCount": 0,
+        "payloadBytesReadFromEvents": false
+      }
+    ],
+    "report": {
+      "invocationCursor": 150,
+      "returnCursor": 1777,
+      "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:1",
+      "outcomeContractId": "executive-financial-report.v1",
+      "outcomeVariant": "GENERATED",
+      "failureCount": 0,
+      "retainedTurn": 1,
+      "receiptDigest": "sha256:a61cbb2633eb1f0926a6c2ccf87a192633b6fb786ec26e0224a51553d7dc534a",
+      "ticker": "AVGO",
+      "status": "GENERATED",
+      "artifactId": "29073c52-7d1c-4402-9d81-b4f1c4621391",
+      "contentDigest": "sha256:bd6670e46bda4313c90ac969a0fbcd48441a7d9a24e63957027d3438447d07e3",
+      "byteLength": 27924,
+      "name": "AVGO-executive-financial-report-2026-11-16.md",
+      "retentionDisposition": "COMMITTED",
+      "deliveryDisposition": "DELIVERED",
+      "readbackDigest": "sha256:bd6670e46bda4313c90ac969a0fbcd48441a7d9a24e63957027d3438447d07e3",
+      "independentBytesVerified": true,
+      "financeLedger": [
+        {
+          "source": "rapidapi:financial-data",
+          "module": "financial-data",
+          "ticker": "AVGO",
+          "status": "FETCHED",
+          "httpStatus": 200,
+          "bindingId": "rapidapi-yahoo-finance15-stock-modules.v1",
+          "endpointAuthorityDigest": "sha256:a818e9d78f9227befe68aefc5baa76a4eeb777746211e8b4ca25a02c2d1844fc",
+          "responseBodyHash": "sha256:f6d0fa5ddf8a77b23ad63064599c3d33523e4e5583057b44633898dae51f6204"
+        },
+        {
+          "source": "rapidapi:statistics",
+          "module": "statistics",
+          "ticker": "AVGO",
+          "status": "FETCHED",
+          "httpStatus": 200,
+          "bindingId": "rapidapi-yahoo-finance15-stock-modules.v1",
+          "endpointAuthorityDigest": "sha256:a818e9d78f9227befe68aefc5baa76a4eeb777746211e8b4ca25a02c2d1844fc",
+          "responseBodyHash": "sha256:8726efd12010d8a35b6ecf6651f26a290512f51080406bfcb06b6eb24a88477d"
+        }
+      ]
+    },
+    "structured": null,
+    "inference": {
+      "timeBasis": "Facade receipt timestamps from complete retained trace; nested durations are not additive.",
+      "startedAt": "2026-11-16T16:54:59.880Z",
+      "endedAt": "2026-11-16T16:55:56.147Z",
+      "elapsedMs": 56267,
+      "jev": {
+        "invocationCount": 1,
+        "calls": [
+          {
+            "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:1",
+            "invokingCellId": "cell:mechanic:request-capability-from-objective-v3.select",
+            "startedAt": "2026-11-16T16:55:03.075Z",
+            "returnedAt": "2026-11-16T16:55:04.588Z",
+            "observedDurationMs": 1513,
+            "outcomeVariant": "ANSWERED",
+            "failureCount": 0
+          }
+        ]
+      },
+      "askModel": {
+        "invocationCount": 3,
+        "calls": [
+          {
+            "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.model:1",
+            "invokingCellId": "cell:mechanic:request-capability-from-objective-v3.model",
+            "startedAt": "2026-11-16T16:55:04.705Z",
+            "returnedAt": "2026-11-16T16:55:06.751Z",
+            "observedDurationMs": 2046,
+            "outcomeVariant": "MODEL_RESPONSE_OBTAINED",
+            "failureCount": 0
+          },
+          {
+            "rootExecutionId": "nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:1:cell:mechanic:generate-executive-financial-report.model:1",
+            "invokingCellId": "cell:mechanic:generate-executive-financial-report.model",
+            "startedAt": "2026-11-16T16:55:29.742Z",
+            "returnedAt": "2026-11-16T16:55:40.059Z",
+            "observedDurationMs": 10317,
+            "outcomeVariant": "MODEL_RESPONSE_OBTAINED",
+            "failureCount": 0
+          },
+          {
+            "rootExecutionId": "nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:1:cell:mechanic:generate-executive-financial-report.review-model:1",
+            "invokingCellId": "cell:mechanic:generate-executive-financial-report.review-model",
+            "startedAt": "2026-11-16T16:55:40.096Z",
+            "returnedAt": "2026-11-16T16:55:51.086Z",
+            "observedDurationMs": 10990,
+            "outcomeVariant": "MODEL_RESPONSE_OBTAINED",
+            "failureCount": 0
+          }
+        ]
+      },
+      "report": {
+        "invocationCount": 1,
+        "calls": [
+          {
+            "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:1",
+            "invokingCellId": "cell:mechanic:request-capability-from-objective-v3.act",
+            "startedAt": "2026-11-16T16:55:06.936Z",
+            "returnedAt": "2026-11-16T16:55:52.811Z",
+            "observedDurationMs": 45875,
+            "outcomeVariant": "GENERATED",
+            "failureCount": 0
+          }
+        ]
+      },
+      "reportProseRoleNote": "Report author/reviewer use the governed model lane and are not assumed to be ask-model child invocations."
+    }
+  }
+}

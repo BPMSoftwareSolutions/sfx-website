@@ -1,0 +1,30 @@
+{
+  "contractId": "declared-change-receipt.v1",
+  "changeId": "install-engineering-change",
+  "changeKind": "engineering-change",
+  "authorityDigest": "sha256:81e29300537b4123a2859761dd3b38c7fbfc251d1d881507fcd77616b76a5f39",
+  "parametersDigest": "sha256:7e0d7f709471960e4c44dfb89a467cde157e859cba3423bfdb38ddaa79ce7ab3",
+  "modelId": "34",
+  "mode": "install",
+  "disposition": "COMMITTED",
+  "guardsRestored": 0,
+  "before": {
+    "disposition": "ADMITTED",
+    "reason": "engineering-change_ADMITTED"
+  },
+  "grants": [
+    {
+      "object": "analysis.objective_fulfillment_verification_v1",
+      "objectId": 196403969,
+      "type": "P",
+      "grantee": "sidefx_reader"
+    }
+  ],
+  "result": [
+    [
+      {
+        "value": "{\"contractId\":\"engineering-change-receipt.v1\",\"sourceDigest\":\"sha256:9a5f2016b4a16b318846b15eafbdbde62ca1fb6802a3f48bf6d17edc2a28496b\",\"mode\":\"commit\",\"disposition\":\"APPLIED\",\"sourceChars\":70718,\"note\":\"frontier-avgo-repair-20261116: preserve admitted acceptance and route new retained natural-objective outputs to the existing independent verifier\",\"appliedAt\":\"2026-11-16T15:06:40.5626309\",\"note2\":\"the change ran inside the declared-change transaction; the lifecycle commits or rolls it back\",\"ledger\":{\"changeId\":\"663a8312-707c-460a-ba9c-f4348e85d13d\",\"disposition\":\"RECORDED\",\"objects\":[{\"objectName\":\"analysis.objective_fulfillment_verification_v1\",\"objectType\":\"PROCEDURE\",\"afterDigest\":\"sha256:1094527286c9333ce6d4b08f4c43bbb94bb52c8a8a49b3396591070796f7e0fd\"}]}}"
+      }
+    ]
+  ]
+}

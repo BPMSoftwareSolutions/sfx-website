@@ -1,0 +1,18 @@
+{
+  "basePath": "flight-work/frontier-avgo-repair-20261116/work/closure-v2/analysis.objective_agent_step_typed_v1.candidate.sql",
+  "baseDigest": "sha256:d7ae62615f58832a61d2df7560898d29a7dd0d748ae7cc88c6f331b672faf2ab",
+  "sourcePath": "flight-work/frontier-avgo-repair-20261116/work/closure-root-delivery/analysis.objective_agent_step_typed_v1.candidate.sql",
+  "sourceDigest": "sha256:687afafe67db32481ff1553fbf0cf9285d97d2b3bcabe8c772859c9a00678598",
+  "insertion": " -- A structured outcome already has its own delivery surface. Omit only an exact duplicate reply.\n -- The retained turns and the complete structured result remain unchanged.\n IF @xdisp=N'ANSWERED' AND @xreply IS NOT NULL AND @lresult IS NOT NULL\n  AND DATALENGTH(@xreply)=DATALENGTH(@lresult)\n  AND CONVERT(varbinary(max),@xreply)=CONVERT(varbinary(max),@lresult)\n  SET @xreply=NULL;\n",
+  "scope": "Exact duplicate suppression only in final delivery; retained evidence, structured child, closure verification, prose replies and unequal replies unchanged.",
+  "compatibility": {
+    "finishOutcomeContract": "objective-pursuit.v1",
+    "finishOutcomeSchema": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "consumerReplyOptional": true,
+    "consumerSummaryOptional": true,
+    "structuredPointer": "/invocationResult/result"
+  }
+}

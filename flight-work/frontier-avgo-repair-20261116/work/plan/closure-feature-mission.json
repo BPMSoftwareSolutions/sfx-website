@@ -1,0 +1,223 @@
+{
+  "contractId": "flight-mission.v2",
+  "class": "general",
+  "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+  "agentId": "frontier-avgo-closure-feature-20261116",
+  "promiseId": "avgo-closure-feature-20261116",
+  "workClass": "owner-authorized-repair-and-proof",
+  "objective": "Align the retained verifier feature with the existing v2 authority candidate and install that complete authority only after the unchanged feature conformance gate accepts a rollback preflight.",
+  "inputs": {
+    "ownerRequest": "Let us fix all three issues, then rerun the AVGO report and verify that the finance fetches succeed, OV3 closes the objective, and the UI shows the correct status.",
+    "parentFlight": "frontier-avgo-repair-20261116",
+    "scope": "Four stale scenario/contract bindings repeated across ten tags in seven cases. Preserve every case body, assertion, operation, port, full document field and existing feature conformance gate. No helper, root, compiler, UI or new objective changes.",
+    "featureReadRunId": "2a29f094-5cae-b108-910c-07dbd6a9c3fc",
+    "priorRejectedHandoffRun": "779416ef-4724-d552-02e5-521cb2f29626",
+    "priorFailure": "CAPABILITY_FROM_DSL_FEATURE_DRIFT: INPUT_CONTRACT_MISMATCH=3, OUTCOME_CONTRACT_MISMATCH=1; verifier not committed.",
+    "featureDigest": "sha256:fdf7011c9fb3d5d611d2eafa4b69ca23402bdb63cabbc5d2458328e78241108d",
+    "documentDigest": "sha256:3f606266956d35529a3cdff2ec4dc83b351fba6e5978a7a7bc9552c0765a3e46",
+    "handoffDigest": "sha256:1a1945ca209b1e48faafb08ce06f0de99ddc078688975d69f46820be8ac08df0",
+    "installation": "Existing content artifact change retains feature, full authority, and SQL. Existing engineering change executes the exact previously prepared document handoff, changing only its document digest. Existing declaration and feature owners perform all projection and conformance checks."
+  },
+  "obligations": [
+    {
+      "obligationId": "retained",
+      "statement": "Corrected feature, full verifier authority and exact handoff are retained through existing content artifact change with matching digest, byte length and artifact kind."
+    },
+    {
+      "obligationId": "verifier",
+      "statement": "The same retained handoff reports CONFORMANT with the corrected feature digest in both rollback preflight and commit. Engineering receipts have expected source/mode/disposition and ledger status. Full authority and every selected port and operation equal the candidate; MCP remains true."
+    }
+  ],
+  "steps": [
+    {
+      "stepId": "retain-corrected-verifier",
+      "purpose": "Retain the exact corrected feature, full authority and unchanged-gate handoff.",
+      "dependsOn": [],
+      "executor": "frontier",
+      "action": {
+        "script": "flight-work/frontier-avgo-repair-20261116/work/plan/closure-feature-step.mjs",
+        "scriptDigest": "sha256:0c07ad5163e505bcaa269c6a5bdccd5a27d43c90d7c0380c113ed93be6743d8c",
+        "cwd": "C:/lab/repos/sfx-website",
+        "input": {
+          "id": "closure-feature-input.v1",
+          "revision": "1",
+          "schemaText": "{\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"pins\",\"requestsPath\",\"documentPath\",\"mode\",\"outputPrefix\"],\"properties\":{\"pins\":{\"const\":[{\"path\":\"flight-work/frontier-avgo-repair-20261116/work/closure-feature/build.mjs\",\"digest\":\"sha256:6aab5e14e9fbc2addad97cf9cacce56e824ff44eb8af1779c064eccfcf44f003\"},{\"path\":\"flight-work/frontier-avgo-repair-20261116/work/closure-feature/verify-objective-fulfillment.feature\",\"digest\":\"sha256:fdf7011c9fb3d5d611d2eafa4b69ca23402bdb63cabbc5d2458328e78241108d\"},{\"path\":\"flight-work/frontier-avgo-repair-20261116/work/closure-feature/verify-objective-fulfillment.candidate.authority.json\",\"digest\":\"sha256:3f606266956d35529a3cdff2ec4dc83b351fba6e5978a7a7bc9552c0765a3e46\"},{\"path\":\"flight-work/frontier-avgo-repair-20261116/work/closure-feature/verifier-document-install.sql\",\"digest\":\"sha256:1a1945ca209b1e48faafb08ce06f0de99ddc078688975d69f46820be8ac08df0\"},{\"path\":\"flight-work/frontier-avgo-repair-20261116/work/closure-feature/requests.json\",\"digest\":\"sha256:f9baf6310b2c1c95d4e2f9aca0ff1a78c54219d4c6ca7f3d9d1cd6f367a8816b\"},{\"path\":\"flight-work/frontier-avgo-repair-20261116/work/closure-feature/handoff-provenance.json\",\"digest\":\"sha256:bc187c875cc2262892b3a1557c442661932ccf43654aa4f398a1f00cd383d783\"},{\"path\":\"flight-work/frontier-avgo-repair-20261116/work/closure-install/verifier-document-install.sql\",\"digest\":\"sha256:d09d0c64deae6bd81cf9ab981c43d9bba5a72ea8fc6a1a5e1718310ad9eee477\"},{\"path\":\"flight-work/frontier-avgo-repair-20261116/work/closure-v2/verify-objective-fulfillment.candidate.authority.json\",\"digest\":\"sha256:b6dd7b70f4cb2bc3ff3174fb35c08bcef84936bfedbbc7cf8f48be590ca4d7d0\"},{\"path\":\"flight-work/frontier-avgo-repair-20261116/work/closure-v4/analysis.engineering_change_apply.original.sql\",\"digest\":\"sha256:b12cd73256ce54d6207bb6f9a26c22c5b3132f308f5f6b65163e7d02150e47ca\"},{\"path\":\"flight-work/frontier-avgo-repair-20261116/work/closure-v3/model.apply_capability_from_dsl.original.sql\",\"digest\":\"sha256:bef69d7f885f2e5e43a6deb523fae28961e90fc824fcbcdacef1c58b917ac4b5\"},{\"path\":\"flight-work/frontier-avgo-repair-20261116/work/closure-v4/model.declare_capability_document.original.sql\",\"digest\":\"sha256:1783cd5359aceabbb06e714e99419acc0486e9dc4c63587ab79d8293e8ff1bdd\"},{\"path\":\"flight-work/frontier-avgo-repair-20261116/work/source/closure-v6-install-authority.json\",\"digest\":\"sha256:4e9cc2178a5d50226a97fdbc708f94b0fdcf66056f1d1ef320ce9dfc65bdd014\"},{\"path\":\"flight-work/frontier-avgo-delivery-20261116/work/inspect/verifier-feature.json\",\"digest\":\"sha256:0cf12609b723c6971a73cfc3ee5257275aae63be98ae875b7f952da217d6be77\"}]},\"requestsPath\":{\"const\":\"flight-work/frontier-avgo-repair-20261116/work/closure-feature/requests.json\"},\"documentPath\":{\"const\":\"flight-work/frontier-avgo-repair-20261116/work/closure-feature/verify-objective-fulfillment.candidate.authority.json\"},\"mode\":{\"enum\":[\"prepare\",\"verifier\"]},\"outputPrefix\":{\"type\":\"string\"}}}",
+          "digest": "sha256:d958723fe3efb48117e2f1661114bd8adc33cf2285e2dd35d81565e38428f6c5"
+        },
+        "output": {
+          "id": "closure-feature-output.v1",
+          "revision": "1",
+          "schemaText": "{\"type\":\"object\",\"required\":[\"ok\",\"stage\",\"results\"],\"properties\":{\"ok\":{\"type\":\"boolean\"},\"stage\":{\"enum\":[\"prepare\",\"verifier\"]},\"results\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"required\":[\"label\",\"capability\",\"runId\",\"ok\",\"outputPath\",\"outputDigest\"],\"properties\":{\"label\":{\"type\":\"string\"},\"capability\":{\"type\":\"string\"},\"runId\":{\"type\":[\"string\",\"null\"]},\"ok\":{\"type\":\"boolean\"},\"outputPath\":{\"type\":\"string\"},\"outputDigest\":{\"type\":\"string\"}}}}}}",
+          "digest": "sha256:f7a9334ea9ebf30ed23750b95f8fbaee8a7c34ebbb3b5595cfb2fb3ffaff8e75"
+        }
+      },
+      "input": {
+        "pins": [
+          {
+            "path": "flight-work/frontier-avgo-repair-20261116/work/closure-feature/build.mjs",
+            "digest": "sha256:6aab5e14e9fbc2addad97cf9cacce56e824ff44eb8af1779c064eccfcf44f003"
+          },
+          {
+            "path": "flight-work/frontier-avgo-repair-20261116/work/closure-feature/verify-objective-fulfillment.feature",
+            "digest": "sha256:fdf7011c9fb3d5d611d2eafa4b69ca23402bdb63cabbc5d2458328e78241108d"
+          },
+          {
+            "path": "flight-work/frontier-avgo-repair-20261116/work/closure-feature/verify-objective-fulfillment.candidate.authority.json",
+            "digest": "sha256:3f606266956d35529a3cdff2ec4dc83b351fba6e5978a7a7bc9552c0765a3e46"
+          },
+          {
+            "path": "flight-work/frontier-avgo-repair-20261116/work/closure-feature/verifier-document-install.sql",
+            "digest": "sha256:1a1945ca209b1e48faafb08ce06f0de99ddc078688975d69f46820be8ac08df0"
+          },
+          {
+            "path": "flight-work/frontier-avgo-repair-20261116/work/closure-feature/requests.json",
+            "digest": "sha256:f9baf6310b2c1c95d4e2f9aca0ff1a78c54219d4c6ca7f3d9d1cd6f367a8816b"
+          },
+          {
+            "path": "flight-work/frontier-avgo-repair-20261116/work/closure-feature/handoff-provenance.json",
+            "digest": "sha256:bc187c875cc2262892b3a1557c442661932ccf43654aa4f398a1f00cd383d783"
+          },
+          {
+            "path": "flight-work/frontier-avgo-repair-20261116/work/closure-install/verifier-document-install.sql",
+            "digest": "sha256:d09d0c64deae6bd81cf9ab981c43d9bba5a72ea8fc6a1a5e1718310ad9eee477"
+          },
+          {
+            "path": "flight-work/frontier-avgo-repair-20261116/work/closure-v2/verify-objective-fulfillment.candidate.authority.json",
+            "digest": "sha256:b6dd7b70f4cb2bc3ff3174fb35c08bcef84936bfedbbc7cf8f48be590ca4d7d0"
+          },
+          {
+            "path": "flight-work/frontier-avgo-repair-20261116/work/closure-v4/analysis.engineering_change_apply.original.sql",
+            "digest": "sha256:b12cd73256ce54d6207bb6f9a26c22c5b3132f308f5f6b65163e7d02150e47ca"
+          },
+          {
+            "path": "flight-work/frontier-avgo-repair-20261116/work/closure-v3/model.apply_capability_from_dsl.original.sql",
+            "digest": "sha256:bef69d7f885f2e5e43a6deb523fae28961e90fc824fcbcdacef1c58b917ac4b5"
+          },
+          {
+            "path": "flight-work/frontier-avgo-repair-20261116/work/closure-v4/model.declare_capability_document.original.sql",
+            "digest": "sha256:1783cd5359aceabbb06e714e99419acc0486e9dc4c63587ab79d8293e8ff1bdd"
+          },
+          {
+            "path": "flight-work/frontier-avgo-repair-20261116/work/source/closure-v6-install-authority.json",
+            "digest": "sha256:4e9cc2178a5d50226a97fdbc708f94b0fdcf66056f1d1ef320ce9dfc65bdd014"
+          },
+          {
+            "path": "flight-work/frontier-avgo-delivery-20261116/work/inspect/verifier-feature.json",
+            "digest": "sha256:0cf12609b723c6971a73cfc3ee5257275aae63be98ae875b7f952da217d6be77"
+          }
+        ],
+        "requestsPath": "flight-work/frontier-avgo-repair-20261116/work/closure-feature/requests.json",
+        "documentPath": "flight-work/frontier-avgo-repair-20261116/work/closure-feature/verify-objective-fulfillment.candidate.authority.json",
+        "mode": "prepare",
+        "outputPrefix": "flight-work/frontier-avgo-repair-20261116/work/closure-feature/result-prepare"
+      },
+      "acceptance": {
+        "path": "$.ok",
+        "equals": true
+      },
+      "establishes": [
+        "retained"
+      ]
+    },
+    {
+      "stepId": "install-corrected-verifier",
+      "purpose": "Rollback-preflight the corrected feature handoff, commit, and read back full authority and selected metadata.",
+      "dependsOn": [
+        "retain-corrected-verifier"
+      ],
+      "executor": "frontier",
+      "action": {
+        "script": "flight-work/frontier-avgo-repair-20261116/work/plan/closure-feature-step.mjs",
+        "scriptDigest": "sha256:0c07ad5163e505bcaa269c6a5bdccd5a27d43c90d7c0380c113ed93be6743d8c",
+        "cwd": "C:/lab/repos/sfx-website",
+        "input": {
+          "id": "closure-feature-input.v1",
+          "revision": "1",
+          "schemaText": "{\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"pins\",\"requestsPath\",\"documentPath\",\"mode\",\"outputPrefix\"],\"properties\":{\"pins\":{\"const\":[{\"path\":\"flight-work/frontier-avgo-repair-20261116/work/closure-feature/build.mjs\",\"digest\":\"sha256:6aab5e14e9fbc2addad97cf9cacce56e824ff44eb8af1779c064eccfcf44f003\"},{\"path\":\"flight-work/frontier-avgo-repair-20261116/work/closure-feature/verify-objective-fulfillment.feature\",\"digest\":\"sha256:fdf7011c9fb3d5d611d2eafa4b69ca23402bdb63cabbc5d2458328e78241108d\"},{\"path\":\"flight-work/frontier-avgo-repair-20261116/work/closure-feature/verify-objective-fulfillment.candidate.authority.json\",\"digest\":\"sha256:3f606266956d35529a3cdff2ec4dc83b351fba6e5978a7a7bc9552c0765a3e46\"},{\"path\":\"flight-work/frontier-avgo-repair-20261116/work/closure-feature/verifier-document-install.sql\",\"digest\":\"sha256:1a1945ca209b1e48faafb08ce06f0de99ddc078688975d69f46820be8ac08df0\"},{\"path\":\"flight-work/frontier-avgo-repair-20261116/work/closure-feature/requests.json\",\"digest\":\"sha256:f9baf6310b2c1c95d4e2f9aca0ff1a78c54219d4c6ca7f3d9d1cd6f367a8816b\"},{\"path\":\"flight-work/frontier-avgo-repair-20261116/work/closure-feature/handoff-provenance.json\",\"digest\":\"sha256:bc187c875cc2262892b3a1557c442661932ccf43654aa4f398a1f00cd383d783\"},{\"path\":\"flight-work/frontier-avgo-repair-20261116/work/closure-install/verifier-document-install.sql\",\"digest\":\"sha256:d09d0c64deae6bd81cf9ab981c43d9bba5a72ea8fc6a1a5e1718310ad9eee477\"},{\"path\":\"flight-work/frontier-avgo-repair-20261116/work/closure-v2/verify-objective-fulfillment.candidate.authority.json\",\"digest\":\"sha256:b6dd7b70f4cb2bc3ff3174fb35c08bcef84936bfedbbc7cf8f48be590ca4d7d0\"},{\"path\":\"flight-work/frontier-avgo-repair-20261116/work/closure-v4/analysis.engineering_change_apply.original.sql\",\"digest\":\"sha256:b12cd73256ce54d6207bb6f9a26c22c5b3132f308f5f6b65163e7d02150e47ca\"},{\"path\":\"flight-work/frontier-avgo-repair-20261116/work/closure-v3/model.apply_capability_from_dsl.original.sql\",\"digest\":\"sha256:bef69d7f885f2e5e43a6deb523fae28961e90fc824fcbcdacef1c58b917ac4b5\"},{\"path\":\"flight-work/frontier-avgo-repair-20261116/work/closure-v4/model.declare_capability_document.original.sql\",\"digest\":\"sha256:1783cd5359aceabbb06e714e99419acc0486e9dc4c63587ab79d8293e8ff1bdd\"},{\"path\":\"flight-work/frontier-avgo-repair-20261116/work/source/closure-v6-install-authority.json\",\"digest\":\"sha256:4e9cc2178a5d50226a97fdbc708f94b0fdcf66056f1d1ef320ce9dfc65bdd014\"},{\"path\":\"flight-work/frontier-avgo-delivery-20261116/work/inspect/verifier-feature.json\",\"digest\":\"sha256:0cf12609b723c6971a73cfc3ee5257275aae63be98ae875b7f952da217d6be77\"}]},\"requestsPath\":{\"const\":\"flight-work/frontier-avgo-repair-20261116/work/closure-feature/requests.json\"},\"documentPath\":{\"const\":\"flight-work/frontier-avgo-repair-20261116/work/closure-feature/verify-objective-fulfillment.candidate.authority.json\"},\"mode\":{\"enum\":[\"prepare\",\"verifier\"]},\"outputPrefix\":{\"type\":\"string\"}}}",
+          "digest": "sha256:d958723fe3efb48117e2f1661114bd8adc33cf2285e2dd35d81565e38428f6c5"
+        },
+        "output": {
+          "id": "closure-feature-output.v1",
+          "revision": "1",
+          "schemaText": "{\"type\":\"object\",\"required\":[\"ok\",\"stage\",\"results\"],\"properties\":{\"ok\":{\"type\":\"boolean\"},\"stage\":{\"enum\":[\"prepare\",\"verifier\"]},\"results\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"required\":[\"label\",\"capability\",\"runId\",\"ok\",\"outputPath\",\"outputDigest\"],\"properties\":{\"label\":{\"type\":\"string\"},\"capability\":{\"type\":\"string\"},\"runId\":{\"type\":[\"string\",\"null\"]},\"ok\":{\"type\":\"boolean\"},\"outputPath\":{\"type\":\"string\"},\"outputDigest\":{\"type\":\"string\"}}}}}}",
+          "digest": "sha256:f7a9334ea9ebf30ed23750b95f8fbaee8a7c34ebbb3b5595cfb2fb3ffaff8e75"
+        }
+      },
+      "input": {
+        "pins": [
+          {
+            "path": "flight-work/frontier-avgo-repair-20261116/work/closure-feature/build.mjs",
+            "digest": "sha256:6aab5e14e9fbc2addad97cf9cacce56e824ff44eb8af1779c064eccfcf44f003"
+          },
+          {
+            "path": "flight-work/frontier-avgo-repair-20261116/work/closure-feature/verify-objective-fulfillment.feature",
+            "digest": "sha256:fdf7011c9fb3d5d611d2eafa4b69ca23402bdb63cabbc5d2458328e78241108d"
+          },
+          {
+            "path": "flight-work/frontier-avgo-repair-20261116/work/closure-feature/verify-objective-fulfillment.candidate.authority.json",
+            "digest": "sha256:3f606266956d35529a3cdff2ec4dc83b351fba6e5978a7a7bc9552c0765a3e46"
+          },
+          {
+            "path": "flight-work/frontier-avgo-repair-20261116/work/closure-feature/verifier-document-install.sql",
+            "digest": "sha256:1a1945ca209b1e48faafb08ce06f0de99ddc078688975d69f46820be8ac08df0"
+          },
+          {
+            "path": "flight-work/frontier-avgo-repair-20261116/work/closure-feature/requests.json",
+            "digest": "sha256:f9baf6310b2c1c95d4e2f9aca0ff1a78c54219d4c6ca7f3d9d1cd6f367a8816b"
+          },
+          {
+            "path": "flight-work/frontier-avgo-repair-20261116/work/closure-feature/handoff-provenance.json",
+            "digest": "sha256:bc187c875cc2262892b3a1557c442661932ccf43654aa4f398a1f00cd383d783"
+          },
+          {
+            "path": "flight-work/frontier-avgo-repair-20261116/work/closure-install/verifier-document-install.sql",
+            "digest": "sha256:d09d0c64deae6bd81cf9ab981c43d9bba5a72ea8fc6a1a5e1718310ad9eee477"
+          },
+          {
+            "path": "flight-work/frontier-avgo-repair-20261116/work/closure-v2/verify-objective-fulfillment.candidate.authority.json",
+            "digest": "sha256:b6dd7b70f4cb2bc3ff3174fb35c08bcef84936bfedbbc7cf8f48be590ca4d7d0"
+          },
+          {
+            "path": "flight-work/frontier-avgo-repair-20261116/work/closure-v4/analysis.engineering_change_apply.original.sql",
+            "digest": "sha256:b12cd73256ce54d6207bb6f9a26c22c5b3132f308f5f6b65163e7d02150e47ca"
+          },
+          {
+            "path": "flight-work/frontier-avgo-repair-20261116/work/closure-v3/model.apply_capability_from_dsl.original.sql",
+            "digest": "sha256:bef69d7f885f2e5e43a6deb523fae28961e90fc824fcbcdacef1c58b917ac4b5"
+          },
+          {
+            "path": "flight-work/frontier-avgo-repair-20261116/work/closure-v4/model.declare_capability_document.original.sql",
+            "digest": "sha256:1783cd5359aceabbb06e714e99419acc0486e9dc4c63587ab79d8293e8ff1bdd"
+          },
+          {
+            "path": "flight-work/frontier-avgo-repair-20261116/work/source/closure-v6-install-authority.json",
+            "digest": "sha256:4e9cc2178a5d50226a97fdbc708f94b0fdcf66056f1d1ef320ce9dfc65bdd014"
+          },
+          {
+            "path": "flight-work/frontier-avgo-delivery-20261116/work/inspect/verifier-feature.json",
+            "digest": "sha256:0cf12609b723c6971a73cfc3ee5257275aae63be98ae875b7f952da217d6be77"
+          }
+        ],
+        "requestsPath": "flight-work/frontier-avgo-repair-20261116/work/closure-feature/requests.json",
+        "documentPath": "flight-work/frontier-avgo-repair-20261116/work/closure-feature/verify-objective-fulfillment.candidate.authority.json",
+        "mode": "verifier",
+        "outputPrefix": "flight-work/frontier-avgo-repair-20261116/work/closure-feature/result-verifier"
+      },
+      "acceptance": {
+        "path": "$.ok",
+        "equals": true
+      },
+      "establishes": [
+        "verifier"
+      ]
+    }
+  ],
+  "constraints": [
+    "No new installer, compiler, host operation, declaration kind, capability identity, recovery path or automatic retry.",
+    "Only the four contract bindings change in the feature; existing feature examples and proof assertions are preserved.",
+    "Full authority differs only in its pinned feature digest. Handoff SQL differs only in its pinned authority digest.",
+    "No helper or objective controller mutation and no report run in this installation. Root installation and one actual report proof follow separately pinned acceptance.",
+    "Stop immediately at unmet acceptance; retain partial progress and failures truthfully.",
+    "Both engineering receipts must include exact CONFORMANT feature status and expected ledger disposition; no acceptance weakening."
+  ]
+}

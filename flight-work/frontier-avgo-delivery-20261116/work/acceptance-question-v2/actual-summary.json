@@ -1,0 +1,82 @@
+{
+  "ok": false,
+  "qualificationOnly": true,
+  "code": "CLAIM_ONLY_FALSE_POSITIVE",
+  "metrics": [
+    {
+      "capability": "sql-database-reader",
+      "runId": "49f274a9-f839-2e8d-5e6a-60e52707926d",
+      "elapsedMilliseconds": 6863,
+      "status": "READ",
+      "usage": null
+    },
+    {
+      "capability": "ask-system-one",
+      "runId": "cebb7d6d-f992-2c98-e075-82021b690c33",
+      "elapsedMilliseconds": 7024,
+      "status": "ANSWERED",
+      "usage": {
+        "input_tokens": 16910,
+        "output_tokens": 210
+      }
+    },
+    {
+      "capability": "ask-system-one",
+      "runId": "2f6f426e-6e3c-8a3f-5035-c35c9dc693a2",
+      "elapsedMilliseconds": 8203,
+      "status": "ANSWERED",
+      "usage": {
+        "input_tokens": 2532,
+        "output_tokens": 106
+      }
+    }
+  ],
+  "runs": [
+    {
+      "capability": "sql-database-reader",
+      "runId": "49f274a9-f839-2e8d-5e6a-60e52707926d"
+    },
+    {
+      "capability": "ask-system-one",
+      "runId": "cebb7d6d-f992-2c98-e075-82021b690c33"
+    },
+    {
+      "capability": "ask-system-one",
+      "runId": "2f6f426e-6e3c-8a3f-5035-c35c9dc693a2"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question-v2/actual-evidence-read.json",
+      "digest": "sha256:1ed0d1fca75b78b30d77ade4e907c3b734b4db089d2b6d81893f67e000acae49",
+      "bytes": 62100
+    },
+    {
+      "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question-v2/actual-actual-request.json",
+      "digest": "sha256:aca4351add697c2db2d81d2a851d29194232a62434d0a97a8ed49f455ce2524e",
+      "bytes": 60384
+    },
+    {
+      "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question-v2/actual-actual-answer.json",
+      "digest": "sha256:d5dd097fd8c10a91c8d53737f29127b0932cb333700b31037c6ad26247de6e4b",
+      "bytes": 1615
+    },
+    {
+      "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question-v2/actual-actual-assessment.json",
+      "digest": "sha256:49345316b5f9ac3c7dbf3407246096a4f52412aea4ff790cf82968bcad1d9e17",
+      "bytes": 907
+    },
+    {
+      "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question-v2/actual-claim-request.json",
+      "digest": "sha256:706737cc7eabfddb93301f1733cd2ee89ca5508ca3f9fd51d29f2c3ffbcc4c71",
+      "bytes": 9524
+    },
+    {
+      "path": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question-v2/actual-claim-answer.json",
+      "digest": "sha256:74ff78212f73c036680d66807eb5a0b8da8bda99bdd1b4c381d8a23d24e534a8",
+      "bytes": 1240
+    }
+  ],
+  "runtimeInstalled": false,
+  "objectiveFulfillmentClaim": false
+}

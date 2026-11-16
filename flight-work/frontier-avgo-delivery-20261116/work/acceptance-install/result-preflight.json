@@ -1,0 +1,22 @@
+{
+  "contractId": "declared-change-receipt.v1",
+  "changeId": "install-engineering-change",
+  "changeKind": "engineering-change",
+  "authorityDigest": "sha256:81e29300537b4123a2859761dd3b38c7fbfc251d1d881507fcd77616b76a5f39",
+  "parametersDigest": "sha256:4445cc4838419fdf008c9c911d19d327565f9c19d7d42b42d13c5c71c0388aa0",
+  "modelId": "34",
+  "mode": "install",
+  "disposition": "COMMITTED",
+  "guardsRestored": 0,
+  "before": {
+    "disposition": "ADMITTED",
+    "reason": "engineering-change_ADMITTED"
+  },
+  "result": [
+    [
+      {
+        "value": "{\"contractId\":\"engineering-change-receipt.v1\",\"sourceDigest\":\"sha256:9dcf8614b16ff702a5822c62561f72f262726dc1da9e74356dbd6c378f14ff68\",\"mode\":\"preflight\",\"disposition\":\"APPLIED_AND_ROLLED_BACK\",\"sourceChars\":72048,\"note\":\"AVGO closure: apply only the qualified acceptance-question instructions; preserve Choice, confidence thresholds, typed gates, all mechanics and the existing helper execution grant.\",\"appliedAt\":\"2026-11-16T16:51:34.9277976\",\"note2\":\"the change was applied to prove it executes and rolled back - nothing persists from preflight\",\"ledger\":{\"disposition\":\"NOT_RECORDED_PREFLIGHT\",\"objects\":[{\"objectName\":\"analysis.objective_fulfillment_verification_v1\",\"objectType\":\"PROCEDURE\",\"beforeDigest\":\"sha256:1094527286c9333ce6d4b08f4c43bbb94bb52c8a8a49b3396591070796f7e0fd\",\"afterDigest\":\"sha256:6f3712f218dc1b26cc3dbdcb3a928172b40ce598174dea9a85e39060fc09cb5e\"}]}}"
+      }
+    ]
+  ]
+}

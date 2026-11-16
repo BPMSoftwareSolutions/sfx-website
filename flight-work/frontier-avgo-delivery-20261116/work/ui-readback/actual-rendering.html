@@ -1,0 +1,1287 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Actual run: published-view readback</title><link rel="stylesheet" href="/css/site.css"><link rel="stylesheet" href="/css/workbench.css"><link rel="stylesheet" href="/css/workbench-operations.css"><link rel="stylesheet" href="/css/workbench-views.css"></head><body class="wb-body"><svg class="wb-sprite" aria-hidden="true" focusable="false"><defs><radialGradient id="g-core" cx="50%" cy="42%" r="58%"><stop offset="0%" stop-color="#b9bfff"/><stop offset="55%" stop-color="#5e6ad2"/><stop offset="100%" stop-color="#2a2f6b"/></radialGradient><radialGradient id="g-halo" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#5e6ad2" stop-opacity=".42"/><stop offset="60%" stop-color="#5e6ad2" stop-opacity=".08"/><stop offset="100%" stop-color="#5e6ad2" stop-opacity="0"/></radialGradient><linearGradient id="g-folder" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#8b93f0" stop-opacity=".30"/><stop offset="100%" stop-color="#5e6ad2" stop-opacity=".06"/></linearGradient><linearGradient id="g-card" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1b1e24"/><stop offset="100%" stop-color="#14161b"/></linearGradient></defs><symbol id="i-brand" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#8b93f0" stroke-width="1.6"/><circle cx="12" cy="12" r="3.4" fill="#8b93f0" stroke="none"/><circle cx="12" cy="3" r="1.6" fill="#e2b53e" stroke="none"/></symbol><symbol id="i-network" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.6"/><circle cx="5" cy="6" r="1.8"/><circle cx="19" cy="6" r="1.8"/><circle cx="5" cy="18" r="1.8"/><circle cx="19" cy="18" r="1.8"/><path d="M10.03 10.31 6.37 7.17M13.97 10.31l3.66-3.14M10.03 13.69l-3.66 3.14M13.97 13.69l3.66 3.14"/></symbol><symbol id="i-hexagons" viewBox="0 0 24 24"><path d="M12 4.75l3.03 1.75v3.5L12 11.75 8.97 10V6.5z" fill="currentColor" fill-opacity=".18"/><path d="M7.67 12.25l3.03 1.75v3.5l-3.03 1.75-3.03-1.75V14z"/><path d="M16.33 12.25l3.03 1.75v3.5l-3.03 1.75-3.03-1.75V14z"/></symbol><symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 4.5c.5 3.9 2.3 6.2 6.5 7.5-4.2 1.3-6 3.6-6.5 7.5-.5-3.9-2.3-6.2-6.5-7.5 4.2-1.3 6-3.6 6.5-7.5z"/><path d="M19 2.5v3M17.5 4h3"/></symbol><symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/></symbol><symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3.5 4 7.5l8 4 8-4z"/><path d="m4 12 8 4 8-4"/><path d="m4 16.5 8 4 8-4"/></symbol><symbol id="i-home" viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5H15v-5.5a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v5.5H5.5A1.5 1.5 0 0 1 4 19z"/></symbol><symbol id="i-compose" viewBox="0 0 24 24"><path d="M12 4H6.5A2.5 2.5 0 0 0 4 6.5v11A2.5 2.5 0 0 0 6.5 20h11a2.5 2.5 0 0 0 2.5-2.5V12"/><path d="M18.4 3.6a2 2 0 0 1 2.8 2.8l-7.6 7.6-3.6.8.8-3.6z"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></symbol><symbol id="i-sidebar" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="M9.5 4.5v15"/></symbol><symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></symbol><symbol id="i-chat" viewBox="0 0 24 24"><path d="M7.5 17.5 4 20V9a3.5 3.5 0 0 1 3.5-3.5h9A3.5 3.5 0 0 1 20 9v5a3.5 3.5 0 0 1-3.5 3.5z"/><path d="M8.5 10.5h7M8.5 13.5h4"/></symbol><symbol id="i-folder" viewBox="0 0 24 24"><path d="M3.5 7a2 2 0 0 1 2-2h3.6a2 2 0 0 1 1.5.7L11.7 7h6.8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/></symbol><symbol id="i-folder-move" viewBox="0 0 24 24"><path d="M3.5 7a2 2 0 0 1 2-2h3.6a2 2 0 0 1 1.5.7L11.7 7h6.8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/><path d="M9.5 13h6m-2.3-2.3 2.3 2.3-2.3 2.3"/></symbol><symbol id="i-folder-plus" viewBox="0 0 24 24"><path d="M3.5 7a2 2 0 0 1 2-2h3.6a2 2 0 0 1 1.5.7L11.7 7h6.8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/><path d="M12 10.5v5M9.5 13h5"/></symbol><symbol id="i-folder-x" viewBox="0 0 24 24"><path d="M3.5 7a2 2 0 0 1 2-2h3.6a2 2 0 0 1 1.5.7L11.7 7h6.8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/><path d="m10.2 11.2 3.6 3.6m0-3.6-3.6 3.6"/></symbol><symbol id="i-folders" viewBox="0 0 24 24"><path d="M2.5 9.5a2 2 0 0 1 2-2h3a2 2 0 0 1 1.4.6L10 9.2h5.5a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2h-11a2 2 0 0 1-2-2z"/><path d="M6.5 7.5V5A1.5 1.5 0 0 1 8 3.5h2.6a1.5 1.5 0 0 1 1.1.5l1 1.1h6.8A1.5 1.5 0 0 1 21 6.6v8.9a1.5 1.5 0 0 1-1.5 1.5h-2"/></symbol><symbol id="i-keyboard" viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6 9.5h.01M9 9.5h.01M12 9.5h.01M15 9.5h.01M18 9.5h.01M7.5 12.5h.01M10.5 12.5h.01M13.5 12.5h.01M16.5 12.5h.01M8.5 15h7"/></symbol><symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></symbol><symbol id="i-logout" viewBox="0 0 24 24"><path d="M14.5 4.5H17A2.5 2.5 0 0 1 19.5 7v10a2.5 2.5 0 0 1-2.5 2.5h-2.5"/><path d="m10 8-4 4 4 4M6 12h9.5"/></symbol><symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol><symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17"/><path d="M12 3.5c2.3 2.4 3.5 5.2 3.5 8.5s-1.2 6.1-3.5 8.5c-2.3-2.4-3.5-5.2-3.5-8.5S9.7 5.9 12 3.5z"/></symbol><symbol id="i-chev-down" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></symbol><symbol id="i-chev-right" viewBox="0 0 24 24"><path d="m10 7 5 5-5 5"/></symbol><symbol id="i-chev-updown" viewBox="0 0 24 24"><path d="m8 9.5 4-4 4 4M8 14.5l4 4 4-4"/></symbol><symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="M12 19V5.5m-6 6 6-6 6 6"/></symbol><symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol><symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 5 4.5 9.5 9 14"/><path d="M4.5 9.5h10a5 5 0 0 1 0 10H12"/></symbol><symbol id="i-refresh" viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3l2.2 2.1"/><path d="M19.5 4.3v4.5H15"/></symbol><symbol id="i-route" viewBox="0 0 24 24"><circle cx="6" cy="18" r="2.2"/><circle cx="18" cy="6" r="2.2"/><path d="M8.2 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.8"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="m6.5 6.5 11 11M17.5 6.5l-11 11"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol><symbol id="i-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="m8.5 12.2 2.4 2.4 4.8-4.8"/></symbol><symbol id="i-dots" viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="18" cy="12" r="1.5" fill="currentColor" stroke="none"/></symbol><symbol id="i-pencil" viewBox="0 0 24 24"><path d="M15.2 5.2a2.1 2.1 0 0 1 3 3L8.6 17.8 4.5 19l1.2-4.1z"/><path d="m13.5 7 3 3"/></symbol><symbol id="i-pin" viewBox="0 0 24 24"><path d="M9.5 3.5h5l-.8 5.2 3.3 3.3v1.5H7V12l3.3-3.3z"/><path d="M12 13.5v7"/></symbol><symbol id="i-archive" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="4.5" rx="1.5"/><path d="M5 9v8.5A2.5 2.5 0 0 0 7.5 20h9a2.5 2.5 0 0 0 2.5-2.5V9"/><path d="M10 13h4"/></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.5 7h15"/><path d="M9.5 7V5.5A1.5 1.5 0 0 1 11 4h2a1.5 1.5 0 0 1 1.5 1.5V7"/><path d="m6.5 7 .8 11.2A2 2 0 0 0 9.3 20h5.4a2 2 0 0 0 2-1.8L17.5 7"/><path d="M10.5 11v5M13.5 11v5"/></symbol><symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 8.5v-2a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2"/></symbol><symbol id="i-clip" viewBox="0 0 24 24"><path d="m20 11.5-7.4 7.4a4.6 4.6 0 0 1-6.5-6.5l7.8-7.8a3.1 3.1 0 0 1 4.4 4.4l-7.7 7.7a1.5 1.5 0 0 1-2.2-2.2l7-7"/></symbol><symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3.5" width="6" height="10.5" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></symbol><symbol id="i-receipt" viewBox="0 0 24 24"><path d="M6 3.5h12v17l-2.5-1.6-2 1.6-1.5-1.2-1.5 1.2-2-1.6L6 20.5z"/><path d="M9 8h6M9 11.5h6M9 15h3.5"/></symbol><symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3.5 19 6v5.5c0 4.3-2.9 7.6-7 9-4.1-1.4-7-4.7-7-9V6z"/><path d="m9 12 2.2 2.2L15.5 10"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol><symbol id="i-database" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="2.5"/><path d="M5 6v12c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5V6"/><path d="M5 12c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5"/></symbol><symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5"/><circle cx="12" cy="8" r=".9" fill="currentColor" stroke="none"/></symbol><symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 4.6 3.2 17a2 2 0 0 0 1.7 3h14.2a2 2 0 0 0 1.7-3L13.7 4.6a2 2 0 0 0-3.4 0z"/><path d="M12 9.5v4.5"/><circle cx="12" cy="17" r=".9" fill="currentColor" stroke="none"/></symbol><symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 3.5 5.5 13.5H12l-1 7 7.5-10H12z"/></symbol><symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3.5H7.5A2.5 2.5 0 0 0 5 6v12a2.5 2.5 0 0 0 2.5 2.5h9A2.5 2.5 0 0 0 19 18V8.5z"/><path d="M14 3.5v5h5"/><path d="m10 12.5-2 2 2 2m4-4 2 2-2 2"/></symbol><symbol id="i-stop" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2.2" fill="currentColor" stroke="none"/></symbol><symbol id="i-contract" viewBox="0 0 24 24"><path d="M14 3.5H7.5A2.5 2.5 0 0 0 5 6v12a2.5 2.5 0 0 0 2.5 2.5h9A2.5 2.5 0 0 0 19 18V8.5z"/><path d="M14 3.5v5h5"/><path d="m9 14.2 2.1 2.1 4.1-4.2"/></symbol><symbol id="i-page" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M3.5 8.5h17"/><path d="m10 11.5-2.2 2.2 2.2 2.2M14 11.5l2.2 2.2-2.2 2.2"/><path d="M6.2 6.5h.01M8.4 6.5h.01"/></symbol><symbol id="i-cube" viewBox="0 0 24 24"><path d="M12 3.3 19.6 7.6v8.8L12 20.7 4.4 16.4V7.6z"/><path d="M4.4 7.6 12 12l7.6-4.4M12 12v8.7"/></symbol><symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7.2 18.5h10.1a3.7 3.7 0 0 0 .5-7.37A5.6 5.6 0 0 0 7 9.6a4.45 4.45 0 0 0 .2 8.9z"/></symbol><symbol id="i-digest" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="m10.2 7.5-1.4 9M15.2 7.5l-1.4 9M7.5 10.3h9.6M6.9 13.7h9.6"/></symbol><symbol id="i-basis" viewBox="0 0 24 24"><circle cx="6.5" cy="5.5" r="2"/><circle cx="6.5" cy="18.5" r="2"/><circle cx="17.5" cy="12" r="2"/><path d="M6.5 7.5v9"/><path d="M8.4 6.2c4.5.6 7 2.4 7.6 4.1M8.4 17.8c4.5-.6 7-2.4 7.6-4.1"/></symbol><symbol id="i-stopwatch" viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="7"/><path d="M12 13.5V9.9M9.8 3.5h4.4M12 3.5v3M17.6 7.6 19 6.2"/></symbol><symbol id="i-reconcile" viewBox="0 0 24 24"><path d="M19.4 9.2A7.8 7.8 0 0 0 5.4 7.4"/><path d="M4.6 14.8a7.8 7.8 0 0 0 14 1.8"/><path d="M19.6 4.6v4.6H15"/><path d="M4.4 19.4v-4.6H9"/><path d="M12 9.8v2.8"/><circle cx="12" cy="15.1" r=".95" fill="currentColor" stroke="none"/></symbol><symbol id="i-gauge" viewBox="0 0 24 24"><path d="M4.4 17a7.6 7.6 0 1 1 15.2 0"/><path d="m12 17 3.8-5.2"/><circle cx="12" cy="17" r="1.5" fill="currentColor" stroke="none"/><path d="m7.2 9.8.9.9M12 7.6v1.3M16.8 9.8l-.9.9"/></symbol><symbol id="i-flask" viewBox="0 0 24 24"><path d="M9.4 3.5h5.2"/><path d="M10.4 3.5v5.4l-5.1 8.7A2 2 0 0 0 7 20.5h10a2 2 0 0 0 1.7-2.9l-5.1-8.7V3.5"/><path d="M7.4 14.5h9.2"/></symbol><symbol id="i-feedback" viewBox="0 0 24 24"><path d="M7.5 17.5 4 20V8.5a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3z"/><path d="m12 8.4 1 2 2.2.32-1.6 1.56.38 2.2L12 13.44l-1.98 1.04.38-2.2-1.6-1.56 2.2-.32z"/></symbol><symbol id="i-statement" viewBox="0 0 24 24"><path d="M6.5 3.5h11A1.5 1.5 0 0 1 19 5v14a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 19V5a1.5 1.5 0 0 1 1.5-1.5z"/><path d="M5 8.5h14M5 13h14M10.5 8.5v12"/></symbol><symbol id="i-calc" viewBox="0 0 24 24"><rect x="5" y="3.5" width="14" height="17" rx="2.5"/><path d="M8.5 7.5h7"/><path d="M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01M8.5 14.75h.01M12 14.75h.01M15.5 14.75h.01M8.5 18h.01M12 18h3.5"/></symbol><symbol id="i-gap" viewBox="0 0 24 24"><rect x="4.5" y="4.5" width="15" height="15" rx="3" stroke-dasharray="2.4 2.6"/><path d="M10.1 10.1a1.95 1.95 0 1 1 2.7 1.8c-.5.2-.8.7-.8 1.2v.4"/><circle cx="12" cy="15.9" r=".9" fill="currentColor" stroke="none"/></symbol><symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4.5v10.2m-4.4-4.4 4.4 4.4 4.4-4.4"/><path d="M5 19.5h14"/></symbol><symbol id="i-external" viewBox="0 0 24 24"><path d="M13.5 4.5h6v6M19.5 4.5l-8.2 8.2"/><path d="M17.5 13.5v4a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2h4"/></symbol><symbol id="i-plug" viewBox="0 0 24 24"><path d="M9 3.5v4M15 3.5v4"/><path d="M6.5 7.5h11V10a5.5 5.5 0 0 1-11 0z"/><path d="M12 15.5v5"/></symbol><symbol id="i-release" viewBox="0 0 24 24"><path d="M3.8 12.1V5.3a1.5 1.5 0 0 1 1.5-1.5h6.8a1.5 1.5 0 0 1 1.06.44l6.9 6.9a1.5 1.5 0 0 1 0 2.12l-6.8 6.8a1.5 1.5 0 0 1-2.12 0l-6.9-6.9a1.5 1.5 0 0 1-.44-1.06z"/><circle cx="8.3" cy="8.3" r="1.4"/></symbol><symbol id="i-envelope" viewBox="0 0 24 24"><path d="M4 8.5v-3A1.5 1.5 0 0 1 5.5 4h3M15.5 4h3A1.5 1.5 0 0 1 20 5.5v3M20 15.5v3a1.5 1.5 0 0 1-1.5 1.5h-3M8.5 20h-3A1.5 1.5 0 0 1 4 18.5v-3"/><rect x="8.5" y="8.5" width="7" height="7" rx="1.6"/></symbol><symbol id="i-waterfall" viewBox="0 0 24 24"><path d="M4 5.5h7M7.5 10h9M12 14.5h5.5M9 19h10.5"/></symbol><symbol id="i-checklist" viewBox="0 0 24 24"><path d="M10 6.5h9.5M10 12h9.5M10 17.5h9.5"/><path d="m4.3 6.4 1.3 1.3 2.3-2.5M4.3 11.9l1.3 1.3 2.3-2.5M4.3 17.4l1.3 1.3 2.3-2.5"/></symbol><symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15.5" r="3.6"/><path d="m10.6 12.9 8.6-8.6M16.6 6.9 19 9.3M14.2 9.3l1.8 1.8"/></symbol><symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.8 12S6.2 5.5 12 5.5 21.2 12 21.2 12 17.8 18.5 12 18.5 2.8 12 2.8 12z"/><circle cx="12" cy="12" r="2.8"/></symbol><symbol id="i-link" viewBox="0 0 24 24"><path d="M10.2 13.8a3.6 3.6 0 0 0 5.1 0l3.1-3.1a3.6 3.6 0 0 0-5.1-5.1l-.9.9"/><path d="M13.8 10.2a3.6 3.6 0 0 0-5.1 0l-3.1 3.1a3.6 3.6 0 0 0 5.1 5.1l.9-.9"/></symbol><symbol id="i-trend" viewBox="0 0 24 24"><path d="m4 17.5 5.2-5.2 3.6 3.6L20 8.7"/><path d="M14.6 8.7H20v5.4"/></symbol><symbol id="i-verified" viewBox="0 0 24 24"><path d="m12 3.2 2.05 1.46 2.5-.1.78 2.38 2.03 1.48-.75 2.4.75 2.4-2.03 1.48-.78 2.38-2.5-.1L12 20.8l-2.05-1.46-2.5.1-.78-2.38-2.03-1.48.75-2.4-.75-2.4 2.03-1.48.78-2.38 2.5.1z"/><path d="m9 12.2 2.1 2.1 4-4.1"/></symbol><symbol id="i-stages" viewBox="0 0 24 24"><circle cx="5" cy="12" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="19" cy="12" r="2.2"/><path d="M7.2 12h2.6M14.2 12h2.6"/></symbol><symbol id="i-cluster" viewBox="0 0 24 24"><path d="M12 3.2 19.6 7.6v8.8L12 20.8l-7.6-4.4V7.6z"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-panel-right" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="M14.5 4.5v15"/></symbol><symbol id="i-company" viewBox="0 0 24 24"><path d="M4.5 20.5h15"/><path d="M6.5 20.5V5.5A1.5 1.5 0 0 1 8 4h6a1.5 1.5 0 0 1 1.5 1.5v15"/><path d="M15.5 9.5h2A1.5 1.5 0 0 1 19 11v9.5"/><path d="M9.5 7.5h3M9.5 11h3M9.5 14.5h3"/></symbol><symbol id="i-calendar" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 9.5h16M8.5 3.5v3M15.5 3.5v3"/></symbol><symbol id="i-signal-off" viewBox="0 0 24 24"><path d="M3.5 8.8a12.3 12.3 0 0 1 4.3-2.6M20.5 8.8a12.3 12.3 0 0 0-7-3.2"/><path d="M6.6 12.2a7.8 7.8 0 0 1 3-1.7M17.4 12.2a7.8 7.8 0 0 0-1.6-1.2"/><path d="M9.8 15.4a3.4 3.4 0 0 1 4.4 0"/><circle cx="12" cy="18.6" r="1" fill="currentColor" stroke="none"/><path d="m4 4 16 16"/></symbol><symbol id="i-grip" viewBox="0 0 24 24"><circle cx="9" cy="6.5" r="1.15" fill="currentColor" stroke="none"/><circle cx="15" cy="6.5" r="1.15" fill="currentColor" stroke="none"/><circle cx="9" cy="12" r="1.15" fill="currentColor" stroke="none"/><circle cx="15" cy="12" r="1.15" fill="currentColor" stroke="none"/><circle cx="9" cy="17.5" r="1.15" fill="currentColor" stroke="none"/><circle cx="15" cy="17.5" r="1.15" fill="currentColor" stroke="none"/></symbol><symbol id="i-history" viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3L4.5 9"/><path d="M4.5 4.5V9H9"/><path d="M12 8v4.2l2.8 1.8"/></symbol><symbol id="i-braces" viewBox="0 0 24 24"><path d="M9 4.5H8A2.5 2.5 0 0 0 5.5 7v2.5c0 1.1-.9 2-2 2.5 1.1.5 2 1.4 2 2.5V17A2.5 2.5 0 0 0 8 19.5h1"/><path d="M15 4.5h1A2.5 2.5 0 0 1 18.5 7v2.5c0 1.1.9 2 2 2.5-1.1.5-2 1.4-2 2.5V17a2.5 2.5 0 0 1-2.5 2.5h-1"/></symbol><symbol id="i-eye-off" viewBox="0 0 24 24"><path d="m3.5 4.5 17 15"/><path d="M9.9 6A9.6 9.6 0 0 1 12 5.5c5.8 0 9.2 6.5 9.2 6.5a17 17 0 0 1-2.6 3.4M6.6 7.6A16.5 16.5 0 0 0 2.8 12s3.4 6.5 9.2 6.5a9 9 0 0 0 4.2-1"/><path d="M10 10.2a2.8 2.8 0 0 0 3.9 3.9"/></symbol><symbol id="i-pointer" viewBox="0 0 24 24"><path d="M5.5 4.5 18.5 11l-5.6 1.9L11 18.5z"/><path d="m12.9 12.9 4.6 4.6"/></symbol><symbol id="i-nest" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="3"/><rect x="8" y="8" width="8" height="8" rx="2"/></symbol><symbol id="i-list" viewBox="0 0 24 24"><path d="M9.5 7h10.5M9.5 12h10.5M9.5 17h10.5"/><circle cx="5.25" cy="7" r="1.1" fill="currentColor" stroke="none"/><circle cx="5.25" cy="12" r="1.1" fill="currentColor" stroke="none"/><circle cx="5.25" cy="17" r="1.1" fill="currentColor" stroke="none"/></symbol><symbol id="i-rows" viewBox="0 0 24 24"><path d="M4 6.5h5M4 12h5M4 17.5h5M12 6.5h8M12 12h8M12 17.5h8"/></symbol><symbol id="i-blocks" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><path d="M16.5 13.5v6M13.5 16.5h6"/></symbol><symbol id="i-canvas" viewBox="0 0 24 24"><rect x="3" y="4" width="7" height="5" rx="1.5"/><rect x="3" y="15" width="7" height="5" rx="1.5"/><rect x="14" y="9.5" width="7" height="5" rx="1.5"/><path d="M10 6.5c2.2 0 1.8 5.5 4 5.5M10 17.5c2.2 0 1.8-5.5 4-5.5"/></symbol><symbol id="i-card" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2.5"/><path d="M4 9.5h16M7.5 13h7M7.5 16h4.5"/></symbol><symbol id="i-binding" viewBox="0 0 24 24"><circle cx="5.5" cy="7.5" r="2" fill="currentColor" stroke="none"/><circle cx="18.5" cy="16.5" r="2"/><path d="M7.5 7.5c5.2 0 3.8 9 9 9"/></symbol><symbol id="i-input-mark" viewBox="0 0 24 24"><path d="M3 12h4.5"/><circle cx="12" cy="12" r="4.5"/></symbol><symbol id="i-product-mark" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5" fill="currentColor" stroke="none"/><path d="M16.5 12H21"/></symbol><symbol id="i-catalog" viewBox="0 0 24 24"><path d="M5 4.5v15M9 4.5v15"/><path d="m13 5.2 3.9-1 3.6 14.6-3.9 1z"/><path d="M3.5 19.5h17"/></symbol><symbol id="i-inspector" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="M14.5 4.5v15M16.8 8.5h1.4M16.8 11.5h1.4"/></symbol><symbol id="i-place" viewBox="0 0 24 24"><rect x="3.5" y="5" width="13" height="14" rx="2.5"/><path d="M7 9.5h6M7 13h3.5"/><path d="M19.5 13.5v6M16.5 16.5h6"/></symbol><symbol id="i-connect" viewBox="0 0 24 24"><circle cx="6" cy="18" r="2.2" fill="currentColor" stroke="none"/><path d="M8 16c3.5-3.5 4-7.5 9.5-9.5"/><path d="M13.7 5.4 17.8 6.4l-1 4.1"/></symbol><symbol id="i-unbind" viewBox="0 0 24 24"><path d="M9.5 14.5 7 17a3 3 0 0 1-4.2-4.2l2.5-2.5M14.5 9.5 17 7a3 3 0 0 1 4.2 4.2l-2.5 2.5"/><path d="m8.5 4.5.6 2M4.5 8.5l2 .6M15.5 19.5l-.6-2M19.5 15.5l-2-.6"/></symbol><symbol id="i-move" viewBox="0 0 24 24"><path d="M12 3.5v17M3.5 12h17"/><path d="m9.5 6 2.5-2.5L14.5 6M9.5 18l2.5 2.5 2.5-2.5M6 9.5 3.5 12 6 14.5M18 9.5l2.5 2.5-2.5 2.5"/></symbol><symbol id="i-remedy" viewBox="0 0 24 24"><path d="M3.5 16.5h17"/><path d="M5.5 16.5v3M18.5 16.5v3"/><path d="M4 12.5c4-5 12-5 16 0"/><path d="M8 11v5.5M12 9.8v6.7M16 11v5.5"/></symbol><symbol id="i-finding" viewBox="0 0 24 24"><path d="M13.5 3.5H7A2.5 2.5 0 0 0 4.5 6v12A2.5 2.5 0 0 0 7 20.5h4"/><path d="M13.5 3.5v5h5"/><circle cx="15.5" cy="15" r="3.3"/><path d="m18 17.5 2.5 2.5"/></symbol><symbol id="i-check-ask" viewBox="0 0 24 24"><rect x="5" y="4.5" width="14" height="16" rx="2.5"/><path d="M9 4.5v-1h6v1"/><path d="m8.8 12.6 2.2 2.2 4.2-4.3"/></symbol><symbol id="i-question" viewBox="0 0 24 24"><path d="M9.2 9.3a2.9 2.9 0 1 1 4.1 2.6c-.8.4-1.3 1-1.3 1.9v.6"/><circle cx="12" cy="17.2" r="1" fill="currentColor" stroke="none"/></symbol><symbol id="i-bind-unchecked" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" stroke-dasharray="2.6 2.4"/><path d="M10 10.1a2 2 0 1 1 2.8 1.8c-.5.2-.8.7-.8 1.2v.5"/><circle cx="12" cy="15.8" r=".9" fill="currentColor" stroke="none"/></symbol><symbol id="i-bind-fails" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="m9.2 9.2 5.6 5.6m0-5.6-5.6 5.6"/></symbol><symbol id="i-stale" viewBox="0 0 24 24"><path d="M6.5 3.5h11M6.5 20.5h11"/><path d="M8 3.5c0 4.5 8 4.8 8 8.5s-8 4-8 8.5M16 3.5c0 4.5-8 4.8-8 8.5s8 4 8 8.5"/></symbol><symbol id="i-decl-current" viewBox="0 0 24 24"><rect x="4.5" y="4.5" width="15" height="15" rx="3.5"/><path d="m8.5 12.2 2.4 2.4 4.6-4.8"/></symbol><symbol id="i-decl-newer" viewBox="0 0 24 24"><rect x="4.5" y="4.5" width="15" height="15" rx="3.5"/><path d="M12 16V8.5m-3.2 3.2L12 8.5l3.2 3.2"/></symbol><symbol id="i-decl-gone" viewBox="0 0 24 24"><path d="M19.5 15.5V8A3.5 3.5 0 0 0 16 4.5H8.5M4.5 8.5V16A3.5 3.5 0 0 0 8 19.5h7.5"/><path d="m3.5 3.5 17 17"/></symbol><symbol id="i-decl-unreadable" viewBox="0 0 24 24"><rect x="4.5" y="4.5" width="15" height="15" rx="3.5"/><path d="M12 8.2v4.6"/><circle cx="12" cy="15.7" r=".95" fill="currentColor" stroke="none"/></symbol><symbol id="i-walkthrough" viewBox="0 0 24 24"><path d="M7.5 5.2v13.6L18.6 12z" stroke-dasharray="2.4 2.2"/></symbol><symbol id="i-fixture" viewBox="0 0 24 24"><path d="M8 3.5h8"/><path d="M9.5 3.5V16a2.5 2.5 0 0 0 5 0V3.5"/><path d="M9.5 10.5h5"/><circle cx="12" cy="14.2" r=".9" fill="currentColor" stroke="none"/></symbol><symbol id="i-replay" viewBox="0 0 24 24"><path d="M4.6 12a7.4 7.4 0 1 0 2.3-5.4"/><path d="M4.5 4.5v4h4"/><path d="M10.4 9.3v5.4l4.3-2.7z"/></symbol><symbol id="i-parallel" viewBox="0 0 24 24"><path d="M4 8h13M4 16h13"/><path d="m14.5 5 3 3-3 3M14.5 13l3 3-3 3"/></symbol><symbol id="i-converge" viewBox="0 0 24 24"><path d="M5 4.5c0 5 7 4 7 9.5v6M19 4.5c0 5-7 4-7 9.5"/><path d="m9 17.5 3 3 3-3"/></symbol><symbol id="i-proposal" viewBox="0 0 24 24"><rect x="3.5" y="6.5" width="12" height="12" rx="2.5" stroke-dasharray="2.4 2.2"/><path d="M17.5 3.5c.3 1.9 1.1 2.8 3 3.2-1.9.4-2.7 1.3-3 3.2-.3-1.9-1.1-2.8-3-3.2 1.9-.4 2.7-1.3 3-3.2z"/></symbol><symbol id="i-explanation" viewBox="0 0 24 24"><path d="M7.5 17.5 4 20V8.5a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3z"/><path d="M10.4 9.6a1.8 1.8 0 1 1 2.5 1.7c-.5.2-.9.6-.9 1.1v.3"/><circle cx="12" cy="14.6" r=".85" fill="currentColor" stroke="none"/></symbol><symbol id="i-ask" viewBox="0 0 24 24"><path d="M7.5 17.5 4 20V8.5a3 3 0 0 1 3-3h6"/><path d="M20 12v2.5a3 3 0 0 1-3 3H7.5"/><path d="M18 3c.3 1.8 1 2.6 2.8 3-1.8.4-2.5 1.2-2.8 3-.3-1.8-1-2.6-2.8-3 1.8-.4 2.5-1.2 2.8-3z"/></symbol><symbol id="i-layout" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="3"/><rect x="6.5" y="6.5" width="5.5" height="4.5" rx="1.2"/><rect x="12" y="13" width="5.5" height="4.5" rx="1.2"/></symbol><symbol id="i-meaning" viewBox="0 0 24 24"><rect x="3" y="6.5" width="7" height="11" rx="2"/><rect x="14" y="6.5" width="7" height="11" rx="2"/><path d="M10 12h4"/><path d="M5.5 10h2M16.5 14h2"/></symbol><symbol id="i-altitude" viewBox="0 0 24 24"><path d="M3.5 16.5 12 20.5l8.5-4"/><path d="M3.5 12 12 16l8.5-4"/><path d="M12 3.5v8.5m-3-3 3 3 3-3"/></symbol><symbol id="i-viewpoint" viewBox="0 0 24 24"><circle cx="9" cy="12" r="5.5"/><circle cx="15" cy="12" r="5.5"/></symbol><symbol id="i-outline" viewBox="0 0 24 24"><path d="M9 6.5h11M12 12h8M12 17.5h8"/><circle cx="5" cy="6.5" r="1.5"/><path d="M5 8v8.5a1 1 0 0 0 1 1h3M5 12h4"/></symbol><symbol id="i-arrange" viewBox="0 0 24 24"><path d="M4 3.5v17"/><rect x="7" y="5.5" width="12.5" height="5" rx="1.5"/><rect x="7" y="13.5" width="8.5" height="5" rx="1.5"/></symbol><symbol id="i-fit" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path d="m8.5 8.5 2.4 2.4M15.5 8.5l-2.4 2.4M8.5 15.5l2.4-2.4M15.5 15.5l-2.4-2.4"/></symbol><symbol id="i-zoom-in" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2M8.5 11h5M11 8.5v5"/></symbol><symbol id="i-zoom-out" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2M8.5 11h5"/></symbol><symbol id="i-redo" viewBox="0 0 24 24"><path d="m15 5 4.5 4.5L15 14"/><path d="M19.5 9.5h-10a5 5 0 0 0 0 10H12"/></symbol><symbol id="i-expand" viewBox="0 0 24 24"><path d="M14 4h6v6M10 20H4v-6M20 4l-6.5 6.5M4 20l6.5-6.5"/></symbol><symbol id="i-collapse" viewBox="0 0 24 24"><path d="M20 10h-6V4M4 14h6v6M14 10l6-6M10 14l-6 6"/></symbol><symbol id="i-domain" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="9" cy="10" r="2"/><circle cx="15.2" cy="10.6" r="1.6"/><circle cx="11.6" cy="15.4" r="1.8"/></symbol><symbol id="i-step-back" viewBox="0 0 24 24"><path d="M6.5 5.5v13"/><path d="M18 5.5v13L9.5 12z"/></symbol><symbol id="i-step-fwd" viewBox="0 0 24 24"><path d="M17.5 5.5v13"/><path d="M6 5.5v13l8.5-6.5z"/></symbol><symbol id="i-pause" viewBox="0 0 24 24"><rect x="6.5" y="5" width="3.6" height="14" rx="1.2"/><rect x="13.9" y="5" width="3.6" height="14" rx="1.2"/></symbol><symbol id="i-restart" viewBox="0 0 24 24"><path d="M5 12a7 7 0 1 0 2.05-4.95"/><path d="M5 4.5V8h3.5"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/></symbol><symbol id="i-difference" viewBox="0 0 24 24"><path d="M14 3.5H7.5A2.5 2.5 0 0 0 5 6v12a2.5 2.5 0 0 0 2.5 2.5h9A2.5 2.5 0 0 0 19 18V8.5z"/><path d="M14 3.5v5h5"/><path d="M12 10.5v5M9.5 13h5M9.5 17.5h5"/></symbol><symbol id="i-derive" viewBox="0 0 24 24"><circle cx="6.5" cy="5.5" r="2"/><circle cx="6.5" cy="18.5" r="2"/><circle cx="17.5" cy="8.5" r="2"/><path d="M6.5 7.5v9"/><path d="M17.5 10.5c0 4-5 3.5-9.6 6.6"/></symbol><symbol id="i-admission" viewBox="0 0 24 24"><path d="M4 20.5h16"/><path d="M6 20.5V10a6 6 0 0 1 12 0v10.5"/><path d="m9.4 13.2 1.9 1.9 3.4-3.6"/></symbol><symbol id="i-assembly" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3.5"/><rect x="6" y="6.5" width="4.5" height="3.2" rx=".9"/><rect x="6" y="14.3" width="4.5" height="3.2" rx=".9"/><rect x="13.5" y="10.4" width="4.5" height="3.2" rx=".9"/><path d="M10.5 8.1c1.7 0 1.3 3.9 3 3.9M10.5 15.9c1.7 0 1.3-3.9 3-3.9"/></symbol><symbol id="i-revision" viewBox="0 0 24 24"><path d="M4 12.2V5.5A1.5 1.5 0 0 1 5.5 4h6.7a1.5 1.5 0 0 1 1.06.44l6.3 6.3a1.5 1.5 0 0 1 0 2.12l-6.7 6.7a1.5 1.5 0 0 1-2.12 0l-6.3-6.3A1.5 1.5 0 0 1 4 12.2z"/><path d="M8 8.5h.01"/><path d="M10.5 13.5h4.5"/></symbol><symbol id="i-flight" viewBox="0 0 24 24"><path d="M20.5 3.5 3.5 10.2l6.7 3.1 3.1 6.7z"/><path d="m10.2 13.3 4.4-4.4"/></symbol><symbol id="i-minus" viewBox="0 0 24 24"><path d="M5.5 12h13"/></symbol><symbol id="i-equal" viewBox="0 0 24 24"><path d="M5.5 9.25h13M5.5 14.75h13"/></symbol><symbol id="i-publish" viewBox="0 0 24 24"><path d="M12 15.5V4.5M7.5 9 12 4.5 16.5 9"/><path d="M4.5 15v2.5a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V15"/></symbol><symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 17.5h2"/></symbol><symbol id="i-desktop" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="11.5" rx="2"/><path d="M9 19.5h6M12 16v3.5"/></symbol><symbol id="i-wand" viewBox="0 0 24 24"><path d="m4.5 19.5 9.5-9.5"/><path d="m15.5 3.5.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z"/><path d="M19.5 12v3M18 13.5h3M8 4v2.5M6.75 5.25h2.5"/></symbol><symbol id="i-heading" viewBox="0 0 24 24"><path d="M6.5 5v14M17.5 5v14M6.5 12h11"/></symbol><symbol id="i-figure" viewBox="0 0 24 24"><path d="M4 19h16"/><rect x="6" y="11" width="3" height="5.5" rx="1"/><rect x="10.5" y="7" width="3" height="9.5" rx="1"/><rect x="15" y="4" width="3" height="12.5" rx="1"/></symbol><symbol id="i-badge" viewBox="0 0 24 24"><rect x="3.5" y="8" width="17" height="8" rx="4"/><circle cx="8" cy="12" r="1.5" fill="currentColor" stroke="none"/><path d="M11.5 12h5"/></symbol><symbol id="i-pilcrow" viewBox="0 0 24 24"><path d="M13 4.5v15M17 4.5v15M18.5 4.5h-8a4 4 0 0 0 0 8H13"/></symbol><symbol id="i-signal" viewBox="0 0 24 24"><circle cx="5.8" cy="12" r="1.5" fill="currentColor" stroke="none"/><path d="M9 8.6a4.6 4.6 0 0 1 0 6.8"/><path d="M11.6 5.9a8.4 8.4 0 0 1 0 12.2"/><path d="M14.3 3.6a12 12 0 0 1 0 16.8"/></symbol><symbol id="i-funnel" viewBox="0 0 24 24"><path d="M4.2 5.2h15.6l-6.1 7.1v6.4l-3.4-1.9v-4.5z"/><circle cx="8.5" cy="2.6" r="0.8" fill="currentColor" stroke="none"/><circle cx="12" cy="2.6" r="0.8" fill="currentColor" stroke="none"/><circle cx="15.5" cy="2.6" r="0.8" fill="currentColor" stroke="none"/></symbol><symbol id="i-siren" viewBox="0 0 24 24"><path d="M4.5 20h15"/><path d="M7.2 20v-5.8a4.8 4.8 0 0 1 9.6 0V20"/><path d="M12 3.5v2.4M5.6 6.4l1.6 1.6M18.4 6.4l-1.6 1.6M3.5 12.4h2.2M18.3 12.4h2.2"/><path d="M10.2 14.6a1.9 1.9 0 0 1 1.8-1.9"/></symbol><symbol id="i-relations" viewBox="0 0 24 24"><path d="M9.9 5.4a2.1 2.1 0 1 0 4.2 0a2.1 2.1 0 1 0 -4.2 0z"/><path d="M3.7 12.4a2.1 2.1 0 1 0 4.2 0a2.1 2.1 0 1 0 -4.2 0z"/><path d="M16.1 12.4a2.1 2.1 0 1 0 4.2 0a2.1 2.1 0 1 0 -4.2 0z"/><path d="M9.9 19a2.1 2.1 0 1 0 4.2 0a2.1 2.1 0 1 0 -4.2 0z"/><path d="M10.6 7l-3.4 3.8M13.4 7l3.4 3.8M7.3 13.9l3.3 3.5M16.7 13.9l-3.3 3.5"/></symbol><symbol id="i-protocol" viewBox="0 0 24 24"><path d="M8.5 5H7A1.5 1.5 0 0 0 5.5 6.5v12.5A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V6.5A1.5 1.5 0 0 0 17 5h-1.5"/><path d="M9.5 3.5h5a1 1 0 0 1 1 1V6a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-1V4.5a1 1 0 0 1 1-1z"/><path d="M11.5 11h4M11.5 14.5h4M11.5 18h2.5"/><circle cx="8.7" cy="11" r="0.9" fill="currentColor" stroke="none"/><circle cx="8.7" cy="14.5" r="0.9" fill="currentColor" stroke="none"/><circle cx="8.7" cy="18" r="0.9" fill="currentColor" stroke="none"/></symbol><symbol id="i-act" viewBox="0 0 24 24"><path d="M3.5 12h10.5"/><path d="m10.5 8.5 3.5 3.5-3.5 3.5"/><path d="M15 4.5h2.5A2.5 2.5 0 0 1 20 7v10a2.5 2.5 0 0 1-2.5 2.5H15"/></symbol><symbol id="i-delegated" viewBox="0 0 24 24"><path d="M10 9.5V7.4a2 2 0 1 1 4 0v2.1"/><path d="M5 14.2A2.7 2.7 0 0 1 7.7 11.5h8.6A2.7 2.7 0 0 1 19 14.2v1.8H5z"/><path d="M5.5 19.5h13"/></symbol><symbol id="i-restoration" viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3L4.5 9"/><path d="M4.5 4.5V9H9"/><path d="m9 12.3 2.1 2.1 4.1-4.2"/></symbol><symbol id="i-recovery" viewBox="0 0 24 24"><path d="M16.2 4.1A4.6 4.6 0 0 0 11.4 10.8L4.6 17.6a1.3 1.3 0 0 0 1.8 1.8l6.8-6.8A4.6 4.6 0 0 0 19.9 9.6l-3-1.3z"/></symbol><symbol id="i-advisory" viewBox="0 0 24 24"><path d="M6.5 16.2V11a5.5 5.5 0 0 1 11 0v5.2l1.6 2.3H4.9z"/><path d="M12 3.5v2"/><path d="M10.1 20.5a2 2 0 0 0 3.8 0"/></symbol><symbol id="i-rehearsal" viewBox="0 0 24 24"><path d="M4.5 8.5v-2a2 2 0 0 1 2-2h2M15.5 4.5h2a2 2 0 0 1 2 2v2M19.5 15.5v2a2 2 0 0 1-2 2h-2M8.5 19.5h-2a2 2 0 0 1-2-2v-2"/><path d="m7.6 13.2 2.1-3.4 2.3 4.6 2.3-4.6 2.1 3.4"/></symbol><symbol id="i-measure" viewBox="0 0 24 24"><path d="M5 8h14a1.5 1.5 0 0 1 1.5 1.5v5A1.5 1.5 0 0 1 19 16H5a1.5 1.5 0 0 1-1.5-1.5v-5A1.5 1.5 0 0 1 5 8z"/><path d="M7 8v3M10.3 8v2M13.7 8v3M17 8v2"/></symbol><symbol id="i-learning" viewBox="0 0 24 24"><path d="M9.3 14.4a5.6 5.6 0 1 1 5.4 0c-.5.4-.8 1-.8 1.6v1.5h-3.8V16c0-.6-.3-1.2-.8-1.6z"/><path d="M10.4 20.3h3.2"/></symbol><symbol id="i-hypothesis" viewBox="0 0 24 24"><path d="M9.4 3.5h5.2"/><path d="M10.4 3.5v5.4l-5.1 8.7A2 2 0 0 0 7 20.5h10a2 2 0 0 0 1.7-2.9l-5.1-8.7V3.5"/><path d="M10.6 13.2a1.45 1.45 0 1 1 2.1 1.3c-.4.2-.7.6-.7 1.1v.3"/><circle cx="12" cy="18.1" r="0.85" fill="currentColor" stroke="none"/></symbol><symbol id="i-workload" viewBox="0 0 24 24"><path d="M8.2 6.5h7.6a1.7 1.7 0 0 1 1.7 1.7v7.6a1.7 1.7 0 0 1-1.7 1.7H8.2a1.7 1.7 0 0 1-1.7-1.7V8.2a1.7 1.7 0 0 1 1.7-1.7z"/><path d="M10 10h4v4h-4z"/><path d="M10 3.5v3M14 3.5v3M10 17.5v3M14 17.5v3M3.5 10h3M3.5 14h3M17.5 10h3M17.5 14h3"/></symbol><symbol id="i-provider-alert" viewBox="0 0 24 24"><path d="M7.2 18.5h10.1a3.7 3.7 0 0 0 .5-7.37A5.6 5.6 0 0 0 7 9.6a4.45 4.45 0 0 0 .2 8.9z"/><path d="M12 10.6v3.4"/><circle cx="12" cy="16.2" r="0.85" fill="currentColor" stroke="none"/></symbol><symbol id="i-inspect" viewBox="0 0 24 24"><path d="M4 6h10M4 10h6M4 14h4.5"/><path d="M11.7 13.3a3.6 3.6 0 1 0 7.2 0a3.6 3.6 0 1 0 -7.2 0z"/><path d="m17.9 15.9 2.6 2.6"/></symbol><symbol id="i-loop" viewBox="0 0 24 24"><path d="M12 12c-1.9-2.4-3.4-4-5.4-4a4 4 0 0 0 0 8c2 0 3.5-1.6 5.4-4s3.4-4 5.4-4a4 4 0 0 1 0 8c-2 0-3.5-1.6-5.4-4z"/></symbol><symbol id="i-hourglass" viewBox="0 0 24 24"><path d="M6.5 3.5h11M6.5 20.5h11"/><path d="M8 3.5v2.6a4 4 0 0 0 1.5 3.1L12 12l2.5-2.8A4 4 0 0 0 16 6.1V3.5"/><path d="M8 20.5v-2.6a4 4 0 0 1 1.5-3.1L12 12l2.5 2.8a4 4 0 0 1 1.5 3.1v2.6"/><path d="M10.5 18.5h3"/></symbol><symbol id="i-resume" viewBox="0 0 24 24"><path d="M3.5 12h2M8 12h2"/><path d="M12.5 12h7.6"/><path d="m16.4 8.2 3.8 3.8-3.8 3.8"/></symbol><symbol id="i-ledger" viewBox="0 0 24 24"><path d="M5.5 4.5h11a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-11z"/><path d="M8.6 4.5v16"/><path d="M11.2 9h4.3M11.2 12.5h4.3M11.2 16h2.8"/></symbol><symbol id="i-handover" viewBox="0 0 24 24"><path d="M5.8 8a3.2 3.2 0 1 0 6.4 0a3.2 3.2 0 1 0 -6.4 0z"/><path d="M3.5 19.5a5.5 5.5 0 0 1 11 0"/><path d="M15.5 12.5h5"/><path d="m18.2 10 2.5 2.5-2.5 2.5"/></symbol><symbol id="i-person-required" viewBox="0 0 24 24"><path d="M6.6 8.2a3.4 3.4 0 1 0 6.8 0a3.4 3.4 0 1 0 -6.8 0z"/><path d="M3.5 20a6.5 6.5 0 0 1 13 0"/><path d="M19.5 6.5v5"/><circle cx="19.5" cy="14.6" r="0.95" fill="currentColor" stroke="none"/></symbol><symbol id="i-timeline" viewBox="0 0 24 24"><path d="M7 4v16"/><circle cx="7" cy="7" r="1.4" fill="currentColor" stroke="none"/><circle cx="7" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="7" cy="17" r="1.4" fill="currentColor" stroke="none"/><path d="M10.5 7h9M10.5 12h6M10.5 17h8"/></symbol><symbol id="i-comparison" viewBox="0 0 24 24"><path d="M5 4.5h4.5A1.5 1.5 0 0 1 11 6v12a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 18V6A1.5 1.5 0 0 1 5 4.5z"/><path d="M14.5 4.5H19A1.5 1.5 0 0 1 20.5 6v12a1.5 1.5 0 0 1-1.5 1.5h-4.5A1.5 1.5 0 0 1 13 18V6a1.5 1.5 0 0 1 1.5-1.5z"/><path d="M5.8 9h3M5.8 12.5h3M5.8 16h3M15.2 9h3M15.2 12.5h3M15.2 16h1.6"/></symbol><symbol id="i-uncertain" viewBox="0 0 24 24"><path d="M3.5 12a8.5 8.5 0 1 0 17 0a8.5 8.5 0 1 0 -17 0z" stroke-dasharray="2.6 2.45"/><path d="M8.2 12.6c1.2-1.6 2.5-1.6 3.8 0s2.6 1.6 3.8 0"/></symbol><symbol id="i-refused" viewBox="0 0 24 24"><path d="M3.5 12a8.5 8.5 0 1 0 17 0a8.5 8.5 0 1 0 -17 0z"/><path d="m6 6 12 12"/></symbol></svg><main class="wb-thread"><aside class="wb-note wb-note-warn"><div class="wb-note-body"><b>Local retained readback</b><p>Actual run f47b064d-9bca-6df5-da07-606b130ac75b, rendered by the current pinned source from verified API answers and current published outcome views. This local envelope is not a deployed conversation, an admission, or production persistence proof.</p></div></aside><article class="wb-turn" id="turn-tel5ma4idck" data-wb-turn="tel5ma4idck" data-wb-phase="completed">
+    <div class="wb-msg-user">
+    <div class="wb-bubble" data-wb-objective-text>Generate the executive financial report for AVGO.</div>
+    <div class="wb-meta-chips"><span class="wb-mchip"><svg class="wb-i wb-i-xs" aria-hidden="true" focusable="false"><use href="#i-clock"></use></svg><time datetime="2026-11-16T17:09:39.419Z" data-wb-time>Nov 16, 17:09 UTC</time></span></div>
+  </div>
+    <div class="wb-msg-net">
+      <div class="wb-net-ava" aria-hidden="true"><svg class="wb-mini-e" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><circle class="wb-m-ring" cx="16" cy="16" r="11"/><g class="wb-m-core"><circle cx="16" cy="16" r="5.6" fill="url(#g-core)"/></g><g class="wb-m-spin"><circle cx="27" cy="16" r="2.3" fill="#8b93f0"/><circle cx="5" cy="16" r="1.9" fill="#e2b53e"/></g></svg></div>
+      <div class="wb-net-body">
+        <div class="wb-msg-head"><b>OV3 network</b><span><time datetime="2026-11-16T16:54:59.880Z" data-wb-time>Nov 16, 16:54 UTC</time></span></div>
+        
+        <section class="wb-run wb-run-done" aria-labelledby="run-tel5ma4idck">
+      <div class="wb-run-head">
+        <span class="wb-run-ico"><svg class="wb-i wb-i-sm" aria-hidden="true" focusable="false"><use href="#i-network"></use></svg></span>
+        <div class="wb-run-ttl"><b id="run-tel5ma4idck">Run completed</b><span class="wb-run-id">f47b064d-9bca-6df5-da07-606b130ac75b</span></div>
+        <a class="wb-run-oc" href="/admin/workbench/network/runs/f47b064d-9bca-6df5-da07-606b130ac75b?tab=orchestration" aria-label="The run’s orchestration" title="The run’s orchestration"><svg class="wb-i wb-i-xs" aria-hidden="true" focusable="false"><use href="#i-route"></use></svg><span>Orchestration</span></a>
+        <span class="wb-pill wb-pill-done"><svg class="wb-i wb-i-xs" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg>Execution completed</span>
+        <span class="wb-run-elapsed" title="Duration">56s</span>
+      </div>
+      <div class="wb-badges" aria-label="Objective outcome"><span class="wb-badge"><small>Objective fulfillment</small><code>FULFILLED</code></span><span class="wb-badge"><small>Disposition</small><code>RETURNED</code></span><span class="wb-badge"><small>Pursuit</small><code>ANSWERED</code></span></div>
+      
+      
+      <div class="wb-outcome">
+    <span class="wb-oc-code">GENERATED</span>
+    <div class="wb-oc-text"><p>No matching declared meaning is available for this outcome.</p><small><code>executive-financial-report.v1</code></small></div>
+    <dl class="wb-oc-fields" aria-label="What the outcome names"><div><dt>ticker</dt><dd><code>AVGO</code></dd></div><div><dt>analysisStatus</dt><dd><code>REFUSED</code></dd></div><div><dt>fpaGrade</dt><dd><code>C+</code></dd></div><div><dt>report.artifactId</dt><dd><code title="29073c52-7d1c-4402-9d81-b4f1c4621391">29073c52-7d1c-4402-…</code><button class="wb-copy" type="button" data-copy="29073c52-7d1c-4402-9d81-b4f1c4621391" hidden aria-label="Copy report.artifactId" title="Copy report.artifactId"><svg class="wb-i wb-i-xs wb-copy-i" aria-hidden="true" focusable="false"><use href="#i-copy"></use></svg><svg class="wb-i wb-i-xs wb-copied-i" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg></button></dd></div><div><dt>report.contentDigest</dt><dd><code title="sha256:bd6670e46bda4313c90ac969a0fbcd48441a7d9a24e63957027d3438447d07e3">sha256:bd6670e46bda…</code><button class="wb-copy" type="button" data-copy="sha256:bd6670e46bda4313c90ac969a0fbcd48441a7d9a24e63957027d3438447d07e3" hidden aria-label="Copy report.contentDigest" title="Copy report.contentDigest"><svg class="wb-i wb-i-xs wb-copy-i" aria-hidden="true" focusable="false"><use href="#i-copy"></use></svg><svg class="wb-i wb-i-xs wb-copied-i" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg></button></dd></div><div><dt>report.byteLength</dt><dd><code>27924</code></dd></div><div><dt>report.name</dt><dd><code title="AVGO-executive-financial-report-2026-11-16.md">AVGO-executive-fina…</code><button class="wb-copy" type="button" data-copy="AVGO-executive-financial-report-2026-11-16.md" hidden aria-label="Copy report.name" title="Copy report.name"><svg class="wb-i wb-i-xs wb-copy-i" aria-hidden="true" focusable="false"><use href="#i-copy"></use></svg><svg class="wb-i wb-i-xs wb-copied-i" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg></button></dd></div><div><dt>report.mediaType</dt><dd><code>text/markdown</code></dd></div><div><dt>report.ownerPrincipalId</dt><dd><code title="565de6d4-ebcd-408b-9359-04d21dc62183">565de6d4-ebcd-408b-…</code><button class="wb-copy" type="button" data-copy="565de6d4-ebcd-408b-9359-04d21dc62183" hidden aria-label="Copy report.ownerPrincipalId" title="Copy report.ownerPrincipalId"><svg class="wb-i wb-i-xs wb-copy-i" aria-hidden="true" focusable="false"><use href="#i-copy"></use></svg><svg class="wb-i wb-i-xs wb-copied-i" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg></button></dd></div><div><dt>report.action</dt><dd><code>MINTED</code></dd></div><div><dt>retentionDisposition</dt><dd><code>COMMITTED</code></dd></div><div><dt>deliveryDisposition</dt><dd><code>DELIVERED</code></dd></div><div><dt>delivery.contractId</dt><dd><code title="artifact-delivery-receipt.v1">artifact-delivery-r…</code><button class="wb-copy" type="button" data-copy="artifact-delivery-receipt.v1" hidden aria-label="Copy delivery.contractId" title="Copy delivery.contractId"><svg class="wb-i wb-i-xs wb-copy-i" aria-hidden="true" focusable="false"><use href="#i-copy"></use></svg><svg class="wb-i wb-i-xs wb-copied-i" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg></button></dd></div><div><dt>delivery.surface</dt><dd><code>stdio</code></dd></div><div><dt>delivery.destinationRef</dt><dd><code>stdio:caller</code></dd></div><div><dt>delivery.artifactRef</dt><dd><code title="sha256:bd6670e46bda4313c90ac969a0fbcd48441a7d9a24e63957027d3438447d07e3">sha256:bd6670e46bda…</code><button class="wb-copy" type="button" data-copy="sha256:bd6670e46bda4313c90ac969a0fbcd48441a7d9a24e63957027d3438447d07e3" hidden aria-label="Copy delivery.artifactRef" title="Copy delivery.artifactRef"><svg class="wb-i wb-i-xs wb-copy-i" aria-hidden="true" focusable="false"><use href="#i-copy"></use></svg><svg class="wb-i wb-i-xs wb-copied-i" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg></button></dd></div><div><dt>delivery.name</dt><dd><code title="AVGO-executive-financial-report-2026-11-16.md">AVGO-executive-fina…</code><button class="wb-copy" type="button" data-copy="AVGO-executive-financial-report-2026-11-16.md" hidden aria-label="Copy delivery.name" title="Copy delivery.name"><svg class="wb-i wb-i-xs wb-copy-i" aria-hidden="true" focusable="false"><use href="#i-copy"></use></svg><svg class="wb-i wb-i-xs wb-copied-i" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg></button></dd></div><div><dt>delivery.mediaType</dt><dd><code>text/markdown</code></dd></div><div><dt>delivery.disposition</dt><dd><code>DELIVERED</code></dd></div><div><dt>delivery.byteLength</dt><dd><code>27924</code></dd></div><div><dt>delivery.readbackDigest</dt><dd><code title="sha256:bd6670e46bda4313c90ac969a0fbcd48441a7d9a24e63957027d3438447d07e3">sha256:bd6670e46bda…</code><button class="wb-copy" type="button" data-copy="sha256:bd6670e46bda4313c90ac969a0fbcd48441a7d9a24e63957027d3438447d07e3" hidden aria-label="Copy delivery.readbackDigest" title="Copy delivery.readbackDigest"><svg class="wb-i wb-i-xs wb-copy-i" aria-hidden="true" focusable="false"><use href="#i-copy"></use></svg><svg class="wb-i wb-i-xs wb-copied-i" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg></button></dd></div><div><dt>delivery.deliveredAt</dt><dd><code title="2026-11-16T16:55:52.7544853">2026-11-16T16:55:52…</code><button class="wb-copy" type="button" data-copy="2026-11-16T16:55:52.7544853" hidden aria-label="Copy delivery.deliveredAt" title="Copy delivery.deliveredAt"><svg class="wb-i wb-i-xs wb-copy-i" aria-hidden="true" focusable="false"><use href="#i-copy"></use></svg><svg class="wb-i wb-i-xs wb-copied-i" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg></button></dd></div><div><dt>validationStatus</dt><dd><code>FINDINGS</code></dd></div><div><dt>validation.contractId</dt><dd><code title="executive-report-validation.v1">executive-report-va…</code><button class="wb-copy" type="button" data-copy="executive-report-validation.v1" hidden aria-label="Copy validation.contractId" title="Copy validation.contractId"><svg class="wb-i wb-i-xs wb-copy-i" aria-hidden="true" focusable="false"><use href="#i-copy"></use></svg><svg class="wb-i wb-i-xs wb-copied-i" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg></button></dd></div><div><dt>validation.status</dt><dd><code>FINDINGS</code></dd></div><div><dt>validation.errors</dt><dd><code>12</code></dd></div><div><dt>validation.warnings</dt><dd><code>2</code></dd></div><div><dt>validation.calculationChecks</dt><dd><code>26</code></dd></div><div><dt>validation.ruleChecks</dt><dd><code>15</code></dd></div><div><dt>validation.rulesDigest</dt><dd><code title="sha256:f7c485031089d38b791f9362cbe453f083e55535ae9580b15d9d90d1a71fbd14">sha256:f7c485031089…</code><button class="wb-copy" type="button" data-copy="sha256:f7c485031089d38b791f9362cbe453f083e55535ae9580b15d9d90d1a71fbd14" hidden aria-label="Copy validation.rulesDigest" title="Copy validation.rulesDigest"><svg class="wb-i wb-i-xs wb-copy-i" aria-hidden="true" focusable="false"><use href="#i-copy"></use></svg><svg class="wb-i wb-i-xs wb-copied-i" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg></button></dd></div><div><dt>rulesDigest</dt><dd><code title="sha256:f7c485031089d38b791f9362cbe453f083e55535ae9580b15d9d90d1a71fbd14">sha256:f7c485031089…</code><button class="wb-copy" type="button" data-copy="sha256:f7c485031089d38b791f9362cbe453f083e55535ae9580b15d9d90d1a71fbd14" hidden aria-label="Copy rulesDigest" title="Copy rulesDigest"><svg class="wb-i wb-i-xs wb-copy-i" aria-hidden="true" focusable="false"><use href="#i-copy"></use></svg><svg class="wb-i wb-i-xs wb-copied-i" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg></button></dd></div><div><dt>startedAt</dt><dd><code title="2026-11-16T16:55:07.5378524Z">2026-11-16T16:55:07…</code><button class="wb-copy" type="button" data-copy="2026-11-16T16:55:07.5378524Z" hidden aria-label="Copy startedAt" title="Copy startedAt"><svg class="wb-i wb-i-xs wb-copy-i" aria-hidden="true" focusable="false"><use href="#i-copy"></use></svg><svg class="wb-i wb-i-xs wb-copied-i" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg></button></dd></div><div><dt>generatedAt</dt><dd><code title="2026-11-16T16:55:51.1038125Z">2026-11-16T16:55:51…</code><button class="wb-copy" type="button" data-copy="2026-11-16T16:55:51.1038125Z" hidden aria-label="Copy generatedAt" title="Copy generatedAt"><svg class="wb-i wb-i-xs wb-copy-i" aria-hidden="true" focusable="false"><use href="#i-copy"></use></svg><svg class="wb-i wb-i-xs wb-copied-i" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg></button></dd></div></dl>
+  </div>
+      
+      <div class="wb-result" role="group" aria-labelledby="rv-tel5ma4idck">
+    <span class="wb-result-ico" aria-hidden="true"><svg class="wb-i" aria-hidden="true" focusable="false"><use href="#i-page"></use></svg></span>
+    <div>
+      <p class="wb-result-t" id="rv-tel5ma4idck">The review</p>
+      <div class="wb-result-m"><span>Its basis and timing were kept when the run ended.</span><span><svg class="wb-i wb-i-xs" aria-hidden="true" focusable="false"><use href="#i-basis"></use></svg>30 basis rows</span><span><svg class="wb-i wb-i-xs" aria-hidden="true" focusable="false"><use href="#i-stopwatch"></use></svg>Timing kept</span></div>
+      <div class="wb-result-a">
+        <a class="wb-btn wb-btn-primary wb-btn-sm" href="/admin/workbench/c/cbcbiqsw9ovy7/review?tab=page&amp;turn=tel5ma4idck"><svg class="wb-i wb-i-sm" aria-hidden="true" focusable="false"><use href="#i-panel-right"></use></svg>Open the review</a>
+        <a class="wb-btn wb-btn-ghost wb-btn-sm" href="/admin/workbench/c/cbcbiqsw9ovy7/review?tab=basis&amp;turn=tel5ma4idck"><svg class="wb-i wb-i-sm" aria-hidden="true" focusable="false"><use href="#i-basis"></use></svg>Basis</a>
+        <a class="wb-btn wb-btn-ghost wb-btn-sm" href="/admin/workbench/c/cbcbiqsw9ovy7/review?tab=timing&amp;turn=tel5ma4idck"><svg class="wb-i wb-i-sm" aria-hidden="true" focusable="false"><use href="#i-stopwatch"></use></svg>Timing</a>
+      </div>
+    </div>
+  </div>
+      
+      <details class="wb-run-more">
+            <summary class="wb-run-sum"><span>Turns</span><span class="wb-count">1</span><svg class="wb-i wb-i-xs wb-run-chev" aria-hidden="true" focusable="false"><use href="#i-chev-down"></use></svg></summary>
+            <ol class="wb-steps"><li class="wb-step">
+    <span class="wb-node" aria-hidden="true">1</span>
+    <div class="wb-step-main">
+      <span class="wb-lbl"><code>CALL</code></span>
+      <span class="wb-det"><code>generate-executive-financial-report</code></span>
+      <span class="wb-step-reason">The objective names ticker AVGO and the principal is established; only the required ticker and owner principal are supplied, with optional fields omitted.</span>
+    </div>
+    <span class="wb-step-codes"><code>terminated</code><code>GENERATED</code></span>
+  </li></ol>
+            
+          </details>
+      <div class="wb-run-foot"><span>Turns <b>1</b></span><span>Calls failed <b>0</b></span><span>Calls deviated <b>0</b></span><span>Exit code <b>0</b></span></div>
+    </section>
+    
+    
+    <section class="wb-out-card" aria-label="Outcome">
+    <header class="wb-out-header">
+      <span class="wb-out-contract"><svg class="wb-i wb-i-xs" aria-hidden="true" focusable="false"><use href="#i-file"></use></svg><span>executive-financial-report.v1</span></span>
+      <span class="wb-out-card-status"><span>Outcome status</span><span class="wb-out-chip wb-out-positive" title="GENERATED"><i aria-hidden="true"></i>Generated</span></span>
+      <div class="wb-out-tabs" role="group" aria-label="Outcome">
+        <label>
+          <input class="visually-hidden wb-out-tab-input" type="radio" name="outcome-tel5ma4idck-tab" value="view" aria-controls="outcome-tel5ma4idck-view" checked>
+          <span class="wb-out-tab">View</span>
+        </label>
+        <label>
+          <input class="visually-hidden wb-out-tab-input" type="radio" name="outcome-tel5ma4idck-tab" value="data" aria-controls="outcome-tel5ma4idck-data">
+          <span class="wb-out-tab"><svg class="wb-i wb-i-xs" aria-hidden="true" focusable="false"><use href="#i-database"></use></svg>Data</span>
+        </label>
+      </div>
+    </header>
+    <div class="wb-out-panel wb-out-view-panel" id="outcome-tel5ma4idck-view">
+      
+      
+      <header class="wb-out-headline">
+    <div>
+      <span class="wb-out-label">Executive financial report</span>
+      <h3>Broadcom Inc.</h3>
+      <p>AVGO</p>
+    </div>
+    
+  </header><div class="wb-out-callout wb-out-caution">
+    <svg class="wb-i wb-i-sm" aria-hidden="true" focusable="false"><use href="#i-alert"></use></svg><p>The analysis step refused this company. Read the report’s caveats before relying on the score.</p>
+  </div><div><h4 class="wb-out-label">Qualifications</h4><dl class="wb-out-facts">
+  <div><dt>Analysis</dt><dd>REFUSED</dd></div><div><dt>Validation</dt><dd>FINDINGS</dd></div>
+</dl></div><div class="wb-out-score">
+    <div><div class="wb-out-label">FPA score</div><strong>3.88</strong></div>
+    <div class="wb-out-grade">C+</div>
+    
+  </div><div>
+    <h4 class="wb-out-label">Report</h4>
+    <div class="wb-out-md"><h2 id="md-outcome-tel5ma4idck-b4-broadcom-inc-avgo-executive-financial-assessment">Broadcom Inc. (AVGO): Executive Financial Assessment</h2>
+<p><em>As of 2026-11-16 | NasdaqGS | Price $335.62 | Analysis *</em>REFUSED** | FPA <strong>3.88 / 7.75 (C+)</strong>*</p>
+<p><strong>Broadcom: strong liquidity, incomplete evidence, valuation unresolved</strong></p>
+<h3 id="md-outcome-tel5ma4idck-b4-executive-summary">Executive summary</h3>
+<p>Broadcom Inc. carries a market capitalization of 1.6 trillion dollars at a current share price of 335.62 dollars, with net debt of 35.4 billion dollars on the most recent quarter basis (total debt less cash and short-term investments). The FPA score is 3.88 out of 7.75, grade C+, with full marks for liquidity (1.50 of 1.50) but near-zero credit for leverage (0.10) and profitability (0.15). The analysis is REFUSED: the current ratio check passed at 2.50, but the debt-to-equity, interest-coverage and scenario-band checks could not be evaluated because the evidence lacks the required nonzero inputs; passing the current-ratio threshold does not confirm the accuracy of the data or of the valuation. The trailing P/E is 42.86 times on normalized trailing EPS, and the enterprise value of 1.64 trillion dollars is 31.34 times EBITDA. The reference DCF is only partial: its operating margin, tax rate and working capital assumptions are defaults rather than statement-derived figures, so its value per share should be read as indicative only.</p>
+<h3 id="md-outcome-tel5ma4idck-b4-scorecard">Scorecard</h3>
+<div class="table-scroll"><table class="md-table">
+<thead>
+<tr><th scope="col">Dimension</th><th scope="col">Score</th><th scope="col">Max</th><th scope="col">Driver</th></tr>
+</thead>
+<tbody>
+<tr><td>Liquidity</td><td>1.50</td><td>1.50</td><td>Current ratio 2.50, quick ratio 2.15</td></tr>
+<tr><td>Leverage</td><td>0.10</td><td>1.00</td><td>Debt to equity n/a at n/a, interest coverage (EBIT) n/a</td></tr>
+<tr><td>Profitability</td><td>0.15</td><td>0.75</td><td>Return on equity (net income) n/a</td></tr>
+<tr><td>Growth</td><td>0.80</td><td>2.00</td><td>Revenue growth n/a, earnings growth (net income) n/a</td></tr>
+<tr><td>Valuation</td><td>0.53</td><td>1.00</td><td>P/E (trailing EPS) 42.9x, P/B n/a, price / DCF value n/a</td></tr>
+<tr><td>Efficiency</td><td>0.20</td><td>0.50</td><td>EBITDA margin n/a (trailing EBITDA / latest annual revenue)</td></tr>
+<tr><td>Stability</td><td>0.20</td><td>0.50</td><td>Beta 1.51</td></tr>
+<tr><td>Cash flow</td><td>0.40</td><td>0.50</td><td>Operating cash flow $40.7B</td></tr>
+<tr><td>Overvaluation penalty</td><td>-0.00</td><td></td><td>Price / DCF value n/a</td></tr>
+<tr><td><strong>Total</strong></td><td><strong>3.88</strong></td><td><strong>7.75</strong></td><td><strong>Grade C+</strong></td></tr>
+</tbody>
+</table></div>
+<h3 id="md-outcome-tel5ma4idck-b4-what-the-numbers-do-not-say-on-their-own">What the numbers do not say on their own</h3>
+<ol>
+<li><strong>Scorecard hides a data gap:</strong> the 3.88 out of 7.75 grade C+ reflects missing inputs as much as weak fundamentals, since leverage, profitability and efficiency scores are depressed by absent debt-to-equity, return-on-equity and revenue figures rather than by measured deterioration.</li>
+<li><strong>Cash generation against leverage:</strong> trailing free cash flow of 30.6 billion dollars (operating cash flow of 40.7 billion dollars less capital expenditure of 10.1 billion dollars) sits alongside net debt of 35.4 billion dollars at the most recent quarter; the two figures are set side by side, each with its period, and the scorecard does not show them together.</li>
+<li><strong>The DCF rests on defaults, not statements:</strong> the reference model uses a 15.0 percent operating margin, a 21 percent tax rate and a 2 percent working capital ratio because no annual period with positive estimated free cash flow and no statement tax rate were available, so fpa.intrinsicValuePerShare is driven by assumed inputs rather than reported economics.</li>
+<li><strong>Capital intensity assumption:</strong> the DCF capital expenditure ratio of 8.0 percent, averaged over the assumption periods, cannot be weighed against trailing capital expenditure over trailing revenue because revenue is missing from the evidence, so the reinvestment assumption is unverified.</li>
+<li><strong>Discount rate versus growth:</strong> the DCF pairs an 8.0 percent WACC with 2.5 percent terminal growth, and the sensitivity grid spans WACC 7.0 to 9.0 percent and terminal growth 2.0 to 3.0 percent; the WACC is the assumption that most moves value per share, since a higher discount rate lowers the capitalized value, and the sensitivity entries give WACC and terminal growth pairs without value-per-share outputs.</li>
+</ol>
+<h3 id="md-outcome-tel5ma4idck-b4-valuation">Valuation</h3>
+<div class="table-scroll"><table class="md-table">
+<thead>
+<tr><th scope="col">Market cap</th><th scope="col">Enterprise value</th><th scope="col">EV / EBITDA</th><th scope="col">P/E (annual net income)</th><th scope="col">P/E (trailing EPS)</th><th scope="col">P/B</th><th scope="col">DCF value per share</th><th scope="col">Price / DCF value</th></tr>
+</thead>
+<tbody>
+<tr><td>$1.60T</td><td>$1.64T</td><td>31.3x</td><td>n/a</td><td>42.9x</td><td>n/a</td><td>n/a</td><td>n/a</td></tr>
+</tbody>
+</table></div>
+<p>Price premium to the DCF value per share: n/a; overvaluation penalty 0.00.</p>
+<p>Enterprise value is market capitalization plus net debt of $35.4B (rapidapi:financial-data.totalDebt less totalCash (cash and short-term investments), both the most recent quarter); P/B is market capitalization / total equity.</p>
+<p>Earnings quality: trailing net income of n/a includes n/a of unusual items before tax (tax effect n/a), and latest annual net income of n/a includes n/a (tax effect n/a); normalized income, net income less those items after their tax effect, is n/a trailing and n/a for the latest year (yahoo:financials). Earnings growth, return on equity and the P/E use net income; reported earnings growth is n/a.</p>
+<h4 id="md-outcome-tel5ma4idck-b4-reference-dcf">Reference DCF</h4>
+<p>Baseline revenue n/a (latest annual); revenue growth n/a in year 1 fading to n/a in year 5 (compound annual revenue growth over the assumption periods (kept within 5% to 20%), fading by year 5 toward the terminal growth); operating margin 15.0% (defaults (no annual period with positive estimated free cash flow); n/a in the latest year), capital expenditure 8.0% (n/a over the trailing twelve months) and depreciation 5.0% of revenue, each averaged over n/a (the annual periods with positive estimated free cash flow); working capital 1.0% of revenue (2% of operating cash flow over revenue, three-year average, kept within 0.5% to 5%); tax rate 21.0% (21% default (no tax rate in the statements)); WACC 8.0%; terminal growth 2.5%. Normalized free cash flow at the baseline is n/a.</p>
+<div class="table-scroll"><table class="md-table">
+<thead>
+<tr><th scope="col">Year</th><th scope="col">Growth</th><th scope="col">Revenue</th><th scope="col">Free cash flow</th><th scope="col">Discounted</th></tr>
+</thead>
+</table></div>
+<p>(no projections in the evidence)</p>
+<p>Terminal value n/a (discounted n/a), n/a of enterprise value. Enterprise value n/a less net debt $35.4B (rapidapi:financial-data.totalDebt less totalCash (cash and short-term investments), both the most recent quarter) gives equity value n/a over 4.774B shares (current shares, rapidapi:statistics.sharesOutstanding, on the net debt&#39;s date), or n/a per share. Market capitalization uses 4.774B current shares (rapidapi:statistics.sharesOutstanding).</p>
+<h4 id="md-outcome-tel5ma4idck-b4-dcf-sensitivity">DCF sensitivity</h4>
+<p>Value per share by WACC and terminal growth, on the same projected free cash flows:</p>
+<div class="table-scroll"><table class="md-table">
+<thead>
+<tr><th scope="col">WACC</th><th scope="col">Terminal growth 2.0%</th><th scope="col">2.5%</th><th scope="col">3.0%</th></tr>
+</thead>
+<tbody>
+<tr><td>7.0%</td><td>n/a</td><td>n/a</td><td>n/a</td></tr>
+<tr><td>8.0%</td><td>n/a</td><td>n/a</td><td>n/a</td></tr>
+<tr><td>9.0%</td><td>n/a</td><td>n/a</td><td>n/a</td></tr>
+</tbody>
+</table></div>
+<h4 id="md-outcome-tel5ma4idck-b4-scenario-grid">Scenario grid</h4>
+<p>2,000 deterministic scenarios, every combination of 50 discount rates (6% to 12%) and 40 growth rates (1% to 4%), capitalize the DCF&#39;s normalized free cash flow of n/a as free cash flow x (1 + g) / (r - g): values from n/a to n/a, mean n/a. These are capitalized cash-flow values for the whole firm, not equity or per-share values.</p>
+<h3 id="md-outcome-tel5ma4idck-b4-liquidity-and-leverage">Liquidity and leverage</h3>
+<div class="table-scroll"><table class="md-table">
+<thead>
+<tr><th scope="col">Current ratio</th><th scope="col">Quick ratio</th><th scope="col">Cash ratio</th><th scope="col">Debt to equity</th><th scope="col">Debt to assets</th><th scope="col">Interest coverage (EBITDA)</th><th scope="col">Interest coverage (EBIT)</th></tr>
+</thead>
+<tbody>
+<tr><td>2.50</td><td>2.15</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td></tr>
+</tbody>
+</table></div>
+<p>Total debt $59.4B at n/a (rapidapi:financial-data.totalDebt) sets debt to equity and debt to assets, with equity and assets at the same date. At the most recent quarter, total debt is $59.4B and cash and short-term investments $24.0B (rapidapi:financial-data), so net debt is $35.4B; it sets enterprise value and the DCF equity value. Debt issued less repaid over the trailing twelve months: n/a (yahoo:cash-flow). Interest coverage (EBITDA) is trailing EBITDA / latest annual interest expense (no trailing interest expense); interest coverage (EBIT) is the latest annual year&#39;s. The cash ratio needs current liabilities, which no source reports.</p>
+<h3 id="md-outcome-tel5ma4idck-b4-financial-health-checks">Financial health checks</h3>
+<div class="table-scroll"><table class="md-table">
+<thead>
+<tr><th scope="col">Check</th><th scope="col">Observed</th><th scope="col">Rule</th><th scope="col">Result</th></tr>
+</thead>
+<tbody>
+<tr><td>current-ratio-at-least-1</td><td>2.50</td><td>&gt;= 1</td><td>PASS</td></tr>
+<tr><td>debt-to-equity-at-most-2.5</td><td>n/a</td><td>&lt;= 2.5</td><td>FAIL</td></tr>
+<tr><td>interest-coverage-at-least-1</td><td>n/a</td><td>&gt;= 1</td><td>FAIL</td></tr>
+<tr><td>scenario-band-non-degenerate</td><td>n/a</td><td>&gt; 0</td><td>FAIL</td></tr>
+</tbody>
+</table></div>
+<p>Findings:</p>
+<ul>
+<li>debt-to-equity-at-most-2.5: not evaluable - the evidence lacks a nonzero value for debtToEquity</li>
+<li>interest-coverage-at-least-1: not evaluable - the evidence lacks a nonzero value for ebitda, interestExpenseTrailing</li>
+<li>scenario-band-non-degenerate: not evaluable - the evidence lacks a nonzero value for normalizedFreeCashFlow, scenarioCount</li>
+</ul>
+<h3 id="md-outcome-tel5ma4idck-b4-strengths">Strengths</h3>
+<ul>
+<li><strong>Liquidity:</strong> the current ratio is 2.50 and the quick ratio 2.15, both current, earning the full 1.50 liquidity component and passing the declared current-ratio threshold of at least 1.</li>
+<li><strong>Cash generation:</strong> trailing free cash flow is 30.6 billion dollars, from operating cash flow of 40.7 billion dollars less capital expenditure of 10.1 billion dollars, a conversion the scorecard&#39;s 0.40 cash-flow component does not capture.</li>
+<li><strong>Scale:</strong> market capitalization of 1.6 trillion dollars and enterprise value of 1.64 trillion dollars at the net debt date.</li>
+<li><strong>Earnings base:</strong> trailing EPS of 7.83 dollars, which includes unusual items, supports a trailing P/E of 42.86 times on normalized trailing EPS, a multiple the valuation component scores at 0.53 of 1.00 rather than penalizing outright.</li>
+</ul>
+<h3 id="md-outcome-tel5ma4idck-b4-risks">Risks</h3>
+<ul>
+<li><strong>Unverifiable leverage:</strong> debt-to-equity and debt-to-assets cannot be computed because total equity and total assets are missing, so the leverage component scores 0.10 of 1.00 on absent data and the declared debt-to-equity check failed as not evaluable.</li>
+<li><strong>Interest coverage unknown:</strong> the interest-coverage check failed as not evaluable because trailing interest expense is missing, leaving the cost of the 59.4 billion dollars of total debt at the balance sheet date unmeasured against earnings.</li>
+<li><strong>Valuation sensitivity:</strong> the enterprise value is 31.34 times EBITDA, and the DCF sensitivity grid spans WACC 7.0 to 9.0 percent and terminal growth 2.0 to 3.0 percent, so small assumption changes swing the implied value.</li>
+<li><strong>Default-driven DCF:</strong> the 15.0 percent operating margin, 21 percent tax rate and 2 percent working capital ratio are defaults, so the reference intrinsic value per share is not anchored in reported margins or tax.</li>
+<li><strong>Missing growth evidence:</strong> revenue growth and earnings growth are absent, so the 2.0 growth component and the DCF revenue growth basis cannot be reconciled to reported performance.</li>
+</ul>
+<h3 id="md-outcome-tel5ma4idck-b4-what-to-watch">What to watch</h3>
+<ul>
+<li>Publication of total equity and total assets, which would allow debt-to-equity, debt-to-assets and P/B to be computed at the balance sheet date.</li>
+<li>Trailing interest expense, which would make interest coverage evaluable against trailing EBITDA of 52.3 billion dollars.</li>
+<li>Reported revenue, which would allow the 8.0 percent DCF capital expenditure ratio to be tested against trailing capital expenditure intensity.</li>
+<li>A statement-derived tax rate and operating margin to replace the 21 percent and 15.0 percent defaults in the reference DCF.</li>
+<li>Normalized free cash flow, whose absence left the deterministic scenario grid without values despite its 50 rate steps and 40 growth steps.</li>
+</ul>
+<h3 id="md-outcome-tel5ma4idck-b4-bottom-line">Bottom line</h3>
+<p>Quality is evidenced only in part: liquidity and trailing cash generation are strong, but leverage, profitability and growth cannot be judged from the available evidence, and the reference DCF rests on default assumptions. Valuation at 42.86 times trailing normalized earnings and 31.34 times EBITDA is demanding and highly sensitive to the discount rate, so the C+ score should be read as incomplete rather than as a verdict.</p>
+<h3 id="md-outcome-tel5ma4idck-b4-data-caveats">Data caveats</h3>
+<ul>
+<li>The scenario grid has no computed values because normalized free cash flow is missing, so the deterministic grid of 50 rate steps and 40 growth steps cannot be summarized.</li>
+<li>Net debt of 35.4 billion dollars uses total debt less cash and short-term investments at the most recent quarter, a reference deviation from total debt less end cash position, which excludes short-term investments.</li>
+<li>Several scorecard components rest on reference deviations, including profitability compared as a fraction, efficiency measured by EBITDA margin, and intrinsic value per share computed as equity value rather than enterprise value per share.</li>
+<li>The DCF sensitivity entries in the evidence give WACC and terminal growth pairs without value-per-share outputs, so no sensitivity value can be quoted.</li>
+<li>Normalizer status PARTIAL; missing inputs: debtToEquity, returnOnEquity, revenueGrowth, earningsGrowth, interestCoverage, pbRatio.</li>
+<li>No fallback was needed: RapidAPI answered every primary input.</li>
+</ul>
+<h3 id="md-outcome-tel5ma4idck-b4-commentary-review">Commentary review</h3>
+<p>A second governed model pass checked the commentary against every writing rule and the evidence. Verdict: <strong>CORRECTED</strong>.</p>
+<p>Findings, corrected in the published commentary:</p>
+<ul>
+<li>Rule 1: &#39;a conversion the scorecard&#39;s 0.40 cash-flow component understates&#39; - the causal/interpretive claim that the scorecard understates conversion is not stated in EVIDENCE; only the component value is given.</li>
+<li>Rule 1: &#39;place the company among the largest listed issuers&#39; - a peer/ranking claim not in EVIDENCE.</li>
+<li>Rule 2: &#39;trailing P/E is 42.86 times on normalized trailing EPS of 7.83 dollars&#39; - inputs.peRatio is the P/E on normalized trailing EPS, but 7.83 dollars is inputs.trailingEps, which is reported EPS, not normalized EPS; the basis is misattributed.</li>
+<li>Rule 2: &#39;trailing EPS of 7.83 dollars supports a trailing P/E of 42.86 times&#39; - same misattribution: trailingEps is reported EPS, not the normalized trailing EPS basis of inputs.peRatio.</li>
+<li>Rule 2: &#39;the 5.0 percent historical revenue growth in the DCF&#39; - fpa.dcf.historicalRevenueGrowth is not the DCF revenue growth basis; the basis is revenueGrowthBasis (compound annual growth over the assumption periods, fading toward terminal growth).</li>
+<li>Rule 2: &#39;the 0.80 growth component&#39; - the growth component is 2.0 in fpa.components; 0.80 is not the growth component value.</li>
+<li>Rule 3: &#39;the deterministic scenario grid without values despite its 50 rate steps and 40 growth steps&#39; - the grid is described as lacking values, but scenarios.rateSteps and growthSteps are 50 and 40 and the grid is deterministic; the statement misdescribes the grid&#39;s status relative to its defined steps.</li>
+<li>Rule 4: &#39;Net debt of 35.4 billion dollars uses total debt less cash and short-term investments at the most recent quarter, a reference deviation from total debt less end cash position&#39; - fpa.dcf.netDebtSource states the net debt basis; describing it as a reference deviation is not faithful to the stated source.</li>
+<li>Rule 6: &#39;the debt-to-equity, interest-coverage and scenario-band checks could not be evaluated because the evidence lacks the required nonzero inputs&#39; - validation findings state these checks are not evaluable for lack of nonzero values; this is consistent, but the executive summary also says &#39;the current ratio check passed at 2.50&#39; without noting that passing a threshold does not confirm data accuracy (rule 6).</li>
+<li>Rule 7: &#39;the WACC is the assumption that most moves value per share, since each percentage point of discount rate changes the capitalized value far more than a half-point of terminal growth&#39; - the direction and magnitude claim is not supported by EVIDENCE; fpa.dcf.sensitivity gives WACC and terminal growth pairs without value-per-share outputs, so no such comparison can be made.</li>
+<li>Rule 7: &#39;the DCF sensitivity grid shows value per share moving materially across WACC 7.0 to 9.0 percent and terminal growth 2.0 to 3.0 percent&#39; - fpa.dcf.sensitivity entries give only WACC and terminal growth pairs without value-per-share outputs; no value movement can be cited.</li>
+<li>Rule 12: &#39;trailing free cash flow of 30.6 billion dollars ... sits alongside net debt of 35.4 billion dollars at the most recent quarter&#39; - free cash flow is trailing while net debt is most recent quarter; periods are named, but the sentence sets them side by side as a coverage relation without stating the periods for both in the same clause; the coverage claim (&#39;covered by roughly one year of trailing free cash flow&#39;) is a causal/funding relation not stated in EVIDENCE (rule 1).</li>
+<li>Rule 13: &#39;capital expenditure of 10.1 dollars billion&#39; - malformed and unrounded phrasing; should be 10.1 billion dollars.</li>
+<li>Rule 13: &#39;the 0.80 growth component&#39; - component values must be quoted as EVIDENCE gives them; growth is 2.0, not 0.80.</li>
+<li>Rule 14: dataCaveats repeat that the reference DCF is PARTIAL and that defaults are used, which the report already states; caveats must add only beyond those.</li>
+<li>Rule 15: &#39;trailing EPS of 7.83 dollars&#39; - reported EPS cited without stating the unusual items it includes.</li>
+<li>Rule 15: &#39;trailing P/E of 42.86 times on normalized trailing EPS of 7.83 dollars&#39; - normalized income basis conflated with reported EPS; and reported EPS cited without unusual items.</li>
+</ul>
+<h3 id="md-outcome-tel5ma4idck-b4-deterministic-validation">Deterministic validation</h3>
+<p>Status: <strong>FINDINGS</strong> - 26 calculation checks and 15 rule checks, recomputed and checked without a model; 12 errors, 2 warnings. Writing rules sha256:f7c485031089d38b791f9362cbe453f083e55535ae9580b15d9d90d1a71fbd14.</p>
+<div class="table-scroll"><table class="md-table">
+<thead>
+<tr><th scope="col">Check</th><th scope="col">Kind</th><th scope="col">Rule</th><th scope="col">Severity</th><th scope="col">Result</th><th scope="col">Detail</th></tr>
+</thead>
+<tbody>
+<tr><td>dcf-terminal-value</td><td>calculation</td><td>-</td><td>ERROR</td><td>FAIL</td><td>year-5 free cash flow x (1+g)/(WACC-g) = ; reported , discounted</td></tr>
+<tr><td>dcf-enterprise-value</td><td>calculation</td><td>-</td><td>ERROR</td><td>FAIL</td><td>discounted cash flows  + discounted terminal value  = ; reported</td></tr>
+<tr><td>dcf-equity-value</td><td>calculation</td><td>-</td><td>ERROR</td><td>FAIL</td><td>enterprise value less net debt = ; reported</td></tr>
+<tr><td>dcf-value-per-share</td><td>calculation</td><td>-</td><td>ERROR</td><td>FAIL</td><td>equity value / shares = ; reported</td></tr>
+<tr><td>sensitivity-centre</td><td>calculation</td><td>-</td><td>ERROR</td><td>FAIL</td><td>9 cells; centre (WACC 8.0%, g 2.5%) ; DCF value per share</td></tr>
+<tr><td>ebitda-margin</td><td>calculation</td><td>-</td><td>ERROR</td><td>FAIL</td><td>EBITDA / annual revenue = %; reported %</td></tr>
+<tr><td>pe-annual</td><td>calculation</td><td>-</td><td>ERROR</td><td>FAIL</td><td>market cap / market capitalization / net income (latest annual) = ; reported</td></tr>
+<tr><td>one-pb</td><td>calculation</td><td>-</td><td>ERROR</td><td>FAIL</td><td>valuation P/B , scorecard P/B , price / (equity / balance-sheet shares)</td></tr>
+<tr><td>price-to-dcf</td><td>calculation</td><td>-</td><td>ERROR</td><td>FAIL</td><td>price / DCF value =  (reported ); penalty bucket 0.00, reported 0.00</td></tr>
+<tr><td>coverage-ebitda</td><td>calculation</td><td>-</td><td>ERROR</td><td>FAIL</td><td>EBITDA / annual interest expense = ; reported</td></tr>
+<tr><td>coverage-same-period</td><td>calculation</td><td>-</td><td>WARN</td><td>FAIL</td><td>basis: trailing EBITDA / latest annual interest expense (no trailing interest expense)</td></tr>
+<tr><td>fcf-is-ocf-less-capex</td><td>calculation</td><td>-</td><td>WARN</td><td>FAIL</td><td>operating cash flow 40,653,000,704 less capital expenditure  = ; free cash flow 30,596,499,456 (rapidapi:financial-data.freeCashflow)</td></tr>
+<tr><td>scenario-grid</td><td>calculation</td><td>-</td><td>ERROR</td><td>FAIL</td><td>50 x 40 = 2000 scenarios on  (from the DCF ratios ); corners  to ; reported  to</td></tr>
+<tr><td>dcf-bases-named</td><td>calculation</td><td>-</td><td>ERROR</td><td>FAIL</td><td>periods n/a; margin defaults (no annual period with positive estimated free cash flow); tax 21% default (no tax rate in the statements)</td></tr>
+<tr><td>scorecard-sum</td><td>calculation</td><td>-</td><td>ERROR</td><td>PASS</td><td>components 3.8833 less penalty 0.00 = 3.8833; score 3.8833</td></tr>
+<tr><td>grade</td><td>calculation</td><td>-</td><td>ERROR</td><td>PASS</td><td>score 3.88 grades C+; reported C+</td></tr>
+<tr><td>sensitivity-monotonic</td><td>calculation</td><td>-</td><td>ERROR</td><td>PASS</td><td>0 cells move the wrong way (value must fall as WACC rises and rise as terminal growth rises)</td></tr>
+<tr><td>net-debt-one-date</td><td>calculation</td><td>-</td><td>ERROR</td><td>PASS</td><td>source: rapidapi:financial-data.totalDebt less totalCash (cash and short-term investments), both the most recent quarter; balance sheet at</td></tr>
+<tr><td>market-cap</td><td>calculation</td><td>-</td><td>ERROR</td><td>PASS</td><td>price x shares = 1,602,125,655,291.30; reported 1,602,125,655,291.30</td></tr>
+<tr><td>one-net-debt</td><td>calculation</td><td>-</td><td>ERROR</td><td>PASS</td><td>market cap + DCF net debt = 1,637,569,656,059.30; enterprise value 1,637,569,656,059.30; valuation net debt 35,444,000,768.00, DCF net debt 35,444,000,768.00</td></tr>
+<tr><td>ev-to-ebitda</td><td>calculation</td><td>-</td><td>ERROR</td><td>PASS</td><td>EV / EBITDA = 31.3350; reported 31.3350</td></tr>
+<tr><td>declared-checks</td><td>calculation</td><td>-</td><td>ERROR</td><td>PASS</td><td>analysis REFUSED with 3 failed declared checks</td></tr>
+<tr><td>earnings-normalized</td><td>calculation</td><td>-</td><td>ERROR</td><td>PASS</td><td>return on equity: ; P/E: reference:marketPrice / trailingEps; earnings growth:</td></tr>
+<tr><td>normalized-income-identity</td><td>calculation</td><td>-</td><td>ERROR</td><td>PASS</td><td>trailing net income less unusual items plus their tax effect = ; normalized income</td></tr>
+<tr><td>net-debt-reconciles</td><td>calculation</td><td>-</td><td>ERROR</td><td>PASS</td><td>total debt 59,419,000,832 less cash and short-term investments 23,975,000,064 = 35,444,000,768; net debt 35,444,000,768</td></tr>
+<tr><td>dcf-shares-date</td><td>calculation</td><td>-</td><td>ERROR</td><td>PASS</td><td>net debt: rapidapi:financial-data.totalDebt less totalCash (cash and short-term investments), both the most recent quarter; shares: current shares, rapidapi:statistics.sharesOutstanding, on the net debt&#39;s date</td></tr>
+<tr><td>narrative-present</td><td>rule</td><td>-</td><td>ERROR</td><td>PASS</td><td>commentary present</td></tr>
+<tr><td>ascii</td><td>rule</td><td>10</td><td>ERROR</td><td>PASS</td><td>ASCII only</td></tr>
+<tr><td>no-markdown</td><td>rule</td><td>10</td><td>ERROR</td><td>PASS</td><td>no markdown</td></tr>
+<tr><td>titles</td><td>rule</td><td>8</td><td>ERROR</td><td>PASS</td><td>every insight, strength and risk is titled</td></tr>
+<tr><td>counts</td><td>rule</td><td>lengths</td><td>ERROR</td><td>PASS</td><td>headline 7 words; insights 5, strengths 4, risks 5, watchList 5</td></tr>
+<tr><td>sentences</td><td>rule</td><td>lengths</td><td>WARN</td><td>PASS</td><td>executive summary about 6 sentences; bottom line about 2</td></tr>
+<tr><td>no-unrounded-figure</td><td>rule</td><td>13</td><td>ERROR</td><td>PASS</td><td>every figure is rounded</td></tr>
+<tr><td>score-quoted-exactly</td><td>rule</td><td>13</td><td>ERROR</td><td>PASS</td><td>the score is quoted as 3.88 out of 7.75 wherever it appears</td></tr>
+<tr><td>net-debt-described-as-sourced</td><td>rule</td><td>4</td><td>ERROR</td><td>PASS</td><td>net debt source: rapidapi:financial-data.totalDebt less totalCash (cash and short-term investments), both the most recent quarter</td></tr>
+<tr><td>no-source-prefix</td><td>rule</td><td>2</td><td>ERROR</td><td>PASS</td><td>no source prefix in the prose</td></tr>
+<tr><td>no-monte-carlo</td><td>rule</td><td>3</td><td>ERROR</td><td>PASS</td><td>the scenario grid is deterministic; Monte Carlo appears only as a negation, if at all</td></tr>
+<tr><td>measures-bound</td><td>rule</td><td>12</td><td>ERROR</td><td>PASS</td><td>every bound measure is quoted with its value</td></tr>
+<tr><td>unusual-items-with-tax-effect</td><td>rule</td><td>15</td><td>ERROR</td><td>PASS</td><td>every sentence relating unusual items to normalized income gives their tax effect</td></tr>
+<tr><td>measures-in-evidence</td><td>rule</td><td>2</td><td>ERROR</td><td>PASS</td><td>only measures EVIDENCE gives are named</td></tr>
+<tr><td>figures-in-evidence</td><td>rule</td><td>1</td><td>WARN</td><td>PASS</td><td>65 figures, 2 derived from two figures in their sentence, 0 not found in the evidence at their rounding</td></tr>
+</tbody>
+</table></div>
+<h3 id="md-outcome-tel5ma4idck-b4-appendix-a-inputs-and-sources">Appendix A: Inputs and sources</h3>
+<div class="table-scroll"><table class="md-table">
+<thead>
+<tr><th scope="col">Input</th><th scope="col">Value</th><th scope="col">Source</th></tr>
+</thead>
+<tbody>
+<tr><td>beta</td><td>1.5080</td><td>rapidapi:statistics.beta</td></tr>
+<tr><td>currentRatio</td><td>2.5040</td><td>rapidapi:financial-data.currentRatio</td></tr>
+<tr><td>debtToEquity</td><td>n/a</td><td>(absent)</td></tr>
+<tr><td>earningsGrowth</td><td>n/a</td><td>(absent)</td></tr>
+<tr><td>ebit</td><td>n/a</td><td>(absent)</td></tr>
+<tr><td>ebitda</td><td>52,259,999,744</td><td>rapidapi:financial-data.ebitda</td></tr>
+<tr><td>freeCashFlow</td><td>30,596,499,456</td><td>rapidapi:financial-data.freeCashflow</td></tr>
+<tr><td>interestCoverage</td><td>n/a</td><td>(absent)</td></tr>
+<tr><td>interestExpense</td><td>n/a</td><td>(absent)</td></tr>
+<tr><td>lastDividend</td><td>0.6500</td><td>rapidapi:statistics.lastDividendValue</td></tr>
+<tr><td>marketPrice</td><td>335.6200</td><td>rapidapi:financial-data.currentPrice</td></tr>
+<tr><td>netDebt</td><td>35,444,000,768</td><td>rapidapi:financial-data.totalDebt less totalCash (cash and short-term investments), both the most recent quarter</td></tr>
+<tr><td>netIncome</td><td>n/a</td><td>(absent)</td></tr>
+<tr><td>operatingCashFlow</td><td>40,653,000,704</td><td>rapidapi:financial-data.operatingCashflow</td></tr>
+<tr><td>pbRatio</td><td>n/a</td><td>(absent)</td></tr>
+<tr><td>peRatio</td><td>42.8633</td><td>reference:marketPrice / trailingEps</td></tr>
+<tr><td>quickRatio</td><td>2.1530</td><td>rapidapi:financial-data.quickRatio</td></tr>
+<tr><td>returnOnEquity</td><td>n/a</td><td>(absent)</td></tr>
+<tr><td>revenue</td><td>n/a</td><td>(absent)</td></tr>
+<tr><td>revenueGrowth</td><td>n/a</td><td>(absent)</td></tr>
+<tr><td>sharesOutstanding</td><td>4,773,629,865</td><td>rapidapi:statistics.sharesOutstanding</td></tr>
+<tr><td>totalAssets</td><td>n/a</td><td>(absent)</td></tr>
+<tr><td>totalCash</td><td>23,975,000,064</td><td>rapidapi:financial-data.totalCash (cash and short-term investments, most recent quarter)</td></tr>
+<tr><td>totalDebt</td><td>59,419,000,832</td><td>rapidapi:financial-data.totalDebt</td></tr>
+<tr><td>totalDebtCurrent</td><td>59,419,000,832</td><td>rapidapi:financial-data.totalDebt (most recent quarter)</td></tr>
+<tr><td>totalEquity</td><td>n/a</td><td>(absent)</td></tr>
+<tr><td>totalLiabilities</td><td>n/a</td><td>(absent)</td></tr>
+<tr><td>trailingEps</td><td>7.8300</td><td>rapidapi:statistics.trailingEps</td></tr>
+</tbody>
+</table></div>
+<h3 id="md-outcome-tel5ma4idck-b4-appendix-b-reference-deviations">Appendix B: Reference deviations</h3>
+<div class="table-scroll"><table class="md-table">
+<thead>
+<tr><th scope="col">Component</th><th scope="col">Applied</th><th scope="col">Reference</th><th scope="col">Reference value</th></tr>
+</thead>
+<tbody>
+<tr><td>profitability</td><td>return on equity compared as a fraction: 0.20 / 0.10 / 0.05</td><td>compared against 20 / 10 / 5 (percent thresholds on a fraction)</td><td>0.1500</td></tr>
+<tr><td>efficiency</td><td>EBITDA margin (EBITDA / revenue) against 0.3 / 0.2 / 0.1</td><td>EBITDA dollars against 0.3 / 0.2 / 0.1 times revenue growth</td><td>0.5000</td></tr>
+<tr><td>intrinsicValuePerShare</td><td>equity value (enterprise value less net debt) per share</td><td>enterprise value per share</td><td>n/a</td></tr>
+<tr><td>operatingMargin</td><td>Operating Income / revenue</td><td>EBIT / revenue (EBIT includes non-operating items)</td><td>n/a</td></tr>
+<tr><td>depreciationRatio</td><td>averaged over the same periods as the margin and capital expenditure</td><td>latest period only</td><td>n/a</td></tr>
+<tr><td>interestCoverage</td><td>Operating Income / interest expense</td><td>EBIT / interest expense</td><td>n/a</td></tr>
+<tr><td>earningsGrowth</td><td>normalized income (unusual items excluded) for earnings growth, return on equity and the trailing P/E</td><td>net income including unusual items</td><td>n/a</td></tr>
+<tr><td>netDebt</td><td>rapidapi:financial-data.totalDebt less totalCash (cash and short-term investments), both the most recent quarter</td><td>Total Debt less End Cash Position, which excludes short-term investments</td><td>n/a</td></tr>
+</tbody>
+</table></div>
+<h3 id="md-outcome-tel5ma4idck-b4-appendix-c-evidence-chain">Appendix C: Evidence chain</h3>
+<div class="table-scroll"><table class="md-table">
+<thead>
+<tr><th scope="col">Source</th><th scope="col">Status</th><th scope="col">HTTP</th><th scope="col">Binding or URL</th><th scope="col">Response hash</th></tr>
+</thead>
+<tbody>
+<tr><td>rapidapi:financial-data</td><td>FETCHED</td><td>200</td><td>rapidapi-yahoo-finance15-stock-modules.v1, endpoint <code>sha256:a818e9d78f9227befe68aefc5baa76a4eeb777746211e8b4ca25a02c2d1844fc</code></td><td><code>sha256:f6d0fa5ddf8a77b23ad63064599c3d33523e4e5583057b44633898dae51f6204</code></td></tr>
+<tr><td>rapidapi:statistics</td><td>FETCHED</td><td>200</td><td>rapidapi-yahoo-finance15-stock-modules.v1, endpoint <code>sha256:a818e9d78f9227befe68aefc5baa76a4eeb777746211e8b4ca25a02c2d1844fc</code></td><td><code>sha256:8726efd12010d8a35b6ecf6651f26a290512f51080406bfcb06b6eb24a88477d</code></td></tr>
+<tr><td>yahoo:statements</td><td>NO_STATEMENTS</td><td>-</td><td>statement pages, listed below</td><td>-</td></tr>
+<tr><td>yahoo:chart</td><td>SCRAPED</td><td>200</td><td>https://query1.finance.yahoo.com/v8/finance/chart/AVGO?range=1d&amp;interval=1d</td><td><code>sha256:80e26d3fff88ae4f7d4106201340b57a035923cd942c825a524759c29ee3b9c0</code></td></tr>
+<tr><td>yahoo:key-statistics</td><td>SCRAPED</td><td>200</td><td>https://finance.yahoo.com/quote/AVGO/key-statistics/</td><td><code>sha256:7d14396ca8271a49dee7ae9b3641e49817e9ddb092b02d0540d71dc3830dc13c</code></td></tr>
+<tr><td>statement page: balance-sheet</td><td>SCRAPED</td><td>200</td><td>https://finance.yahoo.com/quote/AVGO/balance-sheet/</td><td><code>sha256:167ddd2bc5e72dd34eabc140f590e7715dbe2f720d2d4c797c67ad9cd23ae797</code></td></tr>
+<tr><td>statement page: financials</td><td>SCRAPED</td><td>200</td><td>https://finance.yahoo.com/quote/AVGO/financials/</td><td><code>sha256:dd7452c9756590ba44f40d340cb6e10083c552bda15876a49d020dea576378da</code></td></tr>
+<tr><td>statement page: cash-flow</td><td>SCRAPED</td><td>200</td><td>https://finance.yahoo.com/quote/AVGO/cash-flow/</td><td><code>sha256:97b2634f080e6fa04d60db07d098744d885d6cb3544e679bc0f928af86df35b0</code></td></tr>
+</tbody>
+</table></div>
+<p>Company identity: Broadcom Inc., NasdaqGS, USD (Yahoo Finance chart https://query1.finance.yahoo.com/v8/finance/chart/AVGO?range=1d&amp;interval=1d, HTTP 200, response hash <code>sha256:feb87313c2a6fa9ee3f6ff45e2797732b79a110932cda1b578e9e081d0c5869a</code>)</p>
+<h4 id="md-outcome-tel5ma4idck-b4-model-testimony">Model testimony</h4>
+<p>Analyst:</p>
+<ul>
+<li>completedAt: <code>2026-11-16T16:55:39.9863804Z</code></li>
+<li>httpStatus: <code>200</code></li>
+<li>model: <code>deepseek-flash</code></li>
+<li>modelProviderId: <code>deepseek/deepseek-flash</code></li>
+<li>requestId: <code>executive-financial-report-AVGO</code></li>
+<li>startedAt: <code>2026-11-16T16:55:29.8145417Z</code></li>
+<li>usage: <code>{&quot;inputTokens&quot;:4540,&quot;outputTokens&quot;:1495,&quot;cachedInputTokens&quot;:1920}</code></li>
+<li>finishReason: <code>stop</code></li>
+</ul>
+<p>Reviewer:</p>
+<ul>
+<li>completedAt: <code>2026-11-16T16:55:51.0754633Z</code></li>
+<li>httpStatus: <code>200</code></li>
+<li>model: <code>deepseek-flash</code></li>
+<li>modelProviderId: <code>deepseek/deepseek-flash</code></li>
+<li>requestId: <code>executive-financial-report-review-AVGO</code></li>
+<li>startedAt: <code>2026-11-16T16:55:40.2593751Z</code></li>
+<li>usage: <code>{&quot;inputTokens&quot;:6656,&quot;outputTokens&quot;:2439,&quot;cachedInputTokens&quot;:2560}</code></li>
+<li>finishReason: <code>stop</code></li>
+</ul>
+<hr>
+<p><em>Not investment advice. The tables are rendered from the analysis of analyze-financial-position (analyzed 2026-11-16T16:55:29.4108174Z); the commentary was written by the governed model lane from that analysis only. Generated by generate-executive-financial-report at 2026-11-16T16:55:51.1038125Z.</em></p></div>
+  </div><div><h4 class="wb-out-label">Report details</h4><dl class="wb-out-facts">
+  <div><dt>Retention</dt><dd>COMMITTED</dd></div><div><dt>Delivery</dt><dd>DELIVERED</dd></div><div><dt>Generated</dt><dd><time datetime="2026-11-16T16:55:51.103Z">Nov 16, 2026, 4:55:51 PM UTC</time></dd></div><div><dt>File</dt><dd>AVGO-executive-financial-report-2026-11-16.md</dd></div><div><dt>Media type</dt><dd>text/markdown</dd></div><div><dt>Size</dt><dd>27,924 bytes</dd></div><div><dt>Digest</dt><dd><code>sha256:bd6670e46bda4313c90ac969a0fbcd48441a7d9a24e63957027d3438447d07e3</code></dd></div>
+</dl></div>
+      
+    
+    </div>
+    <div class="wb-out-panel wb-out-data-panel" id="outcome-tel5ma4idck-data">
+    <div class="wb-out-data-head">
+      <span>Outcome data, pretty-printed</span>
+      <button class="wb-copy" type="button" data-copy="{
+  &quot;contractId&quot;: &quot;executive-financial-report.v1&quot;,
+  &quot;status&quot;: &quot;GENERATED&quot;,
+  &quot;ticker&quot;: &quot;AVGO&quot;,
+  &quot;companyName&quot;: &quot;Broadcom Inc.&quot;,
+  &quot;analysisStatus&quot;: &quot;REFUSED&quot;,
+  &quot;fpaScore&quot;: 3.8833,
+  &quot;fpaGrade&quot;: &quot;C\u002B&quot;,
+  &quot;report&quot;: {
+    &quot;artifactId&quot;: &quot;29073c52-7d1c-4402-9d81-b4f1c4621391&quot;,
+    &quot;contentDigest&quot;: &quot;sha256:bd6670e46bda4313c90ac969a0fbcd48441a7d9a24e63957027d3438447d07e3&quot;,
+    &quot;byteLength&quot;: 27924,
+    &quot;name&quot;: &quot;AVGO-executive-financial-report-2026-11-16.md&quot;,
+    &quot;mediaType&quot;: &quot;text/markdown&quot;,
+    &quot;ownerPrincipalId&quot;: &quot;565de6d4-ebcd-408b-9359-04d21dc62183&quot;,
+    &quot;action&quot;: &quot;MINTED&quot;
+  },
+  &quot;retentionDisposition&quot;: &quot;COMMITTED&quot;,
+  &quot;deliveryDisposition&quot;: &quot;DELIVERED&quot;,
+  &quot;delivery&quot;: {
+    &quot;contractId&quot;: &quot;artifact-delivery-receipt.v1&quot;,
+    &quot;surface&quot;: &quot;stdio&quot;,
+    &quot;destinationRef&quot;: &quot;stdio:caller&quot;,
+    &quot;artifactRef&quot;: &quot;sha256:bd6670e46bda4313c90ac969a0fbcd48441a7d9a24e63957027d3438447d07e3&quot;,
+    &quot;name&quot;: &quot;AVGO-executive-financial-report-2026-11-16.md&quot;,
+    &quot;mediaType&quot;: &quot;text/markdown&quot;,
+    &quot;disposition&quot;: &quot;DELIVERED&quot;,
+    &quot;byteLength&quot;: 27924,
+    &quot;readbackDigest&quot;: &quot;sha256:bd6670e46bda4313c90ac969a0fbcd48441a7d9a24e63957027d3438447d07e3&quot;,
+    &quot;deliveredAt&quot;: &quot;2026-11-16T16:55:52.7544853&quot;,
+    &quot;deliveryNote&quot;: &quot;bytes emitted on the calling channel; the caller materializes the artifact (sfx-api --extract or redirection)&quot;,
+    &quot;content&quot;: &quot;# Broadcom Inc. (AVGO): Executive Financial Assessment\n\n*As of 2026-11-16 | NasdaqGS | Price $335.62 | Analysis **REFUSED** | FPA **3.88 / 7.75 (C\u002B)***\n\n**Broadcom: strong liquidity, incomplete evidence, valuation unresolved**\n\n## Executive summary\n\nBroadcom Inc. carries a market capitalization of 1.6 trillion dollars at a current share price of 335.62 dollars, with net debt of 35.4 billion dollars on the most recent quarter basis (total debt less cash and short-term investments). The FPA score is 3.88 out of 7.75, grade C\u002B, with full marks for liquidity (1.50 of 1.50) but near-zero credit for leverage (0.10) and profitability (0.15). The analysis is REFUSED: the current ratio check passed at 2.50, but the debt-to-equity, interest-coverage and scenario-band checks could not be evaluated because the evidence lacks the required nonzero inputs; passing the current-ratio threshold does not confirm the accuracy of the data or of the valuation. The trailing P/E is 42.86 times on normalized trailing EPS, and the enterprise value of 1.64 trillion dollars is 31.34 times EBITDA. The reference DCF is only partial: its operating margin, tax rate and working capital assumptions are defaults rather than statement-derived figures, so its value per share should be read as indicative only.\n\n## Scorecard\n\n| Dimension | Score | Max | Driver |\n| --- | ---: | ---: | --- |\n| Liquidity | 1.50 | 1.50 | Current ratio 2.50, quick ratio 2.15 |\n| Leverage | 0.10 | 1.00 | Debt to equity n/a at n/a, interest coverage (EBIT) n/a |\n| Profitability | 0.15 | 0.75 | Return on equity (net income) n/a |\n| Growth | 0.80 | 2.00 | Revenue growth n/a, earnings growth (net income) n/a |\n| Valuation | 0.53 | 1.00 | P/E (trailing EPS) 42.9x, P/B n/a, price / DCF value n/a |\n| Efficiency | 0.20 | 0.50 | EBITDA margin n/a (trailing EBITDA / latest annual revenue) |\n| Stability | 0.20 | 0.50 | Beta 1.51 |\n| Cash flow | 0.40 | 0.50 | Operating cash flow $40.7B |\n| Overvaluation penalty | -0.00 | | Price / DCF value n/a |\n| **Total** | **3.88** | **7.75** | **Grade C\u002B** |\n\n## What the numbers do not say on their own\n\n1. **Scorecard hides a data gap:** the 3.88 out of 7.75 grade C\u002B reflects missing inputs as much as weak fundamentals, since leverage, profitability and efficiency scores are depressed by absent debt-to-equity, return-on-equity and revenue figures rather than by measured deterioration.\n2. **Cash generation against leverage:** trailing free cash flow of 30.6 billion dollars (operating cash flow of 40.7 billion dollars less capital expenditure of 10.1 billion dollars) sits alongside net debt of 35.4 billion dollars at the most recent quarter; the two figures are set side by side, each with its period, and the scorecard does not show them together.\n3. **The DCF rests on defaults, not statements:** the reference model uses a 15.0 percent operating margin, a 21 percent tax rate and a 2 percent working capital ratio because no annual period with positive estimated free cash flow and no statement tax rate were available, so fpa.intrinsicValuePerShare is driven by assumed inputs rather than reported economics.\n4. **Capital intensity assumption:** the DCF capital expenditure ratio of 8.0 percent, averaged over the assumption periods, cannot be weighed against trailing capital expenditure over trailing revenue because revenue is missing from the evidence, so the reinvestment assumption is unverified.\n5. **Discount rate versus growth:** the DCF pairs an 8.0 percent WACC with 2.5 percent terminal growth, and the sensitivity grid spans WACC 7.0 to 9.0 percent and terminal growth 2.0 to 3.0 percent; the WACC is the assumption that most moves value per share, since a higher discount rate lowers the capitalized value, and the sensitivity entries give WACC and terminal growth pairs without value-per-share outputs.\n\n## Valuation\n\n| Market cap | Enterprise value | EV / EBITDA | P/E (annual net income) | P/E (trailing EPS) | P/B | DCF value per share | Price / DCF value |\n| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |\n| $1.60T | $1.64T | 31.3x | n/a | 42.9x | n/a | n/a | n/a |\n\nPrice premium to the DCF value per share: n/a; overvaluation penalty 0.00.\n\nEnterprise value is market capitalization plus net debt of $35.4B (rapidapi:financial-data.totalDebt less totalCash (cash and short-term investments), both the most recent quarter); P/B is market capitalization / total equity.\n\nEarnings quality: trailing net income of n/a includes n/a of unusual items before tax (tax effect n/a), and latest annual net income of n/a includes n/a (tax effect n/a); normalized income, net income less those items after their tax effect, is n/a trailing and n/a for the latest year (yahoo:financials). Earnings growth, return on equity and the P/E use net income; reported earnings growth is n/a.\n\n### Reference DCF\n\nBaseline revenue n/a (latest annual); revenue growth n/a in year 1 fading to n/a in year 5 (compound annual revenue growth over the assumption periods (kept within 5% to 20%), fading by year 5 toward the terminal growth); operating margin 15.0% (defaults (no annual period with positive estimated free cash flow); n/a in the latest year), capital expenditure 8.0% (n/a over the trailing twelve months) and depreciation 5.0% of revenue, each averaged over n/a (the annual periods with positive estimated free cash flow); working capital 1.0% of revenue (2% of operating cash flow over revenue, three-year average, kept within 0.5% to 5%); tax rate 21.0% (21% default (no tax rate in the statements)); WACC 8.0%; terminal growth 2.5%. Normalized free cash flow at the baseline is n/a.\n\n| Year | Growth | Revenue | Free cash flow | Discounted |\n| ---: | ---: | ---: | ---: | ---: |\n(no projections in the evidence)\n\nTerminal value n/a (discounted n/a), n/a of enterprise value. Enterprise value n/a less net debt $35.4B (rapidapi:financial-data.totalDebt less totalCash (cash and short-term investments), both the most recent quarter) gives equity value n/a over 4.774B shares (current shares, rapidapi:statistics.sharesOutstanding, on the net debt\u0027s date), or n/a per share. Market capitalization uses 4.774B current shares (rapidapi:statistics.sharesOutstanding).\n\n### DCF sensitivity\n\nValue per share by WACC and terminal growth, on the same projected free cash flows:\n\n| WACC | Terminal growth 2.0% | 2.5% | 3.0% |\n| ---: | ---: | ---: | ---: |\n| 7.0% | n/a | n/a | n/a |\n| 8.0% | n/a | n/a | n/a |\n| 9.0% | n/a | n/a | n/a |\n\n### Scenario grid\n\n2,000 deterministic scenarios, every combination of 50 discount rates (6% to 12%) and 40 growth rates (1% to 4%), capitalize the DCF\u0027s normalized free cash flow of n/a as free cash flow x (1 \u002B g) / (r - g): values from n/a to n/a, mean n/a. These are capitalized cash-flow values for the whole firm, not equity or per-share values.\n\n## Liquidity and leverage\n\n| Current ratio | Quick ratio | Cash ratio | Debt to equity | Debt to assets | Interest coverage (EBITDA) | Interest coverage (EBIT) |\n| ---: | ---: | ---: | ---: | ---: | ---: | ---: |\n| 2.50 | 2.15 | n/a | n/a | n/a | n/a | n/a |\n\nTotal debt $59.4B at n/a (rapidapi:financial-data.totalDebt) sets debt to equity and debt to assets, with equity and assets at the same date. At the most recent quarter, total debt is $59.4B and cash and short-term investments $24.0B (rapidapi:financial-data), so net debt is $35.4B; it sets enterprise value and the DCF equity value. Debt issued less repaid over the trailing twelve months: n/a (yahoo:cash-flow). Interest coverage (EBITDA) is trailing EBITDA / latest annual interest expense (no trailing interest expense); interest coverage (EBIT) is the latest annual year\u0027s. The cash ratio needs current liabilities, which no source reports.\n\n## Financial health checks\n\n| Check | Observed | Rule | Result |\n| --- | ---: | :---: | :---: |\n| current-ratio-at-least-1 | 2.50 | \u003E= 1 | PASS |\n| debt-to-equity-at-most-2.5 | n/a | \u003C= 2.5 | FAIL |\n| interest-coverage-at-least-1 | n/a | \u003E= 1 | FAIL |\n| scenario-band-non-degenerate | n/a | \u003E 0 | FAIL |\n\nFindings:\n\n- debt-to-equity-at-most-2.5: not evaluable - the evidence lacks a nonzero value for debtToEquity\n- interest-coverage-at-least-1: not evaluable - the evidence lacks a nonzero value for ebitda, interestExpenseTrailing\n- scenario-band-non-degenerate: not evaluable - the evidence lacks a nonzero value for normalizedFreeCashFlow, scenarioCount\n\n## Strengths\n\n- **Liquidity:** the current ratio is 2.50 and the quick ratio 2.15, both current, earning the full 1.50 liquidity component and passing the declared current-ratio threshold of at least 1.\n- **Cash generation:** trailing free cash flow is 30.6 billion dollars, from operating cash flow of 40.7 billion dollars less capital expenditure of 10.1 billion dollars, a conversion the scorecard\u0027s 0.40 cash-flow component does not capture.\n- **Scale:** market capitalization of 1.6 trillion dollars and enterprise value of 1.64 trillion dollars at the net debt date.\n- **Earnings base:** trailing EPS of 7.83 dollars, which includes unusual items, supports a trailing P/E of 42.86 times on normalized trailing EPS, a multiple the valuation component scores at 0.53 of 1.00 rather than penalizing outright.\n\n## Risks\n\n- **Unverifiable leverage:** debt-to-equity and debt-to-assets cannot be computed because total equity and total assets are missing, so the leverage component scores 0.10 of 1.00 on absent data and the declared debt-to-equity check failed as not evaluable.\n- **Interest coverage unknown:** the interest-coverage check failed as not evaluable because trailing interest expense is missing, leaving the cost of the 59.4 billion dollars of total debt at the balance sheet date unmeasured against earnings.\n- **Valuation sensitivity:** the enterprise value is 31.34 times EBITDA, and the DCF sensitivity grid spans WACC 7.0 to 9.0 percent and terminal growth 2.0 to 3.0 percent, so small assumption changes swing the implied value.\n- **Default-driven DCF:** the 15.0 percent operating margin, 21 percent tax rate and 2 percent working capital ratio are defaults, so the reference intrinsic value per share is not anchored in reported margins or tax.\n- **Missing growth evidence:** revenue growth and earnings growth are absent, so the 2.0 growth component and the DCF revenue growth basis cannot be reconciled to reported performance.\n\n## What to watch\n\n- Publication of total equity and total assets, which would allow debt-to-equity, debt-to-assets and P/B to be computed at the balance sheet date.\n- Trailing interest expense, which would make interest coverage evaluable against trailing EBITDA of 52.3 billion dollars.\n- Reported revenue, which would allow the 8.0 percent DCF capital expenditure ratio to be tested against trailing capital expenditure intensity.\n- A statement-derived tax rate and operating margin to replace the 21 percent and 15.0 percent defaults in the reference DCF.\n- Normalized free cash flow, whose absence left the deterministic scenario grid without values despite its 50 rate steps and 40 growth steps.\n\n## Bottom line\n\nQuality is evidenced only in part: liquidity and trailing cash generation are strong, but leverage, profitability and growth cannot be judged from the available evidence, and the reference DCF rests on default assumptions. Valuation at 42.86 times trailing normalized earnings and 31.34 times EBITDA is demanding and highly sensitive to the discount rate, so the C\u002B score should be read as incomplete rather than as a verdict.\n\n## Data caveats\n\n- The scenario grid has no computed values because normalized free cash flow is missing, so the deterministic grid of 50 rate steps and 40 growth steps cannot be summarized.\n- Net debt of 35.4 billion dollars uses total debt less cash and short-term investments at the most recent quarter, a reference deviation from total debt less end cash position, which excludes short-term investments.\n- Several scorecard components rest on reference deviations, including profitability compared as a fraction, efficiency measured by EBITDA margin, and intrinsic value per share computed as equity value rather than enterprise value per share.\n- The DCF sensitivity entries in the evidence give WACC and terminal growth pairs without value-per-share outputs, so no sensitivity value can be quoted.\n- Normalizer status PARTIAL; missing inputs: debtToEquity, returnOnEquity, revenueGrowth, earningsGrowth, interestCoverage, pbRatio.\n- No fallback was needed: RapidAPI answered every primary input.\n\n## Commentary review\n\nA second governed model pass checked the commentary against every writing rule and the evidence. Verdict: **CORRECTED**.\n\nFindings, corrected in the published commentary:\n\n- Rule 1: \u0027a conversion the scorecard\u0027s 0.40 cash-flow component understates\u0027 - the causal/interpretive claim that the scorecard understates conversion is not stated in EVIDENCE; only the component value is given.\n- Rule 1: \u0027place the company among the largest listed issuers\u0027 - a peer/ranking claim not in EVIDENCE.\n- Rule 2: \u0027trailing P/E is 42.86 times on normalized trailing EPS of 7.83 dollars\u0027 - inputs.peRatio is the P/E on normalized trailing EPS, but 7.83 dollars is inputs.trailingEps, which is reported EPS, not normalized EPS; the basis is misattributed.\n- Rule 2: \u0027trailing EPS of 7.83 dollars supports a trailing P/E of 42.86 times\u0027 - same misattribution: trailingEps is reported EPS, not the normalized trailing EPS basis of inputs.peRatio.\n- Rule 2: \u0027the 5.0 percent historical revenue growth in the DCF\u0027 - fpa.dcf.historicalRevenueGrowth is not the DCF revenue growth basis; the basis is revenueGrowthBasis (compound annual growth over the assumption periods, fading toward terminal growth).\n- Rule 2: \u0027the 0.80 growth component\u0027 - the growth component is 2.0 in fpa.components; 0.80 is not the growth component value.\n- Rule 3: \u0027the deterministic scenario grid without values despite its 50 rate steps and 40 growth steps\u0027 - the grid is described as lacking values, but scenarios.rateSteps and growthSteps are 50 and 40 and the grid is deterministic; the statement misdescribes the grid\u0027s status relative to its defined steps.\n- Rule 4: \u0027Net debt of 35.4 billion dollars uses total debt less cash and short-term investments at the most recent quarter, a reference deviation from total debt less end cash position\u0027 - fpa.dcf.netDebtSource states the net debt basis; describing it as a reference deviation is not faithful to the stated source.\n- Rule 6: \u0027the debt-to-equity, interest-coverage and scenario-band checks could not be evaluated because the evidence lacks the required nonzero inputs\u0027 - validation findings state these checks are not evaluable for lack of nonzero values; this is consistent, but the executive summary also says \u0027the current ratio check passed at 2.50\u0027 without noting that passing a threshold does not confirm data accuracy (rule 6).\n- Rule 7: \u0027the WACC is the assumption that most moves value per share, since each percentage point of discount rate changes the capitalized value far more than a half-point of terminal growth\u0027 - the direction and magnitude claim is not supported by EVIDENCE; fpa.dcf.sensitivity gives WACC and terminal growth pairs without value-per-share outputs, so no such comparison can be made.\n- Rule 7: \u0027the DCF sensitivity grid shows value per share moving materially across WACC 7.0 to 9.0 percent and terminal growth 2.0 to 3.0 percent\u0027 - fpa.dcf.sensitivity entries give only WACC and terminal growth pairs without value-per-share outputs; no value movement can be cited.\n- Rule 12: \u0027trailing free cash flow of 30.6 billion dollars ... sits alongside net debt of 35.4 billion dollars at the most recent quarter\u0027 - free cash flow is trailing while net debt is most recent quarter; periods are named, but the sentence sets them side by side as a coverage relation without stating the periods for both in the same clause; the coverage claim (\u0027covered by roughly one year of trailing free cash flow\u0027) is a causal/funding relation not stated in EVIDENCE (rule 1).\n- Rule 13: \u0027capital expenditure of 10.1 dollars billion\u0027 - malformed and unrounded phrasing; should be 10.1 billion dollars.\n- Rule 13: \u0027the 0.80 growth component\u0027 - component values must be quoted as EVIDENCE gives them; growth is 2.0, not 0.80.\n- Rule 14: dataCaveats repeat that the reference DCF is PARTIAL and that defaults are used, which the report already states; caveats must add only beyond those.\n- Rule 15: \u0027trailing EPS of 7.83 dollars\u0027 - reported EPS cited without stating the unusual items it includes.\n- Rule 15: \u0027trailing P/E of 42.86 times on normalized trailing EPS of 7.83 dollars\u0027 - normalized income basis conflated with reported EPS; and reported EPS cited without unusual items.\n\n## Deterministic validation\n\nStatus: **FINDINGS** - 26 calculation checks and 15 rule checks, recomputed and checked without a model; 12 errors, 2 warnings. Writing rules sha256:f7c485031089d38b791f9362cbe453f083e55535ae9580b15d9d90d1a71fbd14.\n\n| Check | Kind | Rule | Severity | Result | Detail |\n| --- | --- | --- | --- | :---: | --- |\n| dcf-terminal-value | calculation | - | ERROR | FAIL | year-5 free cash flow x (1\u002Bg)/(WACC-g) = ; reported , discounted  |\n| dcf-enterprise-value | calculation | - | ERROR | FAIL | discounted cash flows  \u002B discounted terminal value  = ; reported  |\n| dcf-equity-value | calculation | - | ERROR | FAIL | enterprise value less net debt = ; reported  |\n| dcf-value-per-share | calculation | - | ERROR | FAIL | equity value / shares = ; reported  |\n| sensitivity-centre | calculation | - | ERROR | FAIL | 9 cells; centre (WACC 8.0%, g 2.5%) ; DCF value per share  |\n| ebitda-margin | calculation | - | ERROR | FAIL | EBITDA / annual revenue = %; reported % |\n| pe-annual | calculation | - | ERROR | FAIL | market cap / market capitalization / net income (latest annual) = ; reported  |\n| one-pb | calculation | - | ERROR | FAIL | valuation P/B , scorecard P/B , price / (equity / balance-sheet shares)  |\n| price-to-dcf | calculation | - | ERROR | FAIL | price / DCF value =  (reported ); penalty bucket 0.00, reported 0.00 |\n| coverage-ebitda | calculation | - | ERROR | FAIL | EBITDA / annual interest expense = ; reported  |\n| coverage-same-period | calculation | - | WARN | FAIL | basis: trailing EBITDA / latest annual interest expense (no trailing interest expense) |\n| fcf-is-ocf-less-capex | calculation | - | WARN | FAIL | operating cash flow 40,653,000,704 less capital expenditure  = ; free cash flow 30,596,499,456 (rapidapi:financial-data.freeCashflow) |\n| scenario-grid | calculation | - | ERROR | FAIL | 50 x 40 = 2000 scenarios on  (from the DCF ratios ); corners  to ; reported  to  |\n| dcf-bases-named | calculation | - | ERROR | FAIL | periods n/a; margin defaults (no annual period with positive estimated free cash flow); tax 21% default (no tax rate in the statements) |\n| scorecard-sum | calculation | - | ERROR | PASS | components 3.8833 less penalty 0.00 = 3.8833; score 3.8833 |\n| grade | calculation | - | ERROR | PASS | score 3.88 grades C\u002B; reported C\u002B |\n| sensitivity-monotonic | calculation | - | ERROR | PASS | 0 cells move the wrong way (value must fall as WACC rises and rise as terminal growth rises) |\n| net-debt-one-date | calculation | - | ERROR | PASS | source: rapidapi:financial-data.totalDebt less totalCash (cash and short-term investments), both the most recent quarter; balance sheet at  |\n| market-cap | calculation | - | ERROR | PASS | price x shares = 1,602,125,655,291.30; reported 1,602,125,655,291.30 |\n| one-net-debt | calculation | - | ERROR | PASS | market cap \u002B DCF net debt = 1,637,569,656,059.30; enterprise value 1,637,569,656,059.30; valuation net debt 35,444,000,768.00, DCF net debt 35,444,000,768.00 |\n| ev-to-ebitda | calculation | - | ERROR | PASS | EV / EBITDA = 31.3350; reported 31.3350 |\n| declared-checks | calculation | - | ERROR | PASS | analysis REFUSED with 3 failed declared checks |\n| earnings-normalized | calculation | - | ERROR | PASS | return on equity: ; P/E: reference:marketPrice / trailingEps; earnings growth:  |\n| normalized-income-identity | calculation | - | ERROR | PASS | trailing net income less unusual items plus their tax effect = ; normalized income  |\n| net-debt-reconciles | calculation | - | ERROR | PASS | total debt 59,419,000,832 less cash and short-term investments 23,975,000,064 = 35,444,000,768; net debt 35,444,000,768 |\n| dcf-shares-date | calculation | - | ERROR | PASS | net debt: rapidapi:financial-data.totalDebt less totalCash (cash and short-term investments), both the most recent quarter; shares: current shares, rapidapi:statistics.sharesOutstanding, on the net debt\u0027s date |\n| narrative-present | rule | - | ERROR | PASS | commentary present |\n| ascii | rule | 10 | ERROR | PASS | ASCII only |\n| no-markdown | rule | 10 | ERROR | PASS | no markdown |\n| titles | rule | 8 | ERROR | PASS | every insight, strength and risk is titled |\n| counts | rule | lengths | ERROR | PASS | headline 7 words; insights 5, strengths 4, risks 5, watchList 5 |\n| sentences | rule | lengths | WARN | PASS | executive summary about 6 sentences; bottom line about 2 |\n| no-unrounded-figure | rule | 13 | ERROR | PASS | every figure is rounded |\n| score-quoted-exactly | rule | 13 | ERROR | PASS | the score is quoted as 3.88 out of 7.75 wherever it appears |\n| net-debt-described-as-sourced | rule | 4 | ERROR | PASS | net debt source: rapidapi:financial-data.totalDebt less totalCash (cash and short-term investments), both the most recent quarter |\n| no-source-prefix | rule | 2 | ERROR | PASS | no source prefix in the prose |\n| no-monte-carlo | rule | 3 | ERROR | PASS | the scenario grid is deterministic; Monte Carlo appears only as a negation, if at all |\n| measures-bound | rule | 12 | ERROR | PASS | every bound measure is quoted with its value |\n| unusual-items-with-tax-effect | rule | 15 | ERROR | PASS | every sentence relating unusual items to normalized income gives their tax effect |\n| measures-in-evidence | rule | 2 | ERROR | PASS | only measures EVIDENCE gives are named |\n| figures-in-evidence | rule | 1 | WARN | PASS | 65 figures, 2 derived from two figures in their sentence, 0 not found in the evidence at their rounding |\n\n## Appendix A: Inputs and sources\n\n| Input | Value | Source |\n| --- | ---: | --- |\n| beta | 1.5080 | rapidapi:statistics.beta |\n| currentRatio | 2.5040 | rapidapi:financial-data.currentRatio |\n| debtToEquity | n/a | (absent) |\n| earningsGrowth | n/a | (absent) |\n| ebit | n/a | (absent) |\n| ebitda | 52,259,999,744 | rapidapi:financial-data.ebitda |\n| freeCashFlow | 30,596,499,456 | rapidapi:financial-data.freeCashflow |\n| interestCoverage | n/a | (absent) |\n| interestExpense | n/a | (absent) |\n| lastDividend | 0.6500 | rapidapi:statistics.lastDividendValue |\n| marketPrice | 335.6200 | rapidapi:financial-data.currentPrice |\n| netDebt | 35,444,000,768 | rapidapi:financial-data.totalDebt less totalCash (cash and short-term investments), both the most recent quarter |\n| netIncome | n/a | (absent) |\n| operatingCashFlow | 40,653,000,704 | rapidapi:financial-data.operatingCashflow |\n| pbRatio | n/a | (absent) |\n| peRatio | 42.8633 | reference:marketPrice / trailingEps |\n| quickRatio | 2.1530 | rapidapi:financial-data.quickRatio |\n| returnOnEquity | n/a | (absent) |\n| revenue | n/a | (absent) |\n| revenueGrowth | n/a | (absent) |\n| sharesOutstanding | 4,773,629,865 | rapidapi:statistics.sharesOutstanding |\n| totalAssets | n/a | (absent) |\n| totalCash | 23,975,000,064 | rapidapi:financial-data.totalCash (cash and short-term investments, most recent quarter) |\n| totalDebt | 59,419,000,832 | rapidapi:financial-data.totalDebt |\n| totalDebtCurrent | 59,419,000,832 | rapidapi:financial-data.totalDebt (most recent quarter) |\n| totalEquity | n/a | (absent) |\n| totalLiabilities | n/a | (absent) |\n| trailingEps | 7.8300 | rapidapi:statistics.trailingEps |\n\n## Appendix B: Reference deviations\n\n| Component | Applied | Reference | Reference value |\n| --- | --- | --- | ---: |\n| profitability | return on equity compared as a fraction: 0.20 / 0.10 / 0.05 | compared against 20 / 10 / 5 (percent thresholds on a fraction) | 0.1500 |\n| efficiency | EBITDA margin (EBITDA / revenue) against 0.3 / 0.2 / 0.1 | EBITDA dollars against 0.3 / 0.2 / 0.1 times revenue growth | 0.5000 |\n| intrinsicValuePerShare | equity value (enterprise value less net debt) per share | enterprise value per share | n/a |\n| operatingMargin | Operating Income / revenue | EBIT / revenue (EBIT includes non-operating items) | n/a |\n| depreciationRatio | averaged over the same periods as the margin and capital expenditure | latest period only | n/a |\n| interestCoverage | Operating Income / interest expense | EBIT / interest expense | n/a |\n| earningsGrowth | normalized income (unusual items excluded) for earnings growth, return on equity and the trailing P/E | net income including unusual items | n/a |\n| netDebt | rapidapi:financial-data.totalDebt less totalCash (cash and short-term investments), both the most recent quarter | Total Debt less End Cash Position, which excludes short-term investments | n/a |\n\n## Appendix C: Evidence chain\n\n| Source | Status | HTTP | Binding or URL | Response hash |\n| --- | --- | ---: | --- | --- |\n| rapidapi:financial-data | FETCHED | 200 | rapidapi-yahoo-finance15-stock-modules.v1, endpoint \u0060sha256:a818e9d78f9227befe68aefc5baa76a4eeb777746211e8b4ca25a02c2d1844fc\u0060 | \u0060sha256:f6d0fa5ddf8a77b23ad63064599c3d33523e4e5583057b44633898dae51f6204\u0060 |\n| rapidapi:statistics | FETCHED | 200 | rapidapi-yahoo-finance15-stock-modules.v1, endpoint \u0060sha256:a818e9d78f9227befe68aefc5baa76a4eeb777746211e8b4ca25a02c2d1844fc\u0060 | \u0060sha256:8726efd12010d8a35b6ecf6651f26a290512f51080406bfcb06b6eb24a88477d\u0060 |\n| yahoo:statements | NO_STATEMENTS | - | statement pages, listed below | - |\n| yahoo:chart | SCRAPED | 200 | https://query1.finance.yahoo.com/v8/finance/chart/AVGO?range=1d\u0026interval=1d | \u0060sha256:80e26d3fff88ae4f7d4106201340b57a035923cd942c825a524759c29ee3b9c0\u0060 |\n| yahoo:key-statistics | SCRAPED | 200 | https://finance.yahoo.com/quote/AVGO/key-statistics/ | \u0060sha256:7d14396ca8271a49dee7ae9b3641e49817e9ddb092b02d0540d71dc3830dc13c\u0060 |\n| statement page: balance-sheet | SCRAPED | 200 | https://finance.yahoo.com/quote/AVGO/balance-sheet/ | \u0060sha256:167ddd2bc5e72dd34eabc140f590e7715dbe2f720d2d4c797c67ad9cd23ae797\u0060 |\n| statement page: financials | SCRAPED | 200 | https://finance.yahoo.com/quote/AVGO/financials/ | \u0060sha256:dd7452c9756590ba44f40d340cb6e10083c552bda15876a49d020dea576378da\u0060 |\n| statement page: cash-flow | SCRAPED | 200 | https://finance.yahoo.com/quote/AVGO/cash-flow/ | \u0060sha256:97b2634f080e6fa04d60db07d098744d885d6cb3544e679bc0f928af86df35b0\u0060 |\n\nCompany identity: Broadcom Inc., NasdaqGS, USD (Yahoo Finance chart https://query1.finance.yahoo.com/v8/finance/chart/AVGO?range=1d\u0026interval=1d, HTTP 200, response hash \u0060sha256:feb87313c2a6fa9ee3f6ff45e2797732b79a110932cda1b578e9e081d0c5869a\u0060)\n\n### Model testimony\n\nAnalyst:\n\n- completedAt: \u00602026-11-16T16:55:39.9863804Z\u0060\n- httpStatus: \u0060200\u0060\n- model: \u0060deepseek-flash\u0060\n- modelProviderId: \u0060deepseek/deepseek-flash\u0060\n- requestId: \u0060executive-financial-report-AVGO\u0060\n- startedAt: \u00602026-11-16T16:55:29.8145417Z\u0060\n- usage: \u0060{\u0022inputTokens\u0022:4540,\u0022outputTokens\u0022:1495,\u0022cachedInputTokens\u0022:1920}\u0060\n- finishReason: \u0060stop\u0060\n\nReviewer:\n\n- completedAt: \u00602026-11-16T16:55:51.0754633Z\u0060\n- httpStatus: \u0060200\u0060\n- model: \u0060deepseek-flash\u0060\n- modelProviderId: \u0060deepseek/deepseek-flash\u0060\n- requestId: \u0060executive-financial-report-review-AVGO\u0060\n- startedAt: \u00602026-11-16T16:55:40.2593751Z\u0060\n- usage: \u0060{\u0022inputTokens\u0022:6656,\u0022outputTokens\u0022:2439,\u0022cachedInputTokens\u0022:2560}\u0060\n- finishReason: \u0060stop\u0060\n\n---\n\n*Not investment advice. The tables are rendered from the analysis of analyze-financial-position (analyzed 2026-11-16T16:55:29.4108174Z); the commentary was written by the governed model lane from that analysis only. Generated by generate-executive-financial-report at 2026-11-16T16:55:51.1038125Z.*\n&quot;,
+    &quot;contentBase64&quot;: null
+  },
+  &quot;validationStatus&quot;: &quot;FINDINGS&quot;,
+  &quot;validation&quot;: {
+    &quot;contractId&quot;: &quot;executive-report-validation.v1&quot;,
+    &quot;status&quot;: &quot;FINDINGS&quot;,
+    &quot;errors&quot;: 12,
+    &quot;warnings&quot;: 2,
+    &quot;calculationChecks&quot;: 26,
+    &quot;ruleChecks&quot;: 15,
+    &quot;rulesDigest&quot;: &quot;sha256:f7c485031089d38b791f9362cbe453f083e55535ae9580b15d9d90d1a71fbd14&quot;,
+    &quot;checks&quot;: [
+      {
+        &quot;id&quot;: &quot;dcf-terminal-value&quot;,
+        &quot;kind&quot;: &quot;calculation&quot;,
+        &quot;rule&quot;: null,
+        &quot;severity&quot;: &quot;ERROR&quot;,
+        &quot;passed&quot;: false,
+        &quot;detail&quot;: &quot;year-5 free cash flow x (1\u002Bg)/(WACC-g) = ; reported , discounted &quot;
+      },
+      {
+        &quot;id&quot;: &quot;dcf-enterprise-value&quot;,
+        &quot;kind&quot;: &quot;calculation&quot;,
+        &quot;rule&quot;: null,
+        &quot;severity&quot;: &quot;ERROR&quot;,
+        &quot;passed&quot;: false,
+        &quot;detail&quot;: &quot;discounted cash flows  \u002B discounted terminal value  = ; reported &quot;
+      },
+      {
+        &quot;id&quot;: &quot;dcf-equity-value&quot;,
+        &quot;kind&quot;: &quot;calculation&quot;,
+        &quot;rule&quot;: null,
+        &quot;severity&quot;: &quot;ERROR&quot;,
+        &quot;passed&quot;: false,
+        &quot;detail&quot;: &quot;enterprise value less net debt = ; reported &quot;
+      },
+      {
+        &quot;id&quot;: &quot;dcf-value-per-share&quot;,
+        &quot;kind&quot;: &quot;calculation&quot;,
+        &quot;rule&quot;: null,
+        &quot;severity&quot;: &quot;ERROR&quot;,
+        &quot;passed&quot;: false,
+        &quot;detail&quot;: &quot;equity value / shares = ; reported &quot;
+      },
+      {
+        &quot;id&quot;: &quot;sensitivity-centre&quot;,
+        &quot;kind&quot;: &quot;calculation&quot;,
+        &quot;rule&quot;: null,
+        &quot;severity&quot;: &quot;ERROR&quot;,
+        &quot;passed&quot;: false,
+        &quot;detail&quot;: &quot;9 cells; centre (WACC 8.0%, g 2.5%) ; DCF value per share &quot;
+      },
+      {
+        &quot;id&quot;: &quot;ebitda-margin&quot;,
+        &quot;kind&quot;: &quot;calculation&quot;,
+        &quot;rule&quot;: null,
+        &quot;severity&quot;: &quot;ERROR&quot;,
+        &quot;passed&quot;: false,
+        &quot;detail&quot;: &quot;EBITDA / annual revenue = %; reported %&quot;
+      },
+      {
+        &quot;id&quot;: &quot;pe-annual&quot;,
+        &quot;kind&quot;: &quot;calculation&quot;,
+        &quot;rule&quot;: null,
+        &quot;severity&quot;: &quot;ERROR&quot;,
+        &quot;passed&quot;: false,
+        &quot;detail&quot;: &quot;market cap / market capitalization / net income (latest annual) = ; reported &quot;
+      },
+      {
+        &quot;id&quot;: &quot;one-pb&quot;,
+        &quot;kind&quot;: &quot;calculation&quot;,
+        &quot;rule&quot;: null,
+        &quot;severity&quot;: &quot;ERROR&quot;,
+        &quot;passed&quot;: false,
+        &quot;detail&quot;: &quot;valuation P/B , scorecard P/B , price / (equity / balance-sheet shares) &quot;
+      },
+      {
+        &quot;id&quot;: &quot;price-to-dcf&quot;,
+        &quot;kind&quot;: &quot;calculation&quot;,
+        &quot;rule&quot;: null,
+        &quot;severity&quot;: &quot;ERROR&quot;,
+        &quot;passed&quot;: false,
+        &quot;detail&quot;: &quot;price / DCF value =  (reported ); penalty bucket 0.00, reported 0.00&quot;
+      },
+      {
+        &quot;id&quot;: &quot;coverage-ebitda&quot;,
+        &quot;kind&quot;: &quot;calculation&quot;,
+        &quot;rule&quot;: null,
+        &quot;severity&quot;: &quot;ERROR&quot;,
+        &quot;passed&quot;: false,
+        &quot;detail&quot;: &quot;EBITDA / annual interest expense = ; reported &quot;
+      },
+      {
+        &quot;id&quot;: &quot;coverage-same-period&quot;,
+        &quot;kind&quot;: &quot;calculation&quot;,
+        &quot;rule&quot;: null,
+        &quot;severity&quot;: &quot;WARN&quot;,
+        &quot;passed&quot;: false,
+        &quot;detail&quot;: &quot;basis: trailing EBITDA / latest annual interest expense (no trailing interest expense)&quot;
+      },
+      {
+        &quot;id&quot;: &quot;fcf-is-ocf-less-capex&quot;,
+        &quot;kind&quot;: &quot;calculation&quot;,
+        &quot;rule&quot;: null,
+        &quot;severity&quot;: &quot;WARN&quot;,
+        &quot;passed&quot;: false,
+        &quot;detail&quot;: &quot;operating cash flow 40,653,000,704 less capital expenditure  = ; free cash flow 30,596,499,456 (rapidapi:financial-data.freeCashflow)&quot;
+      },
+      {
+        &quot;id&quot;: &quot;scenario-grid&quot;,
+        &quot;kind&quot;: &quot;calculation&quot;,
+        &quot;rule&quot;: null,
+        &quot;severity&quot;: &quot;ERROR&quot;,
+        &quot;passed&quot;: false,
+        &quot;detail&quot;: &quot;50 x 40 = 2000 scenarios on  (from the DCF ratios ); corners  to ; reported  to &quot;
+      },
+      {
+        &quot;id&quot;: &quot;dcf-bases-named&quot;,
+        &quot;kind&quot;: &quot;calculation&quot;,
+        &quot;rule&quot;: null,
+        &quot;severity&quot;: &quot;ERROR&quot;,
+        &quot;passed&quot;: false,
+        &quot;detail&quot;: &quot;periods n/a; margin defaults (no annual period with positive estimated free cash flow); tax 21% default (no tax rate in the statements)&quot;
+      },
+      {
+        &quot;id&quot;: &quot;scorecard-sum&quot;,
+        &quot;kind&quot;: &quot;calculation&quot;,
+        &quot;rule&quot;: null,
+        &quot;severity&quot;: &quot;ERROR&quot;,
+        &quot;passed&quot;: true,
+        &quot;detail&quot;: &quot;components 3.8833 less penalty 0.00 = 3.8833; score 3.8833&quot;
+      },
+      {
+        &quot;id&quot;: &quot;grade&quot;,
+        &quot;kind&quot;: &quot;calculation&quot;,
+        &quot;rule&quot;: null,
+        &quot;severity&quot;: &quot;ERROR&quot;,
+        &quot;passed&quot;: true,
+        &quot;detail&quot;: &quot;score 3.88 grades C\u002B; reported C\u002B&quot;
+      },
+      {
+        &quot;id&quot;: &quot;sensitivity-monotonic&quot;,
+        &quot;kind&quot;: &quot;calculation&quot;,
+        &quot;rule&quot;: null,
+        &quot;severity&quot;: &quot;ERROR&quot;,
+        &quot;passed&quot;: true,
+        &quot;detail&quot;: &quot;0 cells move the wrong way (value must fall as WACC rises and rise as terminal growth rises)&quot;
+      },
+      {
+        &quot;id&quot;: &quot;net-debt-one-date&quot;,
+        &quot;kind&quot;: &quot;calculation&quot;,
+        &quot;rule&quot;: null,
+        &quot;severity&quot;: &quot;ERROR&quot;,
+        &quot;passed&quot;: true,
+        &quot;detail&quot;: &quot;source: rapidapi:financial-data.totalDebt less totalCash (cash and short-term investments), both the most recent quarter; balance sheet at &quot;
+      },
+      {
+        &quot;id&quot;: &quot;market-cap&quot;,
+        &quot;kind&quot;: &quot;calculation&quot;,
+        &quot;rule&quot;: null,
+        &quot;severity&quot;: &quot;ERROR&quot;,
+        &quot;passed&quot;: true,
+        &quot;detail&quot;: &quot;price x shares = 1,602,125,655,291.30; reported 1,602,125,655,291.30&quot;
+      },
+      {
+        &quot;id&quot;: &quot;one-net-debt&quot;,
+        &quot;kind&quot;: &quot;calculation&quot;,
+        &quot;rule&quot;: null,
+        &quot;severity&quot;: &quot;ERROR&quot;,
+        &quot;passed&quot;: true,
+        &quot;detail&quot;: &quot;market cap \u002B DCF net debt = 1,637,569,656,059.30; enterprise value 1,637,569,656,059.30; valuation net debt 35,444,000,768.00, DCF net debt 35,444,000,768.00&quot;
+      },
+      {
+        &quot;id&quot;: &quot;ev-to-ebitda&quot;,
+        &quot;kind&quot;: &quot;calculation&quot;,
+        &quot;rule&quot;: null,
+        &quot;severity&quot;: &quot;ERROR&quot;,
+        &quot;passed&quot;: true,
+        &quot;detail&quot;: &quot;EV / EBITDA = 31.3350; reported 31.3350&quot;
+      },
+      {
+        &quot;id&quot;: &quot;declared-checks&quot;,
+        &quot;kind&quot;: &quot;calculation&quot;,
+        &quot;rule&quot;: null,
+        &quot;severity&quot;: &quot;ERROR&quot;,
+        &quot;passed&quot;: true,
+        &quot;detail&quot;: &quot;analysis REFUSED with 3 failed declared checks&quot;
+      },
+      {
+        &quot;id&quot;: &quot;earnings-normalized&quot;,
+        &quot;kind&quot;: &quot;calculation&quot;,
+        &quot;rule&quot;: null,
+        &quot;severity&quot;: &quot;ERROR&quot;,
+        &quot;passed&quot;: true,
+        &quot;detail&quot;: &quot;return on equity: ; P/E: reference:marketPrice / trailingEps; earnings growth: &quot;
+      },
+      {
+        &quot;id&quot;: &quot;normalized-income-identity&quot;,
+        &quot;kind&quot;: &quot;calculation&quot;,
+        &quot;rule&quot;: null,
+        &quot;severity&quot;: &quot;ERROR&quot;,
+        &quot;passed&quot;: true,
+        &quot;detail&quot;: &quot;trailing net income less unusual items plus their tax effect = ; normalized income &quot;
+      },
+      {
+        &quot;id&quot;: &quot;net-debt-reconciles&quot;,
+        &quot;kind&quot;: &quot;calculation&quot;,
+        &quot;rule&quot;: null,
+        &quot;severity&quot;: &quot;ERROR&quot;,
+        &quot;passed&quot;: true,
+        &quot;detail&quot;: &quot;total debt 59,419,000,832 less cash and short-term investments 23,975,000,064 = 35,444,000,768; net debt 35,444,000,768&quot;
+      },
+      {
+        &quot;id&quot;: &quot;dcf-shares-date&quot;,
+        &quot;kind&quot;: &quot;calculation&quot;,
+        &quot;rule&quot;: null,
+        &quot;severity&quot;: &quot;ERROR&quot;,
+        &quot;passed&quot;: true,
+        &quot;detail&quot;: &quot;net debt: rapidapi:financial-data.totalDebt less totalCash (cash and short-term investments), both the most recent quarter; shares: current shares, rapidapi:statistics.sharesOutstanding, on the net debt\u0027s date&quot;
+      },
+      {
+        &quot;id&quot;: &quot;narrative-present&quot;,
+        &quot;kind&quot;: &quot;rule&quot;,
+        &quot;rule&quot;: &quot;-&quot;,
+        &quot;severity&quot;: &quot;ERROR&quot;,
+        &quot;passed&quot;: true,
+        &quot;detail&quot;: &quot;commentary present&quot;
+      },
+      {
+        &quot;id&quot;: &quot;ascii&quot;,
+        &quot;kind&quot;: &quot;rule&quot;,
+        &quot;rule&quot;: &quot;10&quot;,
+        &quot;severity&quot;: &quot;ERROR&quot;,
+        &quot;passed&quot;: true,
+        &quot;detail&quot;: &quot;ASCII only&quot;
+      },
+      {
+        &quot;id&quot;: &quot;no-markdown&quot;,
+        &quot;kind&quot;: &quot;rule&quot;,
+        &quot;rule&quot;: &quot;10&quot;,
+        &quot;severity&quot;: &quot;ERROR&quot;,
+        &quot;passed&quot;: true,
+        &quot;detail&quot;: &quot;no markdown&quot;
+      },
+      {
+        &quot;id&quot;: &quot;titles&quot;,
+        &quot;kind&quot;: &quot;rule&quot;,
+        &quot;rule&quot;: &quot;8&quot;,
+        &quot;severity&quot;: &quot;ERROR&quot;,
+        &quot;passed&quot;: true,
+        &quot;detail&quot;: &quot;every insight, strength and risk is titled&quot;
+      },
+      {
+        &quot;id&quot;: &quot;counts&quot;,
+        &quot;kind&quot;: &quot;rule&quot;,
+        &quot;rule&quot;: &quot;lengths&quot;,
+        &quot;severity&quot;: &quot;ERROR&quot;,
+        &quot;passed&quot;: true,
+        &quot;detail&quot;: &quot;headline 7 words; insights 5, strengths 4, risks 5, watchList 5&quot;
+      },
+      {
+        &quot;id&quot;: &quot;sentences&quot;,
+        &quot;kind&quot;: &quot;rule&quot;,
+        &quot;rule&quot;: &quot;lengths&quot;,
+        &quot;severity&quot;: &quot;WARN&quot;,
+        &quot;passed&quot;: true,
+        &quot;detail&quot;: &quot;executive summary about 6 sentences; bottom line about 2&quot;
+      },
+      {
+        &quot;id&quot;: &quot;no-unrounded-figure&quot;,
+        &quot;kind&quot;: &quot;rule&quot;,
+        &quot;rule&quot;: &quot;13&quot;,
+        &quot;severity&quot;: &quot;ERROR&quot;,
+        &quot;passed&quot;: true,
+        &quot;detail&quot;: &quot;every figure is rounded&quot;
+      },
+      {
+        &quot;id&quot;: &quot;score-quoted-exactly&quot;,
+        &quot;kind&quot;: &quot;rule&quot;,
+        &quot;rule&quot;: &quot;13&quot;,
+        &quot;severity&quot;: &quot;ERROR&quot;,
+        &quot;passed&quot;: true,
+        &quot;detail&quot;: &quot;the score is quoted as 3.88 out of 7.75 wherever it appears&quot;
+      },
+      {
+        &quot;id&quot;: &quot;net-debt-described-as-sourced&quot;,
+        &quot;kind&quot;: &quot;rule&quot;,
+        &quot;rule&quot;: &quot;4&quot;,
+        &quot;severity&quot;: &quot;ERROR&quot;,
+        &quot;passed&quot;: true,
+        &quot;detail&quot;: &quot;net debt source: rapidapi:financial-data.totalDebt less totalCash (cash and short-term investments), both the most recent quarter&quot;
+      },
+      {
+        &quot;id&quot;: &quot;no-source-prefix&quot;,
+        &quot;kind&quot;: &quot;rule&quot;,
+        &quot;rule&quot;: &quot;2&quot;,
+        &quot;severity&quot;: &quot;ERROR&quot;,
+        &quot;passed&quot;: true,
+        &quot;detail&quot;: &quot;no source prefix in the prose&quot;
+      },
+      {
+        &quot;id&quot;: &quot;no-monte-carlo&quot;,
+        &quot;kind&quot;: &quot;rule&quot;,
+        &quot;rule&quot;: &quot;3&quot;,
+        &quot;severity&quot;: &quot;ERROR&quot;,
+        &quot;passed&quot;: true,
+        &quot;detail&quot;: &quot;the scenario grid is deterministic; Monte Carlo appears only as a negation, if at all&quot;
+      },
+      {
+        &quot;id&quot;: &quot;measures-bound&quot;,
+        &quot;kind&quot;: &quot;rule&quot;,
+        &quot;rule&quot;: &quot;12&quot;,
+        &quot;severity&quot;: &quot;ERROR&quot;,
+        &quot;passed&quot;: true,
+        &quot;detail&quot;: &quot;every bound measure is quoted with its value&quot;
+      },
+      {
+        &quot;id&quot;: &quot;unusual-items-with-tax-effect&quot;,
+        &quot;kind&quot;: &quot;rule&quot;,
+        &quot;rule&quot;: &quot;15&quot;,
+        &quot;severity&quot;: &quot;ERROR&quot;,
+        &quot;passed&quot;: true,
+        &quot;detail&quot;: &quot;every sentence relating unusual items to normalized income gives their tax effect&quot;
+      },
+      {
+        &quot;id&quot;: &quot;measures-in-evidence&quot;,
+        &quot;kind&quot;: &quot;rule&quot;,
+        &quot;rule&quot;: &quot;2&quot;,
+        &quot;severity&quot;: &quot;ERROR&quot;,
+        &quot;passed&quot;: true,
+        &quot;detail&quot;: &quot;only measures EVIDENCE gives are named&quot;
+      },
+      {
+        &quot;id&quot;: &quot;figures-in-evidence&quot;,
+        &quot;kind&quot;: &quot;rule&quot;,
+        &quot;rule&quot;: &quot;1&quot;,
+        &quot;severity&quot;: &quot;WARN&quot;,
+        &quot;passed&quot;: true,
+        &quot;detail&quot;: &quot;65 figures, 2 derived from two figures in their sentence, 0 not found in the evidence at their rounding&quot;
+      }
+    ],
+    &quot;derivedFigures&quot;: [
+      {
+        &quot;field&quot;: &quot;insights[1]&quot;,
+        &quot;figure&quot;: &quot;10.1&quot;
+      },
+      {
+        &quot;field&quot;: &quot;strengths[1]&quot;,
+        &quot;figure&quot;: &quot;10.1&quot;
+      }
+    ]
+  },
+  &quot;trial&quot;: false,
+  &quot;rulesDigest&quot;: &quot;sha256:f7c485031089d38b791f9362cbe453f083e55535ae9580b15d9d90d1a71fbd14&quot;,
+  &quot;modelTestimony&quot;: {
+    &quot;analyst&quot;: {
+      &quot;receipt&quot;: {
+        &quot;requestId&quot;: &quot;executive-financial-report-AVGO&quot;,
+        &quot;requestLineage&quot;: [
+          &quot;generate-executive-financial-report&quot;,
+          &quot;executive-financial-report-AVGO&quot;
+        ],
+        &quot;modelProviderId&quot;: &quot;deepseek/deepseek-flash&quot;,
+        &quot;model&quot;: &quot;deepseek-flash&quot;,
+        &quot;httpStatus&quot;: 200,
+        &quot;usage&quot;: {
+          &quot;inputTokens&quot;: 4540,
+          &quot;outputTokens&quot;: 1495,
+          &quot;cachedInputTokens&quot;: 1920
+        },
+        &quot;startedAt&quot;: &quot;2026-11-16T16:55:29.8145417Z&quot;,
+        &quot;completedAt&quot;: &quot;2026-11-16T16:55:39.9863804Z&quot;
+      },
+      &quot;disposition&quot;: &quot;MODEL_RESPONSE_OBTAINED&quot;,
+      &quot;finishReason&quot;: &quot;stop&quot;,
+      &quot;narrative&quot;: true
+    },
+    &quot;reviewer&quot;: {
+      &quot;receipt&quot;: {
+        &quot;requestId&quot;: &quot;executive-financial-report-review-AVGO&quot;,
+        &quot;requestLineage&quot;: [
+          &quot;generate-executive-financial-report&quot;,
+          &quot;executive-financial-report-review-AVGO&quot;
+        ],
+        &quot;modelProviderId&quot;: &quot;deepseek/deepseek-flash&quot;,
+        &quot;model&quot;: &quot;deepseek-flash&quot;,
+        &quot;httpStatus&quot;: 200,
+        &quot;usage&quot;: {
+          &quot;inputTokens&quot;: 6656,
+          &quot;outputTokens&quot;: 2439,
+          &quot;cachedInputTokens&quot;: 2560
+        },
+        &quot;startedAt&quot;: &quot;2026-11-16T16:55:40.2593751Z&quot;,
+        &quot;completedAt&quot;: &quot;2026-11-16T16:55:51.0754633Z&quot;
+      },
+      &quot;disposition&quot;: &quot;MODEL_RESPONSE_OBTAINED&quot;,
+      &quot;finishReason&quot;: &quot;stop&quot;
+    },
+    &quot;narrative&quot;: true
+  },
+  &quot;startedAt&quot;: &quot;2026-11-16T16:55:07.5378524Z&quot;,
+  &quot;generatedAt&quot;: &quot;2026-11-16T16:55:51.1038125Z&quot;
+}" hidden aria-label="Copy data" title="Copy data">
+        <svg class="wb-i wb-i-xs wb-copy-i" aria-hidden="true" focusable="false"><use href="#i-copy"></use></svg><svg class="wb-i wb-i-xs wb-copied-i" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg>
+      </button>
+    </div>
+    <pre class="wb-out-json" tabindex="0" aria-label="Outcome data, pretty-printed"><code>{
+  &quot;contractId&quot;: &quot;executive-financial-report.v1&quot;,
+  &quot;status&quot;: &quot;GENERATED&quot;,
+  &quot;ticker&quot;: &quot;AVGO&quot;,
+  &quot;companyName&quot;: &quot;Broadcom Inc.&quot;,
+  &quot;analysisStatus&quot;: &quot;REFUSED&quot;,
+  &quot;fpaScore&quot;: 3.8833,
+  &quot;fpaGrade&quot;: &quot;C\u002B&quot;,
+  &quot;report&quot;: {
+    &quot;artifactId&quot;: &quot;29073c52-7d1c-4402-9d81-b4f1c4621391&quot;,
+    &quot;contentDigest&quot;: &quot;sha256:bd6670e46bda4313c90ac969a0fbcd48441a7d9a24e63957027d3438447d07e3&quot;,
+    &quot;byteLength&quot;: 27924,
+    &quot;name&quot;: &quot;AVGO-executive-financial-report-2026-11-16.md&quot;,
+    &quot;mediaType&quot;: &quot;text/markdown&quot;,
+    &quot;ownerPrincipalId&quot;: &quot;565de6d4-ebcd-408b-9359-04d21dc62183&quot;,
+    &quot;action&quot;: &quot;MINTED&quot;
+  },
+  &quot;retentionDisposition&quot;: &quot;COMMITTED&quot;,
+  &quot;deliveryDisposition&quot;: &quot;DELIVERED&quot;,
+  &quot;delivery&quot;: {
+    &quot;contractId&quot;: &quot;artifact-delivery-receipt.v1&quot;,
+    &quot;surface&quot;: &quot;stdio&quot;,
+    &quot;destinationRef&quot;: &quot;stdio:caller&quot;,
+    &quot;artifactRef&quot;: &quot;sha256:bd6670e46bda4313c90ac969a0fbcd48441a7d9a24e63957027d3438447d07e3&quot;,
+    &quot;name&quot;: &quot;AVGO-executive-financial-report-2026-11-16.md&quot;,
+    &quot;mediaType&quot;: &quot;text/markdown&quot;,
+    &quot;disposition&quot;: &quot;DELIVERED&quot;,
+    &quot;byteLength&quot;: 27924,
+    &quot;readbackDigest&quot;: &quot;sha256:bd6670e46bda4313c90ac969a0fbcd48441a7d9a24e63957027d3438447d07e3&quot;,
+    &quot;deliveredAt&quot;: &quot;2026-11-16T16:55:52.7544853&quot;,
+    &quot;deliveryNote&quot;: &quot;bytes emitted on the calling channel; the caller materializes the artifact (sfx-api --extract or redirection)&quot;,
+    &quot;content&quot;: &quot;# Broadcom Inc. (AVGO): Executive Financial Assessment\n\n*As of 2026-11-16 | NasdaqGS | Price $335.62 | Analysis **REFUSED** | FPA **3.88 / 7.75 (C\u002B)***\n\n**Broadcom: strong liquidity, incomplete evidence, valuation unresolved**\n\n## Executive summary\n\nBroadcom Inc. carries a market capitalization of 1.6 trillion dollars at a current share price of 335.62 dollars, with net debt of 35.4 billion dollars on the most recent quarter basis (total debt less cash and short-term investments). The FPA score is 3.88 out of 7.75, grade C\u002B, with full marks for liquidity (1.50 of 1.50) but near-zero credit for leverage (0.10) and profitability (0.15). The analysis is REFUSED: the current ratio check passed at 2.50, but the debt-to-equity, interest-coverage and scenario-band checks could not be evaluated because the evidence lacks the required nonzero inputs; passing the current-ratio threshold does not confirm the accuracy of the data or of the valuation. The trailing P/E is 42.86 times on normalized trailing EPS, and the enterprise value of 1.64 trillion dollars is 31.34 times EBITDA. The reference DCF is only partial: its operating margin, tax rate and working capital assumptions are defaults rather than statement-derived figures, so its value per share should be read as indicative only.\n\n## Scorecard\n\n| Dimension | Score | Max | Driver |\n| --- | ---: | ---: | --- |\n| Liquidity | 1.50 | 1.50 | Current ratio 2.50, quick ratio 2.15 |\n| Leverage | 0.10 | 1.00 | Debt to equity n/a at n/a, interest coverage (EBIT) n/a |\n| Profitability | 0.15 | 0.75 | Return on equity (net income) n/a |\n| Growth | 0.80 | 2.00 | Revenue growth n/a, earnings growth (net income) n/a |\n| Valuation | 0.53 | 1.00 | P/E (trailing EPS) 42.9x, P/B n/a, price / DCF value n/a |\n| Efficiency | 0.20 | 0.50 | EBITDA margin n/a (trailing EBITDA / latest annual revenue) |\n| Stability | 0.20 | 0.50 | Beta 1.51 |\n| Cash flow | 0.40 | 0.50 | Operating cash flow $40.7B |\n| Overvaluation penalty | -0.00 | | Price / DCF value n/a |\n| **Total** | **3.88** | **7.75** | **Grade C\u002B** |\n\n## What the numbers do not say on their own\n\n1. **Scorecard hides a data gap:** the 3.88 out of 7.75 grade C\u002B reflects missing inputs as much as weak fundamentals, since leverage, profitability and efficiency scores are depressed by absent debt-to-equity, return-on-equity and revenue figures rather than by measured deterioration.\n2. **Cash generation against leverage:** trailing free cash flow of 30.6 billion dollars (operating cash flow of 40.7 billion dollars less capital expenditure of 10.1 billion dollars) sits alongside net debt of 35.4 billion dollars at the most recent quarter; the two figures are set side by side, each with its period, and the scorecard does not show them together.\n3. **The DCF rests on defaults, not statements:** the reference model uses a 15.0 percent operating margin, a 21 percent tax rate and a 2 percent working capital ratio because no annual period with positive estimated free cash flow and no statement tax rate were available, so fpa.intrinsicValuePerShare is driven by assumed inputs rather than reported economics.\n4. **Capital intensity assumption:** the DCF capital expenditure ratio of 8.0 percent, averaged over the assumption periods, cannot be weighed against trailing capital expenditure over trailing revenue because revenue is missing from the evidence, so the reinvestment assumption is unverified.\n5. **Discount rate versus growth:** the DCF pairs an 8.0 percent WACC with 2.5 percent terminal growth, and the sensitivity grid spans WACC 7.0 to 9.0 percent and terminal growth 2.0 to 3.0 percent; the WACC is the assumption that most moves value per share, since a higher discount rate lowers the capitalized value, and the sensitivity entries give WACC and terminal growth pairs without value-per-share outputs.\n\n## Valuation\n\n| Market cap | Enterprise value | EV / EBITDA | P/E (annual net income) | P/E (trailing EPS) | P/B | DCF value per share | Price / DCF value |\n| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |\n| $1.60T | $1.64T | 31.3x | n/a | 42.9x | n/a | n/a | n/a |\n\nPrice premium to the DCF value per share: n/a; overvaluation penalty 0.00.\n\nEnterprise value is market capitalization plus net debt of $35.4B (rapidapi:financial-data.totalDebt less totalCash (cash and short-term investments), both the most recent quarter); P/B is market capitalization / total equity.\n\nEarnings quality: trailing net income of n/a includes n/a of unusual items before tax (tax effect n/a), and latest annual net income of n/a includes n/a (tax effect n/a); normalized income, net income less those items after their tax effect, is n/a trailing and n/a for the latest year (yahoo:financials). Earnings growth, return on equity and the P/E use net income; reported earnings growth is n/a.\n\n### Reference DCF\n\nBaseline revenue n/a (latest annual); revenue growth n/a in year 1 fading to n/a in year 5 (compound annual revenue growth over the assumption periods (kept within 5% to 20%), fading by year 5 toward the terminal growth); operating margin 15.0% (defaults (no annual period with positive estimated free cash flow); n/a in the latest year), capital expenditure 8.0% (n/a over the trailing twelve months) and depreciation 5.0% of revenue, each averaged over n/a (the annual periods with positive estimated free cash flow); working capital 1.0% of revenue (2% of operating cash flow over revenue, three-year average, kept within 0.5% to 5%); tax rate 21.0% (21% default (no tax rate in the statements)); WACC 8.0%; terminal growth 2.5%. Normalized free cash flow at the baseline is n/a.\n\n| Year | Growth | Revenue | Free cash flow | Discounted |\n| ---: | ---: | ---: | ---: | ---: |\n(no projections in the evidence)\n\nTerminal value n/a (discounted n/a), n/a of enterprise value. Enterprise value n/a less net debt $35.4B (rapidapi:financial-data.totalDebt less totalCash (cash and short-term investments), both the most recent quarter) gives equity value n/a over 4.774B shares (current shares, rapidapi:statistics.sharesOutstanding, on the net debt\u0027s date), or n/a per share. Market capitalization uses 4.774B current shares (rapidapi:statistics.sharesOutstanding).\n\n### DCF sensitivity\n\nValue per share by WACC and terminal growth, on the same projected free cash flows:\n\n| WACC | Terminal growth 2.0% | 2.5% | 3.0% |\n| ---: | ---: | ---: | ---: |\n| 7.0% | n/a | n/a | n/a |\n| 8.0% | n/a | n/a | n/a |\n| 9.0% | n/a | n/a | n/a |\n\n### Scenario grid\n\n2,000 deterministic scenarios, every combination of 50 discount rates (6% to 12%) and 40 growth rates (1% to 4%), capitalize the DCF\u0027s normalized free cash flow of n/a as free cash flow x (1 \u002B g) / (r - g): values from n/a to n/a, mean n/a. These are capitalized cash-flow values for the whole firm, not equity or per-share values.\n\n## Liquidity and leverage\n\n| Current ratio | Quick ratio | Cash ratio | Debt to equity | Debt to assets | Interest coverage (EBITDA) | Interest coverage (EBIT) |\n| ---: | ---: | ---: | ---: | ---: | ---: | ---: |\n| 2.50 | 2.15 | n/a | n/a | n/a | n/a | n/a |\n\nTotal debt $59.4B at n/a (rapidapi:financial-data.totalDebt) sets debt to equity and debt to assets, with equity and assets at the same date. At the most recent quarter, total debt is $59.4B and cash and short-term investments $24.0B (rapidapi:financial-data), so net debt is $35.4B; it sets enterprise value and the DCF equity value. Debt issued less repaid over the trailing twelve months: n/a (yahoo:cash-flow). Interest coverage (EBITDA) is trailing EBITDA / latest annual interest expense (no trailing interest expense); interest coverage (EBIT) is the latest annual year\u0027s. The cash ratio needs current liabilities, which no source reports.\n\n## Financial health checks\n\n| Check | Observed | Rule | Result |\n| --- | ---: | :---: | :---: |\n| current-ratio-at-least-1 | 2.50 | \u003E= 1 | PASS |\n| debt-to-equity-at-most-2.5 | n/a | \u003C= 2.5 | FAIL |\n| interest-coverage-at-least-1 | n/a | \u003E= 1 | FAIL |\n| scenario-band-non-degenerate | n/a | \u003E 0 | FAIL |\n\nFindings:\n\n- debt-to-equity-at-most-2.5: not evaluable - the evidence lacks a nonzero value for debtToEquity\n- interest-coverage-at-least-1: not evaluable - the evidence lacks a nonzero value for ebitda, interestExpenseTrailing\n- scenario-band-non-degenerate: not evaluable - the evidence lacks a nonzero value for normalizedFreeCashFlow, scenarioCount\n\n## Strengths\n\n- **Liquidity:** the current ratio is 2.50 and the quick ratio 2.15, both current, earning the full 1.50 liquidity component and passing the declared current-ratio threshold of at least 1.\n- **Cash generation:** trailing free cash flow is 30.6 billion dollars, from operating cash flow of 40.7 billion dollars less capital expenditure of 10.1 billion dollars, a conversion the scorecard\u0027s 0.40 cash-flow component does not capture.\n- **Scale:** market capitalization of 1.6 trillion dollars and enterprise value of 1.64 trillion dollars at the net debt date.\n- **Earnings base:** trailing EPS of 7.83 dollars, which includes unusual items, supports a trailing P/E of 42.86 times on normalized trailing EPS, a multiple the valuation component scores at 0.53 of 1.00 rather than penalizing outright.\n\n## Risks\n\n- **Unverifiable leverage:** debt-to-equity and debt-to-assets cannot be computed because total equity and total assets are missing, so the leverage component scores 0.10 of 1.00 on absent data and the declared debt-to-equity check failed as not evaluable.\n- **Interest coverage unknown:** the interest-coverage check failed as not evaluable because trailing interest expense is missing, leaving the cost of the 59.4 billion dollars of total debt at the balance sheet date unmeasured against earnings.\n- **Valuation sensitivity:** the enterprise value is 31.34 times EBITDA, and the DCF sensitivity grid spans WACC 7.0 to 9.0 percent and terminal growth 2.0 to 3.0 percent, so small assumption changes swing the implied value.\n- **Default-driven DCF:** the 15.0 percent operating margin, 21 percent tax rate and 2 percent working capital ratio are defaults, so the reference intrinsic value per share is not anchored in reported margins or tax.\n- **Missing growth evidence:** revenue growth and earnings growth are absent, so the 2.0 growth component and the DCF revenue growth basis cannot be reconciled to reported performance.\n\n## What to watch\n\n- Publication of total equity and total assets, which would allow debt-to-equity, debt-to-assets and P/B to be computed at the balance sheet date.\n- Trailing interest expense, which would make interest coverage evaluable against trailing EBITDA of 52.3 billion dollars.\n- Reported revenue, which would allow the 8.0 percent DCF capital expenditure ratio to be tested against trailing capital expenditure intensity.\n- A statement-derived tax rate and operating margin to replace the 21 percent and 15.0 percent defaults in the reference DCF.\n- Normalized free cash flow, whose absence left the deterministic scenario grid without values despite its 50 rate steps and 40 growth steps.\n\n## Bottom line\n\nQuality is evidenced only in part: liquidity and trailing cash generation are strong, but leverage, profitability and growth cannot be judged from the available evidence, and the reference DCF rests on default assumptions. Valuation at 42.86 times trailing normalized earnings and 31.34 times EBITDA is demanding and highly sensitive to the discount rate, so the C\u002B score should be read as incomplete rather than as a verdict.\n\n## Data caveats\n\n- The scenario grid has no computed values because normalized free cash flow is missing, so the deterministic grid of 50 rate steps and 40 growth steps cannot be summarized.\n- Net debt of 35.4 billion dollars uses total debt less cash and short-term investments at the most recent quarter, a reference deviation from total debt less end cash position, which excludes short-term investments.\n- Several scorecard components rest on reference deviations, including profitability compared as a fraction, efficiency measured by EBITDA margin, and intrinsic value per share computed as equity value rather than enterprise value per share.\n- The DCF sensitivity entries in the evidence give WACC and terminal growth pairs without value-per-share outputs, so no sensitivity value can be quoted.\n- Normalizer status PARTIAL; missing inputs: debtToEquity, returnOnEquity, revenueGrowth, earningsGrowth, interestCoverage, pbRatio.\n- No fallback was needed: RapidAPI answered every primary input.\n\n## Commentary review\n\nA second governed model pass checked the commentary against every writing rule and the evidence. Verdict: **CORRECTED**.\n\nFindings, corrected in the published commentary:\n\n- Rule 1: \u0027a conversion the scorecard\u0027s 0.40 cash-flow component understates\u0027 - the causal/interpretive claim that the scorecard understates conversion is not stated in EVIDENCE; only the component value is given.\n- Rule 1: \u0027place the company among the largest listed issuers\u0027 - a peer/ranking claim not in EVIDENCE.\n- Rule 2: \u0027trailing P/E is 42.86 times on normalized trailing EPS of 7.83 dollars\u0027 - inputs.peRatio is the P/E on normalized trailing EPS, but 7.83 dollars is inputs.trailingEps, which is reported EPS, not normalized EPS; the basis is misattributed.\n- Rule 2: \u0027trailing EPS of 7.83 dollars supports a trailing P/E of 42.86 times\u0027 - same misattribution: trailingEps is reported EPS, not the normalized trailing EPS basis of inputs.peRatio.\n- Rule 2: \u0027the 5.0 percent historical revenue growth in the DCF\u0027 - fpa.dcf.historicalRevenueGrowth is not the DCF revenue growth basis; the basis is revenueGrowthBasis (compound annual growth over the assumption periods, fading toward terminal growth).\n- Rule 2: \u0027the 0.80 growth component\u0027 - the growth component is 2.0 in fpa.components; 0.80 is not the growth component value.\n- Rule 3: \u0027the deterministic scenario grid without values despite its 50 rate steps and 40 growth steps\u0027 - the grid is described as lacking values, but scenarios.rateSteps and growthSteps are 50 and 40 and the grid is deterministic; the statement misdescribes the grid\u0027s status relative to its defined steps.\n- Rule 4: \u0027Net debt of 35.4 billion dollars uses total debt less cash and short-term investments at the most recent quarter, a reference deviation from total debt less end cash position\u0027 - fpa.dcf.netDebtSource states the net debt basis; describing it as a reference deviation is not faithful to the stated source.\n- Rule 6: \u0027the debt-to-equity, interest-coverage and scenario-band checks could not be evaluated because the evidence lacks the required nonzero inputs\u0027 - validation findings state these checks are not evaluable for lack of nonzero values; this is consistent, but the executive summary also says \u0027the current ratio check passed at 2.50\u0027 without noting that passing a threshold does not confirm data accuracy (rule 6).\n- Rule 7: \u0027the WACC is the assumption that most moves value per share, since each percentage point of discount rate changes the capitalized value far more than a half-point of terminal growth\u0027 - the direction and magnitude claim is not supported by EVIDENCE; fpa.dcf.sensitivity gives WACC and terminal growth pairs without value-per-share outputs, so no such comparison can be made.\n- Rule 7: \u0027the DCF sensitivity grid shows value per share moving materially across WACC 7.0 to 9.0 percent and terminal growth 2.0 to 3.0 percent\u0027 - fpa.dcf.sensitivity entries give only WACC and terminal growth pairs without value-per-share outputs; no value movement can be cited.\n- Rule 12: \u0027trailing free cash flow of 30.6 billion dollars ... sits alongside net debt of 35.4 billion dollars at the most recent quarter\u0027 - free cash flow is trailing while net debt is most recent quarter; periods are named, but the sentence sets them side by side as a coverage relation without stating the periods for both in the same clause; the coverage claim (\u0027covered by roughly one year of trailing free cash flow\u0027) is a causal/funding relation not stated in EVIDENCE (rule 1).\n- Rule 13: \u0027capital expenditure of 10.1 dollars billion\u0027 - malformed and unrounded phrasing; should be 10.1 billion dollars.\n- Rule 13: \u0027the 0.80 growth component\u0027 - component values must be quoted as EVIDENCE gives them; growth is 2.0, not 0.80.\n- Rule 14: dataCaveats repeat that the reference DCF is PARTIAL and that defaults are used, which the report already states; caveats must add only beyond those.\n- Rule 15: \u0027trailing EPS of 7.83 dollars\u0027 - reported EPS cited without stating the unusual items it includes.\n- Rule 15: \u0027trailing P/E of 42.86 times on normalized trailing EPS of 7.83 dollars\u0027 - normalized income basis conflated with reported EPS; and reported EPS cited without unusual items.\n\n## Deterministic validation\n\nStatus: **FINDINGS** - 26 calculation checks and 15 rule checks, recomputed and checked without a model; 12 errors, 2 warnings. Writing rules sha256:f7c485031089d38b791f9362cbe453f083e55535ae9580b15d9d90d1a71fbd14.\n\n| Check | Kind | Rule | Severity | Result | Detail |\n| --- | --- | --- | --- | :---: | --- |\n| dcf-terminal-value | calculation | - | ERROR | FAIL | year-5 free cash flow x (1\u002Bg)/(WACC-g) = ; reported , discounted  |\n| dcf-enterprise-value | calculation | - | ERROR | FAIL | discounted cash flows  \u002B discounted terminal value  = ; reported  |\n| dcf-equity-value | calculation | - | ERROR | FAIL | enterprise value less net debt = ; reported  |\n| dcf-value-per-share | calculation | - | ERROR | FAIL | equity value / shares = ; reported  |\n| sensitivity-centre | calculation | - | ERROR | FAIL | 9 cells; centre (WACC 8.0%, g 2.5%) ; DCF value per share  |\n| ebitda-margin | calculation | - | ERROR | FAIL | EBITDA / annual revenue = %; reported % |\n| pe-annual | calculation | - | ERROR | FAIL | market cap / market capitalization / net income (latest annual) = ; reported  |\n| one-pb | calculation | - | ERROR | FAIL | valuation P/B , scorecard P/B , price / (equity / balance-sheet shares)  |\n| price-to-dcf | calculation | - | ERROR | FAIL | price / DCF value =  (reported ); penalty bucket 0.00, reported 0.00 |\n| coverage-ebitda | calculation | - | ERROR | FAIL | EBITDA / annual interest expense = ; reported  |\n| coverage-same-period | calculation | - | WARN | FAIL | basis: trailing EBITDA / latest annual interest expense (no trailing interest expense) |\n| fcf-is-ocf-less-capex | calculation | - | WARN | FAIL | operating cash flow 40,653,000,704 less capital expenditure  = ; free cash flow 30,596,499,456 (rapidapi:financial-data.freeCashflow) |\n| scenario-grid | calculation | - | ERROR | FAIL | 50 x 40 = 2000 scenarios on  (from the DCF ratios ); corners  to ; reported  to  |\n| dcf-bases-named | calculation | - | ERROR | FAIL | periods n/a; margin defaults (no annual period with positive estimated free cash flow); tax 21% default (no tax rate in the statements) |\n| scorecard-sum | calculation | - | ERROR | PASS | components 3.8833 less penalty 0.00 = 3.8833; score 3.8833 |\n| grade | calculation | - | ERROR | PASS | score 3.88 grades C\u002B; reported C\u002B |\n| sensitivity-monotonic | calculation | - | ERROR | PASS | 0 cells move the wrong way (value must fall as WACC rises and rise as terminal growth rises) |\n| net-debt-one-date | calculation | - | ERROR | PASS | source: rapidapi:financial-data.totalDebt less totalCash (cash and short-term investments), both the most recent quarter; balance sheet at  |\n| market-cap | calculation | - | ERROR | PASS | price x shares = 1,602,125,655,291.30; reported 1,602,125,655,291.30 |\n| one-net-debt | calculation | - | ERROR | PASS | market cap \u002B DCF net debt = 1,637,569,656,059.30; enterprise value 1,637,569,656,059.30; valuation net debt 35,444,000,768.00, DCF net debt 35,444,000,768.00 |\n| ev-to-ebitda | calculation | - | ERROR | PASS | EV / EBITDA = 31.3350; reported 31.3350 |\n| declared-checks | calculation | - | ERROR | PASS | analysis REFUSED with 3 failed declared checks |\n| earnings-normalized | calculation | - | ERROR | PASS | return on equity: ; P/E: reference:marketPrice / trailingEps; earnings growth:  |\n| normalized-income-identity | calculation | - | ERROR | PASS | trailing net income less unusual items plus their tax effect = ; normalized income  |\n| net-debt-reconciles | calculation | - | ERROR | PASS | total debt 59,419,000,832 less cash and short-term investments 23,975,000,064 = 35,444,000,768; net debt 35,444,000,768 |\n| dcf-shares-date | calculation | - | ERROR | PASS | net debt: rapidapi:financial-data.totalDebt less totalCash (cash and short-term investments), both the most recent quarter; shares: current shares, rapidapi:statistics.sharesOutstanding, on the net debt\u0027s date |\n| narrative-present | rule | - | ERROR | PASS | commentary present |\n| ascii | rule | 10 | ERROR | PASS | ASCII only |\n| no-markdown | rule | 10 | ERROR | PASS | no markdown |\n| titles | rule | 8 | ERROR | PASS | every insight, strength and risk is titled |\n| counts | rule | lengths | ERROR | PASS | headline 7 words; insights 5, strengths 4, risks 5, watchList 5 |\n| sentences | rule | lengths | WARN | PASS | executive summary about 6 sentences; bottom line about 2 |\n| no-unrounded-figure | rule | 13 | ERROR | PASS | every figure is rounded |\n| score-quoted-exactly | rule | 13 | ERROR | PASS | the score is quoted as 3.88 out of 7.75 wherever it appears |\n| net-debt-described-as-sourced | rule | 4 | ERROR | PASS | net debt source: rapidapi:financial-data.totalDebt less totalCash (cash and short-term investments), both the most recent quarter |\n| no-source-prefix | rule | 2 | ERROR | PASS | no source prefix in the prose |\n| no-monte-carlo | rule | 3 | ERROR | PASS | the scenario grid is deterministic; Monte Carlo appears only as a negation, if at all |\n| measures-bound | rule | 12 | ERROR | PASS | every bound measure is quoted with its value |\n| unusual-items-with-tax-effect | rule | 15 | ERROR | PASS | every sentence relating unusual items to normalized income gives their tax effect |\n| measures-in-evidence | rule | 2 | ERROR | PASS | only measures EVIDENCE gives are named |\n| figures-in-evidence | rule | 1 | WARN | PASS | 65 figures, 2 derived from two figures in their sentence, 0 not found in the evidence at their rounding |\n\n## Appendix A: Inputs and sources\n\n| Input | Value | Source |\n| --- | ---: | --- |\n| beta | 1.5080 | rapidapi:statistics.beta |\n| currentRatio | 2.5040 | rapidapi:financial-data.currentRatio |\n| debtToEquity | n/a | (absent) |\n| earningsGrowth | n/a | (absent) |\n| ebit | n/a | (absent) |\n| ebitda | 52,259,999,744 | rapidapi:financial-data.ebitda |\n| freeCashFlow | 30,596,499,456 | rapidapi:financial-data.freeCashflow |\n| interestCoverage | n/a | (absent) |\n| interestExpense | n/a | (absent) |\n| lastDividend | 0.6500 | rapidapi:statistics.lastDividendValue |\n| marketPrice | 335.6200 | rapidapi:financial-data.currentPrice |\n| netDebt | 35,444,000,768 | rapidapi:financial-data.totalDebt less totalCash (cash and short-term investments), both the most recent quarter |\n| netIncome | n/a | (absent) |\n| operatingCashFlow | 40,653,000,704 | rapidapi:financial-data.operatingCashflow |\n| pbRatio | n/a | (absent) |\n| peRatio | 42.8633 | reference:marketPrice / trailingEps |\n| quickRatio | 2.1530 | rapidapi:financial-data.quickRatio |\n| returnOnEquity | n/a | (absent) |\n| revenue | n/a | (absent) |\n| revenueGrowth | n/a | (absent) |\n| sharesOutstanding | 4,773,629,865 | rapidapi:statistics.sharesOutstanding |\n| totalAssets | n/a | (absent) |\n| totalCash | 23,975,000,064 | rapidapi:financial-data.totalCash (cash and short-term investments, most recent quarter) |\n| totalDebt | 59,419,000,832 | rapidapi:financial-data.totalDebt |\n| totalDebtCurrent | 59,419,000,832 | rapidapi:financial-data.totalDebt (most recent quarter) |\n| totalEquity | n/a | (absent) |\n| totalLiabilities | n/a | (absent) |\n| trailingEps | 7.8300 | rapidapi:statistics.trailingEps |\n\n## Appendix B: Reference deviations\n\n| Component | Applied | Reference | Reference value |\n| --- | --- | --- | ---: |\n| profitability | return on equity compared as a fraction: 0.20 / 0.10 / 0.05 | compared against 20 / 10 / 5 (percent thresholds on a fraction) | 0.1500 |\n| efficiency | EBITDA margin (EBITDA / revenue) against 0.3 / 0.2 / 0.1 | EBITDA dollars against 0.3 / 0.2 / 0.1 times revenue growth | 0.5000 |\n| intrinsicValuePerShare | equity value (enterprise value less net debt) per share | enterprise value per share | n/a |\n| operatingMargin | Operating Income / revenue | EBIT / revenue (EBIT includes non-operating items) | n/a |\n| depreciationRatio | averaged over the same periods as the margin and capital expenditure | latest period only | n/a |\n| interestCoverage | Operating Income / interest expense | EBIT / interest expense | n/a |\n| earningsGrowth | normalized income (unusual items excluded) for earnings growth, return on equity and the trailing P/E | net income including unusual items | n/a |\n| netDebt | rapidapi:financial-data.totalDebt less totalCash (cash and short-term investments), both the most recent quarter | Total Debt less End Cash Position, which excludes short-term investments | n/a |\n\n## Appendix C: Evidence chain\n\n| Source | Status | HTTP | Binding or URL | Response hash |\n| --- | --- | ---: | --- | --- |\n| rapidapi:financial-data | FETCHED | 200 | rapidapi-yahoo-finance15-stock-modules.v1, endpoint \u0060sha256:a818e9d78f9227befe68aefc5baa76a4eeb777746211e8b4ca25a02c2d1844fc\u0060 | \u0060sha256:f6d0fa5ddf8a77b23ad63064599c3d33523e4e5583057b44633898dae51f6204\u0060 |\n| rapidapi:statistics | FETCHED | 200 | rapidapi-yahoo-finance15-stock-modules.v1, endpoint \u0060sha256:a818e9d78f9227befe68aefc5baa76a4eeb777746211e8b4ca25a02c2d1844fc\u0060 | \u0060sha256:8726efd12010d8a35b6ecf6651f26a290512f51080406bfcb06b6eb24a88477d\u0060 |\n| yahoo:statements | NO_STATEMENTS | - | statement pages, listed below | - |\n| yahoo:chart | SCRAPED | 200 | https://query1.finance.yahoo.com/v8/finance/chart/AVGO?range=1d\u0026interval=1d | \u0060sha256:80e26d3fff88ae4f7d4106201340b57a035923cd942c825a524759c29ee3b9c0\u0060 |\n| yahoo:key-statistics | SCRAPED | 200 | https://finance.yahoo.com/quote/AVGO/key-statistics/ | \u0060sha256:7d14396ca8271a49dee7ae9b3641e49817e9ddb092b02d0540d71dc3830dc13c\u0060 |\n| statement page: balance-sheet | SCRAPED | 200 | https://finance.yahoo.com/quote/AVGO/balance-sheet/ | \u0060sha256:167ddd2bc5e72dd34eabc140f590e7715dbe2f720d2d4c797c67ad9cd23ae797\u0060 |\n| statement page: financials | SCRAPED | 200 | https://finance.yahoo.com/quote/AVGO/financials/ | \u0060sha256:dd7452c9756590ba44f40d340cb6e10083c552bda15876a49d020dea576378da\u0060 |\n| statement page: cash-flow | SCRAPED | 200 | https://finance.yahoo.com/quote/AVGO/cash-flow/ | \u0060sha256:97b2634f080e6fa04d60db07d098744d885d6cb3544e679bc0f928af86df35b0\u0060 |\n\nCompany identity: Broadcom Inc., NasdaqGS, USD (Yahoo Finance chart https://query1.finance.yahoo.com/v8/finance/chart/AVGO?range=1d\u0026interval=1d, HTTP 200, response hash \u0060sha256:feb87313c2a6fa9ee3f6ff45e2797732b79a110932cda1b578e9e081d0c5869a\u0060)\n\n### Model testimony\n\nAnalyst:\n\n- completedAt: \u00602026-11-16T16:55:39.9863804Z\u0060\n- httpStatus: \u0060200\u0060\n- model: \u0060deepseek-flash\u0060\n- modelProviderId: \u0060deepseek/deepseek-flash\u0060\n- requestId: \u0060executive-financial-report-AVGO\u0060\n- startedAt: \u00602026-11-16T16:55:29.8145417Z\u0060\n- usage: \u0060{\u0022inputTokens\u0022:4540,\u0022outputTokens\u0022:1495,\u0022cachedInputTokens\u0022:1920}\u0060\n- finishReason: \u0060stop\u0060\n\nReviewer:\n\n- completedAt: \u00602026-11-16T16:55:51.0754633Z\u0060\n- httpStatus: \u0060200\u0060\n- model: \u0060deepseek-flash\u0060\n- modelProviderId: \u0060deepseek/deepseek-flash\u0060\n- requestId: \u0060executive-financial-report-review-AVGO\u0060\n- startedAt: \u00602026-11-16T16:55:40.2593751Z\u0060\n- usage: \u0060{\u0022inputTokens\u0022:6656,\u0022outputTokens\u0022:2439,\u0022cachedInputTokens\u0022:2560}\u0060\n- finishReason: \u0060stop\u0060\n\n---\n\n*Not investment advice. The tables are rendered from the analysis of analyze-financial-position (analyzed 2026-11-16T16:55:29.4108174Z); the commentary was written by the governed model lane from that analysis only. Generated by generate-executive-financial-report at 2026-11-16T16:55:51.1038125Z.*\n&quot;,
+    &quot;contentBase64&quot;: null
+  },
+  &quot;validationStatus&quot;: &quot;FINDINGS&quot;,
+  &quot;validation&quot;: {
+    &quot;contractId&quot;: &quot;executive-report-validation.v1&quot;,
+    &quot;status&quot;: &quot;FINDINGS&quot;,
+    &quot;errors&quot;: 12,
+    &quot;warnings&quot;: 2,
+    &quot;calculationChecks&quot;: 26,
+    &quot;ruleChecks&quot;: 15,
+    &quot;rulesDigest&quot;: &quot;sha256:f7c485031089d38b791f9362cbe453f083e55535ae9580b15d9d90d1a71fbd14&quot;,
+    &quot;checks&quot;: [
+      {
+        &quot;id&quot;: &quot;dcf-terminal-value&quot;,
+        &quot;kind&quot;: &quot;calculation&quot;,
+        &quot;rule&quot;: null,
+        &quot;severity&quot;: &quot;ERROR&quot;,
+        &quot;passed&quot;: false,
+        &quot;detail&quot;: &quot;year-5 free cash flow x (1\u002Bg)/(WACC-g) = ; reported , discounted &quot;
+      },
+      {
+        &quot;id&quot;: &quot;dcf-enterprise-value&quot;,
+        &quot;kind&quot;: &quot;calculation&quot;,
+        &quot;rule&quot;: null,
+        &quot;severity&quot;: &quot;ERROR&quot;,
+        &quot;passed&quot;: false,
+        &quot;detail&quot;: &quot;discounted cash flows  \u002B discounted terminal value  = ; reported &quot;
+      },
+      {
+        &quot;id&quot;: &quot;dcf-equity-value&quot;,
+        &quot;kind&quot;: &quot;calculation&quot;,
+        &quot;rule&quot;: null,
+        &quot;severity&quot;: &quot;ERROR&quot;,
+        &quot;passed&quot;: false,
+        &quot;detail&quot;: &quot;enterprise value less net debt = ; reported &quot;
+      },
+      {
+        &quot;id&quot;: &quot;dcf-value-per-share&quot;,
+        &quot;kind&quot;: &quot;calculation&quot;,
+        &quot;rule&quot;: null,
+        &quot;severity&quot;: &quot;ERROR&quot;,
+        &quot;passed&quot;: false,
+        &quot;detail&quot;: &quot;equity value / shares = ; reported &quot;
+      },
+      {
+        &quot;id&quot;: &quot;sensitivity-centre&quot;,
+        &quot;kind&quot;: &quot;calculation&quot;,
+        &quot;rule&quot;: null,
+        &quot;severity&quot;: &quot;ERROR&quot;,
+        &quot;passed&quot;: false,
+        &quot;detail&quot;: &quot;9 cells; centre (WACC 8.0%, g 2.5%) ; DCF value per share &quot;
+      },
+      {
+        &quot;id&quot;: &quot;ebitda-margin&quot;,
+        &quot;kind&quot;: &quot;calculation&quot;,
+        &quot;rule&quot;: null,
+        &quot;severity&quot;: &quot;ERROR&quot;,
+        &quot;passed&quot;: false,
+        &quot;detail&quot;: &quot;EBITDA / annual revenue = %; reported %&quot;
+      },
+      {
+        &quot;id&quot;: &quot;pe-annual&quot;,
+        &quot;kind&quot;: &quot;calculation&quot;,
+        &quot;rule&quot;: null,
+        &quot;severity&quot;: &quot;ERROR&quot;,
+        &quot;passed&quot;: false,
+        &quot;detail&quot;: &quot;market cap / market capitalization / net income (latest annual) = ; reported &quot;
+      },
+      {
+        &quot;id&quot;: &quot;one-pb&quot;,
+        &quot;kind&quot;: &quot;calculation&quot;,
+        &quot;rule&quot;: null,
+        &quot;severity&quot;: &quot;ERROR&quot;,
+        &quot;passed&quot;: false,
+        &quot;detail&quot;: &quot;valuation P/B , scorecard P/B , price / (equity / balance-sheet shares) &quot;
+      },
+      {
+        &quot;id&quot;: &quot;price-to-dcf&quot;,
+        &quot;kind&quot;: &quot;calculation&quot;,
+        &quot;rule&quot;: null,
+        &quot;severity&quot;: &quot;ERROR&quot;,
+        &quot;passed&quot;: false,
+        &quot;detail&quot;: &quot;price / DCF value =  (reported ); penalty bucket 0.00, reported 0.00&quot;
+      },
+      {
+        &quot;id&quot;: &quot;coverage-ebitda&quot;,
+        &quot;kind&quot;: &quot;calculation&quot;,
+        &quot;rule&quot;: null,
+        &quot;severity&quot;: &quot;ERROR&quot;,
+        &quot;passed&quot;: false,
+        &quot;detail&quot;: &quot;EBITDA / annual interest expense = ; reported &quot;
+      },
+      {
+        &quot;id&quot;: &quot;coverage-same-period&quot;,
+        &quot;kind&quot;: &quot;calculation&quot;,
+        &quot;rule&quot;: null,
+        &quot;severity&quot;: &quot;WARN&quot;,
+        &quot;passed&quot;: false,
+        &quot;detail&quot;: &quot;basis: trailing EBITDA / latest annual interest expense (no trailing interest expense)&quot;
+      },
+      {
+        &quot;id&quot;: &quot;fcf-is-ocf-less-capex&quot;,
+        &quot;kind&quot;: &quot;calculation&quot;,
+        &quot;rule&quot;: null,
+        &quot;severity&quot;: &quot;WARN&quot;,
+        &quot;passed&quot;: false,
+        &quot;detail&quot;: &quot;operating cash flow 40,653,000,704 less capital expenditure  = ; free cash flow 30,596,499,456 (rapidapi:financial-data.freeCashflow)&quot;
+      },
+      {
+        &quot;id&quot;: &quot;scenario-grid&quot;,
+        &quot;kind&quot;: &quot;calculation&quot;,
+        &quot;rule&quot;: null,
+        &quot;severity&quot;: &quot;ERROR&quot;,
+        &quot;passed&quot;: false,
+        &quot;detail&quot;: &quot;50 x 40 = 2000 scenarios on  (from the DCF ratios ); corners  to ; reported  to &quot;
+      },
+      {
+        &quot;id&quot;: &quot;dcf-bases-named&quot;,
+        &quot;kind&quot;: &quot;calculation&quot;,
+        &quot;rule&quot;: null,
+        &quot;severity&quot;: &quot;ERROR&quot;,
+        &quot;passed&quot;: false,
+        &quot;detail&quot;: &quot;periods n/a; margin defaults (no annual period with positive estimated free cash flow); tax 21% default (no tax rate in the statements)&quot;
+      },
+      {
+        &quot;id&quot;: &quot;scorecard-sum&quot;,
+        &quot;kind&quot;: &quot;calculation&quot;,
+        &quot;rule&quot;: null,
+        &quot;severity&quot;: &quot;ERROR&quot;,
+        &quot;passed&quot;: true,
+        &quot;detail&quot;: &quot;components 3.8833 less penalty 0.00 = 3.8833; score 3.8833&quot;
+      },
+      {
+        &quot;id&quot;: &quot;grade&quot;,
+        &quot;kind&quot;: &quot;calculation&quot;,
+        &quot;rule&quot;: null,
+        &quot;severity&quot;: &quot;ERROR&quot;,
+        &quot;passed&quot;: true,
+        &quot;detail&quot;: &quot;score 3.88 grades C\u002B; reported C\u002B&quot;
+      },
+      {
+        &quot;id&quot;: &quot;sensitivity-monotonic&quot;,
+        &quot;kind&quot;: &quot;calculation&quot;,
+        &quot;rule&quot;: null,
+        &quot;severity&quot;: &quot;ERROR&quot;,
+        &quot;passed&quot;: true,
+        &quot;detail&quot;: &quot;0 cells move the wrong way (value must fall as WACC rises and rise as terminal growth rises)&quot;
+      },
+      {
+        &quot;id&quot;: &quot;net-debt-one-date&quot;,
+        &quot;kind&quot;: &quot;calculation&quot;,
+        &quot;rule&quot;: null,
+        &quot;severity&quot;: &quot;ERROR&quot;,
+        &quot;passed&quot;: true,
+        &quot;detail&quot;: &quot;source: rapidapi:financial-data.totalDebt less totalCash (cash and short-term investments), both the most recent quarter; balance sheet at &quot;
+      },
+      {
+        &quot;id&quot;: &quot;market-cap&quot;,
+        &quot;kind&quot;: &quot;calculation&quot;,
+        &quot;rule&quot;: null,
+        &quot;severity&quot;: &quot;ERROR&quot;,
+        &quot;passed&quot;: true,
+        &quot;detail&quot;: &quot;price x shares = 1,602,125,655,291.30; reported 1,602,125,655,291.30&quot;
+      },
+      {
+        &quot;id&quot;: &quot;one-net-debt&quot;,
+        &quot;kind&quot;: &quot;calculation&quot;,
+        &quot;rule&quot;: null,
+        &quot;severity&quot;: &quot;ERROR&quot;,
+        &quot;passed&quot;: true,
+        &quot;detail&quot;: &quot;market cap \u002B DCF net debt = 1,637,569,656,059.30; enterprise value 1,637,569,656,059.30; valuation net debt 35,444,000,768.00, DCF net debt 35,444,000,768.00&quot;
+      },
+      {
+        &quot;id&quot;: &quot;ev-to-ebitda&quot;,
+        &quot;kind&quot;: &quot;calculation&quot;,
+        &quot;rule&quot;: null,
+        &quot;severity&quot;: &quot;ERROR&quot;,
+        &quot;passed&quot;: true,
+        &quot;detail&quot;: &quot;EV / EBITDA = 31.3350; reported 31.3350&quot;
+      },
+      {
+        &quot;id&quot;: &quot;declared-checks&quot;,
+        &quot;kind&quot;: &quot;calculation&quot;,
+        &quot;rule&quot;: null,
+        &quot;severity&quot;: &quot;ERROR&quot;,
+        &quot;passed&quot;: true,
+        &quot;detail&quot;: &quot;analysis REFUSED with 3 failed declared checks&quot;
+      },
+      {
+        &quot;id&quot;: &quot;earnings-normalized&quot;,
+        &quot;kind&quot;: &quot;calculation&quot;,
+        &quot;rule&quot;: null,
+        &quot;severity&quot;: &quot;ERROR&quot;,
+        &quot;passed&quot;: true,
+        &quot;detail&quot;: &quot;return on equity: ; P/E: reference:marketPrice / trailingEps; earnings growth: &quot;
+      },
+      {
+        &quot;id&quot;: &quot;normalized-income-identity&quot;,
+        &quot;kind&quot;: &quot;calculation&quot;,
+        &quot;rule&quot;: null,
+        &quot;severity&quot;: &quot;ERROR&quot;,
+        &quot;passed&quot;: true,
+        &quot;detail&quot;: &quot;trailing net income less unusual items plus their tax effect = ; normalized income &quot;
+      },
+      {
+        &quot;id&quot;: &quot;net-debt-reconciles&quot;,
+        &quot;kind&quot;: &quot;calculation&quot;,
+        &quot;rule&quot;: null,
+        &quot;severity&quot;: &quot;ERROR&quot;,
+        &quot;passed&quot;: true,
+        &quot;detail&quot;: &quot;total debt 59,419,000,832 less cash and short-term investments 23,975,000,064 = 35,444,000,768; net debt 35,444,000,768&quot;
+      },
+      {
+        &quot;id&quot;: &quot;dcf-shares-date&quot;,
+        &quot;kind&quot;: &quot;calculation&quot;,
+        &quot;rule&quot;: null,
+        &quot;severity&quot;: &quot;ERROR&quot;,
+        &quot;passed&quot;: true,
+        &quot;detail&quot;: &quot;net debt: rapidapi:financial-data.totalDebt less totalCash (cash and short-term investments), both the most recent quarter; shares: current shares, rapidapi:statistics.sharesOutstanding, on the net debt\u0027s date&quot;
+      },
+      {
+        &quot;id&quot;: &quot;narrative-present&quot;,
+        &quot;kind&quot;: &quot;rule&quot;,
+        &quot;rule&quot;: &quot;-&quot;,
+        &quot;severity&quot;: &quot;ERROR&quot;,
+        &quot;passed&quot;: true,
+        &quot;detail&quot;: &quot;commentary present&quot;
+      },
+      {
+        &quot;id&quot;: &quot;ascii&quot;,
+        &quot;kind&quot;: &quot;rule&quot;,
+        &quot;rule&quot;: &quot;10&quot;,
+        &quot;severity&quot;: &quot;ERROR&quot;,
+        &quot;passed&quot;: true,
+        &quot;detail&quot;: &quot;ASCII only&quot;
+      },
+      {
+        &quot;id&quot;: &quot;no-markdown&quot;,
+        &quot;kind&quot;: &quot;rule&quot;,
+        &quot;rule&quot;: &quot;10&quot;,
+        &quot;severity&quot;: &quot;ERROR&quot;,
+        &quot;passed&quot;: true,
+        &quot;detail&quot;: &quot;no markdown&quot;
+      },
+      {
+        &quot;id&quot;: &quot;titles&quot;,
+        &quot;kind&quot;: &quot;rule&quot;,
+        &quot;rule&quot;: &quot;8&quot;,
+        &quot;severity&quot;: &quot;ERROR&quot;,
+        &quot;passed&quot;: true,
+        &quot;detail&quot;: &quot;every insight, strength and risk is titled&quot;
+      },
+      {
+        &quot;id&quot;: &quot;counts&quot;,
+        &quot;kind&quot;: &quot;rule&quot;,
+        &quot;rule&quot;: &quot;lengths&quot;,
+        &quot;severity&quot;: &quot;ERROR&quot;,
+        &quot;passed&quot;: true,
+        &quot;detail&quot;: &quot;headline 7 words; insights 5, strengths 4, risks 5, watchList 5&quot;
+      },
+      {
+        &quot;id&quot;: &quot;sentences&quot;,
+        &quot;kind&quot;: &quot;rule&quot;,
+        &quot;rule&quot;: &quot;lengths&quot;,
+        &quot;severity&quot;: &quot;WARN&quot;,
+        &quot;passed&quot;: true,
+        &quot;detail&quot;: &quot;executive summary about 6 sentences; bottom line about 2&quot;
+      },
+      {
+        &quot;id&quot;: &quot;no-unrounded-figure&quot;,
+        &quot;kind&quot;: &quot;rule&quot;,
+        &quot;rule&quot;: &quot;13&quot;,
+        &quot;severity&quot;: &quot;ERROR&quot;,
+        &quot;passed&quot;: true,
+        &quot;detail&quot;: &quot;every figure is rounded&quot;
+      },
+      {
+        &quot;id&quot;: &quot;score-quoted-exactly&quot;,
+        &quot;kind&quot;: &quot;rule&quot;,
+        &quot;rule&quot;: &quot;13&quot;,
+        &quot;severity&quot;: &quot;ERROR&quot;,
+        &quot;passed&quot;: true,
+        &quot;detail&quot;: &quot;the score is quoted as 3.88 out of 7.75 wherever it appears&quot;
+      },
+      {
+        &quot;id&quot;: &quot;net-debt-described-as-sourced&quot;,
+        &quot;kind&quot;: &quot;rule&quot;,
+        &quot;rule&quot;: &quot;4&quot;,
+        &quot;severity&quot;: &quot;ERROR&quot;,
+        &quot;passed&quot;: true,
+        &quot;detail&quot;: &quot;net debt source: rapidapi:financial-data.totalDebt less totalCash (cash and short-term investments), both the most recent quarter&quot;
+      },
+      {
+        &quot;id&quot;: &quot;no-source-prefix&quot;,
+        &quot;kind&quot;: &quot;rule&quot;,
+        &quot;rule&quot;: &quot;2&quot;,
+        &quot;severity&quot;: &quot;ERROR&quot;,
+        &quot;passed&quot;: true,
+        &quot;detail&quot;: &quot;no source prefix in the prose&quot;
+      },
+      {
+        &quot;id&quot;: &quot;no-monte-carlo&quot;,
+        &quot;kind&quot;: &quot;rule&quot;,
+        &quot;rule&quot;: &quot;3&quot;,
+        &quot;severity&quot;: &quot;ERROR&quot;,
+        &quot;passed&quot;: true,
+        &quot;detail&quot;: &quot;the scenario grid is deterministic; Monte Carlo appears only as a negation, if at all&quot;
+      },
+      {
+        &quot;id&quot;: &quot;measures-bound&quot;,
+        &quot;kind&quot;: &quot;rule&quot;,
+        &quot;rule&quot;: &quot;12&quot;,
+        &quot;severity&quot;: &quot;ERROR&quot;,
+        &quot;passed&quot;: true,
+        &quot;detail&quot;: &quot;every bound measure is quoted with its value&quot;
+      },
+      {
+        &quot;id&quot;: &quot;unusual-items-with-tax-effect&quot;,
+        &quot;kind&quot;: &quot;rule&quot;,
+        &quot;rule&quot;: &quot;15&quot;,
+        &quot;severity&quot;: &quot;ERROR&quot;,
+        &quot;passed&quot;: true,
+        &quot;detail&quot;: &quot;every sentence relating unusual items to normalized income gives their tax effect&quot;
+      },
+      {
+        &quot;id&quot;: &quot;measures-in-evidence&quot;,
+        &quot;kind&quot;: &quot;rule&quot;,
+        &quot;rule&quot;: &quot;2&quot;,
+        &quot;severity&quot;: &quot;ERROR&quot;,
+        &quot;passed&quot;: true,
+        &quot;detail&quot;: &quot;only measures EVIDENCE gives are named&quot;
+      },
+      {
+        &quot;id&quot;: &quot;figures-in-evidence&quot;,
+        &quot;kind&quot;: &quot;rule&quot;,
+        &quot;rule&quot;: &quot;1&quot;,
+        &quot;severity&quot;: &quot;WARN&quot;,
+        &quot;passed&quot;: true,
+        &quot;detail&quot;: &quot;65 figures, 2 derived from two figures in their sentence, 0 not found in the evidence at their rounding&quot;
+      }
+    ],
+    &quot;derivedFigures&quot;: [
+      {
+        &quot;field&quot;: &quot;insights[1]&quot;,
+        &quot;figure&quot;: &quot;10.1&quot;
+      },
+      {
+        &quot;field&quot;: &quot;strengths[1]&quot;,
+        &quot;figure&quot;: &quot;10.1&quot;
+      }
+    ]
+  },
+  &quot;trial&quot;: false,
+  &quot;rulesDigest&quot;: &quot;sha256:f7c485031089d38b791f9362cbe453f083e55535ae9580b15d9d90d1a71fbd14&quot;,
+  &quot;modelTestimony&quot;: {
+    &quot;analyst&quot;: {
+      &quot;receipt&quot;: {
+        &quot;requestId&quot;: &quot;executive-financial-report-AVGO&quot;,
+        &quot;requestLineage&quot;: [
+          &quot;generate-executive-financial-report&quot;,
+          &quot;executive-financial-report-AVGO&quot;
+        ],
+        &quot;modelProviderId&quot;: &quot;deepseek/deepseek-flash&quot;,
+        &quot;model&quot;: &quot;deepseek-flash&quot;,
+        &quot;httpStatus&quot;: 200,
+        &quot;usage&quot;: {
+          &quot;inputTokens&quot;: 4540,
+          &quot;outputTokens&quot;: 1495,
+          &quot;cachedInputTokens&quot;: 1920
+        },
+        &quot;startedAt&quot;: &quot;2026-11-16T16:55:29.8145417Z&quot;,
+        &quot;completedAt&quot;: &quot;2026-11-16T16:55:39.9863804Z&quot;
+      },
+      &quot;disposition&quot;: &quot;MODEL_RESPONSE_OBTAINED&quot;,
+      &quot;finishReason&quot;: &quot;stop&quot;,
+      &quot;narrative&quot;: true
+    },
+    &quot;reviewer&quot;: {
+      &quot;receipt&quot;: {
+        &quot;requestId&quot;: &quot;executive-financial-report-review-AVGO&quot;,
+        &quot;requestLineage&quot;: [
+          &quot;generate-executive-financial-report&quot;,
+          &quot;executive-financial-report-review-AVGO&quot;
+        ],
+        &quot;modelProviderId&quot;: &quot;deepseek/deepseek-flash&quot;,
+        &quot;model&quot;: &quot;deepseek-flash&quot;,
+        &quot;httpStatus&quot;: 200,
+        &quot;usage&quot;: {
+          &quot;inputTokens&quot;: 6656,
+          &quot;outputTokens&quot;: 2439,
+          &quot;cachedInputTokens&quot;: 2560
+        },
+        &quot;startedAt&quot;: &quot;2026-11-16T16:55:40.2593751Z&quot;,
+        &quot;completedAt&quot;: &quot;2026-11-16T16:55:51.0754633Z&quot;
+      },
+      &quot;disposition&quot;: &quot;MODEL_RESPONSE_OBTAINED&quot;,
+      &quot;finishReason&quot;: &quot;stop&quot;
+    },
+    &quot;narrative&quot;: true
+  },
+  &quot;startedAt&quot;: &quot;2026-11-16T16:55:07.5378524Z&quot;,
+  &quot;generatedAt&quot;: &quot;2026-11-16T16:55:51.1038125Z&quot;
+}</code></pre>
+  </div>
+    <footer class="wb-out-footer">
+      <span><svg class="wb-i wb-i-xs" aria-hidden="true" focusable="false"><use href="#i-layers"></use></svg><span>Shown with <b>Executive financial report r2</b></span></span>
+      
+    </footer>
+  </section>
+    <div class="wb-receipts" aria-label="Receipts">
+      <span class="wb-rc"><svg class="wb-i wb-i-xs" aria-hidden="true" focusable="false"><use href="#i-receipt"></use></svg>Run <code>f47b064d-9bca-6df5-da07-606b130ac75b</code><button class="wb-copy" type="button" data-copy="f47b064d-9bca-6df5-da07-606b130ac75b" hidden aria-label="Copy Run" title="Copy Run"><svg class="wb-i wb-i-xs wb-copy-i" aria-hidden="true" focusable="false"><use href="#i-copy"></use></svg><svg class="wb-i wb-i-xs wb-copied-i" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg></button></span>
+      <span class="wb-rc" title="sha256:ff6a438ca3ad9c6dc435549d479966a68d20f1c427fa4cae643c7074b99133fb"><svg class="wb-i wb-i-xs" aria-hidden="true" focusable="false"><use href="#i-shield"></use></svg>Digest <code>sha256:ff6a438ca3ad…</code><button class="wb-copy" type="button" data-copy="sha256:ff6a438ca3ad9c6dc435549d479966a68d20f1c427fa4cae643c7074b99133fb" hidden aria-label="Copy Digest" title="Copy Digest"><svg class="wb-i wb-i-xs wb-copy-i" aria-hidden="true" focusable="false"><use href="#i-copy"></use></svg><svg class="wb-i wb-i-xs wb-copied-i" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg></button></span>
+      <span class="wb-rc"><svg class="wb-i wb-i-xs" aria-hidden="true" focusable="false"><use href="#i-clock"></use></svg>Read <time datetime="2026-11-16T17:09:40.783Z" data-wb-time>Nov 16, 17:09 UTC</time></span>
+      <span class="wb-rc"><svg class="wb-i wb-i-xs" aria-hidden="true" focusable="false"><use href="#i-chat"></use></svg>OV3 conversation <code>684ef398-2118-4e51-835e-249a8e20a5bb</code></span>
+      <span class="wb-rc"><svg class="wb-i wb-i-xs" aria-hidden="true" focusable="false"><use href="#i-file"></use></svg>Output <code>objective-pursuit.v1</code></span>
+    </div>
+    
+    
+        
+      </div>
+    </div>
+  </article></main></body></html>

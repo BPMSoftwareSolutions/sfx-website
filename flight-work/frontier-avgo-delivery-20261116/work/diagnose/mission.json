@@ -1,0 +1,113 @@
+{
+  "contractId": "flight-mission.v2",
+  "class": "general",
+  "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+  "agentId": "frontier-avgo-delivery-diagnose-20261116",
+  "promiseId": "avgo-delivery-diagnose-20261116",
+  "workClass": "owner-authorized-repair-and-proof",
+  "objective": "Diagnose the single failed post-install AVGO run from its complete retained GET evidence, all32 retained turns, exact controller revision and read-only outcome binding assessments; recover the failed proof evidence identity. No new report, inference or resume.",
+  "inputs": {
+    "ownerRequest": "Let us fix all three issues, then rerun the AVGO report and verify that the finance fetches succeed, OV3 closes the objective, and the UI shows the correct status.",
+    "parentFlight": "frontier-avgo-delivery-20261116",
+    "failedRunId": "519e707b-30de-51ab-71c1-597184021f3c",
+    "expectedInstalledControllerRevision": "sha256:be54af1b400355976b719416b5504eaebe44bf48b4e14e47985595bb87db4e74",
+    "scope": "Estate-only read diagnosis; no deployment or consumer changes."
+  },
+  "obligations": [
+    {
+      "obligationId": "diagnose",
+      "statement": "Complete actual run capture and digest-verified retained turns establish executed controller revision, bridge prerequisites, stored outcome/verification evidence and current bind/assess reasons, without new inference or effects."
+    }
+  ],
+  "steps": [
+    {
+      "stepId": "read-diagnosis",
+      "purpose": "Read only this AVGO run, its proof-retention receipt, stored turn frontier and current exact binding state.",
+      "dependsOn": [],
+      "executor": "frontier",
+      "action": {
+        "script": "flight-work/frontier-avgo-delivery-20261116/work/diagnose/read.mjs",
+        "scriptDigest": "sha256:0216c69835d9c564d92439828eab2f2f2f59c9a6ccf15f8f24ff23dbfae371d4",
+        "cwd": "C:/lab/repos/sfx-website",
+        "input": {
+          "id": "avgo-diagnostic-input.v1",
+          "revision": "1",
+          "schemaText": "{\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"runId\",\"conversationId\",\"failedProofRetentionRunId\",\"sqlPath\",\"outputPrefix\",\"pins\"],\"properties\":{\"runId\":{\"const\":\"519e707b-30de-51ab-71c1-597184021f3c\"},\"conversationId\":{\"const\":\"3053961e-50de-4755-9230-85757392f8ff\"},\"failedProofRetentionRunId\":{\"const\":\"e552462c-7288-62b6-a05a-e160f91519ba\"},\"sqlPath\":{\"const\":\"flight-work/frontier-avgo-delivery-20261116/work/diagnose/read.sql\"},\"outputPrefix\":{\"const\":\"flight-work/frontier-avgo-delivery-20261116/work/diagnose/actual-\"},\"pins\":{\"const\":[{\"path\":\"flight-work/frontier-avgo-delivery-20261116/work/diagnose/read.mjs\",\"digest\":\"sha256:0216c69835d9c564d92439828eab2f2f2f59c9a6ccf15f8f24ff23dbfae371d4\"},{\"path\":\"flight-work/frontier-avgo-delivery-20261116/work/diagnose/read.sql\",\"digest\":\"sha256:440aca6b42cd043030fdd6376c6425d38b6668dd685e48347e3b919c87260cf0\"},{\"path\":\"scripts/records/cli-session.mjs\",\"digest\":\"sha256:ecdde8e492a7d41096e7cef4f91f5d0d829e1dc35ca1552c1f2a01724d71fd5d\"},{\"path\":\"src/sfx-api/client.js\",\"digest\":\"sha256:ce30455beef99938184e765291b58f948bfe523fa4ac4b1dfb1412159984abe8\"},{\"path\":\"src/sfx-api/events.js\",\"digest\":\"sha256:daabac3450a8a5678c7dba59b0f50a634e51ce40518470fba723d6401c333a5e\"},{\"path\":\"src/policy/sfx-api.json\",\"digest\":\"sha256:01d172c1eab7abb1f64e4ba625054e56e1a013c5d7af62b7c45c645c36b9c05f\"},{\"path\":\"src/generated/sfx-api.js\",\"digest\":\"sha256:06c2784bf0ed0189fa8923ef6706a4842e721697e0abe628fbd59fc23359b1ea\"},{\"path\":\"contracts/external/sfx-api/event.schema.json\",\"digest\":\"sha256:f24c620b2dc3cc847768aae9d8d5cb98c1a65ebcbc1e2228b5c8abdb925f522d\"},{\"path\":\"contracts/external/sfx-api/events.schema.json\",\"digest\":\"sha256:b6af8e7295f4b755ff5af0109873185b887ee9c0ebcaaeacaf40d816fe60bd5d\"},{\"path\":\"flight-work/frontier-compose-promotion-20261115/work/pin-inputs-and-reuse/estate.mjs\",\"digest\":\"sha256:4c0013db21e5cfe79177feb09f36c1626de3a1b490393df8749965596b0e507e\"},{\"path\":\"flight-work/frontier-avgo-repair-20261116/work/closure/analysis.objective_outcome_contract_v1.original.sql\",\"digest\":\"sha256:6337f1385a60fc39434089aa94409dcd48a91e981718c368f1fdf5cbb0aa6d0f\"}]}}}",
+          "digest": "sha256:0a22c84a4f705277d4752c2d495b3c7608062604b46c9e33c0fd846526ef03e8"
+        },
+        "output": {
+          "id": "avgo-diagnostic-output.v1",
+          "revision": "1",
+          "schemaText": "{\"type\":\"object\",\"required\":[\"ok\",\"outputs\",\"runs\"],\"properties\":{\"ok\":{\"type\":\"boolean\"},\"outputs\":{\"type\":\"array\"},\"runs\":{\"type\":\"array\"}}}",
+          "digest": "sha256:823f119c5c194bfe52ca6ede227ff99da528bb5cb06658cb7014222dadf1b794"
+        }
+      },
+      "input": {
+        "runId": "519e707b-30de-51ab-71c1-597184021f3c",
+        "conversationId": "3053961e-50de-4755-9230-85757392f8ff",
+        "failedProofRetentionRunId": "e552462c-7288-62b6-a05a-e160f91519ba",
+        "sqlPath": "flight-work/frontier-avgo-delivery-20261116/work/diagnose/read.sql",
+        "outputPrefix": "flight-work/frontier-avgo-delivery-20261116/work/diagnose/actual-",
+        "pins": [
+          {
+            "path": "flight-work/frontier-avgo-delivery-20261116/work/diagnose/read.mjs",
+            "digest": "sha256:0216c69835d9c564d92439828eab2f2f2f59c9a6ccf15f8f24ff23dbfae371d4"
+          },
+          {
+            "path": "flight-work/frontier-avgo-delivery-20261116/work/diagnose/read.sql",
+            "digest": "sha256:440aca6b42cd043030fdd6376c6425d38b6668dd685e48347e3b919c87260cf0"
+          },
+          {
+            "path": "scripts/records/cli-session.mjs",
+            "digest": "sha256:ecdde8e492a7d41096e7cef4f91f5d0d829e1dc35ca1552c1f2a01724d71fd5d"
+          },
+          {
+            "path": "src/sfx-api/client.js",
+            "digest": "sha256:ce30455beef99938184e765291b58f948bfe523fa4ac4b1dfb1412159984abe8"
+          },
+          {
+            "path": "src/sfx-api/events.js",
+            "digest": "sha256:daabac3450a8a5678c7dba59b0f50a634e51ce40518470fba723d6401c333a5e"
+          },
+          {
+            "path": "src/policy/sfx-api.json",
+            "digest": "sha256:01d172c1eab7abb1f64e4ba625054e56e1a013c5d7af62b7c45c645c36b9c05f"
+          },
+          {
+            "path": "src/generated/sfx-api.js",
+            "digest": "sha256:06c2784bf0ed0189fa8923ef6706a4842e721697e0abe628fbd59fc23359b1ea"
+          },
+          {
+            "path": "contracts/external/sfx-api/event.schema.json",
+            "digest": "sha256:f24c620b2dc3cc847768aae9d8d5cb98c1a65ebcbc1e2228b5c8abdb925f522d"
+          },
+          {
+            "path": "contracts/external/sfx-api/events.schema.json",
+            "digest": "sha256:b6af8e7295f4b755ff5af0109873185b887ee9c0ebcaaeacaf40d816fe60bd5d"
+          },
+          {
+            "path": "flight-work/frontier-compose-promotion-20261115/work/pin-inputs-and-reuse/estate.mjs",
+            "digest": "sha256:4c0013db21e5cfe79177feb09f36c1626de3a1b490393df8749965596b0e507e"
+          },
+          {
+            "path": "flight-work/frontier-avgo-repair-20261116/work/closure/analysis.objective_outcome_contract_v1.original.sql",
+            "digest": "sha256:6337f1385a60fc39434089aa94409dcd48a91e981718c368f1fdf5cbb0aa6d0f"
+          }
+        ]
+      },
+      "acceptance": {
+        "path": "$.ok",
+        "equals": true
+      },
+      "establishes": [
+        "diagnose"
+      ]
+    }
+  ],
+  "constraints": [
+    "GET-only reads for the two explicit run identities; one admitted sql-database-reader request with the pinned read-only statement.",
+    "SQL invokes only the existing bind/assess phases confirmed read-only; no inference, decide, mutation, report generation or continuation.",
+    "Keep complete source in the diagnosis work directory; print only diagnosis metadata, never report prose or credentials.",
+    "Stop on unmet read/integrity acceptance. Do not retry a report, change a capability or deploy consumer code."
+  ]
+}

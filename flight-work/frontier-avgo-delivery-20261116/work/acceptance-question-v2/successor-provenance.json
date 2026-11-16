@@ -1,0 +1,9 @@
+{
+  "supersedes": "ecb42a546cb63bc3980b3d0c7975924303f9c97c15969e05e2406bb822849b5d",
+  "failedReadRunId": "9e096629-34ae-36dc-6cb9-7ebfcb709bab",
+  "reason": "The reader reserves @input; use @proofInput for the local SQL variable.",
+  "behaviorDelta": "Only SQL local variable renamed; exact action, policy, predicates and controls preserved. New flight identities and output paths preserve the previous flight.",
+  "originalSqlDigest": "sha256:0b17b1b6ff9a9ac5a9fbb43b62c9b04accc946d3d649958c958baa9be0d2c8a2",
+  "successorSqlDigest": "sha256:e4ef2e88ba715dabd6d4147d78188e3fa3fa4b0ffffeb8272e21c9dde79ada1a",
+  "actionUnchanged": true
+}

@@ -1,0 +1,174 @@
+{
+  "contractId": "flight-mission.v2",
+  "class": "general",
+  "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+  "agentId": "frontier-avgo-delivery-publish-20261116",
+  "promiseId": "avgo-delivery-publish-20261116",
+  "workClass": "owner-authorized-existing-outcome-view-publication",
+  "objective": "Publish the report and generic objective outcome views through the existing view lifecycle, validated against the actual retained MSFT report and run 7955274c-2678-a7ed-7bff-ba223d0e9344, without altering historical execution or deploying consumer code.",
+  "inputs": {
+    "ownerRequest": "Review this run: orchestration seems excessive and no professional report was displayed. The outcome view needs to drive delivery of a professional report visually to the user.",
+    "publication": {
+      "contractId": "publish-existing-outcome-views.v1",
+      "baseCommit": "52d4be343f13c1c28f1a0017e6b7b99e2c4df735",
+      "store": {
+        "blobEndpoint": "https://sfxweb878efc24.blob.core.windows.net",
+        "contentContainer": "content"
+      },
+      "actor": {
+        "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+        "name": "Sidney Jones"
+      },
+      "root": {
+        "runId": "7955274c-2678-a7ed-7bff-ba223d0e9344",
+        "outputDigest": "sha256:e36b471065e195e694a0cbdcbab260fa12ec36c3a19c195561ae11138faba0f6"
+      },
+      "source": {
+        "readRunId": "0762151c-cece-eaaa-b335-aedbdc973510",
+        "path": "flight-work/frontier-avgo-delivery-20261116/work/inspect/report-source.json",
+        "artifactKind": "objective-pursuit:611bcfe7-75a6-482a-9d61-05c80d0dde4f#3",
+        "retainedDigest": "sha256:06f620b7bd03f862ae51661d75f32022b03a6a5d8428993b304dd3a21fc41553"
+      },
+      "report": {
+        "bodyDigest": "sha256:864216df58414e9c675d3d9b5c2fe12eef3488da8360b1594f80eee6aa96dbc6",
+        "bodyBytes": 28172
+      },
+      "views": [
+        {
+          "contractId": "executive-financial-report.v1",
+          "path": "flight-work/frontier-avgo-delivery-20261116/work/view/executive-financial-report.v1.json",
+          "expectedEtag": "new"
+        },
+        {
+          "contractId": "objective-pursuit.v1",
+          "path": "flight-work/frontier-avgo-delivery-20261116/work/view/objective-pursuit.v1.json",
+          "expectedEtag": "new"
+        }
+      ],
+      "files": [
+        {
+          "path": "flight-work/frontier-avgo-delivery-20261116/work/view/executive-financial-report.v1.json",
+          "digest": "sha256:35475eb4022fd4ca77a7758af45a2c566b95c6fe3b39c1de6925b4611ec197e3"
+        },
+        {
+          "path": "flight-work/frontier-avgo-delivery-20261116/work/view/objective-pursuit.v1.json",
+          "digest": "sha256:b263b81fc54b90b5fed2f799df0e3faaef75141a917cbfe53fb4e9a764782bce"
+        },
+        {
+          "path": "flight-work/frontier-avgo-delivery-20261116/work/inspect/report-source.json",
+          "digest": "sha256:27431fc92345b76a1a61f016923bf06209de4fb5b224c0ac13d8e7aafec20668"
+        },
+        {
+          "path": "designs/report-outcome-delivery/index.html",
+          "digest": "sha256:fec4a3b376128a41425ed253cb80bce758094a884c1fda9892969471e6f897ed"
+        }
+      ]
+    },
+    "preview": {
+      "path": "designs/report-outcome-delivery/index.html",
+      "digest": "sha256:fec4a3b376128a41425ed253cb80bce758094a884c1fda9892969471e6f897ed",
+      "scope": "Actual retained report, unpublished local preview; browser file navigation was blocked, so no screenshot inspection is claimed."
+    }
+  },
+  "obligations": [
+    {
+      "obligationId": "published-verified",
+      "statement": "Both existing-schema view declarations are conditionally published from the observed new state, read back with exact revision and digest, and render their actual retained samples with no missing fields or binding errors."
+    }
+  ],
+  "steps": [
+    {
+      "stepId": "publish-views",
+      "purpose": "Validate every pinned candidate and actual sample before any mutation; save and publish the two views with existing lifecycle etags; verify published readback and render the actual report body and actual root-selected child.",
+      "dependsOn": [],
+      "executor": "frontier",
+      "action": {
+        "script": "flight-work/frontier-avgo-delivery-20261116/work/view/publish.mjs",
+        "scriptDigest": "sha256:d0b3a6b1a071b1a18f303eaf5d649de1195cfcbb821677868108e3e7532569a8",
+        "cwd": "C:/lab/repos/sfx-website",
+        "input": {
+          "id": "outcome-view-publication-input.v1",
+          "revision": "1",
+          "schemaText": "{\"const\":{\"contractId\":\"publish-existing-outcome-views.v1\",\"baseCommit\":\"52d4be343f13c1c28f1a0017e6b7b99e2c4df735\",\"store\":{\"blobEndpoint\":\"https://sfxweb878efc24.blob.core.windows.net\",\"contentContainer\":\"content\"},\"actor\":{\"principalId\":\"565de6d4-ebcd-408b-9359-04d21dc62183\",\"name\":\"Sidney Jones\"},\"root\":{\"runId\":\"7955274c-2678-a7ed-7bff-ba223d0e9344\",\"outputDigest\":\"sha256:e36b471065e195e694a0cbdcbab260fa12ec36c3a19c195561ae11138faba0f6\"},\"source\":{\"readRunId\":\"0762151c-cece-eaaa-b335-aedbdc973510\",\"path\":\"flight-work/frontier-avgo-delivery-20261116/work/inspect/report-source.json\",\"artifactKind\":\"objective-pursuit:611bcfe7-75a6-482a-9d61-05c80d0dde4f#3\",\"retainedDigest\":\"sha256:06f620b7bd03f862ae51661d75f32022b03a6a5d8428993b304dd3a21fc41553\"},\"report\":{\"bodyDigest\":\"sha256:864216df58414e9c675d3d9b5c2fe12eef3488da8360b1594f80eee6aa96dbc6\",\"bodyBytes\":28172},\"views\":[{\"contractId\":\"executive-financial-report.v1\",\"path\":\"flight-work/frontier-avgo-delivery-20261116/work/view/executive-financial-report.v1.json\",\"expectedEtag\":\"new\"},{\"contractId\":\"objective-pursuit.v1\",\"path\":\"flight-work/frontier-avgo-delivery-20261116/work/view/objective-pursuit.v1.json\",\"expectedEtag\":\"new\"}],\"files\":[{\"path\":\"flight-work/frontier-avgo-delivery-20261116/work/view/executive-financial-report.v1.json\",\"digest\":\"sha256:35475eb4022fd4ca77a7758af45a2c566b95c6fe3b39c1de6925b4611ec197e3\"},{\"path\":\"flight-work/frontier-avgo-delivery-20261116/work/view/objective-pursuit.v1.json\",\"digest\":\"sha256:b263b81fc54b90b5fed2f799df0e3faaef75141a917cbfe53fb4e9a764782bce\"},{\"path\":\"flight-work/frontier-avgo-delivery-20261116/work/inspect/report-source.json\",\"digest\":\"sha256:27431fc92345b76a1a61f016923bf06209de4fb5b224c0ac13d8e7aafec20668\"},{\"path\":\"designs/report-outcome-delivery/index.html\",\"digest\":\"sha256:fec4a3b376128a41425ed253cb80bce758094a884c1fda9892969471e6f897ed\"}]}}",
+          "digest": "sha256:e9d1543631c5f139889b55a61c104ec351580c8e512517bd39a94519d8f012fb"
+        },
+        "output": {
+          "id": "outcome-view-publication-output.v1",
+          "revision": "1",
+          "schemaText": "{\"type\":\"object\",\"required\":[\"ok\",\"receipts\"],\"properties\":{\"ok\":{\"type\":\"boolean\"},\"receipts\":{\"type\":\"array\"},\"error\":{\"type\":\"string\"}}}",
+          "digest": "sha256:c46b598623de0ce30e4e18ea377f679b32b89e40473f8918d89383ca6132f974"
+        }
+      },
+      "input": {
+        "contractId": "publish-existing-outcome-views.v1",
+        "baseCommit": "52d4be343f13c1c28f1a0017e6b7b99e2c4df735",
+        "store": {
+          "blobEndpoint": "https://sfxweb878efc24.blob.core.windows.net",
+          "contentContainer": "content"
+        },
+        "actor": {
+          "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+          "name": "Sidney Jones"
+        },
+        "root": {
+          "runId": "7955274c-2678-a7ed-7bff-ba223d0e9344",
+          "outputDigest": "sha256:e36b471065e195e694a0cbdcbab260fa12ec36c3a19c195561ae11138faba0f6"
+        },
+        "source": {
+          "readRunId": "0762151c-cece-eaaa-b335-aedbdc973510",
+          "path": "flight-work/frontier-avgo-delivery-20261116/work/inspect/report-source.json",
+          "artifactKind": "objective-pursuit:611bcfe7-75a6-482a-9d61-05c80d0dde4f#3",
+          "retainedDigest": "sha256:06f620b7bd03f862ae51661d75f32022b03a6a5d8428993b304dd3a21fc41553"
+        },
+        "report": {
+          "bodyDigest": "sha256:864216df58414e9c675d3d9b5c2fe12eef3488da8360b1594f80eee6aa96dbc6",
+          "bodyBytes": 28172
+        },
+        "views": [
+          {
+            "contractId": "executive-financial-report.v1",
+            "path": "flight-work/frontier-avgo-delivery-20261116/work/view/executive-financial-report.v1.json",
+            "expectedEtag": "new"
+          },
+          {
+            "contractId": "objective-pursuit.v1",
+            "path": "flight-work/frontier-avgo-delivery-20261116/work/view/objective-pursuit.v1.json",
+            "expectedEtag": "new"
+          }
+        ],
+        "files": [
+          {
+            "path": "flight-work/frontier-avgo-delivery-20261116/work/view/executive-financial-report.v1.json",
+            "digest": "sha256:35475eb4022fd4ca77a7758af45a2c566b95c6fe3b39c1de6925b4611ec197e3"
+          },
+          {
+            "path": "flight-work/frontier-avgo-delivery-20261116/work/view/objective-pursuit.v1.json",
+            "digest": "sha256:b263b81fc54b90b5fed2f799df0e3faaef75141a917cbfe53fb4e9a764782bce"
+          },
+          {
+            "path": "flight-work/frontier-avgo-delivery-20261116/work/inspect/report-source.json",
+            "digest": "sha256:27431fc92345b76a1a61f016923bf06209de4fb5b224c0ac13d8e7aafec20668"
+          },
+          {
+            "path": "designs/report-outcome-delivery/index.html",
+            "digest": "sha256:fec4a3b376128a41425ed253cb80bce758094a884c1fda9892969471e6f897ed"
+          }
+        ]
+      },
+      "acceptance": {
+        "path": "$.ok",
+        "equals": true
+      },
+      "establishes": [
+        "published-verified"
+      ]
+    }
+  ],
+  "constraints": [
+    "Publish only the two pinned declaration documents through createOutcomeViews, with existing contract, bounds and actual-sample inspection checks before the first write.",
+    "Both view heads must still be absent before publication. Use etag-conditional save and publish; a conflict or failed readback stops without retry or overwrite.",
+    "No report admission, finance fetch, objective continuation, artifact retrieval, website source change or deployment.",
+    "Keep run 7955274c-2678-a7ed-7bff-ba223d0e9344 truthful: its final selected child remains the completion declaration and its root remains not fulfilled.",
+    "Retain actual effect receipts, readback revisions, canonical digests, evidence locators and any partial failure in the identity database through the established flight recording."
+  ]
+}

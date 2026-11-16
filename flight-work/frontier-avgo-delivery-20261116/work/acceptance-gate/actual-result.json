@@ -1,0 +1,59 @@
+{
+  "runId": "bb3668e7-75ab-2599-aff6-5f30d8512147",
+  "output": {
+    "contractId": "sql-database-reader-result.v1",
+    "status": "READ",
+    "value": [
+      {
+        "caseId": "actual_original_requirements",
+        "qualificationOnly": true,
+        "sourceInferenceRunId": "cebb7d6d-f992-2c98-e075-82021b690c33",
+        "expectedStatus": "FULFILLED",
+        "expectedReason": "ALL_ADMITTED_REQUIREMENTS_ESTABLISHED",
+        "actualStatus": "FULFILLED",
+        "actualReason": "ALL_ADMITTED_REQUIREMENTS_ESTABLISHED",
+        "passed": true
+      },
+      {
+        "caseId": "claim_only_established_label_below_gate",
+        "qualificationOnly": true,
+        "sourceInferenceRunId": "2f6f426e-6e3c-8a3f-5035-c35c9dc693a2",
+        "expectedStatus": "UNVERIFIED",
+        "expectedReason": "REQUIRED_PREDICATE_NOT_ESTABLISHED",
+        "actualStatus": "UNVERIFIED",
+        "actualReason": "REQUIRED_PREDICATE_NOT_ESTABLISHED",
+        "passed": true
+      },
+      {
+        "caseId": "claim_only_original_requirements",
+        "qualificationOnly": true,
+        "sourceInferenceRunId": "2f6f426e-6e3c-8a3f-5035-c35c9dc693a2",
+        "expectedStatus": "UNVERIFIED",
+        "expectedReason": "REQUIRED_PREDICATE_NOT_ESTABLISHED",
+        "actualStatus": "UNVERIFIED",
+        "actualReason": "REQUIRED_PREDICATE_NOT_ESTABLISHED",
+        "passed": true
+      },
+      {
+        "caseId": "negative_independent_audit",
+        "qualificationOnly": true,
+        "sourceInferenceRunId": "cebb7d6d-f992-2c98-e075-82021b690c33",
+        "expectedStatus": "UNVERIFIED",
+        "expectedReason": "REQUIRED_PREDICATE_NOT_ESTABLISHED",
+        "actualStatus": "UNVERIFIED",
+        "actualReason": "REQUIRED_PREDICATE_NOT_ESTABLISHED",
+        "passed": true
+      },
+      {
+        "caseId": "negative_wrong_subject",
+        "qualificationOnly": true,
+        "sourceInferenceRunId": "cebb7d6d-f992-2c98-e075-82021b690c33",
+        "expectedStatus": "UNVERIFIED",
+        "expectedReason": "REQUIRED_PREDICATE_NOT_ESTABLISHED",
+        "actualStatus": "UNVERIFIED",
+        "actualReason": "REQUIRED_PREDICATE_NOT_ESTABLISHED",
+        "passed": true
+      }
+    ]
+  }
+}

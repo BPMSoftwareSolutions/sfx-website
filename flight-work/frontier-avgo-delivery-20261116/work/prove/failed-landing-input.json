@@ -1,0 +1,98 @@
+{
+  "flight": {
+    "opened": true,
+    "agentId": "frontier-avgo-delivery-proof-20261116",
+    "flightRecordingId": "5b56cae7-d919-4233-9904-594e7e9d9456",
+    "planRevision": 1,
+    "planDigest": "c6c91aebd037224d82e50f8a1c8508e05038f819dffe5c0de3bacda6a31611c1",
+    "runs": [
+      "a247c961-7c05-e684-ff8f-657d05961917",
+      "3f4506eb-232e-28d0-1b4f-e6bcec2005ff",
+      "9befe72b-87f6-db3c-7cff-b2d660d6a8b3",
+      "ebc544eb-d1c3-c830-bab2-58a4ca469fb0",
+      "5380297a-88b6-94da-ef04-4b10ed55b39c",
+      "bca22d26-89a3-a1ae-75ac-66c454796020"
+    ]
+  },
+  "stepId": "prove-avgo",
+  "state": "failed",
+  "observations": {
+    "runId": "519e707b-30de-51ab-71c1-597184021f3c",
+    "observedOutcome": {
+      "objectiveFulfillment": "NOT_FULFILLED",
+      "pursuitDisposition": "CONTINUATION_REQUIRED",
+      "turnCount": 32
+    },
+    "firstVerification": {
+      "turn": 4,
+      "evidenceStatus": "PROVED",
+      "choice": "ESTABLISHED",
+      "acceptanceConfidence": 0.85,
+      "scopeConfidence": 0.76,
+      "minimumConfidence": 0.9,
+      "status": "UNVERIFIED",
+      "reason": "REQUIRED_PREDICATE_NOT_ESTABLISHED"
+    },
+    "installedControllerExecuted": true,
+    "proofEvidence": {
+      "runId": "local-126a6be1-f9fd-455b-a6e8-0a87aa85e17f",
+      "materialDigest": "4dbef801a6151492fdae95ae09c8c9f7449a4c57da2bb9b9c4e2415ebb871d5a",
+      "readRunId": "7e596c86-53d5-4624-3c9e-a5865dd91c1c"
+    },
+    "diagnosticSuccessor": {
+      "opened": true,
+      "agentId": "frontier-avgo-delivery-diagnose-20261116",
+      "flightRecordingId": "ec9b696b-6aed-4ad2-8893-abf7cb990370",
+      "planRevision": 1,
+      "planDigest": "b33f8e4bd05441041802cfdd879f91d84f8088c63a38f87ca8532b609d429786",
+      "runs": [
+        "2f351194-06fa-cbf7-6182-eadf8835b6fe",
+        "08970cdf-46e8-3092-35fc-a5ed4453ff9a",
+        "d19ab65c-0e7c-fa56-309b-59377f8aa430",
+        "1ac3e7d6-83aa-454c-1c52-e544d5808234",
+        "3cb1ba41-d6ad-888b-6158-8d397fd15176",
+        "b8960898-78a8-3997-4139-52814bc5528a"
+      ]
+    },
+    "browser": {
+      "url": "https://www.sidefx.io/admin/workbench/network/runs/519e707b-30de-51ab-71c1-597184021f3c",
+      "observed": true,
+      "findings": "Production network page used published Objective outcome r2 and truthfully showed NOT_FULFILLED, continuation and final declare child. No report rendering success claimed."
+    }
+  },
+  "output": {
+    "ok": false,
+    "disposition": "OBJECTIVE_CLOSURE_NOT_PROVED",
+    "reportObjectivesAdmitted": 1,
+    "repoHead": "52d4be343f13c1c28f1a0017e6b7b99e2c4df735",
+    "websiteDeployment": false
+  },
+  "paths": [
+    "flight-work/frontier-avgo-delivery-20261116/work/prove/proof-input.json",
+    "flight-work/frontier-avgo-delivery-20261116/work/prove/proof-mission.mjs",
+    "flight-work/frontier-avgo-delivery-20261116/work/prove/proof-mission.json",
+    "flight-work/frontier-avgo-delivery-20261116/work/prove/proof-open.mjs",
+    "flight-work/frontier-avgo-delivery-20261116/work/prove/fly-proof.mjs",
+    "flight-work/frontier-avgo-delivery-20261116/work/prove/read-proof.mjs",
+    "flight-work/frontier-avgo-delivery-20261116/work/prove/report-proof.mjs",
+    "flight-work/frontier-avgo-delivery-20261116/work/prove/render-readback.mjs",
+    "flight-work/frontier-avgo-delivery-20261116/work/prove/published-views.mjs",
+    "flight-work/frontier-avgo-delivery-20261116/work/prove/timing-proof.mjs",
+    "flight-work/frontier-avgo-delivery-20261116/work/prove/source-pins.json"
+  ],
+  "runIds": [
+    "519e707b-30de-51ab-71c1-597184021f3c",
+    "local-126a6be1-f9fd-455b-a6e8-0a87aa85e17f",
+    "f9d4398f-21aa-7591-3994-005e15a03ea6",
+    "8c4efc79-45bb-e4b5-8d3a-64e6659cd221",
+    "e552462c-7288-62b6-a05a-e160f91519ba",
+    "7e596c86-53d5-4624-3c9e-a5865dd91c1c"
+  ],
+  "deviations": [
+    "The exact action failed its closure acceptance and stopped before its artifact/finance/UI proof. Its nonzero exit caused the wrapper to show stderr without final stdout; the retained evidence identity was recovered by the separately planned diagnostic GET read.",
+    "The first report's review ran as designed but failed the unchanged confidence minimum. Later duplication exhausted the evidence budget. No report regeneration or retry was admitted by the proof executor."
+  ],
+  "remainingWork": [
+    "Qualify an estate correction to the remaining semantic verification defect before a separately planned fresh report proof."
+  ]
+}

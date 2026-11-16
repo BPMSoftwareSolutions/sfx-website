@@ -1,0 +1,46 @@
+{
+  "flight": {
+    "agentId": "frontier-avgo-feature-read-20261116",
+    "flightRecordingId": "289fe4d0-da8b-409b-b273-25811bf1b3f9",
+    "planDigest": "85385fb27401bda70367977246e84549f856c40605e3fb7b2934abc2372bfa62"
+  },
+  "stepId": "read-source",
+  "state": "completed",
+  "paths": [
+    "flight-work/frontier-avgo-delivery-20261116/work/plan/feature-read-mission.mjs",
+    "flight-work/frontier-avgo-delivery-20261116/work/plan/feature-read-mission.json",
+    "flight-work/frontier-avgo-delivery-20261116/work/plan/feature-read-open.mjs",
+    "flight-work/frontier-avgo-repair-20261116/work/inspect/read-estate.mjs",
+    "flight-work/frontier-avgo-delivery-20261116/work/inspect/verifier-feature.json"
+  ],
+  "runIds": [
+    "d3a8903b-491c-8813-9fee-d4b4501b6c4c",
+    "67315ae0-e85e-3d84-5374-e06bd0500d51",
+    "8d1e4d29-1205-7541-82be-ccadd29205ab",
+    "b00103f5-1f46-118a-e49c-2fa72d0ffb3b",
+    "3f4387d8-5b03-071a-a983-a8eda357e4dd",
+    "77e1ab05-e6e0-a29a-33fd-266312988872",
+    "2a29f094-5cae-b108-910c-07dbd6a9c3fc"
+  ],
+  "observations": {
+    "source": "The approved exact-digest SQL reader returned the retained verifier feature, its stored content digest and an independently computed digest from source.content_object bytes.",
+    "localVerification": "The local capture digest matches the observed readback. SHA-256 of decoded featureText matches both returned feature digests.",
+    "finding": "The retained feature still declares v1 contracts for the four scenario bindings whose full authority candidate declares v2. Those bindings repeat across ten tags in seven cases. Existing cases and assertions were not changed by this read.",
+    "scope": "One approved source read. No estate mutation, report admission, conformance weakening or website deployment occurred in this segment."
+  },
+  "output": {
+    "ok": true,
+    "runId": "2a29f094-5cae-b108-910c-07dbd6a9c3fc",
+    "sourcePath": "flight-work/frontier-avgo-delivery-20261116/work/inspect/verifier-feature.json",
+    "sourceDigest": "sha256:0cf12609b723c6971a73cfc3ee5257275aae63be98ae875b7f952da217d6be77",
+    "contentDigest": "sha256:7d21b2780b785cd5447792dce1978934e09e48f4db33897e7ae253ea5a6260e8",
+    "computedDigest": "sha256:7d21b2780b785cd5447792dce1978934e09e48f4db33897e7ae253ea5a6260e8",
+    "decodedTextDigestVerified": true,
+    "triggeringRejectedHandoffRun": "779416ef-4724-d552-02e5-521cb2f29626",
+    "triggeringFailure": "CAPABILITY_FROM_DSL_FEATURE_DRIFT: INPUT_CONTRACT_MISMATCH=3, OUTCOME_CONTRACT_MISMATCH=1",
+    "featureModified": false,
+    "websiteDeployment": false
+  },
+  "deviations": [],
+  "remainingWork": []
+}

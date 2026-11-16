@@ -1,0 +1,15 @@
+{
+  "ok": false,
+  "qualificationOnly": true,
+  "code": "CALL_FAILED_sql-database-reader",
+  "metrics": [],
+  "runs": [
+    {
+      "capability": "sql-database-reader",
+      "runId": "9e096629-34ae-36dc-6cb9-7ebfcb709bab"
+    }
+  ],
+  "outputs": [],
+  "runtimeInstalled": false,
+  "objectiveFulfillmentClaim": false
+}

@@ -1,0 +1,42 @@
+{
+  "positivePassed": true,
+  "negativePassed": true,
+  "answers": {
+    "acceptance_0_0": {
+      "choice": "ESTABLISHED",
+      "confidence": 0.98,
+      "probabilities": {
+        "ESTABLISHED": 0.99,
+        "NOT_ESTABLISHED": 0.01,
+        "UNSUPPORTED": 0
+      }
+    },
+    "scope": {
+      "choice": "ESTABLISHED",
+      "confidence": 0.98,
+      "probabilities": {
+        "ESTABLISHED": 0.99,
+        "NOT_ESTABLISHED": 0.01,
+        "UNSUPPORTED": 0
+      }
+    },
+    "negative_wrong_subject": {
+      "choice": "NOT_ESTABLISHED",
+      "confidence": 1,
+      "probabilities": {
+        "ESTABLISHED": 0,
+        "NOT_ESTABLISHED": 1,
+        "UNSUPPORTED": 0
+      }
+    },
+    "negative_independent_audit": {
+      "choice": "NOT_ESTABLISHED",
+      "confidence": 1,
+      "probabilities": {
+        "ESTABLISHED": 0,
+        "NOT_ESTABLISHED": 1,
+        "UNSUPPORTED": 0
+      }
+    }
+  }
+}

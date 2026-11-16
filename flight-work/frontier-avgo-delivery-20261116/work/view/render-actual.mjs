@@ -1,0 +1,28 @@
+import fs from 'node:fs/promises';
+import crypto from 'node:crypto';
+import {openCliSession} from '../../../../scripts/records/cli-session.mjs';
+import {createSfxApiClient} from '../../../../src/sfx-api/client.js';
+import {sfxApiPolicy} from '../../../../src/policy/sfx-api.js';
+import {renderReportPreview} from './render-preview.mjs';
+
+const runId='7955274c-2678-a7ed-7bff-ba223d0e9344';
+const digest=value=>`sha256:${crypto.createHash('sha256').update(value).digest('hex')}`;
+const sourceText=await fs.readFile(new URL('../inspect/report-source.json',import.meta.url),'utf8');
+const source=JSON.parse(sourceText);
+const record=source.turns.find(row=>row.retainedTurn.turn===3 && row.retainedTurn.result?.contractId==='executive-financial-report.v1');
+if(!record || record.contentDigest!=='sha256:06f620b7bd03f862ae51661d75f32022b03a6a5d8428993b304dd3a21fc41553') throw Error('Actual report turn identity/digest differs');
+const auth=await openCliSession();
+if('why' in auth)throw Error(auth.why);
+const logger={debug(){},info(){},warn(){},error(){}};
+const client=createSfxApiClient({origin:auth.endpoint,policy:sfxApiPolicy,logger});
+const output=await client.call('readRunOutput',{answer:'output',token:auth.token,params:{runId}});
+if(output.kind!=='answer')throw Error('Actual root output could not be read');
+const rootOutcome=typeof output.body.output==='string'?JSON.parse(output.body.output):output.body.output;
+const evidence={runId,turn:3,digest:record.contentDigest,readRunId:'0762151c-cece-eaaa-b335-aedbdc973510',rootOutputDigest:output.digest,sourceFileDigest:digest(sourceText)};
+const preview=await renderReportPreview({report:record.retainedTurn.result,rootOutcome,evidence,principalId:record.retainedTurn.principalId});
+if(preview.rootChecks.blocking.length || preview.rootChecks.unaccounted.length)throw Error(JSON.stringify({blocking:preview.rootChecks.blocking,unaccounted:preview.rootChecks.unaccounted}));
+const target=new URL('../../../../designs/report-outcome-delivery/',import.meta.url);
+await fs.mkdir(target,{recursive:true});
+await fs.writeFile(new URL('index.html',target),preview.html);
+const checked = value => ({blocking:value.blocking,unaccounted:value.unaccounted,warnings:value.warnings,fields:value.fields.length});
+console.log(JSON.stringify({ok:true,htmlPath:target.pathname+'index.html',htmlDigest:preview.htmlDigest,htmlBytes:Buffer.byteLength(preview.html),bodyDigest:preview.bodyDigest,bodyBytes:preview.bodyBytes,evidence,reportChecks:checked(preview.reportChecks),rootChecks:checked(preview.rootChecks),rootModelKind:preview.rootModelKind,reportTrial:preview.reportTrial}));

@@ -1,0 +1,44 @@
+{
+  "runId": "2f6f426e-6e3c-8a3f-5035-c35c9dc693a2",
+  "output": {
+    "contractId": "system-one-answers.v1",
+    "status": "ANSWERED",
+    "httpStatus": 200,
+    "model": "jev-1.14.0",
+    "answers": {
+      "acceptance_0_0": {
+        "type": "choice",
+        "choice": "ESTABLISHED",
+        "confidence": 0.19,
+        "probabilities": {
+          "ESTABLISHED": 0.46,
+          "NOT_ESTABLISHED": 0.41,
+          "UNSUPPORTED": 0.13
+        }
+      },
+      "scope": {
+        "type": "choice",
+        "choice": "NOT_ESTABLISHED",
+        "confidence": 0.25,
+        "probabilities": {
+          "ESTABLISHED": 0.38,
+          "NOT_ESTABLISHED": 0.5,
+          "UNSUPPORTED": 0.12
+        }
+      }
+    },
+    "usage": {
+      "input_tokens": 2532,
+      "output_tokens": 106
+    },
+    "detail": null,
+    "context": {
+      "qualificationOnly": true,
+      "caseId": "counterfactual_claim_only",
+      "sourceRunId": "519e707b-30de-51ab-71c1-597184021f3c",
+      "sourceTurn": 8,
+      "sourceReceiptDigest": "sha256:168f5ac422ed645cc61de56d020273705d87d66b1dc1b50452f742f700ba6394",
+      "transformation": "Only state.evidence replaced with actual turn8 declaration output; no report body or artifact read supplied."
+    }
+  }
+}

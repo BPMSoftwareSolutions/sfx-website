@@ -1,0 +1,177 @@
+{
+  "contractId": "flight-mission.v2",
+  "class": "general",
+  "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+  "agentId": "frontier-avgo-ui-readback-20261116",
+  "promiseId": "avgo-ui-readback-20261116",
+  "workClass": "owner-authorized-repair-and-proof",
+  "objective": "Recover the completed AVGO run proof from retained local evidence and verify the same run through the existing published views with only the local envelope projectId corrected.",
+  "inputs": {
+    "ownerRequest": "Let us fix all three issues, then rerun the AVGO report and verify that the finance fetches succeed, OV3 closes the objective, and the UI shows the correct status.",
+    "parentFlight": "frontier-avgo-delivery-question-proof-20261116",
+    "readyToOpen": true,
+    "runId": "f47b064d-9bca-6df5-da07-606b130ac75b",
+    "originalFailedProof": {
+      "path": "flight-work/frontier-avgo-delivery-20261116/work/prove-question/actual-result.json",
+      "digest": "sha256:847b624640bd8ac92c1cf2212574fdc3d6fd1a00248b381e7a087695e16b3df6",
+      "accepted": false
+    },
+    "sourceDelta": {
+      "originalPath": "flight-work/frontier-avgo-delivery-20261116/work/prove/render-readback.mjs",
+      "originalDigest": "sha256:8429a8917b2511e87b8be8a8adfa83e77e73244cca88e383da7d8b7175633700",
+      "candidatePath": "flight-work/frontier-avgo-delivery-20261116/work/ui-readback/render-readback.mjs",
+      "candidateDigest": "sha256:d41876a7371bdbf2fa743fbf37a67a67feb9c6d5146a06d51a43e2c556560289",
+      "change": "Supply projectId:null to the local conversation envelope, as the existing conversation contract and service.start input require. No production source or assertion change.",
+      "before": "{objective,title:'Local retained readback'}",
+      "after": "{objective,projectId:null,title:'Local retained readback'}"
+    },
+    "priorDiagnosis": {
+      "path": "flight-work/frontier-avgo-delivery-20261116/work/ui-readback/diagnosis.json",
+      "digest": "sha256:56ce7473fe4f755ceeac01bb74518b6c7b9958a149bf7f73fa842c54e51074e2"
+    },
+    "browserObservation": {
+      "path": "flight-work/frontier-avgo-delivery-20261116/work/ui-readback/browser-observation.json",
+      "digest": "sha256:c02ec5e510a907ed4e5f22310dcb62d016f030fc194cc115d565452d6c2eebf7",
+      "scope": "Separate parent-observed production network page; do not relabel as automated readback."
+    },
+    "deviation": "A GET-only diagnosis ran before this successor was recorded, following the earlier instruction to diagnose within existing readback scope. Its original script, sanitized result, API digests and timing are preserved separately; this plan does not retroactively authorize it.",
+    "evidenceRecovery": "Read the existing trace-reader authority, validate exact principal/local-run input against its root contract, then invoke that existing read capability once. No consumer validation bypass or new Host API operation."
+  },
+  "obligations": [
+    {
+      "obligationId": "recovered",
+      "statement": "Recover exactly one actual-objective-proof from the original complete local capture, verify chunk hashes/cursors and bind its actual finance/artifact/fulfilled parent facts to the same final run output."
+    },
+    {
+      "obligationId": "ui",
+      "statement": "Current unchanged consumer resolves actual published r2 root/report views and displays the report body exactly once with truthful fulfilled parent; only the local envelope adds required projectId:null."
+    }
+  ],
+  "steps": [
+    {
+      "stepId": "readback-same-run",
+      "purpose": "Recover already-retained proof and render only the completed f47 run, retaining sanitized exceptions and separating parent browser evidence.",
+      "dependsOn": [],
+      "executor": "frontier",
+      "action": {
+        "script": "flight-work/frontier-avgo-delivery-20261116/work/ui-readback/readback.mjs",
+        "scriptDigest": "sha256:ca4f6bf5cb3c9013cbc984163af93c4d740c68a675a2aa14befcad1ffc28d7a8",
+        "cwd": "C:/lab/repos/sfx-website",
+        "input": {
+          "id": "same-run-ui-readback-input.v1",
+          "revision": "1",
+          "schemaText": "{\"const\":{\"runId\":\"f47b064d-9bca-6df5-da07-606b130ac75b\",\"outputDigest\":\"sha256:ff6a438ca3ad9c6dc435549d479966a68d20f1c427fa4cae643c7074b99133fb\",\"principalId\":\"565de6d4-ebcd-408b-9359-04d21dc62183\",\"evidenceRunId\":\"local-c0afa707-3ac5-4f1b-ab5d-67f2add1e85c\",\"materialDigest\":\"caec07d6f71860841a694cdf3d498043f847349f1e034ce19c668bcf453c3d7e\",\"evidenceReadRunId\":\"5c563edd-54d6-90f8-da68-2af550aa54cc\",\"authorityRequest\":{\"capability\":\"read-declared-capability-document\",\"input\":{\"capabilityId\":\"read-run-trace-chunks\",\"namespaceId\":\"sidefx:capabilities\"}},\"chunkCapability\":\"read-run-trace-chunks\",\"chunkRequest\":{\"principalId\":\"565de6d4-ebcd-408b-9359-04d21dc62183\",\"runId\":\"local-c0afa707-3ac5-4f1b-ab5d-67f2add1e85c\"},\"contentStore\":{\"blobEndpoint\":\"https://sfxweb878efc24.blob.core.windows.net\",\"contentContainer\":\"content\"},\"publishedViews\":[{\"contractId\":\"executive-financial-report.v1\",\"revision\":2,\"canonicalViewDigest\":\"sha256:ce934ae0ba708fa57b89ae6ae5ecbb5268853e0918ef7999bc698f68b825a490\",\"headEtag\":\"\\\"0x8DF43F2AE03DAA4\\\"\"},{\"contractId\":\"objective-pursuit.v1\",\"revision\":2,\"canonicalViewDigest\":\"sha256:7ed26cb5a29e673e7e92a0041c32f3fe7b6833b6c62d65ff84fccf79af1d6bb5\",\"headEtag\":\"\\\"0x8DF43F2AE6DF91F\\\"\"}],\"modules\":[\"financial-data\",\"statistics\"],\"sourcePinsPath\":\"flight-work/frontier-avgo-delivery-20261116/work/prove/source-pins.json\",\"pins\":[{\"path\":\"flight-work/frontier-avgo-delivery-20261116/work/ui-readback/build.mjs\",\"digest\":\"sha256:a4d2663b25443e1230355b7996df411b1bbf41192593258db2204151cefcef4c\"},{\"path\":\"flight-work/frontier-avgo-delivery-20261116/work/ui-readback/render-readback.mjs\",\"digest\":\"sha256:d41876a7371bdbf2fa743fbf37a67a67feb9c6d5146a06d51a43e2c556560289\"},{\"path\":\"flight-work/frontier-avgo-delivery-20261116/work/ui-readback/adapter-delta.json\",\"digest\":\"sha256:88be8f25c648bb9a7df165df0ce0859b219d1705c480f7c8f4ecc3593a0176ee\"},{\"path\":\"flight-work/frontier-avgo-delivery-20261116/work/ui-readback/diagnose.mjs\",\"digest\":\"sha256:111301433b6f8093905f40bc21a6b0a529fdcac0e5f173d91d2694c57cb04522\"},{\"path\":\"flight-work/frontier-avgo-delivery-20261116/work/ui-readback/diagnosis.json\",\"digest\":\"sha256:56ce7473fe4f755ceeac01bb74518b6c7b9958a149bf7f73fa842c54e51074e2\"},{\"path\":\"flight-work/frontier-avgo-delivery-20261116/work/ui-readback/browser-observation.json\",\"digest\":\"sha256:c02ec5e510a907ed4e5f22310dcb62d016f030fc194cc115d565452d6c2eebf7\"},{\"path\":\"flight-work/frontier-avgo-delivery-20261116/work/prove-question/actual-result.json\",\"digest\":\"sha256:847b624640bd8ac92c1cf2212574fdc3d6fd1a00248b381e7a087695e16b3df6\"},{\"path\":\"flight-work/frontier-avgo-delivery-20261116/work/prove-question/proof-mission.json\",\"digest\":\"sha256:f70946eb94a13baf69dbe43d8e4d08e676a20654e6c5509091c770d1a9250a50\"},{\"path\":\"flight-work/frontier-avgo-delivery-20261116/work/prove/source-pins.json\",\"digest\":\"sha256:b98416d6b332db5d3fdfe6dce47311210187bbfafb1b2d1cb5d1041b12c962e0\"}],\"diagnosisPath\":\"flight-work/frontier-avgo-delivery-20261116/work/ui-readback/diagnosis.json\",\"browserObservationPath\":\"flight-work/frontier-avgo-delivery-20261116/work/ui-readback/browser-observation.json\",\"outputPrefix\":\"flight-work/frontier-avgo-delivery-20261116/work/ui-readback/actual-\"}}",
+          "digest": "sha256:ec76b5c685cea24712ff49bba7f2a727f490738b99da32b96968317dce8d5e69"
+        },
+        "output": {
+          "id": "same-run-ui-readback-output.v1",
+          "revision": "1",
+          "schemaText": "{\"type\":\"object\",\"required\":[\"ok\",\"stage\",\"runId\",\"reads\",\"runs\",\"outputs\"],\"properties\":{\"ok\":{\"type\":\"boolean\"},\"stage\":{\"type\":\"string\"},\"runId\":{\"const\":\"f47b064d-9bca-6df5-da07-606b130ac75b\"},\"reads\":{\"type\":\"array\"},\"runs\":{\"type\":\"array\"},\"outputs\":{\"type\":\"array\"}}}",
+          "digest": "sha256:262d4dce688a33cb54a59487e248f96ea188b2d05e260addcd681e0528fd9375"
+        }
+      },
+      "input": {
+        "runId": "f47b064d-9bca-6df5-da07-606b130ac75b",
+        "outputDigest": "sha256:ff6a438ca3ad9c6dc435549d479966a68d20f1c427fa4cae643c7074b99133fb",
+        "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+        "evidenceRunId": "local-c0afa707-3ac5-4f1b-ab5d-67f2add1e85c",
+        "materialDigest": "caec07d6f71860841a694cdf3d498043f847349f1e034ce19c668bcf453c3d7e",
+        "evidenceReadRunId": "5c563edd-54d6-90f8-da68-2af550aa54cc",
+        "authorityRequest": {
+          "capability": "read-declared-capability-document",
+          "input": {
+            "capabilityId": "read-run-trace-chunks",
+            "namespaceId": "sidefx:capabilities"
+          }
+        },
+        "chunkCapability": "read-run-trace-chunks",
+        "chunkRequest": {
+          "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+          "runId": "local-c0afa707-3ac5-4f1b-ab5d-67f2add1e85c"
+        },
+        "contentStore": {
+          "blobEndpoint": "https://sfxweb878efc24.blob.core.windows.net",
+          "contentContainer": "content"
+        },
+        "publishedViews": [
+          {
+            "contractId": "executive-financial-report.v1",
+            "revision": 2,
+            "canonicalViewDigest": "sha256:ce934ae0ba708fa57b89ae6ae5ecbb5268853e0918ef7999bc698f68b825a490",
+            "headEtag": "\"0x8DF43F2AE03DAA4\""
+          },
+          {
+            "contractId": "objective-pursuit.v1",
+            "revision": 2,
+            "canonicalViewDigest": "sha256:7ed26cb5a29e673e7e92a0041c32f3fe7b6833b6c62d65ff84fccf79af1d6bb5",
+            "headEtag": "\"0x8DF43F2AE6DF91F\""
+          }
+        ],
+        "modules": [
+          "financial-data",
+          "statistics"
+        ],
+        "sourcePinsPath": "flight-work/frontier-avgo-delivery-20261116/work/prove/source-pins.json",
+        "pins": [
+          {
+            "path": "flight-work/frontier-avgo-delivery-20261116/work/ui-readback/build.mjs",
+            "digest": "sha256:a4d2663b25443e1230355b7996df411b1bbf41192593258db2204151cefcef4c"
+          },
+          {
+            "path": "flight-work/frontier-avgo-delivery-20261116/work/ui-readback/render-readback.mjs",
+            "digest": "sha256:d41876a7371bdbf2fa743fbf37a67a67feb9c6d5146a06d51a43e2c556560289"
+          },
+          {
+            "path": "flight-work/frontier-avgo-delivery-20261116/work/ui-readback/adapter-delta.json",
+            "digest": "sha256:88be8f25c648bb9a7df165df0ce0859b219d1705c480f7c8f4ecc3593a0176ee"
+          },
+          {
+            "path": "flight-work/frontier-avgo-delivery-20261116/work/ui-readback/diagnose.mjs",
+            "digest": "sha256:111301433b6f8093905f40bc21a6b0a529fdcac0e5f173d91d2694c57cb04522"
+          },
+          {
+            "path": "flight-work/frontier-avgo-delivery-20261116/work/ui-readback/diagnosis.json",
+            "digest": "sha256:56ce7473fe4f755ceeac01bb74518b6c7b9958a149bf7f73fa842c54e51074e2"
+          },
+          {
+            "path": "flight-work/frontier-avgo-delivery-20261116/work/ui-readback/browser-observation.json",
+            "digest": "sha256:c02ec5e510a907ed4e5f22310dcb62d016f030fc194cc115d565452d6c2eebf7"
+          },
+          {
+            "path": "flight-work/frontier-avgo-delivery-20261116/work/prove-question/actual-result.json",
+            "digest": "sha256:847b624640bd8ac92c1cf2212574fdc3d6fd1a00248b381e7a087695e16b3df6"
+          },
+          {
+            "path": "flight-work/frontier-avgo-delivery-20261116/work/prove-question/proof-mission.json",
+            "digest": "sha256:f70946eb94a13baf69dbe43d8e4d08e676a20654e6c5509091c770d1a9250a50"
+          },
+          {
+            "path": "flight-work/frontier-avgo-delivery-20261116/work/prove/source-pins.json",
+            "digest": "sha256:b98416d6b332db5d3fdfe6dce47311210187bbfafb1b2d1cb5d1041b12c962e0"
+          }
+        ],
+        "diagnosisPath": "flight-work/frontier-avgo-delivery-20261116/work/ui-readback/diagnosis.json",
+        "browserObservationPath": "flight-work/frontier-avgo-delivery-20261116/work/ui-readback/browser-observation.json",
+        "outputPrefix": "flight-work/frontier-avgo-delivery-20261116/work/ui-readback/actual-"
+      },
+      "acceptance": {
+        "path": "$.ok",
+        "equals": true
+      },
+      "establishes": [
+        "recovered",
+        "ui"
+      ]
+    }
+  ],
+  "constraints": [
+    "No new report, objective, continuation, provider change, consumer edit, deployment or production write.",
+    "Admit only the existing declared-document and trace-chunk reads named in this input. All other estate access is through existing fixed GET reads and GET-only published-view lookup.",
+    "If the actual trace-reader authority cannot validate the exact input, stop before the chunk read; do not invent fields, bypass validators or change the Host API.",
+    "Preserve original failed proof and premature diagnostic provenance unchanged.",
+    "Retain the successful core proof as originally captured; do not claim its failed UI step succeeded. This successor separately qualifies the local adapter correction.",
+    "The renderer candidate differs only by projectId:null. Preserve all assertions, same output digest, actual published r2 identities and one-body requirement.",
+    "Keep report prose and credentials out of stdout. Local HTML and recovered observations are working artifacts for the existing identity-evidence recorder.",
+    "No inference, retry, fallback or additional testing objective. Stop at unmet acceptance and record the sanitized exception."
+  ]
+}

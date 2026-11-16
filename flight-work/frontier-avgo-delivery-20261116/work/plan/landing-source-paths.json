@@ -1,0 +1,80 @@
+[
+  {
+    "kind": "publication",
+    "inputPath": "flight-work/frontier-avgo-delivery-20261116/work/plan/publication-landing-input.json",
+    "inputDigest": "sha256:9c265344fc9aa6c82101ba9806882687ab3107b195b6323fe2aca28de9516d35",
+    "paths": [
+      {
+        "path": "flight-work/frontier-avgo-delivery-20261116/work/plan/publish-mission.mjs",
+        "digest": "sha256:c9efb67daa92455428617f1fd97a1f3a0360e1ec21faf6234ff7aec5b4d6da7e"
+      },
+      {
+        "path": "flight-work/frontier-avgo-delivery-20261116/work/plan/publish-mission.json",
+        "digest": "sha256:b57e98080acc66b8e9e166e62f3f69699b2f1b711ddfe1e9657d6031142db6d0"
+      },
+      {
+        "path": "flight-work/frontier-avgo-delivery-20261116/work/plan/publish-open.mjs",
+        "digest": "sha256:df019ca90f32accc05425aa7ecd3f0e1f0a8dcbfd4b720c587786146d518fe97"
+      },
+      {
+        "path": "flight-work/frontier-avgo-delivery-20261116/work/view/author.mjs",
+        "digest": "sha256:aaacd5d09c045c8309d89663b323cb4da958bf1c53b27d3f43b4bdc6721998d8"
+      },
+      {
+        "path": "flight-work/frontier-avgo-delivery-20261116/work/view/executive-financial-report.v1.json",
+        "digest": "sha256:35475eb4022fd4ca77a7758af45a2c566b95c6fe3b39c1de6925b4611ec197e3"
+      },
+      {
+        "path": "flight-work/frontier-avgo-delivery-20261116/work/view/objective-pursuit.v1.json",
+        "digest": "sha256:b263b81fc54b90b5fed2f799df0e3faaef75141a917cbfe53fb4e9a764782bce"
+      },
+      {
+        "path": "flight-work/frontier-avgo-delivery-20261116/work/view/publish.mjs",
+        "digest": "sha256:d0b3a6b1a071b1a18f303eaf5d649de1195cfcbb821677868108e3e7532569a8"
+      },
+      {
+        "path": "flight-work/frontier-avgo-delivery-20261116/work/view/render-preview.mjs",
+        "digest": "sha256:6dcbbfe4fa5ccd8f9c5d75914121a324c2492add1d019d6c5d610560bd330613"
+      },
+      {
+        "path": "flight-work/frontier-avgo-delivery-20261116/work/view/render-actual.mjs",
+        "digest": "sha256:430a1ebbe94ca0b4814101d6274d0740296ef153ffabc230303bebbcafcbb940"
+      },
+      {
+        "path": "flight-work/frontier-avgo-delivery-20261116/work/inspect/report-source.json",
+        "digest": "sha256:27431fc92345b76a1a61f016923bf06209de4fb5b224c0ac13d8e7aafec20668"
+      },
+      {
+        "path": "designs/report-outcome-delivery/index.html",
+        "digest": "sha256:fec4a3b376128a41425ed253cb80bce758094a884c1fda9892969471e6f897ed"
+      }
+    ]
+  },
+  {
+    "kind": "featureRead",
+    "inputPath": "flight-work/frontier-avgo-delivery-20261116/work/plan/feature-read-landing-input.json",
+    "inputDigest": "sha256:0519e4bb1a0d6703162f1d21352e748e0cab6f43d808edb4fd03485cfa5cef3d",
+    "paths": [
+      {
+        "path": "flight-work/frontier-avgo-delivery-20261116/work/plan/feature-read-mission.mjs",
+        "digest": "sha256:98a99b442a1d409fe4250f3d52e9911245d554c70a4db94f258df075e06c7de7"
+      },
+      {
+        "path": "flight-work/frontier-avgo-delivery-20261116/work/plan/feature-read-mission.json",
+        "digest": "sha256:22d8d5c32e793ba7cf8f7fa8f94608c90071f2c9ca9542ad86b2992f2a6d9de0"
+      },
+      {
+        "path": "flight-work/frontier-avgo-delivery-20261116/work/plan/feature-read-open.mjs",
+        "digest": "sha256:bbe2cd7e12394d13438c453d57d8b9c7782fad4e01ed5eded9615a3ed7ddd113"
+      },
+      {
+        "path": "flight-work/frontier-avgo-repair-20261116/work/inspect/read-estate.mjs",
+        "digest": "sha256:7850cd82c524e49a9c150530fead6a9d2c064f94db6bcd3cf64d4ba2fb5b318b"
+      },
+      {
+        "path": "flight-work/frontier-avgo-delivery-20261116/work/inspect/verifier-feature.json",
+        "digest": "sha256:0cf12609b723c6971a73cfc3ee5257275aae63be98ae875b7f952da217d6be77"
+      }
+    ]
+  }
+]

@@ -1,0 +1,78 @@
+{
+  "contractId": "flight-mission.v2",
+  "class": "general",
+  "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+  "agentId": "frontier-avgo-delivery-source-20261116",
+  "promiseId": "avgo-delivery-source-20261116",
+  "workClass": "owner-authorized-run-review-and-delivery-repair",
+  "objective": "Read the digest-verified retained first MSFT report and adjacent objective-control turns of run 7955274c-2678-a7ed-7bff-ba223d0e9344 to bind the report view and verify the exact closure defect.",
+  "inputs": {
+    "ownerRequest": "Review this run: orchestration seems excessive and no professional report was displayed. The outcome view needs to drive delivery of a professional report visually to the user.",
+    "runId": "7955274c-2678-a7ed-7bff-ba223d0e9344",
+    "localWork": [
+      "Read current consumer code, contracts, report declaration/source and the retained run through existing read APIs.",
+      "Use parallel local source review to identify redundant runtime work versus display density and the missing declared report-view connection.",
+      "Author a minimal existing-outcome-view candidate; any required new visual design is HTML in designs before a written plan.",
+      "No estate mutation, report rerun, view publication or release before an exact successor plan."
+    ],
+    "readOnly": true,
+    "sourceQueryDigest": "sha256:2da543053e8c1a152383f034f35e30f36c0f7345a724cce2c133430f4630de2b"
+  },
+  "obligations": [
+    {
+      "obligationId": "source-read",
+      "statement": "All planned reads return actual retained output with run identities and source digests, without mutation."
+    }
+  ],
+  "steps": [
+    {
+      "stepId": "read-source",
+      "purpose": "Read installed documents and exact existing SQL owners, then probe host language and read its provider authority.",
+      "dependsOn": [],
+      "executor": "frontier",
+      "action": {
+        "script": "flight-work/frontier-avgo-repair-20261116/work/inspect/read-estate.mjs",
+        "scriptDigest": "sha256:7850cd82c524e49a9c150530fead6a9d2c064f94db6bcd3cf64d4ba2fb5b318b",
+        "cwd": "C:/lab/repos/sfx-website",
+        "input": {
+          "id": "repair-source-input.v1",
+          "revision": "1",
+          "schemaText": "{\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"requests\"],\"properties\":{\"requests\":{\"type\":\"array\",\"minItems\":1,\"items\":{\"type\":\"object\",\"required\":[\"label\",\"capability\",\"sourcePath\"],\"properties\":{\"label\":{\"type\":\"string\"},\"capability\":{\"type\":\"string\"},\"input\":{\"type\":\"object\"},\"fromLanguage\":{\"type\":\"string\"},\"sourcePath\":{\"type\":\"string\"},\"sourceMember\":{\"type\":\"string\"}}}}}}",
+          "digest": "sha256:1744cfa7b284e6b71d730a6e3797923956f2c2fd6356dc65a4a8f79bf60f7169"
+        },
+        "output": {
+          "id": "repair-source-output.v1",
+          "revision": "1",
+          "schemaText": "{\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"ok\",\"reads\"],\"properties\":{\"ok\":{\"type\":\"boolean\"},\"reads\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"required\":[\"label\",\"capability\",\"runId\",\"ok\",\"outputKeys\"],\"properties\":{\"label\":{\"type\":\"string\"},\"capability\":{\"type\":\"string\"},\"runId\":{\"type\":[\"string\",\"null\"]},\"ok\":{\"type\":\"boolean\"},\"outputKeys\":{\"type\":\"array\",\"items\":{\"type\":\"string\"}}}}}}}",
+          "digest": "sha256:42760fa284797de737e7dc498f4f5d6a6a348720388be06b87c74195a46e791d"
+        }
+      },
+      "input": {
+        "requests": [
+          {
+            "label": "report-and-controller",
+            "capability": "sql-database-reader",
+            "input": {
+              "dataSource": "sfx-estate-database",
+              "resultColumn": "value",
+              "statement": "SELECT (SELECT\n N'sha256:'+LOWER(CONVERT(varchar(64),HASHBYTES('SHA2_256',CONVERT(varbinary(max),OBJECT_DEFINITION(OBJECT_ID(N'analysis.objective_agent_step_typed_v1')))),2)) installedControllerDigest,\n JSON_QUERY((SELECT a.artifact_kind artifactKind,N'sha256:'+LOWER(CONVERT(varchar(64),c.content_digest,2)) contentDigest,\n JSON_QUERY(x.j) retainedTurn\n FROM (SELECT a.*,ROW_NUMBER() OVER(PARTITION BY artifact_kind ORDER BY content_artifact_pk DESC) rn FROM model.content_artifact a\n WHERE artifact_kind IN(N'objective-pursuit:611bcfe7-75a6-482a-9d61-05c80d0dde4f#2',N'objective-pursuit:611bcfe7-75a6-482a-9d61-05c80d0dde4f#3',N'objective-pursuit:611bcfe7-75a6-482a-9d61-05c80d0dde4f#4')) a\n JOIN source.content_object c ON c.content_digest=a.content_digest\n CROSS APPLY(SELECT CONVERT(nvarchar(max),CONVERT(varchar(max),c.content_bytes) COLLATE Latin1_General_100_BIN2_UTF8)) x(j)\n WHERE a.rn=1 AND HASHBYTES('SHA2_256',c.content_bytes)=c.content_digest\n FOR JSON PATH)) turns\n FOR JSON PATH,WITHOUT_ARRAY_WRAPPER) value;\n"
+            },
+            "sourceMember": "value",
+            "sourcePath": "flight-work/frontier-avgo-delivery-20261116/work/inspect/report-source.json"
+          }
+        ]
+      },
+      "acceptance": {
+        "path": "$.ok",
+        "equals": true
+      },
+      "establishes": [
+        "source-read"
+      ]
+    }
+  ],
+  "constraints": [
+    "One exact SQL read through the existing sql-database-reader capability. No source change, report execution or publication.",
+    "Keep the observed historical run unchanged. Local extracted report is temporary preview input, not a second evidence store."
+  ]
+}

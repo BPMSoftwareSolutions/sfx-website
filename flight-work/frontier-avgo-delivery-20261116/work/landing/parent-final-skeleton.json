@@ -1,0 +1,272 @@
+{
+  "readyToRecord": false,
+  "reason": "Final same-run UI adapter successor and its verified retained evidence are pending. Do not execute record-step with this skeleton.",
+  "exactOriginalPlan": {
+    "path": "flight-work/frontier-avgo-repair-20261116/work/plan/mission.json",
+    "digest": "sha256:28ef4c8915774d8c9dce645c90ed569072b9c3fa94df3b028e7c21a2b5f006c0",
+    "objective": "Repair OV3 objective closure, finance fetch authority/execution, and generic UI status presentation; rerun AVGO and verify successful finance data, fulfilled objective, report retention/delivery and correct UI. Revision 1 discovers and authors scoped candidates; successor revisions pin exact mutations and proof before effects.",
+    "stepId": "inspect",
+    "planDigest": "933f572894c7492652f659529af1c819d3d153c237efbec01f68cbbd8fc54bb6",
+    "planDigestBasis": "Locally recomposed exact captured original mission; parent confirms active recording identity."
+  },
+  "recordStepInput": {
+    "flight": {
+      "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+      "agentId": "frontier-avgo-repair-20261116",
+      "flightRecordingId": "be06c67f-40bd-47b6-91a9-114c3c15867b",
+      "planDigest": "933f572894c7492652f659529af1c819d3d153c237efbec01f68cbbd8fc54bb6"
+    },
+    "stepId": "inspect",
+    "state": "completed",
+    "paths": [
+      "flight-work/frontier-avgo-repair-20261116/work/plan/mission.json",
+      "flight-work/frontier-avgo-repair-20261116/work/plan/mission.mjs",
+      "flight-work/frontier-avgo-repair-20261116/work/plan/open.mjs",
+      "flight-work/frontier-avgo-repair-20261116/work/inspect/read.mjs",
+      "flight-work/frontier-avgo-repair-20261116/work/source/catalogue.json",
+      "flight-work/frontier-avgo-repair-20261116/work/source/request-capability-from-objective-v3.details.json",
+      "flight-work/frontier-avgo-repair-20261116/work/source/request-capability-from-objective-v3.scenario.json",
+      "flight-work/frontier-avgo-repair-20261116/work/source/fetch-finance15-module.details.json",
+      "flight-work/frontier-avgo-repair-20261116/work/source/fetch-finance15-module.scenario.json",
+      "flight-work/frontier-avgo-repair-20261116/work/source/declare-objective-outcome.details.json",
+      "flight-work/frontier-avgo-repair-20261116/work/source/declare-objective-outcome.scenario.json",
+      "flight-work/frontier-avgo-repair-20261116/work/source/generate-executive-financial-report.details.json",
+      "flight-work/frontier-avgo-repair-20261116/work/source/generate-executive-financial-report.scenario.json",
+      "flight-work/frontier-avgo-delivery-20261116/work/prove-question/proof-input.json",
+      "flight-work/frontier-avgo-delivery-20261116/work/prove-question/proof-mission.json",
+      "flight-work/frontier-avgo-delivery-20261116/work/prove-question/proof-mission.mjs",
+      "flight-work/frontier-avgo-delivery-20261116/work/prove-question/proof-open.mjs",
+      "flight-work/frontier-avgo-delivery-20261116/work/prove-question/fly-proof.mjs",
+      "flight-work/frontier-avgo-delivery-20261116/work/prove-question/actual-result.json"
+    ],
+    "runIds": [],
+    "observations": {
+      "scope": "Original authority capture and candidate authoring, with final task outcome evidenced by separately planned effects and same-run proof.",
+      "sharedReviewEvidence": {
+        "runId": "local-112ab14a-9afc-4a79-b93c-2b558add1e76",
+        "materialDigest": "7a7b1a81f8cdb1b196b5d50162a23e5f019a74556ec80e5bdd8f43e2cb1599d1",
+        "verified": true,
+        "readRun": "d992c28c-75d0-cc0f-3897-77db71df6f0f",
+        "sourceRecordingId": "f03e5126-2297-48e6-b2b4-cf1934271804"
+      },
+      "priorEvidenceReferences": {
+        "previouslyRetained": [
+          {
+            "kind": "root_install",
+            "flightRecordingId": "4255a0de-839b-4bdf-a817-eb06d1a545dc",
+            "runId": "local-3a5f99ec-3534-4cb6-8608-e6b29bb76b0d",
+            "materialDigest": "42f66c1a8097c546b856a2bc1dcd27016dd40dea92fe45891bea96c41cf700df",
+            "readBackRun": "0463195e-9aca-d422-d1fe-8341450ddb08",
+            "inputPath": "flight-work/frontier-avgo-repair-20261116/work/landing/root-delivery.json"
+          },
+          {
+            "kind": "failed_avgo_proof",
+            "flightRecordingId": "5b56cae7-d919-4233-9904-594e7e9d9456",
+            "runId": "local-00bc98d3-001c-4e41-a1d5-d514a1186bbc",
+            "materialDigest": "f6d685157d6753f1a338069584fdc3b2e8344d8ff9133c53c6f0ebfce7cf0637",
+            "readBackRun": "9d3d27bb-3f24-f96f-4821-6a901afa719e",
+            "inputPath": "flight-work/frontier-avgo-delivery-20261116/work/prove/failed-landing-input.json"
+          },
+          {
+            "kind": "failed_question_read",
+            "flightRecordingId": "1144e939-65ca-4cb1-bee2-785f564067a6",
+            "runId": "local-dc4af5d4-020f-495b-8970-556a139b5dda",
+            "materialDigest": "4b860d8217e370c382cb29a2c152ac83c5fb33aa8ac392da9ff60d0b83766789",
+            "readBackRun": "03fa5d48-08b1-cfad-8eb7-e7f23d06b897",
+            "inputPath": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question/failed-landing-input.json"
+          },
+          {
+            "kind": "failed_raw_choice_oracle",
+            "flightRecordingId": "8da28338-4e56-4c46-b270-b675ce40d239",
+            "runId": "local-d3894302-73d9-4f42-9387-a645b8e09cbd",
+            "materialDigest": "56b1163e67f3d059ff8534d0784d39c6b7892acf17d9ce3524aa459612549246",
+            "readBackRun": "ab4c74c7-4035-54e4-a6b3-d2b86e5bac4a",
+            "inputPath": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question-v2/failed-landing-input.json"
+          }
+        ],
+        "apiRetained": [
+          {
+            "runId": "7955274c-2678-a7ed-7bff-ba223d0e9344",
+            "reason": "Original reviewed MSFT run; full native trace remains API-retained."
+          },
+          {
+            "runId": "519e707b-30de-51ab-71c1-597184021f3c",
+            "excludedLocalPath": "flight-work/frontier-avgo-delivery-20261116/work/diagnose/actual-events.json",
+            "excludedFileDigest": "sha256:ff133ee95c2c72079c6b88fb7ad34b7b3828f93798d824d16dce2093028ed154",
+            "excludedBytes": 20682172,
+            "evidenceDigest": "sha256:70e67f61ea0715ba42b2d1d138f24aab457eb72e724e512753dcc4b84120f413",
+            "eventCount": 9487,
+            "captureComplete": true,
+            "reason": "Do not duplicate the20MB native trace; existing run evidence already retains it."
+          }
+        ]
+      },
+      "latestProof": {
+        "flightRecordingId": null,
+        "plannedProofAccepted": false,
+        "failedStage": "actual-ui-readback",
+        "failureCode": "PROOF_EXECUTION_FAILED",
+        "runId": "f47b064d-9bca-6df5-da07-606b130ac75b",
+        "retainedEvidence": {
+          "runId": "local-c0afa707-3ac5-4f1b-ab5d-67f2add1e85c",
+          "materialDigest": "caec07d6f71860841a694cdf3d498043f847349f1e034ce19c668bcf453c3d7e",
+          "readRunId": "5c563edd-54d6-90f8-da68-2af550aa54cc",
+          "verified": true
+        },
+        "trace": {
+          "runId": "f47b064d-9bca-6df5-da07-606b130ac75b",
+          "captureStatus": "complete",
+          "traceComplete": true,
+          "eventCount": 1919,
+          "latestCursor": 1919,
+          "eventsDigest": "sha256:efa6723446753b9a482c740f2114825f8c808c9b6a96e091946420b37a4e3246",
+          "retainedDigest": "sha256:19ab2c2d30cf837d2f90481961f3fa348d00e678c6dadd9013e958cb6d35cf89",
+          "outputDigest": "sha256:ff6a438ca3ad9c6dc435549d479966a68d20f1c427fa4cae643c7074b99133fb",
+          "materialDigest": "f9ce7188b4620ee11ddc7714a9671b2faab5b2dc2976659a2c75e3ab6bd26608"
+        },
+        "elapsedMs": 56267,
+        "reportCalls": 1,
+        "jevCalls": 1,
+        "askModelCalls": 3,
+        "actualRootFulfillment": "FULFILLED",
+        "entryKind": "ATOMIC_TOOL_REQUEST",
+        "structuredBranchLiveQualification": false,
+        "sourceOfRootFacts": "Parent live run read and browser observation; final same-run UI adapter successor evidence pending."
+      },
+      "finalUiProof": null,
+      "deploymentScope": "These delivery-repair flights made estate and declared-view changes without new website deployment; do not infer the entire parent history from that scoped statement."
+    },
+    "output": {
+      "ok": null,
+      "disposition": "PENDING_FINAL_SAME_RUN_UI_PROOF",
+      "finalRunId": "f47b064d-9bca-6df5-da07-606b130ac75b",
+      "structuredBranchLiveQualification": false,
+      "websiteDeployment": null,
+      "newWebsiteDeploymentInDeliveryRepair": false
+    },
+    "deviations": [
+      {
+        "kind": "failed_local_proof_adapter",
+        "description": "The measured AVGO run succeeded through core checks, but its planned local UI readback failed on missing projectId. Preserve that proof flight as failed; same-run retained-data adapter verification is a separately planned successor, without another report."
+      }
+    ],
+    "remainingWork": [
+      {
+        "scope": "proof",
+        "status": "pending",
+        "work": "Bind the successful same-run UI adapter successor, final proof evidence and actual browser observation without claiming live structured-branch qualification."
+      }
+    ]
+  },
+  "pendingAdditions": {
+    "verifiedSharedReviewEvidence": {
+      "runId": "local-112ab14a-9afc-4a79-b93c-2b558add1e76",
+      "materialDigest": "7a7b1a81f8cdb1b196b5d50162a23e5f019a74556ec80e5bdd8f43e2cb1599d1",
+      "verified": true,
+      "readRun": "d992c28c-75d0-cc0f-3897-77db71df6f0f",
+      "sourceRecordingId": "f03e5126-2297-48e6-b2b4-cf1934271804"
+    },
+    "finalUiSuccessorEvidence": null,
+    "finalUiSuccessorSourcePaths": [],
+    "failedProofRecordingId": null
+  },
+  "pathDigests": [
+    {
+      "path": "flight-work/frontier-avgo-repair-20261116/work/plan/mission.json",
+      "digest": "sha256:28ef4c8915774d8c9dce645c90ed569072b9c3fa94df3b028e7c21a2b5f006c0",
+      "bytes": 4943
+    },
+    {
+      "path": "flight-work/frontier-avgo-repair-20261116/work/plan/mission.mjs",
+      "digest": "sha256:6f9f1da993856009d6b5605f28a7fc66f4066a811ff42d9ebd95976bb1467ac4",
+      "bytes": 4329
+    },
+    {
+      "path": "flight-work/frontier-avgo-repair-20261116/work/plan/open.mjs",
+      "digest": "sha256:75ea88060a2aaf08813ed95cd69596795586c5fdf84c70c0dfee500d2bf85514",
+      "bytes": 2185
+    },
+    {
+      "path": "flight-work/frontier-avgo-repair-20261116/work/inspect/read.mjs",
+      "digest": "sha256:27eafd4682518b8b831a433eab57c6a0c4415a8a4486669fef3716182bbf2552",
+      "bytes": 1702
+    },
+    {
+      "path": "flight-work/frontier-avgo-repair-20261116/work/source/catalogue.json",
+      "digest": "sha256:e77946dd2798ca551d26e484ec8521051ca7675a4b151876a8ccc86218dc3b24",
+      "bytes": 892736
+    },
+    {
+      "path": "flight-work/frontier-avgo-repair-20261116/work/source/request-capability-from-objective-v3.details.json",
+      "digest": "sha256:d3aa3a8223f05c9c08a9432970d810e58f8127d3971f8724bc4e9e272aa562a6",
+      "bytes": 915334
+    },
+    {
+      "path": "flight-work/frontier-avgo-repair-20261116/work/source/request-capability-from-objective-v3.scenario.json",
+      "digest": "sha256:206e618e2d73b13ec2fff784f7e837d1e3b63731a04a5ee49ed855dcba6d1fb5",
+      "bytes": 112714
+    },
+    {
+      "path": "flight-work/frontier-avgo-repair-20261116/work/source/fetch-finance15-module.details.json",
+      "digest": "sha256:d1690f3afabdfc81f9046a46b00199033988975c224c5fbc8b14971594176cf1",
+      "bytes": 287929
+    },
+    {
+      "path": "flight-work/frontier-avgo-repair-20261116/work/source/fetch-finance15-module.scenario.json",
+      "digest": "sha256:9d8733f0760ed48a800c9f465e386dd33d7e50395ebea9456fc456d4fa0d2b41",
+      "bytes": 87943
+    },
+    {
+      "path": "flight-work/frontier-avgo-repair-20261116/work/source/declare-objective-outcome.details.json",
+      "digest": "sha256:a8b17a67baaae5ed5a74ee2367b8f61004fbf55dc5a383ff9e599af779209f75",
+      "bytes": 232673
+    },
+    {
+      "path": "flight-work/frontier-avgo-repair-20261116/work/source/declare-objective-outcome.scenario.json",
+      "digest": "sha256:e7ee992dc170be09d0fef549d93d01ee574d9bbbb59ce2f2cf236afec6f005d2",
+      "bytes": 55680
+    },
+    {
+      "path": "flight-work/frontier-avgo-repair-20261116/work/source/generate-executive-financial-report.details.json",
+      "digest": "sha256:5bbd7512286844eb01c85853e7741c8a211fca0f37ebb164b2f84d40e0149fb2",
+      "bytes": 776762
+    },
+    {
+      "path": "flight-work/frontier-avgo-repair-20261116/work/source/generate-executive-financial-report.scenario.json",
+      "digest": "sha256:813ea73d28896b226e27344328f19d9bf222292de4f6e4f122993b68d6ab9902",
+      "bytes": 456582
+    },
+    {
+      "path": "flight-work/frontier-avgo-delivery-20261116/work/prove-question/proof-input.json",
+      "digest": "sha256:91cc501da81fb73677600fc06106d90207b9d1c8ff119670e97df36e5999e50f",
+      "bytes": 1631
+    },
+    {
+      "path": "flight-work/frontier-avgo-delivery-20261116/work/prove-question/proof-mission.json",
+      "digest": "sha256:f70946eb94a13baf69dbe43d8e4d08e676a20654e6c5509091c770d1a9250a50",
+      "bytes": 40259
+    },
+    {
+      "path": "flight-work/frontier-avgo-delivery-20261116/work/prove-question/proof-mission.mjs",
+      "digest": "sha256:96cc02e8d0d299a518e044627516ec6cd59f5c444c4e5c65b494566179e4c110",
+      "bytes": 5174
+    },
+    {
+      "path": "flight-work/frontier-avgo-delivery-20261116/work/prove-question/proof-open.mjs",
+      "digest": "sha256:2549c415e4da2cf2d0157ea33b7c2c4e9da3912bda3c454ba684221dc7e73022",
+      "bytes": 2751
+    },
+    {
+      "path": "flight-work/frontier-avgo-delivery-20261116/work/prove-question/fly-proof.mjs",
+      "digest": "sha256:303056ffff7d18ebf054022a071cce6aea794d02695a7a9ffaeaa75816482ace",
+      "bytes": 17673
+    },
+    {
+      "path": "flight-work/frontier-avgo-delivery-20261116/work/prove-question/actual-result.json",
+      "digest": "sha256:847b624640bd8ac92c1cf2212574fdc3d6fd1a00248b381e7a087695e16b3df6",
+      "bytes": 4692
+    }
+  ],
+  "attachmentRule": "No already-recorded run is reassigned. Keep references in observations; runIds stays empty unless the parent identifies genuinely unattached runs requiring attachment.",
+  "excluded": "Native run trace bytes stay in existing API evidence; no20MB trace copy is included."
+}

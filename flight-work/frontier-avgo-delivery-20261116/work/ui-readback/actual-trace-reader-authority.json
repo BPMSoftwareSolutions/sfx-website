@@ -1,0 +1,173 @@
+{
+  "runId": "6bfa4a19-c029-4da2-a9dc-7e8d6580cef9",
+  "document": {
+    "document": "sidefx-capability-authority.v1",
+    "capabilityId": "read-run-trace-chunks",
+    "meaning": {
+      "intent": "Read the trace chunks of one run of a principal after a cursor from the run evidence store of the sfx-identity database (evidence.read_trace_chunks) through our own providers: the host vault file is read (sfx-vault-file), the identity database credential is opened (sfx-vault-secret-service) and the evidence store runs its read-trace-chunks statement (sfx-identity-evidence-reads); this replaces the identity host route GET /evidence/v1/runs/{runId}/chunks (EV-013)",
+      "outcome": "read-run-trace-chunks-result.v1 READ with the chunks (Brotli content in base64 with its SHA-256) and the last cursor; a store failure is FAILED with the reader result"
+    },
+    "cli": {
+      "input": {
+        "type": "json",
+        "contract": "read-run-trace-chunks-request.v1"
+      },
+      "display": {
+        "select": "outcome",
+        "as": "json"
+      }
+    },
+    "contracts": [
+      {
+        "id": "read-run-trace-chunks-request.v1",
+        "schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "principalId",
+            "runId"
+          ],
+          "properties": {
+            "principalId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "runId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "after": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        }
+      },
+      {
+        "id": "read-run-trace-chunks-result.v1",
+        "schema": {
+          "type": "object",
+          "additionalProperties": true,
+          "required": [
+            "status"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "READ",
+                "FAILED"
+              ]
+            },
+            "runId": {
+              "type": "string"
+            },
+            "chunkCount": {
+              "type": "integer"
+            },
+            "lastCursor": {},
+            "chunks": {
+              "type": "array"
+            },
+            "code": {
+              "type": "string"
+            },
+            "detail": {}
+          }
+        }
+      }
+    ],
+    "scenarios": [
+      {
+        "scenarioId": "read-run-trace-chunks",
+        "name": "Read run trace chunks",
+        "inputId": "read-run-trace-chunks-request",
+        "inputContract": "read-run-trace-chunks-request.v1",
+        "eventId": "read-run-trace-chunks-requested",
+        "eventAuthority": "read-run-trace-chunks.v1",
+        "outcomeId": "read-run-trace-chunks-outcome",
+        "outcomeContract": "read-run-trace-chunks-result.v1",
+        "root": true,
+        "terminal": true,
+        "given": "the host vault, the identity database credential SFX_IDENTITY_DATABASE and the evidence store of the identity database",
+        "when": "the host vault file is read, the identity database credential is opened, and the evidence store runs its declared statement with the request bound to @input",
+        "then": "the outcome is READ with the chunks after the cursor and the last cursor",
+        "operations": [
+          {
+            "operationId": "read-run-trace-chunks.vault",
+            "kind": "invoke-port",
+            "portId": "read-run-trace-chunks-vault"
+          },
+          {
+            "operationId": "read-run-trace-chunks.credential",
+            "kind": "invoke-port",
+            "portId": "read-run-trace-chunks-credential"
+          },
+          {
+            "operationId": "read-run-trace-chunks.open",
+            "kind": "invoke-port",
+            "portId": "read-run-trace-chunks-open"
+          },
+          {
+            "operationId": "read-run-trace-chunks.store",
+            "kind": "invoke-port",
+            "portId": "read-run-trace-chunks-store"
+          }
+        ],
+        "portBindings": [
+          {
+            "portId": "read-run-trace-chunks-vault",
+            "platformCapabilityId": "sfx-vault-host-read-port.v1",
+            "configuration": {
+              "providerId": "sfx-vault-file-host",
+              "dependency": {
+                "objectKind": "DEPENDENCY",
+                "namespace": "sidefx:dependencies",
+                "id": "sfx-vault-file"
+              }
+            }
+          },
+          {
+            "portId": "read-run-trace-chunks-credential",
+            "platformCapabilityId": "sfx-identity-credential-port.v1",
+            "configuration": {
+              "providerId": "sfx-identity-database-credential",
+              "dependency": {
+                "objectKind": "DEPENDENCY",
+                "namespace": "sidefx:dependencies",
+                "id": "sfx-identity-database"
+              }
+            }
+          },
+          {
+            "portId": "read-run-trace-chunks-open",
+            "platformCapabilityId": "sfx-vault-reference-open-port.v1",
+            "configuration": {
+              "providerId": "sfx-vault-secret-service-reference",
+              "dependency": {
+                "objectKind": "DEPENDENCY",
+                "namespace": "sidefx:dependencies",
+                "id": "sfx-vault-secret-service"
+              }
+            }
+          },
+          {
+            "portId": "read-run-trace-chunks-store",
+            "platformCapabilityId": "sfx-identity-evidence-read-trace-chunks-port.v1",
+            "configuration": {
+              "providerId": "sfx-identity-evidence-read-trace-chunks",
+              "dependency": {
+                "objectKind": "DEPENDENCY",
+                "namespace": "sidefx:dependencies",
+                "id": "sfx-identity-evidence-reads"
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "inquiries": [
+      "Read the trace chunks of a run from the evidence store."
+    ]
+  }
+}

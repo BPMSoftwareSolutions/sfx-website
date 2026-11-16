@@ -1,0 +1,52 @@
+{
+  "previouslyRetained": [
+    {
+      "kind": "root_install",
+      "flightRecordingId": "4255a0de-839b-4bdf-a817-eb06d1a545dc",
+      "runId": "local-3a5f99ec-3534-4cb6-8608-e6b29bb76b0d",
+      "materialDigest": "42f66c1a8097c546b856a2bc1dcd27016dd40dea92fe45891bea96c41cf700df",
+      "readBackRun": "0463195e-9aca-d422-d1fe-8341450ddb08",
+      "inputPath": "flight-work/frontier-avgo-repair-20261116/work/landing/root-delivery.json"
+    },
+    {
+      "kind": "failed_avgo_proof",
+      "flightRecordingId": "5b56cae7-d919-4233-9904-594e7e9d9456",
+      "runId": "local-00bc98d3-001c-4e41-a1d5-d514a1186bbc",
+      "materialDigest": "f6d685157d6753f1a338069584fdc3b2e8344d8ff9133c53c6f0ebfce7cf0637",
+      "readBackRun": "9d3d27bb-3f24-f96f-4821-6a901afa719e",
+      "inputPath": "flight-work/frontier-avgo-delivery-20261116/work/prove/failed-landing-input.json"
+    },
+    {
+      "kind": "failed_question_read",
+      "flightRecordingId": "1144e939-65ca-4cb1-bee2-785f564067a6",
+      "runId": "local-dc4af5d4-020f-495b-8970-556a139b5dda",
+      "materialDigest": "4b860d8217e370c382cb29a2c152ac83c5fb33aa8ac392da9ff60d0b83766789",
+      "readBackRun": "03fa5d48-08b1-cfad-8eb7-e7f23d06b897",
+      "inputPath": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question/failed-landing-input.json"
+    },
+    {
+      "kind": "failed_raw_choice_oracle",
+      "flightRecordingId": "8da28338-4e56-4c46-b270-b675ce40d239",
+      "runId": "local-d3894302-73d9-4f42-9387-a645b8e09cbd",
+      "materialDigest": "56b1163e67f3d059ff8534d0784d39c6b7892acf17d9ce3524aa459612549246",
+      "readBackRun": "ab4c74c7-4035-54e4-a6b3-d2b86e5bac4a",
+      "inputPath": "flight-work/frontier-avgo-delivery-20261116/work/acceptance-question-v2/failed-landing-input.json"
+    }
+  ],
+  "apiRetained": [
+    {
+      "runId": "7955274c-2678-a7ed-7bff-ba223d0e9344",
+      "reason": "Original reviewed MSFT run; full native trace remains API-retained."
+    },
+    {
+      "runId": "519e707b-30de-51ab-71c1-597184021f3c",
+      "excludedLocalPath": "flight-work/frontier-avgo-delivery-20261116/work/diagnose/actual-events.json",
+      "excludedFileDigest": "sha256:ff133ee95c2c72079c6b88fb7ad34b7b3828f93798d824d16dce2093028ed154",
+      "excludedBytes": 20682172,
+      "evidenceDigest": "sha256:70e67f61ea0715ba42b2d1d138f24aab457eb72e724e512753dcc4b84120f413",
+      "eventCount": 9487,
+      "captureComplete": true,
+      "reason": "Do not duplicate the20MB native trace; existing run evidence already retains it."
+    }
+  ]
+}

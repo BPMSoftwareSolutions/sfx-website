@@ -1,0 +1,14 @@
+{
+  "ok": true,
+  "limitBytes": 921600,
+  "rawMaterialBytes": 5010394,
+  "brotliBytes": 264372,
+  "base64Bytes": 352496,
+  "artifactCount": 41,
+  "prior98PathsDuplicated": [],
+  "nativeTraceDuplicated": false,
+  "inputDigest": "sha256:75612f44ba09213206eb5a1d45faa342adc1d81475fa3c2b2984199b03a6449e",
+  "uiSummaryDigest": "sha256:377c36dfa77a56e2d091ebabca150eb3eb54276e261fee38de580a988c3e5d21",
+  "readyToRecord": true,
+  "runIds": []
+}

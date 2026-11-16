@@ -1,0 +1,120 @@
+{
+  "flight": {
+    "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+    "agentId": "frontier-avgo-closure-install-20261116",
+    "flightRecordingId": "11f5d01e-3654-467d-8d5d-c9bc49860986",
+    "planDigest": "5f980bde42796527b2e9501974a4301b5fc22d3af9d7aec63dd44b94b8d28d84"
+  },
+  "stepId": "install-verifier-authority",
+  "state": "failed",
+  "runIds": [
+    "7381e583-7424-243d-61ab-65711a572ebf",
+    "b21d19e2-e311-f80c-9731-e8e7778b4f05",
+    "cbe997e7-e739-b753-b59a-6be39adf5e1d",
+    "25a3e6a7-8468-932f-30e8-390f480d3946",
+    "1c1f44b7-b802-d245-c6f4-9f8b50e7d792",
+    "f9d34fb3-73a7-0de9-6327-75cf48bdd3b8",
+    "e28646c0-4d14-a576-bb2a-74f38f801dd7",
+    "b24594f3-06c4-b5d4-8a24-d460220cddb6",
+    "9c2c49aa-6c76-50b4-4db9-2536abf535e3",
+    "44cb6c7b-b19d-357c-9fce-8adbabe03bc9",
+    "014563f4-4a44-9830-7467-716be7176205",
+    "779416ef-4724-d552-02e5-521cb2f29626"
+  ],
+  "paths": [
+    "flight-work/frontier-avgo-repair-20261116/work/plan/closure-install-mission.json",
+    "flight-work/frontier-avgo-repair-20261116/work/plan/closure-install-step.mjs",
+    "flight-work/frontier-avgo-repair-20261116/work/closure-install/requests.json",
+    "flight-work/frontier-avgo-repair-20261116/work/closure-install/verifier-document-install.sql",
+    "flight-work/frontier-avgo-repair-20261116/work/closure-install/handoff-provenance.json",
+    "flight-work/frontier-avgo-repair-20261116/work/closure-install/result-prepare-retainDocument.json",
+    "flight-work/frontier-avgo-repair-20261116/work/closure-install/result-prepare-retainHandoff.json",
+    "flight-work/frontier-avgo-repair-20261116/work/closure-install/result-helper-helper-commit.json",
+    "flight-work/frontier-avgo-repair-20261116/work/closure-install/result-helper-helper-readback.json",
+    "flight-work/frontier-avgo-repair-20261116/work/closure-install/result-helper-typed-regression.json",
+    "flight-work/frontier-avgo-repair-20261116/work/closure-install/result-verifier-handoff-rollback.json"
+  ],
+  "observations": {
+    "steps": [
+      {
+        "stepId": "retain-verifier-document",
+        "status": "passed",
+        "runIds": [
+          "e28646c0-4d14-a576-bb2a-74f38f801dd7",
+          "b24594f3-06c4-b5d4-8a24-d460220cddb6"
+        ]
+      },
+      {
+        "stepId": "install-verifier-helper",
+        "status": "passed",
+        "runIds": [
+          "9c2c49aa-6c76-50b4-4db9-2536abf535e3",
+          "44cb6c7b-b19d-357c-9fce-8adbabe03bc9",
+          "014563f4-4a44-9830-7467-716be7176205"
+        ],
+        "sourceDigest": "sha256:9a5f2016b4a16b318846b15eafbdbde62ca1fb6802a3f48bf6d17edc2a28496b",
+        "sourceReadbackMatches": true,
+        "canExecute": true,
+        "typedCasesPassed": 12,
+        "ledger": "RECORDED"
+      },
+      {
+        "stepId": "install-verifier-authority",
+        "status": "failed",
+        "runId": "779416ef-4724-d552-02e5-521cb2f29626",
+        "failureCode": "CAPABILITY_FROM_DSL_FEATURE_DRIFT",
+        "findings": {
+          "INPUT_CONTRACT_MISMATCH": 3,
+          "OUTCOME_CONTRACT_MISMATCH": 1
+        },
+        "rolledBack": true,
+        "verifierCommitted": false
+      },
+      {
+        "stepId": "install-objective-controller",
+        "status": "not_executed",
+        "supersededBy": "frontier-avgo-root-delivery-20261116"
+      }
+    ]
+  },
+  "output": {
+    "ok": false,
+    "disposition": "PARTIAL",
+    "helperInstalled": true,
+    "typedRegressionPassed": 12,
+    "verifierInstalledInThisFlight": false,
+    "rootInstalledInThisFlight": false,
+    "stopReason": "Unchanged feature-conformance gate rejected stale contract references before verifier commit; subsequent stages were not executed.",
+    "repositoryHeadAtLandingPreparation": "52d4be343f13c1c28f1a0017e6b7b99e2c4df735",
+    "estateOnly": true,
+    "deploymentPerformedByThisFlight": false
+  },
+  "deviations": [
+    {
+      "kind": "observed_installation_failure",
+      "runId": "779416ef-4724-d552-02e5-521cb2f29626",
+      "description": "The exact existing feature gate rejected the candidate because its retained feature still named prior contract versions. The failure was retained; no gate was weakened and no verifier/root commit occurred in this flight."
+    },
+    {
+      "kind": "successor_scope",
+      "description": "Corrected feature/document installation moved to frontier-avgo-closure-feature-20261116. The unexecuted root stage was superseded by frontier-avgo-root-delivery-20261116 to include the separately reviewed final duplicate-output suppression."
+    }
+  ],
+  "remainingWork": [
+    {
+      "originalStage": "install-verifier-authority",
+      "disposition": "completed_in_successor",
+      "flightRecordingId": "39917b30-da93-4d37-8af3-1718eef04510"
+    },
+    {
+      "originalStage": "install-objective-controller",
+      "disposition": "completed_in_successor",
+      "flightRecordingId": "4255a0de-839b-4bdf-a817-eb06d1a545dc"
+    },
+    {
+      "scope": "parentObjective",
+      "disposition": "pending_separate_proof",
+      "work": "Run the actual AVGO report and verify nested finance fetches, objective fulfillment and single visual report delivery."
+    }
+  ]
+}

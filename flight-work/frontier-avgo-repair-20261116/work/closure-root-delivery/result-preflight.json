@@ -1,0 +1,22 @@
+{
+  "contractId": "declared-change-receipt.v1",
+  "changeId": "install-engineering-change",
+  "changeKind": "engineering-change",
+  "authorityDigest": "sha256:81e29300537b4123a2859761dd3b38c7fbfc251d1d881507fcd77616b76a5f39",
+  "parametersDigest": "sha256:e56923d21fea770415b02f5af20543d0f37c3a821df65546159b0ee7df5441b7",
+  "modelId": "34",
+  "mode": "install",
+  "disposition": "COMMITTED",
+  "guardsRestored": 0,
+  "before": {
+    "disposition": "ADMITTED",
+    "reason": "engineering-change_ADMITTED"
+  },
+  "result": [
+    [
+      {
+        "value": "{\"contractId\":\"engineering-change-receipt.v1\",\"sourceDigest\":\"sha256:687afafe67db32481ff1553fbf0cf9285d97d2b3bcabe8c772859c9a00678598\",\"mode\":\"preflight\",\"disposition\":\"APPLIED_AND_ROLLED_BACK\",\"sourceChars\":103425,\"note\":\"AVGO closure and delivery: retain the verified objective bridge; omit only byte-identical structured result duplicated as ANSWERED reply\\/summary.\",\"appliedAt\":\"2026-11-16T15:26:24.5306794\",\"note2\":\"the change was applied to prove it executes and rolled back - nothing persists from preflight\",\"ledger\":{\"disposition\":\"NOT_RECORDED_PREFLIGHT\",\"objects\":[{\"objectName\":\"analysis.objective_agent_step_typed_v1\",\"objectType\":\"PROCEDURE\",\"beforeDigest\":\"sha256:f9f3683a98cf08a61dc8678e5e70ac9e2f890dd9a7b40d9926236c93277815c6\",\"afterDigest\":\"sha256:5e4ef6181f3e7d6e663a51e8068214a5e96545d656a26df965bc795b6cd45f69\"}]}}"
+      }
+    ]
+  ]
+}

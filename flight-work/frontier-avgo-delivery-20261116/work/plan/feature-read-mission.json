@@ -1,0 +1,71 @@
+{
+  "contractId": "flight-mission.v2",
+  "class": "general",
+  "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+  "agentId": "frontier-avgo-feature-read-20261116",
+  "promiseId": "avgo-feature-read-20261116",
+  "workClass": "owner-authorized-run-review-and-delivery-repair",
+  "objective": "Read the exact retained verifier feature whose old contract references caused the observed rollback conformance failure, so those references can be updated without weakening the gate.",
+  "inputs": {
+    "ownerRequest": "Fix the excessive report orchestration and deliver the report visually, without expanding scope.",
+    "failedPreflightRun": "779416ef-4724-d552-02e5-521cb2f29626",
+    "featureDigest": "sha256:7d21b2780b785cd5447792dce1978934e09e48f4db33897e7ae253ea5a6260e8"
+  },
+  "obligations": [
+    {
+      "obligationId": "source-read",
+      "statement": "All planned reads return actual retained output with run identities and source digests, without mutation."
+    }
+  ],
+  "steps": [
+    {
+      "stepId": "read-source",
+      "purpose": "Read installed documents and exact existing SQL owners, then probe host language and read its provider authority.",
+      "dependsOn": [],
+      "executor": "frontier",
+      "action": {
+        "script": "flight-work/frontier-avgo-repair-20261116/work/inspect/read-estate.mjs",
+        "scriptDigest": "sha256:7850cd82c524e49a9c150530fead6a9d2c064f94db6bcd3cf64d4ba2fb5b318b",
+        "cwd": "C:/lab/repos/sfx-website",
+        "input": {
+          "id": "repair-source-input.v1",
+          "revision": "1",
+          "schemaText": "{\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"requests\"],\"properties\":{\"requests\":{\"type\":\"array\",\"minItems\":1,\"items\":{\"type\":\"object\",\"required\":[\"label\",\"capability\",\"sourcePath\"],\"properties\":{\"label\":{\"type\":\"string\"},\"capability\":{\"type\":\"string\"},\"input\":{\"type\":\"object\"},\"fromLanguage\":{\"type\":\"string\"},\"sourcePath\":{\"type\":\"string\"},\"sourceMember\":{\"type\":\"string\"}}}}}}",
+          "digest": "sha256:1744cfa7b284e6b71d730a6e3797923956f2c2fd6356dc65a4a8f79bf60f7169"
+        },
+        "output": {
+          "id": "repair-source-output.v1",
+          "revision": "1",
+          "schemaText": "{\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"ok\",\"reads\"],\"properties\":{\"ok\":{\"type\":\"boolean\"},\"reads\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"required\":[\"label\",\"capability\",\"runId\",\"ok\",\"outputKeys\"],\"properties\":{\"label\":{\"type\":\"string\"},\"capability\":{\"type\":\"string\"},\"runId\":{\"type\":[\"string\",\"null\"]},\"ok\":{\"type\":\"boolean\"},\"outputKeys\":{\"type\":\"array\",\"items\":{\"type\":\"string\"}}}}}}}",
+          "digest": "sha256:42760fa284797de737e7dc498f4f5d6a6a348720388be06b87c74195a46e791d"
+        }
+      },
+      "input": {
+        "requests": [
+          {
+            "label": "verifier-feature",
+            "capability": "sql-database-reader",
+            "input": {
+              "dataSource": "sfx-estate-database",
+              "resultColumn": "value",
+              "statement": "SELECT (SELECT N'sha256:'+LOWER(CONVERT(varchar(64),content_digest,2)) contentDigest,N'sha256:'+LOWER(CONVERT(varchar(64),HASHBYTES('SHA2_256',content_bytes),2)) computedDigest,CONVERT(nvarchar(max),CONVERT(varchar(max),content_bytes) COLLATE Latin1_General_100_BIN2_UTF8) featureText FROM source.content_object WHERE content_digest=CONVERT(binary(32),'7d21b2780b785cd5447792dce1978934e09e48f4db33897e7ae253ea5a6260e8',2) FOR JSON PATH,WITHOUT_ARRAY_WRAPPER) value;"
+            },
+            "sourceMember": "value",
+            "sourcePath": "flight-work/frontier-avgo-delivery-20261116/work/inspect/verifier-feature.json"
+          }
+        ]
+      },
+      "acceptance": {
+        "path": "$.ok",
+        "equals": true
+      },
+      "establishes": [
+        "source-read"
+      ]
+    }
+  ],
+  "constraints": [
+    "One exact source read; no mutation, report run or conformance weakening.",
+    "Retain the observed rollback and update only the affected input and outcome contract references."
+  ]
+}
