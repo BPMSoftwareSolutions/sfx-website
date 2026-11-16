@@ -10,15 +10,18 @@ A person, or OV3, takes an orchestration OV3 ran as **planned work**, sees it wh
 
 The work is two slices. The first proves the loop end to end on mechanisms that exist today; the second makes compositions changeable.
 
-**Slice 1 is done when** (flight F2):
+**Every delivery is observable** (owner, 2026-11-15: “We need to ensure we always deliver the UX, and never short of that”; AGENTS rule 6). No flight lands consumer work without its screens. Each flight’s acceptance includes its pages rendering in the real app, and its landing lists the pages to open. Section 10 says what each flight lets you see.
+
+**Slice 1 is done when** (flights F1 and F2):
 
 1. A flight pursues “Generate a financial performance report for MSFT” as a planned OV3 step; its run belongs to the flight’s recording.
 2. Its orchestration is drawn from the run’s evidence: every call, the operation that made it, its kind, in order.
 3. A composition derived from the run’s `act` is saved under `workbench/composition` v5: the act capability’s authority as `source`, and a `scenario` holding its 18 operations in order with each of the 6 calls claimed as what the run called; read back valid, its digest covering the scenario.
 4. The existing promotion (`promote-capability-composition`, source form) answers `PROMOTED`.
-5. One run of the promoted capability, with the request the derivation run’s act received, makes the calls the scenario claims.
+5. One run of the promoted capability, with the request the derivation run’s act received, makes the calls the scenario claims, and the composition draws that comparison.
 6. A second pursuit of the objective is drawn; the landing says whether OV3’s act called the promoted capability.
-7. The screens of section 7.4 are live.
+
+Every item above is seen on the screens of section 7.4, which land with F1.
 
 **Slice 2 is done when** (flight F5): a composition changed with a composed call (a `uses provider` call whose inputs are mapped from an earlier operation’s output) is promoted through the estate’s operations form, and one run of the result makes the calls the composition declares. An ad hoc run’s composition is refused (`NOT_QUALIFYING_WORK`).
 
@@ -67,7 +70,7 @@ A card stays a capability (CD3); a binding stays a claim (CC4). Where the run an
 
 ## 4. What the evidence corrects in the design
 
-The design was approved before the estate discovery. These corrections hold to it everywhere else; the screens are built with them (F3).
+The design was approved before the estate discovery. These corrections hold to it everywhere else; the screens are built with them (F1, and F4 for slice 2).
 
 | Design | Corrected | Because |
 |---|---|---|
@@ -147,16 +150,19 @@ The promotion request and result stay v1 in slice 1. The request is built from t
 
 ### 7.4 Screens
 
-From the design, with section 4’s corrections; every action a form post or link, every selection a URL.
+From the design, with section 4’s corrections; every action a form post or link, every selection a URL. They land with F1, in the same flight as the code under them.
 
 | Screen | Route |
 |---|---|
-| The orchestration | `/admin/workbench/c/{conversation}/turns/{turn}/orchestration` |
-| A capability’s operations | the same, `?open={operation}&steps={operation}` |
-| Derive | the same, `?derive={operation}` |
+| The orchestration: a new tab on the existing run page, for any run the person’s session can read (workbench turns, CLI runs, flight runs). Linked from each OV3 turn and from a composition derived from the run | `/admin/workbench/network/runs/{run}?tab=orchestration` |
+| A capability’s operations | the same, `&open={operation}&steps={operation}` |
+| Derive | the same, `&derive={operation}` |
 | The composition, a claimed call, a step | `/admin/workbench/compose/{id}`, `?inspect=operation&op={operation}` |
+| Claims against a run: each claim beside the call the run made at that operation, equal or the first difference | `/admin/workbench/compose/{id}?compare={run}` |
 | Review (source form, with the claims) | `/admin/workbench/compose/{id}/review` |
 | The outline | `?view=outline` |
+
+The run page’s view contract (`workbench/operations/runs`) gains the orchestration tab and `compose-view` the comparison, each with the version the compat gate requires.
 
 ## 8. Slice 2: changeable compositions
 
@@ -168,7 +174,7 @@ From the design, with section 4’s corrections; every action a form post or lin
 | OE1 | `promote-capability-composition` gains the operations form, keeping its four steps: `prepare` verifies every pin against the model (each source revision current, each copied step’s port digest, each composed call’s callee and revision; new refusals `PROMOTION_STEP_PIN_MISMATCH`, `PROMOTION_CALL_REVISION_MISMATCH`, `NOT_QUALIFYING_WORK` from the derivation run’s flight) and writes the DSL directly (segments through the existing bind emitter; composed calls as `uses provider` with `config:` and `input` lines; `outcome from`); `admit` compares per operation (order and ids, each copied binding’s platform and configuration, each composed call’s provider and inputs) instead of the identity rewrite; `discover` unchanged; `return` compares installed with compiled as a whole. Qualified with the existing harness pattern on JSON cases before it is installed |
 | OE2 | `read-declared-composition` lists calls through `sda-projected-capability-invocation-port.v2` (not blocking: drawn “shown by the run” until then) |
 
-**The consumer:** `compose/promotion-request` v2 (`oneOf` source | operations) and `compose/promotion-result` v2 (the form, per-operation pin results, the new refusals); `policy/workbench` `compose.promotion.inputContract` → v2; composed-call edits (add a call from the catalog, map an input from an earlier operation’s output path, set the outcome) as posts; the review’s operations form.
+**The consumer** (F4, with its screens): `compose/promotion-request` v2 (`oneOf` source | operations) and `compose/promotion-result` v2 (the form, per-operation pin results, the new refusals); `policy/workbench` `compose.promotion.inputContract` → v2; composed-call edits (add a call from the catalog, map an input from an earlier operation’s output path, set the outcome) as posts; the review’s operations form.
 
 ## 9. Checks
 
@@ -185,15 +191,15 @@ No new guard; the register in testing.md moves the suite to v2.
 
 Every part is planned, flown and landed (AGENTS rule 12). Missions are composed by the flight foundation; Frontier steps are pinned scripts; a flight’s change is authored before its plan is recorded, so the owner approves exact digests. Durations are stated only with comparable retained runs.
 
-| Flight | Steps | Lands |
+| Flight | Steps | What you can observe when it lands |
 |---|---|---|
-| **F1 consumer foundation** | Apply the authored change (7.1–7.3 and fixtures, one patch by digest); generate; compat gate; tests; commit; push on approval | Slice 1’s contracts, Ring 0, store and server, deployed |
-| **F2 proof (slice 1)** | Pursue the objective (a planned OV3 step); derive from its act (the website’s Ring 0 against the live store, as the composition-draft flight did); promote (source form); run the promoted capability with the act’s request and compare its calls with the claims from the identity database; pursue again and read the orchestration | Slice 1 done 1–6 |
-| **F3 screens** | Apply the authored views and copy (7.4); tests; push on approval | Slice 1 done 7 |
-| **F4 estate (slice 2)** | OE0, then OE1 through the estate’s authoring path and its harness cases | The operations form declared |
-| **F5 changeable composition (slice 2)** | The consumer’s request v2 and composed-call edits; then a composition with one composed call promoted and run | Slice 2 done |
+| **F1 slice 1, with its screens** | Apply the authored change (7.1–7.4 and fixtures, one patch by digest); generate; compat gate; tests, including the observed suite driving the rendered pages; commit; push on approval; check the deployed pages | On the live site: the Orchestration tab of any OV3 run, starting with your two MSFT pursuits of 2026-11-12 (`94573e62`, `be00f30a`); a capability’s operations; Derive; the derived composition with its claims; the outline; review; promotion through the existing form, its answer drawn; claims compared with any run |
+| **F2 proof** | Pursue the objective (a planned OV3 step); derive from its act (the website’s own code against the live store, as the composition-draft flight did); promote (source form); run the promoted capability with the act’s request; pursue again | All on F1’s screens: the pursuit’s orchestration; “Financial performance report” in your Compositions; its promotion answered; its claims compared with the promoted capability’s run; the second pursuit’s orchestration, showing whether OV3’s act called the promoted capability. The landing lists each page |
+| **F3 estate (slice 2)** | OE0, then OE1 through the estate’s authoring path and its harness cases | The operations form declared; nothing changes on the site until F4 |
+| **F4 slice 2, with its screens** | The consumer’s request v2 and result v2; composed-call edits on the canvas and the outline (add a call from the catalog, map an input from an earlier output, set the outcome); the review’s operations form; tests; push on approval | Adding a composed call on the canvas, mapping its inputs, reviewing the operations form, and the ad hoc refusal drawn |
+| **F5 proof (slice 2)** | A composition changed with one composed call, promoted and run | On F4’s screens: the changed composition, its promotion through the operations form, and its run compared with its calls |
 
-**Order:** F1 first. Then F2 and F3 in parallel: F2 needs no screen. F4 can start beside F1 (it touches only the estate). F5 after F4 and F1. The first live run of the source-form promotion is F2’s promote step, or the promotion flight’s remaining step (`frontier-compose-promotion-20261115`, deploy-and-prove-reuse, whose drafts landed today) if that flies first.
+**Order:** F1, then F2. F3 can start beside F1 (it touches only the estate); F4 follows F3; F5 follows F4. No consumer flight lands without its screens. The first live run of the source-form promotion is F2’s promote step, or the promotion flight’s remaining step (`frontier-compose-promotion-20261115`, deploy-and-prove-reuse, whose drafts landed today) if that flies first.
 
 ## 11. Risks
 
