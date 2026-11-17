@@ -35,6 +35,9 @@ const pkg = JSON.parse(fs.readFileSync(path.join(ROOT_DIR, 'package.json'), 'utf
  * @property {{origin: string | null, sessionKey: string | null, previousSessionKey: string | null}} sfxApi
  *   the declared SideFX API (docs/sfx-api-integration-plan.md): admin sign-in with a SideFX identity is
  *   enabled exactly when `origin` is set, and the env contract then requires `sessionKey`
+ * @property {{server: string | null, database: string | null, user: string | null, password: string | null}} estateDatabase
+ *   the estate's own database, for authoring a capability there without the estate (src/server/workbench/estate-database.js):
+ *   configured exactly when `server` is set (the env contract then requires `database`); Entra sign-in unless `user` is set
  * @property {string} adminUser
  * @property {string | null} adminPassword     admin UI is disabled when null
  * @property {number} trustProxyHops
@@ -89,6 +92,12 @@ export function loadConfig(env = process.env) {
       origin: str(env.SFX_API_ORIGIN),
       sessionKey: str(env.SESSION_KEY),
       previousSessionKey: str(env.SESSION_KEY_PREVIOUS),
+    },
+    estateDatabase: {
+      server: str(env.ESTATE_DATABASE_SERVER),
+      database: str(env.ESTATE_DATABASE_NAME),
+      user: str(env.ESTATE_DATABASE_USER),
+      password: env.ESTATE_DATABASE_PASSWORD ? env.ESTATE_DATABASE_PASSWORD : null,
     },
     adminUser: str(env.ADMIN_USER) ?? 'admin',
     adminPassword: env.ADMIN_PASSWORD ? env.ADMIN_PASSWORD : null,

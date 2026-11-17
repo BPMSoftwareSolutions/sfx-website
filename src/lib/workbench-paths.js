@@ -62,6 +62,7 @@ export const PROJECT_ID = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
  *   | {kind: 'compose-simulate', id: string}
  *   | {kind: 'compose-review', id: string}
  *   | {kind: 'compose-assembly', id: string}
+ *   | {kind: 'declare'}
  *   | {kind: 'author-list'}
  *   | {kind: 'author', id: string}} WorkbenchRoute
  */
@@ -124,6 +125,8 @@ export function workbenchPaths(base) {
     composeAssembly: (id) => `${base}/compose/assemblies/${encodeURIComponent(id)}`,
     /** The capability drafts (docs/capability-authoring-port-assessment.md). */
     author: () => `${base}/author`,
+    /** Declare a capability's DSL source directly in the estate database. */
+    declare: () => `${base}/declare`,
     /** One capability draft; ?revision= a kept revision, read-only. @param {string} id */
     authorDraft: (id) => `${base}/author/${id}`,
 
@@ -154,6 +157,7 @@ export function workbenchPaths(base) {
         if (parts[0] === 'archived') return { kind: 'archived' };
         if (parts[0] === 'compose') return { kind: 'compose' };
         if (parts[0] === 'author') return { kind: 'author-list' };
+        if (parts[0] === 'declare') return { kind: 'declare' };
         return null;
       }
       if (parts[0] === 'network' && parts[1] === 'views') {

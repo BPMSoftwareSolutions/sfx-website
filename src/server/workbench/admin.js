@@ -70,6 +70,7 @@ import { COMPOSE_INTENTS, createComposeAdmin, isComposeRoute } from './compose-a
 import { createAuthoring } from './authoring.js';
 import { createInvocations } from './invocations.js';
 import { AUTHOR_INTENTS, AUTHOR_TYPED, createAuthorAdmin, isAuthorRoute } from './authoring-admin.js';
+import { DECLARE_INTENTS, DECLARE_TYPED, createDeclareAdmin, isDeclareRoute } from './declare-admin.js';
 import { validate as validateIncidentState } from '../../generated/validators/workbench-incident-state.js';
 import { createConditions } from './conditions.js';
 import { createRehearsals } from './rehearsals.js';
@@ -83,7 +84,7 @@ import { createCaptures } from './captures.js';
 /** @typedef {import('../viewer.js').Viewer} Viewer */
 /** @typedef {import('../../lib/workbench-paths.js').WorkbenchRoute} WorkbenchRoute */
 /** @typedef {import('../../content/workbench.js').WorkbenchProject} WorkbenchProject */
-/** @typedef {'objective'|'service'|'approve'|'action'|'cancel'|'restore'|'rename'|'move'|'pin'|'archive'|'delete'|'inspect'|'view-save'|'view-publish'|'view-restore'|'view-archive'|'compose-new'|'compose-rename'|'compose-duplicate'|'compose-delete'|'compose-place'|'compose-move'|'compose-arrange'|'compose-expand'|'compose-bind'|'compose-unbind'|'compose-remove'|'compose-repin'|'compose-undo'|'compose-redo'|'compose-restore'|'compose-ask'|'compose-promote'|'compose-derive'|'propose'|'continue'|'retrieve'|'author-new'|'author-import'|'author-rename'|'author-delete'|'author-feature'|'author-contracts'|'author-mechanic'|'author-case'|'author-case-remove'|'author-restore'|'author-copy'|'author-check'|'author-forms'|'program-decision'} Intent */
+/** @typedef {'objective'|'service'|'approve'|'action'|'cancel'|'restore'|'rename'|'move'|'pin'|'archive'|'delete'|'inspect'|'view-save'|'view-publish'|'view-restore'|'view-archive'|'compose-new'|'compose-rename'|'compose-duplicate'|'compose-delete'|'compose-place'|'compose-move'|'compose-arrange'|'compose-expand'|'compose-bind'|'compose-unbind'|'compose-remove'|'compose-repin'|'compose-undo'|'compose-redo'|'compose-restore'|'compose-ask'|'compose-promote'|'compose-derive'|'propose'|'continue'|'retrieve'|'author-new'|'author-import'|'author-rename'|'author-delete'|'author-feature'|'author-contracts'|'author-mechanic'|'author-case'|'author-case-remove'|'author-restore'|'author-copy'|'author-check'|'author-forms'|'declare'|'program-decision'} Intent */
 /** @typedef {'empty'|'too-long'|'limit-conversations'|'limit-turns'|'busy'|'input'|'not-declared'} ComposerError */
 /** @typedef {{objective?: string, error?: ComposerError, service?: string, input?: string, unit?: string}} ComposerState */
 /**
@@ -116,7 +117,7 @@ import { createCaptures } from './captures.js';
  */
 /** A file name a download may carry: the run's id. */
 const PAGE_FILE = (/** @type {string} */ runId) => `review-${runId}.html`;
-/** @typedef {'home'|'conversation'|'review'|'project'|'project-after'|'projects'|'capabilities'|'network'|'network-providers'|'network-service-levels'|'archived'|'views'|'view-editor'|'view-history'|'compose-list'|'compose'|'compose-simulate'|'compose-review'|'compose-assembly'|'network-incidents'|'network-incident'|'network-signal'|'network-rehearsals'|'network-rehearsal'|'network-runs'|'network-run'|'author-list'|'author'} PageKind */
+/** @typedef {'home'|'conversation'|'review'|'project'|'project-after'|'projects'|'capabilities'|'network'|'network-providers'|'network-service-levels'|'archived'|'views'|'view-editor'|'view-history'|'compose-list'|'compose'|'compose-simulate'|'compose-review'|'compose-assembly'|'network-incidents'|'network-incident'|'network-signal'|'network-rehearsals'|'network-rehearsal'|'network-runs'|'network-run'|'author-list'|'author'|'declare'} PageKind */
 
 /** The intents each route accepts (docs/workbench-plan.md section 5; docs/gcp-integration-plan.md 6.3; docs/outcome-views-plan.md 4.7). @type {Partial<Record<WorkbenchRoute['kind'], Intent[]>>} */
 const INTENTS = {
@@ -170,12 +171,15 @@ const clip = (s, max) => (lengthOf(s) <= max ? s : Array.from(s).slice(0, max).j
  *   store: import('../../store/content/documents.js').ContentStore,
  *   runs: import('../../sfx-api/runs.js').Runs | null,
  *   estate: ReturnType<typeof import('../../sfx-api/estate.js').createEstate> | null,
+ *   estateDatabase: import('./estate-database.js').EstateDatabase,
+ *   estateAuthoring: ReturnType<typeof import('./estate-authoring.js').createEstateAuthoring>,
  *   api: WorkbenchApi,
  *   apiState: () => 'ok'|'unavailable'|'unknown'|'disabled',
  *   policy: import('../../policy/workbench.js').WorkbenchPolicy,
  *   copy: any,
  *   composeCopy: any,
  *   authorCopy: any,
+ *   declareCopy: {page: {title: string, description: string}},
  *   projects: readonly WorkbenchProject[],
  *   services: readonly import('../../content/workbench.js').WorkbenchService[],
  *   providers: readonly import('../../content/workbench.js').WorkbenchProvider[],
@@ -195,7 +199,8 @@ const clip = (s, max) => (lengthOf(s) <= max ? s : Array.from(s).slice(0, max).j
  *   responseClasses: ResponseClasses,
  * }} deps
  *   runs: OV3 runs through the SideFX API (null while SideFX sign-in is off). estate: the circuit catalog the
- *   network page counts (null likewise). api: the SideFX API functions the journey's engine is handed by the
+ *   network page counts (null likewise). estateDatabase: authoring a capability in the estate's own database,
+ *   without the estate (./estate-database.js); not configured while ESTATE_DATABASE_SERVER is unset. api: the SideFX API functions the journey's engine is handed by the
  *   composition root (docs/gcp-integration-plan.md 6.2): reads only, except the one admission of an approved
  *   action; each null while SideFX sign-in is off. apiState: the API's last known state for the header pill (the client's last call, or
  *   disabled). bearer: the viewer's own API bearer, from their sealed session after the gate admitted the
@@ -282,12 +287,19 @@ export function createWorkbenchAdmin(deps) {
     notFound: (req, res, url) => renderer.notFound(req, res, url),
     published: lifecycle.published,
   });
+  const declareAdmin = createDeclareAdmin({
+    estateDatabase: deps.estateDatabase,
+    policy,
+    renderPage: (req, res, url, viewer, kind, page, data, status) => render(req, res, url, viewer, kind, data, { page, ...(status ? { status } : {}) }),
+    page: deps.declareCopy.page,
+  });
   const composeAdmin = createComposeAdmin({ paths, compositions, declarations, reads: api.declarations, service, policy, copy, composeCopy, renderer, render, done, redirect: (res, path) => http.redirect(res, 303, path), services, logger, now, published: lifecycle.published,
-    // Promotion (./compose-promotion.js): the generic invocation preparation and declared-contract read, the finished run's
-    // output read with the person's bearer, and the person's conversation as it stands.
-    invocations,
+    // Promotion (./compose-promotion.js) writes the capability into the estate database with the consumer's own
+    // authoring (./estate-authoring.js; the owner, 2026-11-17), assembled from one read of it. The finished run's output
+    // read with the person's bearer serves the check's findings.
+    estateDatabase: deps.estateDatabase,
+    estateAuthoring: deps.estateAuthoring,
     readOutput: runs ? (req) => runs.readOutput(req) : null,
-    conversation: async (principalId, conversationId, token) => (token ? (await service.refresh(principalId, conversationId, token, null, { follow: false }))?.doc ?? null : service.get(principalId, conversationId)),
     // A composition derived from a run (./compose-derive.js): the run's events and output, read with the person's own
     // bearer, name what it binds. A read (X2).
     readEvents: api.runReads ? (req) => /** @type {NonNullable<typeof api.runReads>} */ (api.runReads).readEvents(req) : null,
@@ -862,9 +874,10 @@ export function createWorkbenchAdmin(deps) {
     if (composerError) return { intent, input, expired: !token.ok, composerError };
     // A capability draft's post refused only for what was typed: its form is shown again with those fields. A refusal of
     // anything else (the token's intent, a revision, a concern, a case position) is a bad request, as everywhere.
-    if (validate && intent.startsWith('author-')) {
+    const typedNames = intent.startsWith('author-') ? AUTHOR_TYPED : intent === 'declare' ? DECLARE_TYPED : null;
+    if (validate && typedNames) {
       const fields = (/** @type {any[]} */ (validate.errors ?? [])).map((e) => String(e.instancePath).split('/')[1] ?? '');
-      if (fields.length && fields.every((name) => AUTHOR_TYPED.has(name))) return { intent, input, expired: !token.ok, fieldErrors: [...new Set(fields)] };
+      if (fields.length && fields.every((name) => typedNames.has(name))) return { intent, input, expired: !token.ok, fieldErrors: [...new Set(fields)] };
     }
     logger.warn('workbench post rejected: violates its input contract', {
       path,
@@ -1092,7 +1105,7 @@ export function createWorkbenchAdmin(deps) {
   }
 
   /** Methods each route answers. @param {WorkbenchRoute | null} route */
-  const methodsFor = (route) => (route && (INTENTS[route.kind] || /** @type {Record<string, readonly string[]>} */ (COMPOSE_INTENTS)[route.kind] || /** @type {Record<string, readonly string[]>} */ (AUTHOR_INTENTS)[route.kind]) ? ['GET', 'HEAD', 'POST'] : ['GET', 'HEAD']);
+  const methodsFor = (route) => (route && (INTENTS[route.kind] || /** @type {Record<string, readonly string[]>} */ (COMPOSE_INTENTS)[route.kind] || /** @type {Record<string, readonly string[]>} */ (AUTHOR_INTENTS)[route.kind] || /** @type {Record<string, readonly string[]>} */ (DECLARE_INTENTS)[route.kind]) ? ['GET', 'HEAD', 'POST'] : ['GET', 'HEAD']);
 
   return {
     /**
@@ -1138,6 +1151,13 @@ export function createWorkbenchAdmin(deps) {
         if (posted === null) return;
         const principal = principalOf(viewer);
         return authorAdmin({ req, res, url, viewer, route, post: posted, base: await baseOf(viewer, await docsOf(viewer), undefined), run: runOf(viewer), principal, token: principal ? bearer(req) : null });
+      }
+      if (isDeclareRoute(route)) {
+        const allowed = /** @type {Intent[]} */ ([...DECLARE_INTENTS.declare]);
+        // Its own bound, sized from the source's (policy/workbench declare.formBodyBytes).
+        const posted = req.method === 'POST' ? await readPost(req, res, viewer, allowed, policy.declare.formBodyBytes) : undefined;
+        if (posted === null) return;
+        return declareAdmin({ req, res, url, viewer, route, post: posted, base: await baseOf(viewer, await docsOf(viewer), undefined) });
       }
       if (isComposeRoute(route)) {
         const allowed = /** @type {Intent[]} */ ([...(/** @type {Record<string, readonly string[]>} */ (COMPOSE_INTENTS)[route.kind] ?? [])]);

@@ -69,10 +69,14 @@ export function publicFixture() {
  *   accessPolicy?: import('../../src/policy/access.js').AccessPolicy,
  *   estateReadingsPolicy?: import('../../src/policy/estate-readings.js').EstateReadingsPolicy,
  *   workbenchPolicy?: import('../../src/policy/workbench.js').WorkbenchPolicy,
+ *   estateDatabase?: import('../../src/server/workbench/estate-database.js').EstateDatabase,
+ *   estateAuthoring?: ReturnType<typeof import('../../src/server/workbench/estate-authoring.js').createEstateAuthoring>,
  * }} [opts]  captureLogs: keep every JSON line the server writes (debug level), exposed as logs().
  *   sfxApiPolicy: a contract-valid replacement for src/policy/sfx-api.json (test/helpers/sfx-api.js testPolicy).
  *   estateReadingsPolicy: a contract-valid replacement for src/policy/estate-readings.json (test/helpers/readings-admin.js)
  *   workbenchPolicy: a contract-valid replacement for src/policy/workbench.json (test/helpers/workbench-admin.js)
+ *   estateDatabase: a stand-in for the estate's own database (test/helpers/workbench-declare.js)
+ *   estateAuthoring: a stand-in for the consumer's own authoring (test/helpers/workbench-compose-promotion.js)
  */
 export async function startApp(t, opts = {}) {
   const config = loadConfig({
@@ -89,7 +93,7 @@ export async function startApp(t, opts = {}) {
   const content = opts.content ?? createMemoryContentStore();
   const views = opts.views ?? stubViews();
   const publicDir = opts.publicDir ?? publicFixture();
-  const app = createApp({ config, store, content, logger, loadView: opts.loadView ?? views.loadView, publicDir, now: opts.now, sfxApiPolicy: opts.sfxApiPolicy, accessPolicy: opts.accessPolicy, estateReadingsPolicy: opts.estateReadingsPolicy, workbenchPolicy: opts.workbenchPolicy });
+  const app = createApp({ config, store, content, logger, loadView: opts.loadView ?? views.loadView, publicDir, now: opts.now, sfxApiPolicy: opts.sfxApiPolicy, accessPolicy: opts.accessPolicy, estateReadingsPolicy: opts.estateReadingsPolicy, workbenchPolicy: opts.workbenchPolicy, estateDatabase: opts.estateDatabase, estateAuthoring: opts.estateAuthoring });
   const server = http.createServer(app.handler);
   await new Promise((resolve) => server.listen(0, '127.0.0.1', () => resolve(undefined)));
   const port = /** @type {import('node:net').AddressInfo} */ (server.address()).port;

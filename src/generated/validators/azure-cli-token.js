@@ -6,8 +6,8 @@
 export const validate = validate34;
 const schema59 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/external/azure-cli-token/v1.json","title":"Azure CLI access token output","description":"stdout of `az account get-access-token --resource ... --output json` (local development only). src/store/azure-auth.js validates it with the generated validator before using it.","$comment":"Newer CLIs return expires_on (epoch seconds, number); older ones only expiresOn (local time, \"YYYY-MM-DD HH:MM:SS.ffffff\"). At least one must be present.","type":"object","required":["accessToken"],"anyOf":[{"required":["expires_on"]},{"required":["expiresOn"]}],"properties":{"accessToken":{"type":"string","minLength":1},"expires_on":{"anyOf":[{"type":"integer","minimum":100000000,"maximum":99999999999},{"type":"string","pattern":"^[0-9]{9,11}$"}]},"expiresOn":{"type":"string","pattern":"^[0-9]{4}-[0-9]{2}-[0-9]{2}[ T][0-9]{2}:[0-9]{2}:[0-9]{2}"},"tokenType":{"type":"string"},"subscription":{"type":"string"},"tenant":{"type":"string"}}};
 const func1 = (function(str){let length=0;let pos=0;const len=str.length;let value;while(pos<len){length++;value=str.charCodeAt(pos++);if(value>=0xd800&&value<=0xdbff&&pos<len){value=str.charCodeAt(pos);if((value&0xfc00)===0xdc00)pos++;}}return length;});
-const pattern45 = new RegExp("^[0-9]{9,11}$", "u");
-const pattern47 = new RegExp("^[0-9]{4}-[0-9]{2}-[0-9]{2}[ T][0-9]{2}:[0-9]{2}:[0-9]{2}", "u");
+const pattern47 = new RegExp("^[0-9]{9,11}$", "u");
+const pattern49 = new RegExp("^[0-9]{4}-[0-9]{2}-[0-9]{2}[ T][0-9]{2}:[0-9]{2}:[0-9]{2}", "u");
 
 function validate34(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/external/azure-cli-token/v1.json" */;
@@ -150,7 +150,7 @@ var _valid1 = _errs9 === errors;
 valid2 = valid2 || _valid1;
 const _errs11 = errors;
 if(typeof data1 === "string"){
-if(!pattern45.test(data1)){
+if(!pattern47.test(data1)){
 const err9 = {instancePath:instancePath+"/expires_on",schemaPath:"#/properties/expires_on/anyOf/1/pattern",keyword:"pattern",params:{pattern: "^[0-9]{9,11}$"},message:"must match pattern \""+"^[0-9]{9,11}$"+"\""};
 if(vErrors === null){
 vErrors = [err9];
@@ -198,7 +198,7 @@ vErrors = null;
 if(data.expiresOn !== undefined){
 let data2 = data.expiresOn;
 if(typeof data2 === "string"){
-if(!pattern47.test(data2)){
+if(!pattern49.test(data2)){
 const err12 = {instancePath:instancePath+"/expiresOn",schemaPath:"#/properties/expiresOn/pattern",keyword:"pattern",params:{pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}[ T][0-9]{2}:[0-9]{2}:[0-9]{2}"},message:"must match pattern \""+"^[0-9]{4}-[0-9]{2}-[0-9]{2}[ T][0-9]{2}:[0-9]{2}:[0-9]{2}"+"\""};
 if(vErrors === null){
 vErrors = [err12];

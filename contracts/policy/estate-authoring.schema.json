@@ -1,0 +1,133 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/policy/estate-authoring/v1.json",
+  "title": "Capability authoring in the estate database, by the consumer's own SQL",
+  "description": "src/policy/estate-authoring.json: the consumer's deterministic authoring statements (the owner, 2026-11-17: “This needs to exist in the consumer as a deterministic/generic foundational invariant for authoring. There should be no tool smuggling.”). The consumer computes every id, ordinal and digest itself and writes the capability's rows — semantic objects and their content-addressed definitions, the feature, the capability shell, the contracts, the scenario with its event and execution authority, the providers the flow names, one port and operation per flow entry, and the document ledger — with these statements under its own sign-in, then reads every operation's port back and compares the SHA-256 of its stored bytes with the digest of the bytes it wrote. No DSL, no estate compiler and no estate stored procedure is called: a statement that EXECs one fails the invariant test (test/invariants/estate-authoring.test.js). Validated at load (src/policy/estate-authoring.js).",
+  "$comment": "Each {name} placeholder is filled by src/server/workbench/estate-authoring.js with a Unicode string literal, a number, or 0x-prefixed bytes; nothing is spliced as SQL text. Server, database and sign-in are the environment's (ESTATE_DATABASE_*, contracts/env.schema.json).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "resource",
+    "port",
+    "appName",
+    "connectTimeoutSeconds",
+    "requestTimeoutSeconds",
+    "maxAnswerBytes",
+    "statements"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "resource": {
+      "type": "string",
+      "pattern": "^https://[^\\s]+$",
+      "maxLength": 200,
+      "description": "The Entra resource an access token is requested for (Azure SQL's)."
+    },
+    "port": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 65535,
+      "description": "The database server's TDS port."
+    },
+    "appName": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "description": "The application name the session signs in with, as the server's own views show it."
+    },
+    "connectTimeoutSeconds": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 120,
+      "description": "Connect, encrypt and sign in, at most this long."
+    },
+    "requestTimeoutSeconds": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 600,
+      "description": "One statement's answer, at most this long."
+    },
+    "maxAnswerBytes": {
+      "type": "integer",
+      "minimum": 65536,
+      "maximum": 67108864,
+      "description": "The largest answer read; a larger one is refused whole."
+    },
+    "statements": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "readProviders",
+        "putSemanticObject",
+        "putLabel",
+        "putProvider",
+        "putCapabilityShell",
+        "putContract",
+        "putScenarioEventAuthority",
+        "putOperation",
+        "putScenarioIo",
+        "putDocumentLedger",
+        "readBackPorts"
+      ],
+      "properties": {
+        "readProviders": {
+          "$ref": "#/$defs/statement",
+          "description": "Read the providers a request names by reference: for each id of a JSON array, the SHA-256 of its selected (newest estate-linked) PROVIDER definition in sidefx:providers and whether it has a display label. {providerIds}. The consumer verifies each against the digest the request names before anything is written, and writes nothing for them. Writes nothing."
+        },
+        "putSemanticObject": {
+          "$ref": "#/$defs/statement",
+          "description": "The content-addressed semantic definition write (model.put_semantic_definition's semantics, as the consumer's own statements): identity namespace, semantic object, content object, semantic object definition, estate definition. {kind}, {namespaceId}, {id}, {digestHex}, {bytes}."
+        },
+        "putLabel": {
+          "$ref": "#/$defs/statement",
+          "description": "One definition version label (model.set_definition_label's semantics): the display label the topology conformance requires. {namespaceId}, {id}, {kind}, {label}."
+        },
+        "putProvider": {
+          "$ref": "#/$defs/statement",
+          "description": "One capability provider in the estate's provider registry (model.declare_provider_identity's row writes): provider, provider_definition, and its implementation of the node runtime platform. {providerId}, {objectPk}, {definitionPk}, {digestHex}, {name}."
+        },
+        "putCapabilityShell": {
+          "$ref": "#/$defs/statement",
+          "description": "The capability shell (model.scaffold_capability's row writes): feature, capability, capability_version, estate_capability, feature_version and the canonical estate_capability_feature binding. {capabilityId}, feature and capability object/definition pks and digest hexes."
+        },
+        "putContract": {
+          "$ref": "#/$defs/statement",
+          "description": "One contract (model.declare_contract's semantics): schema object, contract and contract_version. {contractId}, {schemaDigestHex}, {schemaBytes}, {objectPk}, {definitionPk}, {digestHex}."
+        },
+        "putScenarioEventAuthority": {
+          "$ref": "#/$defs/statement",
+          "description": "The scenario, its version, its event, the execution authority and its version, and the capability's scenario links (model.declare_scenario's row writes). {capabilityId}, {capabilityPk}, {capabilityVersionPk}, the scenario/authority/event object and definition pks and digest hexes, {ownerNamespaceId}, {eventId}, {responsibility}, {scenarioPointer}."
+        },
+        "putOperation": {
+          "$ref": "#/$defs/statement",
+          "description": "One operation with its port: port, port_version, execution_operation (the graph family's positional identity), and the operation_port_invocation. {portId}, port object/definition/digest, {portName}, {authorityVersionPk}, {authorityDefinitionPk}, {operationId}, {ordinal}, {operationPointer}."
+        },
+        "putScenarioIo": {
+          "$ref": "#/$defs/statement",
+          "description": "The scenario's input, outcome, outcome contract and the outcome variant. {scenarioVersionPk}, {ownerNamespaceId}, input/outcome ids, names, contract version pks, object/definition pks and digest hexes, {variantId}, {variantClassification}, {variantPointer}."
+        },
+        "putDocumentLedger": {
+          "$ref": "#/$defs/statement",
+          "description": "The capability document's content object, its CAPABILITY_DOCUMENT ledger entry and the engineering_change row. {capabilityId}, {documentDigestHex}, {documentBytes}, {documentDigestRef}."
+        },
+        "readBackPorts": {
+          "$ref": "#/$defs/statement",
+          "description": "Read every operation of the capability's newest execution authority back, in order: its position, its operation id, the port it invokes, the SHA-256 the database computes over the stored bytes of the port version that operation invokes, and whether that version is the port's selected (newest estate-linked) definition. {capabilityId}. The consumer compares each with the digest of the canonical bytes it wrote, whatever the binding configuration, and requires it selected. Writes nothing."
+        }
+      }
+    }
+  },
+  "$defs": {
+    "statement": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 8000,
+      "not": {
+        "pattern": "\\b[Ee][Xx][Ee][Cc]([Uu][Tt][Ee])?\\b|[Ss][Pp]_[Ee][Xx][Ee][Cc][Uu][Tt][Ee][Ss][Qq][Ll]"
+      },
+      "description": "T-SQL, the consumer's own: it never calls an estate procedure (EXEC, EXECUTE) or runs text dynamically (sp_executesql). Each {name} placeholder is filled by src/server/workbench/estate-authoring.js with a Unicode string literal (N'…', a quote doubled), a number, or 0x-prefixed bytes; never spliced in as text."
+    }
+  }
+}

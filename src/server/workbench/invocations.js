@@ -5,8 +5,6 @@
  * No read or preparation admits a run. No capability or provider identity selects code.
  *
  *   prepare           a declared invocation: the root input contract, its revision and the payload's conformance
- *   declaredContract  one contract of the root scenario by role (an input or a product), with the same reads and checks:
- *                     what a composition's interface and its operations' inputs are written from (./compose-promotion.js)
  *   current           the preparation again, before approval
  */
 import { canonicalDigest, sha256 } from '../../lib/authoring.js';
@@ -75,16 +73,6 @@ export function createInvocations({ reads, policy, now }) {
   }
   return {
     prepare,
-    /**
-     * One declared contract of a capability's root scenario, by role (policy/workbench compose.roles inputs or products):
-     * its id and schema as declared, or why there is none to use. A read; nothing is prepared or admitted.
-     * @param {{capabilityId: string, namespaceId: string, contractId?: string}} selection @param {'inputs'|'products'} role @param {string} token
-     * @returns {Promise<{disposition: 'read', contract: {contractId: string, schema: Record<string, unknown>}} | {disposition: 'not-declared'|'unavailable'|'too-large'}>}
-     */
-    async declaredContract(selection, role, token) {
-      const read = await declared(selection, policy.compose.roles[role], token);
-      return read.disposition === 'read' ? { disposition: 'read', contract: read.contract } : read;
-    },
     /** Re-read before approval. A newer declaration cannot silently replace what was reviewed.
      * @param {any} invocation @param {string} token
      */

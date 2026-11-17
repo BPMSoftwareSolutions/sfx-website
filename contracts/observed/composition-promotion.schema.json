@@ -1,9 +1,9 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/observed/composition-promotion/v3.json",
+  "$id": "https://www.sidefx.io/contracts/observed/composition-promotion/v4.json",
   "title": "Independent composition promotion observations",
-  "description": "What the shared crawl measures when a composition derived from each case is promoted by reference (test/helpers/workbench-compose-promotion.js): the review’s promotion form; the proposed turn’s request, a declared change whose DSL text binds the composition’s capabilities as providers and carries nothing of their declarations or of the run; its conformance to the declared input; a change of meaning refusing the earlier preparation at approval; one admission per approval; and the change’s disposition drawn. Every fact is required true: a fact the implementation does not meet is red.",
-  "$comment": "v2 (flight frontier-composition-correction-20261116; docs/composition-by-reference.md CE1 to CE3): the import, the lossless source, the identity mapping and the clone’s equivalence went with the clone path they measured.",
+  "description": "What the shared crawl measures when a composition derived from each case is wired and promoted by reference (test/helpers/workbench-compose-promotion.js): the review's promotion state, the authoring request assembled from the saved draft and handed to the consumer's authoring (stood in), the declared reference the composition keeps, and the posts that author nothing. Every fact is required true: a fact the implementation does not meet is red.",
+  "$comment": "v2 (flight frontier-composition-correction-20261116; docs/composition-by-reference.md CE1 to CE3): the import, the lossless source, the identity mapping and the clone’s equivalence went with the clone path they measured. v4 (the owner, 2026-11-17: promotion is the consumer's own authoring): the request, the declaration and the replayed and stale posts replace the turn, its approval and its run.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -11,12 +11,10 @@
     "layoutPreserves",
     "requestByReference",
     "requestConforms",
-    "sourceDrawn",
-    "semanticEditInvalidates",
-    "reproposed",
-    "promotionAdmitted",
-    "duplicateSingle",
+    "promotionDeclared",
     "resultDrawn",
+    "duplicateSingle",
+    "semanticEditInvalidates",
     "undeclarableRefused"
   ],
   "properties": {
@@ -30,39 +28,31 @@
     },
     "requestByReference": {
       "const": true,
-      "$comment": "The proposed turn invokes the policy’s declared writer with its declared change: the policy’s envelope and payload members, and a DSL text naming each card’s capability once as a provider, in the declared order, holding no execution id or event id of the run and no provider schema but the interface’s two."
+      "$comment": "The promotion hands the consumer's authoring one request assembled from the saved draft: one call per card in the chain's order, each its card's capability, each after the operation that names it; every capability once as a provider named by the digest of its declaration; the first card's declared input contract and the last card's declared outcome contract; the composition's title as its intent; nothing of the run's evidence."
     },
     "requestConforms": {
       "const": true,
-      "$comment": "The request conforms to the declared input contract the estate answers for the writer."
+      "$comment": "The request conforms to contracts/workbench/estate-authoring-request."
     },
-    "sourceDrawn": {
+    "promotionDeclared": {
       "const": true,
-      "$comment": "The review draws the DSL text the proposed request carries, exactly."
-    },
-    "semanticEditInvalidates": {
-      "const": true,
-      "$comment": "A change of meaning after the proposal refuses the earlier preparation at approval."
-    },
-    "reproposed": {
-      "const": true,
-      "$comment": "Proposing again makes a new turn for the candidate as it stands."
-    },
-    "promotionAdmitted": {
-      "const": true,
-      "$comment": "Approving the current proposal admits it."
-    },
-    "duplicateSingle": {
-      "const": true,
-      "$comment": "The same approval posted twice admits one run."
+      "$comment": "The post answers promotion-declared, and the composition keeps the declared reference: route estate-database, the target, the revision and digest posted, the request's canonical digest, the document digest and the capability version the authoring answered."
     },
     "resultDrawn": {
       "const": true,
-      "$comment": "The review draws the change’s disposition as the run answered it, with the new capability."
+      "$comment": "The review draws the declaration, current, with the new capability's id."
+    },
+    "duplicateSingle": {
+      "const": true,
+      "$comment": "The same post again answers already-declared and authors nothing."
+    },
+    "semanticEditInvalidates": {
+      "const": true,
+      "$comment": "After a change of meaning, a post bound to the revision before it answers conflict and authors nothing."
     },
     "undeclarableRefused": {
       "const": true,
-      "$comment": "Once the first card also feeds a third, the composer and the review name the bindings the estate’s grammar cannot declare and offer no promotion, and a promotion posted for that candidate is refused."
+      "$comment": "Once the first card also feeds the third, the composer and the review name every binding one chain cannot declare, the review offers no promotion, a post answers undeclarable, and the declared reference stays."
     }
   }
 }

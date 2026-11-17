@@ -179,7 +179,18 @@
     "continuation-proposed": "Continuing is in your conversation, waiting for your approval. Nothing has run.",
     "no-continuation": "This run kept no continuation to resume, so there is nothing to continue.",
     "composition-derived": "Derived: the composition binds that capability as the provider of one operation. Nothing of the run was copied.",
-    "not-derivable": "Nothing was derived: this run holds no such call."
+    "not-derivable": "Nothing was derived: this run holds no such call.",
+    "promotion-declared": "Declared in the estate database and read back: the new capability is there.",
+    "promotion-refused": "The estate database refused the declaration. Nothing was declared; the review shows why.",
+    "promotion-uncertain": "The declaration was sent but could not be confirmed. Declare again to look it up: if it landed, nothing is declared twice.",
+    "promotion-unavailable": "The estate database could not be reached. Nothing was declared; try again.",
+    "not-configured": "This site has no estate database to declare into yet.",
+    "undeclarable": "Some bindings can’t be declared: a card fed by two cards, feeding two, or a cycle. Change them, then promote.",
+    "unfed": "Not every card is wired: each card after the first must take what the card before it answers. Bind them, then promote.",
+    "already-declared": "This revision is already declared, with exactly this text. Nothing was declared again.",
+    "target-taken": "That capability id is taken: it names a capability this composition didn’t declare, or one of its own cards. Choose another id.",
+    "provider-changed": "A card’s capability was declared again since it was placed. Re-pin it, then promote.",
+    "provider-undeclared": "A card’s capability isn’t declared as a provider in the estate, so it can’t be bound. Nothing was declared."
   },
   "ui": {
     "brand": "Workbench",

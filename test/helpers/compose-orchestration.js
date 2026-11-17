@@ -2,8 +2,9 @@
 /**
  * The composition-by-reference concern of the shared crawl (contracts/observed/compose-orchestration v4;
  * docs/composition-by-reference.md): every case of test/fixtures/composition-promotion-cases is read, derived, edited,
- * written as DSL and stored by the foundation's Ring 0 (src/lib/run-calls.js, composition.js, composition-dsl.js,
- * composition-proposal.js, orchestration-view.js; src/store/content/documents.js) and measured here by computations of
+ * assembled as its authoring request and stored by the foundation's Ring 0 (src/lib/run-calls.js, composition.js,
+ * composition-dsl.js, composition-request.js, composition-proposal.js, orchestration-view.js;
+ * src/store/content/documents.js) and measured here by computations of
  * the observer's own over the case's events, output and statement, never by restating a schema rule. Cases are data; the
  * same observations evaluate every case. A card's pin is the caller's input (the person's catalog and details reads,
  * CC3), outside what is measured, so each card here stands in with the identity and the contracts the case states. Each
@@ -13,12 +14,13 @@
 import crypto from 'node:crypto';
 import { derivedCapabilities, runCalls } from '../../src/lib/run-calls.js';
 import { bind, candidateDigest, place, refused, remove, repin, restored, revised, unbind } from '../../src/lib/composition.js';
-import { compositionSource, operationsOf } from '../../src/lib/composition-dsl.js';
+import { operationsOf } from '../../src/lib/composition-dsl.js';
+import { authoringRequestOf } from '../../src/lib/composition-request.js';
 import { applyMeaning } from '../../src/lib/composition-proposal.js';
 import { orchestrationView } from '../../src/lib/orchestration-view.js';
 import { readDocument } from '../../src/store/content/documents.js';
 import { workbenchPolicy } from '../../src/policy/workbench.js';
-import { compositionCases, contractsOf, shownBy } from './workbench-compose-promotion.js';
+import { compositionCases, contractsOf, declaredOf, shownBy } from './workbench-compose-promotion.js';
 
 const INVOKED = 'nested-capability-invocation.v1';
 const GRAPH = 'execution-graph-captured.v1';
@@ -177,24 +179,32 @@ export function observeComposeOrchestration(add, screens = new Map()) {
       && refusedWith([flow('b1', c1, c3), flow('b2', c2, c3)], ['b1', 'b2'])
       && refusedWith([flow('b1', c1, c2), flow('b2', c1, c3)], ['b1', 'b2'])
       && refusedWith([flow('b1', c1, c2), flow('b2', c2, c1)], ['b1', 'b2']);
+    // ------------------------------------------------------------ the authoring request, by reference
     const contractOf = (/** @type {string} */ id, /** @type {'input'|'outcome'} */ role) => /** @type {any} */ (contracts.get(id))[role];
-    const inputs = new Map(candidate.cards.map((k) => [k.id, contractOf(k.capability.capabilityId, 'input')]));
-    const output = contractOf(last, 'outcome');
-    const written = compositionSource({ target: c.target, intent: c.run.objective.slice(0, policy.titleMaxChars), operations: joined, forms: policy.promotion.forms, inputs, output });
-    const source = 'source' in written ? written.source : '';
-    const lines = source.split('\n');
-    const members = (/** @type {any} */ schema) => Object.keys(schema.properties ?? {});
-    const text = (/** @type {any} */ x) => JSON.stringify(x);
-    const iface = [text(contractOf(first, 'input').schema), text(output.schema)];
-    const dslByReference = source.length > 0
-      && same([...source.matchAll(/^operation (\S+) uses provider (\S+)$/gm)].map((m) => [m[1], m[2]]), candidate.cards.map((k) => [`${c.target}.${k.id}`, k.capability.capabilityId]))
-      && members(contractOf(first, 'input').schema).every((m) => lines.includes(`input ${m} from ${c.target} $.${m}`))
-      && members(contractOf(second, 'input').schema).every((m) => lines.includes(`input ${m} from ${c.target}.c1 $.${m}`))
-      && lines.includes(`outcome from ${c.target}.${candidate.cards.at(-1)?.id} $`)
-      && iface.every((x) => source.includes(x))
-      && [contractOf(first, 'outcome').schema, contractOf(second, 'input').schema].every((x) => iface.includes(text(x)) || !source.includes(text(x)));
+    const declaredRead = declaredOf(c);
+    /** The authoring request a promotion of this candidate assembles, or null. @param {any} cand */
+    const requestFor = (cand) => {
+      const composed = operationsOf(cand, policy.roles);
+      if ('error' in composed) return null;
+      const r = authoringRequestOf({ candidate: cand, operations: composed.operations, title: c.run.objective.slice(0, policy.titleMaxChars), target: c.target, declared: declaredRead, roles: policy.roles, forms: policy.promotion });
+      return 'request' in r ? r.request : null;
+    };
+    const request = refused(bound) ? null : requestFor(bound);
+    const order = joined.map((o) => [o.card, o.capabilityId]);
+    const asked = JSON.stringify(request ?? {});
+    const requestByReference = request !== null && order.length > 0
+      // every step: one operation that names its capability and forms its request, one that calls it; then the answer
+      && same(request.flow.map((f) => [f.op, f.providerId ?? null]), [...order.flatMap(([card, cap]) => [[`${card}-request`, null], [card, cap]]), ['answer', null]])
+      && order.every(([card, cap]) => JSON.stringify(request.flow.find((f) => f.op === `${card}-request`)?.port ?? {}).includes(JSON.stringify(cap)))
+      // every capability once, as a provider named by the digest of its declaration
+      && same(request.providers, [...new Set(order.map(([, cap]) => cap))].map((cap) => ({ providerId: cap, definitionDigest: /** @type {any} */ (declaredRead.get(cap)).providerDigest })))
+      // the interface: the first operation's input contract and the last one's outcome contract, as declared
+      && same(request.contracts.input, { id: contractOf(order[0][1], 'input').contractId, schema: contractOf(order[0][1], 'input').schema })
+      && same(request.contracts.output, { id: contractOf(/** @type {any} */ (order.at(-1))[1], 'outcome').contractId, schema: contractOf(/** @type {any} */ (order.at(-1))[1], 'outcome').schema })
+      // nothing of the run's evidence
+      && evidence.every((v) => !asked.includes(v));
     // The run reduced to each placed capability's first call and the calls above it in the scope (no graph, no return, no
-    // repeated call): the same cards, the same text.
+    // repeated call): the same cards, the same request.
     const firsts = new Map();
     for (const x of shown.scope) if (!firsts.has(x.capabilityId)) firsts.set(x.capabilityId, x.cursor);
     const parentOf = new Map(shown.calls.map((x) => [x.cursor, x.parent]));
@@ -204,8 +214,8 @@ export function observeComposeOrchestration(add, screens = new Map()) {
     const small = derivedCapabilities(runCalls(reduced), key);
     const smallCandidate = revised({ derivedFrom: { runId, ...(small?.call ? { call: small.call.cursor } : {}), capabilityId: small?.capabilityId ?? '', readAt: c.run.readAt, readBy: READER }, cards: (small?.capabilities ?? []).map((x, i) => card(`c${i + 1}`, x.capabilityId)), bindings: [] }, 1);
     const smallBound = /** @type {any} */ (bind(smallCandidate, binding, policy.roles, bounds));
-    const again = refused(smallBound) ? { error: 'refused' } : compositionSource({ target: c.target, intent: c.run.objective.slice(0, policy.titleMaxChars), operations: ops(operationsOf(smallBound, policy.roles)), forms: policy.promotion.forms, inputs, output });
-    const sizeFollowsCards = reduced.length < events.length && same(smallCandidate, candidate) && 'source' in again && again.source === source && [...source].length <= policy.promotion.sourceMaxChars;
+    const again = refused(smallBound) ? null : requestFor(smallBound);
+    const sizeFollowsCards = reduced.length < events.length && same(smallCandidate, candidate) && request !== null && same(again, request);
 
     // ------------------------------------------------------------ a composition stored in the copying shape, read again
     const call = derived?.call;
@@ -257,7 +267,7 @@ export function observeComposeOrchestration(add, screens = new Map()) {
       editsCarryReference,
       operationsFollowBindings,
       undeclarableRefused,
-      dslByReference,
+      requestByReference,
       sizeFollowsCards,
       storedReadByReference,
       layoutContained: placements.every((p) => p.contained),

@@ -114,5 +114,8 @@ export const composeCopy = Object.freeze((({ $schema, ...c }) => c)(loadContent(
 /** The capability drafts' own words (content/workbench-author; docs/capability-authoring-port-assessment.md). */
 export const authorCopy = Object.freeze((({ $schema, ...c }) => c)(loadContent('workbench-author.json')));
 
+/** The declare page's own words (content/workbench-declare; docs/authoring-flight-foundation.md). */
+export const declareCopy = Object.freeze((({ $schema, ...c }) => c)(loadContent('workbench-declare.json')));
+
 /** The incident operations' words: the frame's and each region's (docs/incident-operations-plan.md 6.6). @type {any} */
 export const operationsCopy = Object.freeze((({ $schema, ...c }) => c)(loadContent('workbench-operations.json')));

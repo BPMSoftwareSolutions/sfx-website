@@ -99,6 +99,8 @@ CE4 to CE8 bind plans and the people and agents who write them. They are stated 
 - **Held:** `3d09cb9` and its landing plan `5f355d7` are reverted in `7ccf5c5` and stay in history. Flight `frontier-derive-producer-20261116`, revision 1, is recorded in the estate and was not approved.
 - **The estate:** unchanged. `promote-capability-composition` remains declared and unused; retiring or replacing it is estate work under its own plan. The catalogue as read on 2026-11-16 at 20:51 UTC (846 capabilities) lists no capability under the promotion flight’s clone targets; whether a promotion ever admitted one was not established here. The same catalogue declares `clone-capability` and `analysis-capability-composition-clone`; neither was read for this record.
 
+**2026-11-17:** promotion no longer goes through the estate's `apply-declared-change`. The consumer declares the composition directly in the estate database, and refuses a composition whose cards no binding feeds ([lifecycle, 2.7](composition-lifecycle.md#27-promote-the-consumer-declares-the-composition-as-a-capability)). The history above is unchanged.
+
 ## 6. Close when
 
 The correction is built (flight `frontier-composition-correction-20261116`, [the correction plan](composition-correction-plan.md)). Where each condition stands:

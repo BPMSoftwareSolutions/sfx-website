@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/input/declare/v1.json",
+  "title": "Check or declare a capability's DSL source",
+  "description": "The declare page's one post (/admin/workbench/declare): a capability's DSL source as typed, whether it is MCP tooling, and which button was pressed: check (compile only, nothing is written), declare (compile and install in the estate database) or status (look a capability up after an uncertain declaration: nothing is written). The post is the whole request: the website never reads a source from anywhere else.",
+  "$comment": "policy/workbench compose.promotion.sourceMaxChars bounds the source: the same bound the promotion's source obeys. A checkbox that is not checked is not sent, so isMcpTooling absent means false. A source refused only for its length or its being blank is shown again with what was typed.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "_token",
+    "intent",
+    "mode",
+    "source"
+  ],
+  "properties": {
+    "_token": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/formToken"
+    },
+    "intent": {
+      "const": "declare"
+    },
+    "mode": {
+      "enum": [
+        "check",
+        "declare",
+        "status"
+      ]
+    },
+    "source": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 65536,
+      "pattern": "\\S"
+    },
+    "isMcpTooling": {
+      "const": "on"
+    },
+    "capabilityId": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9.-]{0,199}$",
+      "description": "The capability a status lookup reads: the one an uncertain declaration named."
+    }
+  },
+  "examples": [
+    {
+      "_token": "token",
+      "intent": "declare",
+      "mode": "check",
+      "source": "capability example",
+      "isMcpTooling": "on"
+    }
+  ],
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "mode": {
+            "const": "status"
+          }
+        },
+        "required": [
+          "mode"
+        ]
+      },
+      "then": {
+        "required": [
+          "capabilityId"
+        ]
+      }
+    }
+  ]
+}

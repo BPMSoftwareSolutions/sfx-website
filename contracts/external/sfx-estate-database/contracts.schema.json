@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/external/sfx-estate-database/contracts/v1.json",
+  "title": "Declared capabilities' contracts and provider declarations",
+  "description": "What policy/estate-database statements.contracts answers from the estate database: for each capability id asked for, the digest of its compiled document, how many root scenarios that document declares, the root scenario's id and its input and outcome contracts with their schemas, as the document declares them, and the SHA-256 of the capability's selected PROVIDER definition when the estate declares it as a provider. A capability with no document has no digest and no contracts. Checked in src/server/workbench/estate-database.js before any member is read; a promotion assembles a composition's authoring request from these contracts and names each provider by this digest (docs/composition-lifecycle.md 2.7).",
+  "$comment": "The schemas are the providers' declared schemas exactly as the estate keeps them: their contents are the estate's and are not judged here. The answer is bounded by policy/estate-database maxAnswerBytes.",
+  "type": "array",
+  "maxItems": 500,
+  "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "capabilityId",
+      "roots"
+    ],
+    "properties": {
+      "capabilityId": {
+        "type": "string",
+        "pattern": "^[a-z0-9][a-z0-9.-]{0,199}$"
+      },
+      "documentDigest": {
+        "type": "string",
+        "pattern": "^sha256:[0-9a-f]{64}$"
+      },
+      "roots": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "input": {
+        "$ref": "#/$defs/contract"
+      },
+      "output": {
+        "$ref": "#/$defs/contract"
+      },
+      "providerDigest": {
+        "type": "string",
+        "pattern": "^sha256:[0-9a-f]{64}$",
+        "description": "The SHA-256 of the capability's selected (newest estate-linked) PROVIDER definition in sidefx:providers; absent when the estate declares no provider of that id."
+      },
+      "rootScenarioId": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200,
+        "description": "The root scenario's id, as the document declares it: the scenario a call of the capability runs."
+      }
+    }
+  },
+  "$defs": {
+    "contract": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "contractId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "schema": {
+          "type": "object"
+        }
+      }
+    }
+  },
+  "examples": [
+    [
+      {
+        "capabilityId": "read-widget-state",
+        "documentDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "roots": 1,
+        "input": {
+          "contractId": "widget-state-request.v1",
+          "schema": {
+            "type": "object"
+          }
+        },
+        "output": {
+          "contractId": "widget-state.v1",
+          "schema": {
+            "type": "object"
+          }
+        },
+        "providerDigest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "rootScenarioId": "read-widget-state"
+      },
+      {
+        "capabilityId": "no-such-capability",
+        "roots": 0,
+        "input": {},
+        "output": {}
+      }
+    ]
+  ]
+}

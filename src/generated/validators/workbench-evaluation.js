@@ -3,27 +3,27 @@
 /* eslint-disable */
 "use strict";
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const validate = validate735;
-const schema940 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/evaluation/v1.json","title":"Kept evaluation","description":"One evaluation of a service’s levels, as an approved run of the evaluate act answered it, kept by the content store (collection `evaluations`, key `<service>.<sequence>`; docs/gcp-integration-plan.md GD10 and M2, docs/incident-operations-plan.md 7.3 and 7.4): whose run it was, when it was read, the SHA-256 of the answer, the evaluation record as answered (an object that names its contract, bounded, never validated against that contract here), its window, and the six measures when the evaluation answers them (LR1). Validated before every write and after every read (src/store/content/documents.js).","$comment":"A capture, not a cache (GD10): the Service levels tab renders the latest kept evaluation and says whose it is; viewing it runs nothing (F, GD14). Evaluations come only from the evaluate act (the program’s unit 9; A1 and M2), so none exists until that capability is declared. Create-only: every evaluation is kept under the next sequence and never updated. X10: the record is kept as answered, so a new version of the evaluation record never makes a kept one unreadable. Strict only on what the frame reads: the service, the window, the run and the six measures (RI15: each with its count and its cohort, the two cohorts apart, no composite). The record’s size is bounded by policy/workbench operations.recordMaxBytes (RI16), checked before it is kept.","type":"object","additionalProperties":false,"required":["id","service","sequence","runId","readAt","digest","capturedBy","record"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9][a-z0-9._-]{0,79}\\.(?:0|[1-9][0-9]{0,8})$","maxLength":90,"$comment":"The storage key: the service, then the sequence."},"service":{"$ref":"https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/serviceKey"},"sequence":{"type":"integer","minimum":0,"maximum":999999999,"$comment":"Its place among this service’s kept evaluations: 0 first."},"runId":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId","$comment":"The approved run of the evaluate act that answered it."},"readAt":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"},"digest":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/digest","$comment":"The SHA-256 of the answer’s bytes exactly as received."},"capturedBy":{"$ref":"https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/capturedBy","$comment":"Whose approved run it was (GD10): never shown as another person’s without saying whose."},"window":{"type":"object","additionalProperties":false,"required":["from","to"],"properties":{"from":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"},"to":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"}},"$comment":"The window the evaluation covers, as answered: times the frame draws."},"record":{"$ref":"https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/record","$comment":"The evaluation record as answered, drawn through the outcome view published for its contract, or generically."},"measures":{"$ref":"#/$defs/measures"}},"$defs":{"measure":{"type":"object","additionalProperties":false,"required":["count","cohort"],"properties":{"count":{"type":"integer","minimum":0,"maximum":999999999,"$comment":"The count beside every figure (RD10, RI15)."},"cohort":{"$ref":"https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/cohort"},"good":{"type":"integer","minimum":0,"maximum":999999999},"eligible":{"type":"integer","minimum":0,"maximum":999999999,"$comment":"An empty cohort (0) has no ratio: it is no observations, never a perfect score (RI5)."},"values":{"type":"array","maxItems":50,"items":{"type":"number","minimum":0,"maximum":999999999},"$comment":"Each incident’s or rehearsal’s time, in seconds, each shown: no average."},"note":{"$ref":"https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/label","$comment":"What the evaluation says about this measure, as answered."}},"allOf":[{"if":{"type":"object","required":["good"]},"then":{"required":["eligible"],"type":"object"}},{"if":{"type":"object","required":["eligible"]},"then":{"required":["good"],"type":"object"}}],"$comment":"One measure: its count and its cohort always; attainment its good and eligible counts; a time its values in seconds."},"serviceMeasures":{"type":"object","additionalProperties":false,"required":["attainment","recognition","response","restoration","repeated","rehearsals"],"properties":{"attainment":{"allOf":[{"$ref":"#/$defs/measure"},{"properties":{"cohort":{"const":"service"}},"type":"object"}]},"recognition":{"allOf":[{"$ref":"#/$defs/measure"},{"properties":{"cohort":{"const":"service"}},"type":"object"}]},"response":{"allOf":[{"$ref":"#/$defs/measure"},{"properties":{"cohort":{"const":"service"}},"type":"object"}]},"restoration":{"allOf":[{"$ref":"#/$defs/measure"},{"properties":{"cohort":{"const":"service"}},"type":"object"}]},"repeated":{"allOf":[{"$ref":"#/$defs/measure"},{"properties":{"cohort":{"const":"service"}},"type":"object"}]},"rehearsals":{"allOf":[{"$ref":"#/$defs/measure"},{"properties":{"cohort":{"const":"service"}},"type":"object"}]}},"$comment":"RI15: exactly the six measures of the service cohort, each with its count and its cohort (const service): never a composite, never summed with the other cohort."},"rehearsalMeasures":{"type":"object","additionalProperties":false,"required":["attainment","recognition","response","restoration","repeated","rehearsals"],"properties":{"attainment":{"allOf":[{"$ref":"#/$defs/measure"},{"properties":{"cohort":{"const":"rehearsal"}},"type":"object"}]},"recognition":{"allOf":[{"$ref":"#/$defs/measure"},{"properties":{"cohort":{"const":"rehearsal"}},"type":"object"}]},"response":{"allOf":[{"$ref":"#/$defs/measure"},{"properties":{"cohort":{"const":"rehearsal"}},"type":"object"}]},"restoration":{"allOf":[{"$ref":"#/$defs/measure"},{"properties":{"cohort":{"const":"rehearsal"}},"type":"object"}]},"repeated":{"allOf":[{"$ref":"#/$defs/measure"},{"properties":{"cohort":{"const":"rehearsal"}},"type":"object"}]},"rehearsals":{"allOf":[{"$ref":"#/$defs/measure"},{"properties":{"cohort":{"const":"rehearsal"}},"type":"object"}]}},"$comment":"RI15: exactly the six measures of the rehearsal cohort, each with its count and its cohort (const rehearsal): never a composite, never summed with the other cohort."},"measures":{"type":"object","additionalProperties":false,"required":["service","rehearsal"],"properties":{"service":{"$ref":"#/$defs/serviceMeasures"},"rehearsal":{"$ref":"#/$defs/rehearsalMeasures"}},"$comment":"RI15: the six measures side by side, the service’s and the rehearsals’ apart, each with its count. A later revision of the evaluation’s declared objectives answers them (LR1); an evaluation that does not has none.","examples":[{"service":{"attainment":{"count":41,"good":36,"eligible":41,"cohort":"service","note":"On time, the last 7 days"},"recognition":{"count":1,"values":[40],"cohort":"service"},"response":{"count":1,"values":[39],"cohort":"service"},"restoration":{"count":1,"values":[372],"cohort":"service"},"repeated":{"count":0,"cohort":"service","note":"Incidents whose condition was seen in an earlier incident"},"rehearsals":{"count":0,"cohort":"service","note":"Rehearsals are counted only in their own cohort"}},"rehearsal":{"attainment":{"count":18,"good":10,"eligible":18,"cohort":"rehearsal","note":"Reference reviews admitted by rehearsals"},"recognition":{"count":2,"values":[34,31],"cohort":"rehearsal"},"response":{"count":2,"values":[12,11],"cohort":"rehearsal"},"restoration":{"count":1,"values":[135],"cohort":"rehearsal"},"repeated":{"count":1,"cohort":"rehearsal","note":"A rehearsal repeated the condition of an earlier one"},"rehearsals":{"count":3,"cohort":"rehearsal"}}}]}},"examples":[{"id":"executive-financial-review.0","service":"executive-financial-review","sequence":0,"runId":"1f7c3a9e-5d2b-4e84-b6a0-c9e2d4f7a315","readAt":"2026-11-26T20:00:41.208Z","digest":"sha256:bd344113323199c90488e4978a1cbc76c5fad1ccd10eaf86a16fccc5b5891599","capturedBy":{"principalId":"565de6d4-ebcd-408b-9359-04d21dc62183","name":"Sidney Jones"},"window":{"from":"2026-11-19T20:00:00.000Z","to":"2026-11-26T20:00:00.000Z"},"record":{"contractId":"service-level-evaluation.v1","evaluationId":"3a9e5c17-2b8d-4f60-a1c4-7e2d9b5f8c03","cohort":"SERVICE","service":"executive-financial-review","window":{"from":"2026-11-19T20:00:00.000Z","to":"2026-11-26T20:00:00.000Z"},"evaluatedAt":"2026-11-26T20:00:00.000Z","evaluatedBy":{"capability":"evaluate-review-service-levels","run":"1f7c3a9e-5d2b-4e84-b6a0-c9e2d4f7a315"},"objectivesRevision":1,"objectivesState":"PROPOSED","monitoring":{"service":"projects/sidefx-514513/services/executive-financial-review","serviceKind":"custom service","sli":"request-based · TimeSeriesRatio (goodServiceFilter / totalServiceFilter)","compliancePeriod":"rolling 7 days","metric":{"type":"custom.googleapis.com/sfx/review/fulfillment","kind":"DELTA","labels":["objective","classification"]}},"objectives":[{"objective":"submit","question":"Could you submit work?","target":0.99,"counts":{"eligible":19,"good":19,"late":0,"failed":0,"unresolved":0,"pending":0},"measure":"Acknowledged within 2 s"},{"objective":"on-time","question":"Did accepted work reach its promised outcome on time?","target":0.95,"counts":{"eligible":16,"good":16,"late":0,"failed":0,"unresolved":0,"pending":0},"measure":"Delivered within the 120 s deadline"},{"objective":"shown","question":"Did the workbench show each change accurately?","target":0.99,"counts":{"eligible":75,"good":75,"late":0,"failed":0,"unresolved":0,"pending":0},"measure":"Within 5 s"},{"objective":"retrieve","question":"Could you retrieve it?","target":0.99,"counts":{"eligible":29,"good":29,"late":0,"failed":0,"unresolved":0,"pending":0},"measure":"Correct within 3 s"}],"badOutcomes":[],"reconciliation":{"matches":true,"good":17,"total":17,"through":"2026-11-26T20:00:00.000Z","restarts":0,"emptyExports":1},"burnSignals":[{"policy":"On time · SLO burn rate, fast: lookback 1 h, threshold 14.4","alertPolicy":"projects/sidefx-514513/alertPolicies/4127905563318840502","selector":"select_slo_burn_rate(…, 3600s)","state":"closed","signalId":null,"at":null},{"policy":"On time · SLO burn rate, slow: lookback 6 h, threshold 6","alertPolicy":"projects/sidefx-514513/alertPolicies/4127905563318840519","selector":"select_slo_burn_rate(…, 21600s)","state":"closed","signalId":null,"at":null}],"digest":"sha256:39f7d2ba40e675fc5a2c336813d5706e8f39cd7b110f86d0309ffb4761320149"}},{"id":"executive-financial-review.1","service":"executive-financial-review","sequence":1,"runId":"6e2b9d14-7c3f-4a08-b5e1-d9a4c7f2e036","readAt":"2026-12-03T20:00:52.774Z","digest":"sha256:f1528fb422560a2e7eb849b94168c5e9908fafbe1170b3aaf6a297696c1aeac5","capturedBy":{"principalId":"565de6d4-ebcd-408b-9359-04d21dc62183","name":"Sidney Jones"},"window":{"from":"2026-11-26T20:00:00.000Z","to":"2026-12-03T20:00:00.000Z"},"record":{"contractId":"service-level-evaluation.v1","evaluationId":"b8f2d6a1-0c4e-4b7f-9e3a-5d1c8f2b6a40","cohort":"SERVICE","service":"executive-financial-review","window":{"from":"2026-11-26T20:00:00.000Z","to":"2026-12-03T20:00:00.000Z"},"evaluatedAt":"2026-12-03T20:00:00.000Z","evaluatedBy":{"capability":"evaluate-review-service-levels","run":"6e2b9d14-7c3f-4a08-b5e1-d9a4c7f2e036"},"objectivesRevision":1,"objectivesState":"PROPOSED","monitoring":{"service":"projects/sidefx-514513/services/executive-financial-review","serviceKind":"custom service","sli":"request-based · TimeSeriesRatio (goodServiceFilter / totalServiceFilter)","compliancePeriod":"rolling 7 days","metric":{"type":"custom.googleapis.com/sfx/review/fulfillment","kind":"DELTA","labels":["objective","classification"]}},"objectives":[{"objective":"submit","question":"Could you submit work?","target":0.99,"counts":{"eligible":47,"good":47,"late":0,"failed":0,"unresolved":0,"pending":0},"measure":"Acknowledged within 2 s"},{"objective":"on-time","question":"Did accepted work reach its promised outcome on time?","target":0.95,"counts":{"eligible":41,"good":36,"late":2,"failed":2,"unresolved":1,"pending":3},"measure":"Delivered within the 120 s deadline"},{"objective":"shown","question":"Did the workbench show each change accurately?","target":0.99,"counts":{"eligible":188,"good":186,"late":2,"failed":0,"unresolved":0,"pending":0},"measure":"Within 5 s"},{"objective":"retrieve","question":"Could you retrieve it?","target":0.99,"counts":{"eligible":73,"good":73,"late":0,"failed":0,"unresolved":0,"pending":0},"measure":"Correct within 3 s"}],"badOutcomes":[{"run":"c4e1b7a2-58d3-4f09-9a6e-2b71d0f3e845","countedAs":"LATE","outcome":"DELIVERED","lateBySeconds":227,"incidentId":"5b2d8e40-71c3-4a96-b0f7-3c9e1a6d2f58","at":"2026-12-03T19:19:52.417Z","owner":"8c2f5e17-4b90-4d3a-a6e1-0f7d9b2c5e48"},{"run":"b20c4e91-6a3f-4d28-9e17-c05b8a2d4f61","countedAs":"FAILED","outcome":"NOT_DELIVERED","incidentId":null,"at":"2026-12-02T21:30:00.000Z","owner":"8c2f5e17-4b90-4d3a-a6e1-0f7d9b2c5e48"},{"run":"e58a13d7-2c94-4b6a-8f30-d17e9b5c2a08","countedAs":"UNRESOLVED","outcome":null,"incidentId":null,"at":"2026-12-02T21:43:00.000Z","owner":"565de6d4-ebcd-408b-9359-04d21dc62183"},{"run":"51f7a2c0-8d3e-4b19-a6f4-0c2e9b7d5a31","countedAs":"LATE","outcome":"DELIVERED","lateBySeconds":41,"incidentId":null,"at":"2026-12-01T18:05:00.000Z","owner":"8c2f5e17-4b90-4d3a-a6e1-0f7d9b2c5e48"},{"run":"7a40be19-3c5d-4e82-9b06-f1d4a8c2e573","countedAs":"FAILED","outcome":"PARTIAL","incidentId":null,"at":"2026-11-30T15:20:00.000Z","owner":"8c2f5e17-4b90-4d3a-a6e1-0f7d9b2c5e48"}],"reconciliation":{"matches":true,"good":36,"total":41,"through":"2026-12-03T20:00:00.000Z","restarts":2,"emptyExports":2},"burnSignals":[{"policy":"On time · SLO burn rate, fast: lookback 1 h, threshold 14.4","alertPolicy":"projects/sidefx-514513/alertPolicies/4127905563318840502","selector":"select_slo_burn_rate(…, 3600s)","state":"open","signalId":null,"at":"2026-12-03T19:15:40.000Z"},{"policy":"On time · SLO burn rate, slow: lookback 6 h, threshold 6","alertPolicy":"projects/sidefx-514513/alertPolicies/4127905563318840519","selector":"select_slo_burn_rate(…, 21600s)","state":"closed","signalId":null,"at":null}],"digest":"sha256:0257f52b782a9e42dadfcdfd4e971a8e0cb661b8e41309de52622db99f7abc29"},"measures":{"service":{"attainment":{"count":41,"good":36,"eligible":41,"cohort":"service","note":"On time, the last 7 days"},"recognition":{"count":1,"values":[40],"cohort":"service"},"response":{"count":1,"values":[39],"cohort":"service"},"restoration":{"count":1,"values":[372],"cohort":"service"},"repeated":{"count":0,"cohort":"service","note":"Incidents whose condition was seen in an earlier incident"},"rehearsals":{"count":0,"cohort":"service","note":"Rehearsals are counted only in their own cohort"}},"rehearsal":{"attainment":{"count":18,"good":10,"eligible":18,"cohort":"rehearsal","note":"Reference reviews admitted by rehearsals"},"recognition":{"count":2,"values":[34,31],"cohort":"rehearsal"},"response":{"count":2,"values":[12,11],"cohort":"rehearsal"},"restoration":{"count":1,"values":[135],"cohort":"rehearsal"},"repeated":{"count":1,"cohort":"rehearsal","note":"A rehearsal repeated the condition of an earlier one"},"rehearsals":{"count":3,"cohort":"rehearsal"}}}},{"id":"executive-financial-review.2","service":"executive-financial-review","sequence":2,"runId":"4b7e1c9a-6d2f-4a53-b8e0-f2c5a9d1e367","readAt":"2026-12-10T20:01:03.519Z","digest":"sha256:3504942b1a2a6fff6f90c01e4f405207b66fdf0d53dcab3aa2e0e040a03a59eb","capturedBy":{"principalId":"565de6d4-ebcd-408b-9359-04d21dc62183","name":"Sidney Jones"},"window":{"from":"2026-12-03T20:00:00.000Z","to":"2026-12-10T20:00:00.000Z"},"record":{"contractId":"service-level-evaluation.v1","evaluationId":"9c4e2a7b-1d5f-4b38-8e06-a3f7c1d9b524","cohort":"SERVICE","service":"executive-financial-review","window":{"from":"2026-12-03T20:00:00.000Z","to":"2026-12-10T20:00:00.000Z"},"evaluatedAt":"2026-12-10T20:00:00.000Z","evaluatedBy":{"capability":"evaluate-review-service-levels","run":"4b7e1c9a-6d2f-4a53-b8e0-f2c5a9d1e367"},"objectivesRevision":1,"objectivesState":"PROPOSED","monitoring":{"service":"projects/sidefx-514513/services/executive-financial-review","serviceKind":"custom service","sli":"request-based · TimeSeriesRatio (goodServiceFilter / totalServiceFilter)","compliancePeriod":"rolling 7 days","metric":{"type":"custom.googleapis.com/sfx/review/fulfillment","kind":"DELTA","labels":["objective","classification"]}},"objectives":[{"objective":"submit","question":"Could you submit work?","target":0.99,"counts":{"eligible":47,"good":47,"late":0,"failed":0,"unresolved":0,"pending":0},"measure":"Acknowledged within 2 s"},{"objective":"on-time","question":"Did accepted work reach its promised outcome on time?","target":0.95,"counts":{"eligible":41,"good":41,"late":0,"failed":0,"unresolved":0,"pending":0},"measure":"Delivered within the 120 s deadline"},{"objective":"shown","question":"Did the workbench show each change accurately?","target":0.99,"counts":{"eligible":188,"good":188,"late":0,"failed":0,"unresolved":0,"pending":0},"measure":"Within 5 s"},{"objective":"retrieve","question":"Could you retrieve it?","target":0.99,"counts":{"eligible":73,"good":73,"late":0,"failed":0,"unresolved":0,"pending":0},"measure":"Correct within 3 s"}],"badOutcomes":[],"reconciliation":{"matches":true,"good":41,"total":41,"through":"2026-12-10T20:00:00.000Z","restarts":0,"emptyExports":0},"burnSignals":[{"policy":"On time · SLO burn rate, fast: lookback 1 h, threshold 14.4","alertPolicy":"projects/sidefx-514513/alertPolicies/4127905563318840502","selector":"select_slo_burn_rate(…, 3600s)","state":"closed","signalId":null,"at":null},{"policy":"On time · SLO burn rate, slow: lookback 6 h, threshold 6","alertPolicy":"projects/sidefx-514513/alertPolicies/4127905563318840519","selector":"select_slo_burn_rate(…, 21600s)","state":"closed","signalId":null,"at":null}],"digest":"sha256:706e112009bd6bd965220ad4752570b4ae4ad5cf69baa2377009254e230f8cd1"},"measures":{"service":{"attainment":{"count":41,"good":41,"eligible":41,"cohort":"service","note":"On time, the last 7 days"},"recognition":{"count":0,"values":[],"cohort":"service"},"response":{"count":0,"values":[],"cohort":"service"},"restoration":{"count":0,"values":[],"cohort":"service"},"repeated":{"count":0,"cohort":"service","note":"Incidents whose condition was seen in an earlier incident"},"rehearsals":{"count":0,"cohort":"service","note":"Rehearsals are counted only in their own cohort"}},"rehearsal":{"attainment":{"count":18,"good":10,"eligible":18,"cohort":"rehearsal","note":"Reference reviews admitted by rehearsals"},"recognition":{"count":2,"values":[34,31],"cohort":"rehearsal"},"response":{"count":2,"values":[12,11],"cohort":"rehearsal"},"restoration":{"count":1,"values":[135],"cohort":"rehearsal"},"repeated":{"count":1,"cohort":"rehearsal","note":"A rehearsal repeated the condition of an earlier one"},"rehearsals":{"count":5,"cohort":"rehearsal"}}}}]};
-const schema805 = {"type":"string","pattern":"^[a-z0-9][a-z0-9._-]{0,99}$","$comment":"A service as the condition read names the services it covers (U20, 4.4): a fact, never a list in the website, so a new service whose levels are shown needs no website change."};
-const schema168 = {"type":"string","pattern":"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$","$comment":"An API run id (sfx-api mints them; observed as UUID-shaped)."};
-const schema158 = {"type":"string","pattern":"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$","$comment":"UTC, as Date.prototype.toISOString writes it. The service normalizes the API's instants to this form before storing them.","examples":["2026-11-11T18:08:47.848Z"]};
-const schema172 = {"type":"string","pattern":"^sha256:[0-9a-f]{64}$","$comment":"The SHA-256 of an API answer's bytes exactly as received."};
-const func58 = Object.prototype.hasOwnProperty;
+export const validate = validate743;
+const schema963 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/evaluation/v1.json","title":"Kept evaluation","description":"One evaluation of a service’s levels, as an approved run of the evaluate act answered it, kept by the content store (collection `evaluations`, key `<service>.<sequence>`; docs/gcp-integration-plan.md GD10 and M2, docs/incident-operations-plan.md 7.3 and 7.4): whose run it was, when it was read, the SHA-256 of the answer, the evaluation record as answered (an object that names its contract, bounded, never validated against that contract here), its window, and the six measures when the evaluation answers them (LR1). Validated before every write and after every read (src/store/content/documents.js).","$comment":"A capture, not a cache (GD10): the Service levels tab renders the latest kept evaluation and says whose it is; viewing it runs nothing (F, GD14). Evaluations come only from the evaluate act (the program’s unit 9; A1 and M2), so none exists until that capability is declared. Create-only: every evaluation is kept under the next sequence and never updated. X10: the record is kept as answered, so a new version of the evaluation record never makes a kept one unreadable. Strict only on what the frame reads: the service, the window, the run and the six measures (RI15: each with its count and its cohort, the two cohorts apart, no composite). The record’s size is bounded by policy/workbench operations.recordMaxBytes (RI16), checked before it is kept.","type":"object","additionalProperties":false,"required":["id","service","sequence","runId","readAt","digest","capturedBy","record"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9][a-z0-9._-]{0,79}\\.(?:0|[1-9][0-9]{0,8})$","maxLength":90,"$comment":"The storage key: the service, then the sequence."},"service":{"$ref":"https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/serviceKey"},"sequence":{"type":"integer","minimum":0,"maximum":999999999,"$comment":"Its place among this service’s kept evaluations: 0 first."},"runId":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId","$comment":"The approved run of the evaluate act that answered it."},"readAt":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"},"digest":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/digest","$comment":"The SHA-256 of the answer’s bytes exactly as received."},"capturedBy":{"$ref":"https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/capturedBy","$comment":"Whose approved run it was (GD10): never shown as another person’s without saying whose."},"window":{"type":"object","additionalProperties":false,"required":["from","to"],"properties":{"from":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"},"to":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"}},"$comment":"The window the evaluation covers, as answered: times the frame draws."},"record":{"$ref":"https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/record","$comment":"The evaluation record as answered, drawn through the outcome view published for its contract, or generically."},"measures":{"$ref":"#/$defs/measures"}},"$defs":{"measure":{"type":"object","additionalProperties":false,"required":["count","cohort"],"properties":{"count":{"type":"integer","minimum":0,"maximum":999999999,"$comment":"The count beside every figure (RD10, RI15)."},"cohort":{"$ref":"https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/cohort"},"good":{"type":"integer","minimum":0,"maximum":999999999},"eligible":{"type":"integer","minimum":0,"maximum":999999999,"$comment":"An empty cohort (0) has no ratio: it is no observations, never a perfect score (RI5)."},"values":{"type":"array","maxItems":50,"items":{"type":"number","minimum":0,"maximum":999999999},"$comment":"Each incident’s or rehearsal’s time, in seconds, each shown: no average."},"note":{"$ref":"https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/label","$comment":"What the evaluation says about this measure, as answered."}},"allOf":[{"if":{"type":"object","required":["good"]},"then":{"required":["eligible"],"type":"object"}},{"if":{"type":"object","required":["eligible"]},"then":{"required":["good"],"type":"object"}}],"$comment":"One measure: its count and its cohort always; attainment its good and eligible counts; a time its values in seconds."},"serviceMeasures":{"type":"object","additionalProperties":false,"required":["attainment","recognition","response","restoration","repeated","rehearsals"],"properties":{"attainment":{"allOf":[{"$ref":"#/$defs/measure"},{"properties":{"cohort":{"const":"service"}},"type":"object"}]},"recognition":{"allOf":[{"$ref":"#/$defs/measure"},{"properties":{"cohort":{"const":"service"}},"type":"object"}]},"response":{"allOf":[{"$ref":"#/$defs/measure"},{"properties":{"cohort":{"const":"service"}},"type":"object"}]},"restoration":{"allOf":[{"$ref":"#/$defs/measure"},{"properties":{"cohort":{"const":"service"}},"type":"object"}]},"repeated":{"allOf":[{"$ref":"#/$defs/measure"},{"properties":{"cohort":{"const":"service"}},"type":"object"}]},"rehearsals":{"allOf":[{"$ref":"#/$defs/measure"},{"properties":{"cohort":{"const":"service"}},"type":"object"}]}},"$comment":"RI15: exactly the six measures of the service cohort, each with its count and its cohort (const service): never a composite, never summed with the other cohort."},"rehearsalMeasures":{"type":"object","additionalProperties":false,"required":["attainment","recognition","response","restoration","repeated","rehearsals"],"properties":{"attainment":{"allOf":[{"$ref":"#/$defs/measure"},{"properties":{"cohort":{"const":"rehearsal"}},"type":"object"}]},"recognition":{"allOf":[{"$ref":"#/$defs/measure"},{"properties":{"cohort":{"const":"rehearsal"}},"type":"object"}]},"response":{"allOf":[{"$ref":"#/$defs/measure"},{"properties":{"cohort":{"const":"rehearsal"}},"type":"object"}]},"restoration":{"allOf":[{"$ref":"#/$defs/measure"},{"properties":{"cohort":{"const":"rehearsal"}},"type":"object"}]},"repeated":{"allOf":[{"$ref":"#/$defs/measure"},{"properties":{"cohort":{"const":"rehearsal"}},"type":"object"}]},"rehearsals":{"allOf":[{"$ref":"#/$defs/measure"},{"properties":{"cohort":{"const":"rehearsal"}},"type":"object"}]}},"$comment":"RI15: exactly the six measures of the rehearsal cohort, each with its count and its cohort (const rehearsal): never a composite, never summed with the other cohort."},"measures":{"type":"object","additionalProperties":false,"required":["service","rehearsal"],"properties":{"service":{"$ref":"#/$defs/serviceMeasures"},"rehearsal":{"$ref":"#/$defs/rehearsalMeasures"}},"$comment":"RI15: the six measures side by side, the service’s and the rehearsals’ apart, each with its count. A later revision of the evaluation’s declared objectives answers them (LR1); an evaluation that does not has none.","examples":[{"service":{"attainment":{"count":41,"good":36,"eligible":41,"cohort":"service","note":"On time, the last 7 days"},"recognition":{"count":1,"values":[40],"cohort":"service"},"response":{"count":1,"values":[39],"cohort":"service"},"restoration":{"count":1,"values":[372],"cohort":"service"},"repeated":{"count":0,"cohort":"service","note":"Incidents whose condition was seen in an earlier incident"},"rehearsals":{"count":0,"cohort":"service","note":"Rehearsals are counted only in their own cohort"}},"rehearsal":{"attainment":{"count":18,"good":10,"eligible":18,"cohort":"rehearsal","note":"Reference reviews admitted by rehearsals"},"recognition":{"count":2,"values":[34,31],"cohort":"rehearsal"},"response":{"count":2,"values":[12,11],"cohort":"rehearsal"},"restoration":{"count":1,"values":[135],"cohort":"rehearsal"},"repeated":{"count":1,"cohort":"rehearsal","note":"A rehearsal repeated the condition of an earlier one"},"rehearsals":{"count":3,"cohort":"rehearsal"}}}]}},"examples":[{"id":"executive-financial-review.0","service":"executive-financial-review","sequence":0,"runId":"1f7c3a9e-5d2b-4e84-b6a0-c9e2d4f7a315","readAt":"2026-11-26T20:00:41.208Z","digest":"sha256:bd344113323199c90488e4978a1cbc76c5fad1ccd10eaf86a16fccc5b5891599","capturedBy":{"principalId":"565de6d4-ebcd-408b-9359-04d21dc62183","name":"Sidney Jones"},"window":{"from":"2026-11-19T20:00:00.000Z","to":"2026-11-26T20:00:00.000Z"},"record":{"contractId":"service-level-evaluation.v1","evaluationId":"3a9e5c17-2b8d-4f60-a1c4-7e2d9b5f8c03","cohort":"SERVICE","service":"executive-financial-review","window":{"from":"2026-11-19T20:00:00.000Z","to":"2026-11-26T20:00:00.000Z"},"evaluatedAt":"2026-11-26T20:00:00.000Z","evaluatedBy":{"capability":"evaluate-review-service-levels","run":"1f7c3a9e-5d2b-4e84-b6a0-c9e2d4f7a315"},"objectivesRevision":1,"objectivesState":"PROPOSED","monitoring":{"service":"projects/sidefx-514513/services/executive-financial-review","serviceKind":"custom service","sli":"request-based · TimeSeriesRatio (goodServiceFilter / totalServiceFilter)","compliancePeriod":"rolling 7 days","metric":{"type":"custom.googleapis.com/sfx/review/fulfillment","kind":"DELTA","labels":["objective","classification"]}},"objectives":[{"objective":"submit","question":"Could you submit work?","target":0.99,"counts":{"eligible":19,"good":19,"late":0,"failed":0,"unresolved":0,"pending":0},"measure":"Acknowledged within 2 s"},{"objective":"on-time","question":"Did accepted work reach its promised outcome on time?","target":0.95,"counts":{"eligible":16,"good":16,"late":0,"failed":0,"unresolved":0,"pending":0},"measure":"Delivered within the 120 s deadline"},{"objective":"shown","question":"Did the workbench show each change accurately?","target":0.99,"counts":{"eligible":75,"good":75,"late":0,"failed":0,"unresolved":0,"pending":0},"measure":"Within 5 s"},{"objective":"retrieve","question":"Could you retrieve it?","target":0.99,"counts":{"eligible":29,"good":29,"late":0,"failed":0,"unresolved":0,"pending":0},"measure":"Correct within 3 s"}],"badOutcomes":[],"reconciliation":{"matches":true,"good":17,"total":17,"through":"2026-11-26T20:00:00.000Z","restarts":0,"emptyExports":1},"burnSignals":[{"policy":"On time · SLO burn rate, fast: lookback 1 h, threshold 14.4","alertPolicy":"projects/sidefx-514513/alertPolicies/4127905563318840502","selector":"select_slo_burn_rate(…, 3600s)","state":"closed","signalId":null,"at":null},{"policy":"On time · SLO burn rate, slow: lookback 6 h, threshold 6","alertPolicy":"projects/sidefx-514513/alertPolicies/4127905563318840519","selector":"select_slo_burn_rate(…, 21600s)","state":"closed","signalId":null,"at":null}],"digest":"sha256:39f7d2ba40e675fc5a2c336813d5706e8f39cd7b110f86d0309ffb4761320149"}},{"id":"executive-financial-review.1","service":"executive-financial-review","sequence":1,"runId":"6e2b9d14-7c3f-4a08-b5e1-d9a4c7f2e036","readAt":"2026-12-03T20:00:52.774Z","digest":"sha256:f1528fb422560a2e7eb849b94168c5e9908fafbe1170b3aaf6a297696c1aeac5","capturedBy":{"principalId":"565de6d4-ebcd-408b-9359-04d21dc62183","name":"Sidney Jones"},"window":{"from":"2026-11-26T20:00:00.000Z","to":"2026-12-03T20:00:00.000Z"},"record":{"contractId":"service-level-evaluation.v1","evaluationId":"b8f2d6a1-0c4e-4b7f-9e3a-5d1c8f2b6a40","cohort":"SERVICE","service":"executive-financial-review","window":{"from":"2026-11-26T20:00:00.000Z","to":"2026-12-03T20:00:00.000Z"},"evaluatedAt":"2026-12-03T20:00:00.000Z","evaluatedBy":{"capability":"evaluate-review-service-levels","run":"6e2b9d14-7c3f-4a08-b5e1-d9a4c7f2e036"},"objectivesRevision":1,"objectivesState":"PROPOSED","monitoring":{"service":"projects/sidefx-514513/services/executive-financial-review","serviceKind":"custom service","sli":"request-based · TimeSeriesRatio (goodServiceFilter / totalServiceFilter)","compliancePeriod":"rolling 7 days","metric":{"type":"custom.googleapis.com/sfx/review/fulfillment","kind":"DELTA","labels":["objective","classification"]}},"objectives":[{"objective":"submit","question":"Could you submit work?","target":0.99,"counts":{"eligible":47,"good":47,"late":0,"failed":0,"unresolved":0,"pending":0},"measure":"Acknowledged within 2 s"},{"objective":"on-time","question":"Did accepted work reach its promised outcome on time?","target":0.95,"counts":{"eligible":41,"good":36,"late":2,"failed":2,"unresolved":1,"pending":3},"measure":"Delivered within the 120 s deadline"},{"objective":"shown","question":"Did the workbench show each change accurately?","target":0.99,"counts":{"eligible":188,"good":186,"late":2,"failed":0,"unresolved":0,"pending":0},"measure":"Within 5 s"},{"objective":"retrieve","question":"Could you retrieve it?","target":0.99,"counts":{"eligible":73,"good":73,"late":0,"failed":0,"unresolved":0,"pending":0},"measure":"Correct within 3 s"}],"badOutcomes":[{"run":"c4e1b7a2-58d3-4f09-9a6e-2b71d0f3e845","countedAs":"LATE","outcome":"DELIVERED","lateBySeconds":227,"incidentId":"5b2d8e40-71c3-4a96-b0f7-3c9e1a6d2f58","at":"2026-12-03T19:19:52.417Z","owner":"8c2f5e17-4b90-4d3a-a6e1-0f7d9b2c5e48"},{"run":"b20c4e91-6a3f-4d28-9e17-c05b8a2d4f61","countedAs":"FAILED","outcome":"NOT_DELIVERED","incidentId":null,"at":"2026-12-02T21:30:00.000Z","owner":"8c2f5e17-4b90-4d3a-a6e1-0f7d9b2c5e48"},{"run":"e58a13d7-2c94-4b6a-8f30-d17e9b5c2a08","countedAs":"UNRESOLVED","outcome":null,"incidentId":null,"at":"2026-12-02T21:43:00.000Z","owner":"565de6d4-ebcd-408b-9359-04d21dc62183"},{"run":"51f7a2c0-8d3e-4b19-a6f4-0c2e9b7d5a31","countedAs":"LATE","outcome":"DELIVERED","lateBySeconds":41,"incidentId":null,"at":"2026-12-01T18:05:00.000Z","owner":"8c2f5e17-4b90-4d3a-a6e1-0f7d9b2c5e48"},{"run":"7a40be19-3c5d-4e82-9b06-f1d4a8c2e573","countedAs":"FAILED","outcome":"PARTIAL","incidentId":null,"at":"2026-11-30T15:20:00.000Z","owner":"8c2f5e17-4b90-4d3a-a6e1-0f7d9b2c5e48"}],"reconciliation":{"matches":true,"good":36,"total":41,"through":"2026-12-03T20:00:00.000Z","restarts":2,"emptyExports":2},"burnSignals":[{"policy":"On time · SLO burn rate, fast: lookback 1 h, threshold 14.4","alertPolicy":"projects/sidefx-514513/alertPolicies/4127905563318840502","selector":"select_slo_burn_rate(…, 3600s)","state":"open","signalId":null,"at":"2026-12-03T19:15:40.000Z"},{"policy":"On time · SLO burn rate, slow: lookback 6 h, threshold 6","alertPolicy":"projects/sidefx-514513/alertPolicies/4127905563318840519","selector":"select_slo_burn_rate(…, 21600s)","state":"closed","signalId":null,"at":null}],"digest":"sha256:0257f52b782a9e42dadfcdfd4e971a8e0cb661b8e41309de52622db99f7abc29"},"measures":{"service":{"attainment":{"count":41,"good":36,"eligible":41,"cohort":"service","note":"On time, the last 7 days"},"recognition":{"count":1,"values":[40],"cohort":"service"},"response":{"count":1,"values":[39],"cohort":"service"},"restoration":{"count":1,"values":[372],"cohort":"service"},"repeated":{"count":0,"cohort":"service","note":"Incidents whose condition was seen in an earlier incident"},"rehearsals":{"count":0,"cohort":"service","note":"Rehearsals are counted only in their own cohort"}},"rehearsal":{"attainment":{"count":18,"good":10,"eligible":18,"cohort":"rehearsal","note":"Reference reviews admitted by rehearsals"},"recognition":{"count":2,"values":[34,31],"cohort":"rehearsal"},"response":{"count":2,"values":[12,11],"cohort":"rehearsal"},"restoration":{"count":1,"values":[135],"cohort":"rehearsal"},"repeated":{"count":1,"cohort":"rehearsal","note":"A rehearsal repeated the condition of an earlier one"},"rehearsals":{"count":3,"cohort":"rehearsal"}}}},{"id":"executive-financial-review.2","service":"executive-financial-review","sequence":2,"runId":"4b7e1c9a-6d2f-4a53-b8e0-f2c5a9d1e367","readAt":"2026-12-10T20:01:03.519Z","digest":"sha256:3504942b1a2a6fff6f90c01e4f405207b66fdf0d53dcab3aa2e0e040a03a59eb","capturedBy":{"principalId":"565de6d4-ebcd-408b-9359-04d21dc62183","name":"Sidney Jones"},"window":{"from":"2026-12-03T20:00:00.000Z","to":"2026-12-10T20:00:00.000Z"},"record":{"contractId":"service-level-evaluation.v1","evaluationId":"9c4e2a7b-1d5f-4b38-8e06-a3f7c1d9b524","cohort":"SERVICE","service":"executive-financial-review","window":{"from":"2026-12-03T20:00:00.000Z","to":"2026-12-10T20:00:00.000Z"},"evaluatedAt":"2026-12-10T20:00:00.000Z","evaluatedBy":{"capability":"evaluate-review-service-levels","run":"4b7e1c9a-6d2f-4a53-b8e0-f2c5a9d1e367"},"objectivesRevision":1,"objectivesState":"PROPOSED","monitoring":{"service":"projects/sidefx-514513/services/executive-financial-review","serviceKind":"custom service","sli":"request-based · TimeSeriesRatio (goodServiceFilter / totalServiceFilter)","compliancePeriod":"rolling 7 days","metric":{"type":"custom.googleapis.com/sfx/review/fulfillment","kind":"DELTA","labels":["objective","classification"]}},"objectives":[{"objective":"submit","question":"Could you submit work?","target":0.99,"counts":{"eligible":47,"good":47,"late":0,"failed":0,"unresolved":0,"pending":0},"measure":"Acknowledged within 2 s"},{"objective":"on-time","question":"Did accepted work reach its promised outcome on time?","target":0.95,"counts":{"eligible":41,"good":41,"late":0,"failed":0,"unresolved":0,"pending":0},"measure":"Delivered within the 120 s deadline"},{"objective":"shown","question":"Did the workbench show each change accurately?","target":0.99,"counts":{"eligible":188,"good":188,"late":0,"failed":0,"unresolved":0,"pending":0},"measure":"Within 5 s"},{"objective":"retrieve","question":"Could you retrieve it?","target":0.99,"counts":{"eligible":73,"good":73,"late":0,"failed":0,"unresolved":0,"pending":0},"measure":"Correct within 3 s"}],"badOutcomes":[],"reconciliation":{"matches":true,"good":41,"total":41,"through":"2026-12-10T20:00:00.000Z","restarts":0,"emptyExports":0},"burnSignals":[{"policy":"On time · SLO burn rate, fast: lookback 1 h, threshold 14.4","alertPolicy":"projects/sidefx-514513/alertPolicies/4127905563318840502","selector":"select_slo_burn_rate(…, 3600s)","state":"closed","signalId":null,"at":null},{"policy":"On time · SLO burn rate, slow: lookback 6 h, threshold 6","alertPolicy":"projects/sidefx-514513/alertPolicies/4127905563318840519","selector":"select_slo_burn_rate(…, 21600s)","state":"closed","signalId":null,"at":null}],"digest":"sha256:706e112009bd6bd965220ad4752570b4ae4ad5cf69baa2377009254e230f8cd1"},"measures":{"service":{"attainment":{"count":41,"good":41,"eligible":41,"cohort":"service","note":"On time, the last 7 days"},"recognition":{"count":0,"values":[],"cohort":"service"},"response":{"count":0,"values":[],"cohort":"service"},"restoration":{"count":0,"values":[],"cohort":"service"},"repeated":{"count":0,"cohort":"service","note":"Incidents whose condition was seen in an earlier incident"},"rehearsals":{"count":0,"cohort":"service","note":"Rehearsals are counted only in their own cohort"}},"rehearsal":{"attainment":{"count":18,"good":10,"eligible":18,"cohort":"rehearsal","note":"Reference reviews admitted by rehearsals"},"recognition":{"count":2,"values":[34,31],"cohort":"rehearsal"},"response":{"count":2,"values":[12,11],"cohort":"rehearsal"},"restoration":{"count":1,"values":[135],"cohort":"rehearsal"},"repeated":{"count":1,"cohort":"rehearsal","note":"A rehearsal repeated the condition of an earlier one"},"rehearsals":{"count":5,"cohort":"rehearsal"}}}}]};
+const schema828 = {"type":"string","pattern":"^[a-z0-9][a-z0-9._-]{0,99}$","$comment":"A service as the condition read names the services it covers (U20, 4.4): a fact, never a list in the website, so a new service whose levels are shown needs no website change."};
+const schema178 = {"type":"string","pattern":"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$","$comment":"An API run id (sfx-api mints them; observed as UUID-shaped)."};
+const schema168 = {"type":"string","pattern":"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$","$comment":"UTC, as Date.prototype.toISOString writes it. The service normalizes the API's instants to this form before storing them.","examples":["2026-11-11T18:08:47.848Z"]};
+const schema182 = {"type":"string","pattern":"^sha256:[0-9a-f]{64}$","$comment":"The SHA-256 of an API answer's bytes exactly as received."};
+const func80 = Object.prototype.hasOwnProperty;
 const func1 = (function(str){let length=0;let pos=0;const len=str.length;let value;while(pos<len){length++;value=str.charCodeAt(pos++);if(value>=0xd800&&value<=0xdbff&&pos<len){value=str.charCodeAt(pos);if((value&0xfc00)===0xdc00)pos++;}}return length;});
-const pattern533 = new RegExp("^[a-z0-9][a-z0-9._-]{0,79}\\.(?:0|[1-9][0-9]{0,8})$", "u");
-const pattern331 = new RegExp("^[a-z0-9][a-z0-9._-]{0,99}$", "u");
-const pattern129 = new RegExp("^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$", "u");
-const pattern107 = new RegExp("^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$", "u");
-const pattern120 = new RegExp("^sha256:[0-9a-f]{64}$", "u");
-const schema673 = {"type":"object","additionalProperties":false,"required":["principalId","name"],"$comment":"Whose bearer made a stored read (GD10): a read made with one person's session is never shown as another's without saying whose it is.","properties":{"principalId":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/principalId"},"name":{"type":"string","minLength":1,"maxLength":100,"pattern":"^[^\\u0000-\\u001f\\u007f]*$"}}};
-const schema153 = {"type":"string","pattern":"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$","$comment":"The viewer's SideFX principal, lower case: whose conversation this is (W6)."};
-const pattern132 = new RegExp("^[^\\u0000-\\u001f\\u007f]*$", "u");
+const pattern554 = new RegExp("^[a-z0-9][a-z0-9._-]{0,79}\\.(?:0|[1-9][0-9]{0,8})$", "u");
+const pattern342 = new RegExp("^[a-z0-9][a-z0-9._-]{0,99}$", "u");
+const pattern140 = new RegExp("^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$", "u");
+const pattern118 = new RegExp("^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$", "u");
+const pattern50 = new RegExp("^sha256:[0-9a-f]{64}$", "u");
+const schema683 = {"type":"object","additionalProperties":false,"required":["principalId","name"],"$comment":"Whose bearer made a stored read (GD10): a read made with one person's session is never shown as another's without saying whose it is.","properties":{"principalId":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/principalId"},"name":{"type":"string","minLength":1,"maxLength":100,"pattern":"^[^\\u0000-\\u001f\\u007f]*$"}}};
+const schema163 = {"type":"string","pattern":"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$","$comment":"The viewer's SideFX principal, lower case: whose conversation this is (W6)."};
+const pattern143 = new RegExp("^[^\\u0000-\\u001f\\u007f]*$", "u");
 
-function validate736(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate744(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate736.evaluated;
+const evaluated0 = validate744.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -66,7 +66,7 @@ errors++;
 if(data.principalId !== undefined){
 let data0 = data.principalId;
 if(typeof data0 === "string"){
-if(!pattern129.test(data0)){
+if(!pattern140.test(data0)){
 const err3 = {instancePath:instancePath+"/principalId",schemaPath:"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/principalId/pattern",keyword:"pattern",params:{pattern: "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"},message:"must match pattern \""+"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"+"\""};
 if(vErrors === null){
 vErrors = [err3];
@@ -111,7 +111,7 @@ vErrors.push(err6);
 }
 errors++;
 }
-if(!pattern132.test(data1)){
+if(!pattern143.test(data1)){
 const err7 = {instancePath:instancePath+"/name",schemaPath:"#/properties/name/pattern",keyword:"pattern",params:{pattern: "^[^\\u0000-\\u001f\\u007f]*$"},message:"must match pattern \""+"^[^\\u0000-\\u001f\\u007f]*$"+"\""};
 if(vErrors === null){
 vErrors = [err7];
@@ -144,21 +144,21 @@ vErrors.push(err9);
 }
 errors++;
 }
-validate736.errors = vErrors;
+validate744.errors = vErrors;
 return errors === 0;
 }
-validate736.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate744.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema809 = {"type":"object","required":["contractId"],"maxProperties":200,"properties":{"contractId":{"$ref":"#/$defs/contractId"}},"$comment":"A record as answered (4.2, 8): an object that names its contract, bounded, handed to its outcome view as answered and never validated against that contract's version here, so a code the estate adds needs no website version (invariant G) and a kept one stays readable across the record's versions (X10). Its size is bounded by policy/workbench operations.recordMaxBytes, checked before it is used or kept.","examples":[{"contractId":"incident.v1","incidentId":"5b2d8e40-71c3-4a96-b0f7-3c9e1a6d2f58","state":"RESPONDING"}]};
-const schema810 = {"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/contractId","$comment":"A record's contract id, by V1's pattern: the key its outcome view is looked up by (W10)."};
-const schema299 = {"$ref":"#/$defs/namedContractId","type":"string","maxLength":93};
-const schema188 = {"type":"string","pattern":"^[a-z0-9]+(-[a-z0-9]+)*\\.v[0-9]+$"};
-const pattern159 = new RegExp("^[a-z0-9]+(-[a-z0-9]+)*\\.v[0-9]+$", "u");
+const schema832 = {"type":"object","required":["contractId"],"maxProperties":200,"properties":{"contractId":{"$ref":"#/$defs/contractId"}},"$comment":"A record as answered (4.2, 8): an object that names its contract, bounded, handed to its outcome view as answered and never validated against that contract's version here, so a code the estate adds needs no website version (invariant G) and a kept one stays readable across the record's versions (X10). Its size is bounded by policy/workbench operations.recordMaxBytes, checked before it is used or kept.","examples":[{"contractId":"incident.v1","incidentId":"5b2d8e40-71c3-4a96-b0f7-3c9e1a6d2f58","state":"RESPONDING"}]};
+const schema833 = {"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/contractId","$comment":"A record's contract id, by V1's pattern: the key its outcome view is looked up by (W10)."};
+const schema309 = {"$ref":"#/$defs/namedContractId","type":"string","maxLength":93};
+const schema198 = {"type":"string","pattern":"^[a-z0-9]+(-[a-z0-9]+)*\\.v[0-9]+$"};
+const pattern170 = new RegExp("^[a-z0-9]+(-[a-z0-9]+)*\\.v[0-9]+$", "u");
 
-function validate661(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate669(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate661.evaluated;
+const evaluated0 = validate669.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -166,7 +166,7 @@ if(evaluated0.dynamicItems){
 evaluated0.items = undefined;
 }
 if(typeof data === "string"){
-if(!pattern159.test(data)){
+if(!pattern170.test(data)){
 const err0 = {instancePath,schemaPath:"#/$defs/namedContractId/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9]+(-[a-z0-9]+)*\\.v[0-9]+$"},message:"must match pattern \""+"^[a-z0-9]+(-[a-z0-9]+)*\\.v[0-9]+$"+"\""};
 if(vErrors === null){
 vErrors = [err0];
@@ -209,36 +209,36 @@ vErrors.push(err3);
 }
 errors++;
 }
-validate661.errors = vErrors;
+validate669.errors = vErrors;
 return errors === 0;
 }
-validate661.evaluated = {"dynamicProps":false,"dynamicItems":false};
+validate669.evaluated = {"dynamicProps":false,"dynamicItems":false};
 
 
-function validate660(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate668(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate660.evaluated;
+const evaluated0 = validate668.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
 if(evaluated0.dynamicItems){
 evaluated0.items = undefined;
 }
-if(!(validate661(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate661.errors : vErrors.concat(validate661.errors);
+if(!(validate669(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate669.errors : vErrors.concat(validate669.errors);
 errors = vErrors.length;
 }
-validate660.errors = vErrors;
+validate668.errors = vErrors;
 return errors === 0;
 }
-validate660.evaluated = {"dynamicProps":false,"dynamicItems":false};
+validate668.evaluated = {"dynamicProps":false,"dynamicItems":false};
 
 
-function validate738(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate746(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate738.evaluated;
+const evaluated0 = validate746.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -267,8 +267,8 @@ vErrors.push(err1);
 errors++;
 }
 if(data.contractId !== undefined){
-if(!(validate660(data.contractId, {instancePath:instancePath+"/contractId",parentData:data,parentDataProperty:"contractId",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate660.errors : vErrors.concat(validate660.errors);
+if(!(validate668(data.contractId, {instancePath:instancePath+"/contractId",parentData:data,parentDataProperty:"contractId",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate668.errors : vErrors.concat(validate668.errors);
 errors = vErrors.length;
 }
 }
@@ -283,21 +283,21 @@ vErrors.push(err2);
 }
 errors++;
 }
-validate738.errors = vErrors;
+validate746.errors = vErrors;
 return errors === 0;
 }
-validate738.evaluated = {"props":{"contractId":true},"dynamicProps":false,"dynamicItems":false};
+validate746.evaluated = {"props":{"contractId":true},"dynamicProps":false,"dynamicItems":false};
 
-const schema950 = {"type":"object","additionalProperties":false,"required":["service","rehearsal"],"properties":{"service":{"$ref":"#/$defs/serviceMeasures"},"rehearsal":{"$ref":"#/$defs/rehearsalMeasures"}},"$comment":"RI15: the six measures side by side, the service’s and the rehearsals’ apart, each with its count. A later revision of the evaluation’s declared objectives answers them (LR1); an evaluation that does not has none.","examples":[{"service":{"attainment":{"count":41,"good":36,"eligible":41,"cohort":"service","note":"On time, the last 7 days"},"recognition":{"count":1,"values":[40],"cohort":"service"},"response":{"count":1,"values":[39],"cohort":"service"},"restoration":{"count":1,"values":[372],"cohort":"service"},"repeated":{"count":0,"cohort":"service","note":"Incidents whose condition was seen in an earlier incident"},"rehearsals":{"count":0,"cohort":"service","note":"Rehearsals are counted only in their own cohort"}},"rehearsal":{"attainment":{"count":18,"good":10,"eligible":18,"cohort":"rehearsal","note":"Reference reviews admitted by rehearsals"},"recognition":{"count":2,"values":[34,31],"cohort":"rehearsal"},"response":{"count":2,"values":[12,11],"cohort":"rehearsal"},"restoration":{"count":1,"values":[135],"cohort":"rehearsal"},"repeated":{"count":1,"cohort":"rehearsal","note":"A rehearsal repeated the condition of an earlier one"},"rehearsals":{"count":3,"cohort":"rehearsal"}}}]};
-const schema951 = {"type":"object","additionalProperties":false,"required":["attainment","recognition","response","restoration","repeated","rehearsals"],"properties":{"attainment":{"allOf":[{"$ref":"#/$defs/measure"},{"properties":{"cohort":{"const":"service"}},"type":"object"}]},"recognition":{"allOf":[{"$ref":"#/$defs/measure"},{"properties":{"cohort":{"const":"service"}},"type":"object"}]},"response":{"allOf":[{"$ref":"#/$defs/measure"},{"properties":{"cohort":{"const":"service"}},"type":"object"}]},"restoration":{"allOf":[{"$ref":"#/$defs/measure"},{"properties":{"cohort":{"const":"service"}},"type":"object"}]},"repeated":{"allOf":[{"$ref":"#/$defs/measure"},{"properties":{"cohort":{"const":"service"}},"type":"object"}]},"rehearsals":{"allOf":[{"$ref":"#/$defs/measure"},{"properties":{"cohort":{"const":"service"}},"type":"object"}]}},"$comment":"RI15: exactly the six measures of the service cohort, each with its count and its cohort (const service): never a composite, never summed with the other cohort."};
-const schema952 = {"type":"object","additionalProperties":false,"required":["count","cohort"],"properties":{"count":{"type":"integer","minimum":0,"maximum":999999999,"$comment":"The count beside every figure (RD10, RI15)."},"cohort":{"$ref":"https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/cohort"},"good":{"type":"integer","minimum":0,"maximum":999999999},"eligible":{"type":"integer","minimum":0,"maximum":999999999,"$comment":"An empty cohort (0) has no ratio: it is no observations, never a perfect score (RI5)."},"values":{"type":"array","maxItems":50,"items":{"type":"number","minimum":0,"maximum":999999999},"$comment":"Each incident’s or rehearsal’s time, in seconds, each shown: no average."},"note":{"$ref":"https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/label","$comment":"What the evaluation says about this measure, as answered."}},"allOf":[{"if":{"type":"object","required":["good"]},"then":{"required":["eligible"],"type":"object"}},{"if":{"type":"object","required":["eligible"]},"then":{"required":["good"],"type":"object"}}],"$comment":"One measure: its count and its cohort always; attainment its good and eligible counts; a time its values in seconds."};
-const schema815 = {"enum":["service","rehearsal"],"$comment":"RI15, RD12: whom a record, an incident or a measure belongs to. A rehearsal's is never counted with real ones, and every screen of it says it is one. A member of the read's frame of its own, so the frame draws the rehearsal band without reading a record's code."};
-const schema261 = {"type":"string","minLength":1,"maxLength":200,"pattern":"^[^\\u0000-\\u001f\\u007f]*$","$comment":"A word or phrase as answered (a title, a reference's label), shown as read (X1)."};
+const schema973 = {"type":"object","additionalProperties":false,"required":["service","rehearsal"],"properties":{"service":{"$ref":"#/$defs/serviceMeasures"},"rehearsal":{"$ref":"#/$defs/rehearsalMeasures"}},"$comment":"RI15: the six measures side by side, the service’s and the rehearsals’ apart, each with its count. A later revision of the evaluation’s declared objectives answers them (LR1); an evaluation that does not has none.","examples":[{"service":{"attainment":{"count":41,"good":36,"eligible":41,"cohort":"service","note":"On time, the last 7 days"},"recognition":{"count":1,"values":[40],"cohort":"service"},"response":{"count":1,"values":[39],"cohort":"service"},"restoration":{"count":1,"values":[372],"cohort":"service"},"repeated":{"count":0,"cohort":"service","note":"Incidents whose condition was seen in an earlier incident"},"rehearsals":{"count":0,"cohort":"service","note":"Rehearsals are counted only in their own cohort"}},"rehearsal":{"attainment":{"count":18,"good":10,"eligible":18,"cohort":"rehearsal","note":"Reference reviews admitted by rehearsals"},"recognition":{"count":2,"values":[34,31],"cohort":"rehearsal"},"response":{"count":2,"values":[12,11],"cohort":"rehearsal"},"restoration":{"count":1,"values":[135],"cohort":"rehearsal"},"repeated":{"count":1,"cohort":"rehearsal","note":"A rehearsal repeated the condition of an earlier one"},"rehearsals":{"count":3,"cohort":"rehearsal"}}}]};
+const schema974 = {"type":"object","additionalProperties":false,"required":["attainment","recognition","response","restoration","repeated","rehearsals"],"properties":{"attainment":{"allOf":[{"$ref":"#/$defs/measure"},{"properties":{"cohort":{"const":"service"}},"type":"object"}]},"recognition":{"allOf":[{"$ref":"#/$defs/measure"},{"properties":{"cohort":{"const":"service"}},"type":"object"}]},"response":{"allOf":[{"$ref":"#/$defs/measure"},{"properties":{"cohort":{"const":"service"}},"type":"object"}]},"restoration":{"allOf":[{"$ref":"#/$defs/measure"},{"properties":{"cohort":{"const":"service"}},"type":"object"}]},"repeated":{"allOf":[{"$ref":"#/$defs/measure"},{"properties":{"cohort":{"const":"service"}},"type":"object"}]},"rehearsals":{"allOf":[{"$ref":"#/$defs/measure"},{"properties":{"cohort":{"const":"service"}},"type":"object"}]}},"$comment":"RI15: exactly the six measures of the service cohort, each with its count and its cohort (const service): never a composite, never summed with the other cohort."};
+const schema975 = {"type":"object","additionalProperties":false,"required":["count","cohort"],"properties":{"count":{"type":"integer","minimum":0,"maximum":999999999,"$comment":"The count beside every figure (RD10, RI15)."},"cohort":{"$ref":"https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/cohort"},"good":{"type":"integer","minimum":0,"maximum":999999999},"eligible":{"type":"integer","minimum":0,"maximum":999999999,"$comment":"An empty cohort (0) has no ratio: it is no observations, never a perfect score (RI5)."},"values":{"type":"array","maxItems":50,"items":{"type":"number","minimum":0,"maximum":999999999},"$comment":"Each incident’s or rehearsal’s time, in seconds, each shown: no average."},"note":{"$ref":"https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/label","$comment":"What the evaluation says about this measure, as answered."}},"allOf":[{"if":{"type":"object","required":["good"]},"then":{"required":["eligible"],"type":"object"}},{"if":{"type":"object","required":["eligible"]},"then":{"required":["good"],"type":"object"}}],"$comment":"One measure: its count and its cohort always; attainment its good and eligible counts; a time its values in seconds."};
+const schema838 = {"enum":["service","rehearsal"],"$comment":"RI15, RD12: whom a record, an incident or a measure belongs to. A rehearsal's is never counted with real ones, and every screen of it says it is one. A member of the read's frame of its own, so the frame draws the rehearsal band without reading a record's code."};
+const schema271 = {"type":"string","minLength":1,"maxLength":200,"pattern":"^[^\\u0000-\\u001f\\u007f]*$","$comment":"A word or phrase as answered (a title, a reference's label), shown as read (X1)."};
 
-function validate743(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate751(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate743.evaluated;
+const evaluated0 = validate751.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -525,7 +525,7 @@ errors++;
 if(data.cohort !== undefined){
 let data1 = data.cohort;
 if(!((data1 === "service") || (data1 === "rehearsal"))){
-const err16 = {instancePath:instancePath+"/cohort",schemaPath:"https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/cohort/enum",keyword:"enum",params:{allowedValues: schema815.enum},message:"must be equal to one of the allowed values"};
+const err16 = {instancePath:instancePath+"/cohort",schemaPath:"https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/cohort/enum",keyword:"enum",params:{allowedValues: schema838.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err16];
 }
@@ -689,7 +689,7 @@ vErrors.push(err29);
 }
 errors++;
 }
-if(!pattern132.test(data6)){
+if(!pattern143.test(data6)){
 const err30 = {instancePath:instancePath+"/note",schemaPath:"https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/label/pattern",keyword:"pattern",params:{pattern: "^[^\\u0000-\\u001f\\u007f]*$"},message:"must match pattern \""+"^[^\\u0000-\\u001f\\u007f]*$"+"\""};
 if(vErrors === null){
 vErrors = [err30];
@@ -722,16 +722,16 @@ vErrors.push(err32);
 }
 errors++;
 }
-validate743.errors = vErrors;
+validate751.errors = vErrors;
 return errors === 0;
 }
-validate743.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate751.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 
-function validate742(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate750(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate742.evaluated;
+const evaluated0 = validate750.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -813,8 +813,8 @@ errors++;
 }
 if(data.attainment !== undefined){
 let data0 = data.attainment;
-if(!(validate743(data0, {instancePath:instancePath+"/attainment",parentData:data,parentDataProperty:"attainment",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate743.errors : vErrors.concat(validate743.errors);
+if(!(validate751(data0, {instancePath:instancePath+"/attainment",parentData:data,parentDataProperty:"attainment",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate751.errors : vErrors.concat(validate751.errors);
 errors = vErrors.length;
 }
 if(data0 && typeof data0 == "object" && !Array.isArray(data0)){
@@ -844,8 +844,8 @@ errors++;
 }
 if(data.recognition !== undefined){
 let data2 = data.recognition;
-if(!(validate743(data2, {instancePath:instancePath+"/recognition",parentData:data,parentDataProperty:"recognition",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate743.errors : vErrors.concat(validate743.errors);
+if(!(validate751(data2, {instancePath:instancePath+"/recognition",parentData:data,parentDataProperty:"recognition",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate751.errors : vErrors.concat(validate751.errors);
 errors = vErrors.length;
 }
 if(data2 && typeof data2 == "object" && !Array.isArray(data2)){
@@ -875,8 +875,8 @@ errors++;
 }
 if(data.response !== undefined){
 let data4 = data.response;
-if(!(validate743(data4, {instancePath:instancePath+"/response",parentData:data,parentDataProperty:"response",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate743.errors : vErrors.concat(validate743.errors);
+if(!(validate751(data4, {instancePath:instancePath+"/response",parentData:data,parentDataProperty:"response",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate751.errors : vErrors.concat(validate751.errors);
 errors = vErrors.length;
 }
 if(data4 && typeof data4 == "object" && !Array.isArray(data4)){
@@ -906,8 +906,8 @@ errors++;
 }
 if(data.restoration !== undefined){
 let data6 = data.restoration;
-if(!(validate743(data6, {instancePath:instancePath+"/restoration",parentData:data,parentDataProperty:"restoration",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate743.errors : vErrors.concat(validate743.errors);
+if(!(validate751(data6, {instancePath:instancePath+"/restoration",parentData:data,parentDataProperty:"restoration",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate751.errors : vErrors.concat(validate751.errors);
 errors = vErrors.length;
 }
 if(data6 && typeof data6 == "object" && !Array.isArray(data6)){
@@ -937,8 +937,8 @@ errors++;
 }
 if(data.repeated !== undefined){
 let data8 = data.repeated;
-if(!(validate743(data8, {instancePath:instancePath+"/repeated",parentData:data,parentDataProperty:"repeated",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate743.errors : vErrors.concat(validate743.errors);
+if(!(validate751(data8, {instancePath:instancePath+"/repeated",parentData:data,parentDataProperty:"repeated",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate751.errors : vErrors.concat(validate751.errors);
 errors = vErrors.length;
 }
 if(data8 && typeof data8 == "object" && !Array.isArray(data8)){
@@ -968,8 +968,8 @@ errors++;
 }
 if(data.rehearsals !== undefined){
 let data10 = data.rehearsals;
-if(!(validate743(data10, {instancePath:instancePath+"/rehearsals",parentData:data,parentDataProperty:"rehearsals",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate743.errors : vErrors.concat(validate743.errors);
+if(!(validate751(data10, {instancePath:instancePath+"/rehearsals",parentData:data,parentDataProperty:"rehearsals",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate751.errors : vErrors.concat(validate751.errors);
 errors = vErrors.length;
 }
 if(data10 && typeof data10 == "object" && !Array.isArray(data10)){
@@ -1008,17 +1008,17 @@ vErrors.push(err19);
 }
 errors++;
 }
-validate742.errors = vErrors;
+validate750.errors = vErrors;
 return errors === 0;
 }
-validate742.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate750.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema955 = {"type":"object","additionalProperties":false,"required":["attainment","recognition","response","restoration","repeated","rehearsals"],"properties":{"attainment":{"allOf":[{"$ref":"#/$defs/measure"},{"properties":{"cohort":{"const":"rehearsal"}},"type":"object"}]},"recognition":{"allOf":[{"$ref":"#/$defs/measure"},{"properties":{"cohort":{"const":"rehearsal"}},"type":"object"}]},"response":{"allOf":[{"$ref":"#/$defs/measure"},{"properties":{"cohort":{"const":"rehearsal"}},"type":"object"}]},"restoration":{"allOf":[{"$ref":"#/$defs/measure"},{"properties":{"cohort":{"const":"rehearsal"}},"type":"object"}]},"repeated":{"allOf":[{"$ref":"#/$defs/measure"},{"properties":{"cohort":{"const":"rehearsal"}},"type":"object"}]},"rehearsals":{"allOf":[{"$ref":"#/$defs/measure"},{"properties":{"cohort":{"const":"rehearsal"}},"type":"object"}]}},"$comment":"RI15: exactly the six measures of the rehearsal cohort, each with its count and its cohort (const rehearsal): never a composite, never summed with the other cohort."};
+const schema978 = {"type":"object","additionalProperties":false,"required":["attainment","recognition","response","restoration","repeated","rehearsals"],"properties":{"attainment":{"allOf":[{"$ref":"#/$defs/measure"},{"properties":{"cohort":{"const":"rehearsal"}},"type":"object"}]},"recognition":{"allOf":[{"$ref":"#/$defs/measure"},{"properties":{"cohort":{"const":"rehearsal"}},"type":"object"}]},"response":{"allOf":[{"$ref":"#/$defs/measure"},{"properties":{"cohort":{"const":"rehearsal"}},"type":"object"}]},"restoration":{"allOf":[{"$ref":"#/$defs/measure"},{"properties":{"cohort":{"const":"rehearsal"}},"type":"object"}]},"repeated":{"allOf":[{"$ref":"#/$defs/measure"},{"properties":{"cohort":{"const":"rehearsal"}},"type":"object"}]},"rehearsals":{"allOf":[{"$ref":"#/$defs/measure"},{"properties":{"cohort":{"const":"rehearsal"}},"type":"object"}]}},"$comment":"RI15: exactly the six measures of the rehearsal cohort, each with its count and its cohort (const rehearsal): never a composite, never summed with the other cohort."};
 
-function validate751(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate759(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate751.evaluated;
+const evaluated0 = validate759.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -1100,8 +1100,8 @@ errors++;
 }
 if(data.attainment !== undefined){
 let data0 = data.attainment;
-if(!(validate743(data0, {instancePath:instancePath+"/attainment",parentData:data,parentDataProperty:"attainment",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate743.errors : vErrors.concat(validate743.errors);
+if(!(validate751(data0, {instancePath:instancePath+"/attainment",parentData:data,parentDataProperty:"attainment",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate751.errors : vErrors.concat(validate751.errors);
 errors = vErrors.length;
 }
 if(data0 && typeof data0 == "object" && !Array.isArray(data0)){
@@ -1131,8 +1131,8 @@ errors++;
 }
 if(data.recognition !== undefined){
 let data2 = data.recognition;
-if(!(validate743(data2, {instancePath:instancePath+"/recognition",parentData:data,parentDataProperty:"recognition",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate743.errors : vErrors.concat(validate743.errors);
+if(!(validate751(data2, {instancePath:instancePath+"/recognition",parentData:data,parentDataProperty:"recognition",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate751.errors : vErrors.concat(validate751.errors);
 errors = vErrors.length;
 }
 if(data2 && typeof data2 == "object" && !Array.isArray(data2)){
@@ -1162,8 +1162,8 @@ errors++;
 }
 if(data.response !== undefined){
 let data4 = data.response;
-if(!(validate743(data4, {instancePath:instancePath+"/response",parentData:data,parentDataProperty:"response",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate743.errors : vErrors.concat(validate743.errors);
+if(!(validate751(data4, {instancePath:instancePath+"/response",parentData:data,parentDataProperty:"response",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate751.errors : vErrors.concat(validate751.errors);
 errors = vErrors.length;
 }
 if(data4 && typeof data4 == "object" && !Array.isArray(data4)){
@@ -1193,8 +1193,8 @@ errors++;
 }
 if(data.restoration !== undefined){
 let data6 = data.restoration;
-if(!(validate743(data6, {instancePath:instancePath+"/restoration",parentData:data,parentDataProperty:"restoration",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate743.errors : vErrors.concat(validate743.errors);
+if(!(validate751(data6, {instancePath:instancePath+"/restoration",parentData:data,parentDataProperty:"restoration",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate751.errors : vErrors.concat(validate751.errors);
 errors = vErrors.length;
 }
 if(data6 && typeof data6 == "object" && !Array.isArray(data6)){
@@ -1224,8 +1224,8 @@ errors++;
 }
 if(data.repeated !== undefined){
 let data8 = data.repeated;
-if(!(validate743(data8, {instancePath:instancePath+"/repeated",parentData:data,parentDataProperty:"repeated",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate743.errors : vErrors.concat(validate743.errors);
+if(!(validate751(data8, {instancePath:instancePath+"/repeated",parentData:data,parentDataProperty:"repeated",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate751.errors : vErrors.concat(validate751.errors);
 errors = vErrors.length;
 }
 if(data8 && typeof data8 == "object" && !Array.isArray(data8)){
@@ -1255,8 +1255,8 @@ errors++;
 }
 if(data.rehearsals !== undefined){
 let data10 = data.rehearsals;
-if(!(validate743(data10, {instancePath:instancePath+"/rehearsals",parentData:data,parentDataProperty:"rehearsals",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate743.errors : vErrors.concat(validate743.errors);
+if(!(validate751(data10, {instancePath:instancePath+"/rehearsals",parentData:data,parentDataProperty:"rehearsals",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate751.errors : vErrors.concat(validate751.errors);
 errors = vErrors.length;
 }
 if(data10 && typeof data10 == "object" && !Array.isArray(data10)){
@@ -1295,16 +1295,16 @@ vErrors.push(err19);
 }
 errors++;
 }
-validate751.errors = vErrors;
+validate759.errors = vErrors;
 return errors === 0;
 }
-validate751.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate759.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 
-function validate741(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate749(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate741.evaluated;
+const evaluated0 = validate749.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -1345,14 +1345,14 @@ errors++;
 }
 }
 if(data.service !== undefined){
-if(!(validate742(data.service, {instancePath:instancePath+"/service",parentData:data,parentDataProperty:"service",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate742.errors : vErrors.concat(validate742.errors);
+if(!(validate750(data.service, {instancePath:instancePath+"/service",parentData:data,parentDataProperty:"service",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate750.errors : vErrors.concat(validate750.errors);
 errors = vErrors.length;
 }
 }
 if(data.rehearsal !== undefined){
-if(!(validate751(data.rehearsal, {instancePath:instancePath+"/rehearsal",parentData:data,parentDataProperty:"rehearsal",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate751.errors : vErrors.concat(validate751.errors);
+if(!(validate759(data.rehearsal, {instancePath:instancePath+"/rehearsal",parentData:data,parentDataProperty:"rehearsal",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate759.errors : vErrors.concat(validate759.errors);
 errors = vErrors.length;
 }
 }
@@ -1367,17 +1367,17 @@ vErrors.push(err3);
 }
 errors++;
 }
-validate741.errors = vErrors;
+validate749.errors = vErrors;
 return errors === 0;
 }
-validate741.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate749.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 
-function validate735(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate743(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/workbench/evaluation/v1.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate735.evaluated;
+const evaluated0 = validate743.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -1466,7 +1466,7 @@ vErrors.push(err7);
 errors++;
 }
 for(const key0 in data){
-if(!(func58.call(schema940.properties, key0))){
+if(!(func80.call(schema963.properties, key0))){
 const err8 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err8];
@@ -1490,7 +1490,7 @@ vErrors.push(err9);
 }
 errors++;
 }
-if(!pattern533.test(data0)){
+if(!pattern554.test(data0)){
 const err10 = {instancePath:instancePath+"/id",schemaPath:"#/properties/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9._-]{0,79}\\.(?:0|[1-9][0-9]{0,8})$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9._-]{0,79}\\.(?:0|[1-9][0-9]{0,8})$"+"\""};
 if(vErrors === null){
 vErrors = [err10];
@@ -1515,7 +1515,7 @@ errors++;
 if(data.service !== undefined){
 let data1 = data.service;
 if(typeof data1 === "string"){
-if(!pattern331.test(data1)){
+if(!pattern342.test(data1)){
 const err12 = {instancePath:instancePath+"/service",schemaPath:"https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/serviceKey/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9._-]{0,99}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9._-]{0,99}$"+"\""};
 if(vErrors === null){
 vErrors = [err12];
@@ -1575,7 +1575,7 @@ errors++;
 if(data.runId !== undefined){
 let data3 = data.runId;
 if(typeof data3 === "string"){
-if(!pattern129.test(data3)){
+if(!pattern140.test(data3)){
 const err17 = {instancePath:instancePath+"/runId",schemaPath:"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId/pattern",keyword:"pattern",params:{pattern: "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"},message:"must match pattern \""+"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"+"\""};
 if(vErrors === null){
 vErrors = [err17];
@@ -1600,7 +1600,7 @@ errors++;
 if(data.readAt !== undefined){
 let data4 = data.readAt;
 if(typeof data4 === "string"){
-if(!pattern107.test(data4)){
+if(!pattern118.test(data4)){
 const err19 = {instancePath:instancePath+"/readAt",schemaPath:"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp/pattern",keyword:"pattern",params:{pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$"},message:"must match pattern \""+"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$"+"\""};
 if(vErrors === null){
 vErrors = [err19];
@@ -1625,7 +1625,7 @@ errors++;
 if(data.digest !== undefined){
 let data5 = data.digest;
 if(typeof data5 === "string"){
-if(!pattern120.test(data5)){
+if(!pattern50.test(data5)){
 const err21 = {instancePath:instancePath+"/digest",schemaPath:"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/digest/pattern",keyword:"pattern",params:{pattern: "^sha256:[0-9a-f]{64}$"},message:"must match pattern \""+"^sha256:[0-9a-f]{64}$"+"\""};
 if(vErrors === null){
 vErrors = [err21];
@@ -1648,8 +1648,8 @@ errors++;
 }
 }
 if(data.capturedBy !== undefined){
-if(!(validate736(data.capturedBy, {instancePath:instancePath+"/capturedBy",parentData:data,parentDataProperty:"capturedBy",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate736.errors : vErrors.concat(validate736.errors);
+if(!(validate744(data.capturedBy, {instancePath:instancePath+"/capturedBy",parentData:data,parentDataProperty:"capturedBy",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate744.errors : vErrors.concat(validate744.errors);
 errors = vErrors.length;
 }
 }
@@ -1691,7 +1691,7 @@ errors++;
 if(data7.from !== undefined){
 let data8 = data7.from;
 if(typeof data8 === "string"){
-if(!pattern107.test(data8)){
+if(!pattern118.test(data8)){
 const err26 = {instancePath:instancePath+"/window/from",schemaPath:"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp/pattern",keyword:"pattern",params:{pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$"},message:"must match pattern \""+"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$"+"\""};
 if(vErrors === null){
 vErrors = [err26];
@@ -1716,7 +1716,7 @@ errors++;
 if(data7.to !== undefined){
 let data9 = data7.to;
 if(typeof data9 === "string"){
-if(!pattern107.test(data9)){
+if(!pattern118.test(data9)){
 const err28 = {instancePath:instancePath+"/window/to",schemaPath:"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp/pattern",keyword:"pattern",params:{pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$"},message:"must match pattern \""+"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$"+"\""};
 if(vErrors === null){
 vErrors = [err28];
@@ -1751,14 +1751,14 @@ errors++;
 }
 }
 if(data.record !== undefined){
-if(!(validate738(data.record, {instancePath:instancePath+"/record",parentData:data,parentDataProperty:"record",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate738.errors : vErrors.concat(validate738.errors);
+if(!(validate746(data.record, {instancePath:instancePath+"/record",parentData:data,parentDataProperty:"record",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate746.errors : vErrors.concat(validate746.errors);
 errors = vErrors.length;
 }
 }
 if(data.measures !== undefined){
-if(!(validate741(data.measures, {instancePath:instancePath+"/measures",parentData:data,parentDataProperty:"measures",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate741.errors : vErrors.concat(validate741.errors);
+if(!(validate749(data.measures, {instancePath:instancePath+"/measures",parentData:data,parentDataProperty:"measures",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate749.errors : vErrors.concat(validate749.errors);
 errors = vErrors.length;
 }
 }
@@ -1773,7 +1773,7 @@ vErrors.push(err31);
 }
 errors++;
 }
-validate735.errors = vErrors;
+validate743.errors = vErrors;
 return errors === 0;
 }
-validate735.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate743.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};

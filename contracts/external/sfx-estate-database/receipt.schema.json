@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/external/sfx-estate-database/receipt/v1.json",
+  "title": "The estate writer's receipt",
+  "description": "The receipt the estate's governed writer, model.apply_declared_change, answers among its result sets in the estate database (policy/estate-database statements.declare): the receipt contract it names and its disposition. Checked in src/server/workbench/estate-database.js before the disposition is read; the declaration is then read back, and only the read-back makes it declared.",
+  "$comment": "The estate owns this receipt (declared-change-receipt.v1, docs of the estate's creation contracts): members beyond these are allowed and ignored. Which contract id is the receipt's, and where it carries its disposition, are policy/estate-database receipt.",
+  "type": "object",
+  "additionalProperties": true,
+  "required": ["contractId"],
+  "properties": {
+    "contractId": { "type": "string", "minLength": 1, "maxLength": 200 },
+    "disposition": { "type": "string", "minLength": 1, "maxLength": 200 }
+  },
+  "examples": [
+    { "contractId": "declared-change-receipt.v1", "disposition": "COMMITTED" }
+  ]
+}

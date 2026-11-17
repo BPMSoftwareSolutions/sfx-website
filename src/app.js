@@ -46,7 +46,11 @@ import { sfxApiPolicy } from './policy/sfx-api.js';
 import { accessPolicy } from './policy/access.js';
 import { estateReadingsPolicy } from './policy/estate-readings.js';
 import { workbenchPolicy } from './policy/workbench.js';
-import { workbenchCopy, workbenchProjects, workbenchServices, workbenchProviders, workbenchPrograms, composeCopy, authorCopy, machineryCopy } from './content/workbench.js';
+import { estateDatabasePolicy } from './policy/estate-database.js';
+import { createEstateDatabase } from './server/workbench/estate-database.js';
+import { estateAuthoringPolicy } from './policy/estate-authoring.js';
+import { createEstateAuthoring } from './server/workbench/estate-authoring.js';
+import { workbenchCopy, workbenchProjects, workbenchServices, workbenchProviders, workbenchPrograms, composeCopy, authorCopy, machineryCopy, declareCopy } from './content/workbench.js';
 import { createSfxApiClient } from './sfx-api/client.js';
 import { createIdentity } from './sfx-api/identity.js';
 import { createEstate, estateExample } from './sfx-api/estate.js';
@@ -167,12 +171,16 @@ export const NOTICES = messages.notices;
  *   accessPolicy?: import('./policy/access.js').AccessPolicy,
  *   estateReadingsPolicy?: import('./policy/estate-readings.js').EstateReadingsPolicy,
  *   workbenchPolicy?: import('./policy/workbench.js').WorkbenchPolicy,
+ *   estateDatabase?: import('./server/workbench/estate-database.js').EstateDatabase,
+ *   estateAuthoring?: ReturnType<typeof import('./server/workbench/estate-authoring.js').createEstateAuthoring>,
  * }} opts  sfxApiPolicy: tests only, e.g. a short timeout against the fake API; it must satisfy
  *   contracts/policy/sfx-api.schema.json like the shipped file (test/helpers/sfx-api.js checks it).
  *   accessPolicy: tests only, e.g. admitting the fake API's account; it must satisfy
  *   contracts/policy/access.schema.json like the shipped file (test/helpers/identity.js checks it)
  *   estateReadingsPolicy: tests only, e.g. no kinds; it must satisfy contracts/policy/estate-readings.schema.json
  *   workbenchPolicy: tests only, e.g. small limits; it must satisfy contracts/policy/workbench.schema.json
+ *   estateDatabase: tests only, a stand-in for the estate's own database (src/server/workbench/estate-database.js)
+ *   estateAuthoring: tests only, a stand-in for the consumer's own authoring (src/server/workbench/estate-authoring.js)
  */
 export function createApp(opts) {
   const { config, store, content, logger } = opts;
@@ -379,18 +387,44 @@ export function createApp(opts) {
           }
         : null,
   };
+  // Authoring in the estate's own database, without the estate (the owner, 2026-11-17): the same declared change the
+  // promotion turn sends, compiled and applied by the estate's own procedures there.
+  const estateDatabase =
+    opts.estateDatabase ??
+    createEstateDatabase({
+      connection: config.estateDatabase,
+      identity: config.identity,
+      clientId: config.storage.clientId,
+      policy: estateDatabasePolicy,
+      change: activeWorkbenchPolicy.compose.promotion.change,
+      logger,
+    });
+  // The consumer's own deterministic authoring (the owner, 2026-11-17: the foundational invariant that depends on
+  // nothing in the estate): a promotion's capability, written into the estate database by the consumer's own SQL.
+  const estateAuthoring =
+    opts.estateAuthoring ??
+    createEstateAuthoring({
+      connection: config.estateDatabase,
+      identity: config.identity,
+      clientId: config.storage.clientId,
+      policy: estateAuthoringPolicy,
+      logger,
+    });
   const workbench = createWorkbenchAdmin({
     config,
     gate,
     store: content,
     runs: objectiveRuns,
     estate,
+    estateDatabase,
+    estateAuthoring,
     api: workbenchApi,
     apiState: () => (apiClient ? apiClient.last() : 'disabled'),
     policy: activeWorkbenchPolicy,
     copy: workbenchCopy,
     composeCopy,
     authorCopy,
+    declareCopy,
     projects: workbenchProjects,
     services: workbenchServices,
     providers: workbenchProviders,

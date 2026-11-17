@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/observed/compose-orchestration/v5.json",
+  "$id": "https://www.sidefx.io/contracts/observed/compose-orchestration/v6.json",
   "title": "Independent compose orchestration observations",
   "description": "What the shared crawl measures for every composition case of test/fixtures/composition-promotion-cases (test/helpers/compose-orchestration.js): the run’s calls and each executed capability’s operations read from its own evidence for the Orchestration tab (src/lib/run-calls.js, orchestration-view.js), and the composition derived from it by reference (src/lib/composition.js, composition-dsl.js): one card for the capability that produced the run’s outcome or the call reached, the run named and nothing of it kept, the DSL that binds its cards as providers, and a composition stored in the earlier copying shape read through the declared migration. Each is computed again independently from the case’s events, output and statement. And what a person sees (screens): each case driven through the rendered pages and forms of the compose crawl. Every fact is required true: a fact the implementation does not meet is red. views holds what the builders made, so each is held to its view contract.",
   "$comment": "v4 (flight frontier-composition-correction-20261116; docs/composition-by-reference.md CE1 to CE3): the scenario, claim, segment, comparison and whole-run capture facts went with the copying path they measured. v5 (docs/composition-lifecycle.md 2.3; the owner, 2026-11-16: “I should see all the capability cards from the derived run in the created composition.”): derive places every capability card of its scope.",
@@ -21,7 +21,7 @@
     "editsCarryReference",
     "operationsFollowBindings",
     "undeclarableRefused",
-    "dslByReference",
+    "requestByReference",
     "sizeFollowsCards",
     "storedReadByReference",
     "layoutContained",
@@ -72,9 +72,9 @@
       "const": true,
       "$comment": "Placing, binding, unbinding, removing, repinning, restoring and a proposal’s meaning applied each carry derivedFrom unchanged."
     },
-    "dslByReference": {
+    "requestByReference": {
       "const": true,
-      "$comment": "The DSL names each card’s capability once, as the provider of its own operation, in order; maps each top-level member of the first provider’s input from the scenario and, once bound, each of the second’s from the operation before it; answers the last operation’s outcome; and holds no schema but the first provider’s input and the last provider’s outcome."
+      "$comment": "The authoring request a promotion assembles (src/lib/composition-request.js) names each card's capability once, as a provider by the digest of its declaration; its flow is, per card in the operations' order, one operation that names the capability and one that calls it, then the answer; its interface is the first operation's declared input contract and the last one's declared outcome contract; and it holds nothing of the run's evidence."
     },
     "storedReadByReference": {
       "const": true,
@@ -116,7 +116,7 @@
           "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v5.json#/$defs/candidate"
         },
         "operations": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose/promotion-defs/v5.json#/$defs/operations"
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose/promotion-defs/v6.json#/$defs/operations"
         }
       }
     },
@@ -159,7 +159,7 @@
     },
     "sizeFollowsCards": {
       "const": true,
-      "$comment": "The derived candidate and its DSL text are the same when the run’s events keep only each capability’s first call (no graph, no return, no repeated call), and the text is within policy/workbench compose.promotion.sourceMaxChars: their size follows the capabilities placed, never the run’s."
+      "$comment": "The derived candidate and its authoring request are the same when the run's events keep only each placed capability's first call and the calls above it: they follow the cards, not the size of the run."
     },
     "operationsFollowBindings": {
       "const": true,

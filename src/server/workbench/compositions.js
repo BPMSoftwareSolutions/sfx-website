@@ -395,6 +395,61 @@ export function createCompositions({ store, declarations, policy, logger, now })
     },
 
     /**
+     * Claim a composition for one declaration in the estate database (docs/composition-lifecycle.md 2.7), on the fresh
+     * document: only while the candidate is the revision and digest the person's post was bound to, no other declaration
+     * of it is in flight (policy compose.promotion.claimSeconds), and this revision is not already declared to this
+     * target. This one conditional write is what makes a replayed or doubled post declare nothing. A turn the previous
+     * promotion proposed (before 2026-11-17) stays named, as supersedes, so it is never admitted.
+     * @param {string} principalId @param {string} compositionId
+     * @param {{revision: number, digest: string, target: {capabilityId: string, namespaceId: string}, requestedAt: string, claimSeconds: number, nowMs: number}} claim
+     * @returns {Promise<{kind: 'claimed', previous: any | null} | {kind: 'not-found' | 'conflict' | 'busy' | 'already-declared'}>}
+     */
+    async claimDeclaration(principalId, compositionId, claim) {
+      for (let attempt = 1; ; attempt++) {
+        const row = await docs.get(principalId, compositionId);
+        if (!row) return { kind: 'not-found' };
+        const doc = row.doc;
+        if (doc.candidate.revision !== claim.revision || doc.candidate.digest !== claim.digest) return { kind: 'conflict' };
+        const p = doc.promotion ?? null;
+        const declared = p?.route === 'estate-database' ? p : null;
+        if (declared?.state === 'declaring' && claim.nowMs - Date.parse(declared.requestedAt) < claim.claimSeconds * 1000) return { kind: 'busy' };
+        if (declared?.state === 'declared' && declared.revision === claim.revision && declared.digest === claim.digest && declared.target.capabilityId === claim.target.capabilityId) return { kind: 'already-declared' };
+        const supersedes = declared ? declared.supersedes : p ? { conversationId: p.conversationId, turnId: p.turnId } : undefined;
+        const ref = { route: 'estate-database', target: claim.target, revision: claim.revision, digest: claim.digest, state: 'declaring', requestedAt: claim.requestedAt, ...(supersedes ? { supersedes } : {}) };
+        const { promotion: _was, ...rest } = doc;
+        try {
+          await docs.replace({ ...rest, promotion: ref, updatedAt: iso() }, row.etag);
+          return { kind: 'claimed', previous: p };
+        } catch (err) {
+          if (!(err instanceof ContentConflictError)) throw err;
+          if (attempt >= ATTEMPTS) return { kind: 'conflict' };
+        }
+      }
+    },
+
+    /**
+     * Settle a claimed declaration with what it answered: only while the composition still holds that claim (the same
+     * requestedAt), so a late answer never overwrites a newer claim.
+     * @param {string} principalId @param {string} compositionId @param {string} requestedAt @param {Record<string, unknown>} outcome
+     * @returns {Promise<'ok'|'not-found'|'gone'|'conflict'>}
+     */
+    async settleDeclaration(principalId, compositionId, requestedAt, outcome) {
+      for (let attempt = 1; ; attempt++) {
+        const row = await docs.get(principalId, compositionId);
+        if (!row) return 'not-found';
+        const p = row.doc.promotion;
+        if (p?.route !== 'estate-database' || p.state !== 'declaring' || p.requestedAt !== requestedAt) return 'gone';
+        try {
+          await docs.replace({ ...row.doc, promotion: { ...p, ...outcome, settledAt: iso() }, updatedAt: iso() }, row.etag);
+          return 'ok';
+        } catch (err) {
+          if (!(err instanceof ContentConflictError)) throw err;
+          if (attempt >= ATTEMPTS) return 'conflict';
+        }
+      }
+    },
+
+    /**
      * A composition derived from a run, by reference (docs/composition-lifecycle.md 2.3): its first change of meaning
      * places every capability card of the derivation, as the person's own reads resolved them (CC3), each minted an id in
      * the order given and laid at the first free spot, and names the run it came from (derivedFrom: provenance, outside
@@ -426,15 +481,19 @@ export function createCompositions({ store, declarations, policy, logger, now })
     },
 
     /**
-     * Whether a turn may be admitted as far as a composition is concerned (the service's approval guard): a promotion turn
-     * is admitted only while the composition it was prepared from still holds the candidate revision and digest its
-     * request carries. A turn no composition references is not the compositions' to judge.
+     * Whether a turn may be admitted as far as a composition is concerned (the service's approval guard). Promotion
+     * declares directly in the estate database since 2026-11-17 (the owner: “We need to fix the promotion process to use
+     * the consumer authoring so that it is deterministic and not dependent on the estate.”): a promotion turn proposed
+     * before then, whether its composition still names it or a later declaration superseded it, is never admitted. A turn
+     * no composition references is not the compositions' to judge.
      * @param {string} principalId @param {string} conversationId @param {string} turnId
      */
     async approvalCurrent(principalId, conversationId, turnId) {
       for (const row of await docs.list(principalId)) {
         const p = row.doc.promotion;
-        if (p && p.conversationId === conversationId && p.turnId === turnId) return row.doc.candidate.revision === p.revision && row.doc.candidate.digest === p.digest;
+        if (!p) continue;
+        const named = p.route === 'estate-database' ? p.supersedes : p;
+        if (named && named.conversationId === conversationId && named.turnId === turnId) return false;
       }
       return true;
     },

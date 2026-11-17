@@ -54,7 +54,7 @@ export function createComposeDerive(deps) {
       // A composition holds at most cardsMax cards; a scope that called more is refused before anything is read (CE4).
       if (derived.capabilities.length > policy.compose.cardsMax) return back('limit-cards');
       // Every card from the person's own catalog and details reads (CC3), never from the run or the post.
-      const fallback = run.root.namespaceId ?? policy.compose.promotion.promote.namespace;
+      const fallback = run.root.namespaceId ?? policy.compose.promotion.namespace;
       /** @type {any[]} */
       const cards = [];
       for (const c of derived.capabilities) {

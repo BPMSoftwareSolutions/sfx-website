@@ -351,6 +351,7 @@ function blocks(d) {
       : html`<li>${bindingChip({ state: 'not-published' })}<div><p>${B.candidateNotPublished}</p></div></li>`);
   }
   if (d.review.admission.state === 'undeclarable') items.push(html`<li><span class="wb-fact wb-pm-nd">${icon('gap', 'wb-i-xs')}${cc.promotion.operationsTitle}</span><div><p>${fill(cc.promotion.undeclarable, { bindings: d.review.admission.bindings.join(', ') })}</p></div></li>`);
+  if (d.review.admission.state === 'unfed') items.push(html`<li><span class="wb-fact wb-pm-nd">${icon('gap', 'wb-i-xs')}${cc.promotion.operationsTitle}</span><div><p>${fill(cc.promotion.unfed, { cards: d.review.admission.cards.join(', ') })}</p></div></li>`);
   if (d.review.admission.state === 'empty') items.push(html`<li><span class="wb-fact wb-pm-nd">${icon('gap', 'wb-i-xs')}${cc.promotion.operationsTitle}</span><div><p>${cc.promotion.empty}</p></div></li>`);
   return html`<section class="wb-pm-card wb-pm-blocks" aria-labelledby="pm-bl-h">
     <h3 class="wb-pm-h3" id="pm-bl-h">${icon('lock', 'wb-i-xs')}${B.title}</h3>
@@ -419,41 +420,48 @@ function aboutWhole(d) {
 }
 
 /**
- * The latest promotion: its target and turn, the DSL text its request carries exactly (the operations by reference),
- * and once its run finished, the change's disposition as answered or the run's failure.
+ * The latest promotion as stored: declared in the estate database (its target, version, ledger change, digests and
+ * when), or its refusal, uncertainty or unavailability; or, read only, a turn proposed through the estate before
+ * 2026-11-17 (history: that route is retired and its turn is never approved).
  * @param {any} a compose/promotion-defs admission
  */
 function promotionState(a) {
   const P = cc.promotion;
   const p = a.promotion;
   if (!p) return '';
-  const result = a.disposition
-    ? html`<div class="wb-pm-card"><h4 class="wb-pm-h3">${P.resultTitle}</h4><dl class="wb-pm-kv wb-pm-kv-sm">
+  if (!p.route) {
+    return html`<div class="wb-pm-card"><h4 class="wb-pm-h3">${P.historyTitle}</h4>
+    <p class="wb-muted">${fill(P.historyText, { target: p.target.capabilityId, revision: p.revision })}</p></div>`;
+  }
+  const head = fillHtml(P.declaredText, { target: p.target.capabilityId, revision: p.revision, when: time(p.settledAt ?? p.requestedAt) });
+  if (p.state === 'declared') {
+    return html`<div class="wb-pm-card"><h4 class="wb-pm-h3">${P.declaredTitle}</h4>
+    <p>${head}</p>
+    <dl class="wb-pm-kv wb-pm-kv-sm">
       <div><dt>${P.target}</dt><dd><code>${p.target.capabilityId}</code></dd></div>
-      <div><dt>${P.disposition}</dt><dd><b>${a.disposition}</b></dd></div>
-      ${a.runId ? html`<div><dt>${P.runLink}</dt><dd><a href="${paths.networkRun(a.runId)}"><code>${a.runId}</code></a></dd></div>` : ''}
-    </dl></div>`
-    : a.failure
-      ? absence({ icon: 'gap', title: P.failureTitle, text: [a.failure.code, a.failure.message].filter(Boolean).join(': ') || P.failed, tone: 'warn' })
-      : '';
-  const source = a.source
-    ? html`<details class="wb-pm-bd" open><summary>${P.sourceTitle} <span>${fill(P.sourceChars, { chars: a.source.length })}</span></summary><pre class="wb-pm-dsl"><code>${a.source}</code></pre></details>`
-    : '';
-  return html`<div class="wb-pm-card"><h4 class="wb-pm-h3">${P.proposedTitle}</h4>
-    <p>${fill(P.proposedText, { target: p.target.capabilityId, revision: p.revision })}</p>
-    <p class="wb-muted">${fill(P.phase, { phase: a.phase ?? 'gone' })}</p>
-    ${a.stale ? absence({ icon: 'stale', title: P.proposedTitle, text: P.staleText, tone: 'warn' }) : ''}
-    <a class="wb-btn wb-btn-ghost wb-btn-sm" href="${paths.conversation(p.conversationId)}">${icon('chat', 'wb-i-sm')}${P.proposedApprove}</a>
-    ${source}
-    ${result}
+      <div><dt>${P.version}</dt><dd>${String(p.capabilityVersion)}</dd></div>
+      ${p.changeId ? html`<div><dt>${P.change}</dt><dd><code>${p.changeId}</code></dd></div>` : ''}
+      ${p.sourceDigest ? html`<div><dt>${P.sourceDigest}</dt><dd>${digestCode(p.sourceDigest, C.review.candidate.digest)}</dd></div>` : ''}
+      ${p.documentDigest ? html`<div><dt>${P.documentDigest}</dt><dd>${digestCode(p.documentDigest, C.review.candidate.digest)}</dd></div>` : ''}
+    </dl>
+    ${a.stale ? absence({ icon: 'stale', title: P.declaredTitle, text: P.declaredStale, tone: 'warn' }) : ''}
+  </div>`;
+  }
+  const title = p.state === 'uncertain' ? P.uncertainTitle : p.state === 'unavailable' ? P.unavailableTitle : P.refusedTitle;
+  const why = [p.code, p.reason, p.message].filter(Boolean).join(': ');
+  return html`<div class="wb-pm-card"><h4 class="wb-pm-h3">${title}</h4>
+    <p class="wb-muted">${fillHtml(P.attemptText, { target: p.target.capabilityId, revision: p.revision, when: time(p.settledAt ?? p.requestedAt) })}</p>
+    ${why ? html`<p>${P.reason}: ${why}</p>` : ''}
+    ${p.state === 'uncertain' ? html`<p>${P.uncertainText}</p>` : ''}
+    ${a.stale ? html`<p class="wb-muted">${P.staleText}</p>` : ''}
   </div>`;
 }
 
 /**
- * Proposing for admission (28) and the change followed (29): the composition promoted into a new declared capability
- * whose operations bind its cards as providers, in order (the capability policy/workbench compose.promotion declares
- * makes the change). Proposing prepares the exact request in the person's conversation; only its approval there admits
- * it (CC10, CD10).
+ * Promotion (docs/composition-lifecycle.md stages 7 and 8): the composition declared as a new capability in the estate
+ * database, its operations binding its cards as providers, in order. One signed post declares it directly: no turn,
+ * no estate run. Every admission state is drawn from the stored composition alone, and every one without a form says
+ * why.
  * @param {any} d
  */
 function admission(d) {
@@ -461,19 +469,27 @@ function admission(d) {
   const P = cc.promotion;
   const cand = d.composition.candidate;
   const a = d.review.admission;
-  const form = a.state === 'empty'
-    ? absence({ icon: 'gap', title: P.operationsTitle, text: P.empty })
-    : a.state === 'undeclarable'
-    ? absence({ icon: 'gap', title: P.operationsTitle, text: fill(P.undeclarable, { bindings: a.bindings.join(', ') }), tone: 'warn' })
-    : html`<p>${P.promoteLede}</p>
-    <p class="wb-muted">${fill(P.promoteCapability, { capability: a.capability })}</p>
-    <p class="wb-pm-sub">${P.operationsTitle}</p>${operationsList(a.operations ?? [])}
-    ${post({ cls: 'wb-pm-form', action: paths.composition(d.composition.id), intent: 'compose-promote', token: d.token, fields: { at: String(cand.revision), digest: cand.digest }, body: html`<label class="wb-field"><span>${P.targetLabel}</span><input name="target" required maxlength="200" pattern="[a-z0-9][a-z0-9.\\-]{0,199}" autocomplete="off" spellcheck="false"></label><button class="wb-btn wb-btn-primary wb-btn-sm" type="submit">${icon('admission', 'wb-i-sm')}${P.promoteAction}</button>` })}`;
+  const st = a.state;
+  const ids = (/** @type {string[]} */ list) => html`${list.map((x, i) => html`${i ? ', ' : ''}<code>${x}</code>`)}`;
+  const ops = a.operations?.length ? html`<p class="wb-pm-sub">${P.operationsTitle}</p>${operationsList(a.operations)}` : '';
+  const stale = (st === 'declared' || st === 'refused' || st === 'uncertain' || st === 'unavailable') && !!a.stale;
+  const withForm = st === 'ready' || st === 'refused' || st === 'uncertain' || st === 'unavailable' || (st === 'declared' && stale);
+  const label = st === 'refused' || st === 'uncertain' || st === 'unavailable' ? P.retry : P.promoteAction;
+  const form = withForm
+    ? html`${post({ cls: 'wb-pm-form', action: paths.composition(d.composition.id), intent: 'compose-promote', token: d.token, fields: { at: String(cand.revision), digest: cand.digest }, body: html`<label class="wb-field"><span>${P.targetLabel}</span><input name="target" required maxlength="200" pattern="[a-z0-9][a-z0-9.\-]{0,199}" autocomplete="off" spellcheck="false"${a.promotion?.target ? html` value="${a.promotion.target.capabilityId}"` : ''}></label><button class="wb-btn wb-btn-primary wb-btn-sm" type="submit">${icon('admission', 'wb-i-sm')}${label}</button>` })}`
+    : '';
+  const body = st === 'empty' ? absence({ icon: 'gap', title: P.operationsTitle, text: P.empty })
+    : st === 'undeclarable' ? absence({ icon: 'gap', title: P.operationsTitle, text: fill(P.undeclarable, { bindings: a.bindings.join(', ') }), tone: 'warn' })
+    : st === 'unfed' ? absence({ icon: 'gap', title: P.operationsTitle, text: fill(P.unfed, { cards: a.cards.join(', ') }), tone: 'warn' })
+    : st === 'not-configured' ? absence({ icon: 'gap', title: P.promoteTitle, text: P.notConfigured, tone: 'warn' })
+    : st === 'declaring' ? absence({ icon: 'gap', title: P.declaringTitle, text: fill(P.declaringText, { target: a.promotion?.target?.capabilityId ?? '', revision: a.promotion?.revision ?? '' }) })
+    : html`<p>${P.promoteLede}</p>${ops}`;
   return html`<section class="wb-pm-act">
     <div class="wb-pm-act-h"><span class="wb-pm-act-ico" aria-hidden="true">${icon('admission', 'wb-i-sm')}</span><div><h3 id="pm-act-h">${P.promoteTitle}</h3><span>${A.sub}</span></div></div>
     <dl class="wb-pm-kv wb-pm-kv-sm">
       <div><dt>${A.candidate}</dt><dd>r${String(cand.revision)} ${digestCode(cand.digest, C.review.candidate.digest)}</dd></div>
     </dl>
+    ${body}
     ${form}
     ${promotionState(a)}
   </section>`;

@@ -131,11 +131,7 @@
     "proposal": "composition-change-proposal.v1",
     "proposalsKept": 20,
     "promotion": {
-      "promote": {
-        "capability": "apply-declared-change",
-        "namespace": "sidefx:capabilities",
-        "inputContract": "declared-change.v1"
-      },
+      "namespace": "sidefx:capabilities",
       "change": {
         "contractId": "declared-change.v1",
         "changeKind": "capability-from-dsl",
@@ -158,7 +154,7 @@
         }
       },
       "sourceMaxChars": 65536,
-      "resultPointer": "/disposition",
+      "claimSeconds": 1200,
       "forms": {
         "capability": "capability {target}",
         "intent": "intent: {intent}",
@@ -177,6 +173,86 @@
         "operation": "operation {target}.{card} uses provider {capability}",
         "input": "input {member} from {from} $.{member}",
         "outcomeFrom": "outcome from {target}.{card} $"
+      },
+      "feature": {
+        "intent": "{intent}",
+        "outcome": "the outcome of {last}, as it answered it.",
+        "inquiries": [
+          "{intent}",
+          "What does {target} answer?"
+        ],
+        "given": "a request {first} accepts",
+        "when": "{providers} run in order, each bound as the provider of one operation",
+        "then": "the outcome is what {last} answered"
+      },
+      "steps": {
+        "names": {
+          "request": "{card}-request",
+          "call": "{card}",
+          "answer": "answer"
+        },
+        "request": {
+          "platformCapabilityId": "sda-authority-transformation-port.v1",
+          "configuration": {
+            "expression": {
+              "op": "object",
+              "fields": {
+                "executionTarget": {
+                  "op": "literal",
+                  "value": "{capability}"
+                },
+                "executionNamespace": {
+                  "op": "literal",
+                  "value": "{namespace}"
+                },
+                "executionScenario": {
+                  "op": "literal",
+                  "value": "{scenario}"
+                },
+                "inputType": {
+                  "op": "literal",
+                  "value": "json"
+                },
+                "dispatchRequest": "{takes}"
+              }
+            }
+          }
+        },
+        "call": {
+          "platformCapabilityId": "generic-capability-invocation.v1",
+          "configuration": {
+            "providerId": "{capability}",
+            "authoritySource": "DATABASE",
+            "capabilityIdPath": "executionTarget",
+            "namespacePath": "executionNamespace",
+            "scenarioPath": "executionScenario",
+            "requestPath": "dispatchRequest",
+            "resultPath": "result",
+            "lineageMode": "retain-nested-execution"
+          }
+        },
+        "answer": {
+          "platformCapabilityId": "sda-authority-transformation-port.v1",
+          "configuration": {
+            "expression": {
+              "op": "path",
+              "from": "input",
+              "path": "result"
+            }
+          }
+        },
+        "takes": {
+          "first": {
+            "op": "path",
+            "from": "input",
+            "path": ""
+          },
+          "next": {
+            "op": "path",
+            "from": "input",
+            "path": "result"
+          }
+        }
       }
     },
     "callKinds": {
@@ -366,5 +442,8 @@
     },
     "profilesKept": 100,
     "proposalsShown": 20
+  },
+  "declare": {
+    "formBodyBytes": 600000
   }
 }

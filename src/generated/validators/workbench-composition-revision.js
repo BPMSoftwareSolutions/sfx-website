@@ -3,41 +3,41 @@
 /* eslint-disable */
 "use strict";
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const validate = validate637;
-const schema767 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/composition-revision/v7.json","title":"Composition revision","description":"One kept revision of a composition's candidate (collection `composition-revisions`, key p<principal>.<composition id>.<revision>; docs/capability-composer-plan.md 7.3): the candidate as it stood, what made it and when. Immutable: written once, create-only, one per change of meaning; undo, redo and restore write a new revision from a kept one. The newest policy/workbench compose.revisionsKept are kept.","$comment":"CC6: `by` says what made the revision (the person's edit, a remedy the estate named, or a proposal's meaning part), and a remedy or a proposal requires its reference: the finding's check and remedy, or the turn and its part. Only a post changes a candidate (Ring 0 structure), so `by` is never set from an answer alone. The layout has no revisions here: its revision is a number on the composition (CC2). v2: the candidate is compose/promotion-defs candidate (its imported source kept with each revision); intent import. v3 (flight frontier-compose-orchestration-f1-20261115, docs/compose-orchestration-plan.md 7.1): the candidate is compose/orchestration-defs v1 candidate (its scenario kept with each revision); intent remove-segment. The derived example (the one with a scenario) is src/lib/composition-derive.js's derivation of run 94573e62's call 150 (OV3's act, generate-executive-financial-report r4952561, 2026-11-12): its 18 operations in graph order, its 6 calls claimed with the cards the catalogue baseline of 2026-11-11 pins (definition digests) at the revisions and contracts read on 2026-11-15; the source's document is abridged to its identity and its scenario's operations (documentDigest is the estate's for the whole document; the candidate's digest is Ring 0's over what is kept); the composition's id, title, conversation, times and the import read's run are samples. By reference (flight frontier-composition-correction-20261116; docs/composition-by-reference.md CE1 to CE3): the candidate carries no imported source, scenario or run capture. The intents import and remove-segment stay in the list: they are what made revisions already kept.","type":"object","additionalProperties":false,"required":["id","compositionId","principalId","at","by","intent","candidate"],"properties":{"id":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/revisionDocumentId"},"compositionId":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/compositionId"},"principalId":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/principalId"},"at":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"},"by":{"enum":["edit","remedy","proposal"]},"intent":{"anyOf":[{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/meaningIntent"},{"const":"import"},{"const":"remove-segment"}],"$comment":"v2: import, the imported declaration applied as the candidate's source. v3: remove-segment, the scenario's segment removed (src/lib/composition.js removeSegment); a derivation applied is derive."},"subject":{"anyOf":[{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/cardId"},{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/bindingId"}],"$comment":"The card or binding the edit named."},"ref":{"type":"object","additionalProperties":false,"minProperties":1,"$comment":"What the revision came from: a kept revision (undo, redo, restore), another composition's revision (duplicate), a remedy of a kept check, or a turn's proposal part.","properties":{"revision":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/revision"},"compositionId":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/compositionId"},"checkDigest":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/digest"},"binding":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/bindingId"},"remedy":{"type":"string","pattern":"^[A-Za-z0-9][A-Za-z0-9._:-]{0,63}$"},"conversationId":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/conversationId"},"turn":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/turnId"},"part":{"enum":["layout","meaning"]}}},"candidate":{"$ref":"https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v5.json#/$defs/candidate"}},"allOf":[{"$comment":"CC6: a remedy names the check, the binding and the remedy it applied.","if":{"type":"object","required":["by"],"properties":{"by":{"const":"remedy"}}},"then":{"required":["ref"],"properties":{"intent":{"const":"apply"},"ref":{"required":["checkDigest","binding","remedy"],"type":"object"}},"type":"object"}},{"$comment":"CC6, CC9: a proposal names the turn that carried it and the part applied.","if":{"type":"object","required":["by"],"properties":{"by":{"const":"proposal"}}},"then":{"required":["ref"],"properties":{"intent":{"const":"apply"},"ref":{"required":["conversationId","turn","part"],"type":"object"}},"type":"object"}},{"$comment":"Undo, redo and restore name the kept revision they copy.","if":{"type":"object","required":["intent"],"properties":{"intent":{"enum":["undo","redo","restore"]}}},"then":{"required":["ref"],"properties":{"ref":{"required":["revision"],"type":"object"}},"type":"object"}},{"$comment":"Only a remedy or a proposal applies: the person's own edits are named by their intent.","if":{"type":"object","required":["by"],"properties":{"by":{"const":"edit"}}},"then":{"properties":{"intent":{"not":{"const":"apply"}}},"type":"object"}}],"examples":[{"id":"p565de6d4ebcd408b935904d21dc62183.m7k2q9x4c1v8b.1","compositionId":"m7k2q9x4c1v8b","principalId":"565de6d4-ebcd-408b-9359-04d21dc62183","at":"2026-11-09T09:11:04.000Z","by":"edit","intent":"place","subject":"c1","candidate":{"revision":1,"digest":"sha256:3f2942e1840eba1d30a8d6c57b92b2029998d4d50dfe4d387e9aab94499459fc","cards":[{"id":"c1","kind":"capability","capability":{"capabilityId":"read-yahoo-financial-statements","namespaceId":"sidefx:capabilities","definitionDigest":"sha256:948537d255047413b7edae8d704f36ea4be1562ad430936c26d0c03a2b48756b","revision":"5170021","name":"Read Yahoo Finance statements","readAt":"2026-11-09T09:11:03.000Z","readBy":"565de6d4-ebcd-408b-9359-04d21dc62183","answerDigest":"sha256:1111111111111111111111111111111111111111111111111111111111111111","scenarioCount":1,"variants":["STATEMENTS_READ","PARTIAL","NO_STATEMENTS"]},"contracts":[{"role":"INPUT","contractId":"ticker-request.v1"},{"role":"OUTCOME","contractId":"financial-statements.v1"},{"role":"TESTIMONY","contractId":"scraped-page-testimony.v1"}]}],"bindings":[]}},{"id":"p565de6d4ebcd408b935904d21dc62183.m7k2q9x4c1v8b.6","compositionId":"m7k2q9x4c1v8b","principalId":"565de6d4-ebcd-408b-9359-04d21dc62183","at":"2026-11-09T09:18:10.000Z","by":"remedy","intent":"apply","ref":{"checkDigest":"sha256:7777777777777777777777777777777777777777777777777777777777777777","binding":"b2","remedy":"R1"},"candidate":{"revision":6,"digest":"sha256:83d2e32fb7f5f2ca6f8336c24ce9b649919ae6d520ccef63e74145e45a5dd367","cards":[{"id":"c1","kind":"capability","capability":{"capabilityId":"read-yahoo-financial-statements","namespaceId":"sidefx:capabilities","definitionDigest":"sha256:948537d255047413b7edae8d704f36ea4be1562ad430936c26d0c03a2b48756b","revision":"5170021","name":"Read Yahoo Finance statements","readAt":"2026-11-09T09:11:03.000Z","readBy":"565de6d4-ebcd-408b-9359-04d21dc62183","answerDigest":"sha256:1111111111111111111111111111111111111111111111111111111111111111","scenarioCount":1,"variants":["STATEMENTS_READ","PARTIAL","NO_STATEMENTS"]},"contracts":[{"role":"INPUT","contractId":"ticker-request.v1"},{"role":"OUTCOME","contractId":"financial-statements.v1"},{"role":"TESTIMONY","contractId":"scraped-page-testimony.v1"}]},{"id":"c2","kind":"capability","capability":{"capabilityId":"normalize-financial-position","namespaceId":"sidefx:capabilities","definitionDigest":"sha256:5ed43ebc71d274b036e4847cb374baf7c1d2723523f36746ff8b2fc41ed5623b","revision":"5170544","name":"Normalize financial position","readAt":"2026-11-09T09:12:09.000Z","readBy":"565de6d4-ebcd-408b-9359-04d21dc62183","answerDigest":"sha256:2222222222222222222222222222222222222222222222222222222222222222","scenarioCount":1,"variants":["NORMALIZED","PARTIAL","NO_EVIDENCE"]},"contracts":[{"role":"INPUT","contractId":"financial-statements.v1"},{"role":"INPUT","contractId":"fetched-financial-fundamentals.v1"},{"role":"OUTCOME","contractId":"financial-position-inputs.v1"}]},{"id":"c3","kind":"capability","capability":{"capabilityId":"analyze-financial-position","namespaceId":"sidefx:capabilities","definitionDigest":"sha256:0e7b4e9e2b78983c69234c96cae0d4926e817cbe5b6c2515a80acb1d633487c6","revision":"5170619","name":"Analyze financial position","readAt":"2026-11-09T09:12:40.000Z","readBy":"565de6d4-ebcd-408b-9359-04d21dc62183","answerDigest":"sha256:3333333333333333333333333333333333333333333333333333333333333333","scenarioCount":2,"variants":["VALIDATED","REFUSED","NO_EVIDENCE"]},"contracts":[{"role":"INPUT","contractId":"financial-position-inputs.v1"},{"role":"OUTCOME","contractId":"financial-analysis-result.v2"}]}],"bindings":[{"id":"b1","from":{"card":"c1","role":"OUTCOME","contractId":"financial-statements.v1"},"to":{"card":"c2","role":"INPUT","contractId":"financial-statements.v1"}},{"id":"b3","from":{"card":"c2","role":"OUTCOME","contractId":"financial-position-inputs.v1"},"to":{"card":"c3","role":"INPUT","contractId":"financial-position-inputs.v1"}}]}},{"id":"p565de6d4ebcd408b935904d21dc62183.m7k2q9x4c1v8b.7","compositionId":"m7k2q9x4c1v8b","principalId":"565de6d4-ebcd-408b-9359-04d21dc62183","at":"2026-11-09T09:32:05.000Z","by":"proposal","intent":"apply","ref":{"conversationId":"c0a1b2c3d4e5f","turn":"t0a1b2c3d4e","part":"meaning"},"candidate":{"revision":7,"digest":"sha256:c0850c0e8a0c4123667a310b78d1196a40b053934280388cca7b8a7f098aaae6","cards":[{"id":"c1","kind":"capability","capability":{"capabilityId":"read-yahoo-financial-statements","namespaceId":"sidefx:capabilities","definitionDigest":"sha256:948537d255047413b7edae8d704f36ea4be1562ad430936c26d0c03a2b48756b","revision":"5170021","name":"Read Yahoo Finance statements","readAt":"2026-11-09T09:11:03.000Z","readBy":"565de6d4-ebcd-408b-9359-04d21dc62183","answerDigest":"sha256:1111111111111111111111111111111111111111111111111111111111111111","scenarioCount":1,"variants":["STATEMENTS_READ","PARTIAL","NO_STATEMENTS"]},"contracts":[{"role":"INPUT","contractId":"ticker-request.v1"},{"role":"OUTCOME","contractId":"financial-statements.v1"},{"role":"TESTIMONY","contractId":"scraped-page-testimony.v1"}]},{"id":"c2","kind":"capability","capability":{"capabilityId":"normalize-financial-position","namespaceId":"sidefx:capabilities","definitionDigest":"sha256:5ed43ebc71d274b036e4847cb374baf7c1d2723523f36746ff8b2fc41ed5623b","revision":"5170544","name":"Normalize financial position","readAt":"2026-11-09T09:12:09.000Z","readBy":"565de6d4-ebcd-408b-9359-04d21dc62183","answerDigest":"sha256:2222222222222222222222222222222222222222222222222222222222222222","scenarioCount":1,"variants":["NORMALIZED","PARTIAL","NO_EVIDENCE"]},"contracts":[{"role":"INPUT","contractId":"financial-statements.v1"},{"role":"INPUT","contractId":"fetched-financial-fundamentals.v1"},{"role":"OUTCOME","contractId":"financial-position-inputs.v1"}]},{"id":"c3","kind":"capability","capability":{"capabilityId":"analyze-financial-position","namespaceId":"sidefx:capabilities","definitionDigest":"sha256:0e7b4e9e2b78983c69234c96cae0d4926e817cbe5b6c2515a80acb1d633487c6","revision":"5170619","name":"Analyze financial position","readAt":"2026-11-09T09:12:40.000Z","readBy":"565de6d4-ebcd-408b-9359-04d21dc62183","answerDigest":"sha256:3333333333333333333333333333333333333333333333333333333333333333","scenarioCount":2,"variants":["VALIDATED","REFUSED","NO_EVIDENCE"]},"contracts":[{"role":"INPUT","contractId":"financial-position-inputs.v1"},{"role":"OUTCOME","contractId":"financial-analysis-result.v2"}]},{"id":"c4","kind":"capability","capability":{"capabilityId":"fetch-financial-fundamentals","namespaceId":"sidefx:capabilities","definitionDigest":"sha256:7bb1e3276d454af265558be2ccbcd327b5caf129461ece871e39ae3d8b795617","revision":"5170388","name":"Fetch financial fundamentals","readAt":"2026-11-09T09:32:04.000Z","readBy":"565de6d4-ebcd-408b-9359-04d21dc62183","answerDigest":"sha256:4444444444444444444444444444444444444444444444444444444444444444","scenarioCount":1,"variants":["FETCHED","PARTIAL","NO_EVIDENCE"]},"contracts":[{"role":"INPUT","contractId":"ticker-request.v1"},{"role":"OUTCOME","contractId":"fetched-financial-fundamentals.v1"}]}],"bindings":[{"id":"b1","from":{"card":"c1","role":"OUTCOME","contractId":"financial-statements.v1"},"to":{"card":"c2","role":"INPUT","contractId":"financial-statements.v1"}},{"id":"b3","from":{"card":"c2","role":"OUTCOME","contractId":"financial-position-inputs.v1"},"to":{"card":"c3","role":"INPUT","contractId":"financial-position-inputs.v1"}},{"id":"b4","from":{"card":"c4","role":"OUTCOME","contractId":"fetched-financial-fundamentals.v1"},"to":{"card":"c2","role":"INPUT","contractId":"fetched-financial-fundamentals.v1"}}]}},{"id":"p565de6d4ebcd408b935904d21dc62183.m7k2q9x4c1v8b.8","compositionId":"m7k2q9x4c1v8b","principalId":"565de6d4-ebcd-408b-9359-04d21dc62183","at":"2026-11-09T09:36:02.000Z","by":"edit","intent":"restore","ref":{"revision":7},"candidate":{"revision":8,"digest":"sha256:c0850c0e8a0c4123667a310b78d1196a40b053934280388cca7b8a7f098aaae6","cards":[{"id":"c1","kind":"capability","capability":{"capabilityId":"read-yahoo-financial-statements","namespaceId":"sidefx:capabilities","definitionDigest":"sha256:948537d255047413b7edae8d704f36ea4be1562ad430936c26d0c03a2b48756b","revision":"5170021","name":"Read Yahoo Finance statements","readAt":"2026-11-09T09:11:03.000Z","readBy":"565de6d4-ebcd-408b-9359-04d21dc62183","answerDigest":"sha256:1111111111111111111111111111111111111111111111111111111111111111","scenarioCount":1,"variants":["STATEMENTS_READ","PARTIAL","NO_STATEMENTS"]},"contracts":[{"role":"INPUT","contractId":"ticker-request.v1"},{"role":"OUTCOME","contractId":"financial-statements.v1"},{"role":"TESTIMONY","contractId":"scraped-page-testimony.v1"}]},{"id":"c2","kind":"capability","capability":{"capabilityId":"normalize-financial-position","namespaceId":"sidefx:capabilities","definitionDigest":"sha256:5ed43ebc71d274b036e4847cb374baf7c1d2723523f36746ff8b2fc41ed5623b","revision":"5170544","name":"Normalize financial position","readAt":"2026-11-09T09:12:09.000Z","readBy":"565de6d4-ebcd-408b-9359-04d21dc62183","answerDigest":"sha256:2222222222222222222222222222222222222222222222222222222222222222","scenarioCount":1,"variants":["NORMALIZED","PARTIAL","NO_EVIDENCE"]},"contracts":[{"role":"INPUT","contractId":"financial-statements.v1"},{"role":"INPUT","contractId":"fetched-financial-fundamentals.v1"},{"role":"OUTCOME","contractId":"financial-position-inputs.v1"}]},{"id":"c3","kind":"capability","capability":{"capabilityId":"analyze-financial-position","namespaceId":"sidefx:capabilities","definitionDigest":"sha256:0e7b4e9e2b78983c69234c96cae0d4926e817cbe5b6c2515a80acb1d633487c6","revision":"5170619","name":"Analyze financial position","readAt":"2026-11-09T09:12:40.000Z","readBy":"565de6d4-ebcd-408b-9359-04d21dc62183","answerDigest":"sha256:3333333333333333333333333333333333333333333333333333333333333333","scenarioCount":2,"variants":["VALIDATED","REFUSED","NO_EVIDENCE"]},"contracts":[{"role":"INPUT","contractId":"financial-position-inputs.v1"},{"role":"OUTCOME","contractId":"financial-analysis-result.v2"}]},{"id":"c4","kind":"capability","capability":{"capabilityId":"fetch-financial-fundamentals","namespaceId":"sidefx:capabilities","definitionDigest":"sha256:7bb1e3276d454af265558be2ccbcd327b5caf129461ece871e39ae3d8b795617","revision":"5170388","name":"Fetch financial fundamentals","readAt":"2026-11-09T09:32:04.000Z","readBy":"565de6d4-ebcd-408b-9359-04d21dc62183","answerDigest":"sha256:4444444444444444444444444444444444444444444444444444444444444444","scenarioCount":1,"variants":["FETCHED","PARTIAL","NO_EVIDENCE"]},"contracts":[{"role":"INPUT","contractId":"ticker-request.v1"},{"role":"OUTCOME","contractId":"fetched-financial-fundamentals.v1"}]}],"bindings":[{"id":"b1","from":{"card":"c1","role":"OUTCOME","contractId":"financial-statements.v1"},"to":{"card":"c2","role":"INPUT","contractId":"financial-statements.v1"}},{"id":"b3","from":{"card":"c2","role":"OUTCOME","contractId":"financial-position-inputs.v1"},"to":{"card":"c3","role":"INPUT","contractId":"financial-position-inputs.v1"}},{"id":"b4","from":{"card":"c4","role":"OUTCOME","contractId":"fetched-financial-fundamentals.v1"},"to":{"card":"c2","role":"INPUT","contractId":"fetched-financial-fundamentals.v1"}}]}},{"id":"p565de6d4ebcd408b935904d21dc62183.m7k2q9x4c1v8b.0","compositionId":"m7k2q9x4c1v8b","principalId":"565de6d4-ebcd-408b-9359-04d21dc62183","at":"2026-11-09T09:10:12.000Z","by":"edit","intent":"new","candidate":{"revision":0,"digest":"sha256:9097afa20be280430ee5a82b4fef0fe8e30bcee4c990066c86e37ac58f781f61","cards":[],"bindings":[]}},{"id":"p565de6d4ebcd408b935904d21dc62183.m4rk7q2v9x1p3.1","compositionId":"m4rk7q2v9x1p3","principalId":"565de6d4-ebcd-408b-9359-04d21dc62183","at":"2026-11-15T14:05:40.000Z","by":"edit","intent":"derive","ref":{"conversationId":"c8w3n6q1t4y7z","turn":"tq7k2m9x4c1"},"candidate":{"revision":1,"digest":"sha256:6cf981355cbaef583d0ec13f55ee061179a875d13b9aae27387725f037ed6dce","cards":[{"id":"c1","kind":"capability","capability":{"capabilityId":"generate-executive-financial-report","namespaceId":"sidefx:capabilities","definitionDigest":"sha256:7d6d02f970216d424d28fb17abdd748d65505b61c2d0fc7f697534bdefb364f9","revision":"4952561","readAt":"2026-11-15T14:05:40.000Z","readBy":"565de6d4-ebcd-408b-9359-04d21dc62183"},"contracts":[{"role":"INPUT","contractId":"executive-financial-report-request.v3"},{"role":"OUTCOME","contractId":"executive-financial-report.v1"}]},{"id":"c2","kind":"capability","capability":{"capabilityId":"analyze-financial-position","namespaceId":"sidefx:capabilities","definitionDigest":"sha256:0e7b4e9e2b78983c69234c96cae0d4926e817cbe5b6c2515a80acb1d633487c6","revision":"4952552","readAt":"2026-11-15T14:05:40.000Z","readBy":"565de6d4-ebcd-408b-9359-04d21dc62183"},"contracts":[{"role":"INPUT","contractId":"financial-position-request.v2"},{"role":"OUTCOME","contractId":"financial-analysis-result.v2"}]},{"id":"c3","kind":"capability","capability":{"capabilityId":"scrape-web-page","namespaceId":"sidefx:capabilities","definitionDigest":"sha256:74dfbe04e7cc9061cc7f80c57aba06e935c093f97eacd28377aff5aa83689257","revision":"4952544","readAt":"2026-11-15T14:05:40.000Z","readBy":"565de6d4-ebcd-408b-9359-04d21dc62183"},"contracts":[{"role":"INPUT","contractId":"scrape-web-page-request.v1"},{"role":"OUTCOME","contractId":"web-page.v1"}]},{"id":"c4","kind":"capability","capability":{"capabilityId":"ask-model","namespaceId":"sidefx:capabilities","definitionDigest":"sha256:5655ca41bf388d1068932c2b8188a0fb81d39484cc752c4f0f42daf4b883256a","revision":"4992980","readAt":"2026-11-15T14:05:40.000Z","readBy":"565de6d4-ebcd-408b-9359-04d21dc62183"},"contracts":[{"role":"INPUT","contractId":"model-ask-request.v1"},{"role":"OUTCOME","contractId":"model-ask-evidence.v1"}]},{"id":"c5","kind":"capability","capability":{"capabilityId":"apply-declared-change","namespaceId":"sidefx:capabilities","definitionDigest":"sha256:fabc4f932054d043a5db95ee26c13a203df4714620f64f6784c8bcbc6c027407","revision":"4962755","readAt":"2026-11-15T14:05:40.000Z","readBy":"565de6d4-ebcd-408b-9359-04d21dc62183"},"contracts":[{"role":"INPUT","contractId":"declared-change.v1"},{"role":"OUTCOME","contractId":"declared-change-receipt.v1"}]},{"id":"c6","kind":"capability","capability":{"capabilityId":"download-artifact","namespaceId":"sidefx:capabilities","definitionDigest":"sha256:5854bff9bc29fc4e4e9d5f628ae06cac98c4c17f0f4cb698887006a1c8216157","revision":"4942519","readAt":"2026-11-15T14:05:40.000Z","readBy":"565de6d4-ebcd-408b-9359-04d21dc62183"},"contracts":[{"role":"INPUT","contractId":"artifact-download-request.v1"},{"role":"OUTCOME","contractId":"artifact-download.v1"}]}],"bindings":[],"derivedFrom":{"runId":"94573e62-be18-41c2-e323-8a39bb79d7a6","call":150,"capabilityId":"generate-executive-financial-report","readAt":"2026-11-15T14:05:40.000Z","readBy":"565de6d4-ebcd-408b-9359-04d21dc62183"}}}]};
-const schema768 = {"type":"string","pattern":"^p[0-9a-f]{32}\\.m[0-9a-z]{12}\\.(?:0|[1-9][0-9]{0,5})$","$comment":"A candidate revision's storage key: the composition's key and the revision number (plan 7.3)."};
-const schema250 = {"type":"string","pattern":"^m[0-9a-z]{12}$","$comment":"m and 12 random base-36 characters; part of the composition's URL (/admin/workbench/compose/{compositionId}).","examples":["m0a1b2c3d4e5f"]};
-const schema153 = {"type":"string","pattern":"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$","$comment":"The viewer's SideFX principal, lower case: whose conversation this is (W6)."};
-const schema158 = {"type":"string","pattern":"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$","$comment":"UTC, as Date.prototype.toISOString writes it. The service normalizes the API's instants to this form before storing them.","examples":["2026-11-11T18:08:47.848Z"]};
-const schema772 = {"enum":["new","duplicate","derive","place","bind","unbind","remove","repin","apply","undo","redo","restore"],"$comment":"What made a candidate revision (7.5): the person's edit, a remedy or a proposal's meaning part applied (apply), or starting the document."};
-const schema254 = {"type":"string","pattern":"^c[0-9]{1,4}$","$comment":"c and a number the composition mints once (its counters), never reused, so a revision, a finding or a proposal that names a card names one placement only."};
-const schema255 = {"type":"string","pattern":"^b[0-9]{1,4}$","$comment":"b and a number the composition mints once (its counters), never reused."};
-const schema251 = {"type":"integer","minimum":0,"maximum":999999,"$comment":"A candidate's or a layout's revision: 0 when made, one more for each change."};
-const schema252 = {"type":"string","pattern":"^sha256:[0-9a-f]{64}$","$comment":"A SHA-256 digest: of a candidate's canonical form (src/lib/composition.js), or of an answer's bytes as received."};
-const schema154 = {"type":"string","pattern":"^c[0-9a-z]{12}$","$comment":"c and 12 random base-36 characters; part of the conversation's URL."};
-const schema161 = {"type":"string","pattern":"^t[0-9a-z]{10}$","$comment":"t and 10 random base-36 characters."};
-const func58 = Object.prototype.hasOwnProperty;
-const pattern399 = new RegExp("^p[0-9a-f]{32}\\.m[0-9a-z]{12}\\.(?:0|[1-9][0-9]{0,5})$", "u");
-const pattern207 = new RegExp("^m[0-9a-z]{12}$", "u");
-const pattern129 = new RegExp("^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$", "u");
-const pattern107 = new RegExp("^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$", "u");
-const pattern211 = new RegExp("^c[0-9]{1,4}$", "u");
-const pattern212 = new RegExp("^b[0-9]{1,4}$", "u");
-const pattern120 = new RegExp("^sha256:[0-9a-f]{64}$", "u");
-const pattern408 = new RegExp("^[A-Za-z0-9][A-Za-z0-9._:-]{0,63}$", "u");
-const pattern130 = new RegExp("^c[0-9a-z]{12}$", "u");
-const pattern135 = new RegExp("^t[0-9a-z]{10}$", "u");
-const schema697 = {"type":"object","additionalProperties":false,"required":["revision","digest","cards","bindings"],"$comment":"A composition candidate: its cards (pins of declared capabilities) and bindings, the admitted assembly it derives from when it has one, and the run it was derived from when it was. Closed: it has no member for a declaration’s document, a copied operation or a run’s evidence, so none can be stored. Its operations are its cards in the order they were placed.","properties":{"revision":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/revision"},"digest":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/digest"},"basis":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/basis"},"derivedFrom":{"$ref":"#/$defs/derivedFrom"},"cards":{"type":"array","maxItems":200,"x-uniqueBy":"id","items":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/card"}},"bindings":{"type":"array","maxItems":400,"x-uniqueBy":"id","items":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/binding"}}}};
-const schema700 = {"type":"object","additionalProperties":false,"required":["assemblyId","revision","digest","readBy","readAt"],"$comment":"The admitted assembly revision a composition was derived from, as read (CC11), with whose read and when. Written only once an assembly read is published (U30).","properties":{"assemblyId":{"type":"string","pattern":"^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$"},"name":{"$ref":"#/$defs/label"},"revision":{"type":"integer","minimum":0},"digest":{"$ref":"#/$defs/digest"},"readBy":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/principalId"},"readAt":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"}}};
-const schema701 = {"type":"string","minLength":1,"maxLength":200,"pattern":"^[^\\u0000-\\u001f\\u007f]*$","$comment":"A word or phrase read from a declaration, shown as read (X1): a capability's declared name."};
-const pattern352 = new RegExp("^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$", "u");
-const pattern132 = new RegExp("^[^\\u0000-\\u001f\\u007f]*$", "u");
+export const validate = validate645;
+const schema790 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/composition-revision/v7.json","title":"Composition revision","description":"One kept revision of a composition's candidate (collection `composition-revisions`, key p<principal>.<composition id>.<revision>; docs/capability-composer-plan.md 7.3): the candidate as it stood, what made it and when. Immutable: written once, create-only, one per change of meaning; undo, redo and restore write a new revision from a kept one. The newest policy/workbench compose.revisionsKept are kept.","$comment":"CC6: `by` says what made the revision (the person's edit, a remedy the estate named, or a proposal's meaning part), and a remedy or a proposal requires its reference: the finding's check and remedy, or the turn and its part. Only a post changes a candidate (Ring 0 structure), so `by` is never set from an answer alone. The layout has no revisions here: its revision is a number on the composition (CC2). v2: the candidate is compose/promotion-defs candidate (its imported source kept with each revision); intent import. v3 (flight frontier-compose-orchestration-f1-20261115, docs/compose-orchestration-plan.md 7.1): the candidate is compose/orchestration-defs v1 candidate (its scenario kept with each revision); intent remove-segment. The derived example (the one with a scenario) is src/lib/composition-derive.js's derivation of run 94573e62's call 150 (OV3's act, generate-executive-financial-report r4952561, 2026-11-12): its 18 operations in graph order, its 6 calls claimed with the cards the catalogue baseline of 2026-11-11 pins (definition digests) at the revisions and contracts read on 2026-11-15; the source's document is abridged to its identity and its scenario's operations (documentDigest is the estate's for the whole document; the candidate's digest is Ring 0's over what is kept); the composition's id, title, conversation, times and the import read's run are samples. By reference (flight frontier-composition-correction-20261116; docs/composition-by-reference.md CE1 to CE3): the candidate carries no imported source, scenario or run capture. The intents import and remove-segment stay in the list: they are what made revisions already kept.","type":"object","additionalProperties":false,"required":["id","compositionId","principalId","at","by","intent","candidate"],"properties":{"id":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/revisionDocumentId"},"compositionId":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/compositionId"},"principalId":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/principalId"},"at":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"},"by":{"enum":["edit","remedy","proposal"]},"intent":{"anyOf":[{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/meaningIntent"},{"const":"import"},{"const":"remove-segment"}],"$comment":"v2: import, the imported declaration applied as the candidate's source. v3: remove-segment, the scenario's segment removed (src/lib/composition.js removeSegment); a derivation applied is derive."},"subject":{"anyOf":[{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/cardId"},{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/bindingId"}],"$comment":"The card or binding the edit named."},"ref":{"type":"object","additionalProperties":false,"minProperties":1,"$comment":"What the revision came from: a kept revision (undo, redo, restore), another composition's revision (duplicate), a remedy of a kept check, or a turn's proposal part.","properties":{"revision":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/revision"},"compositionId":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/compositionId"},"checkDigest":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/digest"},"binding":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/bindingId"},"remedy":{"type":"string","pattern":"^[A-Za-z0-9][A-Za-z0-9._:-]{0,63}$"},"conversationId":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/conversationId"},"turn":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/turnId"},"part":{"enum":["layout","meaning"]}}},"candidate":{"$ref":"https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v5.json#/$defs/candidate"}},"allOf":[{"$comment":"CC6: a remedy names the check, the binding and the remedy it applied.","if":{"type":"object","required":["by"],"properties":{"by":{"const":"remedy"}}},"then":{"required":["ref"],"properties":{"intent":{"const":"apply"},"ref":{"required":["checkDigest","binding","remedy"],"type":"object"}},"type":"object"}},{"$comment":"CC6, CC9: a proposal names the turn that carried it and the part applied.","if":{"type":"object","required":["by"],"properties":{"by":{"const":"proposal"}}},"then":{"required":["ref"],"properties":{"intent":{"const":"apply"},"ref":{"required":["conversationId","turn","part"],"type":"object"}},"type":"object"}},{"$comment":"Undo, redo and restore name the kept revision they copy.","if":{"type":"object","required":["intent"],"properties":{"intent":{"enum":["undo","redo","restore"]}}},"then":{"required":["ref"],"properties":{"ref":{"required":["revision"],"type":"object"}},"type":"object"}},{"$comment":"Only a remedy or a proposal applies: the person's own edits are named by their intent.","if":{"type":"object","required":["by"],"properties":{"by":{"const":"edit"}}},"then":{"properties":{"intent":{"not":{"const":"apply"}}},"type":"object"}}],"examples":[{"id":"p565de6d4ebcd408b935904d21dc62183.m7k2q9x4c1v8b.1","compositionId":"m7k2q9x4c1v8b","principalId":"565de6d4-ebcd-408b-9359-04d21dc62183","at":"2026-11-09T09:11:04.000Z","by":"edit","intent":"place","subject":"c1","candidate":{"revision":1,"digest":"sha256:3f2942e1840eba1d30a8d6c57b92b2029998d4d50dfe4d387e9aab94499459fc","cards":[{"id":"c1","kind":"capability","capability":{"capabilityId":"read-yahoo-financial-statements","namespaceId":"sidefx:capabilities","definitionDigest":"sha256:948537d255047413b7edae8d704f36ea4be1562ad430936c26d0c03a2b48756b","revision":"5170021","name":"Read Yahoo Finance statements","readAt":"2026-11-09T09:11:03.000Z","readBy":"565de6d4-ebcd-408b-9359-04d21dc62183","answerDigest":"sha256:1111111111111111111111111111111111111111111111111111111111111111","scenarioCount":1,"variants":["STATEMENTS_READ","PARTIAL","NO_STATEMENTS"]},"contracts":[{"role":"INPUT","contractId":"ticker-request.v1"},{"role":"OUTCOME","contractId":"financial-statements.v1"},{"role":"TESTIMONY","contractId":"scraped-page-testimony.v1"}]}],"bindings":[]}},{"id":"p565de6d4ebcd408b935904d21dc62183.m7k2q9x4c1v8b.6","compositionId":"m7k2q9x4c1v8b","principalId":"565de6d4-ebcd-408b-9359-04d21dc62183","at":"2026-11-09T09:18:10.000Z","by":"remedy","intent":"apply","ref":{"checkDigest":"sha256:7777777777777777777777777777777777777777777777777777777777777777","binding":"b2","remedy":"R1"},"candidate":{"revision":6,"digest":"sha256:83d2e32fb7f5f2ca6f8336c24ce9b649919ae6d520ccef63e74145e45a5dd367","cards":[{"id":"c1","kind":"capability","capability":{"capabilityId":"read-yahoo-financial-statements","namespaceId":"sidefx:capabilities","definitionDigest":"sha256:948537d255047413b7edae8d704f36ea4be1562ad430936c26d0c03a2b48756b","revision":"5170021","name":"Read Yahoo Finance statements","readAt":"2026-11-09T09:11:03.000Z","readBy":"565de6d4-ebcd-408b-9359-04d21dc62183","answerDigest":"sha256:1111111111111111111111111111111111111111111111111111111111111111","scenarioCount":1,"variants":["STATEMENTS_READ","PARTIAL","NO_STATEMENTS"]},"contracts":[{"role":"INPUT","contractId":"ticker-request.v1"},{"role":"OUTCOME","contractId":"financial-statements.v1"},{"role":"TESTIMONY","contractId":"scraped-page-testimony.v1"}]},{"id":"c2","kind":"capability","capability":{"capabilityId":"normalize-financial-position","namespaceId":"sidefx:capabilities","definitionDigest":"sha256:5ed43ebc71d274b036e4847cb374baf7c1d2723523f36746ff8b2fc41ed5623b","revision":"5170544","name":"Normalize financial position","readAt":"2026-11-09T09:12:09.000Z","readBy":"565de6d4-ebcd-408b-9359-04d21dc62183","answerDigest":"sha256:2222222222222222222222222222222222222222222222222222222222222222","scenarioCount":1,"variants":["NORMALIZED","PARTIAL","NO_EVIDENCE"]},"contracts":[{"role":"INPUT","contractId":"financial-statements.v1"},{"role":"INPUT","contractId":"fetched-financial-fundamentals.v1"},{"role":"OUTCOME","contractId":"financial-position-inputs.v1"}]},{"id":"c3","kind":"capability","capability":{"capabilityId":"analyze-financial-position","namespaceId":"sidefx:capabilities","definitionDigest":"sha256:0e7b4e9e2b78983c69234c96cae0d4926e817cbe5b6c2515a80acb1d633487c6","revision":"5170619","name":"Analyze financial position","readAt":"2026-11-09T09:12:40.000Z","readBy":"565de6d4-ebcd-408b-9359-04d21dc62183","answerDigest":"sha256:3333333333333333333333333333333333333333333333333333333333333333","scenarioCount":2,"variants":["VALIDATED","REFUSED","NO_EVIDENCE"]},"contracts":[{"role":"INPUT","contractId":"financial-position-inputs.v1"},{"role":"OUTCOME","contractId":"financial-analysis-result.v2"}]}],"bindings":[{"id":"b1","from":{"card":"c1","role":"OUTCOME","contractId":"financial-statements.v1"},"to":{"card":"c2","role":"INPUT","contractId":"financial-statements.v1"}},{"id":"b3","from":{"card":"c2","role":"OUTCOME","contractId":"financial-position-inputs.v1"},"to":{"card":"c3","role":"INPUT","contractId":"financial-position-inputs.v1"}}]}},{"id":"p565de6d4ebcd408b935904d21dc62183.m7k2q9x4c1v8b.7","compositionId":"m7k2q9x4c1v8b","principalId":"565de6d4-ebcd-408b-9359-04d21dc62183","at":"2026-11-09T09:32:05.000Z","by":"proposal","intent":"apply","ref":{"conversationId":"c0a1b2c3d4e5f","turn":"t0a1b2c3d4e","part":"meaning"},"candidate":{"revision":7,"digest":"sha256:c0850c0e8a0c4123667a310b78d1196a40b053934280388cca7b8a7f098aaae6","cards":[{"id":"c1","kind":"capability","capability":{"capabilityId":"read-yahoo-financial-statements","namespaceId":"sidefx:capabilities","definitionDigest":"sha256:948537d255047413b7edae8d704f36ea4be1562ad430936c26d0c03a2b48756b","revision":"5170021","name":"Read Yahoo Finance statements","readAt":"2026-11-09T09:11:03.000Z","readBy":"565de6d4-ebcd-408b-9359-04d21dc62183","answerDigest":"sha256:1111111111111111111111111111111111111111111111111111111111111111","scenarioCount":1,"variants":["STATEMENTS_READ","PARTIAL","NO_STATEMENTS"]},"contracts":[{"role":"INPUT","contractId":"ticker-request.v1"},{"role":"OUTCOME","contractId":"financial-statements.v1"},{"role":"TESTIMONY","contractId":"scraped-page-testimony.v1"}]},{"id":"c2","kind":"capability","capability":{"capabilityId":"normalize-financial-position","namespaceId":"sidefx:capabilities","definitionDigest":"sha256:5ed43ebc71d274b036e4847cb374baf7c1d2723523f36746ff8b2fc41ed5623b","revision":"5170544","name":"Normalize financial position","readAt":"2026-11-09T09:12:09.000Z","readBy":"565de6d4-ebcd-408b-9359-04d21dc62183","answerDigest":"sha256:2222222222222222222222222222222222222222222222222222222222222222","scenarioCount":1,"variants":["NORMALIZED","PARTIAL","NO_EVIDENCE"]},"contracts":[{"role":"INPUT","contractId":"financial-statements.v1"},{"role":"INPUT","contractId":"fetched-financial-fundamentals.v1"},{"role":"OUTCOME","contractId":"financial-position-inputs.v1"}]},{"id":"c3","kind":"capability","capability":{"capabilityId":"analyze-financial-position","namespaceId":"sidefx:capabilities","definitionDigest":"sha256:0e7b4e9e2b78983c69234c96cae0d4926e817cbe5b6c2515a80acb1d633487c6","revision":"5170619","name":"Analyze financial position","readAt":"2026-11-09T09:12:40.000Z","readBy":"565de6d4-ebcd-408b-9359-04d21dc62183","answerDigest":"sha256:3333333333333333333333333333333333333333333333333333333333333333","scenarioCount":2,"variants":["VALIDATED","REFUSED","NO_EVIDENCE"]},"contracts":[{"role":"INPUT","contractId":"financial-position-inputs.v1"},{"role":"OUTCOME","contractId":"financial-analysis-result.v2"}]},{"id":"c4","kind":"capability","capability":{"capabilityId":"fetch-financial-fundamentals","namespaceId":"sidefx:capabilities","definitionDigest":"sha256:7bb1e3276d454af265558be2ccbcd327b5caf129461ece871e39ae3d8b795617","revision":"5170388","name":"Fetch financial fundamentals","readAt":"2026-11-09T09:32:04.000Z","readBy":"565de6d4-ebcd-408b-9359-04d21dc62183","answerDigest":"sha256:4444444444444444444444444444444444444444444444444444444444444444","scenarioCount":1,"variants":["FETCHED","PARTIAL","NO_EVIDENCE"]},"contracts":[{"role":"INPUT","contractId":"ticker-request.v1"},{"role":"OUTCOME","contractId":"fetched-financial-fundamentals.v1"}]}],"bindings":[{"id":"b1","from":{"card":"c1","role":"OUTCOME","contractId":"financial-statements.v1"},"to":{"card":"c2","role":"INPUT","contractId":"financial-statements.v1"}},{"id":"b3","from":{"card":"c2","role":"OUTCOME","contractId":"financial-position-inputs.v1"},"to":{"card":"c3","role":"INPUT","contractId":"financial-position-inputs.v1"}},{"id":"b4","from":{"card":"c4","role":"OUTCOME","contractId":"fetched-financial-fundamentals.v1"},"to":{"card":"c2","role":"INPUT","contractId":"fetched-financial-fundamentals.v1"}}]}},{"id":"p565de6d4ebcd408b935904d21dc62183.m7k2q9x4c1v8b.8","compositionId":"m7k2q9x4c1v8b","principalId":"565de6d4-ebcd-408b-9359-04d21dc62183","at":"2026-11-09T09:36:02.000Z","by":"edit","intent":"restore","ref":{"revision":7},"candidate":{"revision":8,"digest":"sha256:c0850c0e8a0c4123667a310b78d1196a40b053934280388cca7b8a7f098aaae6","cards":[{"id":"c1","kind":"capability","capability":{"capabilityId":"read-yahoo-financial-statements","namespaceId":"sidefx:capabilities","definitionDigest":"sha256:948537d255047413b7edae8d704f36ea4be1562ad430936c26d0c03a2b48756b","revision":"5170021","name":"Read Yahoo Finance statements","readAt":"2026-11-09T09:11:03.000Z","readBy":"565de6d4-ebcd-408b-9359-04d21dc62183","answerDigest":"sha256:1111111111111111111111111111111111111111111111111111111111111111","scenarioCount":1,"variants":["STATEMENTS_READ","PARTIAL","NO_STATEMENTS"]},"contracts":[{"role":"INPUT","contractId":"ticker-request.v1"},{"role":"OUTCOME","contractId":"financial-statements.v1"},{"role":"TESTIMONY","contractId":"scraped-page-testimony.v1"}]},{"id":"c2","kind":"capability","capability":{"capabilityId":"normalize-financial-position","namespaceId":"sidefx:capabilities","definitionDigest":"sha256:5ed43ebc71d274b036e4847cb374baf7c1d2723523f36746ff8b2fc41ed5623b","revision":"5170544","name":"Normalize financial position","readAt":"2026-11-09T09:12:09.000Z","readBy":"565de6d4-ebcd-408b-9359-04d21dc62183","answerDigest":"sha256:2222222222222222222222222222222222222222222222222222222222222222","scenarioCount":1,"variants":["NORMALIZED","PARTIAL","NO_EVIDENCE"]},"contracts":[{"role":"INPUT","contractId":"financial-statements.v1"},{"role":"INPUT","contractId":"fetched-financial-fundamentals.v1"},{"role":"OUTCOME","contractId":"financial-position-inputs.v1"}]},{"id":"c3","kind":"capability","capability":{"capabilityId":"analyze-financial-position","namespaceId":"sidefx:capabilities","definitionDigest":"sha256:0e7b4e9e2b78983c69234c96cae0d4926e817cbe5b6c2515a80acb1d633487c6","revision":"5170619","name":"Analyze financial position","readAt":"2026-11-09T09:12:40.000Z","readBy":"565de6d4-ebcd-408b-9359-04d21dc62183","answerDigest":"sha256:3333333333333333333333333333333333333333333333333333333333333333","scenarioCount":2,"variants":["VALIDATED","REFUSED","NO_EVIDENCE"]},"contracts":[{"role":"INPUT","contractId":"financial-position-inputs.v1"},{"role":"OUTCOME","contractId":"financial-analysis-result.v2"}]},{"id":"c4","kind":"capability","capability":{"capabilityId":"fetch-financial-fundamentals","namespaceId":"sidefx:capabilities","definitionDigest":"sha256:7bb1e3276d454af265558be2ccbcd327b5caf129461ece871e39ae3d8b795617","revision":"5170388","name":"Fetch financial fundamentals","readAt":"2026-11-09T09:32:04.000Z","readBy":"565de6d4-ebcd-408b-9359-04d21dc62183","answerDigest":"sha256:4444444444444444444444444444444444444444444444444444444444444444","scenarioCount":1,"variants":["FETCHED","PARTIAL","NO_EVIDENCE"]},"contracts":[{"role":"INPUT","contractId":"ticker-request.v1"},{"role":"OUTCOME","contractId":"fetched-financial-fundamentals.v1"}]}],"bindings":[{"id":"b1","from":{"card":"c1","role":"OUTCOME","contractId":"financial-statements.v1"},"to":{"card":"c2","role":"INPUT","contractId":"financial-statements.v1"}},{"id":"b3","from":{"card":"c2","role":"OUTCOME","contractId":"financial-position-inputs.v1"},"to":{"card":"c3","role":"INPUT","contractId":"financial-position-inputs.v1"}},{"id":"b4","from":{"card":"c4","role":"OUTCOME","contractId":"fetched-financial-fundamentals.v1"},"to":{"card":"c2","role":"INPUT","contractId":"fetched-financial-fundamentals.v1"}}]}},{"id":"p565de6d4ebcd408b935904d21dc62183.m7k2q9x4c1v8b.0","compositionId":"m7k2q9x4c1v8b","principalId":"565de6d4-ebcd-408b-9359-04d21dc62183","at":"2026-11-09T09:10:12.000Z","by":"edit","intent":"new","candidate":{"revision":0,"digest":"sha256:9097afa20be280430ee5a82b4fef0fe8e30bcee4c990066c86e37ac58f781f61","cards":[],"bindings":[]}},{"id":"p565de6d4ebcd408b935904d21dc62183.m4rk7q2v9x1p3.1","compositionId":"m4rk7q2v9x1p3","principalId":"565de6d4-ebcd-408b-9359-04d21dc62183","at":"2026-11-15T14:05:40.000Z","by":"edit","intent":"derive","ref":{"conversationId":"c8w3n6q1t4y7z","turn":"tq7k2m9x4c1"},"candidate":{"revision":1,"digest":"sha256:6cf981355cbaef583d0ec13f55ee061179a875d13b9aae27387725f037ed6dce","cards":[{"id":"c1","kind":"capability","capability":{"capabilityId":"generate-executive-financial-report","namespaceId":"sidefx:capabilities","definitionDigest":"sha256:7d6d02f970216d424d28fb17abdd748d65505b61c2d0fc7f697534bdefb364f9","revision":"4952561","readAt":"2026-11-15T14:05:40.000Z","readBy":"565de6d4-ebcd-408b-9359-04d21dc62183"},"contracts":[{"role":"INPUT","contractId":"executive-financial-report-request.v3"},{"role":"OUTCOME","contractId":"executive-financial-report.v1"}]},{"id":"c2","kind":"capability","capability":{"capabilityId":"analyze-financial-position","namespaceId":"sidefx:capabilities","definitionDigest":"sha256:0e7b4e9e2b78983c69234c96cae0d4926e817cbe5b6c2515a80acb1d633487c6","revision":"4952552","readAt":"2026-11-15T14:05:40.000Z","readBy":"565de6d4-ebcd-408b-9359-04d21dc62183"},"contracts":[{"role":"INPUT","contractId":"financial-position-request.v2"},{"role":"OUTCOME","contractId":"financial-analysis-result.v2"}]},{"id":"c3","kind":"capability","capability":{"capabilityId":"scrape-web-page","namespaceId":"sidefx:capabilities","definitionDigest":"sha256:74dfbe04e7cc9061cc7f80c57aba06e935c093f97eacd28377aff5aa83689257","revision":"4952544","readAt":"2026-11-15T14:05:40.000Z","readBy":"565de6d4-ebcd-408b-9359-04d21dc62183"},"contracts":[{"role":"INPUT","contractId":"scrape-web-page-request.v1"},{"role":"OUTCOME","contractId":"web-page.v1"}]},{"id":"c4","kind":"capability","capability":{"capabilityId":"ask-model","namespaceId":"sidefx:capabilities","definitionDigest":"sha256:5655ca41bf388d1068932c2b8188a0fb81d39484cc752c4f0f42daf4b883256a","revision":"4992980","readAt":"2026-11-15T14:05:40.000Z","readBy":"565de6d4-ebcd-408b-9359-04d21dc62183"},"contracts":[{"role":"INPUT","contractId":"model-ask-request.v1"},{"role":"OUTCOME","contractId":"model-ask-evidence.v1"}]},{"id":"c5","kind":"capability","capability":{"capabilityId":"apply-declared-change","namespaceId":"sidefx:capabilities","definitionDigest":"sha256:fabc4f932054d043a5db95ee26c13a203df4714620f64f6784c8bcbc6c027407","revision":"4962755","readAt":"2026-11-15T14:05:40.000Z","readBy":"565de6d4-ebcd-408b-9359-04d21dc62183"},"contracts":[{"role":"INPUT","contractId":"declared-change.v1"},{"role":"OUTCOME","contractId":"declared-change-receipt.v1"}]},{"id":"c6","kind":"capability","capability":{"capabilityId":"download-artifact","namespaceId":"sidefx:capabilities","definitionDigest":"sha256:5854bff9bc29fc4e4e9d5f628ae06cac98c4c17f0f4cb698887006a1c8216157","revision":"4942519","readAt":"2026-11-15T14:05:40.000Z","readBy":"565de6d4-ebcd-408b-9359-04d21dc62183"},"contracts":[{"role":"INPUT","contractId":"artifact-download-request.v1"},{"role":"OUTCOME","contractId":"artifact-download.v1"}]}],"bindings":[],"derivedFrom":{"runId":"94573e62-be18-41c2-e323-8a39bb79d7a6","call":150,"capabilityId":"generate-executive-financial-report","readAt":"2026-11-15T14:05:40.000Z","readBy":"565de6d4-ebcd-408b-9359-04d21dc62183"}}}]};
+const schema791 = {"type":"string","pattern":"^p[0-9a-f]{32}\\.m[0-9a-z]{12}\\.(?:0|[1-9][0-9]{0,5})$","$comment":"A candidate revision's storage key: the composition's key and the revision number (plan 7.3)."};
+const schema260 = {"type":"string","pattern":"^m[0-9a-z]{12}$","$comment":"m and 12 random base-36 characters; part of the composition's URL (/admin/workbench/compose/{compositionId}).","examples":["m0a1b2c3d4e5f"]};
+const schema163 = {"type":"string","pattern":"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$","$comment":"The viewer's SideFX principal, lower case: whose conversation this is (W6)."};
+const schema168 = {"type":"string","pattern":"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$","$comment":"UTC, as Date.prototype.toISOString writes it. The service normalizes the API's instants to this form before storing them.","examples":["2026-11-11T18:08:47.848Z"]};
+const schema795 = {"enum":["new","duplicate","derive","place","bind","unbind","remove","repin","apply","undo","redo","restore"],"$comment":"What made a candidate revision (7.5): the person's edit, a remedy or a proposal's meaning part applied (apply), or starting the document."};
+const schema264 = {"type":"string","pattern":"^c[0-9]{1,4}$","$comment":"c and a number the composition mints once (its counters), never reused, so a revision, a finding or a proposal that names a card names one placement only."};
+const schema265 = {"type":"string","pattern":"^b[0-9]{1,4}$","$comment":"b and a number the composition mints once (its counters), never reused."};
+const schema261 = {"type":"integer","minimum":0,"maximum":999999,"$comment":"A candidate's or a layout's revision: 0 when made, one more for each change."};
+const schema262 = {"type":"string","pattern":"^sha256:[0-9a-f]{64}$","$comment":"A SHA-256 digest: of a candidate's canonical form (src/lib/composition.js), or of an answer's bytes as received."};
+const schema164 = {"type":"string","pattern":"^c[0-9a-z]{12}$","$comment":"c and 12 random base-36 characters; part of the conversation's URL."};
+const schema171 = {"type":"string","pattern":"^t[0-9a-z]{10}$","$comment":"t and 10 random base-36 characters."};
+const func80 = Object.prototype.hasOwnProperty;
+const pattern420 = new RegExp("^p[0-9a-f]{32}\\.m[0-9a-z]{12}\\.(?:0|[1-9][0-9]{0,5})$", "u");
+const pattern218 = new RegExp("^m[0-9a-z]{12}$", "u");
+const pattern140 = new RegExp("^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$", "u");
+const pattern118 = new RegExp("^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$", "u");
+const pattern222 = new RegExp("^c[0-9]{1,4}$", "u");
+const pattern223 = new RegExp("^b[0-9]{1,4}$", "u");
+const pattern50 = new RegExp("^sha256:[0-9a-f]{64}$", "u");
+const pattern429 = new RegExp("^[A-Za-z0-9][A-Za-z0-9._:-]{0,63}$", "u");
+const pattern141 = new RegExp("^c[0-9a-z]{12}$", "u");
+const pattern146 = new RegExp("^t[0-9a-z]{10}$", "u");
+const schema707 = {"type":"object","additionalProperties":false,"required":["revision","digest","cards","bindings"],"$comment":"A composition candidate: its cards (pins of declared capabilities) and bindings, the admitted assembly it derives from when it has one, and the run it was derived from when it was. Closed: it has no member for a declaration’s document, a copied operation or a run’s evidence, so none can be stored. Its operations are its cards in the order they were placed.","properties":{"revision":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/revision"},"digest":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/digest"},"basis":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/basis"},"derivedFrom":{"$ref":"#/$defs/derivedFrom"},"cards":{"type":"array","maxItems":200,"x-uniqueBy":"id","items":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/card"}},"bindings":{"type":"array","maxItems":400,"x-uniqueBy":"id","items":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/binding"}}}};
+const schema710 = {"type":"object","additionalProperties":false,"required":["assemblyId","revision","digest","readBy","readAt"],"$comment":"The admitted assembly revision a composition was derived from, as read (CC11), with whose read and when. Written only once an assembly read is published (U30).","properties":{"assemblyId":{"type":"string","pattern":"^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$"},"name":{"$ref":"#/$defs/label"},"revision":{"type":"integer","minimum":0},"digest":{"$ref":"#/$defs/digest"},"readBy":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/principalId"},"readAt":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"}}};
+const schema711 = {"type":"string","minLength":1,"maxLength":200,"pattern":"^[^\\u0000-\\u001f\\u007f]*$","$comment":"A word or phrase read from a declaration, shown as read (X1): a capability's declared name."};
+const pattern363 = new RegExp("^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$", "u");
+const pattern143 = new RegExp("^[^\\u0000-\\u001f\\u007f]*$", "u");
 const func1 = (function(str){let length=0;let pos=0;const len=str.length;let value;while(pos<len){length++;value=str.charCodeAt(pos++);if(value>=0xd800&&value<=0xdbff&&pos<len){value=str.charCodeAt(pos);if((value&0xfc00)===0xdc00)pos++;}}return length;});
 
-function validate612(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate616(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate612.evaluated;
+const evaluated0 = validate616.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -110,7 +110,7 @@ errors++;
 if(data.assemblyId !== undefined){
 let data0 = data.assemblyId;
 if(typeof data0 === "string"){
-if(!pattern352.test(data0)){
+if(!pattern363.test(data0)){
 const err6 = {instancePath:instancePath+"/assemblyId",schemaPath:"#/properties/assemblyId/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$"},message:"must match pattern \""+"^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$"+"\""};
 if(vErrors === null){
 vErrors = [err6];
@@ -155,7 +155,7 @@ vErrors.push(err9);
 }
 errors++;
 }
-if(!pattern132.test(data1)){
+if(!pattern143.test(data1)){
 const err10 = {instancePath:instancePath+"/name",schemaPath:"#/$defs/label/pattern",keyword:"pattern",params:{pattern: "^[^\\u0000-\\u001f\\u007f]*$"},message:"must match pattern \""+"^[^\\u0000-\\u001f\\u007f]*$"+"\""};
 if(vErrors === null){
 vErrors = [err10];
@@ -205,7 +205,7 @@ errors++;
 if(data.digest !== undefined){
 let data3 = data.digest;
 if(typeof data3 === "string"){
-if(!pattern120.test(data3)){
+if(!pattern50.test(data3)){
 const err14 = {instancePath:instancePath+"/digest",schemaPath:"#/$defs/digest/pattern",keyword:"pattern",params:{pattern: "^sha256:[0-9a-f]{64}$"},message:"must match pattern \""+"^sha256:[0-9a-f]{64}$"+"\""};
 if(vErrors === null){
 vErrors = [err14];
@@ -230,7 +230,7 @@ errors++;
 if(data.readBy !== undefined){
 let data4 = data.readBy;
 if(typeof data4 === "string"){
-if(!pattern129.test(data4)){
+if(!pattern140.test(data4)){
 const err16 = {instancePath:instancePath+"/readBy",schemaPath:"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/principalId/pattern",keyword:"pattern",params:{pattern: "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"},message:"must match pattern \""+"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"+"\""};
 if(vErrors === null){
 vErrors = [err16];
@@ -255,7 +255,7 @@ errors++;
 if(data.readAt !== undefined){
 let data5 = data.readAt;
 if(typeof data5 === "string"){
-if(!pattern107.test(data5)){
+if(!pattern118.test(data5)){
 const err18 = {instancePath:instancePath+"/readAt",schemaPath:"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp/pattern",keyword:"pattern",params:{pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$"},message:"must match pattern \""+"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$"+"\""};
 if(vErrors === null){
 vErrors = [err18];
@@ -288,21 +288,21 @@ vErrors.push(err20);
 }
 errors++;
 }
-validate612.errors = vErrors;
+validate616.errors = vErrors;
 return errors === 0;
 }
-validate612.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate616.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema705 = {"type":"object","additionalProperties":false,"required":["runId","capabilityId","readAt","readBy"],"$comment":"Where a candidate was derived from (docs/composition-lifecycle.md 2.3; the owner, 2026-11-16: “I should see all the capability cards from the derived run in the created composition.”): the run, the call whose scope it was (absent for the whole run), the scope’s own capability, and whose read of the run it was and when. A reference: nothing of the run is kept. Provenance, outside the digest.","properties":{"runId":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId"},"call":{"$ref":"#/$defs/cursor"},"capabilityId":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/capabilityId"},"readAt":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"},"readBy":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/principalId"}}};
-const schema168 = {"type":"string","pattern":"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$","$comment":"An API run id (sfx-api mints them; observed as UUID-shaped)."};
-const schema707 = {"type":"integer","minimum":1,"maximum":9007199254740991,"$comment":"A retained event's cursor in its run (external/sfx-api/event cursor): a nested invocation's identifies one call (OD12)."};
-const schema708 = {"type":"string","pattern":"^[a-z0-9][a-z0-9.-]{0,199}$","$comment":"A capability id, by the pattern policy/sfx-api gives the capabilityId path parameter (CC3): a card's capability can always be read again by its details read."};
-const pattern236 = new RegExp("^[a-z0-9][a-z0-9.-]{0,199}$", "u");
+const schema715 = {"type":"object","additionalProperties":false,"required":["runId","capabilityId","readAt","readBy"],"$comment":"Where a candidate was derived from (docs/composition-lifecycle.md 2.3; the owner, 2026-11-16: “I should see all the capability cards from the derived run in the created composition.”): the run, the call whose scope it was (absent for the whole run), the scope’s own capability, and whose read of the run it was and when. A reference: nothing of the run is kept. Provenance, outside the digest.","properties":{"runId":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId"},"call":{"$ref":"#/$defs/cursor"},"capabilityId":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/capabilityId"},"readAt":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"},"readBy":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/principalId"}}};
+const schema178 = {"type":"string","pattern":"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$","$comment":"An API run id (sfx-api mints them; observed as UUID-shaped)."};
+const schema717 = {"type":"integer","minimum":1,"maximum":9007199254740991,"$comment":"A retained event's cursor in its run (external/sfx-api/event cursor): a nested invocation's identifies one call (OD12)."};
+const schema718 = {"type":"string","pattern":"^[a-z0-9][a-z0-9.-]{0,199}$","$comment":"A capability id, by the pattern policy/sfx-api gives the capabilityId path parameter (CC3): a card's capability can always be read again by its details read."};
+const pattern52 = new RegExp("^[a-z0-9][a-z0-9.-]{0,199}$", "u");
 
-function validate614(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate618(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate614.evaluated;
+const evaluated0 = validate618.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -365,7 +365,7 @@ errors++;
 if(data.runId !== undefined){
 let data0 = data.runId;
 if(typeof data0 === "string"){
-if(!pattern129.test(data0)){
+if(!pattern140.test(data0)){
 const err5 = {instancePath:instancePath+"/runId",schemaPath:"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId/pattern",keyword:"pattern",params:{pattern: "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"},message:"must match pattern \""+"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"+"\""};
 if(vErrors === null){
 vErrors = [err5];
@@ -425,7 +425,7 @@ errors++;
 if(data.capabilityId !== undefined){
 let data2 = data.capabilityId;
 if(typeof data2 === "string"){
-if(!pattern236.test(data2)){
+if(!pattern52.test(data2)){
 const err10 = {instancePath:instancePath+"/capabilityId",schemaPath:"https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/capabilityId/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9.-]{0,199}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9.-]{0,199}$"+"\""};
 if(vErrors === null){
 vErrors = [err10];
@@ -450,7 +450,7 @@ errors++;
 if(data.readAt !== undefined){
 let data3 = data.readAt;
 if(typeof data3 === "string"){
-if(!pattern107.test(data3)){
+if(!pattern118.test(data3)){
 const err12 = {instancePath:instancePath+"/readAt",schemaPath:"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp/pattern",keyword:"pattern",params:{pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$"},message:"must match pattern \""+"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$"+"\""};
 if(vErrors === null){
 vErrors = [err12];
@@ -475,7 +475,7 @@ errors++;
 if(data.readBy !== undefined){
 let data4 = data.readBy;
 if(typeof data4 === "string"){
-if(!pattern129.test(data4)){
+if(!pattern140.test(data4)){
 const err14 = {instancePath:instancePath+"/readBy",schemaPath:"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/principalId/pattern",keyword:"pattern",params:{pattern: "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"},message:"must match pattern \""+"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"+"\""};
 if(vErrors === null){
 vErrors = [err14];
@@ -508,25 +508,25 @@ vErrors.push(err16);
 }
 errors++;
 }
-validate614.errors = vErrors;
+validate618.errors = vErrors;
 return errors === 0;
 }
-validate614.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate618.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema711 = {"type":"object","additionalProperties":false,"required":["id","kind","capability","contracts"],"$comment":"One placement of a declared capability (3.2). A card is always a capability: kind is const, so a new kind of thing on the canvas is a version and a review (4.3, CD3).","properties":{"id":{"$ref":"#/$defs/cardId"},"kind":{"const":"capability"},"capability":{"$ref":"#/$defs/capability"},"contracts":{"type":"array","maxItems":40,"items":{"$ref":"#/$defs/contract"},"$comment":"Its contracts by role, as answered; 0..n (4.3). Which are inputs and products is policy."}}};
-const schema713 = {"type":"object","additionalProperties":false,"required":["capabilityId","namespaceId","definitionDigest","readAt","readBy"],"$comment":"A capability as one person's reads answered it when a card was placed or re-pinned (CC3): resolved by the server from the validated catalog row and details read, never from the request. The digest is the catalog's (the details carry none); revision is the details' capabilityVersionPk.","properties":{"capabilityId":{"$ref":"#/$defs/capabilityId"},"namespaceId":{"$ref":"#/$defs/namespaceId"},"definitionDigest":{"$ref":"#/$defs/definitionDigest"},"revision":{"type":"string","pattern":"^[A-Za-z0-9][A-Za-z0-9:._+/=-]{0,39}$","$comment":"The declaration's revision as the details read answered it (capabilityVersionPk)."},"name":{"$ref":"#/$defs/label"},"readAt":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"},"readBy":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/principalId"},"answerDigest":{"$ref":"#/$defs/digest","$comment":"The SHA-256 of the details answer's bytes."},"scenarioCount":{"type":"integer","minimum":0,"maximum":100000},"variants":{"type":"array","maxItems":20,"uniqueItems":true,"items":{"$ref":"#/$defs/code"},"$comment":"The root scenario's outcome variants, as declared."}}};
-const schema715 = {"type":"string","pattern":"^[A-Za-z0-9][A-Za-z0-9._:/-]{0,99}$","$comment":"An estate namespace as the API names it (workbench/journey namespaceId's rule)."};
-const schema716 = {"type":"string","pattern":"^sha256:[0-9a-f]{64}$","$comment":"The capability's definition digest as the catalog answered it: what a card pins (CC3, X6). A card is current while the catalog answers the same digest."};
-const schema721 = {"type":"string","pattern":"^[A-Za-z][A-Za-z0-9_.:-]{0,63}$","$comment":"An estate code shown as answered (an outcome variant, a status)."};
+const schema721 = {"type":"object","additionalProperties":false,"required":["id","kind","capability","contracts"],"$comment":"One placement of a declared capability (3.2). A card is always a capability: kind is const, so a new kind of thing on the canvas is a version and a review (4.3, CD3).","properties":{"id":{"$ref":"#/$defs/cardId"},"kind":{"const":"capability"},"capability":{"$ref":"#/$defs/capability"},"contracts":{"type":"array","maxItems":40,"items":{"$ref":"#/$defs/contract"},"$comment":"Its contracts by role, as answered; 0..n (4.3). Which are inputs and products is policy."}}};
+const schema723 = {"type":"object","additionalProperties":false,"required":["capabilityId","namespaceId","definitionDigest","readAt","readBy"],"$comment":"A capability as one person's reads answered it when a card was placed or re-pinned (CC3): resolved by the server from the validated catalog row and details read, never from the request. The digest is the catalog's (the details carry none); revision is the details' capabilityVersionPk.","properties":{"capabilityId":{"$ref":"#/$defs/capabilityId"},"namespaceId":{"$ref":"#/$defs/namespaceId"},"definitionDigest":{"$ref":"#/$defs/definitionDigest"},"revision":{"type":"string","pattern":"^[A-Za-z0-9][A-Za-z0-9:._+/=-]{0,39}$","$comment":"The declaration's revision as the details read answered it (capabilityVersionPk)."},"name":{"$ref":"#/$defs/label"},"readAt":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"},"readBy":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/principalId"},"answerDigest":{"$ref":"#/$defs/digest","$comment":"The SHA-256 of the details answer's bytes."},"scenarioCount":{"type":"integer","minimum":0,"maximum":100000},"variants":{"type":"array","maxItems":20,"uniqueItems":true,"items":{"$ref":"#/$defs/code"},"$comment":"The root scenario's outcome variants, as declared."}}};
+const schema725 = {"type":"string","pattern":"^[A-Za-z0-9][A-Za-z0-9._:/-]{0,99}$","$comment":"An estate namespace as the API names it (workbench/journey namespaceId's rule)."};
+const schema726 = {"type":"string","pattern":"^sha256:[0-9a-f]{64}$","$comment":"The capability's definition digest as the catalog answered it: what a card pins (CC3, X6). A card is current while the catalog answers the same digest."};
+const schema731 = {"type":"string","pattern":"^[A-Za-z][A-Za-z0-9_.:-]{0,63}$","$comment":"An estate code shown as answered (an outcome variant, a status)."};
 const func0 = (function equal(a,b){if(a===b)return true;if(a&&b&&typeof a=="object"&&typeof b=="object"){if(a.constructor!==b.constructor)return false;var length,i,keys;if(Array.isArray(a)){length=a.length;if(length!=b.length)return false;for(i=length;i--!==0;)if(!equal(a[i],b[i]))return false;return true;}if(a.constructor===RegExp)return a.source===b.source&&a.flags===b.flags;if(a.valueOf!==Object.prototype.valueOf)return a.valueOf()===b.valueOf();if(a.toString!==Object.prototype.toString)return a.toString()===b.toString();keys=Object.keys(a);length=keys.length;if(length!==Object.keys(b).length)return false;for(i=length;i--!==0;)if(!Object.prototype.hasOwnProperty.call(b,keys[i]))return false;for(i=length;i--!==0;){var key=keys[i];if(!equal(a[key],b[key]))return false;}return true;}return a!==a&&b!==b;});
-const pattern164 = new RegExp("^[A-Za-z0-9][A-Za-z0-9._:/-]{0,99}$", "u");
-const pattern365 = new RegExp("^[A-Za-z0-9][A-Za-z0-9:._+/=-]{0,39}$", "u");
-const pattern143 = new RegExp("^[A-Za-z][A-Za-z0-9_.:-]{0,63}$", "u");
+const pattern175 = new RegExp("^[A-Za-z0-9][A-Za-z0-9._:/-]{0,99}$", "u");
+const pattern376 = new RegExp("^[A-Za-z0-9][A-Za-z0-9:._+/=-]{0,39}$", "u");
+const pattern154 = new RegExp("^[A-Za-z][A-Za-z0-9_.:-]{0,63}$", "u");
 
-function validate617(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate621(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate617.evaluated;
+const evaluated0 = validate621.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -585,7 +585,7 @@ vErrors.push(err4);
 errors++;
 }
 for(const key0 in data){
-if(!(func58.call(schema713.properties, key0))){
+if(!(func80.call(schema723.properties, key0))){
 const err5 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err5];
@@ -599,7 +599,7 @@ errors++;
 if(data.capabilityId !== undefined){
 let data0 = data.capabilityId;
 if(typeof data0 === "string"){
-if(!pattern236.test(data0)){
+if(!pattern52.test(data0)){
 const err6 = {instancePath:instancePath+"/capabilityId",schemaPath:"#/$defs/capabilityId/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9.-]{0,199}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9.-]{0,199}$"+"\""};
 if(vErrors === null){
 vErrors = [err6];
@@ -624,7 +624,7 @@ errors++;
 if(data.namespaceId !== undefined){
 let data1 = data.namespaceId;
 if(typeof data1 === "string"){
-if(!pattern164.test(data1)){
+if(!pattern175.test(data1)){
 const err8 = {instancePath:instancePath+"/namespaceId",schemaPath:"#/$defs/namespaceId/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,99}$"},message:"must match pattern \""+"^[A-Za-z0-9][A-Za-z0-9._:/-]{0,99}$"+"\""};
 if(vErrors === null){
 vErrors = [err8];
@@ -649,7 +649,7 @@ errors++;
 if(data.definitionDigest !== undefined){
 let data2 = data.definitionDigest;
 if(typeof data2 === "string"){
-if(!pattern120.test(data2)){
+if(!pattern50.test(data2)){
 const err10 = {instancePath:instancePath+"/definitionDigest",schemaPath:"#/$defs/definitionDigest/pattern",keyword:"pattern",params:{pattern: "^sha256:[0-9a-f]{64}$"},message:"must match pattern \""+"^sha256:[0-9a-f]{64}$"+"\""};
 if(vErrors === null){
 vErrors = [err10];
@@ -674,7 +674,7 @@ errors++;
 if(data.revision !== undefined){
 let data3 = data.revision;
 if(typeof data3 === "string"){
-if(!pattern365.test(data3)){
+if(!pattern376.test(data3)){
 const err12 = {instancePath:instancePath+"/revision",schemaPath:"#/properties/revision/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9][A-Za-z0-9:._+/=-]{0,39}$"},message:"must match pattern \""+"^[A-Za-z0-9][A-Za-z0-9:._+/=-]{0,39}$"+"\""};
 if(vErrors === null){
 vErrors = [err12];
@@ -719,7 +719,7 @@ vErrors.push(err15);
 }
 errors++;
 }
-if(!pattern132.test(data4)){
+if(!pattern143.test(data4)){
 const err16 = {instancePath:instancePath+"/name",schemaPath:"#/$defs/label/pattern",keyword:"pattern",params:{pattern: "^[^\\u0000-\\u001f\\u007f]*$"},message:"must match pattern \""+"^[^\\u0000-\\u001f\\u007f]*$"+"\""};
 if(vErrors === null){
 vErrors = [err16];
@@ -744,7 +744,7 @@ errors++;
 if(data.readAt !== undefined){
 let data5 = data.readAt;
 if(typeof data5 === "string"){
-if(!pattern107.test(data5)){
+if(!pattern118.test(data5)){
 const err18 = {instancePath:instancePath+"/readAt",schemaPath:"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp/pattern",keyword:"pattern",params:{pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$"},message:"must match pattern \""+"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$"+"\""};
 if(vErrors === null){
 vErrors = [err18];
@@ -769,7 +769,7 @@ errors++;
 if(data.readBy !== undefined){
 let data6 = data.readBy;
 if(typeof data6 === "string"){
-if(!pattern129.test(data6)){
+if(!pattern140.test(data6)){
 const err20 = {instancePath:instancePath+"/readBy",schemaPath:"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/principalId/pattern",keyword:"pattern",params:{pattern: "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"},message:"must match pattern \""+"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"+"\""};
 if(vErrors === null){
 vErrors = [err20];
@@ -794,7 +794,7 @@ errors++;
 if(data.answerDigest !== undefined){
 let data7 = data.answerDigest;
 if(typeof data7 === "string"){
-if(!pattern120.test(data7)){
+if(!pattern50.test(data7)){
 const err22 = {instancePath:instancePath+"/answerDigest",schemaPath:"#/$defs/digest/pattern",keyword:"pattern",params:{pattern: "^sha256:[0-9a-f]{64}$"},message:"must match pattern \""+"^sha256:[0-9a-f]{64}$"+"\""};
 if(vErrors === null){
 vErrors = [err22];
@@ -868,7 +868,7 @@ const len0 = data9.length;
 for(let i0=0; i0<len0; i0++){
 let data10 = data9[i0];
 if(typeof data10 === "string"){
-if(!pattern143.test(data10)){
+if(!pattern154.test(data10)){
 const err28 = {instancePath:instancePath+"/variants/" + i0,schemaPath:"#/$defs/code/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z][A-Za-z0-9_.:-]{0,63}$"},message:"must match pattern \""+"^[A-Za-z][A-Za-z0-9_.:-]{0,63}$"+"\""};
 if(vErrors === null){
 vErrors = [err28];
@@ -933,21 +933,21 @@ vErrors.push(err32);
 }
 errors++;
 }
-validate617.errors = vErrors;
+validate621.errors = vErrors;
 return errors === 0;
 }
-validate617.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate621.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema722 = {"type":"object","additionalProperties":false,"required":["role","contractId"],"$comment":"One row of a declaration's contracts, as answered (details sets.contracts: contract_role, contract_id).","properties":{"role":{"$ref":"#/$defs/contractRole"},"contractId":{"$ref":"#/$defs/contractId"}}};
-const schema723 = {"type":"string","pattern":"^[A-Z][A-Z0-9_]{0,39}$","$comment":"A contract's role as the details read answers it (contract_role: INPUT, OUTCOME). Which roles are inputs and which are products is policy/workbench compose.roles, never a literal in code (CC14)."};
-const schema724 = {"type":"string","minLength":1,"maxLength":160,"pattern":"^[A-Za-z0-9][A-Za-z0-9._:/-]*$","$comment":"A contract id exactly as the estate answers it (financial-statements.v1). Its format is the estate's, so only its characters and length are bounded."};
-const pattern371 = new RegExp("^[A-Z][A-Z0-9_]{0,39}$", "u");
-const pattern372 = new RegExp("^[A-Za-z0-9][A-Za-z0-9._:/-]*$", "u");
+const schema732 = {"type":"object","additionalProperties":false,"required":["role","contractId"],"$comment":"One row of a declaration's contracts, as answered (details sets.contracts: contract_role, contract_id).","properties":{"role":{"$ref":"#/$defs/contractRole"},"contractId":{"$ref":"#/$defs/contractId"}}};
+const schema733 = {"type":"string","pattern":"^[A-Z][A-Z0-9_]{0,39}$","$comment":"A contract's role as the details read answers it (contract_role: INPUT, OUTCOME). Which roles are inputs and which are products is policy/workbench compose.roles, never a literal in code (CC14)."};
+const schema734 = {"type":"string","minLength":1,"maxLength":160,"pattern":"^[A-Za-z0-9][A-Za-z0-9._:/-]*$","$comment":"A contract id exactly as the estate answers it (financial-statements.v1). Its format is the estate's, so only its characters and length are bounded."};
+const pattern382 = new RegExp("^[A-Z][A-Z0-9_]{0,39}$", "u");
+const pattern383 = new RegExp("^[A-Za-z0-9][A-Za-z0-9._:/-]*$", "u");
 
-function validate619(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate623(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate619.evaluated;
+const evaluated0 = validate623.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -990,7 +990,7 @@ errors++;
 if(data.role !== undefined){
 let data0 = data.role;
 if(typeof data0 === "string"){
-if(!pattern371.test(data0)){
+if(!pattern382.test(data0)){
 const err3 = {instancePath:instancePath+"/role",schemaPath:"#/$defs/contractRole/pattern",keyword:"pattern",params:{pattern: "^[A-Z][A-Z0-9_]{0,39}$"},message:"must match pattern \""+"^[A-Z][A-Z0-9_]{0,39}$"+"\""};
 if(vErrors === null){
 vErrors = [err3];
@@ -1035,7 +1035,7 @@ vErrors.push(err6);
 }
 errors++;
 }
-if(!pattern372.test(data1)){
+if(!pattern383.test(data1)){
 const err7 = {instancePath:instancePath+"/contractId",schemaPath:"#/$defs/contractId/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9][A-Za-z0-9._:/-]*$"},message:"must match pattern \""+"^[A-Za-z0-9][A-Za-z0-9._:/-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err7];
@@ -1068,16 +1068,16 @@ vErrors.push(err9);
 }
 errors++;
 }
-validate619.errors = vErrors;
+validate623.errors = vErrors;
 return errors === 0;
 }
-validate619.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate623.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 
-function validate616(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate620(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate616.evaluated;
+const evaluated0 = validate620.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -1140,7 +1140,7 @@ errors++;
 if(data.id !== undefined){
 let data0 = data.id;
 if(typeof data0 === "string"){
-if(!pattern211.test(data0)){
+if(!pattern222.test(data0)){
 const err5 = {instancePath:instancePath+"/id",schemaPath:"#/$defs/cardId/pattern",keyword:"pattern",params:{pattern: "^c[0-9]{1,4}$"},message:"must match pattern \""+"^c[0-9]{1,4}$"+"\""};
 if(vErrors === null){
 vErrors = [err5];
@@ -1175,8 +1175,8 @@ errors++;
 }
 }
 if(data.capability !== undefined){
-if(!(validate617(data.capability, {instancePath:instancePath+"/capability",parentData:data,parentDataProperty:"capability",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate617.errors : vErrors.concat(validate617.errors);
+if(!(validate621(data.capability, {instancePath:instancePath+"/capability",parentData:data,parentDataProperty:"capability",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate621.errors : vErrors.concat(validate621.errors);
 errors = vErrors.length;
 }
 }
@@ -1195,8 +1195,8 @@ errors++;
 }
 const len0 = data3.length;
 for(let i0=0; i0<len0; i0++){
-if(!(validate619(data3[i0], {instancePath:instancePath+"/contracts/" + i0,parentData:data3,parentDataProperty:i0,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate619.errors : vErrors.concat(validate619.errors);
+if(!(validate623(data3[i0], {instancePath:instancePath+"/contracts/" + i0,parentData:data3,parentDataProperty:i0,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate623.errors : vErrors.concat(validate623.errors);
 errors = vErrors.length;
 }
 }
@@ -1223,18 +1223,18 @@ vErrors.push(err10);
 }
 errors++;
 }
-validate616.errors = vErrors;
+validate620.errors = vErrors;
 return errors === 0;
 }
-validate616.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate620.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema725 = {"type":"object","additionalProperties":false,"required":["id","from","to"],"$comment":"A candidate binding: one product of one card offered to one input of another (CC4). It has no member for validity: whether it holds is only ever the estate's answer. Its ends name cards of the same candidate (src/lib/composition.js keeps that; x-refersTo does not compile into a runtime validator).","properties":{"id":{"$ref":"#/$defs/bindingId"},"from":{"$ref":"#/$defs/end"},"to":{"$ref":"#/$defs/end"}}};
-const schema727 = {"type":"object","additionalProperties":false,"required":["card","role","contractId"],"$comment":"One end of a candidate binding: a card's input or product, named by the role and contract id its declaration answered (CC4). Nothing about whether the binding holds.","properties":{"card":{"$ref":"#/$defs/cardId"},"role":{"$ref":"#/$defs/contractRole"},"contractId":{"$ref":"#/$defs/contractId"}}};
+const schema735 = {"type":"object","additionalProperties":false,"required":["id","from","to"],"$comment":"A candidate binding: one product of one card offered to one input of another (CC4). It has no member for validity: whether it holds is only ever the estate's answer. Its ends name cards of the same candidate (src/lib/composition.js keeps that; x-refersTo does not compile into a runtime validator).","properties":{"id":{"$ref":"#/$defs/bindingId"},"from":{"$ref":"#/$defs/end"},"to":{"$ref":"#/$defs/end"}}};
+const schema737 = {"type":"object","additionalProperties":false,"required":["card","role","contractId"],"$comment":"One end of a candidate binding: a card's input or product, named by the role and contract id its declaration answered (CC4). Nothing about whether the binding holds.","properties":{"card":{"$ref":"#/$defs/cardId"},"role":{"$ref":"#/$defs/contractRole"},"contractId":{"$ref":"#/$defs/contractId"}}};
 
-function validate623(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate627(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate623.evaluated;
+const evaluated0 = validate627.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -1287,7 +1287,7 @@ errors++;
 if(data.card !== undefined){
 let data0 = data.card;
 if(typeof data0 === "string"){
-if(!pattern211.test(data0)){
+if(!pattern222.test(data0)){
 const err4 = {instancePath:instancePath+"/card",schemaPath:"#/$defs/cardId/pattern",keyword:"pattern",params:{pattern: "^c[0-9]{1,4}$"},message:"must match pattern \""+"^c[0-9]{1,4}$"+"\""};
 if(vErrors === null){
 vErrors = [err4];
@@ -1312,7 +1312,7 @@ errors++;
 if(data.role !== undefined){
 let data1 = data.role;
 if(typeof data1 === "string"){
-if(!pattern371.test(data1)){
+if(!pattern382.test(data1)){
 const err6 = {instancePath:instancePath+"/role",schemaPath:"#/$defs/contractRole/pattern",keyword:"pattern",params:{pattern: "^[A-Z][A-Z0-9_]{0,39}$"},message:"must match pattern \""+"^[A-Z][A-Z0-9_]{0,39}$"+"\""};
 if(vErrors === null){
 vErrors = [err6];
@@ -1357,7 +1357,7 @@ vErrors.push(err9);
 }
 errors++;
 }
-if(!pattern372.test(data2)){
+if(!pattern383.test(data2)){
 const err10 = {instancePath:instancePath+"/contractId",schemaPath:"#/$defs/contractId/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9][A-Za-z0-9._:/-]*$"},message:"must match pattern \""+"^[A-Za-z0-9][A-Za-z0-9._:/-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err10];
@@ -1390,16 +1390,16 @@ vErrors.push(err12);
 }
 errors++;
 }
-validate623.errors = vErrors;
+validate627.errors = vErrors;
 return errors === 0;
 }
-validate623.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate627.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 
-function validate622(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate626(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate622.evaluated;
+const evaluated0 = validate626.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -1452,7 +1452,7 @@ errors++;
 if(data.id !== undefined){
 let data0 = data.id;
 if(typeof data0 === "string"){
-if(!pattern212.test(data0)){
+if(!pattern223.test(data0)){
 const err4 = {instancePath:instancePath+"/id",schemaPath:"#/$defs/bindingId/pattern",keyword:"pattern",params:{pattern: "^b[0-9]{1,4}$"},message:"must match pattern \""+"^b[0-9]{1,4}$"+"\""};
 if(vErrors === null){
 vErrors = [err4];
@@ -1475,14 +1475,14 @@ errors++;
 }
 }
 if(data.from !== undefined){
-if(!(validate623(data.from, {instancePath:instancePath+"/from",parentData:data,parentDataProperty:"from",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate623.errors : vErrors.concat(validate623.errors);
+if(!(validate627(data.from, {instancePath:instancePath+"/from",parentData:data,parentDataProperty:"from",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate627.errors : vErrors.concat(validate627.errors);
 errors = vErrors.length;
 }
 }
 if(data.to !== undefined){
-if(!(validate623(data.to, {instancePath:instancePath+"/to",parentData:data,parentDataProperty:"to",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate623.errors : vErrors.concat(validate623.errors);
+if(!(validate627(data.to, {instancePath:instancePath+"/to",parentData:data,parentDataProperty:"to",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate627.errors : vErrors.concat(validate627.errors);
 errors = vErrors.length;
 }
 }
@@ -1497,16 +1497,16 @@ vErrors.push(err6);
 }
 errors++;
 }
-validate622.errors = vErrors;
+validate626.errors = vErrors;
 return errors === 0;
 }
-validate622.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate626.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 
-function validate638(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate646(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate638.evaluated;
+const evaluated0 = validate646.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -1604,7 +1604,7 @@ errors++;
 if(data.digest !== undefined){
 let data1 = data.digest;
 if(typeof data1 === "string"){
-if(!pattern120.test(data1)){
+if(!pattern50.test(data1)){
 const err8 = {instancePath:instancePath+"/digest",schemaPath:"https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/digest/pattern",keyword:"pattern",params:{pattern: "^sha256:[0-9a-f]{64}$"},message:"must match pattern \""+"^sha256:[0-9a-f]{64}$"+"\""};
 if(vErrors === null){
 vErrors = [err8];
@@ -1627,14 +1627,14 @@ errors++;
 }
 }
 if(data.basis !== undefined){
-if(!(validate612(data.basis, {instancePath:instancePath+"/basis",parentData:data,parentDataProperty:"basis",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate612.errors : vErrors.concat(validate612.errors);
+if(!(validate616(data.basis, {instancePath:instancePath+"/basis",parentData:data,parentDataProperty:"basis",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate616.errors : vErrors.concat(validate616.errors);
 errors = vErrors.length;
 }
 }
 if(data.derivedFrom !== undefined){
-if(!(validate614(data.derivedFrom, {instancePath:instancePath+"/derivedFrom",parentData:data,parentDataProperty:"derivedFrom",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate614.errors : vErrors.concat(validate614.errors);
+if(!(validate618(data.derivedFrom, {instancePath:instancePath+"/derivedFrom",parentData:data,parentDataProperty:"derivedFrom",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate618.errors : vErrors.concat(validate618.errors);
 errors = vErrors.length;
 }
 }
@@ -1653,8 +1653,8 @@ errors++;
 }
 const len0 = data4.length;
 for(let i0=0; i0<len0; i0++){
-if(!(validate616(data4[i0], {instancePath:instancePath+"/cards/" + i0,parentData:data4,parentDataProperty:i0,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate616.errors : vErrors.concat(validate616.errors);
+if(!(validate620(data4[i0], {instancePath:instancePath+"/cards/" + i0,parentData:data4,parentDataProperty:i0,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate620.errors : vErrors.concat(validate620.errors);
 errors = vErrors.length;
 }
 }
@@ -1695,8 +1695,8 @@ errors++;
 }
 const len1 = data6.length;
 for(let i1=0; i1<len1; i1++){
-if(!(validate622(data6[i1], {instancePath:instancePath+"/bindings/" + i1,parentData:data6,parentDataProperty:i1,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate622.errors : vErrors.concat(validate622.errors);
+if(!(validate626(data6[i1], {instancePath:instancePath+"/bindings/" + i1,parentData:data6,parentDataProperty:i1,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate626.errors : vErrors.concat(validate626.errors);
 errors = vErrors.length;
 }
 }
@@ -1733,17 +1733,17 @@ vErrors.push(err16);
 }
 errors++;
 }
-validate638.errors = vErrors;
+validate646.errors = vErrors;
 return errors === 0;
 }
-validate638.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate646.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 
-function validate637(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate645(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/workbench/composition-revision/v7.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate637.evaluated;
+const evaluated0 = validate645.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -2393,7 +2393,7 @@ vErrors.push(err43);
 errors++;
 }
 for(const key0 in data){
-if(!(func58.call(schema767.properties, key0))){
+if(!(func80.call(schema790.properties, key0))){
 const err44 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err44];
@@ -2407,7 +2407,7 @@ errors++;
 if(data.id !== undefined){
 let data10 = data.id;
 if(typeof data10 === "string"){
-if(!pattern399.test(data10)){
+if(!pattern420.test(data10)){
 const err45 = {instancePath:instancePath+"/id",schemaPath:"https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/revisionDocumentId/pattern",keyword:"pattern",params:{pattern: "^p[0-9a-f]{32}\\.m[0-9a-z]{12}\\.(?:0|[1-9][0-9]{0,5})$"},message:"must match pattern \""+"^p[0-9a-f]{32}\\.m[0-9a-z]{12}\\.(?:0|[1-9][0-9]{0,5})$"+"\""};
 if(vErrors === null){
 vErrors = [err45];
@@ -2432,7 +2432,7 @@ errors++;
 if(data.compositionId !== undefined){
 let data11 = data.compositionId;
 if(typeof data11 === "string"){
-if(!pattern207.test(data11)){
+if(!pattern218.test(data11)){
 const err47 = {instancePath:instancePath+"/compositionId",schemaPath:"https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/compositionId/pattern",keyword:"pattern",params:{pattern: "^m[0-9a-z]{12}$"},message:"must match pattern \""+"^m[0-9a-z]{12}$"+"\""};
 if(vErrors === null){
 vErrors = [err47];
@@ -2457,7 +2457,7 @@ errors++;
 if(data.principalId !== undefined){
 let data12 = data.principalId;
 if(typeof data12 === "string"){
-if(!pattern129.test(data12)){
+if(!pattern140.test(data12)){
 const err49 = {instancePath:instancePath+"/principalId",schemaPath:"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/principalId/pattern",keyword:"pattern",params:{pattern: "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"},message:"must match pattern \""+"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"+"\""};
 if(vErrors === null){
 vErrors = [err49];
@@ -2482,7 +2482,7 @@ errors++;
 if(data.at !== undefined){
 let data13 = data.at;
 if(typeof data13 === "string"){
-if(!pattern107.test(data13)){
+if(!pattern118.test(data13)){
 const err51 = {instancePath:instancePath+"/at",schemaPath:"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp/pattern",keyword:"pattern",params:{pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$"},message:"must match pattern \""+"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$"+"\""};
 if(vErrors === null){
 vErrors = [err51];
@@ -2507,7 +2507,7 @@ errors++;
 if(data.by !== undefined){
 let data14 = data.by;
 if(!(((data14 === "edit") || (data14 === "remedy")) || (data14 === "proposal"))){
-const err53 = {instancePath:instancePath+"/by",schemaPath:"#/properties/by/enum",keyword:"enum",params:{allowedValues: schema767.properties.by.enum},message:"must be equal to one of the allowed values"};
+const err53 = {instancePath:instancePath+"/by",schemaPath:"#/properties/by/enum",keyword:"enum",params:{allowedValues: schema790.properties.by.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err53];
 }
@@ -2523,7 +2523,7 @@ const _errs65 = errors;
 let valid19 = false;
 const _errs66 = errors;
 if(!((((((((((((data15 === "new") || (data15 === "duplicate")) || (data15 === "derive")) || (data15 === "place")) || (data15 === "bind")) || (data15 === "unbind")) || (data15 === "remove")) || (data15 === "repin")) || (data15 === "apply")) || (data15 === "undo")) || (data15 === "redo")) || (data15 === "restore"))){
-const err54 = {instancePath:instancePath+"/intent",schemaPath:"https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/meaningIntent/enum",keyword:"enum",params:{allowedValues: schema772.enum},message:"must be equal to one of the allowed values"};
+const err54 = {instancePath:instancePath+"/intent",schemaPath:"https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/meaningIntent/enum",keyword:"enum",params:{allowedValues: schema795.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err54];
 }
@@ -2588,7 +2588,7 @@ const _errs73 = errors;
 let valid21 = false;
 const _errs74 = errors;
 if(typeof data16 === "string"){
-if(!pattern211.test(data16)){
+if(!pattern222.test(data16)){
 const err58 = {instancePath:instancePath+"/subject",schemaPath:"https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/cardId/pattern",keyword:"pattern",params:{pattern: "^c[0-9]{1,4}$"},message:"must match pattern \""+"^c[0-9]{1,4}$"+"\""};
 if(vErrors === null){
 vErrors = [err58];
@@ -2613,7 +2613,7 @@ var _valid5 = _errs74 === errors;
 valid21 = valid21 || _valid5;
 const _errs78 = errors;
 if(typeof data16 === "string"){
-if(!pattern212.test(data16)){
+if(!pattern223.test(data16)){
 const err60 = {instancePath:instancePath+"/subject",schemaPath:"https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/bindingId/pattern",keyword:"pattern",params:{pattern: "^b[0-9]{1,4}$"},message:"must match pattern \""+"^b[0-9]{1,4}$"+"\""};
 if(vErrors === null){
 vErrors = [err60];
@@ -2721,7 +2721,7 @@ errors++;
 if(data17.compositionId !== undefined){
 let data19 = data17.compositionId;
 if(typeof data19 === "string"){
-if(!pattern207.test(data19)){
+if(!pattern218.test(data19)){
 const err68 = {instancePath:instancePath+"/ref/compositionId",schemaPath:"https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/compositionId/pattern",keyword:"pattern",params:{pattern: "^m[0-9a-z]{12}$"},message:"must match pattern \""+"^m[0-9a-z]{12}$"+"\""};
 if(vErrors === null){
 vErrors = [err68];
@@ -2746,7 +2746,7 @@ errors++;
 if(data17.checkDigest !== undefined){
 let data20 = data17.checkDigest;
 if(typeof data20 === "string"){
-if(!pattern120.test(data20)){
+if(!pattern50.test(data20)){
 const err70 = {instancePath:instancePath+"/ref/checkDigest",schemaPath:"https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/digest/pattern",keyword:"pattern",params:{pattern: "^sha256:[0-9a-f]{64}$"},message:"must match pattern \""+"^sha256:[0-9a-f]{64}$"+"\""};
 if(vErrors === null){
 vErrors = [err70];
@@ -2771,7 +2771,7 @@ errors++;
 if(data17.binding !== undefined){
 let data21 = data17.binding;
 if(typeof data21 === "string"){
-if(!pattern212.test(data21)){
+if(!pattern223.test(data21)){
 const err72 = {instancePath:instancePath+"/ref/binding",schemaPath:"https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/bindingId/pattern",keyword:"pattern",params:{pattern: "^b[0-9]{1,4}$"},message:"must match pattern \""+"^b[0-9]{1,4}$"+"\""};
 if(vErrors === null){
 vErrors = [err72];
@@ -2796,7 +2796,7 @@ errors++;
 if(data17.remedy !== undefined){
 let data22 = data17.remedy;
 if(typeof data22 === "string"){
-if(!pattern408.test(data22)){
+if(!pattern429.test(data22)){
 const err74 = {instancePath:instancePath+"/ref/remedy",schemaPath:"#/properties/ref/properties/remedy/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9][A-Za-z0-9._:-]{0,63}$"},message:"must match pattern \""+"^[A-Za-z0-9][A-Za-z0-9._:-]{0,63}$"+"\""};
 if(vErrors === null){
 vErrors = [err74];
@@ -2821,7 +2821,7 @@ errors++;
 if(data17.conversationId !== undefined){
 let data23 = data17.conversationId;
 if(typeof data23 === "string"){
-if(!pattern130.test(data23)){
+if(!pattern141.test(data23)){
 const err76 = {instancePath:instancePath+"/ref/conversationId",schemaPath:"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/conversationId/pattern",keyword:"pattern",params:{pattern: "^c[0-9a-z]{12}$"},message:"must match pattern \""+"^c[0-9a-z]{12}$"+"\""};
 if(vErrors === null){
 vErrors = [err76];
@@ -2846,7 +2846,7 @@ errors++;
 if(data17.turn !== undefined){
 let data24 = data17.turn;
 if(typeof data24 === "string"){
-if(!pattern135.test(data24)){
+if(!pattern146.test(data24)){
 const err78 = {instancePath:instancePath+"/ref/turn",schemaPath:"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/turnId/pattern",keyword:"pattern",params:{pattern: "^t[0-9a-z]{10}$"},message:"must match pattern \""+"^t[0-9a-z]{10}$"+"\""};
 if(vErrors === null){
 vErrors = [err78];
@@ -2871,7 +2871,7 @@ errors++;
 if(data17.part !== undefined){
 let data25 = data17.part;
 if(!((data25 === "layout") || (data25 === "meaning"))){
-const err80 = {instancePath:instancePath+"/ref/part",schemaPath:"#/properties/ref/properties/part/enum",keyword:"enum",params:{allowedValues: schema767.properties.ref.properties.part.enum},message:"must be equal to one of the allowed values"};
+const err80 = {instancePath:instancePath+"/ref/part",schemaPath:"#/properties/ref/properties/part/enum",keyword:"enum",params:{allowedValues: schema790.properties.ref.properties.part.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err80];
 }
@@ -2894,8 +2894,8 @@ errors++;
 }
 }
 if(data.candidate !== undefined){
-if(!(validate638(data.candidate, {instancePath:instancePath+"/candidate",parentData:data,parentDataProperty:"candidate",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate638.errors : vErrors.concat(validate638.errors);
+if(!(validate646(data.candidate, {instancePath:instancePath+"/candidate",parentData:data,parentDataProperty:"candidate",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate646.errors : vErrors.concat(validate646.errors);
 errors = vErrors.length;
 }
 }
@@ -2910,7 +2910,7 @@ vErrors.push(err82);
 }
 errors++;
 }
-validate637.errors = vErrors;
+validate645.errors = vErrors;
 return errors === 0;
 }
-validate637.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate645.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};

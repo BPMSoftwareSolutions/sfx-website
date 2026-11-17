@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/content/workbench-compose/v11.json",
+  "$id": "https://www.sidefx.io/contracts/content/workbench-compose/v12.json",
   "title": "Capability Composer copy",
   "description": "src/content/workbench-compose.json: the Capability Composer's own words (docs/capability-composer-plan.md 6.6 and 8): the frame's, and each region's (the compositions page, the catalog panel, the canvas and its status strip, the inspector and the outline, the simulate and review pages, the OV3 panel), every empty state, and the template that composes an ask. Page titles and notices are content/workbench's. v2: the frame's facts worded once (frame.facts).",
   "$comment": "CC14 (X1, V1): the frame's words only. Every word about a capability, a port, a contract, a finding or a step is data from a read or a kept answer, so no string here may be shaped like a capability id or a contract id ($defs/text). Words of 6.6: \"Composer\" alone is the objective's text box, never this surface (CD16). v3: ask.format and the template that asks for a proposal; the proposal's words (CC9). v5 (flight frontier-compose-orchestration-f1-20261115, docs/compose-orchestration-plan.md 7.1): the scenario's words (scenario). v6: a pending declaration read, step by step (promotion importReady, importDone, importEnded, importFollow, importAgain, importGone; scenario.derivation ready, done, ended, again): the read is a turn of the composition’s own conversation, approved in its OV3 panel. By reference (flight frontier-composition-correction-20261116; docs/composition-by-reference.md CE1 to CE3): promotion names the operations and the DSL text; derived says where a composition came from. The import, source, proof, scenario and captured-run words went with what they named.",
@@ -3785,37 +3785,42 @@
       "required": [
         "promoteTitle",
         "promoteLede",
-        "promoteCapability",
         "targetLabel",
         "promoteAction",
         "operationsTitle",
         "operation",
         "empty",
         "review",
-        "proposedTitle",
-        "proposedText",
-        "proposedApprove",
-        "staleText",
-        "phase",
-        "sourceTitle",
-        "sourceChars",
-        "resultTitle",
         "target",
-        "disposition",
-        "failureTitle",
-        "failed",
-        "runLink",
         "fed",
-        "undeclarable"
+        "undeclarable",
+        "unfed",
+        "notConfigured",
+        "declaringTitle",
+        "declaringText",
+        "declaredTitle",
+        "declaredText",
+        "declaredStale",
+        "version",
+        "change",
+        "sourceDigest",
+        "documentDigest",
+        "refusedTitle",
+        "unavailableTitle",
+        "uncertainTitle",
+        "uncertainText",
+        "reason",
+        "staleText",
+        "retry",
+        "historyTitle",
+        "historyText",
+        "attemptText"
       ],
       "properties": {
         "promoteTitle": {
           "$ref": "#/$defs/text"
         },
         "promoteLede": {
-          "$ref": "#/$defs/text"
-        },
-        "promoteCapability": {
           "$ref": "#/$defs/text"
         },
         "targetLabel": {
@@ -3836,43 +3841,7 @@
         "review": {
           "$ref": "#/$defs/text"
         },
-        "proposedTitle": {
-          "$ref": "#/$defs/text"
-        },
-        "proposedText": {
-          "$ref": "#/$defs/text"
-        },
-        "proposedApprove": {
-          "$ref": "#/$defs/text"
-        },
-        "staleText": {
-          "$ref": "#/$defs/text"
-        },
-        "phase": {
-          "$ref": "#/$defs/text"
-        },
-        "sourceTitle": {
-          "$ref": "#/$defs/text"
-        },
-        "sourceChars": {
-          "$ref": "#/$defs/text"
-        },
-        "resultTitle": {
-          "$ref": "#/$defs/text"
-        },
         "target": {
-          "$ref": "#/$defs/text"
-        },
-        "disposition": {
-          "$ref": "#/$defs/text"
-        },
-        "failureTitle": {
-          "$ref": "#/$defs/text"
-        },
-        "failed": {
-          "$ref": "#/$defs/text"
-        },
-        "runLink": {
           "$ref": "#/$defs/text"
         },
         "fed": {
@@ -3896,6 +3865,69 @@
           }
         },
         "undeclarable": {
+          "$ref": "#/$defs/text"
+        },
+        "unfed": {
+          "$ref": "#/$defs/text"
+        },
+        "notConfigured": {
+          "$ref": "#/$defs/text"
+        },
+        "declaringTitle": {
+          "$ref": "#/$defs/text"
+        },
+        "declaringText": {
+          "$ref": "#/$defs/text"
+        },
+        "declaredTitle": {
+          "$ref": "#/$defs/text"
+        },
+        "declaredText": {
+          "$ref": "#/$defs/text"
+        },
+        "declaredStale": {
+          "$ref": "#/$defs/text"
+        },
+        "attemptText": {
+          "$ref": "#/$defs/text"
+        },
+        "version": {
+          "$ref": "#/$defs/text"
+        },
+        "change": {
+          "$ref": "#/$defs/text"
+        },
+        "sourceDigest": {
+          "$ref": "#/$defs/text"
+        },
+        "documentDigest": {
+          "$ref": "#/$defs/text"
+        },
+        "refusedTitle": {
+          "$ref": "#/$defs/text"
+        },
+        "unavailableTitle": {
+          "$ref": "#/$defs/text"
+        },
+        "uncertainTitle": {
+          "$ref": "#/$defs/text"
+        },
+        "uncertainText": {
+          "$ref": "#/$defs/text"
+        },
+        "reason": {
+          "$ref": "#/$defs/text"
+        },
+        "staleText": {
+          "$ref": "#/$defs/text"
+        },
+        "retry": {
+          "$ref": "#/$defs/text"
+        },
+        "historyTitle": {
+          "$ref": "#/$defs/text"
+        },
+        "historyText": {
           "$ref": "#/$defs/text"
         }
       }
@@ -4914,33 +4946,41 @@
       },
       "promotion": {
         "promoteTitle": "Promote to a new capability",
-        "promoteLede": "Promoting declares a new capability: one scenario whose operations bind this composition’s capabilities as their providers, as you composed them. It copies nothing and calls nothing: each operation names its capability by id. Proposing prepares the exact change in your conversation; nothing runs until you approve it.",
-        "promoteCapability": "Declared by {capability}",
+        "promoteLede": "Promoting declares a new capability in the estate database: one scenario whose operations bind this composition’s capabilities as their providers, as you composed them. It copies nothing and calls nothing: each operation names its capability by id. Nothing is proposed and nothing waits for approval; declaring again first looks the capability up, so it is never declared twice.",
         "targetLabel": "New capability id",
-        "promoteAction": "Propose promotion",
+        "promoteAction": "Declare in the estate database",
         "operationsTitle": "Operations, in order",
         "operation": "{card} uses provider {capability}",
         "empty": "This composition has no card, so there is nothing to bind. Place a capability, then promote.",
         "review": "Review and promote",
-        "proposedTitle": "Promotion proposed",
-        "proposedText": "To {target}, from r{revision}. Approve the exact request in the conversation.",
-        "proposedApprove": "Review and approve the promotion",
-        "staleText": "The candidate changed after this promotion was proposed, so its approval is refused. Propose it again for the candidate as it stands.",
-        "phase": "Run: {phase}",
-        "sourceTitle": "The DSL text the request carries",
-        "sourceChars": "{chars} characters",
-        "resultTitle": "Promotion result",
         "target": "New capability",
-        "disposition": "Declared change",
-        "failureTitle": "The promotion was refused before anything was declared",
-        "failed": "failed",
-        "runLink": "Open the run",
         "fed": {
           "request": "Takes the composition’s request",
           "previous": "Takes what the operation before it answered",
           "nothing": "Takes no request"
         },
-        "undeclarable": "The estate declares a composition as one sequence: each operation takes the request, or what the operation just before it answered. These bindings can’t be declared that way, so there is nothing to promote until they change: {bindings}."
+        "undeclarable": "The estate declares a composition as one sequence: each operation takes the request, or what the operation just before it answered. These bindings can’t be declared that way, so there is nothing to promote until they change: {bindings}.",
+        "unfed": "Each card after the first must take what the card before it answers, or its provider would be sent an empty request. Bind each of these cards to the card before it, or remove it, then promote: {cards}.",
+        "notConfigured": "This site has no estate database to declare into: ESTATE_DATABASE_SERVER and ESTATE_DATABASE_NAME are not set. Nothing can be promoted from here until they are.",
+        "declaringTitle": "Declaration in flight",
+        "declaringText": "A declaration to {target}, from r{revision}, is in flight. Reload to see its result; nothing else can be declared from this composition meanwhile.",
+        "declaredTitle": "Declared",
+        "declaredText": "Declared as {target} from r{revision}, {when}.",
+        "declaredStale": "The candidate changed after this was declared. Declare the new revision to add a new version of the same capability.",
+        "attemptText": "To {target}, from r{revision}, {when}.",
+        "version": "Capability version",
+        "change": "Ledger change",
+        "sourceDigest": "Source digest",
+        "documentDigest": "Document digest",
+        "refusedTitle": "The estate database refused the declaration",
+        "unavailableTitle": "The estate database was unavailable",
+        "uncertainTitle": "The declaration’s outcome is uncertain",
+        "uncertainText": "The answer did not arrive. Declaring again first looks the capability up in the estate database and never declares it twice.",
+        "reason": "Reason",
+        "staleText": "The candidate changed after this attempt. Declare again for the candidate as it stands.",
+        "retry": "Declare again",
+        "historyTitle": "Earlier promotion, through the estate",
+        "historyText": "Proposed to {target}, from r{revision}, through the estate before 2026-11-17. That route is retired and its turn is never approved. Promote again from here."
       },
       "derived": {
         "from": "Derived from run {run}",

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/env-settings/v3.json",
+  "$id": "https://www.sidefx.io/contracts/env-settings/v4.json",
   "title": "Delivery settings source",
   "description": "Setting names and literal values extracted (scripts/contracts/sources/env.mjs) from a file that configures the app: .env.example, Dockerfile, scripts/deploy-container.ps1, infra/resources.bicep. Every name must be an app variable from env/v3.json or an allowed platform setting, so a misspelled or stale setting fails CI. Literal values must satisfy the same rules the app enforces at startup. Values computed at deploy time are listed by name only.",
   "type": "object",
@@ -56,7 +56,7 @@
       "type": "object",
       "allOf": [
         {
-          "$ref": "https://www.sidefx.io/contracts/env/v3.json#/$defs/appVars"
+          "$ref": "https://www.sidefx.io/contracts/env/v4.json#/$defs/appVars"
         }
       ],
       "properties": {

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/page-context/v26.json",
+  "$id": "https://www.sidefx.io/contracts/page-context/v27.json",
   "title": "Page context passed to views",
   "description": "What src/app.js hands every view's render(ctx) (PageContext in src/views/layout.js). Enforced on the contexts the real server produces while the test suite crawls the site (test/contracts/observed.test.js).",
   "type": "object",
@@ -575,7 +575,7 @@
         ],
         "properties": {
           "data": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/view/v15.json#/$defs/home"
+            "$ref": "https://www.sidefx.io/contracts/workbench/view/v16.json#/$defs/home"
           }
         }
       }
@@ -607,7 +607,7 @@
         ],
         "properties": {
           "data": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/view/v15.json#/$defs/conversation"
+            "$ref": "https://www.sidefx.io/contracts/workbench/view/v16.json#/$defs/conversation"
           }
         }
       }
@@ -639,7 +639,7 @@
         ],
         "properties": {
           "data": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/view/v15.json#/$defs/project"
+            "$ref": "https://www.sidefx.io/contracts/workbench/view/v16.json#/$defs/project"
           }
         }
       }
@@ -671,7 +671,7 @@
         ],
         "properties": {
           "data": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/view/v15.json#/$defs/projects"
+            "$ref": "https://www.sidefx.io/contracts/workbench/view/v16.json#/$defs/projects"
           }
         }
       }
@@ -703,7 +703,7 @@
         ],
         "properties": {
           "data": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/view/v15.json#/$defs/capabilities"
+            "$ref": "https://www.sidefx.io/contracts/workbench/view/v16.json#/$defs/capabilities"
           }
         }
       }
@@ -735,7 +735,7 @@
         ],
         "properties": {
           "data": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/view/v15.json#/$defs/network"
+            "$ref": "https://www.sidefx.io/contracts/workbench/view/v16.json#/$defs/network"
           }
         }
       }
@@ -767,7 +767,7 @@
         ],
         "properties": {
           "data": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/view/v15.json#/$defs/archived"
+            "$ref": "https://www.sidefx.io/contracts/workbench/view/v16.json#/$defs/archived"
           }
         }
       }
@@ -799,7 +799,7 @@
         ],
         "properties": {
           "data": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/view/v15.json#/$defs/views"
+            "$ref": "https://www.sidefx.io/contracts/workbench/view/v16.json#/$defs/views"
           }
         }
       }
@@ -831,7 +831,7 @@
         ],
         "properties": {
           "data": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/view/v15.json#/$defs/view-editor"
+            "$ref": "https://www.sidefx.io/contracts/workbench/view/v16.json#/$defs/view-editor"
           }
         }
       }
@@ -863,7 +863,7 @@
         ],
         "properties": {
           "data": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/view/v15.json#/$defs/view-history"
+            "$ref": "https://www.sidefx.io/contracts/workbench/view/v16.json#/$defs/view-history"
           }
         }
       }
@@ -895,7 +895,7 @@
         ],
         "properties": {
           "data": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/view/v15.json#/$defs/reviewView"
+            "$ref": "https://www.sidefx.io/contracts/workbench/view/v16.json#/$defs/reviewView"
           }
         }
       }
@@ -927,7 +927,7 @@
         ],
         "properties": {
           "data": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/view/v15.json#/$defs/networkProviders"
+            "$ref": "https://www.sidefx.io/contracts/workbench/view/v16.json#/$defs/networkProviders"
           }
         }
       }
@@ -959,7 +959,7 @@
         ],
         "properties": {
           "data": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/operations-view/v10.json#/$defs/serviceLevels"
+            "$ref": "https://www.sidefx.io/contracts/workbench/operations-view/v11.json#/$defs/serviceLevels"
           }
         }
       }
@@ -991,7 +991,7 @@
         ],
         "properties": {
           "data": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/view/v15.json#/$defs/projectAfter"
+            "$ref": "https://www.sidefx.io/contracts/workbench/view/v16.json#/$defs/projectAfter"
           }
         }
       }
@@ -1023,7 +1023,7 @@
         ],
         "properties": {
           "data": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/compose-view/v14.json#/$defs/list"
+            "$ref": "https://www.sidefx.io/contracts/workbench/compose-view/v15.json#/$defs/list"
           }
         }
       }
@@ -1055,7 +1055,7 @@
         ],
         "properties": {
           "data": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/compose-view/v14.json#/$defs/composer"
+            "$ref": "https://www.sidefx.io/contracts/workbench/compose-view/v15.json#/$defs/composer"
           }
         }
       }
@@ -1087,7 +1087,7 @@
         ],
         "properties": {
           "data": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/compose-view/v14.json#/$defs/simulate"
+            "$ref": "https://www.sidefx.io/contracts/workbench/compose-view/v15.json#/$defs/simulate"
           }
         }
       }
@@ -1119,7 +1119,7 @@
         ],
         "properties": {
           "data": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/compose-view/v14.json#/$defs/review"
+            "$ref": "https://www.sidefx.io/contracts/workbench/compose-view/v15.json#/$defs/review"
           }
         }
       }
@@ -1151,7 +1151,7 @@
         ],
         "properties": {
           "data": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/compose-view/v14.json#/$defs/assembly"
+            "$ref": "https://www.sidefx.io/contracts/workbench/compose-view/v15.json#/$defs/assembly"
           }
         }
       }
@@ -1183,7 +1183,7 @@
         ],
         "properties": {
           "data": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/operations-view/v10.json#/$defs/incidents"
+            "$ref": "https://www.sidefx.io/contracts/workbench/operations-view/v11.json#/$defs/incidents"
           }
         }
       }
@@ -1215,7 +1215,7 @@
         ],
         "properties": {
           "data": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/operations-view/v10.json#/$defs/incident"
+            "$ref": "https://www.sidefx.io/contracts/workbench/operations-view/v11.json#/$defs/incident"
           }
         }
       }
@@ -1247,7 +1247,7 @@
         ],
         "properties": {
           "data": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/operations-view/v10.json#/$defs/signal"
+            "$ref": "https://www.sidefx.io/contracts/workbench/operations-view/v11.json#/$defs/signal"
           }
         }
       }
@@ -1279,7 +1279,7 @@
         ],
         "properties": {
           "data": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/operations-view/v10.json#/$defs/rehearsals"
+            "$ref": "https://www.sidefx.io/contracts/workbench/operations-view/v11.json#/$defs/rehearsals"
           }
         }
       }
@@ -1311,7 +1311,7 @@
         ],
         "properties": {
           "data": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/operations-view/v10.json#/$defs/rehearsal"
+            "$ref": "https://www.sidefx.io/contracts/workbench/operations-view/v11.json#/$defs/rehearsal"
           }
         }
       }
@@ -1343,7 +1343,7 @@
         ],
         "properties": {
           "data": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/operations-view/v10.json#/$defs/runs"
+            "$ref": "https://www.sidefx.io/contracts/workbench/operations-view/v11.json#/$defs/runs"
           }
         }
       }
@@ -1375,7 +1375,7 @@
         ],
         "properties": {
           "data": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/operations-view/v10.json#/$defs/run"
+            "$ref": "https://www.sidefx.io/contracts/workbench/operations-view/v11.json#/$defs/run"
           }
         }
       }
@@ -1438,7 +1438,8 @@
                         "workbench-network-runs",
                         "workbench-network-run",
                         "workbench-author-list",
-                        "workbench-author"
+                        "workbench-author",
+                        "workbench-declare"
                       ]
                     }
                   }
@@ -1625,7 +1626,7 @@
         ],
         "properties": {
           "data": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/author-view/v11.json#/$defs/list"
+            "$ref": "https://www.sidefx.io/contracts/workbench/author-view/v12.json#/$defs/list"
           }
         }
       }
@@ -1657,7 +1658,39 @@
         ],
         "properties": {
           "data": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/author-view/v11.json#/$defs/draft"
+            "$ref": "https://www.sidefx.io/contracts/workbench/author-view/v12.json#/$defs/draft"
+          }
+        }
+      }
+    },
+    {
+      "$comment": "v27 (docs/authoring-flight-foundation.md): the declare page's view workbench-declare receives data in its own shape (workbench/declare-view).",
+      "if": {
+        "type": "object",
+        "required": [
+          "page"
+        ],
+        "properties": {
+          "page": {
+            "type": "object",
+            "required": [
+              "key"
+            ],
+            "properties": {
+              "key": {
+                "const": "workbench-declare"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/declare-view/v1.json"
           }
         }
       }
@@ -2241,7 +2274,8 @@
             "workbench-network-runs",
             "workbench-network-run",
             "workbench-author-list",
-            "workbench-author"
+            "workbench-author",
+            "workbench-declare"
           ]
         },
         "title": {

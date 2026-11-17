@@ -1,0 +1,405 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/declare-view/v1.json",
+  "title": "Declare a capability: view data",
+  "description": "The data the declare page's view receives (page-context v27: workbench-declare; docs/authoring-flight-foundation.md): whether the estate database is configured and its target, the source and MCP choice the form shows, and the one result of the post just made. Every value in a result is the estate database module's own answer (src/server/workbench/estate-database.js); the chrome's words are content/workbench-declare's.",
+  "$comment": "No member says ready or admitted: a result is one of the estate database module's dispositions. The source is shown again as typed, never stored.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "token",
+    "nav",
+    "network",
+    "estate",
+    "limits",
+    "form"
+  ],
+  "properties": {
+    "token": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/view/v16.json#/$defs/token"
+    },
+    "nav": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/view/v16.json#/$defs/nav"
+    },
+    "network": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/view/v16.json#/$defs/networkState"
+    },
+    "estate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "configured"
+      ],
+      "properties": {
+        "configured": {
+          "type": "boolean"
+        },
+        "target": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "server",
+            "database",
+            "signIn"
+          ],
+          "properties": {
+            "server": {
+              "type": "string",
+              "maxLength": 300
+            },
+            "database": {
+              "type": "string",
+              "maxLength": 300
+            },
+            "signIn": {
+              "enum": [
+                "entra",
+                "login"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sourceMaxChars"
+      ],
+      "properties": {
+        "sourceMaxChars": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "form": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source",
+        "isMcpTooling"
+      ],
+      "properties": {
+        "source": {
+          "type": "string",
+          "maxLength": 65536
+        },
+        "isMcpTooling": {
+          "type": "boolean"
+        }
+      }
+    },
+    "invalid": {
+      "const": true,
+      "$comment": "The post was refused only for what was typed (blank or too long); the source field says so."
+    },
+    "expired": {
+      "const": true,
+      "$comment": "The form's token had expired: nothing was sent."
+    },
+    "result": {
+      "$ref": "#/$defs/result"
+    }
+  },
+  "$defs": {
+    "diagnostic": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "message"
+      ],
+      "properties": {
+        "code": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "message": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "line": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode",
+        "disposition"
+      ],
+      "properties": {
+        "mode": {
+          "enum": [
+            "check",
+            "declare",
+            "status"
+          ]
+        },
+        "disposition": {
+          "enum": [
+            "compiled",
+            "refused",
+            "declared",
+            "uncertain",
+            "unavailable",
+            "not-configured",
+            "found",
+            "not-found"
+          ]
+        },
+        "capabilityId": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "capabilityVersion": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "isMcpTooling": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "sourceDigest": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "documentDigest": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "changeId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 200
+        },
+        "receipt": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 2000
+        },
+        "status": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "code": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "message": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "reason": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "diagnostics": {
+          "type": "array",
+          "maxItems": 50,
+          "items": {
+            "$ref": "#/$defs/diagnostic"
+          }
+        },
+        "change": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": false,
+          "required": [
+            "changeId",
+            "disposition",
+            "changedAt",
+            "sourceDigest",
+            "documentDigest"
+          ],
+          "properties": {
+            "changeId": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 200
+            },
+            "disposition": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "changedAt": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 40
+            },
+            "sourceDigest": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 200
+            },
+            "documentDigest": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 200
+            },
+            "committed": {
+              "type": "boolean",
+              "description": "Whether the estate's ledger answered that change committed."
+            }
+          },
+          "description": "A status lookup's latest capability-from-dsl ledger change for the capability, or null when the ledger holds none."
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "disposition": {
+                "const": "compiled"
+              }
+            },
+            "required": [
+              "disposition"
+            ]
+          },
+          "then": {
+            "required": [
+              "capabilityId",
+              "sourceDigest",
+              "documentDigest",
+              "diagnostics"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "disposition": {
+                "const": "declared"
+              }
+            },
+            "required": [
+              "disposition"
+            ]
+          },
+          "then": {
+            "required": [
+              "capabilityId",
+              "capabilityVersion",
+              "isMcpTooling",
+              "sourceDigest",
+              "documentDigest",
+              "changeId",
+              "receipt"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "disposition": {
+                "const": "uncertain"
+              }
+            },
+            "required": [
+              "disposition"
+            ]
+          },
+          "then": {
+            "required": [
+              "capabilityId",
+              "reason"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "disposition": {
+                "const": "unavailable"
+              }
+            },
+            "required": [
+              "disposition"
+            ]
+          },
+          "then": {
+            "required": [
+              "reason",
+              "message"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "disposition": {
+                "const": "refused"
+              }
+            },
+            "required": [
+              "disposition"
+            ]
+          },
+          "then": {
+            "required": [
+              "diagnostics"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "disposition": {
+                "const": "found"
+              }
+            },
+            "required": [
+              "disposition"
+            ]
+          },
+          "then": {
+            "required": [
+              "capabilityId",
+              "capabilityVersion",
+              "change"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "disposition": {
+                "const": "not-found"
+              }
+            },
+            "required": [
+              "disposition"
+            ]
+          },
+          "then": {
+            "required": [
+              "capabilityId"
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/workbench/compose/catalog/v9.json",
+  "$id": "https://www.sidefx.io/contracts/workbench/compose/catalog/v10.json",
   "title": "Capability Composer: compositions and catalog",
   "description": "The compositions page's list (screen 1) and the catalog panel (screens 2 and 3) as their views receive them (docs/capability-composer-plan.md 6.3, CP2, CP3, CD14): the person's compositions with their size and their last check as read, and the person's own catalog read, its sections as the estate answers them, and the rows a plain search found.",
   "$comment": "CC13: every block has a state, and content members only in the state that has them; a none, an unavailable read, a viewer with no SideFX session and SideFX sign-in off are each drawn, never a blank. CC14: every word about a capability (its declared name and promise, its id, its namespace, its digest) is data from the person's validated catalog read (external/sfx-api/circuits v2), never a word of the copy file. CD14: sections are the namespaces the catalog answers, never a website taxonomy, and the search is a plain filter over what the catalog answered (declared name, id, promise): finding by meaning is OV3's work. 4.3 rule 1: no collection here has minItems 1 (an empty list is the state none). CC4, 3.4: a kept check's holds and admissible are the estate's own booleans, members of their own. v2 (2026-11-13): finishing what docs/capability-composer-plan.md 6.3, 6.7 and 6.8 ask of this region. Also in v2: each composition's thumbnail (its cards at their stored positions and its bindings between them: geometry only, CC16); a row no longer carries circuitAvailable, since the catalog's flag is no promise about a circuit (EV4: false on every row while the scenario read answered for the same capabilities), so the panel says nothing about a circuit; a composition's last check counts its bindings through src/lib/composition.js bindingFacts (3.4: the one implementation every screen draws). v3: references query/workbench v5 (CC9). v5 (flight frontier-compose-orchestration-f1-20261115, docs/compose-orchestration-plan.md 7.1): its references at their next versions (query/workbench v7); nothing else changed. By reference (flight frontier-composition-correction-20261116; docs/composition-by-reference.md CE1 to CE3): a listed composition has no captured run.",
@@ -383,7 +383,7 @@
           "$comment": "The members of compose-defs absence a read can be in. A search that found nothing is results.state none."
         },
         "q": {
-          "$ref": "https://www.sidefx.io/contracts/query/workbench/v11.json#/properties/q"
+          "$ref": "https://www.sidefx.io/contracts/query/workbench/v12.json#/properties/q"
         },
         "section": {
           "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/namespaceId"

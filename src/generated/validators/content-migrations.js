@@ -9,10 +9,10 @@ const schema52 = {"type":"object","additionalProperties":false,"required":["id",
 const schema53 = {"type":"string","pattern":"^(/[A-Za-z][A-Za-z0-9]{0,39}){1,6}$","$comment":"A JSON pointer to a member of the stored document, by object members only."};
 const func1 = (function(str){let length=0;let pos=0;const len=str.length;let value;while(pos<len){length++;value=str.charCodeAt(pos++);if(value>=0xd800&&value<=0xdbff&&pos<len){value=str.charCodeAt(pos);if((value&0xfc00)===0xdc00)pos++;}}return length;});
 const func0 = (function equal(a,b){if(a===b)return true;if(a&&b&&typeof a=="object"&&typeof b=="object"){if(a.constructor!==b.constructor)return false;var length,i,keys;if(Array.isArray(a)){length=a.length;if(length!=b.length)return false;for(i=length;i--!==0;)if(!equal(a[i],b[i]))return false;return true;}if(a.constructor===RegExp)return a.source===b.source&&a.flags===b.flags;if(a.valueOf!==Object.prototype.valueOf)return a.valueOf()===b.valueOf();if(a.toString!==Object.prototype.toString)return a.toString()===b.toString();keys=Object.keys(a);length=keys.length;if(length!==Object.keys(b).length)return false;for(i=length;i--!==0;)if(!Object.prototype.hasOwnProperty.call(b,keys[i]))return false;for(i=length;i--!==0;){var key=keys[i];if(!equal(a[key],b[key]))return false;}return true;}return a!==a&&b!==b;});
-const pattern25 = new RegExp("^[a-z0-9]+(?:-[a-z0-9]+)*$", "u");
-const pattern38 = new RegExp("^[a-z][a-z-]{0,39}$", "u");
-const pattern39 = new RegExp("^(/[A-Za-z][A-Za-z0-9]{0,39}){1,6}$", "u");
-const pattern41 = new RegExp("^[A-Za-z][A-Za-z0-9]{0,39}$", "u");
+const pattern27 = new RegExp("^[a-z0-9]+(?:-[a-z0-9]+)*$", "u");
+const pattern40 = new RegExp("^[a-z][a-z-]{0,39}$", "u");
+const pattern41 = new RegExp("^(/[A-Za-z][A-Za-z0-9]{0,39}){1,6}$", "u");
+const pattern43 = new RegExp("^[A-Za-z][A-Za-z0-9]{0,39}$", "u");
 
 function validate31(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -90,7 +90,7 @@ vErrors.push(err5);
 }
 errors++;
 }
-if(!pattern25.test(data0)){
+if(!pattern27.test(data0)){
 const err6 = {instancePath:instancePath+"/id",schemaPath:"#/properties/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9]+(?:-[a-z0-9]+)*$"},message:"must match pattern \""+"^[a-z0-9]+(?:-[a-z0-9]+)*$"+"\""};
 if(vErrors === null){
 vErrors = [err6];
@@ -139,7 +139,7 @@ const len0 = data1.length;
 for(let i0=0; i0<len0; i0++){
 let data2 = data1[i0];
 if(typeof data2 === "string"){
-if(!pattern38.test(data2)){
+if(!pattern40.test(data2)){
 const err10 = {instancePath:instancePath+"/collections/" + i0,schemaPath:"#/properties/collections/items/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z-]{0,39}$"},message:"must match pattern \""+"^[a-z][a-z-]{0,39}$"+"\""};
 if(vErrors === null){
 vErrors = [err10];
@@ -259,7 +259,7 @@ const len1 = data4.length;
 for(let i2=0; i2<len1; i2++){
 let data5 = data4[i2];
 if(typeof data5 === "string"){
-if(!pattern39.test(data5)){
+if(!pattern41.test(data5)){
 const err19 = {instancePath:instancePath+"/when/" + i2,schemaPath:"#/$defs/pointer/pattern",keyword:"pattern",params:{pattern: "^(/[A-Za-z][A-Za-z0-9]{0,39}){1,6}$"},message:"must match pattern \""+"^(/[A-Za-z][A-Za-z0-9]{0,39}){1,6}$"+"\""};
 if(vErrors === null){
 vErrors = [err19];
@@ -365,7 +365,7 @@ errors++;
 if(data7.to !== undefined){
 let data8 = data7.to;
 if(typeof data8 === "string"){
-if(!pattern39.test(data8)){
+if(!pattern41.test(data8)){
 const err27 = {instancePath:instancePath+"/gather/" + i4+"/to",schemaPath:"#/$defs/pointer/pattern",keyword:"pattern",params:{pattern: "^(/[A-Za-z][A-Za-z0-9]{0,39}){1,6}$"},message:"must match pattern \""+"^(/[A-Za-z][A-Za-z0-9]{0,39}){1,6}$"+"\""};
 if(vErrors === null){
 vErrors = [err27];
@@ -413,7 +413,7 @@ errors++;
 for(const key2 in data9){
 const _errs30 = errors;
 if(typeof key2 === "string"){
-if(!pattern41.test(key2)){
+if(!pattern43.test(key2)){
 const err31 = {instancePath:instancePath+"/gather/" + i4+"/from",schemaPath:"#/properties/gather/items/properties/from/propertyNames/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z][A-Za-z0-9]{0,39}$"},message:"must match pattern \""+"^[A-Za-z][A-Za-z0-9]{0,39}$"+"\"",propertyName:key2};
 if(vErrors === null){
 vErrors = [err31];
@@ -439,7 +439,7 @@ errors++;
 for(const key3 in data9){
 let data10 = data9[key3];
 if(typeof data10 === "string"){
-if(!pattern39.test(data10)){
+if(!pattern41.test(data10)){
 const err33 = {instancePath:instancePath+"/gather/" + i4+"/from/" + key3.replace(/~/g, "~0").replace(/\//g, "~1"),schemaPath:"#/$defs/pointer/pattern",keyword:"pattern",params:{pattern: "^(/[A-Za-z][A-Za-z0-9]{0,39}){1,6}$"},message:"must match pattern \""+"^(/[A-Za-z][A-Za-z0-9]{0,39}){1,6}$"+"\""};
 if(vErrors === null){
 vErrors = [err33];
@@ -524,7 +524,7 @@ const len3 = data11.length;
 for(let i5=0; i5<len3; i5++){
 let data12 = data11[i5];
 if(typeof data12 === "string"){
-if(!pattern39.test(data12)){
+if(!pattern41.test(data12)){
 const err40 = {instancePath:instancePath+"/drop/" + i5,schemaPath:"#/$defs/pointer/pattern",keyword:"pattern",params:{pattern: "^(/[A-Za-z][A-Za-z0-9]{0,39}){1,6}$"},message:"must match pattern \""+"^(/[A-Za-z][A-Za-z0-9]{0,39}){1,6}$"+"\""};
 if(vErrors === null){
 vErrors = [err40];
@@ -595,7 +595,7 @@ const len4 = data13.length;
 for(let i7=0; i7<len4; i7++){
 let data14 = data13[i7];
 if(typeof data14 === "string"){
-if(!pattern39.test(data14)){
+if(!pattern41.test(data14)){
 const err45 = {instancePath:instancePath+"/redigest/" + i7,schemaPath:"#/$defs/pointer/pattern",keyword:"pattern",params:{pattern: "^(/[A-Za-z][A-Za-z0-9]{0,39}){1,6}$"},message:"must match pattern \""+"^(/[A-Za-z][A-Za-z0-9]{0,39}){1,6}$"+"\""};
 if(vErrors === null){
 vErrors = [err45];

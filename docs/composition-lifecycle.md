@@ -1,6 +1,10 @@
 # Composition lifecycle
 
-**Recorded 2026-11-16 at the owner's direction:** “Document the entire lifecycle so that we get the shit right.” **Owner:** Sidney Jones. **Governs:** every stage of a composition, from the run it may come from to the capability it is promoted into and that capability's own runs. It is bound by the rules of [composition by reference](composition-by-reference.md) (CE1 to CE8) and sits beside the [capability authoring lifecycle](capability-authoring-lifecycle.md), which governs authoring a new declaration. A composition binds existing capabilities and copies none of them. Promoting it is authoring: one governed change declares a new capability whose circuit binds them (2.7).
+**Mandatory Instructions**: We need to create a deterministic foundational invariant for capability authoring in the consumer application that does not depend on anything in the estate database. Anything less than that is not sufficient. Nothing below this line should contradict these instructions.
+
+**The owner's words, 2026-11-17, that settle the meaning:** “The estate database is a high change surface, and therefore we need a foundational invariant outside of that change surface to declare any capabilities we need in the estate database.” The invariant does not depend on anything in the estate database and can declare a capability in it — this ensures we can declare capabilities in the estate database from the consumer application. “Once we create the deterministic authoring capability in the consumer, we will declare a mirror of that authoring capability in the estate so that model providers in the estate (OV3 agent network) can declare capabilities without dependence on the consumer app. This allows two ways of declaring capabilities, and if something breaks the capability authoring in the estate, the consumer will always be a viable backup for OV3.” Composition drafts typically derived from runs (composition `mcie4vckvq7qu`, derived from run `321bffd5-2dc3-7ed3-c468-1eaba69bf3b1`) must prove the consumer-side authoring: the draft's 15 orchestrated capabilities promoted to an authored capability of about 15 operations that bind to providers from the composition. “The composition promotion feature is just an inexpensive way to declare new capabilities out of existing capabilities without rewriting the capabilities themselves — composing workflows from existing capabilities, leveraging existing capabilities via provider bindings.” “All this functionality is already native in the estate (over 800+ capabilities) so this is not new functionality; we're simply extending the robustness and flexibility of capability authoring.”
+
+**Recorded 2026-11-16 at the owner's direction:** “Document the entire lifecycle so that we get the shit right.” **Owner:** Sidney Jones. **Governs:** every stage of a composition, from the run it may come from to the capability it is promoted into and that capability's own runs. It is bound by the rules of [composition by reference](composition-by-reference.md) (CE1 to CE8) and sits beside the [capability authoring lifecycle](capability-authoring-lifecycle.md), which governs authoring a new declaration. A composition binds existing capabilities and copies none of them. Promoting it is authoring: the consumer declares a new capability whose circuit binds them, directly in the estate database (2.7).
 
 **The lifecycle is generic.** The owner, 2026-11-16: “The lifecycle is generic and shouldn't know anything about the cards that are on the canvas besides the fact that they are capabilities within the estate.” No stage decides anything by what a capability is, what it does or what it calls. A card is a capability in the estate, pinned; a binding is the person's claim; nothing else about either is known here.
 
@@ -9,9 +13,9 @@ A change to any stage is checked against this document first. A stage it does no
 ## 1. The lifecycle at a glance
 
 ```
- an objective ─► a run ─► its Orchestration tab ─► Derive ─► a composition ─► compose (edit) ─► Review ─► Promote
+ an objective ─► a run ─► its Orchestration tab ─► Derive ─► a composition ─► compose (edit) ─► Review ─► Promote (declares)
                                                                                                          │
-       the second cycle: derive from that run ◄─ a run of it ◄─ discover and use ◄─ declared ◄─ approve ◄┘
+       the second cycle: derive from that run ◄─ a run of it ◄─ discover and use ◄─ declared ◄─────────┘
 ```
 
 | Stage | Who acts | Where | Reads | Stores | Estate runs | Approval |
@@ -22,10 +26,9 @@ A change to any stage is checked against this document first. A stage it does no
 | 4. Compose | The person; OV3 by proposal | The composer | The person's catalog and details, as cards are placed or re-pinned | Each change of meaning as a kept revision; the layout apart | None (asking OV3 is a turn, approved like any) | Only an ask's turn |
 | 5. Check | The estate | The composer, the review | The check run's answer, when findings are drawn | The check's verdicts and its run id | One per check, when published (U31) | The person's |
 | 6. Review | The person | The review page | The composition; each provider's declared contract, when promoting | Nothing | None | None |
-| 7. Promote (authoring) | The person | The review's promotion form | Each needed provider's declared contract; the writer's declared input | The promotion's reference: target, revision, digest, request digest, turn | None: it proposes; it calls nothing | Proposes one turn |
-| 8. Approve and declare | The person; the estate | The conversation | The preparation again, at approval | The turn's run id | One: `apply-declared-change` | The person's, of that turn |
-| 9. Discover and use | OV3; the person | An objective, or a direct declared invocation | The catalog | As any run | One per use | The person's |
-| 10. The second cycle | The person | The new run's Orchestration tab | As stage 2 | As stage 3 | None | None |
+| 7. Promote: declare (authoring) | The person; the consumer | The review's signed promote post | The providers' declared contracts (one read), then the authoring pipeline's statements against the estate database | The promotion's declared reference on the composition: target, revision, digest, state, the change | None | The person's signed post |
+| 8. Discover and use | OV3; the person | An objective, or a direct declared invocation | The catalog | As any run | One per use | The person's |
+| 9. The second cycle | The person | The new run's Orchestration tab | As stage 2 | As stage 3 | None | None |
 
 ## 2. The stages
 
@@ -65,30 +68,42 @@ Whether a binding holds is the estate's answer. No check is published to this co
 
 ### 2.6 Review
 
-The review shows the candidate at its digest, what blocks a proposal, each capability at its exact revision with its declaration now, each binding with its finding, what the estate said about the whole, the layout named as not part of the meaning, and the promotion: the operations as they would be declared (2.7), or the bindings the estate's grammar cannot declare, and the form.
+The review shows the candidate at its digest, what blocks a proposal, each capability at its exact revision with its declaration now, each binding with its finding, what the estate said about the whole, the layout named as not part of the meaning, and the promotion: what the signed post would assemble — the operations, their providers and their binding configurations — or the cards that are not wired, and the form.
 
-### 2.7 Promote: authoring the composition as a capability
+### 2.7 Promote: the consumer declares the composition as a capability
 
-The owner, 2026-11-16: “Promotion is an authoring concern.” Promotion proposes one governed change that declares a new capability. It calls none of the composition's capabilities: the only run it leads to is that change itself, once the person approves it (2.8). What the declared capability does when someone later runs it is what its declaration says, and nothing in this lifecycle reasons about it.
+The owner, 2026-11-16: “Promotion is an authoring concern.” The owner, 2026-11-17: “we need the consumer app to own that process for the composition lifecycle” and “We need to fix the promotion process to use the consumer authoring so that it is deterministic and not dependent on the estate.” Promotion is one act: the review's signed promote post assembles the authoring request from the saved composition, and the consumer's authoring capability declares it directly in the estate database. No DSL, no estate compiler, no estate stored procedure, no turn, no OV3, no sfx-api call, no estate run. The estate only stores what the consumer wrote, and the consumer verifies that it stored exactly that.
 
-- **What is declared: the composition, as composed.** One scenario. Each card is one operation bound to its card's capability as provider (`operation <new capability>.<card> uses provider <capability>`): a provider binding. Each binding is declared as the data passing between the two operations it joins, member by member: each top-level member of the receiving provider's declared input, read under its own name from the operation that feeds it. Nothing is renamed, invented or left out (CC6).
-- **What the estate's grammar can declare.** The estate's DSL takes an operation's input from the scenario's request (for its first operation) or from the operation just before it, and from nothing else. Its compiler refuses anything else: `DSL_VALUE_INVALID` “does not lead to this operation; name the scenario for its first operation, or the operation just before it” (compile runs `531dd069-803d-bb51-438e-59e6671d41ae`, `3fe14deb-5447-111a-bb7f-13de29c0b24c`, `03c1395a-7cde-13f4-7c38-0abe4dd65c5e`). So the operations' order is the bindings': a card a binding feeds is declared right after the card that feeds it. Where no binding decides the order, cards keep the order they were placed in. The first operation takes the scenario's request; an operation no binding feeds takes no input.
-- **What the grammar cannot declare is refused, never trimmed.** A card fed by two cards, a card that feeds two cards, or bindings that form a cycle cannot be written in that grammar. The review names those bindings and offers no promotion until they change; a promotion posted for them is refused. Nothing is dropped and nothing is reordered against a binding. Widening the grammar is estate work, and the owner's decision (CE8).
-- **The interface.** The DSL has no way to name a contract by id, so the composition's input contract is the first operation's provider's declared input schema and its output contract the last operation's provider's declared output schema, written inline as the person's reads answer them. That is the one text a composition carries that another capability also declares; it grows with nothing else.
-- **What the person gives.** The new capability's id, nothing else. Its intent is the composition's own title, which the person already named.
-- **The text.** Written on the server from the saved candidate (`src/lib/composition-dsl.js`; every line form is `policy/workbench` `compose.promotion.forms`), at most 65,536 characters (the estate compiler's bound).
-- **The request.** One declared change: `declared-change.v1`, change kind `capability-from-dsl`, its payload `capability-from-dsl-change.v1` with the text and the members the policy names. Validated against `workbench/compose/promotion-request`, then prepared against the writer's own declared input (`invocations.prepare`: catalogue membership, the declared root input, its exact revision, the payload's conformance).
-- **The turn.** Proposed in the conversation; nothing is admitted. The review shows the exact text the request carries.
+**The authoring capability** (`src/server/workbench/estate-authoring.js`; the statements in `src/policy/estate-authoring.json`) is one generic operation, `author(request)`, and it is the deterministic foundational invariant: the same request always produces the same rows and the same digests; a replay adds nothing. The invariant and the variability are separate ([architecture](architecture.md)): the module owns the write semantics — semantic objects and their content-addressed definitions, the display labels, the capability shell, the contracts, the scenario with its event and execution authority, one port and operation per flow entry, the document ledger — and computes every digest itself. Everything variable is data the request supplies:
 
-### 2.8 Approve and declare
+- **capabilityId, feature, contracts** — the new capability's id, its words (intent, outcome, inquiries, given/when/then), and its two contracts (one input, one output, each an id with an inline schema).
+- **providers** — for every providerId the flow names, the provider's registry catalog JSON and its display label, verbatim.
+- **flow** — one operation per entry, in order: its name, its providerId, and its **port binding configuration** — the platform the port binds and the exact configuration JSON, verbatim. What a configuration carries (an overlay provider id, dispatch paths, a statement, a transformation reference — any of the estate's binding forms) is the composition draft's choice. The module decides none of it: that is what keeps it a foundational invariant instead of a bespoke tool.
 
-The person approves the turn in the conversation. At approval the preparation is made again against the current declarations, and the turn is admitted only while the composition still holds the revision and digest the request was made from; otherwise it is refused (`conflict`). One approval admits one run; a second approval of the same turn admits nothing (W2). The estate's `apply-declared-change` compiles the text and declares the capability, verified through `read-harness-authoring-state`; the review draws its disposition as the run answered it (`compose.promotion.resultPointer`). A refused change declares nothing.
+**What the promotion assembles from the saved composition** (`src/server/workbench/compose-promotion.js`, one read of the estate database): the target the person named; the feature from the composition's title, through the word forms of `policy/workbench` `compose.promotion.feature`; the contracts from the first and last providers' declared schemas; every distinct card capability as a provider named by identity and the digest of its declaration there (never copied; a capability not declared as a provider is refused, `provider-undeclared`); and the flow, by `compose.promotion.steps` — for every step in the chain's order, one operation that names the step's provider (its capability, namespace and root scenario as the estate declares them) and forms its request from what the step takes (the first step the composition's input, each later one the answer of the step before, until the draft gives a step its own mapping), and one that calls it, its `providerId` the step's capability (the overlay); then one that returns the last answer. The estate calls a fixed capability in exactly these two operations (its own `generate-executive-financial-report` calls `ask-model` so); no estate port names and calls a provider in one. Nothing is invented, renamed or left out.
 
-### 2.9 Discover and use
+**The write and the verification.** The pipeline runs as the consumer's own SQL statements, each idempotent and content-addressed, under the website's own sign-in ([the flight foundation](authoring-flight-foundation.md)). Then the consumer reads back what the estate stored and compares it with the consumer's computed canonical bytes, digest for digest; a divergence refuses the declaration (`AUTHORING_*_DIVERGENT`). Then the estate's own checks judge it: topology conformance (`model.assert_capability_topology_conformance`) and execution authority conformance (`model.assert_execution_authority_conformance`), and a real invocation, whose run shows the operations executing and their providers called.
+
+**The rules the estate enforces** — each one a refusal or a kernel failure when missed, learned one at a time and all built into the module:
+- a display label on the capability and on every referenced provider (`TOPOLOGY_LABEL_MISSING`, `TOPOLOGY_PROVIDER_LABEL_MISSING`);
+- the positional operation identity — the typed rows carry `<capability>.operation.<1-based>`, matching the authority's canonical operations one to one (`EXECUTION_OPERATION_IDENTITY_DIVERGENT`);
+- ports live in the capability's own namespace (`sidefx:capability:<id>`) — the kernel resolves every operation's port binding there, and a port anywhere else compiles to nothing and the kernel fails with a null reference;
+- the scenario's full tag set (`@root-scenario` among them) and the root scenario row (`SCENARIO_ROOT_NOT_UNIQUE_OR_UNRESOLVED`);
+- the estate pointer points at the newest estate-linked definition (`GRAPH_COMPILER_INVALID_INTERFACE_AUTHORITY`).
+
+**The defect lineage, recorded so no one repeats it.** The first promotion, of composition `mcie4vckvq7qu` (derived from run `321bffd5`), sent DSL the estate's compiler expanded into 79 operations and 143 provider rows: the estate installed exactly what the website sent, and the owner called it bogus. Each attempt after it taught one rule: `v5` proved the DSL compiler is estate-dependent and out; `v6` (runtime dispatch) declared no bindings; `v7` (pinned ports) showed none; `v8`–`v10` taught the labels, the positional identity, the root tags and the port namespace; `v11` completed, but its run (`5042002d`) was given a hand-built input naming `read-dsl-authoring-fingerprint` as the dispatch target, and all seven of its operations called that one capability: none called its provider. `v12`, the first promotion assembled from the saved draft (revision 17) by the promotion process, declared seven operations and six overlay providers, conformant; its run (`80fd3995`) failed at the first operation, `REQUEST_NAMED_INVOCATION_CAPABILITY_ID_MISSING:executionTarget`: the estate's `generic-capability-invocation.v1` calls whatever capability the request names, never a capability its port names. `v13`, the same draft with `sda-projected-capability-invocation-port.v2` naming each provider by its document digest, declared and conformant; its run (`4fcfd312`) failed at the first operation, `PROJECTED_CAPABILITY_BINDING_REFERENCE_MISSING`: that port also needs the provider's projected binding, which these providers do not declare. The estate's own capabilities call a fixed capability in two operations: an inline transformation naming it as a literal (`executionTarget`) and wrapping the request (`dispatchRequest`), then the request-named dispatch (`generate-executive-financial-report-compose-model-port` and `-model-port`). The attempts remain in the estate as v3–v13; the true path is the authoring request above, assembled by the consumer and written by the consumer.
+
+**How promotion work is proven: from the draft, in the app.** The owner, 2026-11-17: “customize the composition draft, and have Sidney take a look at it in the app to see if that looks good. Once Sidney says yes that looks good then get back to debugging the promotion process for V12. Once V12 is declared, invoke it to make sure it returns the same result as the run it was derived from.” The order is fixed: (1) the composition draft is customized with the app's own composition operations, each change a kept revision; (2) the owner reviews it in the app and says yes; (3) the draft is promoted through the promotion process, its authoring request assembled from the saved draft; (4) the declared capability is invoked, and its answer is compared with the answer of the run the draft was derived from. An authoring request assembled by hand in a script, outside the draft, proves nothing about promotion and is never the route: it skips the draft the promotion is driven by and the owner's review.
+
+**What the person sees.** The review shows what the promotion would assemble — the operations, their providers and their binding configurations — and offers the signed post only when the composition is fully wired (every operation after the first takes what the operation before it answers; nothing is invented). The review's state is computed from the stored composition with no read: `empty`, `not-configured`, `ready`, then the stored reference's `declaring`, `declared`, `refused`, `uncertain` or `unavailable`, drawn stale when the candidate changed since.
+
+**What is stored.** The composition's promotion is a declared reference (`workbench/compose/promotion-defs` v6): route `estate-database`, target (capability id and namespace), revision, digest, request digest, state, when requested and settled, and for a declaration the source digest, document digest, capability version and change id. The capability itself is what the estate stores; the composition stores only the reference.
+
+### 2.8 Discover and use
 
 The new capability is an ordinary declared capability: it appears in the person's catalog, can be placed on another composition, and is run like any other, by an objective OV3 pursues (OV3's selection is the estate's) or by a direct declared invocation the person approves. A run of it calls its providers; its Orchestration tab shows them as calls, each with its own calls inside.
 
-### 2.10 The second cycle
+### 2.9 The second cycle
 
 Deriving from a run of the promoted capability places its providers' capabilities as cards, as stage 2.3 does for any run. Reuse is proven when a later objective's run uses the promoted capability and its evidence shows the providers called (the [authoring lifecycle](capability-authoring-lifecycle.md#5-proof-and-generic-enforcement)'s two-cycle proof, for composition).
 
@@ -96,13 +111,14 @@ Deriving from a run of the promoted capability places its providers' capabilitie
 
 | Document | Collection | Holds | Bound |
 |---|---|---|---|
-| A composition | `compositions`, keyed by principal | Title, counters, undo history, the candidate (cards, bindings, basis, `derivedFrom`), the layout, the last check's verdicts and run id, OV3 proposals' dispositions, the latest promotion's reference | 64 KiB (`architecture/composition-economy`) |
+| A composition | `compositions`, keyed by principal | Title, counters, undo history, the candidate (cards, bindings, basis, `derivedFrom`), the layout, the last check's verdicts and run id, OV3 proposals' dispositions, the latest promotion's reference (declared, or a legacy turn's) | 64 KiB (`architecture/composition-economy`) |
 | A kept revision | `composition-revisions`, create-only | The candidate at that revision, what made it | 64 KiB; 100 kept |
-| A promotion request | The proposed turn's invocation | The declared change and its text | 68 KiB |
+| A promotion's text | Not stored: the authoring request is assembled from the candidate at the post, written once, named by its digests | Nothing | Assembled and sent once |
 | The run | The estate | Events, graphs, output | Never copied |
-| A provider's declaration | The estate | Its document, contracts, steps | Never copied; two schemas written into the interface (2.7) |
+| A provider's declaration | The estate | Its document, contracts, steps | Never copied; the request names its contracts by id |
+| The declared capability | The estate database | Its declaration | Written once, by the consumer's own statements |
 
-A composition stored before the correction with a copied declaration, scenario or run is read through the declared migration (`src/store/migrations/content.json`): its cards and bindings stay, the run it named becomes `derivedFrom`, its digest is made again, so a promotion proposed from it cannot be approved.
+A composition stored before the correction with a copied declaration, scenario or run is read through the declared migration (`src/store/migrations/content.json`): its cards and bindings stay, the run it named becomes `derivedFrom`, its digest is made again, so a promotion is made from its new digest only.
 
 ## 4. What each stage costs
 
@@ -112,8 +128,7 @@ A composition stored before the correction with a copied declaration, scenario o
 | Derive | One events read; one catalog read and one details read per capability placed (both cached for `declarationCacheSeconds`) | None | About 1 KB per card, and the run's id |
 | An edit of meaning | The catalog and details of a card placed or re-pinned | None | One kept revision |
 | Review | The composition; for findings, one read of the check's run | None | None |
-| Promote | One declared-contract read per provider whose schema is written or whose input is mapped; one preparation of the writer | None | The text (2,103 characters for the one-operation composition of run `34193871`) |
-| Approve | The preparation again | One | The turn's run id |
+| Promote (declare) | One contracts read, then the authoring pipeline's batches: one per provider declaration, one per contract, one per flow entry, the shell, the ledger and the read-back — about thirty small batches total, each content-addressed and idempotent | None; no sfx-api call, no estate run | One composition write: the promotion's reference only |
 
 Nothing grows with the size of a run or of a declaration.
 
@@ -124,7 +139,10 @@ Nothing grows with the size of a run or of a declaration.
 - A capability re-expressed under another identity (a clone). Doing again what a capability does is calling it (CE1).
 - A binding, a mapping or a conversion invented (CC4, CC6).
 - A bound raised, or an exception drawn, so that ordinary use fits (CE4).
-- Anything admitted without the person's approval of that turn (CC1, W1).
+- A run admitted by the composer (CC1), or a promotion that proposes a turn, calls OV3 or reads by sfx-api.
+- An estate procedure called by the consumer's authoring statements: the invariant test refuses any statement that EXECs one.
+- A binding configuration hardcoded into the authoring module: platforms, provider catalogs and configurations are data the composition draft supplies.
+- A composition promoted before it is fully wired (an operation after the first would take nothing from the one before it), or a capability declared twice.
 
 ## 6. States and refusals
 
@@ -136,14 +154,17 @@ Nothing grows with the size of a run or of a declaration.
 | Derive | `not-in-catalog`, `not-pinnable`, `unavailable` | A capability the person's catalog does not list, one with no definition digest, or a read that failed |
 | Derive | `limit-cards`, `limit-compositions` | More capabilities than a composition holds; the person's compositions are at their bound |
 | Edit | `conflict` | The form was rendered for another revision |
-| Review | `undeclarable`, with the bindings named | Bindings the estate's grammar cannot declare (2.7); no promotion is offered until they change |
-| Promote | `conflict`, `not-declared`, `too-large`, `unavailable` | Another revision, bindings the grammar cannot declare, or a request that does not conform; a provider or the writer not declared; the text over its bound; a read failed |
-| Approve | `conflict` | The candidate changed since the promotion was proposed, or a declaration changed since it was prepared |
+| Review | `not-wired`, with the cards named | An operation after the first takes nothing from the one before it; the post is not offered until the composition is wired |
+| Promote | `declared` | Written, read back and verified: every stored byte matches the consumer's computed bytes, and the estate's conformance checks pass |
+| Promote | `refused`, with the step and the estate's error | The request was invalid (`AUTHORING_REQUEST_INVALID`), a write was refused, or the read-back diverged (`AUTHORING_*_DIVERGENT`) |
+| Promote | `unavailable`, `not-configured` | No connection or sign-in; no estate database configured |
 
 ## 7. Enforcement
 
-- **Contracts:** every boundary above has its registered contract (`workbench/composition`, `workbench/composition-revision`, `workbench/compose/*`, `workbench/input/compose-*`, `policy/workbench` `compose`).
+- **Contracts:** every boundary above has its registered contract (`workbench/composition`, `workbench/composition-revision`, `workbench/compose/*`, `workbench/input/compose-*`, `policy/workbench` `compose`; the authoring invariant: `policy/estate-authoring` and `workbench/estate-authoring-request`).
 - **Architecture:** `architecture/composition-economy` holds what the stored composition, its revision and the promotion request may carry (only named members; closed and bounded), what ordinary use stores, and the composition cases committed, in bytes.
+- **The authoring invariant:** `test/invariants/estate-authoring.test.js` proves determinism (the same request sends the same statements, byte for byte), refusal before anything is sent, the canonical text's stability, and that no authoring statement calls an estate procedure.
+- **The estate's own checks:** topology conformance and execution-authority conformance (both must answer CONFORMANT), then a real invocation whose run shows the operations executing and their providers called.
 - **Observations:** `observed/compose-orchestration` and `observed/composition-promotion` measure every stage above over the cases in `test/fixtures/composition-promotion-cases`, through Ring 0 and through the rendered pages and forms, each fact computed independently from the case.
 
 ## 8. The owner's words that govern this
@@ -156,6 +177,18 @@ Nothing grows with the size of a run or of a declaration.
 | 2026-11-16 | “Document the entire lifecycle so that we get the shit right.” | This document |
 | 2026-11-16 | “The lifecycle is generic and shouldn't know anything about the cards that are on the canvas besides the fact that they are capabilities within the estate.” | Every stage |
 | 2026-11-16 | “Promotion is an authoring concern.” | 2.7 |
+| 2026-11-17 | “we need the consumer app to own that process for the composition lifecycle” | 2.7 |
+| 2026-11-17 | “fed, unfed, admission, refusal, etc. We're being buried in terminology that is blocking a very simple implementation strategy.” | The whole lifecycle: keep it plain |
+| 2026-11-17 | “The estate database is a high change surface, and therefore we need a foundational invariant outside of that change surface to declare any capabilities we need in the estate database.” | The Mandatory Instructions |
+| 2026-11-17 | “Once we create the deterministic authoring capability in the consumer, we will declare a mirror of that authoring capability in the estate so that model providers in the estate (OV3 agent network) can declare capabilities without dependence on the consumer app. This allows two ways of declaring capabilities, and if something breaks the capability authoring in the estate, the consumer will always be a viable backup for OV3.” | 2.7, 2.8: the mirror and the two ways |
+| 2026-11-17 | “We need to prove that the consumer side capability authoring can promote the composition draft (15 orchestrated capabilities) to an authored capability that contains ~15 operations that bind to providers (capabilities) from the composition.” | 2.7: the proof — composition `mcie4vckvq7qu`, derived from run `321bffd5` |
+| 2026-11-17 | “All this functionality is already native in the estate (over 800+ capabilities) so this is not new functionality; we're simply extending the robustness and flexibility of capability authoring.” | The whole lifecycle |
+| 2026-11-17 | “We need to fix the promotion process to use the consumer authoring so that it is deterministic and not dependent on the estate.” | 2.7 |
+| 2026-11-17 | “Why not simply use SQL instead of DSL so that we're not estate-dependent?” | 2.7: the consumer's authoring is its own SQL |
+| 2026-11-17 | “The foundational invariant is supposed to leave room for variability and optionality... the configuration will ultimately be dictated by the composition draft. There are many different types of provider binding configurations. So don't hardcode the configuration into the foundational invariant.” | 2.7: the invariant/variability split |
+| 2026-11-17 | “All seven need to be overlays.” | 2.7: the binding configuration the owner asked for, as data |
+| 2026-11-17 | “customize the composition draft, and have Sidney take a look at it in the app to see if that looks good. Once Sidney says yes that looks good then get back to debugging the promotion process for V12. Once V12 is declared, invoke it to make sure it returns the same result as the run it was derived from.” | 2.7: how promotion work is proven, from the draft, in the app |
+| 2026-11-17 | About the last promotion: “the corrupt capability has over 140 providers”, “The last promotion was bogus”, “it does have excessive operations”. | 2.7, the defect lineage |
 
 ## 9. Status
 
@@ -165,6 +198,5 @@ Nothing grows with the size of a run or of a declaration.
 | 2.3 Derive | Every capability that ran in the scope, the run's own included: in production since 2026-11-16 (`main` at `8d508bf`, CI/CD run `44012535386`; `/healthz` answered build `8d508bfc9308`). A composition derived before it holds what the earlier build placed |
 | 2.4 | In production |
 | 2.5 Check | The verdicts and the check run's reference are in production; no check is published (U31) |
-| 2.6, 2.7 | The declaration follows the bindings and refuses, named, what the grammar cannot declare: in production since 2026-11-16 (`main` at `8d508bf`, CI/CD run `44012535386`; `/healthz` answered build `8d508bfc9308`) |
-| 2.8 | In production since `d163d77`; the first promotion in production is the owner's |
-| 2.9, 2.10 | Open: proven when a promoted capability is declared, run, and a later objective uses it |
+| 2.6, 2.7 | The promotion process assembles the authoring request from the saved draft and the consumer's module writes it, every port read back at the version each operation invokes; each step is two operations (`compose.promotion.steps`). Two configurations of the run's derivation, both approved by the owner in the app on 2026-11-17 (“We need to prove both. The foundational invariant is meant to enable variability, not suppress it.”): `mnzt87txjelwk` (the run's own capability alone) declared as `generate-executive-financial-report-v14`, 3 operations, 1 overlay provider; `mcie4vckvq7qu` (its seven top-level steps) declared as `-v15`, 15 operations, 6 overlay providers; both CONFORMANT. Nothing is pushed: the promotion record is not yet stored on the drafts |
+| 2.8, 2.9 | Run with run `321bffd5`'s objective: `v14`'s run (`4c7a4a4b`) exit 0 with the same answer on 14 of 19 facts (RETURNED, ANSWERED, FULFILLED; the report GENERATED for AVGO, Broadcom Inc., FPA 3.8833 C+, validation FINDINGS, retention COMMITTED, delivery DELIVERED, the same rules digest); the pursuit inside is an agent loop and took 4 turns, not 1, and its report is a trial. `v15`'s run (`848abf5d`) called each of its seven providers in the draft's order, the first promoted capability to do so; each step took the step before's answer, so the steps after the first refused what they got (`REPORT_TICKER_REQUIRED`, `DECLARED_CHANGE_ENVELOPE_INVALID`): configuration 2 needs each step's request mapping in the draft, next. The reuse half is open |

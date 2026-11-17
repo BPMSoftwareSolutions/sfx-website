@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/external/sfx-estate-database/read-back/v1.json",
+  "title": "A declared capability, read back",
+  "description": "What policy/estate-database statements.readBack answers from the estate database for one capability id: the capability with its latest version, and the ledger's latest capability-from-dsl change for it, with that change's source and document digests. Either is absent when the estate holds none. Checked in src/server/workbench/estate-database.js before any member is read.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "capability": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["capabilityId", "capabilityVersionPk"],
+      "properties": {
+        "capabilityId": { "type": "string", "pattern": "^[a-z0-9][a-z0-9.-]{0,199}$" },
+        "isMcpTooling": { "type": "boolean" },
+        "capabilityVersionPk": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "change": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["disposition"],
+      "properties": {
+        "changeId": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "disposition": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "changedAt": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "sourceDigest": { "$ref": "#/$defs/digest" },
+        "documentDigest": { "$ref": "#/$defs/digest" }
+      }
+    }
+  },
+  "$defs": {
+    "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" }
+  },
+  "examples": [
+    {},
+    { "capability": { "capabilityId": "sample-composed", "isMcpTooling": true, "capabilityVersionPk": 42 }, "change": { "changeId": "c-1", "disposition": "COMMITTED", "changedAt": "2026-11-17T12:00:00", "sourceDigest": "sha256:1111111111111111111111111111111111111111111111111111111111111111", "documentDigest": "sha256:2222222222222222222222222222222222222222222222222222222222222222" } }
+  ]
+}

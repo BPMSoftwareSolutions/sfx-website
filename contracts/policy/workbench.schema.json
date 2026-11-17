@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/policy/workbench/v14.json",
+  "$id": "https://www.sidefx.io/contracts/policy/workbench/v15.json",
   "title": "Workbench policy",
   "description": "src/policy/workbench.json: the objective entry the workbench admits runs to (OV3), the declared actions it may admit, and the workbench's bounds (docs/workbench-plan.md, invariant W7; docs/outcome-views-plan.md, VD6 and the outcome bounds of 4.1 and 4.3; docs/gcp-integration-plan.md, invariant X4). The entry's and every action's fields are const, so pointing the workbench at another capability is a schema change (section 5.1). v4 (docs/capability-composer-plan.md 7.3): compose, the Capability Composer's bounds and the contract roles that are a card's inputs and products. v6 (docs/incident-operations-plan.md 4.2, 7.2, 7.8, 8): surfaces, the role each workbench surface needs (RI11), the operations bounds (RI16) and the run account's (7.8), and the OV3 entry's continuation input contract (4.5's last row, U23). v7 (docs/gcp-integration-plan.md U8, corrected 2026-11-14): the declared action retrieve-page, the Page tab's artifact retrieval through the estate capability read-retained-artifact, and the keeps value artifact.",
   "type": "object",
@@ -26,7 +26,8 @@
     "surfaces",
     "operations",
     "runs",
-    "authoring"
+    "authoring",
+    "declare"
   ],
   "properties": {
     "$schema": {
@@ -791,37 +792,20 @@
           "type": "object",
           "additionalProperties": false,
           "required": [
-            "promote",
+            "namespace",
             "change",
             "sourceMaxChars",
-            "resultPointer",
-            "forms"
+            "claimSeconds",
+            "forms",
+            "feature",
+            "steps"
           ],
-          "$comment": "v14 (flight frontier-composition-correction-20261116; docs/composition-by-reference.md CE1 to CE3): promotion by reference. promote: the declared capability that makes a declared change (the estate’s governed writer), by identity. change: the declared-change envelope and the payload’s members beside the DSL text. sourceMaxChars: the estate compiler’s own bound on that text. resultPointer: where the run’s answer states the change’s disposition. forms: the DSL’s line forms, which src/lib/composition-dsl.js fills. Identities and grammar are data; no module names one. v11 to v13 named an import read and a clone promotion with proof cases: recorded as an architecture violation, gone.",
+          "$comment": "v15 (the owner, 2026-11-17: \"We need to fix the promotion process to use the consumer authoring so that it is deterministic and not dependent on the estate.\"): promotion declares directly in the estate database (src/server/workbench/estate-database.js) on the person's signed post; the turn, the writer capability it invoked (promote) and the run output read (resultPointer) are gone. namespace: the namespace a promoted capability is declared in. change: the declared change envelope the estate's writer receives, every payload member except source, which the server writes from the saved candidate. sourceMaxChars: the text's bound (the estate compiler's). claimSeconds: how long a declaration in flight holds the composition before another post may claim it. forms: the DSL's line forms (the declare page's text, and the crawl's). feature and steps: the authoring request's words and how each step becomes its operations, which promotion assembles for the consumer's own authoring (src/server/workbench/estate-authoring.js); no DSL. v14 (flight frontier-composition-correction-20261116; docs/composition-by-reference.md CE1 to CE3): promotion by reference.",
           "properties": {
-            "promote": {
-              "type": "object",
-              "additionalProperties": false,
-              "required": [
-                "capability",
-                "namespace"
-              ],
-              "$comment": "The declared capability a promotion invokes, by identity: a selection the invocation preparation resolves against the person's catalog and its declared root input contract (src/server/workbench/invocations.js).",
-              "properties": {
-                "capability": {
-                  "type": "string",
-                  "pattern": "^[a-z0-9][a-z0-9.-]{0,199}$"
-                },
-                "namespace": {
-                  "type": "string",
-                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,99}$"
-                },
-                "inputContract": {
-                  "type": "string",
-                  "minLength": 1,
-                  "maxLength": 200
-                }
-              }
+            "namespace": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,99}$",
+              "description": "The namespace a promoted capability is declared in, and the one a derivation falls back to."
             },
             "change": {
               "type": "object",
@@ -862,11 +846,6 @@
               "type": "integer",
               "minimum": 1,
               "maximum": 65536
-            },
-            "resultPointer": {
-              "type": "string",
-              "pattern": "^(/[^/~]+)+$",
-              "maxLength": 200
             },
             "forms": {
               "type": "object",
@@ -979,6 +958,182 @@
                   }
                 }
               }
+            },
+            "claimSeconds": {
+              "type": "integer",
+              "minimum": 60,
+              "maximum": 3600,
+              "description": "A declaration in flight holds its composition this long; after it, another post may claim it (a crashed request never blocks promotion for good)."
+            },
+            "feature": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "intent",
+                "outcome",
+                "inquiries",
+                "given",
+                "when",
+                "then"
+              ],
+              "properties": {
+                "intent": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 400
+                },
+                "outcome": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 400
+                },
+                "inquiries": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 3,
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 400
+                  }
+                },
+                "given": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 400
+                },
+                "when": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 400
+                },
+                "then": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 400
+                }
+              },
+              "description": "The promoted capability's words (contracts/workbench/estate-authoring-request feature), as forms over {intent} (the composition's title), {target} (the new capability's id), {first} and {last} (the first and last operations' capabilities) and {providers} (every operation's capability, in order). The same composition gives the same words."
+            },
+            "steps": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "names",
+                "request",
+                "call",
+                "answer",
+                "takes"
+              ],
+              "properties": {
+                "names": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "request",
+                    "call",
+                    "answer"
+                  ],
+                  "properties": {
+                    "request": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 40
+                    },
+                    "call": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 40
+                    },
+                    "answer": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 40
+                    }
+                  },
+                  "description": "The operations' names, as forms over {card}: the step's request, its call, and the one answer operation."
+                },
+                "request": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "platformCapabilityId",
+                    "configuration"
+                  ],
+                  "properties": {
+                    "platformCapabilityId": {
+                      "type": "string",
+                      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*[.]v[0-9]+$",
+                      "maxLength": 120
+                    },
+                    "configuration": {
+                      "type": "object",
+                      "minProperties": 1
+                    }
+                  },
+                  "description": "The operation that names a step's provider and forms its request: the estate's inline transformation, its string values naming {capability}, {namespace} and {scenario} (the provider, its namespace, its root scenario as the estate database declares it), and a value that is exactly {takes}: what the step takes, an expression the draft gives the step or takes.first/takes.next."
+                },
+                "call": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "platformCapabilityId",
+                    "configuration"
+                  ],
+                  "properties": {
+                    "platformCapabilityId": {
+                      "type": "string",
+                      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*[.]v[0-9]+$",
+                      "maxLength": 120
+                    },
+                    "configuration": {
+                      "type": "object",
+                      "minProperties": 1
+                    }
+                  },
+                  "description": "The operation that calls the provider the request names (the estate's request-named dispatch), its providerId the step's capability: the operation's overlay provider."
+                },
+                "answer": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "platformCapabilityId",
+                    "configuration"
+                  ],
+                  "properties": {
+                    "platformCapabilityId": {
+                      "type": "string",
+                      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*[.]v[0-9]+$",
+                      "maxLength": 120
+                    },
+                    "configuration": {
+                      "type": "object",
+                      "minProperties": 1
+                    }
+                  },
+                  "description": "The last operation: the last call's answer, returned as the capability's result."
+                },
+                "takes": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "first",
+                    "next"
+                  ],
+                  "properties": {
+                    "first": {
+                      "type": "object",
+                      "minProperties": 1
+                    },
+                    "next": {
+                      "type": "object",
+                      "minProperties": 1
+                    }
+                  },
+                  "description": "What a step takes when the draft gives it no mapping: the first step, the composition's input; each later step, the answer of the step before."
+                }
+              },
+              "description": "How a composition's steps become operations (the owner, 2026-11-17: the estate calls a fixed capability in two operations, the way its own capabilities do): for every step, in order, one operation that names the step's provider and forms its request, and one that calls it; then one that returns the last answer. The step's capability fills each form; nothing is decided by what a capability is."
             }
           }
         },
@@ -1652,6 +1807,22 @@
           "type": "integer",
           "minimum": 1,
           "maximum": 100
+        }
+      }
+    },
+    "declare": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "formBodyBytes"
+      ],
+      "description": "The declare page (/admin/workbench/declare).",
+      "properties": {
+        "formBodyBytes": {
+          "type": "integer",
+          "minimum": 65536,
+          "maximum": 1048576,
+          "description": "The declare post's body bound, sized from compose.promotion.sourceMaxChars: a source of that many characters, each URL-encoded at up to nine bytes (a three-byte UTF-8 character), plus the form's other fields."
         }
       }
     }

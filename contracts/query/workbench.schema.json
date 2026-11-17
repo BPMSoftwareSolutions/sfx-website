@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/query/workbench/v11.json",
+  "$id": "https://www.sidefx.io/contracts/query/workbench/v12.json",
   "title": "Query parameters of the workbench",
   "description": "What every page under the adminWorkbench endpoint (src/policy/endpoints.json) reads from its query string: ?notice names the outcome of the post that redirected here (Post/Redirect/Get), ?from where a moved conversation came from (so the notice can offer Undo), ?confirm=delete asks a conversation page to show its delete confirmation; v2 (docs/outcome-views-plan.md 4.7): ?sample the retained turn a view editor previews against, and the views notices; v3 (docs/gcp-integration-plan.md section 6.3): ?service picks a declared service for the composer, ?unit a program unit, ?tab and ?turn the review panel's tab and delivered turn, and ?download=1 answers the review's page as an attachment. v4 (docs/capability-composer-plan.md 7.2 and 8): the Capability Composer's view state: ?q and ?section the catalog panel's search, ?card and ?binding the selection the inspector shows, ?viewpoint, ?altitude, ?outline=1, ?inspect (findings or trail), the simulate page's ?kind, ?step and the replayed ?conversation and ?turn, and the composer's notices. Validated with the generated validator (src/generated/query.js); an invalid value is ignored.",
   "type": "object",
@@ -80,9 +80,20 @@
         "continuation-proposed",
         "no-continuation",
         "composition-derived",
-        "not-derivable"
+        "not-derivable",
+        "promotion-declared",
+        "promotion-refused",
+        "promotion-uncertain",
+        "promotion-unavailable",
+        "not-configured",
+        "undeclarable",
+        "unfed",
+        "already-declared",
+        "target-taken",
+        "provider-changed",
+        "provider-undeclared"
       ],
-      "$comment": "Only a code crosses the URL; the words for each live in src/content/workbench.json, whose contract requires one message per code. v4: the Capability Composer's outcomes (plan 7.5). v5: applying or dismissing an OV3 proposal (CC9). v6 (docs/incident-operations-plan.md 7.2, 7.8): an incident act proposed into the viewer's own conversation (act-proposed), a continuation proposed (continuation-proposed), and a run that kept no continuation to resume (no-continuation). v7 (docs/compose-orchestration-plan.md 7.3): a derivation applied (composition-derived), a call that cannot be derived from (not-derivable), a card a claim names kept (card-called), the segment removed (segment-removed)."
+      "$comment": "Only a code crosses the URL; the words for each live in src/content/workbench.json, whose contract requires one message per code. v4: the Capability Composer's outcomes (plan 7.5). v5: applying or dismissing an OV3 proposal (CC9). v6 (docs/incident-operations-plan.md 7.2, 7.8): an incident act proposed into the viewer's own conversation (act-proposed), a continuation proposed (continuation-proposed), and a run that kept no continuation to resume (no-continuation). v7 (docs/compose-orchestration-plan.md 7.3): a derivation applied (composition-derived), a call that cannot be derived from (not-derivable), a card a claim names kept (card-called), the segment removed (segment-removed). v12 (the owner, 2026-11-17: promotion declares directly in the estate database, deterministic and not dependent on the estate): the promote post's outcomes. promotion-declared, promotion-refused, promotion-uncertain, promotion-unavailable: what the declaration answered; not-configured: no estate database to declare into; undeclarable: bindings the estate's grammar cannot declare; unfed: cards after the first that no binding feeds, so each would send its provider an empty request; already-declared: this revision is declared already, with this text; target-taken: the id names a capability this composition did not declare, or one of its own providers; provider-changed: a provider's declaration no longer has the contract its card pinned (re-pin it); provider-undeclared: a card's capability is not declared as a provider in the estate, so no operation can bind it by reference."
     },
     "from": {
       "anyOf": [

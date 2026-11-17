@@ -1,0 +1,104 @@
+{
+  "$schema": "../../contracts/editor/content/workbench-declare.schema.json",
+  "nav": {
+    "rail": "Declare · Capability DSL",
+    "side": "Declare a capability"
+  },
+  "page": {
+    "title": "Declare a capability",
+    "description": "Write or paste a capability's DSL source, check that the estate database compiles it, and declare it there."
+  },
+  "heading": "Declare a capability",
+  "lede": "Write or paste a capability's DSL source. Check compiles it in the estate database and writes nothing. Declare installs it there through the estate's own writer, with no estate capability, OV3 or SideFX API in the path.",
+  "form": {
+    "heading": "DSL source",
+    "sourceLabel": "Capability DSL source",
+    "sourceHint": "At most {max} characters. It is sent as typed and kept in this form after a refusal.",
+    "sourceError": "Enter the DSL source, at most {max} characters.",
+    "mcpLabel": "MCP tooling",
+    "mcpHint": "Declare the capability as MCP tooling. Checked by default.",
+    "check": "Check",
+    "declare": "Declare",
+    "expired": "That form expired. Nothing was sent; here it is again with your source."
+  },
+  "target": {
+    "heading": "Estate database",
+    "server": "Server",
+    "database": "Database",
+    "signIn": "Sign-in",
+    "signInKinds": {
+      "entra": "Microsoft Entra token",
+      "login": "SQL login"
+    }
+  },
+  "notConfigured": {
+    "heading": "The estate database is not set up",
+    "text": "This site has no estate database to declare into. Set {server} and {database} in the environment and restart the site; the form appears here once they are set."
+  },
+  "empty": {
+    "heading": "Nothing checked or declared yet",
+    "text": "Check compiles your source and shows what it would declare. Declare writes it to the estate database and reads it back."
+  },
+  "labels": {
+    "capabilityId": "Capability",
+    "capabilityVersion": "Version",
+    "isMcpTooling": "MCP tooling",
+    "sourceDigest": "Source digest",
+    "documentDigest": "Document digest",
+    "changeId": "Change",
+    "receipt": "Receipt",
+    "status": "Status",
+    "code": "Code",
+    "message": "Message",
+    "reason": "Reason",
+    "yes": "Yes",
+    "no": "No",
+    "none": "None",
+    "changedAt": "Changed"
+  },
+  "results": {
+    "compiled": {
+      "heading": "Compiled",
+      "text": "The estate database compiled this source. Nothing was written."
+    },
+    "refused": {
+      "heading": "Refused",
+      "text": "The estate database refused this source. Nothing was written. Your source is kept below."
+    },
+    "declared": {
+      "heading": "Declared",
+      "text": "The capability is declared in the estate database. It was read back and the change is committed."
+    },
+    "uncertain": {
+      "heading": "Sent, not confirmed",
+      "text": "The change was sent to the estate database but could not be confirmed. Look the capability up before you declare it a second time: it may already be declared.",
+      "reasons": {
+        "answer-lost": "The estate database's answer was lost after the change was sent.",
+        "read-back-failed": "The change was sent, but reading the capability back failed.",
+        "read-back-differs": "The change was sent, but what was read back does not match it."
+      },
+      "again": "Look it up"
+    },
+    "unavailable": {
+      "heading": "The estate database is unavailable",
+      "text": "Nothing was written. Try again; if it keeps happening, the sign-in or the connection to the estate database needs attention."
+    },
+    "notConfigured": {
+      "heading": "The estate database is not set up",
+      "text": "Nothing was written. Set {server} and {database} in the environment."
+    },
+    "found": {
+      "heading": "Found in the estate database",
+      "text": "This is the capability and its latest DSL change as the estate database holds them now. Nothing was written."
+    },
+    "notFound": {
+      "heading": "Not in the estate database",
+      "text": "The estate database holds no capability with this id. Nothing was written: declare it again when you are ready."
+    }
+  },
+  "diagnostics": {
+    "heading": "Diagnostics",
+    "none": "No diagnostics.",
+    "line": "line {line}"
+  }
+}

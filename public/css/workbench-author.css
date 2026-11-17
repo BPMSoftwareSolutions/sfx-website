@@ -123,3 +123,8 @@ textarea.wb-au-input{resize:vertical}
   .wb-au-sec{padding:14px}
   .wb-au-dl{grid-template-columns:minmax(0,1fr)}
 }
+.wb-dc-result.is-ok{border-color:rgba(var(--green-rgb),.35)}
+.wb-dc-result.is-warn{border-color:rgba(var(--gold-rgb),.35)}
+.wb-dc-result.is-bad{border-color:var(--danger-line)}
+.wb-dc-result:focus-visible{outline:2px solid var(--accent-light);outline-offset:2px}
+.wb-au-field label:has(input[type=checkbox]){display:flex;align-items:center;gap:8px;color:var(--text)}

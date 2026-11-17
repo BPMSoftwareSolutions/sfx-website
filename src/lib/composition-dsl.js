@@ -94,6 +94,15 @@ export function operationsOf(candidate, roles) {
   return { operations: order.map((card, i) => ({ card, capabilityId: /** @type {string} */ (capabilityOf.get(card)), fed: i === 0 ? 'request' : fedBy.has(card) ? 'previous' : 'nothing' })) };
 }
 
+/**
+ * The cards of the operations after the first that no binding feeds, in the order they would be declared. Each would
+ * send its provider an empty request, so a promotion refuses them, named, never trimmed (docs/composition-lifecycle.md
+ * 2.7). The promotion of 2026-11-17 declared fifteen operations, fourteen of them unfed: the owner, “The last promotion
+ * was bogus.” Equivalently: the bindings must join every card into one chain from the first.
+ * @param {Operation[]} operations @returns {string[]}
+ */
+export const unfedOf = (operations) => operations.slice(1).filter((o) => o.fed === 'nothing').map((o) => o.card);
+
 /** The top-level members a declared schema names, in its own order. @param {Record<string, unknown>} schema @returns {string[]} */
 export const membersOf = (schema) => {
   const p = schema.properties;

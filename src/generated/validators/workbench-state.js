@@ -3,22 +3,22 @@
 /* eslint-disable */
 "use strict";
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const validate = validate606;
-const schema680 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/state/v3.json","title":"Workbench run state","description":"GET <adminWorkbench>/c/<conversation>/state: what an open conversation polls while one of its turns is admitting or running (docs/workbench-plan.md section 6; docs/gcp-integration-plan.md GD9). Each turn's phase, as the store now holds it after the service read its run (at most once per stateCacheSeconds), whether it is terminal (the page reloads to show the outcome), and for a running turn its progress revision and observation state (the page fetches the running card again when either changes), and v3 the revision of the advisory read with its run (the page fetches the card again when SideFX says something new while the progress stands still). It carries no objective, reply, label, message or credential: no content (GD9).","type":"object","additionalProperties":false,"required":["conversationId","pollSeconds","turns"],"properties":{"conversationId":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/conversationId"},"pollSeconds":{"type":"integer","minimum":1,"maximum":30},"turns":{"type":"array","maxItems":50,"items":{"type":"object","additionalProperties":false,"required":["turnId","phase","terminal"],"properties":{"turnId":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/turnId"},"phase":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/phase"},"terminal":{"type":"boolean","$comment":"False only for admitting and running: nothing else changes without a post."},"runState":{"type":"string","pattern":"^[a-z][a-z_-]{0,30}$","$comment":"The run's state as the API last answered it (running turns)."},"elapsedSeconds":{"type":"integer","minimum":0,"$comment":"Since admission (running turns)."},"unavailable":{"const":true,"$comment":"The last read of this run failed; the phase is the stored one."},"revision":{"type":"integer","minimum":0,"$comment":"v2: the running turn's progress revision (workbench/conversation turn.progress.revision). It changes whenever the follower wrote a new snapshot."},"observation":{"$ref":"https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/observation","$comment":"v2: how the website is following this run (GD9)."},"advisory":{"type":"integer","minimum":1,"maximum":1000000,"$comment":"v3 (docs/incident-operations-plan.md RD8, RS4): the running turn's advisory revision (workbench/operations/person read.revision): how many different advisories the person's own run's reads answered. Present only while an advisory is shown on the running card; it changes when SideFX says something new about the run, so the page fetches the running card again even while its progress stands still. A count: no statement, label or code (GD9)."}}}}},"examples":[{"conversationId":"ck3j2h4g5f6d7","pollSeconds":3,"turns":[{"turnId":"t0a1b2c3d4e","phase":"running","terminal":false,"runState":"running","elapsedSeconds":12}]},{"conversationId":"ck3j2h4g5f6d7","pollSeconds":3,"turns":[{"turnId":"t0a1b2c3d4e","phase":"running","terminal":false,"runState":"running","elapsedSeconds":12,"revision":4,"observation":"following"}]},{"conversationId":"ck3j2h4g5f6d7","pollSeconds":3,"turns":[{"turnId":"t0a1b2c3d4e","phase":"running","terminal":false,"runState":"running","elapsedSeconds":40,"revision":4,"observation":"following","advisory":2}]}]};
-const schema154 = {"type":"string","pattern":"^c[0-9a-z]{12}$","$comment":"c and 12 random base-36 characters; part of the conversation's URL."};
-const schema161 = {"type":"string","pattern":"^t[0-9a-z]{10}$","$comment":"t and 10 random base-36 characters."};
-const schema163 = {"enum":["ready","admitting","running","completed","failed","uncertain","refused","cancelled","superseded"],"$comment":"A turn's life (docs/workbench-plan.md section 6). ready: proposed, waiting for approval. admitting: approved, the admission is in flight. running: admitted, with a run id. completed and failed: the run ended, with its result. uncertain: the admission's answer never arrived. refused: the API refused the admission. cancelled: the person cancelled it before approving. superseded: a newer objective replaced it before approval."};
-const schema684 = {"enum":["following","reconnecting","unavailable","ended"],"$comment":"How the website is following a running turn's events (GD9, 6.5). following: the stream is open. reconnecting: it dropped and is being reopened after the last cursor. unavailable: no stream for observe.retrySeconds; the run-state read continues as before. ended: the stream said end, or the person's session ended."};
-const pattern130 = new RegExp("^c[0-9a-z]{12}$", "u");
-const pattern135 = new RegExp("^t[0-9a-z]{10}$", "u");
-const pattern342 = new RegExp("^[a-z][a-z_-]{0,30}$", "u");
-const func58 = Object.prototype.hasOwnProperty;
+export const validate = validate610;
+const schema690 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/state/v3.json","title":"Workbench run state","description":"GET <adminWorkbench>/c/<conversation>/state: what an open conversation polls while one of its turns is admitting or running (docs/workbench-plan.md section 6; docs/gcp-integration-plan.md GD9). Each turn's phase, as the store now holds it after the service read its run (at most once per stateCacheSeconds), whether it is terminal (the page reloads to show the outcome), and for a running turn its progress revision and observation state (the page fetches the running card again when either changes), and v3 the revision of the advisory read with its run (the page fetches the card again when SideFX says something new while the progress stands still). It carries no objective, reply, label, message or credential: no content (GD9).","type":"object","additionalProperties":false,"required":["conversationId","pollSeconds","turns"],"properties":{"conversationId":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/conversationId"},"pollSeconds":{"type":"integer","minimum":1,"maximum":30},"turns":{"type":"array","maxItems":50,"items":{"type":"object","additionalProperties":false,"required":["turnId","phase","terminal"],"properties":{"turnId":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/turnId"},"phase":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/phase"},"terminal":{"type":"boolean","$comment":"False only for admitting and running: nothing else changes without a post."},"runState":{"type":"string","pattern":"^[a-z][a-z_-]{0,30}$","$comment":"The run's state as the API last answered it (running turns)."},"elapsedSeconds":{"type":"integer","minimum":0,"$comment":"Since admission (running turns)."},"unavailable":{"const":true,"$comment":"The last read of this run failed; the phase is the stored one."},"revision":{"type":"integer","minimum":0,"$comment":"v2: the running turn's progress revision (workbench/conversation turn.progress.revision). It changes whenever the follower wrote a new snapshot."},"observation":{"$ref":"https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/observation","$comment":"v2: how the website is following this run (GD9)."},"advisory":{"type":"integer","minimum":1,"maximum":1000000,"$comment":"v3 (docs/incident-operations-plan.md RD8, RS4): the running turn's advisory revision (workbench/operations/person read.revision): how many different advisories the person's own run's reads answered. Present only while an advisory is shown on the running card; it changes when SideFX says something new about the run, so the page fetches the running card again even while its progress stands still. A count: no statement, label or code (GD9)."}}}}},"examples":[{"conversationId":"ck3j2h4g5f6d7","pollSeconds":3,"turns":[{"turnId":"t0a1b2c3d4e","phase":"running","terminal":false,"runState":"running","elapsedSeconds":12}]},{"conversationId":"ck3j2h4g5f6d7","pollSeconds":3,"turns":[{"turnId":"t0a1b2c3d4e","phase":"running","terminal":false,"runState":"running","elapsedSeconds":12,"revision":4,"observation":"following"}]},{"conversationId":"ck3j2h4g5f6d7","pollSeconds":3,"turns":[{"turnId":"t0a1b2c3d4e","phase":"running","terminal":false,"runState":"running","elapsedSeconds":40,"revision":4,"observation":"following","advisory":2}]}]};
+const schema164 = {"type":"string","pattern":"^c[0-9a-z]{12}$","$comment":"c and 12 random base-36 characters; part of the conversation's URL."};
+const schema171 = {"type":"string","pattern":"^t[0-9a-z]{10}$","$comment":"t and 10 random base-36 characters."};
+const schema173 = {"enum":["ready","admitting","running","completed","failed","uncertain","refused","cancelled","superseded"],"$comment":"A turn's life (docs/workbench-plan.md section 6). ready: proposed, waiting for approval. admitting: approved, the admission is in flight. running: admitted, with a run id. completed and failed: the run ended, with its result. uncertain: the admission's answer never arrived. refused: the API refused the admission. cancelled: the person cancelled it before approving. superseded: a newer objective replaced it before approval."};
+const schema694 = {"enum":["following","reconnecting","unavailable","ended"],"$comment":"How the website is following a running turn's events (GD9, 6.5). following: the stream is open. reconnecting: it dropped and is being reopened after the last cursor. unavailable: no stream for observe.retrySeconds; the run-state read continues as before. ended: the stream said end, or the person's session ended."};
+const pattern141 = new RegExp("^c[0-9a-z]{12}$", "u");
+const pattern146 = new RegExp("^t[0-9a-z]{10}$", "u");
+const pattern353 = new RegExp("^[a-z][a-z_-]{0,30}$", "u");
+const func80 = Object.prototype.hasOwnProperty;
 
-function validate606(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate610(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/workbench/state/v3.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate606.evaluated;
+const evaluated0 = validate610.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -71,7 +71,7 @@ errors++;
 if(data.conversationId !== undefined){
 let data0 = data.conversationId;
 if(typeof data0 === "string"){
-if(!pattern130.test(data0)){
+if(!pattern141.test(data0)){
 const err4 = {instancePath:instancePath+"/conversationId",schemaPath:"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/conversationId/pattern",keyword:"pattern",params:{pattern: "^c[0-9a-z]{12}$"},message:"must match pattern \""+"^c[0-9a-z]{12}$"+"\""};
 if(vErrors === null){
 vErrors = [err4];
@@ -176,7 +176,7 @@ vErrors.push(err12);
 errors++;
 }
 for(const key1 in data3){
-if(!(func58.call(schema680.properties.turns.items.properties, key1))){
+if(!(func80.call(schema690.properties.turns.items.properties, key1))){
 const err13 = {instancePath:instancePath+"/turns/" + i0,schemaPath:"#/properties/turns/items/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key1},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err13];
@@ -190,7 +190,7 @@ errors++;
 if(data3.turnId !== undefined){
 let data4 = data3.turnId;
 if(typeof data4 === "string"){
-if(!pattern135.test(data4)){
+if(!pattern146.test(data4)){
 const err14 = {instancePath:instancePath+"/turns/" + i0+"/turnId",schemaPath:"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/turnId/pattern",keyword:"pattern",params:{pattern: "^t[0-9a-z]{10}$"},message:"must match pattern \""+"^t[0-9a-z]{10}$"+"\""};
 if(vErrors === null){
 vErrors = [err14];
@@ -215,7 +215,7 @@ errors++;
 if(data3.phase !== undefined){
 let data5 = data3.phase;
 if(!(((((((((data5 === "ready") || (data5 === "admitting")) || (data5 === "running")) || (data5 === "completed")) || (data5 === "failed")) || (data5 === "uncertain")) || (data5 === "refused")) || (data5 === "cancelled")) || (data5 === "superseded"))){
-const err16 = {instancePath:instancePath+"/turns/" + i0+"/phase",schemaPath:"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/phase/enum",keyword:"enum",params:{allowedValues: schema163.enum},message:"must be equal to one of the allowed values"};
+const err16 = {instancePath:instancePath+"/turns/" + i0+"/phase",schemaPath:"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/phase/enum",keyword:"enum",params:{allowedValues: schema173.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err16];
 }
@@ -240,7 +240,7 @@ errors++;
 if(data3.runState !== undefined){
 let data7 = data3.runState;
 if(typeof data7 === "string"){
-if(!pattern342.test(data7)){
+if(!pattern353.test(data7)){
 const err18 = {instancePath:instancePath+"/turns/" + i0+"/runState",schemaPath:"#/properties/turns/items/properties/runState/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z_-]{0,30}$"},message:"must match pattern \""+"^[a-z][a-z_-]{0,30}$"+"\""};
 if(vErrors === null){
 vErrors = [err18];
@@ -327,7 +327,7 @@ errors++;
 if(data3.observation !== undefined){
 let data11 = data3.observation;
 if(!((((data11 === "following") || (data11 === "reconnecting")) || (data11 === "unavailable")) || (data11 === "ended"))){
-const err25 = {instancePath:instancePath+"/turns/" + i0+"/observation",schemaPath:"https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/observation/enum",keyword:"enum",params:{allowedValues: schema684.enum},message:"must be equal to one of the allowed values"};
+const err25 = {instancePath:instancePath+"/turns/" + i0+"/observation",schemaPath:"https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/observation/enum",keyword:"enum",params:{allowedValues: schema694.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err25];
 }
@@ -407,7 +407,7 @@ vErrors.push(err31);
 }
 errors++;
 }
-validate606.errors = vErrors;
+validate610.errors = vErrors;
 return errors === 0;
 }
-validate606.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate610.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};

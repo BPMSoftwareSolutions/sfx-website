@@ -1,30 +1,105 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/workbench/compose/promotion-defs/v5.json",
+  "$id": "https://www.sidefx.io/contracts/workbench/compose/promotion-defs/v6.json",
   "title": "Capability Composer: promotion definitions",
-  "description": "What the Capability Composer keeps and draws for promoting a composition into a new declared capability by reference: the latest promotion a composition proposed, and the review’s promotion state with the operations it would declare.",
-  "$comment": "v1. The candidate is workbench/compose-defs v1's candidate with one more member, source: the complete authority of the imported capability as the estate answered it (read-declared-capability-document, an approved run), with its identity, revision and digests. It is meaning: src/lib/composition.js canonicalCandidate covers source (identity, revision, digests and the whole document) and leaves its provenance (the read run, when and by whom) out, as it does a card's. A source carries its document whole; nothing is cut or summarized. The capability identities are data (policy/workbench compose.promotion); no module names one. ARCHITECTURE VIOLATION, recorded 2026-11-16 (docs/composition-by-reference.md, CE1 to CE3): a source that carries its document whole is a copied declaration, and promoting it is a clone. Composition binds existing capabilities as providers and names them by identity and digest. Kept as built until the correction; do not extend, and do not model another contract on it. By reference (flight frontier-composition-correction-20261116; docs/composition-by-reference.md CE1 to CE3): a promotion declares a capability whose operations bind the composition’s cards as providers. The imported source, its authority and answer, the pending import and the proof cases of the clone form are gone.",
+  "description": "What the Capability Composer keeps and draws for promoting a composition into a new declared capability by reference: the latest promotion a composition made (a declaration in the estate database, or a turn proposed before 2026-11-17), and the review's promotion state with the operations it would declare.",
+  "$comment": "v6 (the owner, 2026-11-17: \"We need to fix the promotion process to use the consumer authoring so that it is deterministic and not dependent on the estate.\"): promotion declares directly in the estate database on the person's signed post (src/server/workbench/estate-database.js); no turn, no OV3, no sfx-api, no estate run. promotionRef is either a declaredRef (written from now on) or the v5 turn reference, proposedRef, kept so every stored composition reads unchanged: read only, never written, and its turn is refused at approval. The review is drawn from the stored reference alone, with no read. v1. The candidate is workbench/compose-defs v1's candidate with one more member, source: the complete authority of the imported capability as the estate answered it (read-declared-capability-document, an approved run), with its identity, revision and digests. It is meaning: src/lib/composition.js canonicalCandidate covers source (identity, revision, digests and the whole document) and leaves its provenance (the read run, when and by whom) out, as it does a card's. A source carries its document whole; nothing is cut or summarized. The capability identities are data (policy/workbench compose.promotion); no module names one. ARCHITECTURE VIOLATION, recorded 2026-11-16 (docs/composition-by-reference.md, CE1 to CE3): a source that carries its document whole is a copied declaration, and promoting it is a clone. Composition binds existing capabilities as providers and names them by identity and digest. Kept as built until the correction; do not extend, and do not model another contract on it. By reference (flight frontier-composition-correction-20261116; docs/composition-by-reference.md CE1 to CE3): a promotion declares a capability whose operations bind the composition’s cards as providers. The imported source, its authority and answer, the pending import and the proof cases of the clone form are gone.",
   "$defs": {
-    "runId": {
-      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId"
+    "promotionRef": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/declaredRef"
+        },
+        {
+          "$ref": "#/$defs/proposedRef"
+        }
+      ],
+      "$comment": "A composition's latest promotion: a declaration (declaredRef), or a turn proposed before 2026-11-17 (proposedRef, read only)."
     },
-    "turnRef": {
+    "admission": {
       "type": "object",
       "additionalProperties": false,
       "required": [
-        "conversationId",
-        "turnId"
+        "state"
       ],
+      "$comment": "The review's promotion state, drawn from the stored composition alone (no read). empty: no card. undeclarable: bindings the estate's grammar cannot declare, named. unfed: cards after the first that no binding feeds, named (each would send its provider an empty request). not-configured: the website has no estate database to declare into. ready: the target form and the operations as they would be declared. declaring, declared, refused, uncertain, unavailable: the latest declaration's state as stored, stale when the candidate changed since. Each refusal state carries the latest promotion too, when there is one. Promotion is authoring: it calls none of the cards' capabilities.",
       "properties": {
-        "conversationId": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/conversationId"
+        "state": {
+          "enum": [
+            "empty",
+            "undeclarable",
+            "unfed",
+            "not-configured",
+            "ready",
+            "declaring",
+            "declared",
+            "refused",
+            "uncertain",
+            "unavailable"
+          ]
         },
-        "turnId": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/turnId"
+        "operations": {
+          "$ref": "#/$defs/operations"
+        },
+        "promotion": {
+          "$ref": "#/$defs/promotionRef"
+        },
+        "stale": {
+          "type": "boolean"
+        },
+        "bindings": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 80,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/bindingId"
+          },
+          "$comment": "undeclarable: the bindings the estate’s grammar cannot declare (docs/composition-lifecycle.md 2.7): a card fed by two cards, a card feeding two, or a cycle."
+        },
+        "cards": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 40,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/cardId"
+          },
+          "$comment": "unfed: the cards after the first that no binding feeds, in the order they would be declared (docs/composition-lifecycle.md 2.7)."
         }
       }
     },
-    "promotionRef": {
+    "operations": {
+      "type": "array",
+      "maxItems": 40,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "card",
+          "capabilityId",
+          "fed"
+        ],
+        "properties": {
+          "card": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/cardId"
+          },
+          "capabilityId": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/capabilityId"
+          },
+          "fed": {
+            "enum": [
+              "request",
+              "previous",
+              "nothing"
+            ],
+            "$comment": "What feeds the operation’s request: the composition’s own request (the first), the operation before it (a binding joins the two cards), or nothing (the estate sends its provider an empty request)."
+          }
+        }
+      },
+      "$comment": "A composition’s operations as they would be declared (docs/composition-lifecycle.md 2.7): one per card, each bound to its capability as provider, in the order the bindings give (a card a binding feeds right after the card that feeds it; otherwise the order placed), and what feeds its request: the composition’s request (the first), the operation before it (a binding joins them), or nothing. Derived from the candidate; no read."
+    },
+    "proposedRef": {
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -36,7 +111,7 @@
         "turnId",
         "requestedAt"
       ],
-      "$comment": "The latest promotion proposed from this composition: the target identity, the candidate revision and digest the prepared request carries, the request body's digest, and its turn. Approval admits it only while the candidate is still that revision and digest (src/server/workbench/compositions.js approvalCurrent).",
+      "$comment": "Read only, never written (v5, retired 2026-11-17): a promotion proposed as a turn before promotion declared directly. Its turn is refused at approval (src/server/workbench/compositions.js approvalCurrent); the review draws it as history.",
       "properties": {
         "target": {
           "type": "object",
@@ -74,119 +149,160 @@
         }
       }
     },
-    "phase": {
-      "anyOf": [
-        {
-          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/phase"
-        },
-        {
-          "const": "gone"
-        }
-      ],
-      "$comment": "The proposed turn's phase as the person's conversation keeps it (workbench/defs phase); gone when the turn is no longer there."
-    },
-    "admission": {
+    "declaredRef": {
       "type": "object",
       "additionalProperties": false,
       "required": [
-        "state"
+        "route",
+        "target",
+        "revision",
+        "digest",
+        "state",
+        "requestedAt"
       ],
-      "$comment": "Review before admission, the proposal and the change followed (screens 27 to 29) (docs/composition-lifecycle.md 2.7). empty: the candidate has no card. undeclarable: bindings the estate’s grammar cannot declare, named; no promotion is offered. ready: the target form, with the declared capability that makes the change and the operations as they would be declared (one per card, each bound as provider, in the order the bindings give, and what feeds its request). proposed: the latest promotion and its turn’s phase, stale when the candidate changed since (approval is then refused), and the text its request carries. finished: the run’s declared-change disposition as answered, or its failure. Promotion is authoring: it calls none of the cards’ capabilities.",
+      "$comment": "The latest promotion written into the estate database by the consumer's own authoring (docs/composition-lifecycle.md 2.7; src/server/workbench/estate-authoring.js): the target, the candidate revision and digest the person's post was bound to, and what the authoring answered. declaring: claimed by a post and in flight (another post may claim it after policy/workbench compose.promotion.claimSeconds). declared: written and read back, every operation's port at the version it invokes. refused, unavailable, not-configured: what the attempt answered; nothing is declared. The request itself is never kept: its canonical digest names it, and the estate database keeps what it declared.",
       "properties": {
-        "state": {
-          "enum": [
-            "empty",
-            "undeclarable",
-            "ready",
-            "proposed",
-            "finished"
-          ]
+        "route": {
+          "const": "estate-database"
         },
-        "capability": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/capabilityId"
-        },
-        "operations": {
-          "$ref": "#/$defs/operations"
-        },
-        "promotion": {
-          "$ref": "#/$defs/promotionRef"
-        },
-        "phase": {
-          "$ref": "#/$defs/phase"
-        },
-        "stale": {
-          "type": "boolean"
-        },
-        "runId": {
-          "$ref": "#/$defs/runId"
-        },
-        "disposition": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 200,
-          "$comment": "The declared change’s disposition as the run answered it (policy/workbench compose.promotion.resultPointer)."
-        },
-        "failure": {
+        "target": {
           "type": "object",
           "additionalProperties": false,
+          "required": [
+            "capabilityId",
+            "namespaceId"
+          ],
           "properties": {
-            "code": {
-              "type": "string",
-              "maxLength": 200
+            "capabilityId": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/capabilityId"
             },
-            "message": {
-              "type": "string",
-              "maxLength": 2000
+            "namespaceId": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/namespaceId"
             }
           }
         },
-        "source": {
+        "revision": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/revision"
+        },
+        "digest": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/digest"
+        },
+        "requestDigest": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/digest",
+          "$comment": "The canonical digest of the authoring request sent (workbench/estate-authoring-request), assembled from the saved candidate."
+        },
+        "state": {
+          "enum": [
+            "declaring",
+            "declared",
+            "refused",
+            "uncertain",
+            "unavailable",
+            "not-configured"
+          ]
+        },
+        "requestedAt": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"
+        },
+        "settledAt": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"
+        },
+        "sourceDigest": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/digest",
+          "$comment": "Not written by the consumer's authoring: a declaration's text digest, from the route through the estate's compiler."
+        },
+        "documentDigest": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/digest",
+          "$comment": "The SHA-256 of the capability document the authoring wrote, as it answered it."
+        },
+        "capabilityVersion": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "changeId": {
           "type": "string",
           "minLength": 1,
-          "maxLength": 65536,
-          "$comment": "Once proposed: the DSL text exactly as the proposed request carries it (the turn’s prepared invocation, read with the turn). It names each provider by id; its only schema text is the composition’s own interface."
+          "maxLength": 200,
+          "$comment": "Not written by the consumer's authoring: the estate ledger's change, from the route through the estate's compiler."
         },
-        "bindings": {
-          "type": "array",
-          "minItems": 1,
-          "maxItems": 80,
-          "uniqueItems": true,
-          "items": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/bindingId"
+        "code": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "supersedes": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "conversationId",
+            "turnId"
+          ],
+          "properties": {
+            "conversationId": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/conversationId"
+            },
+            "turnId": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/turnId"
+            }
           },
-          "$comment": "undeclarable: the bindings the estate’s grammar cannot declare (docs/composition-lifecycle.md 2.7): a card fed by two cards, a card feeding two, or a cycle."
-        }
-      }
-    },
-    "operations": {
-      "type": "array",
-      "maxItems": 40,
-      "items": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "card",
-          "capabilityId",
-          "fed"
-        ],
-        "properties": {
-          "card": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/cardId"
-          },
-          "capabilityId": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/capabilityId"
-          },
-          "fed": {
-            "enum": [
-              "request",
-              "previous",
-              "nothing"
-            ],
-            "$comment": "What feeds the operation’s request: the composition’s own request (the first), the operation before it (a binding joins the two cards), or nothing (the estate sends its provider an empty request)."
-          }
+          "$comment": "The turn a promotion proposed before 2026-11-17, kept named so it is never admitted (src/server/workbench/compositions.js approvalCurrent), carried from declaration to declaration."
         }
       },
-      "$comment": "A composition’s operations as they would be declared (docs/composition-lifecycle.md 2.7): one per card, each bound to its capability as provider, in the order the bindings give (a card a binding feeds right after the card that feeds it; otherwise the order placed), and what feeds its request: the composition’s request (the first), the operation before it (a binding joins them), or nothing. Derived from the candidate; no read."
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "const": "declared"
+              }
+            },
+            "required": [
+              "state"
+            ]
+          },
+          "then": {
+            "required": [
+              "requestDigest",
+              "settledAt",
+              "documentDigest",
+              "capabilityVersion"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "enum": [
+                  "refused",
+                  "uncertain",
+                  "unavailable",
+                  "not-configured"
+                ]
+              }
+            },
+            "required": [
+              "state"
+            ]
+          },
+          "then": {
+            "required": [
+              "settledAt"
+            ]
+          }
+        }
+      ]
     }
   }
 }

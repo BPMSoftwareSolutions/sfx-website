@@ -1,0 +1,21 @@
+{
+  "$schema": "../../contracts/editor/policy/estate-database.schema.json",
+  "resource": "https://database.windows.net/",
+  "port": 1433,
+  "appName": "sfx-website",
+  "connectTimeoutSeconds": 20,
+  "requestTimeoutSeconds": 180,
+  "maxAnswerBytes": 16777216,
+  "statements": {
+    "compile": "SET NOCOUNT ON; DECLARE @input nvarchar(max) = {input}; DECLARE @model bigint = (SELECT estate_model_pk FROM source.current_model WHERE singleton_id = 1); DECLARE @compiled TABLE (value nvarchar(max)); INSERT @compiled EXEC analysis.compile_capability_dsl @input = @input, @estate_model_pk = @model; SELECT value FROM @compiled;",
+    "declare": "SET NOCOUNT ON; DECLARE @input nvarchar(max) = {input}; EXEC model.apply_declared_change @input = @input;",
+    "readBack": "SET NOCOUNT ON; DECLARE @capability nvarchar(200) = {capabilityId}; SELECT (SELECT JSON_QUERY((SELECT c.capability_id AS capabilityId, CAST(c.is_mcp_tooling AS bit) AS isMcpTooling, MAX(v.capability_version_pk) AS capabilityVersionPk FROM model.capability c JOIN model.capability_version v ON v.capability_pk = c.capability_pk WHERE c.capability_id = @capability GROUP BY c.capability_id, c.is_mcp_tooling FOR JSON PATH, WITHOUT_ARRAY_WRAPPER)) AS capability, JSON_QUERY((SELECT TOP (1) e.change_id AS changeId, e.disposition AS disposition, CONVERT(varchar(33), e.changed_at, 126) AS changedAt, 'sha256:' + LOWER(CONVERT(varchar(64), e.source_digest, 2)) AS sourceDigest, 'sha256:' + LOWER(CONVERT(varchar(64), e.after_digest, 2)) AS documentDigest FROM model.engineering_change e WHERE e.change_kind = N'capability-from-dsl' AND (e.capability_id = @capability OR e.object_name = @capability) ORDER BY e.changed_at DESC, e.engineering_change_pk DESC FOR JSON PATH, WITHOUT_ARRAY_WRAPPER)) AS change FOR JSON PATH, WITHOUT_ARRAY_WRAPPER) AS value;",
+    "contracts": "SET NOCOUNT ON; DECLARE @ids nvarchar(max) = {capabilityIds}; DECLARE @model bigint = (SELECT estate_model_pk FROM source.current_model WHERE singleton_id = 1); SELECT (SELECT i.value AS capabilityId, N'sha256:' + LOWER(RIGHT(g.digest, 64)) AS documentDigest, (SELECT COUNT(*) FROM OPENJSON(d.text, '$.scenarios') s WHERE JSON_VALUE(s.value, '$.root') = N'true') AS roots, JSON_QUERY((SELECT r.inputContract AS contractId, JSON_QUERY((SELECT TOP (1) c.value FROM OPENJSON(d.text, '$.contracts') c WHERE JSON_VALUE(c.value, '$.id') = r.inputContract), '$.schema') AS [schema] FOR JSON PATH, WITHOUT_ARRAY_WRAPPER)) AS input, JSON_QUERY((SELECT r.outcomeContract AS contractId, JSON_QUERY((SELECT TOP (1) c.value FROM OPENJSON(d.text, '$.contracts') c WHERE JSON_VALUE(c.value, '$.id') = r.outcomeContract), '$.schema') AS [schema] FOR JSON PATH, WITHOUT_ARRAY_WRAPPER)) AS output, r.scenarioId AS rootScenarioId, pv.digest AS providerDigest FROM OPENJSON(@ids) i OUTER APPLY (SELECT TOP (1) JSON_VALUE(x.definition_json, '$.semantics.document_digest') AS digest FROM analysis.v_selected_semantic_definition x WHERE x.estate_model_pk = @model AND x.object_kind = N'CAPABILITY_DOCUMENT' AND x.namespace_id = N'sidefx:capability-documents' AND x.declared_id = i.value) g OUTER APPLY (SELECT TOP (1) CONVERT(nvarchar(max), CONVERT(varchar(max), o.content_bytes) COLLATE Latin1_General_100_BIN2_UTF8) AS text FROM source.content_object o WHERE o.content_digest = TRY_CONVERT(binary(32), RIGHT(g.digest, 64), 2) AND HASHBYTES('SHA2_256', o.content_bytes) = o.content_digest) d OUTER APPLY (SELECT TOP (1) JSON_VALUE(s.value, '$.scenarioId') AS scenarioId, JSON_VALUE(s.value, '$.inputContract') AS inputContract, JSON_VALUE(s.value, '$.outcomeContract') AS outcomeContract FROM OPENJSON(d.text, '$.scenarios') s WHERE JSON_VALUE(s.value, '$.root') = N'true') r OUTER APPLY (SELECT TOP (1) N'sha256:' + LOWER(CONVERT(varchar(64), x.definition_digest, 2)) AS digest FROM analysis.v_selected_semantic_definition x WHERE x.estate_model_pk = @model AND x.object_kind = N'PROVIDER' AND x.namespace_id = N'sidefx:providers' AND x.declared_id = i.value) pv FOR JSON PATH) AS value;"
+  },
+  "compiled": "COMPILED",
+  "committed": "COMMITTED",
+  "receipt": {
+    "contractId": "declared-change-receipt.v1",
+    "dispositionPointer": "/disposition"
+  }
+}

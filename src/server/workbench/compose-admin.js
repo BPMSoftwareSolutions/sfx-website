@@ -119,9 +119,9 @@ export const isComposeRoute = (route) => ['compose', 'compose-latest', 'composit
  *   logger: import('../../lib/logger.js').Logger,
  *   now: () => number,
  *   published?: (contractId: string) => Promise<any>,
- *   invocations?: import('./invocations.js').Invocations,
+ *   estateDatabase: import('./estate-database.js').EstateDatabase,
+ *   estateAuthoring: ReturnType<typeof import('./estate-authoring.js').createEstateAuthoring>,
  *   readOutput?: ((req: {runId: string, token: string}) => Promise<{kind: string, output?: any, digest?: string}>) | null,
- *   conversation?: (principalId: string, conversationId: string, token: string | null) => Promise<any | null>,
  *   readEvents?: ((req: {runId: string, token: string}) => Promise<import('../../sfx-api/events.js').EventsRead>) | null,
  * }} deps
  *   published: the outcome view published for a contract id (./views.js), so a record inside a kept answer (a finding)
@@ -130,7 +130,10 @@ export const isComposeRoute = (route) => ['compose', 'compose-latest', 'composit
  *   its capability (6.8).
  *   reads: the declaration reads (the scenario read among them) the canvas's expanded cards need; null while SideFX
  *   sign-in is off. service: the workbench's turn lifecycle, the only path to an admission (asking OV3 proposes a turn
- *   there; the replay reads the viewer's finished turns).
+ *   there; the replay reads the viewer's finished turns). estateDatabase: the one read a promotion assembles its request
+ *   from, and the target's status (./compose-promotion.js). estateAuthoring: the composer's one effect, a promotion
+ *   written into the estate database by the consumer's own authoring (./estate-authoring.js; the owner, 2026-11-17);
+ *   it admits no run.
  */
 export function createComposeAdmin(deps) {
   const { paths, compositions, renderer, render } = deps;

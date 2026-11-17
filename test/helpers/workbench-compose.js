@@ -51,7 +51,7 @@ import { driveSimulate } from './workbench-compose-simulate.js';
 import { driveAsk } from './workbench-compose-ask.js';
 import { driveProposals } from './workbench-compose-proposals.js';
 import { driveProposalViews } from './workbench-compose-proposal-views.js';
-import { driveComposition } from './workbench-compose-promotion.js';
+import { driveComposition, promotionStandIns } from './workbench-compose-promotion.js';
 import { storedEconomy } from '../../scripts/contracts/sources/composition-economy.mjs';
 import { workbenchPolicy } from '../../src/policy/workbench.js';
 
@@ -169,6 +169,7 @@ export function composeBrowser(app, fetch, who) {
  *   seed: (doc: any) => Promise<void>,
  *   onPost?: (intent: string, label: string, body: Record<string, string>) => void,
  *   onRedirect?: (label: string, location: string) => void,
+ *   promotion: ReturnType<typeof import('./workbench-compose-promotion.js').promotionStandIns>,
  * }} ComposeDrive
  *   story: the composition the foundation's steps leave for the tracks (three cards, one binding). postBody: a post
  *   built from a contract's example with the page's form token, for a scaffold whose form no view renders yet (each
@@ -196,7 +197,9 @@ export async function driveCompose({ t, boot, bootOpts, views, fetchFor, onPost,
   // The events read at its shipped decoded bound: compose orchestrations read a real run's whole events (the derivation
   // cases' 94573e62, test/fixtures/composition-promotion-cases), past the test policy's small bound for the API crawl.
   const events = testPolicy().operations;
-  const owner = await bootIdentity(t, boot, { env: { ADMIN_PASSWORD: BREAK_GLASS_PASSWORD }, roles: /** @type {any} */ (['workbench']), now: () => clock.t, boot: bootOpts, policy: { operations: { ...events, readRunEvents: { ...events.readRunEvents, maxDecodedBytes: sfxApiPolicy.operations.readRunEvents.maxDecodedBytes } } } });
+  // The estate database's one read and the consumer's authoring, as a promotion reaches them (stood in).
+  const promotion = promotionStandIns();
+  const owner = await bootIdentity(t, boot, { env: { ADMIN_PASSWORD: BREAK_GLASS_PASSWORD }, roles: /** @type {any} */ (['workbench']), now: () => clock.t, boot: { ...bootOpts, estateDatabase: promotion.estateDatabase, estateAuthoring: promotion.estateAuthoring }, policy: { operations: { ...events, readRunEvents: { ...events.readRunEvents, maxDecodedBytes: sfxApiPolicy.operations.readRunEvents.maxDecodedBytes } } } });
   owner.fake.setCatalog(composeCatalog());
   const fetch = fetchFor(owner.app);
   const signedIn = async () => {
@@ -324,7 +327,7 @@ export async function driveCompose({ t, boot, bootOpts, views, fetchFor, onPost,
 
   // ------------------------------------------------- each track's states
   /** @type {ComposeDrive} */
-  const drive = { t, owner, clock, b, signedIn, glass, off, views, expect, submit, postBody, story: { id, path: at }, stored, seed, onPost, onRedirect };
+  const drive = { t, owner, clock, b, signedIn, glass, off, views, expect, submit, postBody, story: { id, path: at }, stored, seed, onPost, onRedirect, promotion };
   await driveDocuments(drive);
   await driveEdits(drive);
   await driveCanvas(drive);
