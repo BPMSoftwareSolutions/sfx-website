@@ -151,7 +151,7 @@ The owner's supplied incident-build account names six such operations. That late
 
 ### F09 — Composition was built as copying
 
-**Status, 2026-11-16: corrected, not yet in production** (flight `frontier-composition-correction-20261116`; [the correction](composition-correction-plan.md)). The import, clone promotion, copied segment and whole-run capture are removed; derive and promotion are by reference; stored compositions are migrated on read; `architecture/composition-economy` holds with no exemption.
+**Status, 2026-11-16: corrected, in production since 2026-11-16 (`main` at `d163d77`, pushed on the owner’s word, CI/CD run `44003931880`; `/healthz` answered build `d163d77ee6d0`)** (flight `frontier-composition-correction-20261116`; [the correction](composition-correction-plan.md)). The import, clone promotion, copied segment and whole-run capture are removed; derive and promotion are by reference; stored compositions are migrated on read; `architecture/composition-economy` holds with no exemption.
 
 **Added 2026-11-16, inspected at `cd678fd`. Priority: major architecture violation, named by the owner. C09’s bound on retained payloads, C10, and Ring 0’s composition-by-reference rule.**
 

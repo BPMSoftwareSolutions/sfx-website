@@ -41,7 +41,10 @@ Each step's script is in `build/`, numbered in the order it ran; the verificatio
 - [x] 8. Documents: the decision's sections 4 to 6, the plan's status and what the build settled, the two superseded plans, the workbench guide, the audit's F09, the testing register (19).
 - [x] 9. Verify: generation, types and the version gate (461 contracts against `adad636`) pass; the scoped compose crawl (`verify/compose-crawl.test.mjs`) is green; the DSL for run `34193871` compiles (`verify/compile-derived.mjs`, run `51be43b2-97ae-653c-58cd-46ff1c8bc471`, 2,103 characters, no diagnostics); the suite ran once, 706 of 710 passed, and the four it found (a boundary description over its bound, the copy contract’s stale example, a case’s call typed as text) were fixed in the data and the case contract and their file rerun, 502 of 502 (20).
 
-## What remains after the build
+## Landed
 
-- The push, on the owner's word. CI runs every gate and deploys.
+In production since 2026-11-16 (`main` at `d163d77`, pushed on the owner’s word, CI/CD run `44003931880`; `/healthz` answered build `d163d77ee6d0`).
+
+## What remains
+
 - In production: derive from run `34193871`, review, promote under a new id, approve (one estate run, the owner's), then one run of the promoted capability, which shows that it calls its provider (decision section 6, condition 1).
