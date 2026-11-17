@@ -383,7 +383,7 @@
       "description": "Workbench policy: the objective entry runs are admitted to (OV3) and the workbench's bounds (docs/workbench-plan.md, W7); validated at load (src/policy/workbench.js)."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/workbench/v14.json",
+      "schema": "https://www.sidefx.io/contracts/content/workbench/v15.json",
       "file": "src/content/workbench.json",
       "description": "Workbench copy: page titles, one message per notice code, and every string of the signed-in workbench's views (src/content/workbench.js)."
     },
@@ -539,7 +539,7 @@
       "description": "What public/js/workbench-compose.js relies on in the Capability Composer's markup and styles (CC16)."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/workbench-operations/v6.json",
+      "schema": "https://www.sidefx.io/contracts/content/workbench-operations/v7.json",
       "file": "src/content/workbench-operations.json",
       "description": "The incident operations' own words (src/content/workbench.js operationsCopy; docs/incident-operations-plan.md 6.6): the frame's (the network's tabs, the absence states of 6.4, the three facts, cohorts, signal kinds, whose read it is) and each region's (health, rehearsals, incident, runs, person, views), every empty state. The frame's words only (RI12)."
     },
@@ -606,7 +606,7 @@
       "match": "^[a-z0-9]+(-[a-z0-9]+)*\\.json$"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/workbench/composition-promotion-case/v5.json",
+      "schema": "https://www.sidefx.io/contracts/workbench/composition-promotion-case/v6.json",
       "dir": "test/fixtures/composition-promotion-cases",
       "description": "Composition cases (a run’s events reduced to the members deriving and the Orchestration tab read, the call derived from, the capability it binds and the providers’ declared contracts) driven by the Capability Composer crawl and the compose orchestration observation.",
       "match": "^[a-z0-9]+(-[a-z0-9]+)*\\.json$"
@@ -940,12 +940,12 @@
       "description": "Every run-state answer is validated before the workbench sends it (src/server/workbench/admin.js)"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/workbench/composition/v8.json",
+      "schema": "https://www.sidefx.io/contracts/workbench/composition/v9.json",
       "out": "src/generated/validators/workbench-composition.js",
       "description": "Every composition is validated before the workbench writes it and after any store reads it (src/store/content/documents.js)"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/workbench/composition-revision/v6.json",
+      "schema": "https://www.sidefx.io/contracts/workbench/composition-revision/v7.json",
       "out": "src/generated/validators/workbench-composition-revision.js",
       "description": "Every kept candidate revision is validated before the workbench writes it and after any store reads it (src/store/content/documents.js)"
     },
@@ -1059,7 +1059,7 @@
       "description": "GET /healthz/ready responses, healthy and degraded (test/contracts/observed.test.js)"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/page-context/v25.json",
+      "schema": "https://www.sidefx.io/contracts/page-context/v26.json",
       "description": "Every ctx the server passes to a view while the site is crawled: all routes, prefill links, both forms (GET, failed and successful POST), admin, 404 and 500 (test/contracts/observed.test.js)"
     },
     {
@@ -1243,7 +1243,7 @@
       "description": "Every capture post the readings page's form makes during the readings crawl (test/helpers/readings-admin.js)"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/query/workbench/v10.json",
+      "schema": "https://www.sidefx.io/contracts/query/workbench/v11.json",
       "description": "What every workbench page reads from each redirect and link the server produces during the workbench crawl (test/helpers/workbench-admin.js), plus a hostile value"
     },
     {
@@ -1383,11 +1383,11 @@
       "description": "Every provider inspection the content store holds after each capture of the workbench crawl (test/helpers/workbench-admin.js)"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/workbench/composition/v8.json",
+      "schema": "https://www.sidefx.io/contracts/workbench/composition/v9.json",
       "description": "Every composition the content store holds before and after each request of the Capability Composer's crawl (test/helpers/workbench-compose.js)"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/workbench/composition-revision/v6.json",
+      "schema": "https://www.sidefx.io/contracts/workbench/composition-revision/v7.json",
       "description": "Every kept candidate revision the content store holds during the Capability Composer's crawl (test/helpers/workbench-compose.js)"
     },
     {
@@ -1423,7 +1423,7 @@
       "description": "Every new post the Capability Composer's rendered forms make during its crawl (test/helpers/workbench-compose.js)"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/workbench/input/compose-place/v7.json",
+      "schema": "https://www.sidefx.io/contracts/workbench/input/compose-place/v8.json",
       "description": "Every place post the Capability Composer's rendered forms make during its crawl (test/helpers/workbench-compose.js)"
     },
     {
@@ -1683,7 +1683,7 @@
       "description": "Every promotion post the Capability Composer’s rendered review form makes during its crawl (test/helpers/workbench-compose-promotion.js)"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/workbench/input/compose-derive/v4.json",
+      "schema": "https://www.sidefx.io/contracts/workbench/input/compose-derive/v5.json",
       "description": "Every derive post the Orchestration tab’s rendered derive sheet makes during the Capability Composer’s crawl (test/helpers/workbench-compose-promotion.js)"
     },
     {
@@ -1691,7 +1691,7 @@
       "description": "Every composition case the Capability Composer crawl promotes by reference (test/helpers/workbench-compose-promotion.js)"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/observed/compose-orchestration/v4.json",
+      "schema": "https://www.sidefx.io/contracts/observed/compose-orchestration/v5.json",
       "description": "Every composition case of test/fixtures/composition-promotion-cases, through the foundation’s Ring 0 (the run’s calls, the derivation by reference, the DSL, the read migration and the trees placed, each measured independently: test/helpers/compose-orchestration.js) and through its screens (the compose crawl’s rendered pages and forms: test/helpers/workbench-compose-promotion.js)"
     },
     {

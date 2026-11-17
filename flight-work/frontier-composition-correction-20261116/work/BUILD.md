@@ -23,7 +23,7 @@ waits for the owner’s word.
 - **Candidate:** `cards`, `bindings`, optional `basis`, optional `derivedFrom` (`runId`, optional `call`, `capabilityId`, `readAt`, `readBy`; provenance, outside the digest). No `source`, no `scenario`, no `runCapture`.
 - **Operations** are the cards in the order they were placed (their minted ids). Each binds its card’s capability as provider.
 - **The DSL** (`src/lib/composition-dsl.js`, pure; its line forms are policy data): the composition’s own words, its interface (the first provider’s declared input schema and the last provider’s declared output schema, written inline because the DSL has no other form), one `uses provider` operation per card, `input <member> from …` for each top-level member of that provider’s input (from the scenario for the first card; from the card before it when a binding joins them), and `outcome from` the last.
-- **Derive** (`compose-derive`, root or a call’s cursor): a new composition with one card for the capability the run’s output names as its outcome’s producer (root) or the call reached (cursor), and `derivedFrom`. No turn, no approval.
+- **Derive** (`compose-derive`, root or a call’s cursor): a new composition with a card for every capability the scope called (the whole run: every call; a call: it and every call inside it), each once, in first-call order, and `derivedFrom`. No binding, no turn, no approval. *(Corrected by the owner after the first deploy: “I should see all the capability cards from the derived run in the created composition.” The first build placed one card, for the outcome's producer.)*
 - **Promote** (`compose-promote`): the DSL built on the server from the candidate and the providers’ declared contracts as read with the person’s session, sent as `declared-change.v1` / `capability-from-dsl` to the capability policy names (`apply-declared-change`), proposed as one turn. Approval is refused when the candidate changed since.
 - **Read migration:** a stored composition or revision that carries `source`, `scenario`, `runCapture`, `import` or `derivation` is read without them; its cards and bindings stay; a run it named becomes `derivedFrom`; its digest is the migrated candidate’s.
 
@@ -44,6 +44,10 @@ Each step's script is in `build/`, numbered in the order it ran; the verificatio
 ## Landed
 
 In production since 2026-11-16 (`main` at `d163d77`, pushed on the owner’s word, CI/CD run `44003931880`; `/healthz` answered build `d163d77ee6d0`).
+
+## The owner's correction after the first deploy
+
+Testing `d163d77` in production on run `321bffd5` (35 calls to 14 capabilities), the owner found one card and said: “I should see all the capability cards from the derived run in the created composition.” Then: “Document the entire lifecycle so that we get the shit right.” The lifecycle is [docs/composition-lifecycle.md](../../../docs/composition-lifecycle.md); derive was rebuilt to it (scripts 22 to 27): Ring 0 `derivedCapabilities`, the sheet listing the cards, the server resolving each, the cases stating the cards their derivation places, the observation's `cardsFromRun`, `everyCard` and `sizeFollowsCards`. The lesson, for every agent: an owner's requirement (“include the entire run”) is not narrowed to a heuristic of one's own (the outcome's producer); the narrowing was the defect.
 
 ## What remains
 

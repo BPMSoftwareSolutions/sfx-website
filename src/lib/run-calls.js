@@ -244,26 +244,42 @@ export function findExecution(run, capabilityIds) {
 }
 
 /**
- * The call a whole run is derived from: the root's own call that reached the capability the run's output names as what
- * produced its outcome (the last, when the root reached it more than once). Undefined when the output names no
- * capability the root called: the run's work is then its own capability's.
- * @param {RunCalls} run @param {unknown} producer what the output names, as read
- * @returns {Call | undefined}
+ * What a composition derived from a run places (docs/composition-lifecycle.md 2.3): one card for every capability the
+ * scope called, each capability once, in the order it was first called. The scope of the whole run ('root') is every
+ * call the run made; the scope of a call is that call and every call inside it, at any depth. A run that called nothing
+ * places its own capability. Undefined when the run holds no such call. Nothing of the run is copied by the caller: it
+ * names the run, the call and the capability of the scope.
+ * @param {RunCalls} run @param {'root' | number} key
+ * @returns {{capabilityId: string, call?: Call, capabilities: {capabilityId: string, namespaceId?: string}[]} | undefined}
+ *   capabilityId: the scope's own (the run's, or the call's); call: the call, for a call's scope
  */
-export function producerCall(run, producer) {
-  if (typeof producer !== 'string') return undefined;
-  return run.calls.filter((c) => c.parent === null && c.capabilityId === producer).at(-1);
-}
-
-/**
- * What a composition derived from a run binds (docs/composition-by-reference.md): for the whole run ('root'), the root's
- * call to what its output names as the producer of its outcome (producerCall), else null, the run's own capability; for
- * a call's cursor, that call. Undefined when the run holds no such call. Nothing of the run is copied by the caller: it
- * names the run, this call's cursor and its capability.
- * @param {RunCalls} run @param {'root' | number} key @param {unknown} producer what the run's output names, as read
- * @returns {Call | null | undefined}
- */
-export function derivedCall(run, key, producer) {
-  if (key === 'root') return producerCall(run, producer) ?? null;
-  return run.calls.find((c) => c.cursor === key);
+export function derivedCapabilities(run, key) {
+  /** @type {Call[]} */
+  let scope;
+  /** @type {Call | undefined} */
+  let call;
+  if (key === 'root') scope = [...run.calls];
+  else {
+    call = run.calls.find((c) => c.cursor === key);
+    if (!call) return undefined;
+    const byCursor = new Map(run.calls.map((c) => [c.cursor, c]));
+    scope = [];
+    for (const queue = [call]; queue.length; ) {
+      const c = /** @type {Call} */ (queue.shift());
+      scope.push(c);
+      for (const child of c.children) {
+        const next = byCursor.get(child);
+        if (next) queue.push(next);
+      }
+    }
+  }
+  /** @type {Map<string, {capabilityId: string, namespaceId?: string}>} */
+  const placed = new Map();
+  for (const c of scope.sort((a, b) => a.cursor - b.cursor)) {
+    if (!placed.has(c.capabilityId)) placed.set(c.capabilityId, { capabilityId: c.capabilityId, ...(c.namespaceId ? { namespaceId: c.namespaceId } : {}) });
+  }
+  const own = call ? call.capabilityId : run.root.capabilityId;
+  if (!own) return undefined;
+  const capabilities = placed.size ? [...placed.values()] : [{ capabilityId: own, ...(run.root.namespaceId ? { namespaceId: run.root.namespaceId } : {}) }];
+  return { capabilityId: own, ...(call ? { call } : {}), capabilities };
 }

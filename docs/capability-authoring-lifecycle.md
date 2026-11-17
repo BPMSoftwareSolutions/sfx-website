@@ -17,7 +17,7 @@ The earlier candidate-authoring foundation deployed at `14ca30b786195b976a5ba8f5
 | Consumer foundation | Validates documents, composes and pins flight plans, defines deterministic control/bindings/recovery, constructs artifacts, preserves revisions and verifies evidence | It remains generic across capability, provider, language and profile identities; external mechanics and domain decisions retain their existing owners |
 | Declared estate capabilities | Perform authoritative checks, proof execution, compatibility judgments, governed admission and execution | Their results must carry sufficient execution-associated evidence for the consumer to accept the claimed status |
 
-These are responsibilities, not new access roles. One person may be both kinds of builder. Existing principal ownership, access controls and session protections continue to apply. Capability authoring creates a declaration; graph composition assembles existing declarations. Their documents remain distinct while using shared foundation mechanisms.
+These are responsibilities, not new access roles. One person may be both kinds of builder. Existing principal ownership, access controls and session protections continue to apply. Capability authoring creates a declaration; graph composition assembles existing declarations, by reference ([composition lifecycle](composition-lifecycle.md)). Their documents remain distinct while using shared foundation mechanisms.
 
 ## 2. Required lifecycle
 

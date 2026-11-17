@@ -18,7 +18,7 @@
  * steps the card whose steps are shown (it is open too); derive the call the derive sheet starts from. A key the run does
  * not hold is ignored, never guessed at.
  */
-import { derivedCall, executionOf, localName } from './run-calls.js';
+import { derivedCapabilities, executionOf, localName } from './run-calls.js';
 
 /** @typedef {import('./run-calls.js').RunCalls} RunCalls */
 /** @typedef {import('./run-calls.js').Execution} Execution */
@@ -126,7 +126,7 @@ function insideOf(run, x) {
  * and, with derive, the sheet for that call. Calls past callsMax are not drawn and the view says it was cut (X4).
  * @param {RunCalls} run
  * @param {{
- *   runId: string, open?: string, steps?: string, derive?: number | 'root', producer?: unknown, kinds: CallKinds, metrics: TreeMetrics, callsMax: number,
+ *   runId: string, open?: string, steps?: string, derive?: number | 'root', kinds: CallKinds, metrics: TreeMetrics, callsMax: number,
  *   pins?: ReadonlyMap<string, {revision?: string, definitionDigest?: string}>,
  * }} o
  */
@@ -234,7 +234,7 @@ export function orchestrationView(run, o) {
   const tree = node(run.root);
   const placed = tidyLayout(tree, o.metrics);
   const kindOfLink = (/** @type {PlacedLink} */ l) => cards.find((c) => c.key === l.to)?.call?.kind;
-  const derive = o.derive !== undefined ? deriveSheet(run, o.derive, o.producer) : undefined;
+  const derive = o.derive !== undefined ? deriveSheet(run, o.derive) : undefined;
   return {
     runId: o.runId,
     capabilityId: run.root.capabilityId,
@@ -259,21 +259,21 @@ export function orchestrationView(run, o) {
 const partsOf = (m) => ({ head: m.head, row: m.row, foot: m.foot });
 
 /**
- * The derive sheet (?derive=root or a call's cursor): the capability a composition derived from it binds as the provider
- * of its one operation, and the operation that called it. For the whole run, that is what the run's output names as the
- * producer of its outcome, when the run's own capability called it, else the run's own (./run-calls.js derivedCall).
- * Nothing of the run or of the capability's declaration is copied, so any call the run holds can be derived from
- * (docs/composition-by-reference.md). Undefined when the run holds no such call.
- * @param {RunCalls} run @param {number | 'root'} key @param {unknown} producer what the run's output names, as read
+ * The derive sheet (?derive=root or a call's cursor; docs/composition-lifecycle.md 2.3): the scope (the whole run, or a
+ * call with the operation that made it), and every capability card a composition derived from it places, each once, in
+ * the order it was first called (./run-calls.js derivedCapabilities). Nothing of the run or of a capability's
+ * declaration is copied. Undefined when the run holds no such call.
+ * @param {RunCalls} run @param {number | 'root'} key
  */
-export function deriveSheet(run, key, producer) {
-  const call = derivedCall(run, key, producer);
-  if (call === undefined) return undefined;
-  if (call === null) return { call: /** @type {const} */ ('root'), capabilityId: run.root.capabilityId };
-  const parent = call.parent === null ? run.root : executionOf(run, call.parent);
+export function deriveSheet(run, key) {
+  const derived = derivedCapabilities(run, key);
+  if (!derived) return undefined;
+  const call = derived.call;
+  const parent = call ? (call.parent === null ? run.root : executionOf(run, call.parent)) : undefined;
   return {
     call: key,
-    capabilityId: call.capabilityId,
-    ...(call.operationId ? { operationId: call.operationId, local: localName(call.operationId, parent?.capabilityId ?? '') } : {}),
+    capabilityId: derived.capabilityId,
+    ...(call?.operationId ? { operationId: call.operationId, local: localName(call.operationId, parent?.capabilityId ?? '') } : {}),
+    capabilities: derived.capabilities.map((c) => c.capabilityId),
   };
 }

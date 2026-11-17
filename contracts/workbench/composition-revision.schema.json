@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/workbench/composition-revision/v6.json",
+  "$id": "https://www.sidefx.io/contracts/workbench/composition-revision/v7.json",
   "title": "Composition revision",
   "description": "One kept revision of a composition's candidate (collection `composition-revisions`, key p<principal>.<composition id>.<revision>; docs/capability-composer-plan.md 7.3): the candidate as it stood, what made it and when. Immutable: written once, create-only, one per change of meaning; undo, redo and restore write a new revision from a kept one. The newest policy/workbench compose.revisionsKept are kept.",
   "$comment": "CC6: `by` says what made the revision (the person's edit, a remedy the estate named, or a proposal's meaning part), and a remedy or a proposal requires its reference: the finding's check and remedy, or the turn and its part. Only a post changes a candidate (Ring 0 structure), so `by` is never set from an answer alone. The layout has no revisions here: its revision is a number on the composition (CC2). v2: the candidate is compose/promotion-defs candidate (its imported source kept with each revision); intent import. v3 (flight frontier-compose-orchestration-f1-20261115, docs/compose-orchestration-plan.md 7.1): the candidate is compose/orchestration-defs v1 candidate (its scenario kept with each revision); intent remove-segment. The derived example (the one with a scenario) is src/lib/composition-derive.js's derivation of run 94573e62's call 150 (OV3's act, generate-executive-financial-report r4952561, 2026-11-12): its 18 operations in graph order, its 6 calls claimed with the cards the catalogue baseline of 2026-11-11 pins (definition digests) at the revisions and contracts read on 2026-11-15; the source's document is abridged to its identity and its scenario's operations (documentDigest is the estate's for the whole document; the candidate's digest is Ring 0's over what is kept); the composition's id, title, conversation, times and the import read's run are samples. By reference (flight frontier-composition-correction-20261116; docs/composition-by-reference.md CE1 to CE3): the candidate carries no imported source, scenario or run capture. The intents import and remove-segment stay in the list: they are what made revisions already kept.",
@@ -97,7 +97,7 @@
       }
     },
     "candidate": {
-      "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v4.json#/$defs/candidate"
+      "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v5.json#/$defs/candidate"
     }
   },
   "allOf": [

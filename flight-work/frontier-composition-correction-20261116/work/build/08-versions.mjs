@@ -7,7 +7,7 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { stripAnnotations } from '../../../../scripts/contracts/compat.mjs';
 
-const BASE = 'adad636';
+const BASE = process.env.BASE ?? 'adad636';
 const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((d) => (d.isDirectory() ? walk(path.posix.join(dir, d.name)) : [path.posix.join(dir, d.name)]));
 const skip = (p) => p.startsWith('contracts/generated/') || p.startsWith('contracts/editor/') || p.startsWith('src/generated/');
 const canonical = (v) => (Array.isArray(v) ? v.map(canonical) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => a.localeCompare(b)).map(([k, x]) => [k, canonical(x)])) : v);

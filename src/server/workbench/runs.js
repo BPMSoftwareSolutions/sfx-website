@@ -51,7 +51,6 @@ import { classifyKept, exactJson, jsonSpan } from '../../lib/outcome.js';
 import { resolveOutcome } from '../../lib/outcome-view.js';
 import { runCalls } from '../../lib/run-calls.js';
 import { orchestrationView } from '../../lib/orchestration-view.js';
-import { resolvePointer } from '../../lib/projection.js';
 import { validate as validOutcome } from '../../generated/validators/workbench-outcome-model.js';
 
 /** @typedef {import('./admin.js').OpsRequest} OpsRequest */
@@ -584,11 +583,11 @@ export function createRunsInspected({ reads, store, conversations, proposeTurn, 
   /**
    * The Orchestration tab (compose/orchestration-defs orchestration) from the run's events as read: none when nothing is
    * kept yet, unavailable when the read failed (H4: nothing of it used), else the tree as placed in the URL's state, ok
-   * once the run ended (partial before). The toolbar derives from the whole run: what its output names as the producer
-   * of its outcome (output, as read), else its own capability; a call's card derives from that call.
-   * @param {string} runId @param {import('../../sfx-api/events.js').EventsRead} read @param {OrchestrationState} view @param {boolean} ended @param {Record<string, any> | null} output
+   * once the run ended (partial before). The toolbar derives from the whole run, a call's card from that call; the
+   * sheet names every capability card the derivation places (docs/composition-lifecycle.md 2.3).
+   * @param {string} runId @param {import('../../sfx-api/events.js').EventsRead} read @param {OrchestrationState} view @param {boolean} ended
    */
-  function orchestrationOf(runId, read, view, ended, output) {
+  function orchestrationOf(runId, read, view, ended) {
     if (read.kind === 'ended') return { state: 'needs-identity', runId };
     if (read.kind !== 'events') return { state: read.kind === 'not-found' ? 'none' : 'unavailable', runId };
     if (!read.events.length) return { state: 'none', runId };
@@ -598,7 +597,7 @@ export function createRunsInspected({ reads, store, conversations, proposeTurn, 
       runId,
       ...(view.open ? { open: view.open } : {}),
       ...(view.steps ? { steps: view.steps } : {}),
-      ...(view.derive ? { derive: view.derive === 'root' ? /** @type {const} */ ('root') : Number(view.derive), producer: output ? resolvePointer(output, policy.retained.producerPointer) : undefined } : {}),
+      ...(view.derive ? { derive: view.derive === 'root' ? /** @type {const} */ ('root') : Number(view.derive) } : {}),
       kinds: callKinds,
       metrics: tree,
       callsMax: tree.callsMax,
@@ -709,7 +708,7 @@ export function createRunsInspected({ reads, store, conversations, proposeTurn, 
           docs,
         });
         // An account keeps no event (RI16): the Orchestration tab reads the run's events again, with the person's bearer.
-        return charted ? { ...kept, orchestration: orchestrationOf(runId, await reads.readEvents({ runId, token }), view, true, out?.kind === 'output' ? /** @type {Record<string, any>} */ (out.output) : null) } : kept;
+        return charted ? { ...kept, orchestration: orchestrationOf(runId, await reads.readEvents({ runId, token }), view, true) } : kept;
       }
       const run = await reads.readRun({ runId, token });
       if (run.kind === 'not-found') return null;
@@ -732,8 +731,8 @@ export function createRunsInspected({ reads, store, conversations, proposeTurn, 
       if (events.kind === 'ended') return unread('needs-identity');
       states.readRunEvents = events.kind === 'events' ? (events.events.length ? 'ok' : 'none') : stateOfRead(events, 'events');
       noteCause('readRunEvents', events);
-      // The Orchestration tab draws from the same events and output reads (one read each per view).
-      const charts = () => (charted ? { orchestration: orchestrationOf(runId, events, view, typeof runDoc?.endedAt === 'string' && runDoc.endedAt.length > 0, output?.kind === 'output' ? /** @type {Record<string, any>} */ (output.output) : null) } : {});
+      // The Orchestration tab draws from the same events read (one read per view).
+      const charts = () => (charted ? { orchestration: orchestrationOf(runId, events, view, typeof runDoc?.endedAt === 'string' && runDoc.endedAt.length > 0) } : {});
       // The output is read once the run store says the run answered one (a running run answers none).
       const available = isObject(runDoc?.output) && runDoc.output.available === true;
       const output = available ? await reads.readOutput({ runId, token }) : null;

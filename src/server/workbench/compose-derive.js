@@ -1,20 +1,20 @@
 // @ts-check
 /**
- * A composition derived from a run, by reference (docs/composition-by-reference.md CE1 to CE3; docs/composition-
- * correction-plan.md 2). The Orchestration tab's derive sheet posts compose-derive with the whole run (root) or one
- * call's cursor; the run's events and output are read with the person's own bearer, and the capability is the run's
- * answer, never the post's: for the whole run, what its output names as the producer of its outcome when the run's own
- * capability called it, else the run's own; for a call, what that call reached (src/lib/run-calls.js derivedCall). The
- * new composition holds one card, that capability as the person's own catalog and details reads resolve it (CC3), and
- * names the run (derivedFrom: the run, the call, the capability, whose read and when). Nothing of the run or of the
- * capability's declaration is kept, no turn is proposed and nothing is admitted (CC1, X2).
+ * A composition derived from a run, by reference (docs/composition-lifecycle.md 2.3; docs/composition-by-reference.md
+ * CE1 to CE3). The Orchestration tab's derive sheet posts compose-derive with the whole run (root) or one call's cursor;
+ * the run's events are read with the person's own bearer, and what is placed is the run's answer, never the post's: one
+ * card for every capability the scope called, each once, in the order it was first called (src/lib/run-calls.js
+ * derivedCapabilities; the owner, 2026-11-16: “I should see all the capability cards from the derived run in the created
+ * composition.”). Each card is resolved from the person's own catalog and details reads (CC3); a capability they can't
+ * pin refuses the derivation, so nothing is placed partly. The composition names the run (derivedFrom: the run, the call,
+ * the scope's capability, whose read and when). No binding is derived (CC6); nothing of the run or of a declaration is
+ * kept; no turn is proposed and nothing is admitted (CC1, X2).
  *
  * The earlier derivation copied the capability's operations over an imported declaration, and the whole-run one copied
  * the run: recorded as an architecture violation and removed (flight frontier-composition-correction-20261116). Log
  * lines name compositions, runs, calls and dispositions only (CC15).
  */
-import { resolvePointer } from '../../lib/projection.js';
-import { derivedCall, runCalls } from '../../lib/run-calls.js';
+import { derivedCapabilities, runCalls } from '../../lib/run-calls.js';
 import { principalOf } from './store.js';
 
 /** @typedef {import('./compose-admin.js').ComposeCtx} ComposeCtx */
@@ -25,12 +25,11 @@ const resolvedNotice = (e) => (e === 'unavailable' ? 'unavailable' : e);
 
 /**
  * @param {import('./compose-admin.js').ComposeDeps & {
- *   readOutput: ((req: {runId: string, token: string}) => Promise<{kind: string, output?: any, digest?: string}>) | null,
  *   readEvents: ((req: {runId: string, token: string}) => Promise<EventsRead>) | null,
  * }} deps
  */
 export function createComposeDerive(deps) {
-  const { paths, compositions, readOutput, readEvents, policy, done, logger, now } = deps;
+  const { paths, compositions, readEvents, policy, done, logger, now } = deps;
   const iso = () => new Date(now()).toISOString();
 
   return {
@@ -50,31 +49,28 @@ export function createComposeDerive(deps) {
       if (read.kind !== 'events') return back(read.kind === 'not-found' ? 'not-derivable' : 'unavailable');
       if (!read.events.length) return back('not-derivable');
       const run = runCalls(/** @type {any[]} */ (read.events));
-      const key = input.call === 'root' ? 'root' : Number(input.call);
-      // The whole run binds what its output names as its outcome's producer: read only when the whole run is derived.
-      let producer;
-      if (key === 'root' && readOutput) {
-        const out = await readOutput({ runId: input.runId, token });
-        if (out.kind === 'ended') return back('needs-identity');
-        if (out.kind === 'output') producer = resolvePointer(out.output, policy.retained.producerPointer);
+      const derived = derivedCapabilities(run, input.call === 'root' ? 'root' : Number(input.call));
+      if (!derived) return back('not-derivable');
+      // A composition holds at most cardsMax cards; a scope that called more is refused before anything is read (CE4).
+      if (derived.capabilities.length > policy.compose.cardsMax) return back('limit-cards');
+      // Every card from the person's own catalog and details reads (CC3), never from the run or the post.
+      const fallback = run.root.namespaceId ?? policy.compose.promotion.promote.namespace;
+      /** @type {any[]} */
+      const cards = [];
+      for (const c of derived.capabilities) {
+        const resolved = await compositions.resolveCard({ principalId: principal, token, capabilityId: c.capabilityId, namespaceId: c.namespaceId ?? fallback, cardId: 'c0' });
+        if ('error' in resolved) return back(resolvedNotice(resolved.error));
+        const { id: _id, ...card } = resolved.card;
+        cards.push(card);
       }
-      const call = derivedCall(run, key, producer);
-      if (call === undefined) return back('not-derivable');
-      const capabilityId = call ? call.capabilityId : run.root.capabilityId;
-      const namespaceId = (call ? call.namespaceId : undefined) ?? run.root.namespaceId ?? policy.compose.promotion.promote.namespace;
-      if (!capabilityId) return back('not-derivable');
-      // The card from the person's own catalog and details reads (CC3), never from the run or the post.
-      const resolved = await compositions.resolveCard({ principalId: principal, token, capabilityId, namespaceId, cardId: 'c0' });
-      if ('error' in resolved) return back(resolvedNotice(resolved.error));
       const title = input.title.trim().slice(0, policy.compose.titleMaxChars);
       const made = await compositions.create(principal, title);
       if (made.disposition !== 'composition-created') return back(made.disposition);
       const id = made.compositionId;
-      const { id: _id, ...card } = resolved.card;
-      const derivedFrom = { runId: input.runId, ...(call ? { call: call.cursor } : {}), capabilityId, readAt: iso(), readBy: principalOf(principal) };
-      const kept = await compositions.applyDerived(principal, id, 0, card, derivedFrom);
+      const derivedFrom = { runId: input.runId, ...(derived.call ? { call: derived.call.cursor } : {}), capabilityId: derived.capabilityId, readAt: iso(), readBy: principalOf(principal) };
+      const kept = await compositions.applyDerived(principal, id, 0, cards, derivedFrom);
       if (kept.disposition !== 'ok') return done(res, paths.composition(id), kept.disposition === 'limit-cards' ? 'limit-cards' : 'conflict');
-      logger.info('workbench composition derived', { compositionId: id, runId: input.runId, ...(call ? { call: call.cursor } : {}), revision: kept.doc.candidate.revision, disposition: 'composition-derived' });
+      logger.info('workbench composition derived', { compositionId: id, runId: input.runId, ...(derived.call ? { call: derived.call.cursor } : {}), cards: cards.length, revision: kept.doc.candidate.revision, disposition: 'composition-derived' });
       return done(res, paths.composition(id), 'composition-derived');
     },
   };

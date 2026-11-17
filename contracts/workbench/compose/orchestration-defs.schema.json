@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v4.json",
+  "$id": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v5.json",
   "title": "Compose orchestrations: definitions",
   "description": "What the workbench draws of a run’s orchestration and keeps of a composition derived from one, by reference: the candidate (cards, bindings, an optional basis and where it was derived from), the run page’s Orchestration tab drawn from the run’s own kept evidence (the call tree as placed cards and links), and its derive sheet.",
   "$comment": "v1 (flight frontier-compose-orchestration-f1-20261115; the plan's OD7: new definitions in a new file, so compose-defs v1 and its 40 dependants stay). Slice 1 draws a run's own evidence only (external/sfx-api/event v2: nested-capability-invocation.v1, execution-graph-captured.v1, execution-outcome-returned.v1), so viewing reads no capability and admits nothing. A call is identified by the cursor of its nested invocation (OD12). A cell is a step or a call: a call is a cell a nested invocation names as its invokingCellId (src/lib/run-calls.js). Kinds are the estate's, mapped from the calling cell's port platform by policy/workbench compose.callKinds, with their words, icons and tones (workbench/outcome-defs v2 tone; OD6); an unmapped platform is drawn as itself. derivedFrom and every shownBy are provenance: src/lib/composition.js canonicalCandidate leaves them out of the digest, as it does a source's read (OD8). Every box and link is placed by src/lib/orchestration-view.js (Ring 0), so views only draw. What a schema cannot state (a claim names a card of the candidate holding the capability it claims; the scenario's segment is the imported source's; each operation once) is Ring 0 structure in src/lib/composition.js integrityProblems. By reference (flight frontier-composition-correction-20261116; docs/composition-by-reference.md CE1 to CE3): a candidate names the capabilities it binds and the run it came from; it carries no declaration, no copied operation and no run evidence. The scenario, claim, segment, comparison and derivation definitions of the copying path are gone, and derivedFrom names the run and, when the capability is a call’s, that call.",
@@ -84,7 +84,7 @@
         "readAt",
         "readBy"
       ],
-      "$comment": "Where a candidate was derived from: the run, the call of it that reached the capability (absent when the capability is the run’s own), that capability, and whose read of the run it was and when. A reference: nothing of the run is kept. Provenance, outside the digest.",
+      "$comment": "Where a candidate was derived from (docs/composition-lifecycle.md 2.3; the owner, 2026-11-16: “I should see all the capability cards from the derived run in the created composition.”): the run, the call whose scope it was (absent for the whole run), the scope’s own capability, and whose read of the run it was and when. A reference: nothing of the run is kept. Provenance, outside the digest.",
       "properties": {
         "runId": {
           "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId"
@@ -493,9 +493,10 @@
       "additionalProperties": false,
       "required": [
         "call",
-        "capabilityId"
+        "capabilityId",
+        "capabilities"
       ],
-      "$comment": "The derive sheet (?derive=root or a call’s cursor): what the new composition will bind as the provider of its one operation: the capability the run’s output names as its outcome’s producer, else the run’s own (root), or the capability the call reached, with the operation that called it. Nothing of the run or of the capability is copied, so every call the run holds can be derived from; no sheet when the run holds no such call. Deriving posts workbench/input/compose-derive.",
+      "$comment": "The derive sheet (?derive=root or a call’s cursor) (docs/composition-lifecycle.md 2.3; the owner, 2026-11-16: “I should see all the capability cards from the derived run in the created composition.”): the scope (the whole run, or a call with the operation that made it, capabilityId being the scope’s own) and every capability card a composition derived from it places, each once, in the order it was first called. Nothing of the run or of a capability is copied. No sheet when the run holds no such call. Deriving posts workbench/input/compose-derive.",
       "properties": {
         "call": {
           "anyOf": [
@@ -515,6 +516,15 @@
         },
         "local": {
           "$ref": "#/$defs/local"
+        },
+        "capabilities": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 200,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/capabilityId"
+          }
         }
       }
     },

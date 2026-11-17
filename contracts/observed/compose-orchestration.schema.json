@@ -1,9 +1,9 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/observed/compose-orchestration/v4.json",
+  "$id": "https://www.sidefx.io/contracts/observed/compose-orchestration/v5.json",
   "title": "Independent compose orchestration observations",
   "description": "What the shared crawl measures for every composition case of test/fixtures/composition-promotion-cases (test/helpers/compose-orchestration.js): the run’s calls and each executed capability’s operations read from its own evidence for the Orchestration tab (src/lib/run-calls.js, orchestration-view.js), and the composition derived from it by reference (src/lib/composition.js, composition-dsl.js): one card for the capability that produced the run’s outcome or the call reached, the run named and nothing of it kept, the DSL that binds its cards as providers, and a composition stored in the earlier copying shape read through the declared migration. Each is computed again independently from the case’s events, output and statement. And what a person sees (screens): each case driven through the rendered pages and forms of the compose crawl. Every fact is required true: a fact the implementation does not meet is red. views holds what the builders made, so each is held to its view contract.",
-  "$comment": "v4 (flight frontier-composition-correction-20261116; docs/composition-by-reference.md CE1 to CE3): the scenario, claim, segment, comparison and whole-run capture facts went with the copying path they measured.",
+  "$comment": "v4 (flight frontier-composition-correction-20261116; docs/composition-by-reference.md CE1 to CE3): the scenario, claim, segment, comparison and whole-run capture facts went with the copying path they measured. v5 (docs/composition-lifecycle.md 2.3; the owner, 2026-11-16: “I should see all the capability cards from the derived run in the created composition.”): derive places every capability card of its scope.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -14,14 +14,14 @@
     "operationsFromInvokingCells",
     "graphOrderIndependent",
     "rolesFromInvocations",
-    "producerNamed",
-    "oneCard",
+    "cardsFromRun",
+    "everyCard",
     "noEvidenceCopied",
     "provenanceOutsideDigest",
     "editsCarryReference",
     "operationsInPlacementOrder",
     "dslByReference",
-    "sourceIndependentOfRun",
+    "sizeFollowsCards",
     "storedReadByReference",
     "layoutContained",
     "layoutDisjoint",
@@ -59,14 +59,6 @@
       "const": true,
       "$comment": "An operation is a call exactly when one of its execution’s invocations names its cell."
     },
-    "producerNamed": {
-      "const": true,
-      "$comment": "The capability deriving binds is the case’s: for the whole run, the one the run’s output names at policy/workbench retained.producerPointer when the run’s own capability called it (the last such call), else the run’s own; for a call, the capability that call reached."
-    },
-    "oneCard": {
-      "const": true,
-      "$comment": "The derived candidate holds one card, for that capability, and no binding; derivedFrom names the run, the call that reached it (absent when it is the run’s own) and the capability."
-    },
     "noEvidenceCopied": {
       "const": true,
       "$comment": "The derived candidate holds only its revision, digest, derivedFrom, cards and bindings, and no execution id, cell id, graph digest or event id of the run appears in it."
@@ -81,15 +73,11 @@
     },
     "operationsInPlacementOrder": {
       "const": true,
-      "$comment": "With the case’s providers placed in order, the operations are its cards in that order: the first fed by the composition’s request, the second by the first when a binding joins them and by nothing when none does."
+      "$comment": "The operations are the derived cards in the order placed: the first fed by the composition’s request, the second by the first once a binding joins them, every other by nothing."
     },
     "dslByReference": {
       "const": true,
-      "$comment": "The DSL names each operation’s provider by its id in one uses provider line, in order; maps each top-level member of the first provider’s input from the scenario and, when bound, each of the second’s from the operation before it; answers the last operation’s outcome; and holds no schema but the first provider’s input and the last provider’s outcome."
-    },
-    "sourceIndependentOfRun": {
-      "const": true,
-      "$comment": "The DSL text is the same whether the run’s events are whole or reduced to its admission and exit, and is within policy/workbench compose.promotion.sourceMaxChars: its size never follows the run’s."
+      "$comment": "The DSL names each card’s capability once, as the provider of its own operation, in order; maps each top-level member of the first provider’s input from the scenario and, once bound, each of the second’s from the operation before it; answers the last operation’s outcome; and holds no schema but the first provider’s input and the last provider’s outcome."
     },
     "storedReadByReference": {
       "const": true,
@@ -124,11 +112,11 @@
           "type": "array",
           "minItems": 1,
           "items": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v4.json#/$defs/orchestration"
+            "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v5.json#/$defs/orchestration"
           }
         },
         "candidate": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v4.json#/$defs/candidate"
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v5.json#/$defs/candidate"
         },
         "operations": {
           "$ref": "https://www.sidefx.io/contracts/workbench/compose/promotion-defs/v4.json#/$defs/operations"
@@ -152,17 +140,29 @@
         },
         "sheetByReference": {
           "const": true,
-          "$comment": "The derive sheet (the run bar’s Derive for the whole run, a card’s for a call) names the capability the composition will bind, the case’s, and offers nothing copied."
+          "$comment": "The derive sheet (the run bar’s Derive for the whole run, a card’s for a call) lists every capability card the composition will place, the case’s, in order, and offers nothing copied."
         },
         "derivedWithoutRun": {
           "const": true,
-          "$comment": "Deriving makes a composition with that one card and the run named, admits no run and proposes no turn."
+          "$comment": "Deriving makes a composition with exactly those cards, in that order, and the run named; it admits no run and proposes no turn."
         },
         "operationsDrawn": {
           "const": true,
-          "$comment": "The composer and the review draw the operations in order with each provider and what feeds it; a second card placed and bound through the rendered forms is fed by the first."
+          "$comment": "The composer and the review draw one operation per card, in order, with each provider and what feeds it; binding the first card to the second through the rendered forms feeds the second from the first."
         }
       }
+    },
+    "cardsFromRun": {
+      "const": true,
+      "$comment": "The capabilities deriving places are the case’s, and an independent walk of the run’s events gives them: every capability the scope called, each once, in the order it was first called (the whole run: every call; a call: it and every call inside it) (docs/composition-lifecycle.md 2.3; the owner, 2026-11-16: “I should see all the capability cards from the derived run in the created composition.”)."
+    },
+    "everyCard": {
+      "const": true,
+      "$comment": "The derived candidate holds one card for each of those capabilities, in that order, and no binding; derivedFrom names the run, the call whose scope it was (absent for the whole run) and the scope’s own capability."
+    },
+    "sizeFollowsCards": {
+      "const": true,
+      "$comment": "The derived candidate and its DSL text are the same when the run’s events keep only each capability’s first call (no graph, no return, no repeated call), and the text is within policy/workbench compose.promotion.sourceMaxChars: their size follows the capabilities placed, never the run’s."
     }
   }
 }

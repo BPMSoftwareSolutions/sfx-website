@@ -1738,7 +1738,21 @@
   },
   "expect": {
     "capabilityId": "generate-executive-financial-report",
-    "provenance": "Run 94573e62-be18-41c2-e323-8a39bb79d7a6: the call at cursor 150 is OV3's act reaching generate-executive-financial-report (docs/compose-orchestration-plan.md section 1 item 3). Two graphs are kept, reduced: the run's own and the derived call's, so the Orchestration tab's steps are drawn and measured for both; every other graph is listed as left out."
+    "capabilities": [
+      "generate-executive-financial-report",
+      "analyze-financial-position",
+      "score-financial-performance",
+      "normalize-financial-position",
+      "fetch-finance15-module",
+      "read-yahoo-financial-statements",
+      "scrape-web-page",
+      "http-exchange",
+      "ask-model",
+      "apply-declared-change",
+      "download-artifact",
+      "deliver-estate-artifact"
+    ],
+    "provenance": "Run 94573e62-be18-41c2-e323-8a39bb79d7a6: the call at cursor 150 is OV3's act reaching generate-executive-financial-report (docs/compose-orchestration-plan.md section 1 item 3). Its scope is that call and every call inside it: 12 capabilities, the report first. Two graphs are kept, reduced: the run's own and the derived call's, so the Orchestration tab's steps are drawn and measured for both; every other graph is listed as left out."
   },
   "providers": [
     {
@@ -1812,7 +1826,7 @@
     {
       "capabilityId": "analyze-financial-position",
       "input": {
-        "contractId": "financial-position-request.v1",
+        "contractId": "analyze-financial-position-request.v1",
         "schema": {
           "type": "object",
           "additionalProperties": false,
@@ -1829,7 +1843,7 @@
         }
       },
       "outcome": {
-        "contractId": "financial-position.v1",
+        "contractId": "analyze-financial-position.v1",
         "schema": {
           "type": "object",
           "required": [
@@ -1844,7 +1858,7 @@
           }
         }
       },
-      "provenance": "Fixture contracts standing in for the declared ones: analyze-financial-position is a capability the report called in this run; its schemas here are not read from the estate."
+      "provenance": "Fixture contracts standing in for the declared ones: the capability is one this run called; its schemas here are not read from the estate."
     }
   ],
   "target": "financial-position-after-report",

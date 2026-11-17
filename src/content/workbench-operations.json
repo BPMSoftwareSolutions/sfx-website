@@ -856,13 +856,14 @@
         "title": "Derive a composition",
         "from": "Start from",
         "fromCall": "What {operation} called",
-        "fromRoot": "What produced this run’s outcome",
-        "fromNote": "The composition binds this capability as the provider of its first operation. Nothing of the run or of the capability is copied.",
+        "fromRoot": "This run",
+        "fromNote": "A card for every capability it called, each once, in the order it was first called. Each is bound by reference: nothing of the run or of the capabilities is copied.",
         "another": "Another capability in this run: open its card and derive from it.",
         "titleLabel": "Title",
-        "note": "Deriving makes a composition with one card. It runs nothing and needs no approval.",
+        "note": "Deriving makes a composition with these cards and names this run. It runs nothing and needs no approval. Bind them, remove any the new capability should not call on its own, then review and promote.",
         "submit": "Derive",
-        "cancel": "Cancel"
+        "cancel": "Cancel",
+        "cards": "{count} capability cards"
       }
     }
   },

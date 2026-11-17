@@ -411,52 +411,14 @@
   },
   "expect": {
     "capabilityId": "sample-orchestrator",
-    "provenance": "Synthetic event corpus: the same operation calls one capability twice and another once. Its output names no producer, so deriving from the whole run binds the run’s own capability."
+    "capabilities": [
+      "sample-worker",
+      "sample-probe",
+      "sample-other"
+    ],
+    "provenance": "Synthetic event corpus: sample-orchestrator calls one capability twice and another once, and each repeated worker calls a probe. Deriving from the whole run places 3 cards, each capability once, in the order first called."
   },
   "providers": [
-    {
-      "capabilityId": "sample-orchestrator",
-      "input": {
-        "contractId": "sample-orchestrator-request.v1",
-        "schema": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "subject",
-            "depth"
-          ],
-          "properties": {
-            "subject": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 200
-            },
-            "depth": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 8
-            }
-          }
-        }
-      },
-      "outcome": {
-        "contractId": "sample-orchestrator.v1",
-        "schema": {
-          "type": "object",
-          "required": [
-            "status"
-          ],
-          "properties": {
-            "status": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 200
-            }
-          }
-        }
-      },
-      "provenance": "Fixture contracts of the synthetic corpus."
-    },
     {
       "capabilityId": "sample-worker",
       "input": {
@@ -465,10 +427,10 @@
           "type": "object",
           "additionalProperties": false,
           "required": [
-            "status"
+            "subject"
           ],
           "properties": {
-            "status": {
+            "subject": {
               "type": "string",
               "minLength": 1,
               "maxLength": 200
@@ -492,7 +454,44 @@
           }
         }
       },
-      "provenance": "Fixture contracts of the synthetic corpus."
+      "provenance": "Fixture contracts standing in for the declared ones: the capability is one this run called; its schemas here are not read from the estate."
+    },
+    {
+      "capabilityId": "sample-probe",
+      "input": {
+        "contractId": "sample-probe-request.v1",
+        "schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status"
+          ],
+          "properties": {
+            "status": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          }
+        }
+      },
+      "outcome": {
+        "contractId": "sample-probe.v1",
+        "schema": {
+          "type": "object",
+          "required": [
+            "status"
+          ],
+          "properties": {
+            "status": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          }
+        }
+      },
+      "provenance": "Fixture contracts standing in for the declared ones: the capability is one this run called; its schemas here are not read from the estate."
     }
   ],
   "target": "sample-orchestrator-then-worker",

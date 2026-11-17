@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/workbench/input/compose-place/v7.json",
+  "$id": "https://www.sidefx.io/contracts/workbench/input/compose-place/v8.json",
   "title": "Place a capability",
   "description": "Placing a declared capability on the canvas (screens 3 and 4): the capability's id and namespace, and, from a drop, its first position. The server resolves the rest from the person's own validated catalog and details reads, never from the post, and answers 422 for a capability the catalog does not list (CC3).",
   "$comment": "CC3: no member for a name, a digest, a contract or a port. CC2: the one post that carries both a capability and a position. q and section only say which catalog search to show again. v2: references query/workbench v5 (CC9). v4 (flight frontier-compose-orchestration-f1-20261115, docs/compose-orchestration-plan.md 7.1): its references at their next versions (query/workbench v7); nothing else changed.",
@@ -37,7 +37,7 @@
       "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/gridField"
     },
     "q": {
-      "$ref": "https://www.sidefx.io/contracts/query/workbench/v10.json#/properties/q"
+      "$ref": "https://www.sidefx.io/contracts/query/workbench/v11.json#/properties/q"
     },
     "section": {
       "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/namespaceId"

@@ -1490,105 +1490,81 @@
       }
     }
   ],
-  "output": {
-    "invocationResult": {
-      "executionTarget": "generate-executive-financial-report"
-    }
-  },
   "derive": {
     "call": "root"
   },
   "expect": {
-    "capabilityId": "generate-executive-financial-report",
-    "provenance": "Run 34193871-4572-f179-b63c-a192a3714ebc, events answer sha256:8278a0e3428d4ebac715ca23c7ecbce58cdfec78ba00477a27b6430eb37a3772 (2,561 events), read 2026-11-16. Its output names the capability that produced its outcome at policy/workbench retained.producerPointer: generate-executive-financial-report, which OV3's act reached at cursor 522 (docs/composition-correction-plan.md, section 1). The run's root is OV3's router, request-capability-from-objective-v3: deriving from the whole run binds the producer, never the router. Graphs and edge testimony are not read by deriving and are not kept."
+    "capabilityId": "request-capability-from-objective-v3",
+    "capabilities": [
+      "ask-system-one",
+      "http-exchange",
+      "ask-model",
+      "read-dsl-authoring-fingerprint",
+      "apply-declared-change",
+      "generate-executive-financial-report",
+      "analyze-financial-position",
+      "score-financial-performance",
+      "normalize-financial-position",
+      "fetch-finance15-module",
+      "read-yahoo-financial-statements",
+      "scrape-web-page",
+      "download-artifact",
+      "deliver-estate-artifact",
+      "verify-objective-fulfillment",
+      "sql-database-reader"
+    ],
+    "provenance": "Run 34193871-4572-f179-b63c-a192a3714ebc, events answer sha256:8278a0e3428d4ebac715ca23c7ecbce58cdfec78ba00477a27b6430eb37a3772 (2,561 events), read 2026-11-16: OV3's router, request-capability-from-objective-v3, made 54 calls to 16 capabilities. Deriving from the whole run places one card for each, in the order each was first called; the router that ran them is named as where the composition came from, not placed. Graphs and edge testimony are not read by deriving and are not kept."
   },
   "providers": [
     {
-      "capabilityId": "generate-executive-financial-report",
+      "capabilityId": "ask-system-one",
       "input": {
-        "contractId": "executive-financial-report-request.v3",
+        "contractId": "ask-system-one-request.v1",
         "schema": {
           "type": "object",
           "additionalProperties": false,
           "required": [
-            "ticker"
+            "question"
           ],
           "properties": {
-            "ticker": {
+            "question": {
               "type": "string",
               "minLength": 1,
-              "maxLength": 24,
-              "pattern": "^[A-Za-z0-9.^=-]{1,24}$"
-            },
-            "scenarioCount": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 100000
-            },
-            "ownerPrincipalId": {
-              "type": "string",
-              "minLength": 36,
-              "maxLength": 36
-            },
-            "workspaceId": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 100
-            },
-            "rulesDigest": {
-              "type": "string",
-              "minLength": 71,
-              "maxLength": 71
-            },
-            "trial": {
-              "type": "boolean"
+              "maxLength": 200
             }
           }
         }
       },
       "outcome": {
-        "contractId": "executive-financial-report.v1",
+        "contractId": "ask-system-one.v1",
         "schema": {
           "type": "object",
-          "additionalProperties": true,
           "required": [
-            "contractId",
-            "status"
+            "answer"
           ],
           "properties": {
-            "contractId": {
-              "const": "executive-financial-report.v1"
-            },
-            "status": {
-              "enum": [
-                "GENERATED",
-                "PARTIAL",
-                "NOT_RETAINED"
-              ]
+            "answer": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
             }
           }
         }
       },
-      "provenance": "Its declared input and outcome contracts as read by read-declared-capability-document runs 10ecf1dc and 2ee96ecc (flight frontier-compose-promotion-20261115): the two schemas only."
+      "provenance": "Fixture contracts standing in for the declared ones: the capability is one this run called; its schemas here are not read from the estate."
     },
     {
-      "capabilityId": "download-artifact",
+      "capabilityId": "http-exchange",
       "input": {
-        "contractId": "artifact-download-request.v1",
+        "contractId": "http-exchange-request.v1",
         "schema": {
           "type": "object",
           "additionalProperties": false,
           "required": [
-            "contractId",
-            "status"
+            "answer"
           ],
           "properties": {
-            "contractId": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 200
-            },
-            "status": {
+            "answer": {
               "type": "string",
               "minLength": 1,
               "maxLength": 200
@@ -1597,7 +1573,7 @@
         }
       },
       "outcome": {
-        "contractId": "artifact-download.v1",
+        "contractId": "http-exchange.v1",
         "schema": {
           "type": "object",
           "required": [
@@ -1612,7 +1588,7 @@
           }
         }
       },
-      "provenance": "Fixture contracts standing in for the declared ones: download-artifact is a capability the report called in this run; its schemas here are not read from the estate."
+      "provenance": "Fixture contracts standing in for the declared ones: the capability is one this run called; its schemas here are not read from the estate."
     }
   ],
   "target": "executive-financial-report-composed",

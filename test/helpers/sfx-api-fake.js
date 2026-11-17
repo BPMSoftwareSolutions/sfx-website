@@ -86,8 +86,6 @@ import { contractId, contractValidator } from './contracts.js';
  * script: the run's whole event script as a case keeps it (a derivation case's events, test/fixtures/composition-promotion-
  * cases: a real run's call tree, docs/compose-orchestration-plan.md 9), each event's id restamped for this run; a running
  * run has written all but its exit.
- * target: with output 'route', the capability the output names as having produced its outcome
- * (invocationResult.executionTarget, policy/workbench retained.producerPointer): a composition case's run states it.
  * @typedef {{
  *   states: Array<null|'running'|'completed'|'failed'>,
  *   read: 'ok'|'not-found',
@@ -103,7 +101,6 @@ import { contractId, contractValidator } from './contracts.js';
  *   carries?: Record<string, unknown>[],
  *   given?: Record<string, unknown>,
  *   script?: Record<string, any>[],
- *   target?: string,
  * }} RunPlan
  *   carries: records the run's events carry while it runs (the estate's advisory, RD8), each naming this run.
  */
@@ -327,7 +324,6 @@ export async function fakeSfxApi(t, opts = {}) {
     const routed = structuredClone(routeExample);
     routed.runId = run.runId;
     if (run.plan.variant) routed.output.invocationResult.result.status = run.plan.variant;
-    if (run.plan.target) routed.output.invocationResult.executionTarget = run.plan.target;
     return routed;
   };
 

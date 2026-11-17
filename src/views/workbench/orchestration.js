@@ -235,9 +235,9 @@ function outline(o) {
 
 /* ============================================================== the derive sheet */
 /**
- * The derive sheet (?derive=root or a call's cursor): what the composition will bind as the provider of its first
- * operation (for the whole run, what produced the run's outcome) and the operation that called it, a title, and the post
- * (workbench/input/compose-derive). Nothing of the run or of the capability is copied; deriving runs nothing and needs no
+ * The derive sheet (?derive=root or a call's cursor; docs/composition-lifecycle.md 2.3): the scope (this run, or what an
+ * operation called), every capability card the composition will place, in order, a title, and the post
+ * (workbench/input/compose-derive). Nothing of the run or of a capability is copied; deriving runs nothing and needs no
  * approval. Cancel is a link back.
  * @param {any} o @param {any} d
  */
@@ -247,8 +247,9 @@ function sheet(o, d) {
   const close = hrefOf(o, {});
   const named = s.local ?? s.operationId;
   const from = html`<div class="wb-oc-from"><p class="wb-oc-sheet-k">${D.from}</p>
-      <div class="wb-oc-choice">${icon('card', 'wb-i-sm')}<div><b>${root ? D.fromRoot : fill(D.fromCall, { operation: named ?? String(s.call) })}</b><code>${s.capabilityId}</code><small>${D.fromNote}</small></div></div>
-      <p class="wb-oc-hint">${icon('info', 'wb-i-xs')}<span>${D.another}</span></p></div>`;
+      <div class="wb-oc-choice">${icon('route', 'wb-i-sm')}<div><b>${root ? D.fromRoot : fill(D.fromCall, { operation: named ?? String(s.call) })}</b><code>${s.capabilityId}</code><small>${D.fromNote}</small></div></div>
+      <p class="wb-oc-hint">${icon('info', 'wb-i-xs')}<span>${D.another}</span></p></div>
+    <div class="wb-oc-from"><p class="wb-oc-sheet-k">${fill(D.cards, { count: num(s.capabilities.length) })}</p><ol class="wb-oc-cards">${s.capabilities.map((/** @type {string} */ id) => html`<li><code>${id}</code></li>`)}</ol></div>`;
   const head = html`<div class="wb-oc-sheet-h">${icon('derive', 'wb-i-sm')}<h3 id="wb-oc-sheet-t">${D.title}</h3><a class="wb-icon-btn wb-sm" href="${close}" aria-label="${D.cancel}" title="${D.cancel}">${icon('x', 'wb-i-sm')}</a></div>`;
   // The sheet is the dialog; the form inside it posts.
   const body = html`${head}<div class="wb-oc-sheet-b">${from}

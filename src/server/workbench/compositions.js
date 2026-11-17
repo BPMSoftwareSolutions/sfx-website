@@ -13,7 +13,8 @@
  *                                  by the change that applies it, in the same write (changeLayout, changeMeaning)
  *   resolveCard                    a capability as this person's own validated catalog and details reads answer it
  *                                  (CC3), never from the request
- *   applyDerived                   a composition derived from a run, by reference: its one card and the run it names
+ *   applyDerived                   a composition derived from a run, by reference: its capability cards and the run it
+ *                                  names (docs/composition-lifecycle.md 2.3)
  *
  * This module is handed reads only (the declarations' cached catalog and details reads): it cannot reach an admission
  * (CC1, X2 by injection). It never judges a binding (CC4), never orders execution (CC8) and never invents a conversion
@@ -22,6 +23,7 @@
 import crypto from 'node:crypto';
 import { ContentConflictError } from '../../store/content/documents.js';
 import { emptyCandidate, emptyLayout, integrityProblems, moveTo, nextIds, pruned, refused, revised } from '../../lib/composition.js';
+import { freeSpot } from '../../lib/canvas-layout.js';
 import { createComposeStore } from './compose-store.js';
 import { principalOf } from './store.js';
 
@@ -393,23 +395,31 @@ export function createCompositions({ store, declarations, policy, logger, now })
     },
 
     /**
-     * A composition derived from a run, by reference (docs/composition-by-reference.md): its first change of meaning
-     * places the one card the person's own reads resolved (CC3) at the grid's origin and names the run it came from
-     * (derivedFrom: provenance, outside the digest). Nothing of the run is kept. Refused (conflict) for another revision.
+     * A composition derived from a run, by reference (docs/composition-lifecycle.md 2.3): its first change of meaning
+     * places every capability card of the derivation, as the person's own reads resolved them (CC3), each minted an id in
+     * the order given and laid at the first free spot, and names the run it came from (derivedFrom: provenance, outside
+     * the digest). No binding is derived (CC6). Nothing of the run is kept. Refused (conflict) for another revision, and
+     * limit-cards past the candidate's bound (nothing is placed partly).
      * @param {string} principalId @param {string} compositionId @param {number} at
-     * @param {Omit<Card, 'id'>} card @param {import('../../lib/composition.js').DerivedFrom} derivedFrom
+     * @param {Omit<Card, 'id'>[]} cards @param {import('../../lib/composition.js').DerivedFrom} derivedFrom
      */
-    async applyDerived(principalId, compositionId, at, card, derivedFrom) {
+    async applyDerived(principalId, compositionId, at, cards, derivedFrom) {
       return this.changeMeaning(
         principalId,
         compositionId,
         at,
         (doc) => {
-          if (doc.candidate.cards.length >= bounds.cardsMax) return { error: 'limit-cards' };
-          const { card: cardId } = nextIds(doc.counters);
-          const candidate = revised({ basis: doc.candidate.basis, derivedFrom, cards: [...doc.candidate.cards, { ...card, id: cardId }], bindings: doc.candidate.bindings }, doc.candidate.revision + 1);
-          const moved = moveTo(doc.layout, cardId, 0, 0, layoutBounds);
-          return { candidate, counters: { ...doc.counters, card: doc.counters.card + 1 }, ...(refused(moved) ? {} : { layout: /** @type {Layout} */ (moved) }), subject: cardId };
+          if (doc.candidate.cards.length + cards.length > bounds.cardsMax) return { error: 'limit-cards' };
+          let counter = doc.counters.card;
+          const placed = cards.map((card) => ({ ...card, id: nextIds({ card: counter++, binding: 0 }).card }));
+          const candidate = revised({ basis: doc.candidate.basis, derivedFrom, cards: [...doc.candidate.cards, ...placed], bindings: doc.candidate.bindings }, doc.candidate.revision + 1);
+          let layout = doc.layout;
+          for (const c of placed) {
+            const spot = freeSpot(layout, layoutBounds);
+            const moved = spot ? moveTo(layout, c.id, spot.x, spot.y, layoutBounds) : null;
+            if (moved && !refused(moved)) layout = /** @type {Layout} */ (moved);
+          }
+          return { candidate, layout, counters: { ...doc.counters, card: counter }, subject: placed[0]?.id };
         },
         { by: 'edit', intent: 'derive' }
       );

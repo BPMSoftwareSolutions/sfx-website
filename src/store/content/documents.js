@@ -62,8 +62,8 @@ export const COLLECTIONS = Object.freeze({
   inspections: { contract: 'https://www.sidefx.io/contracts/workbench/inspection/v1.json', validate: /** @type {Validator} */ (validateInspection) },
   // One person's compositions and their kept candidate revisions (docs/capability-composer-plan.md 7.3), keyed by
   // principal (CC12). A revision is written once, create-only.
-  compositions: { contract: 'https://www.sidefx.io/contracts/workbench/composition/v8.json', validate: /** @type {Validator} */ (validateComposition) },
-  'composition-revisions': { contract: 'https://www.sidefx.io/contracts/workbench/composition-revision/v6.json', validate: /** @type {Validator} */ (validateCompositionRevision) },
+  compositions: { contract: 'https://www.sidefx.io/contracts/workbench/composition/v9.json', validate: /** @type {Validator} */ (validateComposition) },
+  'composition-revisions': { contract: 'https://www.sidefx.io/contracts/workbench/composition-revision/v7.json', validate: /** @type {Validator} */ (validateCompositionRevision) },
   // What approved runs of declared estate query capabilities answered (service conditions, incidents, one incident,
   // rehearsals, one rehearsal), each with whose run it was, create-only under <surface>[.<subject>].<sequence>
   // (docs/incident-operations-plan.md 3.5, 7.3, RD7, RI7), and each person's kept run accounts, create-only under
