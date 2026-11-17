@@ -1,0 +1,14 @@
+{
+  "planRevision": 1,
+  "planDigest": "5a205a45acc3ed19a2a5e6d28ab5f5ce7a5ea9b73d5d09c59c697232a8dd6308",
+  "plan": "sha256:75aed796c1735db285a212aa9c9d04103b6f4849ba0bfe74eb792a7a0f537c2a",
+  "pinnedChange": "645cfe352bd984daef36825debf986e9faa580d4",
+  "base": "cd678fd68e2d3e130419d66fc8f1d5f9fa58f129",
+  "planningRuns": {
+    "retainPromise": "b70ea4b8-3a29-9a24-7163-b742701833e8",
+    "record": "af03fe47-b458-636b-c2e0-76aaa139f8bb",
+    "readBack": "b3f0a4df-215a-86c8-e948-df5ef32111df",
+    "review": "3da612e8-83c3-3d8f-a43f-fe361a50426c"
+  },
+  "review": { "verdict": "CONFORMANT", "findings": 0 }
+}

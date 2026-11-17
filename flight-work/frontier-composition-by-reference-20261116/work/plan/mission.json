@@ -1,0 +1,377 @@
+{
+  "contractId": "flight-mission.v2",
+  "class": "general",
+  "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+  "agentId": "frontier-composition-by-reference-20261116",
+  "promiseId": "composition-by-reference-20261116",
+  "workClass": "owner-authorized-build-and-invoke",
+  "objective": "Land the record of the composition violation and the policy the owner set: composition is provider bindings to existing capabilities, nothing is cloned or copied, cost follows what is authored, and a limit passed is a stop (rules CE1 to CE8), written into the decision document, the architecture model, the agent and README rules, the audit, the two plans, and the contracts and modules that carry the violation. No behavior of the site changes and the correction is not part of this flight; held to the CI checks and deployed.",
+  "obligations": [
+    {
+      "obligationId": "change-pinned",
+      "statement": "The pinned change 645cfe352bd984daef36825debf986e9faa580d4 is what lands; every commit after it is this flight's own working files, and nothing uncommitted is foreign but other flights' working folders at the named paths."
+    },
+    {
+      "obligationId": "generated-current",
+      "statement": "Every generated file matches its contracts."
+    },
+    {
+      "obligationId": "types-hold",
+      "statement": "The project type-checks."
+    },
+    {
+      "obligationId": "contracts-versioned",
+      "statement": "Every changed contract carries its new version against the base; this change edits annotations only, so no version moves."
+    },
+    {
+      "obligationId": "tests-pass",
+      "statement": "Every test passes, the observed suites through rendered pages included."
+    },
+    {
+      "obligationId": "pushed",
+      "statement": "main on the origin is the commit the head check held, which contains the pinned change."
+    },
+    {
+      "obligationId": "ci-green",
+      "statement": "The CI/CD run of the landed commit concludes success."
+    },
+    {
+      "obligationId": "deployed",
+      "statement": "Production names the landed commit's build."
+    }
+  ],
+  "steps": [
+    {
+      "stepId": "head",
+      "purpose": "Hold the working tree to the pinned change.",
+      "dependsOn": [],
+      "executor": "frontier",
+      "action": {
+        "script": "flight-work/frontier-composition-by-reference-20261116/work/land/land.mjs",
+        "scriptDigest": "sha256:9025b7f25bbcd0f8c54a71c3f16c5937d3d64f4be2e79008bb5b10e2e7099e65",
+        "cwd": "C:/lab/repos/sfx-website",
+        "input": {
+          "id": "land-check-input.v1",
+          "revision": "1",
+          "digest": "sha256:66f98c01eb7a39b939aaebf8d06a710839da348859c9b76d2bb812565771c111",
+          "schemaText": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"check\"],\"properties\":{\"check\":{\"enum\":[\"head\",\"generate\",\"typecheck\",\"compat\",\"tests\",\"push\",\"ci\",\"deploy\"]},\"commit\":{\"type\":\"string\",\"pattern\":\"^[0-9a-f]{40}$\"},\"base\":{\"type\":\"string\",\"pattern\":\"^[0-9a-f]{40}$\"},\"contains\":{\"type\":\"string\",\"pattern\":\"^[0-9a-f]{40}$\"},\"ref\":{\"type\":\"string\",\"pattern\":\"^[0-9a-f]{40}$\"},\"flightDir\":{\"type\":\"string\",\"pattern\":\"^flight-work/[a-z0-9-]+/$\"},\"others\":{\"type\":\"array\",\"maxItems\":20,\"uniqueItems\":true,\"items\":{\"type\":\"string\",\"minLength\":1,\"maxLength\":200,\"pattern\":\"^[A-Za-z0-9._/-]+$\"}}}}"
+        },
+        "output": {
+          "id": "land-check-output.v1",
+          "revision": "1",
+          "digest": "sha256:3e4589920c45ae3eb40d91c41d0f8f2393c8ac1c9fa52f8d5547b1460f537070",
+          "schemaText": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"type\":\"object\",\"required\":[\"check\",\"ok\"],\"properties\":{\"check\":{\"type\":\"string\",\"minLength\":1},\"ok\":{\"type\":\"boolean\"}}}"
+        }
+      },
+      "input": {
+        "check": "head",
+        "commit": "645cfe352bd984daef36825debf986e9faa580d4",
+        "flightDir": "flight-work/frontier-composition-by-reference-20261116/",
+        "others": [
+          "flight-work/frontier-derive-inspect-20261116/",
+          "flight-work/frontier-derive-root-20261116/",
+          "flight-work/frontier-promote-inquiry-20261116/",
+          "flight-work/frontier-derive-producer-20261116/"
+        ]
+      },
+      "acceptance": {
+        "path": "$.ok",
+        "equals": true
+      },
+      "establishes": [
+        "change-pinned"
+      ]
+    },
+    {
+      "stepId": "generate",
+      "purpose": "Generated files match the contracts.",
+      "dependsOn": [
+        "head"
+      ],
+      "executor": "frontier",
+      "action": {
+        "script": "flight-work/frontier-composition-by-reference-20261116/work/land/land.mjs",
+        "scriptDigest": "sha256:9025b7f25bbcd0f8c54a71c3f16c5937d3d64f4be2e79008bb5b10e2e7099e65",
+        "cwd": "C:/lab/repos/sfx-website",
+        "input": {
+          "id": "land-check-input.v1",
+          "revision": "1",
+          "digest": "sha256:66f98c01eb7a39b939aaebf8d06a710839da348859c9b76d2bb812565771c111",
+          "schemaText": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"check\"],\"properties\":{\"check\":{\"enum\":[\"head\",\"generate\",\"typecheck\",\"compat\",\"tests\",\"push\",\"ci\",\"deploy\"]},\"commit\":{\"type\":\"string\",\"pattern\":\"^[0-9a-f]{40}$\"},\"base\":{\"type\":\"string\",\"pattern\":\"^[0-9a-f]{40}$\"},\"contains\":{\"type\":\"string\",\"pattern\":\"^[0-9a-f]{40}$\"},\"ref\":{\"type\":\"string\",\"pattern\":\"^[0-9a-f]{40}$\"},\"flightDir\":{\"type\":\"string\",\"pattern\":\"^flight-work/[a-z0-9-]+/$\"},\"others\":{\"type\":\"array\",\"maxItems\":20,\"uniqueItems\":true,\"items\":{\"type\":\"string\",\"minLength\":1,\"maxLength\":200,\"pattern\":\"^[A-Za-z0-9._/-]+$\"}}}}"
+        },
+        "output": {
+          "id": "land-check-output.v1",
+          "revision": "1",
+          "digest": "sha256:3e4589920c45ae3eb40d91c41d0f8f2393c8ac1c9fa52f8d5547b1460f537070",
+          "schemaText": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"type\":\"object\",\"required\":[\"check\",\"ok\"],\"properties\":{\"check\":{\"type\":\"string\",\"minLength\":1},\"ok\":{\"type\":\"boolean\"}}}"
+        }
+      },
+      "input": {
+        "check": "generate"
+      },
+      "acceptance": {
+        "path": "$.ok",
+        "equals": true
+      },
+      "establishes": [
+        "generated-current"
+      ]
+    },
+    {
+      "stepId": "typecheck",
+      "purpose": "The project type-checks.",
+      "dependsOn": [
+        "generate"
+      ],
+      "executor": "frontier",
+      "action": {
+        "script": "flight-work/frontier-composition-by-reference-20261116/work/land/land.mjs",
+        "scriptDigest": "sha256:9025b7f25bbcd0f8c54a71c3f16c5937d3d64f4be2e79008bb5b10e2e7099e65",
+        "cwd": "C:/lab/repos/sfx-website",
+        "input": {
+          "id": "land-check-input.v1",
+          "revision": "1",
+          "digest": "sha256:66f98c01eb7a39b939aaebf8d06a710839da348859c9b76d2bb812565771c111",
+          "schemaText": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"check\"],\"properties\":{\"check\":{\"enum\":[\"head\",\"generate\",\"typecheck\",\"compat\",\"tests\",\"push\",\"ci\",\"deploy\"]},\"commit\":{\"type\":\"string\",\"pattern\":\"^[0-9a-f]{40}$\"},\"base\":{\"type\":\"string\",\"pattern\":\"^[0-9a-f]{40}$\"},\"contains\":{\"type\":\"string\",\"pattern\":\"^[0-9a-f]{40}$\"},\"ref\":{\"type\":\"string\",\"pattern\":\"^[0-9a-f]{40}$\"},\"flightDir\":{\"type\":\"string\",\"pattern\":\"^flight-work/[a-z0-9-]+/$\"},\"others\":{\"type\":\"array\",\"maxItems\":20,\"uniqueItems\":true,\"items\":{\"type\":\"string\",\"minLength\":1,\"maxLength\":200,\"pattern\":\"^[A-Za-z0-9._/-]+$\"}}}}"
+        },
+        "output": {
+          "id": "land-check-output.v1",
+          "revision": "1",
+          "digest": "sha256:3e4589920c45ae3eb40d91c41d0f8f2393c8ac1c9fa52f8d5547b1460f537070",
+          "schemaText": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"type\":\"object\",\"required\":[\"check\",\"ok\"],\"properties\":{\"check\":{\"type\":\"string\",\"minLength\":1},\"ok\":{\"type\":\"boolean\"}}}"
+        }
+      },
+      "input": {
+        "check": "typecheck"
+      },
+      "acceptance": {
+        "path": "$.ok",
+        "equals": true
+      },
+      "establishes": [
+        "types-hold"
+      ]
+    },
+    {
+      "stepId": "compat",
+      "purpose": "Every changed contract is versioned against the base.",
+      "dependsOn": [
+        "typecheck"
+      ],
+      "executor": "frontier",
+      "action": {
+        "script": "flight-work/frontier-composition-by-reference-20261116/work/land/land.mjs",
+        "scriptDigest": "sha256:9025b7f25bbcd0f8c54a71c3f16c5937d3d64f4be2e79008bb5b10e2e7099e65",
+        "cwd": "C:/lab/repos/sfx-website",
+        "input": {
+          "id": "land-check-input.v1",
+          "revision": "1",
+          "digest": "sha256:66f98c01eb7a39b939aaebf8d06a710839da348859c9b76d2bb812565771c111",
+          "schemaText": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"check\"],\"properties\":{\"check\":{\"enum\":[\"head\",\"generate\",\"typecheck\",\"compat\",\"tests\",\"push\",\"ci\",\"deploy\"]},\"commit\":{\"type\":\"string\",\"pattern\":\"^[0-9a-f]{40}$\"},\"base\":{\"type\":\"string\",\"pattern\":\"^[0-9a-f]{40}$\"},\"contains\":{\"type\":\"string\",\"pattern\":\"^[0-9a-f]{40}$\"},\"ref\":{\"type\":\"string\",\"pattern\":\"^[0-9a-f]{40}$\"},\"flightDir\":{\"type\":\"string\",\"pattern\":\"^flight-work/[a-z0-9-]+/$\"},\"others\":{\"type\":\"array\",\"maxItems\":20,\"uniqueItems\":true,\"items\":{\"type\":\"string\",\"minLength\":1,\"maxLength\":200,\"pattern\":\"^[A-Za-z0-9._/-]+$\"}}}}"
+        },
+        "output": {
+          "id": "land-check-output.v1",
+          "revision": "1",
+          "digest": "sha256:3e4589920c45ae3eb40d91c41d0f8f2393c8ac1c9fa52f8d5547b1460f537070",
+          "schemaText": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"type\":\"object\",\"required\":[\"check\",\"ok\"],\"properties\":{\"check\":{\"type\":\"string\",\"minLength\":1},\"ok\":{\"type\":\"boolean\"}}}"
+        }
+      },
+      "input": {
+        "check": "compat",
+        "base": "cd678fd68e2d3e130419d66fc8f1d5f9fa58f129"
+      },
+      "acceptance": {
+        "path": "$.ok",
+        "equals": true
+      },
+      "establishes": [
+        "contracts-versioned"
+      ]
+    },
+    {
+      "stepId": "tests",
+      "purpose": "Every test passes.",
+      "dependsOn": [
+        "compat"
+      ],
+      "executor": "frontier",
+      "action": {
+        "script": "flight-work/frontier-composition-by-reference-20261116/work/land/land.mjs",
+        "scriptDigest": "sha256:9025b7f25bbcd0f8c54a71c3f16c5937d3d64f4be2e79008bb5b10e2e7099e65",
+        "cwd": "C:/lab/repos/sfx-website",
+        "input": {
+          "id": "land-check-input.v1",
+          "revision": "1",
+          "digest": "sha256:66f98c01eb7a39b939aaebf8d06a710839da348859c9b76d2bb812565771c111",
+          "schemaText": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"check\"],\"properties\":{\"check\":{\"enum\":[\"head\",\"generate\",\"typecheck\",\"compat\",\"tests\",\"push\",\"ci\",\"deploy\"]},\"commit\":{\"type\":\"string\",\"pattern\":\"^[0-9a-f]{40}$\"},\"base\":{\"type\":\"string\",\"pattern\":\"^[0-9a-f]{40}$\"},\"contains\":{\"type\":\"string\",\"pattern\":\"^[0-9a-f]{40}$\"},\"ref\":{\"type\":\"string\",\"pattern\":\"^[0-9a-f]{40}$\"},\"flightDir\":{\"type\":\"string\",\"pattern\":\"^flight-work/[a-z0-9-]+/$\"},\"others\":{\"type\":\"array\",\"maxItems\":20,\"uniqueItems\":true,\"items\":{\"type\":\"string\",\"minLength\":1,\"maxLength\":200,\"pattern\":\"^[A-Za-z0-9._/-]+$\"}}}}"
+        },
+        "output": {
+          "id": "land-check-output.v1",
+          "revision": "1",
+          "digest": "sha256:3e4589920c45ae3eb40d91c41d0f8f2393c8ac1c9fa52f8d5547b1460f537070",
+          "schemaText": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"type\":\"object\",\"required\":[\"check\",\"ok\"],\"properties\":{\"check\":{\"type\":\"string\",\"minLength\":1},\"ok\":{\"type\":\"boolean\"}}}"
+        }
+      },
+      "input": {
+        "check": "tests"
+      },
+      "acceptance": {
+        "path": "$.ok",
+        "equals": true
+      },
+      "establishes": [
+        "tests-pass"
+      ]
+    },
+    {
+      "stepId": "push",
+      "purpose": "Push the commit the head check held to main.",
+      "dependsOn": [
+        "head",
+        "tests"
+      ],
+      "executor": "frontier",
+      "action": {
+        "script": "flight-work/frontier-composition-by-reference-20261116/work/land/land.mjs",
+        "scriptDigest": "sha256:9025b7f25bbcd0f8c54a71c3f16c5937d3d64f4be2e79008bb5b10e2e7099e65",
+        "cwd": "C:/lab/repos/sfx-website",
+        "input": {
+          "id": "land-check-input.v1",
+          "revision": "1",
+          "digest": "sha256:66f98c01eb7a39b939aaebf8d06a710839da348859c9b76d2bb812565771c111",
+          "schemaText": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"check\"],\"properties\":{\"check\":{\"enum\":[\"head\",\"generate\",\"typecheck\",\"compat\",\"tests\",\"push\",\"ci\",\"deploy\"]},\"commit\":{\"type\":\"string\",\"pattern\":\"^[0-9a-f]{40}$\"},\"base\":{\"type\":\"string\",\"pattern\":\"^[0-9a-f]{40}$\"},\"contains\":{\"type\":\"string\",\"pattern\":\"^[0-9a-f]{40}$\"},\"ref\":{\"type\":\"string\",\"pattern\":\"^[0-9a-f]{40}$\"},\"flightDir\":{\"type\":\"string\",\"pattern\":\"^flight-work/[a-z0-9-]+/$\"},\"others\":{\"type\":\"array\",\"maxItems\":20,\"uniqueItems\":true,\"items\":{\"type\":\"string\",\"minLength\":1,\"maxLength\":200,\"pattern\":\"^[A-Za-z0-9._/-]+$\"}}}}"
+        },
+        "output": {
+          "id": "land-check-output.v1",
+          "revision": "1",
+          "digest": "sha256:3e4589920c45ae3eb40d91c41d0f8f2393c8ac1c9fa52f8d5547b1460f537070",
+          "schemaText": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"type\":\"object\",\"required\":[\"check\",\"ok\"],\"properties\":{\"check\":{\"type\":\"string\",\"minLength\":1},\"ok\":{\"type\":\"boolean\"}}}"
+        }
+      },
+      "input": {
+        "check": "push",
+        "contains": "645cfe352bd984daef36825debf986e9faa580d4"
+      },
+      "bind": [
+        {
+          "fromStep": "head",
+          "path": "$.head",
+          "target": "ref",
+          "valueType": "string"
+        }
+      ],
+      "acceptance": {
+        "path": "$.ok",
+        "equals": true
+      },
+      "establishes": [
+        "pushed"
+      ]
+    },
+    {
+      "stepId": "ci",
+      "purpose": "Watch the pushed commit's CI/CD run to its end.",
+      "dependsOn": [
+        "push"
+      ],
+      "executor": "frontier",
+      "action": {
+        "script": "flight-work/frontier-composition-by-reference-20261116/work/land/land.mjs",
+        "scriptDigest": "sha256:9025b7f25bbcd0f8c54a71c3f16c5937d3d64f4be2e79008bb5b10e2e7099e65",
+        "cwd": "C:/lab/repos/sfx-website",
+        "input": {
+          "id": "land-check-input.v1",
+          "revision": "1",
+          "digest": "sha256:66f98c01eb7a39b939aaebf8d06a710839da348859c9b76d2bb812565771c111",
+          "schemaText": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"check\"],\"properties\":{\"check\":{\"enum\":[\"head\",\"generate\",\"typecheck\",\"compat\",\"tests\",\"push\",\"ci\",\"deploy\"]},\"commit\":{\"type\":\"string\",\"pattern\":\"^[0-9a-f]{40}$\"},\"base\":{\"type\":\"string\",\"pattern\":\"^[0-9a-f]{40}$\"},\"contains\":{\"type\":\"string\",\"pattern\":\"^[0-9a-f]{40}$\"},\"ref\":{\"type\":\"string\",\"pattern\":\"^[0-9a-f]{40}$\"},\"flightDir\":{\"type\":\"string\",\"pattern\":\"^flight-work/[a-z0-9-]+/$\"},\"others\":{\"type\":\"array\",\"maxItems\":20,\"uniqueItems\":true,\"items\":{\"type\":\"string\",\"minLength\":1,\"maxLength\":200,\"pattern\":\"^[A-Za-z0-9._/-]+$\"}}}}"
+        },
+        "output": {
+          "id": "land-check-output.v1",
+          "revision": "1",
+          "digest": "sha256:3e4589920c45ae3eb40d91c41d0f8f2393c8ac1c9fa52f8d5547b1460f537070",
+          "schemaText": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"type\":\"object\",\"required\":[\"check\",\"ok\"],\"properties\":{\"check\":{\"type\":\"string\",\"minLength\":1},\"ok\":{\"type\":\"boolean\"}}}"
+        }
+      },
+      "input": {
+        "check": "ci"
+      },
+      "bind": [
+        {
+          "fromStep": "push",
+          "path": "$.remote",
+          "target": "commit",
+          "valueType": "string"
+        }
+      ],
+      "acceptance": {
+        "path": "$.ok",
+        "equals": true
+      },
+      "establishes": [
+        "ci-green"
+      ]
+    },
+    {
+      "stepId": "deploy",
+      "purpose": "Production names the pushed build.",
+      "dependsOn": [
+        "push",
+        "ci"
+      ],
+      "executor": "frontier",
+      "action": {
+        "script": "flight-work/frontier-composition-by-reference-20261116/work/land/land.mjs",
+        "scriptDigest": "sha256:9025b7f25bbcd0f8c54a71c3f16c5937d3d64f4be2e79008bb5b10e2e7099e65",
+        "cwd": "C:/lab/repos/sfx-website",
+        "input": {
+          "id": "land-check-input.v1",
+          "revision": "1",
+          "digest": "sha256:66f98c01eb7a39b939aaebf8d06a710839da348859c9b76d2bb812565771c111",
+          "schemaText": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"check\"],\"properties\":{\"check\":{\"enum\":[\"head\",\"generate\",\"typecheck\",\"compat\",\"tests\",\"push\",\"ci\",\"deploy\"]},\"commit\":{\"type\":\"string\",\"pattern\":\"^[0-9a-f]{40}$\"},\"base\":{\"type\":\"string\",\"pattern\":\"^[0-9a-f]{40}$\"},\"contains\":{\"type\":\"string\",\"pattern\":\"^[0-9a-f]{40}$\"},\"ref\":{\"type\":\"string\",\"pattern\":\"^[0-9a-f]{40}$\"},\"flightDir\":{\"type\":\"string\",\"pattern\":\"^flight-work/[a-z0-9-]+/$\"},\"others\":{\"type\":\"array\",\"maxItems\":20,\"uniqueItems\":true,\"items\":{\"type\":\"string\",\"minLength\":1,\"maxLength\":200,\"pattern\":\"^[A-Za-z0-9._/-]+$\"}}}}"
+        },
+        "output": {
+          "id": "land-check-output.v1",
+          "revision": "1",
+          "digest": "sha256:3e4589920c45ae3eb40d91c41d0f8f2393c8ac1c9fa52f8d5547b1460f537070",
+          "schemaText": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"type\":\"object\",\"required\":[\"check\",\"ok\"],\"properties\":{\"check\":{\"type\":\"string\",\"minLength\":1},\"ok\":{\"type\":\"boolean\"}}}"
+        }
+      },
+      "input": {
+        "check": "deploy"
+      },
+      "bind": [
+        {
+          "fromStep": "push",
+          "path": "$.remote",
+          "target": "commit",
+          "valueType": "string"
+        }
+      ],
+      "acceptance": {
+        "path": "$.ok",
+        "equals": true
+      },
+      "establishes": [
+        "deployed"
+      ]
+    }
+  ],
+  "outputs": [
+    {
+      "name": "landed-commit",
+      "fromStep": "push",
+      "path": "$.remote",
+      "consumers": [
+        "every person and agent working in this repository, reading AGENTS.md and docs/architecture.md",
+        "the correction of the composition violation, a later flight"
+      ]
+    }
+  ],
+  "constraints": [
+    "No estate change and no estate call but the flight's own recording.",
+    "Documents, contract annotations and module header comments only: no contract version moves, no check is added, removed or weakened, and no behavior of the site changes.",
+    "The push carries the held producer fix (3d09cb9, 5f355d7) and its revert (7ccf5c5) in history; the tree it deploys holds neither.",
+    "Push only through this plan's approval.",
+    "Other flights' working folders in this checkout (the named paths) are left as they are: no check reads them, and they are not changed, committed or pushed."
+  ]
+}
