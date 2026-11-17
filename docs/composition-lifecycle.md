@@ -161,9 +161,9 @@ Nothing grows with the size of a run or of a declaration.
 | Stage | Status |
 |---|---|
 | 2.1, 2.2 | In production |
-| 2.3 Derive | Every capability that ran in the scope, the run's own included: built with this document, deploys with the next push. Production (`d163d77`) places one card, for the outcome's producer |
+| 2.3 Derive | Every capability that ran in the scope, the run's own included: in production since 2026-11-16 (`main` at `8d508bf`, CI/CD run `44012535386`; `/healthz` answered build `8d508bfc9308`). A composition derived before it holds what the earlier build placed |
 | 2.4 | In production |
 | 2.5 Check | The verdicts and the check run's reference are in production; no check is published (U31) |
-| 2.6, 2.7 | The declaration follows the bindings and refuses what the grammar cannot declare: built with this document, deploys with the next push. Production (`d163d77`) declares the cards in the order placed and takes a binding into account only between neighbouring cards: it does not decline an undeclarable composition, it declares less than was composed. No promotion should be approved in production until this deploys |
+| 2.6, 2.7 | The declaration follows the bindings and refuses, named, what the grammar cannot declare: in production since 2026-11-16 (`main` at `8d508bf`, CI/CD run `44012535386`; `/healthz` answered build `8d508bfc9308`) |
 | 2.8 | In production since `d163d77`; the first promotion in production is the owner's |
 | 2.9, 2.10 | Open: proven when a promoted capability is declared, run, and a later objective uses it |

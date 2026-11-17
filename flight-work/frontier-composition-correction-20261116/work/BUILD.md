@@ -45,6 +45,8 @@ Each step's script is in `build/`, numbered in the order it ran; the verificatio
 
 In production since 2026-11-16 (`main` at `d163d77`, pushed on the owner’s word, CI/CD run `44003931880`; `/healthz` answered build `d163d77ee6d0`).
 
+The lifecycle and the generic derive and declaration: in production since 2026-11-16 (`main` at `8d508bf`, pushed on the owner’s word, CI/CD run `44012535386`; `/healthz` answered build `8d508bfc9308`).
+
 ## The owner's correction after the first deploy
 
 Testing `d163d77` in production on run `321bffd5` (35 calls to 14 capabilities), the owner found one card and said: “I should see all the capability cards from the derived run in the created composition.” Then: “Document the entire lifecycle so that we get the shit right.” The lifecycle is [docs/composition-lifecycle.md](../../../docs/composition-lifecycle.md); derive was rebuilt to it (scripts 22 to 27): Ring 0 `derivedCapabilities`, the sheet listing the cards, the server resolving each, the cases stating the cards their derivation places, the observation's `cardsFromRun`, `everyCard` and `sizeFollowsCards`. The lesson, for every agent: an owner's requirement (“include the entire run”) is not narrowed to a heuristic of one's own (the outcome's producer); the narrowing was the defect.
