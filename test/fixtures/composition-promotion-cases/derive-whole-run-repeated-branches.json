@@ -677,9 +677,6 @@
   },
   "expect": {
     "capabilityId": "sample-orchestrator",
-    "declaration": {
-      "capabilityId": "sample-orchestrator"
-    },
     "provenance": "Synthetic event corpus: the same operation calls one capability twice and another once; each repeated worker has its own nested probe, equal graph digests are reused, a fork preserves port endpoints and group metadata, and edge flow identifies actual operation occurrences. The fixture claims no field argument mapping or executable promotion. Promotion uses the existing generic authority fixture with owned identities mapped to this root solely to exercise the browser import/promotion path; it does not stand for the root’s live declaration or a frozen replay."
   },
   "promotion": {

@@ -15,10 +15,6 @@
  *   readBand(d)  the band: what is pending (a derivation's capability read beside it), the read's phase, the step and
  *                its actions
  *
- * A whole-run composition (its candidate keeps a captured run) that carries no declaration yet has a step of its own:
- * proposing the read of what produced the run's outcome, for this composition (compose-derive posted here, the whole
- * run; src/server/workbench/compose-derive.js). It is also how its read starts again, so the run is never captured twice.
- *
  * The empty canvas draws the step in place of its two ways to begin (./canvas.js canvasSvg begin).
  *
  * Every action is a link or a form post (CC16); nothing here runs anything (W1). Words: src/content/workbench-compose.json
@@ -48,19 +44,8 @@ const short = (id) => id.slice(0, 8);
  */
 function turnHref(d, read) {
   const t = d.ov3?.thread;
-  // A page that draws no panel (the review) still leads to the composer's, when the read is its own conversation's.
-  const own = t ? t.state === 'ok' && t.conversation?.id === read.conversationId : d.composition.conversationId === read.conversationId;
-  if (!own) return paths.conversation(read.conversationId);
-  return `${paths.withQuery(paths.composition(d.composition.id), { panel: 'ov3', ...(t ? selectionOf(d) : {}) })}#turn-${read.turnId}`;
-}
-
-/**
- * A whole-run composition's own way to propose its declaration read: the run it captured, whole, posted to itself.
- * @param {any} d @param {string} words
- */
-function proposeWhole(d, words) {
-  const c = d.composition;
-  return post({ cls: 'wb-inline-form', action: paths.composition(c.id), intent: 'compose-derive', token: d.token, fields: { title: c.title, runId: c.runCapture.runId, call: 'root' }, body: html`<button class="wb-btn wb-btn-primary wb-btn-sm" type="submit">${icon('derive', 'wb-i-sm')}${words}</button>` });
+  if (t?.state !== 'ok' || t.conversation?.id !== read.conversationId) return paths.conversation(read.conversationId);
+  return `${paths.withQuery(paths.composition(d.composition.id), { panel: 'ov3', ...selectionOf(d) })}#turn-${read.turnId}`;
 }
 
 /**
@@ -68,19 +53,14 @@ function proposeWhole(d, words) {
  * @param {any} d ctx.data (contracts/workbench/compose-view.schema.json composer)
  * @returns {{title: unknown, label: string, phase: unknown, text: string, actions: unknown} | null}
  *   title: what is pending, as the band heads it (label: the same as text, for its region's name); phase: the read's
- *   phase as a pill (null while no read is proposed); text: what to do next; actions: the links and posts that do it
+ *   phase as a pill; text: what to do next; actions: the links and posts that do it
  */
 export function readStep(d) {
   const c = d.composition;
   const read = c.import;
+  if (!read) return null;
   const P = cc.promotion;
   const D = cc.scenario.derivation;
-  if (!read) {
-    // A captured run with no declaration and no read pending: the read is proposed from here.
-    if (!c.runCapture || c.source) return null;
-    const R = cc.runCapture;
-    return { title: R.title, label: R.title, phase: null, text: R.noDeclaration, actions: proposeWhole(d, R.propose) };
-  }
   const ref = c.derivation;
   const label = ref ? fill(D.pending, { run: short(ref.runId) }) : fill(P.importPending, { capability: read.capabilityId });
   const title = ref ? fillHtml(D.pending, { run: html`<a href="${paths.withQuery(paths.networkRun(ref.runId), { tab: 'orchestration', open: String(ref.call) })}"><code>${short(ref.runId)}</code></a>` }) : label;
@@ -97,11 +77,8 @@ export function readStep(d) {
     return { title, label, phase, text: ref ? D.done : P.importDone, actions: apply };
   }
   // Nothing to apply (failed, refused, unconfirmed, cancelled, replaced, or the turn gone): start again where it began —
-  // this composition for a whole run's read, the derive sheet at the run's call, or the import form; the turn stays
-  // linked while it is there.
-  const again = c.runCapture
-    ? proposeWhole(d, D.again)
-    : ref
+  // the derive sheet at the run's call, or the import form; the turn stays linked while it is there.
+  const again = ref
     ? html`<a class="wb-btn wb-btn-primary wb-btn-sm" href="${paths.withQuery(paths.networkRun(ref.runId), { tab: 'orchestration', derive: String(ref.call) })}">${icon('derive', 'wb-i-sm')}${D.again}</a>`
     : html`<a class="wb-btn wb-btn-primary wb-btn-sm" href="${paths.compose()}#${IMPORT_FORM}">${icon('plus', 'wb-i-sm')}${P.importAgain}</a>`;
   return { title, label, phase, text: ref ? D.ended : P.importEnded, actions: html`${again}${read.phase === 'gone' ? '' : link('wb-btn-ghost', 'eye', P.importFollow)}` };
@@ -118,8 +95,8 @@ export function readBand(d) {
   const c = d.composition;
   // A derivation's title names its run, so the capability read is named beside the phase; an import's names it already.
   return html`<div class="wb-pm-card wb-sc-band" role="region" aria-label="${s.label}">
-    <p>${icon(c.derivation || !c.import ? 'derive' : 'card', 'wb-i-sm')}<b>${s.title}</b></p>
-    ${c.import ? html`<p class="wb-muted">${c.derivation ? html`<code>${c.import.capabilityId}</code> · ` : ''}${fillHtml(cc.promotion.importPhase, { phase: s.phase })}</p>` : ''}
+    <p>${icon(c.derivation ? 'derive' : 'card', 'wb-i-sm')}<b>${s.title}</b></p>
+    <p class="wb-muted">${c.derivation ? html`<code>${c.import.capabilityId}</code> · ` : ''}${fillHtml(cc.promotion.importPhase, { phase: s.phase })}</p>
     <p>${s.text}</p>
     <div class="wb-row">${s.actions}</div>
   </div>`;

@@ -632,10 +632,6 @@ a.wb-cc-sx:hover {color:var(--text);border-color:var(--line-2)}
   .wb-cc-stagebar,
   .wb-cc-canvas,
   .wb-cc-fold {display:none}
-  /* A whole-run composition: a phone's canvas is its outline, and the captured run stays in view above it. */
-  .wb-cc-canvas.has-capture {display:block;padding:12px 12px 0;overflow:visible}
-  .wb-cc-canvas.has-capture>:not(.wb-sc-run) {display:none}
-  .wb-cc-canvas.has-capture.is-bare {padding-bottom:88px}
   .wb-cc-olwrap,
   .wb-cc-stage.is-outline .wb-cc-olwrap {display:block;padding:12px 12px 88px;overflow:visible}
   .wb-cc-main.has-sheet .wb-cc-olwrap {padding-bottom:62vh}

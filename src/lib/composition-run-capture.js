@@ -62,16 +62,3 @@ export function captureRun(events, source) {
   return {runCapture:{source,run,graphs:[...graphs.values()],flow,bindingState:flow.length?'flow-only':'unavailable'}};
 }
 
-/**
- * The call a whole-run derivation takes its declaration from: the root's own call that reached the capability the
- * run's output names as what produced its outcome (the last, when the root reached it more than once). None when the
- * output names no capability the root called: the run's work is then the root's own declaration. The root's other
- * calls stay in the capture; cloning the root of a pursuit would reproduce its router, not its work.
- * @param {import('./run-calls.js').RunCalls} run @param {unknown} producer what the output names, as read
- * @returns {import('./run-calls.js').Call | undefined}
- */
-export function producerCall(run, producer) {
-  if (typeof producer !== 'string') return undefined;
-  return run.calls.filter((c) => c.parent === null && c.capabilityId === producer).at(-1);
-}
-

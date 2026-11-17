@@ -512,7 +512,7 @@
       "description": "The P0.2 evidence script's waits and thresholds, as data; the script validates the file before anything is read or run."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/workbench-compose/v9.json",
+      "schema": "https://www.sidefx.io/contracts/content/workbench-compose/v8.json",
       "file": "src/content/workbench-compose.json",
       "description": "The Capability Composer's own words (src/content/workbench.js composeCopy; docs/capability-composer-plan.md 6.6): the frame's and each region's, every empty state and the ask's template. The frame's words only (CC14)."
     },
@@ -589,7 +589,7 @@
       "match": "^[a-z0-9]+(-[a-z0-9]+)*\\.json$"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/workbench/composition-promotion-case/v5.json",
+      "schema": "https://www.sidefx.io/contracts/workbench/composition-promotion-case/v4.json",
       "dir": "test/fixtures/composition-promotion-cases",
       "description": "Composition promotion cases (pinned sources and targets, and derivation cases: a run's events and the call derived from) driven by the Capability Composer crawl and the compose orchestration observation.",
       "match": "^[a-z0-9]+(-[a-z0-9]+)*\\.json$"
@@ -1699,7 +1699,7 @@
       "description": "Every composition-promotion case the Capability Composer crawl drives through import and promotion (test/helpers/workbench-compose-promotion.js)"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/observed/compose-orchestration/v4.json",
+      "schema": "https://www.sidefx.io/contracts/observed/compose-orchestration/v3.json",
       "description": "Every derivation case of test/fixtures/composition-promotion-cases, through the foundation's Ring 0 (the run's calls, the derivation, its claims compared and the trees placed, each measured independently: test/helpers/compose-orchestration.js) and through its screens (the compose crawl's rendered pages and forms: test/helpers/workbench-compose-orchestration.js)"
     },
     {

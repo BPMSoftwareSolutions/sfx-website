@@ -7,8 +7,8 @@
  * (./invocations.js prepare: catalogue membership, the declared root input, its exact schema revision, the payload's
  * conformance); no capability, provider or source identity selects code here.
  *
- *   compose-import        a new composition, and the declaration read proposed as a turn in its own conversation (CD8:
- *                         the composition's OV3 panel draws its approval card; ./compose-ask.js proposeOwn)
+ *   compose-import        a new composition, or the captured root's declaration for an existing composition, and the
+ *                         read proposed in its own conversation (CD8: the OV3 panel draws its approval card)
  *   compose-import-apply  the approved read's answer (held to workbench/compose/imported-declaration) applied as the
  *                         candidate's next revision: its source, and the source capability placed as a card
  *   compose-promote       the saved candidate resolved from the person's store, the exact request built from it
@@ -130,18 +130,24 @@ export function createComposePromotion(deps) {
       const intent = /** @type {NonNullable<ComposeCtx['post']>} */ (post).intent;
       if (intent === 'compose-import') {
         if (!principal || !token) return done(res, paths.compose(), 'needs-identity');
-        const title = input.title.trim().slice(0, policy.compose.titleMaxChars);
-        const made = await compositions.create(principal, title);
+        const existing = 'id' in route ? await compositions.get(principal, route.id) : null;
+        if ('id' in route && !existing) return deps.renderer.notFound(ctx.req, res, ctx.url);
+        const root = existing?.doc.candidate.runCapture?.run.root;
+        if (existing && !root) return done(res, paths.composition(existing.doc.compositionId), 'conflict');
+        const title = existing?.doc.title ?? input.title.trim().slice(0, policy.compose.titleMaxChars);
+        const made = existing ? { disposition: 'composition-created', compositionId: existing.doc.compositionId } : await compositions.create(principal, title);
         if (made.disposition !== 'composition-created') return done(res, paths.compose(), made.disposition);
         const id = made.compositionId;
-        const namespaceId = declared.import.namespace;
-        const prepared = await invocations.prepare({ capabilityId: declared.import.capability, namespaceId, ...(declared.import.inputContract ? { inputContract: declared.import.inputContract } : {}), payload: { capabilityId: input.capabilityId, namespaceId } }, token);
+        // An existing capture supplies its root identity; the posted selection cannot replace it.
+        const capabilityId = root?.capabilityId ?? input.capabilityId;
+        const namespaceId = root?.namespaceId ?? declared.import.namespace;
+        const prepared = await invocations.prepare({ capabilityId: declared.import.capability, namespaceId: declared.import.namespace, ...(declared.import.inputContract ? { inputContract: declared.import.inputContract } : {}), payload: { capabilityId, namespaceId } }, token);
         if (prepared.disposition !== 'prepared') return done(res, paths.composition(id), noticeOf(prepared.disposition));
         // In the composition's own conversation (CD8): its OV3 panel draws the read's approval card, and the approval
         // answers back here (./compose-ask.js proposeOwn).
-        const proposed = await proposeOwn(deps, principal, { compositionId: id, title }, { objective: fill(words.importPending, { capability: input.capabilityId }), invocation: prepared.invocation });
+        const proposed = await proposeOwn(deps, principal, { compositionId: id, title }, { objective: fill(words.importPending, { capability: capabilityId }), invocation: prepared.invocation });
         if (proposed.disposition !== 'proposed' || !('turnId' in proposed)) return done(res, paths.composition(id), proposed.disposition === 'busy' ? 'busy' : 'conflict');
-        await compositions.setReference(principal, id, 'import', { capabilityId: input.capabilityId, namespaceId, conversationId: proposed.conversationId, turnId: proposed.turnId, requestedAt: iso() });
+        await compositions.setReference(principal, id, 'import', { capabilityId, namespaceId, conversationId: proposed.conversationId, turnId: proposed.turnId, requestedAt: iso() });
         logger.info('workbench composition import proposed', { compositionId: id, conversationId: proposed.conversationId, turnId: proposed.turnId, disposition: 'act-proposed' });
         return done(res, paths.composition(id), 'act-proposed');
       }

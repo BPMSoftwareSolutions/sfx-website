@@ -14,7 +14,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import { executionOf, runCalls } from '../../src/lib/run-calls.js';
 import { applyDerivation, calleesOf, deriveScenario } from '../../src/lib/composition-derive.js';
-import { captureRun, producerCall } from '../../src/lib/composition-run-capture.js';
+import { captureRun } from '../../src/lib/composition-run-capture.js';
 import { bind, candidateDigest, integrityProblems, emptyCandidate, place, refused, remove, removeSegment, repin, restored, revised, unbind } from '../../src/lib/composition.js';
 import { applyMeaning } from '../../src/lib/composition-proposal.js';
 import { comparisonView, operationView, orchestrationView, scenarioSummary, scenarioView } from '../../src/lib/orchestration-view.js';
@@ -95,24 +95,10 @@ function observeRoot(add, c, screens) {
   const orphan=captureRun(events.map((e)=>e===invocations[0]?{...e,payload:{...e.payload,parentRootExecutionId:'missing-parent'}}:e),source);
   const prefix=captureRun(events.filter((e)=>e.kind!=='run.exited'),source);
   const refusalsNamed='error' in noAdmission&&noAdmission.error==='not-found'&&'error' in noGraph&&noGraph.error==='no-graph'&&'error' in orphan&&orphan.error==='incomplete-evidence'&&'error' in prefix&&prefix.error==='incomplete-evidence';
-  // The call a whole-run derivation takes its declaration from, against the events alone: the root's last call that
-  // reached what the case's output names at the policy's pointer, as the case expects it; and none for a capability the
-  // root never called itself, a capability only a nested call reached, a value that is no capability, or no output.
-  const called = new Set(invocations.map((e) => e.payload.rootExecutionId));
-  const rootExecution = invocations.map((e) => e.payload.parentRootExecutionId).find((x) => !called.has(x));
-  const own = invocations.filter((e) => e.payload.parentRootExecutionId === rootExecution);
-  const named = workbenchPolicy.retained.producerPointer.split('/').slice(1).reduce((/** @type {any} */ at, /** @type {string} */ key) => (at && typeof at === 'object' ? at[key] : undefined), c.run.output);
-  const lastOwn = (/** @type {unknown} */ id) => own.filter((e) => e.payload.capabilityId === id).at(-1)?.cursor;
-  const nestedOnly = invocations.find((e) => e.payload.parentRootExecutionId !== rootExecution && lastOwn(e.payload.capabilityId) === undefined)?.payload.capabilityId;
-  const producerFromOutput = producerCall(run, named)?.cursor === lastOwn(named) && lastOwn(named) === c.expect.declaration.call
-    && (c.expect.declaration.call === undefined ? c.expect.declaration.capabilityId === c.expect.capabilityId : c.expect.declaration.capabilityId === named)
-    && own.every((e) => producerCall(run, e.payload.capabilityId)?.cursor === lastOwn(e.payload.capabilityId))
-    && producerCall(run, 'sample-never-called') === undefined && producerCall(run, undefined) === undefined && producerCall(run, { capabilityId: named }) === undefined
-    && (nestedOnly === undefined || producerCall(run, nestedOnly) === undefined);
   add('observed/compose-orchestration.schema.json',`compose orchestration case ${c.caseId}`,{
     caseId:c.caseId,mode:'root',rootFromAdmission,callsInCursorOrder,parentsFromEvidence,operationsFromEvidence,graphsExact,flowExact,
     bindingTruth:capture.bindingState===(edgeEvents.length?'flow-only':'unavailable')&&candidate.bindings.length===0&&candidate.source===undefined&&candidate.scenario===undefined,
-    digestCoversCapture,provenanceOutsideDigest,editsCarryCapture,captureRestorable,refusalsNamed,producerFromOutput,...(screens?{screens}:{}),views:{candidate},
+    digestCoversCapture,provenanceOutsideDigest,editsCarryCapture,captureRestorable,refusalsNamed,...(screens?{screens}:{}),views:{candidate},
   });
 }
 

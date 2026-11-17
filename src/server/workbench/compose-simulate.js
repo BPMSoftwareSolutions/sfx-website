@@ -286,9 +286,7 @@ export function createComposeSimulate(deps) {
       // A derived composition's scenario as it would be proposed: every operation and claim (compose-view v9 review scenario).
       const scenario = derive.reviewOf(ctx, doc);
       const runCapture = derive.captureReviewOf(doc, ctx.query);
-      // A declaration read still pending, with its phase: the review says what stands before the promotion and offers it.
-      const pending = await promotion.importOf(ctx, doc);
-      return render(req, res, url, viewer, 'compose-review', { ...ctx.base, run: ctx.run, composition: { ...summaryOf(doc), ...(pending ? { import: pending } : {}) }, review, ...(scenario ? { scenario } : {}), ...(runCapture ? { runCapture } : {}) }, { title: doc.title });
+      return render(req, res, url, viewer, 'compose-review', { ...ctx.base, run: ctx.run, composition: summaryOf(doc), review, ...(scenario ? { scenario } : {}), ...(runCapture ? { runCapture } : {}) }, { title: doc.title });
     },
 
     /** An admitted assembly (screens 30, 31): not published (U30). @param {ComposeCtx} ctx */

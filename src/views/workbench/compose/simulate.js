@@ -31,7 +31,6 @@ import { post } from '../forms.js';
 import { bindingChip, canvasSvg, declarationChip, simulationChip, viewToolbar } from './canvas.js';
 import { outlineView } from './outline.js';
 import { runCapturePanel, scenarioReview } from './scenario.js';
-import { readStep } from './pending.js';
 
 /** @typedef {'walkthrough'|'fixtures'|'replay'} Kind */
 
@@ -473,12 +472,11 @@ function admission(d) {
   const P = cc.promotion;
   const cand = d.composition.candidate;
   const a = d.review.admission;
-  // No declaration yet: the step that leads to one (a read pending, or a whole-run composition's read to propose), with
-  // its action here, as the composer's band has it (./pending.js); else there is nothing to promote.
-  const step = a.state === 'no-source' ? readStep(d) : null;
+  const root = d.runCapture?.capture.run.root;
   const form = a.state === 'no-source'
-    ? step
-      ? html`<p><b>${step.title}</b></p>${step.phase ? html`<p class="wb-muted">${fillHtml(P.importPhase, { phase: step.phase })}</p>` : ''}<p>${step.text}</p><div class="wb-row">${step.actions}</div>`
+    ? root
+      ? html`<p>${fill(P.importPending, { capability: root.capabilityId })}</p>
+        ${post({ cls: 'wb-row', action: paths.composition(d.composition.id), intent: 'compose-import', token: d.token, fields: { title: d.composition.title, capabilityId: root.capabilityId }, body: html`<button class="wb-btn wb-btn-primary wb-btn-sm" type="submit">${icon('plus', 'wb-i-sm')}${P.importAction}</button>` })}`
       : absence({ icon: 'gap', title: P.sourceTitle, text: P.noSource })
     : html`<p>${P.promoteLede}</p>
     <p class="wb-muted">${fill(P.promoteCapability, { capability: a.capability })}</p>
@@ -510,8 +508,8 @@ export function reviewBody(d) {
         <div class="wb-pm-main">
           ${candidateCard(d)}
           ${sourceSection(d)}
-          ${scenarioReview(d)}
           ${runCapturePanel(d, true)}
+          ${scenarioReview(d)}
           ${blocks(d)}
           ${capabilities(d)}
           ${bindings(d)}

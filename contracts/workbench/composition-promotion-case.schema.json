@@ -1,9 +1,9 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/workbench/composition-promotion-case/v5.json",
+  "$id": "https://www.sidefx.io/contracts/workbench/composition-promotion-case/v4.json",
   "title": "Composition promotion case",
   "description": "One source the shared crawl imports and promotes through the Capability Composer (test/fixtures/composition-promotion-cases): the source capability pinned as the estate answered it (identity, revision, document digest, the complete authority and its retained DSL pins) and the target identity. Expected contracts and topology are derived from the pinned source by the observation, never restated here. v2: or a derivation case: a run's events, the call derived from and what the derivation must carry. v3 adds an entire-run capture case, retaining the source event projection and its native digest without a declaration import.",
-  "$comment": "v1 (flight frontier-compose-promotion-20261115). Pins read in step pin-inputs-and-reuse: read-declared-capability-document runs 10ecf1dc and 2ee96ecc, DSL by digest through sql-database-reader 5727d4fd and 145997fa, capability versions ef31dd0e. v2 (flight frontier-compose-orchestration-f1-20261115, docs/compose-orchestration-plan.md 7.1): a case is the clone case of v1 or a derivation case (the plan's section 9). v5 (flight frontier-derive-producer-20261116): a whole-run case carries its run's output and the declaration expected of its composition; its promotion source may be a clone case's.",
+  "$comment": "v1 (flight frontier-compose-promotion-20261115). Pins read in step pin-inputs-and-reuse: read-declared-capability-document runs 10ecf1dc and 2ee96ecc, DSL by digest through sql-database-reader 5727d4fd and 145997fa, capability versions ef31dd0e. v2 (flight frontier-compose-orchestration-f1-20261115, docs/compose-orchestration-plan.md 7.1): a case is the clone case of v1 or a derivation case (the plan's section 9).",
   "oneOf": [
     {
       "type": "object",
@@ -328,7 +328,7 @@
         "expect",
         "promotion"
       ],
-      "$comment": "Entire-run derivation preserves raw admission, invocation, graph and edge-flow testimony independently. v5: the case states the output its run answered (run.output, when it answered one) and the declaration the whole-run composition must read (expect.declaration): the capability the output names as what produced the outcome, with the root's call that reached it, or the root's own capability when the output names none the root called. Its promotion source is that declaration, pinned inline or in the clone case promotion.sourceCase names; the authority is fixture data, not a declaration reconstructed from captured execution evidence.",
+      "$comment": "Entire-run derivation preserves raw admission, invocation, graph and edge-flow testimony independently. The separate promotion fixture exercises the existing imported-declaration promotion path; its authority is fixture data, not a declaration reconstructed from captured execution evidence.",
       "properties": {
         "caseId": {
           "type": "string",
@@ -402,13 +402,6 @@
             "eventsDigest": {
               "type": "string",
               "pattern": "^sha256:[0-9a-f]{64}$"
-            },
-            "output": {
-              "type": "object",
-              "required": [
-                "contractId"
-              ],
-              "$comment": "The output the run answered (readRunOutput), reduced to the members a consumer reads; the fake API answers it for the case's run. Absent: the run answered none."
             }
           }
         },
@@ -437,7 +430,6 @@
           "additionalProperties": false,
           "required": [
             "capabilityId",
-            "declaration",
             "provenance"
           ],
           "properties": {
@@ -448,22 +440,6 @@
               "type": "string",
               "minLength": 1,
               "maxLength": 2000
-            },
-            "declaration": {
-              "type": "object",
-              "additionalProperties": false,
-              "required": [
-                "capabilityId"
-              ],
-              "$comment": "What the whole-run composition must read and promote, stated independently of the implementation: the capability, and the cursor of the root's call the scenario is derived from when the declaration is a called capability's (absent when it is the root's own).",
-              "properties": {
-                "capabilityId": {
-                  "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/capabilityId"
-                },
-                "call": {
-                  "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v3.json#/$defs/cursor"
-                }
-              }
             }
           }
         },
@@ -471,6 +447,7 @@
           "type": "object",
           "additionalProperties": false,
           "required": [
+            "source",
             "target"
           ],
           "properties": {
@@ -479,25 +456,8 @@
             },
             "target": {
               "$ref": "#/oneOf/0/properties/target"
-            },
-            "sourceCase": {
-              "type": "string",
-              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
-              "$comment": "The clone case of this directory whose pinned source is the declaration the composition reads, in place of an inline source."
             }
-          },
-          "oneOf": [
-            {
-              "required": [
-                "source"
-              ]
-            },
-            {
-              "required": [
-                "sourceCase"
-              ]
-            }
-          ]
+          }
         }
       }
     }
