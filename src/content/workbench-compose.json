@@ -947,7 +947,6 @@
     "promoteLede": "Promoting declares a new capability: one scenario whose operations bind this composition’s capabilities as their providers, as you composed them. It copies nothing and calls nothing: each operation names its capability by id. Proposing prepares the exact change in your conversation; nothing runs until you approve it.",
     "promoteCapability": "Declared by {capability}",
     "targetLabel": "New capability id",
-    "purposeLabel": "What it is for",
     "promoteAction": "Propose promotion",
     "operationsTitle": "Operations, in order",
     "operation": "{card} uses provider {capability}",

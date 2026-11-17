@@ -468,7 +468,7 @@ function admission(d) {
     : html`<p>${P.promoteLede}</p>
     <p class="wb-muted">${fill(P.promoteCapability, { capability: a.capability })}</p>
     <p class="wb-pm-sub">${P.operationsTitle}</p>${operationsList(a.operations ?? [])}
-    ${post({ cls: 'wb-pm-form', action: paths.composition(d.composition.id), intent: 'compose-promote', token: d.token, fields: { at: String(cand.revision), digest: cand.digest }, body: html`<label class="wb-field"><span>${P.targetLabel}</span><input name="target" required maxlength="200" pattern="[a-z0-9][a-z0-9.\\-]{0,199}" autocomplete="off" spellcheck="false"></label><label class="wb-field"><span>${P.purposeLabel}</span><textarea name="purpose" required maxlength="400" rows="3"></textarea></label><button class="wb-btn wb-btn-primary wb-btn-sm" type="submit">${icon('admission', 'wb-i-sm')}${P.promoteAction}</button>` })}`;
+    ${post({ cls: 'wb-pm-form', action: paths.composition(d.composition.id), intent: 'compose-promote', token: d.token, fields: { at: String(cand.revision), digest: cand.digest }, body: html`<label class="wb-field"><span>${P.targetLabel}</span><input name="target" required maxlength="200" pattern="[a-z0-9][a-z0-9.\\-]{0,199}" autocomplete="off" spellcheck="false"></label><button class="wb-btn wb-btn-primary wb-btn-sm" type="submit">${icon('admission', 'wb-i-sm')}${P.promoteAction}</button>` })}`;
   return html`<section class="wb-pm-act">
     <div class="wb-pm-act-h"><span class="wb-pm-act-ico" aria-hidden="true">${icon('admission', 'wb-i-sm')}</span><div><h3 id="pm-act-h">${P.promoteTitle}</h3><span>${A.sub}</span></div></div>
     <dl class="wb-pm-kv wb-pm-kv-sm">

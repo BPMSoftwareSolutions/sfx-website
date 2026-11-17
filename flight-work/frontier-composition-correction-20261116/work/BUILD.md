@@ -55,6 +55,10 @@ Testing `d163d77` in production on run `321bffd5` (35 calls to 14 capabilities),
 
 Reading the lifecycle, the owner: “The lifecycle is generic and shouldn't know anything about the cards that are on the canvas besides the fact that they are capabilities within the estate.” “Promotion is an authoring concern.” And: “claude memory is screwing with your context.” Three things in the first lifecycle were the agent's and wrong: the run's own capability singled out and left off the canvas; promotion described as calling the cards, with the declaration made a sequence in placement order that dropped any binding between non-neighbouring cards; and a paragraph reasoning about what particular capabilities call. Corrected (scripts 28 to 31): derive places every capability that ran, the run's own first; the declaration follows the bindings, and a card fed by two, feeding two, or a cycle is refused and named, never trimmed (the estate's grammar: an operation takes the request or the operation just before it; compile runs 531dd069, 3fe14deb, 03c1395a). The project's agent memory, which carried copying-era design notes into the session, was archived to `memory-archive-2026-11-16` beside it; the repository is the record.
 
+## The promotion form
+
+The owner, after the deploy of `8d508bf`: “What UX did you change for promotion? Why is it prompting me "What is it for?"?” The required “What it is for” field was the agent's addition (it fed the declared capability's `intent:` line), unrequested, and drawn broken. Removed (script 32): the form asks for the new capability's id only, and the intent is the composition's own title. The other changes to the promotion panel follow from promotion by reference: the operations it would declare (or the bindings it cannot), the exact text a proposed request carries, and the change's disposition, in place of the clone's mapping and proof cases.
+
 ## What remains
 
 - In production: derive from run `34193871`, review, promote under a new id, approve (one estate run, the owner's), then one run of the promoted capability, which shows that it calls its provider (decision section 6, condition 1).

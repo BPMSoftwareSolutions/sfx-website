@@ -7,7 +7,7 @@
  * rendered link; the derive sheet (the run bar's Derive for the whole run, a card's for a call), which lists every
  * capability card the derivation places, and its post, which makes a composition with those cards and admits nothing;
  * the first card bound to the second from the outline; the review; a card moved (layout); the promotion proposed with
- * the new capability's id and purpose; the meaning changed (the earlier preparation is refused at approval) and undone;
+ * the new capability's id; the meaning changed (the earlier preparation is refused at approval) and undone;
  * proposed again, approved once (a second approval admits nothing), and the change's disposition drawn.
  *
  * The facts are measured here on the page each step drew (the context its view was drawn from, and the words in its
@@ -267,7 +267,7 @@ export async function driveComposition(drive) {
 
     // ------------------------------------------------ promote: proposed, the meaning changed, refused, undone, again
     review = await expect(b, L('review, to propose'), paths.composeReview(id), 200);
-    const proposed = await submit(b, L('propose promotion'), review, at, { intent: 'compose-promote' }, { set: { target: c.target, purpose: c.purpose } });
+    const proposed = await submit(b, L('propose promotion'), review, at, { intent: 'compose-promote' }, { set: { target: c.target } });
     assert.equal(noticeIn(proposed.location), 'act-proposed', L('the promotion is proposed'));
     const firstPromotion = (await stored()).find((d) => d.compositionId === id).promotion;
     const invocation = (await conversations()).find((x) => x.conversationId === firstPromotion.conversationId)?.turns.find((/** @type {any} */ t) => t.turnId === firstPromotion.turnId)?.invocation;
@@ -287,7 +287,8 @@ export async function driveComposition(drive) {
     const verdict = evaluateDeclared(inline('workbench/compose/promotion-request.schema.json'), [request], { profile: evaluationProfile, timeoutMs: workbenchPolicy.authoring.evaluationMs });
     const requestConforms = verdict.state === 'supported' && verdict.results[0]?.valid === true;
     review = await expect(b, L('review, the promotion proposed'), paths.composeReview(id), 200);
-    const sourceDrawn = drawn()?.review?.admission?.source === text && text.length > 0 && review.text.includes(`uses provider ${c1.capability.capabilityId}`);
+    const sourceDrawn = drawn()?.review?.admission?.source === text && text.length > 0 && review.text.includes(`uses provider ${c1.capability.capabilityId}`)
+      && text.split('\n').includes(`intent: ${doc.title}`);
     doc = (await stored()).find((d) => d.compositionId === id);
     const removed = await postBody(b, L('remove the second card (a change of meaning)'), review, at, { intent: 'compose-remove', at: String(doc.candidate.revision), card: c2.id });
     const stale = await approve(L('approve the promotion prepared before the change'), firstPromotion.conversationId, firstPromotion.turnId);
@@ -295,7 +296,7 @@ export async function driveComposition(drive) {
     await postBody(b, L('undo the removal'), removed.page, at, { intent: 'compose-undo', at: String((await stored()).find((d) => d.compositionId === id).candidate.revision) });
     const back = (await stored()).find((d) => d.compositionId === id);
     review = await expect(b, L('review, to propose again'), paths.composeReview(id), 200);
-    const again = await submit(b, L('propose promotion again'), review, at, { intent: 'compose-promote' }, { set: { target: c.target, purpose: c.purpose } });
+    const again = await submit(b, L('propose promotion again'), review, at, { intent: 'compose-promote' }, { set: { target: c.target } });
     const latest = (await stored()).find((d) => d.compositionId === id).promotion;
     const reproposed = noticeIn(again.location) === 'act-proposed' && latest.turnId !== firstPromotion.turnId && latest.digest === back.candidate.digest && back.candidate.digest === digest;
     owner.fake.planRuns({ given: { contractId: 'declared-change-receipt.v1', disposition: 'COMMITTED' } });
@@ -319,8 +320,8 @@ export async function driveComposition(drive) {
     const composerSays = same(drawn()?.undeclarable, named) && !('operations' in (drawn() ?? {}));
     review = await expect(b, L('review, bindings the grammar cannot declare'), paths.composeReview(id), 200);
     const reviewSays = drawn()?.review?.admission?.state === 'undeclarable' && same(drawn()?.review?.admission?.bindings, named) && named.every((x) => review.text.includes(x))
-      && !review.text.includes('name="purpose"');
-    const refusedPost = await postBody(b, L('promote what the grammar cannot declare (a post its page does not offer)'), fanned.page, at, { intent: 'compose-promote', at: String(spread.candidate.revision), digest: spread.candidate.digest, target: c.target, purpose: c.purpose });
+      && !review.text.includes('name="target"');
+    const refusedPost = await postBody(b, L('promote what the grammar cannot declare (a post its page does not offer)'), fanned.page, at, { intent: 'compose-promote', at: String(spread.candidate.revision), digest: spread.candidate.digest, target: c.target });
     const undeclarableRefused = noticeIn(fanned.location) === 'bound' && named.length === 2 && composerSays && reviewSays && noticeIn(refusedPost.location) === 'conflict'
       && (await stored()).find((d) => d.compositionId === id).promotion.turnId === latest.turnId;
 

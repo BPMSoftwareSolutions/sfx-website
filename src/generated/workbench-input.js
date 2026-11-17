@@ -7926,11 +7926,11 @@ validate955.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false}
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
 export const validate_compose_promote = validate956;
-const schema1367 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/input/compose-promote/v2.json","title":"Propose the composition's promotion","description":"Promoting a saved composition into a new declared capability by reference: the candidate’s revision and digest as the form was rendered, the new capability’s id and the person’s words for what it is for. The server writes the DSL text from the saved candidate and prepares the declared change; nothing is admitted until the proposed turn is approved (W1).","$comment":"The post names the target, the person’s words and the candidate it was rendered for, nothing of the candidate itself: the request is built from the stored candidate (workbench/compose/promotion-request) (flight frontier-composition-correction-20261116; docs/composition-by-reference.md CE1 to CE3). purpose, not intent: intent is the post’s own discriminator.","type":"object","additionalProperties":false,"required":["_token","intent","at","digest","target","purpose"],"properties":{"_token":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/formToken"},"intent":{"const":"compose-promote"},"at":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/revisionField"},"digest":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/digest"},"target":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/capabilityId"},"purpose":{"type":"string","minLength":1,"maxLength":400,"$comment":"What the new capability is for, in the person’s words: its intent line."}},"examples":[{"_token":"token","intent":"compose-promote","at":"1","digest":"sha256:0000000000000000000000000000000000000000000000000000000000000000","target":"executive-financial-report-composed","purpose":"Generate the executive financial report for a ticker."}]};
+const schema1367 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/input/compose-promote/v3.json","title":"Propose the composition's promotion","description":"Promoting a saved composition into a new declared capability by reference: the candidate’s revision and digest as the form was rendered, and the new capability’s id. The server writes the DSL text from the saved candidate, the composition’s title as the new capability’s intent; nothing is admitted until the proposed turn is approved (W1).","$comment":"The post names the target and the candidate it was rendered for, nothing of the candidate itself: the request is built from the stored candidate (workbench/compose/promotion-request) (flight frontier-composition-correction-20261116; docs/composition-lifecycle.md 2.7).","type":"object","additionalProperties":false,"required":["_token","intent","at","digest","target"],"properties":{"_token":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/formToken"},"intent":{"const":"compose-promote"},"at":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/revisionField"},"digest":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/digest"},"target":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/capabilityId"}},"examples":[{"_token":"token","intent":"compose-promote","at":"1","digest":"sha256:0000000000000000000000000000000000000000000000000000000000000000","target":"executive-financial-report-composed"}]};
 const schema252 = {"type":"string","pattern":"^sha256:[0-9a-f]{64}$","$comment":"A SHA-256 digest: of a candidate's canonical form (src/lib/composition.js), or of an answer's bytes as received."};
 
 function validate956(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
-/*# sourceURL="https://www.sidefx.io/contracts/workbench/input/compose-promote/v2.json" */;
+/*# sourceURL="https://www.sidefx.io/contracts/workbench/input/compose-promote/v3.json" */;
 let vErrors = null;
 let errors = 0;
 const evaluated0 = validate956.evaluated;
@@ -7991,8 +7991,9 @@ vErrors.push(err4);
 }
 errors++;
 }
-if(data.purpose === undefined){
-const err5 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "purpose"},message:"must have required property '"+"purpose"+"'"};
+for(const key0 in data){
+if(!(((((key0 === "_token") || (key0 === "intent")) || (key0 === "at")) || (key0 === "digest")) || (key0 === "target"))){
+const err5 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err5];
 }
@@ -8001,9 +8002,12 @@ vErrors.push(err5);
 }
 errors++;
 }
-for(const key0 in data){
-if(!((((((key0 === "_token") || (key0 === "intent")) || (key0 === "at")) || (key0 === "digest")) || (key0 === "target")) || (key0 === "purpose"))){
-const err6 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
+}
+if(data._token !== undefined){
+let data0 = data._token;
+if(typeof data0 === "string"){
+if(func1(data0) > 200){
+const err6 = {instancePath:instancePath+"/_token",schemaPath:"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/formToken/maxLength",keyword:"maxLength",params:{limit: 200},message:"must NOT have more than 200 characters"};
 if(vErrors === null){
 vErrors = [err6];
 }
@@ -8013,11 +8017,8 @@ vErrors.push(err6);
 errors++;
 }
 }
-if(data._token !== undefined){
-let data0 = data._token;
-if(typeof data0 === "string"){
-if(func1(data0) > 200){
-const err7 = {instancePath:instancePath+"/_token",schemaPath:"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/formToken/maxLength",keyword:"maxLength",params:{limit: 200},message:"must NOT have more than 200 characters"};
+else {
+const err7 = {instancePath:instancePath+"/_token",schemaPath:"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/formToken/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err7];
 }
@@ -8027,8 +8028,9 @@ vErrors.push(err7);
 errors++;
 }
 }
-else {
-const err8 = {instancePath:instancePath+"/_token",schemaPath:"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/formToken/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(data.intent !== undefined){
+if("compose-promote" !== data.intent){
+const err8 = {instancePath:instancePath+"/intent",schemaPath:"#/properties/intent/const",keyword:"const",params:{allowedValue: "compose-promote"},message:"must be equal to constant"};
 if(vErrors === null){
 vErrors = [err8];
 }
@@ -8038,9 +8040,11 @@ vErrors.push(err8);
 errors++;
 }
 }
-if(data.intent !== undefined){
-if("compose-promote" !== data.intent){
-const err9 = {instancePath:instancePath+"/intent",schemaPath:"#/properties/intent/const",keyword:"const",params:{allowedValue: "compose-promote"},message:"must be equal to constant"};
+if(data.at !== undefined){
+let data2 = data.at;
+if(typeof data2 === "string"){
+if(!pattern653.test(data2)){
+const err9 = {instancePath:instancePath+"/at",schemaPath:"https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/revisionField/pattern",keyword:"pattern",params:{pattern: "^(?:0|[1-9][0-9]{0,5})$"},message:"must match pattern \""+"^(?:0|[1-9][0-9]{0,5})$"+"\""};
 if(vErrors === null){
 vErrors = [err9];
 }
@@ -8050,11 +8054,8 @@ vErrors.push(err9);
 errors++;
 }
 }
-if(data.at !== undefined){
-let data2 = data.at;
-if(typeof data2 === "string"){
-if(!pattern653.test(data2)){
-const err10 = {instancePath:instancePath+"/at",schemaPath:"https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/revisionField/pattern",keyword:"pattern",params:{pattern: "^(?:0|[1-9][0-9]{0,5})$"},message:"must match pattern \""+"^(?:0|[1-9][0-9]{0,5})$"+"\""};
+else {
+const err10 = {instancePath:instancePath+"/at",schemaPath:"https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/revisionField/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err10];
 }
@@ -8064,8 +8065,11 @@ vErrors.push(err10);
 errors++;
 }
 }
-else {
-const err11 = {instancePath:instancePath+"/at",schemaPath:"https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/revisionField/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(data.digest !== undefined){
+let data3 = data.digest;
+if(typeof data3 === "string"){
+if(!pattern120.test(data3)){
+const err11 = {instancePath:instancePath+"/digest",schemaPath:"https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/digest/pattern",keyword:"pattern",params:{pattern: "^sha256:[0-9a-f]{64}$"},message:"must match pattern \""+"^sha256:[0-9a-f]{64}$"+"\""};
 if(vErrors === null){
 vErrors = [err11];
 }
@@ -8075,11 +8079,8 @@ vErrors.push(err11);
 errors++;
 }
 }
-if(data.digest !== undefined){
-let data3 = data.digest;
-if(typeof data3 === "string"){
-if(!pattern120.test(data3)){
-const err12 = {instancePath:instancePath+"/digest",schemaPath:"https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/digest/pattern",keyword:"pattern",params:{pattern: "^sha256:[0-9a-f]{64}$"},message:"must match pattern \""+"^sha256:[0-9a-f]{64}$"+"\""};
+else {
+const err12 = {instancePath:instancePath+"/digest",schemaPath:"https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/digest/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err12];
 }
@@ -8089,8 +8090,11 @@ vErrors.push(err12);
 errors++;
 }
 }
-else {
-const err13 = {instancePath:instancePath+"/digest",schemaPath:"https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/digest/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(data.target !== undefined){
+let data4 = data.target;
+if(typeof data4 === "string"){
+if(!pattern236.test(data4)){
+const err13 = {instancePath:instancePath+"/target",schemaPath:"https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/capabilityId/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9.-]{0,199}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9.-]{0,199}$"+"\""};
 if(vErrors === null){
 vErrors = [err13];
 }
@@ -8100,11 +8104,8 @@ vErrors.push(err13);
 errors++;
 }
 }
-if(data.target !== undefined){
-let data4 = data.target;
-if(typeof data4 === "string"){
-if(!pattern236.test(data4)){
-const err14 = {instancePath:instancePath+"/target",schemaPath:"https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/capabilityId/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9.-]{0,199}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9.-]{0,199}$"+"\""};
+else {
+const err14 = {instancePath:instancePath+"/target",schemaPath:"https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/capabilityId/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err14];
 }
@@ -8114,60 +8115,14 @@ vErrors.push(err14);
 errors++;
 }
 }
+}
 else {
-const err15 = {instancePath:instancePath+"/target",schemaPath:"https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/capabilityId/type",keyword:"type",params:{type: "string"},message:"must be string"};
+const err15 = {instancePath,schemaPath:"#/type",keyword:"type",params:{type: "object"},message:"must be object"};
 if(vErrors === null){
 vErrors = [err15];
 }
 else {
 vErrors.push(err15);
-}
-errors++;
-}
-}
-if(data.purpose !== undefined){
-let data5 = data.purpose;
-if(typeof data5 === "string"){
-if(func1(data5) > 400){
-const err16 = {instancePath:instancePath+"/purpose",schemaPath:"#/properties/purpose/maxLength",keyword:"maxLength",params:{limit: 400},message:"must NOT have more than 400 characters"};
-if(vErrors === null){
-vErrors = [err16];
-}
-else {
-vErrors.push(err16);
-}
-errors++;
-}
-if(func1(data5) < 1){
-const err17 = {instancePath:instancePath+"/purpose",schemaPath:"#/properties/purpose/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"};
-if(vErrors === null){
-vErrors = [err17];
-}
-else {
-vErrors.push(err17);
-}
-errors++;
-}
-}
-else {
-const err18 = {instancePath:instancePath+"/purpose",schemaPath:"#/properties/purpose/type",keyword:"type",params:{type: "string"},message:"must be string"};
-if(vErrors === null){
-vErrors = [err18];
-}
-else {
-vErrors.push(err18);
-}
-errors++;
-}
-}
-}
-else {
-const err19 = {instancePath,schemaPath:"#/type",keyword:"type",params:{type: "object"},message:"must be object"};
-if(vErrors === null){
-vErrors = [err19];
-}
-else {
-vErrors.push(err19);
 }
 errors++;
 }
@@ -13656,10 +13611,10 @@ export const schemas = {
   },
   "compose-promote": {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
-    "$id": "https://www.sidefx.io/contracts/workbench/input/compose-promote/v2.json",
+    "$id": "https://www.sidefx.io/contracts/workbench/input/compose-promote/v3.json",
     "title": "Propose the composition's promotion",
-    "description": "Promoting a saved composition into a new declared capability by reference: the candidate’s revision and digest as the form was rendered, the new capability’s id and the person’s words for what it is for. The server writes the DSL text from the saved candidate and prepares the declared change; nothing is admitted until the proposed turn is approved (W1).",
-    "$comment": "The post names the target, the person’s words and the candidate it was rendered for, nothing of the candidate itself: the request is built from the stored candidate (workbench/compose/promotion-request) (flight frontier-composition-correction-20261116; docs/composition-by-reference.md CE1 to CE3). purpose, not intent: intent is the post’s own discriminator.",
+    "description": "Promoting a saved composition into a new declared capability by reference: the candidate’s revision and digest as the form was rendered, and the new capability’s id. The server writes the DSL text from the saved candidate, the composition’s title as the new capability’s intent; nothing is admitted until the proposed turn is approved (W1).",
+    "$comment": "The post names the target and the candidate it was rendered for, nothing of the candidate itself: the request is built from the stored candidate (workbench/compose/promotion-request) (flight frontier-composition-correction-20261116; docs/composition-lifecycle.md 2.7).",
     "type": "object",
     "additionalProperties": false,
     "required": [
@@ -13667,8 +13622,7 @@ export const schemas = {
       "intent",
       "at",
       "digest",
-      "target",
-      "purpose"
+      "target"
     ],
     "properties": {
       "_token": {
@@ -13685,12 +13639,6 @@ export const schemas = {
       },
       "target": {
         "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/capabilityId"
-      },
-      "purpose": {
-        "type": "string",
-        "minLength": 1,
-        "maxLength": 400,
-        "$comment": "What the new capability is for, in the person’s words: its intent line."
       }
     },
     "examples": [
@@ -13699,8 +13647,7 @@ export const schemas = {
         "intent": "compose-promote",
         "at": "1",
         "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
-        "target": "executive-financial-report-composed",
-        "purpose": "Generate the executive financial report for a ticker."
+        "target": "executive-financial-report-composed"
       }
     ]
   },

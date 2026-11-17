@@ -495,6 +495,5 @@
       "provenance": "Fixture contracts standing in for the declared ones: the capability ran in this run; its schemas here are not read from the estate."
     }
   ],
-  "target": "sample-orchestrator-then-worker",
-  "purpose": "Inspect the declared sample, then hand its status to the worker."
+  "target": "sample-orchestrator-then-worker"
 }

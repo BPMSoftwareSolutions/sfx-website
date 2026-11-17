@@ -73,7 +73,8 @@ export function createComposePromotion(deps) {
    * The DSL text of a candidate under a target, from the providers' declared contracts as the person's reads answer
    * them: the first operation's input and every input an earlier operation feeds (their members are mapped), and the
    * last operation's outcome (the interface). Each capability's contract is read once.
-   * @param {any} cand @param {{target: string, purpose: string}} named @param {string} token
+   * @param {any} cand @param {{target: string, intent: string}} named the new capability's id, and its intent (the
+   *   composition's own title) @param {string} token
    * @returns {Promise<{source: string} | {notice: string}>}
    */
   async function sourceOf(cand, named, token) {
@@ -101,7 +102,7 @@ export function createComposePromotion(deps) {
     }
     const out = await contractOf(/** @type {any} */ (operations.at(-1)).card, 'products');
     if (out.disposition !== 'read') return { notice: noticeOf(out.disposition) };
-    const written = compositionSource({ target: named.target, intent: named.purpose, operations, forms: declared.forms, inputs, output: out.contract });
+    const written = compositionSource({ target: named.target, intent: named.intent, operations, forms: declared.forms, inputs, output: out.contract });
     if ('error' in written) return { notice: written.error === 'empty' ? 'conflict' : 'not-declared' };
     if (lengthOf(written.source) > declared.sourceMaxChars) return { notice: 'too-large' };
     return { source: written.source };
@@ -147,7 +148,8 @@ export function createComposePromotion(deps) {
       const doc = row.doc;
       const cand = doc.candidate;
       if (cand.revision !== Number(input.at) || cand.digest !== input.digest) return done(res, review, 'conflict');
-      const written = await sourceOf(cand, { target: input.target, purpose: input.purpose }, token);
+      // The new capability's intent is the composition's own title: the person named it; nothing more is asked.
+      const written = await sourceOf(cand, { target: input.target, intent: doc.title }, token);
       if ('notice' in written) return done(res, review, written.notice);
       const request = { contractId: declared.change.contractId, changeKind: declared.change.changeKind, payload: { ...declared.change.payload, source: written.source } };
       if (!validateRequest(request)) return done(res, review, 'conflict');

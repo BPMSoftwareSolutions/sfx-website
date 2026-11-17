@@ -1598,6 +1598,5 @@
       "provenance": "Fixture contracts standing in for the declared ones: the capability ran in this run; its schemas here are not read from the estate."
     }
   ],
-  "target": "executive-financial-report-composed",
-  "purpose": "Generate the executive financial report for a ticker, by calling the capability that already does it."
+  "target": "executive-financial-report-composed"
 }

@@ -180,7 +180,7 @@ export function observeComposeOrchestration(add, screens = new Map()) {
     const contractOf = (/** @type {string} */ id, /** @type {'input'|'outcome'} */ role) => /** @type {any} */ (contracts.get(id))[role];
     const inputs = new Map(candidate.cards.map((k) => [k.id, contractOf(k.capability.capabilityId, 'input')]));
     const output = contractOf(last, 'outcome');
-    const written = compositionSource({ target: c.target, intent: c.purpose, operations: joined, forms: policy.promotion.forms, inputs, output });
+    const written = compositionSource({ target: c.target, intent: c.run.objective.slice(0, policy.titleMaxChars), operations: joined, forms: policy.promotion.forms, inputs, output });
     const source = 'source' in written ? written.source : '';
     const lines = source.split('\n');
     const members = (/** @type {any} */ schema) => Object.keys(schema.properties ?? {});
@@ -204,7 +204,7 @@ export function observeComposeOrchestration(add, screens = new Map()) {
     const small = derivedCapabilities(runCalls(reduced), key);
     const smallCandidate = revised({ derivedFrom: { runId, ...(small?.call ? { call: small.call.cursor } : {}), capabilityId: small?.capabilityId ?? '', readAt: c.run.readAt, readBy: READER }, cards: (small?.capabilities ?? []).map((x, i) => card(`c${i + 1}`, x.capabilityId)), bindings: [] }, 1);
     const smallBound = /** @type {any} */ (bind(smallCandidate, binding, policy.roles, bounds));
-    const again = refused(smallBound) ? { error: 'refused' } : compositionSource({ target: c.target, intent: c.purpose, operations: ops(operationsOf(smallBound, policy.roles)), forms: policy.promotion.forms, inputs, output });
+    const again = refused(smallBound) ? { error: 'refused' } : compositionSource({ target: c.target, intent: c.run.objective.slice(0, policy.titleMaxChars), operations: ops(operationsOf(smallBound, policy.roles)), forms: policy.promotion.forms, inputs, output });
     const sizeFollowsCards = reduced.length < events.length && same(smallCandidate, candidate) && 'source' in again && again.source === source && [...source].length <= policy.promotion.sourceMaxChars;
 
     // ------------------------------------------------------------ a composition stored in the copying shape, read again
