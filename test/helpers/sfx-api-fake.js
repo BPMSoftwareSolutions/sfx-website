@@ -86,6 +86,8 @@ import { contractId, contractValidator } from './contracts.js';
  * script: the run's whole event script as a case keeps it (a derivation case's events, test/fixtures/composition-promotion-
  * cases: a real run's call tree, docs/compose-orchestration-plan.md 9), each event's id restamped for this run; a running
  * run has written all but its exit.
+ * target: with output 'route', the capability the output names as having produced its outcome
+ * (invocationResult.executionTarget, policy/workbench retained.producerPointer): a composition case's run states it.
  * @typedef {{
  *   states: Array<null|'running'|'completed'|'failed'>,
  *   read: 'ok'|'not-found',
@@ -101,6 +103,7 @@ import { contractId, contractValidator } from './contracts.js';
  *   carries?: Record<string, unknown>[],
  *   given?: Record<string, unknown>,
  *   script?: Record<string, any>[],
+ *   target?: string,
  * }} RunPlan
  *   carries: records the run's events carry while it runs (the estate's advisory, RD8), each naming this run.
  */
@@ -324,6 +327,7 @@ export async function fakeSfxApi(t, opts = {}) {
     const routed = structuredClone(routeExample);
     routed.runId = run.runId;
     if (run.plan.variant) routed.output.invocationResult.result.status = run.plan.variant;
+    if (run.plan.target) routed.output.invocationResult.executionTarget = run.plan.target;
     return routed;
   };
 
@@ -721,6 +725,15 @@ export async function fakeSfxApi(t, opts = {}) {
       // than the client's timeout, so a first read timed out in the fake only. The chunks served are the same.
       heldChunks(h);
       held.set(runId, h);
+    },
+    /**
+     * Hold only a finished run's output for a principal, as answered (a kept check's run, whose answer the composer reads
+     * its findings from: src/server/workbench/compose-check.js); null releases it. Its other reads are not held.
+     * @param {string} principalId @param {string} runId @param {Record<string, unknown> | null} output
+     */
+    holdOutput(principalId, runId, output) {
+      if (output === null) held.delete(runId);
+      else held.set(runId, /** @type {any} */ ({ principalId, runId, run: null, output: { status: 'READ', runId, output: structuredClone(output) }, retained: null, kinds: [] }));
     },
     /** Runs held for a principal (holdRun), by id. */
     held,

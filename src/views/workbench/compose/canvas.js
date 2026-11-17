@@ -42,7 +42,7 @@ import { fill, fillHtml } from '../copy.js';
 import { shortDigest, time, utcText } from '../format.js';
 import { copyButton } from '../outcome.js';
 import { atField, cc, paths } from './frame.js';
-import { scenarioChips } from './scenario.js';
+import { derivedChip } from './operations.js';
 
 /** @typedef {import('../../../lib/canvas-layout.js').CardBox} CardBox */
 /**
@@ -53,8 +53,7 @@ import { scenarioChips } from './scenario.js';
  *   details: the id of the outline drawn beside the canvas (aria-details, 6.8): by default the outline form's own
  *   (OUTLINE_ID), which the composer page always draws; null when no outline is drawn. proposal: OV3's proposals
  *   (ctx.data.proposal, contracts/workbench/compose/proposal): the one shown is drawn ghosted (shownProposal). begin:
- *   what the empty canvas says and offers in place of its two ways to begin (a pending declaration read's step, which
- *   the page draws: ./pending.js).
+ *   what the empty canvas says and offers in place of its two ways to begin.
  */
 
 /** The outline's id (src/views/workbench/compose/outline.js): the canvas points to it (6.8). */
@@ -634,7 +633,6 @@ export function canvasSvg(canvas, opts = {}) {
   const details = opts.details === undefined ? OUTLINE_ID : opts.details;
   const svg = html`<svg class="${cx('wb-cv', vp === 'contracts' && 'vp-contracts', readonly && 'is-readonly')}" viewBox="${X} ${Y} ${W} ${H}" width="${W}" height="${H}" role="group" aria-labelledby="${opts.labelledBy ?? `${id}-t`}" aria-describedby="${id}-d"${details ? html` aria-details="${details}"` : ''} data-wb-canvas="${canvas.compositionId}" data-wb-grid="${G}"><title id="${id}-t">${title}</title><desc id="${id}-d">${K.describe}</desc><defs><pattern id="${id}-grid" width="${G}" height="${G}" patternUnits="userSpaceOnUse"><circle class="wb-cv-gdot" cx="${G / 2}" cy="${G / 2}" r="1"></circle></pattern></defs><rect x="${X}" y="${Y}" width="${W}" height="${H}" fill="url(#${id}-grid)"></rect>${empty}${ghost}${moved}<g class="wb-cv-wires">${connectors}${added}</g><g class="${cx('wb-cv-cards', !drawn && 'is-muted')}">${cards}${readonly ? '' : resolvingSvg(bounds)}${placed}</g>${plates}${kindTag}${ghostTag}${drawing}</svg>`;
   if (canvas.cards.length || readonly || placed.length) return svg;
-  // A declaration read pending (an import's or a derivation's: ./pending.js): its step in place of the two ways.
   const begin = opts.begin
     ? html`<p>${opts.begin.text}</p><div class="wb-row">${opts.begin.actions}</div>`
     : html`<p>${K.emptyText}</p><div class="wb-row"><a class="wb-btn wb-btn-primary wb-btn-sm" href="${BEGIN.place}">${icon('place', 'wb-i-sm')}${K.place}</a><a class="wb-btn wb-btn-ghost wb-btn-sm" href="${BEGIN.ask}">${icon('ask', 'wb-i-sm')}${K.ask}</a></div>`;
@@ -759,18 +757,14 @@ export function canvasToolbar(d) {
  * as kept (when, whose read, for which revision, current or stale) or why there is none, under a current check how many
  * cards have moved since it was read (layout only), and Check now, drawn as not available while no check is published
  * (U31). opts.readonly: no Check now (the simulate pages). A derived composition says the run it was derived from (a link
- * back to that run's Orchestration tab) and its claims, in the draft's place.
+ * back to that run's Orchestration tab), in the draft's place.
  * @param {any} d ctx.data (status) @param {{readonly?: boolean}} [opts]
  */
 export function statusStrip(d, opts = {}) {
   const s = d.status;
   const S = K.status;
-  // A composition derived from a run (docs/compose-orchestration-plan.md 7.4): the run it came from, a link back to its
-  // Orchestration tab, and its claims counted, in the draft's place.
-  const capture = d.composition?.runCapture;
-  const derived = capture
-    ? html`<a class="wb-cc-sx" href="${paths.withQuery(paths.networkRun(capture.runId), { tab: 'orchestration' })}" title="${capture.runId}">${icon('route', 'wb-i-xs')}<span>${cc.runCapture.title} · ${fill(cc.runCapture.counts, capture)}</span></a>`
-    : scenarioChips(d);
+  // A composition derived from a run: the run it names, a link back to its Orchestration tab, in the draft's place.
+  const derived = derivedChip(d);
   const basis = s.basis
     ? html`<a class="wb-cc-sx" href="${paths.composeAssembly(s.basis.assemblyId)}">${icon('derive', 'wb-i-xs')}<span>${fill(S.derived, { name: s.basis.name ?? s.basis.assemblyId, revision: s.basis.revision })}</span></a>`
     : derived || html`<span class="wb-cc-sx">${icon('pencil', 'wb-i-xs')}<span>${S.draft}</span></span>`;

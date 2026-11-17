@@ -1,9 +1,9 @@
 // @ts-check
 /**
- * What the run page's Orchestration tab and the Capability Composer's scenario draw, made ready to draw
+ * What the run page's Orchestration tab draws, made ready to draw
  * (docs/compose-orchestration-plan.md 7.4; contracts/workbench/compose/orchestration-defs.schema.json; Ring 0): every
  * box and link of a tree already placed, so views only draw. Pure: the caller reads (the run's events through
- * ./run-calls.js, the person's composition), passes the URL's state and the policy's words, metrics and bounds; nothing
+ * ./run-calls.js), passes the URL's state and the policy's words, metrics and bounds; nothing
  * here reads, and no policy is imported (G1).
  *
  *   kindOf             a call's kind from its calling cell's port: the estate's kind and its word, icon and tone as
@@ -13,25 +13,16 @@
  *   orchestrationView  the Orchestration tab (orchestration-defs orchestration): the run's own capability and every call
  *                      under an open card as cards, each open card's rows (its calls in cursor order, or with its steps
  *                      shown, its operations in graph order), the links, the kinds drawn, and the derive sheet
- *   scenarioView       a composition's scenario (orchestration-defs scenarioView): its operations in order, each claim
- *                      with its card, the one segment, and the tree of the composition and the cards its claims name
- *   operationView      one operation, inspected (orchestration-defs operationView)
- *   comparisonView     the claims beside another run's calls (orchestration-defs comparison)
- *   scenarioSummary    the scenario as the composition's frame names it (orchestration-defs scenarioSummary)
  *
  * URL state: open names the deepest open card (it and its ancestors are open; the run's own capability always is);
  * steps the card whose steps are shown (it is open too); derive the call the derive sheet starts from. A key the run does
  * not hold is ignored, never guessed at.
  */
-import { calleesOf, compareClaims } from './composition-derive.js';
-import { executionOf, findExecution, localName } from './run-calls.js';
+import { derivedCall, executionOf, localName } from './run-calls.js';
 
 /** @typedef {import('./run-calls.js').RunCalls} RunCalls */
 /** @typedef {import('./run-calls.js').Execution} Execution */
 /** @typedef {import('./run-calls.js').Call} Call */
-/** @typedef {import('./composition.js').Candidate} Candidate */
-/** @typedef {import('./composition.js').Scenario} Scenario */
-/** @typedef {import('./composition-derive.js').Comparison} Comparison */
 /**
  * @typedef {'positive'|'neutral'|'caution'|'negative'} Tone
  * @typedef {{word: string, icon: string, tone: Tone}} KindWords
@@ -135,7 +126,7 @@ function insideOf(run, x) {
  * and, with derive, the sheet for that call. Calls past callsMax are not drawn and the view says it was cut (X4).
  * @param {RunCalls} run
  * @param {{
- *   runId: string, open?: string, steps?: string, derive?: number, kinds: CallKinds, metrics: TreeMetrics, callsMax: number,
+ *   runId: string, open?: string, steps?: string, derive?: number | 'root', producer?: unknown, kinds: CallKinds, metrics: TreeMetrics, callsMax: number,
  *   pins?: ReadonlyMap<string, {revision?: string, definitionDigest?: string}>,
  * }} o
  */
@@ -243,7 +234,7 @@ export function orchestrationView(run, o) {
   const tree = node(run.root);
   const placed = tidyLayout(tree, o.metrics);
   const kindOfLink = (/** @type {PlacedLink} */ l) => cards.find((c) => c.key === l.to)?.call?.kind;
-  const derive = o.derive !== undefined ? deriveSheet(run, o.derive) : undefined;
+  const derive = o.derive !== undefined ? deriveSheet(run, o.derive, o.producer) : undefined;
   return {
     runId: o.runId,
     capabilityId: run.root.capabilityId,
@@ -268,158 +259,21 @@ export function orchestrationView(run, o) {
 const partsOf = (m) => ({ head: m.head, row: m.row, foot: m.foot });
 
 /**
- * The derive sheet for one call: the capability it reached, the operation that made it, and what the composition will
- * carry (its operations, steps and calls, and the capabilities its calls reached), or why it cannot be derived.
- * Undefined when the run holds no such call.
- * @param {RunCalls} run @param {number} cursor
+ * The derive sheet (?derive=root or a call's cursor): the capability a composition derived from it binds as the provider
+ * of its one operation, and the operation that called it. For the whole run, that is what the run's output names as the
+ * producer of its outcome, when the run's own capability called it, else the run's own (./run-calls.js derivedCall).
+ * Nothing of the run or of the capability's declaration is copied, so any call the run holds can be derived from
+ * (docs/composition-by-reference.md). Undefined when the run holds no such call.
+ * @param {RunCalls} run @param {number | 'root'} key @param {unknown} producer what the run's output names, as read
  */
-export function deriveSheet(run, cursor) {
-  const call = run.calls.find((c) => c.cursor === cursor);
-  if (!call) return undefined;
+export function deriveSheet(run, key, producer) {
+  const call = derivedCall(run, key, producer);
+  if (call === undefined) return undefined;
+  if (call === null) return { call: /** @type {const} */ ('root'), capabilityId: run.root.capabilityId };
   const parent = call.parent === null ? run.root : executionOf(run, call.parent);
-  const base = {
-    call: cursor,
+  return {
+    call: key,
     capabilityId: call.capabilityId,
     ...(call.operationId ? { operationId: call.operationId, local: localName(call.operationId, parent?.capabilityId ?? '') } : {}),
   };
-  const d = calleesOf(run, cursor);
-  if ('error' in d) return { ...base, derivable: false, refusal: d.error };
-  const ops = d.execution.operations;
-  return { ...base, derivable: true, counts: { operations: ops.length, steps: ops.filter((op) => op.role === 'step').length, calls: ops.filter((op) => op.role === 'call').length, callees: d.callees.length } };
-}
-
-/**
- * The scenario as the composition's frame names it: where it was derived from and its counts. Undefined without one.
- * @param {Pick<Candidate, 'scenario'>} candidate
- */
-export function scenarioSummary(candidate) {
-  const s = candidate.scenario;
-  if (!s) return undefined;
-  const calls = s.operations.filter((op) => op.role === 'call');
-  return {
-    derivedFrom: { runId: s.derivedFrom.runId, call: s.derivedFrom.call, capabilityId: s.derivedFrom.capabilityId },
-    operations: s.operations.length,
-    steps: s.operations.length - calls.length,
-    calls: calls.length,
-    claims: calls.filter((op) => op.claim).length,
-  };
-}
-
-/**
- * A claim as drawn: its card's capability as the composition pins it, and the call that showed it.
- * @param {Candidate} candidate @param {NonNullable<import('./composition.js').ScenarioOperation['claim']>} claim
- */
-function claimOf(candidate, claim) {
-  const card = candidate.cards.find((c) => c.id === claim.card);
-  const cap = card?.capability;
-  return {
-    card: claim.card,
-    capabilityId: claim.capabilityId,
-    ...(cap?.revision ? { revision: cap.revision } : {}),
-    ...(cap?.definitionDigest ? { definitionDigest: cap.definitionDigest } : {}),
-    ...(cap?.name ? { name: cap.name } : {}),
-    shownBy: { runId: claim.shownBy.runId, call: claim.shownBy.call },
-  };
-}
-
-/**
- * A composition's scenario, ready to draw (orchestration-defs scenarioView): where it was derived from (and whether the
- * viewer read it), the one segment, every operation in order with its position, role, port, kind (a call) and claim, the
- * counts, and the tree: the composition's box with a row per operation, and each card the claims name, placed once to
- * its right and linked from every call that claims it. Undefined without a scenario.
- * @param {Candidate} candidate
- * @param {{kinds: CallKinds, metrics: TreeMetrics, viewer?: string, inside?: ReadonlyMap<string, number>}} o
- *   inside: each claimed card's calls inside, as the derivation run showed them, when the caller read it
- */
-export function scenarioView(candidate, o) {
-  const s = candidate.scenario;
-  if (!s) return undefined;
-  const own = s.derivedFrom.capabilityId;
-  const operations = s.operations.map((op, i) => ({
-    id: op.id,
-    position: i + 1,
-    operationId: op.operationId,
-    local: localName(op.operationId, own),
-    role: op.role,
-    port: op.port,
-    ...(op.role === 'call' ? { kind: kindOf(op.port, o.kinds) } : {}),
-    ...(op.claim ? { claim: claimOf(candidate, op.claim) } : {}),
-  }));
-  /** @type {Map<string, TreeNode['children'][number]>} */
-  const children = new Map();
-  s.operations.forEach((op, i) => {
-    if (!op.claim) return;
-    const at = children.get(op.claim.card);
-    if (at) at.rows.push(i);
-    else children.set(op.claim.card, { rows: [i], node: { key: op.claim.card, rows: 0, foot: (o.inside?.get(op.claim.card) ?? 0) > 0, children: [] } });
-  });
-  const placed = tidyLayout({ key: 'composition', rows: s.operations.length, foot: false, children: [...children.values()] }, o.metrics);
-  const calls = s.operations.filter((op) => op.role === 'call').length;
-  const box = (/** @type {string} */ key) => /** @type {Box} */ (placed.boxes.get(key));
-  return {
-    derivedFrom: { ...s.derivedFrom, ...(o.viewer ? { yours: o.viewer === s.derivedFrom.readBy } : {}) },
-    segment: {
-      capabilityId: own,
-      ...(candidate.source?.capabilityId === own ? { capabilityRevision: candidate.source.capabilityRevision } : {}),
-      operations: s.operations.length,
-      steps: s.operations.length - calls,
-      calls,
-    },
-    operations,
-    counts: { operations: s.operations.length, steps: s.operations.length - calls, calls, claims: s.operations.filter((op) => op.claim).length, cards: children.size },
-    tree: {
-      composition: box('composition'),
-      cards: [...children.keys()].map((card) => {
-        const cap = candidate.cards.find((c) => c.id === card)?.capability;
-        const inside = o.inside?.get(card);
-        return { card, ...(cap ? { capabilityId: cap.capabilityId, ...(cap.revision ? { revision: cap.revision } : {}) } : {}), ...(inside !== undefined ? { inside } : {}), box: box(card) };
-      }),
-      links: placed.links.map((l) => {
-        const k = /** @type {any} */ (operations[l.row]).kind;
-        return { to: l.to, row: l.row, op: operations[l.row].id, x1: l.x1, y1: l.y1, x2: l.x2, y2: l.y2, ...(k ? { port: k.port, tone: k.tone, ...(k.kind ? { kind: k.kind } : {}) } : {}) };
-      }),
-      extent: placed.extent,
-      metrics: partsOf(o.metrics),
-    },
-  };
-}
-
-/**
- * One operation of the scenario, inspected (?inspect=operation&op=): its position of how many, its identity, role, port
- * and kind, its claim with the card's pin, and the segment it was copied from. Undefined when no operation has this id.
- * @param {Candidate} candidate @param {string} id @param {CallKinds} kinds
- */
-export function operationView(candidate, id, kinds) {
-  const s = candidate.scenario;
-  const i = s ? s.operations.findIndex((op) => op.id === id) : -1;
-  if (!s || i < 0) return undefined;
-  const op = s.operations[i];
-  const own = s.derivedFrom.capabilityId;
-  return {
-    id: op.id,
-    position: i + 1,
-    total: s.operations.length,
-    operationId: op.operationId,
-    local: localName(op.operationId, own),
-    role: op.role,
-    port: op.port,
-    ...(op.role === 'call' ? { kind: kindOf(op.port, kinds) } : {}),
-    ...(op.claim ? { claim: claimOf(candidate, op.claim) } : {}),
-    segment: { capabilityId: own, ...(candidate.source?.capabilityId === own ? { capabilityRevision: candidate.source.capabilityRevision } : {}) },
-  };
-}
-
-/**
- * The claims beside another run's calls (?compare=): that run's first execution of one of these capabilities (the
- * promoted capability first, then the source), each claim equal, differing (with what it called) or missing, and the
- * calls it made where no claim is. State none when the run executed none of them; the caller says unavailable,
- * needs-identity or disabled when the run could not be read.
- * @param {Scenario} scenario @param {RunCalls} run @param {string} runId @param {readonly string[]} capabilityIds
- */
-export function comparisonView(scenario, run, runId, capabilityIds) {
-  const execution = findExecution(run, capabilityIds);
-  if (!execution) return { runId, state: 'none' };
-  /** @type {Comparison} */
-  const compared = compareClaims(scenario, run, execution);
-  return { runId, state: 'ok', ...compared };
 }

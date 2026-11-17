@@ -1,6 +1,6 @@
 # Composition by reference: the correction plan
 
-**Status:** proposal, 2026-11-16. Not approved, nothing built. **Owner:** Sidney Jones. **Corrects:** finding F09 and the violation recorded in [composition by reference](composition-by-reference.md); its rules CE1 to CE8 govern this plan. **Replaces as the design:** slice 1 and slice 2 of the [compose orchestration plan](compose-orchestration-plan.md) and the import and promotion section of the [Capability Composer plan](capability-composer-plan.md).
+**Status:** built and verified 2026-11-16 (flight `frontier-composition-correction-20261116`; its working notes are [BUILD.md](../flight-work/frontier-composition-correction-20261116/work/BUILD.md)). Not yet pushed: the push is the owner’s word. Built at the owner’s direction (“Is there some confusion about what I need done?? Agents have been screwing me over all day by either not completing the work or deviating from the main objective.”), after this plan was proposed. **Owner:** Sidney Jones. **Corrects:** finding F09 and the violation recorded in [composition by reference](composition-by-reference.md); its rules CE1 to CE8 govern this plan. **Replaces as the design:** slice 1 and slice 2 of the [compose orchestration plan](compose-orchestration-plan.md) and the import and promotion section of the [Capability Composer plan](capability-composer-plan.md).
 
 ## 1. What was read before proposing anything (CE5)
 
@@ -66,6 +66,20 @@ Each is settled in step 1 or at the start of step 2 by one read or one run. If t
 3. **Whether a contract can be named by its id instead of written inline.** The composition’s own input and output contracts are its interface and are authored; a pass-through should not have to copy its provider’s schema.
 4. **The exact `capability-from-dsl-change.v1` contract at its current revision,** read through the invocation preparation the website already uses.
 5. **How a binding becomes an `input … from` line.** A binding is a claim between contracts; the DSL maps a member from a path. The default is the whole earlier output as the member the provider declares; the person can change the member and the path.
+
+## 7a. What the build settled
+
+1. **An operation with no `input` line sends its provider `{}`** (the compiled request of run `10da43f3`), so each operation’s request is mapped member by member, `input <member> from <scenario or operation> $.<member>`; the first operation names the scenario, a later one only the operation before it (compile runs `531dd069`, `3fe14deb`, `03c1395a` refused, `08e92150-e652-32c0-b7ef-20c1ee3a4f77` compiled).
+2. **Outcome variants** are not written; the estate’s change answers whether it requires them, and the run’s disposition is drawn as answered.
+3. **No contract-by-id form exists** (specification read `b6368b66-a5e0-f95a-6285-9363d3edb44d`): the composition’s interface is the first provider’s declared input schema and the last provider’s declared output schema, written inline, as the person’s own reads answer them. That is the one text a composition carries that another capability also declares; its size is the two schemas’, and it grows with nothing else.
+4. **The declared change** is `declared-change.v1` with change kind `capability-from-dsl` and a `capability-from-dsl-change.v1` payload (plain reads of `apply-declared-change` r4962755; `scripts/gcp-integration/capabilities/build.mjs`), all policy data (`policy/workbench` `compose.promotion`).
+5. **A binding becomes an `input … from` line** when it joins a card to the card placed just before it: each top-level member of the later provider’s declared input is read under its own name from the earlier operation’s outcome. Cards not joined that way send their provider nothing; no member is renamed or invented (CC6).
+
+**Verified against the estate (read-only):** the text the build writes for a composition derived from run `34193871` (one operation, `uses provider generate-executive-financial-report`, its interface the provider’s declared `executive-financial-report-request.v3` and `executive-financial-report.v1`) is 2,103 characters and compiles with no diagnostics: `compile-capability-dsl` run `51be43b2-97ae-653c-58cd-46ff1c8bc471`. Every top-level member of the provider’s input is mapped, optional ones included; what the estate sends for a member a request omits is its own answer, which the first run of a promoted capability shows.
+
+**Measured cost, as built.** Deriving: one events read and one output read with the person’s session (the run page already makes both), no estate run, no approval; the stored composition holds one card and the run’s id. Promoting: one declared-contract read per provider whose schema is written or whose members are mapped, one preparation of the governed writer, and one approved estate run; the request is the DSL text and a few hundred bytes. The enforcement bounds every stored composition and kept revision at 64 KiB and every request at 68 KiB, and the crawl measures each one it stores. The composition cases are 102 KB, 103 KB and 17 KB (from 3.5 MB).
+
+**Beyond the plan, found by the enforcement:** a kept check stored the estate’s whole check answer. It now keeps the verdicts and names its run; findings are read from the run when drawn (one read per view that draws them).
 
 ## 8. Done when
 

@@ -1,465 +1,226 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/workbench/composition-promotion-case/v4.json",
-  "title": "Composition promotion case",
-  "description": "One source the shared crawl imports and promotes through the Capability Composer (test/fixtures/composition-promotion-cases): the source capability pinned as the estate answered it (identity, revision, document digest, the complete authority and its retained DSL pins) and the target identity. Expected contracts and topology are derived from the pinned source by the observation, never restated here. v2: or a derivation case: a run's events, the call derived from and what the derivation must carry. v3 adds an entire-run capture case, retaining the source event projection and its native digest without a declaration import.",
-  "$comment": "v1 (flight frontier-compose-promotion-20261115). Pins read in step pin-inputs-and-reuse: read-declared-capability-document runs 10ecf1dc and 2ee96ecc, DSL by digest through sql-database-reader 5727d4fd and 145997fa, capability versions ef31dd0e. v2 (flight frontier-compose-orchestration-f1-20261115, docs/compose-orchestration-plan.md 7.1): a case is the clone case of v1 or a derivation case (the plan's section 9).",
-  "oneOf": [
-    {
+  "$id": "https://www.sidefx.io/contracts/workbench/composition-promotion-case/v5.json",
+  "title": "Composition case",
+  "description": "One run a composition is derived from and promoted by reference through the Capability Composer (test/fixtures/composition-promotion-cases): the run’s events, reduced to the members deriving and the Orchestration tab read; the output member that names what produced the run’s outcome, when the run answered one; the call derived from (root, or a call’s cursor) and the capability the composition must bind; and the declared contracts the fake estate answers for each capability the crawl binds, with the new capability’s id and purpose. Measured by observed/compose-orchestration and observed/composition-promotion.",
+  "$comment": "v5 (flight frontier-composition-correction-20261116; docs/composition-by-reference.md CE1 to CE3): one form. The clone cases (a declaration’s whole document each) and the whole-run case (3.2 MB of a run’s events, graphs and edge testimony) went with the copying path; a case keeps only the members its check reads (CE2), and the shipped bound is architecture/composition-economy’s.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "caseId",
+    "role",
+    "run",
+    "events",
+    "derive",
+    "expect",
+    "providers",
+    "target",
+    "purpose"
+  ],
+  "properties": {
+    "caseId": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "role": {
+      "enum": [
+        "primary",
+        "unrelated"
+      ]
+    },
+    "run": {
       "type": "object",
       "additionalProperties": false,
       "required": [
-        "caseId",
-        "role",
-        "source",
-        "target",
-        "invocations",
-        "comparison"
+        "runId",
+        "objective",
+        "readAt",
+        "abridged"
       ],
       "properties": {
-        "caseId": {
+        "runId": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId"
+        },
+        "objective": {
           "type": "string",
-          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+          "minLength": 1,
+          "maxLength": 2000
         },
-        "role": {
-          "enum": [
-            "primary",
-            "unrelated"
-          ]
+        "readAt": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp",
+          "$comment": "When its retained events were read (readRunEvents)."
         },
-        "source": {
+        "abridged": {
           "type": "object",
           "additionalProperties": false,
           "required": [
-            "capabilityId",
-            "namespaceId",
-            "capabilityRevision",
-            "documentDigest",
-            "document",
-            "dsl"
+            "kinds",
+            "members",
+            "events"
           ],
+          "$comment": "What of the run the case keeps: the kinds of event, and the payload members kept of each (CE2: a case keeps only the members its check reads).",
           "properties": {
-            "capabilityId": {
-              "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/capabilityId"
+            "kinds": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 20,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,63}$"
+              },
+              "$comment": "The kinds of event kept, every one of each but the graphs left out."
             },
-            "namespaceId": {
-              "const": "sidefx:capabilities"
-            },
-            "capabilityRevision": {
+            "members": {
               "type": "string",
-              "pattern": "^[0-9]{1,18}$"
+              "minLength": 1,
+              "maxLength": 2000
             },
-            "documentDigest": {
-              "type": "string",
-              "pattern": "^sha256:[0-9a-f]{64}$"
+            "events": {
+              "type": "integer",
+              "minimum": 1,
+              "$comment": "How many events the run kept in all."
             },
-            "document": {
-              "$ref": "https://www.sidefx.io/contracts/workbench/compose/promotion-defs/v3.json#/$defs/authority"
-            },
-            "dsl": {
-              "type": "object",
-              "additionalProperties": false,
-              "required": [
-                "digest",
-                "bytes"
-              ],
-              "properties": {
-                "digest": {
-                  "type": "string",
-                  "pattern": "^sha256:[0-9a-f]{64}$"
-                },
-                "bytes": {
-                  "type": "integer",
-                  "minimum": 1
-                }
-              }
+            "graphsLeftOut": {
+              "type": "array",
+              "maxItems": 2000,
+              "uniqueItems": true,
+              "items": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v4.json#/$defs/cursor"
+              },
+              "$comment": "The graph captures left out, by cursor (their capabilities draw without steps)."
             }
           }
         },
-        "target": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "capabilityId",
-            "namespaceId"
-          ],
-          "properties": {
-            "capabilityId": {
-              "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/capabilityId"
+        "eventsDigest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        }
+      }
+    },
+    "events": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 400,
+      "items": {
+        "$ref": "https://www.sidefx.io/contracts/external/sfx-api/event/v2.json"
+      }
+    },
+    "output": {
+      "type": "object",
+      "maxProperties": 4,
+      "$comment": "The run’s output, reduced to the member deriving reads (policy/workbench retained.producerPointer). Absent: the run answered none that names a producer."
+    },
+    "derive": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "call"
+      ],
+      "properties": {
+        "call": {
+          "anyOf": [
+            {
+              "const": "root"
             },
-            "namespaceId": {
-              "const": "sidefx:capabilities"
+            {
+              "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v4.json#/$defs/cursor"
             }
-          }
+          ],
+          "$comment": "The whole run (root), or the cursor of the call derived from."
+        }
+      }
+    },
+    "expect": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "capabilityId",
+        "provenance"
+      ],
+      "$comment": "The capability the derived composition binds, stated with its provenance, independently of the implementation.",
+      "properties": {
+        "capabilityId": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/capabilityId"
         },
-        "invocations": {
-          "type": "array",
-          "minItems": 1,
-          "maxItems": 8,
-          "$comment": "The live inputs the original and the promoted capability are each invoked with (deploy-and-prove-reuse), each through the API with its own run id and idempotency key.",
-          "items": {
+        "provenance": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        }
+      }
+    },
+    "providers": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 4,
+      "$comment": "The capabilities the crawl binds, the derived one first, each with the input and outcome contracts the fake estate answers for it (its schema only), and where they come from.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "capabilityId",
+          "input",
+          "outcome",
+          "provenance"
+        ],
+        "properties": {
+          "capabilityId": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/capabilityId"
+          },
+          "input": {
             "type": "object",
             "additionalProperties": false,
             "required": [
-              "label",
-              "input"
+              "contractId",
+              "schema"
             ],
             "properties": {
-              "label": {
+              "contractId": {
                 "type": "string",
-                "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+                "minLength": 1,
+                "maxLength": 200
               },
-              "input": {
-                "type": "object"
-              }
-            }
-          }
-        },
-        "comparison": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "expect",
-            "equal",
-            "present",
-            "varies"
-          ],
-          "$comment": "How an original and a promoted run of the same input are compared: expect, pointer to the value each run must answer; equal, pointers whose values the two runs must share; present, pointers each run must answer; varies, pointers whose live values may differ (recorded, never judged). Members not named are recorded as observed.",
-          "properties": {
-            "expect": {
-              "type": "object",
-              "additionalProperties": true
-            },
-            "equal": {
-              "type": "array",
-              "items": {
-                "type": "string",
-                "pattern": "^(/[^/]*)*$"
-              }
-            },
-            "present": {
-              "type": "array",
-              "items": {
-                "type": "string",
-                "pattern": "^(/[^/]*)*$"
-              }
-            },
-            "varies": {
-              "type": "array",
-              "items": {
-                "type": "string",
-                "pattern": "^(/[^/]*)*$"
-              }
-            }
-          }
-        }
-      },
-      "$comment": "The clone case, as v1 states it."
-    },
-    {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "caseId",
-        "role",
-        "run",
-        "events",
-        "derive",
-        "expect"
-      ],
-      "$comment": "A derivation case (docs/compose-orchestration-plan.md 9): a run's retained events as answered (abridged to what deriving and drawing read: the admission, every nested invocation, every return, the graphs kept, the exit; the graphs left out are named), the call derived from and the clone case whose pinned source is that call's capability's declaration, and what the derivation must carry, stated with its provenance. Measured by observed/compose-orchestration.",
-      "properties": {
-        "caseId": {
-          "type": "string",
-          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
-        },
-        "role": {
-          "enum": [
-            "primary",
-            "unrelated"
-          ]
-        },
-        "run": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "runId",
-            "objective",
-            "readAt",
-            "abridged"
-          ],
-          "properties": {
-            "runId": {
-              "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId"
-            },
-            "objective": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 2000
-            },
-            "readAt": {
-              "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp",
-              "$comment": "When its retained events were read (readRunEvents)."
-            },
-            "abridged": {
-              "type": "object",
-              "additionalProperties": false,
-              "required": [
-                "kinds",
-                "graphsLeftOut",
-                "events"
-              ],
-              "properties": {
-                "kinds": {
-                  "type": "array",
-                  "minItems": 1,
-                  "maxItems": 20,
-                  "uniqueItems": true,
-                  "items": {
-                    "type": "string",
-                    "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,63}$"
-                  },
-                  "$comment": "The kinds of event kept, every one of each but the graphs left out."
-                },
-                "graphsLeftOut": {
-                  "type": "array",
-                  "maxItems": 2000,
-                  "uniqueItems": true,
-                  "items": {
-                    "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v3.json#/$defs/cursor"
-                  },
-                  "$comment": "The graph captures left out, by cursor (their capabilities draw without steps)."
-                },
-                "events": {
-                  "type": "integer",
-                  "minimum": 1,
-                  "$comment": "How many events the run kept in all."
-                }
-              }
-            }
-          }
-        },
-        "events": {
-          "type": "array",
-          "minItems": 1,
-          "maxItems": 2000,
-          "items": {
-            "$ref": "https://www.sidefx.io/contracts/external/sfx-api/event/v2.json"
-          }
-        },
-        "derive": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "call",
-            "sourceCase"
-          ],
-          "properties": {
-            "call": {
-              "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v3.json#/$defs/cursor"
-            },
-            "sourceCase": {
-              "type": "string",
-              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
-              "$comment": "The clone case of this directory whose pinned source is the declaration the derivation's import read answers."
-            }
-          }
-        },
-        "expect": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "capabilityId",
-            "operations",
-            "calls",
-            "provenance"
-          ],
-          "$comment": "What the derivation must carry, stated independently of the implementation: the capability the call reached, its operations by local name in order, and each call by local name with the capability the run called.",
-          "properties": {
-            "capabilityId": {
-              "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/capabilityId"
-            },
-            "operations": {
-              "type": "array",
-              "minItems": 1,
-              "maxItems": 400,
-              "items": {
-                "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v3.json#/$defs/local"
-              }
-            },
-            "calls": {
-              "type": "array",
-              "maxItems": 400,
-              "items": {
+              "schema": {
                 "type": "object",
-                "additionalProperties": false,
-                "required": [
-                  "local",
-                  "capabilityId"
-                ],
-                "properties": {
-                  "local": {
-                    "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v3.json#/$defs/local"
-                  },
-                  "capabilityId": {
-                    "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/capabilityId"
-                  }
-                }
+                "maxProperties": 12
               }
-            },
-            "provenance": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 2000
             }
+          },
+          "outcome": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "contractId",
+              "schema"
+            ],
+            "properties": {
+              "contractId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "schema": {
+                "type": "object",
+                "maxProperties": 12
+              }
+            }
+          },
+          "provenance": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000
           }
         }
       }
     },
-    {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "caseId",
-        "role",
-        "run",
-        "events",
-        "derive",
-        "expect",
-        "promotion"
-      ],
-      "$comment": "Entire-run derivation preserves raw admission, invocation, graph and edge-flow testimony independently. The separate promotion fixture exercises the existing imported-declaration promotion path; its authority is fixture data, not a declaration reconstructed from captured execution evidence.",
-      "properties": {
-        "caseId": {
-          "type": "string",
-          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
-        },
-        "role": {
-          "enum": [
-            "primary",
-            "unrelated"
-          ]
-        },
-        "run": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "runId",
-            "objective",
-            "readAt",
-            "abridged",
-            "eventsDigest"
-          ],
-          "properties": {
-            "runId": {
-              "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId"
-            },
-            "objective": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 2000
-            },
-            "readAt": {
-              "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp",
-              "$comment": "When its retained events were read (readRunEvents)."
-            },
-            "abridged": {
-              "type": "object",
-              "additionalProperties": false,
-              "required": [
-                "kinds",
-                "graphsLeftOut",
-                "events"
-              ],
-              "properties": {
-                "kinds": {
-                  "type": "array",
-                  "minItems": 1,
-                  "maxItems": 20,
-                  "uniqueItems": true,
-                  "items": {
-                    "type": "string",
-                    "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,63}$"
-                  },
-                  "$comment": "The kinds of event kept, every one of each but the graphs left out."
-                },
-                "graphsLeftOut": {
-                  "type": "array",
-                  "maxItems": 2000,
-                  "uniqueItems": true,
-                  "items": {
-                    "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v3.json#/$defs/cursor"
-                  },
-                  "$comment": "The graph captures left out, by cursor (their capabilities draw without steps)."
-                },
-                "events": {
-                  "type": "integer",
-                  "minimum": 1,
-                  "$comment": "How many events the run kept in all."
-                }
-              }
-            },
-            "eventsDigest": {
-              "type": "string",
-              "pattern": "^sha256:[0-9a-f]{64}$"
-            }
-          }
-        },
-        "events": {
-          "type": "array",
-          "minItems": 1,
-          "maxItems": 2000,
-          "items": {
-            "$ref": "https://www.sidefx.io/contracts/external/sfx-api/event/v2.json"
-          }
-        },
-        "derive": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "call"
-          ],
-          "properties": {
-            "call": {
-              "const": "root"
-            }
-          }
-        },
-        "expect": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "capabilityId",
-            "provenance"
-          ],
-          "properties": {
-            "capabilityId": {
-              "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/capabilityId"
-            },
-            "provenance": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 2000
-            }
-          }
-        },
-        "promotion": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "source",
-            "target"
-          ],
-          "properties": {
-            "source": {
-              "$ref": "#/oneOf/0/properties/source"
-            },
-            "target": {
-              "$ref": "#/oneOf/0/properties/target"
-            }
-          }
-        }
-      }
+    "target": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/capabilityId"
+    },
+    "purpose": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 400
     }
-  ]
+  }
 }

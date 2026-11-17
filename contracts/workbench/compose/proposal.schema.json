@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/workbench/compose/proposal/v2.json",
+  "$id": "https://www.sidefx.io/contracts/workbench/compose/proposal/v3.json",
   "title": "Capability Composer: OV3's proposals",
   "description": "The proposals OV3 answered in a composition's own conversation, each by the turn that carried it, as the composer draws them (docs/capability-composer-plan.md CC9, CC2, CC3; screens 22 to 24, 26): in the OV3 panel, the proposal tray of its turn (made for which revision, OV3's summary, the layout part and the meaning part, each with its own Apply, and Dismiss); on the canvas and in the outline, the proposal the person is looking at, ghosted; in the inspector, its meaning part operation by operation (?inspect=proposal&turn=).",
   "$comment": "CC9: an OV3 answer is a proposal only when it is an outcome naming the contract id policy/workbench compose.proposal pins and is valid against workbench/composition-proposal v1; one that names it and is not is a violation, shown as an answer with nothing to apply. Nothing here applies anything: each part is applied by the person's own post (workbench/input/compose-apply), and the server applies what the kept answer says. CC2: the layout part and the meaning part are separate members with separate states. CC3: each capability a place names is resolved against the person's own catalog read, and its declaration is the details read's (declared), or the catalog lists no such capability (not-declared), or it could not be read just now (unavailable). CC4: a bind is drawn as a claim; nothing here says whether it holds. CC5, 6.4: a proposal made for an earlier revision of the candidate is stale: shown as what it was, never drawn on the candidate as it stands, never applied. CC14: every word about a capability or a contract arrives here from a read or from the kept answer; OV3's summary is OV3's. v2 (docs/consumer-stability-audit.md F03, C09): every item names the contract its recognized answer names (contractId), since a finished turn may draw two answers (its kept structured outcome and OV3's reply beside it) and the proposal is recognized in either.",
@@ -108,7 +108,7 @@
           ]
         },
         "record": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/composition-proposal/v1.json",
+          "$ref": "https://www.sidefx.io/contracts/workbench/composition-proposal/v2.json",
           "$comment": "The proposal as answered, valid against its contract: OV3's summary and its operations, by the proposal's own ids. Drawn as OV3's (CC9) and shown as data one step away."
         },
         "madeFor": {
@@ -120,10 +120,10 @@
           "$comment": "The candidate it was made for: its digest as answered, and its revision when a kept revision of this composition has that digest.",
           "properties": {
             "digest": {
-              "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/digest"
+              "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/digest"
             },
             "revision": {
-              "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/revision"
+              "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/revision"
             }
           }
         },
@@ -194,7 +194,7 @@
               "maximum": 119
             },
             "card": {
-              "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/cardId"
+              "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/cardId"
             }
           }
         },
@@ -446,7 +446,7 @@
           "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"
         },
         "revision": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/revision"
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/revision"
         }
       }
     },
@@ -459,10 +459,10 @@
       ],
       "properties": {
         "x": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/gridCoord"
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/gridCoord"
         },
         "y": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/gridCoord"
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/gridCoord"
         }
       }
     },
@@ -477,10 +477,10 @@
       "$comment": "One move: the card (the candidate's id, or the proposal's own for a card its meaning part places: withMeaning), its name when one is answered, where it sits now (from; absent with withMeaning), and where the part puts it (to).",
       "properties": {
         "card": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/cardId"
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/cardId"
         },
         "name": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/label"
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/label"
         },
         "from": {
           "$ref": "#/$defs/point"
@@ -531,26 +531,26 @@
           ]
         },
         "name": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/label"
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/label"
         },
         "definitionDigest": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/definitionDigest"
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/definitionDigest"
         },
         "revision": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/capability/properties/revision"
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/capability/properties/revision"
         },
         "inputs": {
           "type": "array",
           "maxItems": 40,
           "items": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/contract"
+            "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/contract"
           }
         },
         "products": {
           "type": "array",
           "maxItems": 40,
           "items": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/contract"
+            "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/contract"
           }
         },
         "others": {
@@ -564,7 +564,7 @@
           "maxItems": 20,
           "uniqueItems": true,
           "items": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/code"
+            "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/code"
           }
         },
         "scenarioCount": {
@@ -701,13 +701,13 @@
           "const": "place"
         },
         "card": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/cardId"
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/cardId"
         },
         "capabilityId": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/capabilityId"
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/capabilityId"
         },
         "namespaceId": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/namespaceId"
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/namespaceId"
         },
         "at": {
           "$ref": "#/$defs/point"
@@ -727,10 +727,10 @@
       "$comment": "A binding's end as answered (card, role, contract id), its card's name when one is answered, and whether its card is one the meaning part places (placed) rather than one the candidate holds.",
       "properties": {
         "end": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/end"
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/end"
         },
         "name": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/label"
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/label"
         },
         "placed": {
           "type": "boolean"
@@ -752,7 +752,7 @@
           "const": "bind"
         },
         "binding": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/bindingId"
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/bindingId"
         },
         "from": {
           "$ref": "#/$defs/endName"
@@ -775,7 +775,7 @@
           "const": "unbind"
         },
         "binding": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/bindingId"
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/bindingId"
         },
         "from": {
           "$ref": "#/$defs/endName"

@@ -14,8 +14,8 @@
  *   ./compose-simulate.js    the simulate, review and assembly pages (16-20, 27-31)
  *   ./compose-ask.js         the OV3 panel and asking OV3 (21, 25, 26)
  *   ./compose-proposals.js   OV3's proposals: recognized, drawn, applied in two parts and dismissed (22-24, 26)
- *   ./compose-derive.js      a composition derived from a run's call, its scenario, an operation inspected and its claims
- *                            beside a run (docs/compose-orchestration-plan.md 7.3, 7.4)
+ *   ./compose-derive.js      a composition derived from a run, by reference: one card and the run it names
+ *   ./compose-promotion.js   a composition promoted into a new declared capability, its cards bound as providers
  *
  * A composition is its owner's: the principal comes from the session, and an unknown composition and another person's
  * both answer 404 (CC12). Nothing here admits a run (CC1, CC7): an ask proposes a turn, and only the conversation's
@@ -30,9 +30,9 @@ import { createComposeCanvas } from './compose-canvas.js';
 import { createComposeSimulate } from './compose-simulate.js';
 import { createComposeAsk } from './compose-ask.js';
 import { createComposeProposals } from './compose-proposals.js';
-import { createComposePromotion, sourceSummary } from './compose-promotion.js';
-import { createComposeDerive, runCaptureSummary } from './compose-derive.js';
-import { scenarioSummary } from '../../lib/orchestration-view.js';
+import { createComposePromotion } from './compose-promotion.js';
+import { createComposeDerive } from './compose-derive.js';
+import { operationsOf } from '../../lib/composition-dsl.js';
 
 /** @typedef {import('node:http').IncomingMessage} Req */
 /** @typedef {import('node:http').ServerResponse} Res */
@@ -67,15 +67,14 @@ import { scenarioSummary } from '../../lib/orchestration-view.js';
 
 /** The intents each composer route accepts (plan 7.5). */
 export const COMPOSE_INTENTS = Object.freeze({
-  compose: ['compose-new', 'compose-import', 'compose-derive'],
+  compose: ['compose-new', 'compose-derive'],
   composition: [
     'compose-rename', 'compose-duplicate', 'compose-delete',
     'compose-place', 'compose-move', 'compose-arrange', 'compose-expand', 'compose-bind', 'compose-unbind', 'compose-remove', 'compose-repin',
     'compose-undo', 'compose-redo', 'compose-restore',
     'compose-ask',
     'compose-apply', 'compose-dismiss',
-    'compose-import', 'compose-import-apply', 'compose-promote',
-    'compose-derive-apply', 'compose-segment-remove',
+    'compose-promote',
   ],
 });
 
@@ -86,8 +85,8 @@ const OWNER = Object.freeze({
   'compose-unbind': 'edits', 'compose-remove': 'edits', 'compose-repin': 'edits', 'compose-undo': 'edits', 'compose-redo': 'edits', 'compose-restore': 'edits',
   'compose-ask': 'ask',
   'compose-apply': 'proposals', 'compose-dismiss': 'proposals',
-  'compose-import': 'promotion', 'compose-import-apply': 'promotion', 'compose-promote': 'promotion',
-  'compose-derive': 'derive', 'compose-derive-apply': 'derive', 'compose-segment-remove': 'edits',
+  'compose-promote': 'promotion',
+  'compose-derive': 'derive',
 });
 
 /**
@@ -95,10 +94,9 @@ const OWNER = Object.freeze({
  * posted, so an edit made in the Contracts viewpoint, an altitude in, the outline or a panel returns there. Read from the
  * page the post came from (the Referer: same-origin, which the pipeline has already checked, and sent whole under the
  * site's strict-origin-when-cross-origin policy), each value through the query contract; anything else is dropped. turn:
- * the proposal the inspector or the canvas shows (query/workbench v5). op and compare: the operation inspected and the run
- * the claims are compared with (query/workbench v7).
+ * the proposal the inspector or the canvas shows (query/workbench v5).
  */
-const KEPT_VIEW = Object.freeze(['viewpoint', 'altitude', 'outline', 'panel', 'inspect', 'card', 'binding', 'q', 'section', 'turn', 'op', 'compare']);
+const KEPT_VIEW = Object.freeze(['viewpoint', 'altitude', 'outline', 'panel', 'inspect', 'card', 'binding', 'q', 'section', 'turn']);
 
 /** @param {{kind: string}} route @returns {route is ComposeRoute} */
 export const isComposeRoute = (route) => ['compose', 'compose-latest', 'composition', 'compose-simulate', 'compose-review', 'compose-assembly'].includes(route.kind);
@@ -147,11 +145,8 @@ export function createComposeAdmin(deps) {
     candidate: { revision: doc.candidate.revision, digest: doc.candidate.digest, cards: doc.candidate.cards.length, bindings: doc.candidate.bindings.length },
     layout: { revision: doc.layout.revision },
     ...(doc.candidate.basis ? { basis: doc.candidate.basis } : {}),
-    ...(doc.candidate.source ? { source: sourceSummary(doc) } : {}),
-    // Compose orchestrations (compose-view v9): the scenario the candidate carries, and a derivation proposed, not applied.
-    ...(doc.candidate.scenario ? { scenario: scenarioSummary(doc.candidate) } : {}),
-    ...(doc.candidate.runCapture ? { runCapture: runCaptureSummary(doc.candidate.runCapture) } : {}),
-    ...(doc.derivation ? { derivation: doc.derivation } : {}),
+    // Where the candidate was derived from: the run it names, by reference.
+    ...(doc.candidate.derivedFrom ? { derivedFrom: doc.candidate.derivedFrom } : {}),
     canUndo: doc.history.undo.length > 0,
     canRedo: doc.history.redo.length > 0,
   });
@@ -170,18 +165,11 @@ export function createComposeAdmin(deps) {
     // The composition's own conversation, read once: the OV3 panel draws it, and OV3's proposals are recognized in it.
     const read = await ask.threadOf(ctx, doc);
     const proposal = await proposals.proposalsOf(ctx, doc, read, query.turn);
-    // A proposed import, with its read's phase (./compose-promotion.js).
-    const pending = await promotion.importOf(ctx, doc);
-    // The scenario, the operation inspected and the claims beside a run (./compose-derive.js).
-    const derived = await derive.viewOf(ctx, doc, query);
-    // A proposal's meaning part is inspected by its turn, while that turn carries one (?inspect=proposal&turn=); an
-    // operation by its id, while the scenario holds it (?inspect=operation&op=).
+    // A proposal's meaning part is inspected by its turn, while that turn carries one (?inspect=proposal&turn=).
     const inspected = query.inspect === 'proposal'
       ? (proposal.items ?? []).some((/** @type {any} */ i) => i.turn === query.turn) ? { inspect: 'proposal', turn: query.turn } : {}
-      : query.inspect === 'operation'
-        ? derived.operation ? { inspect: 'operation', op: derived.operation.id } : {}
-        : query.inspect ? { inspect: query.inspect } : {};
-    /** @type {{card?: string, binding?: string, inspect?: any, turn?: string, op?: string}} */
+      : query.inspect ? { inspect: query.inspect } : {};
+    /** @type {{card?: string, binding?: string, inspect?: any, turn?: string}} */
     const selection = {
       ...(query.card && doc.candidate.cards.some((/** @type {any} */ c) => c.id === query.card) ? { card: query.card } : {}),
       ...(query.binding && doc.candidate.bindings.some((/** @type {any} */ b) => b.id === query.binding) ? { binding: query.binding } : {}),
@@ -198,7 +186,7 @@ export function createComposeAdmin(deps) {
         ...ctx.base,
         ...(state.notice ? { notice: state.notice } : {}),
         run: ctx.run,
-        composition: { ...summaryOf(doc), ...(pending ? { import: pending } : {}) },
+        composition: summaryOf(doc),
         ...view,
         outline: query.outline === '1',
         ...(query.panel ? { panel: /** @type {'catalog'|'inspector'|'ov3'} */ (query.panel) } : {}),
@@ -210,10 +198,8 @@ export function createComposeAdmin(deps) {
         outlineForm: await edits.outlineOf(ctx, doc, { drift, ...view }),
         ov3: await ask.panelOf(ctx, doc, state.ask, read),
         proposal,
-        ...(derived.scenario ? { scenario: derived.scenario } : {}),
-        ...(derived.runCapture ? { runCapture: derived.runCapture } : {}),
-        ...(derived.operation ? { operation: derived.operation } : {}),
-        ...(derived.compare ? { compare: derived.compare } : {}),
+        // The operations a promotion would declare, in order (src/lib/composition-dsl.js; no read).
+        operations: operationsOf(doc.candidate, deps.policy.compose.roles),
       },
       { status: state.status, title: doc.title }
     );
@@ -248,15 +234,15 @@ export function createComposeAdmin(deps) {
     return deps.done(res, path, notice, kept && kept.path === path ? { ...kept.view, ...more } : more);
   };
   const shared = { ...deps, done: keepingDone, summaryOf, showComposer };
-  // Import and promotion (./compose-promotion.js): the review page draws its state too.
+  // Promotion (./compose-promotion.js): the review page draws its state too.
   const promotion = createComposePromotion(/** @type {any} */ (shared));
-  // Compose orchestrations (./compose-derive.js): the review page draws its scenario too.
+  // A composition derived from a run (./compose-derive.js).
   const derive = createComposeDerive(/** @type {any} */ (shared));
   const documents = createComposeDocuments(shared);
   const edits = createComposeEdits(shared);
   const canvas = createComposeCanvas(shared);
   // The simulate, review and assembly pages draw the canvas too (with a simulation's overlay), from the same builders.
-  const simulate = createComposeSimulate({ ...shared, canvasOf: canvas.canvasOf, statusOf: canvas.statusOf, driftOf: edits.driftOf, outlineOf: edits.outlineOf, promotion, derive });
+  const simulate = createComposeSimulate({ ...shared, canvasOf: canvas.canvasOf, statusOf: canvas.statusOf, driftOf: edits.driftOf, outlineOf: edits.outlineOf, promotion });
   const ask = createComposeAsk(shared);
   const proposals = createComposeProposals(shared);
   const handlers = { documents, edits, ask, proposals, promotion, derive };

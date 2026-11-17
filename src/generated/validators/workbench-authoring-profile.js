@@ -3,27 +3,27 @@
 /* eslint-disable */
 "use strict";
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const validate = validate834;
-const schema1074 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/authoring-profile/v2.json","title":"Retained profile definition","description":"A profile definition a person's approved profile check delivered, retained for reuse by all their capability drafts (collection `authoring-profiles`, key p<principal>.<id digest>; docs/authoring-conformance-plan.md 6.3, 6.5): the definition's identity, revision and canonical digest, the obligations it declares and the request forms it declares per concern, and where it came from (the draft, check, run and output it was read from). Immutable: written once, create-only. Definitions carry no fulfilled state: a candidate's assessment is separate (workbench/authoring-verification v1 profileState). Also the consumer-owned grammars of a delivery, a definition, a form and its projection rules, and a draft's form selection.","$comment":"Consumer-owned grammar, not an estate answer contract: a delivered definition is applied by generic code as data, and one outside this grammar is not retained (the page says why: #/$defs/outcome). The checks code cannot express in a schema are the retention rules (src/lib/authoring-profile.js deliveryOf, verdictOf): only an exact answer delivers; its result was kept whole; a delivery's definition.id and definition.revision equal its profile.id and profile.revision, its profile.digest is the canonical-json.v1 digest of its definition, and its profile.id is the document's profile id the check asked about; and the answer was not judged nonconforming (its pinned producer contract or the consumer minimum violated). A definition id and revision is kept once and never rewritten: a later delivery of the same id and revision with other bytes is a conflict, not a replacement. The id digest in the key is the canonical-json.v1 digest of {id, revision}, hex only. The qualification definitions at the end (verifiedAssessment and the others) are what case documents (workbench/authoring-case requirements) hold the drawn view to, through observed/authoring-contract-fidelity.","$ref":"#/$defs/retained","$defs":{"documentId":{"type":"string","pattern":"^p[0-9a-f]{32}\\.[0-9a-f]{64}$","$comment":"A retained definition's storage key: p and the principal id without dashes, then the hex of the canonical-json.v1 SHA-256 of {id, revision}. The prefix comes from the session, never the request (W6)."},"pin":{"type":"object","additionalProperties":false,"required":["id","revision","digest"],"properties":{"id":{"$ref":"https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/identifier"},"revision":{"type":"string","minLength":1,"maxLength":200,"pattern":"^[^\\u0000-\\u001f\\u007f]*$"},"digest":{"$ref":"https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/digest","$comment":"canonical-json.v1 over the definition."}},"$comment":"A profile definition's identity: its id, its revision and the digest of its definition."},"pointer":{"type":"string","maxLength":1000,"pattern":"^(?:/(?:[^~/]|~[01])*)*$","$comment":"A JSON pointer (RFC 6901). In a projection rule a segment * stands for every index of an array (from) or the source's indexes in order (to)."},"rule":{"type":"object","additionalProperties":false,"required":["from","to"],"properties":{"from":{"$ref":"#/$defs/pointer","$comment":"Where in the source {document, candidate} the value is read."},"to":{"$ref":"#/$defs/pointer","$comment":"Where in the request the value is written."}}},"rules":{"type":"array","minItems":1,"maxItems":200,"items":{"$ref":"#/$defs/rule"},"$comment":"A projection: copy rules applied in order, data only (no script, no function name, no producer identity). policy/workbench authoring.projection.rulesMax bounds a list further."},"form":{"type":"object","additionalProperties":false,"required":["projection"],"properties":{"contractId":{"$ref":"https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/identifier","$comment":"The request contract the form declares."},"schema":{"anyOf":[{"type":"object"},{"type":"boolean"}],"$comment":"The request schema the form declares: the projected request is evaluated against it, and an incompatibility is shown, never repaired."},"projection":{"$ref":"#/$defs/rules"}},"$comment":"A request form one concern's check is projected with."},"forms":{"type":"object","propertyNames":{"$ref":"https://www.sidefx.io/contracts/workbench/authoring-check/v2.json#/$defs/concern"},"additionalProperties":{"$ref":"#/$defs/form"},"$comment":"The forms a definition declares, by check concern. A concern it does not declare uses the grammar's form."},"obligation":{"type":"object","additionalProperties":false,"required":["id"],"properties":{"id":{"type":"string","minLength":1,"maxLength":200,"pattern":"^[^\\u0000-\\u001f\\u007f]*$"},"description":{"type":"string","maxLength":2000}},"$comment":"An obligation a definition declares. Fulfilment is never part of a definition: it is claimed by a producer result about one candidate and verified with its evidence (workbench/authoring-verification v1 obligation)."},"definition":{"type":"object","additionalProperties":false,"required":["id","revision"],"properties":{"id":{"$ref":"https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/identifier"},"revision":{"$ref":"#/$defs/pin/properties/revision"},"forms":{"$ref":"#/$defs/forms"},"obligations":{"type":"array","maxItems":100,"items":{"$ref":"#/$defs/obligation"},"x-uniqueBy":"id"}},"$comment":"A reusable profile definition: identity, revision, declared forms and declared obligations."},"delivery":{"type":"object","required":["profile","definition"],"properties":{"profile":{"$ref":"#/$defs/pin"},"definition":{"$ref":"#/$defs/definition"}},"$comment":"A profile check's result is a delivery when it holds these two members in this grammar (other members of the producer's result are not read), and the retention rules in this contract's $comment hold."},"source":{"type":"object","additionalProperties":false,"required":["draftId","checkId","runId","outputDigest"],"properties":{"draftId":{"$ref":"https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/draftId"},"checkId":{"$ref":"https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/checkId"},"runId":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId"},"outputDigest":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/digest"}},"$comment":"The approved check whose read-back output delivered the definition."},"retained":{"type":"object","additionalProperties":false,"required":["id","principalId","profile","definition","retainedAt","source"],"properties":{"id":{"$ref":"#/$defs/documentId"},"principalId":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/principalId"},"profile":{"$ref":"#/$defs/pin"},"definition":{"$ref":"#/$defs/definition"},"retainedAt":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"},"source":{"$ref":"#/$defs/source"}},"$comment":"One retained definition, as the content store keeps it. policy/workbench authoring.profilesKept bounds how many a person keeps."},"selection":{"oneOf":[{"type":"object","additionalProperties":false,"required":["source"],"properties":{"source":{"const":"grammar"}}},{"type":"object","additionalProperties":false,"required":["source","profile"],"properties":{"source":{"const":"profile"},"profile":{"$ref":"#/$defs/pin"}}}],"$comment":"A draft's form selection (draft state, not semantics: it makes no revision): the grammar's own forms, or the forms of one retained definition of the document's profile id. A selection whose id is not the document's profile id, or whose definition is no longer kept, is not applicable: the grammar's forms are used and the page says so."},"refusal":{"enum":["result-omitted","not-a-delivery","definition-mismatch","digest-mismatch","profile-mismatch","nonconforming"],"$comment":"Why an answered profile check's result was not retained. result-omitted: the result was larger than a check keeps, so nothing can be read from it; not-a-delivery: it does not hold a profile pin and a definition in this grammar; definition-mismatch: the definition's id or revision is not the pin's; digest-mismatch: the pin's digest is not the canonical-json.v1 digest of the definition; profile-mismatch: the definition is for another profile than the document named when the check was asked; nonconforming: the answer violated its pinned producer contract or the consumer minimum (workbench/authoring-check v1 conformance, minimum), so the consumer acts on nothing it delivered."},"outcome":{"type":"object","additionalProperties":false,"required":["checkId","outcome"],"properties":{"checkId":{"$ref":"https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/checkId"},"outcome":{"enum":["retained","conflict","not-kept","refused"],"$comment":"retained: the definition it delivered is kept (by this check, or already, with the same bytes); conflict: another definition with the same id and revision is kept, and a kept revision is never rewritten; not-kept: a valid delivery that is not kept now (a person keeps policy/workbench authoring.profilesKept definitions; the oldest unused go first, and one in use is never dropped); refused: not a delivery the consumer retains (reason)."},"reason":{"$ref":"#/$defs/refusal"},"profile":{"$ref":"#/$defs/pin","$comment":"The pin the answer named, once it held the delivery grammar."}},"allOf":[{"if":{"properties":{"outcome":{"const":"refused"}},"required":["outcome"]},"then":{"required":["reason"]},"else":{"required":["profile"],"not":{"required":["reason"]}}},{"if":{"properties":{"reason":{"enum":["result-omitted","not-a-delivery"]}},"required":["reason"]},"then":{"not":{"required":["profile"]}}},{"if":{"properties":{"reason":{"enum":["definition-mismatch","digest-mismatch","profile-mismatch"]}},"required":["reason"]},"then":{"required":["profile"]}}],"$comment":"What the consumer did with one answered (exact) profile check's delivery, derived from the check's kept evidence, the document it was asked about and the person's retained definitions: never stored, never silent."},"verifiedAssessment":{"allOf":[{"$ref":"https://www.sidefx.io/contracts/workbench/authoring-verification/v1.json#/$defs/resolvedProfile"},{"type":"object","required":["state"],"properties":{"state":{"const":"verified"}}}],"$comment":"Qualification: a candidate assessment drawn verified, about the current candidate and the profile pin of the forms in use. The shared profile observation (observed/authoring-profile-scope) holds its subject, profile, obligations and evidence to the stored check, the admitted run and its read-back output."},"fulfilledAssessment":{"allOf":[{"$ref":"#/$defs/verifiedAssessment"},{"type":"object","properties":{"obligations":{"type":"array","contains":{"type":"object","required":["state"],"properties":{"state":{"const":"fulfilled"}}}}}}],"$comment":"Qualification: a verified assessment with at least one obligation the producer claimed fulfilled for this candidate (workbench/authoring-verification v1 requires its evidence)."},"staleAssessment":{"allOf":[{"$ref":"https://www.sidefx.io/contracts/workbench/authoring-verification/v1.json#/$defs/resolvedProfile"},{"type":"object","required":["state"],"properties":{"state":{"const":"stale"}}}],"$comment":"Qualification: an assessment drawn stale, with its original subject: made for an earlier candidate, or against another profile pin than the forms in use."},"unresolvedAssessment":{"allOf":[{"$ref":"https://www.sidefx.io/contracts/workbench/authoring-verification/v1.json#/$defs/profileState"},{"type":"object","required":["state"],"properties":{"state":{"const":"unresolved"}}}],"$comment":"Qualification: no accepted assessment for the draft."},"retainedDelivery":{"allOf":[{"$ref":"#/$defs/outcome"},{"type":"object","required":["outcome"],"properties":{"outcome":{"const":"retained"}}}],"$comment":"Qualification: an answered profile check whose definition is kept."},"refusedDelivery":{"allOf":[{"$ref":"#/$defs/outcome"},{"type":"object","required":["outcome"],"properties":{"outcome":{"const":"refused"}}}],"$comment":"Qualification: an answered profile check whose result is not retained, with the reason the page shows."},"grammarSelection":{"allOf":[{"$ref":"#/$defs/selection"},{"type":"object","required":["source"],"properties":{"source":{"const":"grammar"}}}],"$comment":"Qualification: a draft whose checks use the grammar's own forms."},"profileSelection":{"allOf":[{"$ref":"#/$defs/selection"},{"type":"object","required":["source"],"properties":{"source":{"const":"profile"}}}],"$comment":"Qualification: a draft whose checks use the forms of a retained definition."}},"examples":[{"id":"p0f1e2d3c4b5a69788796a5b4c3d2e1f0.0cbd922f50b1eeaad63f447bbb66a80ccf22293d2e44420602182f9c095c1859","principalId":"0f1e2d3c-4b5a-6978-8796-a5b4c3d2e1f0","profile":{"id":"example-profile.v1","revision":"2","digest":"sha256:dea46621bc264626b02beef31c62bd2c8a5deaccd05fb20644ca51abc7c507bc"},"definition":{"id":"example-profile.v1","revision":"2","forms":{"proof":{"contractId":"example-proof-request.v1","schema":{"type":"object","required":["subject","examples"]},"projection":[{"from":"/document/feature/capabilityId","to":"/subject"},{"from":"/document/proof/cases/*/input","to":"/examples/*/given"},{"from":"/candidate/digest","to":"/candidate"}]}},"obligations":[{"id":"proof-reviewed","description":"Every proof case was reviewed against the declared input contract."}]},"retainedAt":"2026-11-14T15:05:00.000Z","source":{"draftId":"a0a1b2c3d4e5f","checkId":"k2a3b4c5d6e","runId":"7f891600-ebec-8848-b8b9-22a780323cce","outputDigest":"sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"}}]};
-const schema1075 = {"type":"object","additionalProperties":false,"required":["id","principalId","profile","definition","retainedAt","source"],"properties":{"id":{"$ref":"#/$defs/documentId"},"principalId":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/principalId"},"profile":{"$ref":"#/$defs/pin"},"definition":{"$ref":"#/$defs/definition"},"retainedAt":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"},"source":{"$ref":"#/$defs/source"}},"$comment":"One retained definition, as the content store keeps it. policy/workbench authoring.profilesKept bounds how many a person keeps."};
-const schema1076 = {"type":"string","pattern":"^p[0-9a-f]{32}\\.[0-9a-f]{64}$","$comment":"A retained definition's storage key: p and the principal id without dashes, then the hex of the canonical-json.v1 SHA-256 of {id, revision}. The prefix comes from the session, never the request (W6)."};
-const schema146 = {"type":"string","pattern":"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$","$comment":"The viewer's SideFX principal, lower case: whose conversation this is (W6)."};
-const schema151 = {"type":"string","pattern":"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$","$comment":"UTC, as Date.prototype.toISOString writes it. The service normalizes the API's instants to this form before storing them.","examples":["2026-11-11T18:08:47.848Z"]};
-const pattern612 = new RegExp("^p[0-9a-f]{32}\\.[0-9a-f]{64}$", "u");
-const pattern121 = new RegExp("^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$", "u");
-const pattern99 = new RegExp("^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$", "u");
-const schema1078 = {"type":"object","additionalProperties":false,"required":["id","revision","digest"],"properties":{"id":{"$ref":"https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/identifier"},"revision":{"type":"string","minLength":1,"maxLength":200,"pattern":"^[^\\u0000-\\u001f\\u007f]*$"},"digest":{"$ref":"https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/digest","$comment":"canonical-json.v1 over the definition."}},"$comment":"A profile definition's identity: its id, its revision and the digest of its definition."};
-const schema1033 = {"type":"string","minLength":1,"maxLength":200,"pattern":"^[A-Za-z0-9][A-Za-z0-9._:/+-]*$","$comment":"An identifier as data: a capability, a contract, a profile, a provider, a language or a reference. Its syntax only; which identifiers a profile admits is the estate's to answer."};
-const schema280 = {"type":"string","pattern":"^sha256:[0-9a-f]{64}$"};
+export const validate = validate792;
+const schema1008 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/authoring-profile/v2.json","title":"Retained profile definition","description":"A profile definition a person's approved profile check delivered, retained for reuse by all their capability drafts (collection `authoring-profiles`, key p<principal>.<id digest>; docs/authoring-conformance-plan.md 6.3, 6.5): the definition's identity, revision and canonical digest, the obligations it declares and the request forms it declares per concern, and where it came from (the draft, check, run and output it was read from). Immutable: written once, create-only. Definitions carry no fulfilled state: a candidate's assessment is separate (workbench/authoring-verification v1 profileState). Also the consumer-owned grammars of a delivery, a definition, a form and its projection rules, and a draft's form selection.","$comment":"Consumer-owned grammar, not an estate answer contract: a delivered definition is applied by generic code as data, and one outside this grammar is not retained (the page says why: #/$defs/outcome). The checks code cannot express in a schema are the retention rules (src/lib/authoring-profile.js deliveryOf, verdictOf): only an exact answer delivers; its result was kept whole; a delivery's definition.id and definition.revision equal its profile.id and profile.revision, its profile.digest is the canonical-json.v1 digest of its definition, and its profile.id is the document's profile id the check asked about; and the answer was not judged nonconforming (its pinned producer contract or the consumer minimum violated). A definition id and revision is kept once and never rewritten: a later delivery of the same id and revision with other bytes is a conflict, not a replacement. The id digest in the key is the canonical-json.v1 digest of {id, revision}, hex only. The qualification definitions at the end (verifiedAssessment and the others) are what case documents (workbench/authoring-case requirements) hold the drawn view to, through observed/authoring-contract-fidelity.","$ref":"#/$defs/retained","$defs":{"documentId":{"type":"string","pattern":"^p[0-9a-f]{32}\\.[0-9a-f]{64}$","$comment":"A retained definition's storage key: p and the principal id without dashes, then the hex of the canonical-json.v1 SHA-256 of {id, revision}. The prefix comes from the session, never the request (W6)."},"pin":{"type":"object","additionalProperties":false,"required":["id","revision","digest"],"properties":{"id":{"$ref":"https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/identifier"},"revision":{"type":"string","minLength":1,"maxLength":200,"pattern":"^[^\\u0000-\\u001f\\u007f]*$"},"digest":{"$ref":"https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/digest","$comment":"canonical-json.v1 over the definition."}},"$comment":"A profile definition's identity: its id, its revision and the digest of its definition."},"pointer":{"type":"string","maxLength":1000,"pattern":"^(?:/(?:[^~/]|~[01])*)*$","$comment":"A JSON pointer (RFC 6901). In a projection rule a segment * stands for every index of an array (from) or the source's indexes in order (to)."},"rule":{"type":"object","additionalProperties":false,"required":["from","to"],"properties":{"from":{"$ref":"#/$defs/pointer","$comment":"Where in the source {document, candidate} the value is read."},"to":{"$ref":"#/$defs/pointer","$comment":"Where in the request the value is written."}}},"rules":{"type":"array","minItems":1,"maxItems":200,"items":{"$ref":"#/$defs/rule"},"$comment":"A projection: copy rules applied in order, data only (no script, no function name, no producer identity). policy/workbench authoring.projection.rulesMax bounds a list further."},"form":{"type":"object","additionalProperties":false,"required":["projection"],"properties":{"contractId":{"$ref":"https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/identifier","$comment":"The request contract the form declares."},"schema":{"anyOf":[{"type":"object"},{"type":"boolean"}],"$comment":"The request schema the form declares: the projected request is evaluated against it, and an incompatibility is shown, never repaired."},"projection":{"$ref":"#/$defs/rules"}},"$comment":"A request form one concern's check is projected with."},"forms":{"type":"object","propertyNames":{"$ref":"https://www.sidefx.io/contracts/workbench/authoring-check/v2.json#/$defs/concern"},"additionalProperties":{"$ref":"#/$defs/form"},"$comment":"The forms a definition declares, by check concern. A concern it does not declare uses the grammar's form."},"obligation":{"type":"object","additionalProperties":false,"required":["id"],"properties":{"id":{"type":"string","minLength":1,"maxLength":200,"pattern":"^[^\\u0000-\\u001f\\u007f]*$"},"description":{"type":"string","maxLength":2000}},"$comment":"An obligation a definition declares. Fulfilment is never part of a definition: it is claimed by a producer result about one candidate and verified with its evidence (workbench/authoring-verification v1 obligation)."},"definition":{"type":"object","additionalProperties":false,"required":["id","revision"],"properties":{"id":{"$ref":"https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/identifier"},"revision":{"$ref":"#/$defs/pin/properties/revision"},"forms":{"$ref":"#/$defs/forms"},"obligations":{"type":"array","maxItems":100,"items":{"$ref":"#/$defs/obligation"},"x-uniqueBy":"id"}},"$comment":"A reusable profile definition: identity, revision, declared forms and declared obligations."},"delivery":{"type":"object","required":["profile","definition"],"properties":{"profile":{"$ref":"#/$defs/pin"},"definition":{"$ref":"#/$defs/definition"}},"$comment":"A profile check's result is a delivery when it holds these two members in this grammar (other members of the producer's result are not read), and the retention rules in this contract's $comment hold."},"source":{"type":"object","additionalProperties":false,"required":["draftId","checkId","runId","outputDigest"],"properties":{"draftId":{"$ref":"https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/draftId"},"checkId":{"$ref":"https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/checkId"},"runId":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId"},"outputDigest":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/digest"}},"$comment":"The approved check whose read-back output delivered the definition."},"retained":{"type":"object","additionalProperties":false,"required":["id","principalId","profile","definition","retainedAt","source"],"properties":{"id":{"$ref":"#/$defs/documentId"},"principalId":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/principalId"},"profile":{"$ref":"#/$defs/pin"},"definition":{"$ref":"#/$defs/definition"},"retainedAt":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"},"source":{"$ref":"#/$defs/source"}},"$comment":"One retained definition, as the content store keeps it. policy/workbench authoring.profilesKept bounds how many a person keeps."},"selection":{"oneOf":[{"type":"object","additionalProperties":false,"required":["source"],"properties":{"source":{"const":"grammar"}}},{"type":"object","additionalProperties":false,"required":["source","profile"],"properties":{"source":{"const":"profile"},"profile":{"$ref":"#/$defs/pin"}}}],"$comment":"A draft's form selection (draft state, not semantics: it makes no revision): the grammar's own forms, or the forms of one retained definition of the document's profile id. A selection whose id is not the document's profile id, or whose definition is no longer kept, is not applicable: the grammar's forms are used and the page says so."},"refusal":{"enum":["result-omitted","not-a-delivery","definition-mismatch","digest-mismatch","profile-mismatch","nonconforming"],"$comment":"Why an answered profile check's result was not retained. result-omitted: the result was larger than a check keeps, so nothing can be read from it; not-a-delivery: it does not hold a profile pin and a definition in this grammar; definition-mismatch: the definition's id or revision is not the pin's; digest-mismatch: the pin's digest is not the canonical-json.v1 digest of the definition; profile-mismatch: the definition is for another profile than the document named when the check was asked; nonconforming: the answer violated its pinned producer contract or the consumer minimum (workbench/authoring-check v1 conformance, minimum), so the consumer acts on nothing it delivered."},"outcome":{"type":"object","additionalProperties":false,"required":["checkId","outcome"],"properties":{"checkId":{"$ref":"https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/checkId"},"outcome":{"enum":["retained","conflict","not-kept","refused"],"$comment":"retained: the definition it delivered is kept (by this check, or already, with the same bytes); conflict: another definition with the same id and revision is kept, and a kept revision is never rewritten; not-kept: a valid delivery that is not kept now (a person keeps policy/workbench authoring.profilesKept definitions; the oldest unused go first, and one in use is never dropped); refused: not a delivery the consumer retains (reason)."},"reason":{"$ref":"#/$defs/refusal"},"profile":{"$ref":"#/$defs/pin","$comment":"The pin the answer named, once it held the delivery grammar."}},"allOf":[{"if":{"properties":{"outcome":{"const":"refused"}},"required":["outcome"]},"then":{"required":["reason"]},"else":{"required":["profile"],"not":{"required":["reason"]}}},{"if":{"properties":{"reason":{"enum":["result-omitted","not-a-delivery"]}},"required":["reason"]},"then":{"not":{"required":["profile"]}}},{"if":{"properties":{"reason":{"enum":["definition-mismatch","digest-mismatch","profile-mismatch"]}},"required":["reason"]},"then":{"required":["profile"]}}],"$comment":"What the consumer did with one answered (exact) profile check's delivery, derived from the check's kept evidence, the document it was asked about and the person's retained definitions: never stored, never silent."},"verifiedAssessment":{"allOf":[{"$ref":"https://www.sidefx.io/contracts/workbench/authoring-verification/v1.json#/$defs/resolvedProfile"},{"type":"object","required":["state"],"properties":{"state":{"const":"verified"}}}],"$comment":"Qualification: a candidate assessment drawn verified, about the current candidate and the profile pin of the forms in use. The shared profile observation (observed/authoring-profile-scope) holds its subject, profile, obligations and evidence to the stored check, the admitted run and its read-back output."},"fulfilledAssessment":{"allOf":[{"$ref":"#/$defs/verifiedAssessment"},{"type":"object","properties":{"obligations":{"type":"array","contains":{"type":"object","required":["state"],"properties":{"state":{"const":"fulfilled"}}}}}}],"$comment":"Qualification: a verified assessment with at least one obligation the producer claimed fulfilled for this candidate (workbench/authoring-verification v1 requires its evidence)."},"staleAssessment":{"allOf":[{"$ref":"https://www.sidefx.io/contracts/workbench/authoring-verification/v1.json#/$defs/resolvedProfile"},{"type":"object","required":["state"],"properties":{"state":{"const":"stale"}}}],"$comment":"Qualification: an assessment drawn stale, with its original subject: made for an earlier candidate, or against another profile pin than the forms in use."},"unresolvedAssessment":{"allOf":[{"$ref":"https://www.sidefx.io/contracts/workbench/authoring-verification/v1.json#/$defs/profileState"},{"type":"object","required":["state"],"properties":{"state":{"const":"unresolved"}}}],"$comment":"Qualification: no accepted assessment for the draft."},"retainedDelivery":{"allOf":[{"$ref":"#/$defs/outcome"},{"type":"object","required":["outcome"],"properties":{"outcome":{"const":"retained"}}}],"$comment":"Qualification: an answered profile check whose definition is kept."},"refusedDelivery":{"allOf":[{"$ref":"#/$defs/outcome"},{"type":"object","required":["outcome"],"properties":{"outcome":{"const":"refused"}}}],"$comment":"Qualification: an answered profile check whose result is not retained, with the reason the page shows."},"grammarSelection":{"allOf":[{"$ref":"#/$defs/selection"},{"type":"object","required":["source"],"properties":{"source":{"const":"grammar"}}}],"$comment":"Qualification: a draft whose checks use the grammar's own forms."},"profileSelection":{"allOf":[{"$ref":"#/$defs/selection"},{"type":"object","required":["source"],"properties":{"source":{"const":"profile"}}}],"$comment":"Qualification: a draft whose checks use the forms of a retained definition."}},"examples":[{"id":"p0f1e2d3c4b5a69788796a5b4c3d2e1f0.0cbd922f50b1eeaad63f447bbb66a80ccf22293d2e44420602182f9c095c1859","principalId":"0f1e2d3c-4b5a-6978-8796-a5b4c3d2e1f0","profile":{"id":"example-profile.v1","revision":"2","digest":"sha256:dea46621bc264626b02beef31c62bd2c8a5deaccd05fb20644ca51abc7c507bc"},"definition":{"id":"example-profile.v1","revision":"2","forms":{"proof":{"contractId":"example-proof-request.v1","schema":{"type":"object","required":["subject","examples"]},"projection":[{"from":"/document/feature/capabilityId","to":"/subject"},{"from":"/document/proof/cases/*/input","to":"/examples/*/given"},{"from":"/candidate/digest","to":"/candidate"}]}},"obligations":[{"id":"proof-reviewed","description":"Every proof case was reviewed against the declared input contract."}]},"retainedAt":"2026-11-14T15:05:00.000Z","source":{"draftId":"a0a1b2c3d4e5f","checkId":"k2a3b4c5d6e","runId":"7f891600-ebec-8848-b8b9-22a780323cce","outputDigest":"sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"}}]};
+const schema1009 = {"type":"object","additionalProperties":false,"required":["id","principalId","profile","definition","retainedAt","source"],"properties":{"id":{"$ref":"#/$defs/documentId"},"principalId":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/principalId"},"profile":{"$ref":"#/$defs/pin"},"definition":{"$ref":"#/$defs/definition"},"retainedAt":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"},"source":{"$ref":"#/$defs/source"}},"$comment":"One retained definition, as the content store keeps it. policy/workbench authoring.profilesKept bounds how many a person keeps."};
+const schema1010 = {"type":"string","pattern":"^p[0-9a-f]{32}\\.[0-9a-f]{64}$","$comment":"A retained definition's storage key: p and the principal id without dashes, then the hex of the canonical-json.v1 SHA-256 of {id, revision}. The prefix comes from the session, never the request (W6)."};
+const schema153 = {"type":"string","pattern":"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$","$comment":"The viewer's SideFX principal, lower case: whose conversation this is (W6)."};
+const schema158 = {"type":"string","pattern":"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$","$comment":"UTC, as Date.prototype.toISOString writes it. The service normalizes the API's instants to this form before storing them.","examples":["2026-11-11T18:08:47.848Z"]};
+const pattern581 = new RegExp("^p[0-9a-f]{32}\\.[0-9a-f]{64}$", "u");
+const pattern129 = new RegExp("^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$", "u");
+const pattern107 = new RegExp("^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$", "u");
+const schema1012 = {"type":"object","additionalProperties":false,"required":["id","revision","digest"],"properties":{"id":{"$ref":"https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/identifier"},"revision":{"type":"string","minLength":1,"maxLength":200,"pattern":"^[^\\u0000-\\u001f\\u007f]*$"},"digest":{"$ref":"https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/digest","$comment":"canonical-json.v1 over the definition."}},"$comment":"A profile definition's identity: its id, its revision and the digest of its definition."};
+const schema967 = {"type":"string","minLength":1,"maxLength":200,"pattern":"^[A-Za-z0-9][A-Za-z0-9._:/+-]*$","$comment":"An identifier as data: a capability, a contract, a profile, a provider, a language or a reference. Its syntax only; which identifiers a profile admits is the estate's to answer."};
+const schema287 = {"type":"string","pattern":"^sha256:[0-9a-f]{64}$"};
 const func1 = (function(str){let length=0;let pos=0;const len=str.length;let value;while(pos<len){length++;value=str.charCodeAt(pos++);if(value>=0xd800&&value<=0xdbff&&pos<len){value=str.charCodeAt(pos);if((value&0xfc00)===0xdc00)pos++;}}return length;});
-const pattern581 = new RegExp("^[A-Za-z0-9][A-Za-z0-9._:/+-]*$", "u");
-const pattern124 = new RegExp("^[^\\u0000-\\u001f\\u007f]*$", "u");
-const pattern112 = new RegExp("^sha256:[0-9a-f]{64}$", "u");
+const pattern550 = new RegExp("^[A-Za-z0-9][A-Za-z0-9._:/+-]*$", "u");
+const pattern132 = new RegExp("^[^\\u0000-\\u001f\\u007f]*$", "u");
+const pattern120 = new RegExp("^sha256:[0-9a-f]{64}$", "u");
 
-function validate836(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate794(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate836.evaluated;
+const evaluated0 = validate794.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -96,7 +96,7 @@ vErrors.push(err5);
 }
 errors++;
 }
-if(!pattern581.test(data0)){
+if(!pattern550.test(data0)){
 const err6 = {instancePath:instancePath+"/id",schemaPath:"https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/identifier/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9][A-Za-z0-9._:/+-]*$"},message:"must match pattern \""+"^[A-Za-z0-9][A-Za-z0-9._:/+-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err6];
@@ -141,7 +141,7 @@ vErrors.push(err9);
 }
 errors++;
 }
-if(!pattern124.test(data1)){
+if(!pattern132.test(data1)){
 const err10 = {instancePath:instancePath+"/revision",schemaPath:"#/properties/revision/pattern",keyword:"pattern",params:{pattern: "^[^\\u0000-\\u001f\\u007f]*$"},message:"must match pattern \""+"^[^\\u0000-\\u001f\\u007f]*$"+"\""};
 if(vErrors === null){
 vErrors = [err10];
@@ -166,7 +166,7 @@ errors++;
 if(data.digest !== undefined){
 let data2 = data.digest;
 if(typeof data2 === "string"){
-if(!pattern112.test(data2)){
+if(!pattern120.test(data2)){
 const err12 = {instancePath:instancePath+"/digest",schemaPath:"https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/digest/pattern",keyword:"pattern",params:{pattern: "^sha256:[0-9a-f]{64}$"},message:"must match pattern \""+"^sha256:[0-9a-f]{64}$"+"\""};
 if(vErrors === null){
 vErrors = [err12];
@@ -199,26 +199,26 @@ vErrors.push(err14);
 }
 errors++;
 }
-validate836.errors = vErrors;
+validate794.errors = vErrors;
 return errors === 0;
 }
-validate836.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate794.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema1081 = {"type":"object","additionalProperties":false,"required":["id","revision"],"properties":{"id":{"$ref":"https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/identifier"},"revision":{"$ref":"#/$defs/pin/properties/revision"},"forms":{"$ref":"#/$defs/forms"},"obligations":{"type":"array","maxItems":100,"items":{"$ref":"#/$defs/obligation"},"x-uniqueBy":"id"}},"$comment":"A reusable profile definition: identity, revision, declared forms and declared obligations."};
-const schema1083 = {"type":"string","minLength":1,"maxLength":200,"pattern":"^[^\\u0000-\\u001f\\u007f]*$"};
-const schema1123 = {"type":"object","additionalProperties":false,"required":["id"],"properties":{"id":{"type":"string","minLength":1,"maxLength":200,"pattern":"^[^\\u0000-\\u001f\\u007f]*$"},"description":{"type":"string","maxLength":2000}},"$comment":"An obligation a definition declares. Fulfilment is never part of a definition: it is claimed by a producer result about one candidate and verified with its evidence (workbench/authoring-verification v1 obligation)."};
-const schema1084 = {"type":"object","propertyNames":{"$ref":"https://www.sidefx.io/contracts/workbench/authoring-check/v2.json#/$defs/concern"},"additionalProperties":{"$ref":"#/$defs/form"},"$comment":"The forms a definition declares, by check concern. A concern it does not declare uses the grammar's form."};
-const schema1088 = {"enum":["feature","contracts","mechanic","proof","profile"],"$comment":"The concerns a person can ask the estate to check, in the page's order: each has one request, projected by the selected form (policy/workbench authoring.grammarForms, or a retained profile definition's form). profile asks for the document's profile definition (its grammar request is {profile})."};
-const schema1117 = {"type":"object","additionalProperties":false,"required":["projection"],"properties":{"contractId":{"$ref":"https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/identifier","$comment":"The request contract the form declares."},"schema":{"anyOf":[{"type":"object"},{"type":"boolean"}],"$comment":"The request schema the form declares: the projected request is evaluated against it, and an incompatibility is shown, never repaired."},"projection":{"$ref":"#/$defs/rules"}},"$comment":"A request form one concern's check is projected with."};
-const schema1119 = {"type":"array","minItems":1,"maxItems":200,"items":{"$ref":"#/$defs/rule"},"$comment":"A projection: copy rules applied in order, data only (no script, no function name, no producer identity). policy/workbench authoring.projection.rulesMax bounds a list further."};
-const schema1120 = {"type":"object","additionalProperties":false,"required":["from","to"],"properties":{"from":{"$ref":"#/$defs/pointer","$comment":"Where in the source {document, candidate} the value is read."},"to":{"$ref":"#/$defs/pointer","$comment":"Where in the request the value is written."}}};
-const schema1121 = {"type":"string","maxLength":1000,"pattern":"^(?:/(?:[^~/]|~[01])*)*$","$comment":"A JSON pointer (RFC 6901). In a projection rule a segment * stands for every index of an array (from) or the source's indexes in order (to)."};
-const pattern240 = new RegExp("^(?:/(?:[^~/]|~[01])*)*$", "u");
+const schema1015 = {"type":"object","additionalProperties":false,"required":["id","revision"],"properties":{"id":{"$ref":"https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/identifier"},"revision":{"$ref":"#/$defs/pin/properties/revision"},"forms":{"$ref":"#/$defs/forms"},"obligations":{"type":"array","maxItems":100,"items":{"$ref":"#/$defs/obligation"},"x-uniqueBy":"id"}},"$comment":"A reusable profile definition: identity, revision, declared forms and declared obligations."};
+const schema1017 = {"type":"string","minLength":1,"maxLength":200,"pattern":"^[^\\u0000-\\u001f\\u007f]*$"};
+const schema1057 = {"type":"object","additionalProperties":false,"required":["id"],"properties":{"id":{"type":"string","minLength":1,"maxLength":200,"pattern":"^[^\\u0000-\\u001f\\u007f]*$"},"description":{"type":"string","maxLength":2000}},"$comment":"An obligation a definition declares. Fulfilment is never part of a definition: it is claimed by a producer result about one candidate and verified with its evidence (workbench/authoring-verification v1 obligation)."};
+const schema1018 = {"type":"object","propertyNames":{"$ref":"https://www.sidefx.io/contracts/workbench/authoring-check/v2.json#/$defs/concern"},"additionalProperties":{"$ref":"#/$defs/form"},"$comment":"The forms a definition declares, by check concern. A concern it does not declare uses the grammar's form."};
+const schema1022 = {"enum":["feature","contracts","mechanic","proof","profile"],"$comment":"The concerns a person can ask the estate to check, in the page's order: each has one request, projected by the selected form (policy/workbench authoring.grammarForms, or a retained profile definition's form). profile asks for the document's profile definition (its grammar request is {profile})."};
+const schema1051 = {"type":"object","additionalProperties":false,"required":["projection"],"properties":{"contractId":{"$ref":"https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/identifier","$comment":"The request contract the form declares."},"schema":{"anyOf":[{"type":"object"},{"type":"boolean"}],"$comment":"The request schema the form declares: the projected request is evaluated against it, and an incompatibility is shown, never repaired."},"projection":{"$ref":"#/$defs/rules"}},"$comment":"A request form one concern's check is projected with."};
+const schema1053 = {"type":"array","minItems":1,"maxItems":200,"items":{"$ref":"#/$defs/rule"},"$comment":"A projection: copy rules applied in order, data only (no script, no function name, no producer identity). policy/workbench authoring.projection.rulesMax bounds a list further."};
+const schema1054 = {"type":"object","additionalProperties":false,"required":["from","to"],"properties":{"from":{"$ref":"#/$defs/pointer","$comment":"Where in the source {document, candidate} the value is read."},"to":{"$ref":"#/$defs/pointer","$comment":"Where in the request the value is written."}}};
+const schema1055 = {"type":"string","maxLength":1000,"pattern":"^(?:/(?:[^~/]|~[01])*)*$","$comment":"A JSON pointer (RFC 6901). In a projection rule a segment * stands for every index of an array (from) or the source's indexes in order (to)."};
+const pattern248 = new RegExp("^(?:/(?:[^~/]|~[01])*)*$", "u");
 
-function validate864(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate822(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate864.evaluated;
+const evaluated0 = validate822.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -271,7 +271,7 @@ vErrors.push(err3);
 }
 errors++;
 }
-if(!pattern240.test(data0)){
+if(!pattern248.test(data0)){
 const err4 = {instancePath:instancePath+"/from",schemaPath:"#/$defs/pointer/pattern",keyword:"pattern",params:{pattern: "^(?:/(?:[^~/]|~[01])*)*$"},message:"must match pattern \""+"^(?:/(?:[^~/]|~[01])*)*$"+"\""};
 if(vErrors === null){
 vErrors = [err4];
@@ -306,7 +306,7 @@ vErrors.push(err6);
 }
 errors++;
 }
-if(!pattern240.test(data1)){
+if(!pattern248.test(data1)){
 const err7 = {instancePath:instancePath+"/to",schemaPath:"#/$defs/pointer/pattern",keyword:"pattern",params:{pattern: "^(?:/(?:[^~/]|~[01])*)*$"},message:"must match pattern \""+"^(?:/(?:[^~/]|~[01])*)*$"+"\""};
 if(vErrors === null){
 vErrors = [err7];
@@ -339,16 +339,16 @@ vErrors.push(err9);
 }
 errors++;
 }
-validate864.errors = vErrors;
+validate822.errors = vErrors;
 return errors === 0;
 }
-validate864.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate822.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 
-function validate863(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate821(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate863.evaluated;
+const evaluated0 = validate821.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -378,8 +378,8 @@ errors++;
 }
 const len0 = data.length;
 for(let i0=0; i0<len0; i0++){
-if(!(validate864(data[i0], {instancePath:instancePath+"/" + i0,parentData:data,parentDataProperty:i0,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate864.errors : vErrors.concat(validate864.errors);
+if(!(validate822(data[i0], {instancePath:instancePath+"/" + i0,parentData:data,parentDataProperty:i0,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate822.errors : vErrors.concat(validate822.errors);
 errors = vErrors.length;
 }
 }
@@ -394,16 +394,16 @@ vErrors.push(err2);
 }
 errors++;
 }
-validate863.errors = vErrors;
+validate821.errors = vErrors;
 return errors === 0;
 }
-validate863.evaluated = {"items":true,"dynamicProps":false,"dynamicItems":false};
+validate821.evaluated = {"items":true,"dynamicProps":false,"dynamicItems":false};
 
 
-function validate862(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate820(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate862.evaluated;
+const evaluated0 = validate820.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -456,7 +456,7 @@ vErrors.push(err3);
 }
 errors++;
 }
-if(!pattern581.test(data0)){
+if(!pattern550.test(data0)){
 const err4 = {instancePath:instancePath+"/contractId",schemaPath:"https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/identifier/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9][A-Za-z0-9._:/+-]*$"},message:"must match pattern \""+"^[A-Za-z0-9][A-Za-z0-9._:/+-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err4];
@@ -531,8 +531,8 @@ vErrors = null;
 }
 }
 if(data.projection !== undefined){
-if(!(validate863(data.projection, {instancePath:instancePath+"/projection",parentData:data,parentDataProperty:"projection",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate863.errors : vErrors.concat(validate863.errors);
+if(!(validate821(data.projection, {instancePath:instancePath+"/projection",parentData:data,parentDataProperty:"projection",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate821.errors : vErrors.concat(validate821.errors);
 errors = vErrors.length;
 }
 }
@@ -547,16 +547,16 @@ vErrors.push(err9);
 }
 errors++;
 }
-validate862.errors = vErrors;
+validate820.errors = vErrors;
 return errors === 0;
 }
-validate862.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate820.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 
-function validate839(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate797(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate839.evaluated;
+const evaluated0 = validate797.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -567,7 +567,7 @@ if(data && typeof data == "object" && !Array.isArray(data)){
 for(const key0 in data){
 const _errs2 = errors;
 if(!(((((key0 === "feature") || (key0 === "contracts")) || (key0 === "mechanic")) || (key0 === "proof")) || (key0 === "profile"))){
-const err0 = {instancePath,schemaPath:"https://www.sidefx.io/contracts/workbench/authoring-check/v2.json#/$defs/concern/enum",keyword:"enum",params:{allowedValues: schema1088.enum},message:"must be equal to one of the allowed values",propertyName:key0};
+const err0 = {instancePath,schemaPath:"https://www.sidefx.io/contracts/workbench/authoring-check/v2.json#/$defs/concern/enum",keyword:"enum",params:{allowedValues: schema1022.enum},message:"must be equal to one of the allowed values",propertyName:key0};
 if(vErrors === null){
 vErrors = [err0];
 }
@@ -589,8 +589,8 @@ errors++;
 }
 }
 for(const key1 in data){
-if(!(validate862(data[key1], {instancePath:instancePath+"/" + key1.replace(/~/g, "~0").replace(/\//g, "~1"),parentData:data,parentDataProperty:key1,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate862.errors : vErrors.concat(validate862.errors);
+if(!(validate820(data[key1], {instancePath:instancePath+"/" + key1.replace(/~/g, "~0").replace(/\//g, "~1"),parentData:data,parentDataProperty:key1,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate820.errors : vErrors.concat(validate820.errors);
 errors = vErrors.length;
 }
 }
@@ -605,16 +605,16 @@ vErrors.push(err2);
 }
 errors++;
 }
-validate839.errors = vErrors;
+validate797.errors = vErrors;
 return errors === 0;
 }
-validate839.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate797.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 
-function validate838(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate796(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate838.evaluated;
+const evaluated0 = validate796.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -677,7 +677,7 @@ vErrors.push(err4);
 }
 errors++;
 }
-if(!pattern581.test(data0)){
+if(!pattern550.test(data0)){
 const err5 = {instancePath:instancePath+"/id",schemaPath:"https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/identifier/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9][A-Za-z0-9._:/+-]*$"},message:"must match pattern \""+"^[A-Za-z0-9][A-Za-z0-9._:/+-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err5];
@@ -722,7 +722,7 @@ vErrors.push(err8);
 }
 errors++;
 }
-if(!pattern124.test(data1)){
+if(!pattern132.test(data1)){
 const err9 = {instancePath:instancePath+"/revision",schemaPath:"#/$defs/pin/properties/revision/pattern",keyword:"pattern",params:{pattern: "^[^\\u0000-\\u001f\\u007f]*$"},message:"must match pattern \""+"^[^\\u0000-\\u001f\\u007f]*$"+"\""};
 if(vErrors === null){
 vErrors = [err9];
@@ -745,8 +745,8 @@ errors++;
 }
 }
 if(data.forms !== undefined){
-if(!(validate839(data.forms, {instancePath:instancePath+"/forms",parentData:data,parentDataProperty:"forms",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate839.errors : vErrors.concat(validate839.errors);
+if(!(validate797(data.forms, {instancePath:instancePath+"/forms",parentData:data,parentDataProperty:"forms",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate797.errors : vErrors.concat(validate797.errors);
 errors = vErrors.length;
 }
 }
@@ -812,7 +812,7 @@ vErrors.push(err15);
 }
 errors++;
 }
-if(!pattern124.test(data5)){
+if(!pattern132.test(data5)){
 const err16 = {instancePath:instancePath+"/obligations/" + i0+"/id",schemaPath:"#/$defs/obligation/properties/id/pattern",keyword:"pattern",params:{pattern: "^[^\\u0000-\\u001f\\u007f]*$"},message:"must match pattern \""+"^[^\\u0000-\\u001f\\u007f]*$"+"\""};
 if(vErrors === null){
 vErrors = [err16];
@@ -904,23 +904,23 @@ vErrors.push(err23);
 }
 errors++;
 }
-validate838.errors = vErrors;
+validate796.errors = vErrors;
 return errors === 0;
 }
-validate838.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate796.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema1125 = {"type":"object","additionalProperties":false,"required":["draftId","checkId","runId","outputDigest"],"properties":{"draftId":{"$ref":"https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/draftId"},"checkId":{"$ref":"https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/checkId"},"runId":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId"},"outputDigest":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/digest"}},"$comment":"The approved check whose read-back output delivered the definition."};
-const schema1024 = {"type":"string","pattern":"^a[0-9a-z]{12}$","$comment":"a and 12 random base-36 characters; part of the draft's URL (/admin/workbench/author/{draftId}).","examples":["a0a1b2c3d4e5f"]};
-const schema1087 = {"type":"string","pattern":"^k[0-9a-z]{10}$","$comment":"k and 10 random base-36 characters: one estate check the person asked for."};
-const schema161 = {"type":"string","pattern":"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$","$comment":"An API run id (sfx-api mints them; observed as UUID-shaped)."};
-const schema165 = {"type":"string","pattern":"^sha256:[0-9a-f]{64}$","$comment":"The SHA-256 of an API answer's bytes exactly as received."};
-const pattern575 = new RegExp("^a[0-9a-z]{12}$", "u");
-const pattern619 = new RegExp("^k[0-9a-z]{10}$", "u");
+const schema1059 = {"type":"object","additionalProperties":false,"required":["draftId","checkId","runId","outputDigest"],"properties":{"draftId":{"$ref":"https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/draftId"},"checkId":{"$ref":"https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/checkId"},"runId":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId"},"outputDigest":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/digest"}},"$comment":"The approved check whose read-back output delivered the definition."};
+const schema958 = {"type":"string","pattern":"^a[0-9a-z]{12}$","$comment":"a and 12 random base-36 characters; part of the draft's URL (/admin/workbench/author/{draftId}).","examples":["a0a1b2c3d4e5f"]};
+const schema1021 = {"type":"string","pattern":"^k[0-9a-z]{10}$","$comment":"k and 10 random base-36 characters: one estate check the person asked for."};
+const schema168 = {"type":"string","pattern":"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$","$comment":"An API run id (sfx-api mints them; observed as UUID-shaped)."};
+const schema172 = {"type":"string","pattern":"^sha256:[0-9a-f]{64}$","$comment":"The SHA-256 of an API answer's bytes exactly as received."};
+const pattern544 = new RegExp("^a[0-9a-z]{12}$", "u");
+const pattern588 = new RegExp("^k[0-9a-z]{10}$", "u");
 
-function validate870(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate828(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate870.evaluated;
+const evaluated0 = validate828.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -983,7 +983,7 @@ errors++;
 if(data.draftId !== undefined){
 let data0 = data.draftId;
 if(typeof data0 === "string"){
-if(!pattern575.test(data0)){
+if(!pattern544.test(data0)){
 const err5 = {instancePath:instancePath+"/draftId",schemaPath:"https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/draftId/pattern",keyword:"pattern",params:{pattern: "^a[0-9a-z]{12}$"},message:"must match pattern \""+"^a[0-9a-z]{12}$"+"\""};
 if(vErrors === null){
 vErrors = [err5];
@@ -1008,7 +1008,7 @@ errors++;
 if(data.checkId !== undefined){
 let data1 = data.checkId;
 if(typeof data1 === "string"){
-if(!pattern619.test(data1)){
+if(!pattern588.test(data1)){
 const err7 = {instancePath:instancePath+"/checkId",schemaPath:"https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/checkId/pattern",keyword:"pattern",params:{pattern: "^k[0-9a-z]{10}$"},message:"must match pattern \""+"^k[0-9a-z]{10}$"+"\""};
 if(vErrors === null){
 vErrors = [err7];
@@ -1033,7 +1033,7 @@ errors++;
 if(data.runId !== undefined){
 let data2 = data.runId;
 if(typeof data2 === "string"){
-if(!pattern121.test(data2)){
+if(!pattern129.test(data2)){
 const err9 = {instancePath:instancePath+"/runId",schemaPath:"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId/pattern",keyword:"pattern",params:{pattern: "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"},message:"must match pattern \""+"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"+"\""};
 if(vErrors === null){
 vErrors = [err9];
@@ -1058,7 +1058,7 @@ errors++;
 if(data.outputDigest !== undefined){
 let data3 = data.outputDigest;
 if(typeof data3 === "string"){
-if(!pattern112.test(data3)){
+if(!pattern120.test(data3)){
 const err11 = {instancePath:instancePath+"/outputDigest",schemaPath:"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/digest/pattern",keyword:"pattern",params:{pattern: "^sha256:[0-9a-f]{64}$"},message:"must match pattern \""+"^sha256:[0-9a-f]{64}$"+"\""};
 if(vErrors === null){
 vErrors = [err11];
@@ -1091,16 +1091,16 @@ vErrors.push(err13);
 }
 errors++;
 }
-validate870.errors = vErrors;
+validate828.errors = vErrors;
 return errors === 0;
 }
-validate870.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate828.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 
-function validate835(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate793(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate835.evaluated;
+const evaluated0 = validate793.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -1183,7 +1183,7 @@ errors++;
 if(data.id !== undefined){
 let data0 = data.id;
 if(typeof data0 === "string"){
-if(!pattern612.test(data0)){
+if(!pattern581.test(data0)){
 const err7 = {instancePath:instancePath+"/id",schemaPath:"#/$defs/documentId/pattern",keyword:"pattern",params:{pattern: "^p[0-9a-f]{32}\\.[0-9a-f]{64}$"},message:"must match pattern \""+"^p[0-9a-f]{32}\\.[0-9a-f]{64}$"+"\""};
 if(vErrors === null){
 vErrors = [err7];
@@ -1208,7 +1208,7 @@ errors++;
 if(data.principalId !== undefined){
 let data1 = data.principalId;
 if(typeof data1 === "string"){
-if(!pattern121.test(data1)){
+if(!pattern129.test(data1)){
 const err9 = {instancePath:instancePath+"/principalId",schemaPath:"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/principalId/pattern",keyword:"pattern",params:{pattern: "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"},message:"must match pattern \""+"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"+"\""};
 if(vErrors === null){
 vErrors = [err9];
@@ -1231,21 +1231,21 @@ errors++;
 }
 }
 if(data.profile !== undefined){
-if(!(validate836(data.profile, {instancePath:instancePath+"/profile",parentData:data,parentDataProperty:"profile",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate836.errors : vErrors.concat(validate836.errors);
+if(!(validate794(data.profile, {instancePath:instancePath+"/profile",parentData:data,parentDataProperty:"profile",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate794.errors : vErrors.concat(validate794.errors);
 errors = vErrors.length;
 }
 }
 if(data.definition !== undefined){
-if(!(validate838(data.definition, {instancePath:instancePath+"/definition",parentData:data,parentDataProperty:"definition",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate838.errors : vErrors.concat(validate838.errors);
+if(!(validate796(data.definition, {instancePath:instancePath+"/definition",parentData:data,parentDataProperty:"definition",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate796.errors : vErrors.concat(validate796.errors);
 errors = vErrors.length;
 }
 }
 if(data.retainedAt !== undefined){
 let data4 = data.retainedAt;
 if(typeof data4 === "string"){
-if(!pattern99.test(data4)){
+if(!pattern107.test(data4)){
 const err11 = {instancePath:instancePath+"/retainedAt",schemaPath:"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp/pattern",keyword:"pattern",params:{pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$"},message:"must match pattern \""+"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$"+"\""};
 if(vErrors === null){
 vErrors = [err11];
@@ -1268,8 +1268,8 @@ errors++;
 }
 }
 if(data.source !== undefined){
-if(!(validate870(data.source, {instancePath:instancePath+"/source",parentData:data,parentDataProperty:"source",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate870.errors : vErrors.concat(validate870.errors);
+if(!(validate828(data.source, {instancePath:instancePath+"/source",parentData:data,parentDataProperty:"source",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate828.errors : vErrors.concat(validate828.errors);
 errors = vErrors.length;
 }
 }
@@ -1284,28 +1284,28 @@ vErrors.push(err13);
 }
 errors++;
 }
-validate835.errors = vErrors;
+validate793.errors = vErrors;
 return errors === 0;
 }
-validate835.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate793.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 
-function validate834(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate792(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/workbench/authoring-profile/v2.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate834.evaluated;
+const evaluated0 = validate792.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
 if(evaluated0.dynamicItems){
 evaluated0.items = undefined;
 }
-if(!(validate835(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate835.errors : vErrors.concat(validate835.errors);
+if(!(validate793(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate793.errors : vErrors.concat(validate793.errors);
 errors = vErrors.length;
 }
-validate834.errors = vErrors;
+validate792.errors = vErrors;
 return errors === 0;
 }
-validate834.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate792.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};

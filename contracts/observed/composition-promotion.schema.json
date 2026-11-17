@@ -1,82 +1,63 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/observed/composition-promotion/v1.json",
-  "title": "Independent Compose import and promotion observations",
-  "description": "What the shared crawl measures for every composition-promotion case (test/helpers/workbench-compose-promotion.js, flight frontier-compose-promotion-20261115): the source imported through an approved read and applied losslessly into the saved candidate (its digest covering it), layout edits preserving meaning, the promotion request carrying exactly the saved candidate and conforming to the declared input, a change of meaning refusing the earlier preparation at approval, one admission per approval, the result drawn, and the generic identity mapping, inverse comparison and shared-dependency measurement over the case's pinned source. Every fact is required true: a fact the implementation does not meet is red.",
+  "$id": "https://www.sidefx.io/contracts/observed/composition-promotion/v2.json",
+  "title": "Independent composition promotion observations",
+  "description": "What the shared crawl measures when a composition derived from each case is promoted by reference (test/helpers/workbench-compose-promotion.js): the review’s promotion form; the proposed turn’s request, a declared change whose DSL text binds the composition’s capabilities as providers and carries nothing of their declarations or of the run; its conformance to the declared input; a change of meaning refusing the earlier preparation at approval; one admission per approval; and the change’s disposition drawn. Every fact is required true: a fact the implementation does not meet is red.",
+  "$comment": "v2 (flight frontier-composition-correction-20261116; docs/composition-by-reference.md CE1 to CE3): the import, the lossless source, the identity mapping and the clone’s equivalence went with the clone path they measured.",
   "type": "object",
   "additionalProperties": false,
   "required": [
     "caseId",
-    "importProposed",
-    "importApplied",
-    "sourceLossless",
-    "sourcePinned",
-    "digestCoversSource",
     "layoutPreserves",
-    "requestCarriesCandidate",
+    "requestByReference",
     "requestConforms",
+    "sourceDrawn",
     "semanticEditInvalidates",
     "reproposed",
     "promotionAdmitted",
     "duplicateSingle",
-    "resultDrawn",
-    "mappingComplete",
-    "identityNormalizedEqual",
-    "sharedDependenciesUnchanged"
+    "resultDrawn"
   ],
   "properties": {
     "caseId": {
       "type": "string",
-      "minLength": 1,
-      "maxLength": 200
-    },
-    "importProposed": {
-      "const": true
-    },
-    "importApplied": {
-      "const": true
-    },
-    "sourceLossless": {
-      "const": true
-    },
-    "sourcePinned": {
-      "const": true
-    },
-    "digestCoversSource": {
-      "const": true
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
     },
     "layoutPreserves": {
-      "const": true
+      "const": true,
+      "$comment": "Moving a card changes neither the candidate’s digest nor the operations drawn."
     },
-    "requestCarriesCandidate": {
-      "const": true
+    "requestByReference": {
+      "const": true,
+      "$comment": "The proposed turn invokes the policy’s declared writer with its declared change: the policy’s envelope and payload members, and a DSL text naming each card’s capability once as a provider, in order, holding no execution id or event id of the run and no provider schema but the interface’s two."
     },
     "requestConforms": {
-      "const": true
+      "const": true,
+      "$comment": "The request conforms to the declared input contract the estate answers for the writer."
+    },
+    "sourceDrawn": {
+      "const": true,
+      "$comment": "The review draws the DSL text the proposed request carries, exactly."
     },
     "semanticEditInvalidates": {
-      "const": true
+      "const": true,
+      "$comment": "A change of meaning after the proposal refuses the earlier preparation at approval."
     },
     "reproposed": {
-      "const": true
+      "const": true,
+      "$comment": "Proposing again makes a new turn for the candidate as it stands."
     },
     "promotionAdmitted": {
-      "const": true
+      "const": true,
+      "$comment": "Approving the current proposal admits it."
     },
     "duplicateSingle": {
-      "const": true
+      "const": true,
+      "$comment": "The same approval posted twice admits one run."
     },
     "resultDrawn": {
-      "const": true
-    },
-    "mappingComplete": {
-      "const": true
-    },
-    "identityNormalizedEqual": {
-      "const": true
-    },
-    "sharedDependenciesUnchanged": {
-      "const": true
+      "const": true,
+      "$comment": "The review draws the change’s disposition as the run answered it, with the new capability."
     }
   }
 }

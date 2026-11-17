@@ -30,7 +30,7 @@ import assert from 'node:assert/strict';
 import { endpoints } from '../../src/policy/endpoints.js';
 import { workbenchPolicy } from '../../src/policy/workbench.js';
 import { workbenchPaths } from '../../src/lib/workbench-paths.js';
-import { composeCatalog, schemaOf } from './workbench-compose.js';
+import { checkAnswer, composeCatalog, schemaOf } from './workbench-compose.js';
 
 const paths = workbenchPaths(endpoints.adminWorkbench);
 
@@ -147,8 +147,12 @@ export async function driveSimulate(c) {
   await seed(held);
   // The bindings' findings are drawn through the outcome view their contract's owner published (CD12, W10); what the
   // check said about the whole has none published, so it is drawn generically. Each with its Data tab.
-  const findingContract = example.check.answer.bindings[0].findings[0].contractId;
-  assert.ok(example.check.answer.findings.every((/** @type {any} */ f) => f.contractId !== findingContract), "the example's finding about the whole is another contract's");
+  // The check's findings are read from its run, where they are retained (src/server/workbench/compose-check.js).
+  const answered = checkAnswer(held.check);
+  await expect(b, "review: checked, the check's run not read", paths.composeReview(held.compositionId), 200);
+  owner.fake.holdOutput(principal, held.check.runId, answered);
+  const findingContract = answered.bindings[0].findings[0].contractId;
+  assert.ok(answered.findings.every((/** @type {any} */ f) => f.contractId !== findingContract), "the answer's finding about the whole is another contract's");
   const findingView = {
     id: findingContract,
     view: {
@@ -175,9 +179,11 @@ export async function driveSimulate(c) {
     d.check.readBy = principal;
   });
   await seed(stale);
+  owner.fake.holdOutput(principal, stale.check.runId, checkAnswer(stale.check));
   await expect(b, 'review: the kept check is stale (made for an earlier revision)', paths.composeReview(stale.compositionId), 200);
-  const quiet = checked((d) => void (d.check.answer.findings = []));
+  const quiet = checked(() => {});
   await seed(quiet);
+  owner.fake.holdOutput(principal, quiet.check.runId, checkAnswer(quiet.check, { whole: [] }));
   await expect(b, 'review: the estate said nothing about the whole candidate', paths.composeReview(quiet.compositionId), 200);
   const empty = structuredClone(schemaOf('workbench/composition.schema.json').examples[2]);
   Object.assign(empty, { id: compositionKey(principal, empty.compositionId), principalId: principal });

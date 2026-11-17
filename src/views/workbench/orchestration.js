@@ -12,7 +12,7 @@
  *                            (needs identity, sign-in off, nothing kept, unavailable, partial, no call, cut), and the
  *                            derive sheet (?derive=<call>) posting workbench/input/compose-derive
  *   kindBadge(kind)          a call's kind as policy/workbench compose.callKinds words it (icon, word, tone), or the port
- *                            itself when no kind maps it: shared with the composer's scenario (./compose/scenario.js)
+ *                            itself when no kind maps it
  *   treeLink(l, cls?)        a connector from the row that made a call to the card it reached
  *   partSvg(...)             a card's part (its head, a row, its foot) at its place: HTML in a foreignObject
  *   orchestrationLink(runId) a turn's way to its run's Orchestration tab (src/views/workbench/turns.js)
@@ -96,8 +96,8 @@ function hrefOf(o, change) {
   const open = change.open ?? o.open;
   const steps = change.steps === null ? undefined : change.steps ?? o.steps;
   const outline = change.outline ?? o.outline === true;
-  return paths.withQuery(o.capturePath ?? paths.networkRun(o.runId), {
-    tab: o.capturePath ? undefined : 'orchestration',
+  return paths.withQuery(paths.networkRun(o.runId), {
+    tab: 'orchestration',
     open: open === 'root' ? undefined : open,
     steps,
     derive: change.derive !== undefined ? String(change.derive) : undefined,
@@ -128,7 +128,8 @@ function cardActs(o, c, parents, labelled = false) {
     : html`<a class="${cx('wb-oc-act', on && 'is-on')}" href="${href}" aria-label="${label}" title="${label}"${on ? raw(' aria-pressed="true"') : ''}>${icon(ic, 'wb-i-xs')}</a>`);
   const acts = [];
   if (c.graph && c.counts.steps > 0 && c.open) acts.push(c.steps ? act(hrefOf(o, { steps: null }), 'statement', O.hideSteps, O.hideSteps, true) : act(hrefOf(o, { steps: c.key }), 'statement', O.showSteps, O.showSteps));
-  if (c.graph && !o.capturePath) acts.push(act(hrefOf(o, { derive: c.key === 'root' ? 'root' : Number(c.key) }), 'derive', D.submit, `${D.submit}: ${c.capabilityId}`));
+  // Any card can be derived from, by reference: the root's derives from the whole run (what produced its outcome).
+  acts.push(c.key === 'root' ? act(hrefOf(o, { derive: 'root' }), 'derive', D.submit, D.action) : act(hrefOf(o, { derive: Number(c.key) }), 'derive', D.submit, `${D.submit}: ${c.capabilityId}`));
   if (c.key !== 'root' && c.inside > 0) {
     const parent = parents.get(c.key) ?? 'root';
     acts.push(c.open
@@ -234,30 +235,25 @@ function outline(o) {
 
 /* ============================================================== the derive sheet */
 /**
- * The derive sheet (?derive=<call>): the call it starts from and what the composition will carry, or why it can't be
- * derived; a title; and the post (workbench/input/compose-derive), which proposes the declaration read of the call's
- * capability and admits nothing. Cancel is a link back.
+ * The derive sheet (?derive=root or a call's cursor): what the composition will bind as the provider of its first
+ * operation (for the whole run, what produced the run's outcome) and the operation that called it, a title, and the post
+ * (workbench/input/compose-derive). Nothing of the run or of the capability is copied; deriving runs nothing and needs no
+ * approval. Cancel is a link back.
  * @param {any} o @param {any} d
  */
 function sheet(o, d) {
   const s = o.derive;
   const root = s.call === 'root';
-  const title = root ? D.rootTitle : D.title;
   const close = hrefOf(o, {});
+  const named = s.local ?? s.operationId;
   const from = html`<div class="wb-oc-from"><p class="wb-oc-sheet-k">${D.from}</p>
-      <div class="wb-oc-choice">${icon('card', 'wb-i-sm')}<div><b>${root ? D.fromRoot : fill(D.fromCall, { operation: s.local ?? s.operationId ?? String(s.call) })}</b><code>${s.capabilityId}</code><small>${root ? D.rootFromNote : D.fromNote}</small></div></div>
-      <p class="wb-oc-hint">${icon('info', 'wb-i-xs')}<span>${root ? D.rootAnother : D.another}</span></p></div>`;
-  const head = html`<div class="wb-oc-sheet-h">${icon('derive', 'wb-i-sm')}<h3 id="wb-oc-sheet-t">${title}</h3><a class="wb-icon-btn wb-sm" href="${close}" aria-label="${D.cancel}" title="${D.cancel}">${icon('x', 'wb-i-sm')}</a></div>`;
-  if (!s.derivable) {
-    return html`<div class="wb-oc-scrim"><section class="wb-oc-sheet" role="dialog" aria-labelledby="wb-oc-sheet-t">${head}<div class="wb-oc-sheet-b">${from}${absence('refused', { title: D.title, text: D.refusals[s.refusal] })}</div><div class="wb-oc-sheet-f"><a class="wb-btn wb-btn-ghost wb-btn-sm" href="${close}">${D.cancel}</a></div></section></div>`;
-  }
+      <div class="wb-oc-choice">${icon('card', 'wb-i-sm')}<div><b>${root ? D.fromRoot : fill(D.fromCall, { operation: named ?? String(s.call) })}</b><code>${s.capabilityId}</code><small>${D.fromNote}</small></div></div>
+      <p class="wb-oc-hint">${icon('info', 'wb-i-xs')}<span>${D.another}</span></p></div>`;
+  const head = html`<div class="wb-oc-sheet-h">${icon('derive', 'wb-i-sm')}<h3 id="wb-oc-sheet-t">${D.title}</h3><a class="wb-icon-btn wb-sm" href="${close}" aria-label="${D.cancel}" title="${D.cancel}">${icon('x', 'wb-i-sm')}</a></div>`;
   // The sheet is the dialog; the form inside it posts.
-  const k = s.counts;
-  const tile = (/** @type {string} */ words, /** @type {number} */ count) => html`<div>${fillHtml(words, { count: html`<b>${num(count)}</b>` })}</div>`;
   const body = html`${head}<div class="wb-oc-sheet-b">${from}
-      <div class="wb-oc-carry" role="group" aria-label="${D.carries}"><p class="wb-oc-sheet-k">${D.carries}</p>${root ? tile(D.executions, k.executions) : ''}${tile(D.operations, k.operations)}${tile(root ? D.rootSteps : D.steps, k.steps)}${tile(root ? D.rootCalls : D.calls, k.calls)}</div>
       <label class="wb-field wb-oc-title"><span>${D.titleLabel}</span><input name="title" value="${s.capabilityId}" required maxlength="200" autocomplete="off" spellcheck="false" autofocus></label>
-      <p class="wb-oc-hint">${icon('shield', 'wb-i-xs')}<span>${root ? D.rootNote : D.note}</span></p>
+      <p class="wb-oc-hint">${icon('shield', 'wb-i-xs')}<span>${D.note}</span></p>
     </div>
     <div class="wb-oc-sheet-f"><a class="wb-btn wb-btn-ghost wb-btn-sm" href="${close}">${D.cancel}</a><button class="wb-btn wb-btn-primary wb-btn-sm" type="submit">${icon('derive', 'wb-i-sm')}${D.submit}</button></div>`;
   return html`<div class="wb-oc-scrim"><section class="wb-oc-sheet" role="dialog" aria-labelledby="wb-oc-sheet-t">${post({ cls: 'wb-oc-form', action: paths.compose(), intent: 'compose-derive', token: d.token, fields: { runId: o.runId, call: String(s.call) }, body })}</section></div>`;
@@ -282,7 +278,7 @@ export function orchestrationTab(x, d) {
   const k = o.counts;
   const calls = k.calls === 0 ? O.noCalls : k.calls === 1 ? O.countsOne : fill(O.counts, { calls: num(k.calls), capabilities: num(k.capabilities), depth: num(k.depth) });
   const views = html`<nav class="wb-oc-views" aria-label="${O.label}"><a href="${hrefOf(o, { outline: false })}"${o.outline ? '' : raw(' aria-current="page"')}>${icon('canvas', 'wb-i-xs')}<span>${O.canvas}</span></a><a href="${hrefOf(o, { outline: true })}"${o.outline ? raw(' aria-current="page"') : ''}>${icon('outline', 'wb-i-xs')}<span>${O.outline}</span></a></nav>`;
-  const work = !o.capturePath && o.work !== undefined ? html`<a class="wb-btn wb-btn-primary wb-btn-sm" href="${hrefOf(o, { derive: o.work })}">${icon('derive', 'wb-i-sm')}${D.action}</a>` : '';
+  const work = o.work !== undefined ? html`<a class="wb-btn wb-btn-primary wb-btn-sm" href="${hrefOf(o, { derive: o.work })}">${icon('derive', 'wb-i-sm')}${D.action}</a>` : '';
   const bar = html`<div class="wb-oc-bar" role="group" aria-label="${O.label}">
       <span class="wb-oc-sx">${icon('route', 'wb-i-xs')}<span>${calls}</span></span>
       ${o.startedAt ? html`<span class="wb-oc-sx wb-oc-sx-quiet">${icon('clock', 'wb-i-xs')}<span>${fillHtml(O.started, { time: time(o.startedAt) })}</span></span>` : ''}
@@ -302,7 +298,3 @@ export function orchestrationTab(x, d) {
   </div>`;
 }
 
-/** The same hierarchy from a saved candidate, with local navigation and no derive action. @param {any} o @param {string} path */
-export function capturedOrchestration(o, path) {
-  return orchestrationTab({ orchestration: { ...o, capturePath: path } }, {});
-}

@@ -1,9 +1,9 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/workbench/input/compose-promote/v1.json",
+  "$id": "https://www.sidefx.io/contracts/workbench/input/compose-promote/v2.json",
   "title": "Propose the composition's promotion",
-  "description": "The saved candidate proposed for promotion under a target identity: the server resolves the person's own composition, refuses a form made for another candidate revision or digest, prepares composition-promotion-request.v1 for the declared promotion capability (policy/workbench compose.promotion.promote) and proposes it as a turn in the composition's conversation. Approval admits it only while the candidate is still that revision and digest.",
-  "$comment": "The post names the target and the candidate it was rendered for, nothing of the candidate itself: the request is built from the stored candidate (workbench/compose/promotion-request).",
+  "description": "Promoting a saved composition into a new declared capability by reference: the candidate’s revision and digest as the form was rendered, the new capability’s id and the person’s words for what it is for. The server writes the DSL text from the saved candidate and prepares the declared change; nothing is admitted until the proposed turn is approved (W1).",
+  "$comment": "The post names the target, the person’s words and the candidate it was rendered for, nothing of the candidate itself: the request is built from the stored candidate (workbench/compose/promotion-request) (flight frontier-composition-correction-20261116; docs/composition-by-reference.md CE1 to CE3). purpose, not intent: intent is the post’s own discriminator.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -11,7 +11,8 @@
     "intent",
     "at",
     "digest",
-    "target"
+    "target",
+    "purpose"
   ],
   "properties": {
     "_token": {
@@ -21,13 +22,19 @@
       "const": "compose-promote"
     },
     "at": {
-      "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/revisionField"
+      "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/revisionField"
     },
     "digest": {
-      "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/digest"
+      "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/digest"
     },
     "target": {
-      "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/capabilityId"
+      "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/capabilityId"
+    },
+    "purpose": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 400,
+      "$comment": "What the new capability is for, in the person’s words: its intent line."
     }
   },
   "examples": [
@@ -36,7 +43,8 @@
       "intent": "compose-promote",
       "at": "1",
       "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
-      "target": "generate-executive-financial-report-compose-clone"
+      "target": "executive-financial-report-composed",
+      "purpose": "Generate the executive financial report for a ticker."
     }
   ]
 }

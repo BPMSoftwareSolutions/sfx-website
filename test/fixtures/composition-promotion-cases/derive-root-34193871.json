@@ -1,0 +1,1620 @@
+{
+  "caseId": "derive-root-34193871",
+  "role": "primary",
+  "run": {
+    "runId": "34193871-4572-f179-b63c-a192a3714ebc",
+    "objective": "Generate the executive financial report for MSFT.",
+    "readAt": "2026-11-16T18:00:00.000Z",
+    "eventsDigest": "sha256:8278a0e3428d4ebac715ca23c7ecbce58cdfec78ba00477a27b6430eb37a3772",
+    "abridged": {
+      "kinds": [
+        "run.admitted",
+        "nested-capability-invocation.v1",
+        "execution-outcome-returned.v1",
+        "run.exited"
+      ],
+      "members": "Each event keeps eventId, cursor, at, kind and the payload members src/lib/run-calls.js reads (an invocation: capabilityId, namespaceId, scenarioId, rootExecutionId, parentRootExecutionId, invokingCellId, invokingCellExecutionId; a return: rootExecutionId, disposition, outcomeVariant, outcomeContractId; a graph: rootExecutionId, canonicalGraphDigest, each cell’s cellId, kind, parentCellId and authorityId, each edge’s kind and its two cell ids; the admission: the capability’s subject and namespace; the exit: state, exitCode, endedAt). Nothing else of the run is kept.",
+      "events": 2561
+    }
+  },
+  "events": [
+    {
+      "eventId": "urn:sfx-api:run-event:34193871-4572-f179-b63c-a192a3714ebc:1",
+      "cursor": 1,
+      "at": "2026-11-16T16:58:47.596Z",
+      "kind": "run.admitted",
+      "payload": {
+        "capability": {
+          "subject": "request-capability-from-objective-v3",
+          "namespace": "sidefx:capabilities"
+        }
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:34193871-4572-f179-b63c-a192a3714ebc:16",
+      "cursor": 16,
+      "at": "2026-11-16T16:58:49.504Z",
+      "kind": "nested-capability-invocation.v1",
+      "payload": {
+        "capabilityId": "ask-system-one",
+        "namespaceId": "sidefx:capabilities",
+        "scenarioId": "ask-system-one",
+        "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:1",
+        "parentRootExecutionId": "execution:graph:request-capability-from-objective-v3",
+        "invokingCellId": "cell:mechanic:request-capability-from-objective-v3.select",
+        "invokingCellExecutionId": "execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:1"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:34193871-4572-f179-b63c-a192a3714ebc:31",
+      "cursor": 31,
+      "at": "2026-11-16T16:58:50.260Z",
+      "kind": "nested-capability-invocation.v1",
+      "payload": {
+        "capabilityId": "http-exchange",
+        "namespaceId": "sidefx:capabilities",
+        "scenarioId": "http-exchange",
+        "rootExecutionId": "nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:1:cell:mechanic:ask-system-one.exchange:1",
+        "parentRootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:1",
+        "invokingCellId": "cell:mechanic:ask-system-one.exchange",
+        "invokingCellExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:1:cell:mechanic:ask-system-one.exchange:1"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:34193871-4572-f179-b63c-a192a3714ebc:62",
+      "cursor": 62,
+      "at": "2026-11-16T16:58:51.092Z",
+      "kind": "execution-outcome-returned.v1",
+      "payload": {
+        "rootExecutionId": "nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:1:cell:mechanic:ask-system-one.exchange:1",
+        "disposition": "completed",
+        "outcomeVariant": "completed"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:34193871-4572-f179-b63c-a192a3714ebc:77",
+      "cursor": 77,
+      "at": "2026-11-16T16:58:51.188Z",
+      "kind": "execution-outcome-returned.v1",
+      "payload": {
+        "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:1",
+        "disposition": "completed",
+        "outcomeVariant": "ANSWERED",
+        "outcomeContractId": "system-one-answers.v1"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:34193871-4572-f179-b63c-a192a3714ebc:84",
+      "cursor": 84,
+      "at": "2026-11-16T16:58:51.256Z",
+      "kind": "nested-capability-invocation.v1",
+      "payload": {
+        "capabilityId": "ask-model",
+        "namespaceId": "sidefx:capabilities",
+        "scenarioId": "ask-model",
+        "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.model:1",
+        "parentRootExecutionId": "execution:graph:request-capability-from-objective-v3",
+        "invokingCellId": "cell:mechanic:request-capability-from-objective-v3.model",
+        "invokingCellExecutionId": "execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.model:1"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:34193871-4572-f179-b63c-a192a3714ebc:99",
+      "cursor": 99,
+      "at": "2026-11-16T16:58:51.881Z",
+      "kind": "nested-capability-invocation.v1",
+      "payload": {
+        "capabilityId": "http-exchange",
+        "namespaceId": "sidefx:capabilities",
+        "scenarioId": "http-exchange",
+        "rootExecutionId": "nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.model:1:cell:mechanic:ask-model.exchange:1",
+        "parentRootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.model:1",
+        "invokingCellId": "cell:mechanic:ask-model.exchange",
+        "invokingCellExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.model:1:cell:mechanic:ask-model.exchange:1"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:34193871-4572-f179-b63c-a192a3714ebc:130",
+      "cursor": 130,
+      "at": "2026-11-16T16:58:54.286Z",
+      "kind": "execution-outcome-returned.v1",
+      "payload": {
+        "rootExecutionId": "nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.model:1:cell:mechanic:ask-model.exchange:1",
+        "disposition": "completed",
+        "outcomeVariant": "completed"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:34193871-4572-f179-b63c-a192a3714ebc:145",
+      "cursor": 145,
+      "at": "2026-11-16T16:58:54.504Z",
+      "kind": "execution-outcome-returned.v1",
+      "payload": {
+        "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.model:1",
+        "disposition": "completed",
+        "outcomeVariant": "MODEL_RESPONSE_OBTAINED"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:34193871-4572-f179-b63c-a192a3714ebc:150",
+      "cursor": 150,
+      "at": "2026-11-16T16:58:54.561Z",
+      "kind": "nested-capability-invocation.v1",
+      "payload": {
+        "capabilityId": "read-dsl-authoring-fingerprint",
+        "namespaceId": "sidefx:capabilities",
+        "scenarioId": "read-dsl-authoring-fingerprint",
+        "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:1",
+        "parentRootExecutionId": "execution:graph:request-capability-from-objective-v3",
+        "invokingCellId": "cell:mechanic:request-capability-from-objective-v3.act",
+        "invokingCellExecutionId": "execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:1"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:34193871-4572-f179-b63c-a192a3714ebc:163",
+      "cursor": 163,
+      "at": "2026-11-16T16:58:54.805Z",
+      "kind": "execution-outcome-returned.v1",
+      "payload": {
+        "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:1",
+        "disposition": "completed",
+        "outcomeVariant": "READ",
+        "outcomeContractId": "read-dsl-authoring-fingerprint-result.v1"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:34193871-4572-f179-b63c-a192a3714ebc:168",
+      "cursor": 168,
+      "at": "2026-11-16T16:58:54.840Z",
+      "kind": "nested-capability-invocation.v1",
+      "payload": {
+        "capabilityId": "apply-declared-change",
+        "namespaceId": "sidefx:capabilities",
+        "scenarioId": "apply-declared-change",
+        "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.retain:1",
+        "parentRootExecutionId": "execution:graph:request-capability-from-objective-v3",
+        "invokingCellId": "cell:mechanic:request-capability-from-objective-v3.retain",
+        "invokingCellExecutionId": "execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.retain:1"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:34193871-4572-f179-b63c-a192a3714ebc:217",
+      "cursor": 217,
+      "at": "2026-11-16T16:58:55.444Z",
+      "kind": "execution-outcome-returned.v1",
+      "payload": {
+        "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.retain:1",
+        "disposition": "completed",
+        "outcomeVariant": "COMMITTED",
+        "outcomeContractId": "declared-change-receipt.v1"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:34193871-4572-f179-b63c-a192a3714ebc:226",
+      "cursor": 226,
+      "at": "2026-11-16T16:58:55.807Z",
+      "kind": "nested-capability-invocation.v1",
+      "payload": {
+        "capabilityId": "ask-system-one",
+        "namespaceId": "sidefx:capabilities",
+        "scenarioId": "ask-system-one",
+        "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:2",
+        "parentRootExecutionId": "execution:graph:request-capability-from-objective-v3",
+        "invokingCellId": "cell:mechanic:request-capability-from-objective-v3.select",
+        "invokingCellExecutionId": "execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:2"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:34193871-4572-f179-b63c-a192a3714ebc:241",
+      "cursor": 241,
+      "at": "2026-11-16T16:58:55.867Z",
+      "kind": "nested-capability-invocation.v1",
+      "payload": {
+        "capabilityId": "http-exchange",
+        "namespaceId": "sidefx:capabilities",
+        "scenarioId": "http-exchange",
+        "rootExecutionId": "nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:2:cell:mechanic:ask-system-one.exchange:1",
+        "parentRootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:2",
+        "invokingCellId": "cell:mechanic:ask-system-one.exchange",
+        "invokingCellExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:2:cell:mechanic:ask-system-one.exchange:1"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:34193871-4572-f179-b63c-a192a3714ebc:272",
+      "cursor": 272,
+      "at": "2026-11-16T16:58:56.073Z",
+      "kind": "execution-outcome-returned.v1",
+      "payload": {
+        "rootExecutionId": "nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:2:cell:mechanic:ask-system-one.exchange:1",
+        "disposition": "completed",
+        "outcomeVariant": "completed"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:34193871-4572-f179-b63c-a192a3714ebc:287",
+      "cursor": 287,
+      "at": "2026-11-16T16:58:56.120Z",
+      "kind": "execution-outcome-returned.v1",
+      "payload": {
+        "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:2",
+        "disposition": "completed",
+        "outcomeVariant": "ANSWERED",
+        "outcomeContractId": "system-one-answers.v1"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:34193871-4572-f179-b63c-a192a3714ebc:294",
+      "cursor": 294,
+      "at": "2026-11-16T16:58:56.205Z",
+      "kind": "nested-capability-invocation.v1",
+      "payload": {
+        "capabilityId": "read-dsl-authoring-fingerprint",
+        "namespaceId": "sidefx:capabilities",
+        "scenarioId": "read-dsl-authoring-fingerprint",
+        "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.model:2",
+        "parentRootExecutionId": "execution:graph:request-capability-from-objective-v3",
+        "invokingCellId": "cell:mechanic:request-capability-from-objective-v3.model",
+        "invokingCellExecutionId": "execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.model:2"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:34193871-4572-f179-b63c-a192a3714ebc:307",
+      "cursor": 307,
+      "at": "2026-11-16T16:58:56.246Z",
+      "kind": "execution-outcome-returned.v1",
+      "payload": {
+        "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.model:2",
+        "disposition": "completed",
+        "outcomeVariant": "READ",
+        "outcomeContractId": "read-dsl-authoring-fingerprint-result.v1"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:34193871-4572-f179-b63c-a192a3714ebc:312",
+      "cursor": 312,
+      "at": "2026-11-16T16:58:56.490Z",
+      "kind": "nested-capability-invocation.v1",
+      "payload": {
+        "capabilityId": "read-dsl-authoring-fingerprint",
+        "namespaceId": "sidefx:capabilities",
+        "scenarioId": "read-dsl-authoring-fingerprint",
+        "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:2",
+        "parentRootExecutionId": "execution:graph:request-capability-from-objective-v3",
+        "invokingCellId": "cell:mechanic:request-capability-from-objective-v3.act",
+        "invokingCellExecutionId": "execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:2"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:34193871-4572-f179-b63c-a192a3714ebc:325",
+      "cursor": 325,
+      "at": "2026-11-16T16:58:56.541Z",
+      "kind": "execution-outcome-returned.v1",
+      "payload": {
+        "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:2",
+        "disposition": "completed",
+        "outcomeVariant": "READ",
+        "outcomeContractId": "read-dsl-authoring-fingerprint-result.v1"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:34193871-4572-f179-b63c-a192a3714ebc:330",
+      "cursor": 330,
+      "at": "2026-11-16T16:58:56.584Z",
+      "kind": "nested-capability-invocation.v1",
+      "payload": {
+        "capabilityId": "apply-declared-change",
+        "namespaceId": "sidefx:capabilities",
+        "scenarioId": "apply-declared-change",
+        "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.retain:2",
+        "parentRootExecutionId": "execution:graph:request-capability-from-objective-v3",
+        "invokingCellId": "cell:mechanic:request-capability-from-objective-v3.retain",
+        "invokingCellExecutionId": "execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.retain:2"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:34193871-4572-f179-b63c-a192a3714ebc:379",
+      "cursor": 379,
+      "at": "2026-11-16T16:58:56.877Z",
+      "kind": "execution-outcome-returned.v1",
+      "payload": {
+        "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.retain:2",
+        "disposition": "completed",
+        "outcomeVariant": "COMMITTED",
+        "outcomeContractId": "declared-change-receipt.v1"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:34193871-4572-f179-b63c-a192a3714ebc:388",
+      "cursor": 388,
+      "at": "2026-11-16T16:58:57.742Z",
+      "kind": "nested-capability-invocation.v1",
+      "payload": {
+        "capabilityId": "ask-system-one",
+        "namespaceId": "sidefx:capabilities",
+        "scenarioId": "ask-system-one",
+        "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:3",
+        "parentRootExecutionId": "execution:graph:request-capability-from-objective-v3",
+        "invokingCellId": "cell:mechanic:request-capability-from-objective-v3.select",
+        "invokingCellExecutionId": "execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:3"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:34193871-4572-f179-b63c-a192a3714ebc:403",
+      "cursor": 403,
+      "at": "2026-11-16T16:58:57.824Z",
+      "kind": "nested-capability-invocation.v1",
+      "payload": {
+        "capabilityId": "http-exchange",
+        "namespaceId": "sidefx:capabilities",
+        "scenarioId": "http-exchange",
+        "rootExecutionId": "nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:3:cell:mechanic:ask-system-one.exchange:1",
+        "parentRootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:3",
+        "invokingCellId": "cell:mechanic:ask-system-one.exchange",
+        "invokingCellExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:3:cell:mechanic:ask-system-one.exchange:1"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:34193871-4572-f179-b63c-a192a3714ebc:434",
+      "cursor": 434,
+      "at": "2026-11-16T16:58:58.030Z",
+      "kind": "execution-outcome-returned.v1",
+      "payload": {
+        "rootExecutionId": "nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:3:cell:mechanic:ask-system-one.exchange:1",
+        "disposition": "completed",
+        "outcomeVariant": "completed"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:34193871-4572-f179-b63c-a192a3714ebc:449",
+      "cursor": 449,
+      "at": "2026-11-16T16:58:58.169Z",
+      "kind": "execution-outcome-returned.v1",
+      "payload": {
+        "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:3",
+        "disposition": "completed",
+        "outcomeVariant": "ANSWERED",
+        "outcomeContractId": "system-one-answers.v1"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:34193871-4572-f179-b63c-a192a3714ebc:456",
+      "cursor": 456,
+      "at": "2026-11-16T16:58:58.251Z",
+      "kind": "nested-capability-invocation.v1",
+      "payload": {
+        "capabilityId": "ask-model",
+        "namespaceId": "sidefx:capabilities",
+        "scenarioId": "ask-model",
+        "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.model:3",
+        "parentRootExecutionId": "execution:graph:request-capability-from-objective-v3",
+        "invokingCellId": "cell:mechanic:request-capability-from-objective-v3.model",
+        "invokingCellExecutionId": "execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.model:3"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:34193871-4572-f179-b63c-a192a3714ebc:471",
+      "cursor": 471,
+      "at": "2026-11-16T16:58:58.362Z",
+      "kind": "nested-capability-invocation.v1",
+      "payload": {
+        "capabilityId": "http-exchange",
+        "namespaceId": "sidefx:capabilities",
+        "scenarioId": "http-exchange",
+        "rootExecutionId": "nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.model:3:cell:mechanic:ask-model.exchange:1",
+        "parentRootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.model:3",
+        "invokingCellId": "cell:mechanic:ask-model.exchange",
+        "invokingCellExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.model:3:cell:mechanic:ask-model.exchange:1"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:34193871-4572-f179-b63c-a192a3714ebc:502",
+      "cursor": 502,
+      "at": "2026-11-16T16:58:59.875Z",
+      "kind": "execution-outcome-returned.v1",
+      "payload": {
+        "rootExecutionId": "nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.model:3:cell:mechanic:ask-model.exchange:1",
+        "disposition": "completed",
+        "outcomeVariant": "completed"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:34193871-4572-f179-b63c-a192a3714ebc:517",
+      "cursor": 517,
+      "at": "2026-11-16T16:58:59.952Z",
+      "kind": "execution-outcome-returned.v1",
+      "payload": {
+        "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.model:3",
+        "disposition": "completed",
+        "outcomeVariant": "MODEL_RESPONSE_OBTAINED"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:34193871-4572-f179-b63c-a192a3714ebc:522",
+      "cursor": 522,
+      "at": "2026-11-16T16:59:00.229Z",
+      "kind": "nested-capability-invocation.v1",
+      "payload": {
+        "capabilityId": "generate-executive-financial-report",
+        "namespaceId": "sidefx:capabilities",
+        "scenarioId": "generate-executive-financial-report",
+        "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:3",
+        "parentRootExecutionId": "execution:graph:request-capability-from-objective-v3",
+        "invokingCellId": "cell:mechanic:request-capability-from-objective-v3.act",
+        "invokingCellExecutionId": "execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:3"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:34193871-4572-f179-b63c-a192a3714ebc:531",
+      "cursor": 531,
+      "at": "2026-11-16T16:59:01.060Z",
+      "kind": "nested-capability-invocation.v1",
+      "payload": {
+        "capabilityId": "analyze-financial-position",
+        "namespaceId": "sidefx:capabilities",
+        "scenarioId": "analyze-financial-position",
+        "rootExecutionId": "nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:3:cell:mechanic:generate-executive-financial-report.analyze:1",
+        "parentRootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:3",
+        "invokingCellId": "cell:mechanic:generate-executive-financial-report.analyze",
+        "invokingCellExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:3:cell:mechanic:generate-executive-financial-report.analyze:1"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:34193871-4572-f179-b63c-a192a3714ebc:540",
+      "cursor": 540,
+      "at": "2026-11-16T16:59:01.805Z",
+      "kind": "nested-capability-invocation.v1",
+      "payload": {
+        "capabilityId": "score-financial-performance",
+        "namespaceId": "sidefx:capabilities",
+        "scenarioId": "score-financial-performance",
+        "rootExecutionId": "nested:nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:3:cell:mechanic:generate-executive-financial-report.analyze:1:cell:mechanic:analyze-financial-position.score:1",
+        "parentRootExecutionId": "nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:3:cell:mechanic:generate-executive-financial-report.analyze:1",
+        "invokingCellId": "cell:mechanic:analyze-financial-position.score",
+        "invokingCellExecutionId": "nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:3:cell:mechanic:generate-executive-financial-report.analyze:1:cell:mechanic:analyze-financial-position.score:1"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:34193871-4572-f179-b63c-a192a3714ebc:549",
+      "cursor": 549,
+      "at": "2026-11-16T16:59:02.189Z",
+      "kind": "nested-capability-invocation.v1",
+      "payload": {
+        "capabilityId": "normalize-financial-position",
+        "namespaceId": "sidefx:capabilities",
+        "scenarioId": "normalize-financial-position",
+        "rootExecutionId": "nested:nested:nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:3:cell:mechanic:generate-executive-financial-report.analyze:1:cell:mechanic:analyze-financial-position.score:1:cell:mechanic:score-financial-performance.normalize:1",
+        "parentRootExecutionId": "nested:nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:3:cell:mechanic:generate-executive-financial-report.analyze:1:cell:mechanic:analyze-financial-position.score:1",
+        "invokingCellId": "cell:mechanic:score-financial-performance.normalize",
+        "invokingCellExecutionId": "nested:nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:3:cell:mechanic:generate-executive-financial-report.analyze:1:cell:mechanic:analyze-financial-position.score:1:cell:mechanic:score-financial-performance.normalize:1"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:34193871-4572-f179-b63c-a192a3714ebc:558",
+      "cursor": 558,
+      "at": "2026-11-16T16:59:02.596Z",
+      "kind": "nested-capability-invocation.v1",
+      "payload": {
+        "capabilityId": "fetch-finance15-module",
+        "namespaceId": "sidefx:capabilities",
+        "scenarioId": "fetch-finance15-module",
+        "rootExecutionId": "nested:nested:nested:nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:3:cell:mechanic:generate-executive-financial-report.analyze:1:cell:mechanic:analyze-financial-position.score:1:cell:mechanic:score-financial-performance.normalize:1:cell:mechanic:normalize-financial-position.fetch-financial-data:1",
+        "parentRootExecutionId": "nested:nested:nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:3:cell:mechanic:generate-executive-financial-report.analyze:1:cell:mechanic:analyze-financial-position.score:1:cell:mechanic:score-financial-performance.normalize:1",
+        "invokingCellId": "cell:mechanic:normalize-financial-position.fetch-financial-data",
+        "invokingCellExecutionId": "nested:nested:nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:3:cell:mechanic:generate-executive-financial-report.analyze:1:cell:mechanic:analyze-financial-position.score:1:cell:mechanic:score-financial-performance.normalize:1:cell:mechanic:normalize-financial-position.fetch-financial-data:1"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:34193871-4572-f179-b63c-a192a3714ebc:645",
+      "cursor": 645,
+      "at": "2026-11-16T16:59:02.820Z",
+      "kind": "nested-capability-invocation.v1",
+      "payload": {
+        "capabilityId": "http-exchange",
+        "namespaceId": "sidefx:capabilities",
+        "scenarioId": "http-exchange",
+        "rootExecutionId": "nested:nested:nested:nested:nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:3:cell:mechanic:generate-executive-financial-report.analyze:1:cell:mechanic:analyze-financial-position.score:1:cell:mechanic:score-financial-performance.normalize:1:cell:mechanic:normalize-financial-position.fetch-financial-data:1:cell:mechanic:fetch-finance15-module.exchange:1",
+        "parentRootExecutionId": "nested:nested:nested:nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:3:cell:mechanic:generate-executive-financial-report.analyze:1:cell:mechanic:analyze-financial-position.score:1:cell:mechanic:score-financial-performance.normalize:1:cell:mechanic:normalize-financial-position.fetch-financial-data:1",
+        "invokingCellId": "cell:mechanic:fetch-finance15-module.exchange",
+        "invokingCellExecutionId": "nested:nested:nested:nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:3:cell:mechanic:generate-executive-financial-report.analyze:1:cell:mechanic:analyze-financial-position.score:1:cell:mechanic:score-financial-performance.normalize:1:cell:mechanic:normalize-financial-position.fetch-financial-data:1:cell:mechanic:fetch-finance15-module.exchange:1"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:34193871-4572-f179-b63c-a192a3714ebc:676",
+      "cursor": 676,
+      "at": "2026-11-16T16:59:04.084Z",
+      "kind": "execution-outcome-returned.v1",
+      "payload": {
+        "rootExecutionId": "nested:nested:nested:nested:nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:3:cell:mechanic:generate-executive-financial-report.analyze:1:cell:mechanic:analyze-financial-position.score:1:cell:mechanic:score-financial-performance.normalize:1:cell:mechanic:normalize-financial-position.fetch-financial-data:1:cell:mechanic:fetch-finance15-module.exchange:1",
+        "disposition": "completed",
+        "outcomeVariant": "completed"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:34193871-4572-f179-b63c-a192a3714ebc:715",
+      "cursor": 715,
+      "at": "2026-11-16T16:59:04.090Z",
+      "kind": "execution-outcome-returned.v1",
+      "payload": {
+        "rootExecutionId": "nested:nested:nested:nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:3:cell:mechanic:generate-executive-financial-report.analyze:1:cell:mechanic:analyze-financial-position.score:1:cell:mechanic:score-financial-performance.normalize:1:cell:mechanic:normalize-financial-position.fetch-financial-data:1",
+        "disposition": "completed",
+        "outcomeVariant": "FETCHED"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:34193871-4572-f179-b63c-a192a3714ebc:720",
+      "cursor": 720,
+      "at": "2026-11-16T16:59:04.104Z",
+      "kind": "nested-capability-invocation.v1",
+      "payload": {
+        "capabilityId": "fetch-finance15-module",
+        "namespaceId": "sidefx:capabilities",
+        "scenarioId": "fetch-finance15-module",
+        "rootExecutionId": "nested:nested:nested:nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:3:cell:mechanic:generate-executive-financial-report.analyze:1:cell:mechanic:analyze-financial-position.score:1:cell:mechanic:score-financial-performance.normalize:1:cell:mechanic:normalize-financial-position.fetch-statistics:1",
+        "parentRootExecutionId": "nested:nested:nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:3:cell:mechanic:generate-executive-financial-report.analyze:1:cell:mechanic:analyze-financial-position.score:1:cell:mechanic:score-financial-performance.normalize:1",
+        "invokingCellId": "cell:mechanic:normalize-financial-position.fetch-statistics",
+        "invokingCellExecutionId": "nested:nested:nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:3:cell:mechanic:generate-executive-financial-report.analyze:1:cell:mechanic:analyze-financial-position.score:1:cell:mechanic:score-financial-performance.normalize:1:cell:mechanic:normalize-financial-position.fetch-statistics:1"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:34193871-4572-f179-b63c-a192a3714ebc:807",
+      "cursor": 807,
+      "at": "2026-11-16T16:59:04.140Z",
+      "kind": "nested-capability-invocation.v1",
+      "payload": {
+        "capabilityId": "http-exchange",
+        "namespaceId": "sidefx:capabilities",
+        "scenarioId": "http-exchange",
+        "rootExecutionId": "nested:nested:nested:nested:nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:3:cell:mechanic:generate-executive-financial-report.analyze:1:cell:mechanic:analyze-financial-position.score:1:cell:mechanic:score-financial-performance.normalize:1:cell:mechanic:normalize-financial-position.fetch-statistics:1:cell:mechanic:fetch-finance15-module.exchange:1",
+        "parentRootExecutionId": "nested:nested:nested:nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:3:cell:mechanic:generate-executive-financial-report.analyze:1:cell:mechanic:analyze-financial-position.score:1:cell:mechanic:score-financial-performance.normalize:1:cell:mechanic:normalize-financial-position.fetch-statistics:1",
+        "invokingCellId": "cell:mechanic:fetch-finance15-module.exchange",
+        "invokingCellExecutionId": "nested:nested:nested:nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:3:cell:mechanic:generate-executive-financial-report.analyze:1:cell:mechanic:analyze-financial-position.score:1:cell:mechanic:score-financial-performance.normalize:1:cell:mechanic:normalize-financial-position.fetch-statistics:1:cell:mechanic:fetch-finance15-module.exchange:1"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:34193871-4572-f179-b63c-a192a3714ebc:838",
+      "cursor": 838,
+      "at": "2026-11-16T16:59:05.239Z",
+      "kind": "execution-outcome-returned.v1",
+      "payload": {
+        "rootExecutionId": "nested:nested:nested:nested:nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:3:cell:mechanic:generate-executive-financial-report.analyze:1:cell:mechanic:analyze-financial-position.score:1:cell:mechanic:score-financial-performance.normalize:1:cell:mechanic:normalize-financial-position.fetch-statistics:1:cell:mechanic:fetch-finance15-module.exchange:1",
+        "disposition": "completed",
+        "outcomeVariant": "completed"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:34193871-4572-f179-b63c-a192a3714ebc:877",
+      "cursor": 877,
+      "at": "2026-11-16T16:59:05.252Z",
+      "kind": "execution-outcome-returned.v1",
+      "payload": {
+        "rootExecutionId": "nested:nested:nested:nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:3:cell:mechanic:generate-executive-financial-report.analyze:1:cell:mechanic:analyze-financial-position.score:1:cell:mechanic:score-financial-performance.normalize:1:cell:mechanic:normalize-financial-position.fetch-statistics:1",
+        "disposition": "completed",
+        "outcomeVariant": "FETCHED"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:34193871-4572-f179-b63c-a192a3714ebc:882",
+      "cursor": 882,
+      "at": "2026-11-16T16:59:05.269Z",
+      "kind": "nested-capability-invocation.v1",
+      "payload": {
+        "capabilityId": "read-yahoo-financial-statements",
+        "namespaceId": "sidefx:capabilities",
+        "scenarioId": "read-yahoo-financial-statements",
+        "rootExecutionId": "nested:nested:nested:nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:3:cell:mechanic:generate-executive-financial-report.analyze:1:cell:mechanic:analyze-financial-position.score:1:cell:mechanic:score-financial-performance.normalize:1:cell:mechanic:normalize-financial-position.read-statements:1",
+        "parentRootExecutionId": "nested:nested:nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:3:cell:mechanic:generate-executive-financial-report.analyze:1:cell:mechanic:analyze-financial-position.score:1:cell:mechanic:score-financial-performance.normalize:1",
+        "invokingCellId": "cell:mechanic:normalize-financial-position.read-statements",
+        "invokingCellExecutionId": "nested:nested:nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:3:cell:mechanic:generate-executive-financial-report.analyze:1:cell:mechanic:analyze-financial-position.score:1:cell:mechanic:score-financial-performance.normalize:1:cell:mechanic:normalize-financial-position.read-statements:1"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:34193871-4572-f179-b63c-a192a3714ebc:891",
+      "cursor": 891,
+      "at": "2026-11-16T16:59:05.678Z",
+      "kind": "nested-capability-invocation.v1",
+      "payload": {
+        "capabilityId": "scrape-web-page",
+        "namespaceId": "sidefx:capabilities",
+        "scenarioId": "scrape-web-page",
+        "rootExecutionId": "nested:nested:nested:nested:nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:3:cell:mechanic:generate-executive-financial-report.analyze:1:cell:mechanic:analyze-financial-position.score:1:cell:mechanic:score-financial-performance.normalize:1:cell:mechanic:normalize-financial-position.read-statements:1:cell:mechanic:read-yahoo-financial-statements.scrape-balance-sheet:1",
+        "parentRootExecutionId": "nested:nested:nested:nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:3:cell:mechanic:generate-executive-financial-report.analyze:1:cell:mechanic:analyze-financial-position.score:1:cell:mechanic:score-financial-performance.normalize:1:cell:mechanic:normalize-financial-position.read-statements:1",
+        "invokingCellId": "cell:mechanic:read-yahoo-financial-statements.scrape-balance-sheet",
+        "invokingCellExecutionId": "nested:nested:nested:nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:3:cell:mechanic:generate-executive-financial-report.analyze:1:cell:mechanic:analyze-financial-position.score:1:cell:mechanic:score-financial-performance.normalize:1:cell:mechanic:normalize-financial-position.read-statements:1:cell:mechanic:read-yahoo-financial-statements.scrape-balance-sheet:1"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:34193871-4572-f179-b63c-a192a3714ebc:1006",
+      "cursor": 1006,
+      "at": "2026-11-16T16:59:06.240Z",
+      "kind": "nested-capability-invocation.v1",
+      "payload": {
+        "capabilityId": "http-exchange",
+        "namespaceId": "sidefx:capabilities",
+        "scenarioId": "http-exchange",
+        "rootExecutionId": "nested:nested:nested:nested:nested:nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:3:cell:mechanic:generate-executive-financial-report.analyze:1:cell:mechanic:analyze-financial-position.score:1:cell:mechanic:score-financial-performance.normalize:1:cell:mechanic:normalize-financial-position.read-statements:1:cell:mechanic:read-yahoo-financial-statements.scrape-balance-sheet:1:cell:mechanic:scrape-web-page.exchange:1",
+        "parentRootExecutionId": "nested:nested:nested:nested:nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:3:cell:mechanic:generate-executive-financial-report.analyze:1:cell:mechanic:analyze-financial-position.score:1:cell:mechanic:score-financial-performance.normalize:1:cell:mechanic:normalize-financial-position.read-statements:1:cell:mechanic:read-yahoo-financial-statements.scrape-balance-sheet:1",
+        "invokingCellId": "cell:mechanic:scrape-web-page.exchange",
+        "invokingCellExecutionId": "nested:nested:nested:nested:nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:3:cell:mechanic:generate-executive-financial-report.analyze:1:cell:mechanic:analyze-financial-position.score:1:cell:mechanic:score-financial-performance.normalize:1:cell:mechanic:normalize-financial-position.read-statements:1:cell:mechanic:read-yahoo-financial-statements.scrape-balance-sheet:1:cell:mechanic:scrape-web-page.exchange:1"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:34193871-4572-f179-b63c-a192a3714ebc:1037",
+      "cursor": 1037,
+      "at": "2026-11-16T16:59:08.775Z",
+      "kind": "execution-outcome-returned.v1",
+      "payload": {
+        "rootExecutionId": "nested:nested:nested:nested:nested:nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:3:cell:mechanic:generate-executive-financial-report.analyze:1:cell:mechanic:analyze-financial-position.score:1:cell:mechanic:score-financial-performance.normalize:1:cell:mechanic:normalize-financial-position.read-statements:1:cell:mechanic:read-yahoo-financial-statements.scrape-balance-sheet:1:cell:mechanic:scrape-web-page.exchange:1",
+        "disposition": "completed",
+        "outcomeVariant": "completed"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:34193871-4572-f179-b63c-a192a3714ebc:1046",
+      "cursor": 1046,
+      "at": "2026-11-16T16:59:10.492Z",
+      "kind": "execution-outcome-returned.v1",
+      "payload": {
+        "rootExecutionId": "nested:nested:nested:nested:nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:3:cell:mechanic:generate-executive-financial-report.analyze:1:cell:mechanic:analyze-financial-position.score:1:cell:mechanic:score-financial-performance.normalize:1:cell:mechanic:normalize-financial-position.read-statements:1:cell:mechanic:read-yahoo-financial-statements.scrape-balance-sheet:1",
+        "disposition": "completed",
+        "outcomeVariant": "completed",
+        "outcomeContractId": "web-page.v1"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:34193871-4572-f179-b63c-a192a3714ebc:1051",
+      "cursor": 1051,
+      "at": "2026-11-16T16:59:10.537Z",
+      "kind": "nested-capability-invocation.v1",
+      "payload": {
+        "capabilityId": "scrape-web-page",
+        "namespaceId": "sidefx:capabilities",
+        "scenarioId": "scrape-web-page",
+        "rootExecutionId": "nested:nested:nested:nested:nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:3:cell:mechanic:generate-executive-financial-report.analyze:1:cell:mechanic:analyze-financial-position.score:1:cell:mechanic:score-financial-performance.normalize:1:cell:mechanic:normalize-financial-position.read-statements:1:cell:mechanic:read-yahoo-financial-statements.scrape-financials:1",
+        "parentRootExecutionId": "nested:nested:nested:nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:3:cell:mechanic:generate-executive-financial-report.analyze:1:cell:mechanic:analyze-financial-position.score:1:cell:mechanic:score-financial-performance.normalize:1:cell:mechanic:normalize-financial-position.read-statements:1",
+        "invokingCellId": "cell:mechanic:read-yahoo-financial-statements.scrape-financials",
+        "invokingCellExecutionId": "nested:nested:nested:nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:3:cell:mechanic:generate-executive-financial-report.analyze:1:cell:mechanic:analyze-financial-position.score:1:cell:mechanic:score-financial-performance.normalize:1:cell:mechanic:normalize-financial-position.read-statements:1:cell:mechanic:read-yahoo-financial-statements.scrape-financials:1"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:34193871-4572-f179-b63c-a192a3714ebc:1166",
+      "cursor": 1166,
+      "at": "2026-11-16T16:59:12.116Z",
+      "kind": "nested-capability-invocation.v1",
+      "payload": {
+        "capabilityId": "http-exchange",
+        "namespaceId": "sidefx:capabilities",
+        "scenarioId": "http-exchange",
+        "rootExecutionId": "nested:nested:nested:nested:nested:nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:3:cell:mechanic:generate-executive-financial-report.analyze:1:cell:mechanic:analyze-financial-position.score:1:cell:mechanic:score-financial-performance.normalize:1:cell:mechanic:normalize-financial-position.read-statements:1:cell:mechanic:read-yahoo-financial-statements.scrape-financials:1:cell:mechanic:scrape-web-page.exchange:1",
+        "parentRootExecutionId": "nested:nested:nested:nested:nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:3:cell:mechanic:generate-executive-financial-report.analyze:1:cell:mechanic:analyze-financial-position.score:1:cell:mechanic:score-financial-performance.normalize:1:cell:mechanic:normalize-financial-position.read-statements:1:cell:mechanic:read-yahoo-financial-statements.scrape-financials:1",
+        "invokingCellId": "cell:mechanic:scrape-web-page.exchange",
+        "invokingCellExecutionId": "nested:nested:nested:nested:nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:3:cell:mechanic:generate-executive-financial-report.analyze:1:cell:mechanic:analyze-financial-position.score:1:cell:mechanic:score-financial-performance.normalize:1:cell:mechanic:normalize-financial-position.read-statements:1:cell:mechanic:read-yahoo-financial-statements.scrape-financials:1:cell:mechanic:scrape-web-page.exchange:1"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:34193871-4572-f179-b63c-a192a3714ebc:1197",
+      "cursor": 1197,
+      "at": "2026-11-16T16:59:15.024Z",
+      "kind": "execution-outcome-returned.v1",
+      "payload": {
+        "rootExecutionId": "nested:nested:nested:nested:nested:nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:3:cell:mechanic:generate-executive-financial-report.analyze:1:cell:mechanic:analyze-financial-position.score:1:cell:mechanic:score-financial-performance.normalize:1:cell:mechanic:normalize-financial-position.read-statements:1:cell:mechanic:read-yahoo-financial-statements.scrape-financials:1:cell:mechanic:scrape-web-page.exchange:1",
+        "disposition": "completed",
+        "outcomeVariant": "completed"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:34193871-4572-f179-b63c-a192a3714ebc:1206",
+      "cursor": 1206,
+      "at": "2026-11-16T16:59:17.444Z",
+      "kind": "execution-outcome-returned.v1",
+      "payload": {
+        "rootExecutionId": "nested:nested:nested:nested:nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:3:cell:mechanic:generate-executive-financial-report.analyze:1:cell:mechanic:analyze-financial-position.score:1:cell:mechanic:score-financial-performance.normalize:1:cell:mechanic:normalize-financial-position.read-statements:1:cell:mechanic:read-yahoo-financial-statements.scrape-financials:1",
+        "disposition": "completed",
+        "outcomeVariant": "completed",
+        "outcomeContractId": "web-page.v1"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:34193871-4572-f179-b63c-a192a3714ebc:1211",
+      "cursor": 1211,
+      "at": "2026-11-16T16:59:17.523Z",
+      "kind": "nested-capability-invocation.v1",
+      "payload": {
+        "capabilityId": "scrape-web-page",
+        "namespaceId": "sidefx:capabilities",
+        "scenarioId": "scrape-web-page",
+        "rootExecutionId": "nested:nested:nested:nested:nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:3:cell:mechanic:generate-executive-financial-report.analyze:1:cell:mechanic:analyze-financial-position.score:1:cell:mechanic:score-financial-performance.normalize:1:cell:mechanic:normalize-financial-position.read-statements:1:cell:mechanic:read-yahoo-financial-statements.scrape-cash-flow:1",
+        "parentRootExecutionId": "nested:nested:nested:nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:3:cell:mechanic:generate-executive-financial-report.analyze:1:cell:mechanic:analyze-financial-position.score:1:cell:mechanic:score-financial-performance.normalize:1:cell:mechanic:normalize-financial-position.read-statements:1",
+        "invokingCellId": "cell:mechanic:read-yahoo-financial-statements.scrape-cash-flow",
+        "invokingCellExecutionId": "nested:nested:nested:nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:3:cell:mechanic:generate-executive-financial-report.analyze:1:cell:mechanic:analyze-financial-position.score:1:cell:mechanic:score-financial-performance.normalize:1:cell:mechanic:normalize-financial-position.read-statements:1:cell:mechanic:read-yahoo-financial-statements.scrape-cash-flow:1"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:34193871-4572-f179-b63c-a192a3714ebc:1326",
+      "cursor": 1326,
+      "at": "2026-11-16T16:59:17.689Z",
+      "kind": "nested-capability-invocation.v1",
+      "payload": {
+        "capabilityId": "http-exchange",
+        "namespaceId": "sidefx:capabilities",
+        "scenarioId": "http-exchange",
+        "rootExecutionId": "nested:nested:nested:nested:nested:nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:3:cell:mechanic:generate-executive-financial-report.analyze:1:cell:mechanic:analyze-financial-position.score:1:cell:mechanic:score-financial-performance.normalize:1:cell:mechanic:normalize-financial-position.read-statements:1:cell:mechanic:read-yahoo-financial-statements.scrape-cash-flow:1:cell:mechanic:scrape-web-page.exchange:1",
+        "parentRootExecutionId": "nested:nested:nested:nested:nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:3:cell:mechanic:generate-executive-financial-report.analyze:1:cell:mechanic:analyze-financial-position.score:1:cell:mechanic:score-financial-performance.normalize:1:cell:mechanic:normalize-financial-position.read-statements:1:cell:mechanic:read-yahoo-financial-statements.scrape-cash-flow:1",
+        "invokingCellId": "cell:mechanic:scrape-web-page.exchange",
+        "invokingCellExecutionId": "nested:nested:nested:nested:nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:3:cell:mechanic:generate-executive-financial-report.analyze:1:cell:mechanic:analyze-financial-position.score:1:cell:mechanic:score-financial-performance.normalize:1:cell:mechanic:normalize-financial-position.read-statements:1:cell:mechanic:read-yahoo-financial-statements.scrape-cash-flow:1:cell:mechanic:scrape-web-page.exchange:1"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:34193871-4572-f179-b63c-a192a3714ebc:1357",
+      "cursor": 1357,
+      "at": "2026-11-16T16:59:19.804Z",
+      "kind": "execution-outcome-returned.v1",
+      "payload": {
+        "rootExecutionId": "nested:nested:nested:nested:nested:nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:3:cell:mechanic:generate-executive-financial-report.analyze:1:cell:mechanic:analyze-financial-position.score:1:cell:mechanic:score-financial-performance.normalize:1:cell:mechanic:normalize-financial-position.read-statements:1:cell:mechanic:read-yahoo-financial-statements.scrape-cash-flow:1:cell:mechanic:scrape-web-page.exchange:1",
+        "disposition": "completed",
+        "outcomeVariant": "completed"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:34193871-4572-f179-b63c-a192a3714ebc:1366",
+      "cursor": 1366,
+      "at": "2026-11-16T16:59:21.780Z",
+      "kind": "execution-outcome-returned.v1",
+      "payload": {
+        "rootExecutionId": "nested:nested:nested:nested:nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:3:cell:mechanic:generate-executive-financial-report.analyze:1:cell:mechanic:analyze-financial-position.score:1:cell:mechanic:score-financial-performance.normalize:1:cell:mechanic:normalize-financial-position.read-statements:1:cell:mechanic:read-yahoo-financial-statements.scrape-cash-flow:1",
+        "disposition": "completed",
+        "outcomeVariant": "completed",
+        "outcomeContractId": "web-page.v1"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:34193871-4572-f179-b63c-a192a3714ebc:1375",
+      "cursor": 1375,
+      "at": "2026-11-16T16:59:21.842Z",
+      "kind": "execution-outcome-returned.v1",
+      "payload": {
+        "rootExecutionId": "nested:nested:nested:nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:3:cell:mechanic:generate-executive-financial-report.analyze:1:cell:mechanic:analyze-financial-position.score:1:cell:mechanic:score-financial-performance.normalize:1:cell:mechanic:normalize-financial-position.read-statements:1",
+        "disposition": "completed",
+        "outcomeVariant": "NO_STATEMENTS",
+        "outcomeContractId": "financial-statements.v1"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:34193871-4572-f179-b63c-a192a3714ebc:1380",
+      "cursor": 1380,
+      "at": "2026-11-16T16:59:21.864Z",
+      "kind": "nested-capability-invocation.v1",
+      "payload": {
+        "capabilityId": "scrape-web-page",
+        "namespaceId": "sidefx:capabilities",
+        "scenarioId": "scrape-web-page",
+        "rootExecutionId": "nested:nested:nested:nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:3:cell:mechanic:generate-executive-financial-report.analyze:1:cell:mechanic:analyze-financial-position.score:1:cell:mechanic:score-financial-performance.normalize:1:cell:mechanic:normalize-financial-position.scrape-price:1",
+        "parentRootExecutionId": "nested:nested:nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:3:cell:mechanic:generate-executive-financial-report.analyze:1:cell:mechanic:analyze-financial-position.score:1:cell:mechanic:score-financial-performance.normalize:1",
+        "invokingCellId": "cell:mechanic:normalize-financial-position.scrape-price",
+        "invokingCellExecutionId": "nested:nested:nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:3:cell:mechanic:generate-executive-financial-report.analyze:1:cell:mechanic:analyze-financial-position.score:1:cell:mechanic:score-financial-performance.normalize:1:cell:mechanic:normalize-financial-position.scrape-price:1"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:34193871-4572-f179-b63c-a192a3714ebc:1495",
+      "cursor": 1495,
+      "at": "2026-11-16T16:59:21.921Z",
+      "kind": "nested-capability-invocation.v1",
+      "payload": {
+        "capabilityId": "http-exchange",
+        "namespaceId": "sidefx:capabilities",
+        "scenarioId": "http-exchange",
+        "rootExecutionId": "nested:nested:nested:nested:nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:3:cell:mechanic:generate-executive-financial-report.analyze:1:cell:mechanic:analyze-financial-position.score:1:cell:mechanic:score-financial-performance.normalize:1:cell:mechanic:normalize-financial-position.scrape-price:1:cell:mechanic:scrape-web-page.exchange:1",
+        "parentRootExecutionId": "nested:nested:nested:nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:3:cell:mechanic:generate-executive-financial-report.analyze:1:cell:mechanic:analyze-financial-position.score:1:cell:mechanic:score-financial-performance.normalize:1:cell:mechanic:normalize-financial-position.scrape-price:1",
+        "invokingCellId": "cell:mechanic:scrape-web-page.exchange",
+        "invokingCellExecutionId": "nested:nested:nested:nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:3:cell:mechanic:generate-executive-financial-report.analyze:1:cell:mechanic:analyze-financial-position.score:1:cell:mechanic:score-financial-performance.normalize:1:cell:mechanic:normalize-financial-position.scrape-price:1:cell:mechanic:scrape-web-page.exchange:1"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:34193871-4572-f179-b63c-a192a3714ebc:1526",
+      "cursor": 1526,
+      "at": "2026-11-16T16:59:22.437Z",
+      "kind": "execution-outcome-returned.v1",
+      "payload": {
+        "rootExecutionId": "nested:nested:nested:nested:nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:3:cell:mechanic:generate-executive-financial-report.analyze:1:cell:mechanic:analyze-financial-position.score:1:cell:mechanic:score-financial-performance.normalize:1:cell:mechanic:normalize-financial-position.scrape-price:1:cell:mechanic:scrape-web-page.exchange:1",
+        "disposition": "completed",
+        "outcomeVariant": "completed"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:34193871-4572-f179-b63c-a192a3714ebc:1535",
+      "cursor": 1535,
+      "at": "2026-11-16T16:59:22.452Z",
+      "kind": "execution-outcome-returned.v1",
+      "payload": {
+        "rootExecutionId": "nested:nested:nested:nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:3:cell:mechanic:generate-executive-financial-report.analyze:1:cell:mechanic:analyze-financial-position.score:1:cell:mechanic:score-financial-performance.normalize:1:cell:mechanic:normalize-financial-position.scrape-price:1",
+        "disposition": "completed",
+        "outcomeVariant": "completed",
+        "outcomeContractId": "web-page.v1"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:34193871-4572-f179-b63c-a192a3714ebc:1540",
+      "cursor": 1540,
+      "at": "2026-11-16T16:59:22.467Z",
+      "kind": "nested-capability-invocation.v1",
+      "payload": {
+        "capabilityId": "scrape-web-page",
+        "namespaceId": "sidefx:capabilities",
+        "scenarioId": "scrape-web-page",
+        "rootExecutionId": "nested:nested:nested:nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:3:cell:mechanic:generate-executive-financial-report.analyze:1:cell:mechanic:analyze-financial-position.score:1:cell:mechanic:score-financial-performance.normalize:1:cell:mechanic:normalize-financial-position.scrape-key-statistics:1",
+        "parentRootExecutionId": "nested:nested:nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:3:cell:mechanic:generate-executive-financial-report.analyze:1:cell:mechanic:analyze-financial-position.score:1:cell:mechanic:score-financial-performance.normalize:1",
+        "invokingCellId": "cell:mechanic:normalize-financial-position.scrape-key-statistics",
+        "invokingCellExecutionId": "nested:nested:nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:3:cell:mechanic:generate-executive-financial-report.analyze:1:cell:mechanic:analyze-financial-position.score:1:cell:mechanic:score-financial-performance.normalize:1:cell:mechanic:normalize-financial-position.scrape-key-statistics:1"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:34193871-4572-f179-b63c-a192a3714ebc:1655",
+      "cursor": 1655,
+      "at": "2026-11-16T16:59:22.543Z",
+      "kind": "nested-capability-invocation.v1",
+      "payload": {
+        "capabilityId": "http-exchange",
+        "namespaceId": "sidefx:capabilities",
+        "scenarioId": "http-exchange",
+        "rootExecutionId": "nested:nested:nested:nested:nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:3:cell:mechanic:generate-executive-financial-report.analyze:1:cell:mechanic:analyze-financial-position.score:1:cell:mechanic:score-financial-performance.normalize:1:cell:mechanic:normalize-financial-position.scrape-key-statistics:1:cell:mechanic:scrape-web-page.exchange:1",
+        "parentRootExecutionId": "nested:nested:nested:nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:3:cell:mechanic:generate-executive-financial-report.analyze:1:cell:mechanic:analyze-financial-position.score:1:cell:mechanic:score-financial-performance.normalize:1:cell:mechanic:normalize-financial-position.scrape-key-statistics:1",
+        "invokingCellId": "cell:mechanic:scrape-web-page.exchange",
+        "invokingCellExecutionId": "nested:nested:nested:nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:3:cell:mechanic:generate-executive-financial-report.analyze:1:cell:mechanic:analyze-financial-position.score:1:cell:mechanic:score-financial-performance.normalize:1:cell:mechanic:normalize-financial-position.scrape-key-statistics:1:cell:mechanic:scrape-web-page.exchange:1"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:34193871-4572-f179-b63c-a192a3714ebc:1686",
+      "cursor": 1686,
+      "at": "2026-11-16T16:59:24.596Z",
+      "kind": "execution-outcome-returned.v1",
+      "payload": {
+        "rootExecutionId": "nested:nested:nested:nested:nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:3:cell:mechanic:generate-executive-financial-report.analyze:1:cell:mechanic:analyze-financial-position.score:1:cell:mechanic:score-financial-performance.normalize:1:cell:mechanic:normalize-financial-position.scrape-key-statistics:1:cell:mechanic:scrape-web-page.exchange:1",
+        "disposition": "completed",
+        "outcomeVariant": "completed"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:34193871-4572-f179-b63c-a192a3714ebc:1695",
+      "cursor": 1695,
+      "at": "2026-11-16T16:59:26.594Z",
+      "kind": "execution-outcome-returned.v1",
+      "payload": {
+        "rootExecutionId": "nested:nested:nested:nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:3:cell:mechanic:generate-executive-financial-report.analyze:1:cell:mechanic:analyze-financial-position.score:1:cell:mechanic:score-financial-performance.normalize:1:cell:mechanic:normalize-financial-position.scrape-key-statistics:1",
+        "disposition": "completed",
+        "outcomeVariant": "completed",
+        "outcomeContractId": "web-page.v1"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:34193871-4572-f179-b63c-a192a3714ebc:1704",
+      "cursor": 1704,
+      "at": "2026-11-16T16:59:26.692Z",
+      "kind": "execution-outcome-returned.v1",
+      "payload": {
+        "rootExecutionId": "nested:nested:nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:3:cell:mechanic:generate-executive-financial-report.analyze:1:cell:mechanic:analyze-financial-position.score:1:cell:mechanic:score-financial-performance.normalize:1",
+        "disposition": "completed",
+        "outcomeVariant": "PARTIAL",
+        "outcomeContractId": "financial-position-inputs.v1"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:34193871-4572-f179-b63c-a192a3714ebc:1713",
+      "cursor": 1713,
+      "at": "2026-11-16T16:59:26.797Z",
+      "kind": "execution-outcome-returned.v1",
+      "payload": {
+        "rootExecutionId": "nested:nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:3:cell:mechanic:generate-executive-financial-report.analyze:1:cell:mechanic:analyze-financial-position.score:1",
+        "disposition": "completed",
+        "outcomeVariant": "PARTIAL",
+        "outcomeContractId": "fpa-score.v1"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:34193871-4572-f179-b63c-a192a3714ebc:1722",
+      "cursor": 1722,
+      "at": "2026-11-16T16:59:26.852Z",
+      "kind": "execution-outcome-returned.v1",
+      "payload": {
+        "rootExecutionId": "nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:3:cell:mechanic:generate-executive-financial-report.analyze:1",
+        "disposition": "completed",
+        "outcomeVariant": "REFUSED",
+        "outcomeContractId": "financial-analysis-result.v2"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:34193871-4572-f179-b63c-a192a3714ebc:1727",
+      "cursor": 1727,
+      "at": "2026-11-16T16:59:26.862Z",
+      "kind": "nested-capability-invocation.v1",
+      "payload": {
+        "capabilityId": "scrape-web-page",
+        "namespaceId": "sidefx:capabilities",
+        "scenarioId": "scrape-web-page",
+        "rootExecutionId": "nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:3:cell:mechanic:generate-executive-financial-report.scrape:1",
+        "parentRootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:3",
+        "invokingCellId": "cell:mechanic:generate-executive-financial-report.scrape",
+        "invokingCellExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:3:cell:mechanic:generate-executive-financial-report.scrape:1"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:34193871-4572-f179-b63c-a192a3714ebc:1842",
+      "cursor": 1842,
+      "at": "2026-11-16T16:59:26.952Z",
+      "kind": "nested-capability-invocation.v1",
+      "payload": {
+        "capabilityId": "http-exchange",
+        "namespaceId": "sidefx:capabilities",
+        "scenarioId": "http-exchange",
+        "rootExecutionId": "nested:nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:3:cell:mechanic:generate-executive-financial-report.scrape:1:cell:mechanic:scrape-web-page.exchange:1",
+        "parentRootExecutionId": "nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:3:cell:mechanic:generate-executive-financial-report.scrape:1",
+        "invokingCellId": "cell:mechanic:scrape-web-page.exchange",
+        "invokingCellExecutionId": "nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:3:cell:mechanic:generate-executive-financial-report.scrape:1:cell:mechanic:scrape-web-page.exchange:1"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:34193871-4572-f179-b63c-a192a3714ebc:1873",
+      "cursor": 1873,
+      "at": "2026-11-16T16:59:27.392Z",
+      "kind": "execution-outcome-returned.v1",
+      "payload": {
+        "rootExecutionId": "nested:nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:3:cell:mechanic:generate-executive-financial-report.scrape:1:cell:mechanic:scrape-web-page.exchange:1",
+        "disposition": "completed",
+        "outcomeVariant": "completed"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:34193871-4572-f179-b63c-a192a3714ebc:1882",
+      "cursor": 1882,
+      "at": "2026-11-16T16:59:27.472Z",
+      "kind": "execution-outcome-returned.v1",
+      "payload": {
+        "rootExecutionId": "nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:3:cell:mechanic:generate-executive-financial-report.scrape:1",
+        "disposition": "completed",
+        "outcomeVariant": "completed",
+        "outcomeContractId": "web-page.v1"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:34193871-4572-f179-b63c-a192a3714ebc:1901",
+      "cursor": 1901,
+      "at": "2026-11-16T16:59:27.501Z",
+      "kind": "nested-capability-invocation.v1",
+      "payload": {
+        "capabilityId": "ask-model",
+        "namespaceId": "sidefx:capabilities",
+        "scenarioId": "ask-model",
+        "rootExecutionId": "nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:3:cell:mechanic:generate-executive-financial-report.model:1",
+        "parentRootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:3",
+        "invokingCellId": "cell:mechanic:generate-executive-financial-report.model",
+        "invokingCellExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:3:cell:mechanic:generate-executive-financial-report.model:1"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:34193871-4572-f179-b63c-a192a3714ebc:1916",
+      "cursor": 1916,
+      "at": "2026-11-16T16:59:28.164Z",
+      "kind": "nested-capability-invocation.v1",
+      "payload": {
+        "capabilityId": "http-exchange",
+        "namespaceId": "sidefx:capabilities",
+        "scenarioId": "http-exchange",
+        "rootExecutionId": "nested:nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:3:cell:mechanic:generate-executive-financial-report.model:1:cell:mechanic:ask-model.exchange:1",
+        "parentRootExecutionId": "nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:3:cell:mechanic:generate-executive-financial-report.model:1",
+        "invokingCellId": "cell:mechanic:ask-model.exchange",
+        "invokingCellExecutionId": "nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:3:cell:mechanic:generate-executive-financial-report.model:1:cell:mechanic:ask-model.exchange:1"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:34193871-4572-f179-b63c-a192a3714ebc:1947",
+      "cursor": 1947,
+      "at": "2026-11-16T16:59:38.896Z",
+      "kind": "execution-outcome-returned.v1",
+      "payload": {
+        "rootExecutionId": "nested:nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:3:cell:mechanic:generate-executive-financial-report.model:1:cell:mechanic:ask-model.exchange:1",
+        "disposition": "completed",
+        "outcomeVariant": "completed"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:34193871-4572-f179-b63c-a192a3714ebc:1962",
+      "cursor": 1962,
+      "at": "2026-11-16T16:59:38.967Z",
+      "kind": "execution-outcome-returned.v1",
+      "payload": {
+        "rootExecutionId": "nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:3:cell:mechanic:generate-executive-financial-report.model:1",
+        "disposition": "completed",
+        "outcomeVariant": "MODEL_RESPONSE_OBTAINED"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:34193871-4572-f179-b63c-a192a3714ebc:1981",
+      "cursor": 1981,
+      "at": "2026-11-16T16:59:38.996Z",
+      "kind": "nested-capability-invocation.v1",
+      "payload": {
+        "capabilityId": "ask-model",
+        "namespaceId": "sidefx:capabilities",
+        "scenarioId": "ask-model",
+        "rootExecutionId": "nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:3:cell:mechanic:generate-executive-financial-report.review-model:1",
+        "parentRootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:3",
+        "invokingCellId": "cell:mechanic:generate-executive-financial-report.review-model",
+        "invokingCellExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:3:cell:mechanic:generate-executive-financial-report.review-model:1"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:34193871-4572-f179-b63c-a192a3714ebc:1996",
+      "cursor": 1996,
+      "at": "2026-11-16T16:59:39.176Z",
+      "kind": "nested-capability-invocation.v1",
+      "payload": {
+        "capabilityId": "http-exchange",
+        "namespaceId": "sidefx:capabilities",
+        "scenarioId": "http-exchange",
+        "rootExecutionId": "nested:nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:3:cell:mechanic:generate-executive-financial-report.review-model:1:cell:mechanic:ask-model.exchange:1",
+        "parentRootExecutionId": "nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:3:cell:mechanic:generate-executive-financial-report.review-model:1",
+        "invokingCellId": "cell:mechanic:ask-model.exchange",
+        "invokingCellExecutionId": "nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:3:cell:mechanic:generate-executive-financial-report.review-model:1:cell:mechanic:ask-model.exchange:1"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:34193871-4572-f179-b63c-a192a3714ebc:2027",
+      "cursor": 2027,
+      "at": "2026-11-16T16:59:50.041Z",
+      "kind": "execution-outcome-returned.v1",
+      "payload": {
+        "rootExecutionId": "nested:nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:3:cell:mechanic:generate-executive-financial-report.review-model:1:cell:mechanic:ask-model.exchange:1",
+        "disposition": "completed",
+        "outcomeVariant": "completed"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:34193871-4572-f179-b63c-a192a3714ebc:2042",
+      "cursor": 2042,
+      "at": "2026-11-16T16:59:50.116Z",
+      "kind": "execution-outcome-returned.v1",
+      "payload": {
+        "rootExecutionId": "nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:3:cell:mechanic:generate-executive-financial-report.review-model:1",
+        "disposition": "completed",
+        "outcomeVariant": "MODEL_RESPONSE_OBTAINED"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:34193871-4572-f179-b63c-a192a3714ebc:2053",
+      "cursor": 2053,
+      "at": "2026-11-16T16:59:50.312Z",
+      "kind": "nested-capability-invocation.v1",
+      "payload": {
+        "capabilityId": "apply-declared-change",
+        "namespaceId": "sidefx:capabilities",
+        "scenarioId": "apply-declared-change",
+        "rootExecutionId": "nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:3:cell:mechanic:generate-executive-financial-report.retain:1",
+        "parentRootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:3",
+        "invokingCellId": "cell:mechanic:generate-executive-financial-report.retain",
+        "invokingCellExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:3:cell:mechanic:generate-executive-financial-report.retain:1"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:34193871-4572-f179-b63c-a192a3714ebc:2102",
+      "cursor": 2102,
+      "at": "2026-11-16T16:59:50.594Z",
+      "kind": "execution-outcome-returned.v1",
+      "payload": {
+        "rootExecutionId": "nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:3:cell:mechanic:generate-executive-financial-report.retain:1",
+        "disposition": "completed",
+        "outcomeVariant": "COMMITTED",
+        "outcomeContractId": "declared-change-receipt.v1"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:34193871-4572-f179-b63c-a192a3714ebc:2107",
+      "cursor": 2107,
+      "at": "2026-11-16T16:59:50.604Z",
+      "kind": "nested-capability-invocation.v1",
+      "payload": {
+        "capabilityId": "download-artifact",
+        "namespaceId": "sidefx:capabilities",
+        "scenarioId": "download-artifact",
+        "rootExecutionId": "nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:3:cell:mechanic:generate-executive-financial-report.deliver:1",
+        "parentRootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:3",
+        "invokingCellId": "cell:mechanic:generate-executive-financial-report.deliver",
+        "invokingCellExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:3:cell:mechanic:generate-executive-financial-report.deliver:1"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:34193871-4572-f179-b63c-a192a3714ebc:2116",
+      "cursor": 2116,
+      "at": "2026-11-16T16:59:50.945Z",
+      "kind": "nested-capability-invocation.v1",
+      "payload": {
+        "capabilityId": "deliver-estate-artifact",
+        "namespaceId": "sidefx:capabilities",
+        "scenarioId": "deliver-estate-artifact",
+        "rootExecutionId": "nested:nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:3:cell:mechanic:generate-executive-financial-report.deliver:1:cell:mechanic:download-artifact.deliver:1",
+        "parentRootExecutionId": "nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:3:cell:mechanic:generate-executive-financial-report.deliver:1",
+        "invokingCellId": "cell:mechanic:download-artifact.deliver",
+        "invokingCellExecutionId": "nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:3:cell:mechanic:generate-executive-financial-report.deliver:1:cell:mechanic:download-artifact.deliver:1"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:34193871-4572-f179-b63c-a192a3714ebc:2131",
+      "cursor": 2131,
+      "at": "2026-11-16T16:59:51.261Z",
+      "kind": "execution-outcome-returned.v1",
+      "payload": {
+        "rootExecutionId": "nested:nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:3:cell:mechanic:generate-executive-financial-report.deliver:1:cell:mechanic:download-artifact.deliver:1",
+        "disposition": "completed",
+        "outcomeVariant": "DELIVERED",
+        "outcomeContractId": "artifact-delivery-receipt.v1"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:34193871-4572-f179-b63c-a192a3714ebc:2140",
+      "cursor": 2140,
+      "at": "2026-11-16T16:59:51.274Z",
+      "kind": "execution-outcome-returned.v1",
+      "payload": {
+        "rootExecutionId": "nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:3:cell:mechanic:generate-executive-financial-report.deliver:1",
+        "disposition": "completed",
+        "outcomeVariant": "DELIVERED",
+        "outcomeContractId": "artifact-download.v1"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:34193871-4572-f179-b63c-a192a3714ebc:2149",
+      "cursor": 2149,
+      "at": "2026-11-16T16:59:51.294Z",
+      "kind": "execution-outcome-returned.v1",
+      "payload": {
+        "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:3",
+        "disposition": "completed",
+        "outcomeVariant": "GENERATED",
+        "outcomeContractId": "executive-financial-report.v1"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:34193871-4572-f179-b63c-a192a3714ebc:2154",
+      "cursor": 2154,
+      "at": "2026-11-16T16:59:51.352Z",
+      "kind": "nested-capability-invocation.v1",
+      "payload": {
+        "capabilityId": "apply-declared-change",
+        "namespaceId": "sidefx:capabilities",
+        "scenarioId": "apply-declared-change",
+        "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.retain:3",
+        "parentRootExecutionId": "execution:graph:request-capability-from-objective-v3",
+        "invokingCellId": "cell:mechanic:request-capability-from-objective-v3.retain",
+        "invokingCellExecutionId": "execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.retain:3"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:34193871-4572-f179-b63c-a192a3714ebc:2203",
+      "cursor": 2203,
+      "at": "2026-11-16T16:59:51.719Z",
+      "kind": "execution-outcome-returned.v1",
+      "payload": {
+        "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.retain:3",
+        "disposition": "completed",
+        "outcomeVariant": "COMMITTED",
+        "outcomeContractId": "declared-change-receipt.v1"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:34193871-4572-f179-b63c-a192a3714ebc:2212",
+      "cursor": 2212,
+      "at": "2026-11-16T16:59:52.108Z",
+      "kind": "nested-capability-invocation.v1",
+      "payload": {
+        "capabilityId": "read-dsl-authoring-fingerprint",
+        "namespaceId": "sidefx:capabilities",
+        "scenarioId": "read-dsl-authoring-fingerprint",
+        "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:4",
+        "parentRootExecutionId": "execution:graph:request-capability-from-objective-v3",
+        "invokingCellId": "cell:mechanic:request-capability-from-objective-v3.select",
+        "invokingCellExecutionId": "execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:4"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:34193871-4572-f179-b63c-a192a3714ebc:2225",
+      "cursor": 2225,
+      "at": "2026-11-16T16:59:52.139Z",
+      "kind": "execution-outcome-returned.v1",
+      "payload": {
+        "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:4",
+        "disposition": "completed",
+        "outcomeVariant": "READ",
+        "outcomeContractId": "read-dsl-authoring-fingerprint-result.v1"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:34193871-4572-f179-b63c-a192a3714ebc:2232",
+      "cursor": 2232,
+      "at": "2026-11-16T16:59:52.192Z",
+      "kind": "nested-capability-invocation.v1",
+      "payload": {
+        "capabilityId": "read-dsl-authoring-fingerprint",
+        "namespaceId": "sidefx:capabilities",
+        "scenarioId": "read-dsl-authoring-fingerprint",
+        "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.model:4",
+        "parentRootExecutionId": "execution:graph:request-capability-from-objective-v3",
+        "invokingCellId": "cell:mechanic:request-capability-from-objective-v3.model",
+        "invokingCellExecutionId": "execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.model:4"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:34193871-4572-f179-b63c-a192a3714ebc:2245",
+      "cursor": 2245,
+      "at": "2026-11-16T16:59:52.243Z",
+      "kind": "execution-outcome-returned.v1",
+      "payload": {
+        "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.model:4",
+        "disposition": "completed",
+        "outcomeVariant": "READ",
+        "outcomeContractId": "read-dsl-authoring-fingerprint-result.v1"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:34193871-4572-f179-b63c-a192a3714ebc:2250",
+      "cursor": 2250,
+      "at": "2026-11-16T16:59:52.289Z",
+      "kind": "nested-capability-invocation.v1",
+      "payload": {
+        "capabilityId": "verify-objective-fulfillment",
+        "namespaceId": "sidefx:capabilities",
+        "scenarioId": "verify-objective-fulfillment",
+        "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:4",
+        "parentRootExecutionId": "execution:graph:request-capability-from-objective-v3",
+        "invokingCellId": "cell:mechanic:request-capability-from-objective-v3.act",
+        "invokingCellExecutionId": "execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:4"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:34193871-4572-f179-b63c-a192a3714ebc:2265",
+      "cursor": 2265,
+      "at": "2026-11-16T16:59:55.395Z",
+      "kind": "nested-capability-invocation.v1",
+      "payload": {
+        "capabilityId": "sql-database-reader",
+        "namespaceId": "sidefx:capabilities",
+        "scenarioId": "sql-database-reader",
+        "rootExecutionId": "nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:4:cell:mechanic:verify-objective-fulfillment.evidence:1",
+        "parentRootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:4",
+        "invokingCellId": "cell:mechanic:verify-objective-fulfillment.evidence",
+        "invokingCellExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:4:cell:mechanic:verify-objective-fulfillment.evidence:1"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:34193871-4572-f179-b63c-a192a3714ebc:2288",
+      "cursor": 2288,
+      "at": "2026-11-16T16:59:55.796Z",
+      "kind": "execution-outcome-returned.v1",
+      "payload": {
+        "rootExecutionId": "nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:4:cell:mechanic:verify-objective-fulfillment.evidence:1",
+        "disposition": "completed",
+        "outcomeVariant": "READ",
+        "outcomeContractId": "sql-database-reader-result.v1"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:34193871-4572-f179-b63c-a192a3714ebc:2309",
+      "cursor": 2309,
+      "at": "2026-11-16T16:59:56.045Z",
+      "kind": "nested-capability-invocation.v1",
+      "payload": {
+        "capabilityId": "ask-system-one",
+        "namespaceId": "sidefx:capabilities",
+        "scenarioId": "ask-system-one",
+        "rootExecutionId": "nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:4:cell:mechanic:verify-objective-fulfillment.infer:1",
+        "parentRootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:4",
+        "invokingCellId": "cell:mechanic:verify-objective-fulfillment.infer",
+        "invokingCellExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:4:cell:mechanic:verify-objective-fulfillment.infer:1"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:34193871-4572-f179-b63c-a192a3714ebc:2324",
+      "cursor": 2324,
+      "at": "2026-11-16T16:59:56.198Z",
+      "kind": "nested-capability-invocation.v1",
+      "payload": {
+        "capabilityId": "http-exchange",
+        "namespaceId": "sidefx:capabilities",
+        "scenarioId": "http-exchange",
+        "rootExecutionId": "nested:nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:4:cell:mechanic:verify-objective-fulfillment.infer:1:cell:mechanic:ask-system-one.exchange:1",
+        "parentRootExecutionId": "nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:4:cell:mechanic:verify-objective-fulfillment.infer:1",
+        "invokingCellId": "cell:mechanic:ask-system-one.exchange",
+        "invokingCellExecutionId": "nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:4:cell:mechanic:verify-objective-fulfillment.infer:1:cell:mechanic:ask-system-one.exchange:1"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:34193871-4572-f179-b63c-a192a3714ebc:2355",
+      "cursor": 2355,
+      "at": "2026-11-16T16:59:56.672Z",
+      "kind": "execution-outcome-returned.v1",
+      "payload": {
+        "rootExecutionId": "nested:nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:4:cell:mechanic:verify-objective-fulfillment.infer:1:cell:mechanic:ask-system-one.exchange:1",
+        "disposition": "completed",
+        "outcomeVariant": "completed"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:34193871-4572-f179-b63c-a192a3714ebc:2370",
+      "cursor": 2370,
+      "at": "2026-11-16T16:59:56.766Z",
+      "kind": "execution-outcome-returned.v1",
+      "payload": {
+        "rootExecutionId": "nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:4:cell:mechanic:verify-objective-fulfillment.infer:1",
+        "disposition": "completed",
+        "outcomeVariant": "ANSWERED",
+        "outcomeContractId": "system-one-answers.v1"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:34193871-4572-f179-b63c-a192a3714ebc:2381",
+      "cursor": 2381,
+      "at": "2026-11-16T16:59:56.881Z",
+      "kind": "nested-capability-invocation.v1",
+      "payload": {
+        "capabilityId": "sql-database-reader",
+        "namespaceId": "sidefx:capabilities",
+        "scenarioId": "sql-database-reader",
+        "rootExecutionId": "nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:4:cell:mechanic:verify-objective-fulfillment.decide:1",
+        "parentRootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:4",
+        "invokingCellId": "cell:mechanic:verify-objective-fulfillment.decide",
+        "invokingCellExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:4:cell:mechanic:verify-objective-fulfillment.decide:1"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:34193871-4572-f179-b63c-a192a3714ebc:2404",
+      "cursor": 2404,
+      "at": "2026-11-16T16:59:57.174Z",
+      "kind": "execution-outcome-returned.v1",
+      "payload": {
+        "rootExecutionId": "nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:4:cell:mechanic:verify-objective-fulfillment.decide:1",
+        "disposition": "completed",
+        "outcomeVariant": "READ",
+        "outcomeContractId": "sql-database-reader-result.v1"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:34193871-4572-f179-b63c-a192a3714ebc:2419",
+      "cursor": 2419,
+      "at": "2026-11-16T16:59:57.317Z",
+      "kind": "execution-outcome-returned.v1",
+      "payload": {
+        "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:4",
+        "disposition": "completed",
+        "outcomeVariant": "FULFILLED",
+        "outcomeContractId": "objective-verification.v1"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:34193871-4572-f179-b63c-a192a3714ebc:2424",
+      "cursor": 2424,
+      "at": "2026-11-16T16:59:57.370Z",
+      "kind": "nested-capability-invocation.v1",
+      "payload": {
+        "capabilityId": "apply-declared-change",
+        "namespaceId": "sidefx:capabilities",
+        "scenarioId": "apply-declared-change",
+        "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.retain:4",
+        "parentRootExecutionId": "execution:graph:request-capability-from-objective-v3",
+        "invokingCellId": "cell:mechanic:request-capability-from-objective-v3.retain",
+        "invokingCellExecutionId": "execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.retain:4"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:34193871-4572-f179-b63c-a192a3714ebc:2473",
+      "cursor": 2473,
+      "at": "2026-11-16T16:59:57.740Z",
+      "kind": "execution-outcome-returned.v1",
+      "payload": {
+        "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.retain:4",
+        "disposition": "completed",
+        "outcomeVariant": "COMMITTED",
+        "outcomeContractId": "declared-change-receipt.v1"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:34193871-4572-f179-b63c-a192a3714ebc:2482",
+      "cursor": 2482,
+      "at": "2026-11-16T16:59:57.765Z",
+      "kind": "nested-capability-invocation.v1",
+      "payload": {
+        "capabilityId": "read-dsl-authoring-fingerprint",
+        "namespaceId": "sidefx:capabilities",
+        "scenarioId": "read-dsl-authoring-fingerprint",
+        "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.remember:1",
+        "parentRootExecutionId": "execution:graph:request-capability-from-objective-v3",
+        "invokingCellId": "cell:mechanic:request-capability-from-objective-v3.remember",
+        "invokingCellExecutionId": "execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.remember:1"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:34193871-4572-f179-b63c-a192a3714ebc:2495",
+      "cursor": 2495,
+      "at": "2026-11-16T16:59:57.796Z",
+      "kind": "execution-outcome-returned.v1",
+      "payload": {
+        "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.remember:1",
+        "disposition": "completed",
+        "outcomeVariant": "READ",
+        "outcomeContractId": "read-dsl-authoring-fingerprint-result.v1"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:34193871-4572-f179-b63c-a192a3714ebc:2500",
+      "cursor": 2500,
+      "at": "2026-11-16T16:59:57.989Z",
+      "kind": "nested-capability-invocation.v1",
+      "payload": {
+        "capabilityId": "apply-declared-change",
+        "namespaceId": "sidefx:capabilities",
+        "scenarioId": "apply-declared-change",
+        "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.record:1",
+        "parentRootExecutionId": "execution:graph:request-capability-from-objective-v3",
+        "invokingCellId": "cell:mechanic:request-capability-from-objective-v3.record",
+        "invokingCellExecutionId": "execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.record:1"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:34193871-4572-f179-b63c-a192a3714ebc:2549",
+      "cursor": 2549,
+      "at": "2026-11-16T16:59:58.166Z",
+      "kind": "execution-outcome-returned.v1",
+      "payload": {
+        "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.record:1",
+        "disposition": "completed",
+        "outcomeVariant": "COMMITTED",
+        "outcomeContractId": "declared-change-receipt.v1"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:34193871-4572-f179-b63c-a192a3714ebc:2560",
+      "cursor": 2560,
+      "at": "2026-11-16T16:59:58.582Z",
+      "kind": "execution-outcome-returned.v1",
+      "payload": {
+        "rootExecutionId": "execution:graph:request-capability-from-objective-v3",
+        "disposition": "completed",
+        "outcomeVariant": "RETURNED",
+        "outcomeContractId": "objective-pursuit.v1"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:34193871-4572-f179-b63c-a192a3714ebc:2561",
+      "cursor": 2561,
+      "at": "2026-11-16T17:00:03.067Z",
+      "kind": "run.exited",
+      "payload": {
+        "state": "completed",
+        "exitCode": 0,
+        "endedAt": "2026-11-16T17:00:03.067Z"
+      }
+    }
+  ],
+  "output": {
+    "invocationResult": {
+      "executionTarget": "generate-executive-financial-report"
+    }
+  },
+  "derive": {
+    "call": "root"
+  },
+  "expect": {
+    "capabilityId": "generate-executive-financial-report",
+    "provenance": "Run 34193871-4572-f179-b63c-a192a3714ebc, events answer sha256:8278a0e3428d4ebac715ca23c7ecbce58cdfec78ba00477a27b6430eb37a3772 (2,561 events), read 2026-11-16. Its output names the capability that produced its outcome at policy/workbench retained.producerPointer: generate-executive-financial-report, which OV3's act reached at cursor 522 (docs/composition-correction-plan.md, section 1). The run's root is OV3's router, request-capability-from-objective-v3: deriving from the whole run binds the producer, never the router. Graphs and edge testimony are not read by deriving and are not kept."
+  },
+  "providers": [
+    {
+      "capabilityId": "generate-executive-financial-report",
+      "input": {
+        "contractId": "executive-financial-report-request.v3",
+        "schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "ticker"
+          ],
+          "properties": {
+            "ticker": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 24,
+              "pattern": "^[A-Za-z0-9.^=-]{1,24}$"
+            },
+            "scenarioCount": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100000
+            },
+            "ownerPrincipalId": {
+              "type": "string",
+              "minLength": 36,
+              "maxLength": 36
+            },
+            "workspaceId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            },
+            "rulesDigest": {
+              "type": "string",
+              "minLength": 71,
+              "maxLength": 71
+            },
+            "trial": {
+              "type": "boolean"
+            }
+          }
+        }
+      },
+      "outcome": {
+        "contractId": "executive-financial-report.v1",
+        "schema": {
+          "type": "object",
+          "additionalProperties": true,
+          "required": [
+            "contractId",
+            "status"
+          ],
+          "properties": {
+            "contractId": {
+              "const": "executive-financial-report.v1"
+            },
+            "status": {
+              "enum": [
+                "GENERATED",
+                "PARTIAL",
+                "NOT_RETAINED"
+              ]
+            }
+          }
+        }
+      },
+      "provenance": "Its declared input and outcome contracts as read by read-declared-capability-document runs 10ecf1dc and 2ee96ecc (flight frontier-compose-promotion-20261115): the two schemas only."
+    },
+    {
+      "capabilityId": "download-artifact",
+      "input": {
+        "contractId": "artifact-download-request.v1",
+        "schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "contractId",
+            "status"
+          ],
+          "properties": {
+            "contractId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "status": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          }
+        }
+      },
+      "outcome": {
+        "contractId": "artifact-download.v1",
+        "schema": {
+          "type": "object",
+          "required": [
+            "status"
+          ],
+          "properties": {
+            "status": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          }
+        }
+      },
+      "provenance": "Fixture contracts standing in for the declared ones: download-artifact is a capability the report called in this run; its schemas here are not read from the estate."
+    }
+  ],
+  "target": "executive-financial-report-composed",
+  "purpose": "Generate the executive financial report for a ticker, by calling the capability that already does it."
+}

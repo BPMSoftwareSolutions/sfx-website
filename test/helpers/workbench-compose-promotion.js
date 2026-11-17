@@ -1,14 +1,20 @@
 // @ts-check
 /**
- * The Capability Composer's import and promotion in the shared crawl (flight frontier-compose-promotion-20261115, step
- * 4): every JSON case in test/fixtures/composition-promotion-cases is driven through the same path with the declared
- * API fake, through the rendered forms only: import the case's pinned source into a new composition, approve the
- * declaration read in the composition's OV3 panel (a turn of its own conversation, the approval answering back to the
- * composition: approveRead), apply its answer, move a card (layout), propose the promotion from the review
- * page, change the meaning (the earlier preparation must then be refused at approval), propose again, approve, refuse a
- * duplicate approval, and draw the result. The facts are measured here, independently (./composition-promotion.js), and
- * held to contracts/observed/composition-promotion.schema.json. The case's source identity selects only data: the same
- * observations evaluate every case.
+ * Composition by reference in the shared crawl (docs/composition-by-reference.md; flight frontier-composition-correction-
+ * 20261116): every case of test/fixtures/composition-promotion-cases is driven through what a person sees and does, the
+ * rendered pages and forms only, against the declared API fake whose run carries the case's own events (sfx-api-fake.js
+ * RunPlan script) and names its outcome's producer (RunPlan target): an OV3 objective approved; its turn's link to the
+ * run's Orchestration tab, every card opened by its rendered link; the derive sheet (the run bar's Derive for the whole
+ * run, a card's for a call) and its post, which makes a composition with one card and admits nothing; a second provider
+ * placed from the catalog panel and bound from the outline; the review; a card moved (layout); the promotion proposed
+ * with the new capability's id and purpose; the meaning changed (the earlier preparation is refused at approval) and
+ * undone; proposed again, approved once (a second approval admits nothing), and the change's disposition drawn.
+ *
+ * The facts are measured here on the page each step drew (the context its view was drawn from, and the words in its
+ * markup) and on what was stored and proposed, against the case's statement and its events, computed independently:
+ * the screens of contracts/observed/compose-orchestration (handed to ./compose-orchestration.js for the case's record)
+ * and contracts/observed/composition-promotion. The case's data selects everything: the same observations evaluate every
+ * case.
  */
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
@@ -16,35 +22,42 @@ import fs from 'node:fs';
 import { endpoints } from '../../src/policy/endpoints.js';
 import { workbenchPolicy } from '../../src/policy/workbench.js';
 import { workbenchPaths } from '../../src/lib/workbench-paths.js';
-import { candidateDigest } from '../../src/lib/composition.js';
+import { resolvePointer } from '../../src/lib/projection.js';
 import { evaluateDeclared } from '../../src/lib/json-schema.js';
 import { evaluationProfile } from '../../src/policy/authoring-evaluation.js';
-import { canonical, compareAuthorities, identityMapping, mapAuthority, mapId, sharedOf } from './composition-promotion.js';
 import { compositionIn, linksIn, noticeIn, schemaOf } from './workbench-compose.js';
-import { workbenchForm } from './workbench-forms.js';
+import operationsCopy from '../../src/content/workbench-operations.json' with { type: 'json' };
 
 const paths = workbenchPaths(endpoints.adminWorkbench);
 const declared = workbenchPolicy.compose.promotion;
+const INVOKED = 'nested-capability-invocation.v1';
 const sha = (/** @type {string} */ t) => crypto.createHash('sha256').update(t, 'utf8').digest('hex');
+/** Equal as JSON. @param {unknown} a @param {unknown} b */
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+/** The operation a cell names: what follows cell:<altitude>:. @param {string} cellId */
+const opOf = (cellId) => cellId.split(':').slice(2).join(':');
+/** The conversation a path names. @param {string} location */
+const conversationIn = (location) => /** @type {string} */ (/\/c\/(c[0-9a-z]{12})(?:[/?]|$)/.exec(location)?.[1]);
 
-/**
- * The pinned clone cases (workbench/composition-promotion-case v2's first form). A derivation case (its second form: a
- * run's events and the call derived from) is measured by ./compose-orchestration.js (observed/compose-orchestration).
- */
-export const promotionCases = () => {
+/** Every case of the directory (workbench/composition-promotion-case). */
+export const compositionCases = () => {
   const dir = new URL('../fixtures/composition-promotion-cases/', import.meta.url);
-  return fs.readdirSync(dir).filter((n) => n.endsWith('.json')).sort().map((n) => JSON.parse(fs.readFileSync(new URL(n, dir), 'utf8'))).filter((c) => !('events' in c));
+  return fs.readdirSync(dir).filter((n) => n.endsWith('.json')).sort().map((n) => JSON.parse(fs.readFileSync(new URL(n, dir), 'utf8')));
 };
 
-/** A declared capability's reads, in the details and scenario contracts' shapes: one root scenario, its input contract. */
-export function readsFor(/** @type {string} */ capabilityId, /** @type {number} */ revision, /** @type {{id: string, schema: any}} */ input, /** @type {{id: string} | null} */ outcome) {
+/**
+ * A declared capability's reads, in the details and scenario contracts' shapes: one root scenario, its input contract
+ * and its outcome contract, each readable by its revision and held to its digest.
+ * @param {string} capabilityId @param {number} revision @param {{id: string, schema: any}} input @param {{id: string, schema: any}} outcome
+ */
+export function readsFor(capabilityId, revision, input, outcome) {
   const pk = revision + 1;
-  const contracts = [{ result_set: 'contracts', row_state: 'ROW', capability_id: capabilityId, contract_role: 'INPUT', contract_id: input.id, contract_version_pk: pk, definition_digest: 'a'.repeat(64), schema_digest: sha(JSON.stringify(input.schema)), scenario_id: capabilityId }];
-  if (outcome) contracts.push({ result_set: 'contracts', row_state: 'ROW', capability_id: capabilityId, contract_role: 'OUTCOME', contract_id: outcome.id, contract_version_pk: pk + 1, definition_digest: 'b'.repeat(64), schema_digest: 'c'.repeat(64), scenario_id: capabilityId });
+  const row = (/** @type {string} */ role, /** @type {{id: string, schema: any}} */ k, /** @type {number} */ at) => ({ result_set: 'contracts', row_state: 'ROW', capability_id: capabilityId, contract_role: role, contract_id: k.id, contract_version_pk: at, definition_digest: 'a'.repeat(64), schema_digest: sha(JSON.stringify(k.schema)), scenario_id: capabilityId });
+  const detail = (/** @type {{id: string, schema: any}} */ k, /** @type {number} */ at) => ({ contractId: 'live-scenario-circuit.v1', status: 'AVAILABLE', capabilityId, namespaceId: 'sidefx:capabilities', identity: { capabilityVersionPk: String(revision) }, navigation: { items: [] }, detail: { id: `contract:${at}`, kind: 'contract', label: k.id, status: 'DECLARED', body: k.schema } });
   return {
     details: { contractId: 'capability-details.v1', status: 'READ', capabilityId, namespaceId: 'sidefx:capabilities', estateModelPk: 34, capabilityVersionPk: revision, readingDefinitionSha256: 'd'.repeat(64), readAt: '2026-11-15T12:00:00.0000000Z',
-      sets: { scenarios: [{ result_set: 'scenarios', row_state: 'ROW', capability_id: capabilityId, scenario_id: capabilityId, is_root: true, scenario_name: capabilityId, variants: 'COMPLETE' }], contracts } },
-    scenarios: { [`contract:${pk}`]: { contractId: 'live-scenario-circuit.v1', status: 'AVAILABLE', capabilityId, namespaceId: 'sidefx:capabilities', identity: { capabilityVersionPk: String(revision) }, navigation: { items: [] }, detail: { id: `contract:${pk}`, kind: 'contract', label: input.id, status: 'DECLARED', body: input.schema } } },
+      sets: { scenarios: [{ result_set: 'scenarios', row_state: 'ROW', capability_id: capabilityId, scenario_id: capabilityId, is_root: true, scenario_name: capabilityId, variants: 'COMPLETE' }], contracts: [row('INPUT', input, pk), row('OUTCOME', outcome, pk + 1)] } },
+    scenarios: { [`contract:${pk}`]: detail(input, pk), [`contract:${pk + 1}`]: detail(outcome, pk + 1) },
   };
 }
 
@@ -52,33 +65,62 @@ export function readsFor(/** @type {string} */ capabilityId, /** @type {number} 
 export const inline = (file) => { const { $schema, $id, title, description, $comment, examples, ...s } = schemaOf(file); return s; };
 
 /**
- * Approve a composition's pending declaration read (an import's or a derivation's) the way its page leads (CD8): the
- * band's link to the read's turn in the composition's OV3 panel, that turn's approval card there, and the approval
- * answering back to the composition. The notice, and the composition as it answered.
- * @param {import('./workbench-compose.js').ComposeDrive} drive @param {string} label
- * @param {{text: string}} page the composition as drawn @param {string} id @param {{conversationId: string, turnId: string}} read
+ * What the case's events show, computed here, independently of src/lib/run-calls.js: every call in cursor order with its
+ * parent call, the operation that made it (its local name in its caller) and the capability it reached, and the call
+ * the composition binds (for the whole run, the root's last call to what its output names, else none: the run's own).
+ * @param {any} c the case
  */
-export async function approveRead({ b, expect, submit }, label, page, id, read) {
-  const at = paths.composition(id);
-  const href = linksIn(page.text).find((h) => {
-    const u = new URL(h, 'http://page.invalid');
-    return u.pathname === at && u.searchParams.get('panel') === 'ov3' && u.hash === `#turn-${read.turnId}`;
+export function shownBy(c) {
+  const events = /** @type {any[]} */ (c.events);
+  const invocations = events.filter((e) => e.kind === INVOKED).sort((a, b) => a.cursor - b.cursor);
+  const root = events.find((e) => e.kind === 'run.admitted')?.payload.capability.subject;
+  const byRoot = new Map(invocations.map((e) => [e.payload.rootExecutionId, e]));
+  const calls = invocations.map((e) => {
+    const parent = byRoot.get(e.payload.parentRootExecutionId);
+    const caller = parent ? parent.payload.capabilityId : root;
+    const op = opOf(e.payload.invokingCellId ?? '');
+    return { cursor: e.cursor, parent: parent ? parent.cursor : null, capabilityId: e.payload.capabilityId, local: op.startsWith(`${caller}.`) ? op.slice(caller.length + 1) : op };
   });
-  assert.ok(href, `${label}: the composition links to the read's turn in its OV3 panel`);
-  const panel = await expect(b, `${label}: the OV3 panel at the read's turn`, href.split('#')[0], 200);
-  assert.ok(panel.text.includes(`id="turn-${read.turnId}"`), `${label}: the OV3 panel draws the read's turn`);
-  const done = await submit(b, label, panel, paths.conversation(read.conversationId), { intent: 'approve', turn: read.turnId });
-  assert.equal(new URL(done.location, 'http://redirect.invalid').pathname, at, `${label}: the approval answers back to the composition`);
-  return { notice: noticeIn(done.location), page: done.page };
+  const producer = resolvePointer(c.output ?? {}, workbenchPolicy.retained.producerPointer);
+  const bound = c.derive.call === 'root'
+    ? calls.filter((x) => x.parent === null && x.capabilityId === producer).at(-1)
+    : calls.find((x) => x.cursor === c.derive.call);
+  return { root, calls, producer: typeof producer === 'string' ? producer : undefined, bound, capabilityId: bound ? bound.capabilityId : root };
 }
 
 /**
- * @param {import('./workbench-compose.js').ComposeDrive & {facts?: any[]}} drive
+ * The catalog rows and declared reads the case needs, added to the fake (the person's own catalog lists every capability
+ * a card pins, CC3; the governed writer's input is the promotion request's contract); returns what restores the fake.
+ * @param {any} fake @param {any} c
  */
-export async function driveImportPromotion(drive) {
-  const { owner, clock, b, expect, submit, postBody, stored } = drive;
+function setUp(fake, c) {
+  const before = fake.catalog();
+  const ids = [declared.promote.capability, ...c.providers.map((/** @type {any} */ p) => p.capabilityId)];
+  const row = (/** @type {string} */ id) => ({ capabilityId: id, namespaceId: 'sidefx:capabilities', definitionDigest: `sha256:${sha(`pin:${id}`)}`, name: id, scenarioCount: 1, circuitAvailable: true });
+  fake.setCatalog([...(Array.isArray(before) ? before : []).filter((/** @type {any} */ r) => !ids.includes(r.capabilityId)), ...ids.map(row)]);
+  fake.setDeclaredReads(declared.promote.capability, readsFor(declared.promote.capability, 4962755, { id: declared.change.contractId, schema: inline('workbench/compose/promotion-request.schema.json') }, { id: 'declared-change-receipt.v1', schema: { type: 'object', required: ['disposition'], properties: { disposition: { type: 'string' } } } }));
+  c.providers.forEach((/** @type {any} */ p, /** @type {number} */ i) => fake.setDeclaredReads(p.capabilityId, readsFor(p.capabilityId, 900 + 10 * i, { id: p.input.contractId, schema: p.input.schema }, { id: p.outcome.contractId, schema: p.outcome.schema })));
+  return () => {
+    fake.setCatalog(before);
+    for (const id of ids) fake.setDeclaredReads(id, null);
+  };
+}
+
+/**
+ * @param {import('./workbench-compose.js').ComposeDrive} drive
+ * @returns {Promise<{orchestration: Map<string, Record<string, boolean>>, promotion: Record<string, any>[]}>}
+ */
+export async function driveComposition(drive) {
+  const { owner, clock, b, expect, submit, postBody, stored, views } = drive;
+  /** @type {Map<string, Record<string, boolean>>} */
+  const orchestration = new Map();
+  /** @type {Record<string, any>[]} */
+  const promotion = [];
+  const D = operationsCopy.runs.orchestration.derive;
   const conversations = async () => (await owner.app.content.list('workbench')).map((/** @type {any} */ r) => r.doc);
-  const turnOf = async (/** @type {string} */ conversationId) => (await conversations()).find((c) => c.conversationId === conversationId)?.turns.at(-1);
+  const turnCount = async () => (await conversations()).reduce((/** @type {number} */ n, /** @type {any} */ x) => n + x.turns.length, 0);
+  /** The context the last page was drawn from. */
+  const drawn = () => views.last()?.ctx?.data;
   const settle = async (/** @type {string} */ label, /** @type {string} */ conversationId) => {
     for (let i = 0; i < 8; i++) {
       clock.t += (workbenchPolicy.stateCacheSeconds + 1) * 1000;
@@ -86,130 +128,164 @@ export async function driveImportPromotion(drive) {
       if (JSON.parse(state.text).turns.every((/** @type {any} */ x) => x.terminal)) return;
     }
   };
-  /** Approve a turn through its rendered card; the notice. */
-  const approve = async (/** @type {string} */ label, /** @type {string} */ conversationId, /** @type {string} */ turnId) => {
+  /** Approve a turn through its rendered card. @param {string} label @param {string} conversationId @param {string} turnId */
+  const approve = async (label, conversationId, turnId) => {
     const at = paths.conversation(conversationId);
     const page = await expect(b, `${label}: the conversation`, at, 200);
     const done = await submit(b, label, page, at, { intent: 'approve', turn: turnId });
     return { notice: noticeIn(done.location), page };
   };
-  const facts = [];
-  const requestSchema = inline('workbench/compose/promotion-request.schema.json');
-  const importSchema = { type: 'object', additionalProperties: false, required: ['capabilityId', 'namespaceId'], properties: { capabilityId: { type: 'string', minLength: 1 }, namespaceId: { type: 'string', minLength: 1 } } };
-  for (const c of promotionCases()) {
-    const L = (/** @type {string} */ s) => `promotion case ${c.caseId}: ${s}`;
-    const src = c.source;
-    const catalogBefore = owner.fake.catalog();
-    const row = (/** @type {string} */ id, /** @type {string} */ digest) => ({ capabilityId: id, namespaceId: 'sidefx:capabilities', definitionDigest: `sha256:${digest}`, name: id, scenarioCount: 1, circuitAvailable: true });
-    owner.fake.setCatalog([...(Array.isArray(catalogBefore) ? catalogBefore : []), row(declared.import.capability, '1'.repeat(64)), row(declared.promote.capability, '2'.repeat(64)), row(src.capabilityId, '3'.repeat(64))]);
-    owner.fake.setDeclaredReads(declared.import.capability, readsFor(declared.import.capability, 700, { id: 'read-declared-capability-document-request.v1', schema: importSchema }, null));
-    owner.fake.setDeclaredReads(declared.promote.capability, readsFor(declared.promote.capability, 5253218, { id: 'composition-promotion-request.v1', schema: requestSchema }, { id: 'composition-promotion-result.v1' }));
-    const inputContract = src.document.contracts.find((/** @type {any} */ k) => k.id === src.document.cli.input.contract);
-    const outcomeContract = src.document.scenarios.find((/** @type {any} */ s) => s.root)?.outcomeContract;
-    owner.fake.setDeclaredReads(src.capabilityId, readsFor(src.capabilityId, Number(src.capabilityRevision), { id: inputContract.id, schema: inputContract.schema }, { id: outcomeContract }));
-    clock.t += (workbenchPolicy.declarationCacheSeconds + 1) * 1000;
-
-    // Import: a new composition and the declaration read proposed in its conversation.
-    const list = await expect(b, L('compositions'), paths.compose(), 200);
-    const proposedImport = await submit(b, L('import'), list, paths.compose(), { intent: 'compose-import' }, { set: { title: `Imported ${src.capabilityId}`.slice(0, 80), capabilityId: src.capabilityId } });
-    assert.equal(noticeIn(proposedImport.location), 'act-proposed', L('the import is proposed'));
-    const id = compositionIn(proposedImport.location);
-    const at = paths.composition(id);
-    const proposedDoc = (await stored()).find((d) => d.compositionId === id);
-    const pending = proposedDoc?.import;
-    assert.ok(pending, L('the composition keeps the proposed import'));
-    // The read is a turn of the composition's own conversation (CD8), approved in its OV3 panel.
-    const own = (await conversations()).find((x) => x.conversationId === pending.conversationId);
-    assert.ok(proposedDoc.conversationId === pending.conversationId && own?.compositionId === id, L("the declaration read is a turn of the composition's own conversation"));
-    const answer = { capabilityId: src.capabilityId, documentInstalled: true, documentDigest: src.documentDigest, document: src.document };
-    owner.fake.planRuns({ given: answer });
-    const readApproval = await approveRead(drive, L('approve the declaration read'), proposedImport.page, id, pending);
-    assert.equal(readApproval.notice, 'admitted', L('the declaration read is admitted by its approval'));
-    await settle(L('the declaration read'), pending.conversationId);
-    owner.fake.planRuns();
-    const composer = await expect(b, L('the composition, its import read'), at, 200);
-    const before = (await stored()).find((d) => d.compositionId === id);
-    const applied = await submit(b, L('apply the import'), composer, at, { intent: 'compose-import-apply' });
-    assert.equal(noticeIn(applied.location), 'card-placed', L('the imported declaration is applied'));
-    let doc = (await stored()).find((d) => d.compositionId === id);
-    const kept = (await owner.app.content.list('composition-revisions')).map((/** @type {any} */ r) => r.doc).find((r) => r.compositionId === id && r.candidate.revision === doc.candidate.revision);
-    const altered = structuredClone(doc.candidate);
-    altered.source.document = { ...altered.source.document, inquiries: [...(altered.source.document.inquiries ?? []), 'changed'] };
-
-    // Layout is not meaning: moving the source card changes no digest.
-    const card = doc.candidate.cards[0];
-    const digestBeforeMove = doc.candidate.digest;
-    await postBody(b, L('move the source card'), applied.page, at, { intent: 'compose-move', card: card.id, x: '2', y: '1' });
-    doc = (await stored()).find((d) => d.compositionId === id);
-    const layoutPreserves = doc.candidate.digest === digestBeforeMove && doc.layout.revision > 0;
-
-    // Promote from the review page; then change the meaning: the earlier preparation must be refused at approval.
-    const target = c.target.capabilityId;
-    let review = await expect(b, L('review'), paths.composeReview(id), 200);
-    const proposed = await submit(b, L('propose promotion'), review, at, { intent: 'compose-promote' }, { set: { target } });
-    assert.equal(noticeIn(proposed.location), 'act-proposed', L('the promotion is proposed'));
-    doc = (await stored()).find((d) => d.compositionId === id);
-    const first = doc.promotion;
-    const firstTurn = await turnOf(first.conversationId);
-    const request = firstTurn?.invocation?.body.input;
-    const verdict = evaluateDeclared(requestSchema, [request], { profile: evaluationProfile, timeoutMs: workbenchPolicy.authoring.evaluationMs });
-    const removed = await postBody(b, L('remove the source card (a change of meaning)'), review, at, { intent: 'compose-remove', at: String(doc.candidate.revision), card: card.id });
-    const staleApproval = await approve(L('approve the stale promotion'), first.conversationId, first.turnId);
-    const semanticEditInvalidates = noticeIn(removed.location) === 'card-removed' && staleApproval.notice === 'conflict';
-    const undone = await postBody(b, L('undo the removal'), removed.page, at, { intent: 'compose-undo', at: String((await stored()).find((d) => d.compositionId === id).candidate.revision) });
-    void undone;
-    doc = (await stored()).find((d) => d.compositionId === id);
-    review = await expect(b, L('review again'), paths.composeReview(id), 200);
-    const again = await submit(b, L('propose promotion again'), review, at, { intent: 'compose-promote' }, { set: { target } });
-    doc = (await stored()).find((d) => d.compositionId === id);
-    const second = doc.promotion;
-    const mapping = identityMapping(src.document, target);
-    const installed = mapAuthority(src.document, mapId(src.capabilityId, target));
-    const result = {
-      contractId: 'composition-promotion-result.v1', status: 'PROMOTED', principalId: request?.principalId ?? null, compositionId: id,
-      candidate: { revision: second.revision, digest: second.digest }, source: { capabilityId: src.capabilityId, namespaceId: src.namespaceId, capabilityRevision: src.capabilityRevision, documentDigest: src.documentDigest },
-      target: { capabilityId: target, namespaceId: 'sidefx:capabilities' }, mapping,
-      dsl: { digest: `sha256:${'4'.repeat(64)}`, bytes: 1, text: `capability ${target}` }, compiled: { status: 'COMPILED' },
-      proof: [{ kind: 'compiled-equivalence', passed: true, comparedNodes: 1, differences: null }, { kind: 'installed-equivalence', passed: true, comparedNodes: 1, differences: null }],
-      proofCases: declared.proofCases, disposition: 'COMMITTED', admission: { disposition: 'COMMITTED' },
-      installed: { documentInstalled: true, documentDigest: `sha256:${'5'.repeat(64)}`, capabilityRevision: '1' }, isMcpTooling: true,
-    };
-    owner.fake.planRuns({ given: result });
-    const admissionsBefore = owner.fake.admissions.length;
-    const promoteApproval = await approve(L('approve the promotion'), second.conversationId, second.turnId);
-    const afterFirst = owner.fake.admissions.length;
-    // The same card posted again, from the page it was rendered on: nothing more is admitted (W2).
-    await submit(b, L('approve the promotion twice'), promoteApproval.page, paths.conversation(second.conversationId), { intent: 'approve', turn: second.turnId });
-    const duplicateSingle = owner.fake.admissions.length === afterFirst && afterFirst === admissionsBefore + 1;
-    await settle(L('the promotion run'), second.conversationId);
-    owner.fake.planRuns();
-    review = await expect(b, L('review, the promotion finished'), paths.composeReview(id), 200);
-    const drawn = review.text.includes(target) && review.text.includes('PROMOTED');
-    const comparison = compareAuthorities(src.document, installed, target, mapping);
-
-    facts.push({
-      caseId: c.caseId,
-      importProposed: Boolean(pending) && pending.capabilityId === src.capabilityId,
-      importApplied: before?.candidate.source === undefined && doc.candidate.source?.capabilityId === src.capabilityId && doc.import === undefined,
-      sourceLossless: canonical(doc.candidate.source?.document) === canonical(src.document) && JSON.stringify(doc.candidate.source?.document) === JSON.stringify(src.document) && canonical(kept?.candidate.source?.document) === canonical(src.document),
-      sourcePinned: doc.candidate.source?.capabilityRevision === src.capabilityRevision && doc.candidate.source?.documentDigest === src.documentDigest,
-      digestCoversSource: candidateDigest(doc.candidate) === doc.candidate.digest && candidateDigest(altered) !== candidateDigest(doc.candidate),
-      layoutPreserves,
-      requestCarriesCandidate: !!request && request.compositionId === id && request.candidate.revision === first.revision && request.candidate.digest === first.digest && JSON.stringify(request.candidate.source.document) === JSON.stringify(src.document) && request.target.capabilityId === target,
-      requestConforms: verdict.state === 'supported' && verdict.results[0]?.valid === true,
-      semanticEditInvalidates,
-      reproposed: noticeIn(again.location) === 'act-proposed' && second.turnId !== first.turnId && second.digest === doc.candidate.digest,
-      promotionAdmitted: promoteApproval.notice === 'admitted',
-      duplicateSingle,
-      resultDrawn: drawn,
-      mappingComplete: mapping.length === 1 + src.document.scenarios.reduce((/** @type {number} */ n, /** @type {any} */ s) => n + 1 + (s.operations ?? []).length + new Set([...(s.operations ?? []).map((/** @type {any} */ o) => o.portId), ...(s.portBindings ?? []).map((/** @type {any} */ p) => p.portId)].filter(Boolean)).size, 0),
-      identityNormalizedEqual: comparison.equal && comparison.identityOwned,
-      sharedDependenciesUnchanged: comparison.sharedUnchanged && canonical(sharedOf(installed)) === canonical(sharedOf(src.document)),
+  /** Follow a link the page renders: the first whose path and query hold every entry. @param {string} label @param {{text: string}} page @param {string} path @param {Record<string, string>} has */
+  const follow = async (label, page, path, has) => {
+    const href = linksIn(page.text).find((h) => {
+      const u = new URL(h, 'http://page.invalid');
+      return u.pathname === path && Object.entries(has).every(([k, v]) => u.searchParams.get(k) === v);
     });
-    owner.fake.setCatalog(catalogBefore);
-    for (const cap of [declared.import.capability, declared.promote.capability, src.capabilityId]) owner.fake.setDeclaredReads(cap, null);
+    assert.ok(href, `${label}: the page links to ${path} with ${JSON.stringify(has)}`);
+    return { href: /** @type {string} */ (href), page: await expect(b, label, /** @type {string} */ (href), 200) };
+  };
+
+  for (const c of compositionCases()) {
+    const L = (/** @type {string} */ s) => `composition case ${c.caseId}: ${s}`;
+    const restore = setUp(owner.fake, c);
+    const shown = shownBy(c);
+    // An independent case: the earlier cases' admissions do not count against this one's allowance; the reads are fresh.
+    clock.t += 60 * 60 * 1000 + (workbenchPolicy.declarationCacheSeconds + 1) * 1000;
+
+    // ------------------------------------------------ the objective, pursued: its run carries the case's events
+    owner.fake.planRuns({ script: c.events, retained: 'complete', output: 'route', ...(shown.producer ? { target: shown.producer } : {}) });
+    const home = await expect(b, L('the workbench'), paths.home(), 200);
+    const started = await submit(b, L('the objective'), home, paths.home(), { intent: 'objective' }, { set: { objective: c.run.objective } });
+    const pursuit = conversationIn(started.location);
+    const objectiveTurn = (await conversations()).find((x) => x.conversationId === pursuit)?.turns.at(-1);
+    assert.equal((await approve(L('approve the objective'), pursuit, objectiveTurn.turnId)).notice, 'admitted', L('the objective is admitted by its approval'));
+    await settle(L('the pursuit'), pursuit);
+    owner.fake.planRuns();
+    const runId = (await conversations()).find((x) => x.conversationId === pursuit)?.turns.at(-1)?.runId;
+    assert.ok(runId, L('the turn keeps its run'));
+    const tab = paths.networkRun(runId);
+
+    // ------------------------------------------------ the Orchestration tab: every card opened by its rendered link
+    const conversation = await expect(b, L('the conversation'), paths.conversation(pursuit), 200);
+    const opened = await follow(L("the turn's orchestration"), conversation, tab, { tab: 'orchestration' });
+    /** @type {Map<number, {local?: string, capabilityId?: string}>} */
+    const seen = new Map();
+    const queue = [opened.href];
+    const visited = new Set(queue);
+    while (queue.length) {
+      const href = /** @type {string} */ (queue.shift());
+      const page = await expect(b, L(`the orchestration at ${href}`), href, 200);
+      const o = drawn()?.run?.orchestration;
+      if (!o || !['ok', 'partial'].includes(o.state)) break;
+      const cards = new Map(o.cards.map((/** @type {any} */ k) => [k.key, k]));
+      for (const card of o.cards.filter((/** @type {any} */ k) => k.open)) {
+        for (const r of card.rows) for (const x of r.calls) {
+          const reached = cards.get(String(x.cursor));
+          if (page.text.includes(r.local ?? '') && (!reached || page.text.includes(reached.capabilityId))) seen.set(x.cursor, { local: r.local, capabilityId: reached?.capabilityId });
+        }
+      }
+      for (const card of o.cards.filter((/** @type {any} */ k) => !k.open && k.inside > 0)) {
+        const next = linksIn(page.text).find((h) => {
+          const u = new URL(h, 'http://page.invalid');
+          return u.pathname === tab && u.searchParams.get('open') === card.key && !u.searchParams.has('derive') && !u.searchParams.has('steps');
+        });
+        if (next && !visited.has(next)) {
+          visited.add(next);
+          queue.push(next);
+        }
+      }
+    }
+    const orchestrationDrawn = shown.calls.every((x) => seen.get(x.cursor)?.local === x.local && seen.get(x.cursor)?.capabilityId === x.capabilityId);
+
+    // ------------------------------------------------ derive: the sheet names what will be bound; the post admits nothing
+    const top = await expect(b, L('the orchestration again'), paths.withQuery(tab, { tab: 'orchestration' }), 200);
+    const sheet = await follow(L('the derive sheet'), top, tab, { tab: 'orchestration', derive: String(c.derive.call) });
+    const offered = drawn()?.run?.orchestration?.derive;
+    const sheetByReference = offered?.capabilityId === c.expect.capabilityId && String(offered.call) === String(c.derive.call) && Object.keys(offered).every((k) => ['call', 'capabilityId', 'operationId', 'local'].includes(k))
+      && sheet.page.text.includes(c.expect.capabilityId) && sheet.page.text.includes(D.fromNote);
+    const admissions = owner.fake.admissions.length;
+    const turns = await turnCount();
+    const made = await submit(b, L('derive'), sheet.page, paths.compose(), { intent: 'compose-derive', call: String(c.derive.call) }, { set: { title: c.run.objective.slice(0, workbenchPolicy.compose.titleMaxChars) } });
+    assert.equal(noticeIn(made.location), 'composition-derived', L('the composition is derived'));
+    const id = compositionIn(made.location);
+    const at = paths.composition(id);
+    let doc = (await stored()).find((d) => d.compositionId === id);
+    const from = doc.candidate.derivedFrom;
+    const derivedWithoutRun = owner.fake.admissions.length === admissions && (await turnCount()) === turns && doc.candidate.cards.length === 1 && doc.candidate.bindings.length === 0
+      && doc.candidate.cards[0].capability.capabilityId === c.expect.capabilityId && from?.runId === runId && from.capabilityId === c.expect.capabilityId
+      && (shown.bound ? from.call === shown.bound.cursor : !('call' in from)) && shown.capabilityId === c.expect.capabilityId;
+
+    // ------------------------------------------------ compose: a second provider placed and bound, through the forms
+    const one = drawn()?.operations;
+    const [first, second] = c.providers;
+    let operationsDrawn = same(one, [{ card: doc.candidate.cards[0].id, capabilityId: first.capabilityId, fed: 'request' }]) && made.page.text.includes(first.capabilityId);
+    const hit = await expect(b, L('search the catalog'), paths.withQuery(at, { q: second.capabilityId }), 200);
+    const placed = await submit(b, L('place the second provider'), hit, at, { intent: 'compose-place', capability: second.capabilityId });
+    assert.equal(noticeIn(placed.location), 'card-placed', L('the second provider is placed'));
+    doc = (await stored()).find((d) => d.compositionId === id);
+    const [c1, c2] = doc.candidate.cards;
+    const unbound = drawn()?.operations;
+    const end = (/** @type {any} */ card, /** @type {string} */ role) => `${card.id}|${role}|${card.contracts.find((/** @type {any} */ k) => k.role === role).contractId}`;
+    const bound = await submit(b, L('bind the first to the second'), placed.page, at, { intent: 'compose-bind', from: end(c1, 'OUTCOME') }, { set: { to: end(c2, 'INPUT') } });
+    assert.equal(noticeIn(bound.location), 'bound', L('the binding is drawn'));
+    const two = [{ card: c1.id, capabilityId: first.capabilityId, fed: 'request' }, { card: c2.id, capabilityId: second.capabilityId, fed: 'previous' }];
+    operationsDrawn &&= same(unbound, [two[0], { ...two[1], fed: 'nothing' }]) && same(drawn()?.operations, two) && bound.page.text.includes(second.capabilityId);
+    let review = await expect(b, L('review'), paths.composeReview(id), 200);
+    operationsDrawn &&= drawn()?.review?.admission?.state === 'ready' && same(drawn()?.review?.admission?.operations, two) && two.every((o) => review.text.includes(o.capabilityId));
+
+    // ------------------------------------------------ layout is not meaning
+    doc = (await stored()).find((d) => d.compositionId === id);
+    const digest = doc.candidate.digest;
+    const moved = await postBody(b, L('move the second card'), review, at, { intent: 'compose-move', card: c2.id, x: '14', y: '3' });
+    const layoutPreserves = noticeIn(moved.location) === 'card-moved' && (await stored()).find((d) => d.compositionId === id).candidate.digest === digest && same(drawn()?.operations, two);
+
+    // ------------------------------------------------ promote: proposed, the meaning changed, refused, undone, again
+    review = await expect(b, L('review, to propose'), paths.composeReview(id), 200);
+    const proposed = await submit(b, L('propose promotion'), review, at, { intent: 'compose-promote' }, { set: { target: c.target, purpose: c.purpose } });
+    assert.equal(noticeIn(proposed.location), 'act-proposed', L('the promotion is proposed'));
+    const firstPromotion = (await stored()).find((d) => d.compositionId === id).promotion;
+    const invocation = (await conversations()).find((x) => x.conversationId === firstPromotion.conversationId)?.turns.find((/** @type {any} */ t) => t.turnId === firstPromotion.turnId)?.invocation;
+    const request = invocation?.body.input;
+    const text = typeof request?.payload?.source === 'string' ? request.payload.source : '';
+    const providers = [...text.matchAll(/^operation (\S+) uses provider (\S+)$/gm)].map((m) => [m[1], m[2]]);
+    const evidence = c.events.flatMap((/** @type {any} */ e) => [e.eventId, e.payload.rootExecutionId, e.payload.invokingCellId].filter((v) => typeof v === 'string'));
+    const asked = JSON.stringify(request ?? {});
+    const requestByReference = invocation?.body.subject === declared.promote.capability && request?.contractId === declared.change.contractId && request?.changeKind === declared.change.changeKind
+      && Object.entries(declared.change.payload).every(([k, v]) => same(request.payload[k], v))
+      && same(providers, [[`${c.target}.${c1.id}`, first.capabilityId], [`${c.target}.${c2.id}`, second.capabilityId]])
+      && evidence.every((v) => !asked.includes(v))
+      && text.includes(JSON.stringify(first.input.schema)) && text.includes(JSON.stringify(second.outcome.schema))
+      && (JSON.stringify(second.input.schema) === JSON.stringify(first.input.schema) || !text.includes(JSON.stringify(second.input.schema)));
+    const verdict = evaluateDeclared(inline('workbench/compose/promotion-request.schema.json'), [request], { profile: evaluationProfile, timeoutMs: workbenchPolicy.authoring.evaluationMs });
+    const requestConforms = verdict.state === 'supported' && verdict.results[0]?.valid === true;
+    review = await expect(b, L('review, the promotion proposed'), paths.composeReview(id), 200);
+    const sourceDrawn = drawn()?.review?.admission?.source === text && text.length > 0 && review.text.includes(`uses provider ${first.capabilityId}`);
+    doc = (await stored()).find((d) => d.compositionId === id);
+    const removed = await postBody(b, L('remove the second card (a change of meaning)'), review, at, { intent: 'compose-remove', at: String(doc.candidate.revision), card: c2.id });
+    const stale = await approve(L('approve the promotion prepared before the change'), firstPromotion.conversationId, firstPromotion.turnId);
+    const semanticEditInvalidates = noticeIn(removed.location) === 'card-removed' && stale.notice === 'conflict';
+    await postBody(b, L('undo the removal'), removed.page, at, { intent: 'compose-undo', at: String((await stored()).find((d) => d.compositionId === id).candidate.revision) });
+    const back = (await stored()).find((d) => d.compositionId === id);
+    review = await expect(b, L('review, to propose again'), paths.composeReview(id), 200);
+    const again = await submit(b, L('propose promotion again'), review, at, { intent: 'compose-promote' }, { set: { target: c.target, purpose: c.purpose } });
+    const latest = (await stored()).find((d) => d.compositionId === id).promotion;
+    const reproposed = noticeIn(again.location) === 'act-proposed' && latest.turnId !== firstPromotion.turnId && latest.digest === back.candidate.digest && back.candidate.digest === digest;
+    owner.fake.planRuns({ given: { contractId: 'declared-change-receipt.v1', disposition: 'COMMITTED' } });
+    const before = owner.fake.admissions.length;
+    const admitted = await approve(L('approve the promotion'), latest.conversationId, latest.turnId);
+    const promotionAdmitted = admitted.notice === 'admitted';
+    await submit(b, L('approve the promotion twice'), admitted.page, paths.conversation(latest.conversationId), { intent: 'approve', turn: latest.turnId });
+    const duplicateSingle = owner.fake.admissions.length === before + 1;
+    await settle(L('the promotion run'), latest.conversationId);
+    owner.fake.planRuns();
+    review = await expect(b, L('review, the promotion answered'), paths.composeReview(id), 200);
+    const finished = drawn()?.review?.admission;
+    const resultDrawn = finished?.state === 'finished' && finished.disposition === 'COMMITTED' && review.text.includes('COMMITTED') && review.text.includes(c.target);
+
+    orchestration.set(c.caseId, { orchestrationDrawn, sheetByReference, derivedWithoutRun, operationsDrawn });
+    promotion.push({ caseId: c.caseId, layoutPreserves, requestByReference, requestConforms, sourceDrawn, semanticEditInvalidates, reproposed, promotionAdmitted, duplicateSingle, resultDrawn });
+    restore();
     clock.t += (workbenchPolicy.declarationCacheSeconds + 1) * 1000;
   }
-  drive.facts = facts;
-  return facts;
+  return { orchestration, promotion };
 }

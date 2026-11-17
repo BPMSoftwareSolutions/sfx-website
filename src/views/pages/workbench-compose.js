@@ -9,9 +9,9 @@
  * edge (public/css/workbench-compose.css). Each region is drawn by its own module (src/views/workbench/compose/) from its
  * own part of ctx.data (contracts/workbench/compose-view.schema.json composer). Nothing on the page runs anything (CC1, CC7).
  *
- * A derived composition (docs/compose-orchestration-plan.md 7.4) draws its scenario above the canvas (its operations in
- * order, each call claimed; ./compose/scenario.js), lists it at the top of the outline, and inspects an operation in the
- * inspector (?inspect=operation&op=), the OV3 panel beside it as always.
+ * Above the canvas, the operations a promotion would declare (./compose/operations.js): the cards in the order they were
+ * placed, each bound as a provider, by reference (docs/composition-by-reference.md); the status strip names the run a
+ * derived composition came from.
  *
  * On a phone the canvas gives way to the outline form and each panel is a sheet (6.7, 6.8): the one ?panel= names, else
  * the inspector while something is selected; the panel bar switches between them with links, so it works without a
@@ -30,30 +30,11 @@ import { inspectorPanel } from '../workbench/compose/inspector.js';
 import { outlineForm } from '../workbench/compose/outline.js';
 import { ov3Panel } from '../workbench/compose/ov3.js';
 import { proposalInspector } from '../workbench/compose/proposal.js';
-import { operationInspector, runCapturePanel, scenarioPanel } from '../workbench/compose/scenario.js';
-import { readBand, readStep } from '../workbench/compose/pending.js';
+import { operationsPanel } from '../workbench/compose/operations.js';
 import { icon } from '../workbench/icons.js';
 import { fill } from '../workbench/copy.js';
 
 /** @typedef {'catalog'|'inspector'|'ov3'} Panel */
-
-/**
- * The composition's import (./compose-promotion.js), above the canvas: a proposed declaration read (an import's, or a
- * derivation's, applied with its scenario: docs/compose-orchestration-plan.md OD11) with its phase, what to do next and
- * the way to do it (./compose/pending.js); or the imported declaration the candidate carries, with the way to review and
- * promote it.
- * @param {any} d
- */
-function importBand(d) {
-  const P = cc.promotion;
-  const c = d.composition;
-  if (c.import) return readBand(d);
-  if (c.source) {
-    return html`<div class="wb-pm-card" role="region" aria-label="${P.sourceTitle}"><b>${P.sourceTitle}</b> <code>${c.source.capabilityId}</code> <span class="wb-muted">${P.sourceRevision} ${c.source.capabilityRevision} · ${fill(P.sourceCounts, { scenarios: c.source.scenarios, operations: c.source.operations, ports: c.source.ports })}</span>
-      <a class="wb-btn wb-btn-ghost wb-btn-sm" href="${paths.composeReview(c.id)}">${icon('admission', 'wb-i-sm')}${P.sourceReview}</a></div>`;
-  }
-  return '';
-}
 
 /** @param {import('../layout.js').PageContext} ctx */
 export default function render(ctx) {
@@ -71,8 +52,6 @@ export default function render(ctx) {
   /** @type {[Panel, string, string][]} */
   const bar = [['catalog', 'catalog', R.catalog], ['inspector', 'inspector', R.inspector], ['ov3', 'chat', R.ov3]];
   const thread = d.ov3.thread;
-  // While a declaration read is pending, the empty canvas says what comes next in place of its two ways to begin.
-  const step = readStep(d);
   return composePage(ctx, {
     title: `${d.composition.title} · ${cc.frame.surface}`,
     top: html`${composeCrumb()}${compositionTitle(d)}`,
@@ -87,12 +66,11 @@ export default function render(ctx) {
       <div class="wb-cc-work">
         <section class="${cx('wb-cc-stage', d.outline && 'is-outline')}" aria-label="${R.canvas}">
           ${canvasToolbar(d)}
-          ${deleteConfirm(d)}${sessionNote(d.run)}${importBand(d)}
-          ${runCapturePanel(d)}
-          <div class="wb-cc-canvas">${scenarioPanel(d)}${d.runCapture && !d.canvas.cards.length && !d.proposal?.shown ? '' : canvasSvg(d.canvas, { proposal: d.proposal, ...(step ? { begin: { text: step.text, actions: step.actions } } : {}) })}</div>
-          ${d.runCapture && !d.canvas.cards.length ? '' : outlineForm(d)}
+          ${deleteConfirm(d)}${sessionNote(d.run)}${operationsPanel(d)}
+          <div class="wb-cc-canvas">${canvasSvg(d.canvas, { proposal: d.proposal })}</div>
+          ${outlineForm(d)}
         </section>
-        ${inspector ? (d.selection.inspect === 'proposal' ? proposalInspector : d.selection.inspect === 'operation' ? operationInspector : inspectorPanel)(d, { sheet: sheet === 'inspector' }) : ''}
+        ${inspector ? (d.selection.inspect === 'proposal' ? proposalInspector : inspectorPanel)(d, { sheet: sheet === 'inspector' }) : ''}
       </div>
       ${ov3Panel(d, ctx, { sheet: sheet === 'ov3', close: at })}
     </div>

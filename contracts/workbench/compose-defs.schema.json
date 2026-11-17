@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json",
+  "$id": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json",
   "title": "Capability Composer shared definitions",
   "description": "Definitions shared by the stored composition and its revisions, the composer's posts, its query, its view data and its copy (docs/capability-composer-plan.md sections 3, 4.2 and 8). One definition per concept: a list two contracts share (the simulation kinds, the viewpoints, the altitudes, the states of 3.4 and 6.4) is declared here once.",
   "$comment": "A new file rather than the next version of workbench/journey: journey v1 is referenced by twelve contracts, each of which a new $id would have forced to a version of its own, while nothing here changes a definition journey already holds (plan 4.5, corrected 2026-11-13).",
@@ -401,9 +401,10 @@
         "readBy",
         "readAt",
         "answerDigest",
-        "answer"
+        "answer",
+        "runId"
       ],
-      "$comment": "The last check kept about the candidate (CC5): whose read, when, the answer's digest and the candidate digest it judged. Strict on what the frame reads (each binding's holds, admissible, the digest judged), tolerant of each record. Written only once a check is published (U31, VL1); a check for another digest is drawn as stale.",
+      "$comment": "The last check kept about the candidate (CC5): whose read, when, the run that answered it, the answer's digest, the candidate digest it judged, and the verdicts the frame reads (admissible, each binding's holds). The answer's findings are read from that run when a page draws them, never kept (flight frontier-composition-correction-20261116; docs/composition-by-reference.md CE2, CE3). Written only once a check is published (U31, VL1); a check for another digest is drawn as stale.",
       "properties": {
         "candidateDigest": {
           "$ref": "#/$defs/digest"
@@ -428,12 +429,13 @@
         },
         "answer": {
           "type": "object",
-          "additionalProperties": true,
+          "additionalProperties": false,
           "required": [
             "candidateDigest",
             "admissible",
             "bindings"
           ],
+          "$comment": "The verdicts kept of the answer: the digest it judged, admissible, and each binding’s holds. Nothing else of the answer is kept.",
           "properties": {
             "candidateDigest": {
               "$ref": "#/$defs/digest"
@@ -447,7 +449,7 @@
               "x-uniqueBy": "id",
               "items": {
                 "type": "object",
-                "additionalProperties": true,
+                "additionalProperties": false,
                 "required": [
                   "id",
                   "holds"
@@ -459,25 +461,15 @@
                   "holds": {
                     "type": "boolean",
                     "$comment": "The estate's own answer, a member of its own: never derived from a code (CC4, 3.4)."
-                  },
-                  "findings": {
-                    "type": "array",
-                    "maxItems": 20,
-                    "items": {
-                      "$ref": "#/$defs/record"
-                    }
                   }
                 }
               }
-            },
-            "findings": {
-              "type": "array",
-              "maxItems": 40,
-              "items": {
-                "$ref": "#/$defs/record"
-              }
             }
           }
+        },
+        "runId": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId",
+          "$comment": "The check’s run: its answer, findings included, is read there when drawn."
         }
       }
     },

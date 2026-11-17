@@ -3,40 +3,40 @@
 /* eslint-disable */
 "use strict";
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const validate_grammar = validate1685;
-const schema2867 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json","title":"Consumer flight composition: grammar","$defs":{"pin":{"type":"object","additionalProperties":false,"required":["id","revision","digest"],"properties":{"id":{"type":"string","minLength":1,"maxLength":200},"revision":{"type":"string","pattern":"^[1-9][0-9]*$"},"digest":{"$ref":"https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/digest"}}},"snapshot":{"type":"object","additionalProperties":false,"required":["id","revision","digest","schemaText"],"properties":{"id":{"type":"string","minLength":1,"maxLength":200},"revision":{"type":"string","pattern":"^[1-9][0-9]*$"},"digest":{"$ref":"https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/digest"},"schemaText":{"type":"string","minLength":2}}},"bound":{"type":"object","additionalProperties":false,"required":["capability","namespace","execution","input","output","projection","bindings","acceptance"],"properties":{"capability":{"$ref":"https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json#/$defs/pin"},"namespace":{"type":"string","minLength":1,"maxLength":200},"execution":{"$ref":"https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json#/$defs/pin"},"input":{"$ref":"https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json#/$defs/snapshot"},"output":{"$ref":"https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json#/$defs/snapshot"},"projection":{"type":"array","items":{"$ref":"https://www.sidefx.io/contracts/workbench/authoring-profile/v2.json#/$defs/rule"}},"bindings":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["step","from","to","valueType","encoding"],"properties":{"step":{"enum":["entry","candidate","validate","prove","admit","publish","discover","return"]},"from":{"$ref":"https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json#/$defs/jsonPath"},"to":{"type":"string","pattern":"^[A-Za-z_][A-Za-z0-9_]*$","maxLength":400},"valueType":{"enum":["null","boolean","number","string","array","object"]},"encoding":{"enum":["json","json-text"]}}}},"inference":{"type":"object","additionalProperties":false,"required":["role","provider","frontierRequired"],"properties":{"role":{"enum":["generate","repair","judge","explain"]},"provider":{"$ref":"https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json#/$defs/pin"},"frontierRequired":{"const":false}}},"acceptance":{"type":"object","additionalProperties":false,"required":["expect","obligations"],"properties":{"expect":{"$ref":"https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json#/$defs/expectation"},"obligations":{"$ref":"https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json#/$defs/obligationIds"}}}}},"stages":{"const":[{"id":"entry","dependsOn":[],"obligation":"entry-material"},{"id":"candidate","dependsOn":["entry"],"obligation":"candidate-lineage"},{"id":"validate","dependsOn":["candidate"],"obligation":"consumer-validation"},{"id":"prove","dependsOn":["validate"],"obligation":"actual-proof-execution"},{"id":"admit","dependsOn":["prove"],"obligation":"proven-candidate-admission"},{"id":"publish","dependsOn":["admit"],"obligation":"requested-products-publication"},{"id":"discover","dependsOn":["publish"],"obligation":"revision-rediscovery"},{"id":"return","dependsOn":["discover"],"obligation":"complete-retained-result"}]},"minimum":{"const":{"authorization":"existing-approval-required","evidence":"execution-pinned","proof":"actual-cases-required","repair":"new-candidate-revision","completion":"all-obligations-and-full-result","inputValidation":"complete-bound-payload-before-invocation","acceptance":"explicit-stage-expectation-and-obligation-coverage"}},"jsonPath":{"type":"string","maxLength":4000,"pattern":"^\\$(?:\\.[A-Za-z_][A-Za-z0-9_-]*|\\.\"(?:[^\"\\\\\\u0000-\\u001f]|\\\\[\"\\\\/bfnrt]|\\\\u[0-9a-fA-F]{4})*\"|\\[(?:0|[1-9][0-9]*)\\])*$"},"expectation":{"type":"object","additionalProperties":false,"required":["path","equals"],"properties":{"path":{"$ref":"https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json#/$defs/jsonPath"},"equals":true,"jsonPath":{"$ref":"https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json#/$defs/jsonPath"}}},"obligationIds":{"type":"array","uniqueItems":true,"items":{"type":"string","minLength":1,"maxLength":200}}},"description":"Version 2 pins explicit stage acceptance and maps typed product bindings directly to the existing executor JSON-path grammar. Composition and projection perform no effects; execution and recovery remain with their existing owners."};
+export const validate_grammar = validate1634;
+const schema2781 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json","title":"Consumer flight composition: grammar","$defs":{"pin":{"type":"object","additionalProperties":false,"required":["id","revision","digest"],"properties":{"id":{"type":"string","minLength":1,"maxLength":200},"revision":{"type":"string","pattern":"^[1-9][0-9]*$"},"digest":{"$ref":"https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/digest"}}},"snapshot":{"type":"object","additionalProperties":false,"required":["id","revision","digest","schemaText"],"properties":{"id":{"type":"string","minLength":1,"maxLength":200},"revision":{"type":"string","pattern":"^[1-9][0-9]*$"},"digest":{"$ref":"https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/digest"},"schemaText":{"type":"string","minLength":2}}},"bound":{"type":"object","additionalProperties":false,"required":["capability","namespace","execution","input","output","projection","bindings","acceptance"],"properties":{"capability":{"$ref":"https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json#/$defs/pin"},"namespace":{"type":"string","minLength":1,"maxLength":200},"execution":{"$ref":"https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json#/$defs/pin"},"input":{"$ref":"https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json#/$defs/snapshot"},"output":{"$ref":"https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json#/$defs/snapshot"},"projection":{"type":"array","items":{"$ref":"https://www.sidefx.io/contracts/workbench/authoring-profile/v2.json#/$defs/rule"}},"bindings":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["step","from","to","valueType","encoding"],"properties":{"step":{"enum":["entry","candidate","validate","prove","admit","publish","discover","return"]},"from":{"$ref":"https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json#/$defs/jsonPath"},"to":{"type":"string","pattern":"^[A-Za-z_][A-Za-z0-9_]*$","maxLength":400},"valueType":{"enum":["null","boolean","number","string","array","object"]},"encoding":{"enum":["json","json-text"]}}}},"inference":{"type":"object","additionalProperties":false,"required":["role","provider","frontierRequired"],"properties":{"role":{"enum":["generate","repair","judge","explain"]},"provider":{"$ref":"https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json#/$defs/pin"},"frontierRequired":{"const":false}}},"acceptance":{"type":"object","additionalProperties":false,"required":["expect","obligations"],"properties":{"expect":{"$ref":"https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json#/$defs/expectation"},"obligations":{"$ref":"https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json#/$defs/obligationIds"}}}}},"stages":{"const":[{"id":"entry","dependsOn":[],"obligation":"entry-material"},{"id":"candidate","dependsOn":["entry"],"obligation":"candidate-lineage"},{"id":"validate","dependsOn":["candidate"],"obligation":"consumer-validation"},{"id":"prove","dependsOn":["validate"],"obligation":"actual-proof-execution"},{"id":"admit","dependsOn":["prove"],"obligation":"proven-candidate-admission"},{"id":"publish","dependsOn":["admit"],"obligation":"requested-products-publication"},{"id":"discover","dependsOn":["publish"],"obligation":"revision-rediscovery"},{"id":"return","dependsOn":["discover"],"obligation":"complete-retained-result"}]},"minimum":{"const":{"authorization":"existing-approval-required","evidence":"execution-pinned","proof":"actual-cases-required","repair":"new-candidate-revision","completion":"all-obligations-and-full-result","inputValidation":"complete-bound-payload-before-invocation","acceptance":"explicit-stage-expectation-and-obligation-coverage"}},"jsonPath":{"type":"string","maxLength":4000,"pattern":"^\\$(?:\\.[A-Za-z_][A-Za-z0-9_-]*|\\.\"(?:[^\"\\\\\\u0000-\\u001f]|\\\\[\"\\\\/bfnrt]|\\\\u[0-9a-fA-F]{4})*\"|\\[(?:0|[1-9][0-9]*)\\])*$"},"expectation":{"type":"object","additionalProperties":false,"required":["path","equals"],"properties":{"path":{"$ref":"https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json#/$defs/jsonPath"},"equals":true,"jsonPath":{"$ref":"https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json#/$defs/jsonPath"}}},"obligationIds":{"type":"array","uniqueItems":true,"items":{"type":"string","minLength":1,"maxLength":200}}},"description":"Version 2 pins explicit stage acceptance and maps typed product bindings directly to the existing executor JSON-path grammar. Composition and projection perform no effects; execution and recovery remain with their existing owners."};
 
-function validate1685(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1634(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json" */;
-validate1685.errors = null;
+validate1634.errors = null;
 return true;
 }
-validate1685.evaluated = {"dynamicProps":false,"dynamicItems":false};
+validate1634.evaluated = {"dynamicProps":false,"dynamicItems":false};
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const validate_plan = validate1686;
-const schema2868 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/flight/plan/v2.json","title":"Consumer flight composition: plan","type":"object","additionalProperties":false,"required":["grammar","version","grammarDigest","principalId","request","candidate","minimum","stages","steps","digest"],"properties":{"grammar":{"const":"sidefx-authoring-flight"},"version":{"const":2},"principalId":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/principalId"},"request":{"$ref":"https://www.sidefx.io/contracts/workbench/flight/request/v2.json"},"candidate":{"$ref":"https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/candidate"},"minimum":{"$ref":"https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json#/$defs/minimum"},"stages":{"$ref":"https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json#/$defs/stages"},"steps":{"type":"array","minItems":8,"maxItems":8,"items":{"type":"object","additionalProperties":false,"required":["id","binding","input","inputDigest","inputState"],"properties":{"id":{"enum":["entry","candidate","validate","prove","admit","publish","discover","return"]},"binding":{"$ref":"https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json#/$defs/bound"},"input":{"type":"object"},"inputDigest":{"$ref":"https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/digest"},"inputState":{"enum":["complete","awaiting-products"]}},"allOf":[{"if":{"properties":{"binding":{"properties":{"bindings":{"maxItems":0,"type":"array"}},"type":"object"}}},"then":{"properties":{"inputState":{"const":"complete"}}},"else":{"properties":{"inputState":{"const":"awaiting-products"}}}}]}},"digest":{"$ref":"https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/digest"},"grammarDigest":{"$ref":"https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/digest"}}};
-const schema146 = {"type":"string","pattern":"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$","$comment":"The viewer's SideFX principal, lower case: whose conversation this is (W6)."};
-const schema2893 = {"const":{"authorization":"existing-approval-required","evidence":"execution-pinned","proof":"actual-cases-required","repair":"new-candidate-revision","completion":"all-obligations-and-full-result","inputValidation":"complete-bound-payload-before-invocation","acceptance":"explicit-stage-expectation-and-obligation-coverage"}};
-const schema2894 = {"const":[{"id":"entry","dependsOn":[],"obligation":"entry-material"},{"id":"candidate","dependsOn":["entry"],"obligation":"candidate-lineage"},{"id":"validate","dependsOn":["candidate"],"obligation":"consumer-validation"},{"id":"prove","dependsOn":["validate"],"obligation":"actual-proof-execution"},{"id":"admit","dependsOn":["prove"],"obligation":"proven-candidate-admission"},{"id":"publish","dependsOn":["admit"],"obligation":"requested-products-publication"},{"id":"discover","dependsOn":["publish"],"obligation":"revision-rediscovery"},{"id":"return","dependsOn":["discover"],"obligation":"complete-retained-result"}]};
-const schema280 = {"type":"string","pattern":"^sha256:[0-9a-f]{64}$"};
-const func52 = Object.prototype.hasOwnProperty;
+export const validate_plan = validate1635;
+const schema2782 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/flight/plan/v2.json","title":"Consumer flight composition: plan","type":"object","additionalProperties":false,"required":["grammar","version","grammarDigest","principalId","request","candidate","minimum","stages","steps","digest"],"properties":{"grammar":{"const":"sidefx-authoring-flight"},"version":{"const":2},"principalId":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/principalId"},"request":{"$ref":"https://www.sidefx.io/contracts/workbench/flight/request/v2.json"},"candidate":{"$ref":"https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/candidate"},"minimum":{"$ref":"https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json#/$defs/minimum"},"stages":{"$ref":"https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json#/$defs/stages"},"steps":{"type":"array","minItems":8,"maxItems":8,"items":{"type":"object","additionalProperties":false,"required":["id","binding","input","inputDigest","inputState"],"properties":{"id":{"enum":["entry","candidate","validate","prove","admit","publish","discover","return"]},"binding":{"$ref":"https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json#/$defs/bound"},"input":{"type":"object"},"inputDigest":{"$ref":"https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/digest"},"inputState":{"enum":["complete","awaiting-products"]}},"allOf":[{"if":{"properties":{"binding":{"properties":{"bindings":{"maxItems":0,"type":"array"}},"type":"object"}}},"then":{"properties":{"inputState":{"const":"complete"}}},"else":{"properties":{"inputState":{"const":"awaiting-products"}}}}]}},"digest":{"$ref":"https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/digest"},"grammarDigest":{"$ref":"https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/digest"}}};
+const schema153 = {"type":"string","pattern":"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$","$comment":"The viewer's SideFX principal, lower case: whose conversation this is (W6)."};
+const schema2807 = {"const":{"authorization":"existing-approval-required","evidence":"execution-pinned","proof":"actual-cases-required","repair":"new-candidate-revision","completion":"all-obligations-and-full-result","inputValidation":"complete-bound-payload-before-invocation","acceptance":"explicit-stage-expectation-and-obligation-coverage"}};
+const schema2808 = {"const":[{"id":"entry","dependsOn":[],"obligation":"entry-material"},{"id":"candidate","dependsOn":["entry"],"obligation":"candidate-lineage"},{"id":"validate","dependsOn":["candidate"],"obligation":"consumer-validation"},{"id":"prove","dependsOn":["validate"],"obligation":"actual-proof-execution"},{"id":"admit","dependsOn":["prove"],"obligation":"proven-candidate-admission"},{"id":"publish","dependsOn":["admit"],"obligation":"requested-products-publication"},{"id":"discover","dependsOn":["publish"],"obligation":"revision-rediscovery"},{"id":"return","dependsOn":["discover"],"obligation":"complete-retained-result"}]};
+const schema287 = {"type":"string","pattern":"^sha256:[0-9a-f]{64}$"};
+const func58 = Object.prototype.hasOwnProperty;
 const func0 = (function equal(a,b){if(a===b)return true;if(a&&b&&typeof a=="object"&&typeof b=="object"){if(a.constructor!==b.constructor)return false;var length,i,keys;if(Array.isArray(a)){length=a.length;if(length!=b.length)return false;for(i=length;i--!==0;)if(!equal(a[i],b[i]))return false;return true;}if(a.constructor===RegExp)return a.source===b.source&&a.flags===b.flags;if(a.valueOf!==Object.prototype.valueOf)return a.valueOf()===b.valueOf();if(a.toString!==Object.prototype.toString)return a.toString()===b.toString();keys=Object.keys(a);length=keys.length;if(length!==Object.keys(b).length)return false;for(i=length;i--!==0;)if(!Object.prototype.hasOwnProperty.call(b,keys[i]))return false;for(i=length;i--!==0;){var key=keys[i];if(!equal(a[key],b[key]))return false;}return true;}return a!==a&&b!==b;});
-const pattern121 = new RegExp("^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$", "u");
-const pattern112 = new RegExp("^sha256:[0-9a-f]{64}$", "u");
-const schema2870 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/flight/request/v2.json","title":"Consumer flight composition: request","type":"object","additionalProperties":false,"required":["requestId","entry","parent","candidateRevision","document","recipe","profile","view","flight"],"properties":{"requestId":{"type":"string","minLength":1,"maxLength":200},"entry":{"enum":["new","revise","clone","inspect"]},"parent":{"type":["string","null"]},"candidateRevision":{"type":"integer","minimum":0},"document":{"$ref":"https://www.sidefx.io/contracts/workbench/authoring-document/v1.json"},"recipe":{"type":"object","additionalProperties":false,"required":["id","revision","grammar","version","roles","digest"],"properties":{"id":{"type":"string","minLength":1,"maxLength":200},"revision":{"type":"string","minLength":1,"maxLength":200,"pattern":"^[1-9][0-9]*$"},"grammar":{"const":"sidefx-authoring-flight"},"version":{"const":2},"roles":{"type":"object","additionalProperties":false,"required":["entry","candidate","validate","prove","admit","publish","discover","return"],"properties":{"entry":{"$ref":"https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json#/$defs/bound"},"candidate":{"$ref":"https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json#/$defs/bound"},"validate":{"$ref":"https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json#/$defs/bound"},"prove":{"$ref":"https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json#/$defs/bound"},"admit":{"$ref":"https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json#/$defs/bound"},"publish":{"$ref":"https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json#/$defs/bound"},"discover":{"$ref":"https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json#/$defs/bound"},"return":{"$ref":"https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json#/$defs/bound"}}},"digest":{"$ref":"https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/digest"}}},"profile":{"type":"object","additionalProperties":false,"required":["pin","definition"],"properties":{"pin":{"$ref":"https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json#/$defs/pin"},"definition":{"type":"object","additionalProperties":false,"required":["id","revision","obligations"],"properties":{"id":{"type":"string"},"revision":{"type":"string"},"obligations":{"type":"array","items":{"type":"string","minLength":1,"maxLength":200},"uniqueItems":true}}}}},"view":{"oneOf":[{"type":"null"},{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-view/v2.json"}]},"flight":{"type":"object","additionalProperties":false,"required":["agentId","promiseId","objective","workClass"],"properties":{"agentId":{"type":"string","minLength":1,"maxLength":255},"promiseId":{"type":"string","minLength":1,"maxLength":60},"objective":{"type":"string","minLength":1,"maxLength":2000},"workClass":{"type":"string","minLength":1,"maxLength":200}}}}};
+const pattern129 = new RegExp("^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$", "u");
+const pattern120 = new RegExp("^sha256:[0-9a-f]{64}$", "u");
+const schema2784 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/flight/request/v2.json","title":"Consumer flight composition: request","type":"object","additionalProperties":false,"required":["requestId","entry","parent","candidateRevision","document","recipe","profile","view","flight"],"properties":{"requestId":{"type":"string","minLength":1,"maxLength":200},"entry":{"enum":["new","revise","clone","inspect"]},"parent":{"type":["string","null"]},"candidateRevision":{"type":"integer","minimum":0},"document":{"$ref":"https://www.sidefx.io/contracts/workbench/authoring-document/v1.json"},"recipe":{"type":"object","additionalProperties":false,"required":["id","revision","grammar","version","roles","digest"],"properties":{"id":{"type":"string","minLength":1,"maxLength":200},"revision":{"type":"string","minLength":1,"maxLength":200,"pattern":"^[1-9][0-9]*$"},"grammar":{"const":"sidefx-authoring-flight"},"version":{"const":2},"roles":{"type":"object","additionalProperties":false,"required":["entry","candidate","validate","prove","admit","publish","discover","return"],"properties":{"entry":{"$ref":"https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json#/$defs/bound"},"candidate":{"$ref":"https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json#/$defs/bound"},"validate":{"$ref":"https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json#/$defs/bound"},"prove":{"$ref":"https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json#/$defs/bound"},"admit":{"$ref":"https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json#/$defs/bound"},"publish":{"$ref":"https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json#/$defs/bound"},"discover":{"$ref":"https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json#/$defs/bound"},"return":{"$ref":"https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json#/$defs/bound"}}},"digest":{"$ref":"https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/digest"}}},"profile":{"type":"object","additionalProperties":false,"required":["pin","definition"],"properties":{"pin":{"$ref":"https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json#/$defs/pin"},"definition":{"type":"object","additionalProperties":false,"required":["id","revision","obligations"],"properties":{"id":{"type":"string"},"revision":{"type":"string"},"obligations":{"type":"array","items":{"type":"string","minLength":1,"maxLength":200},"uniqueItems":true}}}}},"view":{"oneOf":[{"type":"null"},{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-view/v2.json"}]},"flight":{"type":"object","additionalProperties":false,"required":["agentId","promiseId","objective","workClass"],"properties":{"agentId":{"type":"string","minLength":1,"maxLength":255},"promiseId":{"type":"string","minLength":1,"maxLength":60},"objective":{"type":"string","minLength":1,"maxLength":2000},"workClass":{"type":"string","minLength":1,"maxLength":200}}}}};
 const func1 = (function(str){let length=0;let pos=0;const len=str.length;let value;while(pos<len){length++;value=str.charCodeAt(pos++);if(value>=0xd800&&value<=0xdbff&&pos<len){value=str.charCodeAt(pos);if((value&0xfc00)===0xdc00)pos++;}}return length;});
-const schema1166 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/authoring-document/v1.json","title":"Authoring document (grammar sidefx-capability-authoring v1)","description":"A whole authoring document, as an import submits it (workbench/input/author-import's JSON text, parsed): held to grammar v1 before anything is stored. Closed at every level, so a member the grammar does not declare is refused with its pointer, never dropped (docs/capability-authoring-port-assessment.md, the supported-grammar observation).","$comment":"The grammar's definition is workbench/authoring-defs document; this contract only gives it its own validator (src/generated/validators/workbench-authoring-document.js).","$ref":"https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/document","examples":[{"grammar":{"id":"sidefx-capability-authoring","version":1},"profile":null,"feature":{"inquiries":[],"scenario":{}},"contracts":{"input":{},"output":{},"variants":[]},"mechanic":{"references":[]},"proof":{"cases":[]}}]};
-const schema1030 = {"type":"object","additionalProperties":false,"required":["grammar","profile","feature","contracts","mechanic","proof"],"properties":{"grammar":{"$ref":"#/$defs/grammar"},"profile":{"anyOf":[{"type":"null"},{"$ref":"#/$defs/profile"}]},"feature":{"$ref":"#/$defs/feature"},"contracts":{"$ref":"#/$defs/contracts"},"mechanic":{"$ref":"#/$defs/mechanic"},"proof":{"$ref":"#/$defs/proof"}},"$comment":"The authoring document: the candidate's whole meaning. Closed at every level: a member the grammar does not declare (a receipt, an owner, a status, a readiness flag) is refused at import with its pointer, never dropped (the assessment's supported-grammar observation)."};
-const schema1031 = {"type":"object","additionalProperties":false,"required":["id","version"],"properties":{"id":{"const":"sidefx-capability-authoring"},"version":{"const":1}},"$comment":"The supported grammar. A document naming any other grammar or version is an explicit unsupported result at import (author-import), never stored and never partly read."};
-const schema1032 = {"type":"object","additionalProperties":false,"required":["id"],"properties":{"id":{"$ref":"#/$defs/identifier"}},"$comment":"A reference to a declared profile (for example an execution profile the estate admits). Data only: the website neither interprets nor executes it; whether the candidate conforms to it is the estate's check to answer."};
-const schema1033 = {"type":"string","minLength":1,"maxLength":200,"pattern":"^[A-Za-z0-9][A-Za-z0-9._:/+-]*$","$comment":"An identifier as data: a capability, a contract, a profile, a provider, a language or a reference. Its syntax only; which identifiers a profile admits is the estate's to answer."};
-const pattern581 = new RegExp("^[A-Za-z0-9][A-Za-z0-9._:/+-]*$", "u");
+const schema1100 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/authoring-document/v1.json","title":"Authoring document (grammar sidefx-capability-authoring v1)","description":"A whole authoring document, as an import submits it (workbench/input/author-import's JSON text, parsed): held to grammar v1 before anything is stored. Closed at every level, so a member the grammar does not declare is refused with its pointer, never dropped (docs/capability-authoring-port-assessment.md, the supported-grammar observation).","$comment":"The grammar's definition is workbench/authoring-defs document; this contract only gives it its own validator (src/generated/validators/workbench-authoring-document.js).","$ref":"https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/document","examples":[{"grammar":{"id":"sidefx-capability-authoring","version":1},"profile":null,"feature":{"inquiries":[],"scenario":{}},"contracts":{"input":{},"output":{},"variants":[]},"mechanic":{"references":[]},"proof":{"cases":[]}}]};
+const schema964 = {"type":"object","additionalProperties":false,"required":["grammar","profile","feature","contracts","mechanic","proof"],"properties":{"grammar":{"$ref":"#/$defs/grammar"},"profile":{"anyOf":[{"type":"null"},{"$ref":"#/$defs/profile"}]},"feature":{"$ref":"#/$defs/feature"},"contracts":{"$ref":"#/$defs/contracts"},"mechanic":{"$ref":"#/$defs/mechanic"},"proof":{"$ref":"#/$defs/proof"}},"$comment":"The authoring document: the candidate's whole meaning. Closed at every level: a member the grammar does not declare (a receipt, an owner, a status, a readiness flag) is refused at import with its pointer, never dropped (the assessment's supported-grammar observation)."};
+const schema965 = {"type":"object","additionalProperties":false,"required":["id","version"],"properties":{"id":{"const":"sidefx-capability-authoring"},"version":{"const":1}},"$comment":"The supported grammar. A document naming any other grammar or version is an explicit unsupported result at import (author-import), never stored and never partly read."};
+const schema966 = {"type":"object","additionalProperties":false,"required":["id"],"properties":{"id":{"$ref":"#/$defs/identifier"}},"$comment":"A reference to a declared profile (for example an execution profile the estate admits). Data only: the website neither interprets nor executes it; whether the candidate conforms to it is the estate's check to answer."};
+const schema967 = {"type":"string","minLength":1,"maxLength":200,"pattern":"^[A-Za-z0-9][A-Za-z0-9._:/+-]*$","$comment":"An identifier as data: a capability, a contract, a profile, a provider, a language or a reference. Its syntax only; which identifiers a profile admits is the estate's to answer."};
+const pattern550 = new RegExp("^[A-Za-z0-9][A-Za-z0-9._:/+-]*$", "u");
 
-function validate804(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate762(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate804.evaluated;
+const evaluated0 = validate762.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -89,7 +89,7 @@ vErrors.push(err3);
 }
 errors++;
 }
-if(!pattern581.test(data0)){
+if(!pattern550.test(data0)){
 const err4 = {instancePath:instancePath+"/id",schemaPath:"#/$defs/identifier/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9][A-Za-z0-9._:/+-]*$"},message:"must match pattern \""+"^[A-Za-z0-9][A-Za-z0-9._:/+-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err4];
@@ -122,21 +122,21 @@ vErrors.push(err6);
 }
 errors++;
 }
-validate804.errors = vErrors;
+validate762.errors = vErrors;
 return errors === 0;
 }
-validate804.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate762.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema1034 = {"type":"object","additionalProperties":false,"required":["inquiries","scenario"],"properties":{"capabilityId":{"$ref":"#/$defs/identifier"},"intent":{"$ref":"#/$defs/line"},"outcome":{"$ref":"#/$defs/line"},"inquiries":{"type":"array","maxItems":50,"items":{"$ref":"#/$defs/line"},"$comment":"The questions a person asks that this capability answers, 0..n: how many a profile requires is the estate's. policy/workbench authoring.inquiriesMax bounds the list further."},"scenario":{"$ref":"#/$defs/scenario"}},"$comment":"Intent: what the capability is for and what it answers. A member absent is not written yet; construction names it (diagnostics)."};
-const schema1036 = {"type":"string","minLength":1,"maxLength":2000,"pattern":"^[^\\u0000-\\u001f\\u007f]*$","not":{"pattern":"^\\s*$","type":"string"},"$comment":"One line of a feature: no line break or other control character, never blank. policy/workbench authoring.lineMaxChars bounds it further."};
-const pattern123 = new RegExp("^\\s*$", "u");
-const pattern124 = new RegExp("^[^\\u0000-\\u001f\\u007f]*$", "u");
-const schema1039 = {"type":"object","additionalProperties":false,"properties":{"given":{"$ref":"#/$defs/line"},"when":{"$ref":"#/$defs/line"},"then":{"$ref":"#/$defs/line"}}};
+const schema968 = {"type":"object","additionalProperties":false,"required":["inquiries","scenario"],"properties":{"capabilityId":{"$ref":"#/$defs/identifier"},"intent":{"$ref":"#/$defs/line"},"outcome":{"$ref":"#/$defs/line"},"inquiries":{"type":"array","maxItems":50,"items":{"$ref":"#/$defs/line"},"$comment":"The questions a person asks that this capability answers, 0..n: how many a profile requires is the estate's. policy/workbench authoring.inquiriesMax bounds the list further."},"scenario":{"$ref":"#/$defs/scenario"}},"$comment":"Intent: what the capability is for and what it answers. A member absent is not written yet; construction names it (diagnostics)."};
+const schema970 = {"type":"string","minLength":1,"maxLength":2000,"pattern":"^[^\\u0000-\\u001f\\u007f]*$","not":{"pattern":"^\\s*$","type":"string"},"$comment":"One line of a feature: no line break or other control character, never blank. policy/workbench authoring.lineMaxChars bounds it further."};
+const pattern131 = new RegExp("^\\s*$", "u");
+const pattern132 = new RegExp("^[^\\u0000-\\u001f\\u007f]*$", "u");
+const schema973 = {"type":"object","additionalProperties":false,"properties":{"given":{"$ref":"#/$defs/line"},"when":{"$ref":"#/$defs/line"},"then":{"$ref":"#/$defs/line"}}};
 
-function validate807(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate765(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate807.evaluated;
+const evaluated0 = validate765.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -162,7 +162,7 @@ const _errs6 = errors;
 const _errs7 = errors;
 if(errors === _errs7){
 if(typeof data0 === "string"){
-if(!pattern123.test(data0)){
+if(!pattern131.test(data0)){
 const err1 = {};
 if(vErrors === null){
 vErrors = [err1];
@@ -227,7 +227,7 @@ vErrors.push(err5);
 }
 errors++;
 }
-if(!pattern124.test(data0)){
+if(!pattern132.test(data0)){
 const err6 = {instancePath:instancePath+"/given",schemaPath:"#/$defs/line/pattern",keyword:"pattern",params:{pattern: "^[^\\u0000-\\u001f\\u007f]*$"},message:"must match pattern \""+"^[^\\u0000-\\u001f\\u007f]*$"+"\""};
 if(vErrors === null){
 vErrors = [err6];
@@ -255,7 +255,7 @@ const _errs13 = errors;
 const _errs14 = errors;
 if(errors === _errs14){
 if(typeof data1 === "string"){
-if(!pattern123.test(data1)){
+if(!pattern131.test(data1)){
 const err8 = {};
 if(vErrors === null){
 vErrors = [err8];
@@ -320,7 +320,7 @@ vErrors.push(err12);
 }
 errors++;
 }
-if(!pattern124.test(data1)){
+if(!pattern132.test(data1)){
 const err13 = {instancePath:instancePath+"/when",schemaPath:"#/$defs/line/pattern",keyword:"pattern",params:{pattern: "^[^\\u0000-\\u001f\\u007f]*$"},message:"must match pattern \""+"^[^\\u0000-\\u001f\\u007f]*$"+"\""};
 if(vErrors === null){
 vErrors = [err13];
@@ -348,7 +348,7 @@ const _errs20 = errors;
 const _errs21 = errors;
 if(errors === _errs21){
 if(typeof data2 === "string"){
-if(!pattern123.test(data2)){
+if(!pattern131.test(data2)){
 const err15 = {};
 if(vErrors === null){
 vErrors = [err15];
@@ -413,7 +413,7 @@ vErrors.push(err19);
 }
 errors++;
 }
-if(!pattern124.test(data2)){
+if(!pattern132.test(data2)){
 const err20 = {instancePath:instancePath+"/then",schemaPath:"#/$defs/line/pattern",keyword:"pattern",params:{pattern: "^[^\\u0000-\\u001f\\u007f]*$"},message:"must match pattern \""+"^[^\\u0000-\\u001f\\u007f]*$"+"\""};
 if(vErrors === null){
 vErrors = [err20];
@@ -446,16 +446,16 @@ vErrors.push(err22);
 }
 errors++;
 }
-validate807.errors = vErrors;
+validate765.errors = vErrors;
 return errors === 0;
 }
-validate807.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate765.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 
-function validate806(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate764(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate806.evaluated;
+const evaluated0 = validate764.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -518,7 +518,7 @@ vErrors.push(err4);
 }
 errors++;
 }
-if(!pattern581.test(data0)){
+if(!pattern550.test(data0)){
 const err5 = {instancePath:instancePath+"/capabilityId",schemaPath:"#/$defs/identifier/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9][A-Za-z0-9._:/+-]*$"},message:"must match pattern \""+"^[A-Za-z0-9][A-Za-z0-9._:/+-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err5];
@@ -546,7 +546,7 @@ const _errs11 = errors;
 const _errs12 = errors;
 if(errors === _errs12){
 if(typeof data1 === "string"){
-if(!pattern123.test(data1)){
+if(!pattern131.test(data1)){
 const err7 = {};
 if(vErrors === null){
 vErrors = [err7];
@@ -611,7 +611,7 @@ vErrors.push(err11);
 }
 errors++;
 }
-if(!pattern124.test(data1)){
+if(!pattern132.test(data1)){
 const err12 = {instancePath:instancePath+"/intent",schemaPath:"#/$defs/line/pattern",keyword:"pattern",params:{pattern: "^[^\\u0000-\\u001f\\u007f]*$"},message:"must match pattern \""+"^[^\\u0000-\\u001f\\u007f]*$"+"\""};
 if(vErrors === null){
 vErrors = [err12];
@@ -639,7 +639,7 @@ const _errs18 = errors;
 const _errs19 = errors;
 if(errors === _errs19){
 if(typeof data2 === "string"){
-if(!pattern123.test(data2)){
+if(!pattern131.test(data2)){
 const err14 = {};
 if(vErrors === null){
 vErrors = [err14];
@@ -704,7 +704,7 @@ vErrors.push(err18);
 }
 errors++;
 }
-if(!pattern124.test(data2)){
+if(!pattern132.test(data2)){
 const err19 = {instancePath:instancePath+"/outcome",schemaPath:"#/$defs/line/pattern",keyword:"pattern",params:{pattern: "^[^\\u0000-\\u001f\\u007f]*$"},message:"must match pattern \""+"^[^\\u0000-\\u001f\\u007f]*$"+"\""};
 if(vErrors === null){
 vErrors = [err19];
@@ -746,7 +746,7 @@ const _errs28 = errors;
 const _errs29 = errors;
 if(errors === _errs29){
 if(typeof data4 === "string"){
-if(!pattern123.test(data4)){
+if(!pattern131.test(data4)){
 const err22 = {};
 if(vErrors === null){
 vErrors = [err22];
@@ -811,7 +811,7 @@ vErrors.push(err26);
 }
 errors++;
 }
-if(!pattern124.test(data4)){
+if(!pattern132.test(data4)){
 const err27 = {instancePath:instancePath+"/inquiries/" + i0,schemaPath:"#/$defs/line/pattern",keyword:"pattern",params:{pattern: "^[^\\u0000-\\u001f\\u007f]*$"},message:"must match pattern \""+"^[^\\u0000-\\u001f\\u007f]*$"+"\""};
 if(vErrors === null){
 vErrors = [err27];
@@ -846,8 +846,8 @@ errors++;
 }
 }
 if(data.scenario !== undefined){
-if(!(validate807(data.scenario, {instancePath:instancePath+"/scenario",parentData:data,parentDataProperty:"scenario",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate807.errors : vErrors.concat(validate807.errors);
+if(!(validate765(data.scenario, {instancePath:instancePath+"/scenario",parentData:data,parentDataProperty:"scenario",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate765.errors : vErrors.concat(validate765.errors);
 errors = vErrors.length;
 }
 }
@@ -862,20 +862,20 @@ vErrors.push(err30);
 }
 errors++;
 }
-validate806.errors = vErrors;
+validate764.errors = vErrors;
 return errors === 0;
 }
-validate806.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate764.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema1043 = {"type":"object","additionalProperties":false,"required":["input","output","variants"],"properties":{"input":{"$ref":"#/$defs/contract"},"output":{"$ref":"#/$defs/contract"},"variants":{"type":"array","maxItems":50,"items":{"$ref":"#/$defs/variant"},"$comment":"The declared outcome variants; the outcome schema's discriminator is derived from them (src/lib/authoring.js discriminatorOf), never chosen by a capability's name."}}};
-const schema1047 = {"type":"object","additionalProperties":false,"required":["variantId","classification"],"properties":{"variantId":{"type":"string","pattern":"^[A-Za-z0-9][A-Za-z0-9_-]{0,199}$"},"classification":{"enum":["success","failure"]}}};
-const schema1044 = {"type":"object","additionalProperties":false,"properties":{"contractId":{"$ref":"#/$defs/identifier"},"schema":{"$ref":"#/$defs/declaredSchema"}}};
-const schema1046 = {"type":"object","$comment":"A declared JSON Schema, kept exactly as the person wrote it (no member dropped or rewritten). Whether its vocabulary is supported is workbench/authoring/vocabulary's to say at construction, never here: an unsupported keyword is kept and reported, not refused into silence."};
+const schema977 = {"type":"object","additionalProperties":false,"required":["input","output","variants"],"properties":{"input":{"$ref":"#/$defs/contract"},"output":{"$ref":"#/$defs/contract"},"variants":{"type":"array","maxItems":50,"items":{"$ref":"#/$defs/variant"},"$comment":"The declared outcome variants; the outcome schema's discriminator is derived from them (src/lib/authoring.js discriminatorOf), never chosen by a capability's name."}}};
+const schema981 = {"type":"object","additionalProperties":false,"required":["variantId","classification"],"properties":{"variantId":{"type":"string","pattern":"^[A-Za-z0-9][A-Za-z0-9_-]{0,199}$"},"classification":{"enum":["success","failure"]}}};
+const schema978 = {"type":"object","additionalProperties":false,"properties":{"contractId":{"$ref":"#/$defs/identifier"},"schema":{"$ref":"#/$defs/declaredSchema"}}};
+const schema980 = {"type":"object","$comment":"A declared JSON Schema, kept exactly as the person wrote it (no member dropped or rewritten). Whether its vocabulary is supported is workbench/authoring/vocabulary's to say at construction, never here: an unsupported keyword is kept and reported, not refused into silence."};
 
-function validate811(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate769(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate811.evaluated;
+const evaluated0 = validate769.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -918,7 +918,7 @@ vErrors.push(err2);
 }
 errors++;
 }
-if(!pattern581.test(data0)){
+if(!pattern550.test(data0)){
 const err3 = {instancePath:instancePath+"/contractId",schemaPath:"#/$defs/identifier/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9][A-Za-z0-9._:/+-]*$"},message:"must match pattern \""+"^[A-Za-z0-9][A-Za-z0-9._:/+-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err3];
@@ -964,17 +964,17 @@ vErrors.push(err6);
 }
 errors++;
 }
-validate811.errors = vErrors;
+validate769.errors = vErrors;
 return errors === 0;
 }
-validate811.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate769.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const pattern596 = new RegExp("^[A-Za-z0-9][A-Za-z0-9_-]{0,199}$", "u");
+const pattern565 = new RegExp("^[A-Za-z0-9][A-Za-z0-9_-]{0,199}$", "u");
 
-function validate810(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate768(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate810.evaluated;
+const evaluated0 = validate768.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -1025,14 +1025,14 @@ errors++;
 }
 }
 if(data.input !== undefined){
-if(!(validate811(data.input, {instancePath:instancePath+"/input",parentData:data,parentDataProperty:"input",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate811.errors : vErrors.concat(validate811.errors);
+if(!(validate769(data.input, {instancePath:instancePath+"/input",parentData:data,parentDataProperty:"input",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate769.errors : vErrors.concat(validate769.errors);
 errors = vErrors.length;
 }
 }
 if(data.output !== undefined){
-if(!(validate811(data.output, {instancePath:instancePath+"/output",parentData:data,parentDataProperty:"output",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate811.errors : vErrors.concat(validate811.errors);
+if(!(validate769(data.output, {instancePath:instancePath+"/output",parentData:data,parentDataProperty:"output",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate769.errors : vErrors.concat(validate769.errors);
 errors = vErrors.length;
 }
 }
@@ -1088,7 +1088,7 @@ errors++;
 if(data3.variantId !== undefined){
 let data4 = data3.variantId;
 if(typeof data4 === "string"){
-if(!pattern596.test(data4)){
+if(!pattern565.test(data4)){
 const err8 = {instancePath:instancePath+"/variants/" + i0+"/variantId",schemaPath:"#/$defs/variant/properties/variantId/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9][A-Za-z0-9_-]{0,199}$"},message:"must match pattern \""+"^[A-Za-z0-9][A-Za-z0-9_-]{0,199}$"+"\""};
 if(vErrors === null){
 vErrors = [err8];
@@ -1113,7 +1113,7 @@ errors++;
 if(data3.classification !== undefined){
 let data5 = data3.classification;
 if(!((data5 === "success") || (data5 === "failure"))){
-const err10 = {instancePath:instancePath+"/variants/" + i0+"/classification",schemaPath:"#/$defs/variant/properties/classification/enum",keyword:"enum",params:{allowedValues: schema1047.properties.classification.enum},message:"must be equal to one of the allowed values"};
+const err10 = {instancePath:instancePath+"/variants/" + i0+"/classification",schemaPath:"#/$defs/variant/properties/classification/enum",keyword:"enum",params:{allowedValues: schema981.properties.classification.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err10];
 }
@@ -1158,21 +1158,21 @@ vErrors.push(err13);
 }
 errors++;
 }
-validate810.errors = vErrors;
+validate768.errors = vErrors;
 return errors === 0;
 }
-validate810.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate768.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema1048 = {"type":"object","additionalProperties":false,"required":["references"],"properties":{"language":{"$ref":"#/$defs/identifier"},"provider":{"$ref":"#/$defs/identifier"},"source":{"$ref":"#/$defs/source"},"references":{"type":"array","maxItems":50,"items":{"$ref":"#/$defs/reference"}}},"$comment":"Mechanic: artifact and reference editing only. No member asks the website to run, compile, install or rewrite anything (the assessment: keep the SQL implementation external)."};
-const schema1051 = {"type":"object","additionalProperties":false,"required":["mediaType","text"],"properties":{"mediaType":{"type":"string","pattern":"^[a-z]+/[a-z0-9.+-]{1,100}$"},"text":{"type":"string","minLength":1,"maxLength":65536}},"$comment":"A source artifact, kept byte for byte as written: never normalized, rewritten, parsed or executed by the website. Its digest is utf8-text.v1 over exactly these bytes. policy/workbench authoring.sourceMaxChars bounds it further."};
-const pattern599 = new RegExp("^[a-z]+/[a-z0-9.+-]{1,100}$", "u");
-const schema1052 = {"type":"object","additionalProperties":false,"required":["role","ref"],"properties":{"role":{"type":"string","pattern":"^[a-z][a-z0-9-]{0,63}$"},"ref":{"$ref":"#/$defs/identifier"}},"$comment":"A binding or provider reference by role, as data."};
-const pattern600 = new RegExp("^[a-z][a-z0-9-]{0,63}$", "u");
+const schema982 = {"type":"object","additionalProperties":false,"required":["references"],"properties":{"language":{"$ref":"#/$defs/identifier"},"provider":{"$ref":"#/$defs/identifier"},"source":{"$ref":"#/$defs/source"},"references":{"type":"array","maxItems":50,"items":{"$ref":"#/$defs/reference"}}},"$comment":"Mechanic: artifact and reference editing only. No member asks the website to run, compile, install or rewrite anything (the assessment: keep the SQL implementation external)."};
+const schema985 = {"type":"object","additionalProperties":false,"required":["mediaType","text"],"properties":{"mediaType":{"type":"string","pattern":"^[a-z]+/[a-z0-9.+-]{1,100}$"},"text":{"type":"string","minLength":1,"maxLength":65536}},"$comment":"A source artifact, kept byte for byte as written: never normalized, rewritten, parsed or executed by the website. Its digest is utf8-text.v1 over exactly these bytes. policy/workbench authoring.sourceMaxChars bounds it further."};
+const pattern568 = new RegExp("^[a-z]+/[a-z0-9.+-]{1,100}$", "u");
+const schema986 = {"type":"object","additionalProperties":false,"required":["role","ref"],"properties":{"role":{"type":"string","pattern":"^[a-z][a-z0-9-]{0,63}$"},"ref":{"$ref":"#/$defs/identifier"}},"$comment":"A binding or provider reference by role, as data."};
+const pattern569 = new RegExp("^[a-z][a-z0-9-]{0,63}$", "u");
 
-function validate816(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate774(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate816.evaluated;
+const evaluated0 = validate774.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -1215,7 +1215,7 @@ errors++;
 if(data.role !== undefined){
 let data0 = data.role;
 if(typeof data0 === "string"){
-if(!pattern600.test(data0)){
+if(!pattern569.test(data0)){
 const err3 = {instancePath:instancePath+"/role",schemaPath:"#/properties/role/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]{0,63}$"},message:"must match pattern \""+"^[a-z][a-z0-9-]{0,63}$"+"\""};
 if(vErrors === null){
 vErrors = [err3];
@@ -1260,7 +1260,7 @@ vErrors.push(err6);
 }
 errors++;
 }
-if(!pattern581.test(data1)){
+if(!pattern550.test(data1)){
 const err7 = {instancePath:instancePath+"/ref",schemaPath:"#/$defs/identifier/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9][A-Za-z0-9._:/+-]*$"},message:"must match pattern \""+"^[A-Za-z0-9][A-Za-z0-9._:/+-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err7];
@@ -1293,16 +1293,16 @@ vErrors.push(err9);
 }
 errors++;
 }
-validate816.errors = vErrors;
+validate774.errors = vErrors;
 return errors === 0;
 }
-validate816.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate774.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 
-function validate815(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate773(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate815.evaluated;
+const evaluated0 = validate773.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -1355,7 +1355,7 @@ vErrors.push(err3);
 }
 errors++;
 }
-if(!pattern581.test(data0)){
+if(!pattern550.test(data0)){
 const err4 = {instancePath:instancePath+"/language",schemaPath:"#/$defs/identifier/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9][A-Za-z0-9._:/+-]*$"},message:"must match pattern \""+"^[A-Za-z0-9][A-Za-z0-9._:/+-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err4];
@@ -1400,7 +1400,7 @@ vErrors.push(err7);
 }
 errors++;
 }
-if(!pattern581.test(data1)){
+if(!pattern550.test(data1)){
 const err8 = {instancePath:instancePath+"/provider",schemaPath:"#/$defs/identifier/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9][A-Za-z0-9._:/+-]*$"},message:"must match pattern \""+"^[A-Za-z0-9][A-Za-z0-9._:/+-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err8];
@@ -1460,7 +1460,7 @@ errors++;
 if(data2.mediaType !== undefined){
 let data3 = data2.mediaType;
 if(typeof data3 === "string"){
-if(!pattern599.test(data3)){
+if(!pattern568.test(data3)){
 const err13 = {instancePath:instancePath+"/source/mediaType",schemaPath:"#/$defs/source/properties/mediaType/pattern",keyword:"pattern",params:{pattern: "^[a-z]+/[a-z0-9.+-]{1,100}$"},message:"must match pattern \""+"^[a-z]+/[a-z0-9.+-]{1,100}$"+"\""};
 if(vErrors === null){
 vErrors = [err13];
@@ -1544,8 +1544,8 @@ errors++;
 }
 const len0 = data5.length;
 for(let i0=0; i0<len0; i0++){
-if(!(validate816(data5[i0], {instancePath:instancePath+"/references/" + i0,parentData:data5,parentDataProperty:i0,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate816.errors : vErrors.concat(validate816.errors);
+if(!(validate774(data5[i0], {instancePath:instancePath+"/references/" + i0,parentData:data5,parentDataProperty:i0,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate774.errors : vErrors.concat(validate774.errors);
 errors = vErrors.length;
 }
 }
@@ -1572,20 +1572,20 @@ vErrors.push(err21);
 }
 errors++;
 }
-validate815.errors = vErrors;
+validate773.errors = vErrors;
 return errors === 0;
 }
-validate815.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate773.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema1054 = {"type":"object","additionalProperties":false,"required":["cases"],"properties":{"cases":{"type":"array","maxItems":200,"items":{"$ref":"#/$defs/case"}}},"$comment":"Proof authoring only: running a case and its verdict are the estate's."};
-const schema1055 = {"type":"object","additionalProperties":false,"required":["name","input"],"properties":{"name":{"type":"string","pattern":"^[A-Za-z0-9][A-Za-z0-9 ._-]{0,199}$"},"input":{"type":"object","$comment":"The case's input as written; validated against the declared input contract at construction (P01)."},"expect":{"$ref":"#/$defs/expectation"}}};
-const schema1056 = {"type":"object","additionalProperties":false,"required":["path","equals"],"properties":{"path":{"type":"string","minLength":1,"maxLength":400,"pattern":"^[^\\u0000-\\u001f\\u007f]*$"},"equals":true},"$comment":"What a case expects: a path into the outcome, as the estate's proof evaluates it, and the expected value with its JSON type (any JSON value: scalar-only is a profile restriction). The website never evaluates it."};
-const pattern602 = new RegExp("^[A-Za-z0-9][A-Za-z0-9 ._-]{0,199}$", "u");
+const schema988 = {"type":"object","additionalProperties":false,"required":["cases"],"properties":{"cases":{"type":"array","maxItems":200,"items":{"$ref":"#/$defs/case"}}},"$comment":"Proof authoring only: running a case and its verdict are the estate's."};
+const schema989 = {"type":"object","additionalProperties":false,"required":["name","input"],"properties":{"name":{"type":"string","pattern":"^[A-Za-z0-9][A-Za-z0-9 ._-]{0,199}$"},"input":{"type":"object","$comment":"The case's input as written; validated against the declared input contract at construction (P01)."},"expect":{"$ref":"#/$defs/expectation"}}};
+const schema990 = {"type":"object","additionalProperties":false,"required":["path","equals"],"properties":{"path":{"type":"string","minLength":1,"maxLength":400,"pattern":"^[^\\u0000-\\u001f\\u007f]*$"},"equals":true},"$comment":"What a case expects: a path into the outcome, as the estate's proof evaluates it, and the expected value with its JSON type (any JSON value: scalar-only is a profile restriction). The website never evaluates it."};
+const pattern571 = new RegExp("^[A-Za-z0-9][A-Za-z0-9 ._-]{0,199}$", "u");
 
-function validate820(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate778(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate820.evaluated;
+const evaluated0 = validate778.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -1628,7 +1628,7 @@ errors++;
 if(data.name !== undefined){
 let data0 = data.name;
 if(typeof data0 === "string"){
-if(!pattern602.test(data0)){
+if(!pattern571.test(data0)){
 const err3 = {instancePath:instancePath+"/name",schemaPath:"#/properties/name/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9][A-Za-z0-9 ._-]{0,199}$"},message:"must match pattern \""+"^[A-Za-z0-9][A-Za-z0-9 ._-]{0,199}$"+"\""};
 if(vErrors === null){
 vErrors = [err3];
@@ -1721,7 +1721,7 @@ vErrors.push(err10);
 }
 errors++;
 }
-if(!pattern124.test(data3)){
+if(!pattern132.test(data3)){
 const err11 = {instancePath:instancePath+"/expect/path",schemaPath:"#/$defs/expectation/properties/path/pattern",keyword:"pattern",params:{pattern: "^[^\\u0000-\\u001f\\u007f]*$"},message:"must match pattern \""+"^[^\\u0000-\\u001f\\u007f]*$"+"\""};
 if(vErrors === null){
 vErrors = [err11];
@@ -1766,16 +1766,16 @@ vErrors.push(err14);
 }
 errors++;
 }
-validate820.errors = vErrors;
+validate778.errors = vErrors;
 return errors === 0;
 }
-validate820.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate778.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 
-function validate819(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate777(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate819.evaluated;
+const evaluated0 = validate777.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -1820,8 +1820,8 @@ errors++;
 }
 const len0 = data0.length;
 for(let i0=0; i0<len0; i0++){
-if(!(validate820(data0[i0], {instancePath:instancePath+"/cases/" + i0,parentData:data0,parentDataProperty:i0,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate820.errors : vErrors.concat(validate820.errors);
+if(!(validate778(data0[i0], {instancePath:instancePath+"/cases/" + i0,parentData:data0,parentDataProperty:i0,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate778.errors : vErrors.concat(validate778.errors);
 errors = vErrors.length;
 }
 }
@@ -1848,16 +1848,16 @@ vErrors.push(err4);
 }
 errors++;
 }
-validate819.errors = vErrors;
+validate777.errors = vErrors;
 return errors === 0;
 }
-validate819.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate777.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 
-function validate908(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate866(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate908.evaluated;
+const evaluated0 = validate866.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -2026,8 +2026,8 @@ errors++;
 var _valid0 = _errs12 === errors;
 valid3 = valid3 || _valid0;
 const _errs14 = errors;
-if(!(validate804(data3, {instancePath:instancePath+"/profile",parentData:data,parentDataProperty:"profile",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate804.errors : vErrors.concat(validate804.errors);
+if(!(validate762(data3, {instancePath:instancePath+"/profile",parentData:data,parentDataProperty:"profile",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate762.errors : vErrors.concat(validate762.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs14 === errors;
@@ -2055,26 +2055,26 @@ vErrors = null;
 }
 }
 if(data.feature !== undefined){
-if(!(validate806(data.feature, {instancePath:instancePath+"/feature",parentData:data,parentDataProperty:"feature",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate806.errors : vErrors.concat(validate806.errors);
+if(!(validate764(data.feature, {instancePath:instancePath+"/feature",parentData:data,parentDataProperty:"feature",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate764.errors : vErrors.concat(validate764.errors);
 errors = vErrors.length;
 }
 }
 if(data.contracts !== undefined){
-if(!(validate810(data.contracts, {instancePath:instancePath+"/contracts",parentData:data,parentDataProperty:"contracts",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate810.errors : vErrors.concat(validate810.errors);
+if(!(validate768(data.contracts, {instancePath:instancePath+"/contracts",parentData:data,parentDataProperty:"contracts",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate768.errors : vErrors.concat(validate768.errors);
 errors = vErrors.length;
 }
 }
 if(data.mechanic !== undefined){
-if(!(validate815(data.mechanic, {instancePath:instancePath+"/mechanic",parentData:data,parentDataProperty:"mechanic",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate815.errors : vErrors.concat(validate815.errors);
+if(!(validate773(data.mechanic, {instancePath:instancePath+"/mechanic",parentData:data,parentDataProperty:"mechanic",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate773.errors : vErrors.concat(validate773.errors);
 errors = vErrors.length;
 }
 }
 if(data.proof !== undefined){
-if(!(validate819(data.proof, {instancePath:instancePath+"/proof",parentData:data,parentDataProperty:"proof",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate819.errors : vErrors.concat(validate819.errors);
+if(!(validate777(data.proof, {instancePath:instancePath+"/proof",parentData:data,parentDataProperty:"proof",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate777.errors : vErrors.concat(validate777.errors);
 errors = vErrors.length;
 }
 }
@@ -2089,42 +2089,42 @@ vErrors.push(err15);
 }
 errors++;
 }
-validate908.errors = vErrors;
+validate866.errors = vErrors;
 return errors === 0;
 }
-validate908.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate866.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 
-function validate907(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate865(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/workbench/authoring-document/v1.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate907.evaluated;
+const evaluated0 = validate865.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
 if(evaluated0.dynamicItems){
 evaluated0.items = undefined;
 }
-if(!(validate908(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate908.errors : vErrors.concat(validate908.errors);
+if(!(validate866(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate866.errors : vErrors.concat(validate866.errors);
 errors = vErrors.length;
 }
-validate907.errors = vErrors;
+validate865.errors = vErrors;
 return errors === 0;
 }
-validate907.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate865.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema2871 = {"type":"object","additionalProperties":false,"required":["capability","namespace","execution","input","output","projection","bindings","acceptance"],"properties":{"capability":{"$ref":"https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json#/$defs/pin"},"namespace":{"type":"string","minLength":1,"maxLength":200},"execution":{"$ref":"https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json#/$defs/pin"},"input":{"$ref":"https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json#/$defs/snapshot"},"output":{"$ref":"https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json#/$defs/snapshot"},"projection":{"type":"array","items":{"$ref":"https://www.sidefx.io/contracts/workbench/authoring-profile/v2.json#/$defs/rule"}},"bindings":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["step","from","to","valueType","encoding"],"properties":{"step":{"enum":["entry","candidate","validate","prove","admit","publish","discover","return"]},"from":{"$ref":"https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json#/$defs/jsonPath"},"to":{"type":"string","pattern":"^[A-Za-z_][A-Za-z0-9_]*$","maxLength":400},"valueType":{"enum":["null","boolean","number","string","array","object"]},"encoding":{"enum":["json","json-text"]}}}},"inference":{"type":"object","additionalProperties":false,"required":["role","provider","frontierRequired"],"properties":{"role":{"enum":["generate","repair","judge","explain"]},"provider":{"$ref":"https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json#/$defs/pin"},"frontierRequired":{"const":false}}},"acceptance":{"type":"object","additionalProperties":false,"required":["expect","obligations"],"properties":{"expect":{"$ref":"https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json#/$defs/expectation"},"obligations":{"$ref":"https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json#/$defs/obligationIds"}}}}};
-const schema2879 = {"type":"string","maxLength":4000,"pattern":"^\\$(?:\\.[A-Za-z_][A-Za-z0-9_-]*|\\.\"(?:[^\"\\\\\\u0000-\\u001f]|\\\\[\"\\\\/bfnrt]|\\\\u[0-9a-fA-F]{4})*\"|\\[(?:0|[1-9][0-9]*)\\])*$"};
-const schema2883 = {"type":"array","uniqueItems":true,"items":{"type":"string","minLength":1,"maxLength":200}};
-const schema2872 = {"type":"object","additionalProperties":false,"required":["id","revision","digest"],"properties":{"id":{"type":"string","minLength":1,"maxLength":200},"revision":{"type":"string","pattern":"^[1-9][0-9]*$"},"digest":{"$ref":"https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/digest"}}};
-const pattern1902 = new RegExp("^[1-9][0-9]*$", "u");
+const schema2785 = {"type":"object","additionalProperties":false,"required":["capability","namespace","execution","input","output","projection","bindings","acceptance"],"properties":{"capability":{"$ref":"https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json#/$defs/pin"},"namespace":{"type":"string","minLength":1,"maxLength":200},"execution":{"$ref":"https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json#/$defs/pin"},"input":{"$ref":"https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json#/$defs/snapshot"},"output":{"$ref":"https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json#/$defs/snapshot"},"projection":{"type":"array","items":{"$ref":"https://www.sidefx.io/contracts/workbench/authoring-profile/v2.json#/$defs/rule"}},"bindings":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["step","from","to","valueType","encoding"],"properties":{"step":{"enum":["entry","candidate","validate","prove","admit","publish","discover","return"]},"from":{"$ref":"https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json#/$defs/jsonPath"},"to":{"type":"string","pattern":"^[A-Za-z_][A-Za-z0-9_]*$","maxLength":400},"valueType":{"enum":["null","boolean","number","string","array","object"]},"encoding":{"enum":["json","json-text"]}}}},"inference":{"type":"object","additionalProperties":false,"required":["role","provider","frontierRequired"],"properties":{"role":{"enum":["generate","repair","judge","explain"]},"provider":{"$ref":"https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json#/$defs/pin"},"frontierRequired":{"const":false}}},"acceptance":{"type":"object","additionalProperties":false,"required":["expect","obligations"],"properties":{"expect":{"$ref":"https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json#/$defs/expectation"},"obligations":{"$ref":"https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json#/$defs/obligationIds"}}}}};
+const schema2793 = {"type":"string","maxLength":4000,"pattern":"^\\$(?:\\.[A-Za-z_][A-Za-z0-9_-]*|\\.\"(?:[^\"\\\\\\u0000-\\u001f]|\\\\[\"\\\\/bfnrt]|\\\\u[0-9a-fA-F]{4})*\"|\\[(?:0|[1-9][0-9]*)\\])*$"};
+const schema2797 = {"type":"array","uniqueItems":true,"items":{"type":"string","minLength":1,"maxLength":200}};
+const schema2786 = {"type":"object","additionalProperties":false,"required":["id","revision","digest"],"properties":{"id":{"type":"string","minLength":1,"maxLength":200},"revision":{"type":"string","pattern":"^[1-9][0-9]*$"},"digest":{"$ref":"https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/digest"}}};
+const pattern1852 = new RegExp("^[1-9][0-9]*$", "u");
 
-function validate1690(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1639(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1690.evaluated;
+const evaluated0 = validate1639.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -2212,7 +2212,7 @@ errors++;
 if(data.revision !== undefined){
 let data1 = data.revision;
 if(typeof data1 === "string"){
-if(!pattern1902.test(data1)){
+if(!pattern1852.test(data1)){
 const err7 = {instancePath:instancePath+"/revision",schemaPath:"#/properties/revision/pattern",keyword:"pattern",params:{pattern: "^[1-9][0-9]*$"},message:"must match pattern \""+"^[1-9][0-9]*$"+"\""};
 if(vErrors === null){
 vErrors = [err7];
@@ -2237,7 +2237,7 @@ errors++;
 if(data.digest !== undefined){
 let data2 = data.digest;
 if(typeof data2 === "string"){
-if(!pattern112.test(data2)){
+if(!pattern120.test(data2)){
 const err9 = {instancePath:instancePath+"/digest",schemaPath:"https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/digest/pattern",keyword:"pattern",params:{pattern: "^sha256:[0-9a-f]{64}$"},message:"must match pattern \""+"^sha256:[0-9a-f]{64}$"+"\""};
 if(vErrors === null){
 vErrors = [err9];
@@ -2270,17 +2270,17 @@ vErrors.push(err11);
 }
 errors++;
 }
-validate1690.errors = vErrors;
+validate1639.errors = vErrors;
 return errors === 0;
 }
-validate1690.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate1639.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema2874 = {"type":"object","additionalProperties":false,"required":["id","revision","digest","schemaText"],"properties":{"id":{"type":"string","minLength":1,"maxLength":200},"revision":{"type":"string","pattern":"^[1-9][0-9]*$"},"digest":{"$ref":"https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/digest"},"schemaText":{"type":"string","minLength":2}}};
+const schema2788 = {"type":"object","additionalProperties":false,"required":["id","revision","digest","schemaText"],"properties":{"id":{"type":"string","minLength":1,"maxLength":200},"revision":{"type":"string","pattern":"^[1-9][0-9]*$"},"digest":{"$ref":"https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/digest"},"schemaText":{"type":"string","minLength":2}}};
 
-function validate1693(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1642(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1693.evaluated;
+const evaluated0 = validate1642.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -2378,7 +2378,7 @@ errors++;
 if(data.revision !== undefined){
 let data1 = data.revision;
 if(typeof data1 === "string"){
-if(!pattern1902.test(data1)){
+if(!pattern1852.test(data1)){
 const err8 = {instancePath:instancePath+"/revision",schemaPath:"#/properties/revision/pattern",keyword:"pattern",params:{pattern: "^[1-9][0-9]*$"},message:"must match pattern \""+"^[1-9][0-9]*$"+"\""};
 if(vErrors === null){
 vErrors = [err8];
@@ -2403,7 +2403,7 @@ errors++;
 if(data.digest !== undefined){
 let data2 = data.digest;
 if(typeof data2 === "string"){
-if(!pattern112.test(data2)){
+if(!pattern120.test(data2)){
 const err10 = {instancePath:instancePath+"/digest",schemaPath:"https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/digest/pattern",keyword:"pattern",params:{pattern: "^sha256:[0-9a-f]{64}$"},message:"must match pattern \""+"^sha256:[0-9a-f]{64}$"+"\""};
 if(vErrors === null){
 vErrors = [err10];
@@ -2461,19 +2461,19 @@ vErrors.push(err14);
 }
 errors++;
 }
-validate1693.errors = vErrors;
+validate1642.errors = vErrors;
 return errors === 0;
 }
-validate1693.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate1642.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema1120 = {"type":"object","additionalProperties":false,"required":["from","to"],"properties":{"from":{"$ref":"#/$defs/pointer","$comment":"Where in the source {document, candidate} the value is read."},"to":{"$ref":"#/$defs/pointer","$comment":"Where in the request the value is written."}}};
-const schema1121 = {"type":"string","maxLength":1000,"pattern":"^(?:/(?:[^~/]|~[01])*)*$","$comment":"A JSON pointer (RFC 6901). In a projection rule a segment * stands for every index of an array (from) or the source's indexes in order (to)."};
-const pattern240 = new RegExp("^(?:/(?:[^~/]|~[01])*)*$", "u");
+const schema1054 = {"type":"object","additionalProperties":false,"required":["from","to"],"properties":{"from":{"$ref":"#/$defs/pointer","$comment":"Where in the source {document, candidate} the value is read."},"to":{"$ref":"#/$defs/pointer","$comment":"Where in the request the value is written."}}};
+const schema1055 = {"type":"string","maxLength":1000,"pattern":"^(?:/(?:[^~/]|~[01])*)*$","$comment":"A JSON pointer (RFC 6901). In a projection rule a segment * stands for every index of an array (from) or the source's indexes in order (to)."};
+const pattern248 = new RegExp("^(?:/(?:[^~/]|~[01])*)*$", "u");
 
-function validate1696(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1645(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1696.evaluated;
+const evaluated0 = validate1645.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -2526,7 +2526,7 @@ vErrors.push(err3);
 }
 errors++;
 }
-if(!pattern240.test(data0)){
+if(!pattern248.test(data0)){
 const err4 = {instancePath:instancePath+"/from",schemaPath:"#/$defs/pointer/pattern",keyword:"pattern",params:{pattern: "^(?:/(?:[^~/]|~[01])*)*$"},message:"must match pattern \""+"^(?:/(?:[^~/]|~[01])*)*$"+"\""};
 if(vErrors === null){
 vErrors = [err4];
@@ -2561,7 +2561,7 @@ vErrors.push(err6);
 }
 errors++;
 }
-if(!pattern240.test(data1)){
+if(!pattern248.test(data1)){
 const err7 = {instancePath:instancePath+"/to",schemaPath:"#/$defs/pointer/pattern",keyword:"pattern",params:{pattern: "^(?:/(?:[^~/]|~[01])*)*$"},message:"must match pattern \""+"^(?:/(?:[^~/]|~[01])*)*$"+"\""};
 if(vErrors === null){
 vErrors = [err7];
@@ -2594,18 +2594,18 @@ vErrors.push(err9);
 }
 errors++;
 }
-validate1696.errors = vErrors;
+validate1645.errors = vErrors;
 return errors === 0;
 }
-validate1696.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate1645.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema2880 = {"type":"object","additionalProperties":false,"required":["path","equals"],"properties":{"path":{"$ref":"https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json#/$defs/jsonPath"},"equals":true,"jsonPath":{"$ref":"https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json#/$defs/jsonPath"}}};
-const pattern1909 = new RegExp("^\\$(?:\\.[A-Za-z_][A-Za-z0-9_-]*|\\.\"(?:[^\"\\\\\\u0000-\\u001f]|\\\\[\"\\\\/bfnrt]|\\\\u[0-9a-fA-F]{4})*\"|\\[(?:0|[1-9][0-9]*)\\])*$", "u");
+const schema2794 = {"type":"object","additionalProperties":false,"required":["path","equals"],"properties":{"path":{"$ref":"https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json#/$defs/jsonPath"},"equals":true,"jsonPath":{"$ref":"https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json#/$defs/jsonPath"}}};
+const pattern1859 = new RegExp("^\\$(?:\\.[A-Za-z_][A-Za-z0-9_-]*|\\.\"(?:[^\"\\\\\\u0000-\\u001f]|\\\\[\"\\\\/bfnrt]|\\\\u[0-9a-fA-F]{4})*\"|\\[(?:0|[1-9][0-9]*)\\])*$", "u");
 
-function validate1699(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1648(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1699.evaluated;
+const evaluated0 = validate1648.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -2658,7 +2658,7 @@ vErrors.push(err3);
 }
 errors++;
 }
-if(!pattern1909.test(data0)){
+if(!pattern1859.test(data0)){
 const err4 = {instancePath:instancePath+"/path",schemaPath:"https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json#/$defs/jsonPath/pattern",keyword:"pattern",params:{pattern: "^\\$(?:\\.[A-Za-z_][A-Za-z0-9_-]*|\\.\"(?:[^\"\\\\\\u0000-\\u001f]|\\\\[\"\\\\/bfnrt]|\\\\u[0-9a-fA-F]{4})*\"|\\[(?:0|[1-9][0-9]*)\\])*$"},message:"must match pattern \""+"^\\$(?:\\.[A-Za-z_][A-Za-z0-9_-]*|\\.\"(?:[^\"\\\\\\u0000-\\u001f]|\\\\[\"\\\\/bfnrt]|\\\\u[0-9a-fA-F]{4})*\"|\\[(?:0|[1-9][0-9]*)\\])*$"+"\""};
 if(vErrors === null){
 vErrors = [err4];
@@ -2693,7 +2693,7 @@ vErrors.push(err6);
 }
 errors++;
 }
-if(!pattern1909.test(data1)){
+if(!pattern1859.test(data1)){
 const err7 = {instancePath:instancePath+"/jsonPath",schemaPath:"https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json#/$defs/jsonPath/pattern",keyword:"pattern",params:{pattern: "^\\$(?:\\.[A-Za-z_][A-Za-z0-9_-]*|\\.\"(?:[^\"\\\\\\u0000-\\u001f]|\\\\[\"\\\\/bfnrt]|\\\\u[0-9a-fA-F]{4})*\"|\\[(?:0|[1-9][0-9]*)\\])*$"},message:"must match pattern \""+"^\\$(?:\\.[A-Za-z_][A-Za-z0-9_-]*|\\.\"(?:[^\"\\\\\\u0000-\\u001f]|\\\\[\"\\\\/bfnrt]|\\\\u[0-9a-fA-F]{4})*\"|\\[(?:0|[1-9][0-9]*)\\])*$"+"\""};
 if(vErrors === null){
 vErrors = [err7];
@@ -2726,17 +2726,17 @@ vErrors.push(err9);
 }
 errors++;
 }
-validate1699.errors = vErrors;
+validate1648.errors = vErrors;
 return errors === 0;
 }
-validate1699.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate1648.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const pattern1111 = new RegExp("^[A-Za-z_][A-Za-z0-9_]*$", "u");
+const pattern1061 = new RegExp("^[A-Za-z_][A-Za-z0-9_]*$", "u");
 
-function validate1689(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1638(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1689.evaluated;
+const evaluated0 = validate1638.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -2825,7 +2825,7 @@ vErrors.push(err7);
 errors++;
 }
 for(const key0 in data){
-if(!(func52.call(schema2871.properties, key0))){
+if(!(func58.call(schema2785.properties, key0))){
 const err8 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err8];
@@ -2837,8 +2837,8 @@ errors++;
 }
 }
 if(data.capability !== undefined){
-if(!(validate1690(data.capability, {instancePath:instancePath+"/capability",parentData:data,parentDataProperty:"capability",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1690.errors : vErrors.concat(validate1690.errors);
+if(!(validate1639(data.capability, {instancePath:instancePath+"/capability",parentData:data,parentDataProperty:"capability",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1639.errors : vErrors.concat(validate1639.errors);
 errors = vErrors.length;
 }
 }
@@ -2878,20 +2878,20 @@ errors++;
 }
 }
 if(data.execution !== undefined){
-if(!(validate1690(data.execution, {instancePath:instancePath+"/execution",parentData:data,parentDataProperty:"execution",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1690.errors : vErrors.concat(validate1690.errors);
+if(!(validate1639(data.execution, {instancePath:instancePath+"/execution",parentData:data,parentDataProperty:"execution",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1639.errors : vErrors.concat(validate1639.errors);
 errors = vErrors.length;
 }
 }
 if(data.input !== undefined){
-if(!(validate1693(data.input, {instancePath:instancePath+"/input",parentData:data,parentDataProperty:"input",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1693.errors : vErrors.concat(validate1693.errors);
+if(!(validate1642(data.input, {instancePath:instancePath+"/input",parentData:data,parentDataProperty:"input",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1642.errors : vErrors.concat(validate1642.errors);
 errors = vErrors.length;
 }
 }
 if(data.output !== undefined){
-if(!(validate1693(data.output, {instancePath:instancePath+"/output",parentData:data,parentDataProperty:"output",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1693.errors : vErrors.concat(validate1693.errors);
+if(!(validate1642(data.output, {instancePath:instancePath+"/output",parentData:data,parentDataProperty:"output",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1642.errors : vErrors.concat(validate1642.errors);
 errors = vErrors.length;
 }
 }
@@ -2900,8 +2900,8 @@ let data5 = data.projection;
 if(Array.isArray(data5)){
 const len0 = data5.length;
 for(let i0=0; i0<len0; i0++){
-if(!(validate1696(data5[i0], {instancePath:instancePath+"/projection/" + i0,parentData:data5,parentDataProperty:i0,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1696.errors : vErrors.concat(validate1696.errors);
+if(!(validate1645(data5[i0], {instancePath:instancePath+"/projection/" + i0,parentData:data5,parentDataProperty:i0,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1645.errors : vErrors.concat(validate1645.errors);
 errors = vErrors.length;
 }
 }
@@ -2989,7 +2989,7 @@ errors++;
 if(data8.step !== undefined){
 let data9 = data8.step;
 if(!((((((((data9 === "entry") || (data9 === "candidate")) || (data9 === "validate")) || (data9 === "prove")) || (data9 === "admit")) || (data9 === "publish")) || (data9 === "discover")) || (data9 === "return"))){
-const err19 = {instancePath:instancePath+"/bindings/" + i1+"/step",schemaPath:"#/properties/bindings/items/properties/step/enum",keyword:"enum",params:{allowedValues: schema2871.properties.bindings.items.properties.step.enum},message:"must be equal to one of the allowed values"};
+const err19 = {instancePath:instancePath+"/bindings/" + i1+"/step",schemaPath:"#/properties/bindings/items/properties/step/enum",keyword:"enum",params:{allowedValues: schema2785.properties.bindings.items.properties.step.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err19];
 }
@@ -3012,7 +3012,7 @@ vErrors.push(err20);
 }
 errors++;
 }
-if(!pattern1909.test(data10)){
+if(!pattern1859.test(data10)){
 const err21 = {instancePath:instancePath+"/bindings/" + i1+"/from",schemaPath:"https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json#/$defs/jsonPath/pattern",keyword:"pattern",params:{pattern: "^\\$(?:\\.[A-Za-z_][A-Za-z0-9_-]*|\\.\"(?:[^\"\\\\\\u0000-\\u001f]|\\\\[\"\\\\/bfnrt]|\\\\u[0-9a-fA-F]{4})*\"|\\[(?:0|[1-9][0-9]*)\\])*$"},message:"must match pattern \""+"^\\$(?:\\.[A-Za-z_][A-Za-z0-9_-]*|\\.\"(?:[^\"\\\\\\u0000-\\u001f]|\\\\[\"\\\\/bfnrt]|\\\\u[0-9a-fA-F]{4})*\"|\\[(?:0|[1-9][0-9]*)\\])*$"+"\""};
 if(vErrors === null){
 vErrors = [err21];
@@ -3047,7 +3047,7 @@ vErrors.push(err23);
 }
 errors++;
 }
-if(!pattern1111.test(data11)){
+if(!pattern1061.test(data11)){
 const err24 = {instancePath:instancePath+"/bindings/" + i1+"/to",schemaPath:"#/properties/bindings/items/properties/to/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z_][A-Za-z0-9_]*$"},message:"must match pattern \""+"^[A-Za-z_][A-Za-z0-9_]*$"+"\""};
 if(vErrors === null){
 vErrors = [err24];
@@ -3072,7 +3072,7 @@ errors++;
 if(data8.valueType !== undefined){
 let data12 = data8.valueType;
 if(!((((((data12 === "null") || (data12 === "boolean")) || (data12 === "number")) || (data12 === "string")) || (data12 === "array")) || (data12 === "object"))){
-const err26 = {instancePath:instancePath+"/bindings/" + i1+"/valueType",schemaPath:"#/properties/bindings/items/properties/valueType/enum",keyword:"enum",params:{allowedValues: schema2871.properties.bindings.items.properties.valueType.enum},message:"must be equal to one of the allowed values"};
+const err26 = {instancePath:instancePath+"/bindings/" + i1+"/valueType",schemaPath:"#/properties/bindings/items/properties/valueType/enum",keyword:"enum",params:{allowedValues: schema2785.properties.bindings.items.properties.valueType.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err26];
 }
@@ -3085,7 +3085,7 @@ errors++;
 if(data8.encoding !== undefined){
 let data13 = data8.encoding;
 if(!((data13 === "json") || (data13 === "json-text"))){
-const err27 = {instancePath:instancePath+"/bindings/" + i1+"/encoding",schemaPath:"#/properties/bindings/items/properties/encoding/enum",keyword:"enum",params:{allowedValues: schema2871.properties.bindings.items.properties.encoding.enum},message:"must be equal to one of the allowed values"};
+const err27 = {instancePath:instancePath+"/bindings/" + i1+"/encoding",schemaPath:"#/properties/bindings/items/properties/encoding/enum",keyword:"enum",params:{allowedValues: schema2785.properties.bindings.items.properties.encoding.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err27];
 }
@@ -3167,7 +3167,7 @@ errors++;
 if(data14.role !== undefined){
 let data15 = data14.role;
 if(!((((data15 === "generate") || (data15 === "repair")) || (data15 === "judge")) || (data15 === "explain"))){
-const err34 = {instancePath:instancePath+"/inference/role",schemaPath:"#/properties/inference/properties/role/enum",keyword:"enum",params:{allowedValues: schema2871.properties.inference.properties.role.enum},message:"must be equal to one of the allowed values"};
+const err34 = {instancePath:instancePath+"/inference/role",schemaPath:"#/properties/inference/properties/role/enum",keyword:"enum",params:{allowedValues: schema2785.properties.inference.properties.role.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err34];
 }
@@ -3178,8 +3178,8 @@ errors++;
 }
 }
 if(data14.provider !== undefined){
-if(!(validate1690(data14.provider, {instancePath:instancePath+"/inference/provider",parentData:data14,parentDataProperty:"provider",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1690.errors : vErrors.concat(validate1690.errors);
+if(!(validate1639(data14.provider, {instancePath:instancePath+"/inference/provider",parentData:data14,parentDataProperty:"provider",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1639.errors : vErrors.concat(validate1639.errors);
 errors = vErrors.length;
 }
 }
@@ -3243,8 +3243,8 @@ errors++;
 }
 }
 if(data18.expect !== undefined){
-if(!(validate1699(data18.expect, {instancePath:instancePath+"/acceptance/expect",parentData:data18,parentDataProperty:"expect",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1699.errors : vErrors.concat(validate1699.errors);
+if(!(validate1648(data18.expect, {instancePath:instancePath+"/acceptance/expect",parentData:data18,parentDataProperty:"expect",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1648.errors : vErrors.concat(validate1648.errors);
 errors = vErrors.length;
 }
 }
@@ -3346,16 +3346,16 @@ vErrors.push(err46);
 }
 errors++;
 }
-validate1689.errors = vErrors;
+validate1638.errors = vErrors;
 return errors === 0;
 }
-validate1689.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate1638.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 
-function validate1709(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1658(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1709.evaluated;
+const evaluated0 = validate1658.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -3443,7 +3443,7 @@ errors++;
 if(data.revision !== undefined){
 let data1 = data.revision;
 if(typeof data1 === "string"){
-if(!pattern1902.test(data1)){
+if(!pattern1852.test(data1)){
 const err7 = {instancePath:instancePath+"/revision",schemaPath:"#/properties/revision/pattern",keyword:"pattern",params:{pattern: "^[1-9][0-9]*$"},message:"must match pattern \""+"^[1-9][0-9]*$"+"\""};
 if(vErrors === null){
 vErrors = [err7];
@@ -3468,7 +3468,7 @@ errors++;
 if(data.digest !== undefined){
 let data2 = data.digest;
 if(typeof data2 === "string"){
-if(!pattern112.test(data2)){
+if(!pattern120.test(data2)){
 const err9 = {instancePath:instancePath+"/digest",schemaPath:"https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/digest/pattern",keyword:"pattern",params:{pattern: "^sha256:[0-9a-f]{64}$"},message:"must match pattern \""+"^sha256:[0-9a-f]{64}$"+"\""};
 if(vErrors === null){
 vErrors = [err9];
@@ -3501,23 +3501,23 @@ vErrors.push(err11);
 }
 errors++;
 }
-validate1709.errors = vErrors;
+validate1658.errors = vErrors;
 return errors === 0;
 }
-validate1709.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate1658.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema291 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/outcome-view/v2.json","title":"Outcome view declaration","description":"A versioned presentation declaration. Bindings are RFC 6901 pointers. Labels and map entries are plain text.","type":"object","additionalProperties":false,"required":["contractId","name","revision","state","blocks","omitted","maps"],"properties":{"contractId":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/contractId"},"name":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"},"revision":{"type":"integer","minimum":1,"maximum":999999},"state":{"enum":["draft","published","archived"]},"outcomeStatus":{"type":"object","additionalProperties":false,"required":["pointer","map"],"properties":{"pointer":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointer"},"map":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/mapName"},"optional":{"type":"boolean"},"absence":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"}},"if":{"type":"object","required":["optional"],"properties":{"optional":{"const":true}}},"then":{"required":["absence"]},"else":{"not":{"type":"object","required":["absence"]}}},"blocks":{"type":"array","maxItems":40,"items":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/block"}},"omitted":{"type":"array","maxItems":200,"items":{"type":"object","additionalProperties":false,"required":["pointer","reason"],"properties":{"pointer":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointer"},"reason":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"}}}},"maps":{"type":"object","maxProperties":200,"propertyNames":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/mapName"},"additionalProperties":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/codeMap"}}},"examples":[{"contractId":"equity-market-price-evidence.v1","name":"Equity price","revision":2,"state":"published","outcomeStatus":{"pointer":"/disposition","map":"dispositions"},"blocks":[{"primitive":"headline","title":{"pointer":"/payload/symbol","as":"text"},"subtitle":{"pointer":"/payload/exchange","as":"code","map":"exchanges"},"status":{"pointer":"/payload/marketState","as":"code","map":"marketStates"}},{"primitive":"figure","label":"Price","value":{"pointer":"/payload/observedPrice","as":"currency","currency":{"pointer":"/payload/currency"}},"time":{"pointer":"/payload/observedMarketTime","as":"date-time","encoding":"epoch-seconds"},"caption":[{"when":{"pointer":"/payload/marketState","equals":"REGULAR"},"text":"Live regular-market price"},{"when":{"pointer":"/payload/marketState","in":["PREPRE","PRE","POST","POSTPOST","CLOSED"]},"text":"Last regular-market price"}]},{"primitive":"facts","rows":[{"label":"Exchange","value":{"pointer":"/payload/exchange","as":"code","map":"exchanges"}},{"label":"Region","value":{"pointer":"/payload/region","as":"text"}},{"label":"Currency","value":{"pointer":"/payload/currency","as":"text"}}]},{"primitive":"evidence","label":"Where this came from","items":[{"label":"Source","value":{"pointer":"/payload/sourceAttribution","as":"text"}},{"label":"Provider","value":{"pointer":"/providerTestimony/providerId","as":"id"}},{"label":"Binding","value":{"pointer":"/providerTestimony/bindingId","as":"id"}},{"label":"Native shape","value":{"pointer":"/providerTestimony/nativeShape","as":"id"}}]}],"omitted":[],"maps":{"dispositions":{"EQUITY_MARKET_PRICE_EVIDENCE_RESOLVED":{"label":"Price resolved","tone":"positive"}},"marketStates":{"PRE":{"label":"Pre-market","tone":"caution"},"REGULAR":{"label":"Market open","tone":"positive"},"POST":{"label":"After hours","tone":"caution"},"CLOSED":{"label":"Market closed","tone":"neutral"},"PREPRE":{"label":"Before pre-market"},"POSTPOST":{"label":"After extended hours"}},"exchanges":{"NMS":{"label":"Nasdaq Global Select"},"NYQ":{"label":"New York Stock Exchange"}}}},{"contractId":"executive-financial-report.v1","name":"Executive financial report","revision":1,"state":"published","outcomeStatus":{"pointer":"/status","map":"statuses"},"blocks":[{"primitive":"headline","kicker":"Executive financial report","title":{"pointer":"/companyName","as":"text"},"subtitle":{"pointer":"/ticker","as":"text"}},{"primitive":"status","items":[{"label":"Analysis","value":{"pointer":"/analysisStatus","as":"code","map":"analysis"}},{"label":"Delivery","value":{"pointer":"/deliveryDisposition","as":"code","map":"delivery"}},{"label":"Retention","value":{"pointer":"/retentionDisposition","as":"code","map":"retention"}}]},{"primitive":"callout","when":{"pointer":"/analysisStatus","equals":"REFUSED"},"tone":"caution","text":"The analysis step refused this company. Read the report’s caveats before relying on the score."},{"primitive":"score","label":"FPA score","value":{"pointer":"/fpaScore","as":"decimal","places":2},"grade":{"pointer":"/fpaGrade","as":"text"}},{"primitive":"document","label":"The report","id":{"pointer":"/report/artifactId"},"digest":{"pointer":"/report/contentDigest"},"mediaType":{"pointer":"/report/mediaType"},"bytes":{"pointer":"/report/byteLength"},"name":{"pointer":"/report/name"}},{"primitive":"facts","label":"Kept","rows":[{"label":"Owner","value":{"pointer":"/report/ownerPrincipalId","as":"principal"}},{"label":"Action","value":{"pointer":"/report/action","as":"code","map":"actions"}}]},{"primitive":"nested","label":"Delivery receipt","pointer":"/delivery","optional":true,"absence":"No delivery receipt was supplied."}],"omitted":[],"maps":{"statuses":{"GENERATED":{"label":"Generated","tone":"positive"},"PARTIAL":{"label":"Partial","tone":"caution"},"NOT_RETAINED":{"label":"Not kept","tone":"negative"}},"analysis":{"REFUSED":{"label":"Refused","tone":"negative"}},"delivery":{"DELIVERED":{"label":"Delivered","tone":"positive"}},"retention":{"COMMITTED":{"label":"Committed","tone":"positive"}},"actions":{"MINTED":{"label":"Minted"}}}}]};
-const schema294 = {"type":"string","minLength":1,"maxLength":120};
-const schema295 = {"type":"string","pattern":"^(?:/(?:[^~/]|~[01])*)*$"};
-const schema296 = {"type":"string","pattern":"^[A-Za-z][A-Za-z0-9_-]*$","maxLength":120};
-const schema292 = {"$ref":"#/$defs/namedContractId","type":"string","maxLength":93};
-const schema181 = {"type":"string","pattern":"^[a-z0-9]+(-[a-z0-9]+)*\\.v[0-9]+$"};
-const pattern151 = new RegExp("^[a-z0-9]+(-[a-z0-9]+)*\\.v[0-9]+$", "u");
+const schema298 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/outcome-view/v2.json","title":"Outcome view declaration","description":"A versioned presentation declaration. Bindings are RFC 6901 pointers. Labels and map entries are plain text.","type":"object","additionalProperties":false,"required":["contractId","name","revision","state","blocks","omitted","maps"],"properties":{"contractId":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/contractId"},"name":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"},"revision":{"type":"integer","minimum":1,"maximum":999999},"state":{"enum":["draft","published","archived"]},"outcomeStatus":{"type":"object","additionalProperties":false,"required":["pointer","map"],"properties":{"pointer":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointer"},"map":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/mapName"},"optional":{"type":"boolean"},"absence":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"}},"if":{"type":"object","required":["optional"],"properties":{"optional":{"const":true}}},"then":{"required":["absence"]},"else":{"not":{"type":"object","required":["absence"]}}},"blocks":{"type":"array","maxItems":40,"items":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/block"}},"omitted":{"type":"array","maxItems":200,"items":{"type":"object","additionalProperties":false,"required":["pointer","reason"],"properties":{"pointer":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointer"},"reason":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"}}}},"maps":{"type":"object","maxProperties":200,"propertyNames":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/mapName"},"additionalProperties":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/codeMap"}}},"examples":[{"contractId":"equity-market-price-evidence.v1","name":"Equity price","revision":2,"state":"published","outcomeStatus":{"pointer":"/disposition","map":"dispositions"},"blocks":[{"primitive":"headline","title":{"pointer":"/payload/symbol","as":"text"},"subtitle":{"pointer":"/payload/exchange","as":"code","map":"exchanges"},"status":{"pointer":"/payload/marketState","as":"code","map":"marketStates"}},{"primitive":"figure","label":"Price","value":{"pointer":"/payload/observedPrice","as":"currency","currency":{"pointer":"/payload/currency"}},"time":{"pointer":"/payload/observedMarketTime","as":"date-time","encoding":"epoch-seconds"},"caption":[{"when":{"pointer":"/payload/marketState","equals":"REGULAR"},"text":"Live regular-market price"},{"when":{"pointer":"/payload/marketState","in":["PREPRE","PRE","POST","POSTPOST","CLOSED"]},"text":"Last regular-market price"}]},{"primitive":"facts","rows":[{"label":"Exchange","value":{"pointer":"/payload/exchange","as":"code","map":"exchanges"}},{"label":"Region","value":{"pointer":"/payload/region","as":"text"}},{"label":"Currency","value":{"pointer":"/payload/currency","as":"text"}}]},{"primitive":"evidence","label":"Where this came from","items":[{"label":"Source","value":{"pointer":"/payload/sourceAttribution","as":"text"}},{"label":"Provider","value":{"pointer":"/providerTestimony/providerId","as":"id"}},{"label":"Binding","value":{"pointer":"/providerTestimony/bindingId","as":"id"}},{"label":"Native shape","value":{"pointer":"/providerTestimony/nativeShape","as":"id"}}]}],"omitted":[],"maps":{"dispositions":{"EQUITY_MARKET_PRICE_EVIDENCE_RESOLVED":{"label":"Price resolved","tone":"positive"}},"marketStates":{"PRE":{"label":"Pre-market","tone":"caution"},"REGULAR":{"label":"Market open","tone":"positive"},"POST":{"label":"After hours","tone":"caution"},"CLOSED":{"label":"Market closed","tone":"neutral"},"PREPRE":{"label":"Before pre-market"},"POSTPOST":{"label":"After extended hours"}},"exchanges":{"NMS":{"label":"Nasdaq Global Select"},"NYQ":{"label":"New York Stock Exchange"}}}},{"contractId":"executive-financial-report.v1","name":"Executive financial report","revision":1,"state":"published","outcomeStatus":{"pointer":"/status","map":"statuses"},"blocks":[{"primitive":"headline","kicker":"Executive financial report","title":{"pointer":"/companyName","as":"text"},"subtitle":{"pointer":"/ticker","as":"text"}},{"primitive":"status","items":[{"label":"Analysis","value":{"pointer":"/analysisStatus","as":"code","map":"analysis"}},{"label":"Delivery","value":{"pointer":"/deliveryDisposition","as":"code","map":"delivery"}},{"label":"Retention","value":{"pointer":"/retentionDisposition","as":"code","map":"retention"}}]},{"primitive":"callout","when":{"pointer":"/analysisStatus","equals":"REFUSED"},"tone":"caution","text":"The analysis step refused this company. Read the report’s caveats before relying on the score."},{"primitive":"score","label":"FPA score","value":{"pointer":"/fpaScore","as":"decimal","places":2},"grade":{"pointer":"/fpaGrade","as":"text"}},{"primitive":"document","label":"The report","id":{"pointer":"/report/artifactId"},"digest":{"pointer":"/report/contentDigest"},"mediaType":{"pointer":"/report/mediaType"},"bytes":{"pointer":"/report/byteLength"},"name":{"pointer":"/report/name"}},{"primitive":"facts","label":"Kept","rows":[{"label":"Owner","value":{"pointer":"/report/ownerPrincipalId","as":"principal"}},{"label":"Action","value":{"pointer":"/report/action","as":"code","map":"actions"}}]},{"primitive":"nested","label":"Delivery receipt","pointer":"/delivery","optional":true,"absence":"No delivery receipt was supplied."}],"omitted":[],"maps":{"statuses":{"GENERATED":{"label":"Generated","tone":"positive"},"PARTIAL":{"label":"Partial","tone":"caution"},"NOT_RETAINED":{"label":"Not kept","tone":"negative"}},"analysis":{"REFUSED":{"label":"Refused","tone":"negative"}},"delivery":{"DELIVERED":{"label":"Delivered","tone":"positive"}},"retention":{"COMMITTED":{"label":"Committed","tone":"positive"}},"actions":{"MINTED":{"label":"Minted"}}}}]};
+const schema301 = {"type":"string","minLength":1,"maxLength":120};
+const schema302 = {"type":"string","pattern":"^(?:/(?:[^~/]|~[01])*)*$"};
+const schema303 = {"type":"string","pattern":"^[A-Za-z][A-Za-z0-9_-]*$","maxLength":120};
+const schema299 = {"$ref":"#/$defs/namedContractId","type":"string","maxLength":93};
+const schema188 = {"type":"string","pattern":"^[a-z0-9]+(-[a-z0-9]+)*\\.v[0-9]+$"};
+const pattern159 = new RegExp("^[a-z0-9]+(-[a-z0-9]+)*\\.v[0-9]+$", "u");
 
-function validate131(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate134(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate131.evaluated;
+const evaluated0 = validate134.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -3525,7 +3525,7 @@ if(evaluated0.dynamicItems){
 evaluated0.items = undefined;
 }
 if(typeof data === "string"){
-if(!pattern151.test(data)){
+if(!pattern159.test(data)){
 const err0 = {instancePath,schemaPath:"#/$defs/namedContractId/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9]+(-[a-z0-9]+)*\\.v[0-9]+$"},message:"must match pattern \""+"^[a-z0-9]+(-[a-z0-9]+)*\\.v[0-9]+$"+"\""};
 if(vErrors === null){
 vErrors = [err0];
@@ -3568,24 +3568,24 @@ vErrors.push(err3);
 }
 errors++;
 }
-validate131.errors = vErrors;
+validate134.errors = vErrors;
 return errors === 0;
 }
-validate131.evaluated = {"dynamicProps":false,"dynamicItems":false};
+validate134.evaluated = {"dynamicProps":false,"dynamicItems":false};
 
-const schema298 = {"type":"object","required":["primitive"],"properties":{"primitive":{"$ref":"https://www.sidefx.io/contracts/generated/outcome-primitives.json"}},"allOf":[{"$ref":"https://www.sidefx.io/contracts/generated/outcome-blocks.json"}]};
-const schema550 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/generated/outcome-primitives.json","$comment":"GENERATED by scripts/contracts/generate.mjs. Do not edit; edit the source and run: node scripts/contracts/generate.mjs","description":"Outcome primitive types are the contracts in contracts/workbench/primitives.","type":"string","enum":["callout","comparison","document","evidence","facts","figure","headline","list","markdown","nested","relations","score","section","status","table","timeline"]};
-const schema299 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/generated/outcome-blocks.json","$comment":"GENERATED by scripts/contracts/generate.mjs. Do not edit; edit the source and run: node scripts/contracts/generate.mjs","description":"Each outcome primitive selects its declaration contract.","allOf":[{"if":{"type":"object","required":["primitive"],"properties":{"primitive":{"const":"callout"}}},"then":{"$ref":"https://www.sidefx.io/contracts/workbench/primitives/callout/v2.json#/$defs/declaration"}},{"if":{"type":"object","required":["primitive"],"properties":{"primitive":{"const":"comparison"}}},"then":{"$ref":"https://www.sidefx.io/contracts/workbench/primitives/comparison/v1.json#/$defs/declaration"}},{"if":{"type":"object","required":["primitive"],"properties":{"primitive":{"const":"document"}}},"then":{"$ref":"https://www.sidefx.io/contracts/workbench/primitives/document/v2.json#/$defs/declaration"}},{"if":{"type":"object","required":["primitive"],"properties":{"primitive":{"const":"evidence"}}},"then":{"$ref":"https://www.sidefx.io/contracts/workbench/primitives/evidence/v2.json#/$defs/declaration"}},{"if":{"type":"object","required":["primitive"],"properties":{"primitive":{"const":"facts"}}},"then":{"$ref":"https://www.sidefx.io/contracts/workbench/primitives/facts/v2.json#/$defs/declaration"}},{"if":{"type":"object","required":["primitive"],"properties":{"primitive":{"const":"figure"}}},"then":{"$ref":"https://www.sidefx.io/contracts/workbench/primitives/figure/v2.json#/$defs/declaration"}},{"if":{"type":"object","required":["primitive"],"properties":{"primitive":{"const":"headline"}}},"then":{"$ref":"https://www.sidefx.io/contracts/workbench/primitives/headline/v2.json#/$defs/declaration"}},{"if":{"type":"object","required":["primitive"],"properties":{"primitive":{"const":"list"}}},"then":{"$ref":"https://www.sidefx.io/contracts/workbench/primitives/list/v2.json#/$defs/declaration"}},{"if":{"type":"object","required":["primitive"],"properties":{"primitive":{"const":"markdown"}}},"then":{"$ref":"https://www.sidefx.io/contracts/workbench/primitives/markdown/v2.json#/$defs/declaration"}},{"if":{"type":"object","required":["primitive"],"properties":{"primitive":{"const":"nested"}}},"then":{"$ref":"https://www.sidefx.io/contracts/workbench/primitives/nested/v2.json#/$defs/declaration"}},{"if":{"type":"object","required":["primitive"],"properties":{"primitive":{"const":"relations"}}},"then":{"$ref":"https://www.sidefx.io/contracts/workbench/primitives/relations/v1.json#/$defs/declaration"}},{"if":{"type":"object","required":["primitive"],"properties":{"primitive":{"const":"score"}}},"then":{"$ref":"https://www.sidefx.io/contracts/workbench/primitives/score/v2.json#/$defs/declaration"}},{"if":{"type":"object","required":["primitive"],"properties":{"primitive":{"const":"section"}}},"then":{"$ref":"https://www.sidefx.io/contracts/workbench/primitives/section/v2.json#/$defs/declaration"}},{"if":{"type":"object","required":["primitive"],"properties":{"primitive":{"const":"status"}}},"then":{"$ref":"https://www.sidefx.io/contracts/workbench/primitives/status/v2.json#/$defs/declaration"}},{"if":{"type":"object","required":["primitive"],"properties":{"primitive":{"const":"table"}}},"then":{"$ref":"https://www.sidefx.io/contracts/workbench/primitives/table/v2.json#/$defs/declaration"}},{"if":{"type":"object","required":["primitive"],"properties":{"primitive":{"const":"timeline"}}},"then":{"$ref":"https://www.sidefx.io/contracts/workbench/primitives/timeline/v1.json#/$defs/declaration"}}]};
-const schema301 = {"type":"object","additionalProperties":false,"required":["primitive","when","tone","text"],"properties":{"primitive":{"const":"callout"},"when":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/condition"},"tone":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/tone"},"text":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/callout"}},"examples":[{"primitive":"callout","when":{"pointer":"/analysisStatus","equals":"REFUSED"},"tone":"caution","text":"The analysis step refused this company."}]};
-const schema308 = {"enum":["positive","neutral","caution","negative"]};
-const schema309 = {"type":"string","minLength":1,"maxLength":400};
-const schema302 = {"oneOf":[{"type":"object","additionalProperties":false,"required":["pointer","equals"],"properties":{"pointer":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointer"},"equals":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/scalar"}}},{"type":"object","additionalProperties":false,"required":["pointer","in"],"properties":{"pointer":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointer"},"in":{"type":"array","minItems":1,"maxItems":200,"items":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/scalar"}}}},{"type":"object","additionalProperties":false,"required":["pointer","exists"],"properties":{"pointer":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointer"},"exists":{"type":"boolean"}}}]};
-const schema304 = {"anyOf":[{"type":"string"},{"type":"number"},{"type":"boolean"},{"type":"null"}]};
+const schema305 = {"type":"object","required":["primitive"],"properties":{"primitive":{"$ref":"https://www.sidefx.io/contracts/generated/outcome-primitives.json"}},"allOf":[{"$ref":"https://www.sidefx.io/contracts/generated/outcome-blocks.json"}]};
+const schema557 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/generated/outcome-primitives.json","$comment":"GENERATED by scripts/contracts/generate.mjs. Do not edit; edit the source and run: node scripts/contracts/generate.mjs","description":"Outcome primitive types are the contracts in contracts/workbench/primitives.","type":"string","enum":["callout","comparison","document","evidence","facts","figure","headline","list","markdown","nested","relations","score","section","status","table","timeline"]};
+const schema306 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/generated/outcome-blocks.json","$comment":"GENERATED by scripts/contracts/generate.mjs. Do not edit; edit the source and run: node scripts/contracts/generate.mjs","description":"Each outcome primitive selects its declaration contract.","allOf":[{"if":{"type":"object","required":["primitive"],"properties":{"primitive":{"const":"callout"}}},"then":{"$ref":"https://www.sidefx.io/contracts/workbench/primitives/callout/v2.json#/$defs/declaration"}},{"if":{"type":"object","required":["primitive"],"properties":{"primitive":{"const":"comparison"}}},"then":{"$ref":"https://www.sidefx.io/contracts/workbench/primitives/comparison/v1.json#/$defs/declaration"}},{"if":{"type":"object","required":["primitive"],"properties":{"primitive":{"const":"document"}}},"then":{"$ref":"https://www.sidefx.io/contracts/workbench/primitives/document/v2.json#/$defs/declaration"}},{"if":{"type":"object","required":["primitive"],"properties":{"primitive":{"const":"evidence"}}},"then":{"$ref":"https://www.sidefx.io/contracts/workbench/primitives/evidence/v2.json#/$defs/declaration"}},{"if":{"type":"object","required":["primitive"],"properties":{"primitive":{"const":"facts"}}},"then":{"$ref":"https://www.sidefx.io/contracts/workbench/primitives/facts/v2.json#/$defs/declaration"}},{"if":{"type":"object","required":["primitive"],"properties":{"primitive":{"const":"figure"}}},"then":{"$ref":"https://www.sidefx.io/contracts/workbench/primitives/figure/v2.json#/$defs/declaration"}},{"if":{"type":"object","required":["primitive"],"properties":{"primitive":{"const":"headline"}}},"then":{"$ref":"https://www.sidefx.io/contracts/workbench/primitives/headline/v2.json#/$defs/declaration"}},{"if":{"type":"object","required":["primitive"],"properties":{"primitive":{"const":"list"}}},"then":{"$ref":"https://www.sidefx.io/contracts/workbench/primitives/list/v2.json#/$defs/declaration"}},{"if":{"type":"object","required":["primitive"],"properties":{"primitive":{"const":"markdown"}}},"then":{"$ref":"https://www.sidefx.io/contracts/workbench/primitives/markdown/v2.json#/$defs/declaration"}},{"if":{"type":"object","required":["primitive"],"properties":{"primitive":{"const":"nested"}}},"then":{"$ref":"https://www.sidefx.io/contracts/workbench/primitives/nested/v2.json#/$defs/declaration"}},{"if":{"type":"object","required":["primitive"],"properties":{"primitive":{"const":"relations"}}},"then":{"$ref":"https://www.sidefx.io/contracts/workbench/primitives/relations/v1.json#/$defs/declaration"}},{"if":{"type":"object","required":["primitive"],"properties":{"primitive":{"const":"score"}}},"then":{"$ref":"https://www.sidefx.io/contracts/workbench/primitives/score/v2.json#/$defs/declaration"}},{"if":{"type":"object","required":["primitive"],"properties":{"primitive":{"const":"section"}}},"then":{"$ref":"https://www.sidefx.io/contracts/workbench/primitives/section/v2.json#/$defs/declaration"}},{"if":{"type":"object","required":["primitive"],"properties":{"primitive":{"const":"status"}}},"then":{"$ref":"https://www.sidefx.io/contracts/workbench/primitives/status/v2.json#/$defs/declaration"}},{"if":{"type":"object","required":["primitive"],"properties":{"primitive":{"const":"table"}}},"then":{"$ref":"https://www.sidefx.io/contracts/workbench/primitives/table/v2.json#/$defs/declaration"}},{"if":{"type":"object","required":["primitive"],"properties":{"primitive":{"const":"timeline"}}},"then":{"$ref":"https://www.sidefx.io/contracts/workbench/primitives/timeline/v1.json#/$defs/declaration"}}]};
+const schema308 = {"type":"object","additionalProperties":false,"required":["primitive","when","tone","text"],"properties":{"primitive":{"const":"callout"},"when":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/condition"},"tone":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/tone"},"text":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/callout"}},"examples":[{"primitive":"callout","when":{"pointer":"/analysisStatus","equals":"REFUSED"},"tone":"caution","text":"The analysis step refused this company."}]};
+const schema315 = {"enum":["positive","neutral","caution","negative"]};
+const schema316 = {"type":"string","minLength":1,"maxLength":400};
+const schema309 = {"oneOf":[{"type":"object","additionalProperties":false,"required":["pointer","equals"],"properties":{"pointer":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointer"},"equals":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/scalar"}}},{"type":"object","additionalProperties":false,"required":["pointer","in"],"properties":{"pointer":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointer"},"in":{"type":"array","minItems":1,"maxItems":200,"items":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/scalar"}}}},{"type":"object","additionalProperties":false,"required":["pointer","exists"],"properties":{"pointer":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointer"},"exists":{"type":"boolean"}}}]};
+const schema311 = {"anyOf":[{"type":"string"},{"type":"number"},{"type":"boolean"},{"type":"null"}]};
 
-function validate137(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate140(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate137.evaluated;
+const evaluated0 = validate140.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -3632,7 +3632,7 @@ errors++;
 if(data.pointer !== undefined){
 let data0 = data.pointer;
 if(typeof data0 === "string"){
-if(!pattern240.test(data0)){
+if(!pattern248.test(data0)){
 const err3 = {instancePath:instancePath+"/pointer",schemaPath:"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointer/pattern",keyword:"pattern",params:{pattern: "^(?:/(?:[^~/]|~[01])*)*$"},message:"must match pattern \""+"^(?:/(?:[^~/]|~[01])*)*$"+"\""};
 if(vErrors === null){
 vErrors = [err3];
@@ -3786,7 +3786,7 @@ errors++;
 if(data.pointer !== undefined){
 let data2 = data.pointer;
 if(typeof data2 === "string"){
-if(!pattern240.test(data2)){
+if(!pattern248.test(data2)){
 const err14 = {instancePath:instancePath+"/pointer",schemaPath:"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointer/pattern",keyword:"pattern",params:{pattern: "^(?:/(?:[^~/]|~[01])*)*$"},message:"must match pattern \""+"^(?:/(?:[^~/]|~[01])*)*$"+"\""};
 if(vErrors === null){
 vErrors = [err14];
@@ -3983,7 +3983,7 @@ errors++;
 if(data.pointer !== undefined){
 let data5 = data.pointer;
 if(typeof data5 === "string"){
-if(!pattern240.test(data5)){
+if(!pattern248.test(data5)){
 const err28 = {instancePath:instancePath+"/pointer",schemaPath:"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointer/pattern",keyword:"pattern",params:{pattern: "^(?:/(?:[^~/]|~[01])*)*$"},message:"must match pattern \""+"^(?:/(?:[^~/]|~[01])*)*$"+"\""};
 if(vErrors === null){
 vErrors = [err28];
@@ -4064,17 +4064,17 @@ vErrors = null;
 }
 }
 }
-validate137.errors = vErrors;
+validate140.errors = vErrors;
 evaluated0.props = props0;
 return errors === 0;
 }
-validate137.evaluated = {"dynamicProps":true,"dynamicItems":false};
+validate140.evaluated = {"dynamicProps":true,"dynamicItems":false};
 
 
-function validate140(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate143(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate140.evaluated;
+const evaluated0 = validate143.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -4147,15 +4147,15 @@ errors++;
 }
 }
 if(data.when !== undefined){
-if(!(validate137(data.when, {instancePath:instancePath+"/when",parentData:data,parentDataProperty:"when",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate137.errors : vErrors.concat(validate137.errors);
+if(!(validate140(data.when, {instancePath:instancePath+"/when",parentData:data,parentDataProperty:"when",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate140.errors : vErrors.concat(validate140.errors);
 errors = vErrors.length;
 }
 }
 if(data.tone !== undefined){
 let data2 = data.tone;
 if(!((((data2 === "positive") || (data2 === "neutral")) || (data2 === "caution")) || (data2 === "negative"))){
-const err6 = {instancePath:instancePath+"/tone",schemaPath:"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/tone/enum",keyword:"enum",params:{allowedValues: schema308.enum},message:"must be equal to one of the allowed values"};
+const err6 = {instancePath:instancePath+"/tone",schemaPath:"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/tone/enum",keyword:"enum",params:{allowedValues: schema315.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err6];
 }
@@ -4211,19 +4211,19 @@ vErrors.push(err10);
 }
 errors++;
 }
-validate140.errors = vErrors;
+validate143.errors = vErrors;
 return errors === 0;
 }
-validate140.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate143.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema314 = {"type":"object","additionalProperties":false,"required":["primitive","left","right","key","line"],"properties":{"primitive":{"const":"comparison"},"label":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"},"left":{"$ref":"#/$defs/side"},"right":{"$ref":"#/$defs/side"},"key":{"type":"object","additionalProperties":false,"required":["pointer","label"],"properties":{"pointer":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointer","$comment":"Relative to a row of either side: the member (a string) the two sides are matched by."},"label":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label","$comment":"The key column's heading."}}},"line":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/binding","$comment":"Relative to a row of either side."},"at":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/binding","$comment":"Relative to a row of either side, where it is present: when that side's row happened (a recording's time), drawn under its line."},"verdict":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/binding","$comment":"Relative to a row: read from the right-hand row, else the left-hand one, where it is present."},"verdictLabel":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label","$comment":"The verdict column's heading. Without it, the frame's word."},"empty":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label","$comment":"What two empty sides say (4.3). Without it, the frame's words."}},"dependentRequired":{"verdictLabel":["verdict"]},"examples":[{"primitive":"comparison","label":"The predicted circuit beside the recording","left":{"label":"Predicted","rows":{"pointer":"/predicted"}},"right":{"label":"Recorded","rows":{"pointer":"/recorded"}},"key":{"pointer":"/step","label":"Step"},"line":{"pointer":"/line","as":"text"},"verdict":{"pointer":"/verdict","as":"code","map":"stepVerdicts"},"verdictLabel":"Verdict","empty":"Nothing was predicted or recorded"}]};
-const schema316 = {"type":"object","additionalProperties":false,"required":["label","rows"],"properties":{"label":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"},"rows":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointerBinding","$comment":"An array of objects, one per row of this side."}}};
-const schema318 = {"type":"object","additionalProperties":false,"required":["pointer"],"properties":{"pointer":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointer"},"optional":{"type":"boolean"},"absence":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"}},"if":{"type":"object","required":["optional"],"properties":{"optional":{"const":true}}},"then":{"required":["absence"]},"else":{"not":{"type":"object","required":["absence"]}}};
+const schema321 = {"type":"object","additionalProperties":false,"required":["primitive","left","right","key","line"],"properties":{"primitive":{"const":"comparison"},"label":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"},"left":{"$ref":"#/$defs/side"},"right":{"$ref":"#/$defs/side"},"key":{"type":"object","additionalProperties":false,"required":["pointer","label"],"properties":{"pointer":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointer","$comment":"Relative to a row of either side: the member (a string) the two sides are matched by."},"label":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label","$comment":"The key column's heading."}}},"line":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/binding","$comment":"Relative to a row of either side."},"at":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/binding","$comment":"Relative to a row of either side, where it is present: when that side's row happened (a recording's time), drawn under its line."},"verdict":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/binding","$comment":"Relative to a row: read from the right-hand row, else the left-hand one, where it is present."},"verdictLabel":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label","$comment":"The verdict column's heading. Without it, the frame's word."},"empty":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label","$comment":"What two empty sides say (4.3). Without it, the frame's words."}},"dependentRequired":{"verdictLabel":["verdict"]},"examples":[{"primitive":"comparison","label":"The predicted circuit beside the recording","left":{"label":"Predicted","rows":{"pointer":"/predicted"}},"right":{"label":"Recorded","rows":{"pointer":"/recorded"}},"key":{"pointer":"/step","label":"Step"},"line":{"pointer":"/line","as":"text"},"verdict":{"pointer":"/verdict","as":"code","map":"stepVerdicts"},"verdictLabel":"Verdict","empty":"Nothing was predicted or recorded"}]};
+const schema323 = {"type":"object","additionalProperties":false,"required":["label","rows"],"properties":{"label":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"},"rows":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointerBinding","$comment":"An array of objects, one per row of this side."}}};
+const schema325 = {"type":"object","additionalProperties":false,"required":["pointer"],"properties":{"pointer":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointer"},"optional":{"type":"boolean"},"absence":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"}},"if":{"type":"object","required":["optional"],"properties":{"optional":{"const":true}}},"then":{"required":["absence"]},"else":{"not":{"type":"object","required":["absence"]}}};
 
-function validate146(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate149(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate146.evaluated;
+const evaluated0 = validate149.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -4392,7 +4392,7 @@ errors++;
 if(data.pointer !== undefined){
 let data1 = data.pointer;
 if(typeof data1 === "string"){
-if(!pattern240.test(data1)){
+if(!pattern248.test(data1)){
 const err10 = {instancePath:instancePath+"/pointer",schemaPath:"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointer/pattern",keyword:"pattern",params:{pattern: "^(?:/(?:[^~/]|~[01])*)*$"},message:"must match pattern \""+"^(?:/(?:[^~/]|~[01])*)*$"+"\""};
 if(vErrors === null){
 vErrors = [err10];
@@ -4472,16 +4472,16 @@ vErrors.push(err16);
 }
 errors++;
 }
-validate146.errors = vErrors;
+validate149.errors = vErrors;
 return errors === 0;
 }
-validate146.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate149.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 
-function validate145(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate148(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate145.evaluated;
+const evaluated0 = validate148.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -4557,8 +4557,8 @@ errors++;
 }
 }
 if(data.rows !== undefined){
-if(!(validate146(data.rows, {instancePath:instancePath+"/rows",parentData:data,parentDataProperty:"rows",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate146.errors : vErrors.concat(validate146.errors);
+if(!(validate149(data.rows, {instancePath:instancePath+"/rows",parentData:data,parentDataProperty:"rows",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate149.errors : vErrors.concat(validate149.errors);
 errors = vErrors.length;
 }
 }
@@ -4573,18 +4573,18 @@ vErrors.push(err6);
 }
 errors++;
 }
-validate145.errors = vErrors;
+validate148.errors = vErrors;
 return errors === 0;
 }
-validate145.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate148.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema323 = {"oneOf":[{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/textBinding"},{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/codeBinding"},{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/numberBinding"},{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/integerBinding"},{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/decimalBinding"},{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/percentBinding"},{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/currencyBinding"},{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/date-timeBinding"},{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/dateBinding"},{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/durationBinding"},{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/bytesBinding"},{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/digestBinding"},{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/idBinding"},{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/principalBinding"},{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/booleanBinding"},{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/verbatimBinding"},{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/referencesBinding"}]};
-const schema324 = {"type":"object","additionalProperties":false,"required":["pointer","as"],"properties":{"pointer":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointer"},"as":{"const":"text"},"optional":{"type":"boolean"},"absence":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"}},"if":{"type":"object","required":["optional"],"properties":{"optional":{"const":true}}},"then":{"required":["absence"]},"else":{"not":{"type":"object","required":["absence"]}}};
+const schema330 = {"oneOf":[{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/textBinding"},{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/codeBinding"},{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/numberBinding"},{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/integerBinding"},{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/decimalBinding"},{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/percentBinding"},{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/currencyBinding"},{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/date-timeBinding"},{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/dateBinding"},{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/durationBinding"},{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/bytesBinding"},{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/digestBinding"},{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/idBinding"},{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/principalBinding"},{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/booleanBinding"},{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/verbatimBinding"},{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/referencesBinding"}]};
+const schema331 = {"type":"object","additionalProperties":false,"required":["pointer","as"],"properties":{"pointer":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointer"},"as":{"const":"text"},"optional":{"type":"boolean"},"absence":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"}},"if":{"type":"object","required":["optional"],"properties":{"optional":{"const":true}}},"then":{"required":["absence"]},"else":{"not":{"type":"object","required":["absence"]}}};
 
-function validate151(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate154(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate151.evaluated;
+const evaluated0 = validate154.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -4763,7 +4763,7 @@ errors++;
 if(data.pointer !== undefined){
 let data1 = data.pointer;
 if(typeof data1 === "string"){
-if(!pattern240.test(data1)){
+if(!pattern248.test(data1)){
 const err11 = {instancePath:instancePath+"/pointer",schemaPath:"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointer/pattern",keyword:"pattern",params:{pattern: "^(?:/(?:[^~/]|~[01])*)*$"},message:"must match pattern \""+"^(?:/(?:[^~/]|~[01])*)*$"+"\""};
 if(vErrors === null){
 vErrors = [err11];
@@ -4855,18 +4855,18 @@ vErrors.push(err18);
 }
 errors++;
 }
-validate151.errors = vErrors;
+validate154.errors = vErrors;
 return errors === 0;
 }
-validate151.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate154.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema327 = {"type":"object","additionalProperties":false,"required":["pointer","as","map"],"properties":{"pointer":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointer"},"as":{"const":"code"},"map":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/mapName"},"optional":{"type":"boolean"},"absence":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"}},"if":{"type":"object","required":["optional"],"properties":{"optional":{"const":true}}},"then":{"required":["absence"]},"else":{"not":{"type":"object","required":["absence"]}}};
-const pattern241 = new RegExp("^[A-Za-z][A-Za-z0-9_-]*$", "u");
+const schema334 = {"type":"object","additionalProperties":false,"required":["pointer","as","map"],"properties":{"pointer":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointer"},"as":{"const":"code"},"map":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/mapName"},"optional":{"type":"boolean"},"absence":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"}},"if":{"type":"object","required":["optional"],"properties":{"optional":{"const":true}}},"then":{"required":["absence"]},"else":{"not":{"type":"object","required":["absence"]}}};
+const pattern249 = new RegExp("^[A-Za-z][A-Za-z0-9_-]*$", "u");
 
-function validate153(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate156(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate153.evaluated;
+const evaluated0 = validate156.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -5055,7 +5055,7 @@ errors++;
 if(data.pointer !== undefined){
 let data1 = data.pointer;
 if(typeof data1 === "string"){
-if(!pattern240.test(data1)){
+if(!pattern248.test(data1)){
 const err12 = {instancePath:instancePath+"/pointer",schemaPath:"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointer/pattern",keyword:"pattern",params:{pattern: "^(?:/(?:[^~/]|~[01])*)*$"},message:"must match pattern \""+"^(?:/(?:[^~/]|~[01])*)*$"+"\""};
 if(vErrors === null){
 vErrors = [err12];
@@ -5102,7 +5102,7 @@ vErrors.push(err15);
 }
 errors++;
 }
-if(!pattern241.test(data3)){
+if(!pattern249.test(data3)){
 const err16 = {instancePath:instancePath+"/map",schemaPath:"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/mapName/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z][A-Za-z0-9_-]*$"},message:"must match pattern \""+"^[A-Za-z][A-Za-z0-9_-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err16];
@@ -5182,17 +5182,17 @@ vErrors.push(err22);
 }
 errors++;
 }
-validate153.errors = vErrors;
+validate156.errors = vErrors;
 return errors === 0;
 }
-validate153.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate156.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema331 = {"type":"object","additionalProperties":false,"required":["pointer","as"],"properties":{"pointer":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointer"},"as":{"const":"number"},"optional":{"type":"boolean"},"absence":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"}},"if":{"type":"object","required":["optional"],"properties":{"optional":{"const":true}}},"then":{"required":["absence"]},"else":{"not":{"type":"object","required":["absence"]}}};
+const schema338 = {"type":"object","additionalProperties":false,"required":["pointer","as"],"properties":{"pointer":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointer"},"as":{"const":"number"},"optional":{"type":"boolean"},"absence":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"}},"if":{"type":"object","required":["optional"],"properties":{"optional":{"const":true}}},"then":{"required":["absence"]},"else":{"not":{"type":"object","required":["absence"]}}};
 
-function validate155(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate158(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate155.evaluated;
+const evaluated0 = validate158.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -5371,7 +5371,7 @@ errors++;
 if(data.pointer !== undefined){
 let data1 = data.pointer;
 if(typeof data1 === "string"){
-if(!pattern240.test(data1)){
+if(!pattern248.test(data1)){
 const err11 = {instancePath:instancePath+"/pointer",schemaPath:"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointer/pattern",keyword:"pattern",params:{pattern: "^(?:/(?:[^~/]|~[01])*)*$"},message:"must match pattern \""+"^(?:/(?:[^~/]|~[01])*)*$"+"\""};
 if(vErrors === null){
 vErrors = [err11];
@@ -5463,17 +5463,17 @@ vErrors.push(err18);
 }
 errors++;
 }
-validate155.errors = vErrors;
+validate158.errors = vErrors;
 return errors === 0;
 }
-validate155.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate158.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema334 = {"type":"object","additionalProperties":false,"required":["pointer","as"],"properties":{"pointer":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointer"},"as":{"const":"integer"},"optional":{"type":"boolean"},"absence":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"}},"if":{"type":"object","required":["optional"],"properties":{"optional":{"const":true}}},"then":{"required":["absence"]},"else":{"not":{"type":"object","required":["absence"]}}};
+const schema341 = {"type":"object","additionalProperties":false,"required":["pointer","as"],"properties":{"pointer":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointer"},"as":{"const":"integer"},"optional":{"type":"boolean"},"absence":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"}},"if":{"type":"object","required":["optional"],"properties":{"optional":{"const":true}}},"then":{"required":["absence"]},"else":{"not":{"type":"object","required":["absence"]}}};
 
-function validate157(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate160(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate157.evaluated;
+const evaluated0 = validate160.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -5652,7 +5652,7 @@ errors++;
 if(data.pointer !== undefined){
 let data1 = data.pointer;
 if(typeof data1 === "string"){
-if(!pattern240.test(data1)){
+if(!pattern248.test(data1)){
 const err11 = {instancePath:instancePath+"/pointer",schemaPath:"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointer/pattern",keyword:"pattern",params:{pattern: "^(?:/(?:[^~/]|~[01])*)*$"},message:"must match pattern \""+"^(?:/(?:[^~/]|~[01])*)*$"+"\""};
 if(vErrors === null){
 vErrors = [err11];
@@ -5744,17 +5744,17 @@ vErrors.push(err18);
 }
 errors++;
 }
-validate157.errors = vErrors;
+validate160.errors = vErrors;
 return errors === 0;
 }
-validate157.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate160.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema337 = {"type":"object","additionalProperties":false,"required":["pointer","as"],"properties":{"pointer":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointer"},"as":{"const":"decimal"},"places":{"type":"integer","minimum":0,"maximum":12},"optional":{"type":"boolean"},"absence":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"}},"if":{"type":"object","required":["optional"],"properties":{"optional":{"const":true}}},"then":{"required":["absence"]},"else":{"not":{"type":"object","required":["absence"]}}};
+const schema344 = {"type":"object","additionalProperties":false,"required":["pointer","as"],"properties":{"pointer":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointer"},"as":{"const":"decimal"},"places":{"type":"integer","minimum":0,"maximum":12},"optional":{"type":"boolean"},"absence":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"}},"if":{"type":"object","required":["optional"],"properties":{"optional":{"const":true}}},"then":{"required":["absence"]},"else":{"not":{"type":"object","required":["absence"]}}};
 
-function validate159(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate162(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate159.evaluated;
+const evaluated0 = validate162.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -5933,7 +5933,7 @@ errors++;
 if(data.pointer !== undefined){
 let data1 = data.pointer;
 if(typeof data1 === "string"){
-if(!pattern240.test(data1)){
+if(!pattern248.test(data1)){
 const err11 = {instancePath:instancePath+"/pointer",schemaPath:"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointer/pattern",keyword:"pattern",params:{pattern: "^(?:/(?:[^~/]|~[01])*)*$"},message:"must match pattern \""+"^(?:/(?:[^~/]|~[01])*)*$"+"\""};
 if(vErrors === null){
 vErrors = [err11];
@@ -6060,17 +6060,17 @@ vErrors.push(err21);
 }
 errors++;
 }
-validate159.errors = vErrors;
+validate162.errors = vErrors;
 return errors === 0;
 }
-validate159.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate162.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema340 = {"type":"object","additionalProperties":false,"required":["pointer","as","encoding"],"properties":{"pointer":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointer"},"as":{"const":"percent"},"encoding":{"enum":["ratio","points"]},"optional":{"type":"boolean"},"absence":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"}},"if":{"type":"object","required":["optional"],"properties":{"optional":{"const":true}}},"then":{"required":["absence"]},"else":{"not":{"type":"object","required":["absence"]}}};
+const schema347 = {"type":"object","additionalProperties":false,"required":["pointer","as","encoding"],"properties":{"pointer":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointer"},"as":{"const":"percent"},"encoding":{"enum":["ratio","points"]},"optional":{"type":"boolean"},"absence":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"}},"if":{"type":"object","required":["optional"],"properties":{"optional":{"const":true}}},"then":{"required":["absence"]},"else":{"not":{"type":"object","required":["absence"]}}};
 
-function validate161(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate164(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate161.evaluated;
+const evaluated0 = validate164.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -6259,7 +6259,7 @@ errors++;
 if(data.pointer !== undefined){
 let data1 = data.pointer;
 if(typeof data1 === "string"){
-if(!pattern240.test(data1)){
+if(!pattern248.test(data1)){
 const err12 = {instancePath:instancePath+"/pointer",schemaPath:"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointer/pattern",keyword:"pattern",params:{pattern: "^(?:/(?:[^~/]|~[01])*)*$"},message:"must match pattern \""+"^(?:/(?:[^~/]|~[01])*)*$"+"\""};
 if(vErrors === null){
 vErrors = [err12];
@@ -6296,7 +6296,7 @@ errors++;
 if(data.encoding !== undefined){
 let data3 = data.encoding;
 if(!((data3 === "ratio") || (data3 === "points"))){
-const err15 = {instancePath:instancePath+"/encoding",schemaPath:"#/properties/encoding/enum",keyword:"enum",params:{allowedValues: schema340.properties.encoding.enum},message:"must be equal to one of the allowed values"};
+const err15 = {instancePath:instancePath+"/encoding",schemaPath:"#/properties/encoding/enum",keyword:"enum",params:{allowedValues: schema347.properties.encoding.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err15];
 }
@@ -6364,19 +6364,19 @@ vErrors.push(err20);
 }
 errors++;
 }
-validate161.errors = vErrors;
+validate164.errors = vErrors;
 return errors === 0;
 }
-validate161.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate164.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema343 = {"type":"object","additionalProperties":false,"required":["pointer","as","currency"],"properties":{"pointer":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointer"},"as":{"const":"currency"},"currency":{"oneOf":[{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/currencyCode"},{"type":"object","additionalProperties":false,"required":["pointer"],"properties":{"pointer":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointer"}}}]},"optional":{"type":"boolean"},"absence":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"}},"if":{"type":"object","required":["optional"],"properties":{"optional":{"const":true}}},"then":{"required":["absence"]},"else":{"not":{"type":"object","required":["absence"]}}};
-const schema345 = {"type":"string","pattern":"^[A-Z]{3}$","maxLength":3};
-const pattern255 = new RegExp("^[A-Z]{3}$", "u");
+const schema350 = {"type":"object","additionalProperties":false,"required":["pointer","as","currency"],"properties":{"pointer":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointer"},"as":{"const":"currency"},"currency":{"oneOf":[{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/currencyCode"},{"type":"object","additionalProperties":false,"required":["pointer"],"properties":{"pointer":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointer"}}}]},"optional":{"type":"boolean"},"absence":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"}},"if":{"type":"object","required":["optional"],"properties":{"optional":{"const":true}}},"then":{"required":["absence"]},"else":{"not":{"type":"object","required":["absence"]}}};
+const schema352 = {"type":"string","pattern":"^[A-Z]{3}$","maxLength":3};
+const pattern263 = new RegExp("^[A-Z]{3}$", "u");
 
-function validate163(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate166(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate163.evaluated;
+const evaluated0 = validate166.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -6565,7 +6565,7 @@ errors++;
 if(data.pointer !== undefined){
 let data1 = data.pointer;
 if(typeof data1 === "string"){
-if(!pattern240.test(data1)){
+if(!pattern248.test(data1)){
 const err12 = {instancePath:instancePath+"/pointer",schemaPath:"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointer/pattern",keyword:"pattern",params:{pattern: "^(?:/(?:[^~/]|~[01])*)*$"},message:"must match pattern \""+"^(?:/(?:[^~/]|~[01])*)*$"+"\""};
 if(vErrors === null){
 vErrors = [err12];
@@ -6616,7 +6616,7 @@ vErrors.push(err15);
 }
 errors++;
 }
-if(!pattern255.test(data3)){
+if(!pattern263.test(data3)){
 const err16 = {instancePath:instancePath+"/currency",schemaPath:"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/currencyCode/pattern",keyword:"pattern",params:{pattern: "^[A-Z]{3}$"},message:"must match pattern \""+"^[A-Z]{3}$"+"\""};
 if(vErrors === null){
 vErrors = [err16];
@@ -6669,7 +6669,7 @@ errors++;
 if(data3.pointer !== undefined){
 let data4 = data3.pointer;
 if(typeof data4 === "string"){
-if(!pattern240.test(data4)){
+if(!pattern248.test(data4)){
 const err20 = {instancePath:instancePath+"/currency/pointer",schemaPath:"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointer/pattern",keyword:"pattern",params:{pattern: "^(?:/(?:[^~/]|~[01])*)*$"},message:"must match pattern \""+"^(?:/(?:[^~/]|~[01])*)*$"+"\""};
 if(vErrors === null){
 vErrors = [err20];
@@ -6793,17 +6793,17 @@ vErrors.push(err28);
 }
 errors++;
 }
-validate163.errors = vErrors;
+validate166.errors = vErrors;
 return errors === 0;
 }
-validate163.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate166.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema348 = {"type":"object","additionalProperties":false,"required":["pointer","as"],"properties":{"pointer":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointer"},"as":{"const":"date-time"},"encoding":{"enum":["iso","epoch-seconds","epoch-ms","epoch-milliseconds"]},"optional":{"type":"boolean"},"absence":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"}},"if":{"type":"object","required":["optional"],"properties":{"optional":{"const":true}}},"then":{"required":["absence"]},"else":{"not":{"type":"object","required":["absence"]}}};
+const schema355 = {"type":"object","additionalProperties":false,"required":["pointer","as"],"properties":{"pointer":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointer"},"as":{"const":"date-time"},"encoding":{"enum":["iso","epoch-seconds","epoch-ms","epoch-milliseconds"]},"optional":{"type":"boolean"},"absence":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"}},"if":{"type":"object","required":["optional"],"properties":{"optional":{"const":true}}},"then":{"required":["absence"]},"else":{"not":{"type":"object","required":["absence"]}}};
 
-function validate165(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate168(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate165.evaluated;
+const evaluated0 = validate168.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -6982,7 +6982,7 @@ errors++;
 if(data.pointer !== undefined){
 let data1 = data.pointer;
 if(typeof data1 === "string"){
-if(!pattern240.test(data1)){
+if(!pattern248.test(data1)){
 const err11 = {instancePath:instancePath+"/pointer",schemaPath:"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointer/pattern",keyword:"pattern",params:{pattern: "^(?:/(?:[^~/]|~[01])*)*$"},message:"must match pattern \""+"^(?:/(?:[^~/]|~[01])*)*$"+"\""};
 if(vErrors === null){
 vErrors = [err11];
@@ -7019,7 +7019,7 @@ errors++;
 if(data.encoding !== undefined){
 let data3 = data.encoding;
 if(!((((data3 === "iso") || (data3 === "epoch-seconds")) || (data3 === "epoch-ms")) || (data3 === "epoch-milliseconds"))){
-const err14 = {instancePath:instancePath+"/encoding",schemaPath:"#/properties/encoding/enum",keyword:"enum",params:{allowedValues: schema348.properties.encoding.enum},message:"must be equal to one of the allowed values"};
+const err14 = {instancePath:instancePath+"/encoding",schemaPath:"#/properties/encoding/enum",keyword:"enum",params:{allowedValues: schema355.properties.encoding.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err14];
 }
@@ -7087,17 +7087,17 @@ vErrors.push(err19);
 }
 errors++;
 }
-validate165.errors = vErrors;
+validate168.errors = vErrors;
 return errors === 0;
 }
-validate165.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate168.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema351 = {"type":"object","additionalProperties":false,"required":["pointer","as"],"properties":{"pointer":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointer"},"as":{"const":"date"},"optional":{"type":"boolean"},"absence":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"}},"if":{"type":"object","required":["optional"],"properties":{"optional":{"const":true}}},"then":{"required":["absence"]},"else":{"not":{"type":"object","required":["absence"]}}};
+const schema358 = {"type":"object","additionalProperties":false,"required":["pointer","as"],"properties":{"pointer":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointer"},"as":{"const":"date"},"optional":{"type":"boolean"},"absence":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"}},"if":{"type":"object","required":["optional"],"properties":{"optional":{"const":true}}},"then":{"required":["absence"]},"else":{"not":{"type":"object","required":["absence"]}}};
 
-function validate167(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate170(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate167.evaluated;
+const evaluated0 = validate170.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -7276,7 +7276,7 @@ errors++;
 if(data.pointer !== undefined){
 let data1 = data.pointer;
 if(typeof data1 === "string"){
-if(!pattern240.test(data1)){
+if(!pattern248.test(data1)){
 const err11 = {instancePath:instancePath+"/pointer",schemaPath:"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointer/pattern",keyword:"pattern",params:{pattern: "^(?:/(?:[^~/]|~[01])*)*$"},message:"must match pattern \""+"^(?:/(?:[^~/]|~[01])*)*$"+"\""};
 if(vErrors === null){
 vErrors = [err11];
@@ -7368,17 +7368,17 @@ vErrors.push(err18);
 }
 errors++;
 }
-validate167.errors = vErrors;
+validate170.errors = vErrors;
 return errors === 0;
 }
-validate167.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate170.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema354 = {"type":"object","additionalProperties":false,"required":["pointer","as"],"properties":{"pointer":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointer"},"as":{"const":"duration"},"optional":{"type":"boolean"},"absence":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"}},"if":{"type":"object","required":["optional"],"properties":{"optional":{"const":true}}},"then":{"required":["absence"]},"else":{"not":{"type":"object","required":["absence"]}}};
+const schema361 = {"type":"object","additionalProperties":false,"required":["pointer","as"],"properties":{"pointer":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointer"},"as":{"const":"duration"},"optional":{"type":"boolean"},"absence":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"}},"if":{"type":"object","required":["optional"],"properties":{"optional":{"const":true}}},"then":{"required":["absence"]},"else":{"not":{"type":"object","required":["absence"]}}};
 
-function validate169(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate172(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate169.evaluated;
+const evaluated0 = validate172.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -7557,7 +7557,7 @@ errors++;
 if(data.pointer !== undefined){
 let data1 = data.pointer;
 if(typeof data1 === "string"){
-if(!pattern240.test(data1)){
+if(!pattern248.test(data1)){
 const err11 = {instancePath:instancePath+"/pointer",schemaPath:"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointer/pattern",keyword:"pattern",params:{pattern: "^(?:/(?:[^~/]|~[01])*)*$"},message:"must match pattern \""+"^(?:/(?:[^~/]|~[01])*)*$"+"\""};
 if(vErrors === null){
 vErrors = [err11];
@@ -7649,17 +7649,17 @@ vErrors.push(err18);
 }
 errors++;
 }
-validate169.errors = vErrors;
+validate172.errors = vErrors;
 return errors === 0;
 }
-validate169.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate172.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema357 = {"type":"object","additionalProperties":false,"required":["pointer","as"],"properties":{"pointer":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointer"},"as":{"const":"bytes"},"optional":{"type":"boolean"},"absence":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"}},"if":{"type":"object","required":["optional"],"properties":{"optional":{"const":true}}},"then":{"required":["absence"]},"else":{"not":{"type":"object","required":["absence"]}}};
+const schema364 = {"type":"object","additionalProperties":false,"required":["pointer","as"],"properties":{"pointer":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointer"},"as":{"const":"bytes"},"optional":{"type":"boolean"},"absence":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"}},"if":{"type":"object","required":["optional"],"properties":{"optional":{"const":true}}},"then":{"required":["absence"]},"else":{"not":{"type":"object","required":["absence"]}}};
 
-function validate171(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate174(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate171.evaluated;
+const evaluated0 = validate174.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -7838,7 +7838,7 @@ errors++;
 if(data.pointer !== undefined){
 let data1 = data.pointer;
 if(typeof data1 === "string"){
-if(!pattern240.test(data1)){
+if(!pattern248.test(data1)){
 const err11 = {instancePath:instancePath+"/pointer",schemaPath:"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointer/pattern",keyword:"pattern",params:{pattern: "^(?:/(?:[^~/]|~[01])*)*$"},message:"must match pattern \""+"^(?:/(?:[^~/]|~[01])*)*$"+"\""};
 if(vErrors === null){
 vErrors = [err11];
@@ -7930,17 +7930,17 @@ vErrors.push(err18);
 }
 errors++;
 }
-validate171.errors = vErrors;
+validate174.errors = vErrors;
 return errors === 0;
 }
-validate171.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate174.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema360 = {"type":"object","additionalProperties":false,"required":["pointer","as"],"properties":{"pointer":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointer"},"as":{"const":"digest"},"optional":{"type":"boolean"},"absence":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"}},"if":{"type":"object","required":["optional"],"properties":{"optional":{"const":true}}},"then":{"required":["absence"]},"else":{"not":{"type":"object","required":["absence"]}}};
+const schema367 = {"type":"object","additionalProperties":false,"required":["pointer","as"],"properties":{"pointer":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointer"},"as":{"const":"digest"},"optional":{"type":"boolean"},"absence":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"}},"if":{"type":"object","required":["optional"],"properties":{"optional":{"const":true}}},"then":{"required":["absence"]},"else":{"not":{"type":"object","required":["absence"]}}};
 
-function validate173(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate176(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate173.evaluated;
+const evaluated0 = validate176.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -8119,7 +8119,7 @@ errors++;
 if(data.pointer !== undefined){
 let data1 = data.pointer;
 if(typeof data1 === "string"){
-if(!pattern240.test(data1)){
+if(!pattern248.test(data1)){
 const err11 = {instancePath:instancePath+"/pointer",schemaPath:"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointer/pattern",keyword:"pattern",params:{pattern: "^(?:/(?:[^~/]|~[01])*)*$"},message:"must match pattern \""+"^(?:/(?:[^~/]|~[01])*)*$"+"\""};
 if(vErrors === null){
 vErrors = [err11];
@@ -8211,17 +8211,17 @@ vErrors.push(err18);
 }
 errors++;
 }
-validate173.errors = vErrors;
+validate176.errors = vErrors;
 return errors === 0;
 }
-validate173.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate176.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema363 = {"type":"object","additionalProperties":false,"required":["pointer","as"],"properties":{"pointer":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointer"},"as":{"const":"id"},"optional":{"type":"boolean"},"absence":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"}},"if":{"type":"object","required":["optional"],"properties":{"optional":{"const":true}}},"then":{"required":["absence"]},"else":{"not":{"type":"object","required":["absence"]}}};
+const schema370 = {"type":"object","additionalProperties":false,"required":["pointer","as"],"properties":{"pointer":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointer"},"as":{"const":"id"},"optional":{"type":"boolean"},"absence":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"}},"if":{"type":"object","required":["optional"],"properties":{"optional":{"const":true}}},"then":{"required":["absence"]},"else":{"not":{"type":"object","required":["absence"]}}};
 
-function validate175(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate178(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate175.evaluated;
+const evaluated0 = validate178.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -8400,7 +8400,7 @@ errors++;
 if(data.pointer !== undefined){
 let data1 = data.pointer;
 if(typeof data1 === "string"){
-if(!pattern240.test(data1)){
+if(!pattern248.test(data1)){
 const err11 = {instancePath:instancePath+"/pointer",schemaPath:"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointer/pattern",keyword:"pattern",params:{pattern: "^(?:/(?:[^~/]|~[01])*)*$"},message:"must match pattern \""+"^(?:/(?:[^~/]|~[01])*)*$"+"\""};
 if(vErrors === null){
 vErrors = [err11];
@@ -8492,17 +8492,17 @@ vErrors.push(err18);
 }
 errors++;
 }
-validate175.errors = vErrors;
+validate178.errors = vErrors;
 return errors === 0;
 }
-validate175.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate178.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema366 = {"type":"object","additionalProperties":false,"required":["pointer","as"],"properties":{"pointer":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointer"},"as":{"const":"principal"},"optional":{"type":"boolean"},"absence":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"}},"if":{"type":"object","required":["optional"],"properties":{"optional":{"const":true}}},"then":{"required":["absence"]},"else":{"not":{"type":"object","required":["absence"]}}};
+const schema373 = {"type":"object","additionalProperties":false,"required":["pointer","as"],"properties":{"pointer":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointer"},"as":{"const":"principal"},"optional":{"type":"boolean"},"absence":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"}},"if":{"type":"object","required":["optional"],"properties":{"optional":{"const":true}}},"then":{"required":["absence"]},"else":{"not":{"type":"object","required":["absence"]}}};
 
-function validate177(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate180(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate177.evaluated;
+const evaluated0 = validate180.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -8681,7 +8681,7 @@ errors++;
 if(data.pointer !== undefined){
 let data1 = data.pointer;
 if(typeof data1 === "string"){
-if(!pattern240.test(data1)){
+if(!pattern248.test(data1)){
 const err11 = {instancePath:instancePath+"/pointer",schemaPath:"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointer/pattern",keyword:"pattern",params:{pattern: "^(?:/(?:[^~/]|~[01])*)*$"},message:"must match pattern \""+"^(?:/(?:[^~/]|~[01])*)*$"+"\""};
 if(vErrors === null){
 vErrors = [err11];
@@ -8773,17 +8773,17 @@ vErrors.push(err18);
 }
 errors++;
 }
-validate177.errors = vErrors;
+validate180.errors = vErrors;
 return errors === 0;
 }
-validate177.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate180.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema369 = {"type":"object","additionalProperties":false,"required":["pointer","as"],"properties":{"pointer":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointer"},"as":{"const":"boolean"},"optional":{"type":"boolean"},"absence":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"}},"if":{"type":"object","required":["optional"],"properties":{"optional":{"const":true}}},"then":{"required":["absence"]},"else":{"not":{"type":"object","required":["absence"]}}};
+const schema376 = {"type":"object","additionalProperties":false,"required":["pointer","as"],"properties":{"pointer":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointer"},"as":{"const":"boolean"},"optional":{"type":"boolean"},"absence":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"}},"if":{"type":"object","required":["optional"],"properties":{"optional":{"const":true}}},"then":{"required":["absence"]},"else":{"not":{"type":"object","required":["absence"]}}};
 
-function validate179(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate182(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate179.evaluated;
+const evaluated0 = validate182.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -8962,7 +8962,7 @@ errors++;
 if(data.pointer !== undefined){
 let data1 = data.pointer;
 if(typeof data1 === "string"){
-if(!pattern240.test(data1)){
+if(!pattern248.test(data1)){
 const err11 = {instancePath:instancePath+"/pointer",schemaPath:"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointer/pattern",keyword:"pattern",params:{pattern: "^(?:/(?:[^~/]|~[01])*)*$"},message:"must match pattern \""+"^(?:/(?:[^~/]|~[01])*)*$"+"\""};
 if(vErrors === null){
 vErrors = [err11];
@@ -9054,17 +9054,17 @@ vErrors.push(err18);
 }
 errors++;
 }
-validate179.errors = vErrors;
+validate182.errors = vErrors;
 return errors === 0;
 }
-validate179.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate182.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema372 = {"type":"object","additionalProperties":false,"required":["pointer","as"],"properties":{"pointer":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointer"},"as":{"const":"verbatim"},"optional":{"type":"boolean"},"absence":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"}},"if":{"type":"object","required":["optional"],"properties":{"optional":{"const":true}}},"then":{"required":["absence"]},"else":{"not":{"type":"object","required":["absence"]}},"$comment":"v2 (docs/incident-operations-plan.md 13, the design's finding for DS3): one field shown exactly as answered, preformatted: a string as it is, any other value as its JSON. For a source's payload as the source gave it (a Monitoring notification's incident_id, started_at)."};
+const schema379 = {"type":"object","additionalProperties":false,"required":["pointer","as"],"properties":{"pointer":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointer"},"as":{"const":"verbatim"},"optional":{"type":"boolean"},"absence":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"}},"if":{"type":"object","required":["optional"],"properties":{"optional":{"const":true}}},"then":{"required":["absence"]},"else":{"not":{"type":"object","required":["absence"]}},"$comment":"v2 (docs/incident-operations-plan.md 13, the design's finding for DS3): one field shown exactly as answered, preformatted: a string as it is, any other value as its JSON. For a source's payload as the source gave it (a Monitoring notification's incident_id, started_at)."};
 
-function validate181(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate184(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate181.evaluated;
+const evaluated0 = validate184.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -9243,7 +9243,7 @@ errors++;
 if(data.pointer !== undefined){
 let data1 = data.pointer;
 if(typeof data1 === "string"){
-if(!pattern240.test(data1)){
+if(!pattern248.test(data1)){
 const err11 = {instancePath:instancePath+"/pointer",schemaPath:"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointer/pattern",keyword:"pattern",params:{pattern: "^(?:/(?:[^~/]|~[01])*)*$"},message:"must match pattern \""+"^(?:/(?:[^~/]|~[01])*)*$"+"\""};
 if(vErrors === null){
 vErrors = [err11];
@@ -9335,17 +9335,17 @@ vErrors.push(err18);
 }
 errors++;
 }
-validate181.errors = vErrors;
+validate184.errors = vErrors;
 return errors === 0;
 }
-validate181.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate184.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema375 = {"type":"object","additionalProperties":false,"required":["pointer","as"],"properties":{"pointer":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointer"},"as":{"const":"references"},"optional":{"type":"boolean"},"absence":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"}},"if":{"type":"object","required":["optional"],"properties":{"optional":{"const":true}}},"then":{"required":["absence"]},"else":{"not":{"type":"object","required":["absence"]}},"$comment":"v2 (the design's finding for DS3): a list of evidence references (each an object with its kind, its label and its value as answered), for a table cell or a fact: evidence one step away (6.5)."};
+const schema382 = {"type":"object","additionalProperties":false,"required":["pointer","as"],"properties":{"pointer":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointer"},"as":{"const":"references"},"optional":{"type":"boolean"},"absence":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"}},"if":{"type":"object","required":["optional"],"properties":{"optional":{"const":true}}},"then":{"required":["absence"]},"else":{"not":{"type":"object","required":["absence"]}},"$comment":"v2 (the design's finding for DS3): a list of evidence references (each an object with its kind, its label and its value as answered), for a table cell or a fact: evidence one step away (6.5)."};
 
-function validate183(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate186(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate183.evaluated;
+const evaluated0 = validate186.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -9524,7 +9524,7 @@ errors++;
 if(data.pointer !== undefined){
 let data1 = data.pointer;
 if(typeof data1 === "string"){
-if(!pattern240.test(data1)){
+if(!pattern248.test(data1)){
 const err11 = {instancePath:instancePath+"/pointer",schemaPath:"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointer/pattern",keyword:"pattern",params:{pattern: "^(?:/(?:[^~/]|~[01])*)*$"},message:"must match pattern \""+"^(?:/(?:[^~/]|~[01])*)*$"+"\""};
 if(vErrors === null){
 vErrors = [err11];
@@ -9616,16 +9616,16 @@ vErrors.push(err18);
 }
 errors++;
 }
-validate183.errors = vErrors;
+validate186.errors = vErrors;
 return errors === 0;
 }
-validate183.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate186.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 
-function validate150(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate153(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate150.evaluated;
+const evaluated0 = validate153.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -9636,8 +9636,8 @@ const _errs0 = errors;
 let valid0 = false;
 let passing0 = null;
 const _errs1 = errors;
-if(!(validate151(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate151.errors : vErrors.concat(validate151.errors);
+if(!(validate154(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate154.errors : vErrors.concat(validate154.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs1 === errors;
@@ -9647,8 +9647,8 @@ passing0 = 0;
 var props0 = true;
 }
 const _errs2 = errors;
-if(!(validate153(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate153.errors : vErrors.concat(validate153.errors);
+if(!(validate156(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate156.errors : vErrors.concat(validate156.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs2 === errors;
@@ -9665,8 +9665,8 @@ props0 = true;
 }
 }
 const _errs3 = errors;
-if(!(validate155(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate155.errors : vErrors.concat(validate155.errors);
+if(!(validate158(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate158.errors : vErrors.concat(validate158.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs3 === errors;
@@ -9683,8 +9683,8 @@ props0 = true;
 }
 }
 const _errs4 = errors;
-if(!(validate157(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate157.errors : vErrors.concat(validate157.errors);
+if(!(validate160(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate160.errors : vErrors.concat(validate160.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs4 === errors;
@@ -9701,8 +9701,8 @@ props0 = true;
 }
 }
 const _errs5 = errors;
-if(!(validate159(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate159.errors : vErrors.concat(validate159.errors);
+if(!(validate162(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate162.errors : vErrors.concat(validate162.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs5 === errors;
@@ -9719,8 +9719,8 @@ props0 = true;
 }
 }
 const _errs6 = errors;
-if(!(validate161(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate161.errors : vErrors.concat(validate161.errors);
+if(!(validate164(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate164.errors : vErrors.concat(validate164.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs6 === errors;
@@ -9737,8 +9737,8 @@ props0 = true;
 }
 }
 const _errs7 = errors;
-if(!(validate163(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate163.errors : vErrors.concat(validate163.errors);
+if(!(validate166(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate166.errors : vErrors.concat(validate166.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs7 === errors;
@@ -9755,8 +9755,8 @@ props0 = true;
 }
 }
 const _errs8 = errors;
-if(!(validate165(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate165.errors : vErrors.concat(validate165.errors);
+if(!(validate168(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate168.errors : vErrors.concat(validate168.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs8 === errors;
@@ -9773,8 +9773,8 @@ props0 = true;
 }
 }
 const _errs9 = errors;
-if(!(validate167(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate167.errors : vErrors.concat(validate167.errors);
+if(!(validate170(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate170.errors : vErrors.concat(validate170.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs9 === errors;
@@ -9791,8 +9791,8 @@ props0 = true;
 }
 }
 const _errs10 = errors;
-if(!(validate169(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate169.errors : vErrors.concat(validate169.errors);
+if(!(validate172(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate172.errors : vErrors.concat(validate172.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs10 === errors;
@@ -9809,8 +9809,8 @@ props0 = true;
 }
 }
 const _errs11 = errors;
-if(!(validate171(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate171.errors : vErrors.concat(validate171.errors);
+if(!(validate174(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate174.errors : vErrors.concat(validate174.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs11 === errors;
@@ -9827,8 +9827,8 @@ props0 = true;
 }
 }
 const _errs12 = errors;
-if(!(validate173(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate173.errors : vErrors.concat(validate173.errors);
+if(!(validate176(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate176.errors : vErrors.concat(validate176.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs12 === errors;
@@ -9845,8 +9845,8 @@ props0 = true;
 }
 }
 const _errs13 = errors;
-if(!(validate175(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate175.errors : vErrors.concat(validate175.errors);
+if(!(validate178(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate178.errors : vErrors.concat(validate178.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs13 === errors;
@@ -9863,8 +9863,8 @@ props0 = true;
 }
 }
 const _errs14 = errors;
-if(!(validate177(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate177.errors : vErrors.concat(validate177.errors);
+if(!(validate180(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate180.errors : vErrors.concat(validate180.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs14 === errors;
@@ -9881,8 +9881,8 @@ props0 = true;
 }
 }
 const _errs15 = errors;
-if(!(validate179(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate179.errors : vErrors.concat(validate179.errors);
+if(!(validate182(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate182.errors : vErrors.concat(validate182.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs15 === errors;
@@ -9899,8 +9899,8 @@ props0 = true;
 }
 }
 const _errs16 = errors;
-if(!(validate181(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate181.errors : vErrors.concat(validate181.errors);
+if(!(validate184(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate184.errors : vErrors.concat(validate184.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs16 === errors;
@@ -9917,8 +9917,8 @@ props0 = true;
 }
 }
 const _errs17 = errors;
-if(!(validate183(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate183.errors : vErrors.concat(validate183.errors);
+if(!(validate186(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate186.errors : vErrors.concat(validate186.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs17 === errors;
@@ -9971,17 +9971,17 @@ vErrors = null;
 }
 }
 }
-validate150.errors = vErrors;
+validate153.errors = vErrors;
 evaluated0.props = props0;
 return errors === 0;
 }
-validate150.evaluated = {"dynamicProps":true,"dynamicItems":false};
+validate153.evaluated = {"dynamicProps":true,"dynamicItems":false};
 
 
-function validate189(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate192(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate189.evaluated;
+const evaluated0 = validate192.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -10040,7 +10040,7 @@ vErrors.push(err4);
 errors++;
 }
 for(const key0 in data){
-if(!(func52.call(schema314.properties, key0))){
+if(!(func58.call(schema321.properties, key0))){
 const err5 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err5];
@@ -10099,14 +10099,14 @@ errors++;
 }
 }
 if(data.left !== undefined){
-if(!(validate145(data.left, {instancePath:instancePath+"/left",parentData:data,parentDataProperty:"left",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate145.errors : vErrors.concat(validate145.errors);
+if(!(validate148(data.left, {instancePath:instancePath+"/left",parentData:data,parentDataProperty:"left",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate148.errors : vErrors.concat(validate148.errors);
 errors = vErrors.length;
 }
 }
 if(data.right !== undefined){
-if(!(validate145(data.right, {instancePath:instancePath+"/right",parentData:data,parentDataProperty:"right",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate145.errors : vErrors.concat(validate145.errors);
+if(!(validate148(data.right, {instancePath:instancePath+"/right",parentData:data,parentDataProperty:"right",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate148.errors : vErrors.concat(validate148.errors);
 errors = vErrors.length;
 }
 }
@@ -10148,7 +10148,7 @@ errors++;
 if(data4.pointer !== undefined){
 let data5 = data4.pointer;
 if(typeof data5 === "string"){
-if(!pattern240.test(data5)){
+if(!pattern248.test(data5)){
 const err13 = {instancePath:instancePath+"/key/pointer",schemaPath:"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointer/pattern",keyword:"pattern",params:{pattern: "^(?:/(?:[^~/]|~[01])*)*$"},message:"must match pattern \""+"^(?:/(?:[^~/]|~[01])*)*$"+"\""};
 if(vErrors === null){
 vErrors = [err13];
@@ -10218,20 +10218,20 @@ errors++;
 }
 }
 if(data.line !== undefined){
-if(!(validate150(data.line, {instancePath:instancePath+"/line",parentData:data,parentDataProperty:"line",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate150.errors : vErrors.concat(validate150.errors);
+if(!(validate153(data.line, {instancePath:instancePath+"/line",parentData:data,parentDataProperty:"line",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate153.errors : vErrors.concat(validate153.errors);
 errors = vErrors.length;
 }
 }
 if(data.at !== undefined){
-if(!(validate150(data.at, {instancePath:instancePath+"/at",parentData:data,parentDataProperty:"at",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate150.errors : vErrors.concat(validate150.errors);
+if(!(validate153(data.at, {instancePath:instancePath+"/at",parentData:data,parentDataProperty:"at",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate153.errors : vErrors.concat(validate153.errors);
 errors = vErrors.length;
 }
 }
 if(data.verdict !== undefined){
-if(!(validate150(data.verdict, {instancePath:instancePath+"/verdict",parentData:data,parentDataProperty:"verdict",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate150.errors : vErrors.concat(validate150.errors);
+if(!(validate153(data.verdict, {instancePath:instancePath+"/verdict",parentData:data,parentDataProperty:"verdict",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate153.errors : vErrors.concat(validate153.errors);
 errors = vErrors.length;
 }
 }
@@ -10331,17 +10331,17 @@ vErrors.push(err26);
 }
 errors++;
 }
-validate189.errors = vErrors;
+validate192.errors = vErrors;
 return errors === 0;
 }
-validate189.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate192.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema387 = {"type":"object","additionalProperties":false,"required":["primitive","label","id","digest","mediaType","bytes","name"],"properties":{"primitive":{"const":"document"},"label":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"},"id":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointerBinding"},"digest":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointerBinding"},"mediaType":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointerBinding"},"bytes":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointerBinding"},"name":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointerBinding"}},"examples":[{"primitive":"document","label":"The report","id":{"pointer":"/report/artifactId"},"digest":{"pointer":"/report/contentDigest"},"mediaType":{"pointer":"/report/mediaType"},"bytes":{"pointer":"/report/byteLength"},"name":{"pointer":"/report/name"}}]};
+const schema394 = {"type":"object","additionalProperties":false,"required":["primitive","label","id","digest","mediaType","bytes","name"],"properties":{"primitive":{"const":"document"},"label":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"},"id":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointerBinding"},"digest":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointerBinding"},"mediaType":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointerBinding"},"bytes":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointerBinding"},"name":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointerBinding"}},"examples":[{"primitive":"document","label":"The report","id":{"pointer":"/report/artifactId"},"digest":{"pointer":"/report/contentDigest"},"mediaType":{"pointer":"/report/mediaType"},"bytes":{"pointer":"/report/byteLength"},"name":{"pointer":"/report/name"}}]};
 
-function validate198(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate201(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate198.evaluated;
+const evaluated0 = validate201.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -10510,7 +10510,7 @@ errors++;
 if(data.pointer !== undefined){
 let data1 = data.pointer;
 if(typeof data1 === "string"){
-if(!pattern240.test(data1)){
+if(!pattern248.test(data1)){
 const err10 = {instancePath:instancePath+"/pointer",schemaPath:"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointer/pattern",keyword:"pattern",params:{pattern: "^(?:/(?:[^~/]|~[01])*)*$"},message:"must match pattern \""+"^(?:/(?:[^~/]|~[01])*)*$"+"\""};
 if(vErrors === null){
 vErrors = [err10];
@@ -10590,16 +10590,16 @@ vErrors.push(err16);
 }
 errors++;
 }
-validate198.errors = vErrors;
+validate201.errors = vErrors;
 return errors === 0;
 }
-validate198.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate201.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 
-function validate205(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate208(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate205.evaluated;
+const evaluated0 = validate208.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -10737,32 +10737,32 @@ errors++;
 }
 }
 if(data.id !== undefined){
-if(!(validate198(data.id, {instancePath:instancePath+"/id",parentData:data,parentDataProperty:"id",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate198.errors : vErrors.concat(validate198.errors);
+if(!(validate201(data.id, {instancePath:instancePath+"/id",parentData:data,parentDataProperty:"id",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate201.errors : vErrors.concat(validate201.errors);
 errors = vErrors.length;
 }
 }
 if(data.digest !== undefined){
-if(!(validate198(data.digest, {instancePath:instancePath+"/digest",parentData:data,parentDataProperty:"digest",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate198.errors : vErrors.concat(validate198.errors);
+if(!(validate201(data.digest, {instancePath:instancePath+"/digest",parentData:data,parentDataProperty:"digest",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate201.errors : vErrors.concat(validate201.errors);
 errors = vErrors.length;
 }
 }
 if(data.mediaType !== undefined){
-if(!(validate198(data.mediaType, {instancePath:instancePath+"/mediaType",parentData:data,parentDataProperty:"mediaType",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate198.errors : vErrors.concat(validate198.errors);
+if(!(validate201(data.mediaType, {instancePath:instancePath+"/mediaType",parentData:data,parentDataProperty:"mediaType",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate201.errors : vErrors.concat(validate201.errors);
 errors = vErrors.length;
 }
 }
 if(data.bytes !== undefined){
-if(!(validate198(data.bytes, {instancePath:instancePath+"/bytes",parentData:data,parentDataProperty:"bytes",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate198.errors : vErrors.concat(validate198.errors);
+if(!(validate201(data.bytes, {instancePath:instancePath+"/bytes",parentData:data,parentDataProperty:"bytes",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate201.errors : vErrors.concat(validate201.errors);
 errors = vErrors.length;
 }
 }
 if(data.name !== undefined){
-if(!(validate198(data.name, {instancePath:instancePath+"/name",parentData:data,parentDataProperty:"name",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate198.errors : vErrors.concat(validate198.errors);
+if(!(validate201(data.name, {instancePath:instancePath+"/name",parentData:data,parentDataProperty:"name",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate201.errors : vErrors.concat(validate201.errors);
 errors = vErrors.length;
 }
 }
@@ -10777,17 +10777,17 @@ vErrors.push(err12);
 }
 errors++;
 }
-validate205.errors = vErrors;
+validate208.errors = vErrors;
 return errors === 0;
 }
-validate205.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate208.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema395 = {"type":"object","additionalProperties":false,"required":["primitive","items"],"properties":{"primitive":{"const":"evidence"},"label":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"},"items":{"type":"array","minItems":1,"maxItems":200,"items":{"type":"object","additionalProperties":false,"required":["label","value"],"properties":{"label":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"},"value":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/binding"}}}}},"examples":[{"primitive":"evidence","label":"Source evidence","items":[{"label":"Provider","value":{"pointer":"/providerTestimony/providerId","as":"id"}}]}]};
+const schema402 = {"type":"object","additionalProperties":false,"required":["primitive","items"],"properties":{"primitive":{"const":"evidence"},"label":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"},"items":{"type":"array","minItems":1,"maxItems":200,"items":{"type":"object","additionalProperties":false,"required":["label","value"],"properties":{"label":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"},"value":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/binding"}}}}},"examples":[{"primitive":"evidence","label":"Source evidence","items":[{"label":"Provider","value":{"pointer":"/providerTestimony/providerId","as":"id"}}]}]};
 
-function validate214(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate217(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate214.evaluated;
+const evaluated0 = validate217.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -10798,8 +10798,8 @@ const _errs0 = errors;
 let valid0 = false;
 let passing0 = null;
 const _errs1 = errors;
-if(!(validate151(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate151.errors : vErrors.concat(validate151.errors);
+if(!(validate154(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate154.errors : vErrors.concat(validate154.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs1 === errors;
@@ -10809,8 +10809,8 @@ passing0 = 0;
 var props0 = true;
 }
 const _errs2 = errors;
-if(!(validate153(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate153.errors : vErrors.concat(validate153.errors);
+if(!(validate156(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate156.errors : vErrors.concat(validate156.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs2 === errors;
@@ -10827,8 +10827,8 @@ props0 = true;
 }
 }
 const _errs3 = errors;
-if(!(validate155(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate155.errors : vErrors.concat(validate155.errors);
+if(!(validate158(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate158.errors : vErrors.concat(validate158.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs3 === errors;
@@ -10845,8 +10845,8 @@ props0 = true;
 }
 }
 const _errs4 = errors;
-if(!(validate157(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate157.errors : vErrors.concat(validate157.errors);
+if(!(validate160(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate160.errors : vErrors.concat(validate160.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs4 === errors;
@@ -10863,8 +10863,8 @@ props0 = true;
 }
 }
 const _errs5 = errors;
-if(!(validate159(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate159.errors : vErrors.concat(validate159.errors);
+if(!(validate162(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate162.errors : vErrors.concat(validate162.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs5 === errors;
@@ -10881,8 +10881,8 @@ props0 = true;
 }
 }
 const _errs6 = errors;
-if(!(validate161(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate161.errors : vErrors.concat(validate161.errors);
+if(!(validate164(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate164.errors : vErrors.concat(validate164.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs6 === errors;
@@ -10899,8 +10899,8 @@ props0 = true;
 }
 }
 const _errs7 = errors;
-if(!(validate163(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate163.errors : vErrors.concat(validate163.errors);
+if(!(validate166(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate166.errors : vErrors.concat(validate166.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs7 === errors;
@@ -10917,8 +10917,8 @@ props0 = true;
 }
 }
 const _errs8 = errors;
-if(!(validate165(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate165.errors : vErrors.concat(validate165.errors);
+if(!(validate168(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate168.errors : vErrors.concat(validate168.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs8 === errors;
@@ -10935,8 +10935,8 @@ props0 = true;
 }
 }
 const _errs9 = errors;
-if(!(validate167(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate167.errors : vErrors.concat(validate167.errors);
+if(!(validate170(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate170.errors : vErrors.concat(validate170.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs9 === errors;
@@ -10953,8 +10953,8 @@ props0 = true;
 }
 }
 const _errs10 = errors;
-if(!(validate169(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate169.errors : vErrors.concat(validate169.errors);
+if(!(validate172(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate172.errors : vErrors.concat(validate172.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs10 === errors;
@@ -10971,8 +10971,8 @@ props0 = true;
 }
 }
 const _errs11 = errors;
-if(!(validate171(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate171.errors : vErrors.concat(validate171.errors);
+if(!(validate174(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate174.errors : vErrors.concat(validate174.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs11 === errors;
@@ -10989,8 +10989,8 @@ props0 = true;
 }
 }
 const _errs12 = errors;
-if(!(validate173(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate173.errors : vErrors.concat(validate173.errors);
+if(!(validate176(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate176.errors : vErrors.concat(validate176.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs12 === errors;
@@ -11007,8 +11007,8 @@ props0 = true;
 }
 }
 const _errs13 = errors;
-if(!(validate175(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate175.errors : vErrors.concat(validate175.errors);
+if(!(validate178(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate178.errors : vErrors.concat(validate178.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs13 === errors;
@@ -11025,8 +11025,8 @@ props0 = true;
 }
 }
 const _errs14 = errors;
-if(!(validate177(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate177.errors : vErrors.concat(validate177.errors);
+if(!(validate180(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate180.errors : vErrors.concat(validate180.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs14 === errors;
@@ -11043,8 +11043,8 @@ props0 = true;
 }
 }
 const _errs15 = errors;
-if(!(validate179(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate179.errors : vErrors.concat(validate179.errors);
+if(!(validate182(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate182.errors : vErrors.concat(validate182.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs15 === errors;
@@ -11061,8 +11061,8 @@ props0 = true;
 }
 }
 const _errs16 = errors;
-if(!(validate181(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate181.errors : vErrors.concat(validate181.errors);
+if(!(validate184(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate184.errors : vErrors.concat(validate184.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs16 === errors;
@@ -11079,8 +11079,8 @@ props0 = true;
 }
 }
 const _errs17 = errors;
-if(!(validate183(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate183.errors : vErrors.concat(validate183.errors);
+if(!(validate186(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate186.errors : vErrors.concat(validate186.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs17 === errors;
@@ -11133,17 +11133,17 @@ vErrors = null;
 }
 }
 }
-validate214.errors = vErrors;
+validate217.errors = vErrors;
 evaluated0.props = props0;
 return errors === 0;
 }
-validate214.evaluated = {"dynamicProps":true,"dynamicItems":false};
+validate217.evaluated = {"dynamicProps":true,"dynamicItems":false};
 
 
-function validate234(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate237(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate234.evaluated;
+const evaluated0 = validate237.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -11325,8 +11325,8 @@ errors++;
 }
 }
 if(data3.value !== undefined){
-if(!(validate214(data3.value, {instancePath:instancePath+"/items/" + i0+"/value",parentData:data3,parentDataProperty:"value",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate214.errors : vErrors.concat(validate214.errors);
+if(!(validate217(data3.value, {instancePath:instancePath+"/items/" + i0+"/value",parentData:data3,parentDataProperty:"value",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate217.errors : vErrors.concat(validate217.errors);
 errors = vErrors.length;
 }
 }
@@ -11365,17 +11365,17 @@ vErrors.push(err17);
 }
 errors++;
 }
-validate234.errors = vErrors;
+validate237.errors = vErrors;
 return errors === 0;
 }
-validate234.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate237.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema403 = {"type":"object","additionalProperties":false,"required":["primitive","rows"],"properties":{"primitive":{"const":"facts"},"label":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"},"rows":{"type":"array","minItems":1,"maxItems":200,"items":{"type":"object","additionalProperties":false,"required":["label","value"],"properties":{"label":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"},"value":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/binding"}}}}},"examples":[{"primitive":"facts","label":"Details","rows":[{"label":"Exchange","value":{"pointer":"/payload/exchange","as":"text"}}]}]};
+const schema410 = {"type":"object","additionalProperties":false,"required":["primitive","rows"],"properties":{"primitive":{"const":"facts"},"label":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"},"rows":{"type":"array","minItems":1,"maxItems":200,"items":{"type":"object","additionalProperties":false,"required":["label","value"],"properties":{"label":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"},"value":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/binding"}}}}},"examples":[{"primitive":"facts","label":"Details","rows":[{"label":"Exchange","value":{"pointer":"/payload/exchange","as":"text"}}]}]};
 
-function validate239(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate242(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate239.evaluated;
+const evaluated0 = validate242.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -11386,8 +11386,8 @@ const _errs0 = errors;
 let valid0 = false;
 let passing0 = null;
 const _errs1 = errors;
-if(!(validate151(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate151.errors : vErrors.concat(validate151.errors);
+if(!(validate154(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate154.errors : vErrors.concat(validate154.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs1 === errors;
@@ -11397,8 +11397,8 @@ passing0 = 0;
 var props0 = true;
 }
 const _errs2 = errors;
-if(!(validate153(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate153.errors : vErrors.concat(validate153.errors);
+if(!(validate156(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate156.errors : vErrors.concat(validate156.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs2 === errors;
@@ -11415,8 +11415,8 @@ props0 = true;
 }
 }
 const _errs3 = errors;
-if(!(validate155(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate155.errors : vErrors.concat(validate155.errors);
+if(!(validate158(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate158.errors : vErrors.concat(validate158.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs3 === errors;
@@ -11433,8 +11433,8 @@ props0 = true;
 }
 }
 const _errs4 = errors;
-if(!(validate157(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate157.errors : vErrors.concat(validate157.errors);
+if(!(validate160(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate160.errors : vErrors.concat(validate160.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs4 === errors;
@@ -11451,8 +11451,8 @@ props0 = true;
 }
 }
 const _errs5 = errors;
-if(!(validate159(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate159.errors : vErrors.concat(validate159.errors);
+if(!(validate162(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate162.errors : vErrors.concat(validate162.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs5 === errors;
@@ -11469,8 +11469,8 @@ props0 = true;
 }
 }
 const _errs6 = errors;
-if(!(validate161(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate161.errors : vErrors.concat(validate161.errors);
+if(!(validate164(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate164.errors : vErrors.concat(validate164.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs6 === errors;
@@ -11487,8 +11487,8 @@ props0 = true;
 }
 }
 const _errs7 = errors;
-if(!(validate163(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate163.errors : vErrors.concat(validate163.errors);
+if(!(validate166(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate166.errors : vErrors.concat(validate166.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs7 === errors;
@@ -11505,8 +11505,8 @@ props0 = true;
 }
 }
 const _errs8 = errors;
-if(!(validate165(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate165.errors : vErrors.concat(validate165.errors);
+if(!(validate168(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate168.errors : vErrors.concat(validate168.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs8 === errors;
@@ -11523,8 +11523,8 @@ props0 = true;
 }
 }
 const _errs9 = errors;
-if(!(validate167(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate167.errors : vErrors.concat(validate167.errors);
+if(!(validate170(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate170.errors : vErrors.concat(validate170.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs9 === errors;
@@ -11541,8 +11541,8 @@ props0 = true;
 }
 }
 const _errs10 = errors;
-if(!(validate169(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate169.errors : vErrors.concat(validate169.errors);
+if(!(validate172(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate172.errors : vErrors.concat(validate172.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs10 === errors;
@@ -11559,8 +11559,8 @@ props0 = true;
 }
 }
 const _errs11 = errors;
-if(!(validate171(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate171.errors : vErrors.concat(validate171.errors);
+if(!(validate174(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate174.errors : vErrors.concat(validate174.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs11 === errors;
@@ -11577,8 +11577,8 @@ props0 = true;
 }
 }
 const _errs12 = errors;
-if(!(validate173(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate173.errors : vErrors.concat(validate173.errors);
+if(!(validate176(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate176.errors : vErrors.concat(validate176.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs12 === errors;
@@ -11595,8 +11595,8 @@ props0 = true;
 }
 }
 const _errs13 = errors;
-if(!(validate175(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate175.errors : vErrors.concat(validate175.errors);
+if(!(validate178(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate178.errors : vErrors.concat(validate178.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs13 === errors;
@@ -11613,8 +11613,8 @@ props0 = true;
 }
 }
 const _errs14 = errors;
-if(!(validate177(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate177.errors : vErrors.concat(validate177.errors);
+if(!(validate180(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate180.errors : vErrors.concat(validate180.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs14 === errors;
@@ -11631,8 +11631,8 @@ props0 = true;
 }
 }
 const _errs15 = errors;
-if(!(validate179(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate179.errors : vErrors.concat(validate179.errors);
+if(!(validate182(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate182.errors : vErrors.concat(validate182.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs15 === errors;
@@ -11649,8 +11649,8 @@ props0 = true;
 }
 }
 const _errs16 = errors;
-if(!(validate181(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate181.errors : vErrors.concat(validate181.errors);
+if(!(validate184(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate184.errors : vErrors.concat(validate184.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs16 === errors;
@@ -11667,8 +11667,8 @@ props0 = true;
 }
 }
 const _errs17 = errors;
-if(!(validate183(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate183.errors : vErrors.concat(validate183.errors);
+if(!(validate186(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate186.errors : vErrors.concat(validate186.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs17 === errors;
@@ -11721,17 +11721,17 @@ vErrors = null;
 }
 }
 }
-validate239.errors = vErrors;
+validate242.errors = vErrors;
 evaluated0.props = props0;
 return errors === 0;
 }
-validate239.evaluated = {"dynamicProps":true,"dynamicItems":false};
+validate242.evaluated = {"dynamicProps":true,"dynamicItems":false};
 
 
-function validate259(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate262(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate259.evaluated;
+const evaluated0 = validate262.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -11913,8 +11913,8 @@ errors++;
 }
 }
 if(data3.value !== undefined){
-if(!(validate239(data3.value, {instancePath:instancePath+"/rows/" + i0+"/value",parentData:data3,parentDataProperty:"value",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate239.errors : vErrors.concat(validate239.errors);
+if(!(validate242(data3.value, {instancePath:instancePath+"/rows/" + i0+"/value",parentData:data3,parentDataProperty:"value",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate242.errors : vErrors.concat(validate242.errors);
 errors = vErrors.length;
 }
 }
@@ -11953,17 +11953,17 @@ vErrors.push(err17);
 }
 errors++;
 }
-validate259.errors = vErrors;
+validate262.errors = vErrors;
 return errors === 0;
 }
-validate259.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate262.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema411 = {"type":"object","additionalProperties":false,"required":["primitive","label","value"],"properties":{"primitive":{"const":"figure"},"label":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"},"value":{"oneOf":[{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/numberBinding"},{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/integerBinding"},{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/decimalBinding"},{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/percentBinding"},{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/currencyBinding"}]},"time":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/date-timeBinding"},"caption":{"type":"array","minItems":1,"maxItems":40,"items":{"type":"object","additionalProperties":false,"required":["when","text"],"properties":{"when":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/condition"},"text":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"}}}}},"examples":[{"primitive":"figure","label":"Price","value":{"pointer":"/payload/observedPrice","as":"currency","currency":{"pointer":"/payload/currency"}},"time":{"pointer":"/payload/observedMarketTime","as":"date-time","encoding":"epoch-seconds"},"caption":[{"when":{"pointer":"/payload/marketState","equals":"PRE"},"text":"Last regular-market price"}]}]};
+const schema418 = {"type":"object","additionalProperties":false,"required":["primitive","label","value"],"properties":{"primitive":{"const":"figure"},"label":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"},"value":{"oneOf":[{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/numberBinding"},{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/integerBinding"},{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/decimalBinding"},{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/percentBinding"},{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/currencyBinding"}]},"time":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/date-timeBinding"},"caption":{"type":"array","minItems":1,"maxItems":40,"items":{"type":"object","additionalProperties":false,"required":["when","text"],"properties":{"when":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/condition"},"text":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"}}}}},"examples":[{"primitive":"figure","label":"Price","value":{"pointer":"/payload/observedPrice","as":"currency","currency":{"pointer":"/payload/currency"}},"time":{"pointer":"/payload/observedMarketTime","as":"date-time","encoding":"epoch-seconds"},"caption":[{"when":{"pointer":"/payload/marketState","equals":"PRE"},"text":"Last regular-market price"}]}]};
 
-function validate264(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate267(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate264.evaluated;
+const evaluated0 = validate267.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -12142,7 +12142,7 @@ errors++;
 if(data.pointer !== undefined){
 let data1 = data.pointer;
 if(typeof data1 === "string"){
-if(!pattern240.test(data1)){
+if(!pattern248.test(data1)){
 const err11 = {instancePath:instancePath+"/pointer",schemaPath:"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointer/pattern",keyword:"pattern",params:{pattern: "^(?:/(?:[^~/]|~[01])*)*$"},message:"must match pattern \""+"^(?:/(?:[^~/]|~[01])*)*$"+"\""};
 if(vErrors === null){
 vErrors = [err11];
@@ -12234,16 +12234,16 @@ vErrors.push(err18);
 }
 errors++;
 }
-validate264.errors = vErrors;
+validate267.errors = vErrors;
 return errors === 0;
 }
-validate264.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate267.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 
-function validate266(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate269(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate266.evaluated;
+const evaluated0 = validate269.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -12422,7 +12422,7 @@ errors++;
 if(data.pointer !== undefined){
 let data1 = data.pointer;
 if(typeof data1 === "string"){
-if(!pattern240.test(data1)){
+if(!pattern248.test(data1)){
 const err11 = {instancePath:instancePath+"/pointer",schemaPath:"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointer/pattern",keyword:"pattern",params:{pattern: "^(?:/(?:[^~/]|~[01])*)*$"},message:"must match pattern \""+"^(?:/(?:[^~/]|~[01])*)*$"+"\""};
 if(vErrors === null){
 vErrors = [err11];
@@ -12514,16 +12514,16 @@ vErrors.push(err18);
 }
 errors++;
 }
-validate266.errors = vErrors;
+validate269.errors = vErrors;
 return errors === 0;
 }
-validate266.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate269.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 
-function validate268(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate271(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate268.evaluated;
+const evaluated0 = validate271.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -12702,7 +12702,7 @@ errors++;
 if(data.pointer !== undefined){
 let data1 = data.pointer;
 if(typeof data1 === "string"){
-if(!pattern240.test(data1)){
+if(!pattern248.test(data1)){
 const err11 = {instancePath:instancePath+"/pointer",schemaPath:"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointer/pattern",keyword:"pattern",params:{pattern: "^(?:/(?:[^~/]|~[01])*)*$"},message:"must match pattern \""+"^(?:/(?:[^~/]|~[01])*)*$"+"\""};
 if(vErrors === null){
 vErrors = [err11];
@@ -12829,16 +12829,16 @@ vErrors.push(err21);
 }
 errors++;
 }
-validate268.errors = vErrors;
+validate271.errors = vErrors;
 return errors === 0;
 }
-validate268.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate271.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 
-function validate270(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate273(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate270.evaluated;
+const evaluated0 = validate273.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -13027,7 +13027,7 @@ errors++;
 if(data.pointer !== undefined){
 let data1 = data.pointer;
 if(typeof data1 === "string"){
-if(!pattern240.test(data1)){
+if(!pattern248.test(data1)){
 const err12 = {instancePath:instancePath+"/pointer",schemaPath:"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointer/pattern",keyword:"pattern",params:{pattern: "^(?:/(?:[^~/]|~[01])*)*$"},message:"must match pattern \""+"^(?:/(?:[^~/]|~[01])*)*$"+"\""};
 if(vErrors === null){
 vErrors = [err12];
@@ -13064,7 +13064,7 @@ errors++;
 if(data.encoding !== undefined){
 let data3 = data.encoding;
 if(!((data3 === "ratio") || (data3 === "points"))){
-const err15 = {instancePath:instancePath+"/encoding",schemaPath:"#/properties/encoding/enum",keyword:"enum",params:{allowedValues: schema340.properties.encoding.enum},message:"must be equal to one of the allowed values"};
+const err15 = {instancePath:instancePath+"/encoding",schemaPath:"#/properties/encoding/enum",keyword:"enum",params:{allowedValues: schema347.properties.encoding.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err15];
 }
@@ -13132,16 +13132,16 @@ vErrors.push(err20);
 }
 errors++;
 }
-validate270.errors = vErrors;
+validate273.errors = vErrors;
 return errors === 0;
 }
-validate270.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate273.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 
-function validate272(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate275(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate272.evaluated;
+const evaluated0 = validate275.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -13330,7 +13330,7 @@ errors++;
 if(data.pointer !== undefined){
 let data1 = data.pointer;
 if(typeof data1 === "string"){
-if(!pattern240.test(data1)){
+if(!pattern248.test(data1)){
 const err12 = {instancePath:instancePath+"/pointer",schemaPath:"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointer/pattern",keyword:"pattern",params:{pattern: "^(?:/(?:[^~/]|~[01])*)*$"},message:"must match pattern \""+"^(?:/(?:[^~/]|~[01])*)*$"+"\""};
 if(vErrors === null){
 vErrors = [err12];
@@ -13381,7 +13381,7 @@ vErrors.push(err15);
 }
 errors++;
 }
-if(!pattern255.test(data3)){
+if(!pattern263.test(data3)){
 const err16 = {instancePath:instancePath+"/currency",schemaPath:"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/currencyCode/pattern",keyword:"pattern",params:{pattern: "^[A-Z]{3}$"},message:"must match pattern \""+"^[A-Z]{3}$"+"\""};
 if(vErrors === null){
 vErrors = [err16];
@@ -13434,7 +13434,7 @@ errors++;
 if(data3.pointer !== undefined){
 let data4 = data3.pointer;
 if(typeof data4 === "string"){
-if(!pattern240.test(data4)){
+if(!pattern248.test(data4)){
 const err20 = {instancePath:instancePath+"/currency/pointer",schemaPath:"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointer/pattern",keyword:"pattern",params:{pattern: "^(?:/(?:[^~/]|~[01])*)*$"},message:"must match pattern \""+"^(?:/(?:[^~/]|~[01])*)*$"+"\""};
 if(vErrors === null){
 vErrors = [err20];
@@ -13558,16 +13558,16 @@ vErrors.push(err28);
 }
 errors++;
 }
-validate272.errors = vErrors;
+validate275.errors = vErrors;
 return errors === 0;
 }
-validate272.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate275.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 
-function validate274(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate277(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate274.evaluated;
+const evaluated0 = validate277.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -13746,7 +13746,7 @@ errors++;
 if(data.pointer !== undefined){
 let data1 = data.pointer;
 if(typeof data1 === "string"){
-if(!pattern240.test(data1)){
+if(!pattern248.test(data1)){
 const err11 = {instancePath:instancePath+"/pointer",schemaPath:"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointer/pattern",keyword:"pattern",params:{pattern: "^(?:/(?:[^~/]|~[01])*)*$"},message:"must match pattern \""+"^(?:/(?:[^~/]|~[01])*)*$"+"\""};
 if(vErrors === null){
 vErrors = [err11];
@@ -13783,7 +13783,7 @@ errors++;
 if(data.encoding !== undefined){
 let data3 = data.encoding;
 if(!((((data3 === "iso") || (data3 === "epoch-seconds")) || (data3 === "epoch-ms")) || (data3 === "epoch-milliseconds"))){
-const err14 = {instancePath:instancePath+"/encoding",schemaPath:"#/properties/encoding/enum",keyword:"enum",params:{allowedValues: schema348.properties.encoding.enum},message:"must be equal to one of the allowed values"};
+const err14 = {instancePath:instancePath+"/encoding",schemaPath:"#/properties/encoding/enum",keyword:"enum",params:{allowedValues: schema355.properties.encoding.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err14];
 }
@@ -13851,16 +13851,16 @@ vErrors.push(err19);
 }
 errors++;
 }
-validate274.errors = vErrors;
+validate277.errors = vErrors;
 return errors === 0;
 }
-validate274.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate277.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 
-function validate276(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate279(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate276.evaluated;
+const evaluated0 = validate279.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -13907,7 +13907,7 @@ errors++;
 if(data.pointer !== undefined){
 let data0 = data.pointer;
 if(typeof data0 === "string"){
-if(!pattern240.test(data0)){
+if(!pattern248.test(data0)){
 const err3 = {instancePath:instancePath+"/pointer",schemaPath:"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointer/pattern",keyword:"pattern",params:{pattern: "^(?:/(?:[^~/]|~[01])*)*$"},message:"must match pattern \""+"^(?:/(?:[^~/]|~[01])*)*$"+"\""};
 if(vErrors === null){
 vErrors = [err3];
@@ -14061,7 +14061,7 @@ errors++;
 if(data.pointer !== undefined){
 let data2 = data.pointer;
 if(typeof data2 === "string"){
-if(!pattern240.test(data2)){
+if(!pattern248.test(data2)){
 const err14 = {instancePath:instancePath+"/pointer",schemaPath:"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointer/pattern",keyword:"pattern",params:{pattern: "^(?:/(?:[^~/]|~[01])*)*$"},message:"must match pattern \""+"^(?:/(?:[^~/]|~[01])*)*$"+"\""};
 if(vErrors === null){
 vErrors = [err14];
@@ -14258,7 +14258,7 @@ errors++;
 if(data.pointer !== undefined){
 let data5 = data.pointer;
 if(typeof data5 === "string"){
-if(!pattern240.test(data5)){
+if(!pattern248.test(data5)){
 const err28 = {instancePath:instancePath+"/pointer",schemaPath:"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointer/pattern",keyword:"pattern",params:{pattern: "^(?:/(?:[^~/]|~[01])*)*$"},message:"must match pattern \""+"^(?:/(?:[^~/]|~[01])*)*$"+"\""};
 if(vErrors === null){
 vErrors = [err28];
@@ -14339,17 +14339,17 @@ vErrors = null;
 }
 }
 }
-validate276.errors = vErrors;
+validate279.errors = vErrors;
 evaluated0.props = props0;
 return errors === 0;
 }
-validate276.evaluated = {"dynamicProps":true,"dynamicItems":false};
+validate279.evaluated = {"dynamicProps":true,"dynamicItems":false};
 
 
-function validate279(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate282(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate279.evaluated;
+const evaluated0 = validate282.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -14452,8 +14452,8 @@ const _errs7 = errors;
 let valid2 = false;
 let passing0 = null;
 const _errs8 = errors;
-if(!(validate264(data2, {instancePath:instancePath+"/value",parentData:data,parentDataProperty:"value",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate264.errors : vErrors.concat(validate264.errors);
+if(!(validate267(data2, {instancePath:instancePath+"/value",parentData:data,parentDataProperty:"value",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate267.errors : vErrors.concat(validate267.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs8 === errors;
@@ -14463,8 +14463,8 @@ passing0 = 0;
 var props0 = true;
 }
 const _errs9 = errors;
-if(!(validate266(data2, {instancePath:instancePath+"/value",parentData:data,parentDataProperty:"value",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate266.errors : vErrors.concat(validate266.errors);
+if(!(validate269(data2, {instancePath:instancePath+"/value",parentData:data,parentDataProperty:"value",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate269.errors : vErrors.concat(validate269.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs9 === errors;
@@ -14481,8 +14481,8 @@ props0 = true;
 }
 }
 const _errs10 = errors;
-if(!(validate268(data2, {instancePath:instancePath+"/value",parentData:data,parentDataProperty:"value",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate268.errors : vErrors.concat(validate268.errors);
+if(!(validate271(data2, {instancePath:instancePath+"/value",parentData:data,parentDataProperty:"value",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate271.errors : vErrors.concat(validate271.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs10 === errors;
@@ -14499,8 +14499,8 @@ props0 = true;
 }
 }
 const _errs11 = errors;
-if(!(validate270(data2, {instancePath:instancePath+"/value",parentData:data,parentDataProperty:"value",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate270.errors : vErrors.concat(validate270.errors);
+if(!(validate273(data2, {instancePath:instancePath+"/value",parentData:data,parentDataProperty:"value",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate273.errors : vErrors.concat(validate273.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs11 === errors;
@@ -14517,8 +14517,8 @@ props0 = true;
 }
 }
 const _errs12 = errors;
-if(!(validate272(data2, {instancePath:instancePath+"/value",parentData:data,parentDataProperty:"value",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate272.errors : vErrors.concat(validate272.errors);
+if(!(validate275(data2, {instancePath:instancePath+"/value",parentData:data,parentDataProperty:"value",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate275.errors : vErrors.concat(validate275.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs12 === errors;
@@ -14561,8 +14561,8 @@ vErrors = null;
 }
 }
 if(data.time !== undefined){
-if(!(validate274(data.time, {instancePath:instancePath+"/time",parentData:data,parentDataProperty:"time",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate274.errors : vErrors.concat(validate274.errors);
+if(!(validate277(data.time, {instancePath:instancePath+"/time",parentData:data,parentDataProperty:"time",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate277.errors : vErrors.concat(validate277.errors);
 errors = vErrors.length;
 }
 }
@@ -14626,8 +14626,8 @@ errors++;
 }
 }
 if(data5.when !== undefined){
-if(!(validate276(data5.when, {instancePath:instancePath+"/caption/" + i0+"/when",parentData:data5,parentDataProperty:"when",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate276.errors : vErrors.concat(validate276.errors);
+if(!(validate279(data5.when, {instancePath:instancePath+"/caption/" + i0+"/when",parentData:data5,parentDataProperty:"when",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate279.errors : vErrors.concat(validate279.errors);
 errors = vErrors.length;
 }
 }
@@ -14701,17 +14701,17 @@ vErrors.push(err19);
 }
 errors++;
 }
-validate279.errors = vErrors;
+validate282.errors = vErrors;
 return errors === 0;
 }
-validate279.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate282.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema444 = {"type":"object","additionalProperties":false,"required":["primitive","title"],"properties":{"primitive":{"const":"headline"},"kicker":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"},"title":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/binding"},"subtitle":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/binding"},"status":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/codeBinding"}},"examples":[{"primitive":"headline","kicker":"Market evidence","title":{"pointer":"/payload/symbol","as":"text"},"subtitle":{"pointer":"/payload/exchange","as":"code","map":"exchanges"}}]};
+const schema451 = {"type":"object","additionalProperties":false,"required":["primitive","title"],"properties":{"primitive":{"const":"headline"},"kicker":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"},"title":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/binding"},"subtitle":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/binding"},"status":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/codeBinding"}},"examples":[{"primitive":"headline","kicker":"Market evidence","title":{"pointer":"/payload/symbol","as":"text"},"subtitle":{"pointer":"/payload/exchange","as":"code","map":"exchanges"}}]};
 
-function validate290(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate293(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate290.evaluated;
+const evaluated0 = validate293.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -14722,8 +14722,8 @@ const _errs0 = errors;
 let valid0 = false;
 let passing0 = null;
 const _errs1 = errors;
-if(!(validate151(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate151.errors : vErrors.concat(validate151.errors);
+if(!(validate154(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate154.errors : vErrors.concat(validate154.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs1 === errors;
@@ -14733,8 +14733,8 @@ passing0 = 0;
 var props0 = true;
 }
 const _errs2 = errors;
-if(!(validate153(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate153.errors : vErrors.concat(validate153.errors);
+if(!(validate156(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate156.errors : vErrors.concat(validate156.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs2 === errors;
@@ -14751,8 +14751,8 @@ props0 = true;
 }
 }
 const _errs3 = errors;
-if(!(validate155(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate155.errors : vErrors.concat(validate155.errors);
+if(!(validate158(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate158.errors : vErrors.concat(validate158.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs3 === errors;
@@ -14769,8 +14769,8 @@ props0 = true;
 }
 }
 const _errs4 = errors;
-if(!(validate157(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate157.errors : vErrors.concat(validate157.errors);
+if(!(validate160(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate160.errors : vErrors.concat(validate160.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs4 === errors;
@@ -14787,8 +14787,8 @@ props0 = true;
 }
 }
 const _errs5 = errors;
-if(!(validate159(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate159.errors : vErrors.concat(validate159.errors);
+if(!(validate162(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate162.errors : vErrors.concat(validate162.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs5 === errors;
@@ -14805,8 +14805,8 @@ props0 = true;
 }
 }
 const _errs6 = errors;
-if(!(validate161(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate161.errors : vErrors.concat(validate161.errors);
+if(!(validate164(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate164.errors : vErrors.concat(validate164.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs6 === errors;
@@ -14823,8 +14823,8 @@ props0 = true;
 }
 }
 const _errs7 = errors;
-if(!(validate163(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate163.errors : vErrors.concat(validate163.errors);
+if(!(validate166(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate166.errors : vErrors.concat(validate166.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs7 === errors;
@@ -14841,8 +14841,8 @@ props0 = true;
 }
 }
 const _errs8 = errors;
-if(!(validate165(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate165.errors : vErrors.concat(validate165.errors);
+if(!(validate168(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate168.errors : vErrors.concat(validate168.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs8 === errors;
@@ -14859,8 +14859,8 @@ props0 = true;
 }
 }
 const _errs9 = errors;
-if(!(validate167(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate167.errors : vErrors.concat(validate167.errors);
+if(!(validate170(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate170.errors : vErrors.concat(validate170.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs9 === errors;
@@ -14877,8 +14877,8 @@ props0 = true;
 }
 }
 const _errs10 = errors;
-if(!(validate169(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate169.errors : vErrors.concat(validate169.errors);
+if(!(validate172(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate172.errors : vErrors.concat(validate172.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs10 === errors;
@@ -14895,8 +14895,8 @@ props0 = true;
 }
 }
 const _errs11 = errors;
-if(!(validate171(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate171.errors : vErrors.concat(validate171.errors);
+if(!(validate174(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate174.errors : vErrors.concat(validate174.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs11 === errors;
@@ -14913,8 +14913,8 @@ props0 = true;
 }
 }
 const _errs12 = errors;
-if(!(validate173(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate173.errors : vErrors.concat(validate173.errors);
+if(!(validate176(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate176.errors : vErrors.concat(validate176.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs12 === errors;
@@ -14931,8 +14931,8 @@ props0 = true;
 }
 }
 const _errs13 = errors;
-if(!(validate175(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate175.errors : vErrors.concat(validate175.errors);
+if(!(validate178(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate178.errors : vErrors.concat(validate178.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs13 === errors;
@@ -14949,8 +14949,8 @@ props0 = true;
 }
 }
 const _errs14 = errors;
-if(!(validate177(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate177.errors : vErrors.concat(validate177.errors);
+if(!(validate180(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate180.errors : vErrors.concat(validate180.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs14 === errors;
@@ -14967,8 +14967,8 @@ props0 = true;
 }
 }
 const _errs15 = errors;
-if(!(validate179(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate179.errors : vErrors.concat(validate179.errors);
+if(!(validate182(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate182.errors : vErrors.concat(validate182.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs15 === errors;
@@ -14985,8 +14985,8 @@ props0 = true;
 }
 }
 const _errs16 = errors;
-if(!(validate181(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate181.errors : vErrors.concat(validate181.errors);
+if(!(validate184(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate184.errors : vErrors.concat(validate184.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs16 === errors;
@@ -15003,8 +15003,8 @@ props0 = true;
 }
 }
 const _errs17 = errors;
-if(!(validate183(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate183.errors : vErrors.concat(validate183.errors);
+if(!(validate186(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate186.errors : vErrors.concat(validate186.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs17 === errors;
@@ -15057,17 +15057,17 @@ vErrors = null;
 }
 }
 }
-validate290.errors = vErrors;
+validate293.errors = vErrors;
 evaluated0.props = props0;
 return errors === 0;
 }
-validate290.evaluated = {"dynamicProps":true,"dynamicItems":false};
+validate293.evaluated = {"dynamicProps":true,"dynamicItems":false};
 
 
-function validate310(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate313(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate310.evaluated;
+const evaluated0 = validate313.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -15256,7 +15256,7 @@ errors++;
 if(data.pointer !== undefined){
 let data1 = data.pointer;
 if(typeof data1 === "string"){
-if(!pattern240.test(data1)){
+if(!pattern248.test(data1)){
 const err12 = {instancePath:instancePath+"/pointer",schemaPath:"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointer/pattern",keyword:"pattern",params:{pattern: "^(?:/(?:[^~/]|~[01])*)*$"},message:"must match pattern \""+"^(?:/(?:[^~/]|~[01])*)*$"+"\""};
 if(vErrors === null){
 vErrors = [err12];
@@ -15303,7 +15303,7 @@ vErrors.push(err15);
 }
 errors++;
 }
-if(!pattern241.test(data3)){
+if(!pattern249.test(data3)){
 const err16 = {instancePath:instancePath+"/map",schemaPath:"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/mapName/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z][A-Za-z0-9_-]*$"},message:"must match pattern \""+"^[A-Za-z][A-Za-z0-9_-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err16];
@@ -15383,16 +15383,16 @@ vErrors.push(err22);
 }
 errors++;
 }
-validate310.errors = vErrors;
+validate313.errors = vErrors;
 return errors === 0;
 }
-validate310.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate313.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 
-function validate313(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate316(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate313.evaluated;
+const evaluated0 = validate316.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -15480,20 +15480,20 @@ errors++;
 }
 }
 if(data.title !== undefined){
-if(!(validate290(data.title, {instancePath:instancePath+"/title",parentData:data,parentDataProperty:"title",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate290.errors : vErrors.concat(validate290.errors);
+if(!(validate293(data.title, {instancePath:instancePath+"/title",parentData:data,parentDataProperty:"title",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate293.errors : vErrors.concat(validate293.errors);
 errors = vErrors.length;
 }
 }
 if(data.subtitle !== undefined){
-if(!(validate290(data.subtitle, {instancePath:instancePath+"/subtitle",parentData:data,parentDataProperty:"subtitle",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate290.errors : vErrors.concat(validate290.errors);
+if(!(validate293(data.subtitle, {instancePath:instancePath+"/subtitle",parentData:data,parentDataProperty:"subtitle",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate293.errors : vErrors.concat(validate293.errors);
 errors = vErrors.length;
 }
 }
 if(data.status !== undefined){
-if(!(validate310(data.status, {instancePath:instancePath+"/status",parentData:data,parentDataProperty:"status",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate310.errors : vErrors.concat(validate310.errors);
+if(!(validate313(data.status, {instancePath:instancePath+"/status",parentData:data,parentDataProperty:"status",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate313.errors : vErrors.concat(validate313.errors);
 errors = vErrors.length;
 }
 }
@@ -15508,17 +15508,17 @@ vErrors.push(err7);
 }
 errors++;
 }
-validate313.errors = vErrors;
+validate316.errors = vErrors;
 return errors === 0;
 }
-validate313.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate316.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema454 = {"type":"object","additionalProperties":false,"required":["primitive","items","style"],"properties":{"primitive":{"const":"list"},"label":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"},"items":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointerBinding"},"style":{"enum":["chips","bullets"]},"empty":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label","$comment":"v2 (docs/incident-operations-plan.md 4.3 rule 1: every empty state is data): what an empty array says. Without it, the frame's word."}},"examples":[{"primitive":"list","label":"Regions","style":"chips","items":{"pointer":"/regions"}}]};
+const schema461 = {"type":"object","additionalProperties":false,"required":["primitive","items","style"],"properties":{"primitive":{"const":"list"},"label":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"},"items":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointerBinding"},"style":{"enum":["chips","bullets"]},"empty":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label","$comment":"v2 (docs/incident-operations-plan.md 4.3 rule 1: every empty state is data): what an empty array says. Without it, the frame's word."}},"examples":[{"primitive":"list","label":"Regions","style":"chips","items":{"pointer":"/regions"}}]};
 
-function validate320(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate323(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate320.evaluated;
+const evaluated0 = validate323.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -15687,7 +15687,7 @@ errors++;
 if(data.pointer !== undefined){
 let data1 = data.pointer;
 if(typeof data1 === "string"){
-if(!pattern240.test(data1)){
+if(!pattern248.test(data1)){
 const err10 = {instancePath:instancePath+"/pointer",schemaPath:"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointer/pattern",keyword:"pattern",params:{pattern: "^(?:/(?:[^~/]|~[01])*)*$"},message:"must match pattern \""+"^(?:/(?:[^~/]|~[01])*)*$"+"\""};
 if(vErrors === null){
 vErrors = [err10];
@@ -15767,16 +15767,16 @@ vErrors.push(err16);
 }
 errors++;
 }
-validate320.errors = vErrors;
+validate323.errors = vErrors;
 return errors === 0;
 }
-validate320.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate323.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 
-function validate323(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate326(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate323.evaluated;
+const evaluated0 = validate326.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -15874,15 +15874,15 @@ errors++;
 }
 }
 if(data.items !== undefined){
-if(!(validate320(data.items, {instancePath:instancePath+"/items",parentData:data,parentDataProperty:"items",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate320.errors : vErrors.concat(validate320.errors);
+if(!(validate323(data.items, {instancePath:instancePath+"/items",parentData:data,parentDataProperty:"items",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate323.errors : vErrors.concat(validate323.errors);
 errors = vErrors.length;
 }
 }
 if(data.style !== undefined){
 let data3 = data.style;
 if(!((data3 === "chips") || (data3 === "bullets"))){
-const err8 = {instancePath:instancePath+"/style",schemaPath:"#/properties/style/enum",keyword:"enum",params:{allowedValues: schema454.properties.style.enum},message:"must be equal to one of the allowed values"};
+const err8 = {instancePath:instancePath+"/style",schemaPath:"#/properties/style/enum",keyword:"enum",params:{allowedValues: schema461.properties.style.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err8];
 }
@@ -15938,17 +15938,17 @@ vErrors.push(err12);
 }
 errors++;
 }
-validate323.errors = vErrors;
+validate326.errors = vErrors;
 return errors === 0;
 }
-validate323.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate326.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema464 = {"type":"object","additionalProperties":false,"required":["primitive","value"],"properties":{"primitive":{"const":"markdown"},"label":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"},"value":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/textBinding"}},"examples":[{"primitive":"markdown","label":"Summary","value":{"pointer":"/summary","as":"text"}}]};
+const schema471 = {"type":"object","additionalProperties":false,"required":["primitive","value"],"properties":{"primitive":{"const":"markdown"},"label":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"},"value":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/textBinding"}},"examples":[{"primitive":"markdown","label":"Summary","value":{"pointer":"/summary","as":"text"}}]};
 
-function validate328(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate331(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate328.evaluated;
+const evaluated0 = validate331.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -16127,7 +16127,7 @@ errors++;
 if(data.pointer !== undefined){
 let data1 = data.pointer;
 if(typeof data1 === "string"){
-if(!pattern240.test(data1)){
+if(!pattern248.test(data1)){
 const err11 = {instancePath:instancePath+"/pointer",schemaPath:"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointer/pattern",keyword:"pattern",params:{pattern: "^(?:/(?:[^~/]|~[01])*)*$"},message:"must match pattern \""+"^(?:/(?:[^~/]|~[01])*)*$"+"\""};
 if(vErrors === null){
 vErrors = [err11];
@@ -16219,16 +16219,16 @@ vErrors.push(err18);
 }
 errors++;
 }
-validate328.errors = vErrors;
+validate331.errors = vErrors;
 return errors === 0;
 }
-validate328.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate331.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 
-function validate331(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate334(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate331.evaluated;
+const evaluated0 = validate334.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -16316,8 +16316,8 @@ errors++;
 }
 }
 if(data.value !== undefined){
-if(!(validate328(data.value, {instancePath:instancePath+"/value",parentData:data,parentDataProperty:"value",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate328.errors : vErrors.concat(validate328.errors);
+if(!(validate331(data.value, {instancePath:instancePath+"/value",parentData:data,parentDataProperty:"value",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate331.errors : vErrors.concat(validate331.errors);
 errors = vErrors.length;
 }
 }
@@ -16332,17 +16332,17 @@ vErrors.push(err7);
 }
 errors++;
 }
-validate331.errors = vErrors;
+validate334.errors = vErrors;
 return errors === 0;
 }
-validate331.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate334.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema472 = {"type":"object","additionalProperties":false,"required":["primitive","pointer"],"properties":{"primitive":{"const":"nested"},"label":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"},"pointer":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointer"},"optional":{"type":"boolean"},"absence":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"}},"if":{"type":"object","required":["optional"],"properties":{"optional":{"const":true}}},"then":{"required":["absence"]},"else":{"not":{"type":"object","required":["absence"]}},"examples":[{"primitive":"nested","label":"Delivery receipt","pointer":"/delivery","optional":true,"absence":"No delivery receipt was supplied."}]};
+const schema479 = {"type":"object","additionalProperties":false,"required":["primitive","pointer"],"properties":{"primitive":{"const":"nested"},"label":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"},"pointer":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointer"},"optional":{"type":"boolean"},"absence":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"}},"if":{"type":"object","required":["optional"],"properties":{"optional":{"const":true}}},"then":{"required":["absence"]},"else":{"not":{"type":"object","required":["absence"]}},"examples":[{"primitive":"nested","label":"Delivery receipt","pointer":"/delivery","optional":true,"absence":"No delivery receipt was supplied."}]};
 
-function validate337(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate340(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate337.evaluated;
+const evaluated0 = validate340.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -16568,7 +16568,7 @@ errors++;
 if(data.pointer !== undefined){
 let data3 = data.pointer;
 if(typeof data3 === "string"){
-if(!pattern240.test(data3)){
+if(!pattern248.test(data3)){
 const err15 = {instancePath:instancePath+"/pointer",schemaPath:"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointer/pattern",keyword:"pattern",params:{pattern: "^(?:/(?:[^~/]|~[01])*)*$"},message:"must match pattern \""+"^(?:/(?:[^~/]|~[01])*)*$"+"\""};
 if(vErrors === null){
 vErrors = [err15];
@@ -16648,17 +16648,17 @@ vErrors.push(err21);
 }
 errors++;
 }
-validate337.errors = vErrors;
+validate340.errors = vErrors;
 return errors === 0;
 }
-validate337.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate340.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema481 = {"type":"object","additionalProperties":false,"required":["primitive","nodes","id","name","edges","from","to"],"properties":{"primitive":{"const":"relations"},"label":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"},"nodes":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointerBinding","$comment":"An array of objects, one per node."},"id":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/binding","$comment":"Relative to a node: its identity, which the edges name."},"name":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/binding","$comment":"Relative to a node."},"kind":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/binding","$comment":"Relative to a node: what it is (a service, a capability, a provider, a workload), a code through the view's map."},"state":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/binding","$comment":"Relative to a node: a code through the view's map, whose tone also marks the node's card."},"edges":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointerBinding","$comment":"An array of objects, one per edge. Optional (with its absence) when a record may name no edges: the nodes are then drawn as roots."},"from":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/binding","$comment":"Relative to an edge: a node's identity."},"to":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/binding","$comment":"Relative to an edge: a node's identity."},"empty":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label","$comment":"What no nodes says (4.3). Without it, the frame's words."}},"examples":[{"primitive":"relations","label":"From the service down to the workload","nodes":{"pointer":"/graph/nodes"},"id":{"pointer":"/id","as":"id"},"name":{"pointer":"/label","as":"text"},"kind":{"pointer":"/kind","as":"code","map":"nodeKinds"},"state":{"pointer":"/state","as":"code","map":"nodeStates"},"edges":{"pointer":"/graph/edges"},"from":{"pointer":"/from","as":"id"},"to":{"pointer":"/to","as":"id"},"empty":"Nothing is affected"}]};
+const schema488 = {"type":"object","additionalProperties":false,"required":["primitive","nodes","id","name","edges","from","to"],"properties":{"primitive":{"const":"relations"},"label":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"},"nodes":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointerBinding","$comment":"An array of objects, one per node."},"id":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/binding","$comment":"Relative to a node: its identity, which the edges name."},"name":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/binding","$comment":"Relative to a node."},"kind":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/binding","$comment":"Relative to a node: what it is (a service, a capability, a provider, a workload), a code through the view's map."},"state":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/binding","$comment":"Relative to a node: a code through the view's map, whose tone also marks the node's card."},"edges":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointerBinding","$comment":"An array of objects, one per edge. Optional (with its absence) when a record may name no edges: the nodes are then drawn as roots."},"from":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/binding","$comment":"Relative to an edge: a node's identity."},"to":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/binding","$comment":"Relative to an edge: a node's identity."},"empty":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label","$comment":"What no nodes says (4.3). Without it, the frame's words."}},"examples":[{"primitive":"relations","label":"From the service down to the workload","nodes":{"pointer":"/graph/nodes"},"id":{"pointer":"/id","as":"id"},"name":{"pointer":"/label","as":"text"},"kind":{"pointer":"/kind","as":"code","map":"nodeKinds"},"state":{"pointer":"/state","as":"code","map":"nodeStates"},"edges":{"pointer":"/graph/edges"},"from":{"pointer":"/from","as":"id"},"to":{"pointer":"/to","as":"id"},"empty":"Nothing is affected"}]};
 
-function validate341(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate344(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate341.evaluated;
+const evaluated0 = validate344.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -16827,7 +16827,7 @@ errors++;
 if(data.pointer !== undefined){
 let data1 = data.pointer;
 if(typeof data1 === "string"){
-if(!pattern240.test(data1)){
+if(!pattern248.test(data1)){
 const err10 = {instancePath:instancePath+"/pointer",schemaPath:"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointer/pattern",keyword:"pattern",params:{pattern: "^(?:/(?:[^~/]|~[01])*)*$"},message:"must match pattern \""+"^(?:/(?:[^~/]|~[01])*)*$"+"\""};
 if(vErrors === null){
 vErrors = [err10];
@@ -16907,16 +16907,16 @@ vErrors.push(err16);
 }
 errors++;
 }
-validate341.errors = vErrors;
+validate344.errors = vErrors;
 return errors === 0;
 }
-validate341.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate344.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 
-function validate343(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate346(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate343.evaluated;
+const evaluated0 = validate346.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -16927,8 +16927,8 @@ const _errs0 = errors;
 let valid0 = false;
 let passing0 = null;
 const _errs1 = errors;
-if(!(validate151(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate151.errors : vErrors.concat(validate151.errors);
+if(!(validate154(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate154.errors : vErrors.concat(validate154.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs1 === errors;
@@ -16938,8 +16938,8 @@ passing0 = 0;
 var props0 = true;
 }
 const _errs2 = errors;
-if(!(validate153(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate153.errors : vErrors.concat(validate153.errors);
+if(!(validate156(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate156.errors : vErrors.concat(validate156.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs2 === errors;
@@ -16956,8 +16956,8 @@ props0 = true;
 }
 }
 const _errs3 = errors;
-if(!(validate155(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate155.errors : vErrors.concat(validate155.errors);
+if(!(validate158(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate158.errors : vErrors.concat(validate158.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs3 === errors;
@@ -16974,8 +16974,8 @@ props0 = true;
 }
 }
 const _errs4 = errors;
-if(!(validate157(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate157.errors : vErrors.concat(validate157.errors);
+if(!(validate160(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate160.errors : vErrors.concat(validate160.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs4 === errors;
@@ -16992,8 +16992,8 @@ props0 = true;
 }
 }
 const _errs5 = errors;
-if(!(validate159(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate159.errors : vErrors.concat(validate159.errors);
+if(!(validate162(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate162.errors : vErrors.concat(validate162.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs5 === errors;
@@ -17010,8 +17010,8 @@ props0 = true;
 }
 }
 const _errs6 = errors;
-if(!(validate161(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate161.errors : vErrors.concat(validate161.errors);
+if(!(validate164(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate164.errors : vErrors.concat(validate164.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs6 === errors;
@@ -17028,8 +17028,8 @@ props0 = true;
 }
 }
 const _errs7 = errors;
-if(!(validate163(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate163.errors : vErrors.concat(validate163.errors);
+if(!(validate166(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate166.errors : vErrors.concat(validate166.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs7 === errors;
@@ -17046,8 +17046,8 @@ props0 = true;
 }
 }
 const _errs8 = errors;
-if(!(validate165(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate165.errors : vErrors.concat(validate165.errors);
+if(!(validate168(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate168.errors : vErrors.concat(validate168.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs8 === errors;
@@ -17064,8 +17064,8 @@ props0 = true;
 }
 }
 const _errs9 = errors;
-if(!(validate167(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate167.errors : vErrors.concat(validate167.errors);
+if(!(validate170(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate170.errors : vErrors.concat(validate170.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs9 === errors;
@@ -17082,8 +17082,8 @@ props0 = true;
 }
 }
 const _errs10 = errors;
-if(!(validate169(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate169.errors : vErrors.concat(validate169.errors);
+if(!(validate172(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate172.errors : vErrors.concat(validate172.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs10 === errors;
@@ -17100,8 +17100,8 @@ props0 = true;
 }
 }
 const _errs11 = errors;
-if(!(validate171(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate171.errors : vErrors.concat(validate171.errors);
+if(!(validate174(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate174.errors : vErrors.concat(validate174.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs11 === errors;
@@ -17118,8 +17118,8 @@ props0 = true;
 }
 }
 const _errs12 = errors;
-if(!(validate173(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate173.errors : vErrors.concat(validate173.errors);
+if(!(validate176(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate176.errors : vErrors.concat(validate176.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs12 === errors;
@@ -17136,8 +17136,8 @@ props0 = true;
 }
 }
 const _errs13 = errors;
-if(!(validate175(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate175.errors : vErrors.concat(validate175.errors);
+if(!(validate178(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate178.errors : vErrors.concat(validate178.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs13 === errors;
@@ -17154,8 +17154,8 @@ props0 = true;
 }
 }
 const _errs14 = errors;
-if(!(validate177(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate177.errors : vErrors.concat(validate177.errors);
+if(!(validate180(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate180.errors : vErrors.concat(validate180.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs14 === errors;
@@ -17172,8 +17172,8 @@ props0 = true;
 }
 }
 const _errs15 = errors;
-if(!(validate179(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate179.errors : vErrors.concat(validate179.errors);
+if(!(validate182(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate182.errors : vErrors.concat(validate182.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs15 === errors;
@@ -17190,8 +17190,8 @@ props0 = true;
 }
 }
 const _errs16 = errors;
-if(!(validate181(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate181.errors : vErrors.concat(validate181.errors);
+if(!(validate184(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate184.errors : vErrors.concat(validate184.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs16 === errors;
@@ -17208,8 +17208,8 @@ props0 = true;
 }
 }
 const _errs17 = errors;
-if(!(validate183(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate183.errors : vErrors.concat(validate183.errors);
+if(!(validate186(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate186.errors : vErrors.concat(validate186.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs17 === errors;
@@ -17262,17 +17262,17 @@ vErrors = null;
 }
 }
 }
-validate343.errors = vErrors;
+validate346.errors = vErrors;
 evaluated0.props = props0;
 return errors === 0;
 }
-validate343.evaluated = {"dynamicProps":true,"dynamicItems":false};
+validate346.evaluated = {"dynamicProps":true,"dynamicItems":false};
 
 
-function validate369(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate372(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate369.evaluated;
+const evaluated0 = validate372.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -17351,7 +17351,7 @@ vErrors.push(err6);
 errors++;
 }
 for(const key0 in data){
-if(!(func52.call(schema481.properties, key0))){
+if(!(func58.call(schema488.properties, key0))){
 const err7 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err7];
@@ -17410,50 +17410,50 @@ errors++;
 }
 }
 if(data.nodes !== undefined){
-if(!(validate341(data.nodes, {instancePath:instancePath+"/nodes",parentData:data,parentDataProperty:"nodes",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate341.errors : vErrors.concat(validate341.errors);
+if(!(validate344(data.nodes, {instancePath:instancePath+"/nodes",parentData:data,parentDataProperty:"nodes",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate344.errors : vErrors.concat(validate344.errors);
 errors = vErrors.length;
 }
 }
 if(data.id !== undefined){
-if(!(validate343(data.id, {instancePath:instancePath+"/id",parentData:data,parentDataProperty:"id",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate343.errors : vErrors.concat(validate343.errors);
+if(!(validate346(data.id, {instancePath:instancePath+"/id",parentData:data,parentDataProperty:"id",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate346.errors : vErrors.concat(validate346.errors);
 errors = vErrors.length;
 }
 }
 if(data.name !== undefined){
-if(!(validate343(data.name, {instancePath:instancePath+"/name",parentData:data,parentDataProperty:"name",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate343.errors : vErrors.concat(validate343.errors);
+if(!(validate346(data.name, {instancePath:instancePath+"/name",parentData:data,parentDataProperty:"name",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate346.errors : vErrors.concat(validate346.errors);
 errors = vErrors.length;
 }
 }
 if(data.kind !== undefined){
-if(!(validate343(data.kind, {instancePath:instancePath+"/kind",parentData:data,parentDataProperty:"kind",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate343.errors : vErrors.concat(validate343.errors);
+if(!(validate346(data.kind, {instancePath:instancePath+"/kind",parentData:data,parentDataProperty:"kind",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate346.errors : vErrors.concat(validate346.errors);
 errors = vErrors.length;
 }
 }
 if(data.state !== undefined){
-if(!(validate343(data.state, {instancePath:instancePath+"/state",parentData:data,parentDataProperty:"state",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate343.errors : vErrors.concat(validate343.errors);
+if(!(validate346(data.state, {instancePath:instancePath+"/state",parentData:data,parentDataProperty:"state",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate346.errors : vErrors.concat(validate346.errors);
 errors = vErrors.length;
 }
 }
 if(data.edges !== undefined){
-if(!(validate341(data.edges, {instancePath:instancePath+"/edges",parentData:data,parentDataProperty:"edges",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate341.errors : vErrors.concat(validate341.errors);
+if(!(validate344(data.edges, {instancePath:instancePath+"/edges",parentData:data,parentDataProperty:"edges",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate344.errors : vErrors.concat(validate344.errors);
 errors = vErrors.length;
 }
 }
 if(data.from !== undefined){
-if(!(validate343(data.from, {instancePath:instancePath+"/from",parentData:data,parentDataProperty:"from",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate343.errors : vErrors.concat(validate343.errors);
+if(!(validate346(data.from, {instancePath:instancePath+"/from",parentData:data,parentDataProperty:"from",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate346.errors : vErrors.concat(validate346.errors);
 errors = vErrors.length;
 }
 }
 if(data.to !== undefined){
-if(!(validate343(data.to, {instancePath:instancePath+"/to",parentData:data,parentDataProperty:"to",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate343.errors : vErrors.concat(validate343.errors);
+if(!(validate346(data.to, {instancePath:instancePath+"/to",parentData:data,parentDataProperty:"to",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate346.errors : vErrors.concat(validate346.errors);
 errors = vErrors.length;
 }
 }
@@ -17503,17 +17503,17 @@ vErrors.push(err15);
 }
 errors++;
 }
-validate369.errors = vErrors;
+validate372.errors = vErrors;
 return errors === 0;
 }
-validate369.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate372.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema492 = {"type":"object","additionalProperties":false,"required":["primitive","label","value"],"properties":{"primitive":{"const":"score"},"label":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"},"value":{"oneOf":[{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/numberBinding"},{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/integerBinding"},{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/decimalBinding"}]},"grade":{"oneOf":[{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/textBinding"},{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/codeBinding"}]},"scale":{"type":"object","additionalProperties":false,"required":["min","max"],"properties":{"min":{"type":"number"},"max":{"type":"number"}}}},"examples":[{"primitive":"score","label":"Score","value":{"pointer":"/fpaScore","as":"decimal","places":2},"grade":{"pointer":"/fpaGrade","as":"text"},"scale":{"min":0,"max":5}}]};
+const schema499 = {"type":"object","additionalProperties":false,"required":["primitive","label","value"],"properties":{"primitive":{"const":"score"},"label":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"},"value":{"oneOf":[{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/numberBinding"},{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/integerBinding"},{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/decimalBinding"}]},"grade":{"oneOf":[{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/textBinding"},{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/codeBinding"}]},"scale":{"type":"object","additionalProperties":false,"required":["min","max"],"properties":{"min":{"type":"number"},"max":{"type":"number"}}}},"examples":[{"primitive":"score","label":"Score","value":{"pointer":"/fpaScore","as":"decimal","places":2},"grade":{"pointer":"/fpaGrade","as":"text"},"scale":{"min":0,"max":5}}]};
 
-function validate381(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate384(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate381.evaluated;
+const evaluated0 = validate384.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -17692,7 +17692,7 @@ errors++;
 if(data.pointer !== undefined){
 let data1 = data.pointer;
 if(typeof data1 === "string"){
-if(!pattern240.test(data1)){
+if(!pattern248.test(data1)){
 const err11 = {instancePath:instancePath+"/pointer",schemaPath:"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointer/pattern",keyword:"pattern",params:{pattern: "^(?:/(?:[^~/]|~[01])*)*$"},message:"must match pattern \""+"^(?:/(?:[^~/]|~[01])*)*$"+"\""};
 if(vErrors === null){
 vErrors = [err11];
@@ -17784,16 +17784,16 @@ vErrors.push(err18);
 }
 errors++;
 }
-validate381.errors = vErrors;
+validate384.errors = vErrors;
 return errors === 0;
 }
-validate381.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate384.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 
-function validate383(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate386(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate383.evaluated;
+const evaluated0 = validate386.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -17972,7 +17972,7 @@ errors++;
 if(data.pointer !== undefined){
 let data1 = data.pointer;
 if(typeof data1 === "string"){
-if(!pattern240.test(data1)){
+if(!pattern248.test(data1)){
 const err11 = {instancePath:instancePath+"/pointer",schemaPath:"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointer/pattern",keyword:"pattern",params:{pattern: "^(?:/(?:[^~/]|~[01])*)*$"},message:"must match pattern \""+"^(?:/(?:[^~/]|~[01])*)*$"+"\""};
 if(vErrors === null){
 vErrors = [err11];
@@ -18064,16 +18064,16 @@ vErrors.push(err18);
 }
 errors++;
 }
-validate383.errors = vErrors;
+validate386.errors = vErrors;
 return errors === 0;
 }
-validate383.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate386.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 
-function validate385(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate388(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate385.evaluated;
+const evaluated0 = validate388.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -18252,7 +18252,7 @@ errors++;
 if(data.pointer !== undefined){
 let data1 = data.pointer;
 if(typeof data1 === "string"){
-if(!pattern240.test(data1)){
+if(!pattern248.test(data1)){
 const err11 = {instancePath:instancePath+"/pointer",schemaPath:"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointer/pattern",keyword:"pattern",params:{pattern: "^(?:/(?:[^~/]|~[01])*)*$"},message:"must match pattern \""+"^(?:/(?:[^~/]|~[01])*)*$"+"\""};
 if(vErrors === null){
 vErrors = [err11];
@@ -18379,16 +18379,16 @@ vErrors.push(err21);
 }
 errors++;
 }
-validate385.errors = vErrors;
+validate388.errors = vErrors;
 return errors === 0;
 }
-validate385.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate388.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 
-function validate387(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate390(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate387.evaluated;
+const evaluated0 = validate390.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -18567,7 +18567,7 @@ errors++;
 if(data.pointer !== undefined){
 let data1 = data.pointer;
 if(typeof data1 === "string"){
-if(!pattern240.test(data1)){
+if(!pattern248.test(data1)){
 const err11 = {instancePath:instancePath+"/pointer",schemaPath:"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointer/pattern",keyword:"pattern",params:{pattern: "^(?:/(?:[^~/]|~[01])*)*$"},message:"must match pattern \""+"^(?:/(?:[^~/]|~[01])*)*$"+"\""};
 if(vErrors === null){
 vErrors = [err11];
@@ -18659,16 +18659,16 @@ vErrors.push(err18);
 }
 errors++;
 }
-validate387.errors = vErrors;
+validate390.errors = vErrors;
 return errors === 0;
 }
-validate387.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate390.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 
-function validate389(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate392(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate389.evaluated;
+const evaluated0 = validate392.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -18857,7 +18857,7 @@ errors++;
 if(data.pointer !== undefined){
 let data1 = data.pointer;
 if(typeof data1 === "string"){
-if(!pattern240.test(data1)){
+if(!pattern248.test(data1)){
 const err12 = {instancePath:instancePath+"/pointer",schemaPath:"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointer/pattern",keyword:"pattern",params:{pattern: "^(?:/(?:[^~/]|~[01])*)*$"},message:"must match pattern \""+"^(?:/(?:[^~/]|~[01])*)*$"+"\""};
 if(vErrors === null){
 vErrors = [err12];
@@ -18904,7 +18904,7 @@ vErrors.push(err15);
 }
 errors++;
 }
-if(!pattern241.test(data3)){
+if(!pattern249.test(data3)){
 const err16 = {instancePath:instancePath+"/map",schemaPath:"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/mapName/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z][A-Za-z0-9_-]*$"},message:"must match pattern \""+"^[A-Za-z][A-Za-z0-9_-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err16];
@@ -18984,16 +18984,16 @@ vErrors.push(err22);
 }
 errors++;
 }
-validate389.errors = vErrors;
+validate392.errors = vErrors;
 return errors === 0;
 }
-validate389.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate392.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 
-function validate392(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate395(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate392.evaluated;
+const evaluated0 = validate395.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -19096,8 +19096,8 @@ const _errs7 = errors;
 let valid2 = false;
 let passing0 = null;
 const _errs8 = errors;
-if(!(validate381(data2, {instancePath:instancePath+"/value",parentData:data,parentDataProperty:"value",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate381.errors : vErrors.concat(validate381.errors);
+if(!(validate384(data2, {instancePath:instancePath+"/value",parentData:data,parentDataProperty:"value",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate384.errors : vErrors.concat(validate384.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs8 === errors;
@@ -19107,8 +19107,8 @@ passing0 = 0;
 var props0 = true;
 }
 const _errs9 = errors;
-if(!(validate383(data2, {instancePath:instancePath+"/value",parentData:data,parentDataProperty:"value",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate383.errors : vErrors.concat(validate383.errors);
+if(!(validate386(data2, {instancePath:instancePath+"/value",parentData:data,parentDataProperty:"value",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate386.errors : vErrors.concat(validate386.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs9 === errors;
@@ -19125,8 +19125,8 @@ props0 = true;
 }
 }
 const _errs10 = errors;
-if(!(validate385(data2, {instancePath:instancePath+"/value",parentData:data,parentDataProperty:"value",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate385.errors : vErrors.concat(validate385.errors);
+if(!(validate388(data2, {instancePath:instancePath+"/value",parentData:data,parentDataProperty:"value",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate388.errors : vErrors.concat(validate388.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs10 === errors;
@@ -19172,8 +19172,8 @@ const _errs12 = errors;
 let valid3 = false;
 let passing1 = null;
 const _errs13 = errors;
-if(!(validate387(data3, {instancePath:instancePath+"/grade",parentData:data,parentDataProperty:"grade",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate387.errors : vErrors.concat(validate387.errors);
+if(!(validate390(data3, {instancePath:instancePath+"/grade",parentData:data,parentDataProperty:"grade",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate390.errors : vErrors.concat(validate390.errors);
 errors = vErrors.length;
 }
 var _valid1 = _errs13 === errors;
@@ -19183,8 +19183,8 @@ passing1 = 0;
 var props1 = true;
 }
 const _errs14 = errors;
-if(!(validate389(data3, {instancePath:instancePath+"/grade",parentData:data,parentDataProperty:"grade",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate389.errors : vErrors.concat(validate389.errors);
+if(!(validate392(data3, {instancePath:instancePath+"/grade",parentData:data,parentDataProperty:"grade",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate392.errors : vErrors.concat(validate392.errors);
 errors = vErrors.length;
 }
 var _valid1 = _errs14 === errors;
@@ -19307,18 +19307,18 @@ vErrors.push(err16);
 }
 errors++;
 }
-validate392.errors = vErrors;
+validate395.errors = vErrors;
 return errors === 0;
 }
-validate392.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate395.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema513 = {"type":"object","additionalProperties":false,"required":["primitive","label","blocks"],"properties":{"primitive":{"const":"section"},"label":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"},"blocks":{"type":"array","minItems":1,"maxItems":40,"items":{"allOf":[{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/block"},{"not":{"type":"object","required":["primitive"],"properties":{"primitive":{"const":"section"}}}}]}}},"examples":[{"primitive":"section","label":"Summary","blocks":[{"primitive":"markdown","value":{"pointer":"/summary","as":"text"}}]}]};
-const wrapper0 = {validate: validate133};
+const schema520 = {"type":"object","additionalProperties":false,"required":["primitive","label","blocks"],"properties":{"primitive":{"const":"section"},"label":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"},"blocks":{"type":"array","minItems":1,"maxItems":40,"items":{"allOf":[{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/block"},{"not":{"type":"object","required":["primitive"],"properties":{"primitive":{"const":"section"}}}}]}}},"examples":[{"primitive":"section","label":"Summary","blocks":[{"primitive":"markdown","value":{"pointer":"/summary","as":"text"}}]}]};
+const wrapper0 = {validate: validate136};
 
-function validate402(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate405(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate402.evaluated;
+const evaluated0 = validate405.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -19532,17 +19532,17 @@ vErrors.push(err15);
 }
 errors++;
 }
-validate402.errors = vErrors;
+validate405.errors = vErrors;
 return errors === 0;
 }
-validate402.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate405.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema518 = {"type":"object","additionalProperties":false,"required":["primitive","items"],"properties":{"primitive":{"const":"status"},"items":{"type":"array","minItems":1,"maxItems":200,"items":{"type":"object","additionalProperties":false,"required":["label","value"],"properties":{"label":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"},"value":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/codeBinding"}}}}},"examples":[{"primitive":"status","items":[{"label":"Delivery","value":{"pointer":"/deliveryDisposition","as":"code","map":"states"}}]}]};
+const schema525 = {"type":"object","additionalProperties":false,"required":["primitive","items"],"properties":{"primitive":{"const":"status"},"items":{"type":"array","minItems":1,"maxItems":200,"items":{"type":"object","additionalProperties":false,"required":["label","value"],"properties":{"label":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"},"value":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/codeBinding"}}}}},"examples":[{"primitive":"status","items":[{"label":"Delivery","value":{"pointer":"/deliveryDisposition","as":"code","map":"states"}}]}]};
 
-function validate406(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate409(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate406.evaluated;
+const evaluated0 = validate409.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -19731,7 +19731,7 @@ errors++;
 if(data.pointer !== undefined){
 let data1 = data.pointer;
 if(typeof data1 === "string"){
-if(!pattern240.test(data1)){
+if(!pattern248.test(data1)){
 const err12 = {instancePath:instancePath+"/pointer",schemaPath:"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointer/pattern",keyword:"pattern",params:{pattern: "^(?:/(?:[^~/]|~[01])*)*$"},message:"must match pattern \""+"^(?:/(?:[^~/]|~[01])*)*$"+"\""};
 if(vErrors === null){
 vErrors = [err12];
@@ -19778,7 +19778,7 @@ vErrors.push(err15);
 }
 errors++;
 }
-if(!pattern241.test(data3)){
+if(!pattern249.test(data3)){
 const err16 = {instancePath:instancePath+"/map",schemaPath:"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/mapName/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z][A-Za-z0-9_-]*$"},message:"must match pattern \""+"^[A-Za-z][A-Za-z0-9_-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err16];
@@ -19858,16 +19858,16 @@ vErrors.push(err22);
 }
 errors++;
 }
-validate406.errors = vErrors;
+validate409.errors = vErrors;
 return errors === 0;
 }
-validate406.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate409.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 
-function validate409(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate412(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate409.evaluated;
+const evaluated0 = validate412.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -20014,8 +20014,8 @@ errors++;
 }
 }
 if(data2.value !== undefined){
-if(!(validate406(data2.value, {instancePath:instancePath+"/items/" + i0+"/value",parentData:data2,parentDataProperty:"value",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate406.errors : vErrors.concat(validate406.errors);
+if(!(validate409(data2.value, {instancePath:instancePath+"/items/" + i0+"/value",parentData:data2,parentDataProperty:"value",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate409.errors : vErrors.concat(validate409.errors);
 errors = vErrors.length;
 }
 }
@@ -20054,17 +20054,17 @@ vErrors.push(err14);
 }
 errors++;
 }
-validate409.errors = vErrors;
+validate412.errors = vErrors;
 return errors === 0;
 }
-validate409.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate412.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema527 = {"type":"object","additionalProperties":false,"required":["primitive","rows","columns"],"properties":{"primitive":{"const":"table"},"label":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"},"rows":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointerBinding"},"columns":{"type":"array","minItems":1,"maxItems":200,"items":{"type":"object","additionalProperties":false,"required":["label","value"],"properties":{"label":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"},"value":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/binding"}}}},"empty":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label","$comment":"v2 (docs/incident-operations-plan.md 4.3 rule 1: every empty state is data): what an empty array says, drawn instead of headers with no rows. Without it, the frame's word."}},"examples":[{"primitive":"table","label":"Quarters","rows":{"pointer":"/quarters"},"columns":[{"label":"Period","value":{"pointer":"/period","as":"text"}},{"label":"Revenue","value":{"pointer":"/revenue","as":"currency","currency":"USD"}}]}]};
+const schema534 = {"type":"object","additionalProperties":false,"required":["primitive","rows","columns"],"properties":{"primitive":{"const":"table"},"label":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"},"rows":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointerBinding"},"columns":{"type":"array","minItems":1,"maxItems":200,"items":{"type":"object","additionalProperties":false,"required":["label","value"],"properties":{"label":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"},"value":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/binding"}}}},"empty":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label","$comment":"v2 (docs/incident-operations-plan.md 4.3 rule 1: every empty state is data): what an empty array says, drawn instead of headers with no rows. Without it, the frame's word."}},"examples":[{"primitive":"table","label":"Quarters","rows":{"pointer":"/quarters"},"columns":[{"label":"Period","value":{"pointer":"/period","as":"text"}},{"label":"Revenue","value":{"pointer":"/revenue","as":"currency","currency":"USD"}}]}]};
 
-function validate414(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate417(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate414.evaluated;
+const evaluated0 = validate417.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -20233,7 +20233,7 @@ errors++;
 if(data.pointer !== undefined){
 let data1 = data.pointer;
 if(typeof data1 === "string"){
-if(!pattern240.test(data1)){
+if(!pattern248.test(data1)){
 const err10 = {instancePath:instancePath+"/pointer",schemaPath:"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointer/pattern",keyword:"pattern",params:{pattern: "^(?:/(?:[^~/]|~[01])*)*$"},message:"must match pattern \""+"^(?:/(?:[^~/]|~[01])*)*$"+"\""};
 if(vErrors === null){
 vErrors = [err10];
@@ -20313,16 +20313,16 @@ vErrors.push(err16);
 }
 errors++;
 }
-validate414.errors = vErrors;
+validate417.errors = vErrors;
 return errors === 0;
 }
-validate414.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate417.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 
-function validate416(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate419(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate416.evaluated;
+const evaluated0 = validate419.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -20333,8 +20333,8 @@ const _errs0 = errors;
 let valid0 = false;
 let passing0 = null;
 const _errs1 = errors;
-if(!(validate151(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate151.errors : vErrors.concat(validate151.errors);
+if(!(validate154(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate154.errors : vErrors.concat(validate154.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs1 === errors;
@@ -20344,8 +20344,8 @@ passing0 = 0;
 var props0 = true;
 }
 const _errs2 = errors;
-if(!(validate153(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate153.errors : vErrors.concat(validate153.errors);
+if(!(validate156(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate156.errors : vErrors.concat(validate156.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs2 === errors;
@@ -20362,8 +20362,8 @@ props0 = true;
 }
 }
 const _errs3 = errors;
-if(!(validate155(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate155.errors : vErrors.concat(validate155.errors);
+if(!(validate158(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate158.errors : vErrors.concat(validate158.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs3 === errors;
@@ -20380,8 +20380,8 @@ props0 = true;
 }
 }
 const _errs4 = errors;
-if(!(validate157(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate157.errors : vErrors.concat(validate157.errors);
+if(!(validate160(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate160.errors : vErrors.concat(validate160.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs4 === errors;
@@ -20398,8 +20398,8 @@ props0 = true;
 }
 }
 const _errs5 = errors;
-if(!(validate159(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate159.errors : vErrors.concat(validate159.errors);
+if(!(validate162(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate162.errors : vErrors.concat(validate162.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs5 === errors;
@@ -20416,8 +20416,8 @@ props0 = true;
 }
 }
 const _errs6 = errors;
-if(!(validate161(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate161.errors : vErrors.concat(validate161.errors);
+if(!(validate164(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate164.errors : vErrors.concat(validate164.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs6 === errors;
@@ -20434,8 +20434,8 @@ props0 = true;
 }
 }
 const _errs7 = errors;
-if(!(validate163(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate163.errors : vErrors.concat(validate163.errors);
+if(!(validate166(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate166.errors : vErrors.concat(validate166.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs7 === errors;
@@ -20452,8 +20452,8 @@ props0 = true;
 }
 }
 const _errs8 = errors;
-if(!(validate165(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate165.errors : vErrors.concat(validate165.errors);
+if(!(validate168(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate168.errors : vErrors.concat(validate168.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs8 === errors;
@@ -20470,8 +20470,8 @@ props0 = true;
 }
 }
 const _errs9 = errors;
-if(!(validate167(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate167.errors : vErrors.concat(validate167.errors);
+if(!(validate170(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate170.errors : vErrors.concat(validate170.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs9 === errors;
@@ -20488,8 +20488,8 @@ props0 = true;
 }
 }
 const _errs10 = errors;
-if(!(validate169(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate169.errors : vErrors.concat(validate169.errors);
+if(!(validate172(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate172.errors : vErrors.concat(validate172.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs10 === errors;
@@ -20506,8 +20506,8 @@ props0 = true;
 }
 }
 const _errs11 = errors;
-if(!(validate171(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate171.errors : vErrors.concat(validate171.errors);
+if(!(validate174(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate174.errors : vErrors.concat(validate174.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs11 === errors;
@@ -20524,8 +20524,8 @@ props0 = true;
 }
 }
 const _errs12 = errors;
-if(!(validate173(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate173.errors : vErrors.concat(validate173.errors);
+if(!(validate176(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate176.errors : vErrors.concat(validate176.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs12 === errors;
@@ -20542,8 +20542,8 @@ props0 = true;
 }
 }
 const _errs13 = errors;
-if(!(validate175(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate175.errors : vErrors.concat(validate175.errors);
+if(!(validate178(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate178.errors : vErrors.concat(validate178.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs13 === errors;
@@ -20560,8 +20560,8 @@ props0 = true;
 }
 }
 const _errs14 = errors;
-if(!(validate177(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate177.errors : vErrors.concat(validate177.errors);
+if(!(validate180(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate180.errors : vErrors.concat(validate180.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs14 === errors;
@@ -20578,8 +20578,8 @@ props0 = true;
 }
 }
 const _errs15 = errors;
-if(!(validate179(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate179.errors : vErrors.concat(validate179.errors);
+if(!(validate182(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate182.errors : vErrors.concat(validate182.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs15 === errors;
@@ -20596,8 +20596,8 @@ props0 = true;
 }
 }
 const _errs16 = errors;
-if(!(validate181(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate181.errors : vErrors.concat(validate181.errors);
+if(!(validate184(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate184.errors : vErrors.concat(validate184.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs16 === errors;
@@ -20614,8 +20614,8 @@ props0 = true;
 }
 }
 const _errs17 = errors;
-if(!(validate183(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate183.errors : vErrors.concat(validate183.errors);
+if(!(validate186(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate186.errors : vErrors.concat(validate186.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs17 === errors;
@@ -20668,17 +20668,17 @@ vErrors = null;
 }
 }
 }
-validate416.errors = vErrors;
+validate419.errors = vErrors;
 evaluated0.props = props0;
 return errors === 0;
 }
-validate416.evaluated = {"dynamicProps":true,"dynamicItems":false};
+validate419.evaluated = {"dynamicProps":true,"dynamicItems":false};
 
 
-function validate436(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate439(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate436.evaluated;
+const evaluated0 = validate439.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -20776,8 +20776,8 @@ errors++;
 }
 }
 if(data.rows !== undefined){
-if(!(validate414(data.rows, {instancePath:instancePath+"/rows",parentData:data,parentDataProperty:"rows",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate414.errors : vErrors.concat(validate414.errors);
+if(!(validate417(data.rows, {instancePath:instancePath+"/rows",parentData:data,parentDataProperty:"rows",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate417.errors : vErrors.concat(validate417.errors);
 errors = vErrors.length;
 }
 }
@@ -20876,8 +20876,8 @@ errors++;
 }
 }
 if(data4.value !== undefined){
-if(!(validate416(data4.value, {instancePath:instancePath+"/columns/" + i0+"/value",parentData:data4,parentDataProperty:"value",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate416.errors : vErrors.concat(validate416.errors);
+if(!(validate419(data4.value, {instancePath:instancePath+"/columns/" + i0+"/value",parentData:data4,parentDataProperty:"value",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate419.errors : vErrors.concat(validate419.errors);
 errors = vErrors.length;
 }
 }
@@ -20951,17 +20951,17 @@ vErrors.push(err21);
 }
 errors++;
 }
-validate436.errors = vErrors;
+validate439.errors = vErrors;
 return errors === 0;
 }
-validate436.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate439.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema540 = {"type":"object","additionalProperties":false,"required":["primitive","entries","line"],"properties":{"primitive":{"const":"timeline"},"label":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"},"entries":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointerBinding","$comment":"An array of objects, one per entry, in the order the record gives them (never reordered)."},"at":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/binding","$comment":"Relative to an entry. Without it, the entries are an order with no times (a run's turns)."},"actor":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/binding","$comment":"Relative to an entry."},"kind":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/binding","$comment":"Relative to an entry: a code through the view's map."},"line":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/binding","$comment":"Relative to an entry."},"evidence":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/binding","$comment":"Relative to an entry: usually a list of evidence references (as references), one step away (6.5)."},"group":{"type":"boolean","$comment":"RI13: consecutive entries whose kind and line read the same are drawn as one, with how many and when the last was."},"empty":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label","$comment":"What an empty array says (4.3: every list has its empty state, as data). Without it, the frame's words."}},"examples":[{"primitive":"timeline","label":"What happened, in order","entries":{"pointer":"/timeline"},"at":{"pointer":"/at","as":"date-time"},"actor":{"pointer":"/actor","as":"text"},"kind":{"pointer":"/kind","as":"code","map":"entryKinds"},"line":{"pointer":"/line","as":"text"},"evidence":{"pointer":"/evidence","as":"references","optional":true,"absence":"No evidence named"},"empty":"Nothing has happened yet"},{"primitive":"timeline","label":"Turns, repeats counted","entries":{"pointer":"/turns"},"kind":{"pointer":"/action","as":"code","map":"actions"},"line":{"pointer":"/detail","as":"code","map":"details"},"group":true}]};
+const schema547 = {"type":"object","additionalProperties":false,"required":["primitive","entries","line"],"properties":{"primitive":{"const":"timeline"},"label":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"},"entries":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointerBinding","$comment":"An array of objects, one per entry, in the order the record gives them (never reordered)."},"at":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/binding","$comment":"Relative to an entry. Without it, the entries are an order with no times (a run's turns)."},"actor":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/binding","$comment":"Relative to an entry."},"kind":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/binding","$comment":"Relative to an entry: a code through the view's map."},"line":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/binding","$comment":"Relative to an entry."},"evidence":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/binding","$comment":"Relative to an entry: usually a list of evidence references (as references), one step away (6.5)."},"group":{"type":"boolean","$comment":"RI13: consecutive entries whose kind and line read the same are drawn as one, with how many and when the last was."},"empty":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label","$comment":"What an empty array says (4.3: every list has its empty state, as data). Without it, the frame's words."}},"examples":[{"primitive":"timeline","label":"What happened, in order","entries":{"pointer":"/timeline"},"at":{"pointer":"/at","as":"date-time"},"actor":{"pointer":"/actor","as":"text"},"kind":{"pointer":"/kind","as":"code","map":"entryKinds"},"line":{"pointer":"/line","as":"text"},"evidence":{"pointer":"/evidence","as":"references","optional":true,"absence":"No evidence named"},"empty":"Nothing has happened yet"},{"primitive":"timeline","label":"Turns, repeats counted","entries":{"pointer":"/turns"},"kind":{"pointer":"/action","as":"code","map":"actions"},"line":{"pointer":"/detail","as":"code","map":"details"},"group":true}]};
 
-function validate442(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate445(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate442.evaluated;
+const evaluated0 = validate445.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -21130,7 +21130,7 @@ errors++;
 if(data.pointer !== undefined){
 let data1 = data.pointer;
 if(typeof data1 === "string"){
-if(!pattern240.test(data1)){
+if(!pattern248.test(data1)){
 const err10 = {instancePath:instancePath+"/pointer",schemaPath:"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointer/pattern",keyword:"pattern",params:{pattern: "^(?:/(?:[^~/]|~[01])*)*$"},message:"must match pattern \""+"^(?:/(?:[^~/]|~[01])*)*$"+"\""};
 if(vErrors === null){
 vErrors = [err10];
@@ -21210,16 +21210,16 @@ vErrors.push(err16);
 }
 errors++;
 }
-validate442.errors = vErrors;
+validate445.errors = vErrors;
 return errors === 0;
 }
-validate442.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate445.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 
-function validate444(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate447(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate444.evaluated;
+const evaluated0 = validate447.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -21230,8 +21230,8 @@ const _errs0 = errors;
 let valid0 = false;
 let passing0 = null;
 const _errs1 = errors;
-if(!(validate151(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate151.errors : vErrors.concat(validate151.errors);
+if(!(validate154(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate154.errors : vErrors.concat(validate154.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs1 === errors;
@@ -21241,8 +21241,8 @@ passing0 = 0;
 var props0 = true;
 }
 const _errs2 = errors;
-if(!(validate153(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate153.errors : vErrors.concat(validate153.errors);
+if(!(validate156(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate156.errors : vErrors.concat(validate156.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs2 === errors;
@@ -21259,8 +21259,8 @@ props0 = true;
 }
 }
 const _errs3 = errors;
-if(!(validate155(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate155.errors : vErrors.concat(validate155.errors);
+if(!(validate158(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate158.errors : vErrors.concat(validate158.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs3 === errors;
@@ -21277,8 +21277,8 @@ props0 = true;
 }
 }
 const _errs4 = errors;
-if(!(validate157(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate157.errors : vErrors.concat(validate157.errors);
+if(!(validate160(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate160.errors : vErrors.concat(validate160.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs4 === errors;
@@ -21295,8 +21295,8 @@ props0 = true;
 }
 }
 const _errs5 = errors;
-if(!(validate159(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate159.errors : vErrors.concat(validate159.errors);
+if(!(validate162(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate162.errors : vErrors.concat(validate162.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs5 === errors;
@@ -21313,8 +21313,8 @@ props0 = true;
 }
 }
 const _errs6 = errors;
-if(!(validate161(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate161.errors : vErrors.concat(validate161.errors);
+if(!(validate164(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate164.errors : vErrors.concat(validate164.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs6 === errors;
@@ -21331,8 +21331,8 @@ props0 = true;
 }
 }
 const _errs7 = errors;
-if(!(validate163(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate163.errors : vErrors.concat(validate163.errors);
+if(!(validate166(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate166.errors : vErrors.concat(validate166.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs7 === errors;
@@ -21349,8 +21349,8 @@ props0 = true;
 }
 }
 const _errs8 = errors;
-if(!(validate165(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate165.errors : vErrors.concat(validate165.errors);
+if(!(validate168(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate168.errors : vErrors.concat(validate168.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs8 === errors;
@@ -21367,8 +21367,8 @@ props0 = true;
 }
 }
 const _errs9 = errors;
-if(!(validate167(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate167.errors : vErrors.concat(validate167.errors);
+if(!(validate170(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate170.errors : vErrors.concat(validate170.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs9 === errors;
@@ -21385,8 +21385,8 @@ props0 = true;
 }
 }
 const _errs10 = errors;
-if(!(validate169(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate169.errors : vErrors.concat(validate169.errors);
+if(!(validate172(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate172.errors : vErrors.concat(validate172.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs10 === errors;
@@ -21403,8 +21403,8 @@ props0 = true;
 }
 }
 const _errs11 = errors;
-if(!(validate171(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate171.errors : vErrors.concat(validate171.errors);
+if(!(validate174(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate174.errors : vErrors.concat(validate174.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs11 === errors;
@@ -21421,8 +21421,8 @@ props0 = true;
 }
 }
 const _errs12 = errors;
-if(!(validate173(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate173.errors : vErrors.concat(validate173.errors);
+if(!(validate176(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate176.errors : vErrors.concat(validate176.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs12 === errors;
@@ -21439,8 +21439,8 @@ props0 = true;
 }
 }
 const _errs13 = errors;
-if(!(validate175(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate175.errors : vErrors.concat(validate175.errors);
+if(!(validate178(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate178.errors : vErrors.concat(validate178.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs13 === errors;
@@ -21457,8 +21457,8 @@ props0 = true;
 }
 }
 const _errs14 = errors;
-if(!(validate177(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate177.errors : vErrors.concat(validate177.errors);
+if(!(validate180(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate180.errors : vErrors.concat(validate180.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs14 === errors;
@@ -21475,8 +21475,8 @@ props0 = true;
 }
 }
 const _errs15 = errors;
-if(!(validate179(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate179.errors : vErrors.concat(validate179.errors);
+if(!(validate182(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate182.errors : vErrors.concat(validate182.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs15 === errors;
@@ -21493,8 +21493,8 @@ props0 = true;
 }
 }
 const _errs16 = errors;
-if(!(validate181(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate181.errors : vErrors.concat(validate181.errors);
+if(!(validate184(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate184.errors : vErrors.concat(validate184.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs16 === errors;
@@ -21511,8 +21511,8 @@ props0 = true;
 }
 }
 const _errs17 = errors;
-if(!(validate183(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate183.errors : vErrors.concat(validate183.errors);
+if(!(validate186(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate186.errors : vErrors.concat(validate186.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs17 === errors;
@@ -21565,17 +21565,17 @@ vErrors = null;
 }
 }
 }
-validate444.errors = vErrors;
+validate447.errors = vErrors;
 evaluated0.props = props0;
 return errors === 0;
 }
-validate444.evaluated = {"dynamicProps":true,"dynamicItems":false};
+validate447.evaluated = {"dynamicProps":true,"dynamicItems":false};
 
 
-function validate468(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate471(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate468.evaluated;
+const evaluated0 = validate471.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -21614,7 +21614,7 @@ vErrors.push(err2);
 errors++;
 }
 for(const key0 in data){
-if(!(func52.call(schema540.properties, key0))){
+if(!(func58.call(schema547.properties, key0))){
 const err3 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err3];
@@ -21673,38 +21673,38 @@ errors++;
 }
 }
 if(data.entries !== undefined){
-if(!(validate442(data.entries, {instancePath:instancePath+"/entries",parentData:data,parentDataProperty:"entries",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate442.errors : vErrors.concat(validate442.errors);
+if(!(validate445(data.entries, {instancePath:instancePath+"/entries",parentData:data,parentDataProperty:"entries",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate445.errors : vErrors.concat(validate445.errors);
 errors = vErrors.length;
 }
 }
 if(data.at !== undefined){
-if(!(validate444(data.at, {instancePath:instancePath+"/at",parentData:data,parentDataProperty:"at",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate444.errors : vErrors.concat(validate444.errors);
+if(!(validate447(data.at, {instancePath:instancePath+"/at",parentData:data,parentDataProperty:"at",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate447.errors : vErrors.concat(validate447.errors);
 errors = vErrors.length;
 }
 }
 if(data.actor !== undefined){
-if(!(validate444(data.actor, {instancePath:instancePath+"/actor",parentData:data,parentDataProperty:"actor",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate444.errors : vErrors.concat(validate444.errors);
+if(!(validate447(data.actor, {instancePath:instancePath+"/actor",parentData:data,parentDataProperty:"actor",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate447.errors : vErrors.concat(validate447.errors);
 errors = vErrors.length;
 }
 }
 if(data.kind !== undefined){
-if(!(validate444(data.kind, {instancePath:instancePath+"/kind",parentData:data,parentDataProperty:"kind",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate444.errors : vErrors.concat(validate444.errors);
+if(!(validate447(data.kind, {instancePath:instancePath+"/kind",parentData:data,parentDataProperty:"kind",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate447.errors : vErrors.concat(validate447.errors);
 errors = vErrors.length;
 }
 }
 if(data.line !== undefined){
-if(!(validate444(data.line, {instancePath:instancePath+"/line",parentData:data,parentDataProperty:"line",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate444.errors : vErrors.concat(validate444.errors);
+if(!(validate447(data.line, {instancePath:instancePath+"/line",parentData:data,parentDataProperty:"line",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate447.errors : vErrors.concat(validate447.errors);
 errors = vErrors.length;
 }
 }
 if(data.evidence !== undefined){
-if(!(validate444(data.evidence, {instancePath:instancePath+"/evidence",parentData:data,parentDataProperty:"evidence",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate444.errors : vErrors.concat(validate444.errors);
+if(!(validate447(data.evidence, {instancePath:instancePath+"/evidence",parentData:data,parentDataProperty:"evidence",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate447.errors : vErrors.concat(validate447.errors);
 errors = vErrors.length;
 }
 }
@@ -21766,17 +21766,17 @@ vErrors.push(err12);
 }
 errors++;
 }
-validate468.errors = vErrors;
+validate471.errors = vErrors;
 return errors === 0;
 }
-validate468.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate471.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 
-function validate134(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate137(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/generated/outcome-blocks.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate134.evaluated;
+const evaluated0 = validate137.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -21837,8 +21837,8 @@ vErrors = null;
 }
 if(_valid0){
 const _errs6 = errors;
-if(!(validate140(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate140.errors : vErrors.concat(validate140.errors);
+if(!(validate143(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate143.errors : vErrors.concat(validate143.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs6 === errors;
@@ -21911,8 +21911,8 @@ vErrors = null;
 }
 if(_valid1){
 const _errs12 = errors;
-if(!(validate189(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate189.errors : vErrors.concat(validate189.errors);
+if(!(validate192(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate192.errors : vErrors.concat(validate192.errors);
 errors = vErrors.length;
 }
 var _valid1 = _errs12 === errors;
@@ -21994,8 +21994,8 @@ vErrors = null;
 }
 if(_valid2){
 const _errs18 = errors;
-if(!(validate205(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate205.errors : vErrors.concat(validate205.errors);
+if(!(validate208(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate208.errors : vErrors.concat(validate208.errors);
 errors = vErrors.length;
 }
 var _valid2 = _errs18 === errors;
@@ -22077,8 +22077,8 @@ vErrors = null;
 }
 if(_valid3){
 const _errs24 = errors;
-if(!(validate234(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate234.errors : vErrors.concat(validate234.errors);
+if(!(validate237(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate237.errors : vErrors.concat(validate237.errors);
 errors = vErrors.length;
 }
 var _valid3 = _errs24 === errors;
@@ -22160,8 +22160,8 @@ vErrors = null;
 }
 if(_valid4){
 const _errs30 = errors;
-if(!(validate259(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate259.errors : vErrors.concat(validate259.errors);
+if(!(validate262(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate262.errors : vErrors.concat(validate262.errors);
 errors = vErrors.length;
 }
 var _valid4 = _errs30 === errors;
@@ -22243,8 +22243,8 @@ vErrors = null;
 }
 if(_valid5){
 const _errs36 = errors;
-if(!(validate279(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate279.errors : vErrors.concat(validate279.errors);
+if(!(validate282(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate282.errors : vErrors.concat(validate282.errors);
 errors = vErrors.length;
 }
 var _valid5 = _errs36 === errors;
@@ -22326,8 +22326,8 @@ vErrors = null;
 }
 if(_valid6){
 const _errs42 = errors;
-if(!(validate313(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate313.errors : vErrors.concat(validate313.errors);
+if(!(validate316(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate316.errors : vErrors.concat(validate316.errors);
 errors = vErrors.length;
 }
 var _valid6 = _errs42 === errors;
@@ -22409,8 +22409,8 @@ vErrors = null;
 }
 if(_valid7){
 const _errs48 = errors;
-if(!(validate323(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate323.errors : vErrors.concat(validate323.errors);
+if(!(validate326(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate326.errors : vErrors.concat(validate326.errors);
 errors = vErrors.length;
 }
 var _valid7 = _errs48 === errors;
@@ -22492,8 +22492,8 @@ vErrors = null;
 }
 if(_valid8){
 const _errs54 = errors;
-if(!(validate331(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate331.errors : vErrors.concat(validate331.errors);
+if(!(validate334(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate334.errors : vErrors.concat(validate334.errors);
 errors = vErrors.length;
 }
 var _valid8 = _errs54 === errors;
@@ -22575,8 +22575,8 @@ vErrors = null;
 }
 if(_valid9){
 const _errs60 = errors;
-if(!(validate337(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate337.errors : vErrors.concat(validate337.errors);
+if(!(validate340(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate340.errors : vErrors.concat(validate340.errors);
 errors = vErrors.length;
 }
 var _valid9 = _errs60 === errors;
@@ -22658,8 +22658,8 @@ vErrors = null;
 }
 if(_valid10){
 const _errs66 = errors;
-if(!(validate369(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate369.errors : vErrors.concat(validate369.errors);
+if(!(validate372(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate372.errors : vErrors.concat(validate372.errors);
 errors = vErrors.length;
 }
 var _valid10 = _errs66 === errors;
@@ -22741,8 +22741,8 @@ vErrors = null;
 }
 if(_valid11){
 const _errs72 = errors;
-if(!(validate392(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate392.errors : vErrors.concat(validate392.errors);
+if(!(validate395(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate395.errors : vErrors.concat(validate395.errors);
 errors = vErrors.length;
 }
 var _valid11 = _errs72 === errors;
@@ -22824,8 +22824,8 @@ vErrors = null;
 }
 if(_valid12){
 const _errs78 = errors;
-if(!(validate402(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate402.errors : vErrors.concat(validate402.errors);
+if(!(validate405(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate405.errors : vErrors.concat(validate405.errors);
 errors = vErrors.length;
 }
 var _valid12 = _errs78 === errors;
@@ -22907,8 +22907,8 @@ vErrors = null;
 }
 if(_valid13){
 const _errs84 = errors;
-if(!(validate409(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate409.errors : vErrors.concat(validate409.errors);
+if(!(validate412(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate412.errors : vErrors.concat(validate412.errors);
 errors = vErrors.length;
 }
 var _valid13 = _errs84 === errors;
@@ -22990,8 +22990,8 @@ vErrors = null;
 }
 if(_valid14){
 const _errs90 = errors;
-if(!(validate436(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate436.errors : vErrors.concat(validate436.errors);
+if(!(validate439(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate439.errors : vErrors.concat(validate439.errors);
 errors = vErrors.length;
 }
 var _valid14 = _errs90 === errors;
@@ -23073,8 +23073,8 @@ vErrors = null;
 }
 if(_valid15){
 const _errs96 = errors;
-if(!(validate468(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate468.errors : vErrors.concat(validate468.errors);
+if(!(validate471(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate471.errors : vErrors.concat(validate471.errors);
 errors = vErrors.length;
 }
 var _valid15 = _errs96 === errors;
@@ -23102,29 +23102,29 @@ props0 = props0 || {};
 Object.assign(props0, props15);
 }
 }
-validate134.errors = vErrors;
+validate137.errors = vErrors;
 evaluated0.props = props0;
 return errors === 0;
 }
-validate134.evaluated = {"dynamicProps":true,"dynamicItems":false};
+validate137.evaluated = {"dynamicProps":true,"dynamicItems":false};
 
 
-function validate133(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate136(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate133.evaluated;
+const evaluated0 = validate136.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
 if(evaluated0.dynamicItems){
 evaluated0.items = undefined;
 }
-if(!(validate134(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate134.errors : vErrors.concat(validate134.errors);
+if(!(validate137(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate137.errors : vErrors.concat(validate137.errors);
 errors = vErrors.length;
 }
 else {
-var props0 = validate134.evaluated.props;
+var props0 = validate137.evaluated.props;
 }
 if(data && typeof data == "object" && !Array.isArray(data)){
 if(data.primitive === undefined){
@@ -23154,7 +23154,7 @@ vErrors.push(err1);
 errors++;
 }
 if(!((((((((((((((((data0 === "callout") || (data0 === "comparison")) || (data0 === "document")) || (data0 === "evidence")) || (data0 === "facts")) || (data0 === "figure")) || (data0 === "headline")) || (data0 === "list")) || (data0 === "markdown")) || (data0 === "nested")) || (data0 === "relations")) || (data0 === "score")) || (data0 === "section")) || (data0 === "status")) || (data0 === "table")) || (data0 === "timeline"))){
-const err2 = {instancePath:instancePath+"/primitive",schemaPath:"https://www.sidefx.io/contracts/generated/outcome-primitives.json/enum",keyword:"enum",params:{allowedValues: schema550.enum},message:"must be equal to one of the allowed values"};
+const err2 = {instancePath:instancePath+"/primitive",schemaPath:"https://www.sidefx.io/contracts/generated/outcome-primitives.json/enum",keyword:"enum",params:{allowedValues: schema557.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err2];
 }
@@ -23175,18 +23175,18 @@ vErrors.push(err3);
 }
 errors++;
 }
-validate133.errors = vErrors;
+validate136.errors = vErrors;
 evaluated0.props = props0;
 return errors === 0;
 }
-validate133.evaluated = {"dynamicProps":true,"dynamicItems":false};
+validate136.evaluated = {"dynamicProps":true,"dynamicItems":false};
 
-const schema554 = {"type":"object","maxProperties":200,"propertyNames":{"type":"string","minLength":1,"maxLength":64000},"additionalProperties":{"type":"object","additionalProperties":false,"required":["label"],"properties":{"label":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"},"tone":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/tone"}}}};
+const schema561 = {"type":"object","maxProperties":200,"propertyNames":{"type":"string","minLength":1,"maxLength":64000},"additionalProperties":{"type":"object","additionalProperties":false,"required":["label"],"properties":{"label":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"},"tone":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/tone"}}}};
 
-function validate478(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate481(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate478.evaluated;
+const evaluated0 = validate481.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -23313,7 +23313,7 @@ errors++;
 if(data0.tone !== undefined){
 let data2 = data0.tone;
 if(!((((data2 === "positive") || (data2 === "neutral")) || (data2 === "caution")) || (data2 === "negative"))){
-const err10 = {instancePath:instancePath+"/" + key1.replace(/~/g, "~0").replace(/\//g, "~1")+"/tone",schemaPath:"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/tone/enum",keyword:"enum",params:{allowedValues: schema308.enum},message:"must be equal to one of the allowed values"};
+const err10 = {instancePath:instancePath+"/" + key1.replace(/~/g, "~0").replace(/\//g, "~1")+"/tone",schemaPath:"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/tone/enum",keyword:"enum",params:{allowedValues: schema315.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err10];
 }
@@ -23346,17 +23346,17 @@ vErrors.push(err12);
 }
 errors++;
 }
-validate478.errors = vErrors;
+validate481.errors = vErrors;
 return errors === 0;
 }
-validate478.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate481.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 
-function validate130(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate133(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/workbench/outcome-view/v2.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate130.evaluated;
+const evaluated0 = validate133.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -23447,8 +23447,8 @@ errors++;
 }
 }
 if(data.contractId !== undefined){
-if(!(validate131(data.contractId, {instancePath:instancePath+"/contractId",parentData:data,parentDataProperty:"contractId",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate131.errors : vErrors.concat(validate131.errors);
+if(!(validate134(data.contractId, {instancePath:instancePath+"/contractId",parentData:data,parentDataProperty:"contractId",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate134.errors : vErrors.concat(validate134.errors);
 errors = vErrors.length;
 }
 }
@@ -23525,7 +23525,7 @@ errors++;
 if(data.state !== undefined){
 let data3 = data.state;
 if(!(((data3 === "draft") || (data3 === "published")) || (data3 === "archived"))){
-const err14 = {instancePath:instancePath+"/state",schemaPath:"#/properties/state/enum",keyword:"enum",params:{allowedValues: schema291.properties.state.enum},message:"must be equal to one of the allowed values"};
+const err14 = {instancePath:instancePath+"/state",schemaPath:"#/properties/state/enum",keyword:"enum",params:{allowedValues: schema298.properties.state.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err14];
 }
@@ -23709,7 +23709,7 @@ errors++;
 if(data4.pointer !== undefined){
 let data6 = data4.pointer;
 if(typeof data6 === "string"){
-if(!pattern240.test(data6)){
+if(!pattern248.test(data6)){
 const err26 = {instancePath:instancePath+"/outcomeStatus/pointer",schemaPath:"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointer/pattern",keyword:"pattern",params:{pattern: "^(?:/(?:[^~/]|~[01])*)*$"},message:"must match pattern \""+"^(?:/(?:[^~/]|~[01])*)*$"+"\""};
 if(vErrors === null){
 vErrors = [err26];
@@ -23744,7 +23744,7 @@ vErrors.push(err28);
 }
 errors++;
 }
-if(!pattern241.test(data7)){
+if(!pattern249.test(data7)){
 const err29 = {instancePath:instancePath+"/outcomeStatus/map",schemaPath:"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/mapName/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z][A-Za-z0-9_-]*$"},message:"must match pattern \""+"^[A-Za-z][A-Za-z0-9_-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err29];
@@ -23840,8 +23840,8 @@ errors++;
 }
 const len0 = data10.length;
 for(let i0=0; i0<len0; i0++){
-if(!(validate133(data10[i0], {instancePath:instancePath+"/blocks/" + i0,parentData:data10,parentDataProperty:i0,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate133.errors : vErrors.concat(validate133.errors);
+if(!(validate136(data10[i0], {instancePath:instancePath+"/blocks/" + i0,parentData:data10,parentDataProperty:i0,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate136.errors : vErrors.concat(validate136.errors);
 errors = vErrors.length;
 }
 }
@@ -23909,7 +23909,7 @@ errors++;
 if(data13.pointer !== undefined){
 let data14 = data13.pointer;
 if(typeof data14 === "string"){
-if(!pattern240.test(data14)){
+if(!pattern248.test(data14)){
 const err42 = {instancePath:instancePath+"/omitted/" + i1+"/pointer",schemaPath:"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointer/pattern",keyword:"pattern",params:{pattern: "^(?:/(?:[^~/]|~[01])*)*$"},message:"must match pattern \""+"^(?:/(?:[^~/]|~[01])*)*$"+"\""};
 if(vErrors === null){
 vErrors = [err42];
@@ -24016,7 +24016,7 @@ vErrors.push(err50);
 }
 errors++;
 }
-if(!pattern241.test(key3)){
+if(!pattern249.test(key3)){
 const err51 = {instancePath:instancePath+"/maps",schemaPath:"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/mapName/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z][A-Za-z0-9_-]*$"},message:"must match pattern \""+"^[A-Za-z][A-Za-z0-9_-]*$"+"\"",propertyName:key3};
 if(vErrors === null){
 vErrors = [err51];
@@ -24050,8 +24050,8 @@ errors++;
 }
 }
 for(const key4 in data16){
-if(!(validate478(data16[key4], {instancePath:instancePath+"/maps/" + key4.replace(/~/g, "~0").replace(/\//g, "~1"),parentData:data16,parentDataProperty:key4,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate478.errors : vErrors.concat(validate478.errors);
+if(!(validate481(data16[key4], {instancePath:instancePath+"/maps/" + key4.replace(/~/g, "~0").replace(/\//g, "~1"),parentData:data16,parentDataProperty:key4,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate481.errors : vErrors.concat(validate481.errors);
 errors = vErrors.length;
 }
 }
@@ -24078,17 +24078,17 @@ vErrors.push(err55);
 }
 errors++;
 }
-validate130.errors = vErrors;
+validate133.errors = vErrors;
 return errors === 0;
 }
-validate130.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate133.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 
-function validate1687(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1636(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/workbench/flight/request/v2.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1687.evaluated;
+const evaluated0 = validate1636.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -24187,7 +24187,7 @@ vErrors.push(err8);
 errors++;
 }
 for(const key0 in data){
-if(!(func52.call(schema2870.properties, key0))){
+if(!(func58.call(schema2784.properties, key0))){
 const err9 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err9];
@@ -24236,7 +24236,7 @@ errors++;
 if(data.entry !== undefined){
 let data1 = data.entry;
 if(!((((data1 === "new") || (data1 === "revise")) || (data1 === "clone")) || (data1 === "inspect"))){
-const err13 = {instancePath:instancePath+"/entry",schemaPath:"#/properties/entry/enum",keyword:"enum",params:{allowedValues: schema2870.properties.entry.enum},message:"must be equal to one of the allowed values"};
+const err13 = {instancePath:instancePath+"/entry",schemaPath:"#/properties/entry/enum",keyword:"enum",params:{allowedValues: schema2784.properties.entry.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err13];
 }
@@ -24249,7 +24249,7 @@ errors++;
 if(data.parent !== undefined){
 let data2 = data.parent;
 if((typeof data2 !== "string") && (data2 !== null)){
-const err14 = {instancePath:instancePath+"/parent",schemaPath:"#/properties/parent/type",keyword:"type",params:{type: schema2870.properties.parent.type},message:"must be string,null"};
+const err14 = {instancePath:instancePath+"/parent",schemaPath:"#/properties/parent/type",keyword:"type",params:{type: schema2784.properties.parent.type},message:"must be string,null"};
 if(vErrors === null){
 vErrors = [err14];
 }
@@ -24285,8 +24285,8 @@ errors++;
 }
 }
 if(data.document !== undefined){
-if(!(validate907(data.document, {instancePath:instancePath+"/document",parentData:data,parentDataProperty:"document",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate907.errors : vErrors.concat(validate907.errors);
+if(!(validate865(data.document, {instancePath:instancePath+"/document",parentData:data,parentDataProperty:"document",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate865.errors : vErrors.concat(validate865.errors);
 errors = vErrors.length;
 }
 }
@@ -24423,7 +24423,7 @@ vErrors.push(err28);
 }
 errors++;
 }
-if(!pattern1902.test(data7)){
+if(!pattern1852.test(data7)){
 const err29 = {instancePath:instancePath+"/recipe/revision",schemaPath:"#/properties/recipe/properties/revision/pattern",keyword:"pattern",params:{pattern: "^[1-9][0-9]*$"},message:"must match pattern \""+"^[1-9][0-9]*$"+"\""};
 if(vErrors === null){
 vErrors = [err29];
@@ -24565,50 +24565,50 @@ errors++;
 }
 }
 if(data10.entry !== undefined){
-if(!(validate1689(data10.entry, {instancePath:instancePath+"/recipe/roles/entry",parentData:data10,parentDataProperty:"entry",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1689.errors : vErrors.concat(validate1689.errors);
+if(!(validate1638(data10.entry, {instancePath:instancePath+"/recipe/roles/entry",parentData:data10,parentDataProperty:"entry",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1638.errors : vErrors.concat(validate1638.errors);
 errors = vErrors.length;
 }
 }
 if(data10.candidate !== undefined){
-if(!(validate1689(data10.candidate, {instancePath:instancePath+"/recipe/roles/candidate",parentData:data10,parentDataProperty:"candidate",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1689.errors : vErrors.concat(validate1689.errors);
+if(!(validate1638(data10.candidate, {instancePath:instancePath+"/recipe/roles/candidate",parentData:data10,parentDataProperty:"candidate",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1638.errors : vErrors.concat(validate1638.errors);
 errors = vErrors.length;
 }
 }
 if(data10.validate !== undefined){
-if(!(validate1689(data10.validate, {instancePath:instancePath+"/recipe/roles/validate",parentData:data10,parentDataProperty:"validate",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1689.errors : vErrors.concat(validate1689.errors);
+if(!(validate1638(data10.validate, {instancePath:instancePath+"/recipe/roles/validate",parentData:data10,parentDataProperty:"validate",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1638.errors : vErrors.concat(validate1638.errors);
 errors = vErrors.length;
 }
 }
 if(data10.prove !== undefined){
-if(!(validate1689(data10.prove, {instancePath:instancePath+"/recipe/roles/prove",parentData:data10,parentDataProperty:"prove",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1689.errors : vErrors.concat(validate1689.errors);
+if(!(validate1638(data10.prove, {instancePath:instancePath+"/recipe/roles/prove",parentData:data10,parentDataProperty:"prove",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1638.errors : vErrors.concat(validate1638.errors);
 errors = vErrors.length;
 }
 }
 if(data10.admit !== undefined){
-if(!(validate1689(data10.admit, {instancePath:instancePath+"/recipe/roles/admit",parentData:data10,parentDataProperty:"admit",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1689.errors : vErrors.concat(validate1689.errors);
+if(!(validate1638(data10.admit, {instancePath:instancePath+"/recipe/roles/admit",parentData:data10,parentDataProperty:"admit",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1638.errors : vErrors.concat(validate1638.errors);
 errors = vErrors.length;
 }
 }
 if(data10.publish !== undefined){
-if(!(validate1689(data10.publish, {instancePath:instancePath+"/recipe/roles/publish",parentData:data10,parentDataProperty:"publish",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1689.errors : vErrors.concat(validate1689.errors);
+if(!(validate1638(data10.publish, {instancePath:instancePath+"/recipe/roles/publish",parentData:data10,parentDataProperty:"publish",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1638.errors : vErrors.concat(validate1638.errors);
 errors = vErrors.length;
 }
 }
 if(data10.discover !== undefined){
-if(!(validate1689(data10.discover, {instancePath:instancePath+"/recipe/roles/discover",parentData:data10,parentDataProperty:"discover",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1689.errors : vErrors.concat(validate1689.errors);
+if(!(validate1638(data10.discover, {instancePath:instancePath+"/recipe/roles/discover",parentData:data10,parentDataProperty:"discover",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1638.errors : vErrors.concat(validate1638.errors);
 errors = vErrors.length;
 }
 }
 if(data10.return !== undefined){
-if(!(validate1689(data10.return, {instancePath:instancePath+"/recipe/roles/return",parentData:data10,parentDataProperty:"return",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1689.errors : vErrors.concat(validate1689.errors);
+if(!(validate1638(data10.return, {instancePath:instancePath+"/recipe/roles/return",parentData:data10,parentDataProperty:"return",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1638.errors : vErrors.concat(validate1638.errors);
 errors = vErrors.length;
 }
 }
@@ -24627,7 +24627,7 @@ errors++;
 if(data5.digest !== undefined){
 let data19 = data5.digest;
 if(typeof data19 === "string"){
-if(!pattern112.test(data19)){
+if(!pattern120.test(data19)){
 const err43 = {instancePath:instancePath+"/recipe/digest",schemaPath:"https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/digest/pattern",keyword:"pattern",params:{pattern: "^sha256:[0-9a-f]{64}$"},message:"must match pattern \""+"^sha256:[0-9a-f]{64}$"+"\""};
 if(vErrors === null){
 vErrors = [err43];
@@ -24697,8 +24697,8 @@ errors++;
 }
 }
 if(data20.pin !== undefined){
-if(!(validate1709(data20.pin, {instancePath:instancePath+"/profile/pin",parentData:data20,parentDataProperty:"pin",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1709.errors : vErrors.concat(validate1709.errors);
+if(!(validate1658(data20.pin, {instancePath:instancePath+"/profile/pin",parentData:data20,parentDataProperty:"pin",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1658.errors : vErrors.concat(validate1658.errors);
 errors = vErrors.length;
 }
 }
@@ -24892,8 +24892,8 @@ valid9 = true;
 passing0 = 0;
 }
 const _errs52 = errors;
-if(!(validate130(data27, {instancePath:instancePath+"/view",parentData:data,parentDataProperty:"view",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate130.errors : vErrors.concat(validate130.errors);
+if(!(validate133(data27, {instancePath:instancePath+"/view",parentData:data,parentDataProperty:"view",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate133.errors : vErrors.concat(validate133.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs52 === errors;
@@ -25147,20 +25147,20 @@ vErrors.push(err82);
 }
 errors++;
 }
-validate1687.errors = vErrors;
+validate1636.errors = vErrors;
 return errors === 0;
 }
-validate1687.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate1636.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema1057 = {"type":"object","additionalProperties":false,"required":["grammar","digest","artifacts","schemas","cases","diagnostics","complete"],"properties":{"grammar":{"$ref":"#/$defs/grammar"},"digest":{"$ref":"#/$defs/digest","$comment":"canonical-json.v1 over the authoring document (the draft's title, ids, times and checks are outside it): the same document always makes the same digest, and a rename never changes it."},"artifacts":{"type":"object","additionalProperties":false,"properties":{"feature":{"$ref":"#/$defs/artifact","$comment":"utf8-text.v1 over the feature's text (src/lib/authoring.js featureText), only when the feature has no diagnostic."},"input":{"$ref":"#/$defs/artifact","$comment":"canonical-json.v1 over the declared input schema."},"output":{"$ref":"#/$defs/artifact","$comment":"canonical-json.v1 over the declared outcome schema."},"source":{"$ref":"#/$defs/artifact","$comment":"utf8-text.v1 over the source artifact's exact bytes."},"proof":{"$ref":"#/$defs/artifact","$comment":"canonical-json.v1 over the cases."}}},"discriminator":{"type":"string","maxLength":200,"$comment":"The outcome property that names every declared variant, when the variants and the outcome schema declare one."},"schemas":{"type":"object","additionalProperties":false,"required":["input","output"],"properties":{"input":{"$ref":"#/$defs/schemaState"},"output":{"$ref":"#/$defs/schemaState"}}},"cases":{"type":"array","maxItems":200,"items":{"type":"object","additionalProperties":false,"required":["name","state"],"properties":{"name":{"type":"string","maxLength":200},"state":{"$ref":"#/$defs/caseState"},"errors":{"type":"integer","minimum":0,"$comment":"How many places of the input the declared schema refused (invalid only)."}},"if":{"properties":{"state":{"const":"invalid"}},"type":"object"},"then":{"required":["errors"],"properties":{"errors":{"minimum":1,"type":"number"}},"type":"object"},"else":{"not":{"required":["errors"],"type":"object"}}},"$comment":"Each proof case's state, in the document's order."},"diagnostics":{"type":"array","maxItems":500,"items":{"$ref":"#/$defs/diagnostic"}},"complete":{"type":"boolean","$comment":"Locally complete under grammar v1: no diagnostic. Not readiness, not validity in the estate and not admission: those are the estate's checks."}},"allOf":[{"if":{"properties":{"complete":{"const":true}},"type":"object"},"then":{"properties":{"diagnostics":{"maxItems":0,"type":"array"}},"type":"object"},"else":{"properties":{"diagnostics":{"minItems":1,"type":"array"}},"type":"object"}}]};
-const schema1062 = {"enum":["absent","supported","unsupported","invalid"],"$comment":"A declared schema at construction: absent (not written), supported (its vocabulary is workbench/authoring/vocabulary's and it compiles: evaluated completely), unsupported (it uses a keyword the website does not evaluate: named, never treated as satisfied), invalid (a pattern that is not a regular expression, a reference that resolves to nothing, a reference cycle that consumes no input)."};
-const schema1064 = {"enum":["valid","invalid","unvalidated","unavailable"],"$comment":"A proof case's input against the declared input contract: valid or invalid only when the schema is supported and was evaluated completely; unvalidated when it is absent, unsupported or invalid (no claim either way); unavailable when the evaluation passed its time bound (policy/workbench authoring.evaluationMs)."};
-const schema1060 = {"type":"object","additionalProperties":false,"required":["domain","digest"],"properties":{"domain":{"enum":["canonical-json.v1","utf8-text.v1"]},"digest":{"$ref":"#/$defs/digest"},"bytes":{"type":"integer","minimum":0}},"$comment":"One constructed artifact: the digest domain it is in and its digest."};
+const schema991 = {"type":"object","additionalProperties":false,"required":["grammar","digest","artifacts","schemas","cases","diagnostics","complete"],"properties":{"grammar":{"$ref":"#/$defs/grammar"},"digest":{"$ref":"#/$defs/digest","$comment":"canonical-json.v1 over the authoring document (the draft's title, ids, times and checks are outside it): the same document always makes the same digest, and a rename never changes it."},"artifacts":{"type":"object","additionalProperties":false,"properties":{"feature":{"$ref":"#/$defs/artifact","$comment":"utf8-text.v1 over the feature's text (src/lib/authoring.js featureText), only when the feature has no diagnostic."},"input":{"$ref":"#/$defs/artifact","$comment":"canonical-json.v1 over the declared input schema."},"output":{"$ref":"#/$defs/artifact","$comment":"canonical-json.v1 over the declared outcome schema."},"source":{"$ref":"#/$defs/artifact","$comment":"utf8-text.v1 over the source artifact's exact bytes."},"proof":{"$ref":"#/$defs/artifact","$comment":"canonical-json.v1 over the cases."}}},"discriminator":{"type":"string","maxLength":200,"$comment":"The outcome property that names every declared variant, when the variants and the outcome schema declare one."},"schemas":{"type":"object","additionalProperties":false,"required":["input","output"],"properties":{"input":{"$ref":"#/$defs/schemaState"},"output":{"$ref":"#/$defs/schemaState"}}},"cases":{"type":"array","maxItems":200,"items":{"type":"object","additionalProperties":false,"required":["name","state"],"properties":{"name":{"type":"string","maxLength":200},"state":{"$ref":"#/$defs/caseState"},"errors":{"type":"integer","minimum":0,"$comment":"How many places of the input the declared schema refused (invalid only)."}},"if":{"properties":{"state":{"const":"invalid"}},"type":"object"},"then":{"required":["errors"],"properties":{"errors":{"minimum":1,"type":"number"}},"type":"object"},"else":{"not":{"required":["errors"],"type":"object"}}},"$comment":"Each proof case's state, in the document's order."},"diagnostics":{"type":"array","maxItems":500,"items":{"$ref":"#/$defs/diagnostic"}},"complete":{"type":"boolean","$comment":"Locally complete under grammar v1: no diagnostic. Not readiness, not validity in the estate and not admission: those are the estate's checks."}},"allOf":[{"if":{"properties":{"complete":{"const":true}},"type":"object"},"then":{"properties":{"diagnostics":{"maxItems":0,"type":"array"}},"type":"object"},"else":{"properties":{"diagnostics":{"minItems":1,"type":"array"}},"type":"object"}}]};
+const schema996 = {"enum":["absent","supported","unsupported","invalid"],"$comment":"A declared schema at construction: absent (not written), supported (its vocabulary is workbench/authoring/vocabulary's and it compiles: evaluated completely), unsupported (it uses a keyword the website does not evaluate: named, never treated as satisfied), invalid (a pattern that is not a regular expression, a reference that resolves to nothing, a reference cycle that consumes no input)."};
+const schema998 = {"enum":["valid","invalid","unvalidated","unavailable"],"$comment":"A proof case's input against the declared input contract: valid or invalid only when the schema is supported and was evaluated completely; unvalidated when it is absent, unsupported or invalid (no claim either way); unavailable when the evaluation passed its time bound (policy/workbench authoring.evaluationMs)."};
+const schema994 = {"type":"object","additionalProperties":false,"required":["domain","digest"],"properties":{"domain":{"enum":["canonical-json.v1","utf8-text.v1"]},"digest":{"$ref":"#/$defs/digest"},"bytes":{"type":"integer","minimum":0}},"$comment":"One constructed artifact: the digest domain it is in and its digest."};
 
-function validate825(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate783(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate825.evaluated;
+const evaluated0 = validate783.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -25203,7 +25203,7 @@ errors++;
 if(data.domain !== undefined){
 let data0 = data.domain;
 if(!((data0 === "canonical-json.v1") || (data0 === "utf8-text.v1"))){
-const err3 = {instancePath:instancePath+"/domain",schemaPath:"#/properties/domain/enum",keyword:"enum",params:{allowedValues: schema1060.properties.domain.enum},message:"must be equal to one of the allowed values"};
+const err3 = {instancePath:instancePath+"/domain",schemaPath:"#/properties/domain/enum",keyword:"enum",params:{allowedValues: schema994.properties.domain.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err3];
 }
@@ -25216,7 +25216,7 @@ errors++;
 if(data.digest !== undefined){
 let data1 = data.digest;
 if(typeof data1 === "string"){
-if(!pattern112.test(data1)){
+if(!pattern120.test(data1)){
 const err4 = {instancePath:instancePath+"/digest",schemaPath:"#/$defs/digest/pattern",keyword:"pattern",params:{pattern: "^sha256:[0-9a-f]{64}$"},message:"must match pattern \""+"^sha256:[0-9a-f]{64}$"+"\""};
 if(vErrors === null){
 vErrors = [err4];
@@ -25274,19 +25274,19 @@ vErrors.push(err8);
 }
 errors++;
 }
-validate825.errors = vErrors;
+validate783.errors = vErrors;
 return errors === 0;
 }
-validate825.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate783.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema1065 = {"type":"object","additionalProperties":false,"required":["concern","code","pointer"],"properties":{"concern":{"$ref":"#/$defs/concern"},"code":{"$ref":"#/$defs/diagnosticCode"},"pointer":{"type":"string","maxLength":400,"pattern":"^(?:/(?:[^~/]|~[01])*)*$","$comment":"A JSON pointer into the authoring document."},"keyword":{"type":"string","maxLength":100,"$comment":"The schema keyword a schema diagnostic names."},"at":{"type":"string","maxLength":400,"$comment":"For a case input: the JSON pointer into the input the declared schema refused."}}};
-const schema1066 = {"enum":["grammar","feature","contracts","mechanic","proof"],"$comment":"The authoring concern a diagnostic or a check is about (the assessment's grammar table)."};
-const schema1067 = {"enum":["capability-id-required","intent-required","outcome-required","given-required","when-required","then-required","inquiry-duplicate","contract-id-required","contract-id-unversioned","contract-ids-not-distinct","schema-required","schema-not-object","schema-unsupported","schema-invalid","variant-duplicate","variant-success-missing","discriminator-missing","discriminator-optional","profile-required","mechanic-empty","cases-required","case-name-duplicate","case-input-invalid","case-input-unvalidated","case-evaluation-unavailable","document-too-large"],"$comment":"Every diagnostic grammar v1 can name. content/workbench-author has one message per code."};
+const schema999 = {"type":"object","additionalProperties":false,"required":["concern","code","pointer"],"properties":{"concern":{"$ref":"#/$defs/concern"},"code":{"$ref":"#/$defs/diagnosticCode"},"pointer":{"type":"string","maxLength":400,"pattern":"^(?:/(?:[^~/]|~[01])*)*$","$comment":"A JSON pointer into the authoring document."},"keyword":{"type":"string","maxLength":100,"$comment":"The schema keyword a schema diagnostic names."},"at":{"type":"string","maxLength":400,"$comment":"For a case input: the JSON pointer into the input the declared schema refused."}}};
+const schema1000 = {"enum":["grammar","feature","contracts","mechanic","proof"],"$comment":"The authoring concern a diagnostic or a check is about (the assessment's grammar table)."};
+const schema1001 = {"enum":["capability-id-required","intent-required","outcome-required","given-required","when-required","then-required","inquiry-duplicate","contract-id-required","contract-id-unversioned","contract-ids-not-distinct","schema-required","schema-not-object","schema-unsupported","schema-invalid","variant-duplicate","variant-success-missing","discriminator-missing","discriminator-optional","profile-required","mechanic-empty","cases-required","case-name-duplicate","case-input-invalid","case-input-unvalidated","case-evaluation-unavailable","document-too-large"],"$comment":"Every diagnostic grammar v1 can name. content/workbench-author has one message per code."};
 
-function validate831(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate789(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate831.evaluated;
+const evaluated0 = validate789.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -25339,7 +25339,7 @@ errors++;
 if(data.concern !== undefined){
 let data0 = data.concern;
 if(!(((((data0 === "grammar") || (data0 === "feature")) || (data0 === "contracts")) || (data0 === "mechanic")) || (data0 === "proof"))){
-const err4 = {instancePath:instancePath+"/concern",schemaPath:"#/$defs/concern/enum",keyword:"enum",params:{allowedValues: schema1066.enum},message:"must be equal to one of the allowed values"};
+const err4 = {instancePath:instancePath+"/concern",schemaPath:"#/$defs/concern/enum",keyword:"enum",params:{allowedValues: schema1000.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err4];
 }
@@ -25352,7 +25352,7 @@ errors++;
 if(data.code !== undefined){
 let data1 = data.code;
 if(!((((((((((((((((((((((((((data1 === "capability-id-required") || (data1 === "intent-required")) || (data1 === "outcome-required")) || (data1 === "given-required")) || (data1 === "when-required")) || (data1 === "then-required")) || (data1 === "inquiry-duplicate")) || (data1 === "contract-id-required")) || (data1 === "contract-id-unversioned")) || (data1 === "contract-ids-not-distinct")) || (data1 === "schema-required")) || (data1 === "schema-not-object")) || (data1 === "schema-unsupported")) || (data1 === "schema-invalid")) || (data1 === "variant-duplicate")) || (data1 === "variant-success-missing")) || (data1 === "discriminator-missing")) || (data1 === "discriminator-optional")) || (data1 === "profile-required")) || (data1 === "mechanic-empty")) || (data1 === "cases-required")) || (data1 === "case-name-duplicate")) || (data1 === "case-input-invalid")) || (data1 === "case-input-unvalidated")) || (data1 === "case-evaluation-unavailable")) || (data1 === "document-too-large"))){
-const err5 = {instancePath:instancePath+"/code",schemaPath:"#/$defs/diagnosticCode/enum",keyword:"enum",params:{allowedValues: schema1067.enum},message:"must be equal to one of the allowed values"};
+const err5 = {instancePath:instancePath+"/code",schemaPath:"#/$defs/diagnosticCode/enum",keyword:"enum",params:{allowedValues: schema1001.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err5];
 }
@@ -25375,7 +25375,7 @@ vErrors.push(err6);
 }
 errors++;
 }
-if(!pattern240.test(data2)){
+if(!pattern248.test(data2)){
 const err7 = {instancePath:instancePath+"/pointer",schemaPath:"#/properties/pointer/pattern",keyword:"pattern",params:{pattern: "^(?:/(?:[^~/]|~[01])*)*$"},message:"must match pattern \""+"^(?:/(?:[^~/]|~[01])*)*$"+"\""};
 if(vErrors === null){
 vErrors = [err7];
@@ -25458,16 +25458,16 @@ vErrors.push(err13);
 }
 errors++;
 }
-validate831.errors = vErrors;
+validate789.errors = vErrors;
 return errors === 0;
 }
-validate831.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate789.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 
-function validate1713(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1662(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1713.evaluated;
+const evaluated0 = validate1662.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -25778,7 +25778,7 @@ errors++;
 if(data.digest !== undefined){
 let data6 = data.digest;
 if(typeof data6 === "string"){
-if(!pattern112.test(data6)){
+if(!pattern120.test(data6)){
 const err23 = {instancePath:instancePath+"/digest",schemaPath:"#/$defs/digest/pattern",keyword:"pattern",params:{pattern: "^sha256:[0-9a-f]{64}$"},message:"must match pattern \""+"^sha256:[0-9a-f]{64}$"+"\""};
 if(vErrors === null){
 vErrors = [err23];
@@ -25816,32 +25816,32 @@ errors++;
 }
 }
 if(data7.feature !== undefined){
-if(!(validate825(data7.feature, {instancePath:instancePath+"/artifacts/feature",parentData:data7,parentDataProperty:"feature",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate825.errors : vErrors.concat(validate825.errors);
+if(!(validate783(data7.feature, {instancePath:instancePath+"/artifacts/feature",parentData:data7,parentDataProperty:"feature",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate783.errors : vErrors.concat(validate783.errors);
 errors = vErrors.length;
 }
 }
 if(data7.input !== undefined){
-if(!(validate825(data7.input, {instancePath:instancePath+"/artifacts/input",parentData:data7,parentDataProperty:"input",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate825.errors : vErrors.concat(validate825.errors);
+if(!(validate783(data7.input, {instancePath:instancePath+"/artifacts/input",parentData:data7,parentDataProperty:"input",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate783.errors : vErrors.concat(validate783.errors);
 errors = vErrors.length;
 }
 }
 if(data7.output !== undefined){
-if(!(validate825(data7.output, {instancePath:instancePath+"/artifacts/output",parentData:data7,parentDataProperty:"output",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate825.errors : vErrors.concat(validate825.errors);
+if(!(validate783(data7.output, {instancePath:instancePath+"/artifacts/output",parentData:data7,parentDataProperty:"output",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate783.errors : vErrors.concat(validate783.errors);
 errors = vErrors.length;
 }
 }
 if(data7.source !== undefined){
-if(!(validate825(data7.source, {instancePath:instancePath+"/artifacts/source",parentData:data7,parentDataProperty:"source",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate825.errors : vErrors.concat(validate825.errors);
+if(!(validate783(data7.source, {instancePath:instancePath+"/artifacts/source",parentData:data7,parentDataProperty:"source",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate783.errors : vErrors.concat(validate783.errors);
 errors = vErrors.length;
 }
 }
 if(data7.proof !== undefined){
-if(!(validate825(data7.proof, {instancePath:instancePath+"/artifacts/proof",parentData:data7,parentDataProperty:"proof",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate825.errors : vErrors.concat(validate825.errors);
+if(!(validate783(data7.proof, {instancePath:instancePath+"/artifacts/proof",parentData:data7,parentDataProperty:"proof",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate783.errors : vErrors.concat(validate783.errors);
 errors = vErrors.length;
 }
 }
@@ -25920,7 +25920,7 @@ errors++;
 if(data14.input !== undefined){
 let data15 = data14.input;
 if(!((((data15 === "absent") || (data15 === "supported")) || (data15 === "unsupported")) || (data15 === "invalid"))){
-const err32 = {instancePath:instancePath+"/schemas/input",schemaPath:"#/$defs/schemaState/enum",keyword:"enum",params:{allowedValues: schema1062.enum},message:"must be equal to one of the allowed values"};
+const err32 = {instancePath:instancePath+"/schemas/input",schemaPath:"#/$defs/schemaState/enum",keyword:"enum",params:{allowedValues: schema996.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err32];
 }
@@ -25933,7 +25933,7 @@ errors++;
 if(data14.output !== undefined){
 let data16 = data14.output;
 if(!((((data16 === "absent") || (data16 === "supported")) || (data16 === "unsupported")) || (data16 === "invalid"))){
-const err33 = {instancePath:instancePath+"/schemas/output",schemaPath:"#/$defs/schemaState/enum",keyword:"enum",params:{allowedValues: schema1062.enum},message:"must be equal to one of the allowed values"};
+const err33 = {instancePath:instancePath+"/schemas/output",schemaPath:"#/$defs/schemaState/enum",keyword:"enum",params:{allowedValues: schema996.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err33];
 }
@@ -26195,7 +26195,7 @@ errors++;
 if(data18.state !== undefined){
 let data22 = data18.state;
 if(!((((data22 === "valid") || (data22 === "invalid")) || (data22 === "unvalidated")) || (data22 === "unavailable"))){
-const err51 = {instancePath:instancePath+"/cases/" + i0+"/state",schemaPath:"#/$defs/caseState/enum",keyword:"enum",params:{allowedValues: schema1064.enum},message:"must be equal to one of the allowed values"};
+const err51 = {instancePath:instancePath+"/cases/" + i0+"/state",schemaPath:"#/$defs/caseState/enum",keyword:"enum",params:{allowedValues: schema998.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err51];
 }
@@ -26269,8 +26269,8 @@ errors++;
 }
 const len1 = data24.length;
 for(let i1=0; i1<len1; i1++){
-if(!(validate831(data24[i1], {instancePath:instancePath+"/diagnostics/" + i1,parentData:data24,parentDataProperty:i1,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate831.errors : vErrors.concat(validate831.errors);
+if(!(validate789(data24[i1], {instancePath:instancePath+"/diagnostics/" + i1,parentData:data24,parentDataProperty:i1,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate789.errors : vErrors.concat(validate789.errors);
 errors = vErrors.length;
 }
 }
@@ -26309,16 +26309,16 @@ vErrors.push(err59);
 }
 errors++;
 }
-validate1713.errors = vErrors;
+validate1662.errors = vErrors;
 return errors === 0;
 }
-validate1713.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate1662.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 
-function validate1721(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1670(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1721.evaluated;
+const evaluated0 = validate1670.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -26407,7 +26407,7 @@ vErrors.push(err7);
 errors++;
 }
 for(const key0 in data){
-if(!(func52.call(schema2871.properties, key0))){
+if(!(func58.call(schema2785.properties, key0))){
 const err8 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err8];
@@ -26419,8 +26419,8 @@ errors++;
 }
 }
 if(data.capability !== undefined){
-if(!(validate1690(data.capability, {instancePath:instancePath+"/capability",parentData:data,parentDataProperty:"capability",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1690.errors : vErrors.concat(validate1690.errors);
+if(!(validate1639(data.capability, {instancePath:instancePath+"/capability",parentData:data,parentDataProperty:"capability",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1639.errors : vErrors.concat(validate1639.errors);
 errors = vErrors.length;
 }
 }
@@ -26460,20 +26460,20 @@ errors++;
 }
 }
 if(data.execution !== undefined){
-if(!(validate1690(data.execution, {instancePath:instancePath+"/execution",parentData:data,parentDataProperty:"execution",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1690.errors : vErrors.concat(validate1690.errors);
+if(!(validate1639(data.execution, {instancePath:instancePath+"/execution",parentData:data,parentDataProperty:"execution",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1639.errors : vErrors.concat(validate1639.errors);
 errors = vErrors.length;
 }
 }
 if(data.input !== undefined){
-if(!(validate1693(data.input, {instancePath:instancePath+"/input",parentData:data,parentDataProperty:"input",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1693.errors : vErrors.concat(validate1693.errors);
+if(!(validate1642(data.input, {instancePath:instancePath+"/input",parentData:data,parentDataProperty:"input",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1642.errors : vErrors.concat(validate1642.errors);
 errors = vErrors.length;
 }
 }
 if(data.output !== undefined){
-if(!(validate1693(data.output, {instancePath:instancePath+"/output",parentData:data,parentDataProperty:"output",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1693.errors : vErrors.concat(validate1693.errors);
+if(!(validate1642(data.output, {instancePath:instancePath+"/output",parentData:data,parentDataProperty:"output",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1642.errors : vErrors.concat(validate1642.errors);
 errors = vErrors.length;
 }
 }
@@ -26482,8 +26482,8 @@ let data5 = data.projection;
 if(Array.isArray(data5)){
 const len0 = data5.length;
 for(let i0=0; i0<len0; i0++){
-if(!(validate1696(data5[i0], {instancePath:instancePath+"/projection/" + i0,parentData:data5,parentDataProperty:i0,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1696.errors : vErrors.concat(validate1696.errors);
+if(!(validate1645(data5[i0], {instancePath:instancePath+"/projection/" + i0,parentData:data5,parentDataProperty:i0,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1645.errors : vErrors.concat(validate1645.errors);
 errors = vErrors.length;
 }
 }
@@ -26571,7 +26571,7 @@ errors++;
 if(data8.step !== undefined){
 let data9 = data8.step;
 if(!((((((((data9 === "entry") || (data9 === "candidate")) || (data9 === "validate")) || (data9 === "prove")) || (data9 === "admit")) || (data9 === "publish")) || (data9 === "discover")) || (data9 === "return"))){
-const err19 = {instancePath:instancePath+"/bindings/" + i1+"/step",schemaPath:"#/properties/bindings/items/properties/step/enum",keyword:"enum",params:{allowedValues: schema2871.properties.bindings.items.properties.step.enum},message:"must be equal to one of the allowed values"};
+const err19 = {instancePath:instancePath+"/bindings/" + i1+"/step",schemaPath:"#/properties/bindings/items/properties/step/enum",keyword:"enum",params:{allowedValues: schema2785.properties.bindings.items.properties.step.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err19];
 }
@@ -26594,7 +26594,7 @@ vErrors.push(err20);
 }
 errors++;
 }
-if(!pattern1909.test(data10)){
+if(!pattern1859.test(data10)){
 const err21 = {instancePath:instancePath+"/bindings/" + i1+"/from",schemaPath:"https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json#/$defs/jsonPath/pattern",keyword:"pattern",params:{pattern: "^\\$(?:\\.[A-Za-z_][A-Za-z0-9_-]*|\\.\"(?:[^\"\\\\\\u0000-\\u001f]|\\\\[\"\\\\/bfnrt]|\\\\u[0-9a-fA-F]{4})*\"|\\[(?:0|[1-9][0-9]*)\\])*$"},message:"must match pattern \""+"^\\$(?:\\.[A-Za-z_][A-Za-z0-9_-]*|\\.\"(?:[^\"\\\\\\u0000-\\u001f]|\\\\[\"\\\\/bfnrt]|\\\\u[0-9a-fA-F]{4})*\"|\\[(?:0|[1-9][0-9]*)\\])*$"+"\""};
 if(vErrors === null){
 vErrors = [err21];
@@ -26629,7 +26629,7 @@ vErrors.push(err23);
 }
 errors++;
 }
-if(!pattern1111.test(data11)){
+if(!pattern1061.test(data11)){
 const err24 = {instancePath:instancePath+"/bindings/" + i1+"/to",schemaPath:"#/properties/bindings/items/properties/to/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z_][A-Za-z0-9_]*$"},message:"must match pattern \""+"^[A-Za-z_][A-Za-z0-9_]*$"+"\""};
 if(vErrors === null){
 vErrors = [err24];
@@ -26654,7 +26654,7 @@ errors++;
 if(data8.valueType !== undefined){
 let data12 = data8.valueType;
 if(!((((((data12 === "null") || (data12 === "boolean")) || (data12 === "number")) || (data12 === "string")) || (data12 === "array")) || (data12 === "object"))){
-const err26 = {instancePath:instancePath+"/bindings/" + i1+"/valueType",schemaPath:"#/properties/bindings/items/properties/valueType/enum",keyword:"enum",params:{allowedValues: schema2871.properties.bindings.items.properties.valueType.enum},message:"must be equal to one of the allowed values"};
+const err26 = {instancePath:instancePath+"/bindings/" + i1+"/valueType",schemaPath:"#/properties/bindings/items/properties/valueType/enum",keyword:"enum",params:{allowedValues: schema2785.properties.bindings.items.properties.valueType.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err26];
 }
@@ -26667,7 +26667,7 @@ errors++;
 if(data8.encoding !== undefined){
 let data13 = data8.encoding;
 if(!((data13 === "json") || (data13 === "json-text"))){
-const err27 = {instancePath:instancePath+"/bindings/" + i1+"/encoding",schemaPath:"#/properties/bindings/items/properties/encoding/enum",keyword:"enum",params:{allowedValues: schema2871.properties.bindings.items.properties.encoding.enum},message:"must be equal to one of the allowed values"};
+const err27 = {instancePath:instancePath+"/bindings/" + i1+"/encoding",schemaPath:"#/properties/bindings/items/properties/encoding/enum",keyword:"enum",params:{allowedValues: schema2785.properties.bindings.items.properties.encoding.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err27];
 }
@@ -26749,7 +26749,7 @@ errors++;
 if(data14.role !== undefined){
 let data15 = data14.role;
 if(!((((data15 === "generate") || (data15 === "repair")) || (data15 === "judge")) || (data15 === "explain"))){
-const err34 = {instancePath:instancePath+"/inference/role",schemaPath:"#/properties/inference/properties/role/enum",keyword:"enum",params:{allowedValues: schema2871.properties.inference.properties.role.enum},message:"must be equal to one of the allowed values"};
+const err34 = {instancePath:instancePath+"/inference/role",schemaPath:"#/properties/inference/properties/role/enum",keyword:"enum",params:{allowedValues: schema2785.properties.inference.properties.role.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err34];
 }
@@ -26760,8 +26760,8 @@ errors++;
 }
 }
 if(data14.provider !== undefined){
-if(!(validate1690(data14.provider, {instancePath:instancePath+"/inference/provider",parentData:data14,parentDataProperty:"provider",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1690.errors : vErrors.concat(validate1690.errors);
+if(!(validate1639(data14.provider, {instancePath:instancePath+"/inference/provider",parentData:data14,parentDataProperty:"provider",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1639.errors : vErrors.concat(validate1639.errors);
 errors = vErrors.length;
 }
 }
@@ -26825,8 +26825,8 @@ errors++;
 }
 }
 if(data18.expect !== undefined){
-if(!(validate1699(data18.expect, {instancePath:instancePath+"/acceptance/expect",parentData:data18,parentDataProperty:"expect",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1699.errors : vErrors.concat(validate1699.errors);
+if(!(validate1648(data18.expect, {instancePath:instancePath+"/acceptance/expect",parentData:data18,parentDataProperty:"expect",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1648.errors : vErrors.concat(validate1648.errors);
 errors = vErrors.length;
 }
 }
@@ -26928,17 +26928,17 @@ vErrors.push(err46);
 }
 errors++;
 }
-validate1721.errors = vErrors;
+validate1670.errors = vErrors;
 return errors === 0;
 }
-validate1721.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate1670.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 
-function validate1686(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1635(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/workbench/flight/plan/v2.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1686.evaluated;
+const evaluated0 = validate1635.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -27047,7 +27047,7 @@ vErrors.push(err9);
 errors++;
 }
 for(const key0 in data){
-if(!(func52.call(schema2868.properties, key0))){
+if(!(func58.call(schema2782.properties, key0))){
 const err10 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err10];
@@ -27085,7 +27085,7 @@ errors++;
 if(data.principalId !== undefined){
 let data2 = data.principalId;
 if(typeof data2 === "string"){
-if(!pattern121.test(data2)){
+if(!pattern129.test(data2)){
 const err13 = {instancePath:instancePath+"/principalId",schemaPath:"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/principalId/pattern",keyword:"pattern",params:{pattern: "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"},message:"must match pattern \""+"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"+"\""};
 if(vErrors === null){
 vErrors = [err13];
@@ -27108,20 +27108,20 @@ errors++;
 }
 }
 if(data.request !== undefined){
-if(!(validate1687(data.request, {instancePath:instancePath+"/request",parentData:data,parentDataProperty:"request",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1687.errors : vErrors.concat(validate1687.errors);
+if(!(validate1636(data.request, {instancePath:instancePath+"/request",parentData:data,parentDataProperty:"request",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1636.errors : vErrors.concat(validate1636.errors);
 errors = vErrors.length;
 }
 }
 if(data.candidate !== undefined){
-if(!(validate1713(data.candidate, {instancePath:instancePath+"/candidate",parentData:data,parentDataProperty:"candidate",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1713.errors : vErrors.concat(validate1713.errors);
+if(!(validate1662(data.candidate, {instancePath:instancePath+"/candidate",parentData:data,parentDataProperty:"candidate",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1662.errors : vErrors.concat(validate1662.errors);
 errors = vErrors.length;
 }
 }
 if(data.minimum !== undefined){
-if(!func0(data.minimum, schema2893.const)){
-const err15 = {instancePath:instancePath+"/minimum",schemaPath:"https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json#/$defs/minimum/const",keyword:"const",params:{allowedValue: schema2893.const},message:"must be equal to constant"};
+if(!func0(data.minimum, schema2807.const)){
+const err15 = {instancePath:instancePath+"/minimum",schemaPath:"https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json#/$defs/minimum/const",keyword:"const",params:{allowedValue: schema2807.const},message:"must be equal to constant"};
 if(vErrors === null){
 vErrors = [err15];
 }
@@ -27132,8 +27132,8 @@ errors++;
 }
 }
 if(data.stages !== undefined){
-if(!func0(data.stages, schema2894.const)){
-const err16 = {instancePath:instancePath+"/stages",schemaPath:"https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json#/$defs/stages/const",keyword:"const",params:{allowedValue: schema2894.const},message:"must be equal to constant"};
+if(!func0(data.stages, schema2808.const)){
+const err16 = {instancePath:instancePath+"/stages",schemaPath:"https://www.sidefx.io/contracts/workbench/flight/grammar/v2.json#/$defs/stages/const",keyword:"const",params:{allowedValue: schema2808.const},message:"must be equal to constant"};
 if(vErrors === null){
 vErrors = [err16];
 }
@@ -27358,7 +27358,7 @@ errors++;
 if(data8.id !== undefined){
 let data13 = data8.id;
 if(!((((((((data13 === "entry") || (data13 === "candidate")) || (data13 === "validate")) || (data13 === "prove")) || (data13 === "admit")) || (data13 === "publish")) || (data13 === "discover")) || (data13 === "return"))){
-const err31 = {instancePath:instancePath+"/steps/" + i0+"/id",schemaPath:"#/properties/steps/items/properties/id/enum",keyword:"enum",params:{allowedValues: schema2868.properties.steps.items.properties.id.enum},message:"must be equal to one of the allowed values"};
+const err31 = {instancePath:instancePath+"/steps/" + i0+"/id",schemaPath:"#/properties/steps/items/properties/id/enum",keyword:"enum",params:{allowedValues: schema2782.properties.steps.items.properties.id.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err31];
 }
@@ -27369,8 +27369,8 @@ errors++;
 }
 }
 if(data8.binding !== undefined){
-if(!(validate1721(data8.binding, {instancePath:instancePath+"/steps/" + i0+"/binding",parentData:data8,parentDataProperty:"binding",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1721.errors : vErrors.concat(validate1721.errors);
+if(!(validate1670(data8.binding, {instancePath:instancePath+"/steps/" + i0+"/binding",parentData:data8,parentDataProperty:"binding",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1670.errors : vErrors.concat(validate1670.errors);
 errors = vErrors.length;
 }
 }
@@ -27390,7 +27390,7 @@ errors++;
 if(data8.inputDigest !== undefined){
 let data16 = data8.inputDigest;
 if(typeof data16 === "string"){
-if(!pattern112.test(data16)){
+if(!pattern120.test(data16)){
 const err33 = {instancePath:instancePath+"/steps/" + i0+"/inputDigest",schemaPath:"https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/digest/pattern",keyword:"pattern",params:{pattern: "^sha256:[0-9a-f]{64}$"},message:"must match pattern \""+"^sha256:[0-9a-f]{64}$"+"\""};
 if(vErrors === null){
 vErrors = [err33];
@@ -27415,7 +27415,7 @@ errors++;
 if(data8.inputState !== undefined){
 let data17 = data8.inputState;
 if(!((data17 === "complete") || (data17 === "awaiting-products"))){
-const err35 = {instancePath:instancePath+"/steps/" + i0+"/inputState",schemaPath:"#/properties/steps/items/properties/inputState/enum",keyword:"enum",params:{allowedValues: schema2868.properties.steps.items.properties.inputState.enum},message:"must be equal to one of the allowed values"};
+const err35 = {instancePath:instancePath+"/steps/" + i0+"/inputState",schemaPath:"#/properties/steps/items/properties/inputState/enum",keyword:"enum",params:{allowedValues: schema2782.properties.steps.items.properties.inputState.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err35];
 }
@@ -27452,7 +27452,7 @@ errors++;
 if(data.digest !== undefined){
 let data18 = data.digest;
 if(typeof data18 === "string"){
-if(!pattern112.test(data18)){
+if(!pattern120.test(data18)){
 const err38 = {instancePath:instancePath+"/digest",schemaPath:"https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/digest/pattern",keyword:"pattern",params:{pattern: "^sha256:[0-9a-f]{64}$"},message:"must match pattern \""+"^sha256:[0-9a-f]{64}$"+"\""};
 if(vErrors === null){
 vErrors = [err38];
@@ -27477,7 +27477,7 @@ errors++;
 if(data.grammarDigest !== undefined){
 let data19 = data.grammarDigest;
 if(typeof data19 === "string"){
-if(!pattern112.test(data19)){
+if(!pattern120.test(data19)){
 const err40 = {instancePath:instancePath+"/grammarDigest",schemaPath:"https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/digest/pattern",keyword:"pattern",params:{pattern: "^sha256:[0-9a-f]{64}$"},message:"must match pattern \""+"^sha256:[0-9a-f]{64}$"+"\""};
 if(vErrors === null){
 vErrors = [err40];
@@ -27510,28 +27510,28 @@ vErrors.push(err42);
 }
 errors++;
 }
-validate1686.errors = vErrors;
+validate1635.errors = vErrors;
 return errors === 0;
 }
-validate1686.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate1635.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const validate_request = validate1687;
+export const validate_request = validate1636;
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const validate_response = validate1730;
-const schema2901 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/flight/response/v4.json","title":"Consumer flight composition: response","oneOf":[{"type":"object","additionalProperties":false,"required":["disposition","plan","flight","execution"],"properties":{"disposition":{"const":"composed"},"plan":{"$ref":"https://www.sidefx.io/contracts/workbench/flight/plan/v2.json"},"execution":{"$ref":"https://www.sidefx.io/contracts/flight/execution/v2.json"},"flight":{"$ref":"https://www.sidefx.io/contracts/flight/plan/v2.json"}}},{"type":"object","additionalProperties":false,"required":["disposition","diagnostics"],"properties":{"disposition":{"enum":["invalid","incomplete","incompatible","not-found","stale","too-large","unavailable"]},"diagnostics":{"type":"array","items":{"type":"string","minLength":1,"maxLength":200}}}}],"description":"v4 (flight frontier-flight-foundation-consumer-20261115, plan revision 2): the authoring flight is the authoring class of the flight foundation v2. A composed response carries the authoring plan (the class subject), the generic flight plan composeFlight made from it, and that plan's exact estate inputs. unavailable: a schema judge could not finish; no plan and no claim about the request."};
-const schema2902 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/flight/execution/v2.json","title":"Flight promise and recording request","description":"The exact estate inputs a composed plan is recorded with through the existing estate capabilities: the flight-promise.v1 promise (every obligation with the steps whose expectations establish it), promiseChange (the apply-declared-change request that retains it as flight-promise:<promiseId>, its text the canonical promise, its retention fields the foundation projection data), the record-flight-plan request (principal, agent, objective, stepsJson: canonical JSON of flight/executor-plan v2) and recordDigest (SHA-256 of objective + NUL + stepsJson, the digest the estate retains and the open verifies).","type":"object","additionalProperties":false,"required":["planDigest","recordDigest","promise","promiseChange","record"],"properties":{"planDigest":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/digest"},"recordDigest":{"type":"string","pattern":"^[0-9a-f]{64}$"},"promiseChange":{"type":"object","additionalProperties":false,"required":["contractId","changeKind","payload"],"properties":{"contractId":{"const":"declared-change.v1"},"changeKind":{"const":"content-artifact-change"},"payload":{"type":"object","additionalProperties":false,"required":["contractId","artifactKind","text","verificationCapabilityId","preflight","route"],"properties":{"contractId":{"const":"content-artifact-change.v1"},"artifactKind":{"type":"string","pattern":"^flight-promise:[A-Za-z0-9][A-Za-z0-9._-]{0,59}$"},"text":{"type":"string","minLength":2},"verificationCapabilityId":{"type":"string","minLength":1},"preflight":{"type":"object"},"route":{"type":"object"}}}}},"promise":{"type":"object","additionalProperties":false,"required":["contractId","promiseId","workClass","statement","obligations"],"properties":{"contractId":{"const":"flight-promise.v1"},"promiseId":{"type":"string","minLength":1,"maxLength":60},"workClass":{"type":"string","minLength":1},"statement":{"type":"string","minLength":1},"obligations":{"type":"array","minItems":1,"items":{"type":"object","additionalProperties":false,"required":["obligationId","statement","evidence"],"properties":{"obligationId":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/obligationId"},"statement":{"type":"string","minLength":1},"evidence":{"type":"string","minLength":1}}}}}},"record":{"type":"object","additionalProperties":false,"required":["principalId","agentId","objective","stepsJson"],"properties":{"principalId":{"type":"string","pattern":"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"},"agentId":{"type":"string","minLength":1,"maxLength":255},"objective":{"type":"string","minLength":1,"maxLength":2000},"stepsJson":{"type":"string","minLength":2}}}}};
-const schema2905 = {"type":"string","pattern":"^sha256:[0-9a-f]{64}$"};
-const schema2906 = {"type":"string","minLength":1,"maxLength":200};
-const pattern756 = new RegExp("^[0-9a-f]{64}$", "u");
-const pattern1924 = new RegExp("^flight-promise:[A-Za-z0-9][A-Za-z0-9._-]{0,59}$", "u");
+export const validate_response = validate1679;
+const schema2815 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/flight/response/v4.json","title":"Consumer flight composition: response","oneOf":[{"type":"object","additionalProperties":false,"required":["disposition","plan","flight","execution"],"properties":{"disposition":{"const":"composed"},"plan":{"$ref":"https://www.sidefx.io/contracts/workbench/flight/plan/v2.json"},"execution":{"$ref":"https://www.sidefx.io/contracts/flight/execution/v2.json"},"flight":{"$ref":"https://www.sidefx.io/contracts/flight/plan/v2.json"}}},{"type":"object","additionalProperties":false,"required":["disposition","diagnostics"],"properties":{"disposition":{"enum":["invalid","incomplete","incompatible","not-found","stale","too-large","unavailable"]},"diagnostics":{"type":"array","items":{"type":"string","minLength":1,"maxLength":200}}}}],"description":"v4 (flight frontier-flight-foundation-consumer-20261115, plan revision 2): the authoring flight is the authoring class of the flight foundation v2. A composed response carries the authoring plan (the class subject), the generic flight plan composeFlight made from it, and that plan's exact estate inputs. unavailable: a schema judge could not finish; no plan and no claim about the request."};
+const schema2816 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/flight/execution/v2.json","title":"Flight promise and recording request","description":"The exact estate inputs a composed plan is recorded with through the existing estate capabilities: the flight-promise.v1 promise (every obligation with the steps whose expectations establish it), promiseChange (the apply-declared-change request that retains it as flight-promise:<promiseId>, its text the canonical promise, its retention fields the foundation projection data), the record-flight-plan request (principal, agent, objective, stepsJson: canonical JSON of flight/executor-plan v2) and recordDigest (SHA-256 of objective + NUL + stepsJson, the digest the estate retains and the open verifies).","type":"object","additionalProperties":false,"required":["planDigest","recordDigest","promise","promiseChange","record"],"properties":{"planDigest":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/digest"},"recordDigest":{"type":"string","pattern":"^[0-9a-f]{64}$"},"promiseChange":{"type":"object","additionalProperties":false,"required":["contractId","changeKind","payload"],"properties":{"contractId":{"const":"declared-change.v1"},"changeKind":{"const":"content-artifact-change"},"payload":{"type":"object","additionalProperties":false,"required":["contractId","artifactKind","text","verificationCapabilityId","preflight","route"],"properties":{"contractId":{"const":"content-artifact-change.v1"},"artifactKind":{"type":"string","pattern":"^flight-promise:[A-Za-z0-9][A-Za-z0-9._-]{0,59}$"},"text":{"type":"string","minLength":2},"verificationCapabilityId":{"type":"string","minLength":1},"preflight":{"type":"object"},"route":{"type":"object"}}}}},"promise":{"type":"object","additionalProperties":false,"required":["contractId","promiseId","workClass","statement","obligations"],"properties":{"contractId":{"const":"flight-promise.v1"},"promiseId":{"type":"string","minLength":1,"maxLength":60},"workClass":{"type":"string","minLength":1},"statement":{"type":"string","minLength":1},"obligations":{"type":"array","minItems":1,"items":{"type":"object","additionalProperties":false,"required":["obligationId","statement","evidence"],"properties":{"obligationId":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/obligationId"},"statement":{"type":"string","minLength":1},"evidence":{"type":"string","minLength":1}}}}}},"record":{"type":"object","additionalProperties":false,"required":["principalId","agentId","objective","stepsJson"],"properties":{"principalId":{"type":"string","pattern":"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"},"agentId":{"type":"string","minLength":1,"maxLength":255},"objective":{"type":"string","minLength":1,"maxLength":2000},"stepsJson":{"type":"string","minLength":2}}}}};
+const schema2819 = {"type":"string","pattern":"^sha256:[0-9a-f]{64}$"};
+const schema2820 = {"type":"string","minLength":1,"maxLength":200};
+const pattern712 = new RegExp("^[0-9a-f]{64}$", "u");
+const pattern1874 = new RegExp("^flight-promise:[A-Za-z0-9][A-Za-z0-9._-]{0,59}$", "u");
 
-function validate1732(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1681(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/flight/execution/v2.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1732.evaluated;
+const evaluated0 = validate1681.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -27604,7 +27604,7 @@ errors++;
 if(data.planDigest !== undefined){
 let data0 = data.planDigest;
 if(typeof data0 === "string"){
-if(!pattern112.test(data0)){
+if(!pattern120.test(data0)){
 const err6 = {instancePath:instancePath+"/planDigest",schemaPath:"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/digest/pattern",keyword:"pattern",params:{pattern: "^sha256:[0-9a-f]{64}$"},message:"must match pattern \""+"^sha256:[0-9a-f]{64}$"+"\""};
 if(vErrors === null){
 vErrors = [err6];
@@ -27629,7 +27629,7 @@ errors++;
 if(data.recordDigest !== undefined){
 let data1 = data.recordDigest;
 if(typeof data1 === "string"){
-if(!pattern756.test(data1)){
+if(!pattern712.test(data1)){
 const err8 = {instancePath:instancePath+"/recordDigest",schemaPath:"#/properties/recordDigest/pattern",keyword:"pattern",params:{pattern: "^[0-9a-f]{64}$"},message:"must match pattern \""+"^[0-9a-f]{64}$"+"\""};
 if(vErrors === null){
 vErrors = [err8];
@@ -27810,7 +27810,7 @@ errors++;
 if(data5.artifactKind !== undefined){
 let data7 = data5.artifactKind;
 if(typeof data7 === "string"){
-if(!pattern1924.test(data7)){
+if(!pattern1874.test(data7)){
 const err24 = {instancePath:instancePath+"/promiseChange/payload/artifactKind",schemaPath:"#/properties/promiseChange/properties/payload/properties/artifactKind/pattern",keyword:"pattern",params:{pattern: "^flight-promise:[A-Za-z0-9][A-Za-z0-9._-]{0,59}$"},message:"must match pattern \""+"^flight-promise:[A-Za-z0-9][A-Za-z0-9._-]{0,59}$"+"\""};
 if(vErrors === null){
 vErrors = [err24];
@@ -28332,7 +28332,7 @@ errors++;
 if(data22.principalId !== undefined){
 let data23 = data22.principalId;
 if(typeof data23 === "string"){
-if(!pattern121.test(data23)){
+if(!pattern129.test(data23)){
 const err68 = {instancePath:instancePath+"/record/principalId",schemaPath:"#/properties/record/properties/principalId/pattern",keyword:"pattern",params:{pattern: "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"},message:"must match pattern \""+"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"+"\""};
 if(vErrors === null){
 vErrors = [err68];
@@ -28472,27 +28472,27 @@ vErrors.push(err79);
 }
 errors++;
 }
-validate1732.errors = vErrors;
+validate1681.errors = vErrors;
 return errors === 0;
 }
-validate1732.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate1681.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema2907 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/flight/plan/v2.json","title":"Flight plan (flight-plan.v1): a mission composed with the pinned foundation","description":"The deterministic plan src/lib/flight.js composeFlight returns: the foundation pin, the mission as given with its digest, each step as planned (its input digest, whether its input is complete or awaits an earlier product, and the obligations it establishes), the promise obligations, and the canonical digest of all of it. The same mission and foundation give the same plan bytes.","type":"object","additionalProperties":false,"required":["contractId","foundation","missionDigest","mission","steps","obligations","digest"],"properties":{"contractId":{"const":"flight-plan.v2"},"foundation":{"type":"object","additionalProperties":false,"required":["id","version","digest"],"properties":{"id":{"const":"sidefx-flight-foundation"},"version":{"const":2},"digest":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/digest"}}},"missionDigest":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/digest"},"mission":{"$ref":"https://www.sidefx.io/contracts/flight/mission/v2.json"},"steps":{"type":"array","minItems":1,"items":{"type":"object","additionalProperties":false,"required":["stepId","executor","dependsOn","action","input","inputDigest","inputState","bind","acceptance","obligationIds"],"properties":{"stepId":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/id"},"executor":{"enum":["estate","frontier"]},"dependsOn":{"type":"array","items":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/id"}},"action":{"oneOf":[{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/estateAction"},{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/frontierAction"}]},"input":{"type":"object"},"inputDigest":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/digest"},"inputState":{"enum":["complete","awaiting-products"]},"bind":{"type":"array","items":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/bind"}},"acceptance":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/expectation"},"obligationIds":{"type":"array","minItems":1,"uniqueItems":true,"items":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/obligationId"}}}}},"obligations":{"type":"array","minItems":1,"items":{"type":"object","additionalProperties":false,"required":["obligationId","statement"],"properties":{"obligationId":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/obligationId"},"statement":{"type":"string","minLength":1}}}},"digest":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/digest"}}};
-const schema2913 = {"type":"string","pattern":"^[a-z0-9][a-z0-9-]{0,63}$"};
-const pattern686 = new RegExp("^[a-z0-9][a-z0-9-]{0,63}$", "u");
-const schema2910 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/flight/mission/v2.json","title":"Flight mission (flight-mission.v1): the variability of one flight","description":"Everything that makes a flight this flight, and nothing else: its identities, objective, obligations, steps (purpose, dependencies, executor, pinned action, typed input, typed bindings, acceptance and the obligations it establishes), optional inputs, outputs, constraints and the class subject. Open, close, step obligations and transitions are the foundation's: a mission naming them is refused (ENVELOPE_OVERRIDE), and a step naming a route (recover, retry, fallback, waitWhen, alternate, skip) is refused (ROUTE_NOT_PERMITTED).","$comment":"v1. Steps run in the order listed; a step depends only on steps listed before it. subject: the class subject's pins (the authoring class carries its authoring plan digest, grammar digest, recipe and profile pins), carried into the projection header unchanged.","type":"object","additionalProperties":false,"required":["contractId","class","principalId","agentId","promiseId","workClass","objective","obligations","steps"],"properties":{"contractId":{"const":"flight-mission.v2"},"class":{"enum":["general","authoring"]},"principalId":{"type":"string","pattern":"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"},"agentId":{"type":"string","minLength":1,"maxLength":255,"pattern":"^[A-Za-z0-9][A-Za-z0-9._-]*$"},"promiseId":{"type":"string","minLength":1,"maxLength":60,"pattern":"^[A-Za-z0-9][A-Za-z0-9._-]*$"},"workClass":{"type":"string","minLength":1,"maxLength":100,"pattern":"^[a-z0-9][a-z0-9-]*$"},"objective":{"type":"string","minLength":1,"maxLength":2000},"subject":{"type":"object","maxProperties":20},"inputs":{"type":"object"},"obligations":{"type":"array","minItems":1,"maxItems":200,"items":{"type":"object","additionalProperties":false,"required":["obligationId","statement"],"properties":{"obligationId":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/obligationId"},"statement":{"type":"string","minLength":1,"maxLength":400}}}},"steps":{"type":"array","minItems":1,"maxItems":100,"items":{"$ref":"#/$defs/step"}},"outputs":{"type":"array","maxItems":100,"items":{"type":"object","additionalProperties":false,"required":["name","fromStep","path"],"properties":{"name":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/id"},"fromStep":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/id"},"path":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/jsonPath"},"consumers":{"type":"array","items":{"type":"string","minLength":1,"maxLength":200}}}}},"constraints":{"type":"array","maxItems":50,"items":{"type":"string","minLength":1,"maxLength":400}}},"$defs":{"step":{"type":"object","additionalProperties":false,"required":["stepId","purpose","dependsOn","executor","action","input","acceptance","establishes"],"properties":{"stepId":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/id"},"purpose":{"type":"string","minLength":1,"maxLength":400},"dependsOn":{"type":"array","uniqueItems":true,"maxItems":100,"items":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/id"}},"executor":{"enum":["estate","frontier"]},"action":{"oneOf":[{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/estateAction"},{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/frontierAction"}]},"input":{"type":"object"},"bind":{"type":"array","maxItems":100,"items":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/bind"}},"acceptance":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/expectation"},"establishes":{"type":"array","minItems":1,"uniqueItems":true,"items":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/obligationId"}}}}},"examples":[{"contractId":"flight-mission.v2","class":"general","principalId":"565de6d4-ebcd-408b-9359-04d21dc62183","agentId":"example-read-flight","promiseId":"example-read-flight","workClass":"flight-foundation-proof","objective":"Read one capability declaration and hold its digest.","obligations":[{"obligationId":"declaration-read","statement":"The declaration is read at its pinned digest."}],"steps":[{"stepId":"read-declaration","purpose":"Read the declaration.","dependsOn":[],"executor":"estate","action":{"capability":{"id":"read-declared-capability-document","revision":"1","digest":"sha256:0000000000000000000000000000000000000000000000000000000000000000"},"namespace":"sidefx:capabilities","input":{"id":"read-declared-capability-document-request.v1","revision":"2","digest":"sha256:1111111111111111111111111111111111111111111111111111111111111111","schemaText":"{\"type\":\"object\"}"},"output":{"id":"declared-capability-document.v1","revision":"3","digest":"sha256:2222222222222222222222222222222222222222222222222222222222222222","schemaText":"{\"type\":\"object\"}"}},"input":{"capabilityId":"read-widget-state","namespaceId":"sidefx:capabilities"},"acceptance":{"path":"$.documentInstalled","equals":true},"establishes":["declaration-read"]}]}]};
-const schema2926 = {"type":"string","maxLength":4000,"pattern":"^\\$(?:\\.[A-Za-z_][A-Za-z0-9_-]*|\\.\"(?:[^\"\\\\\\u0000-\\u001f]|\\\\[\"\\\\/bfnrt]|\\\\u[0-9a-fA-F]{4})*\"|\\[(?:0|[1-9][0-9]*)\\])*$"};
-const pattern952 = new RegExp("^[A-Za-z0-9][A-Za-z0-9._-]*$", "u");
-const pattern915 = new RegExp("^[a-z0-9][a-z0-9-]*$", "u");
-const schema2912 = {"type":"object","additionalProperties":false,"required":["stepId","purpose","dependsOn","executor","action","input","acceptance","establishes"],"properties":{"stepId":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/id"},"purpose":{"type":"string","minLength":1,"maxLength":400},"dependsOn":{"type":"array","uniqueItems":true,"maxItems":100,"items":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/id"}},"executor":{"enum":["estate","frontier"]},"action":{"oneOf":[{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/estateAction"},{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/frontierAction"}]},"input":{"type":"object"},"bind":{"type":"array","maxItems":100,"items":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/bind"}},"acceptance":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/expectation"},"establishes":{"type":"array","minItems":1,"uniqueItems":true,"items":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/obligationId"}}}};
-const schema2915 = {"type":"object","additionalProperties":false,"required":["capability","namespace","input","output"],"properties":{"capability":{"$ref":"#/$defs/pin"},"namespace":{"type":"string","minLength":1,"maxLength":200},"execution":{"$ref":"#/$defs/pin"},"input":{"$ref":"#/$defs/snapshot"},"output":{"$ref":"#/$defs/snapshot"}}};
-const schema2916 = {"type":"object","additionalProperties":false,"required":["id","revision","digest"],"properties":{"id":{"type":"string","minLength":1,"maxLength":200},"revision":{"type":"string","pattern":"^[1-9][0-9]*$"},"digest":{"type":"string","pattern":"^sha256:[0-9a-f]{64}$"}}};
-const schema2918 = {"type":"object","additionalProperties":false,"required":["id","revision","digest","schemaText"],"properties":{"id":{"type":"string","minLength":1,"maxLength":200},"revision":{"type":"string","pattern":"^[1-9][0-9]*$"},"digest":{"type":"string","pattern":"^sha256:[0-9a-f]{64}$"},"schemaText":{"type":"string","minLength":2}}};
+const schema2821 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/flight/plan/v2.json","title":"Flight plan (flight-plan.v1): a mission composed with the pinned foundation","description":"The deterministic plan src/lib/flight.js composeFlight returns: the foundation pin, the mission as given with its digest, each step as planned (its input digest, whether its input is complete or awaits an earlier product, and the obligations it establishes), the promise obligations, and the canonical digest of all of it. The same mission and foundation give the same plan bytes.","type":"object","additionalProperties":false,"required":["contractId","foundation","missionDigest","mission","steps","obligations","digest"],"properties":{"contractId":{"const":"flight-plan.v2"},"foundation":{"type":"object","additionalProperties":false,"required":["id","version","digest"],"properties":{"id":{"const":"sidefx-flight-foundation"},"version":{"const":2},"digest":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/digest"}}},"missionDigest":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/digest"},"mission":{"$ref":"https://www.sidefx.io/contracts/flight/mission/v2.json"},"steps":{"type":"array","minItems":1,"items":{"type":"object","additionalProperties":false,"required":["stepId","executor","dependsOn","action","input","inputDigest","inputState","bind","acceptance","obligationIds"],"properties":{"stepId":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/id"},"executor":{"enum":["estate","frontier"]},"dependsOn":{"type":"array","items":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/id"}},"action":{"oneOf":[{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/estateAction"},{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/frontierAction"}]},"input":{"type":"object"},"inputDigest":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/digest"},"inputState":{"enum":["complete","awaiting-products"]},"bind":{"type":"array","items":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/bind"}},"acceptance":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/expectation"},"obligationIds":{"type":"array","minItems":1,"uniqueItems":true,"items":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/obligationId"}}}}},"obligations":{"type":"array","minItems":1,"items":{"type":"object","additionalProperties":false,"required":["obligationId","statement"],"properties":{"obligationId":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/obligationId"},"statement":{"type":"string","minLength":1}}}},"digest":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/digest"}}};
+const schema2827 = {"type":"string","pattern":"^[a-z0-9][a-z0-9-]{0,63}$"};
+const pattern1882 = new RegExp("^[a-z0-9][a-z0-9-]{0,63}$", "u");
+const schema2824 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/flight/mission/v2.json","title":"Flight mission (flight-mission.v1): the variability of one flight","description":"Everything that makes a flight this flight, and nothing else: its identities, objective, obligations, steps (purpose, dependencies, executor, pinned action, typed input, typed bindings, acceptance and the obligations it establishes), optional inputs, outputs, constraints and the class subject. Open, close, step obligations and transitions are the foundation's: a mission naming them is refused (ENVELOPE_OVERRIDE), and a step naming a route (recover, retry, fallback, waitWhen, alternate, skip) is refused (ROUTE_NOT_PERMITTED).","$comment":"v1. Steps run in the order listed; a step depends only on steps listed before it. subject: the class subject's pins (the authoring class carries its authoring plan digest, grammar digest, recipe and profile pins), carried into the projection header unchanged.","type":"object","additionalProperties":false,"required":["contractId","class","principalId","agentId","promiseId","workClass","objective","obligations","steps"],"properties":{"contractId":{"const":"flight-mission.v2"},"class":{"enum":["general","authoring"]},"principalId":{"type":"string","pattern":"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"},"agentId":{"type":"string","minLength":1,"maxLength":255,"pattern":"^[A-Za-z0-9][A-Za-z0-9._-]*$"},"promiseId":{"type":"string","minLength":1,"maxLength":60,"pattern":"^[A-Za-z0-9][A-Za-z0-9._-]*$"},"workClass":{"type":"string","minLength":1,"maxLength":100,"pattern":"^[a-z0-9][a-z0-9-]*$"},"objective":{"type":"string","minLength":1,"maxLength":2000},"subject":{"type":"object","maxProperties":20},"inputs":{"type":"object"},"obligations":{"type":"array","minItems":1,"maxItems":200,"items":{"type":"object","additionalProperties":false,"required":["obligationId","statement"],"properties":{"obligationId":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/obligationId"},"statement":{"type":"string","minLength":1,"maxLength":400}}}},"steps":{"type":"array","minItems":1,"maxItems":100,"items":{"$ref":"#/$defs/step"}},"outputs":{"type":"array","maxItems":100,"items":{"type":"object","additionalProperties":false,"required":["name","fromStep","path"],"properties":{"name":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/id"},"fromStep":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/id"},"path":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/jsonPath"},"consumers":{"type":"array","items":{"type":"string","minLength":1,"maxLength":200}}}}},"constraints":{"type":"array","maxItems":50,"items":{"type":"string","minLength":1,"maxLength":400}}},"$defs":{"step":{"type":"object","additionalProperties":false,"required":["stepId","purpose","dependsOn","executor","action","input","acceptance","establishes"],"properties":{"stepId":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/id"},"purpose":{"type":"string","minLength":1,"maxLength":400},"dependsOn":{"type":"array","uniqueItems":true,"maxItems":100,"items":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/id"}},"executor":{"enum":["estate","frontier"]},"action":{"oneOf":[{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/estateAction"},{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/frontierAction"}]},"input":{"type":"object"},"bind":{"type":"array","maxItems":100,"items":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/bind"}},"acceptance":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/expectation"},"establishes":{"type":"array","minItems":1,"uniqueItems":true,"items":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/obligationId"}}}}},"examples":[{"contractId":"flight-mission.v2","class":"general","principalId":"565de6d4-ebcd-408b-9359-04d21dc62183","agentId":"example-read-flight","promiseId":"example-read-flight","workClass":"flight-foundation-proof","objective":"Read one capability declaration and hold its digest.","obligations":[{"obligationId":"declaration-read","statement":"The declaration is read at its pinned digest."}],"steps":[{"stepId":"read-declaration","purpose":"Read the declaration.","dependsOn":[],"executor":"estate","action":{"capability":{"id":"read-declared-capability-document","revision":"1","digest":"sha256:0000000000000000000000000000000000000000000000000000000000000000"},"namespace":"sidefx:capabilities","input":{"id":"read-declared-capability-document-request.v1","revision":"2","digest":"sha256:1111111111111111111111111111111111111111111111111111111111111111","schemaText":"{\"type\":\"object\"}"},"output":{"id":"declared-capability-document.v1","revision":"3","digest":"sha256:2222222222222222222222222222222222222222222222222222222222222222","schemaText":"{\"type\":\"object\"}"}},"input":{"capabilityId":"read-widget-state","namespaceId":"sidefx:capabilities"},"acceptance":{"path":"$.documentInstalled","equals":true},"establishes":["declaration-read"]}]}]};
+const schema2840 = {"type":"string","maxLength":4000,"pattern":"^\\$(?:\\.[A-Za-z_][A-Za-z0-9_-]*|\\.\"(?:[^\"\\\\\\u0000-\\u001f]|\\\\[\"\\\\/bfnrt]|\\\\u[0-9a-fA-F]{4})*\"|\\[(?:0|[1-9][0-9]*)\\])*$"};
+const pattern902 = new RegExp("^[A-Za-z0-9][A-Za-z0-9._-]*$", "u");
+const pattern865 = new RegExp("^[a-z0-9][a-z0-9-]*$", "u");
+const schema2826 = {"type":"object","additionalProperties":false,"required":["stepId","purpose","dependsOn","executor","action","input","acceptance","establishes"],"properties":{"stepId":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/id"},"purpose":{"type":"string","minLength":1,"maxLength":400},"dependsOn":{"type":"array","uniqueItems":true,"maxItems":100,"items":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/id"}},"executor":{"enum":["estate","frontier"]},"action":{"oneOf":[{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/estateAction"},{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/frontierAction"}]},"input":{"type":"object"},"bind":{"type":"array","maxItems":100,"items":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/bind"}},"acceptance":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/expectation"},"establishes":{"type":"array","minItems":1,"uniqueItems":true,"items":{"$ref":"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/obligationId"}}}};
+const schema2829 = {"type":"object","additionalProperties":false,"required":["capability","namespace","input","output"],"properties":{"capability":{"$ref":"#/$defs/pin"},"namespace":{"type":"string","minLength":1,"maxLength":200},"execution":{"$ref":"#/$defs/pin"},"input":{"$ref":"#/$defs/snapshot"},"output":{"$ref":"#/$defs/snapshot"}}};
+const schema2830 = {"type":"object","additionalProperties":false,"required":["id","revision","digest"],"properties":{"id":{"type":"string","minLength":1,"maxLength":200},"revision":{"type":"string","pattern":"^[1-9][0-9]*$"},"digest":{"type":"string","pattern":"^sha256:[0-9a-f]{64}$"}}};
+const schema2832 = {"type":"object","additionalProperties":false,"required":["id","revision","digest","schemaText"],"properties":{"id":{"type":"string","minLength":1,"maxLength":200},"revision":{"type":"string","pattern":"^[1-9][0-9]*$"},"digest":{"type":"string","pattern":"^sha256:[0-9a-f]{64}$"},"schemaText":{"type":"string","minLength":2}}};
 
-function validate1738(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1687(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1738.evaluated;
+const evaluated0 = validate1687.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -28635,7 +28635,7 @@ errors++;
 if(data0.revision !== undefined){
 let data2 = data0.revision;
 if(typeof data2 === "string"){
-if(!pattern1902.test(data2)){
+if(!pattern1852.test(data2)){
 const err12 = {instancePath:instancePath+"/capability/revision",schemaPath:"#/$defs/pin/properties/revision/pattern",keyword:"pattern",params:{pattern: "^[1-9][0-9]*$"},message:"must match pattern \""+"^[1-9][0-9]*$"+"\""};
 if(vErrors === null){
 vErrors = [err12];
@@ -28660,7 +28660,7 @@ errors++;
 if(data0.digest !== undefined){
 let data3 = data0.digest;
 if(typeof data3 === "string"){
-if(!pattern112.test(data3)){
+if(!pattern120.test(data3)){
 const err14 = {instancePath:instancePath+"/capability/digest",schemaPath:"#/$defs/pin/properties/digest/pattern",keyword:"pattern",params:{pattern: "^sha256:[0-9a-f]{64}$"},message:"must match pattern \""+"^sha256:[0-9a-f]{64}$"+"\""};
 if(vErrors === null){
 vErrors = [err14];
@@ -28812,7 +28812,7 @@ errors++;
 if(data5.revision !== undefined){
 let data7 = data5.revision;
 if(typeof data7 === "string"){
-if(!pattern1902.test(data7)){
+if(!pattern1852.test(data7)){
 const err27 = {instancePath:instancePath+"/execution/revision",schemaPath:"#/$defs/pin/properties/revision/pattern",keyword:"pattern",params:{pattern: "^[1-9][0-9]*$"},message:"must match pattern \""+"^[1-9][0-9]*$"+"\""};
 if(vErrors === null){
 vErrors = [err27];
@@ -28837,7 +28837,7 @@ errors++;
 if(data5.digest !== undefined){
 let data8 = data5.digest;
 if(typeof data8 === "string"){
-if(!pattern112.test(data8)){
+if(!pattern120.test(data8)){
 const err29 = {instancePath:instancePath+"/execution/digest",schemaPath:"#/$defs/pin/properties/digest/pattern",keyword:"pattern",params:{pattern: "^sha256:[0-9a-f]{64}$"},message:"must match pattern \""+"^sha256:[0-9a-f]{64}$"+"\""};
 if(vErrors === null){
 vErrors = [err29];
@@ -28964,7 +28964,7 @@ errors++;
 if(data9.revision !== undefined){
 let data11 = data9.revision;
 if(typeof data11 === "string"){
-if(!pattern1902.test(data11)){
+if(!pattern1852.test(data11)){
 const err40 = {instancePath:instancePath+"/input/revision",schemaPath:"#/$defs/snapshot/properties/revision/pattern",keyword:"pattern",params:{pattern: "^[1-9][0-9]*$"},message:"must match pattern \""+"^[1-9][0-9]*$"+"\""};
 if(vErrors === null){
 vErrors = [err40];
@@ -28989,7 +28989,7 @@ errors++;
 if(data9.digest !== undefined){
 let data12 = data9.digest;
 if(typeof data12 === "string"){
-if(!pattern112.test(data12)){
+if(!pattern120.test(data12)){
 const err42 = {instancePath:instancePath+"/input/digest",schemaPath:"#/$defs/snapshot/properties/digest/pattern",keyword:"pattern",params:{pattern: "^sha256:[0-9a-f]{64}$"},message:"must match pattern \""+"^sha256:[0-9a-f]{64}$"+"\""};
 if(vErrors === null){
 vErrors = [err42];
@@ -29141,7 +29141,7 @@ errors++;
 if(data14.revision !== undefined){
 let data16 = data14.revision;
 if(typeof data16 === "string"){
-if(!pattern1902.test(data16)){
+if(!pattern1852.test(data16)){
 const err55 = {instancePath:instancePath+"/output/revision",schemaPath:"#/$defs/snapshot/properties/revision/pattern",keyword:"pattern",params:{pattern: "^[1-9][0-9]*$"},message:"must match pattern \""+"^[1-9][0-9]*$"+"\""};
 if(vErrors === null){
 vErrors = [err55];
@@ -29166,7 +29166,7 @@ errors++;
 if(data14.digest !== undefined){
 let data17 = data14.digest;
 if(typeof data17 === "string"){
-if(!pattern112.test(data17)){
+if(!pattern120.test(data17)){
 const err57 = {instancePath:instancePath+"/output/digest",schemaPath:"#/$defs/snapshot/properties/digest/pattern",keyword:"pattern",params:{pattern: "^sha256:[0-9a-f]{64}$"},message:"must match pattern \""+"^sha256:[0-9a-f]{64}$"+"\""};
 if(vErrors === null){
 vErrors = [err57];
@@ -29236,18 +29236,18 @@ vErrors.push(err62);
 }
 errors++;
 }
-validate1738.errors = vErrors;
+validate1687.errors = vErrors;
 return errors === 0;
 }
-validate1738.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate1687.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema2920 = {"type":"object","additionalProperties":false,"required":["script","scriptDigest","cwd","input","output"],"properties":{"script":{"type":"string","pattern":"^[A-Za-z0-9_][A-Za-z0-9_./-]{0,399}$"},"scriptDigest":{"$ref":"#/$defs/digest"},"cwd":{"type":"string","minLength":1,"maxLength":400},"input":{"$ref":"#/$defs/snapshot"},"output":{"$ref":"#/$defs/snapshot"}}};
-const pattern1942 = new RegExp("^[A-Za-z0-9_][A-Za-z0-9_./-]{0,399}$", "u");
+const schema2834 = {"type":"object","additionalProperties":false,"required":["script","scriptDigest","cwd","input","output"],"properties":{"script":{"type":"string","pattern":"^[A-Za-z0-9_][A-Za-z0-9_./-]{0,399}$"},"scriptDigest":{"$ref":"#/$defs/digest"},"cwd":{"type":"string","minLength":1,"maxLength":400},"input":{"$ref":"#/$defs/snapshot"},"output":{"$ref":"#/$defs/snapshot"}}};
+const pattern1892 = new RegExp("^[A-Za-z0-9_][A-Za-z0-9_./-]{0,399}$", "u");
 
-function validate1740(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1689(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1740.evaluated;
+const evaluated0 = validate1689.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -29320,7 +29320,7 @@ errors++;
 if(data.script !== undefined){
 let data0 = data.script;
 if(typeof data0 === "string"){
-if(!pattern1942.test(data0)){
+if(!pattern1892.test(data0)){
 const err6 = {instancePath:instancePath+"/script",schemaPath:"#/properties/script/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9_][A-Za-z0-9_./-]{0,399}$"},message:"must match pattern \""+"^[A-Za-z0-9_][A-Za-z0-9_./-]{0,399}$"+"\""};
 if(vErrors === null){
 vErrors = [err6];
@@ -29345,7 +29345,7 @@ errors++;
 if(data.scriptDigest !== undefined){
 let data1 = data.scriptDigest;
 if(typeof data1 === "string"){
-if(!pattern112.test(data1)){
+if(!pattern120.test(data1)){
 const err8 = {instancePath:instancePath+"/scriptDigest",schemaPath:"#/$defs/digest/pattern",keyword:"pattern",params:{pattern: "^sha256:[0-9a-f]{64}$"},message:"must match pattern \""+"^sha256:[0-9a-f]{64}$"+"\""};
 if(vErrors === null){
 vErrors = [err8];
@@ -29495,7 +29495,7 @@ errors++;
 if(data3.revision !== undefined){
 let data5 = data3.revision;
 if(typeof data5 === "string"){
-if(!pattern1902.test(data5)){
+if(!pattern1852.test(data5)){
 const err21 = {instancePath:instancePath+"/input/revision",schemaPath:"#/$defs/snapshot/properties/revision/pattern",keyword:"pattern",params:{pattern: "^[1-9][0-9]*$"},message:"must match pattern \""+"^[1-9][0-9]*$"+"\""};
 if(vErrors === null){
 vErrors = [err21];
@@ -29520,7 +29520,7 @@ errors++;
 if(data3.digest !== undefined){
 let data6 = data3.digest;
 if(typeof data6 === "string"){
-if(!pattern112.test(data6)){
+if(!pattern120.test(data6)){
 const err23 = {instancePath:instancePath+"/input/digest",schemaPath:"#/$defs/snapshot/properties/digest/pattern",keyword:"pattern",params:{pattern: "^sha256:[0-9a-f]{64}$"},message:"must match pattern \""+"^sha256:[0-9a-f]{64}$"+"\""};
 if(vErrors === null){
 vErrors = [err23];
@@ -29672,7 +29672,7 @@ errors++;
 if(data8.revision !== undefined){
 let data10 = data8.revision;
 if(typeof data10 === "string"){
-if(!pattern1902.test(data10)){
+if(!pattern1852.test(data10)){
 const err36 = {instancePath:instancePath+"/output/revision",schemaPath:"#/$defs/snapshot/properties/revision/pattern",keyword:"pattern",params:{pattern: "^[1-9][0-9]*$"},message:"must match pattern \""+"^[1-9][0-9]*$"+"\""};
 if(vErrors === null){
 vErrors = [err36];
@@ -29697,7 +29697,7 @@ errors++;
 if(data8.digest !== undefined){
 let data11 = data8.digest;
 if(typeof data11 === "string"){
-if(!pattern112.test(data11)){
+if(!pattern120.test(data11)){
 const err38 = {instancePath:instancePath+"/output/digest",schemaPath:"#/$defs/snapshot/properties/digest/pattern",keyword:"pattern",params:{pattern: "^sha256:[0-9a-f]{64}$"},message:"must match pattern \""+"^sha256:[0-9a-f]{64}$"+"\""};
 if(vErrors === null){
 vErrors = [err38];
@@ -29767,17 +29767,17 @@ vErrors.push(err43);
 }
 errors++;
 }
-validate1740.errors = vErrors;
+validate1689.errors = vErrors;
 return errors === 0;
 }
-validate1740.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate1689.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema2924 = {"type":"object","additionalProperties":false,"required":["fromStep","path","target","valueType"],"properties":{"fromStep":{"$ref":"#/$defs/id"},"path":{"$ref":"#/$defs/jsonPath"},"target":{"type":"string","pattern":"^[A-Za-z_][A-Za-z0-9_]*$","maxLength":400},"valueType":{"enum":["null","boolean","number","string","array","object"]},"encoding":{"enum":["json","json-text"]}}};
+const schema2838 = {"type":"object","additionalProperties":false,"required":["fromStep","path","target","valueType"],"properties":{"fromStep":{"$ref":"#/$defs/id"},"path":{"$ref":"#/$defs/jsonPath"},"target":{"type":"string","pattern":"^[A-Za-z_][A-Za-z0-9_]*$","maxLength":400},"valueType":{"enum":["null","boolean","number","string","array","object"]},"encoding":{"enum":["json","json-text"]}}};
 
-function validate1742(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1691(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1742.evaluated;
+const evaluated0 = validate1691.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -29840,7 +29840,7 @@ errors++;
 if(data.fromStep !== undefined){
 let data0 = data.fromStep;
 if(typeof data0 === "string"){
-if(!pattern686.test(data0)){
+if(!pattern1882.test(data0)){
 const err5 = {instancePath:instancePath+"/fromStep",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]{0,63}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]{0,63}$"+"\""};
 if(vErrors === null){
 vErrors = [err5];
@@ -29875,7 +29875,7 @@ vErrors.push(err7);
 }
 errors++;
 }
-if(!pattern1909.test(data1)){
+if(!pattern1859.test(data1)){
 const err8 = {instancePath:instancePath+"/path",schemaPath:"#/$defs/jsonPath/pattern",keyword:"pattern",params:{pattern: "^\\$(?:\\.[A-Za-z_][A-Za-z0-9_-]*|\\.\"(?:[^\"\\\\\\u0000-\\u001f]|\\\\[\"\\\\/bfnrt]|\\\\u[0-9a-fA-F]{4})*\"|\\[(?:0|[1-9][0-9]*)\\])*$"},message:"must match pattern \""+"^\\$(?:\\.[A-Za-z_][A-Za-z0-9_-]*|\\.\"(?:[^\"\\\\\\u0000-\\u001f]|\\\\[\"\\\\/bfnrt]|\\\\u[0-9a-fA-F]{4})*\"|\\[(?:0|[1-9][0-9]*)\\])*$"+"\""};
 if(vErrors === null){
 vErrors = [err8];
@@ -29910,7 +29910,7 @@ vErrors.push(err10);
 }
 errors++;
 }
-if(!pattern1111.test(data2)){
+if(!pattern1061.test(data2)){
 const err11 = {instancePath:instancePath+"/target",schemaPath:"#/properties/target/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z_][A-Za-z0-9_]*$"},message:"must match pattern \""+"^[A-Za-z_][A-Za-z0-9_]*$"+"\""};
 if(vErrors === null){
 vErrors = [err11];
@@ -29935,7 +29935,7 @@ errors++;
 if(data.valueType !== undefined){
 let data3 = data.valueType;
 if(!((((((data3 === "null") || (data3 === "boolean")) || (data3 === "number")) || (data3 === "string")) || (data3 === "array")) || (data3 === "object"))){
-const err13 = {instancePath:instancePath+"/valueType",schemaPath:"#/properties/valueType/enum",keyword:"enum",params:{allowedValues: schema2924.properties.valueType.enum},message:"must be equal to one of the allowed values"};
+const err13 = {instancePath:instancePath+"/valueType",schemaPath:"#/properties/valueType/enum",keyword:"enum",params:{allowedValues: schema2838.properties.valueType.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err13];
 }
@@ -29948,7 +29948,7 @@ errors++;
 if(data.encoding !== undefined){
 let data4 = data.encoding;
 if(!((data4 === "json") || (data4 === "json-text"))){
-const err14 = {instancePath:instancePath+"/encoding",schemaPath:"#/properties/encoding/enum",keyword:"enum",params:{allowedValues: schema2924.properties.encoding.enum},message:"must be equal to one of the allowed values"};
+const err14 = {instancePath:instancePath+"/encoding",schemaPath:"#/properties/encoding/enum",keyword:"enum",params:{allowedValues: schema2838.properties.encoding.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err14];
 }
@@ -29969,17 +29969,17 @@ vErrors.push(err15);
 }
 errors++;
 }
-validate1742.errors = vErrors;
+validate1691.errors = vErrors;
 return errors === 0;
 }
-validate1742.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate1691.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema2927 = {"type":"object","additionalProperties":false,"required":["path","equals"],"properties":{"path":{"$ref":"#/$defs/jsonPath"},"equals":true,"jsonPath":{"$ref":"#/$defs/jsonPath"}}};
+const schema2841 = {"type":"object","additionalProperties":false,"required":["path","equals"],"properties":{"path":{"$ref":"#/$defs/jsonPath"},"equals":true,"jsonPath":{"$ref":"#/$defs/jsonPath"}}};
 
-function validate1744(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1693(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1744.evaluated;
+const evaluated0 = validate1693.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -30032,7 +30032,7 @@ vErrors.push(err3);
 }
 errors++;
 }
-if(!pattern1909.test(data0)){
+if(!pattern1859.test(data0)){
 const err4 = {instancePath:instancePath+"/path",schemaPath:"#/$defs/jsonPath/pattern",keyword:"pattern",params:{pattern: "^\\$(?:\\.[A-Za-z_][A-Za-z0-9_-]*|\\.\"(?:[^\"\\\\\\u0000-\\u001f]|\\\\[\"\\\\/bfnrt]|\\\\u[0-9a-fA-F]{4})*\"|\\[(?:0|[1-9][0-9]*)\\])*$"},message:"must match pattern \""+"^\\$(?:\\.[A-Za-z_][A-Za-z0-9_-]*|\\.\"(?:[^\"\\\\\\u0000-\\u001f]|\\\\[\"\\\\/bfnrt]|\\\\u[0-9a-fA-F]{4})*\"|\\[(?:0|[1-9][0-9]*)\\])*$"+"\""};
 if(vErrors === null){
 vErrors = [err4];
@@ -30067,7 +30067,7 @@ vErrors.push(err6);
 }
 errors++;
 }
-if(!pattern1909.test(data1)){
+if(!pattern1859.test(data1)){
 const err7 = {instancePath:instancePath+"/jsonPath",schemaPath:"#/$defs/jsonPath/pattern",keyword:"pattern",params:{pattern: "^\\$(?:\\.[A-Za-z_][A-Za-z0-9_-]*|\\.\"(?:[^\"\\\\\\u0000-\\u001f]|\\\\[\"\\\\/bfnrt]|\\\\u[0-9a-fA-F]{4})*\"|\\[(?:0|[1-9][0-9]*)\\])*$"},message:"must match pattern \""+"^\\$(?:\\.[A-Za-z_][A-Za-z0-9_-]*|\\.\"(?:[^\"\\\\\\u0000-\\u001f]|\\\\[\"\\\\/bfnrt]|\\\\u[0-9a-fA-F]{4})*\"|\\[(?:0|[1-9][0-9]*)\\])*$"+"\""};
 if(vErrors === null){
 vErrors = [err7];
@@ -30100,16 +30100,16 @@ vErrors.push(err9);
 }
 errors++;
 }
-validate1744.errors = vErrors;
+validate1693.errors = vErrors;
 return errors === 0;
 }
-validate1744.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate1693.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 
-function validate1737(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1686(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1737.evaluated;
+const evaluated0 = validate1686.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -30198,7 +30198,7 @@ vErrors.push(err7);
 errors++;
 }
 for(const key0 in data){
-if(!(func52.call(schema2912.properties, key0))){
+if(!(func58.call(schema2826.properties, key0))){
 const err8 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err8];
@@ -30212,7 +30212,7 @@ errors++;
 if(data.stepId !== undefined){
 let data0 = data.stepId;
 if(typeof data0 === "string"){
-if(!pattern686.test(data0)){
+if(!pattern1882.test(data0)){
 const err9 = {instancePath:instancePath+"/stepId",schemaPath:"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]{0,63}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]{0,63}$"+"\""};
 if(vErrors === null){
 vErrors = [err9];
@@ -30286,7 +30286,7 @@ const len0 = data2.length;
 for(let i0=0; i0<len0; i0++){
 let data3 = data2[i0];
 if(typeof data3 === "string"){
-if(!pattern686.test(data3)){
+if(!pattern1882.test(data3)){
 const err15 = {instancePath:instancePath+"/dependsOn/" + i0,schemaPath:"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]{0,63}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]{0,63}$"+"\""};
 if(vErrors === null){
 vErrors = [err15];
@@ -30343,7 +30343,7 @@ errors++;
 if(data.executor !== undefined){
 let data4 = data.executor;
 if(!((data4 === "estate") || (data4 === "frontier"))){
-const err19 = {instancePath:instancePath+"/executor",schemaPath:"#/properties/executor/enum",keyword:"enum",params:{allowedValues: schema2912.properties.executor.enum},message:"must be equal to one of the allowed values"};
+const err19 = {instancePath:instancePath+"/executor",schemaPath:"#/properties/executor/enum",keyword:"enum",params:{allowedValues: schema2826.properties.executor.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err19];
 }
@@ -30359,8 +30359,8 @@ const _errs14 = errors;
 let valid6 = false;
 let passing0 = null;
 const _errs15 = errors;
-if(!(validate1738(data5, {instancePath:instancePath+"/action",parentData:data,parentDataProperty:"action",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1738.errors : vErrors.concat(validate1738.errors);
+if(!(validate1687(data5, {instancePath:instancePath+"/action",parentData:data,parentDataProperty:"action",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1687.errors : vErrors.concat(validate1687.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs15 === errors;
@@ -30370,8 +30370,8 @@ passing0 = 0;
 var props0 = true;
 }
 const _errs16 = errors;
-if(!(validate1740(data5, {instancePath:instancePath+"/action",parentData:data,parentDataProperty:"action",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1740.errors : vErrors.concat(validate1740.errors);
+if(!(validate1689(data5, {instancePath:instancePath+"/action",parentData:data,parentDataProperty:"action",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1689.errors : vErrors.concat(validate1689.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs16 === errors;
@@ -30438,8 +30438,8 @@ errors++;
 }
 const len1 = data7.length;
 for(let i2=0; i2<len1; i2++){
-if(!(validate1742(data7[i2], {instancePath:instancePath+"/bind/" + i2,parentData:data7,parentDataProperty:i2,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1742.errors : vErrors.concat(validate1742.errors);
+if(!(validate1691(data7[i2], {instancePath:instancePath+"/bind/" + i2,parentData:data7,parentDataProperty:i2,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1691.errors : vErrors.concat(validate1691.errors);
 errors = vErrors.length;
 }
 }
@@ -30456,8 +30456,8 @@ errors++;
 }
 }
 if(data.acceptance !== undefined){
-if(!(validate1744(data.acceptance, {instancePath:instancePath+"/acceptance",parentData:data,parentDataProperty:"acceptance",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1744.errors : vErrors.concat(validate1744.errors);
+if(!(validate1693(data.acceptance, {instancePath:instancePath+"/acceptance",parentData:data,parentDataProperty:"acceptance",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1693.errors : vErrors.concat(validate1693.errors);
 errors = vErrors.length;
 }
 }
@@ -30553,17 +30553,17 @@ vErrors.push(err30);
 }
 errors++;
 }
-validate1737.errors = vErrors;
+validate1686.errors = vErrors;
 return errors === 0;
 }
-validate1737.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate1686.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 
-function validate1736(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1685(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/flight/mission/v2.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1736.evaluated;
+const evaluated0 = validate1685.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -30662,7 +30662,7 @@ vErrors.push(err8);
 errors++;
 }
 for(const key0 in data){
-if(!(func52.call(schema2910.properties, key0))){
+if(!(func58.call(schema2824.properties, key0))){
 const err9 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err9];
@@ -30688,7 +30688,7 @@ errors++;
 if(data.class !== undefined){
 let data1 = data.class;
 if(!((data1 === "general") || (data1 === "authoring"))){
-const err11 = {instancePath:instancePath+"/class",schemaPath:"#/properties/class/enum",keyword:"enum",params:{allowedValues: schema2910.properties.class.enum},message:"must be equal to one of the allowed values"};
+const err11 = {instancePath:instancePath+"/class",schemaPath:"#/properties/class/enum",keyword:"enum",params:{allowedValues: schema2824.properties.class.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err11];
 }
@@ -30701,7 +30701,7 @@ errors++;
 if(data.principalId !== undefined){
 let data2 = data.principalId;
 if(typeof data2 === "string"){
-if(!pattern121.test(data2)){
+if(!pattern129.test(data2)){
 const err12 = {instancePath:instancePath+"/principalId",schemaPath:"#/properties/principalId/pattern",keyword:"pattern",params:{pattern: "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"},message:"must match pattern \""+"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"+"\""};
 if(vErrors === null){
 vErrors = [err12];
@@ -30746,7 +30746,7 @@ vErrors.push(err15);
 }
 errors++;
 }
-if(!pattern952.test(data3)){
+if(!pattern902.test(data3)){
 const err16 = {instancePath:instancePath+"/agentId",schemaPath:"#/properties/agentId/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9][A-Za-z0-9._-]*$"},message:"must match pattern \""+"^[A-Za-z0-9][A-Za-z0-9._-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err16];
@@ -30791,7 +30791,7 @@ vErrors.push(err19);
 }
 errors++;
 }
-if(!pattern952.test(data4)){
+if(!pattern902.test(data4)){
 const err20 = {instancePath:instancePath+"/promiseId",schemaPath:"#/properties/promiseId/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9][A-Za-z0-9._-]*$"},message:"must match pattern \""+"^[A-Za-z0-9][A-Za-z0-9._-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err20];
@@ -30836,7 +30836,7 @@ vErrors.push(err23);
 }
 errors++;
 }
-if(!pattern915.test(data5)){
+if(!pattern865.test(data5)){
 const err24 = {instancePath:instancePath+"/workClass",schemaPath:"#/properties/workClass/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err24];
@@ -31109,8 +31109,8 @@ errors++;
 }
 const len1 = data13.length;
 for(let i1=0; i1<len1; i1++){
-if(!(validate1737(data13[i1], {instancePath:instancePath+"/steps/" + i1,parentData:data13,parentDataProperty:i1,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1737.errors : vErrors.concat(validate1737.errors);
+if(!(validate1686(data13[i1], {instancePath:instancePath+"/steps/" + i1,parentData:data13,parentDataProperty:i1,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1686.errors : vErrors.concat(validate1686.errors);
 errors = vErrors.length;
 }
 }
@@ -31188,7 +31188,7 @@ errors++;
 if(data16.name !== undefined){
 let data17 = data16.name;
 if(typeof data17 === "string"){
-if(!pattern686.test(data17)){
+if(!pattern1882.test(data17)){
 const err53 = {instancePath:instancePath+"/outputs/" + i2+"/name",schemaPath:"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]{0,63}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]{0,63}$"+"\""};
 if(vErrors === null){
 vErrors = [err53];
@@ -31213,7 +31213,7 @@ errors++;
 if(data16.fromStep !== undefined){
 let data18 = data16.fromStep;
 if(typeof data18 === "string"){
-if(!pattern686.test(data18)){
+if(!pattern1882.test(data18)){
 const err55 = {instancePath:instancePath+"/outputs/" + i2+"/fromStep",schemaPath:"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]{0,63}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]{0,63}$"+"\""};
 if(vErrors === null){
 vErrors = [err55];
@@ -31248,7 +31248,7 @@ vErrors.push(err57);
 }
 errors++;
 }
-if(!pattern1909.test(data19)){
+if(!pattern1859.test(data19)){
 const err58 = {instancePath:instancePath+"/outputs/" + i2+"/path",schemaPath:"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/jsonPath/pattern",keyword:"pattern",params:{pattern: "^\\$(?:\\.[A-Za-z_][A-Za-z0-9_-]*|\\.\"(?:[^\"\\\\\\u0000-\\u001f]|\\\\[\"\\\\/bfnrt]|\\\\u[0-9a-fA-F]{4})*\"|\\[(?:0|[1-9][0-9]*)\\])*$"},message:"must match pattern \""+"^\\$(?:\\.[A-Za-z_][A-Za-z0-9_-]*|\\.\"(?:[^\"\\\\\\u0000-\\u001f]|\\\\[\"\\\\/bfnrt]|\\\\u[0-9a-fA-F]{4})*\"|\\[(?:0|[1-9][0-9]*)\\])*$"+"\""};
 if(vErrors === null){
 vErrors = [err58];
@@ -31417,16 +31417,16 @@ vErrors.push(err71);
 }
 errors++;
 }
-validate1736.errors = vErrors;
+validate1685.errors = vErrors;
 return errors === 0;
 }
-validate1736.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate1685.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 
-function validate1748(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1697(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1748.evaluated;
+const evaluated0 = validate1697.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -31569,7 +31569,7 @@ errors++;
 if(data0.revision !== undefined){
 let data2 = data0.revision;
 if(typeof data2 === "string"){
-if(!pattern1902.test(data2)){
+if(!pattern1852.test(data2)){
 const err12 = {instancePath:instancePath+"/capability/revision",schemaPath:"#/$defs/pin/properties/revision/pattern",keyword:"pattern",params:{pattern: "^[1-9][0-9]*$"},message:"must match pattern \""+"^[1-9][0-9]*$"+"\""};
 if(vErrors === null){
 vErrors = [err12];
@@ -31594,7 +31594,7 @@ errors++;
 if(data0.digest !== undefined){
 let data3 = data0.digest;
 if(typeof data3 === "string"){
-if(!pattern112.test(data3)){
+if(!pattern120.test(data3)){
 const err14 = {instancePath:instancePath+"/capability/digest",schemaPath:"#/$defs/pin/properties/digest/pattern",keyword:"pattern",params:{pattern: "^sha256:[0-9a-f]{64}$"},message:"must match pattern \""+"^sha256:[0-9a-f]{64}$"+"\""};
 if(vErrors === null){
 vErrors = [err14];
@@ -31746,7 +31746,7 @@ errors++;
 if(data5.revision !== undefined){
 let data7 = data5.revision;
 if(typeof data7 === "string"){
-if(!pattern1902.test(data7)){
+if(!pattern1852.test(data7)){
 const err27 = {instancePath:instancePath+"/execution/revision",schemaPath:"#/$defs/pin/properties/revision/pattern",keyword:"pattern",params:{pattern: "^[1-9][0-9]*$"},message:"must match pattern \""+"^[1-9][0-9]*$"+"\""};
 if(vErrors === null){
 vErrors = [err27];
@@ -31771,7 +31771,7 @@ errors++;
 if(data5.digest !== undefined){
 let data8 = data5.digest;
 if(typeof data8 === "string"){
-if(!pattern112.test(data8)){
+if(!pattern120.test(data8)){
 const err29 = {instancePath:instancePath+"/execution/digest",schemaPath:"#/$defs/pin/properties/digest/pattern",keyword:"pattern",params:{pattern: "^sha256:[0-9a-f]{64}$"},message:"must match pattern \""+"^sha256:[0-9a-f]{64}$"+"\""};
 if(vErrors === null){
 vErrors = [err29];
@@ -31898,7 +31898,7 @@ errors++;
 if(data9.revision !== undefined){
 let data11 = data9.revision;
 if(typeof data11 === "string"){
-if(!pattern1902.test(data11)){
+if(!pattern1852.test(data11)){
 const err40 = {instancePath:instancePath+"/input/revision",schemaPath:"#/$defs/snapshot/properties/revision/pattern",keyword:"pattern",params:{pattern: "^[1-9][0-9]*$"},message:"must match pattern \""+"^[1-9][0-9]*$"+"\""};
 if(vErrors === null){
 vErrors = [err40];
@@ -31923,7 +31923,7 @@ errors++;
 if(data9.digest !== undefined){
 let data12 = data9.digest;
 if(typeof data12 === "string"){
-if(!pattern112.test(data12)){
+if(!pattern120.test(data12)){
 const err42 = {instancePath:instancePath+"/input/digest",schemaPath:"#/$defs/snapshot/properties/digest/pattern",keyword:"pattern",params:{pattern: "^sha256:[0-9a-f]{64}$"},message:"must match pattern \""+"^sha256:[0-9a-f]{64}$"+"\""};
 if(vErrors === null){
 vErrors = [err42];
@@ -32075,7 +32075,7 @@ errors++;
 if(data14.revision !== undefined){
 let data16 = data14.revision;
 if(typeof data16 === "string"){
-if(!pattern1902.test(data16)){
+if(!pattern1852.test(data16)){
 const err55 = {instancePath:instancePath+"/output/revision",schemaPath:"#/$defs/snapshot/properties/revision/pattern",keyword:"pattern",params:{pattern: "^[1-9][0-9]*$"},message:"must match pattern \""+"^[1-9][0-9]*$"+"\""};
 if(vErrors === null){
 vErrors = [err55];
@@ -32100,7 +32100,7 @@ errors++;
 if(data14.digest !== undefined){
 let data17 = data14.digest;
 if(typeof data17 === "string"){
-if(!pattern112.test(data17)){
+if(!pattern120.test(data17)){
 const err57 = {instancePath:instancePath+"/output/digest",schemaPath:"#/$defs/snapshot/properties/digest/pattern",keyword:"pattern",params:{pattern: "^sha256:[0-9a-f]{64}$"},message:"must match pattern \""+"^sha256:[0-9a-f]{64}$"+"\""};
 if(vErrors === null){
 vErrors = [err57];
@@ -32170,16 +32170,16 @@ vErrors.push(err62);
 }
 errors++;
 }
-validate1748.errors = vErrors;
+validate1697.errors = vErrors;
 return errors === 0;
 }
-validate1748.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate1697.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 
-function validate1750(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1699(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1750.evaluated;
+const evaluated0 = validate1699.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -32252,7 +32252,7 @@ errors++;
 if(data.script !== undefined){
 let data0 = data.script;
 if(typeof data0 === "string"){
-if(!pattern1942.test(data0)){
+if(!pattern1892.test(data0)){
 const err6 = {instancePath:instancePath+"/script",schemaPath:"#/properties/script/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9_][A-Za-z0-9_./-]{0,399}$"},message:"must match pattern \""+"^[A-Za-z0-9_][A-Za-z0-9_./-]{0,399}$"+"\""};
 if(vErrors === null){
 vErrors = [err6];
@@ -32277,7 +32277,7 @@ errors++;
 if(data.scriptDigest !== undefined){
 let data1 = data.scriptDigest;
 if(typeof data1 === "string"){
-if(!pattern112.test(data1)){
+if(!pattern120.test(data1)){
 const err8 = {instancePath:instancePath+"/scriptDigest",schemaPath:"#/$defs/digest/pattern",keyword:"pattern",params:{pattern: "^sha256:[0-9a-f]{64}$"},message:"must match pattern \""+"^sha256:[0-9a-f]{64}$"+"\""};
 if(vErrors === null){
 vErrors = [err8];
@@ -32427,7 +32427,7 @@ errors++;
 if(data3.revision !== undefined){
 let data5 = data3.revision;
 if(typeof data5 === "string"){
-if(!pattern1902.test(data5)){
+if(!pattern1852.test(data5)){
 const err21 = {instancePath:instancePath+"/input/revision",schemaPath:"#/$defs/snapshot/properties/revision/pattern",keyword:"pattern",params:{pattern: "^[1-9][0-9]*$"},message:"must match pattern \""+"^[1-9][0-9]*$"+"\""};
 if(vErrors === null){
 vErrors = [err21];
@@ -32452,7 +32452,7 @@ errors++;
 if(data3.digest !== undefined){
 let data6 = data3.digest;
 if(typeof data6 === "string"){
-if(!pattern112.test(data6)){
+if(!pattern120.test(data6)){
 const err23 = {instancePath:instancePath+"/input/digest",schemaPath:"#/$defs/snapshot/properties/digest/pattern",keyword:"pattern",params:{pattern: "^sha256:[0-9a-f]{64}$"},message:"must match pattern \""+"^sha256:[0-9a-f]{64}$"+"\""};
 if(vErrors === null){
 vErrors = [err23];
@@ -32604,7 +32604,7 @@ errors++;
 if(data8.revision !== undefined){
 let data10 = data8.revision;
 if(typeof data10 === "string"){
-if(!pattern1902.test(data10)){
+if(!pattern1852.test(data10)){
 const err36 = {instancePath:instancePath+"/output/revision",schemaPath:"#/$defs/snapshot/properties/revision/pattern",keyword:"pattern",params:{pattern: "^[1-9][0-9]*$"},message:"must match pattern \""+"^[1-9][0-9]*$"+"\""};
 if(vErrors === null){
 vErrors = [err36];
@@ -32629,7 +32629,7 @@ errors++;
 if(data8.digest !== undefined){
 let data11 = data8.digest;
 if(typeof data11 === "string"){
-if(!pattern112.test(data11)){
+if(!pattern120.test(data11)){
 const err38 = {instancePath:instancePath+"/output/digest",schemaPath:"#/$defs/snapshot/properties/digest/pattern",keyword:"pattern",params:{pattern: "^sha256:[0-9a-f]{64}$"},message:"must match pattern \""+"^sha256:[0-9a-f]{64}$"+"\""};
 if(vErrors === null){
 vErrors = [err38];
@@ -32699,16 +32699,16 @@ vErrors.push(err43);
 }
 errors++;
 }
-validate1750.errors = vErrors;
+validate1699.errors = vErrors;
 return errors === 0;
 }
-validate1750.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate1699.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 
-function validate1752(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1701(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1752.evaluated;
+const evaluated0 = validate1701.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -32771,7 +32771,7 @@ errors++;
 if(data.fromStep !== undefined){
 let data0 = data.fromStep;
 if(typeof data0 === "string"){
-if(!pattern686.test(data0)){
+if(!pattern1882.test(data0)){
 const err5 = {instancePath:instancePath+"/fromStep",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]{0,63}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]{0,63}$"+"\""};
 if(vErrors === null){
 vErrors = [err5];
@@ -32806,7 +32806,7 @@ vErrors.push(err7);
 }
 errors++;
 }
-if(!pattern1909.test(data1)){
+if(!pattern1859.test(data1)){
 const err8 = {instancePath:instancePath+"/path",schemaPath:"#/$defs/jsonPath/pattern",keyword:"pattern",params:{pattern: "^\\$(?:\\.[A-Za-z_][A-Za-z0-9_-]*|\\.\"(?:[^\"\\\\\\u0000-\\u001f]|\\\\[\"\\\\/bfnrt]|\\\\u[0-9a-fA-F]{4})*\"|\\[(?:0|[1-9][0-9]*)\\])*$"},message:"must match pattern \""+"^\\$(?:\\.[A-Za-z_][A-Za-z0-9_-]*|\\.\"(?:[^\"\\\\\\u0000-\\u001f]|\\\\[\"\\\\/bfnrt]|\\\\u[0-9a-fA-F]{4})*\"|\\[(?:0|[1-9][0-9]*)\\])*$"+"\""};
 if(vErrors === null){
 vErrors = [err8];
@@ -32841,7 +32841,7 @@ vErrors.push(err10);
 }
 errors++;
 }
-if(!pattern1111.test(data2)){
+if(!pattern1061.test(data2)){
 const err11 = {instancePath:instancePath+"/target",schemaPath:"#/properties/target/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z_][A-Za-z0-9_]*$"},message:"must match pattern \""+"^[A-Za-z_][A-Za-z0-9_]*$"+"\""};
 if(vErrors === null){
 vErrors = [err11];
@@ -32866,7 +32866,7 @@ errors++;
 if(data.valueType !== undefined){
 let data3 = data.valueType;
 if(!((((((data3 === "null") || (data3 === "boolean")) || (data3 === "number")) || (data3 === "string")) || (data3 === "array")) || (data3 === "object"))){
-const err13 = {instancePath:instancePath+"/valueType",schemaPath:"#/properties/valueType/enum",keyword:"enum",params:{allowedValues: schema2924.properties.valueType.enum},message:"must be equal to one of the allowed values"};
+const err13 = {instancePath:instancePath+"/valueType",schemaPath:"#/properties/valueType/enum",keyword:"enum",params:{allowedValues: schema2838.properties.valueType.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err13];
 }
@@ -32879,7 +32879,7 @@ errors++;
 if(data.encoding !== undefined){
 let data4 = data.encoding;
 if(!((data4 === "json") || (data4 === "json-text"))){
-const err14 = {instancePath:instancePath+"/encoding",schemaPath:"#/properties/encoding/enum",keyword:"enum",params:{allowedValues: schema2924.properties.encoding.enum},message:"must be equal to one of the allowed values"};
+const err14 = {instancePath:instancePath+"/encoding",schemaPath:"#/properties/encoding/enum",keyword:"enum",params:{allowedValues: schema2838.properties.encoding.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err14];
 }
@@ -32900,16 +32900,16 @@ vErrors.push(err15);
 }
 errors++;
 }
-validate1752.errors = vErrors;
+validate1701.errors = vErrors;
 return errors === 0;
 }
-validate1752.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate1701.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 
-function validate1754(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1703(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1754.evaluated;
+const evaluated0 = validate1703.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -32962,7 +32962,7 @@ vErrors.push(err3);
 }
 errors++;
 }
-if(!pattern1909.test(data0)){
+if(!pattern1859.test(data0)){
 const err4 = {instancePath:instancePath+"/path",schemaPath:"#/$defs/jsonPath/pattern",keyword:"pattern",params:{pattern: "^\\$(?:\\.[A-Za-z_][A-Za-z0-9_-]*|\\.\"(?:[^\"\\\\\\u0000-\\u001f]|\\\\[\"\\\\/bfnrt]|\\\\u[0-9a-fA-F]{4})*\"|\\[(?:0|[1-9][0-9]*)\\])*$"},message:"must match pattern \""+"^\\$(?:\\.[A-Za-z_][A-Za-z0-9_-]*|\\.\"(?:[^\"\\\\\\u0000-\\u001f]|\\\\[\"\\\\/bfnrt]|\\\\u[0-9a-fA-F]{4})*\"|\\[(?:0|[1-9][0-9]*)\\])*$"+"\""};
 if(vErrors === null){
 vErrors = [err4];
@@ -32997,7 +32997,7 @@ vErrors.push(err6);
 }
 errors++;
 }
-if(!pattern1909.test(data1)){
+if(!pattern1859.test(data1)){
 const err7 = {instancePath:instancePath+"/jsonPath",schemaPath:"#/$defs/jsonPath/pattern",keyword:"pattern",params:{pattern: "^\\$(?:\\.[A-Za-z_][A-Za-z0-9_-]*|\\.\"(?:[^\"\\\\\\u0000-\\u001f]|\\\\[\"\\\\/bfnrt]|\\\\u[0-9a-fA-F]{4})*\"|\\[(?:0|[1-9][0-9]*)\\])*$"},message:"must match pattern \""+"^\\$(?:\\.[A-Za-z_][A-Za-z0-9_-]*|\\.\"(?:[^\"\\\\\\u0000-\\u001f]|\\\\[\"\\\\/bfnrt]|\\\\u[0-9a-fA-F]{4})*\"|\\[(?:0|[1-9][0-9]*)\\])*$"+"\""};
 if(vErrors === null){
 vErrors = [err7];
@@ -33030,17 +33030,17 @@ vErrors.push(err9);
 }
 errors++;
 }
-validate1754.errors = vErrors;
+validate1703.errors = vErrors;
 return errors === 0;
 }
-validate1754.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate1703.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 
-function validate1735(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1684(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/flight/plan/v2.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1735.evaluated;
+const evaluated0 = validate1684.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -33214,7 +33214,7 @@ errors++;
 if(data1.digest !== undefined){
 let data4 = data1.digest;
 if(typeof data4 === "string"){
-if(!pattern112.test(data4)){
+if(!pattern120.test(data4)){
 const err15 = {instancePath:instancePath+"/foundation/digest",schemaPath:"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/digest/pattern",keyword:"pattern",params:{pattern: "^sha256:[0-9a-f]{64}$"},message:"must match pattern \""+"^sha256:[0-9a-f]{64}$"+"\""};
 if(vErrors === null){
 vErrors = [err15];
@@ -33251,7 +33251,7 @@ errors++;
 if(data.missionDigest !== undefined){
 let data5 = data.missionDigest;
 if(typeof data5 === "string"){
-if(!pattern112.test(data5)){
+if(!pattern120.test(data5)){
 const err18 = {instancePath:instancePath+"/missionDigest",schemaPath:"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/digest/pattern",keyword:"pattern",params:{pattern: "^sha256:[0-9a-f]{64}$"},message:"must match pattern \""+"^sha256:[0-9a-f]{64}$"+"\""};
 if(vErrors === null){
 vErrors = [err18];
@@ -33274,8 +33274,8 @@ errors++;
 }
 }
 if(data.mission !== undefined){
-if(!(validate1736(data.mission, {instancePath:instancePath+"/mission",parentData:data,parentDataProperty:"mission",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1736.errors : vErrors.concat(validate1736.errors);
+if(!(validate1685(data.mission, {instancePath:instancePath+"/mission",parentData:data,parentDataProperty:"mission",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1685.errors : vErrors.concat(validate1685.errors);
 errors = vErrors.length;
 }
 }
@@ -33397,7 +33397,7 @@ vErrors.push(err30);
 errors++;
 }
 for(const key2 in data8){
-if(!(func52.call(schema2907.properties.steps.items.properties, key2))){
+if(!(func58.call(schema2821.properties.steps.items.properties, key2))){
 const err31 = {instancePath:instancePath+"/steps/" + i0,schemaPath:"#/properties/steps/items/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key2},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err31];
@@ -33411,7 +33411,7 @@ errors++;
 if(data8.stepId !== undefined){
 let data9 = data8.stepId;
 if(typeof data9 === "string"){
-if(!pattern686.test(data9)){
+if(!pattern1882.test(data9)){
 const err32 = {instancePath:instancePath+"/steps/" + i0+"/stepId",schemaPath:"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]{0,63}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]{0,63}$"+"\""};
 if(vErrors === null){
 vErrors = [err32];
@@ -33436,7 +33436,7 @@ errors++;
 if(data8.executor !== undefined){
 let data10 = data8.executor;
 if(!((data10 === "estate") || (data10 === "frontier"))){
-const err34 = {instancePath:instancePath+"/steps/" + i0+"/executor",schemaPath:"#/properties/steps/items/properties/executor/enum",keyword:"enum",params:{allowedValues: schema2907.properties.steps.items.properties.executor.enum},message:"must be equal to one of the allowed values"};
+const err34 = {instancePath:instancePath+"/steps/" + i0+"/executor",schemaPath:"#/properties/steps/items/properties/executor/enum",keyword:"enum",params:{allowedValues: schema2821.properties.steps.items.properties.executor.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err34];
 }
@@ -33453,7 +33453,7 @@ const len1 = data11.length;
 for(let i1=0; i1<len1; i1++){
 let data12 = data11[i1];
 if(typeof data12 === "string"){
-if(!pattern686.test(data12)){
+if(!pattern1882.test(data12)){
 const err35 = {instancePath:instancePath+"/steps/" + i0+"/dependsOn/" + i1,schemaPath:"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]{0,63}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]{0,63}$"+"\""};
 if(vErrors === null){
 vErrors = [err35];
@@ -33493,8 +33493,8 @@ const _errs30 = errors;
 let valid11 = false;
 let passing0 = null;
 const _errs31 = errors;
-if(!(validate1748(data13, {instancePath:instancePath+"/steps/" + i0+"/action",parentData:data8,parentDataProperty:"action",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1748.errors : vErrors.concat(validate1748.errors);
+if(!(validate1697(data13, {instancePath:instancePath+"/steps/" + i0+"/action",parentData:data8,parentDataProperty:"action",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1697.errors : vErrors.concat(validate1697.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs31 === errors;
@@ -33504,8 +33504,8 @@ passing0 = 0;
 var props0 = true;
 }
 const _errs32 = errors;
-if(!(validate1750(data13, {instancePath:instancePath+"/steps/" + i0+"/action",parentData:data8,parentDataProperty:"action",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1750.errors : vErrors.concat(validate1750.errors);
+if(!(validate1699(data13, {instancePath:instancePath+"/steps/" + i0+"/action",parentData:data8,parentDataProperty:"action",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1699.errors : vErrors.concat(validate1699.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs32 === errors;
@@ -33560,7 +33560,7 @@ errors++;
 if(data8.inputDigest !== undefined){
 let data15 = data8.inputDigest;
 if(typeof data15 === "string"){
-if(!pattern112.test(data15)){
+if(!pattern120.test(data15)){
 const err40 = {instancePath:instancePath+"/steps/" + i0+"/inputDigest",schemaPath:"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/digest/pattern",keyword:"pattern",params:{pattern: "^sha256:[0-9a-f]{64}$"},message:"must match pattern \""+"^sha256:[0-9a-f]{64}$"+"\""};
 if(vErrors === null){
 vErrors = [err40];
@@ -33585,7 +33585,7 @@ errors++;
 if(data8.inputState !== undefined){
 let data16 = data8.inputState;
 if(!((data16 === "complete") || (data16 === "awaiting-products"))){
-const err42 = {instancePath:instancePath+"/steps/" + i0+"/inputState",schemaPath:"#/properties/steps/items/properties/inputState/enum",keyword:"enum",params:{allowedValues: schema2907.properties.steps.items.properties.inputState.enum},message:"must be equal to one of the allowed values"};
+const err42 = {instancePath:instancePath+"/steps/" + i0+"/inputState",schemaPath:"#/properties/steps/items/properties/inputState/enum",keyword:"enum",params:{allowedValues: schema2821.properties.steps.items.properties.inputState.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err42];
 }
@@ -33600,8 +33600,8 @@ let data17 = data8.bind;
 if(Array.isArray(data17)){
 const len2 = data17.length;
 for(let i2=0; i2<len2; i2++){
-if(!(validate1752(data17[i2], {instancePath:instancePath+"/steps/" + i0+"/bind/" + i2,parentData:data17,parentDataProperty:i2,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1752.errors : vErrors.concat(validate1752.errors);
+if(!(validate1701(data17[i2], {instancePath:instancePath+"/steps/" + i0+"/bind/" + i2,parentData:data17,parentDataProperty:i2,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1701.errors : vErrors.concat(validate1701.errors);
 errors = vErrors.length;
 }
 }
@@ -33618,8 +33618,8 @@ errors++;
 }
 }
 if(data8.acceptance !== undefined){
-if(!(validate1754(data8.acceptance, {instancePath:instancePath+"/steps/" + i0+"/acceptance",parentData:data8,parentDataProperty:"acceptance",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1754.errors : vErrors.concat(validate1754.errors);
+if(!(validate1703(data8.acceptance, {instancePath:instancePath+"/steps/" + i0+"/acceptance",parentData:data8,parentDataProperty:"acceptance",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1703.errors : vErrors.concat(validate1703.errors);
 errors = vErrors.length;
 }
 }
@@ -33864,7 +33864,7 @@ errors++;
 if(data.digest !== undefined){
 let data26 = data.digest;
 if(typeof data26 === "string"){
-if(!pattern112.test(data26)){
+if(!pattern120.test(data26)){
 const err63 = {instancePath:instancePath+"/digest",schemaPath:"https://www.sidefx.io/contracts/flight/foundation/v2.json#/$defs/digest/pattern",keyword:"pattern",params:{pattern: "^sha256:[0-9a-f]{64}$"},message:"must match pattern \""+"^sha256:[0-9a-f]{64}$"+"\""};
 if(vErrors === null){
 vErrors = [err63];
@@ -33897,17 +33897,17 @@ vErrors.push(err65);
 }
 errors++;
 }
-validate1735.errors = vErrors;
+validate1684.errors = vErrors;
 return errors === 0;
 }
-validate1735.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate1684.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 
-function validate1730(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1679(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/workbench/flight/response/v4.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1730.evaluated;
+const evaluated0 = validate1679.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -33984,20 +33984,20 @@ errors++;
 }
 }
 if(data.plan !== undefined){
-if(!(validate1686(data.plan, {instancePath:instancePath+"/plan",parentData:data,parentDataProperty:"plan",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1686.errors : vErrors.concat(validate1686.errors);
+if(!(validate1635(data.plan, {instancePath:instancePath+"/plan",parentData:data,parentDataProperty:"plan",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1635.errors : vErrors.concat(validate1635.errors);
 errors = vErrors.length;
 }
 }
 if(data.execution !== undefined){
-if(!(validate1732(data.execution, {instancePath:instancePath+"/execution",parentData:data,parentDataProperty:"execution",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1732.errors : vErrors.concat(validate1732.errors);
+if(!(validate1681(data.execution, {instancePath:instancePath+"/execution",parentData:data,parentDataProperty:"execution",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1681.errors : vErrors.concat(validate1681.errors);
 errors = vErrors.length;
 }
 }
 if(data.flight !== undefined){
-if(!(validate1735(data.flight, {instancePath:instancePath+"/flight",parentData:data,parentDataProperty:"flight",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1735.errors : vErrors.concat(validate1735.errors);
+if(!(validate1684(data.flight, {instancePath:instancePath+"/flight",parentData:data,parentDataProperty:"flight",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1684.errors : vErrors.concat(validate1684.errors);
 errors = vErrors.length;
 }
 }
@@ -34055,7 +34055,7 @@ errors++;
 if(data.disposition !== undefined){
 let data4 = data.disposition;
 if(!(((((((data4 === "invalid") || (data4 === "incomplete")) || (data4 === "incompatible")) || (data4 === "not-found")) || (data4 === "stale")) || (data4 === "too-large")) || (data4 === "unavailable"))){
-const err10 = {instancePath:instancePath+"/disposition",schemaPath:"#/oneOf/1/properties/disposition/enum",keyword:"enum",params:{allowedValues: schema2901.oneOf[1].properties.disposition.enum},message:"must be equal to one of the allowed values"};
+const err10 = {instancePath:instancePath+"/disposition",schemaPath:"#/oneOf/1/properties/disposition/enum",keyword:"enum",params:{allowedValues: schema2815.oneOf[1].properties.disposition.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err10];
 }
@@ -34162,11 +34162,11 @@ vErrors = null;
 }
 }
 }
-validate1730.errors = vErrors;
+validate1679.errors = vErrors;
 evaluated0.props = props0;
 return errors === 0;
 }
-validate1730.evaluated = {"dynamicProps":true,"dynamicItems":false};
+validate1679.evaluated = {"dynamicProps":true,"dynamicItems":false};
 
 /** Schema documents by name (base name of the file in contracts/workbench/flight). */
 export const schemas = {

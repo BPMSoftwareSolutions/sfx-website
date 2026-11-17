@@ -151,6 +151,8 @@ The owner's supplied incident-build account names six such operations. That late
 
 ### F09 — Composition was built as copying
 
+**Status, 2026-11-16: corrected, not yet in production** (flight `frontier-composition-correction-20261116`; [the correction](composition-correction-plan.md)). The import, clone promotion, copied segment and whole-run capture are removed; derive and promotion are by reference; stored compositions are migrated on read; `architecture/composition-economy` holds with no exemption.
+
 **Added 2026-11-16, inspected at `cd678fd`. Priority: major architecture violation, named by the owner. C09’s bound on retained payloads, C10, and Ring 0’s composition-by-reference rule.**
 
 The owner defined capability composition as provider bindings to capabilities that already exist, and named recreating them “artificially intelligent and really stupid”: “Cloning and regenerating excessive amounts of data will destroy the entire platform.” The [decision](composition-by-reference.md) holds the definition, the record and the policy; this finding registers it against the consumer.

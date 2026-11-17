@@ -1,9 +1,9 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/content/workbench-compose/v8.json",
+  "$id": "https://www.sidefx.io/contracts/content/workbench-compose/v9.json",
   "title": "Capability Composer copy",
   "description": "src/content/workbench-compose.json: the Capability Composer's own words (docs/capability-composer-plan.md 6.6 and 8): the frame's, and each region's (the compositions page, the catalog panel, the canvas and its status strip, the inspector and the outline, the simulate and review pages, the OV3 panel), every empty state, and the template that composes an ask. Page titles and notices are content/workbench's. v2: the frame's facts worded once (frame.facts).",
-  "$comment": "CC14 (X1, V1): the frame's words only. Every word about a capability, a port, a contract, a finding or a step is data from a read or a kept answer, so no string here may be shaped like a capability id or a contract id ($defs/text). Words of 6.6: \"Composer\" alone is the objective's text box, never this surface (CD16). v3: ask.format and the template that asks for a proposal; the proposal's words (CC9). v5 (flight frontier-compose-orchestration-f1-20261115, docs/compose-orchestration-plan.md 7.1): the scenario's words (scenario). v6: a pending declaration read, step by step (promotion importReady, importDone, importEnded, importFollow, importAgain, importGone; scenario.derivation ready, done, ended, again): the read is a turn of the composition’s own conversation, approved in its OV3 panel.",
+  "$comment": "CC14 (X1, V1): the frame's words only. Every word about a capability, a port, a contract, a finding or a step is data from a read or a kept answer, so no string here may be shaped like a capability id or a contract id ($defs/text). Words of 6.6: \"Composer\" alone is the objective's text box, never this surface (CD16). v3: ask.format and the template that asks for a proposal; the proposal's words (CC9). v5 (flight frontier-compose-orchestration-f1-20261115, docs/compose-orchestration-plan.md 7.1): the scenario's words (scenario). v6: a pending declaration read, step by step (promotion importReady, importDone, importEnded, importFollow, importAgain, importGone; scenario.derivation ready, done, ended, again): the read is a turn of the composition’s own conversation, approved in its OV3 panel. By reference (flight frontier-composition-correction-20261116; docs/composition-by-reference.md CE1 to CE3): promotion names the operations and the DSL text; derived says where a composition came from. The import, source, proof, scenario and captured-run words went with what they named.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -17,8 +17,7 @@
     "ask",
     "proposal",
     "promotion",
-    "scenario",
-    "runCapture"
+    "derived"
   ],
   "properties": {
     "$schema": {
@@ -984,7 +983,7 @@
             }
           },
           "propertyNames": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/viewpoint"
+            "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/viewpoint"
           }
         },
         "altitudes": {
@@ -1012,7 +1011,7 @@
             }
           },
           "propertyNames": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/altitude"
+            "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/altitude"
           }
         },
         "viewpointBar": {
@@ -1067,7 +1066,7 @@
                 }
               },
               "propertyNames": {
-                "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/viewpoint"
+                "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/viewpoint"
               },
               "$comment": "Exactly one entry per value of the referenced enum."
             }
@@ -1115,7 +1114,7 @@
                 }
               },
               "propertyNames": {
-                "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/altitude"
+                "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/altitude"
               },
               "$comment": "Exactly one entry per value of the referenced enum."
             },
@@ -1143,7 +1142,7 @@
                 }
               },
               "propertyNames": {
-                "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/altitude"
+                "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/altitude"
               },
               "$comment": "Exactly one entry per value of the referenced enum."
             },
@@ -3784,368 +3783,138 @@
       "type": "object",
       "additionalProperties": false,
       "required": [
-        "importTitle",
-        "importLede",
-        "importTitleLabel",
-        "importCapabilityLabel",
-        "importAction",
-        "importPending",
-        "importPhase",
-        "importApprove",
-        "importApply",
-        "importWaiting",
-        "importReady",
-        "importDone",
-        "importEnded",
-        "importFollow",
-        "importAgain",
-        "importGone",
-        "sourceTitle",
-        "sourceCapability",
-        "sourceRevision",
-        "sourceDigest",
-        "sourceCounts",
-        "sourceContracts",
-        "sourceSteps",
-        "sourceRun",
-        "sourceReview",
         "promoteTitle",
         "promoteLede",
         "promoteCapability",
         "targetLabel",
+        "purposeLabel",
         "promoteAction",
-        "proofCases",
-        "noSource",
+        "operationsTitle",
+        "operation",
+        "empty",
+        "review",
         "proposedTitle",
         "proposedText",
         "proposedApprove",
         "staleText",
         "phase",
+        "sourceTitle",
+        "sourceChars",
         "resultTitle",
-        "status",
         "target",
-        "mapping",
-        "mappingCount",
-        "proof",
-        "passed",
-        "failed",
-        "installed",
-        "installedRevision",
-        "dsl",
-        "dslBytes",
         "disposition",
         "failureTitle",
-        "runLink"
+        "failed",
+        "runLink",
+        "fed"
       ],
-      "$comment": "v4: the import and promotion words (flight frontier-compose-promotion-20261115).",
       "properties": {
-        "importTitle": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 600
-        },
-        "importLede": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 600
-        },
-        "importTitleLabel": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 600
-        },
-        "importCapabilityLabel": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 600
-        },
-        "importAction": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 600
-        },
-        "importPending": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 600
-        },
-        "importPhase": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 600
-        },
-        "importApprove": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 600
-        },
-        "importApply": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 600
-        },
-        "importWaiting": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 600
-        },
-        "importReady": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 600
-        },
-        "importDone": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 600
-        },
-        "importEnded": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 600
-        },
-        "importFollow": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 600
-        },
-        "importAgain": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 600
-        },
-        "importGone": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 600
-        },
-        "sourceTitle": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 600
-        },
-        "sourceCapability": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 600
-        },
-        "sourceRevision": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 600
-        },
-        "sourceDigest": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 600
-        },
-        "sourceCounts": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 600
-        },
-        "sourceContracts": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 600
-        },
-        "sourceSteps": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 600
-        },
-        "sourceRun": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 600
-        },
-        "sourceReview": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 600
-        },
         "promoteTitle": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 600
+          "$ref": "#/$defs/text"
         },
         "promoteLede": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 600
+          "$ref": "#/$defs/text"
         },
         "promoteCapability": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 600
+          "$ref": "#/$defs/text"
         },
         "targetLabel": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 600
+          "$ref": "#/$defs/text"
+        },
+        "purposeLabel": {
+          "$ref": "#/$defs/text"
         },
         "promoteAction": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 600
+          "$ref": "#/$defs/text"
         },
-        "proofCases": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 600
+        "operationsTitle": {
+          "$ref": "#/$defs/text"
         },
-        "noSource": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 600
+        "operation": {
+          "$ref": "#/$defs/text"
+        },
+        "empty": {
+          "$ref": "#/$defs/text"
+        },
+        "review": {
+          "$ref": "#/$defs/text"
         },
         "proposedTitle": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 600
+          "$ref": "#/$defs/text"
         },
         "proposedText": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 600
+          "$ref": "#/$defs/text"
         },
         "proposedApprove": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 600
+          "$ref": "#/$defs/text"
         },
         "staleText": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 600
+          "$ref": "#/$defs/text"
         },
         "phase": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 600
+          "$ref": "#/$defs/text"
+        },
+        "sourceTitle": {
+          "$ref": "#/$defs/text"
+        },
+        "sourceChars": {
+          "$ref": "#/$defs/text"
         },
         "resultTitle": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 600
-        },
-        "status": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 600
+          "$ref": "#/$defs/text"
         },
         "target": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 600
-        },
-        "mapping": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 600
-        },
-        "mappingCount": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 600
-        },
-        "proof": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 600
-        },
-        "passed": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 600
-        },
-        "failed": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 600
-        },
-        "installed": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 600
-        },
-        "installedRevision": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 600
-        },
-        "dsl": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 600
-        },
-        "dslBytes": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 600
+          "$ref": "#/$defs/text"
         },
         "disposition": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 600
+          "$ref": "#/$defs/text"
         },
         "failureTitle": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 600
+          "$ref": "#/$defs/text"
+        },
+        "failed": {
+          "$ref": "#/$defs/text"
         },
         "runLink": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 600
+          "$ref": "#/$defs/text"
+        },
+        "fed": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "request",
+            "previous",
+            "nothing"
+          ],
+          "properties": {
+            "request": {
+              "$ref": "#/$defs/text"
+            },
+            "previous": {
+              "$ref": "#/$defs/text"
+            },
+            "nothing": {
+              "$ref": "#/$defs/text"
+            }
+          }
         }
       }
     },
-    "scenario": {
+    "derived": {
       "type": "object",
       "additionalProperties": false,
       "required": [
-        "title",
-        "label",
-        "derivedFrom",
-        "derivedCall",
+        "from",
+        "binds",
         "read",
         "you",
-        "openRun",
-        "segment",
-        "segmentCounts",
-        "position",
-        "step",
-        "call",
-        "stepNote",
-        "claimed",
-        "claimNote",
-        "shownBy",
-        "port",
-        "kind",
-        "calls",
-        "inside",
-        "insideOne",
-        "atRunTime",
-        "removeSegment",
-        "removeSegmentNote",
-        "counts",
-        "reviewCheck",
-        "reviewCheckCounts",
-        "derivation",
-        "compare"
+        "openRun"
       ],
       "properties": {
-        "title": {
+        "from": {
           "$ref": "#/$defs/text"
         },
-        "label": {
-          "$ref": "#/$defs/text"
-        },
-        "derivedFrom": {
-          "$ref": "#/$defs/text"
-        },
-        "derivedCall": {
+        "binds": {
           "$ref": "#/$defs/text"
         },
         "read": {
@@ -4155,231 +3924,6 @@
           "$ref": "#/$defs/text"
         },
         "openRun": {
-          "$ref": "#/$defs/text"
-        },
-        "segment": {
-          "$ref": "#/$defs/text"
-        },
-        "segmentCounts": {
-          "$ref": "#/$defs/text"
-        },
-        "position": {
-          "$ref": "#/$defs/text"
-        },
-        "step": {
-          "$ref": "#/$defs/text"
-        },
-        "call": {
-          "$ref": "#/$defs/text"
-        },
-        "stepNote": {
-          "$ref": "#/$defs/text"
-        },
-        "claimed": {
-          "$ref": "#/$defs/text"
-        },
-        "claimNote": {
-          "$ref": "#/$defs/text"
-        },
-        "shownBy": {
-          "$ref": "#/$defs/text"
-        },
-        "port": {
-          "$ref": "#/$defs/text"
-        },
-        "kind": {
-          "$ref": "#/$defs/text"
-        },
-        "calls": {
-          "$ref": "#/$defs/text"
-        },
-        "inside": {
-          "$ref": "#/$defs/text"
-        },
-        "insideOne": {
-          "$ref": "#/$defs/text"
-        },
-        "atRunTime": {
-          "$ref": "#/$defs/text"
-        },
-        "removeSegment": {
-          "$ref": "#/$defs/text"
-        },
-        "removeSegmentNote": {
-          "$ref": "#/$defs/text"
-        },
-        "counts": {
-          "$ref": "#/$defs/text"
-        },
-        "reviewCheck": {
-          "$ref": "#/$defs/text"
-        },
-        "reviewCheckCounts": {
-          "$ref": "#/$defs/text"
-        },
-        "derivation": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "pending",
-            "ready",
-            "waiting",
-            "done",
-            "apply",
-            "ended",
-            "again"
-          ],
-          "properties": {
-            "pending": {
-              "$ref": "#/$defs/text"
-            },
-            "ready": {
-              "$ref": "#/$defs/text"
-            },
-            "waiting": {
-              "$ref": "#/$defs/text"
-            },
-            "done": {
-              "$ref": "#/$defs/text"
-            },
-            "apply": {
-              "$ref": "#/$defs/text"
-            },
-            "ended": {
-              "$ref": "#/$defs/text"
-            },
-            "again": {
-              "$ref": "#/$defs/text"
-            }
-          }
-        },
-        "compare": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "title",
-            "action",
-            "field",
-            "submit",
-            "execution",
-            "calledInstead",
-            "unclaimed",
-            "counts",
-            "none",
-            "unavailable",
-            "needsIdentity",
-            "disabled",
-            "states"
-          ],
-          "properties": {
-            "title": {
-              "$ref": "#/$defs/text"
-            },
-            "action": {
-              "$ref": "#/$defs/text"
-            },
-            "field": {
-              "$ref": "#/$defs/text"
-            },
-            "submit": {
-              "$ref": "#/$defs/text"
-            },
-            "execution": {
-              "$ref": "#/$defs/text"
-            },
-            "calledInstead": {
-              "$ref": "#/$defs/text"
-            },
-            "unclaimed": {
-              "$ref": "#/$defs/text"
-            },
-            "counts": {
-              "$ref": "#/$defs/text"
-            },
-            "none": {
-              "$ref": "#/$defs/text"
-            },
-            "unavailable": {
-              "$ref": "#/$defs/text"
-            },
-            "needsIdentity": {
-              "$ref": "#/$defs/text"
-            },
-            "disabled": {
-              "$ref": "#/$defs/text"
-            },
-            "states": {
-              "type": "object",
-              "required": [
-                "equal",
-                "differs",
-                "missing"
-              ],
-              "propertyNames": {
-                "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v3.json#/$defs/comparison/properties/claims/items/properties/state"
-              },
-              "additionalProperties": {
-                "$ref": "#/$defs/text"
-              },
-              "$comment": "Exactly one entry per state a compared claim takes (compose/orchestration-defs comparison)."
-            }
-          }
-        }
-      },
-      "$comment": "v5 (docs/compose-orchestration-plan.md 7.4): the scenario's words: the frame only; every capability, operation, port and kind word arrives as data (the candidate, policy/workbench compose.callKinds)."
-    },
-    "runCapture": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "title",
-        "label",
-        "source",
-        "counts",
-        "flowOnly",
-        "unavailable",
-        "notExecutable",
-        "openRun",
-        "details",
-        "eventsDigest",
-        "review",
-        "objectiveBound"
-      ],
-      "properties": {
-        "title": {
-          "$ref": "#/$defs/text"
-        },
-        "label": {
-          "$ref": "#/$defs/text"
-        },
-        "source": {
-          "$ref": "#/$defs/text"
-        },
-        "counts": {
-          "$ref": "#/$defs/text"
-        },
-        "flowOnly": {
-          "$ref": "#/$defs/text"
-        },
-        "unavailable": {
-          "$ref": "#/$defs/text"
-        },
-        "notExecutable": {
-          "$ref": "#/$defs/text"
-        },
-        "openRun": {
-          "$ref": "#/$defs/text"
-        },
-        "details": {
-          "$ref": "#/$defs/text"
-        },
-        "eventsDigest": {
-          "$ref": "#/$defs/text"
-        },
-        "review": {
-          "$ref": "#/$defs/text"
-        },
-        "objectiveBound": {
           "$ref": "#/$defs/text"
         }
       }
@@ -5369,129 +4913,41 @@
         "trail": "OV3’s proposal, its {part} part, applied by you"
       },
       "promotion": {
-        "importTitle": "Import a declared capability",
-        "importLede": "Read a declared capability’s complete authority into a new composition. Reading it is a run you approve in the composition’s conversation; applying it makes the composition’s next revision.",
-        "importTitleLabel": "Title",
-        "importCapabilityLabel": "Capability id",
-        "importAction": "Propose the import",
-        "importPending": "Import of {capability}",
-        "importPhase": "Declaration read: {phase}",
-        "importApprove": "Review and approve the read",
-        "importApply": "Apply the imported declaration",
-        "importWaiting": "The declaration read hasn’t finished yet. Once it completes, apply it to place the capability on the canvas.",
-        "importReady": "Approve the declaration read in the OV3 panel; nothing runs until you do. Once it completes, apply it to place the capability on the canvas.",
-        "importDone": "The declaration read completed. Apply it to place the capability on the canvas.",
-        "importEnded": "This declaration read can’t be applied. Import the capability again to propose a new read.",
-        "importFollow": "Show the read in OV3",
-        "importAgain": "Import again",
-        "importGone": "No longer in the conversation",
-        "sourceTitle": "Imported declaration",
-        "sourceCapability": "Capability",
-        "sourceRevision": "Revision",
-        "sourceDigest": "Document digest",
-        "sourceCounts": "{scenarios} scenarios, {operations} operations, {ports} ports",
-        "sourceContracts": "Contracts",
-        "sourceSteps": "Operations in order",
-        "sourceRun": "Read in run",
-        "sourceReview": "Review and promote",
         "promoteTitle": "Promote to a new capability",
-        "promoteLede": "The estate re-expresses this candidate’s imported declaration under the identity you choose, mapping only the identifiers the source owns, compiles it, proves it equal to the source, declares it and reads it back. Proposing prepares the exact request in your conversation; nothing runs until you approve it.",
+        "promoteLede": "The new capability is one scenario whose operations bind this composition’s capabilities as their providers, in the order you placed them. Nothing is copied: each operation names its capability by id, and the estate calls that capability as it is declared. Proposing prepares the exact request in your conversation; nothing runs until you approve it.",
         "promoteCapability": "Declared by {capability}",
         "targetLabel": "New capability id",
+        "purposeLabel": "What it is for",
         "promoteAction": "Propose promotion",
-        "proofCases": "Proof cases",
-        "noSource": "This candidate carries no imported declaration, so there is nothing to promote. Import a declared capability to promote it.",
+        "operationsTitle": "Operations, in order",
+        "operation": "{card} uses provider {capability}",
+        "empty": "This composition has no card, so there is nothing to bind. Place a capability, then promote.",
+        "review": "Review and promote",
         "proposedTitle": "Promotion proposed",
         "proposedText": "To {target}, from r{revision}. Approve the exact request in the conversation.",
         "proposedApprove": "Review and approve the promotion",
         "staleText": "The candidate changed after this promotion was proposed, so its approval is refused. Propose it again for the candidate as it stands.",
         "phase": "Run: {phase}",
+        "sourceTitle": "The DSL text the request carries",
+        "sourceChars": "{chars} characters",
         "resultTitle": "Promotion result",
-        "status": "Status",
         "target": "New capability",
-        "mapping": "Identity mapping",
-        "mappingCount": "{count} identifiers mapped",
-        "proof": "Proof",
-        "passed": "passed",
-        "failed": "failed",
-        "installed": "Installed declaration",
-        "installedRevision": "Revision",
-        "dsl": "Projected DSL",
-        "dslBytes": "{bytes} bytes",
         "disposition": "Declared change",
         "failureTitle": "The promotion was refused before anything was declared",
-        "runLink": "Open the run"
-      },
-      "scenario": {
-        "title": "Operations",
-        "label": "The composition’s operations",
-        "derivedFrom": "Derived from run {run}",
-        "derivedCall": "What {operation} called",
-        "read": "Read {time} by {who}",
-        "you": "you",
-        "openRun": "Its orchestration",
-        "segment": "Copied from {capability} r{revision}",
-        "segmentCounts": "{operations} operations: {steps} steps, {calls} calls",
-        "position": "Operation {position} of {total}",
-        "step": "Step",
-        "call": "Call",
-        "stepNote": "A step is its source’s own work, carried with its segment. The workbench never writes one.",
-        "claimed": "Claimed",
-        "claimNote": "What the run called from this operation. The step before it names the capability; the promoted capability’s own run verifies the claim.",
-        "shownBy": "Shown by run {run}, call {call}",
-        "port": "Port",
-        "kind": "Kind",
-        "calls": "Calls",
-        "inside": "{count} calls inside · read-only",
-        "insideOne": "1 call inside · read-only",
-        "atRunTime": "At run time a call reaches its capability’s current revision.",
-        "removeSegment": "Remove the segment",
-        "removeSegmentNote": "A segment’s operations share their state in order, so they go as one. Its cards stay on the canvas.",
-        "counts": "{claims} of {calls} calls claimed",
-        "reviewCheck": "Every call claimed from a run",
-        "reviewCheckCounts": "{claims} of {calls}; verified by the promoted capability’s run",
-        "derivation": {
-          "pending": "Deriving from run {run}",
-          "ready": "Approve the declaration read in the OV3 panel; nothing runs until you do. Once it completes, apply the derivation to fill the canvas.",
-          "waiting": "The declaration read hasn’t finished yet. Once it completes, apply the derivation to fill the canvas.",
-          "done": "The declaration read completed. Apply the derivation to place its capabilities and scenario on the canvas.",
-          "apply": "Apply the derivation",
-          "ended": "This declaration read can’t be applied. Derive again from the run’s call to propose a new read.",
-          "again": "Derive again"
-        },
-        "compare": {
-          "title": "Claims beside run {run}",
-          "action": "Compare with a run",
-          "field": "Run id",
-          "submit": "Compare",
-          "execution": "Its run of {capability}",
-          "states": {
-            "equal": "Equal",
-            "differs": "Differs",
-            "missing": "Not called"
-          },
-          "calledInstead": "Called {capability}",
-          "unclaimed": "Calls no claim names",
-          "counts": "{equal} equal, {differs} differ, {missing} not called",
-          "none": "That run executed neither this composition’s capability nor its promotion.",
-          "unavailable": "That run’s evidence couldn’t be read just now, so nothing is compared.",
-          "needsIdentity": "Sign in with SideFX to read that run.",
-          "disabled": "SideFX sign-in is off, so that run can’t be read."
+        "failed": "failed",
+        "runLink": "Open the run",
+        "fed": {
+          "request": "Takes the composition’s request",
+          "previous": "Takes what the operation before it answered",
+          "nothing": "Takes no request"
         }
       },
-      "runCapture": {
-        "title": "Captured run",
-        "label": "Retained execution hierarchy",
-        "source": "Captured from run {run}",
-        "counts": "{executions} executions · {calls} invocation instances · {graphs} retained graphs",
-        "flowOnly": "Observed port and flow connections are preserved. Field-level argument mappings were not retained and have not been inferred.",
-        "unavailable": "Field-level argument mappings and flow connections were not retained. The execution hierarchy and retained graphs remain available.",
-        "notExecutable": "This is an observed run, not an executable or reusable workflow. Promotion requires an estate-declared projection that preserves its execution meaning.",
-        "openRun": "Open source run",
-        "details": "Retained graphs and flow connections",
-        "eventsDigest": "Events evidence digest",
-        "review": "Review captured run",
-        "objectiveBound": "The candidate includes a complete retained run and exceeds the objective limit. Removing cards leaves that capture intact. The whole candidate cannot be sent through this objective."
+      "derived": {
+        "from": "Derived from run {run}",
+        "binds": "Binds {capability}, by reference",
+        "read": "Read {time} by {who}",
+        "you": "you",
+        "openRun": "Its orchestration"
       }
     }
   ]

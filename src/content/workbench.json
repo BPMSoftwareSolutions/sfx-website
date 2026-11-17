@@ -178,10 +178,8 @@
     "act-proposed": "The act is in your conversation, waiting for your approval. Nothing has run.",
     "continuation-proposed": "Continuing is in your conversation, waiting for your approval. Nothing has run.",
     "no-continuation": "This run kept no continuation to resume, so there is nothing to continue.",
-    "composition-derived": "Derived: the composition carries the run’s operations in order, each call claimed as what the run called.",
-    "not-derivable": "Nothing was derived: that call can’t be, because the run kept no graph of its capability or one operation called two capabilities.",
-    "card-called": "That card stays: a claimed call names it. Remove the segment first.",
-    "segment-removed": "The segment is removed. Its cards stay on the canvas."
+    "composition-derived": "Derived: the composition binds that capability as the provider of one operation. Nothing of the run was copied.",
+    "not-derivable": "Nothing was derived: this run holds no such call."
   },
   "ui": {
     "brand": "Workbench",

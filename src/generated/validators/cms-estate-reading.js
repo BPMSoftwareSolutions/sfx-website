@@ -3,31 +3,31 @@
 /* eslint-disable */
 "use strict";
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const validate = validate61;
-const schema128 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/cms/estate-reading/v1.json","title":"Estate reading","description":"One captured reading of a fact from the SideFX estate (collection `readings`, key `<kind>.<sequence>`): the value projected from one API answer, when the website observed it, a digest of the answer's bytes, the API origin, operation and projection it came from, and the editor who captured it with their own session (docs/sfx-api-integration-plan.md, H12). Public pages render the latest reading of a kind from the store, never from the API.","$comment":"Readings are immutable: a capture writes a new document and never changes one, so the collection is the history. The provenance fields are patterns, not the policy's enums, so a reading stays readable after the policy drops its kind or operation (architecture rule 9: removing content never removes the record of it). The service keeps `id` and `kind` consistent (the id starts with the kind), which one document's schema can't compare. The digest and observedAt are this site's own: the pair was chosen on 2026-11-11 to match the source kind reader-observation of sfx-platform's ui-claim.v1 as read then, and the contract follows no other project's vocabulary (docs/estate-readings.md).","type":"object","additionalProperties":false,"required":["id","kind","value","observedAt","digest","source","capturedBy"],"properties":{"id":{"type":"string","maxLength":47,"pattern":"^[a-z][a-z0-9]*(?:-[a-z0-9]+)*\\.[0-9]{6}$","$comment":"<kind>.<sequence as 6 digits>, so ids sort in capture order and a kind's history is one prefix."},"kind":{"$ref":"https://www.sidefx.io/contracts/policy/estate-readings/v1.json#/$defs/kind"},"value":{"oneOf":[{"type":"string","minLength":1,"maxLength":200,"pattern":"^[^\\x00-\\x1F\\x7F]+$"},{"type":"number"},{"type":"boolean"}],"$comment":"What the projection computed: a count is a non-negative integer (below); a value projection keeps the scalar as the API answered it."},"observedAt":{"$ref":"https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/timestamp","$comment":"When the website received the answer, by its own clock."},"digest":{"type":"string","pattern":"^sha256:[0-9a-f]{64}$","$comment":"SHA-256 of the answer's bytes exactly as received, before parsing: anyone holding the same answer can check it."},"source":{"type":"object","additionalProperties":false,"required":["origin","operation","method","path","projection"],"properties":{"origin":{"type":"string","maxLength":200,"pattern":"^https?://[A-Za-z0-9.-]+(?::[0-9]{1,5})?$","$comment":"SFX_API_ORIGIN when the reading was captured (the env contract requires https in production)."},"operation":{"type":"string","maxLength":40,"pattern":"^[a-z][A-Za-z0-9]*$","$comment":"The policy/sfx-api operation the reading came from, e.g. readCircuits."},"method":{"const":"GET","$comment":"Every estate read is a GET (policy/sfx-api)."},"path":{"type":"string","maxLength":200,"pattern":"^/sfx/v1(?:/[A-Za-z0-9._~-]+)+$","$comment":"The full request path, prefix included."},"projection":{"$ref":"https://www.sidefx.io/contracts/policy/estate-readings/v1.json#/$defs/projection"}}},"capturedBy":{"type":"object","additionalProperties":false,"required":["principalId","name"],"properties":{"principalId":{"$ref":"https://www.sidefx.io/contracts/external/sfx-api-defs/v1.json#/$defs/uuid"},"name":{"$ref":"https://www.sidefx.io/contracts/identity/defs/v1.json#/$defs/editorName"}},"$comment":"The identity actor (contracts/identity/actor.schema.json, its object form): a capture runs with the editor's own SideFX session, so a break-glass (Basic) viewer, who holds none, never captures."}},"if":{"type":"object","required":["source"],"properties":{"source":{"type":"object","required":["projection"],"properties":{"projection":{"type":"object","required":["kind"],"properties":{"kind":{"const":"count"}}}}}}},"then":{"type":"object","properties":{"value":{"type":"integer","minimum":0}}},"examples":[{"id":"declared-capabilities.000001","kind":"declared-capabilities","value":740,"observedAt":"2026-11-11T16:00:00.000Z","digest":"sha256:9f2c6a0e5b8d4c1f7a3e6b9d0c2f5a8e1b4d7c0a3f6e9b2d5c8a1f4e7b0d3c6a","source":{"origin":"https://sfx-api-test.azurewebsites.net","operation":"readCircuits","method":"GET","path":"/sfx/v1/circuits","projection":{"kind":"count","pointer":""}},"capturedBy":{"principalId":"565de6d4-0b8e-4c4f-9d1a-2f6c0a7e9b31","name":"Sidney Jones"}}]};
-const schema130 = {"type":"string","maxLength":40,"pattern":"^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$","$comment":"A reading kind's id: lower-case words joined by hyphens. It names the kind in the editor's URLs and posts, in page content that cites it, and as the prefix of every stored reading's id.","examples":["declared-capabilities"]};
-const schema70 = {"type":"string","pattern":"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{3})?Z$","$comment":"UTC ISO 8601, the format Date.prototype.toISOString writes."};
-const schema77 = {"type":"string","pattern":"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$","$comment":"Principal and session ids are UUIDs (sfx-identity).","examples":["565de6d4-0b8e-4c4f-9d1a-2f6c0a7e9b31"]};
-const schema79 = {"type":"string","minLength":1,"maxLength":100,"pattern":"^[^\\u0000-\\u001f\\u007f]*\\S[^\\u0000-\\u001f\\u007f]*$","$comment":"An editor's name as the access policy records it."};
+export const validate = validate64;
+const schema135 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/cms/estate-reading/v1.json","title":"Estate reading","description":"One captured reading of a fact from the SideFX estate (collection `readings`, key `<kind>.<sequence>`): the value projected from one API answer, when the website observed it, a digest of the answer's bytes, the API origin, operation and projection it came from, and the editor who captured it with their own session (docs/sfx-api-integration-plan.md, H12). Public pages render the latest reading of a kind from the store, never from the API.","$comment":"Readings are immutable: a capture writes a new document and never changes one, so the collection is the history. The provenance fields are patterns, not the policy's enums, so a reading stays readable after the policy drops its kind or operation (architecture rule 9: removing content never removes the record of it). The service keeps `id` and `kind` consistent (the id starts with the kind), which one document's schema can't compare. The digest and observedAt are this site's own: the pair was chosen on 2026-11-11 to match the source kind reader-observation of sfx-platform's ui-claim.v1 as read then, and the contract follows no other project's vocabulary (docs/estate-readings.md).","type":"object","additionalProperties":false,"required":["id","kind","value","observedAt","digest","source","capturedBy"],"properties":{"id":{"type":"string","maxLength":47,"pattern":"^[a-z][a-z0-9]*(?:-[a-z0-9]+)*\\.[0-9]{6}$","$comment":"<kind>.<sequence as 6 digits>, so ids sort in capture order and a kind's history is one prefix."},"kind":{"$ref":"https://www.sidefx.io/contracts/policy/estate-readings/v1.json#/$defs/kind"},"value":{"oneOf":[{"type":"string","minLength":1,"maxLength":200,"pattern":"^[^\\x00-\\x1F\\x7F]+$"},{"type":"number"},{"type":"boolean"}],"$comment":"What the projection computed: a count is a non-negative integer (below); a value projection keeps the scalar as the API answered it."},"observedAt":{"$ref":"https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/timestamp","$comment":"When the website received the answer, by its own clock."},"digest":{"type":"string","pattern":"^sha256:[0-9a-f]{64}$","$comment":"SHA-256 of the answer's bytes exactly as received, before parsing: anyone holding the same answer can check it."},"source":{"type":"object","additionalProperties":false,"required":["origin","operation","method","path","projection"],"properties":{"origin":{"type":"string","maxLength":200,"pattern":"^https?://[A-Za-z0-9.-]+(?::[0-9]{1,5})?$","$comment":"SFX_API_ORIGIN when the reading was captured (the env contract requires https in production)."},"operation":{"type":"string","maxLength":40,"pattern":"^[a-z][A-Za-z0-9]*$","$comment":"The policy/sfx-api operation the reading came from, e.g. readCircuits."},"method":{"const":"GET","$comment":"Every estate read is a GET (policy/sfx-api)."},"path":{"type":"string","maxLength":200,"pattern":"^/sfx/v1(?:/[A-Za-z0-9._~-]+)+$","$comment":"The full request path, prefix included."},"projection":{"$ref":"https://www.sidefx.io/contracts/policy/estate-readings/v1.json#/$defs/projection"}}},"capturedBy":{"type":"object","additionalProperties":false,"required":["principalId","name"],"properties":{"principalId":{"$ref":"https://www.sidefx.io/contracts/external/sfx-api-defs/v1.json#/$defs/uuid"},"name":{"$ref":"https://www.sidefx.io/contracts/identity/defs/v1.json#/$defs/editorName"}},"$comment":"The identity actor (contracts/identity/actor.schema.json, its object form): a capture runs with the editor's own SideFX session, so a break-glass (Basic) viewer, who holds none, never captures."}},"if":{"type":"object","required":["source"],"properties":{"source":{"type":"object","required":["projection"],"properties":{"projection":{"type":"object","required":["kind"],"properties":{"kind":{"const":"count"}}}}}}},"then":{"type":"object","properties":{"value":{"type":"integer","minimum":0}}},"examples":[{"id":"declared-capabilities.000001","kind":"declared-capabilities","value":740,"observedAt":"2026-11-11T16:00:00.000Z","digest":"sha256:9f2c6a0e5b8d4c1f7a3e6b9d0c2f5a8e1b4d7c0a3f6e9b2d5c8a1f4e7b0d3c6a","source":{"origin":"https://sfx-api-test.azurewebsites.net","operation":"readCircuits","method":"GET","path":"/sfx/v1/circuits","projection":{"kind":"count","pointer":""}},"capturedBy":{"principalId":"565de6d4-0b8e-4c4f-9d1a-2f6c0a7e9b31","name":"Sidney Jones"}}]};
+const schema137 = {"type":"string","maxLength":40,"pattern":"^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$","$comment":"A reading kind's id: lower-case words joined by hyphens. It names the kind in the editor's URLs and posts, in page content that cites it, and as the prefix of every stored reading's id.","examples":["declared-capabilities"]};
+const schema77 = {"type":"string","pattern":"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{3})?Z$","$comment":"UTC ISO 8601, the format Date.prototype.toISOString writes."};
+const schema84 = {"type":"string","pattern":"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$","$comment":"Principal and session ids are UUIDs (sfx-identity).","examples":["565de6d4-0b8e-4c4f-9d1a-2f6c0a7e9b31"]};
+const schema86 = {"type":"string","minLength":1,"maxLength":100,"pattern":"^[^\\u0000-\\u001f\\u007f]*\\S[^\\u0000-\\u001f\\u007f]*$","$comment":"An editor's name as the access policy records it."};
 const func1 = (function(str){let length=0;let pos=0;const len=str.length;let value;while(pos<len){length++;value=str.charCodeAt(pos++);if(value>=0xd800&&value<=0xdbff&&pos<len){value=str.charCodeAt(pos);if((value&0xfc00)===0xdc00)pos++;}}return length;});
-const pattern104 = new RegExp("^[a-z][a-z0-9]*(?:-[a-z0-9]+)*\\.[0-9]{6}$", "u");
-const pattern105 = new RegExp("^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$", "u");
-const pattern110 = new RegExp("^[^\\x00-\\x1F\\x7F]+$", "u");
+const pattern112 = new RegExp("^[a-z][a-z0-9]*(?:-[a-z0-9]+)*\\.[0-9]{6}$", "u");
+const pattern113 = new RegExp("^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$", "u");
+const pattern118 = new RegExp("^[^\\x00-\\x1F\\x7F]+$", "u");
 const pattern31 = new RegExp("^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{3})?Z$", "u");
-const pattern112 = new RegExp("^sha256:[0-9a-f]{64}$", "u");
+const pattern120 = new RegExp("^sha256:[0-9a-f]{64}$", "u");
 const pattern16 = new RegExp("^https?://[A-Za-z0-9.-]+(?::[0-9]{1,5})?$", "u");
-const pattern114 = new RegExp("^[a-z][A-Za-z0-9]*$", "u");
-const pattern115 = new RegExp("^/sfx/v1(?:/[A-Za-z0-9._~-]+)+$", "u");
+const pattern122 = new RegExp("^[a-z][A-Za-z0-9]*$", "u");
+const pattern123 = new RegExp("^/sfx/v1(?:/[A-Za-z0-9._~-]+)+$", "u");
 const pattern13 = new RegExp("^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$", "u");
-const pattern42 = new RegExp("^[^\\u0000-\\u001f\\u007f]*\\S[^\\u0000-\\u001f\\u007f]*$", "u");
-const schema133 = {"oneOf":[{"type":"object","additionalProperties":false,"required":["kind","pointer"],"properties":{"kind":{"const":"count"},"pointer":{"$ref":"#/$defs/pointer"}},"$comment":"The number of items in the array at `pointer`."},{"type":"object","additionalProperties":false,"required":["kind","pointer"],"properties":{"kind":{"const":"value"},"pointer":{"$ref":"#/$defs/pointer"}},"$comment":"The string, number or boolean at `pointer`."}],"$comment":"The closed set of projections src/lib/projection.js computes. A projection that can't be computed from its operation's example answer stops the server at startup (src/server/cms/readings.js)."};
-const schema134 = {"type":"string","maxLength":200,"pattern":"^(?:/(?:[^~/\\x00-\\x1F]|~[01])*)*$","$comment":"An RFC 6901 JSON pointer into the operation's answer; the empty string is the whole answer.","examples":["","/summary/capabilityTotal"]};
-const pattern107 = new RegExp("^(?:/(?:[^~/\\x00-\\x1F]|~[01])*)*$", "u");
+const pattern50 = new RegExp("^[^\\u0000-\\u001f\\u007f]*\\S[^\\u0000-\\u001f\\u007f]*$", "u");
+const schema140 = {"oneOf":[{"type":"object","additionalProperties":false,"required":["kind","pointer"],"properties":{"kind":{"const":"count"},"pointer":{"$ref":"#/$defs/pointer"}},"$comment":"The number of items in the array at `pointer`."},{"type":"object","additionalProperties":false,"required":["kind","pointer"],"properties":{"kind":{"const":"value"},"pointer":{"$ref":"#/$defs/pointer"}},"$comment":"The string, number or boolean at `pointer`."}],"$comment":"The closed set of projections src/lib/projection.js computes. A projection that can't be computed from its operation's example answer stops the server at startup (src/server/cms/readings.js)."};
+const schema141 = {"type":"string","maxLength":200,"pattern":"^(?:/(?:[^~/\\x00-\\x1F]|~[01])*)*$","$comment":"An RFC 6901 JSON pointer into the operation's answer; the empty string is the whole answer.","examples":["","/summary/capabilityTotal"]};
+const pattern115 = new RegExp("^(?:/(?:[^~/\\x00-\\x1F]|~[01])*)*$", "u");
 
-function validate67(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate70(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate67.evaluated;
+const evaluated0 = validate70.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -96,7 +96,7 @@ vErrors.push(err4);
 }
 errors++;
 }
-if(!pattern107.test(data1)){
+if(!pattern115.test(data1)){
 const err5 = {instancePath:instancePath+"/pointer",schemaPath:"#/$defs/pointer/pattern",keyword:"pattern",params:{pattern: "^(?:/(?:[^~/\\x00-\\x1F]|~[01])*)*$"},message:"must match pattern \""+"^(?:/(?:[^~/\\x00-\\x1F]|~[01])*)*$"+"\""};
 if(vErrors === null){
 vErrors = [err5];
@@ -194,7 +194,7 @@ vErrors.push(err12);
 }
 errors++;
 }
-if(!pattern107.test(data3)){
+if(!pattern115.test(data3)){
 const err13 = {instancePath:instancePath+"/pointer",schemaPath:"#/$defs/pointer/pattern",keyword:"pattern",params:{pattern: "^(?:/(?:[^~/\\x00-\\x1F]|~[01])*)*$"},message:"must match pattern \""+"^(?:/(?:[^~/\\x00-\\x1F]|~[01])*)*$"+"\""};
 if(vErrors === null){
 vErrors = [err13];
@@ -262,18 +262,18 @@ vErrors = null;
 }
 }
 }
-validate67.errors = vErrors;
+validate70.errors = vErrors;
 evaluated0.props = props0;
 return errors === 0;
 }
-validate67.evaluated = {"dynamicProps":true,"dynamicItems":false};
+validate70.evaluated = {"dynamicProps":true,"dynamicItems":false};
 
 
-function validate61(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate64(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/cms/estate-reading/v1.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate61.evaluated;
+const evaluated0 = validate64.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -547,7 +547,7 @@ vErrors.push(err19);
 }
 errors++;
 }
-if(!pattern104.test(data4)){
+if(!pattern112.test(data4)){
 const err20 = {instancePath:instancePath+"/id",schemaPath:"#/properties/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*\\.[0-9]{6}$"},message:"must match pattern \""+"^[a-z][a-z0-9]*(?:-[a-z0-9]+)*\\.[0-9]{6}$"+"\""};
 if(vErrors === null){
 vErrors = [err20];
@@ -582,7 +582,7 @@ vErrors.push(err22);
 }
 errors++;
 }
-if(!pattern105.test(data5)){
+if(!pattern113.test(data5)){
 const err23 = {instancePath:instancePath+"/kind",schemaPath:"https://www.sidefx.io/contracts/policy/estate-readings/v1.json#/$defs/kind/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"},message:"must match pattern \""+"^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"+"\""};
 if(vErrors === null){
 vErrors = [err23];
@@ -631,7 +631,7 @@ vErrors.push(err26);
 }
 errors++;
 }
-if(!pattern110.test(data6)){
+if(!pattern118.test(data6)){
 const err27 = {instancePath:instancePath+"/value",schemaPath:"#/properties/value/oneOf/0/pattern",keyword:"pattern",params:{pattern: "^[^\\x00-\\x1F\\x7F]+$"},message:"must match pattern \""+"^[^\\x00-\\x1F\\x7F]+$"+"\""};
 if(vErrors === null){
 vErrors = [err27];
@@ -751,7 +751,7 @@ errors++;
 if(data.digest !== undefined){
 let data8 = data.digest;
 if(typeof data8 === "string"){
-if(!pattern112.test(data8)){
+if(!pattern120.test(data8)){
 const err34 = {instancePath:instancePath+"/digest",schemaPath:"#/properties/digest/pattern",keyword:"pattern",params:{pattern: "^sha256:[0-9a-f]{64}$"},message:"must match pattern \""+"^sha256:[0-9a-f]{64}$"+"\""};
 if(vErrors === null){
 vErrors = [err34];
@@ -886,7 +886,7 @@ vErrors.push(err45);
 }
 errors++;
 }
-if(!pattern114.test(data11)){
+if(!pattern122.test(data11)){
 const err46 = {instancePath:instancePath+"/source/operation",schemaPath:"#/properties/source/properties/operation/pattern",keyword:"pattern",params:{pattern: "^[a-z][A-Za-z0-9]*$"},message:"must match pattern \""+"^[a-z][A-Za-z0-9]*$"+"\""};
 if(vErrors === null){
 vErrors = [err46];
@@ -933,7 +933,7 @@ vErrors.push(err49);
 }
 errors++;
 }
-if(!pattern115.test(data13)){
+if(!pattern123.test(data13)){
 const err50 = {instancePath:instancePath+"/source/path",schemaPath:"#/properties/source/properties/path/pattern",keyword:"pattern",params:{pattern: "^/sfx/v1(?:/[A-Za-z0-9._~-]+)+$"},message:"must match pattern \""+"^/sfx/v1(?:/[A-Za-z0-9._~-]+)+$"+"\""};
 if(vErrors === null){
 vErrors = [err50];
@@ -956,8 +956,8 @@ errors++;
 }
 }
 if(data9.projection !== undefined){
-if(!(validate67(data9.projection, {instancePath:instancePath+"/source/projection",parentData:data9,parentDataProperty:"projection",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate67.errors : vErrors.concat(validate67.errors);
+if(!(validate70(data9.projection, {instancePath:instancePath+"/source/projection",parentData:data9,parentDataProperty:"projection",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate70.errors : vErrors.concat(validate70.errors);
 errors = vErrors.length;
 }
 }
@@ -1056,7 +1056,7 @@ vErrors.push(err59);
 }
 errors++;
 }
-if(!pattern42.test(data17)){
+if(!pattern50.test(data17)){
 const err60 = {instancePath:instancePath+"/capturedBy/name",schemaPath:"https://www.sidefx.io/contracts/identity/defs/v1.json#/$defs/editorName/pattern",keyword:"pattern",params:{pattern: "^[^\\u0000-\\u001f\\u007f]*\\S[^\\u0000-\\u001f\\u007f]*$"},message:"must match pattern \""+"^[^\\u0000-\\u001f\\u007f]*\\S[^\\u0000-\\u001f\\u007f]*$"+"\""};
 if(vErrors === null){
 vErrors = [err60];
@@ -1101,7 +1101,7 @@ vErrors.push(err63);
 }
 errors++;
 }
-validate61.errors = vErrors;
+validate64.errors = vErrors;
 return errors === 0;
 }
-validate61.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate64.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};

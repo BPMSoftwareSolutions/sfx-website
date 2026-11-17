@@ -83,7 +83,7 @@ import { createCaptures } from './captures.js';
 /** @typedef {import('../viewer.js').Viewer} Viewer */
 /** @typedef {import('../../lib/workbench-paths.js').WorkbenchRoute} WorkbenchRoute */
 /** @typedef {import('../../content/workbench.js').WorkbenchProject} WorkbenchProject */
-/** @typedef {'objective'|'service'|'approve'|'action'|'cancel'|'restore'|'rename'|'move'|'pin'|'archive'|'delete'|'inspect'|'view-save'|'view-publish'|'view-restore'|'view-archive'|'compose-new'|'compose-rename'|'compose-duplicate'|'compose-delete'|'compose-place'|'compose-move'|'compose-arrange'|'compose-expand'|'compose-bind'|'compose-unbind'|'compose-remove'|'compose-repin'|'compose-undo'|'compose-redo'|'compose-restore'|'compose-ask'|'compose-import'|'compose-import-apply'|'compose-promote'|'compose-derive'|'compose-derive-apply'|'compose-segment-remove'|'propose'|'continue'|'retrieve'|'author-new'|'author-import'|'author-rename'|'author-delete'|'author-feature'|'author-contracts'|'author-mechanic'|'author-case'|'author-case-remove'|'author-restore'|'author-copy'|'author-check'|'author-forms'|'program-decision'} Intent */
+/** @typedef {'objective'|'service'|'approve'|'action'|'cancel'|'restore'|'rename'|'move'|'pin'|'archive'|'delete'|'inspect'|'view-save'|'view-publish'|'view-restore'|'view-archive'|'compose-new'|'compose-rename'|'compose-duplicate'|'compose-delete'|'compose-place'|'compose-move'|'compose-arrange'|'compose-expand'|'compose-bind'|'compose-unbind'|'compose-remove'|'compose-repin'|'compose-undo'|'compose-redo'|'compose-restore'|'compose-ask'|'compose-promote'|'compose-derive'|'propose'|'continue'|'retrieve'|'author-new'|'author-import'|'author-rename'|'author-delete'|'author-feature'|'author-contracts'|'author-mechanic'|'author-case'|'author-case-remove'|'author-restore'|'author-copy'|'author-check'|'author-forms'|'program-decision'} Intent */
 /** @typedef {'empty'|'too-long'|'limit-conversations'|'limit-turns'|'busy'|'input'|'not-declared'} ComposerError */
 /** @typedef {{objective?: string, error?: ComposerError, service?: string, input?: string, unit?: string}} ComposerState */
 /**
@@ -283,13 +283,13 @@ export function createWorkbenchAdmin(deps) {
     published: lifecycle.published,
   });
   const composeAdmin = createComposeAdmin({ paths, compositions, declarations, reads: api.declarations, service, policy, copy, composeCopy, renderer, render, done, redirect: (res, path) => http.redirect(res, 303, path), services, logger, now, published: lifecycle.published,
-    // Import and promotion (./compose-promotion.js): the generic invocation preparation, the finished run's output read with
-    // the person's bearer, and the person's conversation as it stands.
+    // Promotion (./compose-promotion.js): the generic invocation preparation and declared-contract read, the finished run's
+    // output read with the person's bearer, and the person's conversation as it stands.
     invocations,
     readOutput: runs ? (req) => runs.readOutput(req) : null,
     conversation: async (principalId, conversationId, token) => (token ? (await service.refresh(principalId, conversationId, token, null, { follow: false }))?.doc ?? null : service.get(principalId, conversationId)),
-    // Compose orchestrations (docs/compose-orchestration-plan.md 7.3, OD11): a run's retained events, read with the person's
-    // own bearer, to derive a composition from one of its calls and to compare its claims with a run. A read (X2).
+    // A composition derived from a run (./compose-derive.js): the run's events and output, read with the person's own
+    // bearer, name what it binds. A read (X2).
     readEvents: api.runReads ? (req) => /** @type {NonNullable<typeof api.runReads>} */ (api.runReads).readEvents(req) : null,
   });
 

@@ -1,0 +1,51 @@
+{
+  "$schema": "../../../contracts/editor/migrations/content.schema.json",
+  "migrations": [
+    {
+      "id": "composition-by-reference",
+      "collections": [
+        "compositions",
+        "composition-revisions"
+      ],
+      "reason": "Before 2026-11-16 a composition could carry a copied declaration, its copied operations, a whole run and a pending import or derivation (docs/composition-by-reference.md). Read by reference: cards and bindings stay, the run becomes derivedFrom, the digest is made again, so an earlier promotion cannot be approved.",
+      "when": [
+        "/candidate/source",
+        "/candidate/scenario",
+        "/candidate/runCapture",
+        "/import",
+        "/derivation"
+      ],
+      "gather": [
+        {
+          "to": "/candidate/derivedFrom",
+          "from": {
+            "runId": "/candidate/scenario/derivedFrom/runId",
+            "call": "/candidate/scenario/derivedFrom/call",
+            "capabilityId": "/candidate/scenario/derivedFrom/capabilityId",
+            "readAt": "/candidate/scenario/derivedFrom/readAt",
+            "readBy": "/candidate/scenario/derivedFrom/readBy"
+          }
+        },
+        {
+          "to": "/candidate/derivedFrom",
+          "from": {
+            "runId": "/candidate/runCapture/source/runId",
+            "capabilityId": "/candidate/runCapture/run/root/capabilityId",
+            "readAt": "/candidate/runCapture/source/readAt",
+            "readBy": "/candidate/runCapture/source/readBy"
+          }
+        }
+      ],
+      "drop": [
+        "/candidate/source",
+        "/candidate/scenario",
+        "/candidate/runCapture",
+        "/import",
+        "/derivation"
+      ],
+      "redigest": [
+        "/candidate"
+      ]
+    }
+  ]
+}

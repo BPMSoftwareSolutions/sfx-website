@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/workbench/input/compose-apply/v1.json",
+  "$id": "https://www.sidefx.io/contracts/workbench/input/compose-apply/v2.json",
   "title": "Apply a part of OV3's proposal",
   "description": "Applying one part of a proposal OV3 answered in the composition's own conversation: its layout part or its meaning part, apart (docs/capability-composer-plan.md CC9, CC2; screens 22 to 24).",
   "$comment": "CC9: the turn and the part, and no member for an operation's content: the server applies what the kept answer says, never what the post says, and only while the proposal was made for the candidate as it stands. W1 is unchanged: the answer came from a run the person approved.",
@@ -11,7 +11,7 @@
     "_token": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/formToken" },
     "intent": { "const": "compose-apply" },
     "at": {
-      "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/revisionField",
+      "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/revisionField",
       "$comment": "The candidate revision the form was rendered at: a form made for an earlier revision changes nothing and answers the conflict notice (plan 7.5)."
     },
     "turn": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/turnId" },

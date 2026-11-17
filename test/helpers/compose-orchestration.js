@@ -1,24 +1,24 @@
 // @ts-check
 /**
- * The compose orchestration concern of the shared crawl (contracts/observed/compose-orchestration v1;
- * docs/compose-orchestration-plan.md 7.2, 9): every derivation case of test/fixtures/composition-promotion-cases is read,
- * derived, edited, compared and placed by the foundation's Ring 0 (src/lib/run-calls.js, composition-derive.js,
- * composition.js, composition-proposal.js, orchestration-view.js) and measured here by computations of the observer's
- * own over the case's events, its pinned source and its stated expectation, never by restating a schema rule. Cases are
- * data; the same observations evaluate every case. A card's pin is the caller's input (the person's catalog and details
- * reads, CC3), outside what is measured, so each card here stands in with the identity the run's call names. Each case's
- * record also carries what a person sees (screens): the compose crawl drives the case through its rendered pages and
- * forms (./workbench-compose-orchestration.js) and hands its facts in.
+ * The composition-by-reference concern of the shared crawl (contracts/observed/compose-orchestration v4;
+ * docs/composition-by-reference.md): every case of test/fixtures/composition-promotion-cases is read, derived, edited,
+ * written as DSL and stored by the foundation's Ring 0 (src/lib/run-calls.js, composition.js, composition-dsl.js,
+ * composition-proposal.js, orchestration-view.js; src/store/content/documents.js) and measured here by computations of
+ * the observer's own over the case's events, output and statement, never by restating a schema rule. Cases are data; the
+ * same observations evaluate every case. A card's pin is the caller's input (the person's catalog and details reads,
+ * CC3), outside what is measured, so each card here stands in with the identity and the contracts the case states. Each
+ * case's record also carries what a person sees (screens): the compose crawl drives it through its rendered pages and
+ * forms (./workbench-compose-promotion.js) and hands its facts in.
  */
 import crypto from 'node:crypto';
-import fs from 'node:fs';
-import { executionOf, runCalls } from '../../src/lib/run-calls.js';
-import { applyDerivation, calleesOf, deriveScenario } from '../../src/lib/composition-derive.js';
-import { captureRun } from '../../src/lib/composition-run-capture.js';
-import { bind, candidateDigest, integrityProblems, emptyCandidate, place, refused, remove, removeSegment, repin, restored, revised, unbind } from '../../src/lib/composition.js';
+import { derivedCall, runCalls } from '../../src/lib/run-calls.js';
+import { bind, candidateDigest, place, refused, remove, repin, restored, revised, unbind } from '../../src/lib/composition.js';
+import { compositionSource, operationsOf } from '../../src/lib/composition-dsl.js';
 import { applyMeaning } from '../../src/lib/composition-proposal.js';
-import { comparisonView, operationView, orchestrationView, scenarioSummary, scenarioView } from '../../src/lib/orchestration-view.js';
+import { orchestrationView } from '../../src/lib/orchestration-view.js';
+import { readDocument } from '../../src/store/content/documents.js';
 import { workbenchPolicy } from '../../src/policy/workbench.js';
+import { compositionCases, shownBy } from './workbench-compose-promotion.js';
 
 const INVOKED = 'nested-capability-invocation.v1';
 const GRAPH = 'execution-graph-captured.v1';
@@ -26,81 +26,7 @@ const GRAPH = 'execution-graph-captured.v1';
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 /** The operation a cell id names: what follows cell:<altitude>:. @param {string} cellId */
 const opOf = (cellId) => cellId.split(':').slice(2).join(':');
-
-/** Whole-run relationships are measured from the native event projection, independently of captureRun/runCalls.
- * This is the root variant of the existing observer, not a second test entry point.
- * @param {(file:string,label:string,value:unknown)=>void} add @param {any} c @param {Record<string,any>|undefined} screens */
-function observeRoot(add, c, screens) {
-  const events = /** @type {any[]} */ (c.events);
-  const reader = 'f0e1d2c3-b4a5-4697-8879-6a5b4c3d2e1f';
-  const source = { runId: c.run.runId, eventsDigest: c.run.eventsDigest, readAt: c.run.readAt, readBy: reader };
-  const result = captureRun(events, source);
-  if ('error' in result) throw new Error(`compose orchestration case ${c.caseId}: root refused (${result.error})`);
-  const capture = result.runCapture;
-  const run = capture.run;
-  const invocations = events.filter((e) => e.kind === INVOKED).sort((a,b) => a.cursor-b.cursor);
-  const graphs = events.filter((e) => e.kind === GRAPH);
-  const admission = events.find((e) => e.kind === 'run.admitted');
-  const rootFromAdmission = run.root.capabilityId === admission?.payload.capability.subject && run.root.capabilityId === c.expect.capabilityId && run.root.call === null;
-  const callsInCursorOrder = same(run.calls.map((x) => [x.cursor,x.capabilityId,x.rootExecutionId]), invocations.map((e) => [e.cursor,e.payload.capabilityId,e.payload.rootExecutionId]));
-  const parentsFromEvidence = invocations.every((e) => {
-    const call = run.calls.find((x) => x.cursor === e.cursor);
-    const parent = invocations.find((p) => p.payload.rootExecutionId === e.payload.parentRootExecutionId);
-    return call?.parent === (parent?.cursor ?? null) && call?.parentRootExecutionId === e.payload.parentRootExecutionId
-      && call?.invokingCellId === e.payload.invokingCellId && call?.invokingCellExecutionId === e.payload.invokingCellExecutionId
-      && call?.operationId === opOf(e.payload.invokingCellId);
-  });
-  const operationsFromEvidence = graphs.length === run.executions.length && graphs.every((g) => {
-    const execution = run.executions.find((x) => x.rootExecutionId === g.payload.rootExecutionId);
-    if (!execution) return false;
-    const scenarios = g.payload.cells.filter((/** @type {any} */ x) => x.kind === 'scenario').map((/** @type {any} */ x) => x.cellId);
-    const operations = g.payload.cells.filter((/** @type {any} */ x) => scenarios.includes(x.parentCellId) && x.kind !== 'scenario');
-    const index = new Map(execution.operations.map((x,i) => [x.cellId,i]));
-    return operations.length === execution.operations.length && operations.every((/** @type {any} */ x) => {
-      const kept = execution.operations.find((o) => o.cellId === x.cellId);
-      const made = invocations.filter((e) => e.payload.parentRootExecutionId === execution.rootExecutionId && e.payload.invokingCellId === x.cellId).map((e) => e.cursor);
-      return kept?.operationId === opOf(x.cellId) && same(kept.calls,made) && kept.role === (made.length ? 'call' : 'step');
-    }) && g.payload.edges.filter((/** @type {any} */ x) => x.kind === 'sequence' && index.has(x.from?.cellId) && index.has(x.to?.cellId)).every((/** @type {any} */ x) => /** @type {number} */ (index.get(x.from.cellId)) < /** @type {number} */ (index.get(x.to.cellId)));
-  });
-  const graphIds = [...new Set(graphs.map((g) => g.payload.canonicalGraphDigest))];
-  const graphsExact = same(capture.graphs.map((g) => g.digest),graphIds) && graphs.every((g) => {
-    const kept = capture.graphs.find((x) => x.digest === g.payload.canonicalGraphDigest);
-    return same(kept?.cells,g.payload.cells) && same(kept?.edges,g.payload.edges)
-      && run.executions.find((x) => x.rootExecutionId === g.payload.rootExecutionId)?.graphDigest === kept?.digest;
-  });
-  const edgeEvents = events.filter((e) => e.payload?.testimonyType === 'edge-execution-testimony.v1').sort((a,b) => a.cursor-b.cursor);
-  const fields = ['sourceCellExecutionId','edgeId','destinationCellId','logicalOrder','admissionDisposition','iterationId'];
-  const flowExact = same(capture.flow,edgeEvents.map((e) => Object.fromEntries([['cursor',e.cursor],...fields.filter((k) => e.payload[k] !== undefined).map((k) => [k,e.payload[k]])])));
-  const candidate = revised({ ...emptyCandidate(), runCapture: capture },1);
-  const digest = candidateDigest(candidate);
-  const changed = (/** @type {(x:any)=>void} */ change) => { const copy=structuredClone(candidate); change(copy.runCapture); return candidateDigest(copy)!==digest; };
-  const digestCoversCapture = changed((x) => { x.run.calls[0].capabilityId+='-changed'; })
-    && changed((x) => { x.run.calls[0].parentRootExecutionId+='-changed'; })
-    && changed((x) => { x.graphs[0].edges[0].to.portId+='-changed'; })
-    && changed((x) => { x.flow[0].destinationCellId+='-changed'; })
-    && changed((x) => { x.run.calls.reverse(); });
-  const elsewhere = structuredClone(candidate);
-  elsewhere.runCapture.source = { ...source,runId:reader,eventsDigest:`sha256:${'a'.repeat(64)}`,readAt:'2026-01-01T00:00:00.000Z',readBy:c.run.runId };
-  const provenanceOutsideDigest = candidateDigest(elsewhere)===digest;
-  const card = { id:'c1',kind:/** @type {const} */ ('capability'),capability:{capabilityId:'sample-added',namespaceId:'sidefx:capabilities',definitionDigest:`sha256:${'1'.repeat(64)}`,readAt:c.run.readAt,readBy:reader},contracts:[] };
-  const placed=place(candidate,card,workbenchPolicy.compose);
-  const removed=refused(placed)?placed:remove(placed,'c1');
-  const back=restored(candidate,5);
-  const editsCarryCapture=[placed,removed,back].every((x)=>!refused(x)&&same(x.runCapture,capture));
-  const cleared=restored(emptyCandidate(),2);
-  const captureRestorable=!('runCapture' in cleared)&&same(cleared.cards,candidate.cards)&&same(cleared.bindings,candidate.bindings)&&same(back.runCapture,capture)&&cleared.digest!==digest;
-  const noAdmission=captureRun(events.filter((e)=>e.kind!=='run.admitted'),source);
-  const absentGraph=graphs.find((g)=>g.payload.rootExecutionId===invocations[0].payload.rootExecutionId);
-  const noGraph=captureRun(events.filter((e)=>e!==absentGraph),source);
-  const orphan=captureRun(events.map((e)=>e===invocations[0]?{...e,payload:{...e.payload,parentRootExecutionId:'missing-parent'}}:e),source);
-  const prefix=captureRun(events.filter((e)=>e.kind!=='run.exited'),source);
-  const refusalsNamed='error' in noAdmission&&noAdmission.error==='not-found'&&'error' in noGraph&&noGraph.error==='no-graph'&&'error' in orphan&&orphan.error==='incomplete-evidence'&&'error' in prefix&&prefix.error==='incomplete-evidence';
-  add('observed/compose-orchestration.schema.json',`compose orchestration case ${c.caseId}`,{
-    caseId:c.caseId,mode:'root',rootFromAdmission,callsInCursorOrder,parentsFromEvidence,operationsFromEvidence,graphsExact,flowExact,
-    bindingTruth:capture.bindingState===(edgeEvents.length?'flow-only':'unavailable')&&candidate.bindings.length===0&&candidate.source===undefined&&candidate.scenario===undefined,
-    digestCoversCapture,provenanceOutsideDigest,editsCarryCapture,captureRestorable,refusalsNamed,...(screens?{screens}:{}),views:{candidate},
-  });
-}
+const READER = 'f0e1d2c3-b4a5-4697-8879-6a5b4c3d2e1f';
 
 /**
  * A graph's operations in order, by an independent walk: the scenarios from the entry one breadth first along the
@@ -149,22 +75,20 @@ function placedWell(/** @type {{key: string, box: {x: number, y: number, w: numb
 /**
  * @param {(file: string, label: string, value: unknown) => void} add
  * @param {ReadonlyMap<string, Record<string, any>>} [screens] each case's screen facts, measured by the compose crawl
- *   (./workbench-compose-orchestration.js): a case without them is recorded without them, and its record is red
+ *   (./workbench-compose-promotion.js): a case without them is recorded without them, and its record is red
  */
 export function observeComposeOrchestration(add, screens = new Map()) {
   const policy = workbenchPolicy.compose;
   const kinds = policy.callKinds;
   const metrics = policy.tree;
   const bounds = { cardsMax: policy.cardsMax, bindingsMax: policy.bindingsMax };
-  const directory = new URL('../fixtures/composition-promotion-cases/', import.meta.url);
-  const cases = fs.readdirSync(directory).filter((n) => n.endsWith('.json')).sort().map((n) => JSON.parse(fs.readFileSync(new URL(n, directory), 'utf8')));
-  for (const c of cases.filter((x) => 'events' in x)) {
-    if(c.derive.call==='root') { observeRoot(add,c,screens.get(c.caseId)); continue; }
+  for (const c of compositionCases()) {
     const events = /** @type {any[]} */ (c.events);
     const invocations = events.filter((e) => e.kind === INVOKED).sort((a, b) => a.cursor - b.cursor);
+    const graphs = events.filter((e) => e.kind === GRAPH);
     const run = runCalls(events);
     const runId = c.run.runId;
-    const reader = 'f0e1d2c3-b4a5-4697-8879-6a5b4c3d2e1f';
+    const shown = shownBy(c);
 
     // ------------------------------------------------------------ the run's calls and executions, from its evidence
     const admitted = events.find((e) => e.kind === 'run.admitted');
@@ -172,127 +96,118 @@ export function observeComposeOrchestration(add, screens = new Map()) {
     const callsInCursorOrder = same(run.calls.map((x) => [x.cursor, x.capabilityId]), invocations.map((e) => [e.cursor, e.payload.capabilityId]));
     const parentsFromEvidence = invocations.every((e) => run.calls.find((x) => x.cursor === e.cursor)?.parent === (invocations.find((p) => p.payload.rootExecutionId === e.payload.parentRootExecutionId)?.cursor ?? null));
     const operationsFromInvokingCells = invocations.every((e) => run.calls.find((x) => x.cursor === e.cursor)?.operationId === opOf(e.payload.invokingCellId));
-    const graphs = events.filter((e) => e.kind === GRAPH);
-    const executionOfGraph = (/** @type {any} */ g) => run.executions.find((x) => x.rootExecutionId === g.payload.rootExecutionId);
-    const graphOrderIndependent = graphs.length > 0 && graphs.every((g) => {
-      const x = executionOfGraph(g);
-      return !!x && x.graph && same(x.operations.map((o) => o.operationId), walk(g.payload, x.scenarioId));
+    // Where a scenario's sequence edges form a chain, its operations in the chain's order (the independent walk); where
+    // they fork, the same operations, each sequence edge's source before its destination.
+    const graphOrderIndependent = graphs.every((g) => {
+      const x = run.executions.find((e) => e.rootExecutionId === g.payload.rootExecutionId);
+      if (!x || !x.graph) return false;
+      const seq = g.payload.edges.filter((/** @type {any} */ e) => e.kind === 'sequence' && e.from.cellId !== e.to.cellId);
+      const fanned = (/** @type {'from'|'to'} */ end) => new Set(seq.map((/** @type {any} */ e) => e[end].cellId)).size !== seq.length;
+      if (!fanned('from') && !fanned('to')) return same(x.operations.map((o) => o.operationId), walk(g.payload, x.scenarioId));
+      const at = new Map(x.operations.map((o, i) => [o.cellId, i]));
+      const ops = g.payload.cells.filter((/** @type {any} */ c) => c.kind !== 'scenario' && g.payload.cells.some((/** @type {any} */ p) => p.kind === 'scenario' && p.cellId === c.parentCellId));
+      return ops.length === x.operations.length && ops.every((/** @type {any} */ c) => at.has(c.cellId))
+        && seq.filter((/** @type {any} */ e) => at.has(e.from.cellId) && at.has(e.to.cellId)).every((/** @type {any} */ e) => /** @type {number} */ (at.get(e.from.cellId)) < /** @type {number} */ (at.get(e.to.cellId)));
     });
     const rolesFromInvocations = run.executions.filter((x) => x.graph).every((x) => x.operations.every((o) => o.role === (invocations.some((e) => e.payload.invokingCellId === o.cellId && e.payload.parentRootExecutionId === x.rootExecutionId) ? 'call' : 'step')));
 
-    // ------------------------------------------------------------ the derivation
-    const call = c.derive.call;
-    const execution = /** @type {import('../../src/lib/run-calls.js').Execution} */ (executionOf(run, call));
-    const sourceCase = cases.find((x) => x.caseId === c.derive.sourceCase);
-    const declared = sourceCase?.source.document.scenarios[0].operations.map((/** @type {any} */ o) => o.operationId) ?? [];
-    const declarationAgrees = !!sourceCase && sourceCase.source.capabilityId === execution.capabilityId && same(execution.operations.map((o) => o.operationId), declared);
-    const made = invocations.filter((e) => e.payload.parentRootExecutionId === execution.rootExecutionId);
-    const callees = [...new Set(made.map((e) => e.payload.capabilityId))];
-    /** A card standing in for the person's reads of a capability. @param {string} id @param {string} capabilityId @param {string} namespaceId */
-    const card = (id, capabilityId, namespaceId) => ({
+    // ------------------------------------------------------------ derived by reference
+    const key = c.derive.call === 'root' ? /** @type {const} */ ('root') : Number(c.derive.call);
+    const call = derivedCall(run, key, shown.producer);
+    const producerNamed = shown.capabilityId === c.expect.capabilityId && (call ? call.capabilityId : run.root.capabilityId) === c.expect.capabilityId && (call?.cursor ?? null) === (shown.bound?.cursor ?? null);
+    /** A card standing in for the person's reads of a provider the case states. @param {string} id @param {any} p */
+    const card = (id, p) => ({
       id,
       kind: /** @type {'capability'} */ ('capability'),
-      capability: { capabilityId, namespaceId, definitionDigest: `sha256:${crypto.createHash('sha256').update(`pin:${capabilityId}`).digest('hex')}`, readAt: c.run.readAt, readBy: reader },
-      contracts: [{ role: policy.roles.inputs[0], contractId: `${capabilityId}.input` }, { role: policy.roles.products[0], contractId: `${capabilityId}.outcome` }],
+      capability: { capabilityId: p.capabilityId, namespaceId: 'sidefx:capabilities', definitionDigest: `sha256:${crypto.createHash('sha256').update(`pin:${p.capabilityId}`).digest('hex')}`, readAt: c.run.readAt, readBy: READER },
+      contracts: [{ role: policy.roles.inputs[0], contractId: p.input.contractId }, { role: policy.roles.products[0], contractId: p.outcome.contractId }],
     });
-    const namespace = (/** @type {string} */ id) => made.find((e) => e.payload.capabilityId === id)?.payload.namespaceId ?? sourceCase?.source.namespaceId;
-    const cards = [card('c1', execution.capabilityId, sourceCase?.source.namespaceId ?? ''), ...callees.map((id, i) => card(`c${i + 2}`, id, namespace(id)))];
-    const cardOf = new Map(cards.slice(1).map((k) => [k.capability.capabilityId, k.id]));
-    const derived = deriveScenario(run, { runId, call, readAt: c.run.readAt, readBy: reader }, cardOf, metrics.operationsMax);
-    if ('error' in derived) throw new Error(`compose orchestration case ${c.caseId}: derivation refused (${derived.error})`);
-    const scenario = derived.scenario;
-    const source = { capabilityId: sourceCase.source.capabilityId, namespaceId: sourceCase.source.namespaceId, capabilityRevision: sourceCase.source.capabilityRevision, documentDigest: sourceCase.source.documentDigest, document: sourceCase.source.document, readRunId: runId, readAt: c.run.readAt, readBy: reader };
-    const candidate = /** @type {import('../../src/lib/composition.js').Candidate} */ (applyDerivation(emptyCandidate(), { source, cards, scenario }, bounds));
-    const layout = { revision: 1, positions: [{ card: 'c1', x: 0, y: 0 }], expanded: [] };
-    const own = `${execution.capabilityId}.`;
-    const local = (/** @type {string} */ id) => (id.startsWith(own) ? id.slice(own.length) : id);
-    const expectationMet = scenario.derivedFrom.capabilityId === c.expect.capabilityId && same(scenario.operations.map((o) => local(o.operationId)), c.expect.operations) && same(scenario.operations.filter((o) => o.role === 'call').map((o) => ({ local: local(o.operationId), capabilityId: o.claim?.capabilityId })), c.expect.calls);
-    const derivedInOrder = same(scenario.operations.map((o) => o.operationId), execution.operations.map((o) => o.operationId)) && scenario.operations.every((o, i) => o.id === `o${i + 1}`);
-    const claimsFromRun = scenario.operations.filter((o) => o.role === 'call').every((o) => {
-      const first = made.filter((e) => opOf(e.payload.invokingCellId) === o.operationId).sort((a, b) => a.cursor - b.cursor)[0];
-      const held = candidate.cards.find((k) => k.id === o.claim?.card);
-      return !!first && o.claim?.capabilityId === first.payload.capabilityId && o.claim.shownBy.runId === runId && o.claim.shownBy.call === first.cursor && held?.capability.capabilityId === first.payload.capabilityId;
-    });
-    const stepsUnclaimed = scenario.operations.filter((o) => o.role === 'step').every((o) => !('claim' in o));
-    const placedIds = candidate.cards.slice(1).map((k) => k.capability.capabilityId);
-    const cardsPlaced = candidate.cards[0].capability.capabilityId === execution.capabilityId && new Set(placedIds).size === placedIds.length && same([...placedIds].sort(), [...callees].sort());
-    const integrityWhole = integrityProblems(candidate, layout, policy.roles).length === 0;
-
-    // ------------------------------------------------------------ meaning and provenance
+    const [first, second] = c.providers;
+    const derivedFrom = { runId, ...(call ? { call: call.cursor } : {}), capabilityId: call ? call.capabilityId : run.root.capabilityId, readAt: c.run.readAt, readBy: READER };
+    const candidate = revised({ derivedFrom, cards: [card('c1', first)], bindings: [] }, 1);
+    const oneCard = candidate.cards.length === 1 && candidate.bindings.length === 0 && candidate.cards[0].capability.capabilityId === c.expect.capabilityId
+      && candidate.derivedFrom?.runId === runId && candidate.derivedFrom.capabilityId === c.expect.capabilityId && candidate.derivedFrom.call === shown.bound?.cursor;
+    const evidence = events.flatMap((e) => [e.eventId, e.payload.rootExecutionId, e.payload.invokingCellId, e.payload.canonicalGraphDigest, ...(e.payload.cells ?? []).map((/** @type {any} */ x) => x.cellId)].filter((v) => typeof v === 'string'));
+    const held = JSON.stringify(candidate);
+    const noEvidenceCopied = Object.keys(candidate).every((k) => ['revision', 'digest', 'derivedFrom', 'cards', 'bindings'].includes(k)) && evidence.every((v) => !held.includes(v));
     const digest = candidateDigest(candidate);
-    const ops = scenario.operations;
-    const swapped = { ...candidate, scenario: { ...scenario, operations: [ops[1], ops[0], ...ops.slice(2)] } };
-    const claimAt = ops.findIndex((o) => o.claim);
-    const other = cards.find((k) => k.id !== ops[claimAt]?.claim?.card && k.id !== 'c1');
-    const recarded = { ...candidate, scenario: { ...scenario, operations: ops.map((o, i) => (i === claimAt && o.claim && other ? { ...o, claim: { ...o.claim, card: other.id } } : o)) } };
-    const digestCoversScenario = candidateDigest(swapped) !== digest && candidateDigest(recarded) !== digest;
-    const elsewhere = {
-      ...candidate,
-      scenario: {
-        derivedFrom: { runId: reader, call: call + 1, capabilityId: scenario.derivedFrom.capabilityId, readAt: '2026-01-01T00:00:00.000Z', readBy: runId },
-        operations: ops.map((o) => (o.claim ? { ...o, claim: { ...o.claim, shownBy: { runId: reader, call: o.claim.shownBy.call + 1 } } } : o)),
-      },
-    };
-    const provenanceOutsideDigest = candidateDigest(elsewhere) === digest;
+    const provenanceOutsideDigest = candidateDigest({ ...candidate, derivedFrom: { runId: READER, capabilityId: 'elsewhere', readAt: '2026-01-01T00:00:00.000Z', readBy: runId } }) === digest
+      && candidateDigest({ ...candidate, cards: [card('c1', second)] }) !== digest;
 
-    // ------------------------------------------------------------ every edit carries the scenario
-    const keeps = (/** @type {any} */ r) => !refused(r) && same(r.scenario, candidate.scenario) && same(r.source, candidate.source);
-    const extra = card(`c${cards.length + 1}`, callees[0], namespace(callees[0]));
-    const placed = place(candidate, extra, bounds);
-    const [a, b] = cards.slice(1);
-    const binding = { id: 'b1', from: { card: a.id, role: a.contracts[1].role, contractId: a.contracts[1].contractId }, to: { card: b.id, role: b.contracts[0].role, contractId: b.contracts[0].contractId } };
-    const bound = bind(candidate, binding, policy.roles, bounds);
-    const unbound = refused(bound) ? bound : unbind(bound, 'b1');
-    const removed = refused(placed) ? placed : remove(placed, extra.id);
-    const repinned = repin(candidate, { ...a, capability: { ...a.capability, definitionDigest: `sha256:${'f'.repeat(64)}` } }, policy.roles);
+    // ------------------------------------------------------------ every edit carries the reference
+    const keeps = (/** @type {any} */ r) => !refused(r) && same(r.derivedFrom, derivedFrom);
+    const placed = /** @type {any} */ (place(candidate, card('c2', second), bounds));
+    const binding = { id: 'b1', from: { card: 'c1', role: policy.roles.products[0], contractId: first.outcome.contractId }, to: { card: 'c2', role: policy.roles.inputs[0], contractId: second.input.contractId } };
+    const bound = /** @type {any} */ (refused(placed) ? placed : bind(placed, binding, policy.roles, bounds));
+    const unboundAgain = refused(bound) ? bound : unbind(bound, 'b1');
+    const removed = refused(placed) ? placed : remove(placed, 'c2');
+    const repinned = repin(candidate, { ...candidate.cards[0], capability: { ...candidate.cards[0].capability, definitionDigest: `sha256:${'f'.repeat(64)}` } }, policy.roles);
     const back = restored(candidate, candidate.revision + 5);
-    const proposal = { contractId: policy.proposal, candidateDigest: digest, summary: 'Place one more card', layout: [], meaning: [{ op: /** @type {'place'} */ ('place'), card: 'p1', capabilityId: extra.capability.capabilityId, namespaceId: extra.capability.namespaceId }] };
-    const { id: _id, ...resolvedCard } = extra;
-    const proposed = applyMeaning({ candidate, layout, counters: { card: cards.length, binding: 0 } }, proposal, new Map([['p1', resolvedCard]]), policy.roles, bounds, { grid: policy.grid, card: policy.card });
-    const editsCarryScenario = [placed, bound, unbound, removed, back].every(keeps) && !refused(repinned) && keeps(/** @type {any} */ (repinned).candidate) && !('error' in proposed) && keeps(/** @type {any} */ (proposed).candidate);
-    const claimedCard = /** @type {string} */ (ops.find((o) => o.claim)?.claim?.card);
-    const claimedCardKept = same(remove(candidate, claimedCard), { error: 'card-called' }) && !refused(remove(candidate, 'c1'));
-    const cleared = removeSegment(candidate);
-    const segmentRemovable = !refused(cleared) && !('scenario' in cleared) && same(cleared.cards, candidate.cards) && same(cleared.bindings, candidate.bindings) && same(cleared.source, candidate.source) && cleared.digest !== digest;
-    const unkept = run.calls.find((x) => !events.some((e) => e.kind === GRAPH && e.payload.rootExecutionId === x.rootExecutionId));
-    const notCall = /** @type {number} */ (admitted?.cursor);
-    const refusalsNamed = same(calleesOf(run, notCall), { error: 'not-found' }) && (!unkept || same(calleesOf(run, unkept.cursor), { error: 'no-graph' }));
+    const layout = { revision: 1, positions: [{ card: 'c1', x: 0, y: 0 }], expanded: [] };
+    const proposal = { contractId: policy.proposal, candidateDigest: digest, summary: 'Place one more card', layout: [], meaning: [{ op: /** @type {'place'} */ ('place'), card: 'p1', capabilityId: second.capabilityId, namespaceId: 'sidefx:capabilities' }] };
+    const { id: _id, ...resolvedCard } = card('c2', second);
+    const proposed = applyMeaning({ candidate, layout, counters: { card: 1, binding: 0 }, }, proposal, new Map([['p1', resolvedCard]]), policy.roles, bounds, { grid: policy.grid, card: policy.card });
+    const editsCarryReference = [placed, bound, unboundAgain, removed, back].every(keeps) && !refused(repinned) && keeps(/** @type {any} */ (repinned).candidate) && !('error' in proposed) && keeps(/** @type {any} */ (proposed).candidate);
 
-    // ------------------------------------------------------------ claims beside other runs
-    const claims = ops.filter((o) => o.claim);
-    const sameRun = comparisonView(scenario, run, runId, [execution.capabilityId]);
-    const compareSameRunEqual = sameRun.state === 'ok' && sameRun.counts?.equal === claims.length && sameRun.counts.differs === 0 && sameRun.counts.missing === 0 && sameRun.unclaimed?.length === 0;
-    const firstClaimed = made.find((e) => opOf(e.payload.invokingCellId) === claims[0].operationId);
-    const lastClaimed = made.filter((e) => opOf(e.payload.invokingCellId) === claims.at(-1)?.operationId);
-    const elsewhereCapability = callees.find((id) => id !== firstClaimed?.payload.capabilityId) ?? execution.capabilityId;
-    const differing = events.map((e) => (e === firstClaimed ? { ...e, payload: { ...e.payload, capabilityId: elsewhereCapability } } : e));
-    const differs = comparisonView(scenario, runCalls(differing), runId, [execution.capabilityId]);
-    const compareDiffers = differs.state === 'ok' && (differs.claims ?? []).every((x) => (x.id === claims[0].id ? x.state === 'differs' && x.called?.capabilityId === elsewhereCapability : x.state === 'equal'));
-    const missing = comparisonView(scenario, runCalls(events.filter((e) => !lastClaimed.includes(e))), runId, [execution.capabilityId]);
-    const lastId = claims.at(-1)?.id;
-    const compareMissing = missing.state === 'ok' && (missing.claims ?? []).every((x) => (x.id === lastId ? x.state === 'missing' : x.state === 'equal'));
-    const none = comparisonView(scenario, run, runId, []);
+    // ------------------------------------------------------------ the operations and the DSL
+    const loose = operationsOf(placed, policy.roles);
+    const joined = operationsOf(bound, policy.roles);
+    const operationsInPlacementOrder = same(loose, [{ card: 'c1', capabilityId: first.capabilityId, fed: 'request' }, { card: 'c2', capabilityId: second.capabilityId, fed: 'nothing' }])
+      && same(joined, [{ card: 'c1', capabilityId: first.capabilityId, fed: 'request' }, { card: 'c2', capabilityId: second.capabilityId, fed: 'previous' }]);
+    const inputs = new Map([['c1', { contractId: first.input.contractId, schema: first.input.schema }], ['c2', { contractId: second.input.contractId, schema: second.input.schema }]]);
+    const output = { contractId: second.outcome.contractId, schema: second.outcome.schema };
+    const written = compositionSource({ target: c.target, intent: c.purpose, operations: joined, forms: policy.promotion.forms, inputs, output });
+    const source = 'source' in written ? written.source : '';
+    const lines = source.split('\n');
+    const members = (/** @type {any} */ schema) => Object.keys(schema.properties ?? {});
+    const dslByReference = source.length > 0
+      && same([...source.matchAll(/^operation (\S+) uses provider (\S+)$/gm)].map((m) => [m[1], m[2]]), [[`${c.target}.c1`, first.capabilityId], [`${c.target}.c2`, second.capabilityId]])
+      && members(first.input.schema).every((m) => lines.includes(`input ${m} from ${c.target} $.${m}`))
+      && members(second.input.schema).every((m) => lines.includes(`input ${m} from ${c.target}.c1 $.${m}`))
+      && lines.includes(`outcome from ${c.target}.c2 $`)
+      && source.includes(JSON.stringify(first.input.schema)) && source.includes(JSON.stringify(second.outcome.schema))
+      && [first.outcome.schema, second.input.schema].every((s) => [JSON.stringify(first.input.schema), JSON.stringify(second.outcome.schema)].includes(JSON.stringify(s)) || !source.includes(JSON.stringify(s)));
+    // The run reduced to its admission, the call bound and its exit: the same composition, the same text.
+    const reduced = events.filter((e) => e.kind === 'run.admitted' || e.kind === 'run.exited' || (e.kind === INVOKED && e.cursor === shown.bound?.cursor));
+    const small = derivedCall(runCalls(reduced), key, shown.producer);
+    const smallFrom = { runId, ...(small ? { call: small.cursor } : {}), capabilityId: small ? small.capabilityId : runCalls(reduced).root.capabilityId, readAt: c.run.readAt, readBy: READER };
+    const smallBound = bind(/** @type {any} */ (place(revised({ derivedFrom: smallFrom, cards: [card('c1', first)], bindings: [] }, 1), card('c2', second), bounds)), binding, policy.roles, bounds);
+    const again = compositionSource({ target: c.target, intent: c.purpose, operations: operationsOf(/** @type {any} */ (smallBound), policy.roles), forms: policy.promotion.forms, inputs, output });
+    const sourceIndependentOfRun = same(smallFrom, derivedFrom) && 'source' in again && again.source === source && [...source].length <= policy.promotion.sourceMaxChars;
 
-    // ------------------------------------------------------------ the trees, placed
+    // ------------------------------------------------------------ a composition stored in the copying shape, read again
+    const copied = {
+      ...structuredClone(bound),
+      source: { capabilityId: first.capabilityId, namespaceId: 'sidefx:capabilities', capabilityRevision: '1', documentDigest: `sha256:${'e'.repeat(64)}`, document: { capabilityId: first.capabilityId, scenarios: [] }, readRunId: runId, readAt: c.run.readAt, readBy: READER },
+      ...(call ? { scenario: { derivedFrom: { runId, call: call.cursor, capabilityId: call.capabilityId, readAt: c.run.readAt, readBy: READER }, operations: [] } } : { runCapture: { source: { runId, readAt: c.run.readAt, readBy: READER }, run: { root: { capabilityId: run.root.capabilityId } } } }),
+    };
+    delete copied.derivedFrom;
+    const principal = READER;
+    const doc = {
+      id: `p${principal.replace(/-/g, '')}.m000000000001`, compositionId: 'm000000000001', principalId: principal, title: c.caseId.slice(0, 80), createdAt: c.run.readAt, updatedAt: c.run.readAt,
+      counters: { card: 2, binding: 1 }, history: { undo: [], redo: [] }, candidate: copied, layout: { revision: 0, positions: [], expanded: [] },
+      import: { capabilityId: first.capabilityId, namespaceId: 'sidefx:capabilities', conversationId: 'c000000000001', turnId: 't1', requestedAt: c.run.readAt },
+    };
+    const kept = { id: `${doc.id}.${copied.revision}`, compositionId: doc.compositionId, principalId: principal, at: c.run.readAt, by: 'edit', intent: 'derive', candidate: copied };
+    const readBack = readDocument('compositions', doc.id, JSON.stringify(doc));
+    const revisionBack = readDocument('composition-revisions', kept.id, JSON.stringify(kept));
+    const expectedFrom = call ? { runId, call: call.cursor, capabilityId: call.capabilityId, readAt: c.run.readAt, readBy: READER } : { runId, capabilityId: run.root.capabilityId, readAt: c.run.readAt, readBy: READER };
+    const storedReadByReference = [readBack?.candidate, revisionBack?.candidate].every((x) => !!x && same(x.cards, bound.cards) && same(x.bindings, bound.bindings) && same(x.derivedFrom, expectedFrom) && x.digest === candidateDigest(x) && !('source' in x) && !('scenario' in x) && !('runCapture' in x))
+      && readBack && !('import' in readBack);
+
+    // ------------------------------------------------------------ the run's trees, placed
     const deepest = [...run.calls].sort((x, y) => y.depth - x.depth || x.cursor - y.cursor)[0];
-    const states = [{}, { open: String(deepest?.cursor ?? 'root'), steps: String(call), derive: call }, { open: String(call), steps: 'root', derive: unkept?.cursor ?? call }];
+    const states = [{}, { open: String(deepest?.cursor ?? 'root'), derive: key, producer: shown.producer }, { open: String(shown.bound?.cursor ?? 'root'), steps: 'root', derive: /** @type {const} */ ('root'), producer: shown.producer }];
     const orchestrations = states.map((s) => ({ state: 'ok', ...orchestrationView(run, { runId, kinds, metrics, callsMax: metrics.callsMax, ...s }) }));
-    const tree = /** @type {any} */ (scenarioView(candidate, { kinds, metrics, viewer: reader }));
-    const placements = [
-      ...orchestrations.map((o) => placedWell(o.cards.map((k) => ({ key: k.key, box: k.box })), o.extent, o.links)),
-      placedWell([{ key: 'composition', box: tree.tree.composition }, ...tree.tree.cards.map((/** @type {any} */ k) => ({ key: k.card, box: k.box }))], tree.tree.extent, tree.tree.links.map((/** @type {any} */ l) => ({ ...l, from: 'composition' }))),
-    ];
+    const placements = orchestrations.map((o) => placedWell(o.cards.map((k) => ({ key: k.key, box: k.box })), o.extent, o.links));
     const rowsCall = orchestrations.every((o) => o.links.every((l) => o.cards.find((k) => k.key === l.from)?.rows[l.row]?.calls.some((/** @type {any} */ r) => String(r.cursor) === l.to)));
     const expectKind = (/** @type {string} */ port) => {
       const k = kinds.platforms[port];
       const w = k === undefined ? undefined : kinds.kinds[k];
       return w ? { port, kind: k, word: w.word, icon: w.icon, tone: w.tone } : { port, word: port, icon: kinds.unmapped.icon, tone: kinds.unmapped.tone };
     };
-    const drawnKinds = [
-      ...orchestrations.flatMap((o) => o.cards.flatMap((k) => [...(k.call?.kind ? [k.call.kind] : []), ...k.rows.flatMap((/** @type {any} */ r) => (r.kind ? [r.kind] : []))])),
-      ...tree.operations.flatMap((/** @type {any} */ o) => (o.kind ? [o.kind] : [])),
-    ];
-    const kindsFromPolicy = drawnKinds.length > 0 && drawnKinds.every((k) => same(k, expectKind(k.port)));
+    const drawnKinds = orchestrations.flatMap((o) => o.cards.flatMap((k) => [...(k.call?.kind ? [k.call.kind] : []), ...k.rows.flatMap((/** @type {any} */ r) => (r.kind ? [r.kind] : []))]));
+    const kindsFromPolicy = (graphs.length === 0 || drawnKinds.length > 0) && drawnKinds.every((k) => same(k, expectKind(k.port)));
 
     add('observed/compose-orchestration.schema.json', `compose orchestration case ${c.caseId}`, {
       caseId: c.caseId,
@@ -302,35 +217,21 @@ export function observeComposeOrchestration(add, screens = new Map()) {
       operationsFromInvokingCells,
       graphOrderIndependent,
       rolesFromInvocations,
-      declarationAgrees,
-      expectationMet,
-      derivedInOrder,
-      claimsFromRun,
-      stepsUnclaimed,
-      cardsPlaced,
-      integrityWhole,
-      digestCoversScenario,
+      producerNamed,
+      oneCard,
+      noEvidenceCopied,
       provenanceOutsideDigest,
-      editsCarryScenario,
-      claimedCardKept,
-      segmentRemovable,
-      refusalsNamed,
-      compareSameRunEqual,
-      compareDiffers,
-      compareMissing,
+      editsCarryReference,
+      operationsInPlacementOrder,
+      dslByReference,
+      sourceIndependentOfRun,
+      storedReadByReference,
       layoutContained: placements.every((p) => p.contained),
       layoutDisjoint: placements.every((p) => p.disjoint),
       linksAnchored: placements.every((p) => p.anchored) && rowsCall,
       kindsFromPolicy,
+      views: { orchestrations, candidate, operations: joined },
       ...(screens.has(c.caseId) ? { screens: screens.get(c.caseId) } : {}),
-      views: {
-        orchestrations,
-        candidate,
-        summary: scenarioSummary(candidate),
-        scenario: tree,
-        operations: [operationView(candidate, ops[0].id, kinds), operationView(candidate, claims[0].id, kinds)],
-        comparisons: [sameRun, differs, missing, none],
-      },
     });
   }
 }

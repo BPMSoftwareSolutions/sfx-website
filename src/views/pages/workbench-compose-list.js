@@ -49,16 +49,6 @@ export default function render(ctx) {
     token: d.token,
     body: html`<label class="wb-field"><span>${L.titleLabel}</span><input id="${NEW_ID}" name="title" value="${cc.frame.defaultTitle}" maxlength="${TITLE_MAX}" required autocomplete="off"${off}></label><button class="wb-btn wb-btn-primary" type="submit"${off}>${icon('plus', 'wb-i-sm')}${cc.frame.newComposition}</button>`,
   });
-  // Import a declared capability (./compose-promotion.js): a new composition whose candidate carries the capability's
-  // complete authority once the person approves the declaration read in its conversation and applies the answer.
-  const P = cc.promotion;
-  const importForm = html`<section class="wb-pm-card" aria-labelledby="wb-cc-import-h"><h2 id="wb-cc-import-h">${icon('card', 'wb-i-xs')}${P.importTitle}</h2><p class="wb-muted">${P.importLede}</p>${post({
-    cls: 'wb-row',
-    action: paths.compose(),
-    intent: 'compose-import',
-    token: d.token,
-    body: html`<label class="wb-field"><span>${P.importTitleLabel}</span><input name="title" maxlength="${TITLE_MAX}" required autocomplete="off"${off}></label><label class="wb-field"><span>${P.importCapabilityLabel}</span><input name="capabilityId" maxlength="200" required autocomplete="off" spellcheck="false"${off}></label><button class="wb-btn wb-btn-ghost" type="submit"${off}>${icon('plus', 'wb-i-sm')}${P.importAction}</button>`,
-  })}</section>`;
   const yours = list.state === 'needs-identity' ? '' : html`<span class="wb-muted">${fill(L.count, { count: list.items.length, limit: list.limit })}</span>`;
   return composePage(ctx, {
     title: `${L.title} · ${cc.frame.surface}`,
@@ -67,7 +57,6 @@ export default function render(ctx) {
     body: html`<div class="wb-page">
       <div class="wb-page-head"><div><p class="wb-kicker">${icon('canvas', 'wb-i-xs')}${cc.frame.surface}</p><h1>${L.title}</h1><p class="wb-lede">${L.lede}</p></div><div class="wb-row">${create}</div></div>
       ${sessionNote(d.run)}
-      ${list.state === 'needs-identity' ? '' : importForm}
       <div class="wb-section-h"><h2>${L.yours}</h2>${yours}</div>
       ${full ? absence({ icon: 'alert', title: fill(L.limit, { limit: list.limit }), text: L.limitText, tone: 'warn' }) : ''}
       ${list.state === 'ok'
@@ -90,11 +79,8 @@ function compositionRow(d, c) {
   const M = cc.frame.menu;
   const action = paths.composition(c.id);
   const size = `${c.cards === 1 ? L.cardOne : fill(L.cards, { count: c.cards })} · ${c.bindings === 1 ? L.bindingOne : fill(L.bindings, { count: c.bindings })}`;
-  const captured = c.runCapture;
-  const contains = captured ? html`<span>${icon('route', 'wb-i-xs')}${fill(cc.runCapture.counts, captured)}</span>${c.cards || c.bindings ? html`<span>${icon('card', 'wb-i-xs')}${size}</span>` : ''}` : html`<span>${icon('card', 'wb-i-xs')}${size}</span>`;
-  const basis = captured
-    ? html`<span>${icon('derive', 'wb-i-xs')}${cc.runCapture.title}</span>`
-    : c.basis
+  const contains = html`<span>${icon('card', 'wb-i-xs')}${size}</span>`;
+  const basis = c.basis
     ? html`<span>${icon('derive', 'wb-i-xs')}${fill(L.derived, { name: c.basis.name ?? c.basis.assemblyId, revision: c.basis.revision })}</span>`
     : html`<span>${icon('pencil', 'wb-i-xs')}${L.draft}</span>`;
   const inputId = `wb-cc-title-${c.id}`;
@@ -116,7 +102,7 @@ function compositionRow(d, c) {
       <a class="wb-mi wb-mi-danger" href="${paths.withQuery(action, { confirm: 'delete' })}">${icon('trash', 'wb-i-sm')}<span class="wb-mi-text">${M.delete}</span></a>`,
   });
   return html`<li class="wb-comp">
-        <span class="wb-comp-thumb" aria-hidden="true">${captured && !c.cards ? icon('route', 'wb-i-lg') : thumbSvg(c.thumb)}</span>
+        <span class="wb-comp-thumb" aria-hidden="true">${thumbSvg(c.thumb)}</span>
         <div class="wb-comp-main">
           <a class="wb-comp-link" href="${action}">${c.title}</a>
           <span class="wb-comp-meta">${basis}${contains}<span title="${c.digest}">${icon('meaning', 'wb-i-xs')}${fill(L.revision, { revision: c.revision })} <code>${shortDigest(c.digest)}</code></span><span>${icon('clock', 'wb-i-xs')}${fillHtml(L.edited, { time: time(c.updatedAt) })}</span></span>

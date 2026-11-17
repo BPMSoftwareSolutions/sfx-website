@@ -1,43 +1,38 @@
 // @ts-check
 /**
- * ARCHITECTURE VIOLATION, recorded 2026-11-16 (docs/composition-by-reference.md, rules CE1 to CE3; AGENTS.md rule 13).
- * Import copies a capability's whole declaration into the candidate, and promotion has the estate re-express that copy
- * under another identity: a clone. Composition binds existing capabilities as providers and names them by identity and
- * digest. Kept as built until the correction: do not extend this module, and do not model another on it.
+ * Promoting a composition into a new declared capability, by reference (docs/composition-by-reference.md CE1 to CE3;
+ * docs/composition-correction-plan.md 2). The new capability is one scenario whose operations bind the composition's
+ * cards as their providers, in the order they were placed (src/lib/composition-dsl.js): each operation names its
+ * provider by id, and the estate's compiler binds that id to its own generic invocation of the declared capability.
+ * Nothing of a provider's declaration is copied; the text's only schemas are the composition's interface (the first
+ * provider's input and the last provider's outcome), because the DSL has no other way to name a contract.
  *
- * The Capability Composer's import and promotion (flight frontier-compose-promotion-20261115, plan revision 10, step 3):
- * a declared capability's complete authority imported into a saved, principal-owned composition, and that saved
- * candidate promoted into a new admitted capability under a target identity. Generic: the capabilities an import and a
- * promotion invoke are policy data (policy/workbench compose.promotion), resolved like any declared invocation
- * (./invocations.js prepare: catalogue membership, the declared root input, its exact schema revision, the payload's
- * conformance); no capability, provider or source identity selects code here.
+ *   compose-promote  the saved candidate resolved from the person's store, the DSL text written from it and from the
+ *                    providers' declared contracts as the person's own reads answer them (./invocations.js
+ *                    declaredContract), the declared change the policy names (policy/workbench compose.promotion:
+ *                    the governed writer, its envelope and payload members) prepared and proposed as a turn; approval
+ *                    admits it only while the candidate is still that revision and digest (compositions.approvalCurrent)
+ *   admissionOf      the review's promotion state: empty, ready (the operations as they would be declared), proposed
+ *                    (the text the turn's request carries, stale when the candidate changed since), finished (the
+ *                    change's disposition as the run answered it, or the run's failure)
  *
- *   compose-import        a new composition, or the captured root's declaration for an existing composition, and the
- *                         read proposed in its own conversation (CD8: the OV3 panel draws its approval card)
- *   compose-import-apply  the approved read's answer (held to workbench/compose/imported-declaration) applied as the
- *                         candidate's next revision: its source, and the source capability placed as a card
- *   compose-promote       the saved candidate resolved from the person's store, the exact request built from it
- *                         (workbench/compose/promotion-request), prepared and proposed as a turn; approval admits it only
- *                         while the candidate is still that revision and digest (compositions.approvalCurrent)
- *
- * Nothing here admits a run (CC1, W1): every effect is a turn the person approves in the conversation. Reading a turn's
- * phase and a finished run's output is a read with the person's own bearer (X2). Log lines name compositions, turns and
- * dispositions only (CC15).
+ * Generic: every identity and line form is policy data; no capability selects code. Nothing here admits a run (CC1,
+ * W1). The import of a whole declaration and the clone promotion it fed are recorded as an architecture violation and
+ * removed (flight frontier-composition-correction-20261116). Log lines name compositions, turns and dispositions only
+ * (CC15).
  */
-import { canonicalCandidate, sourceMeaning } from '../../lib/composition.js';
+import { compositionSource, operationsOf } from '../../lib/composition-dsl.js';
 import { canonicalDigest } from '../../lib/authoring.js';
+import { resolvePointer } from '../../lib/projection.js';
 import { validate as validateRequest } from '../../generated/validators/workbench-compose-promotion-request.js';
-import { validate as validateResult } from '../../generated/validators/workbench-compose-promotion-result.js';
-import { validate as validateImported } from '../../generated/validators/workbench-compose-imported-declaration.js';
-import { principalOf } from './store.js';
-import { proposeOwn } from './compose-ask.js';
+import { lengthOf } from './service.js';
 
 /** @typedef {import('./compose-admin.js').ComposeCtx} ComposeCtx */
 
 /** A finished turn's phases. */
 const FINISHED = new Set(['completed', 'failed']);
 
-/** A prepare disposition as the notice the composer answers with (content/workbench notices). @param {string} d */
+/** A read's or a preparation's disposition as the notice the review answers with (content/workbench notices). @param {string} d */
 const noticeOf = (d) => (d === 'not-declared' ? 'not-declared' : d === 'too-large' ? 'too-large' : d === 'invalid-input' ? 'conflict' : 'unavailable');
 
 /**
@@ -47,31 +42,10 @@ const noticeOf = (d) => (d === 'not-declared' ? 'not-declared' : d === 'too-larg
  *   conversation: (principalId: string, conversationId: string, token: string | null) => Promise<any | null>,
  * }} deps
  */
-/** The imported source as a frame draws it (compose/promotion-defs sourceSummary), derived from the kept document, or undefined. @param {any} doc */
-export function sourceSummary(doc) {
-  const s = doc.candidate.source;
-  if (!s) return undefined;
-  const scenarios = Array.isArray(s.document.scenarios) ? s.document.scenarios : [];
-  const steps = scenarios.flatMap((/** @type {any} */ sc) => {
-    const bindings = new Map((sc.portBindings ?? []).map((/** @type {any} */ b) => [b.portId, b]));
-    return (sc.operations ?? []).map((/** @type {any} */ op) => ({
-      scenario: String(sc.scenarioId), operation: String(op.operationId), kind: String(op.kind),
-      ...(op.portId ? { port: String(op.portId) } : {}),
-      ...(bindings.get(op.portId)?.platformCapabilityId ? { platform: String(bindings.get(op.portId).platformCapabilityId) } : {}),
-    }));
-  });
-  return {
-    capabilityId: s.capabilityId, namespaceId: s.namespaceId, capabilityRevision: s.capabilityRevision, documentDigest: s.documentDigest, readRunId: s.readRunId,
-    scenarios: scenarios.length, operations: steps.length,
-    ports: scenarios.reduce((/** @type {number} */ n, /** @type {any} */ sc) => n + (sc.portBindings ?? []).length, 0),
-    contracts: (Array.isArray(s.document.contracts) ? s.document.contracts : []).map((/** @type {any} */ c) => String(c.id)).slice(0, 200),
-    steps: steps.slice(0, 2000),
-  };
-}
-
 export function createComposePromotion(deps) {
   const { paths, compositions, invocations, service, readOutput, conversation, policy, composeCopy, done, logger, now } = deps;
   const declared = policy.compose.promotion;
+  const roles = policy.compose.roles;
   const words = composeCopy.promotion;
   const iso = () => new Date(now()).toISOString();
   const fill = (/** @type {string} */ s, /** @type {Record<string, string | number>} */ v) => s.replace(/\{(\w+)\}/g, (m, k) => (k in v ? String(v[k]) : m));
@@ -93,118 +67,90 @@ export function createComposePromotion(deps) {
     return proposed;
   }
 
-  const sourceOf = sourceSummary;
+  /**
+   * The DSL text of a candidate under a target, from the providers' declared contracts as the person's reads answer
+   * them: the first operation's input and every input an earlier operation feeds (their members are mapped), and the
+   * last operation's outcome (the interface). Each capability's contract is read once.
+   * @param {any} cand @param {{target: string, purpose: string}} named @param {string} token
+   * @returns {Promise<{source: string} | {notice: string}>}
+   */
+  async function sourceOf(cand, named, token) {
+    const operations = operationsOf(cand, roles);
+    if (!operations.length) return { notice: 'conflict' };
+    const cardOf = new Map(cand.cards.map((/** @type {any} */ c) => [c.id, c]));
+    /** @type {Map<string, any>} */
+    const readsMade = new Map();
+    /** @param {string} cardId @param {'inputs'|'products'} role */
+    const contractOf = async (cardId, role) => {
+      const card = cardOf.get(cardId);
+      const pinned = card.contracts.filter((/** @type {any} */ k) => roles[role].includes(k.role));
+      const key = `${card.capability.capabilityId}|${role}`;
+      if (!readsMade.has(key)) readsMade.set(key, await invocations.declaredContract({ capabilityId: card.capability.capabilityId, namespaceId: card.capability.namespaceId, ...(pinned.length === 1 ? { contractId: pinned[0].contractId } : {}) }, role, token));
+      return readsMade.get(key);
+    };
+    /** @type {Map<string, {contractId: string, schema: Record<string, unknown>}>} */
+    const inputs = new Map();
+    for (const op of operations) {
+      if (op.fed === 'nothing') continue;
+      const read = await contractOf(op.card, 'inputs');
+      if (read.disposition !== 'read') return { notice: noticeOf(read.disposition) };
+      inputs.set(op.card, read.contract);
+    }
+    const out = await contractOf(/** @type {any} */ (operations.at(-1)).card, 'products');
+    if (out.disposition !== 'read') return { notice: noticeOf(out.disposition) };
+    const written = compositionSource({ target: named.target, intent: named.purpose, operations, forms: declared.forms, inputs, output: out.contract });
+    if ('error' in written) return { notice: written.error === 'empty' ? 'conflict' : 'not-declared' };
+    if (lengthOf(written.source) > declared.sourceMaxChars) return { notice: 'too-large' };
+    return { source: written.source };
+  }
 
   return {
-    sourceOf,
-
-    /** A pending import as a frame draws it (compose/promotion-defs importSummary), or undefined. @param {ComposeCtx} ctx @param {any} doc */
-    async importOf(ctx, doc) {
-      const ref = doc.import;
-      if (!ref) return undefined;
-      const turn = await turnOf(ctx, ref);
-      return { capabilityId: ref.capabilityId, namespaceId: ref.namespaceId, conversationId: ref.conversationId, turnId: ref.turnId, phase: turn?.phase ?? 'gone' };
-    },
-
     /**
-     * The review's promotion state (compose/promotion-defs admission): no-source; ready (the form); proposed (the latest
-     * promotion and its turn's phase, stale when the candidate changed since); finished (its run's answer, held to
-     * workbench/compose/promotion-result, or the run's failure).
+     * The review's promotion state (compose/promotion-defs admission).
      * @param {ComposeCtx} ctx @param {any} doc
      */
     async admissionOf(ctx, doc) {
-      if (!doc.candidate.source) return { state: 'no-source' };
-      const offer = { capability: declared.promote.capability, proofCases: declared.proofCases };
+      const operations = operationsOf(doc.candidate, roles);
+      if (!operations.length) return { state: 'empty' };
+      const offer = { capability: declared.promote.capability, operations };
       const p = doc.promotion;
       if (!p) return { state: 'ready', ...offer };
       const turn = await turnOf(ctx, p);
       const stale = doc.candidate.revision !== p.revision || doc.candidate.digest !== p.digest;
-      if (!turn || !FINISHED.has(turn.phase) || typeof turn.runId !== 'string') return { state: 'proposed', ...offer, promotion: p, phase: turn?.phase ?? 'gone', stale };
-      const finished = { state: 'finished', ...offer, promotion: p, phase: turn.phase, stale, runId: turn.runId };
+      // The text exactly as the proposed request carries it: the turn keeps its prepared invocation.
+      const text = turn?.invocation?.body?.input?.payload?.source;
+      const source = typeof text === 'string' && text.length > 0 ? { source: text } : {};
+      if (!turn || !FINISHED.has(turn.phase) || typeof turn.runId !== 'string') return { state: 'proposed', ...offer, promotion: p, phase: turn?.phase ?? 'gone', stale, ...source };
+      const finished = { state: 'finished', ...offer, promotion: p, phase: turn.phase, stale, runId: turn.runId, ...source };
       if (turn.phase === 'failed') return { ...finished, failure: { ...(turn.result?.failure?.code ? { code: String(turn.result.failure.code).slice(0, 200) } : {}), ...(turn.result?.failure?.message ? { message: String(turn.result.failure.message).slice(0, 2000) } : {}) } };
       if (!ctx.token || !readOutput) return finished;
       const read = await readOutput({ runId: turn.runId, token: ctx.token });
-      if (read.kind !== 'output' || !validateResult(read.output)) return finished;
-      return { ...finished, result: read.output };
+      const disposition = read.kind === 'output' ? resolvePointer(read.output, declared.resultPointer) : undefined;
+      return typeof disposition === 'string' && disposition.length > 0 ? { ...finished, disposition: disposition.slice(0, 200) } : finished;
     },
 
-    /** The import and promotion posts. @param {ComposeCtx} ctx */
+    /** compose-promote. @param {ComposeCtx} ctx */
     async post(ctx) {
       const { res, route, post, principal, token } = ctx;
       const input = /** @type {NonNullable<ComposeCtx['post']>} */ (post).input;
-      const intent = /** @type {NonNullable<ComposeCtx['post']>} */ (post).intent;
-      if (intent === 'compose-import') {
-        if (!principal || !token) return done(res, paths.compose(), 'needs-identity');
-        const existing = 'id' in route ? await compositions.get(principal, route.id) : null;
-        if ('id' in route && !existing) return deps.renderer.notFound(ctx.req, res, ctx.url);
-        const root = existing?.doc.candidate.runCapture?.run.root;
-        if (existing && !root) return done(res, paths.composition(existing.doc.compositionId), 'conflict');
-        const title = existing?.doc.title ?? input.title.trim().slice(0, policy.compose.titleMaxChars);
-        const made = existing ? { disposition: 'composition-created', compositionId: existing.doc.compositionId } : await compositions.create(principal, title);
-        if (made.disposition !== 'composition-created') return done(res, paths.compose(), made.disposition);
-        const id = made.compositionId;
-        // An existing capture supplies its root identity; the posted selection cannot replace it.
-        const capabilityId = root?.capabilityId ?? input.capabilityId;
-        const namespaceId = root?.namespaceId ?? declared.import.namespace;
-        const prepared = await invocations.prepare({ capabilityId: declared.import.capability, namespaceId: declared.import.namespace, ...(declared.import.inputContract ? { inputContract: declared.import.inputContract } : {}), payload: { capabilityId, namespaceId } }, token);
-        if (prepared.disposition !== 'prepared') return done(res, paths.composition(id), noticeOf(prepared.disposition));
-        // In the composition's own conversation (CD8): its OV3 panel draws the read's approval card, and the approval
-        // answers back here (./compose-ask.js proposeOwn).
-        const proposed = await proposeOwn(deps, principal, { compositionId: id, title }, { objective: fill(words.importPending, { capability: capabilityId }), invocation: prepared.invocation });
-        if (proposed.disposition !== 'proposed' || !('turnId' in proposed)) return done(res, paths.composition(id), proposed.disposition === 'busy' ? 'busy' : 'conflict');
-        await compositions.setReference(principal, id, 'import', { capabilityId, namespaceId, conversationId: proposed.conversationId, turnId: proposed.turnId, requestedAt: iso() });
-        logger.info('workbench composition import proposed', { compositionId: id, conversationId: proposed.conversationId, turnId: proposed.turnId, disposition: 'act-proposed' });
-        return done(res, paths.composition(id), 'act-proposed');
-      }
       const id = /** @type {{id: string}} */ (route).id;
-      const here = paths.composition(id);
-      if (!principal || !token) return done(res, here, 'needs-identity');
+      const review = paths.composeReview(id);
+      if (post?.expired) return done(res, review, 'expired');
+      if (!principal || !token) return done(res, review, 'needs-identity');
       const row = await compositions.get(principal, id);
       if (!row) return deps.renderer.notFound(ctx.req, res, ctx.url);
       const doc = row.doc;
-      const at = Number(input.at);
-      if (intent === 'compose-import-apply') {
-        const ref = doc.import;
-        if (!ref) return done(res, here, 'unchanged');
-        // A derivation's import read is applied with its scenario (./compose-derive.js compose-derive-apply), never alone.
-        if (doc.derivation) return done(res, here, 'conflict');
-        const turn = await turnOf(ctx, ref);
-        if (!turn || turn.phase !== 'completed' || typeof turn.runId !== 'string' || !readOutput) return done(res, here, 'busy');
-        const read = await readOutput({ runId: turn.runId, token });
-        if (read.kind !== 'output') return done(res, here, 'unavailable');
-        const answer = read.output;
-        if (!validateImported(answer) || answer.capabilityId !== ref.capabilityId || answer.document.capabilityId !== ref.capabilityId) return done(res, here, 'not-in-catalog');
-        const resolved = await compositions.resolveCard({ principalId: principal, token, capabilityId: ref.capabilityId, namespaceId: ref.namespaceId, cardId: 'c0' });
-        if ('error' in resolved) return done(res, here, resolved.error === 'unavailable' ? 'unavailable' : resolved.error);
-        const revision = resolved.card.capability.revision;
-        if (typeof revision !== 'string') return done(res, here, 'unavailable');
-        const source = { capabilityId: ref.capabilityId, namespaceId: ref.namespaceId, capabilityRevision: revision, documentDigest: answer.documentDigest, document: answer.document, readRunId: turn.runId, readAt: iso(), readBy: principalOf(principal) };
-        const made = await compositions.applySource(principal, id, at, source, async (cardId) => ({ card: { ...resolved.card, id: cardId } }), { conversationId: ref.conversationId, turnId: ref.turnId });
-        if (made.disposition !== 'ok') return done(res, here, made.disposition === 'not-found' ? 'not-found' : made.disposition === 'limit-cards' ? 'limit-cards' : 'conflict');
-        logger.info('workbench composition import applied', { compositionId: id, revision: made.doc.candidate.revision, disposition: 'card-placed' });
-        return done(res, here, 'card-placed');
-      }
-      // compose-promote
-      const review = paths.composeReview(id);
       const cand = doc.candidate;
-      if (cand.revision !== at || cand.digest !== input.digest || !cand.source) return done(res, review, 'conflict');
-      const canonical = JSON.parse(canonicalCandidate({ cards: cand.cards, bindings: cand.bindings, ...(cand.basis ? { basis: cand.basis } : {}) }));
-      const request = {
-        contractId: 'composition-promotion-request.v1',
-        principalId: principalOf(principal),
-        compositionId: id,
-        // The candidate as saved: its revision and full digest, its imported source with the document's members in the
-        // order answered (shared contract schemas keep their exact text), and its canonical cards and bindings.
-        candidate: { revision: cand.revision, digest: cand.digest, ...(canonical.basis ? { basis: canonical.basis } : {}), source: sourceMeaning(cand.source), cards: canonical.cards, bindings: canonical.bindings },
-        target: { capabilityId: input.target, namespaceId: declared.promote.namespace },
-        proof: { cases: declared.proofCases },
-      };
+      if (cand.revision !== Number(input.at) || cand.digest !== input.digest) return done(res, review, 'conflict');
+      const written = await sourceOf(cand, { target: input.target, purpose: input.purpose }, token);
+      if ('notice' in written) return done(res, review, written.notice);
+      const request = { contractId: declared.change.contractId, changeKind: declared.change.changeKind, payload: { ...declared.change.payload, source: written.source } };
       if (!validateRequest(request)) return done(res, review, 'conflict');
       const prepared = await invocations.prepare({ capabilityId: declared.promote.capability, namespaceId: declared.promote.namespace, ...(declared.promote.inputContract ? { inputContract: declared.promote.inputContract } : {}), payload: request }, token);
       if (prepared.disposition !== 'prepared') return done(res, review, noticeOf(prepared.disposition));
       const proposed = await propose(principal, { objective: fill(words.proposedText, { target: input.target, revision: cand.revision }), title: doc.title, invocation: prepared.invocation }, doc.promotion?.conversationId);
       if (proposed.disposition !== 'proposed' || !('turnId' in proposed)) return done(res, review, proposed.disposition === 'busy' ? 'busy' : 'conflict');
-      const ref = { target: request.target, revision: cand.revision, digest: cand.digest, requestDigest: canonicalDigest(request), conversationId: proposed.conversationId, turnId: proposed.turnId, requestedAt: iso() };
+      const ref = { target: { capabilityId: input.target, namespaceId: declared.promote.namespace }, revision: cand.revision, digest: cand.digest, requestDigest: canonicalDigest(request), conversationId: proposed.conversationId, turnId: proposed.turnId, requestedAt: iso() };
       const recorded = await compositions.setReference(principal, id, 'promotion', ref);
       if (recorded !== 'ok') return done(res, review, 'conflict');
       logger.info('workbench composition promotion proposed', { compositionId: id, revision: cand.revision, conversationId: proposed.conversationId, turnId: proposed.turnId, disposition: 'act-proposed' });

@@ -3,29 +3,29 @@
 /* eslint-disable */
 "use strict";
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const validate = validate55;
-const schema111 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/cms/media/v2.json","title":"Media item","description":"Metadata of an uploaded image (collection `media`); the bytes are stored separately under the same id. Served at <media endpoint>/<id><extension> with immutable caching, because the id is the content hash.","type":"object","additionalProperties":false,"required":["id","contentType","bytes","filename","alt","createdAt","updatedBy"],"properties":{"id":{"$ref":"https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/mediaId"},"contentType":{"enum":["image/png","image/jpeg","image/webp","image/gif","image/svg+xml"],"$comment":"Decided from the file's own bytes, never from the uploader's claim. SVG is accepted for diagrams only because the media endpoint serves every file with `Content-Security-Policy: sandbox` and nosniff, so an SVG opened directly runs no script; in pages it is only ever an <img>."},"bytes":{"type":"integer","minimum":1,"maximum":10485760,"$comment":"Hard ceiling; src/policy/cms.json sets the working limit below it."},"width":{"type":"integer","minimum":1,"maximum":20000},"height":{"type":"integer","minimum":1,"maximum":20000},"filename":{"type":"string","minLength":1,"maxLength":120,"pattern":"^[A-Za-z0-9._ -]+$","$comment":"Original name, reduced to safe characters; informational only."},"alt":{"type":"string","$ref":"https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/line","maxLength":200,"$comment":"Default alternative text when the image is placed."},"createdAt":{"$ref":"https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/timestamp"},"updatedBy":{"$ref":"https://www.sidefx.io/contracts/identity/actor/v1.json"}},"examples":[{"id":"0123456789abcdef01234567","contentType":"image/png","bytes":48213,"width":1200,"height":630,"filename":"loop-diagram.png","alt":"A loop diagram","createdAt":"2026-10-30T12:00:00.000Z","updatedBy":"admin"}],"$comment":"v2: the actor is contracts/identity/actor (a Basic user name, or a SideFX identity), docs/sfx-api-integration-plan.md I1.6."};
-const schema65 = {"type":"string","pattern":"^[a-f0-9]{24}$","$comment":"First 24 hex digits of the SHA-256 of the file's bytes: identical uploads share one id, and the URL of an id can be cached forever."};
-const schema58 = {"type":"string","minLength":1,"pattern":"^[^\\u0000-\\u001f\\u007f]*\\S[^\\u0000-\\u001f\\u007f]*$","$comment":"Single-line text: no control characters (so no line breaks) and not blank."};
-const schema70 = {"type":"string","pattern":"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{3})?Z$","$comment":"UTC ISO 8601, the format Date.prototype.toISOString writes."};
-const func52 = Object.prototype.hasOwnProperty;
+export const validate = validate58;
+const schema118 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/cms/media/v2.json","title":"Media item","description":"Metadata of an uploaded image (collection `media`); the bytes are stored separately under the same id. Served at <media endpoint>/<id><extension> with immutable caching, because the id is the content hash.","type":"object","additionalProperties":false,"required":["id","contentType","bytes","filename","alt","createdAt","updatedBy"],"properties":{"id":{"$ref":"https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/mediaId"},"contentType":{"enum":["image/png","image/jpeg","image/webp","image/gif","image/svg+xml"],"$comment":"Decided from the file's own bytes, never from the uploader's claim. SVG is accepted for diagrams only because the media endpoint serves every file with `Content-Security-Policy: sandbox` and nosniff, so an SVG opened directly runs no script; in pages it is only ever an <img>."},"bytes":{"type":"integer","minimum":1,"maximum":10485760,"$comment":"Hard ceiling; src/policy/cms.json sets the working limit below it."},"width":{"type":"integer","minimum":1,"maximum":20000},"height":{"type":"integer","minimum":1,"maximum":20000},"filename":{"type":"string","minLength":1,"maxLength":120,"pattern":"^[A-Za-z0-9._ -]+$","$comment":"Original name, reduced to safe characters; informational only."},"alt":{"type":"string","$ref":"https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/line","maxLength":200,"$comment":"Default alternative text when the image is placed."},"createdAt":{"$ref":"https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/timestamp"},"updatedBy":{"$ref":"https://www.sidefx.io/contracts/identity/actor/v1.json"}},"examples":[{"id":"0123456789abcdef01234567","contentType":"image/png","bytes":48213,"width":1200,"height":630,"filename":"loop-diagram.png","alt":"A loop diagram","createdAt":"2026-10-30T12:00:00.000Z","updatedBy":"admin"}],"$comment":"v2: the actor is contracts/identity/actor (a Basic user name, or a SideFX identity), docs/sfx-api-integration-plan.md I1.6."};
+const schema72 = {"type":"string","pattern":"^[a-f0-9]{24}$","$comment":"First 24 hex digits of the SHA-256 of the file's bytes: identical uploads share one id, and the URL of an id can be cached forever."};
+const schema65 = {"type":"string","minLength":1,"pattern":"^[^\\u0000-\\u001f\\u007f]*\\S[^\\u0000-\\u001f\\u007f]*$","$comment":"Single-line text: no control characters (so no line breaks) and not blank."};
+const schema77 = {"type":"string","pattern":"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{3})?Z$","$comment":"UTC ISO 8601, the format Date.prototype.toISOString writes."};
+const func58 = Object.prototype.hasOwnProperty;
 const func1 = (function(str){let length=0;let pos=0;const len=str.length;let value;while(pos<len){length++;value=str.charCodeAt(pos++);if(value>=0xd800&&value<=0xdbff&&pos<len){value=str.charCodeAt(pos);if((value&0xfc00)===0xdc00)pos++;}}return length;});
-const pattern48 = new RegExp("^[a-f0-9]{24}$", "u");
-const pattern89 = new RegExp("^[A-Za-z0-9._ -]+$", "u");
-const pattern42 = new RegExp("^[^\\u0000-\\u001f\\u007f]*\\S[^\\u0000-\\u001f\\u007f]*$", "u");
+const pattern56 = new RegExp("^[a-f0-9]{24}$", "u");
+const pattern97 = new RegExp("^[A-Za-z0-9._ -]+$", "u");
+const pattern50 = new RegExp("^[^\\u0000-\\u001f\\u007f]*\\S[^\\u0000-\\u001f\\u007f]*$", "u");
 const pattern31 = new RegExp("^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{3})?Z$", "u");
-const schema74 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/identity/actor/v1.json","title":"Recorded actor","description":"Who made a change, as stored content records it (updatedBy on every CMS document, by on every revision). A break-glass (Basic) editor is recorded by user name, exactly as every document written before identity sign-in, so stored documents read back unchanged. An editor signed in with a SideFX identity is recorded by principal id, with the name the access policy gave them at the time (docs/sfx-api-integration-plan.md, I1.6).","oneOf":[{"$ref":"https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/actor"},{"type":"object","additionalProperties":false,"required":["principalId","name"],"properties":{"principalId":{"$ref":"https://www.sidefx.io/contracts/external/sfx-api-defs/v1.json#/$defs/uuid"},"name":{"$ref":"https://www.sidefx.io/contracts/identity/defs/v1.json#/$defs/editorName"}}}],"examples":["admin",{"principalId":"565de6d4-0b8e-4c4f-9d1a-2f6c0a7e9b31","name":"Sidney Jones"}]};
-const schema75 = {"type":"string","minLength":1,"maxLength":100,"pattern":"^[^\\u0000-\\u001f\\u007f]+$","$comment":"The authenticated editor who made a change (the admin user name)."};
-const schema77 = {"type":"string","pattern":"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$","$comment":"Principal and session ids are UUIDs (sfx-identity).","examples":["565de6d4-0b8e-4c4f-9d1a-2f6c0a7e9b31"]};
-const schema79 = {"type":"string","minLength":1,"maxLength":100,"pattern":"^[^\\u0000-\\u001f\\u007f]*\\S[^\\u0000-\\u001f\\u007f]*$","$comment":"An editor's name as the access policy records it."};
-const pattern57 = new RegExp("^[^\\u0000-\\u001f\\u007f]+$", "u");
+const schema81 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/identity/actor/v1.json","title":"Recorded actor","description":"Who made a change, as stored content records it (updatedBy on every CMS document, by on every revision). A break-glass (Basic) editor is recorded by user name, exactly as every document written before identity sign-in, so stored documents read back unchanged. An editor signed in with a SideFX identity is recorded by principal id, with the name the access policy gave them at the time (docs/sfx-api-integration-plan.md, I1.6).","oneOf":[{"$ref":"https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/actor"},{"type":"object","additionalProperties":false,"required":["principalId","name"],"properties":{"principalId":{"$ref":"https://www.sidefx.io/contracts/external/sfx-api-defs/v1.json#/$defs/uuid"},"name":{"$ref":"https://www.sidefx.io/contracts/identity/defs/v1.json#/$defs/editorName"}}}],"examples":["admin",{"principalId":"565de6d4-0b8e-4c4f-9d1a-2f6c0a7e9b31","name":"Sidney Jones"}]};
+const schema82 = {"type":"string","minLength":1,"maxLength":100,"pattern":"^[^\\u0000-\\u001f\\u007f]+$","$comment":"The authenticated editor who made a change (the admin user name)."};
+const schema84 = {"type":"string","pattern":"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$","$comment":"Principal and session ids are UUIDs (sfx-identity).","examples":["565de6d4-0b8e-4c4f-9d1a-2f6c0a7e9b31"]};
+const schema86 = {"type":"string","minLength":1,"maxLength":100,"pattern":"^[^\\u0000-\\u001f\\u007f]*\\S[^\\u0000-\\u001f\\u007f]*$","$comment":"An editor's name as the access policy records it."};
+const pattern65 = new RegExp("^[^\\u0000-\\u001f\\u007f]+$", "u");
 const pattern13 = new RegExp("^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$", "u");
 
-function validate38(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate41(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/identity/actor/v1.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate38.evaluated;
+const evaluated0 = validate41.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -57,7 +57,7 @@ vErrors.push(err1);
 }
 errors++;
 }
-if(!pattern57.test(data)){
+if(!pattern65.test(data)){
 const err2 = {instancePath,schemaPath:"https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/actor/pattern",keyword:"pattern",params:{pattern: "^[^\\u0000-\\u001f\\u007f]+$"},message:"must match pattern \""+"^[^\\u0000-\\u001f\\u007f]+$"+"\""};
 if(vErrors === null){
 vErrors = [err2];
@@ -165,7 +165,7 @@ vErrors.push(err10);
 }
 errors++;
 }
-if(!pattern42.test(data1)){
+if(!pattern50.test(data1)){
 const err11 = {instancePath:instancePath+"/name",schemaPath:"https://www.sidefx.io/contracts/identity/defs/v1.json#/$defs/editorName/pattern",keyword:"pattern",params:{pattern: "^[^\\u0000-\\u001f\\u007f]*\\S[^\\u0000-\\u001f\\u007f]*$"},message:"must match pattern \""+"^[^\\u0000-\\u001f\\u007f]*\\S[^\\u0000-\\u001f\\u007f]*$"+"\""};
 if(vErrors === null){
 vErrors = [err11];
@@ -231,18 +231,18 @@ vErrors = null;
 }
 }
 }
-validate38.errors = vErrors;
+validate41.errors = vErrors;
 evaluated0.props = props0;
 return errors === 0;
 }
-validate38.evaluated = {"dynamicProps":true,"dynamicItems":false};
+validate41.evaluated = {"dynamicProps":true,"dynamicItems":false};
 
 
-function validate55(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate58(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/cms/media/v2.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate55.evaluated;
+const evaluated0 = validate58.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -321,7 +321,7 @@ vErrors.push(err6);
 errors++;
 }
 for(const key0 in data){
-if(!(func52.call(schema111.properties, key0))){
+if(!(func58.call(schema118.properties, key0))){
 const err7 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err7];
@@ -335,7 +335,7 @@ errors++;
 if(data.id !== undefined){
 let data0 = data.id;
 if(typeof data0 === "string"){
-if(!pattern48.test(data0)){
+if(!pattern56.test(data0)){
 const err8 = {instancePath:instancePath+"/id",schemaPath:"https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/mediaId/pattern",keyword:"pattern",params:{pattern: "^[a-f0-9]{24}$"},message:"must match pattern \""+"^[a-f0-9]{24}$"+"\""};
 if(vErrors === null){
 vErrors = [err8];
@@ -360,7 +360,7 @@ errors++;
 if(data.contentType !== undefined){
 let data1 = data.contentType;
 if(!(((((data1 === "image/png") || (data1 === "image/jpeg")) || (data1 === "image/webp")) || (data1 === "image/gif")) || (data1 === "image/svg+xml"))){
-const err10 = {instancePath:instancePath+"/contentType",schemaPath:"#/properties/contentType/enum",keyword:"enum",params:{allowedValues: schema111.properties.contentType.enum},message:"must be equal to one of the allowed values"};
+const err10 = {instancePath:instancePath+"/contentType",schemaPath:"#/properties/contentType/enum",keyword:"enum",params:{allowedValues: schema118.properties.contentType.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err10];
 }
@@ -498,7 +498,7 @@ vErrors.push(err21);
 }
 errors++;
 }
-if(!pattern89.test(data5)){
+if(!pattern97.test(data5)){
 const err22 = {instancePath:instancePath+"/filename",schemaPath:"#/properties/filename/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9._ -]+$"},message:"must match pattern \""+"^[A-Za-z0-9._ -]+$"+"\""};
 if(vErrors === null){
 vErrors = [err22];
@@ -533,7 +533,7 @@ vErrors.push(err24);
 }
 errors++;
 }
-if(!pattern42.test(data6)){
+if(!pattern50.test(data6)){
 const err25 = {instancePath:instancePath+"/alt",schemaPath:"https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/line/pattern",keyword:"pattern",params:{pattern: "^[^\\u0000-\\u001f\\u007f]*\\S[^\\u0000-\\u001f\\u007f]*$"},message:"must match pattern \""+"^[^\\u0000-\\u001f\\u007f]*\\S[^\\u0000-\\u001f\\u007f]*$"+"\""};
 if(vErrors === null){
 vErrors = [err25];
@@ -603,8 +603,8 @@ errors++;
 }
 }
 if(data.updatedBy !== undefined){
-if(!(validate38(data.updatedBy, {instancePath:instancePath+"/updatedBy",parentData:data,parentDataProperty:"updatedBy",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate38.errors : vErrors.concat(validate38.errors);
+if(!(validate41(data.updatedBy, {instancePath:instancePath+"/updatedBy",parentData:data,parentDataProperty:"updatedBy",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate41.errors : vErrors.concat(validate41.errors);
 errors = vErrors.length;
 }
 }
@@ -619,7 +619,7 @@ vErrors.push(err31);
 }
 errors++;
 }
-validate55.errors = vErrors;
+validate58.errors = vErrors;
 return errors === 0;
 }
-validate55.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate58.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};

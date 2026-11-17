@@ -3,26 +3,26 @@
 /* eslint-disable */
 "use strict";
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const validate = validate752;
-const schema961 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/carried-advisory/v1.json","title":"Advisory carried by a run","description":"The person's advisory as their own run carries it (docs/incident-operations-plan.md RD8, RI10; U21): the record naming policy/workbench operations.advisoryContract found in the run's events (observed while it is open) or its output (read once at its end), by src/lib/carried-record.js. src/server/workbench/advisories.js uses one only when it holds this contract, bounded first to policy/workbench operations; otherwise it is unavailable and never partly used (H4).","$comment":"The boundary correction of 2026-11-14 (docs/sfx-api-foundation-boundary.md): no Host operation reads an advisory; the estate's record rides in the run's existing events and output, so this is no answer of the Host: it is what the frame reads of a record found there, the consumer's mirror of the estate's run-advisory.v1 (workbench/operations-defs advisory, declared once there), strict per RI10. A record about another run is refused in code (its run member against the run it was found in), which no schema can tell.","$ref":"https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/advisory","examples":[{"contractId":"run-advisory.v1","run":"c4e1b7a2-58d3-4f09-9a6e-2b71d0f3e845","cohort":"SERVICE","sentAt":"2026-12-03T19:16:44.316Z","statements":[{"kind":"DELAYED","text":"Your review is delayed.","evidence":[{"kind":"run","label":"Your run"}]},{"kind":"RETAINED","text":"Your request and completed analysis have been retained.","evidence":[{"kind":"digest","label":"Kept analysis","value":"sha256:57dafa549e1a31709f24b1e1e6eec08e8c770a2a633478059938ffa478fef6d4"}]},{"kind":"WORKING","text":"We are working to restore report delivery.","evidence":[{"kind":"state","label":"The service","value":"DEGRADED"}]}],"digest":"sha256:562dc5570de0a4f45ec97196fe901e50698db76824983de9dc2c8efbe5d8a6de"},{"contractId":"run-advisory.v1","run":"c4e1b7a2-58d3-4f09-9a6e-2b71d0f3e845","cohort":"REHEARSAL","sentAt":"2026-12-03T19:16:44.316Z","statements":[{"kind":"DELAYED","text":"Your review is delayed while a rehearsal runs.","evidence":[{"kind":"run","label":"Your run"},{"kind":"state","label":"The service","value":"DEGRADED"}]}]}]};
-const schema262 = {"type":"object","additionalProperties":false,"required":["contractId","run","cohort","sentAt","statements"],"properties":{"contractId":{"const":"run-advisory.v1","$comment":"The person's advisory names its own contract (the design's finding: the communication record names the incident, so the person's advisory is a contract of its own, carried by U21)."},"run":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId","$comment":"The run the advisory is about: the one asked for, or the answer is never used (H4)."},"cohort":{"enum":["SERVICE","REHEARSAL"],"$comment":"RI15, RD12, as run-advisory.v1 names it: a rehearsal's advisory says it is one (the frame's cohort, operations-defs cohort, drawn from it)."},"sentAt":{"type":"string","pattern":"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{1,9})?Z$","$comment":"When the estate sent it, as answered (UTC, up to nine fractional digits)."},"digest":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/digest","$comment":"The record's own digest, when the estate names it."},"statements":{"type":"array","maxItems":20,"items":{"$ref":"#/$defs/statement"}}},"$comment":"What the affected person is told about their own run (RD8, RI10): statement by statement, each with its fact. Nothing of the incident's inside and no other person's request.","examples":[{"contractId":"run-advisory.v1","run":"c4e1b7a2-58d3-4f09-9a6e-2b71d0f3e845","cohort":"SERVICE","sentAt":"2026-12-03T19:16:44.316Z","statements":[{"kind":"DELAYED","text":"Your review is delayed.","evidence":[{"kind":"run","label":"Your run"}]},{"kind":"RETAINED","text":"Your request and completed analysis have been retained.","evidence":[{"kind":"digest","label":"Kept analysis","value":"sha256:57dafa549e1a31709f24b1e1e6eec08e8c770a2a633478059938ffa478fef6d4"}]},{"kind":"WORKING","text":"We are working to restore report delivery.","evidence":[{"kind":"state","label":"The service","value":"DEGRADED"}]}],"digest":"sha256:562dc5570de0a4f45ec97196fe901e50698db76824983de9dc2c8efbe5d8a6de"}]};
-const schema161 = {"type":"string","pattern":"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$","$comment":"An API run id (sfx-api mints them; observed as UUID-shaped)."};
-const schema165 = {"type":"string","pattern":"^sha256:[0-9a-f]{64}$","$comment":"The SHA-256 of an API answer's bytes exactly as received."};
-const pattern121 = new RegExp("^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$", "u");
-const pattern215 = new RegExp("^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{1,9})?Z$", "u");
-const pattern112 = new RegExp("^sha256:[0-9a-f]{64}$", "u");
-const schema265 = {"type":"object","additionalProperties":false,"required":["kind","text","evidence"],"properties":{"kind":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/code","$comment":"The statement's kind as answered; the frame draws the statement, never its kind's meaning."},"text":{"$ref":"#/$defs/advisoryText"},"evidence":{"type":"array","minItems":1,"maxItems":5,"items":{"$ref":"#/$defs/advisoryRef"},"$comment":"RI10, 4.3 rule 5: a statement appears only with the retained fact it rests on."}}};
-const schema162 = {"type":"string","pattern":"^[A-Za-z][A-Za-z0-9_.:-]{0,63}$","$comment":"An API or OV3 code, shown as answered (OI-11)."};
-const schema267 = {"type":"string","minLength":1,"maxLength":2000,"pattern":"^[^\\u0000-\\u001f\\u007f]+$","$comment":"Words the estate composed for the person (a statement, a fact's label), shown verbatim and never logged (RI16): run-advisory.v1's text. policy/workbench operations.advisoryTextMaxChars bounds what a turn keeps (keptAdvisory truncated)."};
-const pattern135 = new RegExp("^[A-Za-z][A-Za-z0-9_.:-]{0,63}$", "u");
-const pattern57 = new RegExp("^[^\\u0000-\\u001f\\u007f]+$", "u");
+export const validate = validate710;
+const schema895 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/carried-advisory/v1.json","title":"Advisory carried by a run","description":"The person's advisory as their own run carries it (docs/incident-operations-plan.md RD8, RI10; U21): the record naming policy/workbench operations.advisoryContract found in the run's events (observed while it is open) or its output (read once at its end), by src/lib/carried-record.js. src/server/workbench/advisories.js uses one only when it holds this contract, bounded first to policy/workbench operations; otherwise it is unavailable and never partly used (H4).","$comment":"The boundary correction of 2026-11-14 (docs/sfx-api-foundation-boundary.md): no Host operation reads an advisory; the estate's record rides in the run's existing events and output, so this is no answer of the Host: it is what the frame reads of a record found there, the consumer's mirror of the estate's run-advisory.v1 (workbench/operations-defs advisory, declared once there), strict per RI10. A record about another run is refused in code (its run member against the run it was found in), which no schema can tell.","$ref":"https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/advisory","examples":[{"contractId":"run-advisory.v1","run":"c4e1b7a2-58d3-4f09-9a6e-2b71d0f3e845","cohort":"SERVICE","sentAt":"2026-12-03T19:16:44.316Z","statements":[{"kind":"DELAYED","text":"Your review is delayed.","evidence":[{"kind":"run","label":"Your run"}]},{"kind":"RETAINED","text":"Your request and completed analysis have been retained.","evidence":[{"kind":"digest","label":"Kept analysis","value":"sha256:57dafa549e1a31709f24b1e1e6eec08e8c770a2a633478059938ffa478fef6d4"}]},{"kind":"WORKING","text":"We are working to restore report delivery.","evidence":[{"kind":"state","label":"The service","value":"DEGRADED"}]}],"digest":"sha256:562dc5570de0a4f45ec97196fe901e50698db76824983de9dc2c8efbe5d8a6de"},{"contractId":"run-advisory.v1","run":"c4e1b7a2-58d3-4f09-9a6e-2b71d0f3e845","cohort":"REHEARSAL","sentAt":"2026-12-03T19:16:44.316Z","statements":[{"kind":"DELAYED","text":"Your review is delayed while a rehearsal runs.","evidence":[{"kind":"run","label":"Your run"},{"kind":"state","label":"The service","value":"DEGRADED"}]}]}]};
+const schema269 = {"type":"object","additionalProperties":false,"required":["contractId","run","cohort","sentAt","statements"],"properties":{"contractId":{"const":"run-advisory.v1","$comment":"The person's advisory names its own contract (the design's finding: the communication record names the incident, so the person's advisory is a contract of its own, carried by U21)."},"run":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId","$comment":"The run the advisory is about: the one asked for, or the answer is never used (H4)."},"cohort":{"enum":["SERVICE","REHEARSAL"],"$comment":"RI15, RD12, as run-advisory.v1 names it: a rehearsal's advisory says it is one (the frame's cohort, operations-defs cohort, drawn from it)."},"sentAt":{"type":"string","pattern":"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{1,9})?Z$","$comment":"When the estate sent it, as answered (UTC, up to nine fractional digits)."},"digest":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/digest","$comment":"The record's own digest, when the estate names it."},"statements":{"type":"array","maxItems":20,"items":{"$ref":"#/$defs/statement"}}},"$comment":"What the affected person is told about their own run (RD8, RI10): statement by statement, each with its fact. Nothing of the incident's inside and no other person's request.","examples":[{"contractId":"run-advisory.v1","run":"c4e1b7a2-58d3-4f09-9a6e-2b71d0f3e845","cohort":"SERVICE","sentAt":"2026-12-03T19:16:44.316Z","statements":[{"kind":"DELAYED","text":"Your review is delayed.","evidence":[{"kind":"run","label":"Your run"}]},{"kind":"RETAINED","text":"Your request and completed analysis have been retained.","evidence":[{"kind":"digest","label":"Kept analysis","value":"sha256:57dafa549e1a31709f24b1e1e6eec08e8c770a2a633478059938ffa478fef6d4"}]},{"kind":"WORKING","text":"We are working to restore report delivery.","evidence":[{"kind":"state","label":"The service","value":"DEGRADED"}]}],"digest":"sha256:562dc5570de0a4f45ec97196fe901e50698db76824983de9dc2c8efbe5d8a6de"}]};
+const schema168 = {"type":"string","pattern":"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$","$comment":"An API run id (sfx-api mints them; observed as UUID-shaped)."};
+const schema172 = {"type":"string","pattern":"^sha256:[0-9a-f]{64}$","$comment":"The SHA-256 of an API answer's bytes exactly as received."};
+const pattern129 = new RegExp("^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$", "u");
+const pattern223 = new RegExp("^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{1,9})?Z$", "u");
+const pattern120 = new RegExp("^sha256:[0-9a-f]{64}$", "u");
+const schema272 = {"type":"object","additionalProperties":false,"required":["kind","text","evidence"],"properties":{"kind":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/code","$comment":"The statement's kind as answered; the frame draws the statement, never its kind's meaning."},"text":{"$ref":"#/$defs/advisoryText"},"evidence":{"type":"array","minItems":1,"maxItems":5,"items":{"$ref":"#/$defs/advisoryRef"},"$comment":"RI10, 4.3 rule 5: a statement appears only with the retained fact it rests on."}}};
+const schema169 = {"type":"string","pattern":"^[A-Za-z][A-Za-z0-9_.:-]{0,63}$","$comment":"An API or OV3 code, shown as answered (OI-11)."};
+const schema274 = {"type":"string","minLength":1,"maxLength":2000,"pattern":"^[^\\u0000-\\u001f\\u007f]+$","$comment":"Words the estate composed for the person (a statement, a fact's label), shown verbatim and never logged (RI16): run-advisory.v1's text. policy/workbench operations.advisoryTextMaxChars bounds what a turn keeps (keptAdvisory truncated)."};
+const pattern143 = new RegExp("^[A-Za-z][A-Za-z0-9_.:-]{0,63}$", "u");
+const pattern65 = new RegExp("^[^\\u0000-\\u001f\\u007f]+$", "u");
 const func1 = (function(str){let length=0;let pos=0;const len=str.length;let value;while(pos<len){length++;value=str.charCodeAt(pos++);if(value>=0xd800&&value<=0xdbff&&pos<len){value=str.charCodeAt(pos);if((value&0xfc00)===0xdc00)pos++;}}return length;});
-const schema268 = {"$comment":"PERSON TRACK (shared edit, this block only: advisoryRef, advisoryText, statement, advisory, keptAdvisory): mirrored from the estate's record run-advisory.v1 (contracts/external/sfx-estate/run-advisory, the evidence build b47b4fb, DS3), so the advisory the person's own run carries (workbench/carried-advisory, which refers here) is used only when it holds this, and refused otherwise (H4). RI10: a statement's fact is this run (a label and no value: the advisory names its run once, at its top), a kept digest or the service's state, each with the label the estate gave it (X1: the words are data), closed (additionalProperties false), with no member that could hold another run's or an incident's identity. A kept digest is shown only when the turn itself kept it (Ring 0, src/server/workbench/advisories.js). The state's value is a code shown as answered: no enum here, so a condition the estate adds needs no website version (invariant G).","oneOf":[{"type":"object","additionalProperties":false,"required":["kind","label"],"properties":{"kind":{"const":"run","$comment":"This run: the person's own, the one the advisory was read for. It has no member for a run id, so it can name no other run."},"label":{"$ref":"#/$defs/advisoryText"}}},{"type":"object","additionalProperties":false,"required":["kind","label","value"],"properties":{"kind":{"const":"digest"},"label":{"$ref":"#/$defs/advisoryText"},"value":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/digest","$comment":"A digest the person's own run kept; shown only when the turn itself kept it (Ring 0)."}}},{"type":"object","additionalProperties":false,"required":["kind","label","value"],"properties":{"kind":{"const":"state"},"label":{"$ref":"#/$defs/advisoryText"},"value":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/code","$comment":"The service's state as answered, shown as answered (never named by the website, V7)."}}}],"examples":[{"kind":"run","label":"Your run"},{"kind":"digest","label":"Kept analysis","value":"sha256:57dafa549e1a31709f24b1e1e6eec08e8c770a2a633478059938ffa478fef6d4"},{"kind":"state","label":"The service","value":"DEGRADED"}]};
+const schema275 = {"$comment":"PERSON TRACK (shared edit, this block only: advisoryRef, advisoryText, statement, advisory, keptAdvisory): mirrored from the estate's record run-advisory.v1 (contracts/external/sfx-estate/run-advisory, the evidence build b47b4fb, DS3), so the advisory the person's own run carries (workbench/carried-advisory, which refers here) is used only when it holds this, and refused otherwise (H4). RI10: a statement's fact is this run (a label and no value: the advisory names its run once, at its top), a kept digest or the service's state, each with the label the estate gave it (X1: the words are data), closed (additionalProperties false), with no member that could hold another run's or an incident's identity. A kept digest is shown only when the turn itself kept it (Ring 0, src/server/workbench/advisories.js). The state's value is a code shown as answered: no enum here, so a condition the estate adds needs no website version (invariant G).","oneOf":[{"type":"object","additionalProperties":false,"required":["kind","label"],"properties":{"kind":{"const":"run","$comment":"This run: the person's own, the one the advisory was read for. It has no member for a run id, so it can name no other run."},"label":{"$ref":"#/$defs/advisoryText"}}},{"type":"object","additionalProperties":false,"required":["kind","label","value"],"properties":{"kind":{"const":"digest"},"label":{"$ref":"#/$defs/advisoryText"},"value":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/digest","$comment":"A digest the person's own run kept; shown only when the turn itself kept it (Ring 0)."}}},{"type":"object","additionalProperties":false,"required":["kind","label","value"],"properties":{"kind":{"const":"state"},"label":{"$ref":"#/$defs/advisoryText"},"value":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/code","$comment":"The service's state as answered, shown as answered (never named by the website, V7)."}}}],"examples":[{"kind":"run","label":"Your run"},{"kind":"digest","label":"Kept analysis","value":"sha256:57dafa549e1a31709f24b1e1e6eec08e8c770a2a633478059938ffa478fef6d4"},{"kind":"state","label":"The service","value":"DEGRADED"}]};
 
-function validate116(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate119(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate116.evaluated;
+const evaluated0 = validate119.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -101,7 +101,7 @@ vErrors.push(err5);
 }
 errors++;
 }
-if(!pattern57.test(data1)){
+if(!pattern65.test(data1)){
 const err6 = {instancePath:instancePath+"/label",schemaPath:"#/$defs/advisoryText/pattern",keyword:"pattern",params:{pattern: "^[^\\u0000-\\u001f\\u007f]+$"},message:"must match pattern \""+"^[^\\u0000-\\u001f\\u007f]+$"+"\""};
 if(vErrors === null){
 vErrors = [err6];
@@ -219,7 +219,7 @@ vErrors.push(err15);
 }
 errors++;
 }
-if(!pattern57.test(data3)){
+if(!pattern65.test(data3)){
 const err16 = {instancePath:instancePath+"/label",schemaPath:"#/$defs/advisoryText/pattern",keyword:"pattern",params:{pattern: "^[^\\u0000-\\u001f\\u007f]+$"},message:"must match pattern \""+"^[^\\u0000-\\u001f\\u007f]+$"+"\""};
 if(vErrors === null){
 vErrors = [err16];
@@ -244,7 +244,7 @@ errors++;
 if(data.value !== undefined){
 let data4 = data.value;
 if(typeof data4 === "string"){
-if(!pattern112.test(data4)){
+if(!pattern120.test(data4)){
 const err18 = {instancePath:instancePath+"/value",schemaPath:"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/digest/pattern",keyword:"pattern",params:{pattern: "^sha256:[0-9a-f]{64}$"},message:"must match pattern \""+"^sha256:[0-9a-f]{64}$"+"\""};
 if(vErrors === null){
 vErrors = [err18];
@@ -369,7 +369,7 @@ vErrors.push(err27);
 }
 errors++;
 }
-if(!pattern57.test(data6)){
+if(!pattern65.test(data6)){
 const err28 = {instancePath:instancePath+"/label",schemaPath:"#/$defs/advisoryText/pattern",keyword:"pattern",params:{pattern: "^[^\\u0000-\\u001f\\u007f]+$"},message:"must match pattern \""+"^[^\\u0000-\\u001f\\u007f]+$"+"\""};
 if(vErrors === null){
 vErrors = [err28];
@@ -394,7 +394,7 @@ errors++;
 if(data.value !== undefined){
 let data7 = data.value;
 if(typeof data7 === "string"){
-if(!pattern135.test(data7)){
+if(!pattern143.test(data7)){
 const err30 = {instancePath:instancePath+"/value",schemaPath:"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/code/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z][A-Za-z0-9_.:-]{0,63}$"},message:"must match pattern \""+"^[A-Za-z][A-Za-z0-9_.:-]{0,63}$"+"\""};
 if(vErrors === null){
 vErrors = [err30];
@@ -463,17 +463,17 @@ vErrors = null;
 }
 }
 }
-validate116.errors = vErrors;
+validate119.errors = vErrors;
 evaluated0.props = props0;
 return errors === 0;
 }
-validate116.evaluated = {"dynamicProps":true,"dynamicItems":false};
+validate119.evaluated = {"dynamicProps":true,"dynamicItems":false};
 
 
-function validate115(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate118(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate115.evaluated;
+const evaluated0 = validate118.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -526,7 +526,7 @@ errors++;
 if(data.kind !== undefined){
 let data0 = data.kind;
 if(typeof data0 === "string"){
-if(!pattern135.test(data0)){
+if(!pattern143.test(data0)){
 const err4 = {instancePath:instancePath+"/kind",schemaPath:"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/code/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z][A-Za-z0-9_.:-]{0,63}$"},message:"must match pattern \""+"^[A-Za-z][A-Za-z0-9_.:-]{0,63}$"+"\""};
 if(vErrors === null){
 vErrors = [err4];
@@ -571,7 +571,7 @@ vErrors.push(err7);
 }
 errors++;
 }
-if(!pattern57.test(data1)){
+if(!pattern65.test(data1)){
 const err8 = {instancePath:instancePath+"/text",schemaPath:"#/$defs/advisoryText/pattern",keyword:"pattern",params:{pattern: "^[^\\u0000-\\u001f\\u007f]+$"},message:"must match pattern \""+"^[^\\u0000-\\u001f\\u007f]+$"+"\""};
 if(vErrors === null){
 vErrors = [err8];
@@ -618,8 +618,8 @@ errors++;
 }
 const len0 = data2.length;
 for(let i0=0; i0<len0; i0++){
-if(!(validate116(data2[i0], {instancePath:instancePath+"/evidence/" + i0,parentData:data2,parentDataProperty:i0,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate116.errors : vErrors.concat(validate116.errors);
+if(!(validate119(data2[i0], {instancePath:instancePath+"/evidence/" + i0,parentData:data2,parentDataProperty:i0,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate119.errors : vErrors.concat(validate119.errors);
 errors = vErrors.length;
 }
 }
@@ -646,16 +646,16 @@ vErrors.push(err13);
 }
 errors++;
 }
-validate115.errors = vErrors;
+validate118.errors = vErrors;
 return errors === 0;
 }
-validate115.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate118.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 
-function validate753(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate711(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate753.evaluated;
+const evaluated0 = validate711.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -740,7 +740,7 @@ errors++;
 if(data.run !== undefined){
 let data1 = data.run;
 if(typeof data1 === "string"){
-if(!pattern121.test(data1)){
+if(!pattern129.test(data1)){
 const err7 = {instancePath:instancePath+"/run",schemaPath:"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId/pattern",keyword:"pattern",params:{pattern: "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"},message:"must match pattern \""+"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"+"\""};
 if(vErrors === null){
 vErrors = [err7];
@@ -765,7 +765,7 @@ errors++;
 if(data.cohort !== undefined){
 let data2 = data.cohort;
 if(!((data2 === "SERVICE") || (data2 === "REHEARSAL"))){
-const err9 = {instancePath:instancePath+"/cohort",schemaPath:"#/properties/cohort/enum",keyword:"enum",params:{allowedValues: schema262.properties.cohort.enum},message:"must be equal to one of the allowed values"};
+const err9 = {instancePath:instancePath+"/cohort",schemaPath:"#/properties/cohort/enum",keyword:"enum",params:{allowedValues: schema269.properties.cohort.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err9];
 }
@@ -778,7 +778,7 @@ errors++;
 if(data.sentAt !== undefined){
 let data3 = data.sentAt;
 if(typeof data3 === "string"){
-if(!pattern215.test(data3)){
+if(!pattern223.test(data3)){
 const err10 = {instancePath:instancePath+"/sentAt",schemaPath:"#/properties/sentAt/pattern",keyword:"pattern",params:{pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{1,9})?Z$"},message:"must match pattern \""+"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{1,9})?Z$"+"\""};
 if(vErrors === null){
 vErrors = [err10];
@@ -803,7 +803,7 @@ errors++;
 if(data.digest !== undefined){
 let data4 = data.digest;
 if(typeof data4 === "string"){
-if(!pattern112.test(data4)){
+if(!pattern120.test(data4)){
 const err12 = {instancePath:instancePath+"/digest",schemaPath:"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/digest/pattern",keyword:"pattern",params:{pattern: "^sha256:[0-9a-f]{64}$"},message:"must match pattern \""+"^sha256:[0-9a-f]{64}$"+"\""};
 if(vErrors === null){
 vErrors = [err12];
@@ -840,8 +840,8 @@ errors++;
 }
 const len0 = data5.length;
 for(let i0=0; i0<len0; i0++){
-if(!(validate115(data5[i0], {instancePath:instancePath+"/statements/" + i0,parentData:data5,parentDataProperty:i0,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate115.errors : vErrors.concat(validate115.errors);
+if(!(validate118(data5[i0], {instancePath:instancePath+"/statements/" + i0,parentData:data5,parentDataProperty:i0,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate118.errors : vErrors.concat(validate118.errors);
 errors = vErrors.length;
 }
 }
@@ -868,28 +868,28 @@ vErrors.push(err16);
 }
 errors++;
 }
-validate753.errors = vErrors;
+validate711.errors = vErrors;
 return errors === 0;
 }
-validate753.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate711.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 
-function validate752(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate710(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/workbench/carried-advisory/v1.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate752.evaluated;
+const evaluated0 = validate710.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
 if(evaluated0.dynamicItems){
 evaluated0.items = undefined;
 }
-if(!(validate753(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate753.errors : vErrors.concat(validate753.errors);
+if(!(validate711(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate711.errors : vErrors.concat(validate711.errors);
 errors = vErrors.length;
 }
-validate752.errors = vErrors;
+validate710.errors = vErrors;
 return errors === 0;
 }
-validate752.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate710.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};

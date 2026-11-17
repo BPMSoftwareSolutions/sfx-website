@@ -19,6 +19,7 @@
  */
 import { bindingFacts, usableCheck } from '../../lib/composition.js';
 import { createComposeRecords } from './compose-records.js';
+import { checkFindings } from './compose-check.js';
 
 /** @typedef {import('./compose-admin.js').ComposeCtx} ComposeCtx */
 
@@ -41,13 +42,12 @@ const principalOf = (p) => p.toLowerCase();
  *   driftOf: ReturnType<typeof import('./compose-edits.js').createComposeEdits>['driftOf'],
  *   outlineOf: ReturnType<typeof import('./compose-edits.js').createComposeEdits>['outlineOf'],
  *   promotion: ReturnType<typeof import('./compose-promotion.js').createComposePromotion>,
- *   derive: ReturnType<typeof import('./compose-derive.js').createComposeDerive>,
  * }} deps
  *   canvasOf, statusOf, driftOf, outlineOf: the canvas's, the status strip's and the outline's data and each card's
  *   drift, built as the composer page builds them, so each has one renderer on every page (7.7).
  */
 export function createComposeSimulate(deps) {
-  const { compositions, service, policy, renderer, render, summaryOf, canvasOf, statusOf, driftOf, outlineOf, promotion, derive } = deps;
+  const { compositions, service, policy, renderer, render, summaryOf, canvasOf, statusOf, driftOf, outlineOf, promotion } = deps;
   /** The finished runs a replay lists (policy/workbench compose.replayRunsShown, CC15). */
   const runsShown = policy.compose.replayRunsShown;
   /** A kept check's records, each through its published outcome view or generically (./compose-records.js). */
@@ -179,12 +179,14 @@ export function createComposeSimulate(deps) {
    * check whose answer names another candidate than the one it judged is never used at all (H4).
    * @param {string} principal @param {any} doc @param {Map<string, {state: string, digest?: string}>} drift
    */
-  async function reviewOf(principal, doc, drift) {
+  async function reviewOf(principal, doc, drift, token) {
     const cand = doc.candidate;
     const check = usableCheck(doc.check);
     const me = principalOf(principal);
     const current = !!check && check.candidateDigest === cand.digest;
     const facts = bindingFacts(cand, check);
+    // The check's findings, read from its run once for the page (./compose-check.js), never kept.
+    const read = check ? await checkFindings(deps.readOutput, check, token) : { state: /** @type {const} */ ('unavailable') };
     /** @type {Map<string, any>} */
     const judged = new Map((check?.answer.bindings ?? []).map((/** @type {any} */ b) => [b.id, b]));
     /** @type {Map<string, any>} */
@@ -201,7 +203,8 @@ export function createComposeSimulate(deps) {
     for (const b of cand.bindings) {
       const fact = facts.get(b.id) ?? { state: 'not-published' };
       const k = judged.get(b.id);
-      const records = (fact.state === 'checked' || fact.state === 'stale') && k?.findings ? { findings: await modelsOf(k.findings, principal) } : {};
+      const judgedIt = (fact.state === 'checked' || fact.state === 'stale') && !!k;
+      const records = judgedIt && read.state === 'ok' ? { findings: await modelsOf(read.byBinding.get(b.id) ?? [], principal) } : judgedIt ? { unread: /** @type {const} */ (true) } : {};
       bindings.push({ id: b.id, from: end(b.from), to: end(b.to), ...fact, ...records });
     }
     return {
@@ -214,7 +217,7 @@ export function createComposeSimulate(deps) {
             yours: principalOf(check.readBy) === me,
             ...(check.readByName !== undefined ? { readByName: check.readByName } : {}),
             answerDigest: check.answerDigest,
-            ...(current ? { admissible: check.answer.admissible, findings: await modelsOf(check.answer.findings ?? [], principal) } : {}),
+            ...(current ? { admissible: check.answer.admissible, ...(read.state === 'ok' ? { findings: await modelsOf(read.whole, principal) } : { unread: /** @type {const} */ (true) }) } : {}),
           }
         : { state: 'not-published' },
       cards: cand.cards.map((/** @type {any} */ c) => {
@@ -280,13 +283,9 @@ export function createComposeSimulate(deps) {
       const { req, res, url, viewer } = ctx;
       const doc = await own(ctx);
       if (!doc) return renderer.notFound(req, res, url);
-      // Proposing for admission (screens 28, 29): the promotion of an imported candidate (./compose-promotion.js).
-      const source = promotion.sourceOf(doc);
-      const review = { ...(await reviewOf(/** @type {string} */ (ctx.principal), doc, await driftOf(ctx, doc))), status: statusOf(ctx, doc), admission: await promotion.admissionOf(ctx, doc), ...(source ? { source } : {}) };
-      // A derived composition's scenario as it would be proposed: every operation and claim (compose-view v9 review scenario).
-      const scenario = derive.reviewOf(ctx, doc);
-      const runCapture = derive.captureReviewOf(doc, ctx.query);
-      return render(req, res, url, viewer, 'compose-review', { ...ctx.base, run: ctx.run, composition: summaryOf(doc), review, ...(scenario ? { scenario } : {}), ...(runCapture ? { runCapture } : {}) }, { title: doc.title });
+      // Proposing for admission (screens 28, 29): the promotion by reference (./compose-promotion.js).
+      const review = { ...(await reviewOf(/** @type {string} */ (ctx.principal), doc, await driftOf(ctx, doc), ctx.token)), status: statusOf(ctx, doc), admission: await promotion.admissionOf(ctx, doc) };
+      return render(req, res, url, viewer, 'compose-review', { ...ctx.base, run: ctx.run, composition: summaryOf(doc), review }, { title: doc.title });
     },
 
     /** An admitted assembly (screens 30, 31): not published (U30). @param {ComposeCtx} ctx */

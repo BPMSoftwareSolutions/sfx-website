@@ -131,25 +131,53 @@
     "proposal": "composition-change-proposal.v1",
     "proposalsKept": 20,
     "promotion": {
-      "import": {
-        "capability": "read-declared-capability-document",
-        "namespace": "sidefx:capabilities"
-      },
       "promote": {
-        "capability": "promote-capability-composition",
+        "capability": "apply-declared-change",
         "namespace": "sidefx:capabilities",
-        "inputContract": "composition-promotion-request.v1"
+        "inputContract": "declared-change.v1"
       },
-      "proofCases": [
-        {
-          "caseId": "compiled",
-          "kind": "compiled-equivalence"
-        },
-        {
-          "caseId": "installed",
-          "kind": "installed-equivalence"
+      "change": {
+        "contractId": "declared-change.v1",
+        "changeKind": "capability-from-dsl",
+        "payload": {
+          "contractId": "capability-from-dsl-change.v1",
+          "isMcpTooling": true,
+          "verificationCapabilityId": "read-harness-authoring-state",
+          "preflight": {
+            "input": {
+              "changeKind": "capability-from-dsl",
+              "includeDefinitions": true
+            },
+            "expected": {
+              "disposition": "terminated"
+            }
+          },
+          "route": {
+            "resolvedDisposition": "terminated"
+          }
         }
-      ]
+      },
+      "sourceMaxChars": 65536,
+      "resultPointer": "/disposition",
+      "forms": {
+        "capability": "capability {target}",
+        "intent": "intent: {intent}",
+        "outcome": "outcome: the outcome of {last}, as it answered it.",
+        "inquiries": [
+          "inquiry: {intent}",
+          "inquiry: What does {target} answer?"
+        ],
+        "inputContract": "input contract {target}-request.v1 {schema}",
+        "outputContract": "output contract {target}-result.v1 {schema}",
+        "display": "cli display outcome as json",
+        "scenario": "scenario {target} root terminal",
+        "given": "given: a request {first} accepts",
+        "when": "when: {providers} run in order, each bound as the provider of one operation",
+        "then": "then: the outcome is what {last} answered",
+        "operation": "operation {target}.{card} uses provider {capability}",
+        "input": "input {member} from {from} $.{member}",
+        "outcomeFrom": "outcome from {target}.{card} $"
+      }
     },
     "callKinds": {
       "platforms": {
@@ -188,9 +216,6 @@
       "vgap": 18,
       "callsMax": 200,
       "operationsMax": 200
-    },
-    "derive": {
-      "operation": "act"
     }
   },
   "surfaces": {

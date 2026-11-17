@@ -12,9 +12,6 @@
  *   undo, redo, restore            a kept revision's candidate as the next revision (CD18): undo and redo walk the
  *                                  composition's history, restore takes any revision the trail keeps; a finished
  *                                  revision is never rewritten, and an entry no longer kept is dropped
- *   segment-remove                 the scenario's segment removed as one (docs/compose-orchestration-plan.md 4, 7.3: its
- *                                  operations share their state in order); its cards and the imported source stay. A card
- *                                  a claim names is never removed alone (card-called)
  *
  * Also here, as the page's regions receive them (contracts/workbench/compose/edits.schema.json): each card's drift (the
  * digest it pins against the digest the person's catalog answers now: one capability against itself over time, X6),
@@ -24,9 +21,10 @@
  * say whether it holds; a finding is drawn through its outcome view as answered. A card is placed or re-pinned only as
  * the person's own validated reads resolve it (CC3), and only the person's post removes one (CC13): no read does.
  */
-import { bind, bindingFacts, declarationFact, historyRestored, historyStep, moveTo, nextIds, place, portsOf, refused, remove, removeSegment, repin, restored, setExpanded, unbind } from '../../lib/composition.js';
+import { bind, bindingFacts, declarationFact, historyRestored, historyStep, moveTo, nextIds, place, portsOf, refused, remove, repin, restored, setExpanded, unbind } from '../../lib/composition.js';
 import { arrange, freeSpot } from '../../lib/canvas-layout.js';
 import { createComposeRecords } from './compose-records.js';
+import { checkFindings } from './compose-check.js';
 import { principalOf } from './store.js';
 
 /** @typedef {import('./compose-admin.js').ComposeCtx} ComposeCtx */
@@ -55,7 +53,6 @@ const REFUSAL_NOTICE = Object.freeze({
   'not-found': 'conflict',
   conflict: 'conflict',
   empty: 'conflict',
-  'card-called': 'card-called',
 });
 
 /** A binding end as a form posts it: card|role|contractId. @param {string} field */
@@ -233,15 +230,18 @@ export function createComposeEdits(deps) {
 
   /**
    * What the last kept check said about one binding (screens 7 to 9): not published while no check is kept (today,
-   * U31); none when the check did not judge it (it was drawn after); else its records through their views.
-   * @param {any} doc @param {string} bindingId @param {string} principal
+   * U31); none when the check did not judge it (it was drawn after); else its records, read from the check's run
+   * (./compose-check.js: never kept), through their views; unavailable when that read could not be made.
+   * @param {ComposeCtx} ctx @param {any} doc @param {string} bindingId @param {string} principal
    */
-  async function findingOf(doc, bindingId, principal) {
+  async function findingOf(ctx, doc, bindingId, principal) {
     const check = doc.check;
     if (!check) return { state: 'not-published' };
     const kept = check.answer.bindings.find((/** @type {any} */ b) => b.id === bindingId);
     if (!kept) return { state: 'none' };
-    return { state: 'ok', check: provenanceOf(check, doc.candidate, principal), records: await modelsOf(kept.findings ?? [], principal) };
+    const read = await checkFindings(deps.readOutput, check, ctx.token);
+    if (read.state !== 'ok') return { state: 'unavailable' };
+    return { state: 'ok', check: provenanceOf(check, doc.candidate, principal), records: await modelsOf(read.byBinding.get(bindingId) ?? [], principal) };
   }
 
   /**
@@ -267,7 +267,7 @@ export function createComposeEdits(deps) {
       to: endView(cards, b.to),
       fact,
       ...(drawn ? { drawn: { revision: drawn.candidate.revision, at: drawn.at, by: drawn.by, intent: drawn.intent } } : {}),
-      finding: await findingOf(doc, bindingId, principal),
+      finding: await findingOf(ctx, doc, bindingId, principal),
       ask: !(fact.state === 'checked' && fact.holds) && ctx.run.canRun,
     };
   }
@@ -283,14 +283,25 @@ export function createComposeEdits(deps) {
     const cards = new Map(doc.candidate.cards.map((/** @type {Card} */ c) => [c.id, c]));
     const facts = bindingFacts(doc.candidate, check);
     const judged = new Map((check?.answer.bindings ?? []).map((/** @type {any} */ b) => [b.id, b]));
+    // The findings themselves: read from the check's run, once for the panel (./compose-check.js), never kept.
+    const read = check ? await checkFindings(deps.readOutput, check, ctx.token) : { state: /** @type {const} */ ('unavailable') };
     const bindings = [];
     for (const b of doc.candidate.bindings) {
       const kept = judged.get(b.id);
-      bindings.push({ id: b.id, from: endView(cards, b.from), to: endView(cards, b.to), fact: facts.get(b.id) ?? { state: 'unchecked' }, ...(kept ? { records: await modelsOf(kept.findings ?? [], principal) } : {}) });
+      const records = kept && read.state === 'ok' ? read.byBinding.get(b.id) ?? [] : undefined;
+      bindings.push({ id: b.id, from: endView(cards, b.from), to: endView(cards, b.to), fact: facts.get(b.id) ?? { state: 'unchecked' }, ...(records ? { records: await modelsOf(records, principal) } : {}) });
     }
     if (!check) return { check: { state: 'not-published' }, bindings, whole: { state: 'not-published' } };
     const answered = check.answer.bindings;
-    const whole = check.answer.findings ?? [];
+    if (read.state !== 'ok') {
+      return {
+        check: { state: 'ok', ...provenanceOf(check, doc.candidate, principal), admissible: check.answer.admissible === true, judged: answered.length, held: answered.filter((/** @type {any} */ b) => b.holds === true).length },
+        bindings,
+        departed: answered.filter((/** @type {any} */ x) => !doc.candidate.bindings.some((/** @type {any} */ b) => b.id === x.id)).map((/** @type {any} */ x) => x.id),
+        whole: { state: 'unavailable' },
+      };
+    }
+    const whole = read.whole;
     return {
       check: { state: 'ok', ...provenanceOf(check, doc.candidate, principal), admissible: check.answer.admissible === true, judged: answered.length, held: answered.filter((/** @type {any} */ b) => b.holds === true).length },
       bindings,
@@ -468,11 +479,6 @@ export function createComposeEdits(deps) {
             const candidate = remove(doc.candidate, input.card);
             return refused(candidate) ? candidate : { candidate };
           }, { by: 'edit', intent: 'remove', subject: input.card }), 'card-removed');
-        case 'compose-segment-remove':
-          return answer(ctx, await compositions.changeMeaning(principal, id, revision, (doc) => {
-            const candidate = removeSegment(doc.candidate);
-            return refused(candidate) ? candidate : { candidate };
-          }, { by: 'edit', intent: /** @type {any} */ ('remove-segment') }), 'segment-removed', /** @type {any} */ ({ inspect: undefined, op: undefined, compare: undefined }));
         case 'compose-move':
           return answer(ctx, await compositions.changeLayout(principal, id, (layout, doc) => (doc.candidate.cards.some((/** @type {any} */ c) => c.id === input.card) ? moveTo(layout, input.card, int(input.x), int(input.y), layoutBounds) : { error: 'not-found' }), 'move'), 'card-moved', { card: input.card });
         case 'compose-arrange':

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/workbench/input/compose-dismiss/v1.json",
+  "$id": "https://www.sidefx.io/contracts/workbench/input/compose-dismiss/v2.json",
   "title": "Dismiss OV3's proposal",
   "description": "Dismissing a proposal OV3 answered in the composition's own conversation: it is no longer drawn on the canvas, and nothing of it can be applied (docs/capability-composer-plan.md CC9; screens 22, 23).",
   "$comment": "The turn is never rewritten (W5): the composition records that its proposal was dismissed. Nothing in the candidate or the layout changes.",
@@ -11,7 +11,7 @@
     "_token": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/formToken" },
     "intent": { "const": "compose-dismiss" },
     "at": {
-      "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/revisionField",
+      "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/revisionField",
       "$comment": "The candidate revision the form was rendered at (plan 7.5)."
     },
     "turn": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/turnId" }

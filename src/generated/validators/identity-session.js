@@ -3,22 +3,22 @@
 /* eslint-disable */
 "use strict";
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const validate = validate60;
-const schema119 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/identity/session/v1.json","title":"Sealed admin session","description":"The payload sealed into the admin session cookie (src/lib/seal.js: AES-256-GCM under SESSION_KEY). The browser holds it and sends it back, so after unsealing it is validated like any stored record read back (src/server/session.js). Two kinds: a SideFX identity session, which carries the API bearer and is rechecked against the API (plan H9), and a break-glass session issued after Basic authentication (decision HD6), which carries no API credential.","$comment":"The browser can't read or alter the payload: it is ciphertext with an authentication tag. A leaked cookie works only against the website's admin surfaces, never as an API session (plan section 4.4).","type":"object","oneOf":[{"type":"object","additionalProperties":false,"required":["v","kind","token","sessionId","principalId","expiresAt","verifiedAt"],"properties":{"v":{"const":1},"kind":{"const":"identity"},"token":{"$ref":"https://www.sidefx.io/contracts/external/sfx-api-defs/v1.json#/$defs/bearer"},"sessionId":{"$ref":"https://www.sidefx.io/contracts/external/sfx-api-defs/v1.json#/$defs/uuid"},"principalId":{"$ref":"https://www.sidefx.io/contracts/external/sfx-api-defs/v1.json#/$defs/uuid"},"expiresAt":{"$ref":"https://www.sidefx.io/contracts/identity/defs/v1.json#/$defs/timestamp","$comment":"The API's expiry, or the policy's maxAgeSeconds after sign-in, whichever is sooner."},"verifiedAt":{"$ref":"https://www.sidefx.io/contracts/identity/defs/v1.json#/$defs/timestamp","$comment":"When the API last confirmed this session (sign-in or a recheck)."}}},{"type":"object","additionalProperties":false,"required":["v","kind","name","expiresAt","verifiedAt"],"properties":{"v":{"const":1},"kind":{"const":"basic"},"name":{"$ref":"https://www.sidefx.io/contracts/identity/defs/v1.json#/$defs/basicName"},"expiresAt":{"$ref":"https://www.sidefx.io/contracts/identity/defs/v1.json#/$defs/timestamp"},"verifiedAt":{"$ref":"https://www.sidefx.io/contracts/identity/defs/v1.json#/$defs/timestamp","$comment":"When the Basic credentials were checked."}}}],"examples":[{"v":1,"kind":"identity","token":"AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=","sessionId":"ca674d69-5f0e-4d6b-8a7e-0c9b3d2e1f40","principalId":"565de6d4-0b8e-4c4f-9d1a-2f6c0a7e9b31","expiresAt":"2026-11-12T06:00:00.000Z","verifiedAt":"2026-11-11T18:00:00.000Z"},{"v":1,"kind":"basic","name":"admin","expiresAt":"2026-11-12T06:00:00.000Z","verifiedAt":"2026-11-11T18:00:00.000Z"}]};
-const schema120 = {"type":"string","pattern":"^[A-Za-z0-9+/]{43}=$","$comment":"The session bearer: base64 of 32 random bytes. It is a credential: never logged, rendered or returned to a browser in the clear (plan H5).","examples":["AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="]};
-const schema77 = {"type":"string","pattern":"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$","$comment":"Principal and session ids are UUIDs (sfx-identity).","examples":["565de6d4-0b8e-4c4f-9d1a-2f6c0a7e9b31"]};
-const schema123 = {"type":"string","pattern":"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$","$comment":"UTC, as Date.prototype.toISOString writes it. The website normalizes the API's instants to this form before sealing them.","examples":["2026-11-12T06:00:00.000Z"]};
-const schema125 = {"type":"string","pattern":"^[^:\\s]{1,64}$","$comment":"The break-glass Basic user name (env ADMIN_USER)."};
+export const validate = validate63;
+const schema126 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/identity/session/v1.json","title":"Sealed admin session","description":"The payload sealed into the admin session cookie (src/lib/seal.js: AES-256-GCM under SESSION_KEY). The browser holds it and sends it back, so after unsealing it is validated like any stored record read back (src/server/session.js). Two kinds: a SideFX identity session, which carries the API bearer and is rechecked against the API (plan H9), and a break-glass session issued after Basic authentication (decision HD6), which carries no API credential.","$comment":"The browser can't read or alter the payload: it is ciphertext with an authentication tag. A leaked cookie works only against the website's admin surfaces, never as an API session (plan section 4.4).","type":"object","oneOf":[{"type":"object","additionalProperties":false,"required":["v","kind","token","sessionId","principalId","expiresAt","verifiedAt"],"properties":{"v":{"const":1},"kind":{"const":"identity"},"token":{"$ref":"https://www.sidefx.io/contracts/external/sfx-api-defs/v1.json#/$defs/bearer"},"sessionId":{"$ref":"https://www.sidefx.io/contracts/external/sfx-api-defs/v1.json#/$defs/uuid"},"principalId":{"$ref":"https://www.sidefx.io/contracts/external/sfx-api-defs/v1.json#/$defs/uuid"},"expiresAt":{"$ref":"https://www.sidefx.io/contracts/identity/defs/v1.json#/$defs/timestamp","$comment":"The API's expiry, or the policy's maxAgeSeconds after sign-in, whichever is sooner."},"verifiedAt":{"$ref":"https://www.sidefx.io/contracts/identity/defs/v1.json#/$defs/timestamp","$comment":"When the API last confirmed this session (sign-in or a recheck)."}}},{"type":"object","additionalProperties":false,"required":["v","kind","name","expiresAt","verifiedAt"],"properties":{"v":{"const":1},"kind":{"const":"basic"},"name":{"$ref":"https://www.sidefx.io/contracts/identity/defs/v1.json#/$defs/basicName"},"expiresAt":{"$ref":"https://www.sidefx.io/contracts/identity/defs/v1.json#/$defs/timestamp"},"verifiedAt":{"$ref":"https://www.sidefx.io/contracts/identity/defs/v1.json#/$defs/timestamp","$comment":"When the Basic credentials were checked."}}}],"examples":[{"v":1,"kind":"identity","token":"AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=","sessionId":"ca674d69-5f0e-4d6b-8a7e-0c9b3d2e1f40","principalId":"565de6d4-0b8e-4c4f-9d1a-2f6c0a7e9b31","expiresAt":"2026-11-12T06:00:00.000Z","verifiedAt":"2026-11-11T18:00:00.000Z"},{"v":1,"kind":"basic","name":"admin","expiresAt":"2026-11-12T06:00:00.000Z","verifiedAt":"2026-11-11T18:00:00.000Z"}]};
+const schema127 = {"type":"string","pattern":"^[A-Za-z0-9+/]{43}=$","$comment":"The session bearer: base64 of 32 random bytes. It is a credential: never logged, rendered or returned to a browser in the clear (plan H5).","examples":["AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="]};
+const schema84 = {"type":"string","pattern":"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$","$comment":"Principal and session ids are UUIDs (sfx-identity).","examples":["565de6d4-0b8e-4c4f-9d1a-2f6c0a7e9b31"]};
+const schema130 = {"type":"string","pattern":"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$","$comment":"UTC, as Date.prototype.toISOString writes it. The website normalizes the API's instants to this form before sealing them.","examples":["2026-11-12T06:00:00.000Z"]};
+const schema132 = {"type":"string","pattern":"^[^:\\s]{1,64}$","$comment":"The break-glass Basic user name (env ADMIN_USER)."};
 const pattern17 = new RegExp("^[A-Za-z0-9+/]{43}=$", "u");
 const pattern13 = new RegExp("^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$", "u");
-const pattern99 = new RegExp("^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$", "u");
+const pattern107 = new RegExp("^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$", "u");
 const pattern15 = new RegExp("^[^:\\s]{1,64}$", "u");
 
-function validate60(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate63(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/identity/session/v1.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate60.evaluated;
+const evaluated0 = validate63.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -224,7 +224,7 @@ errors++;
 if(data.expiresAt !== undefined){
 let data5 = data.expiresAt;
 if(typeof data5 === "string"){
-if(!pattern99.test(data5)){
+if(!pattern107.test(data5)){
 const err17 = {instancePath:instancePath+"/expiresAt",schemaPath:"https://www.sidefx.io/contracts/identity/defs/v1.json#/$defs/timestamp/pattern",keyword:"pattern",params:{pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$"},message:"must match pattern \""+"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$"+"\""};
 if(vErrors === null){
 vErrors = [err17];
@@ -249,7 +249,7 @@ errors++;
 if(data.verifiedAt !== undefined){
 let data6 = data.verifiedAt;
 if(typeof data6 === "string"){
-if(!pattern99.test(data6)){
+if(!pattern107.test(data6)){
 const err19 = {instancePath:instancePath+"/verifiedAt",schemaPath:"https://www.sidefx.io/contracts/identity/defs/v1.json#/$defs/timestamp/pattern",keyword:"pattern",params:{pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$"},message:"must match pattern \""+"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$"+"\""};
 if(vErrors === null){
 vErrors = [err19];
@@ -404,7 +404,7 @@ errors++;
 if(data.expiresAt !== undefined){
 let data10 = data.expiresAt;
 if(typeof data10 === "string"){
-if(!pattern99.test(data10)){
+if(!pattern107.test(data10)){
 const err32 = {instancePath:instancePath+"/expiresAt",schemaPath:"https://www.sidefx.io/contracts/identity/defs/v1.json#/$defs/timestamp/pattern",keyword:"pattern",params:{pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$"},message:"must match pattern \""+"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$"+"\""};
 if(vErrors === null){
 vErrors = [err32];
@@ -429,7 +429,7 @@ errors++;
 if(data.verifiedAt !== undefined){
 let data11 = data.verifiedAt;
 if(typeof data11 === "string"){
-if(!pattern99.test(data11)){
+if(!pattern107.test(data11)){
 const err34 = {instancePath:instancePath+"/verifiedAt",schemaPath:"https://www.sidefx.io/contracts/identity/defs/v1.json#/$defs/timestamp/pattern",keyword:"pattern",params:{pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$"},message:"must match pattern \""+"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$"+"\""};
 if(vErrors === null){
 vErrors = [err34];
@@ -497,8 +497,8 @@ vErrors = null;
 }
 }
 }
-validate60.errors = vErrors;
+validate63.errors = vErrors;
 evaluated0.props = props0;
 return errors === 0;
 }
-validate60.evaluated = {"dynamicProps":true,"dynamicItems":false};
+validate63.evaluated = {"dynamicProps":true,"dynamicItems":false};

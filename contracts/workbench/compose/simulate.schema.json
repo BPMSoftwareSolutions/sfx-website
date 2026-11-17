@@ -1,9 +1,9 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/workbench/compose/simulate/v7.json",
+  "$id": "https://www.sidefx.io/contracts/workbench/compose/simulate/v8.json",
   "title": "Capability Composer: simulate, review and assemblies",
   "description": "The simulate page (screens 16 to 20), review before admission (27 to 29) and the assemblies (screen 1's second list, 30, 31) as their views receive them (docs/capability-composer-plan.md 3.6, 6.3, RP1, RP2, PM1 to PM3).",
-  "$comment": "CC7: three simulations, three controls, three evidence bases; a simulation's kind is a member of its own (the frame's third fact, 3.4), never a code, and each kind requires its own basis. CC8: the walkthrough draws no outcome, duration or cost; today it has nothing to draw (U32). CC13: every block has a state from compose-defs absence and content members only when it is ok; each state is narrowed to the ones today's reads can reach, and a state joins with the read that makes it reachable (the projection U32, the fixture test U33 and A1, the check U31, assemblies U30, the proposal for admission U35, A1 and A4). CC12: a replay draws only the viewer's own finished turn, from what it kept (CD13): nothing here is read from the API. CC14: every word about a capability, a contract, a finding or a step is data as read or as kept; the frame's words are content/workbench-compose simulate. CC4, CC5: a binding is checked only for the candidate as it stands, and holds is the estate's own boolean; a check for another digest is stale and its answer is never used as current (H4). v2 (2026-11-13): finishing what docs/capability-composer-plan.md 6.3, 6.7 and 6.8 ask of this region. Also in v2: the outline, read only, on every frame (6.7, 6.8: on a phone the canvas gives way to it), built by the edits region's outlineOf as the composer page builds it, so a simulation's frame draws the cards, their inputs, products and bindings and what it lights, and edits nothing; review's records are drawn through their published outcome views (workbench/outcome-model; CD12, W10), generically with their Data tab while none is published, as the inspector draws a kept check's records (src/server/workbench/compose-records.js); a binding's fact is src/lib/composition.js bindingFacts's, the one implementation every screen draws (3.4), so a binding no usable check judged is not published today (U31); a chosen run older than those listed is listed, chosen. v5 (flight frontier-compose-orchestration-f1-20261115, docs/compose-orchestration-plan.md 7.1): its references at their next versions (compose/edits v5); nothing else changed.",
+  "$comment": "CC7: three simulations, three controls, three evidence bases; a simulation's kind is a member of its own (the frame's third fact, 3.4), never a code, and each kind requires its own basis. CC8: the walkthrough draws no outcome, duration or cost; today it has nothing to draw (U32). CC13: every block has a state from compose-defs absence and content members only when it is ok; each state is narrowed to the ones today's reads can reach, and a state joins with the read that makes it reachable (the projection U32, the fixture test U33 and A1, the check U31, assemblies U30, the proposal for admission U35, A1 and A4). CC12: a replay draws only the viewer's own finished turn, from what it kept (CD13): nothing here is read from the API. CC14: every word about a capability, a contract, a finding or a step is data as read or as kept; the frame's words are content/workbench-compose simulate. CC4, CC5: a binding is checked only for the candidate as it stands, and holds is the estate's own boolean; a check for another digest is stale and its answer is never used as current (H4). v2 (2026-11-13): finishing what docs/capability-composer-plan.md 6.3, 6.7 and 6.8 ask of this region. Also in v2: the outline, read only, on every frame (6.7, 6.8: on a phone the canvas gives way to it), built by the edits region's outlineOf as the composer page builds it, so a simulation's frame draws the cards, their inputs, products and bindings and what it lights, and edits nothing; review's records are drawn through their published outcome views (workbench/outcome-model; CD12, W10), generically with their Data tab while none is published, as the inspector draws a kept check's records (src/server/workbench/compose-records.js); a binding's fact is src/lib/composition.js bindingFacts's, the one implementation every screen draws (3.4), so a binding no usable check judged is not published today (U31); a chosen run older than those listed is listed, chosen. v5 (flight frontier-compose-orchestration-f1-20261115, docs/compose-orchestration-plan.md 7.1): its references at their next versions (compose/edits v5); nothing else changed. By reference (flight frontier-composition-correction-20261116; docs/composition-by-reference.md CE1 to CE3): the review has no imported source; its admission is compose/promotion-defs admission.",
   "$defs": {
     "simulate": {
       "type": "object",
@@ -18,7 +18,7 @@
       "$comment": "The simulate page (/compose/{id}/simulate, a GET: it reads and admits nothing, CC7, X2). kind absent: the three side by side (screen 16), each with what it is, its basis, what it invokes, its approval and what it waits on. kind present: that simulation's frame (17, 18 and 19, 20), its banner naming the kind on every frame. The canvas, the status strip and the outline are built as the composer page builds them (7.7: one renderer); the outline is drawn read only, the canvas's accessible form and, on a phone, the canvas's place (6.7).",
       "properties": {
         "kind": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/simulationKind",
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/simulationKind",
           "$comment": "The simulation this frame draws (?kind=; 3.4 fact 3): a member of its own, drawn by the frame above any view."
         },
         "walkthrough": {
@@ -31,13 +31,13 @@
           "$ref": "#/$defs/replay"
         },
         "canvas": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose/canvas/v2.json#/$defs/canvas"
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose/canvas/v3.json#/$defs/canvas"
         },
         "status": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose/canvas/v2.json#/$defs/status"
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose/canvas/v3.json#/$defs/status"
         },
         "outline": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose/edits/v7.json#/$defs/outline",
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose/edits/v8.json#/$defs/outline",
           "$comment": "v2: the composition as a list (screen 15), as the edits region's outlineOf builds it for the composer page, drawn read only here: its cards with their declarations, inputs, products and bindings (their facts, except while a simulation plays: CC7, every connector neutral), and what the simulation lights. No form: nothing is edited while simulating."
         }
       },
@@ -77,7 +77,7 @@
       "$comment": "The walkthrough's basis, the estate's projection of the candidate (3.6, U32, SM1): not published to this consumer, so there is no step to play and its controls are drawn unavailable. The ok state, with the projection's steps (order, cards, declared kind; no outcome, duration or cost: CC8), joins when U32 publishes the projection. The website derives no order of execution from the bindings.",
       "properties": {
         "state": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/absence",
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/absence",
           "const": "not-published"
         }
       }
@@ -91,7 +91,7 @@
       "$comment": "The fixture test's basis, a run on declared fixtures admitted by its approval card (3.6, U33, the GCP plan's A1, SM2): the estate declares no capability that runs a candidate on its fixtures, so nothing can be proposed. Its act, approval card and the run followed join with that declaration (policy/workbench actions, const).",
       "properties": {
         "state": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/absence",
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/absence",
           "const": "not-declared"
         }
       }
@@ -121,7 +121,7 @@
       "$comment": "The viewer's finished turns that kept evidence, newest first, at most policy/workbench compose.replayRunsShown of them (CC15), and the chosen one when it is not among them (older than those listed, or one that kept no evidence), in its place by when it ended, so the list always shows which run is chosen; more: how many runs that kept evidence are not listed (X4: a bound reached says so). none: read, and there is no finished run to replay.",
       "properties": {
         "state": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/absence",
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/absence",
           "enum": [
             "ok",
             "none"
@@ -283,7 +283,7 @@
           "maxItems": 200,
           "uniqueItems": true,
           "items": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/cardId"
+            "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/cardId"
           }
         },
         "graph": {
@@ -295,7 +295,7 @@
           "$comment": "The run's graph (U36): a turn keeps none (the graph read answers null for every run the declared API executes, and the evidence keeps only the digest of that answer), so the replay says no graph was kept and draws the kept steps in the order kept. The ok state joins when the read answers a graph and a turn keeps it.",
           "properties": {
             "state": {
-              "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/absence",
+              "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/absence",
               "const": "none"
             }
           }
@@ -353,7 +353,7 @@
       "$comment": "What the turn's evidence kept of the capabilities its run invoked (workbench/journey evidence timing), in the order kept. none: the evidence kept no step, or the turn kept no evidence. unavailable: the run's events could not be read when it ended, so no step was kept (nothing is read again here, X5). truncated: more ran than policy/workbench evidence.timingStepsMax kept (X4).",
       "properties": {
         "state": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/absence",
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/absence",
           "enum": [
             "ok",
             "none",
@@ -433,7 +433,7 @@
           "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/capabilityId"
         },
         "name": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/label"
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/label"
         },
         "startSeconds": {
           "type": "number",
@@ -448,7 +448,7 @@
           "maxItems": 200,
           "uniqueItems": true,
           "items": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/cardId"
+            "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/cardId"
           }
         }
       }
@@ -492,21 +492,17 @@
           "$comment": "The candidate's graph identity as the estate answers it (U30, U31): no read answers one to this consumer. It joins, as answered, with the check or the assembly read that carries it.",
           "properties": {
             "state": {
-              "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/absence",
+              "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/absence",
               "const": "not-published"
             }
           }
         },
         "admission": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose/promotion-defs/v3.json#/$defs/admission",
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose/promotion-defs/v4.json#/$defs/admission",
           "$comment": "v4: proposing for admission is declared (promote-capability-composition, policy/workbench compose.promotion): the promotion's state for an imported candidate."
         },
         "status": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose/canvas/v2.json#/$defs/status"
-        },
-        "source": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose/promotion-defs/v3.json#/$defs/sourceSummary",
-          "$comment": "v4: the imported declaration under review, when the candidate carries one."
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose/canvas/v3.json#/$defs/status"
         }
       }
     },
@@ -519,7 +515,7 @@
       "$comment": "The last check kept about the candidate (CC5). not-published: no usable check is kept (a check whose answer names another candidate is never used, H4), and no check is published to this consumer (U31). ok: kept, with the revision it judged, when, whose read (yours: the viewer's own) and the answer's digest; current: it judged the candidate as it stands. A check for another digest is stale: its admissible and its findings are not used (H4).",
       "properties": {
         "state": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/absence",
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/absence",
           "enum": [
             "ok",
             "not-published"
@@ -529,7 +525,7 @@
           "type": "boolean"
         },
         "revision": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/revision"
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/revision"
         },
         "readAt": {
           "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"
@@ -544,7 +540,7 @@
           "pattern": "^[^\\u0000-\\u001f\\u007f]*$"
         },
         "answerDigest": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/digest"
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/digest"
         },
         "admissible": {
           "type": "boolean",
@@ -557,6 +553,10 @@
             "$ref": "https://www.sidefx.io/contracts/workbench/outcome-model/v2.json"
           },
           "$comment": "What the estate said about the whole candidate, each record drawn through the outcome view published for its contract, else generically with its Data tab (CD12, W10; src/server/workbench/compose-records.js), never validated against its own contract here (invariant G)."
+        },
+        "unread": {
+          "const": true,
+          "$comment": "The kept check’s run, where its findings are read, couldn’t be read just now: no findings are drawn, and none are kept."
         }
       },
       "allOf": [
@@ -646,23 +646,23 @@
       "$comment": "One capability at its exact revision (CC3): the digest the card pins and the revision as read, when and whose read, and its declaration now (3.4 fact 2: current, a newer revision, no longer declared, unreadable). digest: what the catalog declares now, for a newer revision.",
       "properties": {
         "card": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/cardId"
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/cardId"
         },
         "capabilityId": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/capabilityId"
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/capabilityId"
         },
         "namespaceId": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/namespaceId"
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/namespaceId"
         },
         "definitionDigest": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/definitionDigest"
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/definitionDigest"
         },
         "revision": {
           "type": "string",
           "pattern": "^[A-Za-z0-9][A-Za-z0-9:._+/=-]{0,39}$"
         },
         "name": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/label"
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/label"
         },
         "readAt": {
           "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"
@@ -678,10 +678,10 @@
           ],
           "properties": {
             "state": {
-              "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/declarationState"
+              "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/declarationState"
             },
             "digest": {
-              "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/definitionDigest"
+              "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/definitionDigest"
             }
           },
           "if": {
@@ -718,19 +718,19 @@
       "$comment": "One end of a binding, by its card, the capability that card pins (its declared name when read) and the role and contract id its declaration answered (CC4: shown, never compared). capabilityId is absent only for an end whose card the document does not hold (the service never writes one; such a document is drawn as it is).",
       "properties": {
         "card": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/cardId"
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/cardId"
         },
         "capabilityId": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/capabilityId"
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/capabilityId"
         },
         "name": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/label"
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/label"
         },
         "role": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/contractRole"
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/contractRole"
         },
         "contractId": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/contractId"
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/contractId"
         }
       }
     },
@@ -746,7 +746,7 @@
       "$comment": "One binding with its finding (3.4 fact 1, CC4, CC5), as src/lib/composition.js bindingFacts says it (the one implementation every screen draws): checked only by a check of the candidate as it stands, with holds as the estate answered it; stale when the kept check judged an earlier revision (was: what it answered then, shown as what it was); not-published when no usable check judged it, since no check is published to this consumer (U31: today's truth for every binding). unchecked and unavailable join with the check's read (U31, VL1). findings: the binding's records as answered, drawn through their outcome views.",
       "properties": {
         "id": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/bindingId"
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/bindingId"
         },
         "from": {
           "$ref": "#/$defs/reviewEnd"
@@ -755,7 +755,7 @@
           "$ref": "#/$defs/reviewEnd"
         },
         "state": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/bindingState",
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/bindingState",
           "enum": [
             "checked",
             "stale",
@@ -777,7 +777,7 @@
               "type": "boolean"
             },
             "revision": {
-              "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/revision"
+              "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/revision"
             }
           }
         },
@@ -788,6 +788,10 @@
             "$ref": "https://www.sidefx.io/contracts/workbench/outcome-model/v2.json"
           },
           "$comment": "The binding's records as answered, each drawn through the outcome view published for its contract, else generically with its Data tab (CD12, W10), as the inspector draws them."
+        },
+        "unread": {
+          "const": true,
+          "$comment": "The kept check judged it, and its findings couldn’t be read from the check’s run just now."
         }
       },
       "allOf": [
@@ -890,7 +894,7 @@
       "$comment": "An admitted assembly, read-only (screens 30 and 31; CC11, CD11, PM3): no assembly read is published to this consumer (U30), so nothing is drawn from memory or guessed: no canvas, revision, digest, graph identity, derived compositions, difference or Change it. asked: the id the URL named, as asked, never as read. The ok state joins with the read.",
       "properties": {
         "state": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/absence",
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/absence",
           "const": "not-published"
         },
         "asked": {
@@ -908,7 +912,7 @@
       "$comment": "The admitted assemblies as the estate declares them (screen 1's second list; PM3): not published to this consumer (U30), stated plainly, with no healthy default. The ok and none states join with the read.",
       "properties": {
         "state": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/absence",
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/absence",
           "const": "not-published"
         }
       }

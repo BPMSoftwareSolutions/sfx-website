@@ -1644,6 +1644,15 @@ a.wb-simc-act.is-replayed:hover {color:var(--text);background:rgba(var(--accent-
 .wb-pm-cn.is-pending .wb-pm-node {border-style:dashed}
 .wb-pm-cn.is-pending b {color:var(--muted)}
 .wb-pm-steps {margin-top:4px}
+/* a composition's operations, by reference: each card bound as a provider, in order (src/views/workbench/compose/operations.js) */
+.wb-cc-opsband {margin:0 0 12px;display:grid;gap:8px}
+.wb-cc-opsband>h2 {display:flex;align-items:center;gap:6px;margin:0;font-size:13px;font-weight:600}
+.wb-cc-opsband>.wb-btn {justify-self:start}
+.wb-cc-ops {margin:0;padding-left:20px;display:grid;gap:4px;font-size:12.5px}
+.wb-cc-ops code {color:var(--accent-light);overflow-wrap:anywhere}
+.wb-pm-form {display:grid;gap:8px;margin:8px 0 0}
+.wb-pm-form textarea {width:100%;resize:vertical}
+.wb-pm-dsl {margin:0;padding:10px 12px;max-height:360px;overflow:auto;font:11.5px/1.5 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
 .wb-pm-step:focus {outline:none}
 .wb-pm-step:focus-visible .wb-pm-step-h b {text-decoration:underline;text-underline-offset:3px}
 .wb-pm-step.is-pending .wb-lin-ico,

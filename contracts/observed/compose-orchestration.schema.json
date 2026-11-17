@@ -1,414 +1,168 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/observed/compose-orchestration/v3.json",
+  "$id": "https://www.sidefx.io/contracts/observed/compose-orchestration/v4.json",
   "title": "Independent compose orchestration observations",
-  "description": "What the shared crawl measures for every derivation case of test/fixtures/composition-promotion-cases (test/helpers/compose-orchestration.js; docs/compose-orchestration-plan.md 7.2, 9): the run's calls and every executed capability's operations read from its own evidence (src/lib/run-calls.js), the composition derived from one call (src/lib/composition-derive.js) and carried by every edit (src/lib/composition.js), its claims beside other runs, and the trees placed (src/lib/orchestration-view.js), each computed again independently from the case's events, its pinned source and its stated expectation. And what a person sees: each case driven through the rendered pages and forms of the compose crawl (screens). Every fact is required true: a fact the implementation does not meet is red. views holds what the builders made, so each is held to its view contract. v2 also observes whole-run capture by independent source relationships; the existing single-call observations and acceptance remain.",
-  "oneOf": [
-    {
+  "description": "What the shared crawl measures for every composition case of test/fixtures/composition-promotion-cases (test/helpers/compose-orchestration.js): the run’s calls and each executed capability’s operations read from its own evidence for the Orchestration tab (src/lib/run-calls.js, orchestration-view.js), and the composition derived from it by reference (src/lib/composition.js, composition-dsl.js): one card for the capability that produced the run’s outcome or the call reached, the run named and nothing of it kept, the DSL that binds its cards as providers, and a composition stored in the earlier copying shape read through the declared migration. Each is computed again independently from the case’s events, output and statement. And what a person sees (screens): each case driven through the rendered pages and forms of the compose crawl. Every fact is required true: a fact the implementation does not meet is red. views holds what the builders made, so each is held to its view contract.",
+  "$comment": "v4 (flight frontier-composition-correction-20261116; docs/composition-by-reference.md CE1 to CE3): the scenario, claim, segment, comparison and whole-run capture facts went with the copying path they measured.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "caseId",
+    "rootFromAdmission",
+    "callsInCursorOrder",
+    "parentsFromEvidence",
+    "operationsFromInvokingCells",
+    "graphOrderIndependent",
+    "rolesFromInvocations",
+    "producerNamed",
+    "oneCard",
+    "noEvidenceCopied",
+    "provenanceOutsideDigest",
+    "editsCarryReference",
+    "operationsInPlacementOrder",
+    "dslByReference",
+    "sourceIndependentOfRun",
+    "storedReadByReference",
+    "layoutContained",
+    "layoutDisjoint",
+    "linksAnchored",
+    "kindsFromPolicy",
+    "views",
+    "screens"
+  ],
+  "properties": {
+    "caseId": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "rootFromAdmission": {
+      "const": true,
+      "$comment": "The run’s own capability is the one its admission names."
+    },
+    "callsInCursorOrder": {
+      "const": true,
+      "$comment": "Every nested invocation is one call, in cursor order."
+    },
+    "parentsFromEvidence": {
+      "const": true,
+      "$comment": "Each call’s parent is the call whose execution its parentRootExecutionId names (none: the run’s own)."
+    },
+    "operationsFromInvokingCells": {
+      "const": true,
+      "$comment": "Each call’s operation is its invoking cell’s id without the cell prefix."
+    },
+    "graphOrderIndependent": {
+      "const": true,
+      "$comment": "Every kept graph’s operations: where a scenario’s sequence edges form a chain, in the order an independent walk of its selection and sequence edges gives; where they fork, the same operations with each sequence edge’s source before its destination."
+    },
+    "rolesFromInvocations": {
+      "const": true,
+      "$comment": "An operation is a call exactly when one of its execution’s invocations names its cell."
+    },
+    "producerNamed": {
+      "const": true,
+      "$comment": "The capability deriving binds is the case’s: for the whole run, the one the run’s output names at policy/workbench retained.producerPointer when the run’s own capability called it (the last such call), else the run’s own; for a call, the capability that call reached."
+    },
+    "oneCard": {
+      "const": true,
+      "$comment": "The derived candidate holds one card, for that capability, and no binding; derivedFrom names the run, the call that reached it (absent when it is the run’s own) and the capability."
+    },
+    "noEvidenceCopied": {
+      "const": true,
+      "$comment": "The derived candidate holds only its revision, digest, derivedFrom, cards and bindings, and no execution id, cell id, graph digest or event id of the run appears in it."
+    },
+    "provenanceOutsideDigest": {
+      "const": true,
+      "$comment": "Naming another run or reader leaves the digest unchanged; another card changes it."
+    },
+    "editsCarryReference": {
+      "const": true,
+      "$comment": "Placing, binding, unbinding, removing, repinning, restoring and a proposal’s meaning applied each carry derivedFrom unchanged."
+    },
+    "operationsInPlacementOrder": {
+      "const": true,
+      "$comment": "With the case’s providers placed in order, the operations are its cards in that order: the first fed by the composition’s request, the second by the first when a binding joins them and by nothing when none does."
+    },
+    "dslByReference": {
+      "const": true,
+      "$comment": "The DSL names each operation’s provider by its id in one uses provider line, in order; maps each top-level member of the first provider’s input from the scenario and, when bound, each of the second’s from the operation before it; answers the last operation’s outcome; and holds no schema but the first provider’s input and the last provider’s outcome."
+    },
+    "sourceIndependentOfRun": {
+      "const": true,
+      "$comment": "The DSL text is the same whether the run’s events are whole or reduced to its admission and exit, and is within policy/workbench compose.promotion.sourceMaxChars: its size never follows the run’s."
+    },
+    "storedReadByReference": {
+      "const": true,
+      "$comment": "A composition and a kept revision stored in the earlier copying shape (a copied declaration, scenario and run capture, a pending import and derivation) are read through the declared migration: valid, cards and bindings kept, the run named as derivedFrom, the digest made again."
+    },
+    "layoutContained": {
+      "const": true,
+      "$comment": "Every placed box lies inside its extent."
+    },
+    "layoutDisjoint": {
+      "const": true,
+      "$comment": "No two placed boxes overlap."
+    },
+    "linksAnchored": {
+      "const": true,
+      "$comment": "Every link starts on its row’s card and ends on its target’s, and the row calls the target."
+    },
+    "kindsFromPolicy": {
+      "const": true,
+      "$comment": "Every kind drawn is the policy’s word, icon and tone for its port, or the port itself when no kind maps it."
+    },
+    "views": {
       "type": "object",
       "additionalProperties": false,
       "required": [
-        "caseId",
-        "rootFromAdmission",
-        "callsInCursorOrder",
-        "parentsFromEvidence",
-        "operationsFromInvokingCells",
-        "graphOrderIndependent",
-        "rolesFromInvocations",
-        "declarationAgrees",
-        "expectationMet",
-        "derivedInOrder",
-        "claimsFromRun",
-        "stepsUnclaimed",
-        "cardsPlaced",
-        "integrityWhole",
-        "digestCoversScenario",
-        "provenanceOutsideDigest",
-        "editsCarryScenario",
-        "claimedCardKept",
-        "segmentRemovable",
-        "refusalsNamed",
-        "compareSameRunEqual",
-        "compareDiffers",
-        "compareMissing",
-        "layoutContained",
-        "layoutDisjoint",
-        "linksAnchored",
-        "kindsFromPolicy",
-        "views",
-        "screens"
+        "orchestrations",
+        "candidate",
+        "operations"
       ],
       "properties": {
-        "caseId": {
-          "type": "string",
-          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
-        },
-        "rootFromAdmission": {
-          "const": true,
-          "$comment": "The run's own capability is the one its admission names."
-        },
-        "callsInCursorOrder": {
-          "const": true,
-          "$comment": "Every nested invocation is one call, in cursor order."
-        },
-        "parentsFromEvidence": {
-          "const": true,
-          "$comment": "Each call's parent is the call whose execution its parentRootExecutionId names (none: the run's own)."
-        },
-        "operationsFromInvokingCells": {
-          "const": true,
-          "$comment": "Each call's operation is its invoking cell's id without the cell prefix."
-        },
-        "graphOrderIndependent": {
-          "const": true,
-          "$comment": "Every kept graph's operations, in the order an independent walk of its selection and sequence edges gives."
-        },
-        "rolesFromInvocations": {
-          "const": true,
-          "$comment": "An operation is a call exactly when one of its execution's invocations names its cell."
-        },
-        "declarationAgrees": {
-          "const": true,
-          "$comment": "The derived capability's operations, in order, are its pinned declaration's (the source case's first scenario)."
-        },
-        "expectationMet": {
-          "const": true,
-          "$comment": "The derivation carries the case's expected capability, operations in order and calls."
-        },
-        "derivedInOrder": {
-          "const": true,
-          "$comment": "The scenario's operations are the derived execution's, in order, keyed o1, o2, ..."
-        },
-        "claimsFromRun": {
-          "const": true,
-          "$comment": "Each call claims the card holding the capability its first call reached, shown by that call of this run."
-        },
-        "stepsUnclaimed": {
-          "const": true,
-          "$comment": "No step carries a claim."
-        },
-        "cardsPlaced": {
-          "const": true,
-          "$comment": "One card per capability the calls reached, besides the source card; no capability twice."
-        },
-        "integrityWhole": {
-          "const": true,
-          "$comment": "The derived candidate has no Ring 0 integrity problem."
-        },
-        "digestCoversScenario": {
-          "const": true,
-          "$comment": "Reordering two operations, or a claim's card, changes the candidate's digest."
-        },
-        "provenanceOutsideDigest": {
-          "const": true,
-          "$comment": "Changing where the scenario was derived from, or which run showed a claim, leaves the digest unchanged."
-        },
-        "editsCarryScenario": {
-          "const": true,
-          "$comment": "Place, bind, unbind, remove, repin, restore and applying a proposal keep the scenario and the source as they were."
-        },
-        "claimedCardKept": {
-          "const": true,
-          "$comment": "A card a claim names is not removed (card-called); an unclaimed one is."
-        },
-        "segmentRemovable": {
-          "const": true,
-          "$comment": "Removing the segment clears the scenario and only it."
-        },
-        "refusalsNamed": {
-          "const": true,
-          "$comment": "Deriving from no call is refused not-found, and from a call whose graph was not kept, no-graph."
-        },
-        "compareSameRunEqual": {
-          "const": true,
-          "$comment": "Every claim is equal beside the run it was derived from, with nothing unclaimed."
-        },
-        "compareDiffers": {
-          "const": true,
-          "$comment": "A run whose call there reached another capability makes that claim, and only it, differ."
-        },
-        "compareMissing": {
-          "const": true,
-          "$comment": "A run that made no call there makes that claim, and only it, missing."
-        },
-        "layoutContained": {
-          "const": true,
-          "$comment": "Every placed card lies inside the drawing's extent."
-        },
-        "layoutDisjoint": {
-          "const": true,
-          "$comment": "No two placed cards overlap."
-        },
-        "linksAnchored": {
-          "const": true,
-          "$comment": "Every link starts at its calling row on its card's right edge and ends on the called card's head."
-        },
-        "kindsFromPolicy": {
-          "const": true,
-          "$comment": "Every kind drawn is the policy's for its port, or the port itself when the policy maps none."
-        },
-        "views": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "orchestrations",
-            "candidate",
-            "summary",
-            "scenario",
-            "operations",
-            "comparisons"
-          ],
-          "properties": {
-            "orchestrations": {
-              "type": "array",
-              "minItems": 1,
-              "items": {
-                "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v3.json#/$defs/orchestration"
-              }
-            },
-            "candidate": {
-              "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v3.json#/$defs/candidate"
-            },
-            "summary": {
-              "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v3.json#/$defs/scenarioSummary"
-            },
-            "scenario": {
-              "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v3.json#/$defs/scenarioView"
-            },
-            "operations": {
-              "type": "array",
-              "minItems": 1,
-              "items": {
-                "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v3.json#/$defs/operationView"
-              }
-            },
-            "comparisons": {
-              "type": "array",
-              "minItems": 1,
-              "items": {
-                "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v3.json#/$defs/comparison"
-              }
-            }
+        "orchestrations": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v4.json#/$defs/orchestration"
           }
         },
-        "screens": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "orchestrationDrawn",
-            "derived",
-            "operationsInOrder",
-            "claimsFromRun",
-            "claimsCompared",
-            "segmentsWhole",
-            "digestCoversScenario",
-            "semanticEditInvalidates",
-            "promotionAdmitted",
-            "resultDrawn"
-          ],
-          "$comment": "What a person sees and does (docs/compose-orchestration-plan.md 9: the plan's facts through rendered forms only), measured by the compose crawl (test/helpers/workbench-compose-orchestration.js) on each page's drawn context and words, against the case's statement and its events.",
-          "properties": {
-            "orchestrationDrawn": {
-              "const": true,
-              "$comment": "Through the turn's link to its run's Orchestration tab and every card opened by its rendered link: every call the run made is drawn, from the operation that made it, with its kind's word, in cursor order, leading to the card of the capability it reached; the outline draws the same tree."
-            },
-            "derived": {
-              "const": true,
-              "$comment": "The run bar starts at the entire run; the explicit call selector still opens its sheet and the declaration read approval and Apply preserve the selected call scenario."
-            },
-            "operationsInOrder": {
-              "const": true,
-              "$comment": "The derived call's card with its steps shown, and the composition's scenario, draw the case's operations in order (positions 1, 2, ...)."
-            },
-            "claimsFromRun": {
-              "const": true,
-              "$comment": "The composition, an operation inspected (the OV3 panel beside it), the outline and the review draw each call claimed as the case states, each shown by this run's first call at that operation."
-            },
-            "claimsCompared": {
-              "const": true,
-              "$comment": "Compared through the rendered form: beside the derivation run every claim is equal; beside a run whose first claimed call reached another capability, that claim differs, naming what it called, and every other is equal."
-            },
-            "segmentsWhole": {
-              "const": true,
-              "$comment": "A claimed card's page offers no Remove and a post removing it answers card-called, changing nothing; Remove the segment clears the scenario and only it (every card and the source stay); Undo brings it back whole."
-            },
-            "digestCoversScenario": {
-              "const": true,
-              "$comment": "The stored candidate's digest is its own, and two operations swapped make another."
-            },
-            "semanticEditInvalidates": {
-              "const": true,
-              "$comment": "A promotion proposed from the review, then the segment removed: approving the earlier preparation is refused (conflict)."
-            },
-            "promotionAdmitted": {
-              "const": true,
-              "$comment": "Proposed again for the candidate as it stands and approved: admitted, one run."
-            },
-            "resultDrawn": {
-              "const": true,
-              "$comment": "The review draws the promotion's answer (PROMOTED, its target) beside the scenario."
-            }
-          }
+        "candidate": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v4.json#/$defs/candidate"
+        },
+        "operations": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose/promotion-defs/v4.json#/$defs/operations"
         }
       }
     },
-    {
+    "screens": {
       "type": "object",
       "additionalProperties": false,
       "required": [
-        "caseId",
-        "mode",
-        "rootFromAdmission",
-        "callsInCursorOrder",
-        "parentsFromEvidence",
-        "operationsFromEvidence",
-        "graphsExact",
-        "flowExact",
-        "bindingTruth",
-        "digestCoversCapture",
-        "provenanceOutsideDigest",
-        "editsCarryCapture",
-        "captureRestorable",
-        "refusalsNamed",
-        "screens",
-        "views"
+        "orchestrationDrawn",
+        "sheetByReference",
+        "derivedWithoutRun",
+        "operationsDrawn"
       ],
+      "$comment": "What a person sees and does, measured by the compose crawl (test/helpers/workbench-compose-promotion.js) on each page’s drawn context and words.",
       "properties": {
-        "caseId": {
-          "type": "string",
-          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
-        },
-        "mode": {
-          "const": "root"
-        },
-        "rootFromAdmission": {
+        "orchestrationDrawn": {
           "const": true,
-          "$comment": "The captured root is the source admission, not a chosen child."
+          "$comment": "Through the turn’s link to its run’s Orchestration tab and every card opened by its rendered link: every call the run made is drawn, from the operation that made it, leading to the card of the capability it reached."
         },
-        "callsInCursorOrder": {
+        "sheetByReference": {
           "const": true,
-          "$comment": "Every invocation occurrence remains in cursor order, including repeated calls."
+          "$comment": "The derive sheet (the run bar’s Derive for the whole run, a card’s for a call) names the capability the composition will bind, the case’s, and offers nothing copied."
         },
-        "parentsFromEvidence": {
+        "derivedWithoutRun": {
           "const": true,
-          "$comment": "Each invocation keeps its parent execution and invoking cell occurrence."
+          "$comment": "Deriving makes a composition with that one card and the run named, admits no run and proposes no turn."
         },
-        "operationsFromEvidence": {
+        "operationsDrawn": {
           "const": true,
-          "$comment": "Every captured graph operation remains in its execution, with sequence constraints respected."
-        },
-        "graphsExact": {
-          "const": true,
-          "$comment": "The digest-deduplicated graphs keep the complete source cells, ports and edges."
-        },
-        "flowExact": {
-          "const": true,
-          "$comment": "Every edge execution testimony retains its source occurrence, destination, order and disposition."
-        },
-        "bindingTruth": {
-          "const": true,
-          "$comment": "Observed flow is named as such; missing field argument mappings are not invented."
-        },
-        "digestCoversCapture": {
-          "const": true,
-          "$comment": "Changing a call, parent, graph endpoint or flow changes the candidate digest."
-        },
-        "provenanceOutsideDigest": {
-          "const": true,
-          "$comment": "Changing the reader, read time or source run identity alone does not change meaning."
-        },
-        "editsCarryCapture": {
-          "const": true,
-          "$comment": "Existing candidate revision and edits preserve the capture."
-        },
-        "refusalsNamed": {
-          "const": true,
-          "$comment": "Missing root admission, graph, invocation parent, or terminal exit is refused explicitly."
-        },
-        "screens": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "rootDefault",
-            "derivedWithoutAdmission",
-            "hierarchyDrawn",
-            "stepsAndFlowDrawn",
-            "bindingTruth",
-            "historyWhole",
-            "sourceApplied",
-            "capturePreserved",
-            "promotionPrepared",
-            "semanticEditInvalidates",
-            "promotionAdmitted",
-            "duplicateSingle",
-            "resultDrawn"
-          ],
-          "properties": {
-            "rootDefault": {
-              "const": true,
-              "$comment": "Run toolbar and root card offer the entire run; child selection remains distinct."
-            },
-            "derivedWithoutAdmission": {
-              "const": true,
-              "$comment": "Deriving creates the captured composition through rendered forms without a declaration read or new estate admission."
-            },
-            "hierarchyDrawn": {
-              "const": true,
-              "$comment": "Every captured call occurrence, including repetitions and nested children, is reachable through the composition tree."
-            },
-            "stepsAndFlowDrawn": {
-              "const": true,
-              "$comment": "The composition offers graph operation order and exact retained edge-flow detail."
-            },
-            "bindingTruth": {
-              "const": true,
-              "$comment": "The view names unavailable field mappings and does not claim executable bindings."
-            },
-            "historyWhole": {
-              "const": true,
-              "$comment": "Undo returns the initial empty candidate; Redo restores the exact capture as one meaning change."
-            },
-            "sourceApplied": {
-              "const": true
-            },
-            "capturePreserved": {
-              "const": true
-            },
-            "promotionPrepared": {
-              "const": true
-            },
-            "semanticEditInvalidates": {
-              "const": true
-            },
-            "promotionAdmitted": {
-              "const": true
-            },
-            "duplicateSingle": {
-              "const": true
-            },
-            "resultDrawn": {
-              "const": true
-            }
-          }
-        },
-        "views": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "candidate"
-          ],
-          "properties": {
-            "candidate": {
-              "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v3.json#/$defs/candidate"
-            }
-          }
-        },
-        "captureRestorable": {
-          "const": true,
-          "$comment": "Existing restore returns to the pre-derivation empty candidate and restores the entire capture unchanged."
+          "$comment": "The composer and the review draw the operations in order with each provider and what feeds it; a second card placed and bound through the rendered forms is fed by the first."
         }
       }
     }
-  ],
-  "$comment": " v3 restores the existing declaration import and promotion path beside whole-run capture: the shared crawl observes retained capture equality across import/history, exact pinned source preparation, stale approval refusal, one promotion admission and the displayed result. No frozen execution replay is claimed."
+  }
 }

@@ -15,11 +15,6 @@
  * it; nothing is edited while simulating): the cards, their inputs, products and bindings, and what the simulation
  * lights, as the design draws it (core.js CC.outline readonly, CC.simOutline): a lit card, and its badge.
  *
- * A derived composition's operations (docs/compose-orchestration-plan.md 7.4) are listed above its cards, each a link to
- * inspect it (./scenario.js scenarioOutline); a card a claim names offers no Remove (its segment goes as one). While an
- * import's or a derivation's declaration read is pending and no card is placed, the outline says what comes next
- * (./pending.js readStep), as the empty canvas does.
- *
  * The frame's two facts here (a binding's, a card's declaration) are drawn by the frame's own chips, in the words the
  * frame words them once (src/views/workbench/compose/canvas.js bindingChip, declarationChip; 3.4, 6.5).
  *
@@ -38,8 +33,6 @@ import { cc } from './frame.js';
 import { keys } from '../shell.js';
 import { bindingChip, declarationChip, OUTLINE_ID, pendingParts, shownProposal } from './canvas.js';
 import { composeForm, counts, digestCode, here, rev, undoRedo } from './inspector.js';
-import { claimedBy, scenarioOutline } from './scenario.js';
-import { readStep } from './pending.js';
 
 /** The edits region's words (content/workbench-compose edits). */
 const E = cc.edits;
@@ -79,9 +72,7 @@ function cardItem(d, o, c, v = EDITING) {
     )}
     ${composeForm(d, 'compose-expand', { card: c.id, expanded: c.expanded ? 'false' : 'true' }, html`<button class="wb-mi" type="submit">${icon(c.expanded ? 'collapse' : 'expand', 'wb-i-sm')}<span class="wb-mi-text">${c.expanded ? O.collapse : O.expand}</span></button>`, { cls: 'wb-mform', meaning: false })}
     ${c.declaration.state === 'newer' ? composeForm(d, 'compose-repin', { card: c.id }, html`<button class="wb-mi" type="submit">${icon('decl-newer', 'wb-i-sm')}<span class="wb-mi-text">${O.repin}</span></button>`, { cls: 'wb-mform' }) : ''}
-    ${claimedBy(d, c.id).length
-      ? '' /* a card a claim names stays while its segment does (card-called): the inspector says why */
-      : html`<div class="wb-msep" role="separator"></div>${composeForm(d, 'compose-remove', { card: c.id }, html`<button class="wb-mi wb-mi-danger" type="submit">${icon('trash', 'wb-i-sm')}<span class="wb-mi-text">${O.remove}</span></button>`, { cls: 'wb-mform' })}`}`;
+    <div class="wb-msep" role="separator"></div>${composeForm(d, 'compose-remove', { card: c.id }, html`<button class="wb-mi wb-mi-danger" type="submit">${icon('trash', 'wb-i-sm')}<span class="wb-mi-text">${O.remove}</span></button>`, { cls: 'wb-mform' })}`;
 
   /** @param {any} b @param {'in'|'out'} dir */
   const bindRow = (b, dir) => {
@@ -233,14 +224,11 @@ export function outlineForm(d) {
       <a class="wb-btn wb-btn-ghost wb-btn-sm" href="${here(d, { inspect: 'findings' })}">${icon('finding', 'wb-i-sm')}${O.findings}</a>
       <a class="wb-btn wb-btn-ghost wb-btn-sm" href="${here(d, { inspect: 'trail' })}">${icon('history', 'wb-i-sm')}${O.trail}</a>
     </div>`;
-  // No cards while a declaration read is pending (./pending.js): what comes next, as the empty canvas says it (the band
-  // above offers its action), in place of the call to place one.
-  const cards = o.state === 'ok' ? html`<ol class="wb-ol-cards">${o.cards.map((/** @type {any} */ c) => cardItem(d, o, c, v))}</ol>` : html`<p class="wb-ol-empty">${icon('canvas', 'wb-i-sm')}${readStep(d)?.text ?? O.empty}</p>`;
+  const cards = o.state === 'ok' ? html`<ol class="wb-ol-cards">${o.cards.map((/** @type {any} */ c) => cardItem(d, o, c, v))}</ol>` : html`<p class="wb-ol-empty">${icon('canvas', 'wb-i-sm')}${O.empty}</p>`;
   return html`<div class="wb-cc-olwrap">${bar}<section class="${cx('wb-ol', d.viewpoint === 'contracts' && 'vp-contracts')}" id="${OUTLINE_ID}" aria-labelledby="wb-ol-h">
       <header class="wb-ol-top"><h2 id="wb-ol-h">${icon('outline', 'wb-i-sm')}${O.title}</h2><span class="wb-ol-counts">${counts(n, nb)}</span><span class="wb-ol-rev">${rev(comp.candidate.revision)} ${digestCode(comp.candidate.digest)}</span></header>
       ${tools}
       ${item ? proposalSection(d, item) : ''}
-      ${scenarioOutline(d)}
       ${cards}
       <p class="wb-ol-place"><a class="wb-ol-pl" href="#wb-cc-cat">${icon('place', 'wb-i-sm')}<span>${O.place}<small>${O.placeNote}</small></span></a></p>
     </section></div>`;

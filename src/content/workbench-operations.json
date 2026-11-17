@@ -856,30 +856,13 @@
         "title": "Derive a composition",
         "from": "Start from",
         "fromCall": "What {operation} called",
-        "fromNote": "Its operations become the composition’s, in order. OV3 can select the promoted capability next time.",
+        "fromRoot": "What produced this run’s outcome",
+        "fromNote": "The composition binds this capability as the provider of its first operation. Nothing of the run or of the capability is copied.",
         "another": "Another capability in this run: open its card and derive from it.",
-        "carries": "What the composition carries",
-        "operations": "{count} operations, in order",
-        "steps": "{count} steps, copied with its declaration",
-        "calls": "{count} calls, each claimed as what this run called",
         "titleLabel": "Title",
-        "note": "Deriving proposes the read of its declaration in the composition’s conversation; nothing is read or run until you approve it. This run’s calls become the composition’s claims.",
+        "note": "Deriving makes a composition with one card. It runs nothing and needs no approval.",
         "submit": "Derive",
-        "cancel": "Cancel",
-        "refusals": {
-          "not-found": "This run has no such call.",
-          "no-graph": "This run kept no graph of that capability, so its operations can’t be derived.",
-          "calls-differ": "One of its operations called two capabilities in this run, so no single claim says what it called.",
-          "incomplete-evidence": "The retained evidence is incomplete, so the whole run cannot be captured."
-        },
-        "rootTitle": "Capture the whole run",
-        "fromRoot": "Entire captured run",
-        "rootFromNote": "Keeps the root and every nested execution separately, in invocation order, with the graph and flow connections retained by the run.",
-        "rootAnother": "To copy one capability’s declaration, derive from its card.",
-        "executions": "{count} executions, including the root",
-        "rootSteps": "{count} operation steps, as retained",
-        "rootCalls": "{count} invocation instances, in order",
-        "rootNote": "This saves an observed run in the composition. It does not execute anything or create an executable workflow. Field-level argument mappings were not retained and are not inferred."
+        "cancel": "Cancel"
       }
     }
   },

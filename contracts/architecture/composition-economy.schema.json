@@ -1,0 +1,413 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/architecture/composition-economy/v1.json",
+  "title": "Composition economy",
+  "description": "Composition is by reference and stays cheap (docs/composition-by-reference.md, rules CE1 to CE3). Applies independently to three measurements (scripts/contracts/sources/composition-economy.mjs): permitted, what the stored composition, its kept revision and the promotion request may carry, read from their own contracts with every reference followed: only the members named here, and no object left open, no list and no string left unbounded; exercised, every composition, kept revision and promotion request the compose crawl stores or prepares, in bytes; shipped, every committed composition case, in bytes.",
+  "$comment": "v1 (flight frontier-composition-correction-20261116): the enforcement docs/composition-by-reference.md section 4 specifies, landed with the correction that removed the copying path, so it holds from its first commit with no baseline exception. It is independent of the contracts it governs, as architecture/sfx-api-boundary is: adding a member to the composition, its candidate or the promotion request, opening an object or raising a bound there cannot pass it. A member that would hold a declaration's document or a run's evidence is not named here, so none can be added without changing this contract, which is the owner's decision (architecture.md 7.6). The byte bounds: a stored composition or kept revision crosses the page and the content store whole (64 KiB); a promotion request is its DSL text, bounded by the estate compiler's 65,536 characters, and its envelope (68 KiB); a composition case keeps only the members its check reads (128 KiB).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "scope"
+  ],
+  "properties": {
+    "scope": {
+      "enum": [
+        "permitted",
+        "exercised",
+        "shipped"
+      ]
+    },
+    "documents": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "$ref": "#/$defs/document"
+      }
+    },
+    "stored": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "document",
+        "bytes"
+      ],
+      "properties": {
+        "document": {
+          "enum": [
+            "composition",
+            "composition-revision",
+            "promotion-request"
+          ]
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "type": "object",
+            "required": [
+              "document"
+            ],
+            "properties": {
+              "document": {
+                "const": "promotion-request"
+              }
+            }
+          },
+          "then": {
+            "type": "object",
+            "properties": {
+              "bytes": {
+                "maximum": 69632,
+                "type": "integer"
+              }
+            }
+          },
+          "else": {
+            "type": "object",
+            "properties": {
+              "bytes": {
+                "maximum": 65536,
+                "type": "integer"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "cases": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 40,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "file",
+          "bytes"
+        ],
+        "properties": {
+          "file": {
+            "type": "string",
+            "pattern": "^test/fixtures/composition-promotion-cases/[a-z0-9]+(-[a-z0-9]+)*\\.json$"
+          },
+          "bytes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 131072
+          }
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "type": "object",
+        "required": [
+          "scope"
+        ],
+        "properties": {
+          "scope": {
+            "const": "permitted"
+          }
+        }
+      },
+      "then": {
+        "type": "object",
+        "required": [
+          "documents"
+        ],
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "stored"
+              ]
+            },
+            {
+              "required": [
+                "cases"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "type": "object",
+        "required": [
+          "scope"
+        ],
+        "properties": {
+          "scope": {
+            "const": "exercised"
+          }
+        }
+      },
+      "then": {
+        "type": "object",
+        "required": [
+          "stored"
+        ],
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "documents"
+              ]
+            },
+            {
+              "required": [
+                "cases"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "type": "object",
+        "required": [
+          "scope"
+        ],
+        "properties": {
+          "scope": {
+            "const": "shipped"
+          }
+        }
+      },
+      "then": {
+        "type": "object",
+        "required": [
+          "cases"
+        ],
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "documents"
+              ]
+            },
+            {
+              "required": [
+                "stored"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "none": {
+      "type": "array",
+      "maxItems": 0,
+      "items": {
+        "type": "string"
+      }
+    },
+    "candidate": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 6,
+      "uniqueItems": true,
+      "$comment": "A candidate names the capabilities it binds and the run it came from: its cards and bindings, the admitted assembly it derives from, and derivedFrom. No member holds a declaration, a copied operation or a run's evidence.",
+      "items": {
+        "enum": [
+          "revision",
+          "digest",
+          "basis",
+          "derivedFrom",
+          "cards",
+          "bindings"
+        ]
+      }
+    },
+    "document": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "document",
+        "contract",
+        "members",
+        "openObjects",
+        "unboundedLists",
+        "unboundedStrings"
+      ],
+      "properties": {
+        "document": {
+          "enum": [
+            "composition",
+            "composition-revision",
+            "promotion-request"
+          ]
+        },
+        "contract": {
+          "type": "string",
+          "pattern": "^https://www\\.sidefx\\.io/contracts/workbench/[a-z/-]+/v[0-9]+\\.json$"
+        },
+        "members": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 20,
+          "uniqueItems": true,
+          "items": {
+            "type": "string"
+          }
+        },
+        "candidate": {
+          "$ref": "#/$defs/candidate"
+        },
+        "openObjects": {
+          "$ref": "#/$defs/none"
+        },
+        "unboundedLists": {
+          "$ref": "#/$defs/none"
+        },
+        "unboundedStrings": {
+          "$ref": "#/$defs/none"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "type": "object",
+            "required": [
+              "document"
+            ],
+            "properties": {
+              "document": {
+                "const": "composition"
+              }
+            }
+          },
+          "then": {
+            "type": "object",
+            "required": [
+              "candidate"
+            ],
+            "properties": {
+              "members": {
+                "items": {
+                  "enum": [
+                    "id",
+                    "compositionId",
+                    "principalId",
+                    "title",
+                    "createdAt",
+                    "updatedAt",
+                    "conversationId",
+                    "counters",
+                    "history",
+                    "candidate",
+                    "layout",
+                    "check",
+                    "checkedLayout",
+                    "proposals",
+                    "promotion"
+                  ]
+                },
+                "type": "array"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "required": [
+              "document"
+            ],
+            "properties": {
+              "document": {
+                "const": "composition-revision"
+              }
+            }
+          },
+          "then": {
+            "type": "object",
+            "required": [
+              "candidate"
+            ],
+            "properties": {
+              "members": {
+                "items": {
+                  "enum": [
+                    "id",
+                    "compositionId",
+                    "principalId",
+                    "at",
+                    "by",
+                    "intent",
+                    "subject",
+                    "ref",
+                    "candidate"
+                  ]
+                },
+                "type": "array"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "required": [
+              "document"
+            ],
+            "properties": {
+              "document": {
+                "const": "promotion-request"
+              }
+            }
+          },
+          "then": {
+            "type": "object",
+            "not": {
+              "required": [
+                "candidate"
+              ]
+            },
+            "properties": {
+              "members": {
+                "items": {
+                  "enum": [
+                    "contractId",
+                    "changeKind",
+                    "payload"
+                  ]
+                },
+                "type": "array"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "examples": [
+    {
+      "scope": "exercised",
+      "stored": {
+        "document": "composition",
+        "bytes": 2048
+      }
+    },
+    {
+      "scope": "shipped",
+      "cases": [
+        {
+          "file": "test/fixtures/composition-promotion-cases/derive-root-34193871.json",
+          "bytes": 103214
+        }
+      ]
+    }
+  ]
+}

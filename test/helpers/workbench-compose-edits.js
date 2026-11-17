@@ -28,7 +28,7 @@ import { workbenchPolicy } from '../../src/policy/workbench.js';
 import { workbenchServices } from '../../src/content/workbench.js';
 import { workbenchPaths } from '../../src/lib/workbench-paths.js';
 import { revised } from '../../src/lib/composition.js';
-import { composeCatalog, linksIn, noticeIn, schemaOf } from './workbench-compose.js';
+import { checkAnswer, composeCatalog, linksIn, noticeIn, schemaOf } from './workbench-compose.js';
 
 const paths = workbenchPaths(endpoints.adminWorkbench);
 /** The composition the contract's example with a kept check is seeded as (compose-defs compositionId). */
@@ -130,6 +130,11 @@ export async function driveEdits(c) {
   delete checked.conversationId;
   await seed(checked);
   const there = paths.composition(CHECKED);
+  // Its findings are read from the check's run, where they are retained (src/server/workbench/compose-check.js); first
+  // that run's answer couldn't be read, then it is held.
+  await expect(b, "checked: the candidate's findings, the check's run not read", paths.withQuery(there, { inspect: 'findings' }), 200);
+  await expect(b, "checked: a binding's finding, the check's run not read", paths.withQuery(there, { binding: 'b1' }), 200);
+  owner.fake.holdOutput(mine, checked.check.runId, checkAnswer(checked.check));
   page = await expect(b, 'checked: the composition, every binding checked and holding', there, 200);
   r = await submit(b, 'checked: undo, with no revision kept to return to', page, there, { intent: 'compose-undo' });
   noticed(r, 'nothing-to-undo', 'an undo whose revisions are no longer kept changes nothing');

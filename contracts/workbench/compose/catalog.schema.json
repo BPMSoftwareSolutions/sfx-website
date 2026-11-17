@@ -1,9 +1,9 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/workbench/compose/catalog/v7.json",
+  "$id": "https://www.sidefx.io/contracts/workbench/compose/catalog/v8.json",
   "title": "Capability Composer: compositions and catalog",
   "description": "The compositions page's list (screen 1) and the catalog panel (screens 2 and 3) as their views receive them (docs/capability-composer-plan.md 6.3, CP2, CP3, CD14): the person's compositions with their size and their last check as read, and the person's own catalog read, its sections as the estate answers them, and the rows a plain search found.",
-  "$comment": "CC13: every block has a state, and content members only in the state that has them; a none, an unavailable read, a viewer with no SideFX session and SideFX sign-in off are each drawn, never a blank. CC14: every word about a capability (its declared name and promise, its id, its namespace, its digest) is data from the person's validated catalog read (external/sfx-api/circuits v2), never a word of the copy file. CD14: sections are the namespaces the catalog answers, never a website taxonomy, and the search is a plain filter over what the catalog answered (declared name, id, promise): finding by meaning is OV3's work. 4.3 rule 1: no collection here has minItems 1 (an empty list is the state none). CC4, 3.4: a kept check's holds and admissible are the estate's own booleans, members of their own. v2 (2026-11-13): finishing what docs/capability-composer-plan.md 6.3, 6.7 and 6.8 ask of this region. Also in v2: each composition's thumbnail (its cards at their stored positions and its bindings between them: geometry only, CC16); a row no longer carries circuitAvailable, since the catalog's flag is no promise about a circuit (EV4: false on every row while the scenario read answered for the same capabilities), so the panel says nothing about a circuit; a composition's last check counts its bindings through src/lib/composition.js bindingFacts (3.4: the one implementation every screen draws). v3: references query/workbench v5 (CC9). v5 (flight frontier-compose-orchestration-f1-20261115, docs/compose-orchestration-plan.md 7.1): its references at their next versions (query/workbench v7); nothing else changed.",
+  "$comment": "CC13: every block has a state, and content members only in the state that has them; a none, an unavailable read, a viewer with no SideFX session and SideFX sign-in off are each drawn, never a blank. CC14: every word about a capability (its declared name and promise, its id, its namespace, its digest) is data from the person's validated catalog read (external/sfx-api/circuits v2), never a word of the copy file. CD14: sections are the namespaces the catalog answers, never a website taxonomy, and the search is a plain filter over what the catalog answered (declared name, id, promise): finding by meaning is OV3's work. 4.3 rule 1: no collection here has minItems 1 (an empty list is the state none). CC4, 3.4: a kept check's holds and admissible are the estate's own booleans, members of their own. v2 (2026-11-13): finishing what docs/capability-composer-plan.md 6.3, 6.7 and 6.8 ask of this region. Also in v2: each composition's thumbnail (its cards at their stored positions and its bindings between them: geometry only, CC16); a row no longer carries circuitAvailable, since the catalog's flag is no promise about a circuit (EV4: false on every row while the scenario read answered for the same capabilities), so the panel says nothing about a circuit; a composition's last check counts its bindings through src/lib/composition.js bindingFacts (3.4: the one implementation every screen draws). v3: references query/workbench v5 (CC9). v5 (flight frontier-compose-orchestration-f1-20261115, docs/compose-orchestration-plan.md 7.1): its references at their next versions (query/workbench v7); nothing else changed. By reference (flight frontier-composition-correction-20261116; docs/composition-by-reference.md CE1 to CE3): a listed composition has no captured run.",
   "$defs": {
     "compositions": {
       "type": "object",
@@ -16,7 +16,7 @@
       "$comment": "The person's compositions, newest change first: 0..n (4.3). none: read, and there are none. needs-identity: a viewer with no SideFX session (or with SideFX sign-in off) keeps none. limit: how many one person may keep (policy compose.compositionsPerPrincipal); at it, New composition answers limit-compositions.",
       "properties": {
         "state": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/absence",
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/absence",
           "enum": [
             "ok",
             "none",
@@ -164,23 +164,20 @@
       ],
       "$comment": "One composition as the list names it: its title, when it was last edited, its candidate's revision and digest, its size, the admitted assembly revision it derives from when it has one (written only once an assembly read is published, U30), its last check as read, and its thumbnail.",
       "properties": {
-        "runCapture": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose/run-capture/v2.json#/$defs/summary"
-        },
         "id": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/compositionId"
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/compositionId"
         },
         "title": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/title"
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/title"
         },
         "updatedAt": {
           "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"
         },
         "revision": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/revision"
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/revision"
         },
         "digest": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/digest"
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/digest"
         },
         "cards": {
           "type": "integer",
@@ -193,7 +190,7 @@
           "maximum": 400
         },
         "basis": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/basis"
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/basis"
         },
         "check": {
           "$ref": "#/$defs/lastCheck"
@@ -212,7 +209,7 @@
       "$comment": "A composition's last check as kept (CC5), as the frame draws it (3.4): not-published (no usable check is kept, and none is published to this consumer yet: U31, today's truth for every composition; a check whose answer names another candidate is never used, H4), checked (kept for the candidate as it stands) or stale (kept for an earlier revision, shown as what it was, never as current). judged and held count the candidate's bindings through src/lib/composition.js bindingFacts, the one implementation of a binding's fact: judged, those the check judged; held, those that held (as checked, or as they were when stale); holds: every judged one held, each by the estate's own boolean (CC4). admissible: the estate's own answer about the whole. Whose read and when are always shown with it. unchecked joins the states once a check is published (U31), as a new version.",
       "properties": {
         "state": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/bindingState",
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/bindingState",
           "enum": [
             "not-published",
             "checked",
@@ -239,7 +236,7 @@
           "type": "boolean"
         },
         "revision": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/revision",
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/revision",
           "$comment": "The candidate revision the check judged."
         },
         "readAt": {
@@ -329,13 +326,13 @@
             ],
             "properties": {
               "id": {
-                "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/cardId"
+                "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/cardId"
               },
               "x": {
-                "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/gridCoord"
+                "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/gridCoord"
               },
               "y": {
-                "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/gridCoord"
+                "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/gridCoord"
               },
               "rows": {
                 "type": "integer",
@@ -357,10 +354,10 @@
             ],
             "properties": {
               "from": {
-                "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/cardId"
+                "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/cardId"
               },
               "to": {
-                "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/cardId"
+                "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/cardId"
               }
             }
           }
@@ -376,7 +373,7 @@
       "$comment": "The catalog panel (screen 3), read with the person's own bearer and reused for that person for policy declarationCacheSeconds, never stored (H6; src/server/workbench/declarations.js catalog). Reading it runs nothing (X2). state: ok (read), unavailable (the read failed just now; nothing from an earlier read is kept, so nothing is listed), needs-identity (no SideFX session to read as), disabled (SideFX sign-in is off). q and section are the search as asked (query/workbench v4), kept in every state so the field shows them. When ok: total is how many capabilities the catalog lists, sections are its namespaces with their counts, and results are what the search found: absent while nothing is asked (the idle panel), none when it found nothing. Rows are at most policy compose.catalogRowsShown; results.count says how many matched.",
       "properties": {
         "state": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/absence",
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/absence",
           "enum": [
             "ok",
             "unavailable",
@@ -386,10 +383,10 @@
           "$comment": "The members of compose-defs absence a read can be in. A search that found nothing is results.state none."
         },
         "q": {
-          "$ref": "https://www.sidefx.io/contracts/query/workbench/v9.json#/properties/q"
+          "$ref": "https://www.sidefx.io/contracts/query/workbench/v10.json#/properties/q"
         },
         "section": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/namespaceId"
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/namespaceId"
         },
         "readAt": {
           "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp",
@@ -565,7 +562,7 @@
       "$comment": "A catalog section: a namespace as the catalog answers it (CD14), how many capabilities it lists, and while a search is asked, how many of them match.",
       "properties": {
         "namespaceId": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/namespaceId"
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/namespaceId"
         },
         "count": {
           "type": "integer",
@@ -590,7 +587,7 @@
       "$comment": "What the search (and the section) found: ok with how many matched and the first rows (at most policy compose.catalogRowsShown), or none.",
       "properties": {
         "state": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/absence",
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/absence",
           "enum": [
             "ok",
             "none"
@@ -653,13 +650,13 @@
       "$comment": "A catalog row, as the person's read answered it (CC14): the capability's id and namespace, its declared name (absent: the panel shows the id and says it has none, X8), its promise, its definition digest (the revision a card pins; absent: listed, and its Add answers not-pinnable) and its scenario count, each only when the catalog answered it; and onCanvas, the cards of this composition that place it. Nothing about a circuit: the catalog's circuitAvailable is no promise about the circuit read (v2, EV4), and an expanded card reads its circuit itself. A row whose id or namespace the website could not name in a request is not listed.",
       "properties": {
         "capabilityId": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/capabilityId"
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/capabilityId"
         },
         "namespaceId": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/namespaceId"
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/namespaceId"
         },
         "name": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/label"
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/label"
         },
         "promise": {
           "type": "string",
@@ -669,7 +666,7 @@
           "$comment": "The declared promise on one line, as read."
         },
         "definitionDigest": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/definitionDigest"
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/definitionDigest"
         },
         "scenarioCount": {
           "type": "integer",
@@ -682,7 +679,7 @@
           "maxItems": 200,
           "uniqueItems": true,
           "items": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/cardId"
+            "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/cardId"
           },
           "$comment": "Present only when the capability is on this composition's canvas: the cards that place it."
         }

@@ -242,3 +242,28 @@ export function findExecution(run, capabilityIds) {
   }
   return undefined;
 }
+
+/**
+ * The call a whole run is derived from: the root's own call that reached the capability the run's output names as what
+ * produced its outcome (the last, when the root reached it more than once). Undefined when the output names no
+ * capability the root called: the run's work is then its own capability's.
+ * @param {RunCalls} run @param {unknown} producer what the output names, as read
+ * @returns {Call | undefined}
+ */
+export function producerCall(run, producer) {
+  if (typeof producer !== 'string') return undefined;
+  return run.calls.filter((c) => c.parent === null && c.capabilityId === producer).at(-1);
+}
+
+/**
+ * What a composition derived from a run binds (docs/composition-by-reference.md): for the whole run ('root'), the root's
+ * call to what its output names as the producer of its outcome (producerCall), else null, the run's own capability; for
+ * a call's cursor, that call. Undefined when the run holds no such call. Nothing of the run is copied by the caller: it
+ * names the run, this call's cursor and its capability.
+ * @param {RunCalls} run @param {'root' | number} key @param {unknown} producer what the run's output names, as read
+ * @returns {Call | null | undefined}
+ */
+export function derivedCall(run, key, producer) {
+  if (key === 'root') return producerCall(run, producer) ?? null;
+  return run.calls.find((c) => c.cursor === key);
+}

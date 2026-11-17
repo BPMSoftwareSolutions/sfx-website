@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/workbench/input/compose-bind/v1.json",
+  "$id": "https://www.sidefx.io/contracts/workbench/input/compose-bind/v2.json",
   "title": "Bind a product to an input",
   "description": "Drawing a connector (screen 6): one product of one card offered to one input of another, each end named by its card, its role and its contract id as the card's declaration answered it. A candidate binding, unchecked: whether it holds is only ever the estate's answer (CC4).",
   "$comment": "CC2: no member for a coordinate. CC4: nothing about whether it holds; the server refuses an end its card does not declare as a port.",
@@ -21,14 +21,14 @@
       "const": "compose-bind"
     },
     "at": {
-      "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/revisionField",
+      "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/revisionField",
       "$comment": "The candidate revision the form was rendered at: a form made for an earlier revision changes nothing and answers the conflict notice (plan 7.5)."
     },
     "from": {
-      "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/endField"
+      "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/endField"
     },
     "to": {
-      "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/endField"
+      "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/endField"
     }
   },
   "examples": [

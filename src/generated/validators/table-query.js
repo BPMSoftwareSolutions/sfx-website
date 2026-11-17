@@ -3,14 +3,14 @@
 /* eslint-disable */
 "use strict";
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const validate = validate32;
-const schema53 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/external/table-query/v1.json","title":"Azure Table query response","description":"Body of GET /<table>()?$filter=...&$top=... with Accept: application/json;odata=nometadata. src/store/table.js validates every page with the generated validator before reading it; a response that violates this contract is an error, never trusted.","$comment":"Entities carry PartitionKey, RowKey and Timestamp plus their properties. We only write strings (contracts/external/table-entity.schema.json), but the service may return other primitive types for rows written by other tools; those are rejected later by the lead contract, not here.","type":"object","required":["value"],"properties":{"value":{"type":"array","items":{"type":"object","required":["PartitionKey","RowKey"],"properties":{"PartitionKey":{"type":"string"},"RowKey":{"type":"string"},"Timestamp":{"type":"string"}},"additionalProperties":{"anyOf":[{"type":"string"},{"type":"number"},{"type":"boolean"},{"type":"null"}]}}}}};
+export const validate = validate35;
+const schema60 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/external/table-query/v1.json","title":"Azure Table query response","description":"Body of GET /<table>()?$filter=...&$top=... with Accept: application/json;odata=nometadata. src/store/table.js validates every page with the generated validator before reading it; a response that violates this contract is an error, never trusted.","$comment":"Entities carry PartitionKey, RowKey and Timestamp plus their properties. We only write strings (contracts/external/table-entity.schema.json), but the service may return other primitive types for rows written by other tools; those are rejected later by the lead contract, not here.","type":"object","required":["value"],"properties":{"value":{"type":"array","items":{"type":"object","required":["PartitionKey","RowKey"],"properties":{"PartitionKey":{"type":"string"},"RowKey":{"type":"string"},"Timestamp":{"type":"string"}},"additionalProperties":{"anyOf":[{"type":"string"},{"type":"number"},{"type":"boolean"},{"type":"null"}]}}}}};
 
-function validate32(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate35(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/external/table-query/v1.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate32.evaluated;
+const evaluated0 = validate35.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -206,7 +206,7 @@ vErrors.push(err13);
 }
 errors++;
 }
-validate32.errors = vErrors;
+validate35.errors = vErrors;
 return errors === 0;
 }
-validate32.evaluated = {"props":{"value":true},"dynamicProps":false,"dynamicItems":false};
+validate35.evaluated = {"props":{"value":true},"dynamicProps":false,"dynamicItems":false};

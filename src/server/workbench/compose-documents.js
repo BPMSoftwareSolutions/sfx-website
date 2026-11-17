@@ -20,7 +20,6 @@
 import { bindingFacts, usableCheck } from '../../lib/composition.js';
 import { drawnRows } from '../../lib/canvas-layout.js';
 import { principalOf } from './store.js';
-import { runCaptureSummary } from './compose-derive.js';
 
 /** @typedef {import('./compose-admin.js').ComposeCtx} ComposeCtx */
 
@@ -172,7 +171,6 @@ export function createComposeDocuments(deps) {
             digest: d.candidate.digest,
             cards: d.candidate.cards.length,
             bindings: d.candidate.bindings.length,
-            ...(d.candidate.runCapture ? { runCapture: runCaptureSummary(d.candidate.runCapture) } : {}),
             ...(d.candidate.basis ? { basis: d.candidate.basis } : {}),
             check: lastCheckOf(d, viewer),
             thumb: thumbOf(d),

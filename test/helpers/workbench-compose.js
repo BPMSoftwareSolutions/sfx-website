@@ -22,9 +22,9 @@
  *   ./workbench-compose-proposals.js  OV3's proposals: the tray, the meaning part inspected, each part applied, stale,
  *                                     dismissed, and an answer that violates the proposal contract (22 to 24, 26)
  *   ./workbench-compose-proposal-views.js  OV3's proposal ghosted on the canvas and listed in the outline (22 to 24)
- *   ./workbench-compose-promotion.js  import and promotion, every clone case of test/fixtures/composition-promotion-cases
- *   ./workbench-compose-orchestration.js  compose orchestrations, every derivation case: a run's Orchestration tab, Derive,
- *                                     the derived composition, its operations, claims, comparison, review and promotion
+ *   ./workbench-compose-promotion.js  composition by reference, every case of test/fixtures/composition-promotion-cases:
+ *                                     a run's Orchestration tab, Derive, the derived composition and a provider bound to
+ *                                     it, the review, the promotion proposed, refused when stale, admitted once, answered
  *
  * The catalog the fake answers is derived from the contracts' own examples (the circuits example, and the capabilities
  * the stored composition's example pins), so no capability is typed here. The crawls assert X2 (nothing on these pages
@@ -51,8 +51,9 @@ import { driveSimulate } from './workbench-compose-simulate.js';
 import { driveAsk } from './workbench-compose-ask.js';
 import { driveProposals } from './workbench-compose-proposals.js';
 import { driveProposalViews } from './workbench-compose-proposal-views.js';
-import { driveImportPromotion } from './workbench-compose-promotion.js';
-import { driveOrchestration } from './workbench-compose-orchestration.js';
+import { driveComposition } from './workbench-compose-promotion.js';
+import { storedEconomy } from '../../scripts/contracts/sources/composition-economy.mjs';
+import { workbenchPolicy } from '../../src/policy/workbench.js';
 
 const PUBLIC_DIR = path.join(ROOT_DIR, 'public');
 const paths = workbenchPaths(endpoints.adminWorkbench);
@@ -331,10 +332,10 @@ export async function driveCompose({ t, boot, bootOpts, views, fetchFor, onPost,
   await driveAsk(drive);
   await driveProposals(drive);
   await driveProposalViews(drive);
-  // Import and promotion (flight frontier-compose-promotion-20261115): every composition-promotion case, the same path.
-  const promotionFacts = await driveImportPromotion(/** @type {any} */ (drive));
-  // Compose orchestrations (flight frontier-compose-orchestration-f1-20261115): every derivation case, through its screens.
-  const orchestrationFacts = await driveOrchestration(/** @type {any} */ (drive));
+  // Composition by reference (flight frontier-composition-correction-20261116): every case, derived, composed and promoted.
+  const composed = await driveComposition(drive);
+  const promotionFacts = composed.promotion;
+  const orchestrationFacts = composed.orchestration;
 
   assert.equal(owner.fake.admissions.length, approvals, 'nothing in the Capability Composer admits a run but an approval, one run each (X2, W1, W2, CC1)');
   return { apps: [owner.app, offApp], promotionFacts, orchestrationFacts };
@@ -390,18 +391,18 @@ export async function observeWorkbenchCompose({ t, add }) {
     onRedirect: (label, location) => query(`${location} (redirect after workbench compose: ${label})`, location),
   });
 
-  // Import and promotion: the measured facts per case, every promotion request prepared, every imported declaration applied,
-  // every promotion answer the review drew.
+  // Promotion by reference: the measured facts per case, and every promotion request prepared (the declared change the
+  // policy names, its DSL text binding the composition's cards as providers).
   for (const fact of promotionFacts) add('observed/composition-promotion.schema.json', `workbench compose: promotion case ${fact.caseId}`, fact);
+  const change = workbenchPolicy.compose.promotion.change;
   const requests = new Map();
-  for (const conv of kept.workbench.values()) for (const turn of conv.turns) if (turn.invocation?.body.input?.contractId === 'composition-promotion-request.v1') requests.set(JSON.stringify(turn.invocation.body.input), turn.invocation.body.input);
-  [...requests.values()].forEach((r, i) => add('workbench/compose/promotion-request.schema.json', `workbench compose: promotion request ${i + 1} (${r.compositionId} r${r.candidate.revision})`, r));
-  const imported = new Map();
-  for (const doc of kept.compositions.values()) if (doc.candidate.source) { const s = doc.candidate.source; imported.set(s.readRunId, { capabilityId: s.capabilityId, documentInstalled: true, documentDigest: s.documentDigest, document: s.document }); }
-  [...imported.values()].forEach((a, i) => add('workbench/compose/imported-declaration.schema.json', `workbench compose: imported declaration ${i + 1} (${a.capabilityId})`, a));
-  const drawn = new Map();
-  for (const { ctx } of seen) { const r = ctx.data?.review?.admission?.result; if (r) drawn.set(JSON.stringify(r), r); }
-  [...drawn.values()].forEach((r, i) => add('workbench/compose/promotion-result.schema.json', `workbench compose: promotion result ${i + 1} as drawn (${r.target?.capabilityId})`, r));
+  for (const conv of kept.workbench.values()) for (const turn of conv.turns) if (turn.invocation?.body.input?.contractId === change.contractId && turn.invocation.body.input.changeKind === change.changeKind) requests.set(JSON.stringify(turn.invocation.body.input), turn.invocation.body.input);
+  [...requests.values()].forEach((r, i) => add('workbench/compose/promotion-request.schema.json', `workbench compose: promotion request ${i + 1} (${r.payload.source.length} characters)`, r));
+  // Composition economy (architecture/composition-economy, exercised): every composition, kept revision and promotion
+  // request this crawl stored or prepared, in bytes.
+  [...requests.values()].forEach((r, i) => add('architecture/composition-economy.schema.json', `workbench compose: promotion request ${i + 1}, in bytes`, storedEconomy('promotion-request', r)));
+  [...kept.compositions.values()].forEach((doc, i) => add('architecture/composition-economy.schema.json', `workbench compose: stored composition ${i + 1} (${doc.compositionId} r${doc.candidate.revision}), in bytes`, storedEconomy('composition', doc)));
+  [...kept['composition-revisions'].values()].forEach((doc, i) => add('architecture/composition-economy.schema.json', `workbench compose: kept revision ${i + 1} (${doc.id}), in bytes`, storedEconomy('composition-revision', doc)));
   [...kept.compositions.values()].forEach((doc, i) => add('workbench/composition.schema.json', `workbench compose: stored composition ${i + 1} (${doc.compositionId} r${doc.candidate.revision})`, doc));
   [...kept.workbench.values()].forEach((doc, i) => add('workbench/conversation.schema.json', `workbench compose: stored conversation ${i + 1} (${doc.conversationId}${doc.compositionId ? `, composition ${doc.compositionId}` : ''})`, doc));
   [...kept['composition-revisions'].values()].forEach((doc, i) => add('workbench/composition-revision.schema.json', `workbench compose: kept revision ${i + 1} (${doc.id})`, doc));
@@ -417,4 +418,19 @@ export async function observeWorkbenchCompose({ t, add }) {
   [...proposals.values()].forEach((record, i) => add('workbench/composition-proposal.schema.json', `workbench compose: proposal ${i + 1}, as recognized`, record));
   // Compose orchestrations: each derivation case's screen facts, for the case's record (./compose-orchestration.js).
   return { orchestration: orchestrationFacts };
+}
+
+/**
+ * The answer a kept check's verdicts came from, as its run answers it (the estate's check: each binding's holds and
+ * findings, admissible, and what it said about the whole): the composer reads its findings there, never from the
+ * composition (src/server/workbench/compose-check.js). The findings stand in for the estate's, by binding.
+ * @param {any} check a kept check (compose-defs check) @param {{whole?: Record<string, unknown>[]}} [o]
+ */
+export function checkAnswer(check, o = {}) {
+  return {
+    candidateDigest: check.answer.candidateDigest,
+    admissible: check.answer.admissible,
+    bindings: check.answer.bindings.map((/** @type {any} */ b) => ({ id: b.id, holds: b.holds, findings: [{ contractId: 'candidate-binding-finding.v1', binding: b.id, code: b.holds ? 'CONTRACT_ACCEPTED' : 'CONTRACT_REFUSED', about: 'CONTRACT' }] })),
+    findings: o.whole ?? [{ contractId: 'candidate-finding.v1', code: 'INPUTS_EXPOSED', subjects: ['c1 ticker-request.v1', 'c4 ticker-request.v1'] }],
+  };
 }
