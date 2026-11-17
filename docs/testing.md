@@ -107,6 +107,15 @@ Decided 2026-11-10. This file is the decision record: it resolves every open poi
 | `node scripts/contracts/compat.mjs` | CI step (base: the PR's target, or the previous push) |
 | `npm test` (the three classes above) | CI step and release gate |
 
+**Locally, run what the change can affect, once (owner, 2026-11-16: “running the test suite when we didn't make any code changes is really stupid and really expensive”).** CI runs every gate on every push, so a local run only saves a failed push; it never repeats CI.
+
+| The change | Run locally before the push | Cost |
+|---|---|---|
+| Documents, contract annotations (`title`, `description`, `$comment`, `examples`), comments | `generate.mjs --check`, the type check, `compat.mjs` | About 16 seconds |
+| Anything that can change behavior: code, a schema rule, policy, content data, a fixture | The three above and `npm test`, once | About six minutes and 3.3 GB of memory for the suite |
+
+A landing plan’s steps follow the same table. The suite is not a step of a plan whose change cannot fail it, it is not run before the commit and again in the plan, and a plan’s review states what each step costs ([composition by reference](composition-by-reference.md), CE6). The landing of the composition violation record ran it against documents and comments; that step proved nothing and is the case this rule was written for.
+
 **Registered 2026-11-12, with the owner's approval** ("If these do not violate the architecture model, I'm fine with it."), after a review found both had been written without being listed here: the contract suite's folder rule above, which is generic over the manifest (it reads `closedDirectories` and the folder sources and names no path), and the GCP capability builder's self-test, which runs only when `scripts/gcp-integration/`, `contracts/gcp-integration/` or `contracts/external/sfx-estate/` changes. Neither adds a class: they belong to the contract suite and the tool self-tests.
 
 ---

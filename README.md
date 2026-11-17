@@ -23,15 +23,18 @@ npm run dev                                   # same, restarting on changes
 node scripts/contracts/generate.mjs           # after editing a schema, or data a generated file derives from
 ```
 
-**Before every push, run the gates CI runs.** Any failure blocks the merge and the deploy:
+**Before a push, run what the change can affect, once.** CI runs every gate on every push, and any failure there blocks the merge and the deploy, so a local run exists to save a failed push, not to repeat CI ([docs/testing.md](docs/testing.md#1-what-runs)):
 
 ```powershell
 npm ci                                                    # once: dev tooling (Ajv, TypeScript)
 node scripts/contracts/generate.mjs --check               # generated files match their sources
 npm run typecheck                                         # JSDoc types (tsc, no emit)
 node scripts/contracts/compat.mjs                         # every contract change bumps its schema version
-npm test                                                  # contract suite, outage-critical checks, Ring 0 guards
+npm test                                                  # contract suite, outage-critical checks, Ring 0 guards: ONLY when behavior can change
 ```
+
+- **Documents, contract annotations (`title`, `description`, `$comment`, `examples`) and comments:** the first three gates, about 16 seconds. Never `npm test`: it takes about six minutes and 3.3 GB of memory, and nothing in such a change can fail it.
+- **Code, schema rules, policy, content data, fixtures:** all four, with `npm test` once. Not again in a landing plan, and not “to be safe”.
 
 Tool self-tests run only when you change the tool (CI does the same):
 

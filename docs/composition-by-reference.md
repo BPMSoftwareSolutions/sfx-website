@@ -65,7 +65,7 @@ What was built instead, in the order it entered. Each step was planned, built an
 
 **CE5. Look before building.** Before a plan proposes a mechanism (a capability, a stored procedure, a contract family, a store, a document member), it names what was read to establish that none exists: the catalogue, the declarations, the existing contracts. A new mechanism where an existing one serves is a violation.
 
-**CE6. A plan states its cost before it is approved.** Bytes stored per item and per revision, bytes per request and per page, reads per view and per action, estate runs per action, and how each grows. A plan that cannot state them is not ready for approval. A cost that grows with the size of what is referenced violates CE3.
+**CE6. A plan states its cost before it is approved.** Bytes stored per item and per revision, bytes per request and per page, reads per view and per action, estate runs per action, and how each grows. A plan that cannot state them is not ready for approval. A cost that grows with the size of what is referenced violates CE3. The cost of the work itself counts: a plan runs the checks its change can affect and no others ([testing.md](testing.md#1-what-runs)), and says what each step costs. The plan that landed this record ran the whole suite against documents and comments. The owner’s words on it: “running the test suite when we didn't make any code changes is really stupid and really expensive.”
 
 **CE7. Undo is the removal of a reference.** A composition step is undone by removing a card or a binding. A step whose undo needs something deleted from the estate is not composition.
 

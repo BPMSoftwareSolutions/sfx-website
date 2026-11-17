@@ -18,4 +18,12 @@ At landing, retain the actual outcomes, database evidence references, errors, de
 
 A plan is composed by the flight foundation, never written by hand: the mission (objective, identities, inputs, steps, contracts, acceptance, outputs) is the flight's own data, and the foundation it pins supplies the open, the step obligations, the transitions and the close. There are no fallbacks, alternate read paths, recovery routes or retries; a step that does not meet its acceptance stops the flight with its actual state. See [Flights: foundation invariant, mission variability](../docs/architecture.md#flights-foundation-invariant-mission-variability).
 
+**A flight spends only what its change needs** (owner, 2026-11-16; [AGENTS.md](../AGENTS.md) rules 13 to 15, [composition by reference](../docs/composition-by-reference.md) CE6):
+
+- **Steps come from the change.** A mission’s steps are the checks its change can affect, taken from [the testing policy’s table](../docs/testing.md#1-what-runs), never copied from the previous flight. A change of documents, contract annotations and comments carries the generation check, the type check and the version gate, and no test step. CI runs the whole suite on the push.
+- **The review states the cost** of every step: time, memory, estate runs. A plan that cannot state it is not ready for approval.
+- **This folder holds scripts, not copies.** A run’s events, a declaration, an API answer or a test’s output is named by its identity and digest and read where the estate keeps it. A working copy that a step needed is removed when the step ends.
+- **Stop what the flight started.** A preview or server started for a flight is stopped at its landing. A handoff that names a local address says it is fixture data with a fake identity, so nobody reads it as production.
+- **A lesson learned in a flight is written in this repository,** in the document that owns the rule. A note in one tool’s or one model’s memory is not a record.
+
 Governing decision: [authoring flight foundation](../docs/authoring-flight-foundation.md#frontier-local-work-and-model-variability).
