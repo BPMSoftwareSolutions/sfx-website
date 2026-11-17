@@ -7,8 +7,11 @@
  * derivedCapabilities; the owner, 2026-11-16: “I should see all the capability cards from the derived run in the created
  * composition.”). Each card is resolved from the person's own catalog and details reads (CC3); a capability they can't
  * pin refuses the derivation, so nothing is placed partly. The composition names the run (derivedFrom: the run, the call,
- * the scope's capability, whose read and when). No binding is derived (CC6); nothing of the run or of a declaration is
- * kept; no turn is proposed and nothing is admitted (CC1, X2).
+ * the scope's capability, whose read and when). It is wired as the run was, with nothing left to the person (option C;
+ * the owner, 2026-11-17: “Let's go with option C”): the scope's own card takes the composition's input, and every other
+ * card is inside it (compositions.applyDerived), so promoting it as derived calls the scope's capability, which calls
+ * the rest itself. No binding is derived (CC6); nothing of the run or of a declaration is kept; no turn is proposed and
+ * nothing is admitted (CC1, X2).
  *
  * The earlier derivation copied the capability's operations over an imported declaration, and the whole-run one copied
  * the run: recorded as an architecture violation and removed (flight frontier-composition-correction-20261116). Log

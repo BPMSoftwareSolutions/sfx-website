@@ -33,6 +33,7 @@ import { createComposeProposals } from './compose-proposals.js';
 import { createComposePromotion } from './compose-promotion.js';
 import { createComposeDerive } from './compose-derive.js';
 import { operationsOf } from '../../lib/composition-dsl.js';
+import { insideCounts } from '../../lib/composition.js';
 
 /** @typedef {import('node:http').IncomingMessage} Req */
 /** @typedef {import('node:http').ServerResponse} Res */
@@ -204,6 +205,8 @@ export function createComposeAdmin(deps) {
         // The operations a promotion would declare, as composed, or the bindings the estate's grammar cannot declare
         // (src/lib/composition-dsl.js; no read).
         ...((/** @type {import('../../lib/composition-dsl.js').Declared} */ declared) => ('error' in declared ? { undeclarable: declared.bindings } : { operations: declared.operations }))(operationsOf(doc.candidate, deps.policy.compose.roles)),
+        // The cards inside another (2.3): no operation, drawn under the operations.
+        ...((inside) => (inside.length ? { inside } : {}))(insideCounts(doc.candidate)),
       },
       { status: state.status, title: doc.title }
     );

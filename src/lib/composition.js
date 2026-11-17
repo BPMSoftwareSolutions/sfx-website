@@ -27,7 +27,10 @@ import crypto from 'node:crypto';
  *   capabilityId: string, namespaceId: string, definitionDigest: string, revision?: string, name?: string,
  *   readAt: string, readBy: string, answerDigest?: string, scenarioCount?: number, variants?: string[],
  * }} CapabilityAsRead
- * @typedef {{id: string, kind: 'capability', capability: CapabilityAsRead, contracts: Contract[]}} Card
+ * @typedef {{id: string, kind: 'capability', capability: CapabilityAsRead, contracts: Contract[], within?: string}} Card
+ *   within: the card it is inside (docs/composition-lifecycle.md 2.3, 2.4): a capability the scope's own capability
+ *   called in the run the candidate was derived from. Drawn inside that card, and no operation of the composition: the
+ *   card it is inside calls it, as in the run. Meaning, so in the digest.
  * @typedef {{id: string, from: End, to: End}} Binding
  * @typedef {{assemblyId: string, name?: string, revision: number, digest: string, readBy: string, readAt: string}} Basis
  * @typedef {{runId: string, call?: number, capabilityId: string, readAt: string, readBy: string}} DerivedFrom
@@ -44,8 +47,8 @@ import crypto from 'node:crypto';
  * @typedef {{columns: number, rows: number}} Extent
  * @typedef {{grid: Extent, card: Extent}} LayoutBounds
  *   grid: the canvas's extent in grid units; card: a card's footprint in grid units (policy/workbench compose).
- * @typedef {{error: 'not-found'|'limit-cards'|'limit-bindings'|'no-port'|'same-card'|'duplicate'|'out-of-bounds'|'unchanged'|'empty'}} Refusal
- *   empty: undo or redo with nothing kept to return to.
+ * @typedef {{error: 'not-found'|'limit-cards'|'limit-bindings'|'no-port'|'same-card'|'duplicate'|'out-of-bounds'|'unchanged'|'empty'|'inside'}} Refusal
+ *   empty: undo or redo with nothing kept to return to. inside: a binding naming a card inside another (2.4).
  * @typedef {{undo: number[], redo: number[]}} History
  *   The candidate revisions undo and redo return to (CD18), newest last.
  * @typedef {{candidateDigest: string, candidateRevision: number, answer: {candidateDigest?: string, bindings: {id: string, holds: boolean}[]}}} KeptCheck
@@ -89,9 +92,11 @@ export function canonicalJson(value) {
 
 /**
  * The candidate's meaning, canonical (CC2): each card by id with its capability's identity (id, namespace, the pinned
- * definition digest) and its contracts as answered; each binding by id with its two ends; the basis when derived. Who
- * read a declaration, when, and the words it carried are provenance, not meaning, so they are left out: two people
- * placing the same capability revisions and bindings make the same candidate. Nothing of the layout is here.
+ * definition digest), its contracts as answered and the card it is inside when it is one; each binding by id with its
+ * two ends; the basis when derived. Who read a declaration, when, and the words it carried are provenance, not meaning,
+ * so they are left out: two people placing the same capability revisions and bindings make the same candidate. A card
+ * inside none adds nothing, so a candidate with no card inside another keeps the digest it always had. Nothing of the
+ * layout is here.
  * @param {Pick<Candidate, 'cards'|'bindings'|'basis'>} candidate
  */
 export function canonicalCandidate(candidate) {
@@ -102,6 +107,7 @@ export function canonicalCandidate(candidate) {
       kind: c.kind,
       capability: { capabilityId: c.capability.capabilityId, namespaceId: c.capability.namespaceId, definitionDigest: c.capability.definitionDigest },
       contracts: c.contracts.map((k) => ({ role: k.role, contractId: k.contractId })),
+      ...(c.within ? { within: c.within } : {}),
     })),
     bindings: [...candidate.bindings].sort(byId).map((b) => ({ id: b.id, from: b.from, to: b.to })),
   });
@@ -137,6 +143,31 @@ export const carried = (c) => ({ basis: c.basis, derivedFrom: c.derivedFrom });
 /** The candidate's cards in the order they were placed: the order of its operations. @param {Pick<Candidate, 'cards'>} candidate @returns {Card[]} */
 export const inOrder = (candidate) => [...candidate.cards].sort(byId);
 
+/** A card as a card of its own: the card without where it was inside (2.4). @param {Card} card @returns {Card} */
+const ownCard = (card) => {
+  const { within: _within, ...own } = card;
+  return own;
+};
+
+/**
+ * The cards inside each card, by the id of the card they are inside, in the order placed (2.3: a derived composition's
+ * scope card, and every capability it called).
+ * @param {Pick<Candidate, 'cards'>} candidate @returns {Map<string, string[]>}
+ */
+export function insideOf(candidate) {
+  /** @type {Map<string, string[]>} */
+  const inside = new Map();
+  for (const c of inOrder(candidate)) if (c.within) inside.set(c.within, [...(inside.get(c.within) ?? []), c.id]);
+  return inside;
+}
+
+/**
+ * How many cards each card holds, for the pages that draw the operations (compose/promotion-defs inside): empty when no
+ * card is inside another.
+ * @param {Pick<Candidate, 'cards'>} candidate @returns {{card: string, count: number}[]}
+ */
+export const insideCounts = (candidate) => [...insideOf(candidate)].map(([card, ids]) => ({ card, count: ids.length }));
+
 /** An empty candidate, at revision 0 (an empty composition is a composition: 4.3). @returns {Candidate} */
 export const emptyCandidate = () => revised({ cards: [], bindings: [] }, 0);
 
@@ -165,7 +196,9 @@ const declares = (card, end, roles) => !!card && roles.includes(end.role) && car
 
 /**
  * What the stored contract cannot state, as problems (empty when whole): every binding's ends name cards of the
- * candidate and ports those cards declare; every position and expanded card names a card of the candidate. The service refuses to write a composition with any (Ring 0 structure).
+ * candidate and ports those cards declare, and neither is inside another card; a card inside another names a card of
+ * the candidate that is itself inside none; every position and expanded card names a card of the candidate. The service
+ * refuses to write a composition with any (Ring 0 structure).
  * @param {Candidate} candidate @param {Layout} layout @param {Roles} roles
  * @returns {string[]}
  */
@@ -176,6 +209,13 @@ export function integrityProblems(candidate, layout, roles) {
   for (const b of candidate.bindings) {
     if (!declares(cards.get(b.from.card), b.from, roles.products)) problems.push(`binding ${b.id}: its product is no port of ${b.from.card}`);
     if (!declares(cards.get(b.to.card), b.to, roles.inputs)) problems.push(`binding ${b.id}: its input is no port of ${b.to.card}`);
+    for (const end of [b.from.card, b.to.card]) if (cards.get(end)?.within) problems.push(`binding ${b.id}: ${end} is inside ${cards.get(end)?.within}`);
+  }
+  for (const c of candidate.cards) {
+    if (!c.within) continue;
+    const outer = cards.get(c.within);
+    if (!outer || outer.id === c.id) problems.push(`${c.id}: inside ${c.within}, which is not on the canvas`);
+    else if (outer.within) problems.push(`${c.id}: inside ${outer.id}, which is itself inside ${outer.within}`);
   }
   for (const p of layout.positions) if (!cards.has(p.card)) problems.push(`layout: a position for ${p.card}, which is not on the canvas`);
   for (const id of layout.expanded) if (!cards.has(id)) problems.push(`layout: ${id} expanded, which is not on the canvas`);
@@ -197,7 +237,8 @@ export function place(candidate, card, bounds) {
 
 /**
  * Bind one product of one card to one input of another (CC4): a claim, nothing more. Refused when either end is not a
- * port its card declares, when both ends are on one card, or when the same two ends are already bound.
+ * port its card declares, when both ends are on one card, when either card is inside another (2.4: no binding names
+ * one), or when the same two ends are already bound.
  * @param {Candidate} candidate @param {Binding} binding @param {Roles} roles @param {CandidateBounds} bounds
  * @returns {Candidate | Refusal}
  */
@@ -206,6 +247,7 @@ export function bind(candidate, binding, roles, bounds) {
   const cards = new Map(candidate.cards.map((c) => [c.id, c]));
   if (!cards.has(binding.from.card) || !cards.has(binding.to.card)) return { error: 'not-found' };
   if (binding.from.card === binding.to.card) return { error: 'same-card' };
+  if (cards.get(binding.from.card)?.within || cards.get(binding.to.card)?.within) return { error: 'inside' };
   if (!declares(cards.get(binding.from.card), binding.from, roles.products) || !declares(cards.get(binding.to.card), binding.to, roles.inputs)) return { error: 'no-port' };
   if (candidate.bindings.some((b) => b.id === binding.id || (sameEnd(b.from, binding.from) && sameEnd(b.to, binding.to)))) return { error: 'duplicate' };
   return revised({ ...carried(candidate), cards: candidate.cards, bindings: [...candidate.bindings, binding] }, candidate.revision + 1);
@@ -222,7 +264,8 @@ export function unbind(candidate, bindingId) {
 }
 
 /**
- * Remove a card and every binding that names it. Only the person's post removes a card (CC13).
+ * Remove a card and every binding that names it; each card inside it becomes a card of its own (2.4: that is how the
+ * person makes the calls of a derived composition its own). Only the person's post removes a card (CC13).
  * @param {Candidate} candidate @param {string} cardId
  * @returns {Candidate | Refusal}
  */
@@ -231,7 +274,7 @@ export function remove(candidate, cardId) {
   return revised(
     {
       ...carried(candidate),
-      cards: candidate.cards.filter((c) => c.id !== cardId),
+      cards: candidate.cards.filter((c) => c.id !== cardId).map((c) => (c.within === cardId ? ownCard(c) : c)),
       bindings: candidate.bindings.filter((b) => b.from.card !== cardId && b.to.card !== cardId),
     },
     candidate.revision + 1
@@ -239,9 +282,9 @@ export function remove(candidate, cardId) {
 }
 
 /**
- * Take a newer revision of a card's capability (X6): the card keeps its id; its capability and contracts become the
- * newly read ones. A binding whose end the new revision no longer declares cannot stand, so it is removed, and the
- * caller says how many were (dropped). Nothing else changes.
+ * Take a newer revision of a card's capability (X6): the card keeps its id and where it is (the card it is inside); its
+ * capability and contracts become the newly read ones. A binding whose end the new revision no longer declares cannot
+ * stand, so it is removed, and the caller says how many were (dropped). Nothing else changes.
  * @param {Candidate} candidate @param {Card} card the card as newly resolved, with the same id @param {Roles} roles
  * @returns {{candidate: Candidate, dropped: string[]} | Refusal}
  */
@@ -249,7 +292,7 @@ export function repin(candidate, card, roles) {
   const old = candidate.cards.find((c) => c.id === card.id);
   if (!old) return { error: 'not-found' };
   if (old.capability.definitionDigest === card.capability.definitionDigest && old.capability.capabilityId === card.capability.capabilityId) return { error: 'unchanged' };
-  const cards = candidate.cards.map((c) => (c.id === card.id ? card : c));
+  const cards = candidate.cards.map((c) => (c.id === card.id ? { ...ownCard(card), ...(old.within ? { within: old.within } : {}) } : c));
   const byCard = new Map(cards.map((c) => [c.id, c]));
   const kept = candidate.bindings.filter((b) => declares(byCard.get(b.from.card), b.from, roles.products) && declares(byCard.get(b.to.card), b.to, roles.inputs));
   const dropped = candidate.bindings.filter((b) => !kept.includes(b)).map((b) => b.id);

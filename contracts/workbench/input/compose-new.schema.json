@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/workbench/input/compose-new/v2.json",
+  "$id": "https://www.sidefx.io/contracts/workbench/input/compose-new/v3.json",
   "title": "Start a composition",
   "description": "Starting a composition from the compositions page (docs/capability-composer-plan.md 7.5, CD18): an empty candidate and layout, 303 to it. The title is optional: without one the frame's own default is used.",
   "$comment": "CC1: nothing in it can run, schedule or admit anything.",
@@ -18,7 +18,7 @@
       "const": "compose-new"
     },
     "title": {
-      "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/title"
+      "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v3.json#/$defs/title"
     }
   },
   "examples": [

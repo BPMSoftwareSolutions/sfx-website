@@ -196,7 +196,9 @@
       "circuitMore": "+{count} more, as its circuit answers",
       "circuitIncomplete": "Its declaration is incomplete, as the estate answers it: what it declares is shown.",
       "root": "{scenario} · root",
-      "eventMore": "+{count} more scenarios"
+      "eventMore": "+{count} more scenarios",
+      "inside": "Inside {card}",
+      "insideSays": "{card} calls it, as in the run: no operation of this composition."
     },
     "binding": {
       "label": "{state}: {from} to {to}",
@@ -357,7 +359,9 @@
       "service": "Start from its declared service: {name}",
       "serviceNote": "On the workbench’s home, with its one input. Nothing runs until you approve it.",
       "remove": "Remove the card",
-      "undoNote": "An edit like any other: Undo brings it back, and the trail keeps it."
+      "undoNote": "An edit like any other: Undo brings it back, and the trail keeps it.",
+      "insideTitle": "Inside {card}",
+      "insideText": "{card} called this capability in the run it was derived from, and calls it again: it stays inside {card}, by reference, and is no operation of this composition. Removing {card} makes the cards inside it cards of their own."
     },
     "binding": {
       "title": "Binding {id}",
@@ -561,7 +565,9 @@
           "name": "Connect",
           "what": "From a product: its target is picked from a list of every input. None is pre-judged."
         }
-      }
+      },
+      "inside": "Inside {card}",
+      "insideNote": "{card} calls it: no binding is offered."
     }
   },
   "simulate": {
@@ -978,7 +984,9 @@
     "staleText": "The candidate changed after this attempt. Declare again for the candidate as it stands.",
     "retry": "Declare again",
     "historyTitle": "Earlier promotion, through the estate",
-    "historyText": "Proposed to {target}, from r{revision}, through the estate before 2026-11-17. That route is retired and its turn is never approved. Promote again from here."
+    "historyText": "Proposed to {target}, from r{revision}, through the estate before 2026-11-17. That route is retired and its turn is never approved. Promote again from here.",
+    "inside": "{count} more cards are inside {card}, by reference: {card} calls them, as in the run.",
+    "insideOne": "1 more card is inside {card}, by reference: {card} calls it, as in the run."
   },
   "derived": {
     "from": "Derived from run {run}",

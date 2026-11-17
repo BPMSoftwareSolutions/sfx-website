@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<!--
+  Design review: Derived wiring (draft 1, 2026-11-17). Every screen below is the live prototype (workbench.html) in a
+  frame, frozen at one state through its hash ("+still" stops motion, "+embed" hides the prototype's controls). Open
+  workbench.html directly to use it. Owner direction, 2026-11-17: "draw the two ways to derive the default wiring from a
+  run (designs/derived-wiring/) so we can pick." Three are drawn: A and B as first planned, and C, which holding B to
+  docs/composition-by-reference.md (CE1) added. Extends designs/compose-orchestration and docs/composition-lifecycle.md.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Derived Wiring Review</title>
+<meta name="description" content="Design review: three ways a composition derived from a run could be wired by default, so promoting it gives the run's outcome with nothing for you to do.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='9' fill='none' stroke='%234b53c4' stroke-width='1.6'/%3E%3Ccircle cx='12' cy='12' r='3.4' fill='%234b53c4'/%3E%3Ccircle cx='12' cy='3' r='1.6' fill='%230f7a58'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* A review sheet in the family of designs/compose-orchestration: one column of sections, the screens as framed browser windows. */
+:root {
+  --bg: #f4f4f8; --surface: #ffffff; --fg: #17181e; --muted: #5b5e6d; --line: #dddee8;
+  --accent: #4b53c4; --accent-soft: #e6e7fa; --frame: #e8e8f0; --gold: #8a6100; --gold-soft: #f8eccc;
+  --green: #0f7a58; --green-soft: #dcf3ea; --orchid: #8a3fb0; --orchid-soft: #f3e6fa; --danger: #b4232a; --danger-soft: #fbe3e4;
+  --code-bg: #f6f6fa;
+  --site: #08090a;
+  --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f1014; --surface: #16181e; --fg: #eceef4; --muted: #9a9eac; --line: #2a2d37;
+  --accent: #8b93f0; --accent-soft: #23264a; --frame: #20222b; --gold: #e2b53e; --gold-soft: #2e2716;
+  --green: #4ec9a0; --green-soft: #13291f; --orchid: #d08bf0; --orchid-soft: #2a1d33; --danger: #ff8f8f; --danger-soft: #331b1d;
+  --code-bg: #12141a; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #0f1014; --surface: #16181e; --fg: #eceef4; --muted: #9a9eac; --line: #2a2d37;
+  --accent: #8b93f0; --accent-soft: #23264a; --frame: #20222b; --gold: #e2b53e; --gold-soft: #2e2716;
+  --green: #4ec9a0; --green-soft: #13291f; --orchid: #d08bf0; --orchid-soft: #2a1d33; --danger: #ff8f8f; --danger-soft: #331b1d;
+  --code-bg: #12141a; color-scheme: dark; }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.6 var(--sans); }
+a { color: var(--accent); }
+code { font-family: var(--mono); font-size: .88em; overflow-wrap: anywhere; }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+header.hero { padding: 48px 0 28px; border-bottom: 1px solid var(--line); background: var(--surface); }
+.eyebrow { margin: 0 0 6px; font-size: 12.5px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+h1 { margin: 0 0 10px; font-size: 34px; line-height: 1.15; letter-spacing: -.025em; }
+.lede { max-width: 820px; margin: 0 0 14px; font-size: 18px; line-height: 1.55; }
+.meta { max-width: 860px; margin: 0; font-size: 13.5px; color: var(--muted); }
+.toc { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 18px; font-size: 13.5px; }
+.toc a { text-decoration: none; } .toc a:hover { text-decoration: underline; }
+section { padding: 40px 0 8px; }
+section > .wrap > h2 { margin: 0 0 6px; font-size: 24px; letter-spacing: -.015em; }
+section > .wrap > .sub { max-width: 860px; margin: 0 0 18px; color: var(--muted); }
+p { max-width: 860px; }
+.ask { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 16px; margin-top: 22px; }
+.ask > div { padding: 16px 18px; border: 1px solid var(--line); border-radius: 14px; background: var(--bg); }
+.ask h2 { margin: 0 0 8px; font-size: 15px; }
+.ask ol { margin: 0; padding-left: 20px; } .ask li { margin: 4px 0; }
+.ask .rec { border-left: 4px solid var(--green); }
+.ask .rec p { margin: 0; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin: 16px 0; }
+.card { padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+.card h3 { margin: 0 0 6px; font-size: 15px; }
+.card p { margin: 0; font-size: 14px; color: var(--muted); }
+.card .big { display: block; font-size: 28px; font-weight: 600; letter-spacing: -.02em; color: var(--fg); }
+.callout { display: flex; gap: 12px; max-width: 900px; margin: 16px 0; padding: 14px 16px; border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 10px; background: var(--surface); }
+.callout.gold { border-left-color: var(--gold); } .callout.green { border-left-color: var(--green); } .callout.danger { border-left-color: var(--danger); }
+.callout p { margin: 0; }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0; margin: 16px 0; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--surface); }
+.facts > div { padding: 14px 16px; border-right: 1px solid var(--line); }
+.facts > div:last-child { border-right: 0; }
+.facts dt { font-size: 12px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+.facts dd { margin: 4px 0 0; font-size: 14.5px; }
+table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+th { text-align: left; padding: 10px 12px; font-size: 12px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); background: var(--code-bg); border-bottom: 1px solid var(--line); }
+td { padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+td:first-child { font-weight: 600; width: 26%; }
+.tag { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.tag.gold { color: var(--gold); background: var(--gold-soft); } .tag.green { color: var(--green); background: var(--green-soft); }
+.tag.danger { color: var(--danger); background: var(--danger-soft); } .tag.accent { color: var(--accent); background: var(--accent-soft); }
+/* the screens */
+.shots { display: grid; grid-template-columns: minmax(0, 1fr); gap: 34px; margin-top: 18px; }
+figure.shot { margin: 0; }
+.browser { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--frame); box-shadow: 0 18px 40px rgba(20, 22, 40, .12); }
+.chrome { display: flex; align-items: center; gap: 10px; height: 34px; padding: 0 12px; border-bottom: 1px solid var(--line); background: var(--frame); }
+.dots { display: flex; gap: 6px; } .dots i { width: 10px; height: 10px; border-radius: 50%; background: var(--line); }
+.url { flex: 1; min-width: 0; height: 22px; padding: 0 10px; border-radius: 6px; background: var(--surface); font: 12px/22px var(--mono); color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.frame { position: relative; width: 100%; aspect-ratio: 1440 / 900; overflow: hidden; background: var(--site); }
+.frame iframe { position: absolute; top: 0; left: 0; width: 1440px; height: 900px; border: 0; transform-origin: 0 0; transform: scale(var(--s, .7)); pointer-events: none; }
+.frame.phone { aspect-ratio: 390 / 844; }
+.frame.phone iframe { width: 390px; height: 844px; }
+figure.shot.phone { max-width: 340px; }
+.frame a.cover { position: absolute; inset: 0; z-index: 2; }
+figcaption { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 2px 12px; margin-top: 10px; align-items: start; }
+figcaption .n { grid-column: 1; grid-row: 1 / span 2; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-weight: 600; font-size: 13px; }
+figcaption b { grid-column: 2; font-size: 15px; }
+figcaption .note { grid-column: 2; color: var(--muted); font-size: 14px; }
+figcaption .open { grid-column: 3; grid-row: 1 / span 2; align-self: center; padding: 5px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--accent); font-size: 13px; font-weight: 600; text-decoration: none; white-space: nowrap; }
+figcaption .open:hover { border-color: var(--accent); }
+figure.shot.phone figcaption .open { grid-column: 2; grid-row: 3; justify-self: start; margin-top: 6px; }
+.phone-row { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 28px; align-items: start; }
+ol.questions { max-width: 860px; padding-left: 22px; }
+ol.questions li { margin: 10px 0; }
+ol.questions li b { display: block; }
+footer { padding: 40px 0 60px; color: var(--muted); font-size: 13px; }
+.card.good { border-color: color-mix(in srgb, var(--green) 45%, var(--line)); } .card.good h3 { color: var(--green); }
+.card.bad { border-color: color-mix(in srgb, var(--danger) 45%, var(--line)); } .card.bad h3 { color: var(--danger); }
+.hero .callout { margin: 16px 0 0; max-width: none; background: var(--bg); }
+table.three td:first-child { width: 19%; }
+@media (max-width: 760px) {
+  .wrap { padding: 0 16px; }
+  h1 { font-size: 27px; } .lede { font-size: 16px; }
+  .ask, .phone-row { grid-template-columns: minmax(0, 1fr); }
+  .facts > div { border-right: 0; border-bottom: 1px solid var(--line); }
+  table { display: block; overflow-x: auto; }
+  figcaption .open { grid-column: 2; grid-row: 3; justify-self: start; margin-top: 6px; }
+}
+</style>
+</head>
+<body>
+<header class="hero"><div class="wrap">
+  <p class="eyebrow">Design · draft 1 · 2026-11-17</p>
+  <h1>Derived wiring</h1>
+  <p class="lede">A composition derived from a run should be wired by default, so promoting it gives the run’s outcome with nothing for you to do; changing it stays optional. Here are three ways to derive that wiring, drawn on run <code>321bffd5</code>.</p>
+  <p class="meta">Your direction, 2026-11-17: “The same payload shapes need to be derived from the original run orchestration so that we can achieve the exact same outcome. The whole idea is that the user should basically have nothing to do when deriving from a run, but maintain the option to customize as a given feature.” Prototype: <a href="workbench.html">workbench.html</a>. The run and every fact about it are real reads of 2026-11-17; the derived drafts are samples (<a href="#sources">sources</a>).</p>
+  <div class="ask">
+    <div><h2>What we need from you</h2><ol><li>Pick the default a derive wires: <b>C</b>, <b>A</b> or <b>B</b>.</li><li>B departs from CE1: picking it is that decision.</li><li>If B: should a call stay pinned to what the run called, and is one pass of the run’s path the scope?</li></ol><p style="margin:8px 0 0;font-size:13.5px;color:var(--muted)">The questions in full: <a href="#questions">section 9</a>.</p></div>
+    <div class="rec"><h2>Recommendation: C</h2><p>It is the only way that needs nothing from you and stays within the model: the composition calls the capability the run called, so every request is formed as in the run. v14 ran it: 14 of 19 facts the same. To make the calls your own operations, customize toward A.</p></div>
+  </div>
+  <div class="callout danger"><p><b>The finding:</b> the run’s requests were formed by <code>request-capability-from-objective-v3</code>’s own steps. Getting them again by reference means calling it (C). Copying its steps into the new capability (B) is the clone CE1 rules out: “Doing again what a declared capability does is done by calling it.”</p></div>
+  <nav class="toc" aria-label="Contents"><a href="#run">1. What the run did</a><a href="#today">2. Why today’s wiring fails</a><a href="#a">3. A · Mapped requests</a><a href="#b">4. B · The run’s own steps</a><a href="#c">5. C · The run’s capability, called</a><a href="#compare">6. Side by side</a><a href="#customize">7. Customizing</a><a href="#phone">8. On a phone</a><a href="#questions">9. Questions</a><a href="#sources">10. Sources</a></nav>
+</div></header>
+<main>
+
+<section id="run"><div class="wrap">
+  <h2>1. What the run did</h2>
+  <p class="sub">Run <code>321bffd5</code> pursued “Generate the executive financial report for AVGO.” with <code>request-capability-from-objective-v3</code>: exit 0, FULFILLED, the report GENERATED for AVGO (Broadcom Inc., FPA 3.8833 C+).</p>
+  <dl class="facts">
+    <div><dt>Its operations</dt><dd><b>16</b> in order: 10 steps and 6 calls.</dd></div>
+    <div><dt>Each call’s request</dt><dd>Formed by the step just before it, e.g. <code>decide</code> formed act’s <code>{ticker: "AVGO"}</code>.</dd></div>
+    <div><dt>What the run keeps of them</dt><dd><b>1 of 6</b> in full (act’s). 2 by digest only (select, model). 3 not at all (retain, remember, record).</dd></div>
+  </dl>
+  <div class="shots" data-shots="run"></div>
+</div></section>
+
+<section id="today"><div class="wrap">
+  <h2>2. Why today’s wiring can’t reproduce it</h2>
+  <p class="sub">Today the derive places the 15 capabilities the run called and wires none; promotion then hands each card the answer of the card before it.</p>
+  <div class="cards">
+    <div class="card"><h3>v15: seven cards, wired in order</h3><p>Every provider was called, in order. Five refused the request they got (<code>REFUSED 422</code>, <code>PROVIDER_REQUEST_REJECTED</code>, <code>REPORT_TICKER_REQUIRED</code>, <code>DECLARED_CHANGE_ENVELOPE_INVALID</code>); the first hit a database lock, as v14 ran at the same moment. A raw answer is not the request a provider takes.</p></div>
+    <div class="card"><h3>v14: the run’s capability, as one step</h3><p><span class="big">14 of 19</span>facts the same as the run: nothing was rewired, so the run’s capability formed every request itself.</p></div>
+  </div>
+  <div class="callout gold"><p><b>The gap is in derive:</b> it keeps the cards and drops how each request was made. Each way below has the derive wire the draft by default.</p></div>
+  <div class="shots" data-shots="today"></div>
+</div></section>
+
+<section id="a"><div class="wrap">
+  <h2>3. A · Mapped requests</h2>
+  <p class="sub">The derive places the six calls as cards, in the run’s order. Each call gets a request mapping traced from the run: every field from the composition’s input or an earlier answer. It is close to your configuration 2 (“Keep the seven and set what each step takes”), with the derive setting what the run lets it trace.</p>
+  <div class="cards">
+    <div class="card"><h3>Derived</h3><p><span class="big">1 of 6</span>Only act’s request can be traced (its <code>ticker</code> is in ask-model’s answer).</p></div>
+    <div class="card"><h3>You do</h3><p><span class="big">5 by hand</span>select’s and model’s requests are kept by digest only, so their fields can’t be read; the run didn’t keep retain’s, remember’s or record’s.</p></div>
+    <div class="card good"><h3>Within the model</h3><p>Each call binds an existing capability as its provider (CE1). A field you can’t trace to the input or an answer stays a value you type, the same for every objective.</p></div>
+  </div>
+  <div class="shots" data-shots="a-draft a-gap a-promote"></div>
+</div></section>
+
+<section id="b"><div class="wrap">
+  <h2>4. B · The run’s own steps</h2>
+  <p class="sub">The derive places all 16 operations, in the run’s order: the six calls, pinned to what the run called, and the ten steps that formed their requests, each a reference to <code>request-capability-from-objective-v3</code>’s own operation (its port and digest). It is the orchestration view you pointed at (<a href="../compose-orchestration/workbench.html#orchestration">the 2026-11-15 design</a>), kept as your own.</p>
+  <div class="cards">
+    <div class="card"><h3>Derived</h3><p><span class="big">16 of 16</span>Every operation is a reference to what the run ran. You do nothing.</p></div>
+    <div class="card"><h3>Same outcome</h3><p>The same steps in the same order form the same requests from the same answers, and its own <code>return</code> step writes the answer. A model can still choose another path, as v14’s did.</p></div>
+    <div class="card bad"><h3>Departs from the model</h3><p>The new capability would run <code>request-capability-from-objective-v3</code>’s ten steps as its own operations: its steps under another identity, which CE1 rules out. Within the model those steps would have to be capabilities of their own; today they exist only inside it.</p></div>
+  </div>
+  <div class="callout"><p><b>A new objective</b> gets fresh requests, formed the same way, along the path this run took: one pass. The root’s loop for more turns, and its other routes, are not part of the derived steps.</p></div>
+  <div class="shots" data-shots="b-draft b-step b-promote"></div>
+</div></section>
+
+<section id="c"><div class="wrap">
+  <h2>5. C · The run’s capability, called</h2>
+  <p class="sub">The derive wires the capability the run called, <code>request-capability-from-objective-v3</code>, to the composition’s input. The run’s other 14 capabilities stay on the canvas, inside it, by reference. It is your configuration 1 (“Keep only request-capability-from-objective-v3”), made the default.</p>
+  <div class="cards">
+    <div class="card"><h3>Derived</h3><p><span class="big">1 of 1</span>Your input, whole, to the capability the run called. You do nothing.</p></div>
+    <div class="card"><h3>Same outcome</h3><p><span class="big">14 of 19</span>facts the same when v14 ran it. It forms every request itself, as in the run; what differed was 4 turns instead of 1, and a trial report where the model chose another path.</p></div>
+    <div class="card good"><h3>Within the model</h3><p>The composition binds an existing capability as its provider and copies nothing (CE1). Promotion writes 3 operations.</p></div>
+  </div>
+  <div class="callout"><p><b>A new objective</b> gets everything the run’s capability does for it: its loop and every route, not one pass.</p></div>
+  <div class="shots" data-shots="c-draft c-promote"></div>
+</div></section>
+
+<section id="compare"><div class="wrap">
+  <h2>6. Side by side</h2>
+  <table class="three">
+    <thead><tr><th></th><th>A · Mapped requests</th><th>B · The run’s own steps</th><th>C · The run’s capability, called</th></tr></thead>
+    <tbody>
+      <tr><td>Derived automatically</td><td><span class="tag danger">1 of 6</span> requests</td><td><span class="tag green">16 of 16</span> operations</td><td><span class="tag green">1 of 1</span> call</td></tr>
+      <tr><td>You do</td><td>Write five requests</td><td>Nothing</td><td>Nothing</td></tr>
+      <tr><td>Same outcome, same objective</td><td>Not until you write the five</td><td>As the run’s capability gives it, for one pass</td><td>As the run’s capability gives it (v14: 14 of 19)</td></tr>
+      <tr><td>A new objective</td><td>Follows it where a field traces to the input or an answer</td><td>Fresh requests along this run’s path: one pass</td><td>Everything the run’s capability does: every route</td></tr>
+      <tr><td>Within the model (CE1)</td><td><span class="tag green">Yes</span></td><td><span class="tag danger">No</span> its steps under another identity</td><td><span class="tag green">Yes</span></td></tr>
+      <tr><td>Operations written</td><td>13</td><td>16</td><td>3</td></tr>
+      <tr><td>The draft holds</td><td>Six cards, each with a request mapping</td><td>Six cards and ten step references</td><td>The run’s 15 cards: one wired, 14 inside it</td></tr>
+      <tr><td>Changing it</td><td>Change where a field comes from</td><td>Unpin a call, call another capability, replace or remove a step</td><td>Add a capability after it, call another one, or make the calls your own (A)</td></tr>
+    </tbody>
+  </table>
+</div></section>
+
+<section id="customize"><div class="wrap">
+  <h2>7. Customizing stays optional</h2>
+  <p class="sub">In C the derived draft is complete as it stands. Changing it is a revision you can undo: here a capability (a sample) is added after c1, taking its answer. To make the run’s calls your own operations instead, customize toward A.</p>
+  <div class="shots" data-shots="customize"></div>
+</div></section>
+
+<section id="phone"><div class="wrap">
+  <h2>8. On a phone and with a keyboard</h2>
+  <div class="phone-row">
+    <div class="shots" data-shots="outline" data-phone="1"></div>
+    <p class="sub" style="margin:0">The C draft as a list: what is wired, and every call inside it, each opening to the calls made within. It is how the draft reads on a phone, with a keyboard or a screen reader.</p>
+  </div>
+</div></section>
+
+<section id="questions"><div class="wrap">
+  <h2>9. Questions for you</h2>
+  <ol class="questions">
+    <li><b>C, A or B?</b>The recommendation is C: nothing to do, within the model, and v14 already ran it. A is how you make the calls your own operations.</li>
+    <li><b>B is a departure.</b>B gives 16 of 16 with nothing to do, but the new capability would run request-capability-from-objective-v3’s own steps (CE1). Within the model it would need those steps declared as capabilities of their own, which is estate work. Picking B decides the departure.</li>
+    <li><b>If B: pinned, and one pass?</b>By default each call stays pinned to what the run called (act always calls generate-executive-financial-report); the alternative is that each call follows its step’s choice, as the run did. The derived steps are the run’s one path; its loop and other routes stay with the run’s capability.</li>
+  </ol>
+</div></section>
+
+<section id="sources"><div class="wrap">
+  <h2>10. Sources</h2>
+  <p class="sub">Real, read 2026-11-17: run <code>321bffd5</code>’s operations, calls, nested calls and evidence (SideFX API); <code>request-capability-from-objective-v3</code>’s operations, ports and digests (the estate database); each capability’s revision and contracts (draft <code>mcie4vckvq7qu</code>); v14 (run <code>4c7a4a4b</code>) and v15 (run <code>848abf5d</code>). The rule: <a href="../../docs/composition-by-reference.md">composition by reference</a>, CE1. Samples: the three derived drafts, their promotions, the target id and the added capability. Records: <code>js/data.js</code>.</p>
+</div></section>
+
+</main>
+<footer><div class="wrap">Derived wiring · design draft 1 · 2026-11-17 · a design never ships; the build follows the option you pick.</div></footer>
+
+<script>
+(() => {
+  const C = 'msample000001';
+  const S = {
+    run: ['What the run did', 'Its 16 operations in order: each call (gold) was named and given its request by the step just before it.', '/admin/workbench/network/runs/321bffd5-2dc3-7ed3-c468-1eaba69bf3b1?tab=orchestration'],
+    today: ['Today: cards, no wiring', 'v15 called every provider and five refused the request they got; v14, the run’s capability as one step, matched 14 of 19 facts.', `/admin/workbench/compose/${C}/review`],
+    'a-draft': ['A · The derived draft', 'Six calls with mapped requests. Only act’s is traced; the other five are missing.', `/admin/workbench/compose/${C}`],
+    'a-gap': ['A · A request it cannot trace', 'select’s request is kept by digest only: you would write its mapping by hand.', `/admin/workbench/compose/${C}?inspect=operation&op=select`],
+    'a-promote': ['A · Review for promotion', 'The 13 operations A would write. Promotion is not offered while five calls have no mapping.', `/admin/workbench/compose/${C}/review`],
+    'b-draft': ['B · The derived draft', 'All 16 operations in order: six pinned calls and ten steps by reference. Nothing to do, but it departs from CE1.', `/admin/workbench/compose/${C}`],
+    'b-step': ['B · A step, selected', 'decide: the run’s own operation, by its port and digest. Promoted, it would become an operation of the new capability.', `/admin/workbench/compose/${C}?inspect=operation&op=decide`],
+    'b-promote': ['B · Review for promotion', 'The 16 operations B would write; ten are request-capability-from-objective-v3’s own steps. Offered only on your decision.', `/admin/workbench/compose/${C}/review`],
+    'c-draft': ['C · The derived draft', 'One call wired: your input to the capability the run called. The six calls it made, and the 29 within them, stay inside it.', `/admin/workbench/compose/${C}`],
+    'c-promote': ['C · Review for promotion', 'Three operations: the form v14 was promoted in, and ran.', `/admin/workbench/compose/${C}/review`],
+    customize: ['C · Customized', 'Optional, marked and undoable: a capability (a sample) added after c1, taking its answer.', `/admin/workbench/compose/${C}?inspect=operation&op=c16`],
+    outline: ['C · The outline', 'The same draft as a list, at phone width.', `/admin/workbench/compose/${C}?view=outline`],
+  };
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  let n = 0;
+  document.querySelectorAll('[data-shots]').forEach((box) => {
+    const phone = box.hasAttribute('data-phone');
+    box.innerHTML = box.getAttribute('data-shots').split(' ').map((k) => {
+      const [t, note, url] = S[k];
+      n += 1;
+      return `<figure class="shot${phone ? ' phone' : ''}" id="s-${k}"><div class="browser"><div class="chrome"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="url">sidefx.io${esc(url)}</span></div><div class="frame${phone ? ' phone' : ''}"><iframe src="workbench.html#${k}+still+embed" title="${esc(t)}" loading="lazy" tabindex="-1" aria-hidden="true"></iframe><a class="cover" href="workbench.html#${k}" tabindex="-1" aria-hidden="true"></a></div></div><figcaption><span class="n">${n}</span><b>${esc(t)}</b><span class="note">${esc(note)}</span><a class="open" href="workbench.html#${k}">Open in the prototype</a></figcaption></figure>`;
+    }).join('');
+  });
+  const fit = () => document.querySelectorAll('.frame').forEach((f) => f.style.setProperty('--s', String(f.clientWidth / (f.classList.contains('phone') ? 390 : 1440))));
+  fit(); window.addEventListener('resize', fit);
+})();
+</script>
+</body>
+</html>

@@ -29,6 +29,17 @@ export function operationsList(operations) {
 }
 
 /**
+ * The cards inside another, under the operations (docs/composition-lifecycle.md 2.3; compose/promotion-defs inside): how
+ * many each card holds, which calls them itself. Nothing when no card is inside another.
+ * @param {{card: string, count: number}[] | undefined} inside
+ */
+export function insideList(inside) {
+  const P = cc.promotion;
+  if (!inside?.length) return '';
+  return html`${inside.map(({ card, count }) => html`<p class="wb-muted wb-cc-inside">${icon('nest', 'wb-i-xs')}${count === 1 ? fill(P.insideOne, { card }) : fill(P.inside, { count, card })}</p>`)}`;
+}
+
+/**
  * Above the canvas: the operations a promotion would declare, in order, and the review's link. Nothing when the
  * composition has no card (the empty canvas says how to begin).
  * @param {any} d ctx.data (composition, operations)
@@ -42,7 +53,7 @@ export function operationsPanel(d) {
   const ops = d.operations ?? [];
   if (!ops.length) return '';
   return html`<section class="wb-pm-card wb-cc-opsband" aria-labelledby="wb-cc-ops-h"><h2 id="wb-cc-ops-h">${icon('route', 'wb-i-xs')}${P.operationsTitle}</h2>
-    ${operationsList(ops)}
+    ${operationsList(ops)}${insideList(d.inside)}
     <a class="wb-btn wb-btn-ghost wb-btn-sm" href="${paths.composeReview(d.composition.id)}">${icon('admission', 'wb-i-sm')}${P.review}</a></section>`;
 }
 

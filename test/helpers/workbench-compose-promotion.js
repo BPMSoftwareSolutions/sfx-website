@@ -30,6 +30,7 @@ import { evaluationProfile } from '../../src/policy/authoring-evaluation.js';
 import { canonicalDigest } from '../../src/lib/authoring.js';
 import { compositionIn, linksIn, noticeIn, schemaOf } from './workbench-compose.js';
 import operationsCopy from '../../src/content/workbench-operations.json' with { type: 'json' };
+import composeCopy from '../../src/content/workbench-compose.json' with { type: 'json' };
 
 const paths = workbenchPaths(endpoints.adminWorkbench);
 const INVOKED = 'nested-capability-invocation.v1';
@@ -280,44 +281,30 @@ export async function driveComposition(drive) {
     const at = paths.composition(id);
     let doc = (await stored()).find((d) => d.compositionId === id);
     const from = doc.candidate.derivedFrom;
-    const derivedWithoutRun = owner.fake.admissions.length === admissions && (await turnCount()) === turns
-      && same(doc.candidate.cards.map((/** @type {any} */ k) => k.capability.capabilityId), c.expect.capabilities) && doc.candidate.bindings.length === 0
-      && from?.runId === runId && from.capabilityId === c.expect.capabilityId && (shown.call === undefined ? !('call' in from) : from.call === shown.call);
-
-    // ------------------------------------------------ compose: the chain, card by card, through the bind forms
     const cards = doc.candidate.cards;
     const [c1, c2] = cards;
-    const ops = (/** @type {Record<string, string>} */ fed) => cards.map((/** @type {any} */ k, /** @type {number} */ i) => ({ card: k.id, capabilityId: k.capability.capabilityId, fed: fed[k.id] ?? (i === 0 ? 'request' : 'nothing') }));
-    let operationsDrawn = same(drawn()?.operations, ops({})) && c.expect.capabilities.every((/** @type {string} */ x) => made.page.text.includes(x));
-    const end = (/** @type {any} */ card, /** @type {string} */ role) => `${card.id}|${role}|${card.contracts.find((/** @type {any} */ k) => k.role === role).contractId}`;
-    const bound = await submit(b, L('bind the first card to the second'), made.page, at, { intent: 'compose-bind', from: end(c1, 'OUTCOME') }, { set: { to: end(c2, 'INPUT') } });
-    assert.equal(noticeIn(bound.location), 'bound', L('the binding is drawn'));
-    operationsDrawn &&= same(drawn()?.operations, ops({ [c2.id]: 'previous' }));
-    let review = await expect(b, L('review, partly wired'), paths.composeReview(id), 200);
-    // Cards after the second take nothing yet: the review names them and offers no promotion.
-    const unfed = cards.slice(2).map((/** @type {any} */ k) => k.id);
-    operationsDrawn &&= unfed.length
-      ? drawn()?.review?.admission?.state === 'unfed' && same(drawn()?.review?.admission?.cards, unfed) && !review.text.includes('name="target"')
-      : drawn()?.review?.admission?.state === 'ready';
-    // The rest of the chain: each card takes what the card before it answers.
-    let page = bound.page;
-    for (let i = 2; i < cards.length; i++) {
-      const next = await submit(b, L(`bind card ${i} to card ${i + 1}`), page, at, { intent: 'compose-bind', from: end(cards[i - 1], 'OUTCOME') }, { set: { to: end(cards[i], 'INPUT') } });
-      assert.equal(noticeIn(next.location), 'bound', L(`card ${i + 1} is wired`));
-      page = next.page;
-    }
-    const wired = ops(Object.fromEntries(cards.slice(1).map((/** @type {any} */ k) => [k.id, 'previous'])));
-    operationsDrawn &&= same(drawn()?.operations, wired);
-    review = await expect(b, L('review, wired'), paths.composeReview(id), 200);
-    operationsDrawn &&= drawn()?.review?.admission?.state === 'ready' && same(drawn()?.review?.admission?.operations, wired) && c.expect.capabilities.every((/** @type {string} */ x) => review.text.includes(x));
+    // Wired as the run was (docs/composition-lifecycle.md 2.3, option C): the scope's own card first, every other inside it.
+    const derivedWithoutRun = owner.fake.admissions.length === admissions && (await turnCount()) === turns
+      && same(cards.map((/** @type {any} */ k) => k.capability.capabilityId), c.expect.capabilities) && doc.candidate.bindings.length === 0
+      && !('within' in c1) && cards.slice(1).every((/** @type {any} */ k) => k.within === c1.id)
+      && from?.runId === runId && from.capabilityId === c.expect.capabilityId && (shown.call === undefined ? !('call' in from) : from.call === shown.call);
+
+    // ------------------------------------------------ as derived: one operation, and the review ready (nothing to do)
+    const asDerived = [{ card: c1.id, capabilityId: c1.capability.capabilityId, fed: 'request' }];
+    // The cards inside the scope's card, counted under the operations, in the copy's words.
+    const held = cards.length - 1;
+    const insideSaid = (held === 1 ? composeCopy.promotion.insideOne : composeCopy.promotion.inside).replaceAll('{count}', String(held)).replaceAll('{card}', c1.id);
+    let operationsDrawn = same(drawn()?.operations, asDerived) && same(drawn()?.inside, [{ card: c1.id, count: held }]) && made.page.text.includes(insideSaid)
+      && c.expect.capabilities.every((/** @type {string} */ x) => made.page.text.includes(x));
+    let review = await expect(b, L('review, as derived'), paths.composeReview(id), 200);
+    operationsDrawn &&= drawn()?.review?.admission?.state === 'ready' && same(drawn()?.review?.admission?.operations, asDerived) && review.text.includes(insideSaid) && review.text.includes('name="target"');
 
     // ------------------------------------------------ layout is not meaning
-    doc = (await stored()).find((d) => d.compositionId === id);
     const digest = doc.candidate.digest;
     const moved = await postBody(b, L('move the second card'), review, at, { intent: 'compose-move', card: c2.id, x: '30', y: '20' });
-    const layoutPreserves = noticeIn(moved.location) === 'card-moved' && (await stored()).find((d) => d.compositionId === id).candidate.digest === digest && same(drawn()?.operations, wired);
+    const layoutPreserves = noticeIn(moved.location) === 'card-moved' && (await stored()).find((d) => d.compositionId === id).candidate.digest === digest && same(drawn()?.operations, asDerived);
 
-    // ------------------------------------------------ promote: the request, assembled from the saved draft, authored
+    // ------------------------------------------------ promote as derived: the request, assembled from the saved draft, authored
     const reads = declaredOf(c);
     drive.promotion.setReads(reads);
     review = await expect(b, L('review, to promote'), paths.composeReview(id), 200);
@@ -326,16 +313,15 @@ export async function driveComposition(drive) {
     const request = drive.promotion.requests.length === authored + 1 ? drive.promotion.requests.at(-1) : null;
     const asked = JSON.stringify(request ?? {});
     const evidence = c.events.flatMap((/** @type {any} */ e) => [e.eventId, e.payload.rootExecutionId, e.payload.invokingCellId].filter((v) => typeof v === 'string'));
-    const firstK = /** @type {any} */ (contracts.get(c1.capability.capabilityId));
-    const lastK = /** @type {any} */ (contracts.get(cards.at(-1).capability.capabilityId));
+    const scopeK = /** @type {any} */ (contracts.get(c1.capability.capabilityId));
     const requestByReference = request !== null
-      // one call per card, in the chain's order, each its card's capability; each after the operation that names it
-      && same(request.flow.filter((/** @type {any} */ f) => f.providerId).map((/** @type {any} */ f) => [f.op, f.providerId]), cards.map((/** @type {any} */ k) => [k.id, k.capability.capabilityId]))
-      && cards.every((/** @type {any} */ k, /** @type {number} */ i) => request.flow[2 * i]?.providerId === undefined && JSON.stringify(request.flow[2 * i]?.port ?? {}).includes(JSON.stringify(k.capability.capabilityId)))
-      // every capability once, as a provider named by the digest of its declaration
-      && same(request.providers, [...new Set(cards.map((/** @type {any} */ k) => k.capability.capabilityId))].map((x) => ({ providerId: x, definitionDigest: /** @type {any} */ (reads.get(x)).providerDigest })))
-      && same(request.contracts.input, { id: firstK.input.contractId, schema: firstK.input.schema })
-      && same(request.contracts.output, { id: lastK.outcome.contractId, schema: lastK.outcome.schema })
+      // the scope's own card its one operation: one that names its capability and forms its request, one that calls it; the answer
+      && same(request.flow.map((/** @type {any} */ f) => [f.op, f.providerId ?? null]), [[`${c1.id}-request`, null], [c1.id, c1.capability.capabilityId], ['answer', null]])
+      && JSON.stringify(request.flow[0]?.port ?? {}).includes(JSON.stringify(c1.capability.capabilityId))
+      // its capability once, as a provider named by the digest of its declaration
+      && same(request.providers, [{ providerId: c1.capability.capabilityId, definitionDigest: /** @type {any} */ (reads.get(c1.capability.capabilityId)).providerDigest }])
+      && same(request.contracts.input, { id: scopeK.input.contractId, schema: scopeK.input.schema })
+      && same(request.contracts.output, { id: scopeK.outcome.contractId, schema: scopeK.outcome.schema })
       && request.feature.intent === doc.title
       && evidence.every((v) => !asked.includes(v));
     const verdict = evaluateDeclared(inline('workbench/estate-authoring-request.schema.json'), [request], { profile: evaluationProfile, timeoutMs: workbenchPolicy.authoring.evaluationMs });
@@ -357,13 +343,39 @@ export async function driveComposition(drive) {
     const semanticEditInvalidates = noticeIn(removed.location) === 'card-removed' && noticeIn(stalePost.location) === 'conflict' && drive.promotion.requests.length === authored + 1;
     await postBody(b, L('undo the removal'), stalePost.page, at, { intent: 'compose-undo', at: String((await stored()).find((d) => d.compositionId === id).candidate.revision) });
 
+    // ------------------------------------------------ customized: the scope's card removed, the cards inside it are its own
+    const inspected = await expect(b, L('the scope’s own card, inspected'), paths.withQuery(at, { card: c1.id }), 200);
+    const freed = await submit(b, L('remove the scope’s own card'), inspected, at, { intent: 'compose-remove', card: c1.id });
+    assert.equal(noticeIn(freed.location), 'card-removed', L('the scope’s own card is removed'));
+    doc = (await stored()).find((d) => d.compositionId === id);
+    const own = doc.candidate.cards;
+    const ownOps = (/** @type {Record<string, string>} */ fed) => own.map((/** @type {any} */ k, /** @type {number} */ i) => ({ card: k.id, capabilityId: k.capability.capabilityId, fed: fed[k.id] ?? (i === 0 ? 'request' : 'nothing') }));
+    operationsDrawn &&= same(own.map((/** @type {any} */ k) => k.id), cards.slice(1).map((/** @type {any} */ k) => k.id)) && own.every((/** @type {any} */ k) => !('within' in k)) && same(drawn()?.operations, ownOps({}));
+    review = await expect(b, L('review, the calls not wired yet'), paths.composeReview(id), 200);
+    // Cards after the first take nothing yet: the review names them and offers no promotion.
+    operationsDrawn &&= drawn()?.review?.admission?.state === 'unfed' && same(drawn()?.review?.admission?.cards, own.slice(1).map((/** @type {any} */ k) => k.id)) && !review.text.includes('name="target"');
+    // Each card takes what the card before it answers, through the rendered bind forms.
+    const end = (/** @type {any} */ card, /** @type {string} */ role) => `${card.id}|${role}|${card.contracts.find((/** @type {any} */ k) => k.role === role).contractId}`;
+    let page = freed.page;
+    for (let i = 1; i < own.length; i++) {
+      const next = await submit(b, L(`bind card ${i} to card ${i + 1}`), page, at, { intent: 'compose-bind', from: end(own[i - 1], 'OUTCOME') }, { set: { to: end(own[i], 'INPUT') } });
+      assert.equal(noticeIn(next.location), 'bound', L(`card ${i + 1} is wired`));
+      page = next.page;
+    }
+    const wired = ownOps(Object.fromEntries(own.slice(1).map((/** @type {any} */ k) => [k.id, 'previous'])));
+    operationsDrawn &&= same(drawn()?.operations, wired);
+    review = await expect(b, L('review, wired'), paths.composeReview(id), 200);
+    // Declared before as derived: the review draws that declaration as stale and offers the promotion of this one.
+    operationsDrawn &&= drawn()?.review?.admission?.state === 'declared' && drawn()?.review?.admission?.stale === true && same(drawn()?.review?.admission?.operations, wired)
+      && own.every((/** @type {any} */ k) => review.text.includes(k.capability.capabilityId)) && review.text.includes('name="target"');
+
     // ------------------------------------------------ what one chain cannot declare is refused, named
     const composer = await expect(b, L('the composition, to bind the first card to the third'), at, 200);
-    const c3 = cards[2];
-    const fanned = await submit(b, L('bind the first card to the third'), composer, at, { intent: 'compose-bind', from: end(c1, 'OUTCOME') }, { set: { to: end(c3, 'INPUT') } });
+    const [o1, , o3] = own;
+    const fanned = await submit(b, L('bind the first card to the third'), composer, at, { intent: 'compose-bind', from: end(o1, 'OUTCOME') }, { set: { to: end(o3, 'INPUT') } });
     const spread = (await stored()).find((d) => d.compositionId === id);
     // The first card now feeds two and the third is fed by two: every binding from the one or into the other is named.
-    const named = spread.candidate.bindings.filter((/** @type {any} */ x) => x.from.card === c1.id || x.to.card === c3.id).map((/** @type {any} */ x) => x.id).sort((/** @type {string} */ p, /** @type {string} */ q) => Number(p.slice(1)) - Number(q.slice(1)));
+    const named = spread.candidate.bindings.filter((/** @type {any} */ x) => x.from.card === o1.id || x.to.card === o3.id).map((/** @type {any} */ x) => x.id).sort((/** @type {string} */ p, /** @type {string} */ q) => Number(p.slice(1)) - Number(q.slice(1)));
     const composerSays = same(drawn()?.undeclarable, named) && !('operations' in (drawn() ?? {}));
     review = await expect(b, L('review, bindings one chain cannot declare'), paths.composeReview(id), 200);
     const reviewSays = drawn()?.review?.admission?.state === 'undeclarable' && same(drawn()?.review?.admission?.bindings, named) && named.every((x) => review.text.includes(x))

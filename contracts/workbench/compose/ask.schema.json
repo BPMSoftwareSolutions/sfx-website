@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/workbench/compose/ask/v13.json",
+  "$id": "https://www.sidefx.io/contracts/workbench/compose/ask/v14.json",
   "title": "Capability Composer: the OV3 panel",
   "description": "The OV3 panel: the composition's conversation, the instruction box, the approval card, the running card and the answer (screens 21, 25, 26) (docs/capability-composer-plan.md 6.7, CD8).",
   "$comment": "CD8: the panel is the composition's own conversation, each turn as the conversation's page draws it (workbench/view conversation: one renderer). CD9: an ask's objective is composed on the server from the frame's template, the person's instruction and the candidate whole; one that does not fit the objective's bound is not sent, and the panel says by how much. W1: nothing runs until the person approves the turn, whose card shows exactly the composed text. CC9: an answer is an answer (no proposal contract is declared, U34), drawn in OV3's own frame, never the estate's finding's. CC13: every optional block has its state, and content members only when it is ok. v2: references workbench/view v5 (CC9). v5 (docs/consumer-stability-audit.md F03): its conversation is workbench/view v8's, whose finished turns keep the final capability's structured outcome and draw OV3's reply beside it; nothing else changed. v7 (flight frontier-compose-orchestration-f1-20261115, docs/compose-orchestration-plan.md 7.1): its references at their next versions (workbench/view v10); nothing else changed.",
@@ -16,7 +16,7 @@
       "$comment": "state: whether this viewer can ask OV3 here (ok), or why not (6.4: no SideFX session; SideFX sign-in off); the instruction box only when it is ok. thread: the composition's own conversation. size: what an ask carries against the objective's bound, always shown (CD9).",
       "properties": {
         "state": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/absence",
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v3.json#/$defs/absence",
           "enum": [
             "ok",
             "needs-identity",
@@ -104,20 +104,20 @@
       "$comment": "CD8: the composition's own conversation (none until the first ask starts it), each turn as its page draws it. polling: a turn is admitting or running, so the panel carries that page's poll hook (the conversation's state path, every pollSeconds) and keeps the run current as that page does; exactly then, never otherwise.",
       "properties": {
         "state": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/absence",
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v3.json#/$defs/absence",
           "enum": [
             "ok",
             "none"
           ]
         },
         "conversation": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v16.json#/$defs/conversation/properties/conversation"
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v17.json#/$defs/conversation/properties/conversation"
         },
         "polling": {
           "type": "boolean"
         },
         "pollSeconds": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v16.json#/$defs/conversation/properties/pollSeconds"
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v17.json#/$defs/conversation/properties/pollSeconds"
         }
       },
       "allOf": [
@@ -288,10 +288,10 @@
           "$comment": "Why the ask was refused, with nothing proposed: blank; longer than the instruction's bound; too large with the candidate (CD9); a turn of the conversation admitting or running; the conversation's or the person's limit (W7)."
         },
         "card": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/cardId"
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v3.json#/$defs/cardId"
         },
         "binding": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/bindingId"
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v3.json#/$defs/bindingId"
         }
       },
       "not": {

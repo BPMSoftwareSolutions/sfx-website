@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/workbench/input/compose-expand/v2.json",
+  "$id": "https://www.sidefx.io/contracts/workbench/input/compose-expand/v3.json",
   "title": "Expand or collapse a card",
   "description": "Drawing a card's capability circuit in place, or folding it again (3.5): layout only.",
   "$comment": "CC2: a card and a flag only.",
@@ -20,7 +20,7 @@
       "const": "compose-expand"
     },
     "card": {
-      "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/cardId"
+      "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v3.json#/$defs/cardId"
     },
     "expanded": {
       "enum": [

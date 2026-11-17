@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/workbench/operations/runs/v6.json",
+  "$id": "https://www.sidefx.io/contracts/workbench/operations/runs/v7.json",
   "title": "Incident operations view data: runs, inspected",
   "description": "The Runs tab (screen 23: the person's own runs, its filters and \"Inspect a run by its id\"), a run's page and its tabs (screens 24 to 29: summary, turns, evidence, timing, data), and a turn that continues a kept continuation (docs/incident-operations-plan.md 7.8, RN1 to RN3).",
   "$comment": "The runs track's part of the incident operations' view data (workbench/operations-view and workbench/view v6 reference its definitions). New in this build (v1): it changes freely until it merges. 6.4: every block has its state. 7.8: the run (the run store's state and exit code), the outcome (what the capability answered) and the evidence (capture, trace, events, payloads) are three facets kept apart, and \"completed\" never reads as success. X1, W10: every code arrives as answered, with its words only when the outcome's published view maps it (word); the workbench diagnoses nothing. RI16: what a page shows of a kept account is counts, codes, times, digests and spans; the outcome's own texts (a failure verbatim, the reply, a continuation's next obligation) come from the outcome read with the person's own session when the page is viewed, each bounded by policy/workbench runs.textMaxChars. H4: a read that failed, broke its contract or passed its bound is unavailable and the page says which (reads); nothing of it is used. v2 (flight frontier-compose-orchestration-f1-20261115, docs/compose-orchestration-plan.md 7.1): a run page's tab (tab: operations-defs runTab or orchestration) and its orchestration (compose/orchestration-defs v1 orchestration).",
@@ -723,7 +723,7 @@
           "$comment": "The account reached a bound of policy/workbench runs: what is shown says so (X4)."
         },
         "orchestration": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v5.json#/$defs/orchestration",
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v6.json#/$defs/orchestration",
           "$comment": "v2: with tab orchestration, the run's calls as a tree from its retained events (compose/orchestration-defs orchestration)."
         }
       },

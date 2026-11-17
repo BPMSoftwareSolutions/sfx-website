@@ -13,7 +13,7 @@
  */
 import crypto from 'node:crypto';
 import { derivedCapabilities, runCalls } from '../../src/lib/run-calls.js';
-import { bind, candidateDigest, place, refused, remove, repin, restored, revised, unbind } from '../../src/lib/composition.js';
+import { bind, candidateDigest, emptyLayout, integrityProblems, place, refused, remove, repin, restored, revised, unbind } from '../../src/lib/composition.js';
 import { operationsOf } from '../../src/lib/composition-dsl.js';
 import { authoringRequestOf } from '../../src/lib/composition-request.js';
 import { applyMeaning } from '../../src/lib/composition-proposal.js';
@@ -130,8 +130,14 @@ export function observeComposeOrchestration(add, screens = new Map()) {
       };
     };
     const derivedFrom = { runId, ...(derived?.call ? { call: derived.call.cursor } : {}), capabilityId: derived?.capabilityId ?? '', readAt: c.run.readAt, readBy: READER };
-    const candidate = revised({ derivedFrom, cards: placedIds.map((x, i) => card(`c${i + 1}`, x)), bindings: [] }, 1);
+    // As derived (docs/composition-lifecycle.md 2.3, option C): the scope's own card first, every other inside it.
+    const asDerived = (/** @type {string[]} */ ids) => ids.map((x, i) => (i === 0 ? card('c1', x) : { ...card(`c${i + 1}`, x), within: 'c1' }));
+    const candidate = revised({ derivedFrom, cards: asDerived(placedIds), bindings: [] }, 1);
+    // The same cards, each a card of its own (2.4: what removing the scope's card leaves): the edits, the bindings and the
+    // operations they make are measured on it.
+    const plain = revised({ derivedFrom, cards: placedIds.map((x, i) => card(`c${i + 1}`, x)), bindings: [] }, 1);
     const everyCard = same(candidate.cards.map((k) => [k.id, k.capability.capabilityId]), c.expect.capabilities.map((/** @type {string} */ x, /** @type {number} */ i) => [`c${i + 1}`, x])) && candidate.bindings.length === 0
+      && candidate.cards[0]?.capability.capabilityId === c.expect.capabilityId && !('within' in candidate.cards[0]) && candidate.cards.slice(1).every((k) => k.within === candidate.cards[0].id)
       && candidate.derivedFrom?.runId === runId && candidate.derivedFrom.capabilityId === c.expect.capabilityId && candidate.derivedFrom.call === shown.call;
     const evidence = events.flatMap((e) => [e.eventId, e.payload.rootExecutionId, e.payload.invokingCellId, e.payload.canonicalGraphDigest, ...(e.payload.cells ?? []).map((/** @type {any} */ x) => x.cellId)].filter((v) => typeof v === 'string'));
     const held = JSON.stringify(candidate);
@@ -145,35 +151,57 @@ export function observeComposeOrchestration(add, screens = new Map()) {
     const last = c.expect.capabilities.at(-1);
     const keeps = (/** @type {any} */ r) => !refused(r) && same(r.derivedFrom, derivedFrom);
     const extra = card(`c${placedIds.length + 1}`, 'composition-observer-other');
-    const placed = /** @type {any} */ (place(candidate, extra, bounds));
-    const c1 = candidate.cards[0];
-    const c2 = candidate.cards[1];
+    const placed = /** @type {any} */ (place(plain, extra, bounds));
+    const c1 = plain.cards[0];
+    const c2 = plain.cards[1];
     const binding = { id: 'b1', from: { card: c1.id, role: policy.roles.products[0], contractId: c1.contracts[1].contractId }, to: { card: c2.id, role: policy.roles.inputs[0], contractId: c2.contracts[0].contractId } };
-    const bound = /** @type {any} */ (bind(candidate, binding, policy.roles, bounds));
+    const bound = /** @type {any} */ (bind(plain, binding, policy.roles, bounds));
     const unboundAgain = refused(bound) ? bound : unbind(bound, 'b1');
     const removed = refused(placed) ? placed : remove(placed, extra.id);
-    const repinned = repin(candidate, { ...c1, capability: { ...c1.capability, definitionDigest: `sha256:${'f'.repeat(64)}` } }, policy.roles);
-    const back = restored(candidate, candidate.revision + 5);
-    const layout = { revision: 1, positions: candidate.cards.map((k, i) => ({ card: k.id, x: (i % 8) * 12, y: Math.floor(i / 8) * 10 })), expanded: [] };
-    const proposal = { contractId: policy.proposal, candidateDigest: digest, summary: 'Place one more card', layout: [], meaning: [{ op: /** @type {'place'} */ ('place'), card: 'p1', capabilityId: 'composition-observer-other', namespaceId: 'sidefx:capabilities' }] };
+    const otherPin = `sha256:${'f'.repeat(64)}`;
+    const repinned = repin(plain, { ...c1, capability: { ...c1.capability, definitionDigest: otherPin } }, policy.roles);
+    const back = restored(plain, plain.revision + 5);
+    const layout = { revision: 1, positions: plain.cards.map((k, i) => ({ card: k.id, x: (i % 8) * 12, y: Math.floor(i / 8) * 10 })), expanded: [] };
+    const proposal = { contractId: policy.proposal, candidateDigest: candidateDigest(plain), summary: 'Place one more card', layout: [], meaning: [{ op: /** @type {'place'} */ ('place'), card: 'p1', capabilityId: 'composition-observer-other', namespaceId: 'sidefx:capabilities' }] };
     const { id: _id, ...resolvedCard } = extra;
-    const proposed = applyMeaning({ candidate, layout, counters: { card: placedIds.length, binding: 0 } }, proposal, new Map([['p1', resolvedCard]]), policy.roles, bounds, { grid: policy.grid, card: policy.card });
+    const proposed = applyMeaning({ candidate: plain, layout, counters: { card: placedIds.length, binding: 0 } }, proposal, new Map([['p1', resolvedCard]]), policy.roles, bounds, { grid: policy.grid, card: policy.card });
     const editsCarryReference = c2 !== undefined && [placed, bound, unboundAgain, removed, back].every(keeps) && !refused(repinned) && keeps(/** @type {any} */ (repinned).candidate) && !('error' in proposed) && keeps(/** @type {any} */ (proposed).candidate);
 
     // ------------------------------------------------------------ the operations and the DSL
-    /** The operations, or the refusal, of the candidate with these bindings. @param {any[]} bindings */
-    const declare = (bindings) => operationsOf({ cards: candidate.cards, bindings }, policy.roles);
+    /** The operations, or the refusal, of the plain cards with these bindings. @param {any[]} bindings */
+    const declare = (bindings) => operationsOf({ cards: plain.cards, bindings }, policy.roles);
     /** A binding from one card's product to another's input. @param {string} bid @param {any} a @param {any} z */
     const flow = (bid, a, z) => ({ id: bid, from: { card: a.id, role: policy.roles.products[0], contractId: a.contracts[1].contractId }, to: { card: z.id, role: policy.roles.inputs[0], contractId: z.contracts[0].contractId } });
     const ops = (/** @type {any} */ r) => ('operations' in r ? r.operations : []);
+    // As derived: the scope's own card alone, fed by the request.
+    const derivedOps = ops(operationsOf(candidate, policy.roles));
+    const scopeAlone = [{ card: 'c1', capabilityId: placedIds[0], fed: 'request' }];
     const loose = ops(declare([]));
     const joined = refused(bound) ? [] : ops(operationsOf(bound, policy.roles));
-    const expected = (/** @type {string} */ fed2) => candidate.cards.map((k, i) => ({ card: k.id, capabilityId: k.capability.capabilityId, fed: i === 0 ? 'request' : i === 1 ? fed2 : 'nothing' }));
-    const c3 = candidate.cards[2];
+    const expected = (/** @type {string} */ fed2) => plain.cards.map((k, i) => ({ card: k.id, capabilityId: k.capability.capabilityId, fed: i === 0 ? 'request' : i === 1 ? fed2 : 'nothing' }));
+    const c3 = plain.cards[2];
     // A later card bound to an earlier one: the earlier is declared right after it, fed by it.
     const reversed = ops(declare([flow('b1', c2, c1)]));
-    const reversedOrder = [c2, c1, ...candidate.cards.slice(2)].map((k, i) => ({ card: k.id, capabilityId: k.capability.capabilityId, fed: i === 0 ? 'request' : i === 1 ? 'previous' : 'nothing' }));
-    const operationsFollowBindings = same(loose, expected('nothing')) && same(joined, expected('previous')) && same(reversed, reversedOrder);
+    const reversedOrder = [c2, c1, ...plain.cards.slice(2)].map((k, i) => ({ card: k.id, capabilityId: k.capability.capabilityId, fed: i === 0 ? 'request' : i === 1 ? 'previous' : 'nothing' }));
+    const operationsFollowBindings = same(derivedOps, scopeAlone) && same(loose, expected('nothing')) && same(joined, expected('previous')) && same(reversed, reversedOrder);
+
+    // ------------------------------------------------------------ cards inside another (2.3, 2.4)
+    const [d1, d2, d3] = candidate.cards;
+    const refusedInside = (/** @type {any} */ r) => refused(r) && r.error === 'inside';
+    // Fewer cards inside the scope's: the same one operation.
+    const fewer = revised({ derivedFrom, cards: candidate.cards.slice(0, 2), bindings: [] }, 1);
+    const repinnedInside = /** @type {any} */ (repin(candidate, { ...plain.cards[1], capability: { ...plain.cards[1].capability, definitionDigest: otherPin } }, policy.roles));
+    const freed = /** @type {any} */ (remove(candidate, 'c1'));
+    const freedPlain = /** @type {any} */ (remove(plain, 'c1'));
+    const nestedTwice = { ...candidate, cards: candidate.cards.map((k, i) => (i === 2 ? { ...k, within: 'c2' } : k)) };
+    const outside = { ...candidate, cards: candidate.cards.map((k, i) => (i === 1 ? { ...k, within: 'c999' } : k)) };
+    const insideByReference = d3 !== undefined
+      && refusedInside(bind(candidate, flow('b1', d1, d2), policy.roles, bounds)) && refusedInside(bind(candidate, flow('b1', d2, d3), policy.roles, bounds))
+      && same(ops(operationsOf(fewer, policy.roles)), scopeAlone)
+      && !refused(repinnedInside) && repinnedInside.candidate.cards.find((/** @type {any} */ k) => k.id === d2.id)?.within === d1.id && repinnedInside.candidate.cards.find((/** @type {any} */ k) => k.id === d2.id)?.capability.definitionDigest === otherPin
+      && !refused(freed) && freed.cards.every((/** @type {any} */ k) => !('within' in k)) && freed.digest === candidateDigest(freedPlain) && candidateDigest(candidate) !== candidateDigest(plain)
+      && same(ops(operationsOf(freed, policy.roles)), ops(operationsOf(freedPlain, policy.roles)))
+      && integrityProblems(candidate, emptyLayout(), policy.roles).length === 0 && integrityProblems(nestedTwice, emptyLayout(), policy.roles).length > 0 && integrityProblems(outside, emptyLayout(), policy.roles).length > 0;
     const refusedWith = (/** @type {any[]} */ bindings, /** @type {string[]} */ ids) => { const r = declare(bindings); return 'error' in r && same(r.bindings, ids); };
     const undeclarableRefused = c3 !== undefined
       && refusedWith([flow('b1', c1, c3), flow('b2', c2, c3)], ['b1', 'b2'])
@@ -189,20 +217,29 @@ export function observeComposeOrchestration(add, screens = new Map()) {
       const r = authoringRequestOf({ candidate: cand, operations: composed.operations, title: c.run.objective.slice(0, policy.titleMaxChars), target: c.target, declared: declaredRead, roles: policy.roles, forms: policy.promotion });
       return 'request' in r ? r.request : null;
     };
+    /**
+     * Whether a request is these operations' by reference.
+     * @param {any} request @param {{card: string, capabilityId: string}[]} operations
+     */
+    const byReference = (request, operations) => {
+      const order = operations.map((o) => [o.card, o.capabilityId]);
+      const asked = JSON.stringify(request ?? {});
+      return request !== null && order.length > 0
+        // every step: one operation that names its capability and forms its request, one that calls it; then the answer
+        && same(request.flow.map((/** @type {any} */ f) => [f.op, f.providerId ?? null]), [...order.flatMap(([card, cap]) => [[`${card}-request`, null], [card, cap]]), ['answer', null]])
+        && order.every(([card, cap]) => JSON.stringify(request.flow.find((/** @type {any} */ f) => f.op === `${card}-request`)?.port ?? {}).includes(JSON.stringify(cap)))
+        // every capability once, as a provider named by the digest of its declaration
+        && same(request.providers, [...new Set(order.map(([, cap]) => cap))].map((cap) => ({ providerId: cap, definitionDigest: /** @type {any} */ (declaredRead.get(cap)).providerDigest })))
+        // the interface: the first operation's input contract and the last one's outcome contract, as declared
+        && same(request.contracts.input, { id: contractOf(order[0][1], 'input').contractId, schema: contractOf(order[0][1], 'input').schema })
+        && same(request.contracts.output, { id: contractOf(/** @type {any} */ (order.at(-1))[1], 'outcome').contractId, schema: contractOf(/** @type {any} */ (order.at(-1))[1], 'outcome').schema })
+        // nothing of the run's evidence
+        && evidence.every((v) => !asked.includes(v));
+    };
+    // As derived: the scope's own capability alone (three operations); and the plain cards with the first bound to the second.
+    const derivedRequest = requestFor(candidate);
     const request = refused(bound) ? null : requestFor(bound);
-    const order = joined.map((o) => [o.card, o.capabilityId]);
-    const asked = JSON.stringify(request ?? {});
-    const requestByReference = request !== null && order.length > 0
-      // every step: one operation that names its capability and forms its request, one that calls it; then the answer
-      && same(request.flow.map((f) => [f.op, f.providerId ?? null]), [...order.flatMap(([card, cap]) => [[`${card}-request`, null], [card, cap]]), ['answer', null]])
-      && order.every(([card, cap]) => JSON.stringify(request.flow.find((f) => f.op === `${card}-request`)?.port ?? {}).includes(JSON.stringify(cap)))
-      // every capability once, as a provider named by the digest of its declaration
-      && same(request.providers, [...new Set(order.map(([, cap]) => cap))].map((cap) => ({ providerId: cap, definitionDigest: /** @type {any} */ (declaredRead.get(cap)).providerDigest })))
-      // the interface: the first operation's input contract and the last one's outcome contract, as declared
-      && same(request.contracts.input, { id: contractOf(order[0][1], 'input').contractId, schema: contractOf(order[0][1], 'input').schema })
-      && same(request.contracts.output, { id: contractOf(/** @type {any} */ (order.at(-1))[1], 'outcome').contractId, schema: contractOf(/** @type {any} */ (order.at(-1))[1], 'outcome').schema })
-      // nothing of the run's evidence
-      && evidence.every((v) => !asked.includes(v));
+    const requestByReference = byReference(derivedRequest, derivedOps) && derivedRequest.flow.length === 3 && byReference(request, joined);
     // The run reduced to each placed capability's first call and the calls above it in the scope (no graph, no return, no
     // repeated call): the same cards, the same request.
     const firsts = new Map();
@@ -212,10 +249,14 @@ export function observeComposeOrchestration(add, screens = new Map()) {
     for (const cursor of firsts.values()) for (let at = cursor; at !== null && at !== undefined && !keep.has(at); at = parentOf.get(at) ?? null) keep.add(at);
     const reduced = events.filter((e) => e.kind === 'run.admitted' || e.kind === 'run.exited' || (e.kind === INVOKED && keep.has(e.cursor)));
     const small = derivedCapabilities(runCalls(reduced), key);
-    const smallCandidate = revised({ derivedFrom: { runId, ...(small?.call ? { call: small.call.cursor } : {}), capabilityId: small?.capabilityId ?? '', readAt: c.run.readAt, readBy: READER }, cards: (small?.capabilities ?? []).map((x, i) => card(`c${i + 1}`, x.capabilityId)), bindings: [] }, 1);
-    const smallBound = /** @type {any} */ (bind(smallCandidate, binding, policy.roles, bounds));
+    const smallIds = (small?.capabilities ?? []).map((x) => x.capabilityId);
+    const smallFrom = { runId, ...(small?.call ? { call: small.call.cursor } : {}), capabilityId: small?.capabilityId ?? '', readAt: c.run.readAt, readBy: READER };
+    const smallCandidate = revised({ derivedFrom: smallFrom, cards: asDerived(smallIds), bindings: [] }, 1);
+    const smallPlain = revised({ derivedFrom: smallFrom, cards: smallIds.map((x, i) => card(`c${i + 1}`, x)), bindings: [] }, 1);
+    const smallBound = /** @type {any} */ (bind(smallPlain, binding, policy.roles, bounds));
     const again = refused(smallBound) ? null : requestFor(smallBound);
-    const sizeFollowsCards = reduced.length < events.length && same(smallCandidate, candidate) && request !== null && same(again, request);
+    const sizeFollowsCards = reduced.length < events.length && same(smallCandidate, candidate) && derivedRequest !== null && same(requestFor(smallCandidate), derivedRequest)
+      && request !== null && same(again, request);
 
     // ------------------------------------------------------------ a composition stored in the copying shape, read again
     const call = derived?.call;
@@ -262,6 +303,7 @@ export function observeComposeOrchestration(add, screens = new Map()) {
       rolesFromInvocations,
       cardsFromRun,
       everyCard,
+      insideByReference,
       noEvidenceCopied,
       provenanceOutsideDigest,
       editsCarryReference,
@@ -274,7 +316,7 @@ export function observeComposeOrchestration(add, screens = new Map()) {
       layoutDisjoint: placements.every((p) => p.disjoint),
       linksAnchored: placements.every((p) => p.anchored) && rowsCall,
       kindsFromPolicy,
-      views: { orchestrations, candidate, operations: joined },
+      views: { orchestrations, candidate, operations: derivedOps },
       ...(screens.has(c.caseId) ? { screens: screens.get(c.caseId) } : {}),
     });
   }

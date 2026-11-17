@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/workbench/compose/canvas/v3.json",
+  "$id": "https://www.sidefx.io/contracts/workbench/compose/canvas/v4.json",
   "title": "Capability Composer: canvas",
   "description": "The canvas (screens 2, 4, 6, 7, 8, 11 to 14) and the status strip as the one SVG renderer receives them (docs/capability-composer-plan.md 6.7, 7.7): each card at its grid position with its capability as read, its inputs and products by their declared contracts and the frame's fact about its declaration; each connector between two ports with the frame's fact about its binding; an expanded card's capability circuit; the viewpoint and the altitude; and the composition's facts as kept. Built by src/server/workbench/compose-canvas.js, drawn by src/views/workbench/compose/canvas.js; geometry is src/lib/canvas-layout.js's, from the grid pixels and the card footprint given here.",
   "$comment": "CC4: a binding's state is an enum and holds is allowed only when it is checked (if/then), the kept answer's own boolean; stale carries what it was. CC13: every optional block has a state, its content members only when ok; a card's declaration state is an enum, so a card the catalog no longer lists is drawn as such, never removed. CC14: every word about a capability or a contract here is data from a read (a card as resolved, a circuit read); the frame's words are content/workbench-compose canvas. CD17: Providers, Workflow and Orchestration are not published, so their state is const. 3.5: the circuit domain has no published read. U31: no check is published to this consumer, so Check now is not available. v2 (2026-11-13): finishing what docs/capability-composer-plan.md 6.3, 6.7 and 6.8 ask of this region. Also in v2: an expanded card's Event names its scenarios as its details read answers them (event, 3.5); a circuit is read whenever a card is expanded, never skipped on the catalog's circuitAvailable (EV4: that flag was false on every row while the scenario read answered for the same capabilities), and one the estate answers DECLARATION_INCOMPLETE says so (incomplete); the status strip counts the cards moved under a current check (6.7, composition v2 checkedLayout); a binding's fact is src/lib/composition.js bindingFacts's, the one implementation every screen draws (3.4), and the frame's words for the three facts are content/workbench-compose frame.facts.",
@@ -25,10 +25,10 @@
           "const": "ok"
         },
         "compositionId": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/compositionId"
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v3.json#/$defs/compositionId"
         },
         "title": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/title"
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v3.json#/$defs/title"
         },
         "grid": {
           "type": "object",
@@ -76,7 +76,7 @@
           "$comment": "CD17: a viewpoint changes what is drawn, never the candidate. Capabilities and Contracts are drawn from today's reads; the others are not published until the estate publishes each (a version).",
           "properties": {
             "key": {
-              "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/viewpoint"
+              "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v3.json#/$defs/viewpoint"
             },
             "state": {
               "enum": [
@@ -120,7 +120,7 @@
           "$comment": "3.5: how far in. The circuit domain has no published read (U30); the canvas is the circuit assembly; a capability circuit and its detailed circuits are one card's, drawn expanded in place (card), the rest dimmed.",
           "properties": {
             "key": {
-              "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/altitude"
+              "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v3.json#/$defs/altitude"
             },
             "state": {
               "enum": [
@@ -129,7 +129,7 @@
               ]
             },
             "card": {
-              "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/cardId"
+              "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v3.json#/$defs/cardId"
             }
           },
           "allOf": [
@@ -183,10 +183,10 @@
           "$comment": "The selected card or binding (a URL, so the inspector works without a script).",
           "properties": {
             "card": {
-              "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/cardId"
+              "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v3.json#/$defs/cardId"
             },
             "binding": {
-              "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/bindingId"
+              "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v3.json#/$defs/bindingId"
             }
           }
         },
@@ -367,13 +367,13 @@
       "$comment": "One card (screen 4): its grid position (the layout's), its capability as the person's reads answered it when it was placed (CC3), its inputs and products by the contract roles policy/workbench compose.roles names, how many other contracts it declares, the frame's fact about its declaration (fact 2), and, when it is drawn expanded, its circuit (screen 11) and its Event (event). circuit and event come together: an expanded card has both.",
       "properties": {
         "id": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/cardId"
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v3.json#/$defs/cardId"
         },
         "x": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/gridCoord"
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v3.json#/$defs/gridCoord"
         },
         "y": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/gridCoord"
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v3.json#/$defs/gridCoord"
         },
         "capability": {
           "type": "object",
@@ -386,19 +386,19 @@
           "$comment": "The pinned capability as read: its declared name when the details read named one (else the card shows its id), the exact revision, its scenario count and its outcome variants.",
           "properties": {
             "capabilityId": {
-              "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/capabilityId"
+              "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v3.json#/$defs/capabilityId"
             },
             "namespaceId": {
-              "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/namespaceId"
+              "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v3.json#/$defs/namespaceId"
             },
             "definitionDigest": {
-              "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/definitionDigest"
+              "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v3.json#/$defs/definitionDigest"
             },
             "revision": {
-              "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/capability/properties/revision"
+              "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v3.json#/$defs/capability/properties/revision"
             },
             "name": {
-              "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/label"
+              "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v3.json#/$defs/label"
             },
             "scenarioCount": {
               "type": "integer",
@@ -410,7 +410,7 @@
               "maxItems": 20,
               "uniqueItems": true,
               "items": {
-                "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/code"
+                "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v3.json#/$defs/code"
               }
             }
           }
@@ -429,10 +429,10 @@
             "$comment": "bound: a binding of the candidate offers a product to this input. Nothing about whether it holds (CC4).",
             "properties": {
               "role": {
-                "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/contractRole"
+                "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v3.json#/$defs/contractRole"
               },
               "contractId": {
-                "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/contractId"
+                "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v3.json#/$defs/contractId"
               },
               "bound": {
                 "type": "boolean"
@@ -444,7 +444,7 @@
           "type": "array",
           "maxItems": 40,
           "items": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/contract"
+            "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v3.json#/$defs/contract"
           }
         },
         "others": {
@@ -462,10 +462,10 @@
           "$comment": "Frame fact 2 (3.4, X6): the digest pinned on the card against the digest the catalog answers now, as the edits track's drift says. digest: the newer digest the catalog declares, only for newer.",
           "properties": {
             "state": {
-              "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/declarationState"
+              "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v3.json#/$defs/declarationState"
             },
             "digest": {
-              "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/definitionDigest"
+              "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v3.json#/$defs/definitionDigest"
             }
           },
           "if": {
@@ -488,6 +488,10 @@
         },
         "event": {
           "$ref": "#/$defs/event"
+        },
+        "within": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v3.json#/$defs/cardId",
+          "$comment": "The card this one is inside (compose-defs card within): drawn with that card named, and no port offered for binding."
         }
       },
       "dependentRequired": {
@@ -539,14 +543,14 @@
             ],
             "properties": {
               "kind": {
-                "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/code"
+                "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v3.json#/$defs/code"
               },
               "items": {
                 "type": "array",
                 "minItems": 1,
                 "maxItems": 200,
                 "items": {
-                  "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/label"
+                  "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v3.json#/$defs/label"
                 }
               }
             }
@@ -584,7 +588,7 @@
       "$comment": "v2: an expanded card's Event (3.5, screen 11): its scenarios, the root first, each by its declared name, else its id, as the person's details read answers them now (src/server/workbench/declarations.js scenarioList, reused for policy declarationCacheSeconds), read only while the card's declaration is current, so they are the scenarios of the revision it pins (X6). ok: read, with when; more: scenarios the read counts past the ones it names (it names at most twenty; V5). Otherwise the Event shows the scenario count the card kept when it was placed: none (the read named no scenario), unavailable (the read failed just now, or the catalog declares another revision than the card pins, or none), needs-identity (no SideFX session), disabled (SideFX sign-in is off).",
       "properties": {
         "state": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/absence",
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v3.json#/$defs/absence",
           "enum": [
             "ok",
             "none",
@@ -636,10 +640,10 @@
       "$comment": "v2: one scenario as declared (details v2 scenarios): its id, its declared name when it has one (drawn in place of the id), and root when it is the root scenario, whose outcome variants are the Outcome.",
       "properties": {
         "id": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/label"
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v3.json#/$defs/label"
         },
         "name": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/label"
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v3.json#/$defs/label"
         },
         "root": {
           "const": true
@@ -658,16 +662,16 @@
       "$comment": "One connector (screens 6 to 8) and frame fact 1 (3.4, CC4, CC5): checked (by a kept check whose candidate digest is the candidate's) with the answer's own holds; stale (a kept check for another digest) with what it was; not-published (no check is published to this consumer, today); unchecked (a check is published and has not judged it); unavailable (the check could not be read just now).",
       "properties": {
         "id": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/bindingId"
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v3.json#/$defs/bindingId"
         },
         "from": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/end"
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v3.json#/$defs/end"
         },
         "to": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/end"
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v3.json#/$defs/end"
         },
         "state": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/bindingState"
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v3.json#/$defs/bindingState"
         },
         "holds": {
           "type": "boolean"
@@ -685,7 +689,7 @@
               "type": "boolean"
             },
             "revision": {
-              "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/revision"
+              "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v3.json#/$defs/revision"
             }
           }
         }
@@ -759,13 +763,13 @@
           ],
           "properties": {
             "assemblyId": {
-              "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/basis/properties/assemblyId"
+              "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v3.json#/$defs/basis/properties/assemblyId"
             },
             "name": {
-              "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/label"
+              "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v3.json#/$defs/label"
             },
             "revision": {
-              "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/basis/properties/revision"
+              "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v3.json#/$defs/basis/properties/revision"
             }
           }
         },
@@ -778,10 +782,10 @@
           ],
           "properties": {
             "revision": {
-              "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/revision"
+              "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v3.json#/$defs/revision"
             },
             "digest": {
-              "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/digest"
+              "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v3.json#/$defs/digest"
             }
           }
         },
@@ -793,7 +797,7 @@
           ],
           "properties": {
             "revision": {
-              "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/revision"
+              "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v3.json#/$defs/revision"
             }
           }
         },
@@ -862,10 +866,10 @@
           "type": "boolean"
         },
         "readByName": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/check/properties/readByName"
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v3.json#/$defs/check/properties/readByName"
         },
         "candidateRevision": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/revision"
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v3.json#/$defs/revision"
         },
         "current": {
           "type": "boolean"

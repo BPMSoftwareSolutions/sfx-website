@@ -134,10 +134,13 @@ function pill(cls, x, y, ic, label, anchor = 'middle', says) {
  * says; or, on a card OV3's proposal places, its author.
  * @param {string} cls @param {string} ic @param {string} label @param {string} [says]
  */
-function tab(cls, ic, label, says) {
-  const w = Math.round(Array.from(label).length * 6.2 + 34);
-  return html`<g class="${cx('wb-cv-tab', cls)}" transform="translate(0 -21)">${says ? html`<title>${says}</title>` : ''}<path d="M0 21V6a6 6 0 0 1 6-6h${w - 12}a6 6 0 0 1 6 6v15"></path>${svgIcon(ic, 9, 4, 13)}<text x="27" y="14.5">${label}</text></g>`;
+function tab(cls, ic, label, says, x = 0) {
+  const w = tabWidth(label);
+  return html`<g class="${cx('wb-cv-tab', cls)}" transform="translate(${x} -21)">${says ? html`<title>${says}</title>` : ''}<path d="M0 21V6a6 6 0 0 1 6-6h${w - 12}a6 6 0 0 1 6 6v15"></path>${svgIcon(ic, 9, 4, 13)}<text x="27" y="14.5">${label}</text></g>`;
 }
+
+/** A tab's width for its label. @param {string} label */
+const tabWidth = (label) => Math.round(Array.from(label).length * 6.2 + 34);
 
 /** A binding's fact key: checked splits by the answer's own holds. @param {{state: string, holds?: boolean}} b */
 const factOf = (b) => (b.state === 'checked' ? (b.holds ? 'holds' : 'fails') : b.state);
@@ -396,7 +399,8 @@ function variantsLine(variants, width) {
 /**
  * One card (screen 4): its name (declared, else its id), id, exact revision and scenario count; its inputs on the left
  * and its products on the right, each with its contract; its variants and how many other contracts it declares; its
- * declaration's state; expanded, its circuit.
+ * declaration's state; expanded, its circuit. A card inside another (docs/composition-lifecycle.md 2.3, 2.4) says so on
+ * a tab of its own, and its ports offer no binding (no data-wb-port: the canvas's connect mode skips them).
  * @param {any} c @param {CardBox & {x: number, y: number, plan: any}} g
  * @param {{readonly: boolean, selected: boolean, dim: boolean, lit: boolean, href: string}} o
  */
@@ -408,6 +412,9 @@ function cardSvg(c, g, o) {
   const scenarios = cap.scenarioCount === undefined ? '' : cap.scenarioCount === 1 ? K.card.scenario : fill(K.card.scenarios, { count: cap.scenarioCount });
   const says = F.declaration.text[decl];
   const portMax = Math.floor((W - 28) / 6.3);
+  /** The port's end, offered for binding only by a card inside no other. @param {any} k */
+  const portOf = (k) => (c.within ? '' : html` data-wb-port="${c.id}|${k.role}|${k.contractId}"`);
+  const insideTab = c.within ? tab('is-inside', 'nest', fill(K.card.inside, { card: c.within }), fill(K.card.insideSays, { card: c.within }), decl === 'current' ? 0 : tabWidth(F.declaration[decl]) + 6) : '';
   const inner = html`<rect class="wb-cv-box" width="${W}" height="${g.h}" rx="${CARD.radius}"></rect>
     ${svgText('wb-cv-name', 12, 27, name, Math.floor((W - 24) / 7.2))}
     ${svgText('wb-cv-id', 12, 44, cap.capabilityId, Math.floor((W - 24) / 6.3))}
@@ -417,12 +424,12 @@ function cardSvg(c, g, o) {
     ${c.inputs.length ? html`<text class="wb-cv-glabel" x="14" y="${CARD.head + CARD.gap + 12}">${K.card.inputs}</text>` : ''}
     ${c.inputs.map(
       (/** @type {any} */ k, /** @type {number} */ i) =>
-        html`<g class="wb-cv-port is-in" data-wb-port="${c.id}|${k.role}|${k.contractId}">${svgText('wb-cv-contract', 14, g.inputs[i] + 4, k.contractId, portMax)}<circle class="wb-cv-mark" cx="0" cy="${g.inputs[i]}" r="5.5"></circle>${k.bound ? html`<circle class="wb-cv-dot" cx="0" cy="${g.inputs[i]}" r="2.2"></circle>` : ''}</g>`
+        html`<g class="wb-cv-port is-in"${portOf(k)}>${svgText('wb-cv-contract', 14, g.inputs[i] + 4, k.contractId, portMax)}<circle class="wb-cv-mark" cx="0" cy="${g.inputs[i]}" r="5.5"></circle>${k.bound ? html`<circle class="wb-cv-dot" cx="0" cy="${g.inputs[i]}" r="2.2"></circle>` : ''}</g>`
     )}
     ${c.products.length ? html`<text class="wb-cv-glabel" x="${W - 14}" y="${g.products[0] - CARD.row / 2 - 4}" text-anchor="end">${K.card.products}</text>` : ''}
     ${c.products.map(
       (/** @type {any} */ k, /** @type {number} */ i) =>
-        html`<g class="wb-cv-port is-out" data-wb-port="${c.id}|${k.role}|${k.contractId}">${svgText('wb-cv-contract', W - 14, g.products[i] + 4, k.contractId, portMax, 'end')}<circle class="wb-cv-mark" cx="${W}" cy="${g.products[i]}" r="5.5"></circle></g>`
+        html`<g class="wb-cv-port is-out"${portOf(k)}>${svgText('wb-cv-contract', W - 14, g.products[i] + 4, k.contractId, portMax, 'end')}<circle class="wb-cv-mark" cx="${W}" cy="${g.products[i]}" r="5.5"></circle></g>`
     )}
     <line class="wb-cv-rule" x1="0" y1="${g.footY}" x2="${W}" y2="${g.footY}"></line>
     <text class="wb-cv-variants" x="12" y="${g.footY + 17}">${variantsLine(cap.variants ?? [], W)}</text>
@@ -432,7 +439,7 @@ function cardSvg(c, g, o) {
   const body = o.readonly
     ? html`<g role="group" aria-label="${label}">${inner}</g>`
     : html`<a class="wb-cv-hit-card" href="${o.href}" aria-label="${label}"${o.selected ? html` aria-current="true"` : ''}>${inner}</a>`;
-  return html`<g class="${cx('wb-cv-card', `dc-${decl}`, o.selected && 'is-selected', o.dim && 'is-dim', o.lit && 'is-lit')}" transform="translate(${g.x} ${g.y})" data-wb-card="${c.id}">${decl === 'current' ? '' : tab(`dc-${decl}`, DECLARED[decl], F.declaration[decl], says)}${body}</g>`;
+  return html`<g class="${cx('wb-cv-card', `dc-${decl}`, c.within && 'is-inside', o.selected && 'is-selected', o.dim && 'is-dim', o.lit && 'is-lit')}" transform="translate(${g.x} ${g.y})" data-wb-card="${c.id}">${decl === 'current' ? '' : tab(`dc-${decl}`, DECLARED[decl], F.declaration[decl], says)}${insideTab}${body}</g>`;
 }
 
 /**

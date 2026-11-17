@@ -8,7 +8,8 @@
  * way to it), for no script, for a screen reader (the canvas names itself and points here, #wb-ol); ?outline=1 makes it
  * the main view, with the way back to the canvas. Every edit the canvas offers by pointer is here as a form (CD5).
  *
- * Binding offers every input of every other card, listed and never pre-judged (CC4): the page compares nothing.
+ * Binding offers every input of every other card, listed and never pre-judged (CC4): the page compares nothing. A card
+ * inside another (docs/composition-lifecycle.md 2.3, 2.4) is listed with that card named, and offers and takes none.
  * Placing a capability is the catalog panel's (its search and Add): the outline points there.
  *
  * Read only (outlineView), the simulate pages draw the same list with no form (6.7: on a phone the canvas gives way to
@@ -104,7 +105,7 @@ function cardItem(d, o, c, v = EDITING) {
   const group = (list, ic, label, dir) =>
     list.length
       ? html`<div class="wb-ol-group"><p class="wb-ol-gl">${icon(ic, 'wb-i-xs')}${label}</p><ul>${list.map(
-          (p, i) => html`<li class="wb-ol-port"><code class="wb-ol-contract">${p.contractId}</code>${p.bindings.length ? html`<ul class="wb-ol-binds">${p.bindings.map((/** @type {any} */ b) => bindRow(b, dir))}</ul>` : html`<span class="wb-ol-none">${O.none}</span>`}${dir === 'out' && !v.readonly ? offer(p, i) : ''}</li>`
+          (p, i) => html`<li class="wb-ol-port"><code class="wb-ol-contract">${p.contractId}</code>${p.bindings.length ? html`<ul class="wb-ol-binds">${p.bindings.map((/** @type {any} */ b) => bindRow(b, dir))}</ul>` : html`<span class="wb-ol-none">${O.none}</span>`}${dir === 'out' && !v.readonly && !c.within ? offer(p, i) : ''}</li>`
         )}</ul></div>`
       : '';
   const scenarios = c.scenarioCount === undefined ? '' : html`<span>${c.scenarioCount === 1 ? O.scenario : fill(O.scenarios, { count: c.scenarioCount })}</span>`;
@@ -117,6 +118,7 @@ function cardItem(d, o, c, v = EDITING) {
         <span class="wb-ol-ico">${icon('card', 'wb-i-sm')}</span>
         <div class="wb-ol-name"><b>${name}</b><code>${c.capabilityId}</code><span class="wb-ol-meta">${icon('revision', 'wb-i-xs')}<code title="${c.definitionDigest}">${shortDigest(c.definitionDigest)}</code>${scenarios}<code class="wb-ol-bid">${c.id}</code></span></div>
         ${declarationChip(c.declaration.state)}
+        ${c.within ? html`<span class="wb-fact wb-ol-inside" title="${fill(O.insideNote, { card: c.within })}">${icon('nest', 'wb-i-xs')}${fill(O.inside, { card: c.within })}</span>` : ''}
         ${to ? html`<span class="wb-fact wb-fact-p">${icon('move', 'wb-i-xs')}${P.marks.move} <small>${O.to} ${fill(P.at, to)}</small></span>` : ''}
         ${badge ? html`<span class="wb-fact wb-ol-badge">${icon(badge.icon, 'wb-i-xs')}${badge.text}</span>` : ''}
         ${v.readonly ? '' : options()}

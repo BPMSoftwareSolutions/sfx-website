@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/workbench/input/compose-promote/v3.json",
+  "$id": "https://www.sidefx.io/contracts/workbench/input/compose-promote/v4.json",
   "title": "Propose the composition's promotion",
   "description": "Promoting a saved composition into a new declared capability by reference: the candidate’s revision and digest as the form was rendered, and the new capability’s id. The server writes the DSL text from the saved candidate, the composition’s title as the new capability’s intent; nothing is admitted until the proposed turn is approved (W1).",
   "$comment": "The post names the target and the candidate it was rendered for, nothing of the candidate itself: the request is built from the stored candidate (workbench/compose/promotion-request) (flight frontier-composition-correction-20261116; docs/composition-lifecycle.md 2.7).",
@@ -21,13 +21,13 @@
       "const": "compose-promote"
     },
     "at": {
-      "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/revisionField"
+      "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v3.json#/$defs/revisionField"
     },
     "digest": {
-      "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/digest"
+      "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v3.json#/$defs/digest"
     },
     "target": {
-      "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/capabilityId"
+      "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v3.json#/$defs/capabilityId"
     }
   },
   "examples": [

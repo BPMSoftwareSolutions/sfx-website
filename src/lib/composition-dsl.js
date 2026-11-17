@@ -5,11 +5,13 @@
  * that already exist as their providers. Nothing here copies a capability: an operation names its provider by id, and
  * the estate's compiler binds that id to its own generic invocation of the declared capability.
  *
- *   operationsOf       the candidate's operations, as composed (docs/composition-lifecycle.md 2.7): one per card, each
- *                      binding its card's capability as provider, in the order the bindings give (a card a binding feeds
- *                      right after the card that feeds it; where no binding decides, the order the cards were placed in).
- *                      The first takes the composition's request; one a binding feeds takes the operation before it; any
- *                      other takes nothing. Bindings the estate's grammar cannot declare are refused, named, never dropped
+ *   operationsOf       the candidate's operations, as composed (docs/composition-lifecycle.md 2.7): one per card inside
+ *                      no other (2.3: a card inside another is called by that card, as in the run, and is no operation),
+ *                      each binding its card's capability as provider, in the order the bindings give (a card a binding
+ *                      feeds right after the card that feeds it; where no binding decides, the order the cards were placed
+ *                      in). The first takes the composition's request; one a binding feeds takes the operation before it;
+ *                      any other takes nothing. Bindings the estate's grammar cannot declare are refused, named, never
+ *                      dropped
  *   compositionSource  the DSL text: the composition's own words, its interface, one `uses provider` operation per
  *                      card with its `input <member> from ...` lines, and `outcome from` the last
  *
@@ -63,7 +65,8 @@ const bindingNumber = (id) => Number(id.slice(1)) || 0;
  * @returns {Declared}
  */
 export function operationsOf(candidate, roles) {
-  const cards = inOrder(candidate);
+  // A card inside another is no operation (2.3), and no binding names one (src/lib/composition.js bind).
+  const cards = inOrder(candidate).filter((c) => !c.within);
   const held = new Set(cards.map((c) => c.id));
   // The data a binding carries: a product of one card to an input of another.
   const flows = candidate.bindings.filter((b) => b.from.card !== b.to.card && held.has(b.from.card) && held.has(b.to.card) && roles.products.includes(b.from.role) && roles.inputs.includes(b.to.role));

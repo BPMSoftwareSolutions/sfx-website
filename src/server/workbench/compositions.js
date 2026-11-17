@@ -453,8 +453,10 @@ export function createCompositions({ store, declarations, policy, logger, now })
      * A composition derived from a run, by reference (docs/composition-lifecycle.md 2.3): its first change of meaning
      * places every capability card of the derivation, as the person's own reads resolved them (CC3), each minted an id in
      * the order given and laid at the first free spot, and names the run it came from (derivedFrom: provenance, outside
-     * the digest). No binding is derived (CC6). Nothing of the run is kept. Refused (conflict) for another revision, and
-     * limit-cards past the candidate's bound (nothing is placed partly).
+     * the digest). Wired as the run was (option C, the owner's choice of 2026-11-17): the scope's own card takes the
+     * composition's input, and every other card is inside it (within), drawn and no operation, since the scope's
+     * capability calls it itself. No binding is derived (CC6). Nothing of the run is kept. Refused (conflict) for another
+     * revision, and limit-cards past the candidate's bound (nothing is placed partly).
      * @param {string} principalId @param {string} compositionId @param {number} at
      * @param {Omit<Card, 'id'>[]} cards @param {import('../../lib/composition.js').DerivedFrom} derivedFrom
      */
@@ -466,7 +468,10 @@ export function createCompositions({ store, declarations, policy, logger, now })
         (doc) => {
           if (doc.candidate.cards.length + cards.length > bounds.cardsMax) return { error: 'limit-cards' };
           let counter = doc.counters.card;
-          const placed = cards.map((card) => ({ ...card, id: nextIds({ card: counter++, binding: 0 }).card }));
+          const minted = cards.map((card) => ({ ...card, id: nextIds({ card: counter++, binding: 0 }).card }));
+          // The scope's own card (derivedFrom names its capability; derive places it first) and every other inside it.
+          const scope = minted.find((c) => c.capability.capabilityId === derivedFrom.capabilityId) ?? minted[0];
+          const placed = minted.map((c) => (c === scope ? c : { ...c, within: scope.id }));
           const candidate = revised({ basis: doc.candidate.basis, derivedFrom, cards: [...doc.candidate.cards, ...placed], bindings: doc.candidate.bindings }, doc.candidate.revision + 1);
           let layout = doc.layout;
           for (const c of placed) {

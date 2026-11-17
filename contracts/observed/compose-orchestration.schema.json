@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/observed/compose-orchestration/v6.json",
+  "$id": "https://www.sidefx.io/contracts/observed/compose-orchestration/v7.json",
   "title": "Independent compose orchestration observations",
   "description": "What the shared crawl measures for every composition case of test/fixtures/composition-promotion-cases (test/helpers/compose-orchestration.js): the run’s calls and each executed capability’s operations read from its own evidence for the Orchestration tab (src/lib/run-calls.js, orchestration-view.js), and the composition derived from it by reference (src/lib/composition.js, composition-dsl.js): one card for the capability that produced the run’s outcome or the call reached, the run named and nothing of it kept, the DSL that binds its cards as providers, and a composition stored in the earlier copying shape read through the declared migration. Each is computed again independently from the case’s events, output and statement. And what a person sees (screens): each case driven through the rendered pages and forms of the compose crawl. Every fact is required true: a fact the implementation does not meet is red. views holds what the builders made, so each is held to its view contract.",
   "$comment": "v4 (flight frontier-composition-correction-20261116; docs/composition-by-reference.md CE1 to CE3): the scenario, claim, segment, comparison and whole-run capture facts went with the copying path they measured. v5 (docs/composition-lifecycle.md 2.3; the owner, 2026-11-16: “I should see all the capability cards from the derived run in the created composition.”): derive places every capability card of its scope.",
@@ -16,6 +16,7 @@
     "rolesFromInvocations",
     "cardsFromRun",
     "everyCard",
+    "insideByReference",
     "noEvidenceCopied",
     "provenanceOutsideDigest",
     "editsCarryReference",
@@ -74,7 +75,7 @@
     },
     "requestByReference": {
       "const": true,
-      "$comment": "The authoring request a promotion assembles (src/lib/composition-request.js) names each card's capability once, as a provider by the digest of its declaration; its flow is, per card in the operations' order, one operation that names the capability and one that calls it, then the answer; its interface is the first operation's declared input contract and the last one's declared outcome contract; and it holds nothing of the run's evidence."
+      "$comment": "The authoring request a promotion assembles (src/lib/composition-request.js) names each operation’s capability once, as a provider by the digest of its declaration; its flow is, per operation in order, one operation that names the capability and one that calls it, then the answer, so a composition as derived declares three (its scope’s own capability alone); its interface is the first operation’s declared input contract and the last one’s declared outcome contract; and it holds nothing of the run’s evidence."
     },
     "storedReadByReference": {
       "const": true,
@@ -109,14 +110,14 @@
           "type": "array",
           "minItems": 1,
           "items": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v5.json#/$defs/orchestration"
+            "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v6.json#/$defs/orchestration"
           }
         },
         "candidate": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v5.json#/$defs/candidate"
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v6.json#/$defs/candidate"
         },
         "operations": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose/promotion-defs/v6.json#/$defs/operations"
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose/promotion-defs/v7.json#/$defs/operations"
         }
       }
     },
@@ -141,11 +142,11 @@
         },
         "derivedWithoutRun": {
           "const": true,
-          "$comment": "Deriving makes a composition with exactly those cards, in that order, and the run named; it admits no run and proposes no turn."
+          "$comment": "Deriving makes a composition with exactly those cards, in that order, the first taking the composition’s input and every other inside it, and the run named; it admits no run and proposes no turn."
         },
         "operationsDrawn": {
           "const": true,
-          "$comment": "The composer and the review draw one operation per card, in order, with each provider and what feeds it; binding the first card to the second through the rendered forms feeds the second from the first."
+          "$comment": "The composer and the review draw the derived composition’s one operation, the scope’s own card fed by the request, with the cards inside it counted under it, and the review is ready to promote it as derived; once that card is removed, the cards that were inside it are drawn as operations in order, each with its provider and what feeds it, the review names the ones nothing feeds, and binding each to the next through the rendered forms feeds it from the one before."
         }
       }
     },
@@ -155,7 +156,7 @@
     },
     "everyCard": {
       "const": true,
-      "$comment": "The derived candidate holds one card for each of those capabilities, in that order, and no binding; derivedFrom names the run, the call whose scope it was (absent for the whole run) and the scope’s own capability."
+      "$comment": "The derived candidate holds one card for each of those capabilities, in that order, and no binding: the first, the scope’s own, inside no card and every other inside it (docs/composition-lifecycle.md 2.3, option C); derivedFrom names the run, the call whose scope it was (absent for the whole run) and the scope’s own capability."
     },
     "sizeFollowsCards": {
       "const": true,
@@ -163,11 +164,15 @@
     },
     "operationsFollowBindings": {
       "const": true,
-      "$comment": "The operations are the composition as composed (docs/composition-lifecycle.md 2.7): with no binding, one per card in the order placed, the first fed by the request and the rest by nothing; with the first card bound to the second, the second fed by the first; with a later card bound to an earlier one, the earlier declared right after it and fed by it."
+      "$comment": "The operations are the composition as composed (docs/composition-lifecycle.md 2.3, 2.7): as derived, the scope’s own card alone, fed by the request, every other card being inside it; with no card inside another and no binding, one per card in the order placed, the first fed by the request and the rest by nothing; with the first card bound to the second, the second fed by the first; with a later card bound to an earlier one, the earlier declared right after it and fed by it."
     },
     "undeclarableRefused": {
       "const": true,
       "$comment": "A card fed by two cards, a card feeding two, and a cycle of bindings are each refused with exactly those bindings named; nothing is dropped."
+    },
+    "insideByReference": {
+      "const": true,
+      "$comment": "A card inside another is no operation and no binding names it (docs/composition-lifecycle.md 2.3, 2.4): a binding to or from one is refused; a candidate whose every card after the first is inside the first declares the first alone, and so does any number of cards inside it; re-pinning a card keeps where it is; removing the card the others are inside leaves each a card of its own, with its digest the same as had it never been inside one, and the operations follow the bindings again; a card inside a card that is itself inside one, or inside one the candidate does not hold, is an integrity problem the service refuses to write."
     }
   }
 }

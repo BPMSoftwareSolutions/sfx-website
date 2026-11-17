@@ -218,12 +218,14 @@ function cardPanel(d, c) {
     : '';
   const expand = html`<section class="wb-cc-section">${composeForm(d, 'compose-expand', { card: c.id, expanded: c.expanded ? 'false' : 'true' }, html`<button class="wb-ci-link" type="submit">${icon(c.expanded ? 'collapse' : 'expand', 'wb-i-sm')}<span>${c.expanded ? C.collapse : C.expand}</span>${icon('chev-right', 'wb-i-xs')}</button>`, { cls: 'wb-mform', meaning: false })}${service}</section>`;
 
+  // A card inside another (docs/composition-lifecycle.md 2.3, 2.4): which, and that the card it is inside calls it.
+  const inside = c.within ? html`<section class="wb-cc-section wb-ci-inside"><h3 class="wb-cc-h">${icon('nest', 'wb-i-xs')}${fill(C.insideTitle, { card: c.within })}</h3><p class="wb-ci-sub">${fill(C.insideText, { card: c.within })}</p></section>` : '';
   const foot = html`<div class="wb-ci-foot">${composeForm(d, 'compose-remove', { card: c.id }, html`<button class="wb-btn wb-btn-ghost wb-btn-sm wb-ci-del" type="submit">${icon('trash', 'wb-i-sm')}${C.remove}</button>`)}<span class="wb-ci-undo">${C.undoNote}</span></div>`;
   return panel(d, {
     ic: 'card',
     title: cap.name ?? cap.capabilityId,
     kicker: html`${fill(C.kicker, { card: c.id })} · <code>${cap.capabilityId}</code>`,
-    body: html`<section class="wb-cc-section">${fact}${newer}${kept}</section>${intent}${contracts}${scenarios}${variants}${expand}`,
+    body: html`<section class="wb-cc-section">${fact}${newer}${kept}</section>${inside}${intent}${contracts}${scenarios}${variants}${expand}`,
     foot,
   });
 }

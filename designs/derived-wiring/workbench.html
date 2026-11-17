@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<!--
+  Derived wiring: the interactive design prototype. Sample data, no network calls, dark only. Open this file directly in
+  a browser; the review page, index.html, frames every screen. Screens are hash routes (#run, #today, #a-draft, #a-gap,
+  #a-promote, #b-draft, #b-step, #b-promote, #c-draft, #c-promote, #customize, #outline); "+still" stops motion and "+embed" hides the
+  prototype's own controls. An empty or unknown key shows the screen index.
+  Files:
+    ../capability-composer/css/*.css      the Capability Composer design's snapshots of the live stylesheets
+    ../compose-orchestration/css/orchestration.css   the orchestration design's components (oc-) and prototype controls (gx-)
+    css/derived-wiring.css                this design's components (dw-)
+    ../capability-composer/js/art.js      the snapshot of the live icon sprite
+    js/data.js                            every record the screens draw: real reads of 2026-11-17, and labelled samples
+    js/app.js                             the shell, the one canvas renderer, the screens and the router
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Prototype · Derived wiring</title>
+<meta name="description" content="Three ways a composition derived from a run could be wired by default, so promoting it gives the run's outcome with nothing for you to do. A design prototype with sample data.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#08090a">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='9' fill='none' stroke='%238b93f0' stroke-width='1.6'/%3E%3Ccircle cx='12' cy='12' r='3.4' fill='%238b93f0'/%3E%3Ccircle cx='12' cy='3' r='1.6' fill='%234ec9a0'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../capability-composer/css/site.css">
+<link rel="stylesheet" href="../capability-composer/css/workbench.css">
+<link rel="stylesheet" href="../capability-composer/css/workbench-views.css">
+<link rel="stylesheet" href="../capability-composer/css/workbench-machinery.css">
+<link rel="stylesheet" href="../capability-composer/css/compose.css">
+<link rel="stylesheet" href="../compose-orchestration/css/orchestration.css">
+<link rel="stylesheet" href="css/derived-wiring.css">
+</head>
+<body class="wb-body">
+<main id="main" tabindex="-1"></main>
+<script src="../capability-composer/js/art.js"></script>
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

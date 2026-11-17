@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/workbench/input/compose-derive/v5.json",
+  "$id": "https://www.sidefx.io/contracts/workbench/input/compose-derive/v6.json",
   "title": "Derive a composition from a run",
   "description": "A new composition derived from a run, by reference: one card for every capability the scope called (the whole run, or one call and every call inside it), each once, in the order it was first called, and the run named as where it came from. The server reads the run’s events with the viewer’s own session and resolves each card from their own catalog and details reads; nothing of the run or of a capability is copied, no binding is derived, no turn is proposed and nothing is admitted. Posted capability identities are never trusted.",
   "$comment": "A selection only (flight frontier-composition-correction-20261116; docs/composition-by-reference.md CE1 to CE3): the run is read with the person’s own bearer, and the capability is the run’s answer, never the post’s. v1 to v3 derived by copying (a declaration imported whole, then a whole run captured); that path is recorded as an architecture violation and is gone.",
@@ -21,13 +21,13 @@
       "const": "compose-derive"
     },
     "title": {
-      "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/title"
+      "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v3.json#/$defs/title"
     },
     "runId": {
       "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId"
     },
     "call": {
-      "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v5.json#/$defs/executionKey"
+      "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v6.json#/$defs/executionKey"
     }
   },
   "examples": [

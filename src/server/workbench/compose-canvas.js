@@ -233,6 +233,8 @@ export function createComposeCanvas(deps) {
             products: products.map((k) => ({ role: k.role, contractId: k.contractId })),
             others: card.contracts.filter((/** @type {any} */ k) => !roles.inputs.includes(k.role) && !roles.products.includes(k.role)).length,
             declaration: drift ? { state: drift.state, ...(drift.state === 'newer' && drift.digest && DIGEST.test(drift.digest) ? { digest: drift.digest } : {}) } : { state: 'unreadable' },
+            // The card it is inside (docs/composition-lifecycle.md 2.3, 2.4): drawn so, with no port offered for binding.
+            ...(card.within ? { within: card.within } : {}),
             ...(expanded.has(card.id) ? { circuit: await circuitOf(ctx, card), event: await eventOf(ctx, card, drift) } : {}),
           };
         })

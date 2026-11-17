@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/workbench/composition-promotion-case/v7.json",
+  "$id": "https://www.sidefx.io/contracts/workbench/composition-promotion-case/v8.json",
   "title": "Composition case",
   "description": "One run a composition is derived from and promoted by reference through the Capability Composer (test/fixtures/composition-promotion-cases): the run’s events, reduced to the members deriving and the Orchestration tab read; the call derived from (root, or a call’s cursor) and the capability cards the derivation must place; and the declared contracts the fake estate answers for the first two cards, with the new capability’s id. Measured by observed/compose-orchestration and observed/composition-promotion (docs/composition-lifecycle.md).",
   "$comment": "v5 (flight frontier-composition-correction-20261116; docs/composition-by-reference.md CE1 to CE3): one form. The clone cases (a declaration’s whole document each) and the whole-run case (3.2 MB of a run’s events, graphs and edge testimony) went with the copying path; a case keeps only the members its check reads (CE2), and the shipped bound is architecture/composition-economy’s.",
@@ -85,7 +85,7 @@
               "maxItems": 2000,
               "uniqueItems": true,
               "items": {
-                "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v5.json#/$defs/cursor"
+                "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v6.json#/$defs/cursor"
               },
               "$comment": "The graph captures left out, by cursor (their capabilities draw without steps)."
             }
@@ -118,7 +118,7 @@
               "const": "root"
             },
             {
-              "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v5.json#/$defs/cursor"
+              "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v6.json#/$defs/cursor"
             }
           ],
           "$comment": "The whole run (root), or the cursor of the call derived from."
@@ -136,7 +136,7 @@
       "$comment": "What the derivation must place, stated independently of the implementation (docs/composition-lifecycle.md 2.3; the owner, 2026-11-16: “I should see all the capability cards from the derived run in the created composition.”): the scope’s own capability, and every capability the scope called, each once, in the order it was first called.",
       "properties": {
         "capabilityId": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/capabilityId"
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v3.json#/$defs/capabilityId"
         },
         "capabilities": {
           "type": "array",
@@ -144,7 +144,7 @@
           "maxItems": 40,
           "uniqueItems": true,
           "items": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/capabilityId"
+            "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v3.json#/$defs/capabilityId"
           }
         },
         "provenance": {
@@ -158,7 +158,7 @@
       "type": "array",
       "minItems": 2,
       "maxItems": 4,
-      "$comment": "The declared contracts the fake estate answers for the capabilities whose contracts the checks read: the first two cards the derivation places (the crawl binds the first to the second). Every other card is answered with a fixture contract of its own id.",
+      "$comment": "The declared contracts the fake estate answers for the capabilities whose contracts the checks read: the first two cards the derivation places (the first is promoted as derived, docs/composition-lifecycle.md 2.3; the second leads the chain the crawl binds once the first is removed). Every other card is answered with a fixture contract of its own id.",
       "items": {
         "type": "object",
         "additionalProperties": false,
@@ -170,7 +170,7 @@
         ],
         "properties": {
           "capabilityId": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/capabilityId"
+            "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v3.json#/$defs/capabilityId"
           },
           "input": {
             "type": "object",
@@ -219,7 +219,7 @@
       }
     },
     "target": {
-      "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/capabilityId"
+      "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v3.json#/$defs/capabilityId"
     }
   }
 }

@@ -23,6 +23,7 @@
  */
 import { operationsOf, unfedOf } from '../../lib/composition-dsl.js';
 import { authoringRequestOf } from '../../lib/composition-request.js';
+import { insideCounts } from '../../lib/composition.js';
 import { canonicalDigest } from '../../lib/authoring.js';
 
 /** @typedef {import('./compose-admin.js').ComposeCtx} ComposeCtx */
@@ -68,9 +69,12 @@ export function createComposePromotion(deps) {
       if (!operations.length) return { state: 'empty', ...history };
       const unfed = unfedOf(operations);
       if (unfed.length) return { state: 'unfed', cards: unfed, ...history };
-      if (!estateAuthoring.configured) return { state: 'not-configured', operations, ...history };
-      if (!p || p.route !== 'estate-database') return { state: 'ready', operations, ...history };
-      return { state: p.state, operations, promotion: p, stale: doc.candidate.revision !== p.revision || doc.candidate.digest !== p.digest };
+      // The cards inside another (2.3): no operation, drawn under the operations.
+      const counted = insideCounts(doc.candidate);
+      const inside = counted.length ? { inside: counted } : {};
+      if (!estateAuthoring.configured) return { state: 'not-configured', operations, ...inside, ...history };
+      if (!p || p.route !== 'estate-database') return { state: 'ready', operations, ...inside, ...history };
+      return { state: p.state, operations, ...inside, promotion: p, stale: doc.candidate.revision !== p.revision || doc.candidate.digest !== p.digest };
     },
 
     /** compose-promote. @param {ComposeCtx} ctx */

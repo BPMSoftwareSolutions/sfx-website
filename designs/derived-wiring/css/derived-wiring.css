@@ -1,0 +1,90 @@
+/* Derived wiring (designs/derived-wiring): this design's own components, prefixed dw-, on top of the Capability
+   Composer design's snapshots of the live stylesheets and the orchestration design's oc- components. Tokens are the
+   live ones (--bg, --raise, --line, --accent, --gold, --green, --orchid, --danger, ...). */
+
+/* ------------------------------------------------------------------ rows and links */
+.oc-row.dw-group { height: 26px; padding-left: 12px; gap: 6px; font: 600 9.5px var(--font); letter-spacing: .09em; text-transform: uppercase; color: var(--muted-2); background: rgba(255,255,255,.015); border-top: 1px solid var(--line); }
+.oc-row.dw-group .wb-i { width: 11px; height: 11px; color: var(--muted-2); }
+.oc-row .dw-sub { flex: none; max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 10px var(--mono); color: var(--muted-2); }
+.oc-link.k-MISSING { stroke: var(--danger); stroke-dasharray: 3 4; opacity: .8; }
+.oc-dot.k-MISSING { fill: var(--danger); }
+.oc-link.k-TRACED { stroke: var(--green); }
+.oc-dot.k-TRACED { fill: var(--green); }
+.oc-link.k-FOLLOWS { stroke: var(--gold); stroke-dasharray: 5 4; opacity: .75; }
+.oc-dot.k-FOLLOWS { fill: var(--gold); }
+.oc-link.k-INSIDE { stroke: var(--muted-2); stroke-dasharray: 2 4; opacity: .8; }
+.oc-dot.k-INSIDE { fill: var(--muted-2); }
+.oc-card.dw-changed { box-shadow: 0 0 0 1px rgba(var(--orchid-rgb), .55); }
+.oc-card .dw-mark { margin-left: 6px; }
+
+/* ------------------------------------------------------------------ the bar's coverage chip */
+.wb-cc-sx.dw-ok { color: var(--green); }
+.wb-cc-sx.dw-ok .wb-i { color: var(--green); }
+.wb-cc-sx.dw-warn { color: var(--gold); }
+.wb-cc-sx.dw-warn .wb-i { color: var(--gold); }
+.wb-cc-sx.dw-bad { color: var(--danger); }
+.wb-cc-sx.dw-bad .wb-i { color: var(--danger); }
+
+/* ------------------------------------------------------------------ inspector pieces */
+.dw-req { margin: 6px 0 0; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: rgba(255,255,255,.02); font: 11.5px/1.55 var(--mono); color: var(--text); overflow-wrap: anywhere; }
+.dw-map { width: 100%; border-collapse: collapse; font-size: 12px; }
+.dw-map th { padding: 5px 6px; text-align: left; font-size: 10px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--line); }
+.dw-map td { padding: 6px; vertical-align: top; border-bottom: 1px solid var(--line); }
+.dw-map tr:last-child td { border-bottom: 0; }
+.dw-map code { font: 11px var(--mono); overflow-wrap: anywhere; }
+.dw-edit { display: grid; gap: 8px; margin-top: 6px; }
+.dw-edit-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 6px; }
+.dw-edit input, .dw-edit select { width: 100%; min-width: 0; height: 30px; padding: 0 8px; border: 1px solid var(--line-2); border-radius: 7px; background: var(--bg); color: var(--text); font: 12px var(--font); }
+.dw-edit input::placeholder { color: var(--muted-2); }
+.dw-edit .dw-hint { margin: 0; font-size: 11.5px; color: var(--muted); }
+.dw-toggle { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--text); }
+.dw-toggle input { accent-color: var(--green); width: 15px; height: 15px; }
+
+/* ------------------------------------------------------------------ pages: today, the reviews */
+.dw-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+.dw-answers { margin: 0; padding: 0; list-style: none; }
+.dw-answers li { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 8px 14px; border-top: 1px solid var(--line); font-size: 13px; }
+.dw-answers li:first-child { border-top: 0; }
+.dw-answers .n { font: 11px var(--mono); color: var(--muted-2); text-align: right; }
+.dw-answers code { font: 12px var(--mono); }
+.dw-big { display: flex; align-items: baseline; gap: 8px; padding: 12px 14px 0; }
+.dw-big b { font-size: 26px; letter-spacing: -.02em; }
+.dw-big span { color: var(--muted); font-size: 13px; }
+.oc-table tr.dw-step td { color: var(--muted); }
+.oc-table tr.dw-missing td:first-child { box-shadow: inset 3px 0 0 var(--danger); }
+
+/* ------------------------------------------------------------------ the outline: phone first */
+.dw-outline-head { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; margin: 0 0 12px; font-size: 12.5px; color: var(--muted); }
+.dw-ol { margin: 0; padding: 0; list-style: none; border: 1px solid var(--line); border-radius: 12px; background: var(--raise); overflow: hidden; }
+.dw-ol > li { border-top: 1px solid var(--line); }
+.dw-ol > li:first-child { border-top: 0; }
+.dw-ol .dw-li-group { padding: 6px 12px; font: 600 10px var(--font); letter-spacing: .09em; text-transform: uppercase; color: var(--muted-2); background: rgba(255,255,255,.015); }
+.dw-ol details > summary, .dw-ol .dw-li { display: grid; grid-template-columns: 22px 16px minmax(0, 1fr) auto; gap: 8px; align-items: center; min-height: 44px; padding: 8px 12px; list-style: none; cursor: pointer; }
+.dw-ol details > summary::-webkit-details-marker { display: none; }
+.dw-ol details > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.dw-ol .n { font: 11px var(--mono); color: var(--muted-2); text-align: right; }
+.dw-ol .what { min-width: 0; }
+.dw-ol .what code { display: block; font: 12.5px var(--mono); color: var(--text); overflow-wrap: anywhere; }
+.dw-ol .what small { display: block; color: var(--muted); font-size: 11.5px; overflow-wrap: anywhere; }
+.dw-ol .dw-li.is-step .what code { color: var(--muted); }
+.dw-ol .inside { margin: 0; padding: 0 12px 10px 46px; list-style: none; font-size: 12px; color: var(--muted); }
+.dw-ol .inside li { padding: 2px 0; }
+.dw-ol .inside ul { margin: 0; padding-left: 14px; list-style: none; border-left: 1px solid var(--line); }
+.dw-ol .inside code { font: 11.5px var(--mono); color: var(--text); }
+
+@media (max-width: 760px) {
+  .dw-two { grid-template-columns: minmax(0, 1fr); }
+  .oc-page { padding-left: 16px; padding-right: 16px; }
+}
+
+/* ------------------------------------------------------------------ narrow screens: nothing scrolls sideways */
+.dw-map td:first-child { white-space: nowrap; }
+@media (max-width: 560px) {
+  .oc-bar { overflow: hidden; }
+  .oc-bar .wb-cc-status { flex-wrap: wrap; row-gap: 4px; }
+  .wb-tb-left { min-width: 0; overflow: hidden; }
+  .wb-tb-left > .wb-tb-title + .wb-crumb-sep, .wb-tb-left > .wb-page-title { display: none; } /* the page's own heading names it */
+  .dw-ol details > summary, .dw-ol .dw-li { grid-template-columns: 22px 16px minmax(0, 1fr); }
+  .dw-ol details > summary > .oc-kind, .dw-ol .dw-li > .oc-kind { grid-column: 3; justify-self: start; }
+  .dw-outline-head { font-size: 12px; }
+}

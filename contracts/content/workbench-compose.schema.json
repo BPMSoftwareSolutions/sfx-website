@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/content/workbench-compose/v12.json",
+  "$id": "https://www.sidefx.io/contracts/content/workbench-compose/v13.json",
   "title": "Capability Composer copy",
   "description": "src/content/workbench-compose.json: the Capability Composer's own words (docs/capability-composer-plan.md 6.6 and 8): the frame's, and each region's (the compositions page, the catalog panel, the canvas and its status strip, the inspector and the outline, the simulate and review pages, the OV3 panel), every empty state, and the template that composes an ask. Page titles and notices are content/workbench's. v2: the frame's facts worded once (frame.facts).",
   "$comment": "CC14 (X1, V1): the frame's words only. Every word about a capability, a port, a contract, a finding or a step is data from a read or a kept answer, so no string here may be shaped like a capability id or a contract id ($defs/text). Words of 6.6: \"Composer\" alone is the objective's text box, never this surface (CD16). v3: ask.format and the template that asks for a proposal; the proposal's words (CC9). v5 (flight frontier-compose-orchestration-f1-20261115, docs/compose-orchestration-plan.md 7.1): the scenario's words (scenario). v6: a pending declaration read, step by step (promotion importReady, importDone, importEnded, importFollow, importAgain, importGone; scenario.derivation ready, done, ended, again): the read is a turn of the composition’s own conversation, approved in its OV3 panel. By reference (flight frontier-composition-correction-20261116; docs/composition-by-reference.md CE1 to CE3): promotion names the operations and the DSL text; derived says where a composition came from. The import, source, proof, scenario and captured-run words went with what they named.",
@@ -809,7 +809,9 @@
             "circuitMore",
             "circuitIncomplete",
             "root",
-            "eventMore"
+            "eventMore",
+            "inside",
+            "insideSays"
           ],
           "$comment": "A card (screen 4): its parts, the card being read, and an expanded card's capability circuit (screen 11).",
           "properties": {
@@ -868,6 +870,12 @@
               "$ref": "#/$defs/text"
             },
             "eventMore": {
+              "$ref": "#/$defs/text"
+            },
+            "inside": {
+              "$ref": "#/$defs/text"
+            },
+            "insideSays": {
               "$ref": "#/$defs/text"
             }
           }
@@ -983,7 +991,7 @@
             }
           },
           "propertyNames": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/viewpoint"
+            "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v3.json#/$defs/viewpoint"
           }
         },
         "altitudes": {
@@ -1011,7 +1019,7 @@
             }
           },
           "propertyNames": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/altitude"
+            "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v3.json#/$defs/altitude"
           }
         },
         "viewpointBar": {
@@ -1066,7 +1074,7 @@
                 }
               },
               "propertyNames": {
-                "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/viewpoint"
+                "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v3.json#/$defs/viewpoint"
               },
               "$comment": "Exactly one entry per value of the referenced enum."
             }
@@ -1114,7 +1122,7 @@
                 }
               },
               "propertyNames": {
-                "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/altitude"
+                "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v3.json#/$defs/altitude"
               },
               "$comment": "Exactly one entry per value of the referenced enum."
             },
@@ -1142,7 +1150,7 @@
                 }
               },
               "propertyNames": {
-                "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/altitude"
+                "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v3.json#/$defs/altitude"
               },
               "$comment": "Exactly one entry per value of the referenced enum."
             },
@@ -1362,7 +1370,9 @@
             "service",
             "serviceNote",
             "remove",
-            "undoNote"
+            "undoNote",
+            "insideTitle",
+            "insideText"
           ],
           "properties": {
             "kicker": {
@@ -1549,6 +1559,12 @@
               "$ref": "#/$defs/text"
             },
             "undoNote": {
+              "$ref": "#/$defs/text"
+            },
+            "insideTitle": {
+              "$ref": "#/$defs/text"
+            },
+            "insideText": {
               "$ref": "#/$defs/text"
             }
           }
@@ -1982,7 +1998,9 @@
             "findings",
             "keysTitle",
             "keys",
-            "modes"
+            "modes",
+            "inside",
+            "insideNote"
           ],
           "properties": {
             "title": {
@@ -2179,6 +2197,12 @@
                   }
                 }
               }
+            },
+            "inside": {
+              "$ref": "#/$defs/text"
+            },
+            "insideNote": {
+              "$ref": "#/$defs/text"
             }
           }
         }
@@ -3814,7 +3838,9 @@
         "retry",
         "historyTitle",
         "historyText",
-        "attemptText"
+        "attemptText",
+        "inside",
+        "insideOne"
       ],
       "properties": {
         "promoteTitle": {
@@ -3928,6 +3954,12 @@
           "$ref": "#/$defs/text"
         },
         "historyText": {
+          "$ref": "#/$defs/text"
+        },
+        "inside": {
+          "$ref": "#/$defs/text"
+        },
+        "insideOne": {
           "$ref": "#/$defs/text"
         }
       }
@@ -4198,7 +4230,9 @@
           "circuitMore": "+{count} more, as its circuit answers",
           "circuitIncomplete": "Its declaration is incomplete, as the estate answers it: what it declares is shown.",
           "root": "{scenario} · root",
-          "eventMore": "+{count} more scenarios"
+          "eventMore": "+{count} more scenarios",
+          "inside": "Inside {card}",
+          "insideSays": "{card} calls it, as in the run: no operation of this composition."
         },
         "binding": {
           "label": "{state}: {from} to {to}",
@@ -4359,7 +4393,9 @@
           "service": "Start from its declared service: {name}",
           "serviceNote": "On the workbench’s home, with its one input. Nothing runs until you approve it.",
           "remove": "Remove the card",
-          "undoNote": "An edit like any other: Undo brings it back, and the trail keeps it."
+          "undoNote": "An edit like any other: Undo brings it back, and the trail keeps it.",
+          "insideTitle": "Inside {card}",
+          "insideText": "{card} called this capability in the run it was derived from, and calls it again: it stays inside {card}, by reference, and is no operation of this composition. Removing {card} makes the cards inside it cards of their own."
         },
         "binding": {
           "title": "Binding {id}",
@@ -4563,7 +4599,9 @@
               "name": "Connect",
               "what": "From a product: its target is picked from a list of every input. None is pre-judged."
             }
-          }
+          },
+          "inside": "Inside {card}",
+          "insideNote": "{card} calls it: no binding is offered."
         }
       },
       "simulate": {
@@ -4980,7 +5018,9 @@
         "staleText": "The candidate changed after this attempt. Declare again for the candidate as it stands.",
         "retry": "Declare again",
         "historyTitle": "Earlier promotion, through the estate",
-        "historyText": "Proposed to {target}, from r{revision}, through the estate before 2026-11-17. That route is retired and its turn is never approved. Promote again from here."
+        "historyText": "Proposed to {target}, from r{revision}, through the estate before 2026-11-17. That route is retired and its turn is never approved. Promote again from here.",
+        "inside": "{count} more cards are inside {card}, by reference: {card} calls them, as in the run.",
+        "insideOne": "1 more card is inside {card}, by reference: {card} calls it, as in the run."
       },
       "derived": {
         "from": "Derived from run {run}",

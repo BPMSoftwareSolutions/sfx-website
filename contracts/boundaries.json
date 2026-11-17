@@ -127,7 +127,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/query/workbench/v12.json",
+          "schema": "https://www.sidefx.io/contracts/query/workbench/v13.json",
           "enforcedBy": [
             "runtime-validator",
             "observed"
@@ -169,7 +169,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/page-context/v27.json",
+          "schema": "https://www.sidefx.io/contracts/page-context/v28.json",
           "enforcedBy": [
             "observed"
           ]
@@ -424,7 +424,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/workbench/conversation/v9.json",
+          "schema": "https://www.sidefx.io/contracts/workbench/conversation/v10.json",
           "enforcedBy": [
             "runtime-validator",
             "observed"
@@ -452,14 +452,14 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/workbench/composition/v10.json",
+          "schema": "https://www.sidefx.io/contracts/workbench/composition/v11.json",
           "enforcedBy": [
             "runtime-validator",
             "observed"
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/workbench/composition-revision/v7.json",
+          "schema": "https://www.sidefx.io/contracts/workbench/composition-revision/v8.json",
           "enforcedBy": [
             "runtime-validator",
             "observed"
@@ -565,7 +565,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/workbench/conversation/v9.json",
+          "schema": "https://www.sidefx.io/contracts/workbench/conversation/v10.json",
           "enforcedBy": [
             "runtime-validator",
             "observed"
@@ -593,14 +593,14 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/workbench/composition/v10.json",
+          "schema": "https://www.sidefx.io/contracts/workbench/composition/v11.json",
           "enforcedBy": [
             "runtime-validator",
             "observed"
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/workbench/composition-revision/v7.json",
+          "schema": "https://www.sidefx.io/contracts/workbench/composition-revision/v8.json",
           "enforcedBy": [
             "runtime-validator",
             "observed"
@@ -923,7 +923,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/content/workbench/v16.json",
+          "schema": "https://www.sidefx.io/contracts/content/workbench/v17.json",
           "enforcedBy": [
             "runtime-data",
             "manifest-source",
@@ -979,7 +979,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/content/workbench-compose/v12.json",
+          "schema": "https://www.sidefx.io/contracts/content/workbench-compose/v13.json",
           "enforcedBy": [
             "runtime-data",
             "manifest-source",
@@ -987,7 +987,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/content/workbench-operations/v7.json",
+          "schema": "https://www.sidefx.io/contracts/content/workbench-operations/v8.json",
           "enforcedBy": [
             "runtime-data",
             "manifest-source",
@@ -1502,14 +1502,14 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/workbench/input/compose-ask/v2.json",
+          "schema": "https://www.sidefx.io/contracts/workbench/input/compose-ask/v3.json",
           "enforcedBy": [
             "runtime-validator",
             "observed"
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/workbench/input/compose-bind/v2.json",
+          "schema": "https://www.sidefx.io/contracts/workbench/input/compose-bind/v3.json",
           "enforcedBy": [
             "runtime-validator",
             "observed"
@@ -1530,91 +1530,91 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/workbench/input/compose-expand/v2.json",
+          "schema": "https://www.sidefx.io/contracts/workbench/input/compose-expand/v3.json",
           "enforcedBy": [
             "runtime-validator",
             "observed"
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/workbench/input/compose-move/v2.json",
+          "schema": "https://www.sidefx.io/contracts/workbench/input/compose-move/v3.json",
           "enforcedBy": [
             "runtime-validator",
             "observed"
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/workbench/input/compose-new/v2.json",
+          "schema": "https://www.sidefx.io/contracts/workbench/input/compose-new/v3.json",
           "enforcedBy": [
             "runtime-validator",
             "observed"
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/workbench/input/compose-place/v9.json",
+          "schema": "https://www.sidefx.io/contracts/workbench/input/compose-place/v10.json",
           "enforcedBy": [
             "runtime-validator",
             "observed"
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/workbench/input/compose-redo/v2.json",
+          "schema": "https://www.sidefx.io/contracts/workbench/input/compose-redo/v3.json",
           "enforcedBy": [
             "runtime-validator",
             "observed"
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/workbench/input/compose-remove/v2.json",
+          "schema": "https://www.sidefx.io/contracts/workbench/input/compose-remove/v3.json",
           "enforcedBy": [
             "runtime-validator",
             "observed"
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/workbench/input/compose-rename/v2.json",
+          "schema": "https://www.sidefx.io/contracts/workbench/input/compose-rename/v3.json",
           "enforcedBy": [
             "runtime-validator",
             "observed"
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/workbench/input/compose-repin/v2.json",
+          "schema": "https://www.sidefx.io/contracts/workbench/input/compose-repin/v3.json",
           "enforcedBy": [
             "runtime-validator",
             "observed"
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/workbench/input/compose-restore/v2.json",
+          "schema": "https://www.sidefx.io/contracts/workbench/input/compose-restore/v3.json",
           "enforcedBy": [
             "runtime-validator",
             "observed"
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/workbench/input/compose-unbind/v2.json",
+          "schema": "https://www.sidefx.io/contracts/workbench/input/compose-unbind/v3.json",
           "enforcedBy": [
             "runtime-validator",
             "observed"
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/workbench/input/compose-undo/v2.json",
+          "schema": "https://www.sidefx.io/contracts/workbench/input/compose-undo/v3.json",
           "enforcedBy": [
             "runtime-validator",
             "observed"
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/workbench/input/compose-apply/v2.json",
+          "schema": "https://www.sidefx.io/contracts/workbench/input/compose-apply/v3.json",
           "enforcedBy": [
             "runtime-validator",
             "observed"
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/workbench/input/compose-dismiss/v2.json",
+          "schema": "https://www.sidefx.io/contracts/workbench/input/compose-dismiss/v3.json",
           "enforcedBy": [
             "runtime-validator",
             "observed"
@@ -1753,14 +1753,14 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/workbench/input/compose-promote/v3.json",
+          "schema": "https://www.sidefx.io/contracts/workbench/input/compose-promote/v4.json",
           "enforcedBy": [
             "runtime-validator",
             "observed"
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/workbench/input/compose-derive/v5.json",
+          "schema": "https://www.sidefx.io/contracts/workbench/input/compose-derive/v6.json",
           "enforcedBy": [
             "runtime-validator",
             "observed"
@@ -1863,7 +1863,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/workbench/composition-proposal/v2.json",
+          "schema": "https://www.sidefx.io/contracts/workbench/composition-proposal/v3.json",
           "enforcedBy": [
             "runtime-validator",
             "observed"
@@ -2988,7 +2988,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/workbench/composition-promotion-case/v7.json",
+          "schema": "https://www.sidefx.io/contracts/workbench/composition-promotion-case/v8.json",
           "enforcedBy": [
             "manifest-source"
           ]
@@ -3000,7 +3000,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/observed/compose-orchestration/v6.json",
+          "schema": "https://www.sidefx.io/contracts/observed/compose-orchestration/v7.json",
           "enforcedBy": [
             "observed"
           ]

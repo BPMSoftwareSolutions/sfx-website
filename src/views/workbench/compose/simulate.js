@@ -30,7 +30,7 @@ import { absence, cc, paths, ui } from './frame.js';
 import { post } from '../forms.js';
 import { bindingChip, canvasSvg, declarationChip, simulationChip, viewToolbar } from './canvas.js';
 import { outlineView } from './outline.js';
-import { operationsList } from './operations.js';
+import { insideList, operationsList } from './operations.js';
 
 /** @typedef {'walkthrough'|'fixtures'|'replay'} Kind */
 
@@ -471,7 +471,7 @@ function admission(d) {
   const a = d.review.admission;
   const st = a.state;
   const ids = (/** @type {string[]} */ list) => html`${list.map((x, i) => html`${i ? ', ' : ''}<code>${x}</code>`)}`;
-  const ops = a.operations?.length ? html`<p class="wb-pm-sub">${P.operationsTitle}</p>${operationsList(a.operations)}` : '';
+  const ops = a.operations?.length ? html`<p class="wb-pm-sub">${P.operationsTitle}</p>${operationsList(a.operations)}${insideList(a.inside)}` : '';
   const stale = (st === 'declared' || st === 'refused' || st === 'uncertain' || st === 'unavailable') && !!a.stale;
   const withForm = st === 'ready' || st === 'refused' || st === 'uncertain' || st === 'unavailable' || (st === 'declared' && stale);
   const label = st === 'refused' || st === 'uncertain' || st === 'unavailable' ? P.retry : P.promoteAction;

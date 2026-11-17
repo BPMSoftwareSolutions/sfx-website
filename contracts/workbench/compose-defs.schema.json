@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json",
+  "$id": "https://www.sidefx.io/contracts/workbench/compose-defs/v3.json",
   "title": "Capability Composer shared definitions",
   "description": "Definitions shared by the stored composition and its revisions, the composer's posts, its query, its view data and its copy (docs/capability-composer-plan.md sections 3, 4.2 and 8). One definition per concept: a list two contracts share (the simulation kinds, the viewpoints, the altitudes, the states of 3.4 and 6.4) is declared here once.",
   "$comment": "A new file rather than the next version of workbench/journey: journey v1 is referenced by twelve contracts, each of which a new $id would have forced to a version of its own, while nothing here changes a definition journey already holds (plan 4.5, corrected 2026-11-13).",
@@ -217,7 +217,7 @@
         "capability",
         "contracts"
       ],
-      "$comment": "One placement of a declared capability (3.2). A card is always a capability: kind is const, so a new kind of thing on the canvas is a version and a review (4.3, CD3).",
+      "$comment": "One placement of a declared capability (3.2). A card is always a capability: kind is const, so a new kind of thing on the canvas is a version and a review (4.3, CD3). A card derived from a run may be inside the scope's own card (within): drawn, never an operation of its own.",
       "properties": {
         "id": {
           "$ref": "#/$defs/cardId"
@@ -235,6 +235,10 @@
             "$ref": "#/$defs/contract"
           },
           "$comment": "Its contracts by role, as answered; 0..n (4.3). Which are inputs and products is policy."
+        },
+        "within": {
+          "$ref": "#/$defs/cardId",
+          "$comment": "The card this one is inside, by reference (docs/composition-lifecycle.md 2.3, 2.4; the owner, 2026-11-17: “Let's go with option C”): a capability the scope's own capability called in the run a composition was derived from. Drawn inside that card, and no operation of the composition: the card it is inside calls it, as in the run. Absent for every other card. Removing the card it is inside leaves it a card of its own; it names a card of the same candidate that is inside none (src/lib/composition.js keeps that)."
         }
       }
     },

@@ -53,6 +53,8 @@ const REFUSAL_NOTICE = Object.freeze({
   'not-found': 'conflict',
   conflict: 'conflict',
   empty: 'conflict',
+  // A binding naming a card inside another (2.4): the page offers none, so only a crafted or stale post reaches it.
+  inside: 'conflict',
 });
 
 /** A binding end as a form posts it: card|role|contractId. @param {string} field */
@@ -223,6 +225,7 @@ export function createComposeEdits(deps) {
       declaration: fact,
       declared,
       ...(take ? { take } : {}),
+      ...(card.within ? { within: card.within } : {}),
       ...(offered ? { service: { id: offered.id, ...(serviceName ? { name: serviceName } : {}) } } : {}),
       ports: portsView(doc.candidate, card, bindingFacts(doc.candidate, doc.check)),
     };
@@ -398,10 +401,12 @@ export function createComposeEdits(deps) {
             declaration: view.drift.get(c.id) ?? { state: 'unreadable' },
             ...(p ? { position: { x: p.x, y: p.y } } : {}),
             expanded: doc.layout.expanded.includes(c.id),
+            ...(c.within ? { within: c.within } : {}),
             ...portsView(cand, c, facts),
           };
         }),
-        targets: cand.cards.flatMap((/** @type {Card} */ c) => portsOf(c, roles).inputs.map((k) => ({ card: c.id, role: k.role, contractId: k.contractId, ...(c.capability.name ? { name: c.capability.name } : {}) }))),
+        // Every input of every card inside no other: no binding names a card inside another (2.4).
+        targets: cand.cards.filter((/** @type {Card} */ c) => !c.within).flatMap((/** @type {Card} */ c) => portsOf(c, roles).inputs.map((k) => ({ card: c.id, role: k.role, contractId: k.contractId, ...(c.capability.name ? { name: c.capability.name } : {}) }))),
         grid: { x: layoutBounds.grid.columns - layoutBounds.card.columns, y: layoutBounds.grid.rows - layoutBounds.card.rows },
       };
     },

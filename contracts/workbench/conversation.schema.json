@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/workbench/conversation/v9.json",
+  "$id": "https://www.sidefx.io/contracts/workbench/conversation/v10.json",
   "title": "Workbench conversation",
   "description": "One person's workbench conversation, as the content store keeps it (collection `workbench`; docs/workbench-plan.md section 7, docs/gcp-integration-plan.md section 6.4): its title, its project, the program unit it was started from, whether it is pinned or archived, and its turns. Each turn is one objective for OV3 or one declared action, its approval and, once admitted, the run with its progress while it ran and what it returned. A conversation started from an incident keeps it, and a turn may keep its advisory or continue a kept continuation (v5). Validated before every write and after every read (src/store/content/documents.js); a document that violates it is never shown. v6: a finished turn keeps the final capability's structured outcome whole, within its bound, or the record that it was not kept (workbench/retained-result v1; Consumer Stability C09).",
   "type": "object",
@@ -66,7 +66,7 @@
       "$comment": "v2: set when the conversation was started from a program board's unit (plan 6.10)."
     },
     "compositionId": {
-      "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/compositionId",
+      "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v3.json#/$defs/compositionId",
       "$comment": "v4: the composition whose conversation this is (CD8). An approval answers 303 to the composition (4.5)."
     },
     "incidentId": {
@@ -171,7 +171,7 @@
           "$ref": "https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/evidence"
         },
         "compose": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/askRef",
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v3.json#/$defs/askRef",
           "$comment": "v4: the composition, candidate and instruction this objective was composed from."
         },
         "about": {

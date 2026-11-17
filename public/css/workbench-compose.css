@@ -279,6 +279,15 @@ a.wb-cc-sx:hover {color:var(--text);border-color:var(--line-2)}
 .wb-cv-tab.is-proposed path {stroke:var(--orchid);stroke-dasharray:4 3;fill:#1a1320}
 .wb-cv-tab.is-proposed text,
 .wb-cv-tab.is-proposed .wb-cv-ico {fill:var(--orchid);color:var(--orchid)}
+/* A card inside another (docs/composition-lifecycle.md 2.3, 2.4): named on its tab, its box dashed, its ports offering
+   no binding. */
+.wb-cv-tab.is-inside path {stroke:var(--line-2);stroke-dasharray:2 3;fill:#14161a}
+.wb-cv-card.is-inside .wb-cv-box {stroke-dasharray:5 4}
+.wb-cv-card.is-inside .wb-cv-port {opacity:.55}
+.wb-ol-inside,
+.wb-cc-inside {gap:6px}
+.wb-cc-inside {display:flex;align-items:center;margin:6px 0 0;font-size:12.5px}
+.wb-ci-inside .wb-cc-h {display:flex;align-items:center;gap:6px}
 .wb-cv-moveto>rect {fill:none;stroke:var(--orchid);stroke-width:1.5;stroke-dasharray:5 4}
 .wb-cv-moveto>path {fill:none;stroke:var(--orchid);stroke-width:1.5;stroke-dasharray:2 4;stroke-linecap:round}
 .wb-cv-moveto circle {fill:var(--orchid)}

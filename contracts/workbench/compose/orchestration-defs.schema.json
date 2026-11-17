@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v5.json",
+  "$id": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v6.json",
   "title": "Compose orchestrations: definitions",
   "description": "What the workbench draws of a run’s orchestration and keeps of a composition derived from one, by reference: the candidate (cards, bindings, an optional basis and where it was derived from), the run page’s Orchestration tab drawn from the run’s own kept evidence (the call tree as placed cards and links), and its derive sheet.",
   "$comment": "v1 (flight frontier-compose-orchestration-f1-20261115; the plan's OD7: new definitions in a new file, so compose-defs v1 and its 40 dependants stay). Slice 1 draws a run's own evidence only (external/sfx-api/event v2: nested-capability-invocation.v1, execution-graph-captured.v1, execution-outcome-returned.v1), so viewing reads no capability and admits nothing. A call is identified by the cursor of its nested invocation (OD12). A cell is a step or a call: a call is a cell a nested invocation names as its invokingCellId (src/lib/run-calls.js). Kinds are the estate's, mapped from the calling cell's port platform by policy/workbench compose.callKinds, with their words, icons and tones (workbench/outcome-defs v2 tone; OD6); an unmapped platform is drawn as itself. derivedFrom and every shownBy are provenance: src/lib/composition.js canonicalCandidate leaves them out of the digest, as it does a source's read (OD8). Every box and link is placed by src/lib/orchestration-view.js (Ring 0), so views only draw. What a schema cannot state (a claim names a card of the candidate holding the capability it claims; the scenario's segment is the imported source's; each operation once) is Ring 0 structure in src/lib/composition.js integrityProblems. By reference (flight frontier-composition-correction-20261116; docs/composition-by-reference.md CE1 to CE3): a candidate names the capabilities it binds and the run it came from; it carries no declaration, no copied operation and no run evidence. The scenario, claim, segment, comparison and derivation definitions of the copying path are gone, and derivedFrom names the run and, when the capability is a call’s, that call.",
@@ -93,7 +93,7 @@
           "$ref": "#/$defs/cursor"
         },
         "capabilityId": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/capabilityId"
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v3.json#/$defs/capabilityId"
         },
         "readAt": {
           "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"
@@ -115,13 +115,13 @@
       "$comment": "A composition candidate: its cards (pins of declared capabilities) and bindings, the admitted assembly it derives from when it has one, and the run it was derived from when it was. Closed: it has no member for a declaration’s document, a copied operation or a run’s evidence, so none can be stored. Its operations are its cards in the order they were placed.",
       "properties": {
         "revision": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/revision"
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v3.json#/$defs/revision"
         },
         "digest": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/digest"
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v3.json#/$defs/digest"
         },
         "basis": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/basis"
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v3.json#/$defs/basis"
         },
         "derivedFrom": {
           "$ref": "#/$defs/derivedFrom"
@@ -131,7 +131,7 @@
           "maxItems": 200,
           "x-uniqueBy": "id",
           "items": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/card"
+            "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v3.json#/$defs/card"
           }
         },
         "bindings": {
@@ -139,7 +139,7 @@
           "maxItems": 400,
           "x-uniqueBy": "id",
           "items": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/binding"
+            "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v3.json#/$defs/binding"
           }
         }
       }
@@ -252,7 +252,7 @@
           "$ref": "#/$defs/cursor"
         },
         "capabilityId": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/capabilityId"
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v3.json#/$defs/capabilityId"
         },
         "offsetMs": {
           "$ref": "#/$defs/offsetMs"
@@ -345,14 +345,14 @@
           "$comment": "Empty only when the run's admission named no capability."
         },
         "namespaceId": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/namespaceId"
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v3.json#/$defs/namespaceId"
         },
         "revision": {
           "type": "string",
           "pattern": "^[A-Za-z0-9][A-Za-z0-9:._+/=-]{0,39}$"
         },
         "definitionDigest": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/definitionDigest"
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v3.json#/$defs/definitionDigest"
         },
         "call": {
           "type": "object",
@@ -509,7 +509,7 @@
           ]
         },
         "capabilityId": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/capabilityId"
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v3.json#/$defs/capabilityId"
         },
         "operationId": {
           "$ref": "#/$defs/operationId"
@@ -523,7 +523,7 @@
           "maxItems": 200,
           "uniqueItems": true,
           "items": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/capabilityId"
+            "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v3.json#/$defs/capabilityId"
           }
         }
       }

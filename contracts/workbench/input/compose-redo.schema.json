@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/workbench/input/compose-redo/v2.json",
+  "$id": "https://www.sidefx.io/contracts/workbench/input/compose-redo/v3.json",
   "title": "Redo",
   "description": "Writing the candidate revision an undo left as the next revision (CD18).",
   "$comment": "A finished revision is never rewritten.",
@@ -19,7 +19,7 @@
       "const": "compose-redo"
     },
     "at": {
-      "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/revisionField",
+      "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v3.json#/$defs/revisionField",
       "$comment": "The candidate revision the form was rendered at: a form made for an earlier revision changes nothing and answers the conflict notice (plan 7.5)."
     }
   },

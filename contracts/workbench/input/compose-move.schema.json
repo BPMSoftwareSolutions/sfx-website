@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/workbench/input/compose-move/v2.json",
+  "$id": "https://www.sidefx.io/contracts/workbench/input/compose-move/v3.json",
   "title": "Move a card",
   "description": "Moving one card on the grid (a drag, the move mode's arrows, or the outline's form): layout only (CC2).",
   "$comment": "CC2: members for a card and grid coordinates only; nothing about meaning.",
@@ -21,13 +21,13 @@
       "const": "compose-move"
     },
     "card": {
-      "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/cardId"
+      "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v3.json#/$defs/cardId"
     },
     "x": {
-      "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/gridField"
+      "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v3.json#/$defs/gridField"
     },
     "y": {
-      "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v2.json#/$defs/gridField"
+      "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v3.json#/$defs/gridField"
     }
   },
   "examples": [
