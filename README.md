@@ -58,6 +58,8 @@ The [capability authoring lifecycle and flywheel](docs/capability-authoring-life
 
 The [authoring-flight foundation decision](docs/authoring-flight-foundation.md) governs the process those connections must implement: plan structure, deterministic composition/control, inference roles, estate declaration fidelity, durable recovery, outcome-view authoring and independent OV3 operation. The [conformance plan, section 8.2](docs/authoring-conformance-plan.md#82-consumer-owned-flight-foundation) defines qualification and the primary/DR boundary. Historical deployment and suite results do not qualify these new requirements.
 
+[Composition is by reference](docs/composition-by-reference.md) (2026-11-16) defines capability composition as provider bindings to existing capabilities, records the major violation built in its place (a declaration imported whole, promotion by clone, a whole run copied into a composition), and sets rules CE1 to CE8 that keep all work cheap. The violation is recorded, not yet corrected.
+
 These rules are mandatory, and tests and CI enforce them. The model behind them is in [docs/architecture.md](docs/architecture.md): Ring 0 holds the foundational invariants, Ring 1 the contracts (JSON Schemas), and Ring 2 the variability (content). Variability depends on invariants, never the reverse.
 
 1. **Every boundary has a JSON Schema contract. No exceptions.** This covers:
@@ -94,6 +96,12 @@ These rules are mandatory, and tests and CI enforce them. The model behind them 
    - Their status and provenance (evidence, availability, illustrative) are contracted fields from shared definitions, rendered generically.
    - Removing content never removes the capability to publish it again.
    - If a fact changing needs code or a new contract version, fix the boundary, not the instance. See [docs/architecture.md](docs/architecture.md), "Facts are variability".
+10. **Reuse by reference, and keep it cheap.** See [docs/composition-by-reference.md](docs/composition-by-reference.md), CE1 to CE8.
+    - A composition binds existing declared capabilities as providers. Nothing clones or regenerates a capability, and nothing copies a declaration or a run’s evidence into a stored document, a request, a page or a test case.
+    - A document’s size follows what was authored, never what it refers to. Every stored member is closed and bounded.
+    - A limit that ordinary use passes is a stop: it is never raised, excepted or drawn as a state.
+    - A plan names what was read to establish that no existing mechanism serves, and states its cost, before it is approved.
+    - Enforcement (`architecture/composition-economy`) is specified and not yet built; today’s composition contracts fail it.
 
 **Adding a boundary, policy file or data file:**
 1. Write the schema in `contracts/<area>/<name>.schema.json` with a versioned `$id`. Encode the invariants as constraints, and give the reason for each in a `$comment`.

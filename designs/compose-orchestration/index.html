@@ -130,6 +130,10 @@ footer { padding: 40px 0 60px; color: var(--muted); font-size: 13px; }
 </div></header>
 <main>
 
+<section id="violation"><div class="wrap">
+  <div class="callout gold"><p><b>Architecture violation, recorded 2026-11-16.</b> The owner defined composition as provider bindings to capabilities that already exist, and named cloning a capability or copying a run a major violation (<code>docs/composition-by-reference.md</code>, rules CE1 to CE8). This design promotes a derived composition by cloning its imported source first and leaves composed calls, the reference form, to a later slice. That order is the violation. The screens below are the record of what was approved and built; they are not the design to continue.</p></div>
+</div></section>
+
 <section id="why"><div class="wrap">
   <h2>1. Why the Composer can’t draw this today</h2>
   <p class="sub">The Composer and the estate compose in two different ways.</p>

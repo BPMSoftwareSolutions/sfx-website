@@ -149,6 +149,29 @@ The owner's supplied incident-build account names six such operations. That late
 
 **Status (2026-11-14, the authoring conformance build):** the F08 correction (`22fc42b`) is merged into the build (`3432ecf`); the boundary's shipped, permitted and exercised checks and the authoring independence observation were green at that merge (467 tests, 458 passing; the failures were the then-pending checks of other tracks). The authoring build adds no Host operation: the program decision and the retained page are estate capabilities read through approved runs, and the transport release script uses only the established admission and output reads.
 
+### F09 — Composition was built as copying
+
+**Added 2026-11-16, inspected at `cd678fd`. Priority: major architecture violation, named by the owner. C09’s bound on retained payloads, C10, and Ring 0’s composition-by-reference rule.**
+
+The owner defined capability composition as provider bindings to capabilities that already exist, and named recreating them “artificially intelligent and really stupid”: “Cloning and regenerating excessive amounts of data will destroy the entire platform.” The [decision](composition-by-reference.md) holds the definition, the record and the policy; this finding registers it against the consumer.
+
+What the consumer does, as inspected:
+
+- **Import** keeps a declared capability’s whole document in the candidate (`candidate.source`, `workbench/compose/promotion-defs`), in every kept revision, and sends it again in the promotion request (`workbench/compose/promotion-request`). **Promotion** has the estate re-express that copy under a new identity (`promote-capability-composition`): a clone.
+- **Derivation** copies a capability’s operations into a segment over that source ([compose orchestrations](compose-orchestration-plan.md), slice 1). The reference form, composed calls through `uses provider`, was left to slice 2.
+- **Whole-run capture** keeps a run’s executions, graphs and flow in the candidate (`candidate.runCapture`, `workbench/compose/run-capture`): 1,093,837 bytes for run `34193871`, in the composition and in each of up to 100 kept revisions, with about 1.3 MB sent inline on each composer and review page. The candidate passes the objective bound of 4,000 characters by more than a million, and the page says it does not fit.
+- **The root-declaration read** (`10ba872`) would promote a clone of OV3’s router from a whole-run composition.
+
+C09 already says bounds, truncation and retrievable artifact references “must be explicit contracts”; the capture’s contract bounds its lists at 20,000 items to fit the copy. Evidence is retained by the estate and referenced by identity and digest; the capture duplicates it.
+
+**How it entered:** through approved plans that presented each step as progress on existing mechanisms (flights `frontier-compose-promotion-20261115`, the compose orchestration flights, `frontier-derive-root-20261116`, `frontier-promote-inquiry-20261116`). None named the step as a departure from the model, so no approval decided one ([architecture.md 7.6](architecture.md#76-governance-keeping-the-invariants-hard-to-change)). A further correction on the same path (`3d09cb9`, flight `frontier-derive-producer-20261116`) was built, held before landing and reverted (`7ccf5c5`).
+
+**Correction:** not started. The policy is rules CE1 to CE8 of the decision, stated in architecture.md section 3, the README’s rule 10 and AGENTS.md rule 13. The contracts and modules that carry the violation are marked where they stand.
+
+**Enforcement:** `architecture/composition-economy` is specified in [the decision, section 4](composition-by-reference.md#4-enforcement) and not built: a new check needs the owner’s approval, and it will be red on the present contracts, which stops the deploy.
+
+**Close when:** the five conditions of [the decision, section 6](composition-by-reference.md#6-close-when) hold: composition promoted as provider bindings and proven by a run; no stored composition, revision or request carrying a declaration or a run’s evidence; a derived composition naming its run by reference; the economy contract passing with no baseline exception; the two plans rewritten to the reference path.
+
 ## Did `/designs/*` cause this?
 
 See also F08 above: the consumer's own API policy and fake were another propagation path, independent of prototype copying.

@@ -1,5 +1,10 @@
 // @ts-check
 /**
+ * ARCHITECTURE VIOLATION, recorded 2026-11-16 (docs/composition-by-reference.md, rules CE1 to CE3; AGENTS.md rule 13).
+ * Import copies a capability's whole declaration into the candidate, and promotion has the estate re-express that copy
+ * under another identity: a clone. Composition binds existing capabilities as providers and names them by identity and
+ * digest. Kept as built until the correction: do not extend this module, and do not model another on it.
+ *
  * The Capability Composer's import and promotion (flight frontier-compose-promotion-20261115, plan revision 10, step 3):
  * a declared capability's complete authority imported into a saved, principal-owned composition, and that saved
  * candidate promoted into a new admitted capability under a target identity. Generic: the capabilities an import and a

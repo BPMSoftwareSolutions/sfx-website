@@ -1,5 +1,10 @@
 // @ts-check
 /**
+ * ARCHITECTURE VIOLATION, recorded 2026-11-16 (docs/composition-by-reference.md, rule CE1; AGENTS.md rule 13). The
+ * scenario derived here is a segment of operations copied over an imported declaration, promoted by clone. The model's
+ * form is the composed call: an operation that binds an existing capability as its provider. Kept as built until the
+ * correction: do not extend the segment form.
+ *
  * Deriving a composition from a run, and comparing its claims with another run (docs/compose-orchestration-plan.md 3,
  * 6 and 7.2; Ring 0). Pure: the caller reads the run's evidence (./run-calls.js) and resolves each called capability
  * into a card from the person's own catalog and details reads (CC3); nothing here reads, resolves or admits. No policy

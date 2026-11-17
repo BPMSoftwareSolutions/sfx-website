@@ -3,7 +3,7 @@
   "$id": "https://www.sidefx.io/contracts/workbench/compose/run-capture/v2.json",
   "title": "Whole-run composition capture",
   "description": "The source run from its root: every invocation occurrence in cursor order, its hierarchy and invoking execution, shared graph definitions with their exact cells and port edges, and observed edge-execution flow. Reader identity and time are provenance. No field-level input mapping is inferred from port adjacency or observed payload values.",
-  "$comment": "Stored and versioned through the existing composition candidate and composition-revision boundaries. Graph cells/edges preserve declaration extensions; strict fields type what the consumer uses. Referential integrity is checked by captureRun before storage. This evidence form cannot be promoted as a clone of the root source declaration.",
+  "$comment": "Stored and versioned through the existing composition candidate and composition-revision boundaries. Graph cells/edges preserve declaration extensions; strict fields type what the consumer uses. Referential integrity is checked by captureRun before storage. This evidence form cannot be promoted as a clone of the root source declaration. ARCHITECTURE VIOLATION, recorded 2026-11-16 (docs/composition-by-reference.md, CE2 to CE4): this contract copies a run's executions, graphs and flow into a stored candidate (1,093,837 bytes for run 34193871, again in every kept revision), with lists bounded at 20,000 items and open graph cells so the copy fits. The estate retains the run; a composition names it by run id and events digest. Kept as built until the correction; do not extend, and do not model another contract on it.",
   "type": "object",
   "additionalProperties": false,
   "required": [

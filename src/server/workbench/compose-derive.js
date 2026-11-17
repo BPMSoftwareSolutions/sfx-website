@@ -1,5 +1,11 @@
 // @ts-check
 /**
+ * ARCHITECTURE VIOLATION, recorded 2026-11-16 (docs/composition-by-reference.md, rules CE1 to CE4; AGENTS.md rule 13).
+ * A whole-run derivation copies the run into the candidate and reads its root's declaration to promote by clone (for an
+ * OV3 pursuit, the router); a call's derivation copies that capability's operations over an imported declaration.
+ * Composition binds existing capabilities as providers, and a run is named by its id and events digest. Kept as built
+ * until the correction: do not extend this module, and do not model another on it.
+ *
  * Compose orchestrations in the Capability Composer: a complete retained run capture, or a composition derived from
  * one explicit call of a run (docs/compose-orchestration-plan.md 7.3, OD1, OD11, OD12), the way the estate composes
  * (its operations in order, each call claimed as what the run called), and the views of it. Generic: the run's evidence

@@ -1,5 +1,10 @@
 // @ts-check
-/** Whole-run derivation. A retained execution is an occurrence, never a capability-deduplicated card.
+/** ARCHITECTURE VIOLATION, recorded 2026-11-16 (docs/composition-by-reference.md, rules CE2 to CE4; AGENTS.md rule 13).
+ * This module copies a run's executions, graphs and flow into a stored candidate: 1,093,837 bytes for run 34193871, and
+ * again in every kept revision. The estate retains the run; a composition names it by run id and events digest and
+ * reads it where it is kept. Kept as built until the correction: do not extend, and do not model another module on it.
+ *
+ * Whole-run derivation. A retained execution is an occurrence, never a capability-deduplicated card.
  * Graph definitions share their digest; invocation order and parentage remain in the run. Captured graph
  * ports and edge testimony establish flow, not field-level argument expressions or permission to replay.
  */
