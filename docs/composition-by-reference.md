@@ -96,6 +96,8 @@ CE4 to CE8 bind plans and the people and agents who write them. They are stated 
 
 ## 6. Close when
 
+The correction is proposed in [the correction plan](composition-correction-plan.md): what was read, the mechanism (existing estate capabilities only), each step’s cost and what the reading did not settle. It is not approved and nothing is built.
+
 1. A composition is promoted as provider bindings to existing capabilities, and one run of the result calls them. What that needs is established by reading first (CE5): the estate’s existing composition capabilities (`analysis-capability-composition-*`, `read-declared-composition`, the compiler’s `uses provider` form) have not been read for this purpose.
 2. No stored composition, kept revision or promotion request carries a declaration’s document or a run’s evidence. Compositions stored with them are read through a declared migration.
 3. A composition derived from a run names the run and the calls it came from, and draws the run from the run’s own page.
