@@ -412,17 +412,18 @@
   "expect": {
     "capabilityId": "sample-orchestrator",
     "capabilities": [
+      "sample-orchestrator",
       "sample-worker",
       "sample-probe",
       "sample-other"
     ],
-    "provenance": "Synthetic event corpus: sample-orchestrator calls one capability twice and another once, and each repeated worker calls a probe. Deriving from the whole run places 3 cards, each capability once, in the order first called."
+    "provenance": "Synthetic event corpus: sample-orchestrator calls one capability twice and another once, and each repeated worker calls a probe. Deriving from the whole run places 4 cards: the run’s own capability, then each it called, once, in the order each first ran."
   },
   "providers": [
     {
-      "capabilityId": "sample-worker",
+      "capabilityId": "sample-orchestrator",
       "input": {
-        "contractId": "sample-worker-request.v1",
+        "contractId": "sample-orchestrator-request.v1",
         "schema": {
           "type": "object",
           "additionalProperties": false,
@@ -431,6 +432,43 @@
           ],
           "properties": {
             "subject": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          }
+        }
+      },
+      "outcome": {
+        "contractId": "sample-orchestrator.v1",
+        "schema": {
+          "type": "object",
+          "required": [
+            "status"
+          ],
+          "properties": {
+            "status": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          }
+        }
+      },
+      "provenance": "Fixture contracts standing in for the declared ones: the capability ran in this run; its schemas here are not read from the estate."
+    },
+    {
+      "capabilityId": "sample-worker",
+      "input": {
+        "contractId": "sample-worker-request.v1",
+        "schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status"
+          ],
+          "properties": {
+            "status": {
               "type": "string",
               "minLength": 1,
               "maxLength": 200
@@ -454,44 +492,7 @@
           }
         }
       },
-      "provenance": "Fixture contracts standing in for the declared ones: the capability is one this run called; its schemas here are not read from the estate."
-    },
-    {
-      "capabilityId": "sample-probe",
-      "input": {
-        "contractId": "sample-probe-request.v1",
-        "schema": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "status"
-          ],
-          "properties": {
-            "status": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 200
-            }
-          }
-        }
-      },
-      "outcome": {
-        "contractId": "sample-probe.v1",
-        "schema": {
-          "type": "object",
-          "required": [
-            "status"
-          ],
-          "properties": {
-            "status": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 200
-            }
-          }
-        }
-      },
-      "provenance": "Fixture contracts standing in for the declared ones: the capability is one this run called; its schemas here are not read from the estate."
+      "provenance": "Fixture contracts standing in for the declared ones: the capability ran in this run; its schemas here are not read from the estate."
     }
   ],
   "target": "sample-orchestrator-then-worker",

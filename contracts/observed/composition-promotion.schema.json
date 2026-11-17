@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/observed/composition-promotion/v2.json",
+  "$id": "https://www.sidefx.io/contracts/observed/composition-promotion/v3.json",
   "title": "Independent composition promotion observations",
   "description": "What the shared crawl measures when a composition derived from each case is promoted by reference (test/helpers/workbench-compose-promotion.js): the review’s promotion form; the proposed turn’s request, a declared change whose DSL text binds the composition’s capabilities as providers and carries nothing of their declarations or of the run; its conformance to the declared input; a change of meaning refusing the earlier preparation at approval; one admission per approval; and the change’s disposition drawn. Every fact is required true: a fact the implementation does not meet is red.",
   "$comment": "v2 (flight frontier-composition-correction-20261116; docs/composition-by-reference.md CE1 to CE3): the import, the lossless source, the identity mapping and the clone’s equivalence went with the clone path they measured.",
@@ -16,7 +16,8 @@
     "reproposed",
     "promotionAdmitted",
     "duplicateSingle",
-    "resultDrawn"
+    "resultDrawn",
+    "undeclarableRefused"
   ],
   "properties": {
     "caseId": {
@@ -29,7 +30,7 @@
     },
     "requestByReference": {
       "const": true,
-      "$comment": "The proposed turn invokes the policy’s declared writer with its declared change: the policy’s envelope and payload members, and a DSL text naming each card’s capability once as a provider, in order, holding no execution id or event id of the run and no provider schema but the interface’s two."
+      "$comment": "The proposed turn invokes the policy’s declared writer with its declared change: the policy’s envelope and payload members, and a DSL text naming each card’s capability once as a provider, in the declared order, holding no execution id or event id of the run and no provider schema but the interface’s two."
     },
     "requestConforms": {
       "const": true,
@@ -58,6 +59,10 @@
     "resultDrawn": {
       "const": true,
       "$comment": "The review draws the change’s disposition as the run answered it, with the new capability."
+    },
+    "undeclarableRefused": {
+      "const": true,
+      "$comment": "Once the first card also feeds a third, the composer and the review name the bindings the estate’s grammar cannot declare and offer no promotion, and a promotion posted for that candidate is refused."
     }
   }
 }

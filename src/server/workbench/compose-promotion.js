@@ -1,9 +1,11 @@
 // @ts-check
 /**
- * Promoting a composition into a new declared capability, by reference (docs/composition-by-reference.md CE1 to CE3;
- * docs/composition-correction-plan.md 2). The new capability is one scenario whose operations bind the composition's
- * cards as their providers, in the order they were placed (src/lib/composition-dsl.js): each operation names its
- * provider by id, and the estate's compiler binds that id to its own generic invocation of the declared capability.
+ * Promoting a composition into a new declared capability, by reference: authoring (docs/composition-lifecycle.md 2.7;
+ * the owner, 2026-11-16: “Promotion is an authoring concern.”). It proposes one governed change and calls none of the
+ * composition's capabilities. The declared scenario is the composition as composed (src/lib/composition-dsl.js): one
+ * operation per card, each binding its card's capability as provider by id, in the order the bindings give, each binding
+ * declared as the data passing between its two operations; the estate's compiler binds each id to its own generic
+ * invocation of the declared capability. Bindings the estate's grammar cannot declare refuse the promotion, named.
  * Nothing of a provider's declaration is copied; the text's only schemas are the composition's interface (the first
  * provider's input and the last provider's outcome), because the DSL has no other way to name a contract.
  *
@@ -75,8 +77,9 @@ export function createComposePromotion(deps) {
    * @returns {Promise<{source: string} | {notice: string}>}
    */
   async function sourceOf(cand, named, token) {
-    const operations = operationsOf(cand, roles);
-    if (!operations.length) return { notice: 'conflict' };
+    const composed = operationsOf(cand, roles);
+    if ('error' in composed || !composed.operations.length) return { notice: 'conflict' };
+    const operations = composed.operations;
     const cardOf = new Map(cand.cards.map((/** @type {any} */ c) => [c.id, c]));
     /** @type {Map<string, any>} */
     const readsMade = new Map();
@@ -110,7 +113,9 @@ export function createComposePromotion(deps) {
      * @param {ComposeCtx} ctx @param {any} doc
      */
     async admissionOf(ctx, doc) {
-      const operations = operationsOf(doc.candidate, roles);
+      const composed = operationsOf(doc.candidate, roles);
+      if ('error' in composed) return { state: 'undeclarable', bindings: composed.bindings };
+      const operations = composed.operations;
       if (!operations.length) return { state: 'empty' };
       const offer = { capability: declared.promote.capability, operations };
       const p = doc.promotion;

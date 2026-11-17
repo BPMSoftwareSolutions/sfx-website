@@ -198,8 +198,9 @@ export function createComposeAdmin(deps) {
         outlineForm: await edits.outlineOf(ctx, doc, { drift, ...view }),
         ov3: await ask.panelOf(ctx, doc, state.ask, read),
         proposal,
-        // The operations a promotion would declare, in order (src/lib/composition-dsl.js; no read).
-        operations: operationsOf(doc.candidate, deps.policy.compose.roles),
+        // The operations a promotion would declare, as composed, or the bindings the estate's grammar cannot declare
+        // (src/lib/composition-dsl.js; no read).
+        ...((/** @type {import('../../lib/composition-dsl.js').Declared} */ declared) => ('error' in declared ? { undeclarable: declared.bindings } : { operations: declared.operations }))(operationsOf(doc.candidate, deps.policy.compose.roles)),
       },
       { status: state.status, title: doc.title }
     );

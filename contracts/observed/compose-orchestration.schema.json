@@ -19,7 +19,8 @@
     "noEvidenceCopied",
     "provenanceOutsideDigest",
     "editsCarryReference",
-    "operationsInPlacementOrder",
+    "operationsFollowBindings",
+    "undeclarableRefused",
     "dslByReference",
     "sizeFollowsCards",
     "storedReadByReference",
@@ -71,10 +72,6 @@
       "const": true,
       "$comment": "Placing, binding, unbinding, removing, repinning, restoring and a proposal’s meaning applied each carry derivedFrom unchanged."
     },
-    "operationsInPlacementOrder": {
-      "const": true,
-      "$comment": "The operations are the derived cards in the order placed: the first fed by the composition’s request, the second by the first once a binding joins them, every other by nothing."
-    },
     "dslByReference": {
       "const": true,
       "$comment": "The DSL names each card’s capability once, as the provider of its own operation, in order; maps each top-level member of the first provider’s input from the scenario and, once bound, each of the second’s from the operation before it; answers the last operation’s outcome; and holds no schema but the first provider’s input and the last provider’s outcome."
@@ -119,7 +116,7 @@
           "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v5.json#/$defs/candidate"
         },
         "operations": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose/promotion-defs/v4.json#/$defs/operations"
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose/promotion-defs/v5.json#/$defs/operations"
         }
       }
     },
@@ -154,7 +151,7 @@
     },
     "cardsFromRun": {
       "const": true,
-      "$comment": "The capabilities deriving places are the case’s, and an independent walk of the run’s events gives them: every capability the scope called, each once, in the order it was first called (the whole run: every call; a call: it and every call inside it) (docs/composition-lifecycle.md 2.3; the owner, 2026-11-16: “I should see all the capability cards from the derived run in the created composition.”)."
+      "$comment": "The capabilities deriving places are the case’s, and an independent walk of the run’s events gives them: every capability that ran in the scope, each once, in the order it first ran (the whole run: its own capability, then every capability it called; a call: its capability and every capability called inside it)."
     },
     "everyCard": {
       "const": true,
@@ -163,6 +160,14 @@
     "sizeFollowsCards": {
       "const": true,
       "$comment": "The derived candidate and its DSL text are the same when the run’s events keep only each capability’s first call (no graph, no return, no repeated call), and the text is within policy/workbench compose.promotion.sourceMaxChars: their size follows the capabilities placed, never the run’s."
+    },
+    "operationsFollowBindings": {
+      "const": true,
+      "$comment": "The operations are the composition as composed (docs/composition-lifecycle.md 2.7): with no binding, one per card in the order placed, the first fed by the request and the rest by nothing; with the first card bound to the second, the second fed by the first; with a later card bound to an earlier one, the earlier declared right after it and fed by it."
+    },
+    "undeclarableRefused": {
+      "const": true,
+      "$comment": "A card fed by two cards, a card feeding two, and a cycle of bindings are each refused with exactly those bindings named; nothing is dropped."
     }
   }
 }

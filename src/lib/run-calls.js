@@ -244,11 +244,11 @@ export function findExecution(run, capabilityIds) {
 }
 
 /**
- * What a composition derived from a run places (docs/composition-lifecycle.md 2.3): one card for every capability the
- * scope called, each capability once, in the order it was first called. The scope of the whole run ('root') is every
- * call the run made; the scope of a call is that call and every call inside it, at any depth. A run that called nothing
- * places its own capability. Undefined when the run holds no such call. Nothing of the run is copied by the caller: it
- * names the run, the call and the capability of the scope.
+ * What a composition derived from a run places (docs/composition-lifecycle.md 2.3): one card for every capability that
+ * ran in the scope, each capability once, in the order it first ran. The whole run's ('root') is the run's own capability
+ * and every capability it called, at any depth; a call's is that call's capability and every capability called inside
+ * it. Nothing is placed or left out for what a capability is or does. Undefined when the run holds no such call. Nothing
+ * of the run is copied by the caller: it names the run, the call and the capability whose execution was the scope.
  * @param {RunCalls} run @param {'root' | number} key
  * @returns {{capabilityId: string, call?: Call, capabilities: {capabilityId: string, namespaceId?: string}[]} | undefined}
  *   capabilityId: the scope's own (the run's, or the call's); call: the call, for a call's scope
@@ -273,13 +273,14 @@ export function derivedCapabilities(run, key) {
       }
     }
   }
+  const own = call ? call.capabilityId : run.root.capabilityId;
+  if (!own) return undefined;
   /** @type {Map<string, {capabilityId: string, namespaceId?: string}>} */
   const placed = new Map();
+  // The whole run's own capability ran first: it is the first card, as a call's own capability is.
+  if (!call) placed.set(own, { capabilityId: own, ...(run.root.namespaceId ? { namespaceId: run.root.namespaceId } : {}) });
   for (const c of scope.sort((a, b) => a.cursor - b.cursor)) {
     if (!placed.has(c.capabilityId)) placed.set(c.capabilityId, { capabilityId: c.capabilityId, ...(c.namespaceId ? { namespaceId: c.namespaceId } : {}) });
   }
-  const own = call ? call.capabilityId : run.root.capabilityId;
-  if (!own) return undefined;
-  const capabilities = placed.size ? [...placed.values()] : [{ capabilityId: own, ...(run.root.namespaceId ? { namespaceId: run.root.namespaceId } : {}) }];
-  return { capabilityId: own, ...(call ? { call } : {}), capabilities };
+  return { capabilityId: own, ...(call ? { call } : {}), capabilities: [...placed.values()] };
 }

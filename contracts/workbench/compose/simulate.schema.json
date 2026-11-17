@@ -498,7 +498,7 @@
           }
         },
         "admission": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose/promotion-defs/v4.json#/$defs/admission",
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose/promotion-defs/v5.json#/$defs/admission",
           "$comment": "v4: proposing for admission is declared (promote-capability-composition, policy/workbench compose.promotion): the promotion's state for an imported candidate."
         },
         "status": {

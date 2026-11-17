@@ -919,7 +919,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/content/workbench-compose/v9.json",
+          "schema": "https://www.sidefx.io/contracts/content/workbench-compose/v10.json",
           "enforcedBy": [
             "runtime-data",
             "manifest-source",
@@ -2928,7 +2928,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/observed/composition-promotion/v2.json",
+          "schema": "https://www.sidefx.io/contracts/observed/composition-promotion/v3.json",
           "enforcedBy": [
             "observed"
           ]

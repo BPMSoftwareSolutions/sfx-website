@@ -1496,6 +1496,7 @@
   "expect": {
     "capabilityId": "request-capability-from-objective-v3",
     "capabilities": [
+      "request-capability-from-objective-v3",
       "ask-system-one",
       "http-exchange",
       "ask-model",
@@ -1513,9 +1514,52 @@
       "verify-objective-fulfillment",
       "sql-database-reader"
     ],
-    "provenance": "Run 34193871-4572-f179-b63c-a192a3714ebc, events answer sha256:8278a0e3428d4ebac715ca23c7ecbce58cdfec78ba00477a27b6430eb37a3772 (2,561 events), read 2026-11-16: OV3's router, request-capability-from-objective-v3, made 54 calls to 16 capabilities. Deriving from the whole run places one card for each, in the order each was first called; the router that ran them is named as where the composition came from, not placed. Graphs and edge testimony are not read by deriving and are not kept."
+    "provenance": "Run 34193871-4572-f179-b63c-a192a3714ebc, events answer sha256:8278a0e3428d4ebac715ca23c7ecbce58cdfec78ba00477a27b6430eb37a3772 (2,561 events), read 2026-11-16: OV3's router, request-capability-from-objective-v3, made 54 calls to 16 capabilities. Deriving from the whole run places one card for every capability that ran: the run’s own first, then each it called, in the order each first ran. Graphs and edge testimony are not read by deriving and are not kept."
   },
   "providers": [
+    {
+      "capabilityId": "request-capability-from-objective-v3",
+      "input": {
+        "contractId": "request-capability-from-objective-v3-request.v1",
+        "schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "objective"
+          ],
+          "properties": {
+            "objective": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            }
+          }
+        }
+      },
+      "outcome": {
+        "contractId": "request-capability-from-objective-v3.v1",
+        "schema": {
+          "type": "object",
+          "required": [
+            "contractId",
+            "status"
+          ],
+          "properties": {
+            "contractId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "status": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          }
+        }
+      },
+      "provenance": "Fixture contracts standing in for the declared ones: the capability ran in this run; its schemas here are not read from the estate."
+    },
     {
       "capabilityId": "ask-system-one",
       "input": {
@@ -1551,44 +1595,7 @@
           }
         }
       },
-      "provenance": "Fixture contracts standing in for the declared ones: the capability is one this run called; its schemas here are not read from the estate."
-    },
-    {
-      "capabilityId": "http-exchange",
-      "input": {
-        "contractId": "http-exchange-request.v1",
-        "schema": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "answer"
-          ],
-          "properties": {
-            "answer": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 200
-            }
-          }
-        }
-      },
-      "outcome": {
-        "contractId": "http-exchange.v1",
-        "schema": {
-          "type": "object",
-          "required": [
-            "status"
-          ],
-          "properties": {
-            "status": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 200
-            }
-          }
-        }
-      },
-      "provenance": "Fixture contracts standing in for the declared ones: the capability is one this run called; its schemas here are not read from the estate."
+      "provenance": "Fixture contracts standing in for the declared ones: the capability ran in this run; its schemas here are not read from the estate."
     }
   ],
   "target": "executive-financial-report-composed",

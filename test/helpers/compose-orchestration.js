@@ -159,10 +159,24 @@ export function observeComposeOrchestration(add, screens = new Map()) {
     const editsCarryReference = c2 !== undefined && [placed, bound, unboundAgain, removed, back].every(keeps) && !refused(repinned) && keeps(/** @type {any} */ (repinned).candidate) && !('error' in proposed) && keeps(/** @type {any} */ (proposed).candidate);
 
     // ------------------------------------------------------------ the operations and the DSL
-    const loose = operationsOf(candidate, policy.roles);
-    const joined = refused(bound) ? [] : operationsOf(bound, policy.roles);
+    /** The operations, or the refusal, of the candidate with these bindings. @param {any[]} bindings */
+    const declare = (bindings) => operationsOf({ cards: candidate.cards, bindings }, policy.roles);
+    /** A binding from one card's product to another's input. @param {string} bid @param {any} a @param {any} z */
+    const flow = (bid, a, z) => ({ id: bid, from: { card: a.id, role: policy.roles.products[0], contractId: a.contracts[1].contractId }, to: { card: z.id, role: policy.roles.inputs[0], contractId: z.contracts[0].contractId } });
+    const ops = (/** @type {any} */ r) => ('operations' in r ? r.operations : []);
+    const loose = ops(declare([]));
+    const joined = refused(bound) ? [] : ops(operationsOf(bound, policy.roles));
     const expected = (/** @type {string} */ fed2) => candidate.cards.map((k, i) => ({ card: k.id, capabilityId: k.capability.capabilityId, fed: i === 0 ? 'request' : i === 1 ? fed2 : 'nothing' }));
-    const operationsInPlacementOrder = same(loose, expected('nothing')) && same(joined, expected('previous'));
+    const c3 = candidate.cards[2];
+    // A later card bound to an earlier one: the earlier is declared right after it, fed by it.
+    const reversed = ops(declare([flow('b1', c2, c1)]));
+    const reversedOrder = [c2, c1, ...candidate.cards.slice(2)].map((k, i) => ({ card: k.id, capabilityId: k.capability.capabilityId, fed: i === 0 ? 'request' : i === 1 ? 'previous' : 'nothing' }));
+    const operationsFollowBindings = same(loose, expected('nothing')) && same(joined, expected('previous')) && same(reversed, reversedOrder);
+    const refusedWith = (/** @type {any[]} */ bindings, /** @type {string[]} */ ids) => { const r = declare(bindings); return 'error' in r && same(r.bindings, ids); };
+    const undeclarableRefused = c3 !== undefined
+      && refusedWith([flow('b1', c1, c3), flow('b2', c2, c3)], ['b1', 'b2'])
+      && refusedWith([flow('b1', c1, c2), flow('b2', c1, c3)], ['b1', 'b2'])
+      && refusedWith([flow('b1', c1, c2), flow('b2', c2, c1)], ['b1', 'b2']);
     const contractOf = (/** @type {string} */ id, /** @type {'input'|'outcome'} */ role) => /** @type {any} */ (contracts.get(id))[role];
     const inputs = new Map(candidate.cards.map((k) => [k.id, contractOf(k.capability.capabilityId, 'input')]));
     const output = contractOf(last, 'outcome');
@@ -190,7 +204,7 @@ export function observeComposeOrchestration(add, screens = new Map()) {
     const small = derivedCapabilities(runCalls(reduced), key);
     const smallCandidate = revised({ derivedFrom: { runId, ...(small?.call ? { call: small.call.cursor } : {}), capabilityId: small?.capabilityId ?? '', readAt: c.run.readAt, readBy: READER }, cards: (small?.capabilities ?? []).map((x, i) => card(`c${i + 1}`, x.capabilityId)), bindings: [] }, 1);
     const smallBound = /** @type {any} */ (bind(smallCandidate, binding, policy.roles, bounds));
-    const again = refused(smallBound) ? { error: 'refused' } : compositionSource({ target: c.target, intent: c.purpose, operations: operationsOf(smallBound, policy.roles), forms: policy.promotion.forms, inputs, output });
+    const again = refused(smallBound) ? { error: 'refused' } : compositionSource({ target: c.target, intent: c.purpose, operations: ops(operationsOf(smallBound, policy.roles)), forms: policy.promotion.forms, inputs, output });
     const sizeFollowsCards = reduced.length < events.length && same(smallCandidate, candidate) && 'source' in again && again.source === source && [...source].length <= policy.promotion.sourceMaxChars;
 
     // ------------------------------------------------------------ a composition stored in the copying shape, read again
@@ -241,7 +255,8 @@ export function observeComposeOrchestration(add, screens = new Map()) {
       noEvidenceCopied,
       provenanceOutsideDigest,
       editsCarryReference,
-      operationsInPlacementOrder,
+      operationsFollowBindings,
+      undeclarableRefused,
       dslByReference,
       sizeFollowsCards,
       storedReadByReference,

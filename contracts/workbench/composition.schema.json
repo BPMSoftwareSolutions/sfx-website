@@ -151,7 +151,7 @@
       }
     },
     "promotion": {
-      "$ref": "https://www.sidefx.io/contracts/workbench/compose/promotion-defs/v4.json#/$defs/promotionRef",
+      "$ref": "https://www.sidefx.io/contracts/workbench/compose/promotion-defs/v5.json#/$defs/promotionRef",
       "$comment": "The latest promotion proposed from this composition."
     }
   },

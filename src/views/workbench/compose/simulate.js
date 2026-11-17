@@ -350,6 +350,7 @@ function blocks(d) {
       ? html`<li>${bindingChip({ state: 'stale' })}<div><p>${fill(B.candidateStale, { revision: ck.revision, now: cand.revision })}</p></div></li>`
       : html`<li>${bindingChip({ state: 'not-published' })}<div><p>${B.candidateNotPublished}</p></div></li>`);
   }
+  if (d.review.admission.state === 'undeclarable') items.push(html`<li><span class="wb-fact wb-pm-nd">${icon('gap', 'wb-i-xs')}${cc.promotion.operationsTitle}</span><div><p>${fill(cc.promotion.undeclarable, { bindings: d.review.admission.bindings.join(', ') })}</p></div></li>`);
   if (d.review.admission.state === 'empty') items.push(html`<li><span class="wb-fact wb-pm-nd">${icon('gap', 'wb-i-xs')}${cc.promotion.operationsTitle}</span><div><p>${cc.promotion.empty}</p></div></li>`);
   return html`<section class="wb-pm-card wb-pm-blocks" aria-labelledby="pm-bl-h">
     <h3 class="wb-pm-h3" id="pm-bl-h">${icon('lock', 'wb-i-xs')}${B.title}</h3>
@@ -462,6 +463,8 @@ function admission(d) {
   const a = d.review.admission;
   const form = a.state === 'empty'
     ? absence({ icon: 'gap', title: P.operationsTitle, text: P.empty })
+    : a.state === 'undeclarable'
+    ? absence({ icon: 'gap', title: P.operationsTitle, text: fill(P.undeclarable, { bindings: a.bindings.join(', ') }), tone: 'warn' })
     : html`<p>${P.promoteLede}</p>
     <p class="wb-muted">${fill(P.promoteCapability, { capability: a.capability })}</p>
     <p class="wb-pm-sub">${P.operationsTitle}</p>${operationsList(a.operations ?? [])}

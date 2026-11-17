@@ -1,6 +1,8 @@
 # Composition lifecycle
 
-**Recorded 2026-11-16 at the owner's direction:** “Document the entire lifecycle so that we get the shit right.” **Owner:** Sidney Jones. **Governs:** every stage of a composition, from the run it may come from to the capability it is promoted into and that capability's own runs. It is bound by the rules of [composition by reference](composition-by-reference.md) (CE1 to CE8) and sits beside the [capability authoring lifecycle](capability-authoring-lifecycle.md), which governs authoring a new declaration. Composition never authors a declaration: it binds existing ones.
+**Recorded 2026-11-16 at the owner's direction:** “Document the entire lifecycle so that we get the shit right.” **Owner:** Sidney Jones. **Governs:** every stage of a composition, from the run it may come from to the capability it is promoted into and that capability's own runs. It is bound by the rules of [composition by reference](composition-by-reference.md) (CE1 to CE8) and sits beside the [capability authoring lifecycle](capability-authoring-lifecycle.md), which governs authoring a new declaration. A composition binds existing capabilities and copies none of them. Promoting it is authoring: one governed change declares a new capability whose circuit binds them (2.7).
+
+**The lifecycle is generic.** The owner, 2026-11-16: “The lifecycle is generic and shouldn't know anything about the cards that are on the canvas besides the fact that they are capabilities within the estate.” No stage decides anything by what a capability is, what it does or what it calls. A card is a capability in the estate, pinned; a binding is the person's claim; nothing else about either is known here.
 
 A change to any stage is checked against this document first. A stage it does not describe is not built until it is written here.
 
@@ -20,7 +22,7 @@ A change to any stage is checked against this document first. A stage it does no
 | 4. Compose | The person; OV3 by proposal | The composer | The person's catalog and details, as cards are placed or re-pinned | Each change of meaning as a kept revision; the layout apart | None (asking OV3 is a turn, approved like any) | Only an ask's turn |
 | 5. Check | The estate | The composer, the review | The check run's answer, when findings are drawn | The check's verdicts and its run id | One per check, when published (U31) | The person's |
 | 6. Review | The person | The review page | The composition; each provider's declared contract, when promoting | Nothing | None | None |
-| 7. Promote | The person | The review's promotion form | Each needed provider's declared contract; the writer's declared input | The promotion's reference: target, revision, digest, request digest, turn | None until approved | Proposes one turn |
+| 7. Promote (authoring) | The person | The review's promotion form | Each needed provider's declared contract; the writer's declared input | The promotion's reference: target, revision, digest, request digest, turn | None: it proposes; it calls nothing | Proposes one turn |
 | 8. Approve and declare | The person; the estate | The conversation | The preparation again, at approval | The turn's run id | One: `apply-declared-change` | The person's, of that turn |
 | 9. Discover and use | OV3; the person | An objective, or a direct declared invocation | The catalog | As any run | One per use | The person's |
 | 10. The second cycle | The person | The new run's Orchestration tab | As stage 2 | As stage 3 | None | None |
@@ -40,9 +42,9 @@ The run page's **Orchestration** tab draws what the run called from its retained
 **The owner, 2026-11-16, testing the correction in production:** “I should see all the capability cards from the derived run in the created composition.” The first build of the correction placed one card, for the capability that produced the run's outcome. That narrowed what the owner asked for and is corrected here.
 
 - **Scope.** The run bar's **Derive a composition** derives from the whole run. A card's derive action derives from that call.
-- **What is placed.** One card for every capability the scope called, each capability once, in the order it was first called. For the whole run, the scope is every call the run made: the run bar counts them (“35 calls to 14 capabilities” places 14 cards). For a call, the scope is that call and every call inside it, at any depth, so the call's own capability is the first card. The run's own capability, the one that ran the calls, is not placed: it is named as where the composition came from. A run that called nothing places its own capability.
+- **What is placed.** One card for every capability that ran in the scope, each capability once, in the order it first ran. For the whole run, that is the run's own capability and every capability it called, at any depth (a run whose bar reads “35 calls to 14 capabilities” places 15 cards: its own and the 14). For a call, it is that call's capability and every capability called inside it. No card is placed or left out for what it is or does: every capability that ran is a card.
 - **How each card is made.** Each capability is resolved from the person's own catalog and details reads (CC3). A card is a pin: identity, namespace, definition digest, revision, name, declared contract ids, scenario count, outcome variants. A capability the person's catalog does not list, or one it names no definition digest for, refuses the derivation with that notice. Nothing is placed partly.
-- **What is named.** `derivedFrom`: the run id, the call's cursor (absent for the whole run), the capability of the scope, and whose read it was and when. Provenance only: outside the digest.
+- **What is named.** `derivedFrom`: the run id, the call's cursor (absent for the whole run), the capability whose execution was the scope, and whose read it was and when. Provenance only: outside the digest.
 - **What is not derived.** No binding. The run's evidence keeps which capability called which, not which output fed which input, and the composer never invents a mapping (CC6). Bindings are the person's claims, or an OV3 proposal the person applies. No step, no operation, no graph, no event, no output and no declaration is copied (CE1, CE2).
 - **No run, no approval.** Deriving reads; it admits nothing and proposes no turn.
 - **Bound.** At most `policy/workbench` `compose.cardsMax` (40) cards. A scope that called more distinct capabilities is refused (`limit-cards`); deriving from one of its calls is the way in (CE4: the bound is not raised).
@@ -63,13 +65,16 @@ Whether a binding holds is the estate's answer. No check is published to this co
 
 ### 2.6 Review
 
-The review shows the candidate at its digest, what blocks a proposal, each capability at its exact revision with its declaration now, each binding with its finding, what the estate said about the whole, the layout named as not part of the meaning, and the promotion: the **operations in order** as they would be declared, and the form.
+The review shows the candidate at its digest, what blocks a proposal, each capability at its exact revision with its declaration now, each binding with its finding, what the estate said about the whole, the layout named as not part of the meaning, and the promotion: the operations as they would be declared (2.7), or the bindings the estate's grammar cannot declare, and the form.
 
-### 2.7 Promote
+### 2.7 Promote: authoring the composition as a capability
 
-- **The rule.** The new capability is one scenario. Every card is one operation, in the order the cards were placed, and each operation binds its card's capability as its provider (`operation <capability>.<card> uses provider <capability>`). The first operation takes the composition's request; a later one takes the output of the card just before it when a binding joins the two, and nothing otherwise (the estate sends its provider an empty request). A taken request is mapped member by member, each top-level member of the provider's declared input under its own name; nothing is renamed or invented.
-- **The interface.** The DSL has no way to name a contract by id, so the composition's input contract is the first provider's declared input schema and its output contract the last provider's declared output schema, written inline as the person's reads answer them. That is the one text a composition carries that another capability also declares; it grows with nothing else.
-- **What the person keeps on the canvas is what is called.** A derived composition holds the capabilities its run used. A capability that another card's capability calls is run by that provider already; if both stay, the promoted capability calls it again on its own. Removing a card before promoting is how a person keeps only what the new capability should call.
+The owner, 2026-11-16: “Promotion is an authoring concern.” Promotion proposes one governed change that declares a new capability. It calls none of the composition's capabilities: the only run it leads to is that change itself, once the person approves it (2.8). What the declared capability does when someone later runs it is what its declaration says, and nothing in this lifecycle reasons about it.
+
+- **What is declared: the composition, as composed.** One scenario. Each card is one operation bound to its card's capability as provider (`operation <new capability>.<card> uses provider <capability>`): a provider binding. Each binding is declared as the data passing between the two operations it joins, member by member: each top-level member of the receiving provider's declared input, read under its own name from the operation that feeds it. Nothing is renamed, invented or left out (CC6).
+- **What the estate's grammar can declare.** The estate's DSL takes an operation's input from the scenario's request (for its first operation) or from the operation just before it, and from nothing else. Its compiler refuses anything else: `DSL_VALUE_INVALID` “does not lead to this operation; name the scenario for its first operation, or the operation just before it” (compile runs `531dd069-803d-bb51-438e-59e6671d41ae`, `3fe14deb-5447-111a-bb7f-13de29c0b24c`, `03c1395a-7cde-13f4-7c38-0abe4dd65c5e`). So the operations' order is the bindings': a card a binding feeds is declared right after the card that feeds it. Where no binding decides the order, cards keep the order they were placed in. The first operation takes the scenario's request; an operation no binding feeds takes no input.
+- **What the grammar cannot declare is refused, never trimmed.** A card fed by two cards, a card that feeds two cards, or bindings that form a cycle cannot be written in that grammar. The review names those bindings and offers no promotion until they change; a promotion posted for them is refused. Nothing is dropped and nothing is reordered against a binding. Widening the grammar is estate work, and the owner's decision (CE8).
+- **The interface.** The DSL has no way to name a contract by id, so the composition's input contract is the first operation's provider's declared input schema and its output contract the last operation's provider's declared output schema, written inline as the person's reads answer them. That is the one text a composition carries that another capability also declares; it grows with nothing else.
 - **The text.** Written on the server from the saved candidate (`src/lib/composition-dsl.js`; every line form is `policy/workbench` `compose.promotion.forms`), at most 65,536 characters (the estate compiler's bound).
 - **The request.** One declared change: `declared-change.v1`, change kind `capability-from-dsl`, its payload `capability-from-dsl-change.v1` with the text and the members the policy names. Validated against `workbench/compose/promotion-request`, then prepared against the writer's own declared input (`invocations.prepare`: catalogue membership, the declared root input, its exact revision, the payload's conformance).
 - **The turn.** Proposed in the conversation; nothing is admitted. The review shows the exact text the request carries.
@@ -130,7 +135,8 @@ Nothing grows with the size of a run or of a declaration.
 | Derive | `not-in-catalog`, `not-pinnable`, `unavailable` | A capability the person's catalog does not list, one with no definition digest, or a read that failed |
 | Derive | `limit-cards`, `limit-compositions` | More capabilities than a composition holds; the person's compositions are at their bound |
 | Edit | `conflict` | The form was rendered for another revision |
-| Promote | `conflict`, `not-declared`, `too-large`, `unavailable` | Another revision, or a request that does not conform; a provider or the writer not declared; the text over its bound; a read failed |
+| Review | `undeclarable`, with the bindings named | Bindings the estate's grammar cannot declare (2.7); no promotion is offered until they change |
+| Promote | `conflict`, `not-declared`, `too-large`, `unavailable` | Another revision, bindings the grammar cannot declare, or a request that does not conform; a provider or the writer not declared; the text over its bound; a read failed |
 | Approve | `conflict` | The candidate changed since the promotion was proposed, or a declaration changed since it was prepared |
 
 ## 7. Enforcement
@@ -147,14 +153,17 @@ Nothing grows with the size of a run or of a declaration.
 | 2026-11-16 | “Cloning and regenerating excessive amounts of data will destroy the entire platform. Everything we do from now on needs to be inexpensive and cheap.” | CE1 to CE8; sections 3 to 5 |
 | 2026-11-16 | “I should see all the capability cards from the derived run in the created composition.” | 2.3 |
 | 2026-11-16 | “Document the entire lifecycle so that we get the shit right.” | This document |
+| 2026-11-16 | “The lifecycle is generic and shouldn't know anything about the cards that are on the canvas besides the fact that they are capabilities within the estate.” | Every stage |
+| 2026-11-16 | “Promotion is an authoring concern.” | 2.7 |
 
 ## 9. Status
 
 | Stage | Status |
 |---|---|
 | 2.1, 2.2 | In production |
-| 2.3 Derive | One card per capability the scope called: built with this document, deploys with the next push. Production (`d163d77`) places one card, for the outcome's producer |
-| 2.4, 2.6 | In production |
+| 2.3 Derive | Every capability that ran in the scope, the run's own included: built with this document, deploys with the next push. Production (`d163d77`) places one card, for the outcome's producer |
+| 2.4 | In production |
 | 2.5 Check | The verdicts and the check run's reference are in production; no check is published (U31) |
-| 2.7, 2.8 | In production since `d163d77`; the first promotion in production is the owner's |
+| 2.6, 2.7 | The declaration follows the bindings and refuses what the grammar cannot declare: built with this document, deploys with the next push. Production (`d163d77`) declares the cards in the order placed and takes a binding into account only between neighbouring cards: it does not decline an undeclarable composition, it declares less than was composed. No promotion should be approved in production until this deploys |
+| 2.8 | In production since `d163d77`; the first promotion in production is the owner's |
 | 2.9, 2.10 | Open: proven when a promoted capability is declared, run, and a later objective uses it |

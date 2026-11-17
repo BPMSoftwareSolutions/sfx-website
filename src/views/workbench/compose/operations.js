@@ -1,12 +1,14 @@
 // @ts-check
 /**
- * A composition's operations, by reference (docs/composition-by-reference.md; ctx.data operations, compose/promotion-defs
- * operations): its cards in the order they were placed, each bound as the provider of one operation, and what feeds
- * its request (the composition's own request, the operation before it, or nothing). What a promotion would declare,
- * drawn where the person composes and where they review; derived from the candidate, never read. And where a
- * composition was derived from: the run it names, a link back to that run's Orchestration tab.
+ * A composition's operations, by reference (docs/composition-lifecycle.md 2.7; ctx.data operations, compose/promotion-
+ * defs operations): one per card, each bound as the provider of one operation, in the order the bindings give, and what
+ * feeds its request (the composition's own request, the operation before it, or nothing); or the bindings the estate's
+ * grammar cannot declare. What a promotion would declare, drawn where the person composes and where they review;
+ * derived from the candidate, never read. And where a composition was derived from: the run it names, a link back to
+ * that run's Orchestration tab.
  *
- *   operationsPanel  above the composer's canvas: the operations in order, and the way to review and promote
+ *   operationsPanel  above the composer's canvas: the operations as a promotion would declare them (or the bindings
+ *                    the estate's grammar cannot declare), and the way to review and promote
  *   operationsList   the list itself (the review's promotion form draws it too)
  *   derivedChip      the status strip's chip for a derived composition, in the draft's place
  *
@@ -32,9 +34,13 @@ export function operationsList(operations) {
  * @param {any} d ctx.data (composition, operations)
  */
 export function operationsPanel(d) {
+  const P = cc.promotion;
+  if (d.undeclarable?.length) {
+    return html`<section class="wb-pm-card wb-cc-opsband" aria-labelledby="wb-cc-ops-h"><h2 id="wb-cc-ops-h">${icon('gap', 'wb-i-xs')}${P.operationsTitle}</h2>
+    <p>${fill(P.undeclarable, { bindings: d.undeclarable.join(', ') })}</p></section>`;
+  }
   const ops = d.operations ?? [];
   if (!ops.length) return '';
-  const P = cc.promotion;
   return html`<section class="wb-pm-card wb-cc-opsband" aria-labelledby="wb-cc-ops-h"><h2 id="wb-cc-ops-h">${icon('route', 'wb-i-xs')}${P.operationsTitle}</h2>
     ${operationsList(ops)}
     <a class="wb-btn wb-btn-ghost wb-btn-sm" href="${paths.composeReview(d.composition.id)}">${icon('admission', 'wb-i-sm')}${P.review}</a></section>`;

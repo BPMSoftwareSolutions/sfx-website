@@ -86,8 +86,9 @@ const writer = () => ({
 /**
  * What the case's events show, computed here, independently of src/lib/run-calls.js: every call in cursor order with its
  * parent call, the operation that made it (its local name in its caller) and the capability it reached; the run's own
- * capability; and what a derivation of the case's scope places: every capability the scope called, each once, in the
- * order first called (the whole run: every call; a call: it and every call inside it).
+ * capability; and what a derivation of the case's scope places: every capability that ran in the scope, each once, in
+ * the order it first ran (the whole run: its own capability, then every capability it called; a call: it and every call
+ * inside it).
  * @param {any} c the case
  */
 export function shownBy(c) {
@@ -108,9 +109,10 @@ export function shownBy(c) {
     const inside = new Set([key]);
     scope = calls.filter((x) => (x.cursor === key || (x.parent !== null && inside.has(x.parent)) ? (inside.add(x.cursor), true) : false));
   }
-  const placed = [...new Set(scope.map((x) => x.capabilityId))];
+  // Every capability that ran in the scope, once, in the order it first ran: the whole run's own capability first.
+  const placed = [...new Set([...(key === 'root' ? [root] : []), ...scope.map((x) => x.capabilityId)])];
   const start = key === 'root' ? undefined : calls.find((x) => x.cursor === key);
-  return { root, calls, scope, placed: placed.length ? placed : [root], capabilityId: start ? start.capabilityId : root, call: start?.cursor };
+  return { root, calls, scope, placed, capabilityId: start ? start.capabilityId : root, call: start?.cursor };
 }
 
 /**
@@ -308,8 +310,22 @@ export async function driveComposition(drive) {
     const finished = drawn()?.review?.admission;
     const resultDrawn = finished?.state === 'finished' && finished.disposition === 'COMMITTED' && review.text.includes('COMMITTED') && review.text.includes(c.target);
 
+    // ------------------------------------------------ what the estate's grammar cannot declare is refused, named
+    const composer = await expect(b, L('the composition, to bind the first card to the third'), at, 200);
+    const c3 = cards[2];
+    const fanned = await submit(b, L('bind the first card to the third'), composer, at, { intent: 'compose-bind', from: end(c1, 'OUTCOME') }, { set: { to: end(c3, 'INPUT') } });
+    const spread = (await stored()).find((d) => d.compositionId === id);
+    const named = spread.candidate.bindings.filter((/** @type {any} */ x) => x.from.card === c1.id).map((/** @type {any} */ x) => x.id);
+    const composerSays = same(drawn()?.undeclarable, named) && !('operations' in (drawn() ?? {}));
+    review = await expect(b, L('review, bindings the grammar cannot declare'), paths.composeReview(id), 200);
+    const reviewSays = drawn()?.review?.admission?.state === 'undeclarable' && same(drawn()?.review?.admission?.bindings, named) && named.every((x) => review.text.includes(x))
+      && !review.text.includes('name="purpose"');
+    const refusedPost = await postBody(b, L('promote what the grammar cannot declare (a post its page does not offer)'), fanned.page, at, { intent: 'compose-promote', at: String(spread.candidate.revision), digest: spread.candidate.digest, target: c.target, purpose: c.purpose });
+    const undeclarableRefused = noticeIn(fanned.location) === 'bound' && named.length === 2 && composerSays && reviewSays && noticeIn(refusedPost.location) === 'conflict'
+      && (await stored()).find((d) => d.compositionId === id).promotion.turnId === latest.turnId;
+
     orchestration.set(c.caseId, { orchestrationDrawn, sheetByReference, derivedWithoutRun, operationsDrawn });
-    promotion.push({ caseId: c.caseId, layoutPreserves, requestByReference, requestConforms, sourceDrawn, semanticEditInvalidates, reproposed, promotionAdmitted, duplicateSingle, resultDrawn });
+    promotion.push({ caseId: c.caseId, layoutPreserves, requestByReference, requestConforms, sourceDrawn, semanticEditInvalidates, reproposed, promotionAdmitted, duplicateSingle, resultDrawn, undeclarableRefused });
     restore();
     clock.t += (workbenchPolicy.declarationCacheSeconds + 1) * 1000;
   }
