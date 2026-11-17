@@ -1,6 +1,8 @@
 # Composition is by reference: the violation recorded and the policy set — review
 
-**Status: revision 1 recorded, composed by the flight foundation v2. Estate review: CONFORMANT (0 findings). Execution awaits the owner’s authorization.**
+**Status: revision 1 LANDED on 2026-11-17 at 00:37 UTC (recording `74b1968b-de87-453f-936f-ab70a0137ca9`, COMPLETED and read back): `87df98f` is on main and in production.** Approved with the owner’s statement “approved.” (run `6034ce7e-cc4c-9007-cd15-ec4e02a08181`, CLEARED). Every step passed: head, generate, typecheck and compat in 16 seconds; tests 713 of 713 in 5 minutes 10 seconds; the push; CI/CD run `43987845619` (success); production `/healthz` naming build `87df98fddd89`.
+
+**What the owner said of this plan while it flew:** “running the test suite when we didn't make any code changes is really stupid and really expensive.” The tests step proved nothing about a change of documents, annotations and comments, and cost five of the flight’s six minutes of checks. It is the case AGENTS.md rule 14 and [the testing policy’s table](../../docs/testing.md#1-what-runs) were written for; no later plan for such a change carries it.
 
 | Field | Value |
 |---|---|
