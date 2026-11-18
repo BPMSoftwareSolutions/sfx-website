@@ -1,10 +1,12 @@
 # SideFX Learning Studio
 
-**Design draft 0.6 · 2026-11-18 · DRAFT_NOT_ADMITTED**
+**Design draft 0.7 · 2026-11-18 · DRAFT_NOT_ADMITTED**
 
 [Open the design review](index.html), [start in Workbench Projects](projects.html), or [open the learning catalog](workbench.html). The HTML opens directly from this checkout.
 
 [Read the approval method in the source reader](source/WorkbenchService.java.html#L80), [open the pinned README](source/README.md.html), or [compare the language examples](source/examples.html). Course links, the lesson excerpt and test citations all lead to the in-app reader. The lesson's annotated terms still open its source inspector.
+
+Use **Reveal code** next to the explanation on [Predict](predict.html), in each lane on [Compare](compare.html#step-4), under review criteria on [Explain](explain.html), and on [Check](assessment.html). The code opens beside the reasoning without leaving the page. Each pinned excerpt identifies its original lines and links to them. Hypothetical refactors and proposed tests are labeled as examples.
 
 ## How Learning Studio fits
 
@@ -34,6 +36,7 @@ Every screen is the Workbench's own shell and stylesheets (`public/css`), render
 - The [activity data](activities.json) quotes the pinned Spring source exactly, with its path, line numbers and commit; it was checked against the source on 2026-11-18, and the incident cases against their cited sources.
 - The [teaching material](studio-material.json) supplies the investigations, review case, failure schedules, source references and practice inputs. Those schedules give predicted outcomes. The lesson links to the repository tests and states the interleaving or fault each test actually exercises.
 - The [source reader profile](source-reader.json) maps each language to its grammar, tab stops and token categories. Java, Python, JavaScript (Node.js), TypeScript, Go and C# have rendered examples. The preview also supports YAML, JSON, shell, SQL, XML, CSS and properties. Markdown renders as a document, including highlighted code fences where a grammar is available.
+- [Lesson code references](lesson-code.json) bind each answer and comparison lane to the specific excerpts it needs. The renderer validates every range against the pinned file and colors all excerpts with the source reader's grammar.
 
 The preview uses a sample Workbench session. Exercise answers and notes are not kept, the conversation composer has submission disabled, and the capstone checklist records coverage only. In the app the server draws an exercise's feedback; in this static preview `learning-studio.js` stands in for it. Delivery will require authorized learner records, governed evaluation and runtime evidence through established SideFX boundaries.
 
@@ -47,6 +50,6 @@ node designs/learning-studio/scripts/verify-design.mjs
 python designs/learning-studio/scripts/observe.py --browser 'C:/Program Files/Google/Chrome/Application/chrome.exe'
 ```
 
-The browser check opens all eleven screens at 320, 390, 900 and 1440 pixels. It also opens every pinned course source and checks the six language examples, the source and test jumps, and phone navigation with JavaScript disabled. It writes [observed results](preview-v0.6/observed.json) and [screenshots](preview-v0.6/).
+The browser check opens all eleven screens at 320, 390, 900 and 1440 pixels. It checks the sources and language examples, opens all 12 comparison lanes and six answer disclosures, and verifies that the Explain draft survives opening the code. It exercises the four lesson disclosures on a phone with JavaScript disabled. It writes [observed results](preview-v0.7/observed.json) and [screenshots](preview-v0.7/).
 
 The build reads only the files named by the course and the test references at the pinned Git commit. It checks that lesson excerpts agree with those bytes. The preview uses Prism 1.30.0 grammar components at render time. The MIT license and npm package integrity are recorded with the [vendored components](scripts/vendor/).

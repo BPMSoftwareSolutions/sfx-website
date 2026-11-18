@@ -1,0 +1,270 @@
+{
+  "$schema": "./contracts/lesson-code.draft.schema.json",
+  "status": "DRAFT_NOT_ADMITTED",
+  "snippets": {
+    "adapter": {
+      "kind": "pinned",
+      "path": "src/main/java/com/sidefx/consumer/web/WorkbenchController.java",
+      "first": 97,
+      "last": 101,
+      "note": "Follow the injected workbench reference. The adapter forwards the exact row ID, version and digest."
+    },
+    "authority": {
+      "kind": "pinned",
+      "path": "src/main/java/com/sidefx/consumer/workbench/WorkbenchService.java",
+      "first": 34,
+      "last": 36,
+      "note": "The class-level authority applies to the managed call. In the proposed change the adapter and this service boundary are shared."
+    },
+    "outer-transaction": {
+      "kind": "pinned",
+      "path": "src/main/java/com/sidefx/consumer/workbench/WorkbenchService.java",
+      "first": 80,
+      "last": 90,
+      "note": "The public method declares NOT_SUPPORTED and checks eligibility. A preliminary READY read can succeed in more than one caller."
+    },
+    "manager": {
+      "kind": "pinned",
+      "path": "src/main/java/com/sidefx/consumer/workbench/WorkbenchService.java",
+      "first": 53,
+      "last": 54,
+      "note": "REQUIRES_NEW is configured on the explicit template that the service actually invokes."
+    },
+    "claim": {
+      "kind": "pinned",
+      "path": "src/main/java/com/sidefx/consumer/workbench/WorkbenchService.java",
+      "first": 91,
+      "last": 96,
+      "note": "The UPDATE binds status, version, row identity, owner and digest. The callback returning normally lets the template try to commit before the method proceeds."
+    },
+    "send": {
+      "kind": "pinned",
+      "path": "src/main/java/com/sidefx/consumer/workbench/WorkbenchService.java",
+      "first": 100,
+      "last": 106,
+      "note": "The call below runs after the claim callback and passes the interaction ID as the key. The existence of that key establishes neither remote deduplication nor a confirmed run."
+    },
+    "outcome": {
+      "kind": "pinned",
+      "path": "src/main/java/com/sidefx/consumer/workbench/WorkbenchService.java",
+      "first": 107,
+      "last": 113,
+      "note": "Only the confirmed REFUSED disposition maps to refusal. Ambiguous failures are retained as UNCERTAIN if the result write succeeds."
+    },
+    "retention": {
+      "kind": "pinned",
+      "path": "src/main/java/com/sidefx/consumer/workbench/WorkbenchService.java",
+      "first": 114,
+      "last": 124,
+      "note": "The answer is kept in another explicit transaction. The write requires an existing SUBMITTING row and cannot repair a missing durable claim."
+    },
+    "read-projection": {
+      "kind": "pinned",
+      "path": "src/main/java/com/sidefx/consumer/workbench/WorkbenchService.java",
+      "first": 166,
+      "last": 171,
+      "note": "A later read projects the stored SUBMITTING row as UNCERTAIN. These lines do not establish whether an admission reached the Host."
+    },
+    "concurrent-test": {
+      "kind": "pinned",
+      "path": "src/test/java/com/sidefx/consumer/workbench/ConsumerPersistenceTest.java",
+      "first": 171,
+      "last": 179,
+      "note": "Caller B attempts approval only after the first caller enters the fake Host. This fixture observes the committed claim but does not force both callers to read READY."
+    },
+    "gateway-test": {
+      "kind": "pinned",
+      "path": "src/test/java/com/sidefx/consumer/host/HostGatewayTest.java",
+      "first": 60,
+      "last": 69,
+      "note": "The stub returns an ambiguous response, surfaces UNCERTAIN and counts exactly one attempt."
+    },
+    "helper": {
+      "kind": "example",
+      "label": "Hypothetical refactor",
+      "title": "Private claim helper",
+      "note": "This fragment illustrates the pull request. The call stays on the same object, so the helper annotation gets no proxy advice. JDBC auto-commit can still commit the statement on its own.",
+      "language": "java",
+      "lines": [
+        "this.claimSubmission(id, session.principalId(), expectedVersion, digest);",
+        "",
+        "@Transactional(propagation = Propagation.REQUIRES_NEW)",
+        "private void claimSubmission(UUID id, String ownerId, long expectedVersion, String digest) {",
+        "    int changed = jdbc.sql(\"\"\"",
+        "        UPDATE consumer_interaction",
+        "        SET status='SUBMITTING', version=version+1, updated_at=?",
+        "        WHERE id=? AND owner_id=? AND version=? AND status='READY' AND request_digest=?",
+        "        \"\"\")",
+        "        .params(Instant.now().toString(), id.toString(), ownerId, expectedVersion, digest)",
+        "        .update();",
+        "    if (changed != 1) throw conflict();",
+        "}"
+      ]
+    },
+    "send-after-helper": {
+      "kind": "example",
+      "label": "Hypothetical refactor",
+      "title": "Send after the private helper",
+      "note": "The return from a direct Java call does not establish that a commit occurred. The connection configuration determines whether the update is already visible.",
+      "language": "java",
+      "lines": [
+        "this.claimSubmission(id, session.principalId(), expectedVersion, digest);",
+        "identity.current();",
+        "JsonNode admitted = host.call(\"admitRun\", session.bearer(), Map.of(), pending.request(), id.toString());"
+      ]
+    },
+    "commit-fixture": {
+      "kind": "example",
+      "label": "Proposed test fragment",
+      "title": "Observe before the send",
+      "note": "These fixture methods describe where to instrument a new test. The observer must use a separate connection and the fixture must record a successful commit return before the transport call.",
+      "language": "java",
+      "lines": [
+        "fixture.poolAutoCommit(false);",
+        "fixture.beforeHostSend(() -> {",
+        "    assertThat(fixture.events()).contains(\"CLAIM_COMMIT_RETURNED\");",
+        "    assertThat(fixture.readStatusOnFreshConnection(id)).isEqualTo(\"SUBMITTING\");",
+        "});"
+      ]
+    }
+  },
+  "prediction": {
+    "answers": [
+      [
+        "claim",
+        "helper"
+      ],
+      [
+        "claim",
+        "commit-fixture"
+      ],
+      [
+        "outer-transaction",
+        "send-after-helper"
+      ]
+    ],
+    "rationale": [
+      "manager",
+      "claim",
+      "helper",
+      "commit-fixture"
+    ]
+  },
+  "comparison": [
+    {
+      "actual": [
+        "adapter"
+      ],
+      "hypothetical": [
+        "adapter"
+      ]
+    },
+    {
+      "actual": [
+        "authority"
+      ],
+      "hypothetical": [
+        "authority"
+      ]
+    },
+    {
+      "actual": [
+        "outer-transaction",
+        "manager"
+      ],
+      "hypothetical": [
+        "outer-transaction"
+      ]
+    },
+    {
+      "actual": [
+        "claim"
+      ],
+      "hypothetical": [
+        "helper"
+      ]
+    },
+    {
+      "actual": [
+        "claim",
+        "send"
+      ],
+      "hypothetical": [
+        "send-after-helper"
+      ]
+    },
+    {
+      "actual": [
+        "retention",
+        "read-projection"
+      ],
+      "hypothetical": [
+        "retention"
+      ]
+    }
+  ],
+  "profiles": [
+    "claim",
+    "helper",
+    "commit-fixture"
+  ],
+  "schedules": [
+    [
+      "claim",
+      "concurrent-test"
+    ],
+    [
+      "claim",
+      "commit-fixture"
+    ],
+    [
+      "claim",
+      "send",
+      "read-projection"
+    ],
+    [
+      "send",
+      "outcome",
+      "gateway-test"
+    ],
+    [
+      "retention",
+      "read-projection"
+    ]
+  ],
+  "explanation": [
+    "outer-transaction",
+    "claim",
+    "read-projection",
+    "concurrent-test"
+  ],
+  "assessment": {
+    "answers": [
+      [
+        "outcome",
+        "read-projection"
+      ],
+      [
+        "outer-transaction",
+        "read-projection"
+      ],
+      [
+        "send",
+        "gateway-test"
+      ]
+    ],
+    "rationale": [
+      "claim",
+      "retention",
+      "read-projection",
+      "gateway-test"
+    ]
+  },
+  "testLimits": [
+    "concurrent-test",
+    "gateway-test"
+  ],
+  "evidencePlan": [
+    "commit-fixture"
+  ]
+}

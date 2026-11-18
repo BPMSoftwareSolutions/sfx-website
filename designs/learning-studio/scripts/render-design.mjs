@@ -12,6 +12,7 @@ import renderProjects from '../../../src/views/pages/workbench-projects.js';
 import renderProject from '../../../src/views/pages/workbench-project.js';
 import { destination, isLessonTab, lesson, lessonTabs, screens, screenViews, studioNavigation } from './screens.mjs';
 import { editorExamples, sourcePage, sourceReader } from './source-reader.mjs';
+import { lessonCodeReveals } from './lesson-code.mjs';
 
 const design = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const website = resolve(design, '../..');
@@ -42,7 +43,7 @@ async function importDesign(name) {
     join(design, 'contracts', name + '.draft.schema.json'));
 }
 
-const [path, course, incidents, projectData, assignmentText, caseSourcesText, activities, material, readerSettings] = await Promise.all([
+const [path, course, incidents, projectData, assignmentText, caseSourcesText, activities, material, readerSettings, lessonCode] = await Promise.all([
   importDesign('principal-path'),
   importDesign('course-outline'),
   importDesign('incident-cases'),
@@ -53,6 +54,7 @@ const [path, course, incidents, projectData, assignmentText, caseSourcesText, ac
     checked(value, join(design, 'contracts/studio-activities.draft.schema.json'))),
   importDesign('studio-material'),
   checked(await json(join(design, 'source-reader.json')), join(design, 'contracts/source-reader.draft.schema.json')),
+  importDesign('lesson-code'),
 ]);
 const assignment = assignmentText.split(/\r?\n## Submit exactly these seven products\r?\n/)[1]
   ?.split(/\r?\n## /)[0]
@@ -140,7 +142,10 @@ const ctx = (route, prefix = '') => ({
   viewer: { kind: 'identity', name: 'Preview account', roles: ['workbench'] },
 });
 
-const views = screenViews({ html, raw, icon, path, course, cases: incidents.cases, assignment, sourceLabels, activities, material, reader });
+const revealCode = lessonCodeReveals({ reader, lessonCode, activities, material });
+const views = screenViews({
+  html, raw, icon, path, course, cases: incidents.cases, assignment, sourceLabels, activities, material, reader, lessonCode, revealCode,
+});
 // Not part of the design: the way back to the review page, after the OV3 pill on every page, hidden on phones.
 const previewPill = html`<a class="wb-pill wb-pill-quiet ls-preview-link" href="/designs/learning-studio" data-design="preview">Design preview</a>`;
 

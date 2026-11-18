@@ -90,7 +90,7 @@ export function sourceLine(number, tokens, language, terms, { anchor = false } =
   return html`<span class="ls-code-line"${anchor && html` id="L${number}"`}><span class="ls-line-number" aria-hidden="true">${number}</span><span class="ls-source-text ls-in-${width} ls-tab-${language.tabWidth}">${indent && html`<span class="ls-source-indent">${indent}</span>`}${highlighted}</span></span>`;
 }
 
-export function editorBlock(filename, language, lines, { anchor = false, terms } = {}) {
+export function editorBlock(filename, language, lines, { anchor = false, firstLine = 1, terms } = {}) {
   return html`<pre tabindex="0" aria-label="${filename}" data-language="${language.id}"><code>${lines.map((tokens, index) =>
-    sourceLine(index + 1, tokens, language, terms, { anchor }))}</code></pre>`;
+    sourceLine(firstLine + index, tokens, language, terms, { anchor }))}</code></pre>`;
 }

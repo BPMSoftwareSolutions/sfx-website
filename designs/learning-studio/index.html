@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  Design review: Learning Studio, draft 0.6 (2026-11-18). Every screen framed here is the Workbench's own shell
+  Design review: Learning Studio, draft 0.7 (2026-11-18). Every screen framed here is the Workbench's own shell
   (src/views/workbench/shell.js) and stylesheets (public/css), rendered by scripts/render-design.mjs from this folder's
   data; Projects and the project page are the app's own page modules. learning-studio.css lays out content only.
   This page follows the other design reviews (designs/derived-lifecycle/index.html). A design never ships.
@@ -96,12 +96,12 @@ footer { padding: 40px 0 60px; color: var(--muted); font-size: 13px; }
 </head>
 <body>
 <header class="hero"><div class="wrap">
-  <p class="eyebrow">Design · draft 0.6 · 2026-11-18</p>
+  <p class="eyebrow">Design · draft 0.7 · 2026-11-18</p>
   <h1>Learning Studio</h1>
   <p class="lede">Review a Spring refactor that passes with the default JDBC pool. Trace the claim, the network send and the retained answer, then decide what evidence you would require before merging.</p>
-  <p class="meta">The course contains 36 investigations. Read the pinned code and documents inside Workbench, then bring back a trace, test or decision record.</p>
+  <p class="meta">On Predict, Compare, Explain and Check, reveal the specific code behind the reasoning. Pinned excerpts retain their actual line numbers and open in the in-app reader. Proposed code is labeled where it appears.</p>
   <div class="ask">
-    <div><h2>Read the lab</h2><ol><li><a href="lesson.html">Read the pull request and inspect the source</a>.</li><li><a href="compare.html">Compare the connection profiles and interruption points</a>.</li><li><a href="assessment.html">Review what the current tests establish</a>.</li></ol></div>
+    <div><h2>Reveal the code</h2><ol><li><a href="predict.html">Reveal the code after checking a prediction</a>.</li><li><a href="compare.html#step-4">Open both implementations at the point they diverge</a>.</li><li><a href="explain.html">Compare your draft with the review criteria and source</a>.</li><li><a href="assessment.html">Inspect the code and tests behind an answer</a>.</li></ol></div>
     <div class="rec"><h2>Open the source reader</h2><p><a href="source/WorkbenchService.java.html#L80">Read the approval method</a>, <a href="source/README.md.html">open the repository README</a>, or <a href="source/examples.html">compare language highlighting</a>.</p></div>
   </div>
   <nav class="toc" aria-label="Contents"><a href="#changed">What changed</a><a href="#journey">The journey</a><a href="#s1">1. Projects</a><a href="#s2">2. Catalog and course</a><a href="#s3">3. The lesson</a><a href="#s4">4. Practice</a><a href="#s5">5. On a phone</a><a href="#contracts">The contracts</a><a href="#checked">Content checked</a><a href="#app">What changes in the app</a><a href="#build">Rebuild and check</a></nav>
@@ -198,10 +198,12 @@ footer { padding: 40px 0 60px; color: var(--muted); font-size: 13px; }
     <p>Per-lesson setups, investigation tasks and evidence requirements, alongside the worked approval exercises and practice cases.</p></div>
   <div class="contract"><h3>Course source reader · <a href="contracts/source-reader.draft.schema.json">source-reader.draft.schema.json</a></h3>
     <p>Language profiles select the grammar and tab width. Each course link opens an in-app copy of the pinned file, with its path, revision and digest. Test references open the cited line.</p></div>
+  <div class="contract"><h3>Code behind the reasoning · <a href="contracts/lesson-code.draft.schema.json">lesson-code.draft.schema.json</a></h3>
+    <p>Each answer’s feedback and each comparison lane reference the excerpts that support that claim. Review criteria use the same disclosure. Repository excerpts carry real line numbers, and proposed examples carry an explicit label.</p></div>
   <div class="contract"><h3>What the screens show · <a href="screen-facts.json">screen-facts.json</a></h3>
     <p>The course shows an evidence task for every investigation. The lab separates what the source says, what each proposed schedule predicts and what the pinned tests observe.</p></div>
   <div class="contract"><h3>What the crawl measures · <a href="contracts/studio-observed.draft.schema.json">studio-observed.draft.schema.json</a></h3>
-    <p>Measured in a browser at 1440, 900, 390 and 320 pixels, and at 390 without a script. <a href="preview-v0.6/observed.json">Observed results</a>.</p></div>
+    <p>Measured in a browser at 1440, 900, 390 and 320 pixels, and at 390 without a script. <a href="preview-v0.7/observed.json">Observed results</a>.</p></div>
   <ol class="facts">
     <li><code>appTypeScale</code> Every studio page’s kicker, title and lede, and its first section heading where it has one, compute the same font, size, weight, line height, letter spacing and color as the Workbench’s own Projects and project pages.</li>
     <li><code>lessonTabs</code> The five tabs, in order, on every tab of the lesson, with exactly the open one current; <code>lessonTabsReachable</code>: each a Tab stop without a script.</li>
@@ -210,6 +212,7 @@ footer { padding: 40px 0 60px; color: var(--muted); font-size: 13px; }
     <li><code>mobileInspectorKeepsLine</code> On a phone, opening a term keeps the tapped line in view.</li>
     <li><code>divergesAt</code> Compare draws six steps, both paths in each, and marks exactly step 4.</li>
     <li><code>sourceInvestigations</code>, <code>connectionProfiles</code>, <code>failureSchedules</code> and <code>pinnedTestLimits</code> measure the rendered teaching material.</li>
+    <li><code>answerCodeReveals</code> and <code>compareCodeLanes</code> count the disclosures opened through the rendered answer feedback and comparison cards. The Explain draft stays in place when its review code opens.</li>
     <li><code>formsWithoutScript</code> Six GET forms (Predict, Check, three cases, the checklist), each with a visible submit button.</li>
     <li><code>soonBadges</code> The three planned paths carry the Soon badge.</li>
     <li><code>noInlineStyles</code> No screen carries an inline style.</li>
@@ -243,7 +246,7 @@ python designs/learning-studio/scripts/observe.py --browser "C:/Program Files/Go
 </div></section>
 
 </main>
-<footer><div class="wrap">Learning Studio · design draft 0.6 · 2026-11-18</div></footer>
+<footer><div class="wrap">Learning Studio · design draft 0.7 · 2026-11-18</div></footer>
 
 <script>
 (() => {

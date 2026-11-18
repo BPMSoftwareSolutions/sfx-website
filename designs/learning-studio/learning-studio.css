@@ -151,6 +151,13 @@
 .ls-file-editor .ls-line-number{position:sticky;left:0;background:var(--bg-2);padding-right:.5ch}
 .ls-file-editor .ls-code-line:target .ls-line-number{color:var(--text)}
 
+/* Lesson code sits beside its reasoning and keeps the source reader's editor treatment. */
+.ls-code-reveal-body{display:grid;gap:14px;margin-top:8px}
+.ls-code-evidence{display:grid;min-width:0;gap:6px;margin:0}
+.ls-code-evidence-meta{display:flex;align-items:baseline;flex-wrap:wrap;column-gap:8px}
+.ls-code-evidence-meta > a{overflow-wrap:anywhere}
+.ls-code-evidence > p{font-size:13px;color:var(--muted)}
+
 /* Predict, Check and the clinic: a GET form, its answers and the feedback for the answer chosen */
 .ls-exercise,.ls-coverage{scroll-margin-top:16px}
 .ls-fieldset{display:grid;gap:7px;min-width:0;border:0}

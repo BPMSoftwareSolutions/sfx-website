@@ -41,7 +41,7 @@ const futureLabels = {
   'ai-agentic-execution-authority': 'AI and Agentic Execution Authority',
 };
 
-export function screenViews({ html, raw, icon, path, course, cases, assignment, sourceLabels, activities, material, reader }) {
+export function screenViews({ html, raw, icon, path, course, cases, assignment, sourceLabels, activities, material, reader, lessonCode, revealCode }) {
   const { alternatives, assessment, caseExercises, divergesAt, gates, prediction, sourcePath, sourceSections, steps, symbols } = activities;
   const { investigations, lab, practice, references } = material;
   const lessonCount = course.modules.reduce((sum, module) => sum + module.lessons.length, 0);
@@ -75,7 +75,7 @@ export function screenViews({ html, raw, icon, path, course, cases, assignment, 
   // of its route (?tab=), and a GET form replaces the action's query, so a tab's form carries the tab as a field. Every
   // answer's feedback is drawn here, hidden, so this static preview's script can stand in for the server without
   // building markup.
-  function exercise(id, { prompt, answers, rationale }, file, tab) {
+  function exercise(id, { prompt, answers, rationale }, file, tab, evidence) {
     return html`<form class="ls-panel ls-exercise" method="get" action="${file}#${id}" id="${id}" data-exercise="${id}">
       ${tab && html`<input type="hidden" name="tab" value="${tab}">`}
       <fieldset class="ls-fieldset">
@@ -83,11 +83,17 @@ export function screenViews({ html, raw, icon, path, course, cases, assignment, 
         ${answers.map(([choice], index) => html`<label class="ls-option"><input type="radio" name="${id}" value="${index}" required><span>${choice}</span></label>`)}
       </fieldset>
       <div class="wb-row ls-exercise-actions"><button class="wb-btn wb-btn-primary" type="submit">Check answer</button></div>
-      <div class="ls-feedback" role="status">${answers.map(([, feedback], index) => {
+      <div class="ls-feedback"${!evidence && raw(' role="status"')}>${answers.map(([, feedback], index) => {
         const right = feedback.startsWith('Correct');
-        return html`<p class="wb-note ${right ? 'ls-note-ok' : 'wb-note-warn'}" data-feedback-for="${index}" hidden>${icon(right ? 'check-circle' : 'info', 'wb-i-sm')}<span>${feedback}</span></p>`;
+        const tone = right ? 'ls-note-ok' : 'wb-note-warn';
+        const message = html`${icon(right ? 'check-circle' : 'info', 'wb-i-sm')}<span>${feedback}</span>`;
+        if (!evidence) return html`<p class="wb-note ${tone}" data-feedback-for="${index}" hidden>${message}</p>`;
+        return html`<div data-feedback-for="${index}" hidden>
+          <p role="status" class="wb-note ${tone}">${message}</p>
+          ${revealCode(evidence.answers[index], 'this answer')}
+        </div>`;
       })}</div>
-      ${reasoning('Read the reasoning', html`<p>${rationale}</p>`)}
+      ${reasoning('Read the reasoning', html`<p>${rationale}</p>${evidence && revealCode(evidence.rationale, 'the reasoning')}`)}
     </form>`;
   }
 
@@ -205,7 +211,7 @@ export function screenViews({ html, raw, icon, path, course, cases, assignment, 
   const predictView = () => html`
     ${lessonHead('predict')}
     ${section('Setup', scenario(lab.case))}
-    ${section('Predict the refactor', exercise('prediction', prediction, 'predict.html', 'predict'), 'Feedback only · nothing is kept')}
+    ${section('Predict the refactor', exercise('prediction', prediction, 'predict.html', 'predict', lessonCode.prediction), 'Feedback only · nothing is kept')}
     ${links(tabLink('explore', 'Back: Explore'), tabLink('compare', 'Next: Compare', true))}
   `;
 
@@ -223,15 +229,19 @@ export function screenViews({ html, raw, icon, path, course, cases, assignment, 
         return html`<li class="ls-step${diverges ? ' ls-step-diverges' : ''}" id="step-${number}">
           <div class="ls-step-h"><span class="ls-step-n" aria-hidden="true">${number}</span><h3><span class="visually-hidden">Step ${number}: </span>${title}</h3>${diverges && pill('Diverges here', 'warn')}</div>
           <div class="ls-two">
-            <div class="ls-track"><p class="ls-meta">As written</p><p>${actual}</p></div>
-            <div class="ls-track"><p class="ls-meta">Hypothetical</p><p>${hypothetical}</p></div>
+            <div class="ls-track"><p class="ls-meta">As written</p><p>${actual}</p>
+              ${revealCode(lessonCode.comparison[index].actual, title + ', as written')}</div>
+            <div class="ls-track"><p class="ls-meta">Hypothetical</p><p>${hypothetical}</p>
+              ${revealCode(lessonCode.comparison[index].hypothetical, title + ', hypothetical')}</div>
           </div>
           <p class="ls-step-why">${explanation}</p>
         </li>`;
       })}</ol>`, 'Reasoned from source and Spring’s documented behavior · not a run')}
-    ${section('Connection settings change what this test proves', html`<div class="ls-panel">${pairs(lab.profiles)}</div>`, 'Four predicted outcomes')}
+    ${section('Connection settings change what this test proves', html`<div class="ls-panel">${pairs(lab.profiles)}
+      ${revealCode(lessonCode.profiles, 'connection settings')}</div>`, 'Four predicted outcomes')}
     ${section('Race and failure schedules', html`<div class="ls-stack">${lab.windows.map(([title, outcome, observation], index) =>
-      disclosure(title, pairs([['Expected result', outcome], ['Evidence to capture', observation]]),
+      disclosure(title, html`${pairs([['Expected result', outcome], ['Evidence to capture', observation]])}
+        ${revealCode(lessonCode.schedules[index], title)}`,
         { group: 'failure-window', open: index === 0 }))}</div>`)}
     ${links(tabLink('predict', 'Back: Predict'), tabLink('explain', 'Next: Explain', true))}
   `;
@@ -242,24 +252,27 @@ export function screenViews({ html, raw, icon, path, course, cases, assignment, 
       <label class="ls-question" for="recall-notes">Reconstruct both callers’ reads and writes, the first commit, the Host arrival and the final write. What does the next reader see if only the claim survives?</label>
       <textarea id="recall-notes" rows="5" placeholder="Write your explanation"></textarea>
       <p class="wb-field-hint">Not kept: your words stay on this page until you leave it.</p>
-      ${disclosure('Review criteria', html`<p>Show where proxy advice stops, when another database connection can see v8, why the losing caller cannot send, and why v8 alone cannot say whether the Host accepted.</p>`)}
+      ${disclosure('Review criteria', html`<p>Show where proxy advice stops, when another database connection can see v8, why the losing caller cannot send, and why v8 alone cannot say whether the Host accepted.</p>
+        ${revealCode(lessonCode.explanation, 'the review criteria')}`)}
     </div>`)}
     ${links(tabLink('compare', 'Back: Compare'), tabLink('check', 'Next: Check', true))}
   `;
 
   const assessmentView = () => html`
     ${lessonHead('check')}
-    ${section('Defend a review conclusion', exercise('assessment', assessment, 'assessment.html', 'check'), 'Feedback only · nothing is graded or kept')}
+    ${section('Defend a review conclusion', exercise('assessment', assessment, 'assessment.html', 'check', lessonCode.assessment), 'Feedback only · nothing is graded or kept')}
     ${section('What the existing tests establish', html`<div class="ls-panel ls-stack">
       <ul class="ls-bullets">${lab.limits.map((limit) => html`<li>${limit}</li>`)}</ul>
       <div class="ls-sources">
         ${reader.testReferences.map(({ href, label }) => outLink(href, label))}
       </div>
+      ${revealCode(lessonCode.testLimits, 'the existing tests')}
     </div>`)}
     ${section('Review the implementation choices', html`<div class="ls-panel">${pairs(lab.alternatives)}</div>`)}
     ${section('What evidence would settle it?', html`<div class="ls-panel ls-stack"><p>${lab.review}</p>
       <label class="ls-field-label" for="assessment-notes">Your evidence plan</label><textarea id="assessment-notes" rows="4" placeholder="Write your plan"></textarea>
       <p class="wb-field-hint">Not kept: checking an answer or leaving the page clears your plan.</p>
+      ${revealCode(lessonCode.evidencePlan, 'the evidence plan')}
     </div>`)}
     ${links(tabLink('explain', 'Back: Explain'), link('incident', 'Practice with incident cases', true))}
   `;

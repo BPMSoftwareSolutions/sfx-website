@@ -14,7 +14,7 @@ from jsonschema import Draft202012Validator
 from playwright.sync_api import expect, sync_playwright
 
 DESIGN = Path(__file__).resolve().parents[1]
-PREVIEWS = DESIGN / "preview-v0.6"
+PREVIEWS = DESIGN / "preview-v0.7"
 LESSON_TABS = ["lesson.html", "predict.html", "compare.html", "explain.html", "assessment.html"]
 TYPE_PROPS = ["fontFamily", "fontSize", "fontWeight", "lineHeight", "letterSpacing", "color", "textTransform"]
 
@@ -39,6 +39,14 @@ def styles(page, selector):
 def submit_and_wait(page, button):
     with page.expect_navigation():
         button.click()
+
+
+def reveal_code(container):
+    reveal = container.locator("details.ls-code-reveal").first
+    expect(reveal.locator("pre").first).to_be_hidden()
+    reveal.locator("summary").press("Enter")
+    expect(reveal.locator("pre").first).to_be_visible()
+    return reveal
 
 
 def verify(browser):
@@ -219,6 +227,10 @@ def verify(browser):
     expect(page.locator('[data-feedback-for="1"]')).to_contain_text("bypasses the proxy")
     facts["predictionFeedback"] = page.locator(".ls-feedback .wb-note:visible").count() == 1
     keeps_tab = "tab=predict" in urlparse(page.url).query
+    prediction_code = reveal_code(page.locator('[data-feedback-for="1"]'))
+    expect(prediction_code).to_contain_text("Proposed test fragment")
+    expect(prediction_code.get_by_role("link", name="WorkbenchService.java · 91–96")).to_be_visible()
+    page.screenshot(path=PREVIEWS / "predict-code-desktop.png")
 
     tab("Compare").click()
     steps = page.locator(".ls-step")
@@ -226,16 +238,39 @@ def verify(browser):
     diverges = page.locator(".ls-step-diverges")
     expect(diverges).to_have_count(1)
     facts["divergesAt"] = int(diverges.get_attribute("id").split("-")[1])
+    opened_lanes = 0
+    for lane in page.locator(".ls-step .ls-track").all():
+        reveal = reveal_code(lane)
+        expect(reveal.locator("figure[data-code-evidence]").first).to_be_visible()
+        opened_lanes += 1
+        reveal.locator("summary").press("Enter")
+    facts["compareCodeLanes"] = opened_lanes
+    actual = reveal_code(diverges.locator(".ls-track").first)
+    proposed = reveal_code(diverges.locator(".ls-track").last)
+    expect(actual).to_contain_text("Pinned source")
+    expect(proposed).to_contain_text("Hypothetical refactor")
+    expect(proposed.locator("pre")).to_contain_text("this.claimSubmission")
+    expect(proposed.get_by_role("link")).to_have_count(0)
+    facts["separateComparisonProvenance"] = True
     profiles = page.locator("section").filter(has=page.get_by_role("heading", name="Connection settings change what this test proves", exact=True))
     facts["connectionProfiles"] = profiles.locator("dt").count()
     schedules = page.locator('details[name="failure-window"]')
     facts["failureSchedules"] = schedules.count()
-    schedules.last.get_by_text("Reply validates; retaining v9 fails").click()
+    schedules.last.get_by_text("Reply validates; retaining v9 fails", exact=True).click()
     expect(schedules.last.get_by_text("Evidence to capture", exact=True)).to_be_visible()
+    reveal_code(schedules.last)
+    diverges.scroll_into_view_if_needed()
     page.screenshot(path=PREVIEWS / "compare-desktop.png", full_page=True)
 
     tab("Explain").click()
-    expect(page.get_by_label("Reconstruct both callers’ reads and writes", exact=False)).to_be_editable()
+    draft = page.get_by_label("Reconstruct both callers’ reads and writes", exact=False)
+    expect(draft).to_be_editable()
+    draft.fill("The second caller observes the committed claim.")
+    page.get_by_text("Review criteria", exact=True).click()
+    reveal_code(page.locator("section").filter(has=page.get_by_role("heading", name="Explain from memory")))
+    expect(draft).to_have_value("The second caller observes the committed claim.")
+    expect(page).to_have_url(url("explain.html"))
+    facts["codeRevealPreservesDraft"] = True
     expect(page.locator(".ls-page")).to_contain_text("Not kept")
 
     tab("Check").click()
@@ -245,13 +280,34 @@ def verify(browser):
     facts["assessmentFeedback"] = True
     facts["exerciseKeepsTab"] = keeps_tab and "tab=check" in urlparse(page.url).query
     evidence = page.locator("section").filter(has=page.get_by_role("heading", name="What the existing tests establish", exact=True))
-    facts["pinnedTestLimits"] = evidence.locator('a[href^="source/"][href*=".java.html#L"]').count()
-    evidence.get_by_role("link", name="ConsumerPersistenceTest", exact=False).click()
+    citations = evidence.locator('.ls-sources a[href^="source/"][href*=".java.html#L"]')
+    facts["pinnedTestLimits"] = citations.count()
+    citations.filter(has_text="ConsumerPersistenceTest").click()
     expect(page).to_have_url(url("source/ConsumerPersistenceTest.java.html") + "#L140")
     expect(page.locator("#L140:target")).to_be_in_viewport()
     page.get_by_role("link", name="Back to Check").click()
     expect(page).to_have_url(url("assessment.html"))
     facts["pinnedTestLine"] = True
+
+    revealed_answers = 0
+    for filename, form_id in [("predict.html", "prediction"), ("assessment.html", "assessment")]:
+        page.goto(url(filename))
+        form = page.locator(f"#{form_id}")
+        for choice in ("0", "1", "2"):
+            form.locator(f'input[type="radio"][value="{choice}"]').check()
+            submit_and_wait(page, form.get_by_role("button", name="Check answer"))
+            selected = form.locator(f'[data-feedback-for="{choice}"]')
+            code = reveal_code(selected)
+            expect(form.locator("[data-feedback-for]:visible")).to_have_count(1)
+            if form_id == "assessment" and choice == "2":
+                test_link = code.get_by_role("link", name="HostGatewayTest.java · 60–69")
+                test_link.click()
+                expect(page.locator("#L60:target")).to_be_in_viewport()
+                page.go_back()
+                expect(selected).to_be_visible()
+                facts["revealedCodeStaysInStudio"] = True
+            revealed_answers += 1
+    facts["answerCodeReveals"] = revealed_answers
 
     page.get_by_role("link", name="Practice with incident cases").click()
     cases = page.locator('details[name="case"]')
@@ -360,6 +416,22 @@ def verify(browser):
     expect(page.locator("#symbol-transactional")).to_be_visible()
     page.locator(".ls-tabs").get_by_role("link", name="Compare", exact=True).click()
     facts["fallbackSteps"] = page.locator(".ls-step:visible").count()
+    opened = 0
+    for filename, parent in [
+        ("compare.html", None),
+        ("predict.html", "Read the reasoning"),
+        ("explain.html", "Review criteria"),
+        ("assessment.html", "Read the reasoning"),
+    ]:
+        page.goto(url(filename))
+        if parent:
+            page.get_by_text(parent, exact=True).click()
+        target = page.locator(".ls-code-reveal:visible").first
+        target.locator("summary").press("Enter")
+        expect(target.locator("pre").first).to_be_visible()
+        assert page.locator("#wb-view").evaluate("(el) => el.scrollWidth === el.clientWidth")
+        opened += 1
+    facts["codeRevealsWithoutJavaScript"] = opened
     facts["withoutJavaScript"] = True
     page.close()
 

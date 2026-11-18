@@ -208,6 +208,26 @@
       "id": "assessment-source-return",
       "screen": "assessment",
       "observable": "A pinned test citation opens its referenced line in the Workbench. A visible return link leads to Check."
+    },
+    {
+      "id": "predict-reveal-answer-code",
+      "screen": "predict",
+      "observable": "Checked feedback offers a collapsed Reveal code control for the chosen answer. The reasoning also has a code disclosure that can be opened before checking an answer."
+    },
+    {
+      "id": "compare-reveal-lanes",
+      "screen": "compare",
+      "observable": "The two lanes of every step reveal their code independently. Pinned excerpts keep their source line numbers and proposed changes are visibly labeled."
+    },
+    {
+      "id": "explain-reveal-keeps-draft",
+      "screen": "explain",
+      "observable": "The review criteria reveal relevant code without clearing or submitting the explanation in the textarea."
+    },
+    {
+      "id": "check-reveal-answer-code",
+      "screen": "assessment",
+      "observable": "Every answer can reveal its own code evidence after feedback. Pinned excerpts link to their cited line in the in-app reader."
     }
   ]
 }

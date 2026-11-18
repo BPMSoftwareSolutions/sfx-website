@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:sidefx:design:learning-studio:lesson-code:v0.7",
+  "title": "Code behind the lesson's explanations",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "status", "snippets", "prediction", "comparison", "profiles", "schedules", "explanation", "assessment", "testLimits", "evidencePlan"],
+  "properties": {
+    "$schema": { "const": "./contracts/lesson-code.draft.schema.json" },
+    "status": { "const": "DRAFT_NOT_ADMITTED" },
+    "snippets": {
+      "type": "object",
+      "minProperties": 1,
+      "maxProperties": 48,
+      "propertyNames": { "$ref": "#/$defs/id" },
+      "additionalProperties": {
+        "oneOf": [{ "$ref": "#/$defs/pinned" }, { "$ref": "#/$defs/example" }]
+      }
+    },
+    "prediction": { "$ref": "#/$defs/exercise" },
+    "comparison": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 12,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["actual", "hypothetical"],
+        "properties": {
+          "actual": { "$ref": "#/$defs/references" },
+          "hypothetical": { "$ref": "#/$defs/references" }
+        }
+      }
+    },
+    "profiles": { "$ref": "#/$defs/references" },
+    "schedules": {
+      "type": "array", "minItems": 1, "maxItems": 12, "items": { "$ref": "#/$defs/references" }
+    },
+    "explanation": { "$ref": "#/$defs/references" },
+    "assessment": { "$ref": "#/$defs/exercise" },
+    "testLimits": { "$ref": "#/$defs/references" },
+    "evidencePlan": { "$ref": "#/$defs/references" }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]{0,47}$" },
+    "copy": { "type": "string", "minLength": 1, "maxLength": 400 },
+    "references": {
+      "type": "array", "minItems": 1, "maxItems": 6, "uniqueItems": true,
+      "items": { "$ref": "#/$defs/id" }
+    },
+    "exercise": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["answers", "rationale"],
+      "properties": {
+        "answers": {
+          "type": "array", "minItems": 2, "maxItems": 8, "items": { "$ref": "#/$defs/references" }
+        },
+        "rationale": { "$ref": "#/$defs/references" }
+      }
+    },
+    "pinned": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "path", "first", "last", "note"],
+      "properties": {
+        "kind": { "const": "pinned" },
+        "path": { "type": "string", "maxLength": 240, "pattern": "^[a-zA-Z0-9_./-]+$" },
+        "first": { "type": "integer", "minimum": 1 },
+        "last": { "type": "integer", "minimum": 1 },
+        "note": { "$ref": "#/$defs/copy" }
+      }
+    },
+    "example": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "label", "title", "language", "note", "lines"],
+      "properties": {
+        "kind": { "const": "example" },
+        "label": { "enum": ["Hypothetical refactor", "Proposed test fragment"] },
+        "title": { "$ref": "#/$defs/copy" },
+        "language": { "$ref": "#/$defs/id" },
+        "note": { "$ref": "#/$defs/copy" },
+        "lines": {
+          "type": "array", "minItems": 1, "maxItems": 24,
+          "items": { "type": "string", "maxLength": 240, "pattern": "^[^\\r\\n]*$" }
+        }
+      }
+    }
+  }
+}
