@@ -1,18 +1,27 @@
 // @ts-check
 /**
- * The Learning Studio's pages (designs/learning-studio), drawn with the workbench's own page language: a kicker, the
- * title and a lede in .wb-page-head; .wb-section-h sections; .wb-proj-card links; the OV3 network's section tabs (a
+ * The Learning Studio's pages (designs/learning-studio v0.7), drawn with the workbench's own page language: a kicker,
+ * the title and a lede in .wb-page-head; .wb-section-h sections; .wb-proj-card links; the OV3 network's section tabs (a
  * nav of .wbm-tab links, ./network-tabs.js) for a lesson's activities; .wb-badge-soon for what is not written yet;
- * .wb-note for feedback; .wb-field-hint for hints. Everything works without a script: tabs and cards are links, the
- * exercises and the capstone checklist are GET forms whose answers the server draws feedback for, and a source term
- * opens its card through the URL fragment. public/js/workbench.js only keeps the reader where they are (the inspector,
- * the lesson's tab bar on a phone).
+ * .wb-note for feedback and states; .wb-field-hint for hints. Everything works without a script: tabs and cards are
+ * links, the exercises and the capstone checklist are GET forms whose answers the server draws feedback for, a source
+ * term opens its card through the URL fragment, and Reveal code is a native disclosure that opens in place, so a draft
+ * or an answer stays where it is. public/js/workbench.js only keeps the reader where they are (the inspector, the
+ * lesson's tab bar on a phone).
+ *
+ * Source is drawn by one editor renderer: the retained file's text (handed in by the server only when its bytes match
+ * the declared digest), classified by its language's declared grammar (policy/learning-source; src/lib/source-syntax.js)
+ * into the workbench's shared palette, with its own line numbers, its whitespace, and indentation guides at the
+ * language's tab stops. A held or missing file is a note, never other bytes. Pinned code links to its lines in the
+ * course's reader; code the lesson authors is labeled as what it is and links nowhere.
  *
  * What the studio teaches is declared content (content/workbench-learning-catalog), drawn as it is; the chrome's
  * words are content/workbench-learning's. ctx.data: contracts/workbench/learning-view.schema.json.
  */
 import { html, raw, cx } from '../../lib/html.js';
+import { renderMarkdown } from '../../lib/markdown.js';
 import { learningCopy, learningCatalog } from '../../content/workbench.js';
+import { sourceLanguage, fenceLanguage, languageById } from '../../policy/learning-source.js';
 import { workbenchPage, crumb, pageTitle, paths } from './shell.js';
 import { studioEntries } from './learning-nav.js';
 import { icon } from './icons.js';
@@ -24,7 +33,10 @@ const C = learningCopy;
 const K = learningCatalog;
 
 /** @typedef {import('../layout.js').PageContext} PageContext */
-/** @typedef {'catalog'|'path'|'course'|'lesson'|'cases'|'lab'|'review'} Screen */
+/** @typedef {'catalog'|'path'|'course'|'lesson'|'source'|'cases'|'lab'|'review'} Screen */
+/** @typedef {import('../../lib/source-syntax.js').SyntaxToken} SyntaxToken */
+/** @typedef {import('../../policy/learning-source.js').SourceLanguage} SourceLanguage */
+/** @typedef {{name: string, path: string, digest: string, state: 'ok'|'held'|'missing', text?: string}} DrawnFile */
 
 /* ------------------------------------------------------------------ the page language */
 
@@ -38,10 +50,9 @@ const section = (title, body, note) => html`<section><div class="wb-section-h"><
 const button = (href, text, primary = false) => html`<a class="${cx('wb-btn', primary ? 'wb-btn-primary' : 'wb-btn-ghost')}" href="${href}">${text}${primary ? icon('arrow-right', 'wb-i-sm') : ''}</a>`;
 /** @param {unknown} back @param {unknown} forward */
 const onward = (back, forward) => html`<nav class="wb-row wb-ls-actions" aria-label="${C.lesson.continue}">${back}${forward}</nav>`;
-/**
- * A link out of the workbench (noopener noreferrer, as the workbench's other outbound links): its arrow is spaced by
- * its margin, so the underline ends at the last letter. @param {string} href @param {unknown} text
- */
+/** A link in a text: its arrow is spaced by its margin, so the underline ends at the last letter. @param {string} href @param {unknown} text */
+const textLink = (href, text) => html`<a class="wb-ls-link" href="${href}">${text}${icon('arrow-right', 'wb-i-xs')}</a>`;
+/** A link out of the workbench (noopener noreferrer, as the workbench's other outbound links). @param {string} href @param {unknown} text */
 const outLink = (href, text) => html`<a class="wb-ls-link" href="${href}" rel="noopener noreferrer">${text}${icon('arrow-right', 'wb-i-xs')}</a>`;
 /**
  * A disclosure: a module, a stage, a case.
@@ -52,20 +63,150 @@ const disclosure = (title, body, o = {}) => html`<details class="wb-ls-details"$
   </details>`;
 /** Labels and values side by side, as the incident view's lists. @param {[unknown, unknown][]} items */
 const pairs = (items) => html`<dl class="wb-ls-pairs">${items.map(([k, v]) => html`<div><dt>${k}</dt><dd>${v}</dd></div>`)}</dl>`;
+/** @param {{title: string, text: string}[]} items */
+const titled = (items) => pairs(items.map((x) => [x.title, x.text]));
 /** @param {string} href @param {string} glyph @param {unknown} title @param {unknown} text @param {string} color */
 const card = (href, glyph, title, text, color) => html`<a class="wb-proj-card wb-pc-${color}" href="${href}"><span class="wb-pc-ico">${icon(glyph)}</span><div><b>${title}</b><span>${text}</span></div>${icon('arrow-right', 'wb-i-sm')}</a>`;
 /** @param {unknown} label @param {unknown} body */
 const reasoning = (label, body) => html`<details class="wb-ls-rationale"><summary>${icon('chev-right', 'wb-i-xs')}<span>${label}</span></summary>${body}</details>`;
+/** A situation in paragraphs: a pull request, an exercise input. @param {string[]} paragraphs */
+const scenario = (paragraphs) => html`<div class="wb-ls-panel wb-ls-stack">${paragraphs.map((x) => html`<p>${x}</p>`)}</div>`;
 /** A text whose `spans` are code. @param {string} text */
 const codeText = (text) => text.split('`').map((part, i) => (i % 2 ? html`<code>${part}</code>` : part));
+/** A file's own name. @param {string} path */
+const nameOf = (path) => path.slice(path.lastIndexOf('/') + 1);
+/** A file the reader cannot draw: held (its bytes do not match) or missing (not retained). @param {DrawnFile} file */
+const unavailable = (file) => html`<p class="wb-note wb-note-warn">${icon('alert', 'wb-i-sm')}<span>${file.state === 'held' ? C.reader.held : C.reader.missing}</span></p>`;
+
+/* ------------------------------------------------------------------ the editor */
+
+/** Classified lines by digest: a retained file's text is fixed by its digest, so it is classified once. @type {Map<string, SyntaxToken[][]>} */
+const classified = new Map();
+
+/** A file's lines, classified, as the reader numbers them (a final line break opens no new line). @param {DrawnFile & {text: string}} file */
+function fileLines(file) {
+  let lines = classified.get(file.digest);
+  if (!lines) {
+    lines = sourceLanguage(file.path).classify(file.text);
+    if (file.text.endsWith('\n')) lines.pop();
+    classified.set(file.digest, lines);
+  }
+  return lines;
+}
+
+/** Lines that are not a retained file's (an example, a fence), classified in a language. @param {string} text @param {SourceLanguage} language */
+const textLines = (text, language) => language.classify(text);
 
 /**
- * An exercise: a GET form to its own page, its answers, and the feedback the server drew for the answer chosen.
- * A lesson's tab is part of its route (?tab=) and a GET form replaces its action's query, so a tab's form carries the
- * tab; a case's form carries its case.
- * @param {{id: string, action: string, fields: Record<string, string>, exercise: any, chosen?: number}} o
+ * A run of a line's tokens, from one column to another, each in its role's color. A line wraps where code reads
+ * naturally: after a dot, an opening parenthesis or a comma.
+ * @param {SyntaxToken[]} tokens @param {number} from @param {number} to
  */
-function exercise({ id, action, fields, exercise: x, chosen }) {
+function spans(tokens, from, to) {
+  let offset = 0;
+  return tokens.map(({ role, text }) => {
+    const start = offset;
+    offset += text.length;
+    if (offset <= from || start >= to) return '';
+    const value = text.slice(Math.max(0, from - start), Math.min(text.length, to - start));
+    if (!role) return value;
+    return html`<span class="wb-ls-syn-${role}">${value}</span>${role === 'punctuation' && /^[.(,]$/.test(value) ? raw('<wbr>') : ''}`;
+  });
+}
+
+/** The lesson's terms: each label as the source spells it, matched whole. */
+const terms = (() => {
+  const ids = new Map(K.course.lesson.terms.map((/** @type {any} */ t) => [t.label, t.id]));
+  const labels = [...ids.keys()].sort((a, b) => b.length - a.length).map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  return { ids, pattern: new RegExp(`(?<![\\w$])(?:${labels.join('|')})(?![\\w$])`, 'g') };
+})();
+
+/**
+ * One line of source: its number, its indentation (drawn with guides at the language's tab stops, a class: no inline
+ * style), and its tokens. With terms, a term the lesson defines is a link that opens its card, unless it falls in a
+ * comment or a string. With anchor, the line is a target (#L<n>) the reader marks.
+ * @param {number} n @param {SyntaxToken[]} tokens @param {SourceLanguage} language @param {{anchor?: boolean, withTerms?: boolean}} [o]
+ */
+function sourceLine(n, tokens, language, o = {}) {
+  const text = tokens.map((t) => t.text).join('');
+  const indent = /^[ \t]*/.exec(text)?.[0] ?? '';
+  const width = Math.min(24, indent.length - (indent.length % 2));
+  /** @type {unknown[]} */
+  const parts = [];
+  let cursor = indent.length;
+  if (o.withTerms) {
+    for (const m of text.matchAll(terms.pattern)) {
+      const start = /** @type {number} */ (m.index);
+      const end = start + m[0].length;
+      let offset = 0;
+      const opaque = tokens.some(({ role, text: value }) => {
+        const at = offset;
+        offset += value.length;
+        return offset > start && at < end && (role === 'comment' || role === 'string');
+      });
+      if (opaque || start < cursor) continue;
+      const id = terms.ids.get(m[0]);
+      parts.push(spans(tokens, cursor, start));
+      parts.push(html`<a class="wb-ls-term" href="#wb-ls-term-${id}" data-wb-ls-term="${id}" aria-label="${fill(C.lesson.explore.inspect, { term: m[0] })}">${spans(tokens, start, end)}</a>`);
+      cursor = end;
+    }
+  }
+  parts.push(spans(tokens, cursor, text.length));
+  return html`<span class="wb-ls-line"${o.anchor ? html` id="L${String(n)}"` : ''}><span class="wb-ls-num" aria-hidden="true">${String(n)}</span><span class="wb-ls-text wb-ls-in-${String(width)} wb-ls-tab-${String(language.tabWidth)}">${indent ? html`<span class="wb-ls-indent">${indent}</span>` : ''}${parts}</span></span>`;
+}
+
+/**
+ * A block of source in the editor, numbered from its first line.
+ * @param {string} label @param {SourceLanguage} language @param {SyntaxToken[][]} lines @param {{first?: number, anchor?: boolean}} [o]
+ */
+const editor = (label, language, lines, o = {}) =>
+  html`<pre tabindex="0" aria-label="${label}"><code>${lines.map((tokens, i) => sourceLine((o.first ?? 1) + i, tokens, language, { anchor: o.anchor }))}</code></pre>`;
+
+/** A block in an editor panel of its own, as the reader draws a file. @param {unknown} body */
+const editorPanel = (body) => html`<div class="wb-ls-panel wb-ls-code wb-ls-file"><div class="wb-ls-code-body">${body}</div></div>`;
+
+/* ------------------------------------------------------------------ exercises and Reveal code */
+
+/**
+ * Reveal code (designs/learning-studio v0.7): a native disclosure, closed, beside the claim it supports, so the code
+ * opens in place without a script, a submit or losing a draft. Each figure says what it is and what to look for:
+ * pinned source with its own line numbers, the file and revision, and a link to those lines in the reader (back to the
+ * activity it came from); or code the lesson authors, labeled, never linked as source.
+ * @param {any} d the lesson's view data @param {string[]} ids @param {string} context what it is the code for
+ */
+function reveal(d, ids, context) {
+  const R = K.course;
+  const figures = ids.map((id) => {
+    const x = R.lesson.code[id];
+    if (x.kind !== 'pinned') {
+      const language = /** @type {SourceLanguage} */ (languageById(x.language));
+      return html`<figure class="wb-ls-evidence">
+        <figcaption class="wb-ls-evidence-meta"><span class="wb-ls-meta">${C.reveal[x.kind]}</span><b>${x.title}</b></figcaption>
+        <p>${x.note}</p>
+        ${editorPanel(editor(x.title, language, textLines(x.lines.join('\n'), language)))}
+      </figure>`;
+    }
+    /** @type {DrawnFile} */
+    const file = d.sources[x.path];
+    const where = fill(C.reveal.lines, { file: file.name, first: String(x.first), last: String(x.last) });
+    const href = `${paths.withQuery(paths.learningSource(d.project.id, R.id, file.name), { from: d.tab })}#L${x.first}`;
+    return html`<figure class="wb-ls-evidence">
+      <figcaption class="wb-ls-evidence-meta"><span class="wb-ls-meta">${C.reveal.pinned}</span>${textLink(href, where)}<code class="wb-ls-meta">${R.source.revision.slice(0, 7)}</code></figcaption>
+      <p>${x.note}</p>
+      ${editorPanel(file.text === undefined ? unavailable(file)
+        : editor(fill(C.reveal.excerpt, { file: file.name, first: String(x.first), last: String(x.last) }), sourceLanguage(file.path), fileLines(/** @type {any} */ (file)).slice(x.first - 1, x.last), { first: x.first }))}
+    </figure>`;
+  });
+  return html`<details class="wb-ls-rationale wb-ls-reveal"><summary>${icon('chev-right', 'wb-i-xs')}<span>${C.reveal.label}<span class="visually-hidden"> ${fill(C.reveal.for, { context })}</span></span></summary><div class="wb-ls-reveal-body">${figures}</div></details>`;
+}
+
+/**
+ * An exercise: a GET form to its own page, its answers, and the feedback the server drew for the answer chosen, with
+ * the code behind that answer and behind the reasoning when the exercise names it. A lesson's tab is part of its route
+ * (?tab=) and a GET form replaces its action's query, so a tab's form carries the tab; a case's form carries its case.
+ * @param {{id: string, action: string, fields: Record<string, string>, exercise: any, chosen?: number, code?: (ids: string[], context: string) => unknown}} o
+ */
+function exercise({ id, action, fields, exercise: x, chosen, code }) {
   const answered = chosen === undefined ? null : x.answers[chosen];
   const right = chosen === x.correct;
   return html`<form class="wb-ls-panel wb-ls-exercise" method="get" action="${action}#${id}" id="${id}">
@@ -75,8 +216,8 @@ function exercise({ id, action, fields, exercise: x, chosen }) {
         ${x.answers.map((/** @type {any} */ a, /** @type {number} */ i) => html`<label class="wb-ls-option"><input type="radio" name="answer" value="${String(i)}" required${i === chosen ? raw(' checked') : ''}><span>${a.text}</span></label>`)}
       </fieldset>
       <div class="wb-row wb-ls-exercise-actions"><button class="wb-btn wb-btn-primary" type="submit">${C.lesson.checkAnswer}</button></div>
-      ${answered ? html`<div class="wb-ls-feedback" role="status"><p class="${cx('wb-note', right ? 'wb-ls-note-ok' : 'wb-note-warn')}">${icon(right ? 'check-circle' : 'info', 'wb-i-sm')}<span>${answered.feedback}</span></p></div>` : ''}
-      ${reasoning(C.lesson.reasoning, html`<p>${x.rationale}</p>`)}
+      ${answered ? html`<div class="wb-ls-feedback"><p class="${cx('wb-note', right ? 'wb-ls-note-ok' : 'wb-note-warn')}" role="status">${icon(right ? 'check-circle' : 'info', 'wb-i-sm')}<span>${answered.feedback}</span></p>${code && answered.code ? code(answered.code, C.lesson.answerCode) : ''}</div>` : ''}
+      ${reasoning(C.lesson.reasoning, html`<p>${x.rationale}</p>${code && x.code ? code(x.code, C.lesson.reasoningCode) : ''}`)}
     </form>`;
 }
 
@@ -84,20 +225,21 @@ function exercise({ id, action, fields, exercise: x, chosen }) {
 
 /**
  * A studio page in the workbench: the breadcrumb follows the route (Projects, the project, its catalog, the course)
- * and ends at the page; a lesson's tabs share the lesson's breadcrumb.
+ * and ends at the page; a lesson's tabs and the course's source share the course's breadcrumb.
  * @param {PageContext} ctx @param {{screen: Screen, entry: string, inside?: boolean, glyph: string, title: string, body: unknown}} o
  */
 function frame(ctx, { screen, entry, inside, glyph, title, body }) {
   const d = /** @type {any} */ (ctx.data);
   const p = d.project;
   const catalogEntry = studioEntries(p.id)[0];
-  const top = html`${crumb(paths.projects(), 'folders', ui.side.projects)}${crumb(paths.project(p.id), 'folder', p.name, `wb-pc-${p.color}`)}${screen === 'catalog' ? '' : crumb(catalogEntry.href, catalogEntry.icon, catalogEntry.title)}${screen === 'lesson' ? crumb(paths.learningCourse(p.id, K.course.id), 'learning', K.course.title) : ''}${pageTitle(glyph, title)}`;
+  const inCourse = screen === 'lesson' || screen === 'source';
+  const top = html`${crumb(paths.projects(), 'folders', ui.side.projects)}${crumb(paths.project(p.id), 'folder', p.name, `wb-pc-${p.color}`)}${screen === 'catalog' ? '' : crumb(catalogEntry.href, catalogEntry.icon, catalogEntry.title)}${inCourse ? crumb(paths.learningCourse(p.id, K.course.id), 'learning', K.course.title) : ''}${pageTitle(glyph, title)}`;
   return workbenchPage(ctx, {
     title: `${title} · ${p.name} · ${ui.brand}`,
     where: { kind: 'project', id: p.id, entry, ...(inside ? { inside: true } : {}) },
     styles: ['/css/workbench-machinery.css', '/css/workbench-learning.css'],
     top,
-    body: html`<div class="wb-page wb-ls-page">${body}</div>`,
+    body: html`<div class="${cx('wb-page wb-ls-page', screen === 'source' && 'wb-ls-reader')}">${body}</div>`,
   });
 }
 
@@ -151,29 +293,82 @@ export function coursePage(ctx) {
   const d = /** @type {any} */ (ctx.data);
   const p = d.project;
   const R = K.course;
-  const repo = `https://github.com/${R.source.repository}/blob/${R.source.revision}`;
   const lessonHref = paths.learningLesson(p.id, R.id, R.lesson.id);
-  const outline = R.modules.flatMap((/** @type {any} */ m) => m.lessons);
-  const lessons = outline.length;
-  const interactive = outline.filter((/** @type {any} */ l) => l.id === R.lesson.id).length;
+  const lessons = R.modules.reduce((/** @type {number} */ n, /** @type {any} */ m) => n + m.lessons.length, 0);
   const body = html`
     ${head('learning', C.kickers.course, R.title, R.lede)}
     <div class="wb-ls-intro">
       <section class="wb-ls-panel" aria-label="${C.course.overview}">${pairs([[C.course.audience, R.audience], [C.course.prerequisites, R.prerequisites.join(' · ')], [C.course.outcome, R.outcome]])}</section>
-      <section class="wb-ls-panel wb-ls-context"><h2>${C.course.interactive}</h2><p>${fill(C.course.interactiveText, { lesson: R.lesson.id })}</p>${button(lessonHref, fill(C.lesson.open, { lesson: R.lesson.id }), true)}</section>
+      <section class="wb-ls-panel wb-ls-context"><h2>${C.course.interactive}</h2><p>${R.lesson.summary}</p>${button(lessonHref, fill(C.lesson.open, { lesson: R.lesson.id }), true)}</section>
     </div>
     ${section(C.course.outline, html`<div class="wb-ls-stack">${R.modules.map((/** @type {any} */ m) => disclosure(m.title, html`
         <p class="wb-ls-module-outcome">${m.outcome}</p>
         ${m.lessons.map((/** @type {any} */ l) => html`<article class="wb-ls-lesson-row">
           <h3><code>${l.id}</code> ${l.title}</h3>
           ${l.id === R.lesson.id ? button(lessonHref, C.course.openInteractive) : ''}
-          <p>${l.scenario}</p>
-          ${pairs([[C.course.pressure, l.pressure], [C.course.competencies, l.competencies.join(', ')], [C.course.evidence, l.evidence]])}
-          <ul class="wb-ls-sources">${l.sources.map((/** @type {string} */ s) => html`<li><a href="${repo}/${s}" rel="noopener noreferrer">${s.split('/').at(-1)}</a></li>`)}</ul>
+          <p>${l.setup}</p>
+          ${pairs([[C.course.investigate, l.task], [C.course.bring, l.evidence], [C.course.pressure, l.pressure], [C.course.competencies, l.competencies.join(', ')]])}
+          <ul class="wb-ls-sources">${l.sources.map((/** @type {string} */ s) => html`<li><a href="${paths.withQuery(paths.learningSource(p.id, R.id, nameOf(s)), { from: 'course' })}">${nameOf(s)}</a></li>`)}</ul>
         </article>`)}
-      `, { group: 'modules', open: m.lessons.some((/** @type {any} */ l) => l.id === R.lesson.id), meta: fill(C.course.module, { id: m.id }) }))}</div>`, fill(C.course.counts, { modules: String(R.modules.length), lessons: String(lessons), interactive: String(interactive) }))}
+      `, { group: 'modules', open: m.lessons.some((/** @type {any} */ l) => l.id === R.lesson.id), meta: fill(C.course.module, { id: m.id }) }))}</div>`, fill(C.course.counts, { modules: String(R.modules.length), lessons: String(lessons) }))}
     ${onward(button(paths.learningPath(p.id, K.path.id), C.course.back), button(lessonHref, fill(C.course.start, { lesson: R.lesson.id }), true))}`;
   return frame(ctx, { screen: 'course', entry: 'course', glyph: 'learning', title: R.title, body });
+}
+
+/* ------------------------------------------------------------------ a course's source, in the reader */
+
+/**
+ * A Markdown file, drawn as a readable document: the site's own renderer (escaped, no raw markup), a link to a file the
+ * course declares at the same revision kept in the reader, any other repository link reduced to its text, and fenced
+ * code drawn in the editor in its fence's language.
+ * @param {any} d @param {DrawnFile & {text: string}} file
+ */
+function documentBody(d, file) {
+  const R = K.course;
+  const revision = `https://github.com/${R.source.repository}/blob/${R.source.revision}/`;
+  const declared = new Map(R.source.files.map((/** @type {any} */ f) => [f.path, nameOf(f.path)]));
+  /** @param {string} s */
+  const decode = (s) => s.replace(/&(?:amp|lt|gt|quot|#39);/g, (e) => ({ '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#39;': "'" })[e] ?? e);
+  const content = renderMarkdown(file.text, { anchorPrefix: 'doc-' }).toString()
+    .replace(/<a href="(https:\/\/github\.com\/[^"]+)" rel="noopener noreferrer">([\s\S]*?)<\/a>/g, (_, href, label) => {
+      const url = new URL(decode(href));
+      const target = url.href.startsWith(revision) ? declared.get(decodeURIComponent(url.pathname.split('/').slice(5).join('/'))) : undefined;
+      if (!target) return label;
+      const line = /^#L[1-9][0-9]*$/.test(url.hash) ? url.hash : '';
+      return html`<a href="${paths.learningSource(d.project.id, R.id, target)}${line}">${raw(label)}</a>`.toString();
+    })
+    .replace(/<pre class="code-block"(?: data-lang="([^"]*)")?><code>([\s\S]*?)<\/code><\/pre>/g, (_, fence, text) => {
+      const language = fenceLanguage(fence ?? '');
+      return editorPanel(editor(C.reader.languages[language.id] ?? language.id, language, textLines(decode(text), language))).toString();
+    });
+  return html`<article class="prose wb-ls-document">${raw(content)}</article>`;
+}
+
+/** @param {PageContext} ctx */
+export function sourcePage(ctx) {
+  const d = /** @type {any} */ (ctx.data);
+  const p = d.project;
+  const R = K.course;
+  /** @type {DrawnFile} */
+  const file = d.file;
+  const language = sourceLanguage(file.path);
+  const lesson = paths.learningLesson(p.id, R.id, R.lesson.id);
+  // Back to the activity the file was opened from.
+  const [backHref, backText] = d.from === 'course' ? [paths.learningCourse(p.id, R.id), C.reader.backCourse]
+    : d.from === 'explore' ? [lesson, C.reader.backLesson]
+      : [paths.withQuery(lesson, { tab: d.from }), fill(C.reader.backTab, { tab: C.lesson.tabs[d.from] })];
+  const drawn = file.text === undefined ? unavailable(file)
+    : language.kind === 'document' ? documentBody(d, /** @type {any} */ (file))
+      : html`<section class="wb-ls-panel wb-ls-code wb-ls-file" aria-label="${C.reader.code}">
+        <div class="wb-ls-code-head">${icon('file', 'wb-i-sm')}<b>${file.name}</b><span class="wb-grow"></span><span class="wb-ls-meta">${C.reader.languages[language.id] ?? language.id}</span></div>
+        <div class="wb-ls-code-body">${editor(file.name, language, fileLines(/** @type {any} */ (file)), { anchor: true })}</div>
+      </section>`;
+  const body = html`
+    <div class="wb-page-head"><div>${kicker('file', C.kickers.source)}<h1>${file.name}</h1><p class="wb-lede"><code>${file.path}</code></p></div></div>
+    <nav class="wb-ls-reader-bar" aria-label="${C.reader.navigation}"><a class="wb-btn wb-btn-ghost" href="${backHref}">${backText}</a><code class="wb-ls-meta" aria-label="${C.reader.revision}">${R.source.revision.slice(0, 12)}</code></nav>
+    <div class="wb-ls-provenance">${reasoning(C.reader.provenance, pairs([[C.reader.repository, html`<code>${R.source.repository}</code>`], [C.reader.commit, html`<code>${R.source.revision}</code>`], [C.reader.digest, html`<code>${file.digest.replace(/^sha256:/, '')}</code>`]]))}</div>
+    ${drawn}`;
+  return frame(ctx, { screen: 'source', entry: 'course', inside: true, glyph: 'file', title: file.name, body });
 }
 
 /* ------------------------------------------------------------------ the lesson */
@@ -198,35 +393,31 @@ export function lessonPage(ctx) {
     const t = TABS[at + step];
     return t ? button(tabHref(t[0]), fill(step < 0 ? C.lesson.back : C.lesson.next, { tab: tabName(t[0]) }), step > 0) : null;
   };
+  /** A file in the reader, opened from this tab. @param {string} path @param {number} [line] */
+  const reader = (path, line) => `${paths.withQuery(paths.learningSource(p.id, R.id, nameOf(path)), { from: d.tab })}${line ? `#L${line}` : ''}`;
+  /** @param {string[]} ids @param {string} context */
+  const code = (ids, context) => reveal(d, ids, context);
   // The OV3 network's section tabs: a nav of links, the open one current, each a Tab stop with or without a script.
   const tabs = html`<nav class="wbm-tabs wb-ls-tabs" aria-label="${C.lesson.tabsLabel}" data-wb-ls-tabs>${TABS.map(([t, glyph]) => html`<a class="wbm-tab" href="${tabHref(t)}"${t === d.tab ? raw(' aria-current="page"') : ''}>${icon(glyph, 'wb-i-sm')}<span>${tabName(t)}</span></a>`)}</nav>`;
   const header = html`${head('learning', fill(C.kickers.lesson, { course: R.title, lesson: L.id }), L.title, L.lede)}${tabs}`;
   /** @type {Record<string, () => unknown>} */
   const bodies = {
     explore: () => {
-      const repo = `https://github.com/${R.source.repository}/blob/${R.source.revision}`;
-      const lines = L.sections.flatMap((/** @type {any} */ s) => s.excerpts.flatMap((/** @type {any} */ x) => [x.firstLine, x.firstLine + x.lines.length - 1]));
-      const ids = new Map(L.terms.map((/** @type {any} */ t) => [t.label, t.id]));
-      const pattern = new RegExp(`((?<![\\w$])(?:${[...ids.keys()].sort((a, b) => b.length - a.length).map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})(?![\\w$]))`, 'g');
-      // A long line wraps where Java reads naturally (after a dot, an opening parenthesis or a comma), and its
-      // continuation hangs under its own indentation (wb-ls-in-N: the line's leading spaces, a class: no inline style).
-      const breakable = (/** @type {string} */ text) => text.split(/(?<=[.(,])/).map((piece) => (/[.(,]$/.test(piece) ? html`${piece}<wbr>` : piece));
-      const line = (/** @type {number} */ n, /** @type {string} */ text) => {
-        const lead = text.match(/^ */)?.[0].length ?? 0;
-        return html`<span class="wb-ls-line"><span class="wb-ls-num" aria-hidden="true">${String(n)}</span><span class="wb-ls-text wb-ls-in-${String(Math.min(24, lead - (lead % 2)))}">${text.split(pattern).map((part) => {
-          const id = ids.get(part);
-          return id ? html`<a class="wb-ls-term" href="#wb-ls-term-${id}" data-wb-ls-term="${id}" aria-label="${fill(C.lesson.explore.inspect, { term: part })}">${part}</a>` : breakable(part);
-        })}</span></span>`;
-      };
-      return html`<section id="wb-ls-explore" aria-labelledby="wb-ls-explore-h">
-        <div class="wb-section-h"><h2 id="wb-ls-explore-h">${C.lesson.explore.heading}</h2>${outLink(`${repo}/${L.file}#L${Math.min(...lines)}-L${Math.max(...lines)}`, C.lesson.explore.pinned)}</div>
+      /** @type {DrawnFile} */
+      const file = d.sources[L.file];
+      const language = sourceLanguage(L.file);
+      const lines = file.text === undefined ? null : fileLines(/** @type {any} */ (file));
+      const gap = html`<span class="wb-ls-gap"><span aria-hidden="true">…</span><span class="visually-hidden">${C.lesson.explore.gap}</span></span>`;
+      return html`${section(C.lesson.explore.pullRequest, scenario(L.case), C.lesson.explore.pullRequestNote)}
+      <section id="wb-ls-explore" aria-labelledby="wb-ls-explore-h">
+        <div class="wb-section-h"><h2 id="wb-ls-explore-h">${C.lesson.explore.heading}</h2>${textLink(reader(L.file, L.sections[0].ranges[0].first), C.lesson.explore.full)}</div>
         <div class="wb-ls-source">
           <div class="wb-ls-panel wb-ls-code">
-            <div class="wb-ls-code-head">${icon('file', 'wb-i-sm')}<b>${L.file.split('/').at(-1)}</b><code>${R.source.revision.slice(0, 7)}</code></div>
-            <div class="wb-ls-code-body">${L.sections.map((/** @type {any} */ s) => html`<section>
+            <div class="wb-ls-code-head">${icon('file', 'wb-i-sm')}<b>${file.name}</b><code>${R.source.revision.slice(0, 7)}</code></div>
+            <div class="wb-ls-code-body">${lines ? L.sections.map((/** @type {any} */ s) => html`<section>
               <h3>${s.title}</h3>
-              <pre tabindex="0" aria-label="${fill(C.lesson.explore.excerpt, { section: s.title })}"><code>${s.excerpts.map((/** @type {any} */ x, /** @type {number} */ i) => html`${i > 0 ? html`<span class="wb-ls-gap"><span aria-hidden="true">…</span><span class="visually-hidden">${C.lesson.explore.gap}</span></span>` : ''}${x.lines.map((/** @type {string} */ text, /** @type {number} */ k) => line(x.firstLine + k, text))}`)}</code></pre>
-            </section>`)}</div>
+              <pre tabindex="0" aria-label="${fill(C.lesson.explore.excerpt, { section: s.title })}"><code>${s.ranges.map((/** @type {any} */ r, /** @type {number} */ i) => html`${i > 0 && s.ranges[i - 1].last + 1 < r.first ? gap : ''}${lines.slice(r.first - 1, r.last).map((tokens, k) => sourceLine(r.first + k, tokens, language, { withTerms: true }))}`)}</code></pre>
+            </section>`) : unavailable(file)}</div>
             <p class="wb-ls-caption">${C.lesson.explore.caption}</p>
           </div>
           <aside class="wb-ls-panel wb-ls-inspector" aria-label="${C.lesson.explore.inspector}" data-wb-ls-inspector>
@@ -236,10 +427,13 @@ export function lessonPage(ctx) {
             ${reasoning(C.lesson.explore.browse, html`<ul class="wb-ls-sources">${L.terms.map((/** @type {any} */ t) => html`<li><a href="#wb-ls-term-${t.id}" data-wb-ls-term="${t.id}">${t.label}</a></li>`)}</ul>`)}
           </aside>
         </div>
-      </section>`;
+      </section>
+      ${section(C.lesson.explore.references, html`<ul class="wb-ls-sources">${L.references.map((/** @type {any} */ x) => html`<li>${outLink(x.url, x.title)}</li>`)}</ul>`)}`;
     },
-    predict: () => section(C.lesson.predict.heading, exercise({ id: 'wb-ls-predict', action: base, fields: { tab: 'predict' }, exercise: L.predict, chosen: d.answered?.choice }), C.lesson.feedbackOnly),
-    compare: () => section(C.lesson.compare.heading, html`
+    predict: () => html`${section(C.lesson.predict.setup, scenario(L.case))}
+      ${section(C.lesson.predict.heading, exercise({ id: 'wb-ls-predict', action: base, fields: { tab: 'predict' }, exercise: L.predict, chosen: d.answered?.choice, code }), C.lesson.feedbackOnly)}`,
+    compare: () => html`${section(C.lesson.compare.invariant, scenario([L.compare.invariant]))}
+      ${section(C.lesson.compare.heading, html`
       <div class="wb-ls-two wb-ls-key">
         <p><span class="wb-ls-meta">${C.lesson.compare.written}</span> <span>${codeText(L.compare.written)}</span></p>
         <p><span class="wb-ls-meta">${C.lesson.compare.hypothetical}</span> <span>${codeText(L.compare.hypothetical)}</span></p>
@@ -250,23 +444,31 @@ export function lessonPage(ctx) {
         return html`<li class="${cx('wb-ls-step', diverges && 'wb-ls-step-diverges')}" id="wb-ls-step-${String(n)}">
           <div class="wb-ls-step-h"><span class="wb-ls-step-n" aria-hidden="true">${String(n)}</span><h3><span class="visually-hidden">${fill(C.lesson.compare.step, { n: String(n) })}</span>${s.title}</h3>${diverges ? html`<span class="wb-pill wb-pill-warn">${C.lesson.compare.diverges}</span>` : ''}</div>
           <div class="wb-ls-two">
-            <div class="wb-ls-track"><p class="wb-ls-meta">${C.lesson.compare.written}</p><p>${codeText(s.written)}</p></div>
-            <div class="wb-ls-track"><p class="wb-ls-meta">${C.lesson.compare.hypothetical}</p><p>${codeText(s.hypothetical)}</p></div>
+            <div class="wb-ls-track"><p class="wb-ls-meta">${C.lesson.compare.written}</p><p>${codeText(s.written)}</p>${code(s.code.written, fill(C.lesson.compare.writtenLane, { step: s.title }))}</div>
+            <div class="wb-ls-track"><p class="wb-ls-meta">${C.lesson.compare.hypothetical}</p><p>${codeText(s.hypothetical)}</p>${code(s.code.hypothetical, fill(C.lesson.compare.hypotheticalLane, { step: s.title }))}</div>
           </div>
           <p class="wb-ls-why">${codeText(s.why)}</p>
         </li>`;
-      })}</ol>`, C.lesson.compare.note),
+      })}</ol>`, C.lesson.compare.note)}
+      ${section(C.lesson.compare.profiles, html`<div class="wb-ls-panel">${titled(L.compare.profiles.items)}${code(L.compare.profiles.code, C.lesson.compare.profilesCode)}</div>`, fill(C.lesson.compare.profilesNote, { n: String(L.compare.profiles.items.length) }))}
+      ${section(C.lesson.compare.schedules, html`<div class="wb-ls-stack">${L.compare.schedules.map((/** @type {any} */ s, /** @type {number} */ i) => disclosure(s.title, html`${pairs([[C.lesson.compare.outcome, s.outcome], [C.lesson.compare.capture, s.evidence]])}${code(s.code, s.title)}`, { group: 'failure-window', open: i === 0 }))}</div>`)}`,
     explain: () => section(C.lesson.explain.heading, html`<div class="wb-ls-panel wb-ls-stack">
       <label class="wb-ls-question" for="wb-ls-recall">${L.explain.question}</label>
       <textarea id="wb-ls-recall" rows="5" placeholder="${C.lesson.explain.placeholder}"></textarea>
       <p class="wb-field-hint">${C.lesson.explain.notKept}</p>
-      ${disclosure(C.lesson.explain.criteria, html`<p>${L.explain.criteria}</p>`)}
+      ${disclosure(C.lesson.explain.criteria, html`<p>${L.explain.criteria}</p>${code(L.explain.code, C.lesson.explain.criteriaCode)}`)}
     </div>`),
-    check: () => html`${section(C.lesson.check.heading, exercise({ id: 'wb-ls-check', action: base, fields: { tab: 'check' }, exercise: L.check, chosen: d.answered?.choice }), C.lesson.check.note)}
-      ${section(C.lesson.check.evidence, html`<div class="wb-ls-panel wb-ls-stack"><p>${L.check.evidence}</p>
+    check: () => html`${section(C.lesson.check.heading, exercise({ id: 'wb-ls-check', action: base, fields: { tab: 'check' }, exercise: L.check, chosen: d.answered?.choice, code }), C.lesson.check.note)}
+      ${section(C.lesson.check.limits, html`<div class="wb-ls-panel wb-ls-stack">
+        <ul class="wb-ls-bullets">${L.check.limits.items.map((/** @type {string} */ x) => html`<li>${x}</li>`)}</ul>
+        <div class="wb-ls-sources">${L.check.limits.tests.map((/** @type {any} */ t) => textLink(reader(t.path, t.line), t.label))}</div>
+        ${code(L.check.limits.code, C.lesson.check.limitsCode)}
+      </div>`)}
+      ${section(C.lesson.check.choices, html`<div class="wb-ls-panel">${titled(L.check.choices)}</div>`)}
+      ${section(C.lesson.check.evidence, html`<div class="wb-ls-panel wb-ls-stack"><p>${L.check.plan.text}</p>
         <label class="wb-ls-field-label" for="wb-ls-plan">${C.lesson.check.plan}</label><textarea id="wb-ls-plan" rows="4" placeholder="${C.lesson.check.placeholder}"></textarea>
         <p class="wb-field-hint">${C.lesson.check.notKept}</p>
-        ${outLink(`https://github.com/${R.source.repository}/blob/${R.source.revision}/${L.check.tests.file}#L${L.check.tests.from}-L${L.check.tests.to}`, C.lesson.check.tests)}
+        ${code(L.check.plan.code, C.lesson.check.planCode)}
       </div>`)}`,
   };
   const forward = d.tab === 'check' ? button(paths.learningCases(p.id), C.lesson.check.practice, true) : near(1);
@@ -294,6 +496,7 @@ export function casesPage(ctx) {
           <h4>${C.clinic.question}</h4><p>${c.prompt}</p><p class="wb-ls-meta">${C.clinic.bring}</p><ul class="wb-ls-bullets">${c.evidence.map((/** @type {string} */ e) => html`<li>${e}</li>`)}</ul>
         </div>
       </div>
+      <div class="wb-ls-primary">${scenario(c.practice)}</div>
       <div class="wb-ls-primary">${exercise({ id: `wb-ls-case-${c.id}`, action, fields: { case: c.id }, exercise: c.exercise, chosen: d.answered?.case === c.id ? d.answered.choice : undefined })}</div>`,
       { group: 'case', open: d.answered ? d.answered.case === c.id : i === 0, meta: c.date, heading: true }))}</div>`, C.lesson.feedbackOnly)}
     ${onward(button(paths.learning(p.id), C.clinic.back), button(paths.learningLab(p.id, K.lab.id), C.clinic.next, true))}`;
@@ -316,6 +519,7 @@ export function labPage(ctx) {
     </div>`)}
     ${section(C.lab.options, html`<div class="wb-ls-stack">${B.options.map((/** @type {any} */ o) => disclosure(o.title, pairs([[C.lab.benefit, o.benefit], [C.lab.risk, o.risk], [C.lab.evidence, o.evidence], [C.lab.hold, o.hold]]), { group: 'option' }))}</div>`)}
     ${section(C.lab.gates, html`<div class="wb-ls-stack">${B.gates.map((/** @type {any} */ g, /** @type {number} */ i) => disclosure(g.title, html`<p>${g.text}</p>`, { group: 'gate', meta: fill(C.lab.gate, { n: String(i + 1) }), open: i === 0 }))}</div>`)}
+    ${section(C.lab.parity, html`<div class="wb-ls-panel">${titled(B.parity)}</div>`)}
     ${onward(button(paths.learningCases(p.id), C.lab.back), button(paths.learningReview(p.id, K.review.id), C.lab.next, true))}`;
   return frame(ctx, { screen: 'lab', entry: 'lab', glyph: 'release', title: B.title, body });
 }
@@ -336,6 +540,7 @@ export function reviewPage(ctx) {
   const body = html`
     ${head('checklist', C.kickers.practice, V.title, V.lede)}
     <div class="wb-ls-primary">${disclosure(C.review.assignment, html`<p>${V.assignment}</p><ol class="wb-ls-assignment">${V.artifacts.map((/** @type {any} */ a) => html`<li><b>${a.title}</b><p>${a.description}</p></li>`)}</ol>`, { meta: fill(C.review.artifacts, { n: String(V.artifacts.length) }) })}</div>
+    ${section(C.review.challenge, scenario([V.challenge]))}
     <form class="wb-ls-primary wb-ls-stack wb-ls-coverage" method="get" action="${action}#wb-ls-coverage" id="wb-ls-coverage" aria-labelledby="wb-ls-coverage-h">
       <div class="wb-ls-panel wb-ls-review-head">
         <div><h2 id="wb-ls-coverage-h">${C.review.material}</h2><p class="wb-muted">${C.review.materialText}</p></div>

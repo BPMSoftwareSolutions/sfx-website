@@ -35,6 +35,8 @@ export const LEARNING_ID = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
 export const LESSON_SLUG = /^[0-9]{2}-[0-9]{1,2}$/;
 /** The Learning Studio lesson's tabs after Explore, its own path (contracts/query/workbench-learning.schema.json tab). */
 export const LESSON_TABS = Object.freeze(['predict', 'compare', 'explain', 'check']);
+/** A course file as the source reader addresses it: its own name, unique in its course (content/workbench-learning-catalog). */
+export const SOURCE_NAME = /^[A-Za-z0-9_][A-Za-z0-9._-]{0,99}$/;
 
 /**
  * Where a request goes inside the workbench.
@@ -52,6 +54,7 @@ export const LESSON_TABS = Object.freeze(['predict', 'compare', 'explain', 'chec
  *   | {kind: 'learning-cases', id: string}
  *   | {kind: 'learning-lab', id: string, lab: string}
  *   | {kind: 'learning-review', id: string, review: string}
+ *   | {kind: 'learning-source', id: string, course: string, name: string}
  *   | {kind: 'projects'}
  *   | {kind: 'capabilities'}
  *   | {kind: 'network'}
@@ -111,6 +114,8 @@ export function workbenchPaths(base) {
     learningLab: (id, lab) => `${base}/p/${id}/learning/labs/${lab}`,
     /** A capstone review. @param {string} id @param {string} review */
     learningReview: (id, review) => `${base}/p/${id}/learning/reviews/${review}`,
+    /** A course file in the source reader; ?from= the activity it was opened from, #L<n> a line. @param {string} id @param {string} course @param {string} name the file's own name */
+    learningSource: (id, course, name) => `${base}/p/${id}/learning/courses/${course}/source/${name}`,
     projects: () => `${base}/projects`,
     capabilities: () => `${base}/capabilities`,
     network: () => `${base}/network`,
@@ -264,6 +269,9 @@ function learningRoute(id, rest) {
   }
   if (rest.length === 4 && what === 'courses' && sub === 'lessons' && LESSON_SLUG.test(lesson)) {
     return { kind: 'learning-lesson', id, course: slug, lesson: lesson.replace('-', '.') };
+  }
+  if (rest.length === 4 && what === 'courses' && sub === 'source' && SOURCE_NAME.test(lesson)) {
+    return { kind: 'learning-source', id, course: slug, name: lesson };
   }
   return null;
 }

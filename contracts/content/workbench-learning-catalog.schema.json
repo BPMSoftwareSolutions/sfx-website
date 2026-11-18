@@ -1,9 +1,9 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/content/workbench-learning-catalog/v1.json",
+  "$id": "https://www.sidefx.io/contracts/content/workbench-learning-catalog/v2.json",
   "title": "Learning Studio catalog",
-  "description": "What the Learning Studio teaches (src/content/workbench-learning-catalog.json; designs/learning-studio): the principal engineering path, the Spring Bootcamp course with its one interactive lesson (its source quoted exactly from a pinned revision, its terms, the two paths it compares and where they diverge, and its exercises), the incident clinic's cases with their sources, the modernization lab, the capstone review and the planned paths. Declared content: drawn as it is, nothing computed from it but the feedback for an answer a person chose.",
-  "$comment": "Nothing here is a learner record: no progress, score, grade or credential. The source excerpt quotes sfx-springboot at course.source.revision line for line.",
+  "description": "What the Learning Studio teaches (src/content/workbench-learning-catalog.json; designs/learning-studio v0.7): the principal engineering path; the Spring Bootcamp course with every lesson's investigation (its setup, task and evidence to bring) and the files it reads, each bound to the course's repository, pinned revision, path and qualified content digest; the one interactive lesson as a code review (its pull request, the source sections it quotes by line range, its terms, references, exercises, the two paths it compares with their connection profiles and failure schedules, and the code behind each answer, lane and criterion); the incident clinic's cases with their sources and exercise inputs; the modernization lab; the capstone review; and the planned paths. Declared content: drawn as it is, nothing computed from it but the feedback for an answer a person chose.",
+  "$comment": "Nothing here is a learner record: no progress, score, grade or credential. Source text is never copied here: a section or a pinned excerpt names lines of a declared file, read from the retained object its digest names (content/workbench-learning-sources), checked before it is drawn. Digests are resolved from the exact bytes by scripts/learning/retain-sources.mjs. Cross-references (a lesson's sources and every pinned path are declared files, every code reference is declared, an excerpt's lines exist) are checked once at startup (src/server/workbench/learning-admin.js).",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -194,7 +194,8 @@
           "additionalProperties": false,
           "required": [
             "repository",
-            "revision"
+            "revision",
+            "files"
           ],
           "properties": {
             "repository": {
@@ -205,9 +206,32 @@
             "revision": {
               "type": "string",
               "pattern": "^[0-9a-f]{40}$"
+            },
+            "files": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 48,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "path",
+                  "digest"
+                ],
+                "properties": {
+                  "path": {
+                    "$ref": "#/$defs/sourcePath"
+                  },
+                  "digest": {
+                    "$ref": "#/$defs/digest"
+                  }
+                }
+              },
+              "uniqueItems": true,
+              "$comment": "Every file the course reads, each once: its path at the revision and the digest of its exact bytes. The reader addresses a file by its own name, unique in the course."
             }
           },
-          "$comment": "The repository and the exact commit every source path and excerpt is read at."
+          "$comment": "The repository, the exact commit and the files every source reference is read at."
         },
         "modules": {
           "type": "array",
@@ -243,7 +267,8 @@
                   "required": [
                     "id",
                     "title",
-                    "scenario",
+                    "setup",
+                    "task",
                     "evidence",
                     "sources",
                     "pressure",
@@ -256,7 +281,10 @@
                     "title": {
                       "$ref": "#/$defs/name"
                     },
-                    "scenario": {
+                    "setup": {
+                      "$ref": "#/$defs/text"
+                    },
+                    "task": {
                       "$ref": "#/$defs/text"
                     },
                     "evidence": {
@@ -281,7 +309,8 @@
                         "$ref": "#/$defs/competencyId"
                       }
                     }
-                  }
+                  },
+                  "$comment": "An investigation: the situation, what to trace and the evidence to bring back, the declared files to read, and its principal pressure."
                 }
               }
             }
@@ -294,13 +323,17 @@
             "id",
             "title",
             "lede",
+            "summary",
             "file",
+            "case",
             "sections",
             "terms",
-            "compare",
+            "references",
             "predict",
+            "compare",
             "explain",
-            "check"
+            "check",
+            "code"
           ],
           "properties": {
             "id": {
@@ -312,8 +345,20 @@
             "lede": {
               "$ref": "#/$defs/text"
             },
+            "summary": {
+              "$ref": "#/$defs/text"
+            },
             "file": {
               "$ref": "#/$defs/sourcePath"
+            },
+            "case": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 4,
+              "items": {
+                "$ref": "#/$defs/text"
+              },
+              "$comment": "The pull request under review: the paragraphs Explore and Predict open with."
             },
             "sections": {
               "type": "array",
@@ -324,43 +369,22 @@
                 "additionalProperties": false,
                 "required": [
                   "title",
-                  "excerpts"
+                  "ranges"
                 ],
                 "properties": {
                   "title": {
                     "$ref": "#/$defs/name"
                   },
-                  "excerpts": {
+                  "ranges": {
                     "type": "array",
                     "minItems": 1,
-                    "maxItems": 12,
+                    "maxItems": 8,
                     "items": {
-                      "type": "object",
-                      "additionalProperties": false,
-                      "required": [
-                        "firstLine",
-                        "lines"
-                      ],
-                      "properties": {
-                        "firstLine": {
-                          "type": "integer",
-                          "minimum": 1,
-                          "maximum": 100000
-                        },
-                        "lines": {
-                          "type": "array",
-                          "minItems": 1,
-                          "maxItems": 16,
-                          "items": {
-                            "type": "string",
-                            "maxLength": 400,
-                            "pattern": "^[^\\u0000-\\u0008\\u000a-\\u001f\\u007f]*$"
-                          }
-                        }
-                      }
+                      "$ref": "#/$defs/range"
                     }
                   }
-                }
+                },
+                "$comment": "A section of the lesson file, by line range; a gap between ranges is drawn as omitted lines."
               }
             },
             "terms": {
@@ -396,16 +420,97 @@
                 }
               }
             },
+            "references": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 12,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "title",
+                  "url"
+                ],
+                "properties": {
+                  "title": {
+                    "$ref": "#/$defs/name"
+                  },
+                  "url": {
+                    "$ref": "#/$defs/url"
+                  }
+                }
+              }
+            },
+            "predict": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "prompt",
+                "answers",
+                "correct",
+                "rationale",
+                "code"
+              ],
+              "properties": {
+                "prompt": {
+                  "$ref": "#/$defs/text"
+                },
+                "answers": {
+                  "type": "array",
+                  "minItems": 2,
+                  "maxItems": 6,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "text",
+                      "feedback",
+                      "code"
+                    ],
+                    "properties": {
+                      "text": {
+                        "$ref": "#/$defs/text"
+                      },
+                      "feedback": {
+                        "$ref": "#/$defs/text"
+                      },
+                      "code": {
+                        "$ref": "#/$defs/code"
+                      }
+                    }
+                  }
+                },
+                "correct": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 5,
+                  "$comment": "The index of the right answer."
+                },
+                "rationale": {
+                  "$ref": "#/$defs/text"
+                },
+                "code": {
+                  "$ref": "#/$defs/code"
+                }
+              },
+              "$comment": "An exercise whose every answer and whose reasoning name the code behind them."
+            },
             "compare": {
               "type": "object",
               "additionalProperties": false,
               "required": [
+                "invariant",
                 "written",
                 "hypothetical",
                 "steps",
-                "divergesAt"
+                "divergesAt",
+                "profiles",
+                "schedules"
               ],
               "properties": {
+                "invariant": {
+                  "$ref": "#/$defs/text"
+                },
                 "written": {
                   "$ref": "#/$defs/text"
                 },
@@ -423,7 +528,8 @@
                       "title",
                       "written",
                       "hypothetical",
-                      "why"
+                      "why",
+                      "code"
                     ],
                     "properties": {
                       "title": {
@@ -437,6 +543,22 @@
                       },
                       "why": {
                         "$ref": "#/$defs/text"
+                      },
+                      "code": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "written",
+                          "hypothetical"
+                        ],
+                        "properties": {
+                          "written": {
+                            "$ref": "#/$defs/code"
+                          },
+                          "hypothetical": {
+                            "$ref": "#/$defs/code"
+                          }
+                        }
                       }
                     }
                   }
@@ -446,19 +568,68 @@
                   "minimum": 1,
                   "maximum": 12,
                   "$comment": "The step (1-based) where the hypothetical path first stops providing what the written one provides: declared, never inferred from the wording."
+                },
+                "profiles": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "items",
+                    "code"
+                  ],
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "minItems": 1,
+                      "maxItems": 8,
+                      "items": {
+                        "$ref": "#/$defs/pair"
+                      }
+                    },
+                    "code": {
+                      "$ref": "#/$defs/code"
+                    }
+                  },
+                  "$comment": "The predicted outcome of each implementation under each connection setting."
+                },
+                "schedules": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 12,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "title",
+                      "outcome",
+                      "evidence",
+                      "code"
+                    ],
+                    "properties": {
+                      "title": {
+                        "$ref": "#/$defs/name"
+                      },
+                      "outcome": {
+                        "$ref": "#/$defs/text"
+                      },
+                      "evidence": {
+                        "$ref": "#/$defs/text"
+                      },
+                      "code": {
+                        "$ref": "#/$defs/code"
+                      }
+                    }
+                  }
                 }
               },
-              "$comment": "The two paths are reasoned from source and documented framework behavior, never a run. A `code` span in a text is drawn as code."
-            },
-            "predict": {
-              "$ref": "#/$defs/exercise"
+              "$comment": "The two paths are reasoned from source and documented framework behavior, never a run; the schedules are predicted outcomes. A `code` span in a text is drawn as code."
             },
             "explain": {
               "type": "object",
               "additionalProperties": false,
               "required": [
                 "question",
-                "criteria"
+                "criteria",
+                "code"
               ],
               "properties": {
                 "question": {
@@ -466,6 +637,9 @@
                 },
                 "criteria": {
                   "$ref": "#/$defs/text"
+                },
+                "code": {
+                  "$ref": "#/$defs/code"
                 }
               }
             },
@@ -477,8 +651,10 @@
                 "answers",
                 "correct",
                 "rationale",
-                "evidence",
-                "tests"
+                "code",
+                "limits",
+                "choices",
+                "plan"
               ],
               "properties": {
                 "prompt": {
@@ -493,7 +669,8 @@
                     "additionalProperties": false,
                     "required": [
                       "text",
-                      "feedback"
+                      "feedback",
+                      "code"
                     ],
                     "properties": {
                       "text": {
@@ -501,6 +678,9 @@
                       },
                       "feedback": {
                         "$ref": "#/$defs/text"
+                      },
+                      "code": {
+                        "$ref": "#/$defs/code"
                       }
                     }
                   }
@@ -514,34 +694,102 @@
                 "rationale": {
                   "$ref": "#/$defs/text"
                 },
-                "evidence": {
-                  "$ref": "#/$defs/text"
+                "code": {
+                  "$ref": "#/$defs/code"
                 },
-                "tests": {
+                "limits": {
                   "type": "object",
                   "additionalProperties": false,
                   "required": [
-                    "file",
-                    "from",
-                    "to"
+                    "items",
+                    "tests",
+                    "code"
                   ],
                   "properties": {
-                    "file": {
-                      "$ref": "#/$defs/sourcePath"
+                    "items": {
+                      "type": "array",
+                      "minItems": 1,
+                      "maxItems": 12,
+                      "items": {
+                        "$ref": "#/$defs/text"
+                      }
                     },
-                    "from": {
-                      "type": "integer",
-                      "minimum": 1
+                    "tests": {
+                      "type": "array",
+                      "minItems": 1,
+                      "maxItems": 12,
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "path",
+                          "line",
+                          "label"
+                        ],
+                        "properties": {
+                          "path": {
+                            "$ref": "#/$defs/sourcePath"
+                          },
+                          "line": {
+                            "$ref": "#/$defs/line"
+                          },
+                          "label": {
+                            "$ref": "#/$defs/name"
+                          }
+                        }
+                      }
                     },
-                    "to": {
-                      "type": "integer",
-                      "minimum": 1
+                    "code": {
+                      "$ref": "#/$defs/code"
                     }
                   },
-                  "$comment": "The repository’s tests that bear on the evidence question: a file and its line range at the course’s revision."
+                  "$comment": "What the repository's existing tests can and cannot establish, with a citation of each test at its line."
+                },
+                "choices": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 8,
+                  "items": {
+                    "$ref": "#/$defs/pair"
+                  }
+                },
+                "plan": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "text",
+                    "code"
+                  ],
+                  "properties": {
+                    "text": {
+                      "$ref": "#/$defs/text"
+                    },
+                    "code": {
+                      "$ref": "#/$defs/code"
+                    }
+                  }
                 }
               },
-              "$comment": "An exercise, with the evidence question that follows it."
+              "$comment": "An exercise, then the limits of the existing tests, the implementation choices and the evidence plan."
+            },
+            "code": {
+              "type": "object",
+              "minProperties": 1,
+              "maxProperties": 48,
+              "propertyNames": {
+                "$ref": "#/$defs/codeId"
+              },
+              "additionalProperties": {
+                "oneOf": [
+                  {
+                    "$ref": "#/$defs/pinned"
+                  },
+                  {
+                    "$ref": "#/$defs/example"
+                  }
+                ]
+              },
+              "$comment": "The code behind the lesson's explanations, by id: a pinned excerpt of a declared file, or an example the lesson authors and labels."
             }
           }
         }
@@ -583,6 +831,7 @@
               "prompt",
               "evidence",
               "sources",
+              "practice",
               "exercise"
             ],
             "properties": {
@@ -630,15 +879,22 @@
                   ],
                   "properties": {
                     "url": {
-                      "type": "string",
-                      "maxLength": 400,
-                      "pattern": "^https://[^\\s]+$"
+                      "$ref": "#/$defs/url"
                     },
                     "label": {
                       "$ref": "#/$defs/name"
                     }
                   }
                 }
+              },
+              "practice": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 4,
+                "items": {
+                  "$ref": "#/$defs/text"
+                },
+                "$comment": "The exercise input and task, apart from what the sources report."
               },
               "exercise": {
                 "$ref": "#/$defs/exercise"
@@ -661,7 +917,8 @@
         "promise",
         "boundary",
         "options",
-        "gates"
+        "gates",
+        "parity"
       ],
       "properties": {
         "id": {
@@ -764,6 +1021,14 @@
               }
             }
           }
+        },
+        "parity": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "items": {
+            "$ref": "#/$defs/pair"
+          }
         }
       }
     },
@@ -778,7 +1043,8 @@
         "assignment",
         "artifacts",
         "dimensions",
-        "independent"
+        "independent",
+        "challenge"
       ],
       "properties": {
         "id": {
@@ -844,6 +1110,9 @@
         },
         "independent": {
           "$ref": "#/$defs/text"
+        },
+        "challenge": {
+          "$ref": "#/$defs/text"
         }
       }
     },
@@ -890,6 +1159,11 @@
       "maxLength": 60,
       "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
     },
+    "url": {
+      "type": "string",
+      "maxLength": 400,
+      "pattern": "^https://[^\\s]+$"
+    },
     "lessonId": {
       "type": "string",
       "pattern": "^[0-9]{2}\\.[0-9]{1,2}$",
@@ -907,8 +1181,136 @@
       "type": "string",
       "minLength": 1,
       "maxLength": 300,
-      "pattern": "^[A-Za-z0-9_][A-Za-z0-9_./-]*$",
-      "$comment": "A path in the course’s source repository, at its revision."
+      "pattern": "^[A-Za-z0-9_][A-Za-z0-9._-]*(?:/[A-Za-z0-9_][A-Za-z0-9._-]*)*$",
+      "$comment": "A path in the course’s source repository, at its revision: segments that never start with a dot."
+    },
+    "digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "$comment": "The qualified SHA-256 digest of a file's exact UTF-8 bytes."
+    },
+    "line": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100000
+    },
+    "range": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "first",
+        "last"
+      ],
+      "properties": {
+        "first": {
+          "$ref": "#/$defs/line"
+        },
+        "last": {
+          "$ref": "#/$defs/line"
+        }
+      },
+      "$comment": "Lines first to last of a file, inclusive; first is not after last (checked at startup with the file)."
+    },
+    "pair": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "text"
+      ],
+      "properties": {
+        "title": {
+          "$ref": "#/$defs/name"
+        },
+        "text": {
+          "$ref": "#/$defs/text"
+        }
+      }
+    },
+    "codeId": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,47}$"
+    },
+    "code": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 6,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/codeId"
+      },
+      "$comment": "The code an answer, a lane or a criterion reveals, in order: ids of the lesson's code."
+    },
+    "pinned": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "path",
+        "first",
+        "last",
+        "note"
+      ],
+      "properties": {
+        "kind": {
+          "const": "pinned"
+        },
+        "path": {
+          "$ref": "#/$defs/sourcePath"
+        },
+        "first": {
+          "$ref": "#/$defs/line"
+        },
+        "last": {
+          "$ref": "#/$defs/line"
+        },
+        "note": {
+          "$ref": "#/$defs/text"
+        }
+      },
+      "$comment": "Lines first to last (at most 24) of a declared file at the course's revision, with what to look for in them. Drawn with their own line numbers and a link to them in the reader."
+    },
+    "example": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "title",
+        "language",
+        "note",
+        "lines"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "hypothetical",
+            "proposed"
+          ],
+          "$comment": "hypothetical: a refactor under review, never shipped code; proposed: a test fragment the learner is asked to consider."
+        },
+        "title": {
+          "$ref": "#/$defs/name"
+        },
+        "language": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{0,23}$",
+          "$comment": "A language policy/learning-source declares."
+        },
+        "note": {
+          "$ref": "#/$defs/text"
+        },
+        "lines": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 24,
+          "items": {
+            "type": "string",
+            "maxLength": 240,
+            "pattern": "^[^\\u0000-\\u0008\\u000a-\\u001f\\u007f]*$"
+          }
+        }
+      },
+      "$comment": "Code the lesson authors: labeled as what it is wherever it appears, never linked as repository source."
     },
     "exercise": {
       "type": "object",

@@ -44,7 +44,7 @@ A learner can initiate revelation from a **claim, term, answer, incorrect option
 
 The inspector opens **in context**: desktop side-by-side with source and activity; narrow screens use an accessible bottom sheet or inline expansion. Never take the learner to a separate unrelated editor as the only way to see the code. Use the existing SideFX typography, syntax, icons, shell, focus and navigation conventions.
 
-**Deep links are optional additions**; an external GitHub link may accompany the inline excerpt, but cannot replace it. A new learner need not open an IDE to understand an answer.
+**Source citations open inside Learning Studio.** A clickable citation opens the exact pinned line or range in the in-app source reader. Show the repository and immutable commit as provenance alongside the inline excerpt. The learner can return to the activity from the reader.
 
 ## 3. Coverage across every screen
 

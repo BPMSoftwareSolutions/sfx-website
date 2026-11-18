@@ -2,13 +2,38 @@
   "$schema": "../../contracts/editor/content/workbench-learning.schema.json",
   "project": "learning-studio",
   "pages": {
-    "learning": { "title": "Learning catalog", "description": "The Learning Studio's paths, course and practice." },
-    "learning-path": { "title": "Learning path", "description": "A learning path's stages, competencies and demonstrations." },
-    "learning-course": { "title": "Course", "description": "A course's modules and lessons, with their source and evidence." },
-    "learning-lesson": { "title": "Lesson", "description": "An interactive lesson: explore the source, predict, compare, explain and check." },
-    "learning-cases": { "title": "Incident clinic", "description": "Practice with historical incident cases." },
-    "learning-lab": { "title": "Modernization lab", "description": "Practice weighing options for a reversible change." },
-    "learning-review": { "title": "Capstone review", "description": "Mark which review dimensions a proposal covers." }
+    "learning": {
+      "title": "Learning catalog",
+      "description": "The Learning Studio's paths, course and practice."
+    },
+    "learning-path": {
+      "title": "Learning path",
+      "description": "A learning path's stages, competencies and demonstrations."
+    },
+    "learning-course": {
+      "title": "Course",
+      "description": "A course's modules and lessons, with their source and evidence."
+    },
+    "learning-lesson": {
+      "title": "Lesson",
+      "description": "An interactive lesson: explore the source, predict, compare, explain and check."
+    },
+    "learning-cases": {
+      "title": "Incident clinic",
+      "description": "Practice with historical incident cases."
+    },
+    "learning-lab": {
+      "title": "Modernization lab",
+      "description": "Practice weighing options for a reversible change."
+    },
+    "learning-review": {
+      "title": "Capstone review",
+      "description": "Mark which review dimensions a proposal covers."
+    },
+    "learning-source": {
+      "title": "Course source",
+      "description": "A course’s pinned source file, read inside the studio."
+    }
   },
   "nav": {
     "label": "Learning Studio",
@@ -24,7 +49,8 @@
     "path": "Learning path",
     "course": "Course",
     "lesson": "{course} · Lesson {lesson}",
-    "practice": "Practice"
+    "practice": "Practice",
+    "source": "Course source"
   },
   "catalog": {
     "lede": "Practice engineering judgment using source code and production cases.",
@@ -52,22 +78,28 @@
     "audience": "Audience",
     "prerequisites": "Prerequisites",
     "outcome": "Outcome",
-    "interactive": "Interactive lesson",
-    "interactiveText": "Trace the local commit and the remote effect in lesson {lesson}.",
+    "interactive": "Code review lab",
     "outline": "Course outline",
-    "counts": "{modules} modules · {lessons} lessons · {interactive} interactive",
+    "counts": "{modules} modules · {lessons} investigations",
     "module": "Module {id}",
     "openInteractive": "Open the interactive lesson",
+    "investigate": "Investigate",
+    "bring": "Evidence to bring",
     "pressure": "Principal pressure",
     "competencies": "Competencies",
-    "evidence": "Evidence",
     "back": "Principal engineering path",
     "start": "Start lesson {lesson}"
   },
   "lesson": {
     "open": "Open lesson {lesson}",
     "tabsLabel": "Lesson activities",
-    "tabs": { "explore": "Explore", "predict": "Predict", "compare": "Compare", "explain": "Explain", "check": "Check" },
+    "tabs": {
+      "explore": "Explore",
+      "predict": "Predict",
+      "compare": "Compare",
+      "explain": "Explain",
+      "check": "Check"
+    },
     "next": "Next: {tab}",
     "back": "Back: {tab}",
     "outline": "Course outline",
@@ -76,8 +108,10 @@
     "reasoning": "Read the reasoning",
     "feedbackOnly": "Feedback only · nothing is kept",
     "explore": {
+      "pullRequest": "The pull request",
+      "pullRequestNote": "Code review exercise",
       "heading": "Inspect the source",
-      "pinned": "Pinned source",
+      "full": "Read full source",
       "excerpt": "{section} excerpt",
       "caption": "Selected lines from the pinned revision. Gaps mark omitted lines.",
       "gap": "Lines omitted",
@@ -85,32 +119,80 @@
       "inspector": "Source inspector",
       "empty": "Select an underlined term to see how it works in this service.",
       "clear": "Clear the selected term",
-      "browse": "Browse source terms"
+      "browse": "Browse source terms",
+      "references": "Technical references"
     },
-    "predict": { "heading": "Predict the refactor" },
+    "predict": {
+      "setup": "Setup",
+      "heading": "Predict the refactor"
+    },
     "compare": {
+      "invariant": "What must hold",
       "heading": "Two paths through approve",
       "note": "Reasoned from source and Spring’s documented behavior · not a run",
       "written": "As written",
       "hypothetical": "Hypothetical",
       "diverges": "Diverges here",
-      "step": "Step {n}: "
+      "step": "Step {n}: ",
+      "writtenLane": "{step}, as written",
+      "hypotheticalLane": "{step}, hypothetical",
+      "profiles": "Connection settings change what this test proves",
+      "profilesNote": "{n} predicted outcomes",
+      "profilesCode": "connection settings",
+      "schedules": "Race and failure schedules",
+      "outcome": "Expected result",
+      "capture": "Evidence to capture"
     },
     "explain": {
       "heading": "Explain from memory",
       "placeholder": "Write your explanation",
       "notKept": "Not kept: your words stay on this page until you leave it.",
-      "criteria": "Review criteria"
+      "criteria": "Review criteria",
+      "criteriaCode": "the review criteria"
     },
     "check": {
       "heading": "Defend a review conclusion",
       "note": "Feedback only · nothing is graded or kept",
+      "limits": "What the existing tests establish",
+      "limitsCode": "the existing tests",
+      "choices": "Review the implementation choices",
       "evidence": "What evidence would settle it?",
       "plan": "Your evidence plan",
       "placeholder": "Write your plan",
       "notKept": "Not kept: checking an answer or leaving the page clears your plan.",
-      "tests": "Inspect the repository’s uncertainty and concurrency tests",
+      "planCode": "the evidence plan",
       "practice": "Practice with incident cases"
+    },
+    "answerCode": "this answer",
+    "reasoningCode": "the reasoning"
+  },
+  "reveal": {
+    "label": "Reveal code",
+    "for": "for {context}",
+    "pinned": "Pinned source",
+    "hypothetical": "Hypothetical refactor",
+    "proposed": "Proposed test fragment",
+    "lines": "{file} · {first}–{last}",
+    "excerpt": "{file}, lines {first} to {last}"
+  },
+  "reader": {
+    "navigation": "Source navigation",
+    "revision": "Pinned revision",
+    "provenance": "Source provenance",
+    "repository": "Repository",
+    "commit": "Commit",
+    "digest": "SHA-256",
+    "code": "Source code",
+    "backLesson": "Back to lesson",
+    "backTab": "Back to {tab}",
+    "backCourse": "Back to course",
+    "held": "This file is held: its retained bytes do not match the pinned digest, so nothing is drawn. Review the retained source before teaching from it.",
+    "missing": "This file is not retained in the studio, so nothing is drawn.",
+    "languages": {
+      "java": "Java",
+      "yaml": "YAML",
+      "markdown": "Markdown",
+      "plain": "Plain text"
     }
   },
   "clinic": {
@@ -134,12 +216,14 @@
     "hold": "Hold condition",
     "gates": "Qualification gates",
     "gate": "Gate {n}",
+    "parity": "Try to disprove parity",
     "back": "Back to the incident clinic",
     "next": "Review the proposal"
   },
   "review": {
     "assignment": "Read the capstone assignment",
     "artifacts": "{n} required artifacts",
+    "challenge": "Challenge the evidence",
     "material": "Review material",
     "materialText": "Mark the dimensions the proposed evidence covers.",
     "coverageOnly": "Coverage only: marking a dimension records nothing and grades nothing.",

@@ -1,0 +1,73 @@
+{
+  "$schema": "../../contracts/editor/policy/learning-source.schema.json",
+  "maxBytes": 65536,
+  "languages": {
+    "java": {
+      "kind": "code",
+      "extensions": [".java"],
+      "fences": ["java"],
+      "tabWidth": 4,
+      "grammar": {
+        "rules": [
+          { "role": "plain", "pattern": "\\s+" },
+          { "role": "comment", "pattern": "/\\*[\\s\\S]*?(?:\\*/|$)|//.*" },
+          { "role": "string", "pattern": "\"\"\"[ \\t]*\\n(?:(?:\"|\"\")?(?:\\\\[\\s\\S]|[^\"\\\\]))*\"\"\"" },
+          { "role": "string", "pattern": "'(?:\\\\.|[^'\\\\\\n]){1,6}'" },
+          { "role": "string", "pattern": "\"(?:\\\\.|[^\"\\\\\\n])*\"" },
+          { "role": "annotation", "pattern": "(?<!\\.)@\\w+(?:\\s*\\.\\s*\\w+)*" },
+          { "role": "type", "pattern": "(?<=\\b(?:import|package)\\s+(?:static\\s+)?(?:[a-z]\\w*\\s*\\.\\s*)*)(?!static\\b)[a-z]\\w*" },
+          { "role": "type", "pattern": "(?<=\\bimport\\s+(?:[a-z]\\w*\\s*\\.\\s*)*(?:[A-Z]\\w*\\s*\\.\\s*)*)[A-Z]\\w*(?=\\s*;)" },
+          { "role": "type", "pattern": "(?<![\\w.$])[A-Z][A-Z\\d_]+(?=\\s+[A-Za-z_$][\\w$]*\\s*[;,=()])" },
+          { "role": "function", "pattern": "(?<=::\\s*)[a-z_]\\w*" },
+          { "role": "type", "pattern": "(?<![\\w.$])[a-z]\\w*(?=(?:\\s*\\.\\s*[a-z]\\w*)*\\s*\\.\\s*[A-Z][\\d_A-Z]*[a-z])" },
+          { "role": "type", "pattern": "(?<=(?<![\\w.$])[a-z]\\w*(?:\\s*\\.\\s*[a-z]\\w*)*\\s*\\.\\s*)[a-z]\\w*(?=(?:\\s*\\.\\s*[a-z]\\w*)*\\s*\\.\\s*[A-Z][\\d_A-Z]*[a-z])" },
+          { "role": "keyword", "pattern": "\\brecord\\b(?!\\s*[(){}[\\]<>=%~.:,;?+\\-*/&|^])" },
+          { "role": "literal", "pattern": "\\b0[bB][01][01_]*[lL]?\\b|\\b0[xX][\\da-fA-F_]+[lL]?\\b|(?:\\b\\d[\\d_]*(?:\\.[\\d_]*)?|\\B\\.\\d[\\d_]*)(?:[eE][+-]?\\d[\\d_]*)?[dDfFlL]?" },
+          { "role": "word", "pattern": "[A-Za-z_$][\\w$]*" },
+          { "role": "operator", "pattern": "<<=?|>>>?=?|->|--|\\+\\+|&&|\\|\\||::|[?:~]|[-+*/%&|^!=<>]=?" },
+          { "role": "punctuation", "pattern": "[{}[\\];(),.]" }
+        ],
+        "words": {
+          "branch": "if else switch case default for while do break continue return yield try catch finally throw throws",
+          "type": "boolean byte char short int long float double void",
+          "literal": "null true false",
+          "keyword": "abstract assert class const enum exports extends final goto implements import instanceof interface module native new open opens package permits private protected provides public requires sealed static strictfp super synchronized this to transient transitive uses var volatile with"
+        },
+        "names": [
+          { "role": "type", "pattern": "^[A-Z](?:[\\d_A-Z]*[a-z][\\w$]*)?$" },
+          { "role": "function", "follows": "\\(" },
+          { "role": "literal", "pattern": "^[A-Z][A-Z\\d_]+$" }
+        ]
+      }
+    },
+    "yaml": {
+      "kind": "code",
+      "extensions": [".yaml", ".yml"],
+      "fences": ["yaml", "yml"],
+      "tabWidth": 2,
+      "grammar": {
+        "rules": [
+          { "role": "plain", "pattern": "\\s+" },
+          { "role": "comment", "pattern": "#.*" },
+          { "role": "property", "pattern": "(?<=(?:^|[\\n:\\-,[{?])[ \\t]*)(?:\"(?:\\\\.|[^\"\\\\\\n])*\"|'(?:''|[^'\\n])*'|[^\\s#:,[\\]{}'\"\\-][^\\n#]*?)(?=[ \\t]*:(?:[ \\t\\n]|$))" },
+          { "role": "literal", "pattern": "(?<=[:\\-,[{][ \\t]*)(?:true|false|True|False|TRUE|FALSE|null|Null|NULL|~|[+-]?(?:0x[\\da-fA-F]+|0o[0-7]+|(?:\\d[\\d_]*(?:\\.\\d*)?|\\.\\d+)(?:[eE][+-]?\\d+)?|\\.inf|\\.nan))(?=[ \\t]*(?:$|\\n|,|\\]|\\}|#))" },
+          { "role": "string", "pattern": "(?<=[:\\-,[{][ \\t]*)(?:\"(?:\\\\.|[^\"\\\\\\n])*\"|'(?:''|[^'\\n])*')(?=[ \\t]*(?:$|\\n|,|\\]|\\}|#))" },
+          { "role": "punctuation", "pattern": "---|\\.\\.\\.|[:[\\]{}\\-,|>?]" },
+          { "role": "plain", "pattern": "[^\\s#:,[\\]{}|>?\"'\\-]+" }
+        ]
+      }
+    },
+    "markdown": {
+      "kind": "document",
+      "extensions": [".md"],
+      "fences": ["markdown", "md"],
+      "tabWidth": 4
+    },
+    "plain": {
+      "kind": "code",
+      "extensions": [],
+      "fences": ["text", "plain", "console", "powershell", "shell", "sh", "bash"],
+      "tabWidth": 4
+    }
+  }
+}

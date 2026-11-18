@@ -123,5 +123,12 @@ export const learningCopy = Object.freeze((({ $schema, ...c }) => c)(loadContent
 /** What the Learning Studio teaches (content/workbench-learning-catalog; designs/learning-studio), drawn as declared. @type {any} */
 export const learningCatalog = Object.freeze((({ $schema, ...c }) => c)(loadContent('workbench-learning-catalog.json')));
 
+/**
+ * The course source the image retains for the Learning Studio's reader (content/workbench-learning-sources): each file's
+ * exact text under the digest of its bytes, checked against the catalog's declared digests before anything draws it.
+ * @type {Readonly<Record<string, string>>}
+ */
+export const learningSources = Object.freeze(loadContent('workbench-learning-sources.json').objects);
+
 /** The incident operations' words: the frame's and each region's (docs/incident-operations-plan.md 6.6). @type {any} */
 export const operationsCopy = Object.freeze((({ $schema, ...c }) => c)(loadContent('workbench-operations.json')));

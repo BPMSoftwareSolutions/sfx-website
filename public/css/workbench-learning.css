@@ -5,7 +5,10 @@
  * breakpoints. The studio's sidebar entries are in workbench.css (every page draws the sidebar). Every size is one the
  * workbench already uses: 15px for a panel's heading (.wb-section-h h2), 14px for a title (.wb-proj-card b), 13px for
  * a list's value and 12.5px for its label (.wb-inc-dl), 12px for a code section's name, and 13px mono for source.
- * Every class is prefixed wb-ls-. No inline styles anywhere (CSP): a line's indentation is a class. */
+ * Every class is prefixed wb-ls-. No inline styles anywhere (CSP): a line's indentation is a class.
+ * Source (designs/learning-studio v0.6): one editor for every excerpt and file, its tokens in the workbench's shared
+ * palette (wb-ls-syn-<role>, one color per role the declared grammar gives), its whitespace kept, indentation guides at
+ * the language's tab stops (wb-ls-tab-2, wb-ls-tab-4) and the cited line marked when it is the page's target. */
 .wb-ls-page{container-type:inline-size}
 .wb-ls-panel h2,.wb-ls-page h3,.wb-ls-page h4{line-height:1.35;letter-spacing:-.01em;font-weight:600}
 .wb-ls-panel h2{font-size:15px}
@@ -93,10 +96,24 @@
 .wb-ls-code-body pre{overflow:auto;padding:5px 10px 8px;font:400 13px/1.7 var(--mono);scrollbar-width:thin}
 .wb-ls-code-body pre:focus-visible{outline-offset:-2px}
 .wb-ls-code-body code{font-size:inherit}
-.wb-ls-line{display:grid;grid-template-columns:3ch minmax(0,1fr);gap:12px}
+.wb-ls-line{display:grid;grid-template-columns:4ch minmax(0,1fr);gap:12px}
+.wb-ls-line:target{scroll-margin-block:74px;background:rgba(var(--accent-rgb),.16);outline:1px solid var(--accent-2);outline-offset:-1px}
 .wb-ls-num{min-width:3ch;text-align:right;color:var(--muted-2)}
 /* a wrapped source line hangs its continuation 4ch under the line's own indentation, not under the gutter */
-.wb-ls-text{--wb-ls-in:0ch;white-space:pre-wrap;overflow-wrap:break-word;padding-left:calc(var(--wb-ls-in) + 4ch);text-indent:calc(-1 * (var(--wb-ls-in) + 4ch))}
+.wb-ls-text{--wb-ls-in:0ch;--wb-ls-tab:4;tab-size:var(--wb-ls-tab);min-height:1.7em;white-space:pre-wrap;overflow-wrap:break-word;padding-left:calc(var(--wb-ls-in) + 4ch);text-indent:calc(-1 * (var(--wb-ls-in) + 4ch))}
+.wb-ls-tab-2{--wb-ls-tab:2}
+.wb-ls-tab-4{--wb-ls-tab:4}
+.wb-ls-indent{background:repeating-linear-gradient(to right,var(--line-2) 0 1px,transparent 1px calc(var(--wb-ls-tab) * 1ch))}
+.wb-ls-syn-keyword{color:var(--accent-light)}
+.wb-ls-syn-branch{color:var(--orchid)}
+.wb-ls-syn-type{color:var(--green)}
+.wb-ls-syn-function{color:var(--accent-3)}
+.wb-ls-syn-annotation{color:var(--accent-2)}
+.wb-ls-syn-literal{color:var(--danger)}
+.wb-ls-syn-string{color:var(--gold);font-style:normal}
+.wb-ls-syn-comment{color:var(--muted);font-style:italic}
+.wb-ls-syn-property{color:var(--accent-light)}
+.wb-ls-syn-operator,.wb-ls-syn-punctuation{color:var(--muted)}
 .wb-ls-in-0{--wb-ls-in:0ch}.wb-ls-in-2{--wb-ls-in:2ch}.wb-ls-in-4{--wb-ls-in:4ch}.wb-ls-in-6{--wb-ls-in:6ch}.wb-ls-in-8{--wb-ls-in:8ch}
 .wb-ls-in-10{--wb-ls-in:10ch}.wb-ls-in-12{--wb-ls-in:12ch}.wb-ls-in-14{--wb-ls-in:14ch}.wb-ls-in-16{--wb-ls-in:16ch}.wb-ls-in-18{--wb-ls-in:18ch}
 .wb-ls-in-20{--wb-ls-in:20ch}.wb-ls-in-22{--wb-ls-in:22ch}.wb-ls-in-24{--wb-ls-in:24ch}
@@ -117,6 +134,32 @@
 .wb-ls-card:target,.wb-ls-card[data-wb-ls-chosen]{display:block}
 .wb-ls-inspector:has([data-wb-ls-chosen]) .wb-ls-card:target:not([data-wb-ls-chosen]){display:none}
 .wb-ls-inspector:has(.wb-ls-card:target,.wb-ls-card[data-wb-ls-chosen]) .wb-ls-empty{display:none}
+
+/* a course's file in the reader, inside the course: the way back and the pinned revision stay in view */
+.wb-ls-reader-bar{position:sticky;top:0;z-index:4;display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:16px;padding:8px 0;background:var(--bg);border-bottom:1px solid var(--line)}
+.wb-ls-provenance{margin:16px 0;overflow-wrap:anywhere}
+.wb-ls-provenance .wb-ls-rationale{margin-top:0}
+.wb-ls-provenance .wb-ls-pairs{margin-top:8px}
+.wb-ls-reader .wb-lede code{overflow-wrap:anywhere}
+/* a Markdown file reads as a document, at the width of the page */
+.wb-ls-document{max-width:none;margin:20px 0 0;overflow-wrap:anywhere}
+.wb-ls-document > :first-child{margin-top:0}
+.wb-ls-document .wb-ls-file pre > code{background:none;border:none;border-radius:0;padding:0}
+/* a whole file, a reveal's excerpt and a document's fence: lines never wrap, the numbers stay as the code scrolls */
+.wb-ls-file .wb-ls-code-body pre{margin:0}
+.wb-ls-file .wb-ls-code-body pre > code{display:grid;min-width:max-content}
+.wb-ls-file .wb-ls-line{grid-template-columns:4ch max-content}
+.wb-ls-file .wb-ls-text{white-space:pre;padding-left:0;text-indent:0}
+.wb-ls-file .wb-ls-num{position:sticky;left:0;background:var(--bg-2);padding-right:.5ch}
+.wb-ls-file .wb-ls-line:target .wb-ls-num{color:var(--text)}
+
+/* Reveal code: the code behind an answer, a lane or a criterion, opened in place beside its reasoning */
+.wb-ls-reveal{min-width:0}
+.wb-ls-reveal-body{display:grid;gap:14px;margin-top:8px}
+.wb-ls-evidence{display:grid;min-width:0;gap:6px;margin:0}
+.wb-ls-evidence-meta{display:flex;align-items:baseline;flex-wrap:wrap;column-gap:8px}
+.wb-ls-evidence-meta > a{overflow-wrap:anywhere}
+.wb-ls-evidence > p{font-size:13px;color:var(--muted)}
 
 /* Predict, Check and the clinic: a GET form, its answers and the feedback the server drew for the answer chosen */
 .wb-ls-exercise,.wb-ls-coverage{scroll-margin-top:16px}
@@ -158,6 +201,7 @@
   /* the inspector follows the source and, once a term is chosen, stays at the bottom of the view beside the line */
   .wb-ls-inspector{position:static}
   .wb-ls-inspector:has(.wb-ls-card:target,.wb-ls-card[data-wb-ls-chosen]){position:sticky;top:auto;bottom:8px;z-index:3;max-height:45vh;overflow:auto;background:var(--raise);border-color:var(--line-2)}
+  .wb-ls-source .wb-ls-text{padding-left:4ch;text-indent:-4ch}
 }
 @container (max-width:560px){
   .wb-ls-pairs > div{grid-template-columns:minmax(0,1fr);gap:2px}

@@ -183,6 +183,8 @@ const clip = (s, max) => (lengthOf(s) <= max ? s : Array.from(s).slice(0, max).j
  *   declareCopy: {page: {title: string, description: string}},
  *   learningCopy: any,
  *   learningCatalog: any,
+ *   learningSources: Readonly<Record<string, string>>,
+ *   learningSourcePolicy: {maxBytes: number, languages: Record<string, unknown>},
  *   projects: readonly WorkbenchProject[],
  *   services: readonly import('../../content/workbench.js').WorkbenchService[],
  *   providers: readonly import('../../content/workbench.js').WorkbenchProvider[],
@@ -296,10 +298,13 @@ export function createWorkbenchAdmin(deps) {
     renderPage: (req, res, url, viewer, kind, page, data, status) => render(req, res, url, viewer, kind, data, { page, ...(status ? { status } : {}) }),
     page: deps.declareCopy.page,
   });
-  // The Learning Studio (designs/learning-studio): declared content drawn as it is, under the project that hosts it.
+  // The Learning Studio (designs/learning-studio): declared content drawn as it is, under the project that hosts it, and
+  // the course's retained source, checked against its declared digests once, here.
   const learningAdmin = createLearningAdmin({
     catalog: deps.learningCatalog,
     copy: deps.learningCopy,
+    sources: deps.learningSources,
+    sourcePolicy: deps.learningSourcePolicy,
     renderPage: (req, res, url, viewer, kind, page, data) => render(req, res, url, viewer, kind, data, { page }),
     notFound: (req, res, url) => renderer.notFound(req, res, url),
   });

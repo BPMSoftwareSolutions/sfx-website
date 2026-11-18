@@ -50,7 +50,8 @@ import { estateDatabasePolicy } from './policy/estate-database.js';
 import { createEstateDatabase } from './server/workbench/estate-database.js';
 import { estateAuthoringPolicy } from './policy/estate-authoring.js';
 import { createEstateAuthoring } from './server/workbench/estate-authoring.js';
-import { workbenchCopy, workbenchProjects, workbenchServices, workbenchProviders, workbenchPrograms, composeCopy, authorCopy, machineryCopy, declareCopy, learningCopy, learningCatalog } from './content/workbench.js';
+import { workbenchCopy, workbenchProjects, workbenchServices, workbenchProviders, workbenchPrograms, composeCopy, authorCopy, machineryCopy, declareCopy, learningCopy, learningCatalog, learningSources } from './content/workbench.js';
+import { learningSourcePolicy } from './policy/learning-source.js';
 import { createSfxApiClient } from './sfx-api/client.js';
 import { createIdentity } from './sfx-api/identity.js';
 import { createEstate, estateExample } from './sfx-api/estate.js';
@@ -173,6 +174,7 @@ export const NOTICES = messages.notices;
  *   workbenchPolicy?: import('./policy/workbench.js').WorkbenchPolicy,
  *   estateDatabase?: import('./server/workbench/estate-database.js').EstateDatabase,
  *   estateAuthoring?: ReturnType<typeof import('./server/workbench/estate-authoring.js').createEstateAuthoring>,
+ *   learningSources?: Readonly<Record<string, string>>,
  * }} opts  sfxApiPolicy: tests only, e.g. a short timeout against the fake API; it must satisfy
  *   contracts/policy/sfx-api.schema.json like the shipped file (test/helpers/sfx-api.js checks it).
  *   accessPolicy: tests only, e.g. admitting the fake API's account; it must satisfy
@@ -181,6 +183,8 @@ export const NOTICES = messages.notices;
  *   workbenchPolicy: tests only, e.g. small limits; it must satisfy contracts/policy/workbench.schema.json
  *   estateDatabase: tests only, a stand-in for the estate's own database (src/server/workbench/estate-database.js)
  *   estateAuthoring: tests only, a stand-in for the consumer's own authoring (src/server/workbench/estate-authoring.js)
+ *   learningSources: tests only, retained course source objects by digest (content/workbench-learning-sources), so a
+ *   crawl sees a held or a missing file drawn as one
  */
 export function createApp(opts) {
   const { config, store, content, logger } = opts;
@@ -427,6 +431,10 @@ export function createApp(opts) {
     declareCopy,
     learningCopy,
     learningCatalog,
+    // The course source the image retains (content/workbench-learning-sources); a crawl may hand in other objects to
+    // see a held or a missing file drawn as one.
+    learningSources: opts.learningSources ?? learningSources,
+    learningSourcePolicy,
     projects: workbenchProjects,
     services: workbenchServices,
     providers: workbenchProviders,

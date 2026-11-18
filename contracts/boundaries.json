@@ -49,12 +49,20 @@
       "id": "learning-studio",
       "from": "server",
       "to": "browser",
-      "carries": "The Learning Studio's pages under the project that hosts it: declared content drawn as it is, a lesson's tabs, and the feedback the server draws for an answer chosen in a GET form. Nothing kept or graded.",
+      "carries": "The Learning Studio's pages under its project: declared content, a lesson's tabs, feedback for an answer chosen in a GET form, and the course's retained source, drawn only when its bytes match its digest. Nothing kept or graded.",
       "contracts": [
         {
-          "schema": "https://www.sidefx.io/contracts/observed/learning-studio/v1.json",
+          "schema": "https://www.sidefx.io/contracts/observed/learning-studio/v2.json",
           "enforcedBy": [
             "observed"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/policy/learning-source/v1.json",
+          "enforcedBy": [
+            "runtime-data",
+            "manifest-source",
+            "editor-bundle"
           ]
         }
       ]
@@ -155,7 +163,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/query/workbench-learning/v1.json",
+          "schema": "https://www.sidefx.io/contracts/query/workbench-learning/v2.json",
           "enforcedBy": [
             "runtime-validator",
             "observed"
@@ -190,7 +198,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/page-context/v30.json",
+          "schema": "https://www.sidefx.io/contracts/page-context/v31.json",
           "enforcedBy": [
             "observed"
           ]
@@ -1042,14 +1050,21 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/content/workbench-learning/v1.json",
+          "schema": "https://www.sidefx.io/contracts/content/workbench-learning/v2.json",
           "enforcedBy": [
             "runtime-data",
             "editor-bundle"
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/content/workbench-learning-catalog/v1.json",
+          "schema": "https://www.sidefx.io/contracts/content/workbench-learning-catalog/v2.json",
+          "enforcedBy": [
+            "runtime-data",
+            "editor-bundle"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/content/workbench-learning-sources/v1.json",
           "enforcedBy": [
             "runtime-data",
             "editor-bundle"
