@@ -54,6 +54,7 @@ import { loadData } from '../lib/data.js';
  *     sourceMaxChars: number, claimSeconds: number,
  *     forms: import('../lib/composition-dsl.js').Forms,
  *     feature: {intent: string, outcome: string, inquiries: string[], given: string, when: string, then: string},
+ *     tooling: boolean,
  *     steps: {
  *       names: {request: string, call: string, answer: string},
  *       request: {platformCapabilityId: string, configuration: Record<string, unknown>},

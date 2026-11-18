@@ -30,6 +30,7 @@
  * @typedef {{platformCapabilityId: string, configuration: Record<string, unknown>}} PortForm
  * @typedef {{
  *   feature: {intent: string, outcome: string, inquiries: string[], given: string, when: string, then: string},
+ *   tooling: boolean,
  *   steps: {names: {request: string, call: string, answer: string}, request: PortForm, call: PortForm, answer: PortForm,
  *     takes: {first: Record<string, unknown>, next: Record<string, unknown>}},
  * }} PromotionForms  policy/workbench compose.promotion
@@ -95,6 +96,7 @@ export function authoringRequestOf({ candidate, operations, title, target, decla
   return {
     request: {
       capabilityId: target,
+      tooling: forms.tooling,
       feature: {
         intent: fill(words.intent, values), outcome: fill(words.outcome, values), inquiries: [...new Set(words.inquiries.map((q) => fill(q, values)))],
         given: fill(words.given, values), when: fill(words.when, values), then: fill(words.then, values),

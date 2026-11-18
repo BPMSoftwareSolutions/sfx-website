@@ -1,0 +1,444 @@
+{
+  "$schema": "./contracts/course-outline.draft.schema.json",
+  "designStatus": "DRAFT_NOT_ADMITTED",
+  "source": {
+    "repository": "BPMSoftwareSolutions/sfx-springboot",
+    "revision": "607713693aaf1c1b07edf671294db7158c9dafbd"
+  },
+  "id": "spring-bootcamp",
+  "title": "Spring Bootcamp: Build, Secure & Verify Enterprise Applications",
+  "audience": "Experienced backend/platform engineers; optional Java syntax refresh",
+  "prerequisites": [
+    "Java 21 JDK",
+    "Maven wrapper",
+    "Ability to read Java and HTTP requests"
+  ],
+  "courseOutcome": "Given a real Spring-based enterprise interaction, the learner can predict implementation behavior, explain security and transaction boundaries, compare alternatives, and cite verification evidence without inventing execution proof.",
+  "modules": [
+    {
+      "id": "00",
+      "title": "Follow a Real Enterprise Request",
+      "outcome": "Trace an actual request from presentation through governed authority to observable outcome.",
+      "lessons": [
+        {
+          "id": "00.1",
+          "title": "Map the source and ownership",
+          "scenario": "Given the application modules, when an operation is traced, then the learner identifies which system owns its meaning.",
+          "evidenceRequirement": "Draw a call path and label boundaries.",
+          "sourcePaths": [
+            "docs/architecture.md",
+            "src/main/java/com/sidefx/consumer/ConsumerApplication.java"
+          ]
+        },
+        {
+          "id": "00.2",
+          "title": "Understand the Spring entry point",
+          "scenario": "Given a process startup, when Spring scans the application, then the learner explains what objects and boundaries are established.",
+          "evidenceRequirement": "Predict changes when method-security advice is removed.",
+          "sourcePaths": [
+            "src/main/java/com/sidefx/consumer/ConsumerApplication.java"
+          ]
+        },
+        {
+          "id": "00.3",
+          "title": "Classify claims and evidence",
+          "scenario": "Given a README and test receipt, when conclusions are drawn, then demonstrated, simulated and unproven outcomes remain distinct.",
+          "evidenceRequirement": "Label five statements with their evidence level.",
+          "sourcePaths": [
+            "README.md",
+            "docs/implementation-status.md"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "01",
+      "title": "Java 21 & Spring Dependency Injection",
+      "outcome": "Explain Java object semantics and Spring-managed dependency construction.",
+      "lessons": [
+        {
+          "id": "01.1",
+          "title": "private, final and object identity",
+          "scenario": "Given a final service field, when the referenced object mutates, then the learner distinguishes reference stability from immutability.",
+          "evidenceRequirement": "Explain why final does not make TransactionTemplate immutable.",
+          "sourcePaths": [
+            "src/main/java/com/sidefx/consumer/workbench/WorkbenchService.java"
+          ]
+        },
+        {
+          "id": "01.2",
+          "title": "Constructor injection and bean selection",
+          "scenario": "Given a managed service, when the application starts, then required collaborators resolve from the context.",
+          "evidenceRequirement": "Trace WorkbenchService constructor dependencies.",
+          "sourcePaths": [
+            "src/main/java/com/sidefx/consumer/workbench/WorkbenchService.java"
+          ]
+        },
+        {
+          "id": "01.3",
+          "title": "Bean lifecycle and cleanup",
+          "scenario": "Given a HostGateway bean, when the context closes, then shutdown-owned resources are explained.",
+          "evidenceRequirement": "Locate the lifecycle hook and list owned resources.",
+          "sourcePaths": [
+            "src/main/java/com/sidefx/consumer/host/HostGateway.java"
+          ]
+        },
+        {
+          "id": "01.4",
+          "title": "Java records and virtual threads",
+          "scenario": "Given a service result and concurrent transport test, when data crosses a boundary, then Java constructs are selected correctly.",
+          "evidenceRequirement": "Contrast immutable record shape with executor/cancellation behavior.",
+          "sourcePaths": [
+            "src/main/java/com/sidefx/consumer/host/HostResponse.java",
+            "src/test/java/com/sidefx/consumer/host/HostGatewayTest.java"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "02",
+      "title": "Spring MVC & Presentation Contracts",
+      "outcome": "Explain binding, routing and delivery without turning HTTP controllers into domain authorities.",
+      "lessons": [
+        {
+          "id": "02.1",
+          "title": "Controller, model and redirect",
+          "scenario": "Given an interaction POST, when staged, then the client reaches the resulting resource by redirect.",
+          "evidenceRequirement": "Trace POST /interactions to redirect.",
+          "sourcePaths": [
+            "src/main/java/com/sidefx/consumer/web/WorkbenchController.java"
+          ]
+        },
+        {
+          "id": "02.2",
+          "title": "Contract admission before delivery",
+          "scenario": "Given inbound JSON, when prepared, then schema and wire-precision checks precede admission.",
+          "evidenceRequirement": "Predict rejection of precision-losing input.",
+          "sourcePaths": [
+            "src/main/java/com/sidefx/consumer/workbench/WorkbenchService.java"
+          ]
+        },
+        {
+          "id": "02.3",
+          "title": "HTML rendering vs domain execution",
+          "scenario": "Given a Thymeleaf view, when it is rendered, then no remote admission is inferred.",
+          "evidenceRequirement": "Identify read-only rendering path and service call.",
+          "sourcePaths": [
+            "src/main/java/com/sidefx/consumer/web/WorkbenchController.java",
+            "src/test/java/com/sidefx/consumer/web/WebJourneyTest.java"
+          ]
+        },
+        {
+          "id": "02.4",
+          "title": "MockMvc across boundaries",
+          "scenario": "Given browser requests, when sent without CSRF or origin authority, then refusal is observed.",
+          "evidenceRequirement": "Inspect one test that proves a forbidden write.",
+          "sourcePaths": [
+            "src/test/java/com/sidefx/consumer/web/WebJourneyTest.java"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "03",
+      "title": "Spring Security & Identity",
+      "outcome": "Distinguish authentication, authorization, session validity and proof of a consequential effect.",
+      "lessons": [
+        {
+          "id": "03.1",
+          "title": "FilterChain as an HTTP boundary",
+          "scenario": "Given a request, when routed, then its applicable matcher and policy are identified.",
+          "evidenceRequirement": "Predict /actuator/info refusal.",
+          "sourcePaths": [
+            "src/main/java/com/sidefx/consumer/configuration/WebSecurityConfiguration.java"
+          ]
+        },
+        {
+          "id": "03.2",
+          "title": "Host identity vs consumer authority",
+          "scenario": "Given a valid Host sign-in, when no local role is admitted, then session establishment is refused.",
+          "evidenceRequirement": "Explain the not-admitted sign-in test.",
+          "sourcePaths": [
+            "src/main/java/com/sidefx/consumer/identity/IdentityService.java",
+            "src/test/java/com/sidefx/consumer/web/SignInJourneyTest.java"
+          ]
+        },
+        {
+          "id": "03.3",
+          "title": "Method security and Spring proxies",
+          "scenario": "Given @PreAuthorize at service entry, when calls cross or bypass a proxy, then advice behavior is predicted.",
+          "evidenceRequirement": "Compare external call and this.method() self-call.",
+          "sourcePaths": [
+            "src/main/java/com/sidefx/consumer/ConsumerApplication.java",
+            "src/main/java/com/sidefx/consumer/workbench/WorkbenchService.java"
+          ]
+        },
+        {
+          "id": "03.4",
+          "title": "CSRF, session invalidation, and ownership",
+          "scenario": "Given a signed-in session, when an unsafe request arrives, then browser and method/service guards are located.",
+          "evidenceRequirement": "Explain why a forged cross-origin POST is forbidden.",
+          "sourcePaths": [
+            "src/main/java/com/sidefx/consumer/configuration/WebSecurityConfiguration.java",
+            "src/test/java/com/sidefx/consumer/web/WebJourneyTest.java"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "04",
+      "title": "JDBC, Transactions & Distributed Effects",
+      "outcome": "Predict the guarantee a local Spring transaction can and cannot provide during a remote effect.",
+      "lessons": [
+        {
+          "id": "04.1",
+          "title": "JdbcClient, Flyway and local consistency",
+          "scenario": "Given a declared schema and draft update, when persisted, then local atomicity and optimistic concurrency are identified.",
+          "evidenceRequirement": "Show stale edit rejection and rollback evidence.",
+          "sourcePaths": [
+            "src/main/java/com/sidefx/consumer/workbench/WorkbenchService.java",
+            "src/test/java/com/sidefx/consumer/workbench/ConsumerPersistenceTest.java"
+          ]
+        },
+        {
+          "id": "04.2",
+          "title": "TransactionTemplate versus proxy interception",
+          "scenario": "Given a public NOT_SUPPORTED approval and a private helper refactor, when claimSubmission is called internally, then actual advice behavior is predicted.",
+          "evidenceRequirement": "Compare explicit claim transaction with an annotation-only self-call; cite source and mechanism.",
+          "sourcePaths": [
+            "src/main/java/com/sidefx/consumer/workbench/WorkbenchService.java",
+            "src/test/java/com/sidefx/consumer/workbench/ConsumerPersistenceTest.java"
+          ]
+        },
+        {
+          "id": "04.3",
+          "title": "Compare-and-set protects intent",
+          "scenario": "Given a reviewed version and digest, when stale, then the approval operation is rejected before Host admission.",
+          "evidenceRequirement": "Locate the conditional UPDATE and corresponding test.",
+          "sourcePaths": [
+            "src/main/java/com/sidefx/consumer/workbench/WorkbenchService.java",
+            "src/test/java/com/sidefx/consumer/workbench/ConsumerPersistenceTest.java"
+          ]
+        },
+        {
+          "id": "04.4",
+          "title": "The remote effect cannot be rolled back",
+          "scenario": "Given a lost Host answer, when local status is inspected, then UNCERTAIN is preserved rather than automatically retried.",
+          "evidenceRequirement": "Explain ambiguous admission and one-time send evidence.",
+          "sourcePaths": [
+            "src/main/java/com/sidefx/consumer/host/HostGateway.java",
+            "src/test/java/com/sidefx/consumer/host/HostGatewayTest.java"
+          ]
+        },
+        {
+          "id": "04.5",
+          "title": "Concurrent approval and transaction isolation",
+          "scenario": "Given two simultaneous approvals, when racing for READY, then exactly one claim advances.",
+          "evidenceRequirement": "Trace latch-based race test and CAS outcome.",
+          "sourcePaths": [
+            "src/test/java/com/sidefx/consumer/workbench/ConsumerPersistenceTest.java"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "05",
+      "title": "Host Integration, Retry & Streaming",
+      "outcome": "Classify transport failures and preserve execution evidence across bounded external calls.",
+      "lessons": [
+        {
+          "id": "05.1",
+          "title": "RestClient transport design",
+          "scenario": "Given an admitted Host operation, when invoked, then URI, bearer, body, timeout and reply contract are resolved.",
+          "evidenceRequirement": "Trace one callResponse path without creating new domain dispatch.",
+          "sourcePaths": [
+            "src/main/java/com/sidefx/consumer/host/HostGateway.java"
+          ]
+        },
+        {
+          "id": "05.2",
+          "title": "Retry policy is not a blanket default",
+          "scenario": "Given a failing read versus an ambiguous admitRun, when considered for retry, then effect risks are classified.",
+          "evidenceRequirement": "Predict attempt counts for a 503 admission.",
+          "sourcePaths": [
+            "src/main/java/com/sidefx/consumer/host/HostGateway.java",
+            "src/test/java/com/sidefx/consumer/host/HostGatewayTest.java"
+          ]
+        },
+        {
+          "id": "05.3",
+          "title": "SSE and bounded observation",
+          "scenario": "Given a retained run stream, when frames arrive, then cancellation, byte and time limits are observed.",
+          "evidenceRequirement": "Identify the bounds in follow().",
+          "sourcePaths": [
+            "src/main/java/com/sidefx/consumer/host/HostGateway.java",
+            "src/main/java/com/sidefx/consumer/host/EventStreamParser.java"
+          ]
+        },
+        {
+          "id": "05.4",
+          "title": "Cancellation is not revocation of execution",
+          "scenario": "Given a closed browser stream, when observation stops, then a prior admitted run remains conceptually separate.",
+          "evidenceRequirement": "Explain what closes locally and what is not canceled.",
+          "sourcePaths": [
+            "src/main/java/com/sidefx/consumer/host/StreamCancellation.java",
+            "README.md"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "06",
+      "title": "Modulith, Tests & Architecture Conformance",
+      "outcome": "Verify that packages, services and observations preserve declared boundaries.",
+      "lessons": [
+        {
+          "id": "06.1",
+          "title": "Spring Modulith module boundaries",
+          "scenario": "Given an imported application graph, when verified, then invalid package dependencies are detected.",
+          "evidenceRequirement": "Explain the ArchitectureTest assertion and evidence limits.",
+          "sourcePaths": [
+            "src/test/java/com/sidefx/consumer/ArchitectureTest.java",
+            "docs/architecture.md"
+          ]
+        },
+        {
+          "id": "06.2",
+          "title": "Choose the right test boundary",
+          "scenario": "Given a changed security controller, when verifying, then MockMvc is distinguished from isolated service and integration tests.",
+          "evidenceRequirement": "Identify tests that cross the real Spring filter chain.",
+          "sourcePaths": [
+            "src/test/java/com/sidefx/consumer/web/WebJourneyTest.java"
+          ]
+        },
+        {
+          "id": "06.3",
+          "title": "Contract tests vs execution evidence",
+          "scenario": "Given a contract-valid Host response, when assessed, then transport success is not mistaken for domain fulfillment.",
+          "evidenceRequirement": "Locate a digest/identity verification test.",
+          "sourcePaths": [
+            "src/test/java/com/sidefx/consumer/host/HostGatewayTest.java"
+          ]
+        },
+        {
+          "id": "06.4",
+          "title": "When a passing build proves too little",
+          "scenario": "Given a CI and checkpoint report, when qualifying release, then deployment and interactive acceptance gaps are preserved.",
+          "evidenceRequirement": "Classify green local tests, native compilation, real Host execution and production readiness.",
+          "sourcePaths": [
+            "docs/implementation-status.md",
+            "README.md"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "07",
+      "title": "Operations, Runtime Profiles & JavaFX",
+      "outcome": "Separate application process readiness, transport availability and desktop interaction safety.",
+      "lessons": [
+        {
+          "id": "07.1",
+          "title": "Configuration, profiles and resource policies",
+          "scenario": "Given local vs deployed profiles, when Boot binds config, then security and datasource choices are accounted for.",
+          "evidenceRequirement": "Explain local cookie behavior and production defaults.",
+          "sourcePaths": [
+            "src/main/resources/application.yml",
+            "src/main/resources/application-local.yml"
+          ]
+        },
+        {
+          "id": "07.2",
+          "title": "Actuator and the readiness contract",
+          "scenario": "Given a healthy local process but unavailable Host, when queried, then the correct scope of readiness is explained.",
+          "evidenceRequirement": "Compare /healthz and actuator readiness.",
+          "sourcePaths": [
+            "src/main/java/com/sidefx/consumer/operations/HealthController.java",
+            "src/main/resources/application.yml"
+          ]
+        },
+        {
+          "id": "07.3",
+          "title": "Executor bounds and shutdown",
+          "scenario": "Given a Spring-managed task executor, when loaded, then concurrency and resource lifecycle are explained.",
+          "evidenceRequirement": "Map ConsumerPolicy threads to the configured task executor.",
+          "sourcePaths": [
+            "src/main/java/com/sidefx/consumer/configuration/ExecutionConfiguration.java"
+          ]
+        },
+        {
+          "id": "07.4",
+          "title": "Shared service, different presentation",
+          "scenario": "Given a JavaFX and web client, when executing a capability, then services and authority remain shared.",
+          "evidenceRequirement": "Find the desktop launcher and test evidence boundaries.",
+          "sourcePaths": [
+            "src/desktop/java/com/sidefx/consumer/desktop/DesktopLauncher.java",
+            "docs/architecture.md"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "08",
+      "title": "Capstone: Review an Enterprise Refactor",
+      "outcome": "Produce a defensible, source-grounded architecture review before permitting a consequential change.",
+      "lessons": [
+        {
+          "id": "08.1",
+          "title": "State the feature obligation",
+          "scenario": "Given a proposed refactor, when reviewing, then invariant and accepted behavior are explicit.",
+          "evidenceRequirement": "Write one Input–Event–Outcome scenario and source references.",
+          "sourcePaths": [
+            "src/main/java/com/sidefx/consumer/workbench/WorkbenchService.java"
+          ]
+        },
+        {
+          "id": "08.2",
+          "title": "Compare two implementation paths",
+          "scenario": "Given alternative transaction designs, when analyzed, then method-call topology and failure behavior are separated.",
+          "evidenceRequirement": "Create before/after graph with every unproven claim marked.",
+          "sourcePaths": [
+            "src/main/java/com/sidefx/consumer/workbench/WorkbenchService.java"
+          ]
+        },
+        {
+          "id": "08.3",
+          "title": "Derive proof obligations",
+          "scenario": "Given a chosen design, when qualifying, then tests are selected for security, idempotence, concurrency, and failure.",
+          "evidenceRequirement": "Select an executable fixture for each guarantee.",
+          "sourcePaths": [
+            "src/test/java/com/sidefx/consumer/workbench/ConsumerPersistenceTest.java",
+            "src/test/java/com/sidefx/consumer/host/HostGatewayTest.java"
+          ]
+        },
+        {
+          "id": "08.4",
+          "title": "Defend the engineering decision",
+          "scenario": "Given incomplete evidence, when recommending a design, then remaining uncertainty and next verification are explicit.",
+          "evidenceRequirement": "Deliver annotated architecture decision with falsifiable reasoning.",
+          "sourcePaths": [
+            "docs/architecture.md",
+            "docs/implementation-status.md"
+          ]
+        }
+      ]
+    }
+  ],
+  "masteryProfile": {
+    "competencies": [
+      "semantic-language-understanding",
+      "framework-proxy-mechanics",
+      "boundary-and-authority-reasoning",
+      "transaction-and-effect-safety",
+      "testimony-and-evidence-reasoning",
+      "architecture-alternative-evaluation"
+    ],
+    "levelVocabulary": [
+      "not-attempted",
+      "explored",
+      "demonstrated",
+      "needs-reinforcement"
+    ],
+    "assessmentRule": "Do not award mastery solely for content views or glossary clicks. Preserve assessed response, rubric/evidence and course revision. This draft proposes no fixed passing score."
+  }
+}

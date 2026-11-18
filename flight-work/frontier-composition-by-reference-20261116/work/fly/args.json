@@ -1,0 +1,17 @@
+{
+  "planDigest": "5a205a45acc3ed19a2a5e6d28ab5f5ce7a5ea9b73d5d09c59c697232a8dd6308",
+  "ownerStatement": "approved.",
+  "planningRuns": [
+    "b70ea4b8-3a29-9a24-7163-b742701833e8",
+    "af03fe47-b458-636b-c2e0-76aaa139f8bb",
+    "b3f0a4df-215a-86c8-e948-df5ef32111df",
+    "3da612e8-83c3-3d8f-a43f-fe361a50426c"
+  ],
+  "deviations": [
+    "The record (645cfe3) was written, checked and committed before this plan was recorded: local work at the owner's request, with no estate call. This plan lands it; it does not claim that work as planned execution.",
+    "Before the commit the contract, outage and invariant suites were run on the record (539 of 539) with generation, the type check and the version gate. The observed page crawl was not run on it before this flight; the tests step runs the full suite.",
+    "The push carries three earlier local commits in history only: the held whole-run producer fix (3d09cb9), its landing plan (5f355d7) and the revert of both (7ccf5c5). Flight frontier-derive-producer-20261116, revision 1, stays recorded in the estate and was never approved. Moving local main back to the origin was refused by the session's permission check, so a revert was used.",
+    "The review that led to this record (of commits 89f2faf, a73e89c and 10ba872) read 4,904 documents written by the pre-change code in a scratch copy outside flight-work, and an attempted read of production logs was refused by the session's permission check. Neither is part of this flight's folder.",
+    "The owner approved this revision with the word quoted above. The enforcement contract architecture/composition-economy was asked about in the same message and not answered: it is not added by this flight."
+  ]
+}

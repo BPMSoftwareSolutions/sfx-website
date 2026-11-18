@@ -1,0 +1,16 @@
+{
+  "runId": "34193871-4572-f179-b63c-a192a3714ebc",
+  "tool": "cua_repl Chrome DOM",
+  "initialUrl": "https://www.sidefx.io/admin/workbench/network/runs/34193871-4572-f179-b63c-a192a3714ebc?tab=orchestration&derive=150",
+  "initialSelection": { "cursor": 150, "capabilityId": "read-dsl-authoring-fingerprint", "operations": 1, "steps": 1, "calls": 0 },
+  "toolbarDeriveCursor": 150,
+  "runOrchestration": { "calls": 54, "capabilities": 16, "depth": 7 },
+  "observedReportCard": { "cursor": 522, "capabilityId": "generate-executive-financial-report", "callsInside": 27 },
+  "actions": ["Opened exact user URL", "Cancelled initial preview", "Clicked the observed Derive: generate-executive-financial-report link", "Read resulting dialog"],
+  "verifiedPreview": { "cursor": 522, "capabilityId": "generate-executive-financial-report", "operations": 18, "steps": 12, "calls": 6 },
+  "verifiedUrl": "https://www.sidefx.io/admin/workbench/network/runs/34193871-4572-f179-b63c-a192a3714ebc?tab=orchestration&derive=522",
+  "tabMarkedDeliverable": true,
+  "deriveSubmitted": false,
+  "compositionCreated": false,
+  "websiteChanged": false
+}

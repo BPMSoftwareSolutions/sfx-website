@@ -1,0 +1,178 @@
+{
+  "designStatus": "DRAFT_NOT_ADMITTED",
+  "screens": [
+    "catalog",
+    "path",
+    "course",
+    "lesson",
+    "predict",
+    "compare",
+    "explain",
+    "assessment",
+    "incident",
+    "modernize",
+    "review"
+  ],
+  "facts": [
+    {
+      "id": "catalog-hierarchy",
+      "screen": "catalog",
+      "observable": "Learning Studio appears under Projects with Spring Bootcamp and planned GCP, Azure, AI entries; project identity remains distinct from course identity."
+    },
+    {
+      "id": "catalog-no-fake-readiness",
+      "screen": "catalog",
+      "observable": "Only Spring Bootcamp opens authored content; other paths are explicitly planned."
+    },
+    {
+      "id": "course-objective",
+      "screen": "course",
+      "observable": "Course title, Java/Spring version, outcome and nine module titles are visible."
+    },
+    {
+      "id": "lesson-source-link",
+      "screen": "lesson",
+      "observable": "The code excerpt links to a pinned sfx-springboot revision and is marked as abridged."
+    },
+    {
+      "id": "lesson-keyword-definition",
+      "screen": "lesson",
+      "observable": "Selecting Java final explains reference immutability rather than deep object immutability."
+    },
+    {
+      "id": "lesson-annotation-context",
+      "screen": "lesson",
+      "observable": "Selecting @Transactional explains proxy eligibility and the self-invocation caveat."
+    },
+    {
+      "id": "lesson-method-security",
+      "screen": "lesson",
+      "observable": "Selecting @PreAuthorize distinguishes method security from the transaction mechanism."
+    },
+    {
+      "id": "lesson-activity-tabs",
+      "screen": "lesson",
+      "observable": "Explore, Predict, Compare, Explain and Check are tabs of one lesson page, drawn with the Workbench’s own tab bar; exactly the open tab is current, and the breadcrumb ends at the lesson on every tab."
+    },
+    {
+      "id": "compare-two-topologies",
+      "screen": "compare",
+      "observable": "Both execution paths are drawn whole, one row per step; exactly the declared divergence step (activities.json divergesAt) is marked, at the call that claims the request."
+    },
+    {
+      "id": "compare-reasoned-not-run",
+      "screen": "compare",
+      "observable": "The comparison is labeled conceptual, never as actual execution telemetry."
+    },
+    {
+      "id": "assessment-feedback",
+      "screen": "assessment",
+      "observable": "Correct and incorrect answers produce differentiated explanatory feedback."
+    },
+    {
+      "id": "assessment-no-credential",
+      "screen": "assessment",
+      "observable": "The design makes no claim to saved grade, mastery or credential."
+    },
+    {
+      "id": "principal-stage-progress",
+      "screen": "path",
+      "observable": "Five stages from system literacy to enabling many teams are independently selectable; each shows outcome, evidence, failure condition."
+    },
+    {
+      "id": "principal-seven-axes",
+      "screen": "path",
+      "observable": "PE-01 through PE-07 display distinct architecting competencies and their anti-patterns."
+    },
+    {
+      "id": "principal-seven-artifacts",
+      "screen": "path",
+      "observable": "Seven demonstrations have explicit expected outcomes and evidence requirements; all are visibly design-only."
+    },
+    {
+      "id": "principal-crosswalk",
+      "screen": "course",
+      "observable": "All 36 Spring lessons carry a nonempty principalPressure and competency mapping in principal-path.json."
+    },
+    {
+      "id": "principal-lesson-leverage",
+      "screen": "lesson",
+      "observable": "Source-derived transaction example connects to recurring downstream admission, retry and concurrency work."
+    },
+    {
+      "id": "reliability-case-distinctions",
+      "screen": "incident",
+      "observable": "Microsoft 365, PHP2Shell and CrowdStrike are separate cases with facts, uncertainties and sources."
+    },
+    {
+      "id": "reliability-case-switch",
+      "screen": "incident",
+      "observable": "Selecting a case updates exact fact, sources, uncertainty, user outcome, evidence list and leaves no retained learner grade."
+    },
+    {
+      "id": "reliability-no-causality-fabrication",
+      "screen": "incident",
+      "observable": "No claim that PHP exploit caused the Microsoft outage or specific airline/gov incident."
+    },
+    {
+      "id": "modernization-four-choices",
+      "screen": "modernize",
+      "observable": "Keep/repair, bounded seam, broader replacement and hold can all be inspected without a universal winner."
+    },
+    {
+      "id": "modernization-proof-chain",
+      "screen": "modernize",
+      "observable": "Baseline, Contract, Shadow, Canary and Review stages show conditional proof requirements and limit the hypothetical case."
+    },
+    {
+      "id": "review-eight-dimensions",
+      "screen": "review",
+      "observable": "Eight rubric dimensions are declared, with critical R1–R6 and missing proof states."
+    },
+    {
+      "id": "review-no-auto-grade",
+      "screen": "review",
+      "observable": "Checking all eight categories yields ready for human review only, never a competency or credential."
+    },
+    {
+      "id": "visual-integration-boundary",
+      "screen": "all",
+      "observable": "No custom site logo, icon library, or parallel live design system is authorized by the offline prototype; reuse sfx-website tokens and shell."
+    },
+    {
+      "id": "future-learning-proof",
+      "screen": "all",
+      "observable": "No backend, learner progress persistence, live estate invocation or production proof is claimed."
+    },
+    {
+      "id": "predict-get-form",
+      "screen": "predict",
+      "observable": "The prediction is a GET form with a visible Check answer button; the feedback for the chosen answer is drawn after it is checked, and nothing is kept."
+    },
+    {
+      "id": "explain-not-kept",
+      "screen": "explain",
+      "observable": "The explanation box says plainly that what is written there is not kept."
+    },
+    {
+      "id": "catalog-planned-soon",
+      "screen": "catalog",
+      "observable": "Planned paths carry the Workbench’s Soon badge and open nothing."
+    },
+    {
+      "id": "visual-page-head",
+      "screen": "all",
+      "observable": "Every studio page opens with the Workbench page head: a kicker, the title and a lede, at the same computed sizes as the Workbench’s own Projects page."
+    },
+    {
+      "id": "visual-no-inline-style",
+      "screen": "all",
+      "observable": "No screen carries an inline style; the studio stylesheet uses only font sizes the Workbench uses and color tokens."
+    },
+    {
+      "id": "actions-without-script",
+      "screen": "all",
+      "observable": "Every action works without a script: tabs and cards are links, exercises and the capstone checklist are GET forms with a visible submit button, and source terms open through the URL fragment."
+    }
+  ]
+}

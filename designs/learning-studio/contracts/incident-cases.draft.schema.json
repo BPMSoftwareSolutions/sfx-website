@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sidefx.io/design-proposals/learning-studio/incident-cases/v0.2",
+  "title": "Reliability and modernization case studies \u2014 proposed design contract",
+  "type": "object",
+  "required": [
+    "designStatus",
+    "reviewedAt",
+    "cases"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "designStatus": {
+      "const": "DRAFT_NOT_ADMITTED"
+    },
+    "reviewedAt": {
+      "type": "string",
+      "format": "date"
+    },
+    "cases": {
+      "type": "array",
+      "minItems": 4,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "type",
+          "title",
+          "date",
+          "fact",
+          "uncertainty",
+          "sources",
+          "prompt",
+          "businessExperience",
+          "requiredEvidence",
+          "competencies"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "historical-incident",
+              "historical-security-advisory",
+              "hypothetical-composite"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "fact": {
+            "type": "string"
+          },
+          "uncertainty": {
+            "type": "string",
+            "minLength": 20
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uri"
+            }
+          },
+          "prompt": {
+            "type": "string"
+          },
+          "businessExperience": {
+            "type": "string"
+          },
+          "requiredEvidence": {
+            "type": "array",
+            "minItems": 4,
+            "items": {
+              "type": "string"
+            }
+          },
+          "competencies": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

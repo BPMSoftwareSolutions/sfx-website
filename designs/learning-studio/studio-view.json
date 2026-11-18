@@ -1,0 +1,94 @@
+{
+  "status": "DRAFT_NOT_ADMITTED",
+  "project": {
+    "id": "learning-studio",
+    "route": "/admin/workbench/p/learning-studio"
+  },
+  "navigation": [
+    "catalog",
+    "path",
+    "course",
+    "incident",
+    "modernize",
+    "review"
+  ],
+  "lessonTabs": [
+    "explore",
+    "predict",
+    "compare",
+    "explain",
+    "check"
+  ],
+  "screens": [
+    {
+      "id": "catalog",
+      "file": "workbench.html",
+      "title": "Learning catalog",
+      "route": "/admin/workbench/p/learning-studio/learning"
+    },
+    {
+      "id": "path",
+      "file": "path.html",
+      "title": "Principal engineering",
+      "route": "/admin/workbench/p/learning-studio/learning/paths/principal-software-engineering"
+    },
+    {
+      "id": "course",
+      "file": "course.html",
+      "title": "Spring Bootcamp",
+      "route": "/admin/workbench/p/learning-studio/learning/courses/spring-bootcamp"
+    },
+    {
+      "id": "lesson",
+      "file": "lesson.html",
+      "title": "The approval boundary",
+      "route": "/admin/workbench/p/learning-studio/learning/courses/spring-bootcamp/lessons/04.2"
+    },
+    {
+      "id": "predict",
+      "file": "predict.html",
+      "title": "Predict · The approval boundary",
+      "route": "/admin/workbench/p/learning-studio/learning/courses/spring-bootcamp/lessons/04.2?tab=predict"
+    },
+    {
+      "id": "compare",
+      "file": "compare.html",
+      "title": "Compare · The approval boundary",
+      "route": "/admin/workbench/p/learning-studio/learning/courses/spring-bootcamp/lessons/04.2?tab=compare"
+    },
+    {
+      "id": "explain",
+      "file": "explain.html",
+      "title": "Explain · The approval boundary",
+      "route": "/admin/workbench/p/learning-studio/learning/courses/spring-bootcamp/lessons/04.2?tab=explain"
+    },
+    {
+      "id": "assessment",
+      "file": "assessment.html",
+      "title": "Check · The approval boundary",
+      "route": "/admin/workbench/p/learning-studio/learning/courses/spring-bootcamp/lessons/04.2?tab=check"
+    },
+    {
+      "id": "incident",
+      "file": "incident.html",
+      "title": "Incident clinic",
+      "route": "/admin/workbench/p/learning-studio/learning/cases"
+    },
+    {
+      "id": "modernize",
+      "file": "modernize.html",
+      "title": "Modernization lab",
+      "route": "/admin/workbench/p/learning-studio/learning/labs/bounded-read"
+    },
+    {
+      "id": "review",
+      "file": "review.html",
+      "title": "Capstone review",
+      "route": "/admin/workbench/p/learning-studio/learning/reviews/principal-capstone"
+    }
+  ],
+  "source": {
+    "websiteRevision": "2f3fac0cbdddc9d8951db5dd47778e23d1cdcc05",
+    "specimenRevision": "607713693aaf1c1b07edf671294db7158c9dafbd"
+  }
+}

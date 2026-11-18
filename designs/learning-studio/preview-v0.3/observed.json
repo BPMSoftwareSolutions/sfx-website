@@ -1,0 +1,46 @@
+{
+  "desktop": {
+    "screensInWorkbench": 9,
+    "screensWithoutPageOverflow": 9
+  },
+  "tablet": {
+    "screensInWorkbench": 9,
+    "screensWithoutPageOverflow": 9
+  },
+  "phone": {
+    "screensInWorkbench": 9,
+    "screensWithoutPageOverflow": 9
+  },
+  "smallPhone": {
+    "screensInWorkbench": 9,
+    "screensWithoutPageOverflow": 9
+  },
+  "entryFromProjects": true,
+  "siteTypography": true,
+  "paletteNavigation": true,
+  "progressionStages": 5,
+  "competencies": 7,
+  "demonstrations": 7,
+  "modules": 9,
+  "lessonOutlines": 36,
+  "lessonSourceAndEvidence": true,
+  "keyboardInspector": true,
+  "sourceSymbols": 8,
+  "predictionFeedback": true,
+  "comparisonSteps": 6,
+  "assessmentFeedback": true,
+  "incidentCases": 3,
+  "distinctIncidentFeedback": true,
+  "modernizationOptions": 4,
+  "qualificationGates": 5,
+  "capstoneArtifacts": 7,
+  "reviewDimensions": 8,
+  "reviewCoverageOnly": true,
+  "mobileDrawer": true,
+  "mobileInspector": true,
+  "fallbackSteps": 6,
+  "withoutJavaScript": true,
+  "browserErrors": [],
+  "failedRequests": [],
+  "automaticRemoteRequests": []
+}

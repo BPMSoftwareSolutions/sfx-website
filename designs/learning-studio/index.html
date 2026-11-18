@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<!--
+  Design review: Learning Studio, draft 0.4 (2026-11-18). The owner, 2026-11-18: "Let's properly design this learning
+  studio so that it conforms to our typography and existing UX." Every screen framed here is the Workbench's own shell
+  (src/views/workbench/shell.js) and stylesheets (public/css), rendered by scripts/render-design.mjs from this folder's
+  data; Projects and the project page are the app's own page modules. learning-studio.css lays out content only.
+  This page follows the other design reviews (designs/derived-lifecycle/index.html). A design never ships.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Learning Studio Review</title>
+<meta name="description" content="Design review: the Learning Studio in the Workbench's own shell, type and controls, and the contracts that hold an implementation to it.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='9' fill='none' stroke='%234b53c4' stroke-width='1.6'/%3E%3Ccircle cx='12' cy='12' r='3.4' fill='%234b53c4'/%3E%3Ccircle cx='12' cy='3' r='1.6' fill='%230f7a58'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root {
+  --bg: #f4f4f8; --surface: #ffffff; --fg: #17181e; --muted: #5b5e6d; --line: #dddee8;
+  --accent: #4b53c4; --accent-soft: #e6e7fa; --frame: #e8e8f0; --gold: #8a6100; --gold-soft: #f8eccc;
+  --green: #0f7a58; --green-soft: #dcf3ea; --code-bg: #f6f6fa; --site: #08090a;
+  --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f1014; --surface: #16181e; --fg: #eceef4; --muted: #9a9eac; --line: #2a2d37;
+  --accent: #8b93f0; --accent-soft: #23264a; --frame: #20222b; --gold: #e2b53e; --gold-soft: #2e2716;
+  --green: #4ec9a0; --green-soft: #13291f; --code-bg: #12141a; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #0f1014; --surface: #16181e; --fg: #eceef4; --muted: #9a9eac; --line: #2a2d37;
+  --accent: #8b93f0; --accent-soft: #23264a; --frame: #20222b; --gold: #e2b53e; --gold-soft: #2e2716;
+  --green: #4ec9a0; --green-soft: #13291f; --code-bg: #12141a; color-scheme: dark; }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.6 var(--sans); }
+a { color: var(--accent); }
+code { font-family: var(--mono); font-size: .88em; overflow-wrap: anywhere; }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+header.hero { padding: 48px 0 28px; border-bottom: 1px solid var(--line); background: var(--surface); }
+.eyebrow { margin: 0 0 6px; font-size: 12.5px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+h1 { margin: 0 0 10px; font-size: 34px; line-height: 1.15; letter-spacing: -.025em; }
+.lede { max-width: 820px; margin: 0 0 14px; font-size: 18px; line-height: 1.55; }
+.meta { max-width: 860px; margin: 0; font-size: 13.5px; color: var(--muted); }
+.toc { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 18px; font-size: 13.5px; }
+.toc a { text-decoration: none; } .toc a:hover { text-decoration: underline; }
+section { padding: 40px 0 8px; }
+section > .wrap > h2 { margin: 0 0 6px; font-size: 24px; letter-spacing: -.015em; }
+section > .wrap > .sub { max-width: 860px; margin: 0 0 18px; color: var(--muted); }
+h3 { margin: 30px 0 4px; font-size: 17px; }
+p { max-width: 860px; }
+.ask { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 16px; margin-top: 22px; }
+.ask > div { padding: 16px 18px; border: 1px solid var(--line); border-radius: 14px; background: var(--bg); }
+.ask h2 { margin: 0 0 8px; font-size: 15px; }
+.ask ol { margin: 0; padding-left: 20px; } .ask li { margin: 4px 0; }
+.ask .rec { border-left: 4px solid var(--green); } .ask .rec p { margin: 0; }
+table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+th { text-align: left; padding: 10px 12px; font-size: 12px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); background: var(--code-bg); border-bottom: 1px solid var(--line); }
+td { padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+td:first-child { font-weight: 600; white-space: nowrap; }
+.shots { display: grid; grid-template-columns: minmax(0, 1fr); gap: 34px; margin-top: 18px; }
+.shots.pair { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+figure.shot { margin: 0; }
+.browser { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--frame); box-shadow: 0 18px 40px rgba(20, 22, 40, .12); }
+.chrome { display: flex; align-items: center; gap: 10px; height: 34px; padding: 0 12px; border-bottom: 1px solid var(--line); background: var(--frame); }
+.dots { display: flex; gap: 6px; } .dots i { width: 10px; height: 10px; border-radius: 50%; background: var(--line); }
+.url { flex: 1; min-width: 0; height: 22px; padding: 0 10px; border-radius: 6px; background: var(--surface); font: 12px/22px var(--mono); color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.frame { position: relative; width: 100%; aspect-ratio: 1440 / 900; overflow: hidden; background: var(--site); }
+.frame iframe { position: absolute; top: 0; left: 0; width: 1440px; height: 900px; border: 0; transform-origin: 0 0; transform: scale(var(--s, .7)); pointer-events: none; }
+.frame.phone { aspect-ratio: 390 / 844; } .frame.phone iframe { width: 390px; height: 844px; }
+.frame a.cover { position: absolute; inset: 0; z-index: 2; }
+.phones { display: grid; grid-template-columns: repeat(3, minmax(0, 300px)); gap: 24px; margin-top: 18px; }
+figcaption.cap { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 2px 12px; margin-top: 10px; align-items: start; }
+figcaption.cap .n { grid-column: 1; grid-row: 1 / span 2; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-weight: 600; font-size: 13px; }
+figcaption.cap b { grid-column: 2; font-size: 15px; }
+figcaption.cap .note { grid-column: 2; color: var(--muted); font-size: 14px; }
+figcaption.cap .open { grid-column: 3; grid-row: 1 / span 2; align-self: center; padding: 5px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--accent); font-size: 13px; font-weight: 600; text-decoration: none; white-space: nowrap; }
+.pair figcaption.cap .open, .phones figcaption.cap .open { grid-column: 2; grid-row: 3; justify-self: start; margin-top: 6px; }
+.contract { margin: 14px 0; padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.contract h3 { margin: 0 0 4px; font-size: 15px; }
+.contract p { margin: 4px 0; font-size: 14px; color: var(--muted); }
+ol.facts, ul.checked { max-width: 900px; padding-left: 22px; } ol.facts li, ul.checked li { margin: 8px 0; } ol.facts code { font-weight: 600; }
+pre.cmd { max-width: 900px; margin: 10px 0; padding: 12px 14px; overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--code-bg); font: 13px/1.55 var(--mono); }
+footer { padding: 40px 0 60px; color: var(--muted); font-size: 13px; }
+@media (max-width: 760px) {
+  .wrap { padding: 0 16px; }
+  h1 { font-size: 27px; } .lede { font-size: 16px; }
+  .ask, .shots.pair, .phones { grid-template-columns: minmax(0, 1fr); }
+  table { display: block; overflow-x: auto; }
+  figcaption.cap .open { grid-column: 2; grid-row: 3; justify-self: start; margin-top: 6px; }
+}
+</style>
+</head>
+<body>
+<header class="hero"><div class="wrap">
+  <p class="eyebrow">Design · draft 0.4 · 2026-11-18</p>
+  <h1>Learning Studio</h1>
+  <p class="lede">The Learning Studio as part of the Workbench: its shell, type and controls, nothing new to learn. A project’s learning catalog, a Spring lesson you explore, predict, compare, explain and check, and practice with real incident cases.</p>
+  <p class="meta">Your words, 2026-11-18: “properly design this learning studio so that it conforms to our typography and existing UX.” Every screen below is the Workbench’s own shell and stylesheets, rendered from this folder’s data by <code>scripts/render-design.mjs</code>; Projects and the project page are the app’s own page modules. <code>learning-studio.css</code> lays out content only: no fonts, colors or controls of its own.</p>
+  <div class="ask">
+    <div><h2>What we need from you</h2><ol><li>Does each screen read as part of the Workbench?</li><li>Approve the contracts in <a href="#contracts">the contracts section</a>. They pin the lesson’s tabs, the page heads, the comparison and the forms, so an implementation that draws otherwise fails.</li></ol></div>
+    <div class="rec"><h2>Recommendation</h2><p>Approve. The studio now uses only the Workbench’s own pieces: its page head, tab bar, cards, notes, badges and forms. Nothing in it needs a new style, control or API operation.</p></div>
+  </div>
+  <nav class="toc" aria-label="Contents"><a href="#changed">What changed</a><a href="#journey">The journey</a><a href="#s1">1. Projects</a><a href="#s2">2. Catalog and course</a><a href="#s3">3. The lesson</a><a href="#s4">4. Practice</a><a href="#s5">5. On a phone</a><a href="#contracts">The contracts</a><a href="#checked">Content checked</a><a href="#app">What changes in the app</a><a href="#build">Rebuild and check</a></nav>
+</div></header>
+<main>
+
+<section id="changed"><div class="wrap">
+  <h2>What changed for type and UX</h2>
+  <p class="sub">Draft 0.3 already sat in the Workbench’s shell. These are the places it still drew its own way, and what each draws now.</p>
+  <table>
+    <thead><tr><th>Where</th><th>Draft 0.3</th><th>Now: the Workbench’s way</th></tr></thead>
+    <tbody>
+      <tr><td>The lesson’s activities</td><td>Jump links on one page; Compare and the knowledge check were separate pages without them; no tab drawn as open</td><td>The run page’s tab bar: Explore, Predict, Compare, Explain, Check, the open one current, arrow keys between them. The breadcrumb ends at the lesson on every tab</td></tr>
+      <tr><td>Page heads</td><td>Title and lede</td><td>Kicker, title and lede, as on Projects, the composer and the OV3 network</td></tr>
+      <tr><td>Compare</td><td>One step at a time, behind buttons that need a script</td><td>Both paths whole, one row per step, the step where they diverge marked. No script needed</td></tr>
+      <tr><td>Exercises, the checklist</td><td>Check buttons that need a script</td><td>Forms with a visible submit button. In the app the server draws the feedback; in this preview a script stands in</td></tr>
+      <tr><td>Planned paths</td><td>Grey “Planned” text</td><td>The Workbench’s Soon badge</td></tr>
+      <tr><td>The project page</td><td>A “coming soon” panel above the composer</td><td>A card in a Learning section, as Projects links each project</td></tr>
+      <tr><td>Type sizes</td><td>16px panel headings, 12.5px sidebar rows, taller buttons, wrapping card titles</td><td>15px panel headings, 13.5px rows (as a project’s conversations), the Workbench’s own buttons and cards</td></tr>
+      <tr><td>Source code</td><td>Wrapped lines lost their indentation; names split mid-word</td><td>Lines wrap after a dot, parenthesis or comma and hang under their own indentation</td></tr>
+      <tr><td>This review</td><td>A Workbench page</td><td>This page, in the format of the other design reviews</td></tr>
+    </tbody>
+  </table>
+</div></section>
+
+<section id="journey"><div class="wrap">
+  <h2>The journey</h2>
+  <table>
+    <thead><tr><th>Screen</th><th>Where</th><th>You</th></tr></thead>
+    <tbody>
+      <tr><td><a href="projects.html">Projects</a></td><td>Projects, as today</td><td>Open Learning Studio</td></tr>
+      <tr><td><a href="project.html">The project</a></td><td>Its page, as today, with a Learning section</td><td>Open the learning catalog</td></tr>
+      <tr><td><a href="workbench.html">Learning catalog</a></td><td>Learning Studio → Learning catalog</td><td>Choose a path, a course or a practice</td></tr>
+      <tr><td><a href="path.html">Principal engineering</a></td><td>A learning path</td><td>Read the stages, competencies and demonstrations</td></tr>
+      <tr><td><a href="course.html">Spring Bootcamp</a></td><td>A course: nine modules, 36 lessons, one interactive</td><td>Open lesson 04.2</td></tr>
+      <tr><td><a href="lesson.html">Explore</a></td><td>Lesson 04.2, first tab</td><td>Select a term in the pinned source</td></tr>
+      <tr><td><a href="predict.html">Predict</a></td><td>Lesson 04.2, Predict tab</td><td>Answer, then check</td></tr>
+      <tr><td><a href="compare.html">Compare</a></td><td>Lesson 04.2, Compare tab</td><td>Read both paths, step by step</td></tr>
+      <tr><td><a href="explain.html">Explain</a></td><td>Lesson 04.2, Explain tab</td><td>Explain from memory, then read the criteria</td></tr>
+      <tr><td><a href="assessment.html">Check</a></td><td>Lesson 04.2, Check tab</td><td>Defend a review conclusion</td></tr>
+      <tr><td><a href="incident.html">Incident clinic</a></td><td>Practice</td><td>Work three real cases</td></tr>
+      <tr><td><a href="modernize.html">Modernization lab</a></td><td>Practice</td><td>Weigh four options and five gates</td></tr>
+      <tr><td><a href="review.html">Capstone review</a></td><td>Practice</td><td>Mark the evidence a proposal includes</td></tr>
+    </tbody>
+  </table>
+</div></section>
+
+<section id="s1"><div class="wrap">
+  <h2>1. Projects</h2>
+  <p class="sub">Learning Studio is a project. Its learning entries sit under it in the sidebar, as tall and as large as a project’s conversations. Its page is the project page as today, with a Learning section above Conversations.</p>
+  <div class="shots pair" data-shots="projects project"></div>
+</div></section>
+
+<section id="s2"><div class="wrap">
+  <h2>2. Catalog and course</h2>
+  <p class="sub">The catalog, the principal engineering path and the Spring course, each with the Workbench’s page head. Planned paths carry the Soon badge. The course lists all 36 lessons; 04.2 is the interactive one, and the others are outlines.</p>
+  <div class="shots" data-shots="catalog"></div>
+  <div class="shots pair" data-shots="path course"></div>
+</div></section>
+
+<section id="s3"><div class="wrap">
+  <h2>3. The lesson</h2>
+  <p class="sub">Lesson 04.2 is one page with five tabs, as a run is: Explore, Predict, Compare, Explain, Check. The source is quoted exactly from the pinned revision; every underlined term opens its explanation in the inspector, with or without a script.</p>
+  <div class="shots" data-shots="explore"></div>
+  <div class="shots pair" data-shots="term predict"></div>
+  <div class="shots" data-shots="compare"></div>
+  <div class="shots pair" data-shots="explain check"></div>
+</div></section>
+
+<section id="s4"><div class="wrap">
+  <h2>4. Practice</h2>
+  <p class="sub">Three real incident cases, each with its sources, a design question and a check; a modernization lab; and a capstone checklist that records coverage only. Nothing is graded or kept.</p>
+  <div class="shots pair" data-shots="incident modernize"></div>
+  <div class="shots" data-shots="review"></div>
+</div></section>
+
+<section id="s5"><div class="wrap">
+  <h2>5. On a phone</h2>
+  <p class="sub">The Workbench’s phone layout: the drawer, the tab bar scrolling sideways, source lines wrapping under their indentation, the comparison stacked.</p>
+  <div class="phones" data-shots="phone-catalog phone-lesson phone-compare" data-phone="1"></div>
+</div></section>
+
+<section id="contracts"><div class="wrap">
+  <h2>The contracts that hold the implementation to this design</h2>
+  <p class="sub">Drafts, in <code>contracts/</code>, not registered. Once approved, each becomes a registered contract with the implementation; the facts are measured by the shared crawl through the rendered pages and forms, as <code>scripts/observe.py</code> measures them here.</p>
+  <div class="contract"><h3>The studio’s view · <a href="contracts/studio-view.draft.schema.json">studio-view.draft.schema.json</a></h3>
+    <p>The project, its learning entries in order, every screen’s route, and the lesson’s tabs in order: <code>explore</code> on the lesson’s own route, the others as <code>?tab=</code>, as the run page selects its tabs.</p></div>
+  <div class="contract"><h3>The lesson’s activities · <a href="contracts/studio-activities.draft.schema.json">studio-activities.draft.schema.json</a></h3>
+    <p>The pinned source excerpt, its terms, the two paths, and now <code>divergesAt</code>: the step where the paths diverge is declared, never inferred from the wording, and Compare marks exactly that step.</p></div>
+  <div class="contract"><h3>What the screens show · <a href="screen-facts.json">screen-facts.json</a> (32 facts)</h3>
+    <p>New in this draft: the lesson’s tab bar, the page head, the declared divergence, forms that work without a script, no inline style, and the Soon badge.</p></div>
+  <div class="contract"><h3>What the crawl measures · <a href="contracts/studio-observed.draft.schema.json">studio-observed.draft.schema.json</a></h3>
+    <p>Measured in a browser at 1440, 900, 390 and 320 pixels, with and without a script (<a href="preview-v0.4/observed.json">the last run</a>):</p></div>
+  <ol class="facts">
+    <li><code>appTypeScale</code> Every studio page’s kicker, title, lede and section heading have the same computed font, size, weight, line height and letter spacing as the Workbench’s own Projects and project pages.</li>
+    <li><code>lessonTabs</code> The five tabs, in order, on every tab of the lesson, with exactly the open one current.</li>
+    <li><code>divergesAt</code> Compare draws six steps, both paths in each, and marks exactly step 4.</li>
+    <li><code>formsWithoutScript</code> Six GET forms (Predict, Check, three cases, the checklist), each with a visible submit button.</li>
+    <li><code>soonBadges</code> The three planned paths carry the Soon badge.</li>
+    <li><code>noInlineStyles</code> No screen carries an inline style.</li>
+    <li>And what it measured before: entry from Projects, the palette, the stages, modules and lessons, the inspector by keyboard, feedback, cases, gates, the checklist, the phone drawer and inspector, every screen without a script, and no browser errors or remote requests.</li>
+  </ol>
+</div></section>
+
+<section id="checked"><div class="wrap">
+  <h2>Content checked</h2>
+  <p class="sub">A learning product that misquotes its source or teaches a wrong mechanism is worse than none, so the content was checked against its sources on 2026-11-18.</p>
+  <ul class="checked">
+    <li><b>The source.</b> All 23 quoted lines are byte-identical to <code>WorkbenchService.java</code> at <code>6077136</code>, and all 57 source paths in the course exist there.</li>
+    <li><b>The mechanism, corrected.</b> This repository’s pool keeps Hikari’s default auto-commit, so the hypothetical helper’s claim still commits before the Host call. What the refactor loses is that the guarantee now rests on configuration, not on the code. The prediction, the check’s feedback, step 5 and the evidence task now say so.</li>
+    <li><b>Smaller fixes.</b> <code>@PreAuthorize</code> protects the service, not its callers; the lede no longer credits Spring with the service’s own uncertainty handling; the test link now includes the assertion at line 179.</li>
+    <li><b>The incident cases.</b> Checked against their cited sources: an AP link that could not be confirmed is replaced by a syndicated copy of the story; the recovery steps, the exploitation timeline (CISA’s Known Exploited Vulnerabilities addition on October 26) and one blog post’s dates are now as the sources state them.</li>
+  </ul>
+</div></section>
+
+<section id="app"><div class="wrap">
+  <h2>What changes in the app</h2>
+  <table>
+    <thead><tr><th>Where</th><th>Today</th><th>This design</th></tr></thead>
+    <tbody>
+      <tr><td>Projects</td><td>Flat projects, each a folder of conversations</td><td>A Learning Studio project, with its learning entries under it in the sidebar and the palette</td></tr>
+      <tr><td>The project page</td><td>Composer, conversations, workspace</td><td>And a Learning section linking the catalog</td></tr>
+      <tr><td>New pages</td><td>None</td><td>Catalog, path, course, lesson (five tabs), incident clinic, modernization lab, capstone review, under <code>/admin/workbench/p/learning-studio/learning</code></td></tr>
+      <tr><td>Styles, controls, API</td><td>As they are</td><td>Unchanged. One stylesheet lays out the studio’s content; no new sfx-api operation; reading a lesson runs nothing</td></tr>
+    </tbody>
+  </table>
+</div></section>
+
+<section id="build"><div class="wrap">
+  <h2>Rebuild and check</h2>
+  <p class="sub">From the website root, with Node; the browser crawl uses Python Playwright and <code>jsonschema</code>.</p>
+  <pre class="cmd">node designs/learning-studio/scripts/render-design.mjs
+node designs/learning-studio/scripts/verify-design.mjs
+python designs/learning-studio/scripts/observe.py --browser "C:/Program Files/Google/Chrome/Application/chrome.exe"</pre>
+  <p class="sub">Sources: the website at <code>2f3fac0</code>, the Spring course’s source at <code>sfx-springboot@6077136</code>. Earlier drafts stay for reference: <a href="index-v0.2.html">draft 0.2</a> and <a href="preview-v0.3/">draft 0.3’s screenshots</a>. The teaching design is in <a href="PRINCIPAL-PATH.md">the path</a>, <a href="COURSE.md">the course</a>, <a href="RELIABILITY-CASES.md">the cases</a> and <a href="PRINCIPAL-CAPSTONE.md">the capstone</a>; the handoff in <a href="INTEGRATION.md">INTEGRATION.md</a>.</p>
+</div></section>
+
+</main>
+<footer><div class="wrap">Learning Studio · design draft 0.4 · 2026-11-18 · a design never ships; the build follows what you approve.</div></footer>
+
+<script>
+(() => {
+  const L = '/admin/workbench/p/learning-studio/learning';
+  const lesson = `${L}/courses/spring-bootcamp/lessons/04.2`;
+  // [title, note, the address the app shows, the screen, the frame's height when not 900]
+  const S = {
+    projects: ['Projects', 'The Workbench’s own Projects page, with the Learning Studio project.', '/admin/workbench/projects', 'projects.html'],
+    project: ['The project', 'Its page as today, with a Learning section above Conversations.', '/admin/workbench/p/learning-studio', 'project.html'],
+    catalog: ['Learning catalog', 'The featured path, the course, practice, and planned paths with the Soon badge.', L, 'workbench.html'],
+    path: ['Principal engineering', 'Five stages, seven competencies, seven demonstrations.', `${L}/paths/principal-software-engineering`, 'path.html'],
+    course: ['Spring Bootcamp', 'Nine modules, 36 lessons, one interactive.', `${L}/courses/spring-bootcamp`, 'course.html'],
+    explore: ['Explore', 'The pinned source and its inspector, on the lesson’s first tab.', lesson, 'lesson.html'],
+    term: ['A term selected', '@Transactional, opened from the source: what it means here.', `${lesson}#symbol-transactional`, 'lesson.html?term=transactional'],
+    predict: ['Predict, answered', 'The right answer checked: the feedback the server draws.', `${lesson}?tab=predict&prediction=1`, 'predict.html?prediction=1'],
+    compare: ['Compare', 'Both paths whole; step 4, where they diverge, marked.', `${lesson}?tab=compare`, 'compare.html', 1500],
+    explain: ['Explain', 'From memory, then the review criteria. Not kept.', `${lesson}?tab=explain`, 'explain.html'],
+    check: ['Check, answered', 'A wrong answer checked: specific feedback, nothing graded.', `${lesson}?tab=check&assessment=2`, 'assessment.html?assessment=2'],
+    incident: ['Incident clinic', 'Three real cases, each with its sources and a check.', `${L}/cases`, 'incident.html'],
+    modernize: ['Modernization lab', 'Four options and five gates for one bounded read.', `${L}/labs/bounded-read`, 'modernize.html'],
+    review: ['Capstone review', 'Coverage only: marking a category records and grades nothing.', `${L}/reviews/principal-capstone`, 'review.html'],
+    'phone-catalog': ['Catalog', 'The drawer holds the project’s learning entries.', L, 'workbench.html'],
+    'phone-lesson': ['A term on a phone', 'The inspector above the source; lines wrap under their indentation.', `${lesson}#symbol-final`, 'lesson.html?term=final'],
+    'phone-compare': ['Compare on a phone', 'Each step’s two paths stacked.', `${lesson}?tab=compare`, 'compare.html'],
+  };
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  let n = 0;
+  document.querySelectorAll('[data-shots]').forEach((box) => {
+    const phone = box.hasAttribute('data-phone');
+    box.innerHTML = box.getAttribute('data-shots').split(' ').map((k) => {
+      const [t, note, url, src, h = 900] = S[k];
+      const tall = phone || h === 900 ? '' : ` style="aspect-ratio:1440/${h}"`;
+      const itall = phone || h === 900 ? '' : ` style="height:${h}px"`;
+      n += 1;
+      return `<figure class="shot" id="s-${k}"><div class="browser"><div class="chrome"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="url">sidefx.io${esc(url)}</span></div><div class="frame${phone ? ' phone' : ''}"${tall}><iframe src="${src}"${itall} title="${esc(t)}" loading="lazy" tabindex="-1" aria-hidden="true"></iframe><a class="cover" href="${src}" tabindex="-1" aria-hidden="true"></a></div></div><figcaption class="cap"><span class="n">${n}</span><b>${esc(t)}</b><span class="note">${esc(note)}</span><a class="open" href="${src}">Open the screen</a></figcaption></figure>`;
+    }).join('');
+  });
+  const fit = () => document.querySelectorAll('.frame').forEach((f) => f.style.setProperty('--s', String(f.clientWidth / (f.classList.contains('phone') ? 390 : 1440))));
+  fit(); window.addEventListener('resize', fit);
+})();
+</script>
+</body>
+</html>

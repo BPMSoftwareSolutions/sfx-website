@@ -1,0 +1,7 @@
+{"capability":"apply-declared-change","runId":"ca125d50-a42c-212d-ba93-5dda37635329","ok":true}
+{"capability":"record-flight-plan","runId":"eace1938-f886-90ad-6068-06f0101cc893","ok":true,"status":"RECORDED"}
+{"capability":"read-flight-plan","runId":"0276503d-349f-d163-5880-9ebf6b80ae0a","ok":true,"status":"READ"}
+{"capability":"review-flight-plan","runId":"1dd2bf22-380a-eed0-2594-b175480430ae","ok":true}
+{"capability":"approve-flight-plan","runId":"9b23b858-a09a-50b9-fc1c-8c0e161ea7eb","ok":true}
+{"capability":"begin-flight-recording","runId":"c9564f69-acf1-4f0f-459b-9726ee504dbd","ok":true,"status":"BEGUN"}
+{"opened":true,"agentId":"frontier-derive-root-qualify-20261116","flightRecordingId":"57a9b9dd-efb4-4470-a6d3-73afff19643d","planRevision":1,"planDigest":"9f4b03bc7d4b324bd932f6a6ace57d0dd7c3549d528fea364f9a00951c428f2d","runs":["ca125d50-a42c-212d-ba93-5dda37635329","eace1938-f886-90ad-6068-06f0101cc893","0276503d-349f-d163-5880-9ebf6b80ae0a","1dd2bf22-380a-eed0-2594-b175480430ae","9b23b858-a09a-50b9-fc1c-8c0e161ea7eb","c9564f69-acf1-4f0f-459b-9726ee504dbd"]}

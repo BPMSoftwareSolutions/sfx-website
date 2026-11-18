@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/workbench/estate-authoring-request/v1.json",
+  "$id": "https://www.sidefx.io/contracts/workbench/estate-authoring-request/v2.json",
   "title": "Consumer authoring: the request",
   "description": "What the consumer's deterministic authoring capability authors (src/server/workbench/estate-authoring.js; the owner, 2026-11-17: the deterministic/generic foundational invariant for authoring in the consumer). The four altitudes plus the providers-and-bindings altitude, generic over any capability: the capability's id, its feature (intent, outcome, inquiries, given, when, then), its two contracts (one input, one output, each an id with an inline schema), its providers (each one the estate declares already, named by identity and digest; or a new one, with its registry catalog and display label) and its flow — the mechanic — one operation per entry, in order, each naming its provider and its port binding configuration (the platform the port binds and the exact configuration). The same request always yields the same rows and the same digests in the estate database; the write is the consumer's own SQL, no estate procedure.",
   "$comment": "Nothing here is capability-specific data: ids, words, schemas, provider catalogs and binding configurations are the caller's. The module writes them verbatim and decides none of them: a binding configuration's form (an overlay provider id, dispatch paths, a statement, a transformation reference) is the composition draft's choice. The providers the flow names must each be declared in providers, and operation names are distinct: the module refuses either before anything is sent. Bounds match the workbench's (policy/workbench compose: cardsMax, titleMaxChars).",
@@ -8,6 +8,7 @@
   "additionalProperties": false,
   "required": [
     "capabilityId",
+    "tooling",
     "feature",
     "contracts",
     "providers",
@@ -47,15 +48,15 @@
         },
         "inquiries": {
           "type": "array",
-          "minItems": 1,
+          "minItems": 3,
           "maxItems": 3,
           "uniqueItems": true,
           "items": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 2000
+            "maxLength": 1000
           },
-          "description": "The example inquiries the estate offers callers."
+          "description": "The capability’s three relevant inquiries (model.capability relevant_inquery_1 to 3, nvarchar(1000)), in order: every one filled (the owner, 2026-11-18: “All data needs to be filled out completely and correctly.”)."
         },
         "given": {
           "type": "string",
@@ -163,6 +164,10 @@
         ]
       },
       "description": "One entry for every provider the flow names: declared (not in the estate yet) or referenced (declared there already, never rewritten)."
+    },
+    "tooling": {
+      "type": "boolean",
+      "description": "Whether the estate offers the capability to OV3’s selection (model.capability is_mcp_tooling). A capability is offered only once it is meant to be selected: a failed or abandoned one never is (docs/composition-lifecycle.md 2.8)."
     }
   },
   "$defs": {
@@ -244,12 +249,14 @@
   "examples": [
     {
       "capabilityId": "generate-executive-financial-report-v9",
+      "tooling": false,
       "feature": {
         "intent": "the executive financial report flow of run 321bffd5: handle the request, select the tooling, construct the tooling input, act, retain, remember and record, each step bound to its provider capability",
         "outcome": "the outcome of the record step, apply-declared-change, as it answered it.",
         "inquiries": [
           "Generate the executive financial report through its seven bound steps.",
-          "What does generate-executive-financial-report-v9 answer?"
+          "What does generate-executive-financial-report-v9 answer?",
+          "Run generate-executive-financial-report-v9 for: the executive financial report flow of run 321bffd5: handle the request, select the tooling, construct the tooling input, act, retain, remember and record, each step bound to its provider capability"
         ],
         "given": "a request request-capability-from-objective-v3 accepts",
         "when": "request-capability-from-objective-v3 handles the request, ask-system-one selects the tooling, ask-model constructs the tooling input, generate-executive-financial-report acts, apply-declared-change retains, read-dsl-authoring-fingerprint remembers, and apply-declared-change records",

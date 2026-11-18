@@ -1,0 +1,109 @@
+{
+  "ok": true,
+  "observations": 17105,
+  "allHttpCasesCompleted": true,
+  "additionalHttpRun": false,
+  "correction": "Observed root key renamed captureRemovable to captureRestorable to match the approved existing Undo/Redo path; required const true unchanged. All prior non-orchestration schema assertions passed. All three orchestration records remeasured and validated with the actual completed HTTP screen facts.",
+  "priorResult": {
+    "path": "flight-work/frontier-derive-root-20261116/work/focused-failed-observation-key.json",
+    "digest": "sha256:f9812ab912f58d14963d0b7a4bb462a103c61a4f23f2004d2e71a29aa5847f91",
+    "ok": false
+  },
+  "orchestration": [
+    {
+      "caseId": "derive-msft-report-94573e62",
+      "facts": {
+        "rootFromAdmission": true,
+        "callsInCursorOrder": true,
+        "parentsFromEvidence": true,
+        "operationsFromInvokingCells": true,
+        "graphOrderIndependent": true,
+        "rolesFromInvocations": true,
+        "declarationAgrees": true,
+        "expectationMet": true,
+        "derivedInOrder": true,
+        "claimsFromRun": true,
+        "stepsUnclaimed": true,
+        "cardsPlaced": true,
+        "integrityWhole": true,
+        "digestCoversScenario": true,
+        "provenanceOutsideDigest": true,
+        "editsCarryScenario": true,
+        "claimedCardKept": true,
+        "segmentRemovable": true,
+        "refusalsNamed": true,
+        "compareSameRunEqual": true,
+        "compareDiffers": true,
+        "compareMissing": true,
+        "layoutContained": true,
+        "layoutDisjoint": true,
+        "linksAnchored": true,
+        "kindsFromPolicy": true
+      },
+      "screens": {
+        "orchestrationDrawn": true,
+        "derived": true,
+        "operationsInOrder": true,
+        "claimsFromRun": true,
+        "claimsCompared": true,
+        "segmentsWhole": true,
+        "digestCoversScenario": true,
+        "semanticEditInvalidates": true,
+        "promotionAdmitted": true,
+        "resultDrawn": true
+      }
+    },
+    {
+      "caseId": "derive-whole-run-34193871",
+      "facts": {
+        "rootFromAdmission": true,
+        "callsInCursorOrder": true,
+        "parentsFromEvidence": true,
+        "operationsFromEvidence": true,
+        "graphsExact": true,
+        "flowExact": true,
+        "bindingTruth": true,
+        "digestCoversCapture": true,
+        "provenanceOutsideDigest": true,
+        "editsCarryCapture": true,
+        "captureRestorable": true,
+        "refusalsNamed": true
+      },
+      "screens": {
+        "rootDefault": true,
+        "derivedWithoutAdmission": true,
+        "hierarchyDrawn": true,
+        "stepsAndFlowDrawn": true,
+        "bindingTruth": true,
+        "historyWhole": true,
+        "promotionRefused": true
+      }
+    },
+    {
+      "caseId": "derive-whole-run-repeated-branches",
+      "facts": {
+        "rootFromAdmission": true,
+        "callsInCursorOrder": true,
+        "parentsFromEvidence": true,
+        "operationsFromEvidence": true,
+        "graphsExact": true,
+        "flowExact": true,
+        "bindingTruth": true,
+        "digestCoversCapture": true,
+        "provenanceOutsideDigest": true,
+        "editsCarryCapture": true,
+        "captureRestorable": true,
+        "refusalsNamed": true
+      },
+      "screens": {
+        "rootDefault": true,
+        "derivedWithoutAdmission": true,
+        "hierarchyDrawn": true,
+        "stepsAndFlowDrawn": true,
+        "bindingTruth": true,
+        "historyWhole": true,
+        "promotionRefused": true
+      }
+    }
+  ]
+}

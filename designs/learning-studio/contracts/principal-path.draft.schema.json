@@ -1,0 +1,275 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sidefx.io/design-proposals/learning-studio/principal-path/v0.2",
+  "title": "Principal Engineering Path \u2014 proposed design contract",
+  "type": "object",
+  "required": [
+    "designStatus",
+    "id",
+    "productPromise",
+    "governingQuestion",
+    "teachingGrammar",
+    "competencies",
+    "stages",
+    "demonstrations",
+    "springCrosswalk",
+    "rubric",
+    "claimsPolicy"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "designStatus": {
+      "const": "DRAFT_NOT_ADMITTED"
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "name": {
+      "type": "string"
+    },
+    "productPromise": {
+      "type": "string",
+      "minLength": 70
+    },
+    "governingQuestion": {
+      "type": "string"
+    },
+    "teachingGrammar": {
+      "type": "array",
+      "minItems": 7,
+      "uniqueItems": true,
+      "items": {
+        "type": "string"
+      }
+    },
+    "competencies": {
+      "type": "array",
+      "minItems": 7,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "question",
+          "antiPattern"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^PE-[0-9]{2}$"
+          },
+          "title": {
+            "type": "string"
+          },
+          "question": {
+            "type": "string"
+          },
+          "antiPattern": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "stages": {
+      "type": "array",
+      "minItems": 5,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "label",
+          "outcome",
+          "evidence",
+          "guardrail"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "outcome": {
+            "type": "string"
+          },
+          "evidence": {
+            "type": "string"
+          },
+          "guardrail": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "demonstrations": {
+      "type": "array",
+      "minItems": 7,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "course",
+          "sourceLesson",
+          "competencies",
+          "expectedOutcome",
+          "proofRequired",
+          "status"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "course": {
+            "type": "string"
+          },
+          "sourceLesson": {
+            "type": "string"
+          },
+          "competencies": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string"
+            }
+          },
+          "expectedOutcome": {
+            "type": "string"
+          },
+          "proofRequired": {
+            "type": "string"
+          },
+          "status": {
+            "const": "DESIGN_ONLY"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "springCrosswalk": {
+      "type": "array",
+      "minItems": 36,
+      "items": {
+        "type": "object",
+        "required": [
+          "lessonId",
+          "moduleId",
+          "competencies",
+          "principalPressure",
+          "sourceRefs",
+          "assessmentKind"
+        ],
+        "properties": {
+          "lessonId": {
+            "type": "string"
+          },
+          "moduleId": {
+            "type": "string"
+          },
+          "competencies": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string"
+            }
+          },
+          "principalPressure": {
+            "type": "string",
+            "minLength": 30
+          },
+          "sourceRefs": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string"
+            }
+          },
+          "assessmentKind": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "rubric": {
+      "type": "object",
+      "required": [
+        "levels",
+        "dimensions",
+        "criticalRequirements",
+        "gate"
+      ],
+      "properties": {
+        "levels": {
+          "type": "object",
+          "required": [
+            "0",
+            "1",
+            "2",
+            "3"
+          ]
+        },
+        "dimensions": {
+          "type": "array",
+          "minItems": 8,
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "name",
+              "maxScore",
+              "required"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^R[1-8]$"
+              },
+              "name": {
+                "type": "string"
+              },
+              "maxScore": {
+                "const": 3
+              },
+              "required": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "criticalRequirements": {
+          "type": "array",
+          "minItems": 6,
+          "items": {
+            "type": "string"
+          }
+        },
+        "gate": {
+          "type": "string"
+        }
+      }
+    },
+    "claimsPolicy": {
+      "type": "object"
+    },
+    "firstExperience": {
+      "type": "string"
+    },
+    "futureLearningPaths": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "additionalProperties": false
+}

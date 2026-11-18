@@ -1,0 +1,10 @@
+{"capability":"complete-run-evidence","runId":"dd776a1f-da7a-aa08-74a1-aa81140a098d","ok":true,"status":"STORED"}
+{"capability":"attach-run-to-recording","runId":"b5eaf75a-e210-e4dc-2d3b-af4f8fa05724","ok":true,"status":"ATTACHED"}
+{"capability":"attach-run-to-recording","runId":"c257c18d-cc5a-cc77-b876-fc3b49a6151f","ok":true,"status":"ATTACHED"}
+{"capability":"attach-run-to-recording","runId":"64eae039-c22b-42b8-d972-aaffdbc3c5eb","ok":true,"status":"ATTACHED"}
+{"capability":"attach-run-to-recording","runId":"8d96e073-e981-8030-cb73-93783a0e1a4d","ok":true,"status":"ATTACHED"}
+{"capability":"attach-run-to-recording","runId":"507ce928-861a-b839-7f8d-ee688dbd99dc","ok":true,"status":"ATTACHED"}
+{"capability":"read-run-evidence","runId":"956dcb5b-ae40-e04b-db70-9f84e471115b","ok":true,"status":"READ"}
+{"capability":"complete-flight-recording","runId":"fc3f27a4-0c01-2543-92ec-080140e26706","ok":true,"status":"COMPLETED"}
+{"capability":"read-flight-recording","runId":"e0b96ad1-47f5-7d46-c224-7baf5c2fbcda","ok":true,"status":"READ"}
+{"landed":true,"runId":"local-59a39730-5353-4ef1-bfc2-dc409effa0c7","materialDigest":"e39d45001da3445df507a493a14bc1f16ec6ae0ab6ab5f1b13f40957942e82ee","readRunId":"956dcb5b-ae40-e04b-db70-9f84e471115b"}

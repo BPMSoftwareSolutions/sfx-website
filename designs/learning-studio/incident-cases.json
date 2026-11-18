@@ -1,0 +1,111 @@
+{
+  "$schema": "./contracts/incident-cases.draft.schema.json",
+  "designStatus": "DRAFT_NOT_ADMITTED",
+  "reviewedAt": "2026-11-18",
+  "cases": [
+    {
+      "id": "R-01",
+      "type": "historical-incident",
+      "title": "Microsoft 365 / Exchange Online Nov 2026",
+      "date": "2026-11-12",
+      "fact": "Exchange Online and dependent services experienced mailbox connectivity disruptions Nov 12–13, 2026.",
+      "uncertainty": "Full final root cause not established in this package; service-health notes describe capacity/connectivity recovery efforts.",
+      "sources": [
+        "https://www.cloudadminhub.com/microsoft-365-service-health/ex1550543/",
+        "https://www.adn.com/business-economy/2026/11/13/microsoft-reports-progress-in-reviving-email-and-other-services-during-global-outage/"
+      ],
+      "prompt": "What can the consumer truthfully promise when its shared mail provider is degraded?",
+      "businessExperience": "A customer can submit a request and know its real state even when email delivery is pending.",
+      "requiredEvidence": [
+        "user SLIs",
+        "bounded queue and retry policy",
+        "outage injection",
+        "recovery/expiration drill",
+        "no false delivery state"
+      ],
+      "competencies": [
+        "PE-01",
+        "PE-04",
+        "PE-06",
+        "PE-07"
+      ]
+    },
+    {
+      "id": "S-01",
+      "type": "historical-security-advisory",
+      "title": "PHP2Shell advisory Oct 2026",
+      "date": "2026-10-21",
+      "fact": "CISA warned about CVE-2026-109618 and CVE-2026-109619 and urged inventory and patching.",
+      "uncertainty": "Initial CISA bulletin (Oct 21, 2026) stated CISA had not observed exploitation as of publication; CISA added both CVEs to its Known Exploited Vulnerabilities catalog on Oct 26, 2026. The advisories do not establish impact at any named airline or agency.",
+      "sources": [
+        "https://content.govdelivery.com/accounts/USDHSCISA/bulletins/42ff5ac",
+        "https://digital.nhs.uk/cyber-alerts/2026/cc-4875", "https://www.cisa.gov/news-events/alerts/2026/10/26/cisa-adds-two-known-exploited-vulnerabilities-catalog"
+      ],
+      "prompt": "How do teams know their exposure without every team reinventing the vulnerability response?",
+      "businessExperience": "Affected services have attributable patch/containment dispositions and status.",
+      "requiredEvidence": [
+        "inventory coverage",
+        "exposed-service classification",
+        "fixed-version proof",
+        "rollout and exception policy",
+        "verification receipt"
+      ],
+      "competencies": [
+        "PE-03",
+        "PE-05",
+        "PE-06",
+        "PE-07"
+      ]
+    },
+    {
+      "id": "R-02",
+      "type": "historical-incident",
+      "title": "CrowdStrike content rollout Jul 2024",
+      "date": "2024-07-19",
+      "fact": "CrowdStrike reported Windows host crashes caused by a Rapid Response Content update.",
+      "uncertainty": "A vendor incident report describes the mechanics; the learning exercise does not claim it is the root cause for other unrelated outages.",
+      "sources": [
+        "https://www.crowdstrike.com/en-us/blog/falcon-content-update-preliminary-post-incident-report/",
+        "https://www.crowdstrike.com/en-us/blog/channel-file-291-rca-available/"
+      ],
+      "prompt": "How do we limit the blast radius and establish a recovery path for rapid configuration changes?",
+      "businessExperience": "A failed change is detected before unbounded propagation and affected service is recoverable.",
+      "requiredEvidence": [
+        "representative contract/fault tests",
+        "progressive rollout thresholds",
+        "abort testimony",
+        "remediation rehearsal"
+      ],
+      "competencies": [
+        "PE-03",
+        "PE-04",
+        "PE-07"
+      ]
+    },
+    {
+      "id": "M-01",
+      "type": "hypothetical-composite",
+      "title": "Legacy PHP / Spring bounded read modernization",
+      "date": "2026-11-18",
+      "fact": "Invented educational scenario: a PHP portal and Spring consumer share a legacy account read.",
+      "uncertainty": "Not a historical incident; does not assert vulnerabilities or actual company behavior.",
+      "sources": [],
+      "prompt": "Should we wrap one safe read or rewrite the whole estate? What evidence determines the choice?",
+      "businessExperience": "Account history stays correct through a reversible implementation change.",
+      "requiredEvidence": [
+        "current baseline",
+        "read contract and ownership",
+        "shadow comparison",
+        "rollout gate",
+        "rollback",
+        "team effort change"
+      ],
+      "competencies": [
+        "PE-01",
+        "PE-05",
+        "PE-06",
+        "PE-07"
+      ]
+    }
+  ]
+}

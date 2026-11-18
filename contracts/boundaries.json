@@ -719,13 +719,19 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/workbench/estate-authoring-request/v1.json",
+          "schema": "https://www.sidefx.io/contracts/workbench/estate-authoring-request/v2.json",
           "enforcedBy": [
             "runtime-validator"
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/policy/estate-authoring/v1.json",
+          "schema": "https://www.sidefx.io/contracts/workbench/estate-authoring-result/v1.json",
+          "enforcedBy": [
+            "runtime-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/policy/estate-authoring/v2.json",
           "enforcedBy": [
             "runtime-data",
             "manifest-source",
@@ -1861,7 +1867,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/policy/workbench/v15.json",
+          "schema": "https://www.sidefx.io/contracts/policy/workbench/v16.json",
           "enforcedBy": [
             "runtime-data",
             "manifest-source",

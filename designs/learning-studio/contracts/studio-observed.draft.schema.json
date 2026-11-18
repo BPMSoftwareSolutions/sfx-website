@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:sidefx:design:learning-studio:observed:v0.4",
+  "title": "Learning Studio rendered design observations",
+  "description": "What scripts/observe.py measures in a browser, through the rendered pages, links and forms only. appTypeScale compares each studio page's head with the Workbench's own Projects and project pages (the app's page modules).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "desktop", "tablet", "phone", "smallPhone", "entryFromProjects", "siteTypography", "appTypeScale", "soonBadges",
+    "paletteNavigation", "progressionStages", "competencies", "demonstrations", "modules", "lessonOutlines",
+    "lessonSourceAndEvidence", "lessonTabs", "lessonTabScreens", "keyboardInspector", "sourceSymbols",
+    "predictionFeedback", "comparisonSteps", "divergesAt", "assessmentFeedback", "incidentCases",
+    "distinctIncidentFeedback", "modernizationOptions", "qualificationGates", "capstoneArtifacts", "reviewDimensions",
+    "reviewCoverageOnly", "formsWithoutScript", "mobileDrawer", "mobileInspector", "noInlineStyles", "fallbackSteps",
+    "withoutJavaScript", "browserErrors", "failedRequests", "automaticRemoteRequests"
+  ],
+  "properties": {
+    "desktop": { "$ref": "#/$defs/viewport" },
+    "tablet": { "$ref": "#/$defs/viewport" },
+    "phone": { "$ref": "#/$defs/viewport" },
+    "smallPhone": { "$ref": "#/$defs/viewport" },
+    "entryFromProjects": { "const": true },
+    "siteTypography": { "const": true },
+    "appTypeScale": { "description": "Studio screens whose kicker, title, lede and first section heading compute exactly as the Workbench's own.", "const": 11 },
+    "soonBadges": { "description": "Planned paths drawn with the Workbench's Soon badge.", "const": 3 },
+    "paletteNavigation": { "const": true },
+    "progressionStages": { "const": 5 },
+    "competencies": { "const": 7 },
+    "demonstrations": { "const": 7 },
+    "modules": { "const": 9 },
+    "lessonOutlines": { "const": 36 },
+    "lessonSourceAndEvidence": { "const": true },
+    "lessonTabs": { "description": "The lesson's tab bar, in order, on every tab.", "const": ["Explore", "Predict", "Compare", "Explain", "Check"] },
+    "lessonTabScreens": { "description": "Lesson tabs that draw the whole bar with exactly their own tab current.", "const": 5 },
+    "keyboardInspector": { "const": true },
+    "sourceSymbols": { "const": 8 },
+    "predictionFeedback": { "const": true },
+    "comparisonSteps": { "description": "Steps drawn with both paths.", "const": 6 },
+    "divergesAt": { "description": "The one step Compare marks; activities.json declares it.", "const": 4 },
+    "assessmentFeedback": { "const": true },
+    "incidentCases": { "const": 3 },
+    "distinctIncidentFeedback": { "const": true },
+    "modernizationOptions": { "const": 4 },
+    "qualificationGates": { "const": 5 },
+    "capstoneArtifacts": { "const": 7 },
+    "reviewDimensions": { "const": 8 },
+    "reviewCoverageOnly": { "const": true },
+    "formsWithoutScript": { "description": "GET forms with a visible submit button: Predict, Check, three cases, the checklist.", "const": 6 },
+    "mobileDrawer": { "const": true },
+    "mobileInspector": { "const": true },
+    "noInlineStyles": { "description": "Screens with no inline style, loaded without a script.", "const": 11 },
+    "fallbackSteps": { "const": 6 },
+    "withoutJavaScript": { "const": true },
+    "browserErrors": { "const": [] },
+    "failedRequests": { "const": [] },
+    "automaticRemoteRequests": { "const": [] }
+  },
+  "$defs": {
+    "viewport": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["screensInWorkbench", "screensWithoutPageOverflow"],
+      "properties": {
+        "screensInWorkbench": { "const": 11 },
+        "screensWithoutPageOverflow": { "const": 11 }
+      }
+    }
+  }
+}

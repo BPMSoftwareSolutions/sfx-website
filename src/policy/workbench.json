@@ -179,12 +179,14 @@
         "outcome": "the outcome of {last}, as it answered it.",
         "inquiries": [
           "{intent}",
-          "What does {target} answer?"
+          "What does {target} answer?",
+          "Run {target} for: {intent}"
         ],
         "given": "a request {first} accepts",
         "when": "{providers} run in order, each bound as the provider of one operation",
         "then": "the outcome is what {last} answered"
       },
+      "tooling": false,
       "steps": {
         "names": {
           "request": "{card}-request",

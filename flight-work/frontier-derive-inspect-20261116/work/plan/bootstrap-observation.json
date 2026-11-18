@@ -1,0 +1,10 @@
+{
+  "scope": "Read-only planning bootstrap already performed before this plan; disclosed as prior work, not retroactively authorized by it.",
+  "reads": [
+    "Parent read flight-work/README.md and docs/authoring-flight-foundation.md.",
+    "Parent used rg to locate src/views/workbench/orchestration.js, src/server/workbench/runs.js and content text.",
+    "Plan author read prior delivery plan/open/read helpers and source path/derive references to prepare the existing fixed-read boundary."
+  ],
+  "estateCalls": 0,
+  "deriveSubmissions": 0
+}

@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:sidefx:design:learning-studio:view:v0.4",
+  "title": "Learning Studio preview view",
+  "description": "What the preview draws and where: the project, its learning entries, the lesson's tabs and every screen's route. A lesson's activities are tabs of one page, selected by ?tab= as the run page selects its tabs.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["status", "project", "navigation", "lessonTabs", "screens", "source"],
+  "properties": {
+    "status": { "const": "DRAFT_NOT_ADMITTED" },
+    "project": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "route"],
+      "properties": {
+        "id": { "const": "learning-studio" },
+        "route": { "const": "/admin/workbench/p/learning-studio" }
+      }
+    },
+    "navigation": {
+      "description": "The project's learning entries in the sidebar, in order.",
+      "const": ["catalog", "path", "course", "incident", "modernize", "review"]
+    },
+    "lessonTabs": {
+      "description": "A lesson's tabs, in order. The first is the lesson's own route; each other is ?tab=<id>.",
+      "const": ["explore", "predict", "compare", "explain", "check"]
+    },
+    "screens": {
+      "type": "array",
+      "minItems": 11,
+      "maxItems": 11,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "file", "title", "route"],
+        "properties": {
+          "id": { "enum": ["catalog", "path", "course", "lesson", "predict", "compare", "explain", "assessment", "incident", "modernize", "review"] },
+          "file": { "type": "string", "pattern": "^[a-z]+\\.html$" },
+          "title": { "type": "string", "minLength": 1, "maxLength": 80 },
+          "route": { "type": "string", "pattern": "^/admin/workbench/p/learning-studio/learning(?:/[a-z0-9.-]+)*(?:\\?tab=(?:predict|compare|explain|check))?$" }
+        }
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["websiteRevision", "specimenRevision"],
+      "properties": {
+        "websiteRevision": { "$ref": "#/$defs/revision" },
+        "specimenRevision": { "$ref": "#/$defs/revision" }
+      }
+    }
+  },
+  "$defs": {
+    "revision": { "type": "string", "pattern": "^[0-9a-f]{40}$" }
+  }
+}

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/policy/estate-authoring/v1.json",
+  "$id": "https://www.sidefx.io/contracts/policy/estate-authoring/v2.json",
   "title": "Capability authoring in the estate database, by the consumer's own SQL",
   "description": "src/policy/estate-authoring.json: the consumer's deterministic authoring statements (the owner, 2026-11-17: “This needs to exist in the consumer as a deterministic/generic foundational invariant for authoring. There should be no tool smuggling.”). The consumer computes every id, ordinal and digest itself and writes the capability's rows — semantic objects and their content-addressed definitions, the feature, the capability shell, the contracts, the scenario with its event and execution authority, the providers the flow names, one port and operation per flow entry, and the document ledger — with these statements under its own sign-in, then reads every operation's port back and compares the SHA-256 of its stored bytes with the digest of the bytes it wrote. No DSL, no estate compiler and no estate stored procedure is called: a statement that EXECs one fails the invariant test (test/invariants/estate-authoring.test.js). Validated at load (src/policy/estate-authoring.js).",
   "$comment": "Each {name} placeholder is filled by src/server/workbench/estate-authoring.js with a Unicode string literal, a number, or 0x-prefixed bytes; nothing is spliced as SQL text. Server, database and sign-in are the environment's (ESTATE_DATABASE_*, contracts/env.schema.json).",
@@ -13,7 +13,8 @@
     "connectTimeoutSeconds",
     "requestTimeoutSeconds",
     "maxAnswerBytes",
-    "statements"
+    "statements",
+    "mirror"
   ],
   "properties": {
     "$schema": {
@@ -115,6 +116,164 @@
         "readBackPorts": {
           "$ref": "#/$defs/statement",
           "description": "Read every operation of the capability's newest execution authority back, in order: its position, its operation id, the port it invokes, the SHA-256 the database computes over the stored bytes of the port version that operation invokes, and whether that version is the port's selected (newest estate-linked) definition. {capabilityId}. The consumer compares each with the digest of the canonical bytes it wrote, whatever the binding configuration, and requires it selected. Writes nothing."
+        }
+      }
+    },
+    "mirror": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "capabilityId",
+        "tooling",
+        "op",
+        "feature",
+        "provider",
+        "port"
+      ],
+      "description": "The authoring's mirror in the estate (src/lib/authoring-mirror.js; the owner, 2026-11-18: “mirroring the consumer's deterministic estate-authoring as a declared capability in the estate. Use estate-authoring to declare itself in the database.”): one capability whose one operation runs the statements above in the estate database, through the estate's run-statement port, and answers as the consumer does. Declared by the consumer's own authoring.",
+      "properties": {
+        "capabilityId": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "The mirror's capability id, in sidefx:capabilities."
+        },
+        "tooling": {
+          "type": "boolean",
+          "description": "Whether the estate offers the mirror to OV3's selection (is_mcp_tooling): not until OV3's own authoring through it is proven."
+        },
+        "op": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Its one operation's name."
+        },
+        "feature": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "intent",
+            "outcome",
+            "inquiries",
+            "given",
+            "when",
+            "then"
+          ],
+          "description": "Its words, as an authoring request's feature (contracts/workbench/estate-authoring-request): three relevant inquiries, every value filled.",
+          "properties": {
+            "intent": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2000
+            },
+            "outcome": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2000
+            },
+            "inquiries": {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 3,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1000
+              }
+            },
+            "given": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2000
+            },
+            "when": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2000
+            },
+            "then": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2000
+            }
+          }
+        },
+        "provider": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "providerId",
+            "definitionDigest"
+          ],
+          "description": "The run-statement provider its operation calls, named by the digest of its selected definition (composition by reference: verified in one read when the mirror is declared, never rewritten).",
+          "properties": {
+            "providerId": {
+              "type": "string",
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            "definitionDigest": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            }
+          }
+        },
+        "port": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "platformCapabilityId",
+            "dependency",
+            "resultColumn",
+            "commandTimeout"
+          ],
+          "description": "The run-statement port's binding, as the estate's own statement steps declare it (ask-system-one's, read 2026-11-18): the statement reads its input as @input and answers one row's resultColumn.",
+          "properties": {
+            "platformCapabilityId": {
+              "type": "string",
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*\\.v\\d+$",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            "dependency": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "objectKind",
+                "namespace",
+                "id"
+              ],
+              "properties": {
+                "objectKind": {
+                  "const": "DEPENDENCY"
+                },
+                "namespace": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                }
+              }
+            },
+            "resultColumn": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "commandTimeout": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 600
+            }
+          }
         }
       }
     }

@@ -23,18 +23,22 @@
  *   transformation reference — any of the estate's binding forms) is the composition draft's choice, written
  *   verbatim and verified by digest. The module decides none of it.
  *
- * @typedef {{capabilityId: string, feature: {intent: string, outcome: string, inquiries: string[], given: string, when: string, then: string},
+ * @typedef {{capabilityId: string, tooling: boolean, feature: {intent: string, outcome: string, inquiries: string[], given: string, when: string, then: string},
  *   contracts: {input: {id: string, schema: Record<string, unknown>}, output: {id: string, schema: Record<string, unknown>}},
  *   providers: ({providerId: string, catalog: Record<string, unknown>, label: string} | {providerId: string, definitionDigest: string})[],
  *   flow: {op: string, providerId?: string, port: {platformCapabilityId: string, configuration: Record<string, unknown>}}[]}} AuthoringRequest
  *   flow[].providerId: the provider the operation calls; absent for an operation that calls none (one that forms the
- *   next call's request, or returns the answer).
+ *   next call's request, or returns the answer). tooling: whether the estate offers the capability to OV3's selection
+ *   (model.capability is_mcp_tooling); feature.inquiries: its three relevant inquiries. Every value the catalogue keeps
+ *   for a capability is written, never left for the estate to fill (the owner, 2026-11-18: “All data needs to be
+ *   filled out completely and correctly.”).
  */
 import crypto from 'node:crypto';
 import { executeBatch as tdsExecuteBatch, TdsError } from '../../lib/tds.js';
 import { azureCliTokenSource, cachedTokenProvider, managedIdentityTokenSource } from '../../store/azure-auth.js';
 import { sqlLiteral } from './estate-database.js';
 import { validate as validateShape } from '../../generated/validators/workbench-estate-authoring-request.js';
+import { validate as validateAnswer } from '../../generated/validators/workbench-estate-authoring-result.js';
 
 const sha256 = (/** @type {string} */ t) => crypto.createHash('sha256').update(t, 'utf8').digest('hex');
 /** The event id the scenario declares. @param {string} capabilityId */
@@ -149,10 +153,23 @@ export function createEstateAuthoring(deps) {
   }
 
   /**
-   * The authoring request the consumer fulfills; every value below is computed here, deterministically.
+   * The authoring request the consumer fulfills, its answer held to its contract (contracts/workbench/estate-authoring-
+   * result, the mirror's output contract too) before anyone reads it.
    * @param {AuthoringRequest} request @param {string} [actor]
    */
   async function author(request, actor) {
+    const answer = JSON.parse(JSON.stringify(await authored(request, actor)));
+    if (validateAnswer(answer)) return answer;
+    const e = validateAnswer.errors?.[0];
+    logger.warn('estate authoring answer off contract', { step: 'answer', disposition: String(answer?.disposition), ...(actor ? { actor } : {}) });
+    return { disposition: 'refused', step: 'answer', code: 'AUTHORING_ANSWER_INVALID', message: `the answer does not meet its contract: ${e ? `${e.instancePath || '/'} ${e.message ?? e.keyword}` : 'invalid'}`.slice(0, 2000) };
+  }
+
+  /**
+   * The authoring itself; every value below is computed here, deterministically.
+   * @param {AuthoringRequest} request @param {string} [actor]
+   */
+  async function authored(request, actor) {
     const invalid = validateRequest(request);
     if (invalid) return { disposition: 'refused', step: 'request', code: 'AUTHORING_REQUEST_INVALID', message: invalid };
     const { capabilityId, feature, contracts, flow } = request;
@@ -209,6 +226,7 @@ export function createEstateAuthoring(deps) {
       capabilityId: S(capabilityId),
       featureObjectPk: featurePut.objectPk, featureDefinitionPk: featurePut.definitionPk, featureDigestHex: S(featurePut.digest.slice(7)),
       capabilityObjectPk: capPut.objectPk, capabilityDefinitionPk: capPut.definitionPk, capabilityDigestHex: S(capPut.digest.slice(7)),
+      inquiry1: S(feature.inquiries[0]), inquiry2: S(feature.inquiries[1]), inquiry3: S(feature.inquiries[2]), tooling: request.tooling ? 1 : 0,
     }), 'putCapabilityShell', actor);
     if (shell.disposition !== 'ok') return { disposition: shell.disposition, step: 'shell', code: shell.code, message: shell.message };
     const shellRow = shell.answer.resultSets[0]?.rows[0];

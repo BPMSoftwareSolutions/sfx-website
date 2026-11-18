@@ -1,0 +1,11 @@
+{
+  "scope": "Disclosed prior planning/bootstrap work; not retrospectively claimed as plan execution.",
+  "reads": [
+    "Root read mandatory repository instructions and prior flight templates, discovered connected-tool availability, and read git state.",
+    "Root fetched origin/main and, as explicitly requested by the owner, switched to main and fast-forwarded to a73e89c. Working tree was clean.",
+    "Plan author read only prior investigation mission/open templates to prepare this bounded successor."
+  ],
+  "estateCalls": 0,
+  "applicationEdits": 0,
+  "unopenedCorrection": "The owner rejected the inquiry-only restriction before this mission was opened. This restoration mission replaces that unopened draft; it does not retrofit any executed work."
+}

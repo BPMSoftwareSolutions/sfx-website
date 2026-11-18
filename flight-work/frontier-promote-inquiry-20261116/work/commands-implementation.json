@@ -1,0 +1,64 @@
+[
+  {
+    "file": "git",
+    "args": [
+      "rev-parse",
+      "HEAD"
+    ],
+    "exitCode": 0,
+    "elapsedMilliseconds": 41,
+    "stdout": "a73e89cdfeb460110d1c3ea7a51c0a99fa2ccc5b\n",
+    "stderr": "",
+    "error": null
+  },
+  {
+    "file": "git",
+    "args": [
+      "branch",
+      "--show-current"
+    ],
+    "exitCode": 0,
+    "elapsedMilliseconds": 38,
+    "stdout": "main\n",
+    "stderr": "",
+    "error": null
+  },
+  {
+    "file": "git",
+    "args": [
+      "diff",
+      "--name-only",
+      "a73e89cdfeb460110d1c3ea7a51c0a99fa2ccc5b"
+    ],
+    "exitCode": 0,
+    "elapsedMilliseconds": 113,
+    "stdout": "contracts/boundaries.json\ncontracts/content/workbench-compose.schema.json\ncontracts/content/workbench-operations.schema.json\ncontracts/content/workbench.schema.json\ncontracts/editor/content/workbench-compose.schema.json\ncontracts/editor/content/workbench-operations.schema.json\ncontracts/editor/content/workbench.schema.json\ncontracts/manifest.json\ncontracts/observed/compose-orchestration.schema.json\ncontracts/page-context.schema.json\ncontracts/query/workbench.schema.json\ncontracts/workbench/author-view.schema.json\ncontracts/workbench/compose-view.schema.json\ncontracts/workbench/compose/ask.schema.json\ncontracts/workbench/compose/catalog.schema.json\ncontracts/workbench/compose/edits.schema.json\ncontracts/workbench/compose/imported-declaration.schema.json\ncontracts/workbench/compose/orchestration-defs.schema.json\ncontracts/workbench/compose/promotion-defs.schema.json\ncontracts/workbench/compose/run-capture.schema.json\ncontracts/workbench/compose/simulate.schema.json\ncontracts/workbench/composition-promotion-case.schema.json\ncontracts/workbench/composition-revision.schema.json\ncontracts/workbench/composition.schema.json\ncontracts/workbench/input/compose-derive.schema.json\ncontracts/workbench/input/compose-import.schema.json\ncontracts/workbench/input/compose-place.schema.json\ncontracts/workbench/operations-view.schema.json\ncontracts/workbench/operations/runs.schema.json\ncontracts/workbench/view.schema.json\ncontracts/workbench/views-page.schema.json\ndocs/compose-orchestration-plan.md\ndocs/testing.md\nsrc/generated/data-contracts.js\nsrc/generated/query.js\nsrc/generated/validators/workbench-compose-imported-declaration.js\nsrc/generated/validators/workbench-composition-revision.js\nsrc/generated/validators/workbench-composition.js\nsrc/generated/workbench-input.js\nsrc/server/workbench/compose-admin.js\nsrc/server/workbench/compose-derive.js\nsrc/server/workbench/compose-promotion.js\nsrc/server/workbench/compositions.js\nsrc/store/content/documents.js\nsrc/views/workbench/compose/scenario.js\nsrc/views/workbench/compose/simulate.js\ntest/fixtures/composition-promotion-cases/derive-whole-run-34193871.json\ntest/fixtures/composition-promotion-cases/derive-whole-run-repeated-branches.json\ntest/helpers/workbench-compose-orchestration.js\n",
+    "stderr": "",
+    "error": null
+  },
+  {
+    "file": "git",
+    "args": [
+      "ls-files",
+      "--others",
+      "--exclude-standard"
+    ],
+    "exitCode": 0,
+    "elapsedMilliseconds": 70,
+    "stdout": "flight-work/frontier-promote-inquiry-20261116/work/checkpoint.mjs\nflight-work/frontier-promote-inquiry-20261116/work/commands-implementation.json\nflight-work/frontier-promote-inquiry-20261116/work/commands-verify-attempt1.json\nflight-work/frontier-promote-inquiry-20261116/work/commands-verify.json\nflight-work/frontier-promote-inquiry-20261116/work/implementation-check.json\nflight-work/frontier-promote-inquiry-20261116/work/inspect-estate-result.jsonl\nflight-work/frontier-promote-inquiry-20261116/work/inspect/catalog.json\nflight-work/frontier-promote-inquiry-20261116/work/inspect/compile-capability-dsl.json\nflight-work/frontier-promote-inquiry-20261116/work/inspect/compose-canonical-scenario-graph.json\nflight-work/frontier-promote-inquiry-20261116/work/inspect/finish.mjs\nflight-work/frontier-promote-inquiry-20261116/work/inspect/project-flow-composition.json\nflight-work/frontier-promote-inquiry-20261116/work/inspect/promote-capability-composition.json\nflight-work/frontier-promote-inquiry-20261116/work/inspect/read-declared-capability-document.json\nflight-work/frontier-promote-inquiry-20261116/work/inspect/read-declared-composition.json\nflight-work/frontier-promote-inquiry-20261116/work/inspect/read-declared-execution-graph.json\nflight-work/frontier-promote-inquiry-20261116/work/inspect/read-run-graphs.json\nflight-work/frontier-promote-inquiry-20261116/work/inspect/request-capability-from-objective-v3.json\nflight-work/frontier-promote-inquiry-20261116/work/land.mjs\nflight-work/frontier-promote-inquiry-20261116/work/plan/bootstrap-observation.json\nflight-work/frontier-promote-inquiry-20261116/work/plan/mission.json\nflight-work/frontier-promote-inquiry-20261116/work/plan/mission.mjs\nflight-work/frontier-promote-inquiry-20261116/work/plan/open-result.jsonl\nflight-work/frontier-promote-inquiry-20261116/work/plan/open.mjs\nflight-work/frontier-promote-inquiry-20261116/work/plan/restore-mission.mjs\nflight-work/frontier-promote-inquiry-20261116/work/read-estate.mjs\nflight-work/frontier-promote-inquiry-20261116/work/read-projection-context.mjs\nflight-work/frontier-promote-inquiry-20261116/work/result-implementation.json\nflight-work/frontier-promote-inquiry-20261116/work/result-verify-attempt1.json\nflight-work/frontier-promote-inquiry-20261116/work/result-verify.json\nflight-work/frontier-promote-inquiry-20261116/work/schema-version-map.json\nflight-work/frontier-promote-inquiry-20261116/work/verify-check.json\nflight-work/frontier-promote-inquiry-20261116/work/version-promotion-contracts.mjs\n",
+    "stderr": "",
+    "error": null
+  },
+  {
+    "file": "git",
+    "args": [
+      "diff",
+      "--check"
+    ],
+    "exitCode": 0,
+    "elapsedMilliseconds": 214,
+    "stdout": "",
+    "stderr": "",
+    "error": null
+  }
+]

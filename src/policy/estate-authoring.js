@@ -5,7 +5,12 @@
  * storage contract is a data edit, never a code edit. No secret is ever a policy value.
  *
  * @typedef {{resource: string, port: number, appName: string, connectTimeoutSeconds: number, requestTimeoutSeconds: number,
- *   maxAnswerBytes: number, statements: Record<string, string>}} EstateAuthoringPolicy
+ *   maxAnswerBytes: number, statements: Record<string, string>,
+ *   mirror: {capabilityId: string, tooling: boolean, op: string,
+ *     feature: {intent: string, outcome: string, inquiries: string[], given: string, when: string, then: string},
+ *     provider: {providerId: string, definitionDigest: string},
+ *     port: {platformCapabilityId: string, dependency: {objectKind: 'DEPENDENCY', namespace: string, id: string}, resultColumn: string, commandTimeout: number}},
+ * }} EstateAuthoringPolicy
  */
 import { loadData } from '../lib/data.js';
 
