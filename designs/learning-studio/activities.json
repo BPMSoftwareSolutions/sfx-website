@@ -30,46 +30,50 @@
       ]
     },
     {
-      "title": "Commit the approval claim",
+      "title": "Bind the reviewed request and commit the claim",
       "excerpts": [
         {
           "firstLine": 80,
           "lines": [
             "    @Transactional(propagation = Propagation.NOT_SUPPORTED)",
-            "    public Interaction approve(UUID id, long expectedVersion, String digest) {"
-          ]
-        },
-        {
-          "firstLine": 91,
-          "lines": [
+            "    public Interaction approve(UUID id, long expectedVersion, String digest) {",
+            "        var session = identity.recheck();",
+            "        Stored stored = load(id, session.principalId());",
+            "        Interaction pending = stored.interaction();",
+            "        if (!\"READY\".equals(stored.status()) || pending.version() != expectedVersion || !pending.digest().equals(digest))",
+            "            throw conflict();",
+            "        if (!stored.sessionId().equals(session.sessionId()))",
+            "            throw new IllegalArgumentException(\"Review and stage this request in the current session before approving it\");",
+            "        declarations.requireCurrent(stored.declaration());",
+            "        identity.current();",
             "        // This commits before network I/O. A crash after this point remains uncertain, never retryable.",
             "        transactions.executeWithoutResult(tx -> {",
-            "            int changed = jdbc.sql(\"UPDATE consumer_interaction SET status='SUBMITTING', version=version+1, updated_at=? WHERE id=? AND owner_id=? AND version=? AND status='READY' AND request_digest=?\")"
+            "            int changed = jdbc.sql(\"UPDATE consumer_interaction SET status='SUBMITTING', version=version+1, updated_at=? WHERE id=? AND owner_id=? AND version=? AND status='READY' AND request_digest=?\")",
+            "                    .params(Instant.now().toString(), id.toString(), session.principalId(), expectedVersion, digest).update();",
+            "            if (changed != 1) throw conflict();"
           ]
         },
         {
-          "firstLine": 95,
+          "firstLine": 96,
           "lines": [
-            "            if (changed != 1) throw conflict();",
             "        });"
           ]
         }
       ]
     },
     {
-      "title": "Cross the network boundary",
+      "title": "Send, validate and keep the outcome",
       "excerpts": [
         {
           "firstLine": 100,
           "lines": [
             "        try {",
             "            identity.current();",
-            "            JsonNode admitted = host.call(\"admitRun\", session.bearer(), Map.of(), pending.request(), id.toString());"
-          ]
-        },
-        {
-          "firstLine": 107,
-          "lines": [
+            "            JsonNode admitted = host.call(\"admitRun\", session.bearer(), Map.of(), pending.request(), id.toString());",
+            "            contracts.require(\"external/sfx-api/admitted\", admitted);",
+            "            runId = admitted.path(\"runId\").textValue();",
+            "            finalStatus = \"ADMITTED\";",
+            "            disposition = \"ACCEPTED\";",
             "        } catch (HostException failure) {",
             "            finalStatus = failure.disposition() == HostException.Disposition.REFUSED ? \"REFUSED\" : \"UNCERTAIN\";",
             "            disposition = failure.disposition().name();",
@@ -79,9 +83,38 @@
           ]
         },
         {
-          "firstLine": 117,
+          "firstLine": 115,
           "lines": [
-            "        transactions.executeWithoutResult(tx -> {"
+            "        String retainedStatus = finalStatus;",
+            "        String retainedDisposition = disposition;",
+            "        transactions.executeWithoutResult(tx -> {",
+            "            int changed = jdbc.sql(\"UPDATE consumer_interaction SET status=?, run_id=?, disposition=?, version=version+1, updated_at=? WHERE id=? AND owner_id=? AND status='SUBMITTING'\")",
+            "                    .param(1, retainedStatus).param(2, retainedRun, java.sql.Types.VARCHAR).param(3, retainedDisposition)",
+            "                    .param(4, Instant.now().toString()).param(5, id.toString()).param(6, session.principalId()).update();",
+            "            if (changed != 1) throw new IllegalStateException(\"Admission outcome could not be retained; do not resubmit\");",
+            "        });",
+            "        identity.current(); // Keep the remote outcome durably, but do not return private data after logout.",
+            "        return load(id, session.principalId()).interaction();"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Read an interrupted approval",
+      "excerpts": [
+        {
+          "firstLine": 161,
+          "lines": [
+            "        JsonNode prepared = documents.read(rs.getString(\"declaration_json\"));",
+            "        contracts.require(\"consumer/prepared-invocation\", prepared);",
+            "        JsonNode request = documents.read(text);",
+            "        if (!prepared.path(\"body\").equals(request) || !CanonicalJson.digest(request).equals(prepared.path(\"bodyDigest\").asText()))",
+            "            throw new IllegalStateException(\"Retained declaration does not match the approved request\");",
+            "        String status = rs.getString(\"status\");",
+            "        String visibleStatus = \"SUBMITTING\".equals(status) ? \"UNCERTAIN\" : status;",
+            "        String disposition = \"SUBMITTING\".equals(status) ? \"ADMISSION_UNCONFIRMED\" : rs.getString(\"disposition\");",
+            "        Interaction interaction = checked(new Interaction(UUID.fromString(rs.getString(\"id\")), rs.getLong(\"version\"), visibleStatus,",
+            "                request, digest, rs.getString(\"run_id\"), disposition, Instant.parse(rs.getString(\"created_at\")), Instant.parse(rs.getString(\"updated_at\"))));"
           ]
         }
       ]
@@ -92,180 +125,180 @@
       "service",
       "@Service",
       "Spring component",
-      "Spring manages the service and supplies its dependencies. Proxy advice can apply where a caller enters through the managed bean."
+      "The container discovers this class and injects a managed instance. The useful question in review is what object the adapter holds. An injected, advised bean can enforce method security and transaction attributes; constructing WorkbenchService directly gives you the Java object without that advice."
     ],
     [
       "authorize",
       "@PreAuthorize",
       "Method security",
-      "The workbench authority is checked on every call that enters the service through its Spring proxy, whichever adapter makes it. A self-call inside the class is not checked again."
+      "The managed call checks workbench authority at method entry. It is one check in a chain: approve also rechecks the session, loads the row by owner, verifies version and digest, and requires the same staging session. A private self-call does not run the method interceptor again. Moving a database guard into the web adapter would leave desktop and other managed callers with a different obligation."
     ],
     [
       "private",
       "private",
       "Java visibility",
-      "The field is internal to the class. A private helper invoked by this class also lies outside the path through the Spring proxy."
+      "A helper called through this stays on the target object, so the call never crosses the Spring proxy. Making it public without changing the call site leaves that problem in place. An injected collaborator changes the call path; a different method modifier alone does not."
     ],
     [
       "final",
       "final",
       "Java reference",
-      "The field retains the same TransactionTemplate reference after initialization. The template can still be configured."
+      "At lines 46 and 53–54, final fixes which TransactionTemplate this service refers to. Java’s final-field rules cover initialized state for properly constructed objects. They give no ordering guarantee for later setter calls. If request A sets REQUIRES_NEW, B sets REQUIRED, then A calls execute, A can use B’s configuration. The code sets propagation in the constructor and leaves it alone on the request path."
     ],
     [
       "template",
       "TransactionTemplate",
       "Programmatic transaction",
-      "The callback runs under the template’s transaction manager. The approval claim commits locally before the Host call."
+      "At lines 91–96, the transaction manager runs the guarded write and commits on a successful callback return before approve reaches the Host call. The update count is observed inside that transaction; it can be 1 even if a later failure rolls the write back. At line 117 the same template starts a separate transaction to keep the answer. The first commit and the second commit make different facts durable."
     ],
     [
       "requires-new",
       "PROPAGATION_REQUIRES_NEW",
       "Transaction propagation",
-      "The template starts an independent transaction and suspends any existing one where supported. The claim and the result are separate local writes."
+      "The setting at lines 53–54 requests an independent physical transaction for each template execution. It differs from REQUIRED joining an existing scope and from a savepoint in one physical transaction. Here the advised outer call already suppresses the ambient transaction. If a caller entered with an open transaction, suspension does not release its locks or return its connection to the pool."
     ],
     [
       "transactional",
       "@Transactional",
       "Proxy advice",
-      "An eligible external call is intercepted in proxy mode. A call through this to a private helper bypasses that advice."
+      "An eligible external call to approve crosses Spring’s proxy in this setup. An annotation on a private method invoked through this cannot open a transaction on that path. The proposed helper can still issue JDBC statements. Whether a successful statement commits then depends on the connection and how it is used, which is why a happy-path test can miss the regression."
     ],
     [
       "not-supported",
       "Propagation.NOT_SUPPORTED",
       "Transaction propagation",
-      "The advised approval method suspends any ambient transaction. An explicit template transaction can still run inside it."
+      "For a proxied approve call, Spring can suspend a transaction already associated with the caller thread for the duration of the method and resume it on exit. The local claim and result each still open an explicit transaction through the template. A suspended caller can retain its connection and locks. Ask what really holds the resource if a caller already locked the same row."
     ]
   ],
   "steps": [
     [
       "Enter the service",
-      "Both versions enter through the managed bean.",
-      "An external caller invokes approve on the Spring-managed bean.",
-      "The same externally invoked approve method remains in place."
+      "Follow the object reference from the adapter to the managed bean. A plain unit-test instance cannot prove this boundary.",
+      "The adapter calls the Spring-managed approve method with the row ID, reviewed version and digest.",
+      "The same outer method still enters through its proxy. The refactor changes the internal call."
     ],
     [
-      "Authorize the call",
-      "The external service boundary can enforce method security.",
-      "The proxy checks workbench authority.",
-      "The same check can protect the outer call."
+      "Authorize the managed call",
+      "Entering through method security establishes authority to call the service. The current session and the exact reviewed request are checked separately inside approve.",
+      "The managed invocation is subject to the workbench authority check.",
+      "The same method security applies to the managed outer call. The inner helper does not get a separate intercepted call."
     ],
     [
-      "Suspend the ambient transaction",
-      "Both paths enter approve outside an ambient local transaction.",
-      "NOT_SUPPORTED suspends an existing transaction where supported.",
-      "The outer propagation setting remains the same."
+      "Enter approve and check the reviewed request",
+      "Both callers can pass the preliminary read. The guarded write later decides who can send. If the caller already holds locks, suspension does not release them.",
+      "NOT_SUPPORTED suspends an ambient transaction before the method body. The body rechecks identity, loads by owner, checks READY, version and digest, and verifies the staging session and declaration.",
+      "The refactor leaves outer propagation and all the preliminary checks in place. It changes how the subsequent write obtains a transaction."
     ],
     [
       "Claim the request",
-      "The two designs diverge at the call to claim the request.",
-      "The explicit template opens a new transaction and commits SUBMITTING.",
-      "The private self-call bypasses transactional advice. Its annotation cannot supply the commit guarantee."
+      "An affected-row count of 1 is an observation inside a transaction. The durable state changes when the write commits.",
+      "The guarded UPDATE requires READY v7 and digest D. The template returns successfully after committing SUBMITTING v8. A loser cannot send.",
+      "The private self-call bypasses the advice. The UPDATE still runs, but nothing in the helper establishes an explicit commit."
     ],
     [
       "Cross the network boundary",
-      "The durable claim is the evidence that the local step preceded the remote effect.",
-      "The established Host admission follows the committed claim.",
-      "The UPDATE still commits first, but only because the pool defaults to auto-commit. The code no longer opens a transaction; with auto-commit off, the claim would not commit before the Host call."
+      "Pause the fake Host at entry and read the claim independently. Repeat with auto-commit disabled so a statement-level commit cannot hide the difference.",
+      "The pending request and interaction key go to the Host after v8 commits. The claim transaction is over.",
+      "Auto-commit can make the single successful UPDATE visible. With auto-commit disabled the helper does not commit it. Check what the configured pool and driver do when that connection is released."
     ],
     [
-      "Record the outcome",
-      "A lost response leaves the remote result uncertain. Reconcile the outcome before considering a separately reviewed request.",
-      "A fresh transaction retains the disposition when available.",
-      "The code review needs independent proof of the claim, effect and retention boundaries."
+      "Keep the answer",
+      "A dropped response is consistent with acceptance and with non-delivery. The durable claim alone cannot distinguish the two histories.",
+      "A second template transaction records the validated run ID or refusal/uncertainty. If a known rollback leaves SUBMITTING v8, the next read exposes UNCERTAIN.",
+      "Even if the outcome write keeps its template, it cannot repair an HTTP send made without a committed claim. The WHERE clause may reject the result write after the remote effect exists."
     ]
   ],
   "divergesAt": 4,
   "prediction": {
-    "prompt": "When approve calls a private helper annotated @Transactional(REQUIRES_NEW) through this, does the annotation start a new transaction for the claim?",
+    "prompt": "Both versions return ADMITTED in the default pool. Which observation can distinguish the two claim paths?",
     "answers": [
       [
-        "Yes. Spring applies the annotation to any call.",
-        "Trace who receives the call. The internal call reaches the object directly and bypasses proxy advice."
+        "At Host entry the independent reader sees SUBMITTING v8 with auto-commit enabled.",
+        "Both versions can produce that result. A single JDBC UPDATE can commit on its own when auto-commit is enabled."
       ],
       [
-        "No. The self-call bypasses the proxy, so the annotation starts nothing.",
-        "Correct. The private self-call bypasses the proxy, so no transaction starts. The UPDATE then runs in the pool’s default auto-commit mode and still commits on its own: the ordering now depends on configuration, not on the code. The existing implementation opens its transaction explicitly."
+        "With auto-commit disabled, the claim is committed and visible to a fresh reader before the fake Host is allowed to respond.",
+        "Correct. The self-call bypasses the proxy. Under this setup the explicit template commits the row; the annotation-only helper has no explicit commit. Keep the read independent of the writer’s transaction."
       ],
       [
-        "No. NOT_SUPPORTED prevents any nested transaction.",
-        "NOT_SUPPORTED applies to the outer call. The explicit template can still start a new transaction."
+        "The caller has no ambient Spring transaction at Host entry.",
+        "That observation fits both paths: approve retains NOT_SUPPORTED and a successful explicit claim transaction has already ended."
       ]
     ],
-    "rationale": "Proxy-based advice intercepts eligible calls through the proxy. The private self-call reaches the object directly, so no transaction starts: the UPDATE runs in the pool’s default auto-commit mode and still commits on its own, and the ordering now depends on configuration. The existing template explicitly starts a new transaction."
+    "rationale": "Test the point of difference. Observe the committed row from a new connection at fake Host entry with auto-commit disabled. Include a callback failure before commit to check zero sends. Count HTTP arrival separately from the final outcome."
   },
   "assessment": {
-    "prompt": "A team proposes putting the approval claim in a private annotated helper. Which conclusion can you defend in review?",
+    "prompt": "The fake Host accepted one call. A fault rolls back the result write. The database still holds SUBMITTING v8. What should the consumer show on the next read, and what can it safely do?",
     "answers": [
       [
-        "The helper guarantees a separate transaction.",
-        "The helper call bypasses transactional advice; the UPDATE commits only because the pool defaults to auto-commit. Ask for a test that fails unless a transaction the code opens commits the claim before admitRun, for example a transaction-manager spy that verifies a REQUIRES_NEW commit before the Host call."
+        "Mark the request REFUSED because no run ID was committed locally.",
+        "The missing local run ID says the outcome was not retained. Host acceptance and local result retention are different events."
       ],
       [
-        "Outer method security can still apply. The private helper provides no Spring transaction guarantee.",
-        "Correct. Trace the external proxy call and the internal self-call separately. Under the pool’s auto-commit default the refactored claim still commits first, so pair a check that the code’s own transaction commits the claim before admitRun with a fault test that keeps the uncertain disposition after an interrupted response."
+        "Show UNCERTAIN, forbid a second send for that approval, and reconcile the remote outcome from authorized evidence.",
+        "Correct. The durable claim precedes admission. SUBMITTING is exposed as UNCERTAIN, and the local state cannot prove whether the remote effect exists."
       ],
       [
-        "A local rollback reverses the remote effect.",
-        "The Host owns the remote effect. A local rollback cannot undo it. An unconfirmed response stays uncertain."
+        "Send the same request again using the same interaction key, since that key proves the Host will deduplicate it.",
+        "A stable key helps correlate attempts. It does not establish a Host deduplication guarantee; with no valid reply the result stays uncertain, and this approval must not be resubmitted."
       ]
     ],
-    "rationale": "The externally advised method can enforce security. The private self-call bypasses transactional advice, so the claim would commit only through the pool’s auto-commit default. The review needs source-linked proof that a transaction the code opens commits the claim before admitRun, and a failure test that preserves uncertainty."
+    "rationale": "Separate the committed claim, remote acceptance and committed local result. The final rollback can erase the local result, not the remote effect. The next read must preserve that uncertainty; only an authorized source with remote evidence can settle it."
   },
   "caseExercises": {
     "R-01": {
-      "prompt": "What should the product report after it keeps a request while mail delivery is delayed?",
+      "prompt": "The request is committed. During recovery the mail provider returns an acceptance ID, but no delivery receipt has arrived. What should the customer status distinguish?",
       "answers": [
         [
-          "Request received. Email delivery pending.",
-          "Correct. The product can confirm the request it kept and report mail delivery as a separate state."
+          "The request was received. The notification was accepted by the provider; delivery is unconfirmed.",
+          "Correct. Keep the durable customer request separate from notification state. The provider’s acceptance ID establishes that boundary only."
         ],
         [
-          "Email delivered.",
-          "Mail delivery requires its own confirmation. A response from the request service cannot establish it."
+          "The request was received and email was delivered.",
+          "That confuses a provider handoff with delivery to the mailbox. A delivery SLI built from accepted messages would overstate what customers experienced."
         ],
         [
-          "Ask the customer to submit again.",
-          "A kept request needs a durable status the customer can check. Asking for resubmission creates duplicate risk."
+          "Keep the customer request pending until email delivery is confirmed.",
+          "That makes the request look uncommitted when the database already kept it. It also obscures which dependency is delayed and risks duplicate customer submissions."
         ]
       ],
-      "rationale": "Confirm the kept request and show the delivery state separately. Verify recovery and expiration without reporting unconfirmed delivery."
+      "rationale": "Record request receipt, provider acceptance and mailbox delivery as separate observations. Measure pending age from the point the notification becomes due, and keep a durable status even if notification expires."
     },
     "S-01": {
-      "prompt": "What evidence supports closing a service’s remediation record?",
+      "prompt": "At handoff, which statement is defensible for the 40 services in the exercise?",
       "answers": [
         [
-          "The advisory was sent to the service owner.",
-          "Notification records who knows about the advisory. Remediation needs proof of the service’s disposition."
+          "All 34 services with runtime evidence are fixed.",
+          "The five contained services are not verified fixed. Track the containment owner and expiry separately."
         ],
         [
-          "An attributable inventory entry, verified fixed version or approved containment, and an owner.",
-          "Correct. Every affected service has verifiable disposition and an accountable owner."
+          "29 are verified fixed, five are contained, and six still lack runtime evidence.",
+          "Correct. The verified fix rate is 29/40 for the stated inventory. 34/40 measures evidence coverage. Keep dates and owners with the states."
         ],
         [
-          "An initial report found no observed exploitation.",
-          "The date and observation scope belong in the record. Exposure and remediation still need independent proof."
+          "29 out of 34 are fixed, so close coverage for all 40.",
+          "29/34 describes only the verified subset. With six unknown runtimes, it cannot justify an estate-wide closure."
         ]
       ],
-      "rationale": "Link the service and owner to inventory, a verified fix or approved containment, and an explicit exception or follow-up where applicable."
+      "rationale": "Keep the estate denominator explicit. Closure requires attributable runtime evidence or a governed, time-limited exception with a separate disposition. Reassess when the exception expires or deployment changes."
     },
     "R-02": {
-      "prompt": "What would support expanding a configuration rollout past its initial cohort?",
+      "prompt": "All 20 canary devices acknowledged download. Four later failed health checks and two others are silent. What is the next rollout decision?",
       "answers": [
         [
-          "The update downloaded successfully.",
-          "Download does not verify the affected customer behavior. Measure the result in the initial cohort."
+          "Expand to the second ring because every canary acknowledged the update.",
+          "Download shows receipt by the update path. It establishes neither a healthy device nor recoverability."
         ],
         [
-          "The pipeline completed successfully.",
-          "Pipeline success describes delivery mechanics. It cannot establish runtime health or recoverability."
+          "Exclude the silent devices from the decision and continue if the remaining telemetry meets the threshold.",
+          "Silence may be caused by the update. Dropping it can bias the cohort toward healthy machines. Record missing telemetry explicitly as an outcome."
         ],
         [
-          "A representative cohort meets a customer-facing threshold and the abort and recovery path has been rehearsed.",
-          "Correct. Verify the customer outcome and the ability to stop or recover before expanding."
+          "Hold expansion, investigate failed and unobservable devices, and exercise the recovery path.",
+          "Correct. Pause the rollout while checking impact outside the update channel. Show how a device that cannot report or boot through the usual path can recover."
         ]
       ],
-      "rationale": "Observe representative customer-facing health, use progressive thresholds and rehearse abort and recovery before broadening scope."
+      "rationale": "Predeclare how healthy, failed and unobservable devices count. Expand only on usable independent health evidence and a rehearsed recovery path for systems outside normal control."
     }
   },
   "alternatives": [

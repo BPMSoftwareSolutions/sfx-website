@@ -1,8 +1,10 @@
 # SideFX Learning Studio
 
-**Design draft 0.4 · 2026-11-18 · DRAFT_NOT_ADMITTED**
+**Design draft 0.6 · 2026-11-18 · DRAFT_NOT_ADMITTED**
 
 [Open the design review](index.html), [start in Workbench Projects](projects.html), or [open the learning catalog](workbench.html). The HTML opens directly from this checkout.
+
+[Read the approval method in the source reader](source/WorkbenchService.java.html#L80), [open the pinned README](source/README.md.html), or [compare the language examples](source/examples.html). Course links, the lesson excerpt and test citations all lead to the in-app reader. The lesson's annotated terms still open its source inspector.
 
 ## How Learning Studio fits
 
@@ -14,12 +16,12 @@ Every screen is the Workbench's own shell and stylesheets (`public/css`), render
 | --- | --- |
 | [Catalog](workbench.html) | Choose the principal path, a course or a practice activity. |
 | [Principal engineering](path.html) | Inspect five progression stages, seven competencies and seven required demonstrations. |
-| [Spring Bootcamp](course.html) | Browse nine modules and 36 lessons with principal pressure, evidence requirements and pinned source. |
-| [Lesson 04.2: Explore](lesson.html) | Inspect eight Java and Spring terms in the pinned source. |
-| [Predict](predict.html) | Predict what a private annotated helper changes, then check. |
-| [Compare](compare.html) | Read both paths whole, step by step; the step where they diverge is marked. |
-| [Explain](explain.html) | Explain the commit and the uncertain remote outcome from memory. |
-| [Check](assessment.html) | Defend a review conclusion and name the proof a reviewer needs. |
+| [Spring Bootcamp](course.html) | Work through 36 source investigations across nine modules. Each names evidence to bring back. |
+| [Lesson 04.2: Explore](lesson.html) | Read the pull request and inspect the pinned approval code, JDBC update and status projection. |
+| [Predict](predict.html) | Pick the observation that distinguishes a successful autocommit statement from an explicit commit. |
+| [Compare](compare.html) | Evaluate four connection profiles and five race or failure schedules. |
+| [Explain](explain.html) | Reconstruct what another connection and the remote service can observe. |
+| [Check](assessment.html) | Interpret the current tests, compare three implementation choices and propose a discriminating fixture. |
 | [Incident clinic](incident.html) | Separate what was reported, what is uncertain and what the customer is promised, across three real cases. |
 | [Modernization lab](modernize.html) | Compare four options and five evidence gates for one account-history read. |
 | [Capstone review](review.html) | Read the seven artifact requirements and mark which of the eight review dimensions a proposal covers. |
@@ -30,12 +32,14 @@ Every screen is the Workbench's own shell and stylesheets (`public/css`), render
 - [Integration handoff](INTEGRATION.md) describes navigation, delivery boundaries and implementation acceptance. The [v0.2 design rationale](DESIGN.md), [v0.2 screens](index-v0.2.html) and [v0.3 screenshots](preview-v0.3/) remain for reference.
 - [Draft contracts](contracts/) cover the view, the activity data and the browser observations; [screen facts](screen-facts.json) list what each screen shows. [View metadata](studio-view.json) records the routes, the lesson's tabs and the source revisions.
 - The [activity data](activities.json) quotes the pinned Spring source exactly, with its path, line numbers and commit; it was checked against the source on 2026-11-18, and the incident cases against their cited sources.
+- The [teaching material](studio-material.json) supplies the investigations, review case, failure schedules, source references and practice inputs. Those schedules give predicted outcomes. The lesson links to the repository tests and states the interleaving or fault each test actually exercises.
+- The [source reader profile](source-reader.json) maps each language to its grammar, tab stops and token categories. Java, Python, JavaScript (Node.js), TypeScript, Go and C# have rendered examples. The preview also supports YAML, JSON, shell, SQL, XML, CSS and properties. Markdown renders as a document, including highlighted code fences where a grammar is available.
 
 The preview uses a sample Workbench session. Exercise answers and notes are not kept, the conversation composer has submission disabled, and the capstone checklist records coverage only. In the app the server draws an exercise's feedback; in this static preview `learning-studio.js` stands in for it. Delivery will require authorized learner records, governed evaluation and runtime evidence through established SideFX boundaries.
 
 ## Rebuild and check
 
-From the `sfx-website` root, with Node; the third command uses Python Playwright and `jsonschema`.
+Run from the `sfx-website` root with Node and the pinned Spring revision present in the sibling `sfx-springboot` checkout. The browser check uses Python Playwright and `jsonschema`.
 
 ```powershell
 node designs/learning-studio/scripts/render-design.mjs
@@ -43,4 +47,6 @@ node designs/learning-studio/scripts/verify-design.mjs
 python designs/learning-studio/scripts/observe.py --browser 'C:/Program Files/Google/Chrome/Application/chrome.exe'
 ```
 
-The structure check confirms the Workbench page head, the lesson's tab bar and the tab its forms carry, no inline style, the Workbench's font sizes and color tokens, and the declared divergence. The browser check opens all eleven screens at 320, 390, 900 and 1440 pixels and measures each page head against the Workbench's own pages; without a script it checks every screen for inline styles at 390 pixels, tabs through the lesson's tabs and walks from the catalog to Compare. It writes [observed results](preview-v0.4/observed.json) and [screenshots](preview-v0.4/).
+The browser check opens all eleven screens at 320, 390, 900 and 1440 pixels. It also opens every pinned course source and checks the six language examples, the source and test jumps, and phone navigation with JavaScript disabled. It writes [observed results](preview-v0.6/observed.json) and [screenshots](preview-v0.6/).
+
+The build reads only the files named by the course and the test references at the pinned Git commit. It checks that lesson excerpts agree with those bytes. The preview uses Prism 1.30.0 grammar components at render time. The MIT license and npm package integrity are recorded with the [vendored components](scripts/vendor/).

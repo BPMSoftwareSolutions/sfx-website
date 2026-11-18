@@ -14,7 +14,7 @@ from jsonschema import Draft202012Validator
 from playwright.sync_api import expect, sync_playwright
 
 DESIGN = Path(__file__).resolve().parents[1]
-PREVIEWS = DESIGN / "preview-v0.4"
+PREVIEWS = DESIGN / "preview-v0.6"
 LESSON_TABS = ["lesson.html", "predict.html", "compare.html", "explain.html", "assessment.html"]
 TYPE_PROPS = ["fontFamily", "fontSize", "fontWeight", "lineHeight", "letterSpacing", "color", "textTransform"]
 
@@ -64,8 +64,9 @@ def verify(browser):
             fits += page.locator("#wb-view").evaluate("(el) => el.scrollWidth === el.clientWidth")
             if device == "desktop":
                 for href in page.locator("a[href]").evaluate_all("(links) => links.map((link) => link.getAttribute('href'))"):
-                    if href and href.split("#")[0].split("?")[0].endswith(".html"):
-                        assert (DESIGN / unquote(urlparse(href).path)).is_file(), href
+                    link = urlparse(href)
+                    if not link.scheme and not link.netloc and link.path.endswith(".html"):
+                        assert (DESIGN / unquote(link.path)).is_file(), href
         facts[device] = {"screensInWorkbench": rendered, "screensWithoutPageOverflow": fits}
         page.close()
 
@@ -90,7 +91,7 @@ def verify(browser):
         TYPE_PROPS,
     )
     assert all(app.values()), app
-    page.locator(".ls-project-entry .wb-proj-card").click()
+    page.locator('.wb-proj-card[href="workbench.html"]').click()
     facts["entryFromProjects"] = page.url == url("workbench.html")
     facts["siteTypography"] = page.locator("body").evaluate("""body => {
         const font = getComputedStyle(body).fontFamily;
@@ -138,7 +139,29 @@ def verify(browser):
     facts["modules"] = page.locator('details[name="modules"]').count()
     facts["lessonOutlines"] = page.locator(".ls-lesson-row").count()
     facts["lessonSourceAndEvidence"] = page.locator(".ls-lesson-row").evaluate_all("""rows => rows.every(row =>
-      row.querySelector('a[href*="/blob/"]') && row.textContent.includes('Principal pressure') && row.textContent.includes('Evidence'))""")
+      row.querySelector('a[href^="source/"]') && row.textContent.includes('Principal pressure') && row.textContent.includes('Evidence'))""")
+    facts["sourceInvestigations"] = page.locator(".ls-lesson-row[data-investigation]").evaluate_all("""rows => rows.filter(row => {
+      const labels = [...row.querySelectorAll('dt')].map(term => term.textContent);
+      return labels.includes('Investigate') && labels.includes('Evidence to bring') && row.querySelector('a[href^="source/"]');
+    }).length""")
+    source_links = page.locator('.ls-lesson-row a[href^="source/"]').evaluate_all(
+        "(links) => [...new Set(links.map(link => link.getAttribute('href')))]")
+    for source_link in source_links:
+        page.goto(url(source_link))
+        expect(page.locator("[data-source-reader]")).to_be_visible()
+        expect(page.locator(".ls-file-editor, .ls-source-document").first).to_be_visible()
+        expect(page.locator(".wb-ls-side [aria-current=location]")).to_have_text("Spring Bootcamp")
+        expect(page.locator('a[href^="https://github.com/"]')).to_have_count(0)
+    facts["localCourseSources"] = len(source_links)
+    page.goto(url("source/README.md.html"))
+    expect(page.locator(".ls-source-document h2").first).to_be_visible()
+    facts["markdownSource"] = True
+    page.goto(url("source/examples.html"))
+    facts["editorLanguages"] = page.locator(".ls-file-editor pre[data-language]").evaluate_all(
+        """(blocks) => blocks.filter(block =>
+            block.querySelector('.ls-syntax-branch') && block.querySelector('.ls-syntax-string')
+            && block.querySelector('.ls-syntax-function')).map(block => block.dataset.language)""")
+    page.goto(url("course.html"))
     page.locator(".ls-page").get_by_role("link", name="Open lesson 04.2").click()
     expect(page).to_have_url(url("lesson.html"))
 
@@ -157,6 +180,20 @@ def verify(browser):
     tab = lambda name: page.locator(".ls-tabs").get_by_role("link", name=name, exact=True)
 
     page.goto(url("lesson.html"))
+    facts["javaEditorPalette"] = page.locator('[data-language="java"]').evaluate_all("""(blocks) => {
+        const roles = ['keyword', 'branch', 'type', 'function', 'annotation', 'string', 'comment'];
+        const block = blocks[0].closest('.ls-code-panel');
+        const colors = roles.map(role => block.querySelector('.ls-syntax-' + role)).filter(Boolean)
+            .map(token => getComputedStyle(token).color);
+        return colors.length === roles.length && new Set(colors).size >= 6;
+    }""")
+    page.get_by_role("link", name="Read full source").click()
+    expect(page).to_have_url(url("source/WorkbenchService.java.html") + "#L34")
+    expect(page.locator("#L34:target")).to_be_in_viewport()
+    page.screenshot(path=PREVIEWS / "source-desktop.png")
+    page.get_by_role("link", name="Back to lesson").click()
+    expect(page).to_have_url(url("lesson.html"))
+    facts["sourceRoundTrip"] = True
     symbol = page.get_by_role("link", name="Inspect @Transactional", exact=True)
     symbol.press("Enter")
     card = page.locator("#symbol-transactional")
@@ -176,7 +213,7 @@ def verify(browser):
     check = page.get_by_role("button", name="Check answer")
     check.click()
     expect(page).to_have_url(url("predict.html"))
-    page.get_by_role("radio", name="No. The self-call bypasses the proxy, so the annotation starts nothing.").check()
+    page.get_by_role("radio", name="With auto-commit disabled, the claim is committed and visible to a fresh reader before the fake Host is allowed to respond.").check()
     submit_and_wait(page, check)
     expect(page.locator('[data-feedback-for="1"]')).to_be_visible()
     expect(page.locator('[data-feedback-for="1"]')).to_contain_text("bypasses the proxy")
@@ -189,18 +226,32 @@ def verify(browser):
     diverges = page.locator(".ls-step-diverges")
     expect(diverges).to_have_count(1)
     facts["divergesAt"] = int(diverges.get_attribute("id").split("-")[1])
+    profiles = page.locator("section").filter(has=page.get_by_role("heading", name="Connection settings change what this test proves", exact=True))
+    facts["connectionProfiles"] = profiles.locator("dt").count()
+    schedules = page.locator('details[name="failure-window"]')
+    facts["failureSchedules"] = schedules.count()
+    schedules.last.get_by_text("Reply validates; retaining v9 fails").click()
+    expect(schedules.last.get_by_text("Evidence to capture", exact=True)).to_be_visible()
     page.screenshot(path=PREVIEWS / "compare-desktop.png", full_page=True)
 
     tab("Explain").click()
-    expect(page.get_by_label("Where does the commit happen, and what if the remote response never arrives?")).to_be_editable()
+    expect(page.get_by_label("Reconstruct both callers’ reads and writes", exact=False)).to_be_editable()
     expect(page.locator(".ls-page")).to_contain_text("Not kept")
 
     tab("Check").click()
-    page.get_by_role("radio", name="A local rollback reverses the remote effect.").check()
+    page.get_by_role("radio", name="Send the same request again using the same interaction key, since that key proves the Host will deduplicate it.").check()
     submit_and_wait(page, page.get_by_role("button", name="Check answer"))
     expect(page.locator('[data-feedback-for="2"]')).to_contain_text("stays uncertain")
     facts["assessmentFeedback"] = True
     facts["exerciseKeepsTab"] = keeps_tab and "tab=check" in urlparse(page.url).query
+    evidence = page.locator("section").filter(has=page.get_by_role("heading", name="What the existing tests establish", exact=True))
+    facts["pinnedTestLimits"] = evidence.locator('a[href^="source/"][href*=".java.html#L"]').count()
+    evidence.get_by_role("link", name="ConsumerPersistenceTest", exact=False).click()
+    expect(page).to_have_url(url("source/ConsumerPersistenceTest.java.html") + "#L140")
+    expect(page.locator("#L140:target")).to_be_in_viewport()
+    page.get_by_role("link", name="Back to Check").click()
+    expect(page).to_have_url(url("assessment.html"))
+    facts["pinnedTestLine"] = True
 
     page.get_by_role("link", name="Practice with incident cases").click()
     cases = page.locator('details[name="case"]')
@@ -261,7 +312,7 @@ def verify(browser):
     page.screenshot(path=PREVIEWS / "catalog-mobile.png")
     page.get_by_role("link", name="Open navigation").click()
     expect(page.get_by_role("link", name="Close navigation")).to_be_visible()
-    page.locator(".ls-side-tree").get_by_role("link", name="Spring Bootcamp").click()
+    page.locator(".wb-ls-side").get_by_role("link", name="Spring Bootcamp").click()
     expect(page).to_have_url(url("course.html"))
     facts["mobileDrawer"] = True
     page.get_by_role("link", name="Open lesson 04.2").click()
@@ -298,8 +349,13 @@ def verify(browser):
     facts["lessonTabsReachable"] = reached
     page.goto(url("workbench.html"))
     page.get_by_role("link", name="Open navigation").click()
-    page.locator(".ls-side-tree").get_by_role("link", name="Spring Bootcamp").click()
+    page.locator(".wb-ls-side").get_by_role("link", name="Spring Bootcamp").click()
     page.get_by_role("link", name="Open lesson 04.2").click()
+    page.get_by_role("link", name="Read full source").click()
+    expect(page.locator("#L34:target")).to_be_in_viewport()
+    facts["sourceWithoutJavaScript"] = page.locator("#wb-view").evaluate("(el) => el.scrollWidth === el.clientWidth")
+    page.screenshot(path=PREVIEWS / "source-mobile.png")
+    page.get_by_role("link", name="Back to lesson").click()
     page.get_by_role("link", name="Inspect @Transactional", exact=True).click()
     expect(page.locator("#symbol-transactional")).to_be_visible()
     page.locator(".ls-tabs").get_by_role("link", name="Compare", exact=True).click()

@@ -69,7 +69,11 @@ Experienced backend/platform engineers; optional Java syntax refresh
 
 ## Teaching format
 
-Every lesson uses a bounded Input → Event → Outcome. The instructional circuit is **Inspect → Predict → Compare/Test → Explain → Assess → Reinforce**. Knowledge anchors explain terms in context; assessment decisions are based on attributable attempts and rubrics, not page views.
+Start with a code-review claim, an operational constraint or a disputed observation. Give the learner pinned code, a realistic input and the mechanism that makes the outcome worth predicting. Ask for a trace, counterexample, test result or review decision that could be wrong. An explanation should say where the guarantee comes from, which assumption matters and what the cited evidence leaves unproven.
+
+The [course](course.html) links all 36 investigations to their source and names the evidence to bring. Use the interactive cycle **Inspect → Predict → Compare/Test → Explain → Assess → Reinforce** for the worked lab. Definitions help the learner read the code. Assessment uses attributable attempts and a rubric.
+
+Course references open the pinned source in Learning Studio. The language profile determines token colors and indentation using the Workbench's monospace typography. Keep the original line numbers and whitespace, mark the cited line, and keep the path and revision visible. Documents use the Workbench's readable content layout. Editor highlighting describes syntax. A highlighted type name does not establish its runtime binding.
 
 ## Full module and lesson map
 
@@ -313,11 +317,9 @@ Every lesson uses a bounded Input → Event → Outcome. The instructional circu
 
 ## The interactive lesson: 04.2
 
-The [interactive lesson](lesson.html) teaches Spring transaction propagation, method security and proxy interception by comparing the real `TransactionTemplate` path against a hypothetical annotation-only private self-call. Learners select `final`, `@Transactional`, `@PreAuthorize`, `TransactionTemplate` and the propagation settings in the source, make a prediction, read both paths step by step, explain from memory and answer a reasoning question.
+The [interactive code review](lesson.html) asks whether an annotation-only helper preserves the actual `TransactionTemplate` boundary. The default pool can make both implementations return the same result. Disabling auto-commit and observing the row from a separate connection makes the alternatives distinguishable.
 
-**What it is:** a design-realized lesson interaction with source references, contextual hints and immediate formative feedback.
-
-**What it is not:** a published lesson, a live Java execution, a persisted attempt or a graded competency.
+Learners predict both callers' behavior from a shared READY row and explain what remains durable at each point between claim commit, transport, remote acceptance and result retention. The [Check tab](assessment.html) identifies the limits of the existing latch and wire tests. The proposed fault schedules are exercises with expected results. The pinned source links show the implementation and fixtures that already exist.
 
 ## Assessment design for the complete course
 

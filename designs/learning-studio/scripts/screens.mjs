@@ -1,3 +1,5 @@
+import { sourceLine, sourceTerms } from './source-editor.mjs';
+
 // The Learning Studio's screens, drawn with the Workbench's own page language (src/views/pages): a kicker, the title and
 // a lede in .wb-page-head; .wb-section-h sections; .wb-proj-card links; the OV3 network's section tabs (a nav of
 // .wbm-tab links, src/views/workbench/network-tabs.js) for the lesson's activities; .wb-badge-soon for what is not
@@ -9,7 +11,7 @@ export const screens = [
   { id: 'catalog', file: 'workbench.html', title: 'Learning catalog', icon: 'catalog', description: 'Choose a learning path or open a practice activity.' },
   { id: 'path', file: 'path.html', title: 'Principal engineering', icon: 'stages', description: 'Five stages, seven competencies and the required demonstrations.' },
   { id: 'course', file: 'course.html', title: 'Spring Bootcamp', icon: 'learning', description: 'Nine modules with source and evidence references for all 36 lessons.' },
-  { id: 'lesson', file: 'lesson.html', title: 'The approval boundary', tab: 'explore', icon: 'inspect', description: 'Inspect eight Java and Spring terms in the pinned source.', palette: ['Lesson 04.2 · The approval boundary', 'Spring Bootcamp'] },
+  { id: 'lesson', file: 'lesson.html', title: 'The approval boundary', tab: 'explore', icon: 'inspect', description: 'Read the pull request and trace the guarded update against the pinned source.' },
   { id: 'predict', file: 'predict.html', title: 'Predict · The approval boundary', tab: 'predict', icon: 'hypothesis', description: 'Predict what a private annotated helper changes, then check it.' },
   { id: 'compare', file: 'compare.html', title: 'Compare · The approval boundary', tab: 'compare', icon: 'comparison', description: 'Both paths through approve, step by step; the step where they diverge is marked.' },
   { id: 'explain', file: 'explain.html', title: 'Explain · The approval boundary', tab: 'explain', icon: 'explanation', description: 'Explain the commit and the uncertain remote outcome from memory.' },
@@ -31,22 +33,21 @@ export const lesson = { title: 'The approval boundary', icon: 'inspect', kicker:
 
 export const destination = (id) => screens.find((screen) => screen.id === id);
 export const isLessonTab = (id) => lessonTabs.some((tab) => tab.screen === id);
-/** The project's learning entries in the sidebar, and the palette's. */
+/** The project's learning entries in sidebar order. */
 export const studioNavigation = ['catalog', 'path', 'course', 'incident', 'modernize', 'review'];
-export const paletteEntries = ['catalog', 'path', 'course', 'lesson', 'incident', 'modernize', 'review'];
 const futureLabels = {
   'gcp-reliability-engineering': 'Google Cloud Reliability Engineering',
   'azure-platform-modernization': 'Azure Platform Modernization',
   'ai-agentic-execution-authority': 'AI and Agentic Execution Authority',
 };
 
-export function screenViews({ html, raw, icon, path, course, cases, assignment, sourceLabels, activities }) {
+export function screenViews({ html, raw, icon, path, course, cases, assignment, sourceLabels, activities, material, reader }) {
   const { alternatives, assessment, caseExercises, divergesAt, gates, prediction, sourcePath, sourceSections, steps, symbols } = activities;
+  const { investigations, lab, practice, references } = material;
   const lessonCount = course.modules.reduce((sum, module) => sum + module.lessons.length, 0);
   const crosswalk = new Map(path.springCrosswalk.map((record) => [record.lessonId, record]));
-  const repo = 'https://github.com/' + course.source.repository + '/blob/' + course.source.revision;
-  const excerptLines = sourceSections.flatMap(({ excerpts }) => excerpts.flatMap(({ firstLine, lines }) => [firstLine, firstLine + lines.length - 1]));
-  const sourceRange = '#L' + Math.min(...excerptLines) + '-L' + Math.max(...excerptLines);
+  const excerpt = reader.get(sourcePath);
+  const terms = sourceTerms(symbols);
 
   /* ---------------------------------------------------------------- the page language */
   const kicker = (glyph, label) => html`<p class="wb-kicker">${icon(glyph, 'wb-i-xs')}${label}</p>`;
@@ -67,6 +68,7 @@ export function screenViews({ html, raw, icon, path, course, cases, assignment, 
   };
   const note = (text, tone = 'quiet', glyph = 'info') => html`<p class="wb-note wb-note-${tone}">${icon(glyph, 'wb-i-sm')}<span>${text}</span></p>`;
   const reasoning = (label, body) => html`<details class="ls-rationale"><summary>${icon('chev-right', 'wb-i-xs')}<span>${label}</span></summary>${body}</details>`;
+  const scenario = (paragraphs) => html`<div class="ls-panel ls-stack">${paragraphs.map((paragraph) => html`<p>${paragraph}</p>`)}</div>`;
 
   /* ---------------------------------------------------------------- exercises: GET forms */
   // In the app the server draws the feedback for the answer in the query (?<exercise>=<choice>). A lesson's tab is part
@@ -89,22 +91,12 @@ export function screenViews({ html, raw, icon, path, course, cases, assignment, 
     </form>`;
   }
 
-  /* ---------------------------------------------------------------- source terms */
-  const symbolIds = new Map(symbols.map(([id, label]) => [label, id]));
-  const symbolPattern = [...symbolIds.keys()]
-    .sort((left, right) => right.length - left.length)
-    .map((term) => term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
-  const highlight = new RegExp('((?<![\\w$])(?:' + symbolPattern + ')(?![\\w$]))', 'g');
-
-  // A long line wraps where Java reads naturally (after a dot, an opening parenthesis or a comma) and its continuation
-  // hangs under its own indentation (ls-in-N: the line's leading spaces; a class, as the CSP allows no inline style).
-  const breakable = (text) => text.split(/(?<=[.(,])/).map((piece) => (/[.(,]$/.test(piece) ? html`${piece}<wbr>` : piece));
   function displaySourceLine(number, line) {
-    const indent = Math.min(24, line.match(/^ */)[0].length - (line.match(/^ */)[0].length % 2));
-    return html`<span class="ls-code-line"><span class="ls-line-number" aria-hidden="true">${number}</span><span class="ls-source-text ls-in-${indent}">${line.split(highlight).map((part) => {
-      const id = symbolIds.get(part);
-      return id ? html`<a class="ls-symbol" href="#symbol-${id}" data-symbol="${id}" aria-label="Inspect ${part}">${part}</a>` : breakable(part);
-    })}</span></span>`;
+    const tokens = excerpt.lines[number - 1];
+    if (!tokens || tokens.map(({ text }) => text).join('') !== line) {
+      throw new Error('Lesson source differs from the pinned file at line ' + number);
+    }
+    return sourceLine(number, tokens, excerpt.language, terms);
   }
 
   /* ---------------------------------------------------------------- the lesson's frame */
@@ -156,7 +148,7 @@ export function screenViews({ html, raw, icon, path, course, cases, assignment, 
         ['Audience', course.audience], ['Prerequisites', course.prerequisites.join(' · ')], ['Outcome', course.courseOutcome],
       ])}</section>
       <section class="ls-panel ls-context">
-        <h2>Interactive lesson</h2><p>Trace the local commit and the remote effect in lesson 04.2.</p>
+        <h2>Code review lab</h2><p>A private transactional helper passes in the default JDBC pool. Decide whether the refactor preserves the approval guarantee.</p>
         ${link('lesson', 'Open lesson 04.2', true)}
       </section>
     </div>
@@ -164,28 +156,37 @@ export function screenViews({ html, raw, icon, path, course, cases, assignment, 
         <p class="ls-module-outcome">${module.outcome}</p>
         ${module.lessons.map((item) => {
           const mapping = crosswalk.get(item.id);
-          return html`<article class="ls-lesson-row">
+          const [setup, task, evidence] = investigations[item.id];
+          return html`<article class="ls-lesson-row" data-investigation="${item.id}">
             <h3><code>${item.id}</code> ${item.title}</h3>
             ${item.id === '04.2' && link('lesson', 'Open the interactive lesson')}
-            <p>${item.scenario}</p>
-            ${pairs([['Principal pressure', mapping.principalPressure], ['Competencies', mapping.competencies.join(', ')], ['Evidence', item.evidenceRequirement]])}
-            <ul class="ls-sources">${item.sourcePaths.map((source) => html`<li><a href="${repo}/${source}">${source.split('/').at(-1)}</a></li>`)}</ul>
+            <p>${setup}</p>
+            ${pairs([
+              ['Investigate', task], ['Evidence to bring', evidence],
+              ['Principal pressure', mapping.principalPressure], ['Competencies', mapping.competencies.join(', ')],
+            ])}
+            <ul class="ls-sources">${item.sourcePaths.map((source) => html`<li><a href="${reader.href(source)}">${reader.get(source).name}</a></li>`)}</ul>
           </article>`;
         })}
-      `, { group: 'modules', open: module.id === '04', meta: 'Module ' + module.id }))}</div>`, course.modules.length + ' modules · ' + lessonCount + ' lessons · 1 interactive')}
+      `, { group: 'modules', open: module.id === '04', meta: 'Module ' + module.id }))}</div>`, course.modules.length + ' modules · ' + lessonCount + ' investigations')}
     ${links(link('path', 'Principal engineering path'), link('lesson', 'Start lesson 04.2', true))}
   `;
 
   const explore = () => html`
     ${lessonHead('explore')}
+    ${section('The pull request', scenario(lab.case), 'Code review exercise')}
     <section id="explore" aria-labelledby="explore-heading">
-      <div class="wb-section-h"><h2 id="explore-heading">Inspect the source</h2>${outLink(repo + '/' + sourcePath + sourceRange, 'Pinned source')}</div>
+      <div class="wb-section-h"><h2 id="explore-heading">Inspect the source</h2>${outLink(reader.href(sourcePath, '#L' + sourceSections[0].excerpts[0].firstLine), 'Read full source')}</div>
       <div class="ls-source-layout">
         <div class="ls-panel ls-code-panel">
           <div class="ls-code-head">${icon('file', 'wb-i-sm')}<b>WorkbenchService.java</b><code>${course.source.revision.slice(0, 7)}</code></div>
           <div class="ls-code-body">${sourceSections.map(({ title, excerpts }) => html`<section>
             <h3>${title}</h3>
-            <pre tabindex="0" aria-label="${title} excerpt"><code>${excerpts.map(({ firstLine, lines }, index) => html`${index > 0 && html`<span class="ls-code-gap"><span aria-hidden="true">…</span><span class="visually-hidden">Lines omitted</span></span>`}${lines.map((line, offset) => displaySourceLine(firstLine + offset, line))}`)}</code></pre>
+            <pre tabindex="0" aria-label="${title} excerpt" data-language="${excerpt.language.id}"><code>${excerpts.map(({ firstLine, lines }, index) => {
+              const previous = excerpts[index - 1];
+              const gap = previous && previous.firstLine + previous.lines.length < firstLine;
+              return html`${gap && html`<span class="ls-code-gap"><span aria-hidden="true">…</span><span class="visually-hidden">Lines omitted</span></span>`}${lines.map((line, offset) => displaySourceLine(firstLine + offset, line))}`;
+            })}</code></pre>
           </section>`)}</div>
           <p class="ls-code-caption">Selected lines from the pinned revision. Gaps mark omitted lines.</p>
         </div>
@@ -197,17 +198,20 @@ export function screenViews({ html, raw, icon, path, course, cases, assignment, 
         </aside>
       </div>
     </section>
+    ${section('Technical references', html`<ul class="ls-sources">${references.map(({ title, url }) => html`<li>${outLink(url, title)}</li>`)}</ul>`)}
     ${links(link('course', 'Course outline'), tabLink('predict', 'Next: Predict', true))}
   `;
 
   const predictView = () => html`
     ${lessonHead('predict')}
+    ${section('Setup', scenario(lab.case))}
     ${section('Predict the refactor', exercise('prediction', prediction, 'predict.html', 'predict'), 'Feedback only · nothing is kept')}
     ${links(tabLink('explore', 'Back: Explore'), tabLink('compare', 'Next: Compare', true))}
   `;
 
   const compare = () => html`
     ${lessonHead('compare')}
+    ${section('What must hold', scenario([lab.invariant]))}
     ${section('Two paths through approve', html`
       <div class="ls-two ls-compare-key">
         <p><span class="ls-meta">As written</span> <span>Explicit <code>TransactionTemplate</code> transaction</span></p>
@@ -225,16 +229,20 @@ export function screenViews({ html, raw, icon, path, course, cases, assignment, 
           <p class="ls-step-why">${explanation}</p>
         </li>`;
       })}</ol>`, 'Reasoned from source and Spring’s documented behavior · not a run')}
+    ${section('Connection settings change what this test proves', html`<div class="ls-panel">${pairs(lab.profiles)}</div>`, 'Four predicted outcomes')}
+    ${section('Race and failure schedules', html`<div class="ls-stack">${lab.windows.map(([title, outcome, observation], index) =>
+      disclosure(title, pairs([['Expected result', outcome], ['Evidence to capture', observation]]),
+        { group: 'failure-window', open: index === 0 }))}</div>`)}
     ${links(tabLink('predict', 'Back: Predict'), tabLink('explain', 'Next: Explain', true))}
   `;
 
   const explainView = () => html`
     ${lessonHead('explain')}
     ${section('Explain from memory', html`<div class="ls-panel ls-stack">
-      <label class="ls-question" for="recall-notes">Where does the commit happen, and what if the remote response never arrives?</label>
+      <label class="ls-question" for="recall-notes">Reconstruct both callers’ reads and writes, the first commit, the Host arrival and the final write. What does the next reader see if only the claim survives?</label>
       <textarea id="recall-notes" rows="5" placeholder="Write your explanation"></textarea>
       <p class="wb-field-hint">Not kept: your words stay on this page until you leave it.</p>
-      ${disclosure('Review criteria', html`<p>Identify the external proxy call, the private self-call, the independent local transaction and the uncertain remote outcome.</p>`)}
+      ${disclosure('Review criteria', html`<p>Show where proxy advice stops, when another database connection can see v8, why the losing caller cannot send, and why v8 alone cannot say whether the Host accepted.</p>`)}
     </div>`)}
     ${links(tabLink('compare', 'Back: Compare'), tabLink('check', 'Next: Check', true))}
   `;
@@ -242,10 +250,16 @@ export function screenViews({ html, raw, icon, path, course, cases, assignment, 
   const assessmentView = () => html`
     ${lessonHead('check')}
     ${section('Defend a review conclusion', exercise('assessment', assessment, 'assessment.html', 'check'), 'Feedback only · nothing is graded or kept')}
-    ${section('What evidence would settle it?', html`<div class="ls-panel ls-stack"><p>Describe a fixture that fails unless a transaction the code opens commits the claim before the remote call. With the pool’s default auto-commit a plain UPDATE also commits first, so a test that only finds a committed row cannot tell the two apart. Then interrupt the response and state the disposition the caller should see.</p>
+    ${section('What the existing tests establish', html`<div class="ls-panel ls-stack">
+      <ul class="ls-bullets">${lab.limits.map((limit) => html`<li>${limit}</li>`)}</ul>
+      <div class="ls-sources">
+        ${reader.testReferences.map(({ href, label }) => outLink(href, label))}
+      </div>
+    </div>`)}
+    ${section('Review the implementation choices', html`<div class="ls-panel">${pairs(lab.alternatives)}</div>`)}
+    ${section('What evidence would settle it?', html`<div class="ls-panel ls-stack"><p>${lab.review}</p>
       <label class="ls-field-label" for="assessment-notes">Your evidence plan</label><textarea id="assessment-notes" rows="4" placeholder="Write your plan"></textarea>
       <p class="wb-field-hint">Not kept: checking an answer or leaving the page clears your plan.</p>
-      ${outLink(repo + '/src/test/java/com/sidefx/consumer/workbench/ConsumerPersistenceTest.java#L140-L180', 'Inspect the repository’s uncertainty and concurrency tests')}
     </div>`)}
     ${links(tabLink('explain', 'Back: Explain'), link('incident', 'Practice with incident cases', true))}
   `;
@@ -262,6 +276,7 @@ export function screenViews({ html, raw, icon, path, course, cases, assignment, 
           <h4>Design question</h4><p>${item.prompt}</p><p class="ls-meta">Evidence to bring</p><ul class="ls-bullets">${item.requiredEvidence.map((entry) => html`<li>${entry}</li>`)}</ul>
         </div>
       </div>
+      <div class="ls-primary-panel">${scenario(practice.cases[item.id])}</div>
       <div class="ls-primary-panel">${exercise(item.id, caseExercises[item.id], 'incident.html')}</div>`,
       { group: 'case', open: index === 0, meta: item.date, heading: true }))}
     </div>`, 'Feedback only · nothing is kept')}
@@ -279,6 +294,7 @@ export function screenViews({ html, raw, icon, path, course, cases, assignment, 
       pairs([['Potential benefit', benefit], ['Cost and risk', risk], ['Required evidence', evidence], ['Hold condition', hold]]), { group: 'alternative' }))}</div>`)}
     ${section('Qualification gates', html`<div class="ls-stack">${gates.map(([title, text], index) =>
       disclosure(title, html`<p>${text}</p>`, { group: 'gate', meta: 'Gate ' + (index + 1), open: index === 0 }))}</div>`)}
+    ${section('Try to disprove parity', html`<div class="ls-panel">${pairs(practice.modernization)}</div>`)}
     ${links(link('incident', 'Back to the incident clinic'), link('review', 'Review the proposal', true))}
   `;
 
@@ -288,6 +304,7 @@ export function screenViews({ html, raw, icon, path, course, cases, assignment, 
       <p>Propose one bounded, reversible modernization for the shared customer operations estate. Preserve the customer promise and show which recurring engineering decisions the change removes for product teams.</p>
       <ol class="ls-assignment">${assignment.map(([title, description]) => html`<li><b>${title}</b><p>${description}</p></li>`)}</ol>
     `, { meta: assignment.length + ' required artifacts' })}</div>
+    ${section('Challenge the evidence', scenario([practice.capstone]))}
     <form class="ls-primary-panel ls-stack ls-coverage" method="get" action="review.html#coverage" id="coverage" aria-labelledby="coverage-heading" data-review>
       <div class="ls-panel ls-review-head">
         <div><h2 id="coverage-heading">Review material</h2><p class="wb-muted">Mark the dimensions the proposed evidence covers.</p></div>

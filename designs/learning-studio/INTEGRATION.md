@@ -1,6 +1,12 @@
-# SFX Website Integration Contract — Learning Studio v0.4
+# SFX Website Integration Contract — Learning Studio v0.6
 
-**Status:** design handoff, not code merged. Targets `BPMSoftwareSolutions/sfx-website` at `2f3fac0cbdddc9d8951db5dd47778e23d1cdcc05` and its own SDLC; re-check repository HEAD before implementation.
+**Status** v0.5 teaching-material draft on the existing Learning Studio delivery surface. The preview uses the project's built navigation and keeps the routes recorded in [view metadata](studio-view.json).
+
+For a v0.5 implementation, extend the registered learning content and view contracts with the [investigations and worked lab](studio-material.json). Measure what the lesson teaches through the existing rendered-page crawl. The course should show source and an evidence task for each investigation. Compare and Check should distinguish assumptions, predicted schedules and what the pinned repository tests observed.
+
+For v0.6, course, lesson and test references resolve to a source reader under the existing course route. Bind references to a repository, immutable revision, path and qualified content digest. Resolve them from authorized, retained source artifacts. The presentation route checks the same project access as the course and the artifact's access scope. A missing or inaccessible file has an explicit state inside the course. Rendering a reference is a read of authorized bytes. It does not invoke an estate capability or follow a learner-supplied network URL.
+
+Use one Workbench editor renderer with declared language profiles. The grammar selects token roles for the shared palette, and the language sets the indentation conventions. Preserve source text and line anchors before adding educational symbol links. A source file read needs one bounded artifact, with cost proportional to that file. The design build uses the local Git snapshot to demonstrate this presentation. Production retains the authorized objects by reference and checks the digest before drawing.
 
 ## 1. Reuse the existing product design system; do not build a second one
 

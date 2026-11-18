@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:sidefx:design:learning-studio:material:v0.5",
+  "title": "Learning Studio investigations and worked examples",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "status", "investigations", "lab", "practice", "references"],
+  "properties": {
+    "$schema": { "const": "./contracts/studio-material.draft.schema.json" },
+    "status": { "const": "DRAFT_NOT_ADMITTED" },
+    "investigations": {
+      "type": "object",
+      "propertyNames": { "pattern": "^[0-9]{2}\\.[0-9]+$" },
+      "additionalProperties": { "$ref": "#/$defs/triple" }
+    },
+    "lab": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["case", "invariant", "profiles", "windows", "limits", "alternatives", "review"],
+      "properties": {
+        "case": { "$ref": "#/$defs/pair" },
+        "invariant": { "$ref": "#/$defs/text" },
+        "profiles": { "$ref": "#/$defs/comparisons" },
+        "windows": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 12,
+          "items": { "$ref": "#/$defs/triple" }
+        },
+        "limits": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 12,
+          "items": { "$ref": "#/$defs/text" }
+        },
+        "alternatives": { "$ref": "#/$defs/comparisons" },
+        "review": { "$ref": "#/$defs/text" }
+      }
+    },
+    "practice": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["cases", "modernization", "capstone"],
+      "properties": {
+        "cases": {
+          "type": "object",
+          "propertyNames": { "pattern": "^[A-Z]-[0-9]{2}$" },
+          "additionalProperties": { "$ref": "#/$defs/pair" }
+        },
+        "modernization": { "$ref": "#/$defs/comparisons" },
+        "capstone": { "$ref": "#/$defs/text" }
+      }
+    },
+    "references": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 12,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["title", "url"],
+        "properties": {
+          "title": { "$ref": "#/$defs/text" },
+          "url": { "type": "string", "format": "uri", "pattern": "^https://" }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "text": { "type": "string", "minLength": 1, "maxLength": 1024 },
+    "pair": {
+      "type": "array", "minItems": 2, "maxItems": 2, "items": { "$ref": "#/$defs/text" }
+    },
+    "triple": {
+      "type": "array", "minItems": 3, "maxItems": 3, "items": { "$ref": "#/$defs/text" }
+    },
+    "comparisons": {
+      "type": "array", "minItems": 1, "maxItems": 12, "items": { "$ref": "#/$defs/pair" }
+    }
+  }
+}

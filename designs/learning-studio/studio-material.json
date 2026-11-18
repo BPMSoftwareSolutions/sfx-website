@@ -1,0 +1,307 @@
+{
+  "$schema": "./contracts/studio-material.draft.schema.json",
+  "status": "DRAFT_NOT_ADMITTED",
+  "investigations": {
+    "00.1": [
+      "A support engineer opens an already approved request in the browser while a desktop operator opens the same record.",
+      "Trace both reads to the owner-scoped ledger. Put each transition under the consumer or Host that can actually prove it.",
+      "An annotated call graph with four boundaries and an invocation log showing that neither read admits a run."
+    ],
+    "00.2": [
+      "A plain unit test calls new WorkbenchService(…) and passes; the managed application behaves differently.",
+      "Identify which properties come from constructor wiring and which require advice installed by the application context. Trace the service object supplied to the web adapter.",
+      "A two-column managed-versus-plain call trace that accounts for method authorization and transaction interception independently."
+    ],
+    "00.3": [
+      "A run read says completed, the output says NOT_FULFILLED, and the workbench has a validated transport receipt.",
+      "Classify each assertion by the evidence it relies on. Write the status you would give the customer and identify the missing evidence for the business claim.",
+      "A claim → artifact → limitation ledger in which completion, integrity and fulfillment are separate propositions."
+    ],
+    "01.1": [
+      "A proposal reconfigures the shared TransactionTemplate’s propagation per request while leaving the final reference in place.",
+      "Write the A-set, B-set, A-execute interleaving. Explain the difference between constructor publication of final state and concurrent mutation of the referent.",
+      "A Java Memory Model explanation plus a schedule showing why stable object identity cannot give each request its own transaction settings."
+    ],
+    "01.2": [
+      "A reporting datasource and its transaction manager are introduced beside the consumer database.",
+      "Trace how the constructor selects the JdbcClient and PlatformTransactionManager. Explain how an apparently transactional method could still leave the approval update outside the intended resource boundary.",
+      "A bean/resource identity diagram and a rollback test that verifies the workbench row stayed unchanged using an independent connection."
+    ],
+    "01.3": [
+      "A desktop window closes while an SSE body is blocked in a read.",
+      "Trace the gateway’s ownership of the stream, body and cancellation handles. Specify which resources must close and how the worker observes shutdown.",
+      "A latch-controlled shutdown fixture with before/after counts of workers and open bodies, and a statement of which remote work may continue."
+    ],
+    "01.4": [
+      "A caller hashes the original JSON bytes and then changes its parsed tree. Separately, the executor switches to virtual threads under a fixed downstream limit.",
+      "Decide which guarantee a record supplies about the body and which capacity bottleneck survives cheaper threads. Trace both to the actual byte and admission boundaries.",
+      "An exact-byte versus mutated-tree example, plus a load test that records in-flight downstream work as concurrency rises."
+    ],
+    "02.1": [
+      "A user reloads the result of approving a request after the server redirects.",
+      "Trace the POST, redirect and subsequent GET. Show which service call occurs on each path and why Post/Redirect/Get leaves API-level replay protection necessary.",
+      "A three-request sequence with HTTP verbs, service method and Host admission count; include a repeated POST using the same reviewed version."
+    ],
+    "02.2": [
+      "A submitted number passes the JSON shape check, but conversion to the shared wire representation changes its value.",
+      "Compare the original number, canonical bytes and parsed result. Identify which checks happen before offering an approval and which attach to the retained request.",
+      "One exact and one lossy numeric fixture with expected stage disposition and zero Host admission calls on rejection."
+    ],
+    "02.3": [
+      "An output contains a valid string that looks like markup, and a separate output says its objective was unfulfilled.",
+      "Predict what the renderer escapes and which domain claims it carries through. Trace the boundary where meaning was actually assigned.",
+      "A rendered DOM assertion for literal text and a separate outcome assertion that preserves NOT_FULFILLED."
+    ],
+    "02.4": [
+      "The approve controller returns a successful redirect even though several different downstream histories are possible.",
+      "Design a MockMvc journey that distinguishes route and model behavior from a service-level commit or an HTTP wire guarantee.",
+      "Assert CSRF, response location and service arguments in the web fixture. Point to the separate persistence and wire tests needed for the remaining claims."
+    ],
+    "03.1": [
+      "An engineer moves an access rule from a shared service to a servlet route.",
+      "Compare the same action through the browser and an in-process caller. Mark where the filter runs, where method advice runs and where record ownership is checked.",
+      "A boundary table and a direct managed-service test showing that a denied caller reaches neither the store mutation nor the Host effect."
+    ],
+    "03.2": [
+      "A customer retains a browser session after the upstream identity changes or can no longer be verified.",
+      "Trace the authenticated identity, consumer role and live recheck. Decide what the service can show and when an operation must stop.",
+      "Two request traces for current versus invalid authority, with sanitized status and independently observed effect count."
+    ],
+    "03.3": [
+      "A refactor moves an authorized operation behind a same-object helper and leaves the helper annotated.",
+      "Draw the proxy-to-target call and the subsequent Java call. State which check remains on the outer method and what an external managed-bean test proves.",
+      "Compare an authenticated and unauthenticated call made through the injected service. Distinguish policy placement from unadvised direct construction."
+    ],
+    "03.4": [
+      "A legitimate user has two tabs open. One signs out just after the second submits an approved request.",
+      "Separate CSRF, local session validity, owner selection and remote effect. Compare sign-out before the final pre-send identity check with sign-out after the Host accepts.",
+      "A timing matrix with database disposition, response disclosure and Host call count. Identify which observation cannot be reconstructed from the browser response alone."
+    ],
+    "04.1": [
+      "A draft creation writes a pointer and an immutable revision, then throws before the transaction exits.",
+      "Compare rows visible before and after rollback. Distinguish Flyway’s schema invariants from the transaction that makes these two writes atomic.",
+      "A test that reads both tables after rollback through another transaction, with a successful commit as the control."
+    ],
+    "04.2": [
+      "The same private-helper refactor passes in a default JDBC pool and fails its guarantee when auto-commit is disabled.",
+      "Account for the proxy, connection and commit separately. Compare both implementations under both connection settings, then trace interruption after the claim.",
+      "A commit-before-send trace from an independent reader, two fault points and a defensible merge decision. Use the interactive lab for the complete case."
+    ],
+    "04.3": [
+      "Two approvals both read READY at version 7 for the same digest before either reaches the conditional UPDATE.",
+      "Assign a result to each guarded write and identify the committed local serialization point. Explain why a preliminary SELECT plus an unconditional UPDATE would change the outcome.",
+      "A two-session schedule including lock wait or conflict, affected rows and Host call count. Include a stale digest as a separate input."
+    ],
+    "04.4": [
+      "The Host accepts the request, but the client’s response deadline expires before the full body arrives.",
+      "Construct two histories with the same local timeout, one accepted and one never received. Decide what an operator can safely tell the customer.",
+      "A failure table with one send, no automatic replay and the remote evidence required to tell acceptance from non-delivery."
+    ],
+    "04.5": [
+      "The existing latch test parks one caller in the Host stub, then starts the second approval.",
+      "Explain which ordering that test forces. Design a different barrier before the conditional UPDATE so both contenders have read READY.",
+      "A same-read race fixture. Record the isolation level, committed states, affected row counts or serialization conflict, and the maximum number of sends."
+    ],
+    "05.1": [
+      "The local HTTP stub returns a redirect and a separate run returns valid JSON with different original bytes.",
+      "Trace header scope, bounded response handling and evidence hashing. Specify what the caller can infer from correctly parsed JSON.",
+      "A wire trace with only sanitized header names, exact response digest and invocation count, plus a test that redirects cannot deliver bearer credentials elsewhere."
+    ],
+    "05.2": [
+      "A kept run’s read returns a configured transient status. An admission times out at the same boundary.",
+      "Read the operation-level retry policy and the gateway decision. Derive the attempts and wait budget for the read and the distinct treatment of the admission.",
+      "A table with operation, exception/disposition, attempts and total deadline. A stub counts calls rather than relying on elapsed time alone."
+    ],
+    "05.3": [
+      "A peer sends keepalive lines but never finishes an event. A second peer sends many small, valid events.",
+      "Trace which limits bound events, elapsed time and idle reads. Show whether one bound implies any of the others.",
+      "Two stream fixtures plus a clean completion control. Record the terminating condition, delivered event count and resource cleanup."
+    ],
+    "05.4": [
+      "A learner closes the observation window just after a Host run starts.",
+      "Trace cancellation through the local stream and worker. Use a subsequent authorized read of the same known run identity to distinguish closing observation from changing execution.",
+      "An expected sequence showing stream release and the separate evidence that would establish any remote status change."
+    ],
+    "06.1": [
+      "A module wants to reuse a neighboring module’s internal implementation because the method is already public in Java.",
+      "Identify the contract boundary and the allowed dependency direction. Trace the dependency that the Modulith check sees, including any named interface.",
+      "A dependency graph identifying the rejected edge and the proposed boundary. Explain which behavioral invariants still need a fixture."
+    ],
+    "06.2": [
+      "A regression could arise in request binding, transaction ordering or the gateway’s response deadline.",
+      "Assign each hypothesis to the smallest credible fixture. Choose the observation that would falsify each hypothesis and identify which dependencies remain real at that boundary.",
+      "A test matrix with MVC, persistence and wire rows and an explicit reason each weaker observation would be ambiguous."
+    ],
+    "06.3": [
+      "A Host response matches the published schema and the application keeps its original digest. The delivered business artifact has an unverified balance.",
+      "Trace transport validation, exact bytes and the independent domain check. Decide which part can be promoted as evidence for each claim.",
+      "A sample receipt and its limitations. Include a changed-byte negative case and a well-formed but incorrect business answer."
+    ],
+    "06.4": [
+      "CI is green. A rollout proposes a different datasource, runtime configuration and session authority.",
+      "Read each pinned test’s fixture and its claim. Identify the combinations that CI actually exercised and the missing evidence before rollout.",
+      "A release gate table separating repository proof, configured-environment rehearsal and authorization or provider behavior that still needs evidence."
+    ],
+    "07.1": [
+      "A developer uses the default file-backed database; another runs with a different database URL and a local profile.",
+      "Trace how config and environment pick the effective resources. Mark which resource settings would change the race experiment and which values may be safely recorded.",
+      "A sanitized effective-config comparison with datasource kind, pool behavior, timeout and fixture scope. Use placeholders for credentials."
+    ],
+    "07.2": [
+      "The health route answers while configured dependencies vary in availability.",
+      "Trace the contract fields and the checks they actually execute. Define a customer-facing probe for safe interaction viewing and identify what it cannot say about new admissions.",
+      "A small evidence matrix separating process health, readiness and the specific customer journey, with expected results when the store is unavailable."
+    ],
+    "07.3": [
+      "Client threads remain cheap while workers are holding streamed bodies and a bounded pool has no available slots.",
+      "Read the executor and gateway bounds. Derive a resource budget, then predict what happens at N, N+1 and on shutdown.",
+      "A load fixture with a blocking peer, counts of active work and rejection/closure outcomes. Report the effective configuration and deadline."
+    ],
+    "07.4": [
+      "The browser and desktop call the same service but expose different navigation and session surfaces.",
+      "Choose one invariant each adapter may vary and one the shared service must enforce. Trace where proxy entry, ownership and verification come from.",
+      "One pair of adapter journeys and one shared-service assertion showing equivalent admission authority for the same reviewed request."
+    ],
+    "08.1": [
+      "A stakeholder says an approval should always either complete or let the operator try again.",
+      "Translate the statement into customer-visible states, local safety and remote uncertainty. Specify a truthful response when the consumer cannot distinguish two Host histories.",
+      "A short contract with state, owner, precondition, observed evidence and forbidden transition for each consequential step."
+    ],
+    "08.2": [
+      "The team can keep TransactionTemplate, extract a separate advised bean, or move the full operation under one database transaction.",
+      "Compare the SQL and HTTP ordering, which lock or connection can be held while the peer stalls, and the rollback behavior for each design.",
+      "A decision matrix whose acceptance condition is the same: a committed guarded claim before send, explicit uncertainty and a separately retained answer."
+    ],
+    "08.3": [
+      "The release review cites one green persistence test and one green wire test.",
+      "Read the exact scheduling each fixture imposes. Propose the missing test for the failure at each side of the commit/send and send/retain boundaries.",
+      "A test dossier showing synchronization points, expected state/version, wire counts and one claim each fixture leaves unresolved."
+    ],
+    "08.4": [
+      "A later team wants to reuse the approval mechanism from a new adapter and promises faster delivery.",
+      "State what they can reuse without knowing the database or Host implementation. Choose an operational metric and an adoption threshold you can verify.",
+      "A decision record with a rollback trigger, named owner, compare/contrast evidence for the options, and evidence from a second adopter before declaring the mechanism reusable."
+    ]
+  },
+  "lab": {
+    "case": [
+      "PR under review: move the guarded UPDATE into a private @Transactional(REQUIRES_NEW) helper. The public approve method retains NOT_SUPPORTED and calls the helper on this. The integration suite is green with the default pool. The proposer says the annotation makes the extraction behavior-preserving.",
+      "Run the thought experiment with one staged row (READY, version 7, digest D) and the same authorized session in two callers. The fake Host has a latch at request arrival. Use a fresh autocommit observer connection at READ COMMITTED. Each example below is a reasoned schedule or a proposed fixture."
+    ],
+    "invariant": "The database must commit one guarded READY → SUBMITTING transition for the reviewed row before the consumer sends admission. A second caller for the same row cannot send. After the send, local state may know less than the Host. The exact accepted request and the outcome have separate evidence.",
+    "profiles": [
+      [
+        "Explicit template; pool defaults auto-commit on",
+        "The transaction manager demarcates the claim. At Host entry the independent reader should see SUBMITTING v8. If the claim callback fails, it rolls back and the Host receives zero calls."
+      ],
+      [
+        "Explicit template; pool defaults auto-commit off",
+        "The manager still commits the successful claim explicitly. Expect the same v8, zero sends on failure and independent outcome write. Read the state with a fresh observer so its own transaction cannot hide the commit."
+      ],
+      [
+        "Private helper; auto-commit on",
+        "JdbcClient can run the UPDATE on an autocommit connection outside Spring’s transaction. The successful statement commits. A subsequent failure cannot roll it back. A green visibility check alone cannot distinguish this branch from the template."
+      ],
+      [
+        "Private helper; auto-commit off",
+        "There is no advised transaction and no explicit commit in the refactor. An affected-row count of 1 does not establish durable state; inspect what the actual pool and driver do on release. Reject a fixture that sends while the independent reader cannot see the claim."
+      ]
+    ],
+    "windows": [
+      [
+        "Both reviewers have read READY v7",
+        "Pause both before the UPDATE and release them. In a successful schedule one transaction commits v8; the loser affects zero rows or encounters a database concurrency error, depending on the database and isolation. It does not get to send.",
+        "Record each transaction’s result, ledger row and request count. The guarded write arbitrates the local claim, and commit makes it visible to other sessions; neither is a remote linearization point."
+      ],
+      [
+        "Claim transaction fails or commit does not return successfully",
+        "No call to the Host follows a failed template invocation. A known rollback leaves READY v7. If commit acknowledgement is ambiguous, inspect the durable database state from a separate connection.",
+        "Inject one known rollback and one ambiguous commit outcome. Keep these distinct; a thrown exception does not itself prove the database rolled back."
+      ],
+      [
+        "Process stops after v8 commits, before send",
+        "The row is SUBMITTING v8 and the service projects UNCERTAIN; this specific fixture shows zero fake Host arrivals.",
+        "An operator with only the row cannot recover that count. The persisted row has the same shape if the process stopped after sending."
+      ],
+      [
+        "Host accepts; response is lost",
+        "The remote action may exist. Until an outcome is kept or reconciled, the local view is UNCERTAIN. A known locally retained uncertain outcome advances to v9; a stopped process can leave v8.",
+        "Count one fake Host arrival and use its fixture log for acceptance. An HTTP timeout on the caller side cannot tell this case from a request that never arrived."
+      ],
+      [
+        "Reply validates; retaining v9 fails",
+        "The caller may have seen a valid run ID in memory. If the final write is known to roll back, the durable row still says SUBMITTING v8. The next read shows UNCERTAIN.",
+        "Capture the fake Host receipt and fault at the final write. A local rollback cannot revoke an accepted remote run; establish durable outcome independently."
+      ]
+    ],
+    "limits": [
+      "The pinned concurrent approval test starts caller B after caller A enters the Host mock. It proves B cannot re-admit through the observed uncertain row. It does not force both callers to read READY before either updates, vary the pool setting, or compare a private helper.",
+      "The pinned uncertainty test stubs an uncertain Host exception and manually writes SUBMITTING to model interrupted work. It checks the local projection and replay guard. It does not kill the process between a real database commit and a network send.",
+      "The pinned gateway test checks one wire attempt for an ambiguous admission. It cannot establish retrieval or deduplication guarantees at the real Host, and a stable request key does not prove exactly-once execution."
+    ],
+    "alternatives": [
+      [
+        "Keep explicit demarcation",
+        "Land a refactor of names or SQL helpers inside the existing callback. The code retains the same transaction boundary. Review the test suite for the missing same-read race and explicit-commit proof."
+      ],
+      [
+        "Extract a managed collaborator",
+        "Call an injected, advised collaborator through its proxy. Have it return after its transaction commits, then send from the outer method. Confirm manager/datasource identity and run the two-profile fixture on the real managed call path."
+      ],
+      [
+        "Enclose SQL and HTTP in one local transaction",
+        "Reject for this contract. A second session cannot see the claim while the HTTP call is in flight, the transaction may hold locks during the wait, and a database rollback cannot undo remote acceptance."
+      ]
+    ],
+    "review": "Give a merge decision and the condition that could change it. Record the claim connection, version, row count, successful commit return, transport entry, fake Host arrivals and durable outcome. Hold competing writers at explicit barriers. An observer reading a committed row while the fake Host is paused proves visibility at that read. Recording commit return before transport entry also rules out a late commit. Include one known rollback before send and one after remote acceptance."
+  },
+  "references": [
+    {
+      "title": "Java SE 21 language specification, final field semantics",
+      "url": "https://docs.oracle.com/javase/specs/jls/se21/html/jls-17.html#jls-17.5"
+    },
+    {
+      "title": "Spring Framework 6.2, proxy behavior for transactional annotations",
+      "url": "https://docs.spring.io/spring-framework/reference/6.2/data-access/transaction/declarative/annotations.html"
+    },
+    {
+      "title": "Spring Framework 6.2, propagation and independent transactions",
+      "url": "https://docs.spring.io/spring-framework/reference/6.2/data-access/transaction/declarative/tx-propagation.html"
+    },
+    {
+      "title": "JDBC Connection, auto-commit and closing active transactions",
+      "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.sql/java/sql/Connection.html"
+    }
+  ],
+  "practice": {
+    "cases": {
+      "R-01": [
+        "Exercise input: a request is stored at 09:03 and notification is still waiting at 09:08. Status is readable in the application throughout; mail acceptance and mailbox delivery are distinct observations.",
+        "Define what the customer can see, what ages out of the queue, and the denominator for an SLI. Test an acknowledgement lost after mail acceptance and a backlog that outlives the original notice. Explain how you would avoid a second customer request."
+      ],
+      "S-01": [
+        "Exercise input: inventory lists 40 services. Runtime evidence covers 34; of those, 29 have a verified fixed version and five have time-limited containment.",
+        "Write the outage-room update with numerator, denominator, observation date and ownership of all 11 unresolved or contained services. Establish what evidence changes each state. An advisory’s publication and inventory coverage cannot establish which runtime is currently serving."
+      ],
+      "R-02": [
+        "Exercise input: a canary reaches 20 representative devices. The control plane acknowledges all downloads; four machines fail subsequent health checks and two cannot send telemetry.",
+        "Decide whether to expand the rollout. Define how the decision treats unobservable devices, and how you would independently demonstrate a usable rollback or recovery path."
+      ]
+    },
+    "modernization": [
+      [
+        "Ordering and compatibility",
+        "The legacy feed returns postedAt DESC, then entryId DESC. Seed two equal timestamps, write a newer entry between page reads, and compare concatenated pages and continuation tokens. Define snapshot/cursor semantics before treating a difference as a bug."
+      ],
+      [
+        "Authorization parity",
+        "A reader loses account access between pages. Supply revoked and active scopes for the same account and ensure cached, shadow and candidate responses cannot leak an entry. The approved read boundary owns this decision jointly with identity policy."
+      ],
+      [
+        "Rollback under load",
+        "Give the candidate 5% of eligible reads with a hold on authorization mismatches and a predeclared latency threshold. Preserve the legacy cursor semantics on rollback, or limit the canary before issuing incompatible cursors. Demonstrate rollback with a stalled candidate and a warm legacy path."
+      ]
+    ],
+    "capstone": "Sample challenge for the review: the candidate has zero content mismatches in 500 paired requests, but the corpus has no revoked-reader cases, equal timestamps or valid legacy cursors after rollback. Decide which proposal claims can be supported. Record who owns each blind spot, a stop rule, and the minimum new evidence that would change the release decision."
+  }
+}

@@ -1,0 +1,253 @@
+{
+  "$schema": "./contracts/source-reader.draft.schema.json",
+  "status": "DRAFT_NOT_ADMITTED",
+  "maxBytes": 65536,
+  "testReferences": [
+    {
+      "path": "src/test/java/com/sidefx/consumer/workbench/ConsumerPersistenceTest.java",
+      "line": 140,
+      "label": "ConsumerPersistenceTest · uncertainty and concurrent approval"
+    },
+    {
+      "path": "src/test/java/com/sidefx/consumer/host/HostGatewayTest.java",
+      "line": 60,
+      "label": "HostGatewayTest · one attempt after ambiguous admission"
+    }
+  ],
+  "languages": {
+    "java": {
+      "label": "Java",
+      "extensions": [
+        ".java"
+      ],
+      "tabWidth": 4,
+      "branching": "if else switch case default for while do break continue return yield try catch finally throw throws",
+      "typeKeywords": "boolean byte char short int long float double void"
+    },
+    "javascript": {
+      "label": "JavaScript (Node.js)",
+      "extensions": [
+        ".js",
+        ".mjs",
+        ".cjs"
+      ],
+      "tabWidth": 2,
+      "branching": "if else switch case default for while do break continue return yield try catch finally throw await"
+    },
+    "typescript": {
+      "label": "TypeScript",
+      "extensions": [
+        ".ts",
+        ".mts",
+        ".cts"
+      ],
+      "tabWidth": 2,
+      "branching": "if else switch case default for while do break continue return yield try catch finally throw await",
+      "typeKeywords": "any bigint boolean never number object string symbol unknown void undefined"
+    },
+    "python": {
+      "label": "Python",
+      "extensions": [
+        ".py"
+      ],
+      "tabWidth": 4,
+      "branching": "if elif else match case for while break continue return yield try except finally raise with await"
+    },
+    "go": {
+      "label": "Go",
+      "extensions": [
+        ".go"
+      ],
+      "tabWidth": 4,
+      "branching": "if else switch case default select for break continue return fallthrough goto defer go range"
+    },
+    "csharp": {
+      "label": "C#",
+      "extensions": [
+        ".cs"
+      ],
+      "tabWidth": 4,
+      "branching": "if else switch case default for foreach while do break continue return yield try catch finally throw await when",
+      "typeKeywords": "bool byte char decimal double dynamic float int long nint nuint object sbyte short string uint ulong ushort void"
+    },
+    "yaml": {
+      "label": "YAML",
+      "extensions": [
+        ".yaml",
+        ".yml"
+      ],
+      "tabWidth": 2,
+      "branching": ""
+    },
+    "json": {
+      "label": "JSON",
+      "extensions": [
+        ".json"
+      ],
+      "tabWidth": 2,
+      "branching": ""
+    },
+    "bash": {
+      "label": "Shell",
+      "extensions": [
+        ".sh"
+      ],
+      "tabWidth": 2,
+      "branching": "if then else elif fi case esac for while do done return"
+    },
+    "sql": {
+      "label": "SQL",
+      "extensions": [
+        ".sql"
+      ],
+      "tabWidth": 2,
+      "branching": "case when then else end"
+    },
+    "markup": {
+      "label": "XML / HTML",
+      "extensions": [
+        ".xml",
+        ".html",
+        ".svg"
+      ],
+      "tabWidth": 2,
+      "branching": ""
+    },
+    "properties": {
+      "label": "Properties",
+      "extensions": [
+        ".properties"
+      ],
+      "tabWidth": 2,
+      "branching": ""
+    },
+    "css": {
+      "label": "CSS",
+      "extensions": [
+        ".css"
+      ],
+      "tabWidth": 2,
+      "branching": ""
+    },
+    "markdown": {
+      "label": "Markdown",
+      "extensions": [
+        ".md"
+      ],
+      "tabWidth": 4,
+      "branching": ""
+    },
+    "plain": {
+      "label": "Plain text",
+      "extensions": [],
+      "tabWidth": 4,
+      "branching": ""
+    }
+  },
+  "examples": [
+    {
+      "language": "java",
+      "filename": "Review.java",
+      "lines": [
+        "// A timeout leaves the disposition unknown.",
+        "record Receipt(String status, String runId) {}",
+        "",
+        "final class Review {",
+        "    static Receipt classify(String runId) {",
+        "        if (runId == null) {",
+        "            return new Receipt(\"unknown\", null);",
+        "        }",
+        "        return new Receipt(\"accepted\", runId);",
+        "    }",
+        "}"
+      ]
+    },
+    {
+      "language": "python",
+      "filename": "review.py",
+      "lines": [
+        "from dataclasses import dataclass",
+        "",
+        "@dataclass(frozen=True)",
+        "class Receipt:",
+        "    status: str",
+        "    run_id: str | None",
+        "",
+        "def classify(run_id: str | None) -> Receipt:",
+        "    if run_id is None:",
+        "        return Receipt(\"unknown\", None)",
+        "    return Receipt(\"accepted\", run_id)"
+      ]
+    },
+    {
+      "language": "javascript",
+      "filename": "review.mjs",
+      "lines": [
+        "// This decision describes the receipt, not remote execution.",
+        "export function classify(runId) {",
+        "  if (runId === null) {",
+        "    return { status: 'unknown', runId };",
+        "  }",
+        "  return { status: 'accepted', runId };",
+        "}"
+      ]
+    },
+    {
+      "language": "typescript",
+      "filename": "review.ts",
+      "lines": [
+        "interface Receipt {",
+        "  status: 'accepted' | 'unknown';",
+        "  runId: string | null;",
+        "}",
+        "",
+        "export function classify(runId: string | null): Receipt {",
+        "  if (runId === null) {",
+        "    return { status: 'unknown', runId };",
+        "  }",
+        "  return { status: 'accepted', runId };",
+        "}"
+      ]
+    },
+    {
+      "language": "go",
+      "filename": "review.go",
+      "lines": [
+        "package review",
+        "",
+        "type Receipt struct {",
+        "\tStatus string",
+        "\tRunID  string",
+        "}",
+        "",
+        "func Classify(runID string) Receipt {",
+        "\tif runID == \"\" {",
+        "\t\treturn Receipt{Status: \"unknown\"}",
+        "\t}",
+        "\treturn Receipt{Status: \"accepted\", RunID: runID}",
+        "}"
+      ]
+    },
+    {
+      "language": "csharp",
+      "filename": "Review.cs",
+      "lines": [
+        "namespace LearningStudio;",
+        "",
+        "public record Receipt(string Status, string? RunId);",
+        "",
+        "public static class Review",
+        "{",
+        "    public static Receipt Classify(string? runId)",
+        "    {",
+        "        if (runId is null)",
+        "        {",
+        "            return new Receipt(\"unknown\", null);",
+        "        }",
+        "        return new Receipt(\"accepted\", runId);",
+        "    }",
+        "}"
+      ]
+    }
+  ]
+}

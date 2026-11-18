@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <!--
-  Design review: Learning Studio, draft 0.4 (2026-11-18). The owner, 2026-11-18: "Let's properly design this learning
-  studio so that it conforms to our typography and existing UX." Every screen framed here is the Workbench's own shell
+  Design review: Learning Studio, draft 0.6 (2026-11-18). Every screen framed here is the Workbench's own shell
   (src/views/workbench/shell.js) and stylesheets (public/css), rendered by scripts/render-design.mjs from this folder's
   data; Projects and the project page are the app's own page modules. learning-studio.css lays out content only.
   This page follows the other design reviews (designs/derived-lifecycle/index.html). A design never ships.
@@ -97,21 +96,21 @@ footer { padding: 40px 0 60px; color: var(--muted); font-size: 13px; }
 </head>
 <body>
 <header class="hero"><div class="wrap">
-  <p class="eyebrow">Design · draft 0.4 · 2026-11-18</p>
+  <p class="eyebrow">Design · draft 0.6 · 2026-11-18</p>
   <h1>Learning Studio</h1>
-  <p class="lede">The Learning Studio as part of the Workbench: its shell, type and controls, nothing new to learn. A project’s learning catalog, a Spring lesson you explore, predict, compare, explain and check, and practice with real incident cases.</p>
-  <p class="meta">Your words, 2026-11-18: “properly design this learning studio so that it conforms to our typography and existing UX.” Every screen below is the Workbench’s own shell and stylesheets, rendered from this folder’s data by <code>scripts/render-design.mjs</code>; Projects and the project page are the app’s own page modules. <code>learning-studio.css</code> adds no font or color of its own; it styles the studio’s content and answer controls with the Workbench’s sizes and color tokens.</p>
+  <p class="lede">Review a Spring refactor that passes with the default JDBC pool. Trace the claim, the network send and the retained answer, then decide what evidence you would require before merging.</p>
+  <p class="meta">The course contains 36 investigations. Read the pinned code and documents inside Workbench, then bring back a trace, test or decision record.</p>
   <div class="ask">
-    <div><h2>What we need from you</h2><ol><li>Does each screen read as part of the Workbench?</li><li>Approve the contracts in <a href="#contracts">the contracts section</a>. They pin the lesson’s tabs, the page heads, the comparison and the forms, so an implementation that draws otherwise fails.</li></ol></div>
-    <div class="rec"><h2>Recommendation</h2><p>Approve. The studio uses the Workbench’s own page head, section tabs, cards, notes, badges and buttons. One stylesheet adds what the Workbench has no piece for (the source viewer, answer options, text boxes, disclosures and the step comparison) with the Workbench’s sizes and color tokens. No new API operation.</p></div>
+    <div><h2>Read the lab</h2><ol><li><a href="lesson.html">Read the pull request and inspect the source</a>.</li><li><a href="compare.html">Compare the connection profiles and interruption points</a>.</li><li><a href="assessment.html">Review what the current tests establish</a>.</li></ol></div>
+    <div class="rec"><h2>Open the source reader</h2><p><a href="source/WorkbenchService.java.html#L80">Read the approval method</a>, <a href="source/README.md.html">open the repository README</a>, or <a href="source/examples.html">compare language highlighting</a>.</p></div>
   </div>
   <nav class="toc" aria-label="Contents"><a href="#changed">What changed</a><a href="#journey">The journey</a><a href="#s1">1. Projects</a><a href="#s2">2. Catalog and course</a><a href="#s3">3. The lesson</a><a href="#s4">4. Practice</a><a href="#s5">5. On a phone</a><a href="#contracts">The contracts</a><a href="#checked">Content checked</a><a href="#app">What changes in the app</a><a href="#build">Rebuild and check</a></nav>
 </div></header>
 <main>
 
 <section id="changed"><div class="wrap">
-  <h2>What changed for type and UX</h2>
-  <p class="sub">Draft 0.3 already sat in the Workbench’s shell. These are the places it still drew its own way, and what each draws now.</p>
+  <h2>Workbench layout</h2>
+  <p class="sub">The teaching material uses the Workbench controls adopted in draft 0.4.</p>
   <table>
     <thead><tr><th>Where</th><th>Draft 0.3</th><th>Now: the Workbench’s way</th></tr></thead>
     <tbody>
@@ -140,7 +139,7 @@ footer { padding: 40px 0 60px; color: var(--muted); font-size: 13px; }
       <tr><td><a href="project.html">The project</a></td><td>Its page, as today, with a Learning section</td><td>Open the learning catalog</td></tr>
       <tr><td><a href="workbench.html">Learning catalog</a></td><td>Learning Studio → Learning catalog</td><td>Choose a path, a course or a practice</td></tr>
       <tr><td><a href="path.html">Principal engineering</a></td><td>A learning path</td><td>Read the stages, competencies and demonstrations</td></tr>
-      <tr><td><a href="course.html">Spring Bootcamp</a></td><td>A course: nine modules, 36 lessons, one interactive</td><td>Open lesson 04.2</td></tr>
+      <tr><td><a href="course.html">Spring Bootcamp</a></td><td>36 source investigations across nine modules</td><td>Open lesson 04.2</td></tr>
       <tr><td><a href="lesson.html">Explore</a></td><td>Lesson 04.2, first tab</td><td>Select a term in the pinned source</td></tr>
       <tr><td><a href="predict.html">Predict</a></td><td>Lesson 04.2, Predict tab</td><td>Answer, then check</td></tr>
       <tr><td><a href="compare.html">Compare</a></td><td>Lesson 04.2, Compare tab</td><td>Read both paths, step by step</td></tr>
@@ -161,7 +160,7 @@ footer { padding: 40px 0 60px; color: var(--muted); font-size: 13px; }
 
 <section id="s2"><div class="wrap">
   <h2>2. Catalog and course</h2>
-  <p class="sub">The catalog, the principal engineering path and the Spring course, each with the Workbench’s page head. Planned paths carry the Soon badge. The course lists all 36 lessons; 04.2 is the interactive one, and the others are outlines.</p>
+  <p class="sub">Each of the 36 course investigations gives the learner a concrete setup, a task, pinned source and an evidence requirement. Lesson 04.2 is the fully worked interactive lab.</p>
   <div class="shots" data-shots="catalog"></div>
   <div class="shots pair" data-shots="path course"></div>
 </div></section>
@@ -195,10 +194,14 @@ footer { padding: 40px 0 60px; color: var(--muted); font-size: 13px; }
     <p>The project, its learning entries in order, every screen’s route, and the lesson’s tabs in order: <code>explore</code> on the lesson’s own route, the others as <code>?tab=</code>, as the run page selects its tabs.</p></div>
   <div class="contract"><h3>The lesson’s activities · <a href="contracts/studio-activities.draft.schema.json">studio-activities.draft.schema.json</a></h3>
     <p>The pinned source excerpt, its terms, the two paths, and now <code>divergesAt</code>: the step where the paths diverge is declared, never inferred from the wording, and Compare marks exactly that step.</p></div>
-  <div class="contract"><h3>What the screens show · <a href="screen-facts.json">screen-facts.json</a> (32 facts)</h3>
-    <p>New in this draft: the lesson’s tab bar, the page head, the declared divergence, forms that work without a script, no inline style, and the Soon badge.</p></div>
+  <div class="contract"><h3>The investigations and worked lab · <a href="contracts/studio-material.draft.schema.json">studio-material.draft.schema.json</a></h3>
+    <p>Per-lesson setups, investigation tasks and evidence requirements, alongside the worked approval exercises and practice cases.</p></div>
+  <div class="contract"><h3>Course source reader · <a href="contracts/source-reader.draft.schema.json">source-reader.draft.schema.json</a></h3>
+    <p>Language profiles select the grammar and tab width. Each course link opens an in-app copy of the pinned file, with its path, revision and digest. Test references open the cited line.</p></div>
+  <div class="contract"><h3>What the screens show · <a href="screen-facts.json">screen-facts.json</a></h3>
+    <p>The course shows an evidence task for every investigation. The lab separates what the source says, what each proposed schedule predicts and what the pinned tests observe.</p></div>
   <div class="contract"><h3>What the crawl measures · <a href="contracts/studio-observed.draft.schema.json">studio-observed.draft.schema.json</a></h3>
-    <p>Measured in a browser at 1440, 900, 390 and 320 pixels, and at 390 without a script (<a href="preview-v0.4/observed.json">the last run</a>):</p></div>
+    <p>Measured in a browser at 1440, 900, 390 and 320 pixels, and at 390 without a script. <a href="preview-v0.6/observed.json">Observed results</a>.</p></div>
   <ol class="facts">
     <li><code>appTypeScale</code> Every studio page’s kicker, title and lede, and its first section heading where it has one, compute the same font, size, weight, line height, letter spacing and color as the Workbench’s own Projects and project pages.</li>
     <li><code>lessonTabs</code> The five tabs, in order, on every tab of the lesson, with exactly the open one current; <code>lessonTabsReachable</code>: each a Tab stop without a script.</li>
@@ -206,6 +209,7 @@ footer { padding: 40px 0 60px; color: var(--muted); font-size: 13px; }
     <li><code>paletteActionsFirst</code> The studio’s palette entries come after the Workbench’s Actions and Go to: New objective stays first.</li>
     <li><code>mobileInspectorKeepsLine</code> On a phone, opening a term keeps the tapped line in view.</li>
     <li><code>divergesAt</code> Compare draws six steps, both paths in each, and marks exactly step 4.</li>
+    <li><code>sourceInvestigations</code>, <code>connectionProfiles</code>, <code>failureSchedules</code> and <code>pinnedTestLimits</code> measure the rendered teaching material.</li>
     <li><code>formsWithoutScript</code> Six GET forms (Predict, Check, three cases, the checklist), each with a visible submit button.</li>
     <li><code>soonBadges</code> The three planned paths carry the Soon badge.</li>
     <li><code>noInlineStyles</code> No screen carries an inline style.</li>
@@ -215,27 +219,18 @@ footer { padding: 40px 0 60px; color: var(--muted); font-size: 13px; }
 
 <section id="checked"><div class="wrap">
   <h2>Content checked</h2>
-  <p class="sub">A learning product that misquotes its source or teaches a wrong mechanism is worse than none, so the content was checked against its sources on 2026-11-18.</p>
+  <p class="sub">The Java excerpts and course file references were checked against the pinned revision on November 18, 2026.</p>
   <ul class="checked">
-    <li><b>The source.</b> All 23 quoted lines are byte-identical to <code>WorkbenchService.java</code> at <code>6077136</code>, and all 57 source links in the course (22 files) resolve there.</li>
-    <li><b>The mechanism, corrected.</b> This repository’s pool keeps Hikari’s default auto-commit, so the hypothetical helper’s claim still commits before the Host call. What the refactor loses is that the guarantee now rests on configuration, not on the code. The prediction, the check’s feedback, step 5 and the evidence task now say so.</li>
-    <li><b>Smaller fixes.</b> <code>@PreAuthorize</code> protects the service, not its callers; the lede no longer credits Spring with the service’s own uncertainty handling; the test link now includes the assertion at line 179.</li>
+    <li><b>The source.</b> All 56 quoted lines match <code>WorkbenchService.java</code> at <code>6077136</code>. The course’s source paths exist at that revision.</li>
+    <li><b>Why the refactor can pass.</b> An autocommit connection can commit the guarded statement after the helper loses Spring advice. With autocommit disabled the helper has no explicit commit. The lab asks the learner to record the commit independently and to test both settings.</li>
+    <li><b>Where the tests stop.</b> The pinned latch test starts the second caller after the first reaches the Host stub. The lesson proposes a different barrier to force both reads to see READY before either writer proceeds.</li>
     <li><b>The incident cases.</b> Checked against their cited sources: an AP link that could not be confirmed is replaced by a syndicated copy of the story; the recovery steps, the exploitation timeline (CISA’s Known Exploited Vulnerabilities addition on October 26) and one blog post’s dates are now as the sources state them.</li>
   </ul>
 </div></section>
 
 <section id="app"><div class="wrap">
-  <h2>What changes in the app</h2>
-  <table>
-    <thead><tr><th>Where</th><th>Today</th><th>This design</th></tr></thead>
-    <tbody>
-      <tr><td>Projects</td><td>Flat projects, each a folder of conversations</td><td>A Learning Studio project, with its learning entries under it in the sidebar and the palette</td></tr>
-      <tr><td>The project page</td><td>Composer, conversations, workspace</td><td>And a Learning section linking the catalog</td></tr>
-      <tr><td>New pages</td><td>None</td><td>Catalog, path, course, lesson (five tabs), incident clinic, modernization lab, capstone review, under <code>/admin/workbench/p/learning-studio/learning</code></td></tr>
-      <tr><td>Styles, controls, API</td><td>As they are</td><td>The Workbench’s own, unchanged. One stylesheet adds the studio’s content pieces with the Workbench’s sizes and tokens; no new sfx-api operation; reading a lesson runs nothing</td></tr>
-    </tbody>
-  </table>
-  <p class="sub"><b>Found while reviewing, in the app today:</b> on a run’s page, each arrow key moves two tabs, because <code>public/js/site.js</code> and <code>public/js/workbench-operations.js</code> both handle it, and without a script only the open tab is a Tab stop. The lesson’s tabs avoid both by being links, as the OV3 network’s section tabs are. Fixing the run page is a separate change to the app.</p>
+  <h2>Implementation handoff</h2>
+  <p class="sub">The revised teaching material is a design preview. The existing Learning Studio routes and navigation provide the delivery surface. The production content and observed contracts will carry the teaching material after design review.</p>
 </div></section>
 
 <section id="build"><div class="wrap">
@@ -244,11 +239,11 @@ footer { padding: 40px 0 60px; color: var(--muted); font-size: 13px; }
   <pre class="cmd">node designs/learning-studio/scripts/render-design.mjs
 node designs/learning-studio/scripts/verify-design.mjs
 python designs/learning-studio/scripts/observe.py --browser "C:/Program Files/Google/Chrome/Application/chrome.exe"</pre>
-  <p class="sub">Sources: the website at <code>2f3fac0</code>, the Spring course’s source at <code>sfx-springboot@6077136</code>. Earlier drafts stay for reference: <a href="index-v0.2.html">draft 0.2</a> and <a href="preview-v0.3/">draft 0.3’s screenshots</a>. The teaching design is in <a href="PRINCIPAL-PATH.md">the path</a>, <a href="COURSE.md">the course</a>, <a href="RELIABILITY-CASES.md">the cases</a> and <a href="PRINCIPAL-CAPSTONE.md">the capstone</a>; the handoff in <a href="INTEGRATION.md">INTEGRATION.md</a>.</p>
+  <p class="sub">The website and Spring source revisions are recorded in <a href="studio-view.json">view metadata</a>. Read the <a href="COURSE.md">course design</a> and <a href="INTEGRATION.md">integration handoff</a>. Earlier visuals are available in the <a href="preview-v0.4/">draft 0.4 screenshots</a>.</p>
 </div></section>
 
 </main>
-<footer><div class="wrap">Learning Studio · design draft 0.4 · 2026-11-18 · a design never ships; the build follows what you approve.</div></footer>
+<footer><div class="wrap">Learning Studio · design draft 0.6 · 2026-11-18</div></footer>
 
 <script>
 (() => {
@@ -260,11 +255,11 @@ python designs/learning-studio/scripts/observe.py --browser "C:/Program Files/Go
     project: ['The project', 'Its page as today, with a Learning section above Conversations.', '/admin/workbench/p/learning-studio', 'project.html'],
     catalog: ['Learning catalog', 'The featured path, the course, practice, and planned paths with the Soon badge.', L, 'workbench.html'],
     path: ['Principal engineering', 'Five stages, seven competencies, seven demonstrations.', `${L}/paths/principal-software-engineering`, 'path.html'],
-    course: ['Spring Bootcamp', 'Nine modules, 36 lessons, one interactive.', `${L}/courses/spring-bootcamp`, 'course.html'],
+    course: ['Spring Bootcamp', 'Nine modules and 36 investigations with source and evidence.', `${L}/courses/spring-bootcamp`, 'course.html'],
     explore: ['Explore', 'The pinned source and its inspector, on the lesson’s first tab.', lesson, 'lesson.html'],
     term: ['A term selected', '@Transactional, opened from the source: what it means here.', `${lesson}#symbol-transactional`, 'lesson.html?term=transactional'],
     predict: ['Predict, answered', 'The right answer checked: the feedback the server draws.', `${lesson}?tab=predict&prediction=1`, 'predict.html?prediction=1'],
-    compare: ['Compare', 'Both paths whole; step 4, where they diverge, marked.', `${lesson}?tab=compare`, 'compare.html', 1500],
+    compare: ['Compare', 'Six paired steps, four connection profiles and five race or failure schedules.', `${lesson}?tab=compare`, 'compare.html', 1500],
     explain: ['Explain', 'From memory, then the review criteria. Not kept.', `${lesson}?tab=explain`, 'explain.html'],
     check: ['Check, answered', 'A wrong answer checked: specific feedback, nothing graded.', `${lesson}?tab=check&assessment=2`, 'assessment.html?assessment=2'],
     incident: ['Incident clinic', 'Three real cases, each with its sources and a check.', `${L}/cases`, 'incident.html'],

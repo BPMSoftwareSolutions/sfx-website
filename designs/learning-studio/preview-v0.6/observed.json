@@ -1,0 +1,81 @@
+{
+  "desktop": {
+    "screensInWorkbench": 11,
+    "screensWithoutPageOverflow": 11
+  },
+  "tablet": {
+    "screensInWorkbench": 11,
+    "screensWithoutPageOverflow": 11
+  },
+  "phone": {
+    "screensInWorkbench": 11,
+    "screensWithoutPageOverflow": 11
+  },
+  "smallPhone": {
+    "screensInWorkbench": 11,
+    "screensWithoutPageOverflow": 11
+  },
+  "entryFromProjects": true,
+  "siteTypography": true,
+  "soonBadges": 3,
+  "appTypeScale": 11,
+  "paletteActionsFirst": true,
+  "paletteNavigation": true,
+  "progressionStages": 5,
+  "competencies": 7,
+  "demonstrations": 7,
+  "modules": 9,
+  "lessonOutlines": 36,
+  "lessonSourceAndEvidence": true,
+  "sourceInvestigations": 36,
+  "localCourseSources": 22,
+  "markdownSource": true,
+  "editorLanguages": [
+    "java",
+    "python",
+    "javascript",
+    "typescript",
+    "go",
+    "csharp"
+  ],
+  "lessonTabs": [
+    "Explore",
+    "Predict",
+    "Compare",
+    "Explain",
+    "Check"
+  ],
+  "lessonTabScreens": 5,
+  "javaEditorPalette": true,
+  "sourceRoundTrip": true,
+  "keyboardInspector": true,
+  "sourceSymbols": 8,
+  "predictionFeedback": true,
+  "comparisonSteps": 6,
+  "divergesAt": 4,
+  "connectionProfiles": 4,
+  "failureSchedules": 5,
+  "assessmentFeedback": true,
+  "exerciseKeepsTab": true,
+  "pinnedTestLimits": 2,
+  "pinnedTestLine": true,
+  "incidentCases": 3,
+  "distinctIncidentFeedback": true,
+  "modernizationOptions": 4,
+  "qualificationGates": 5,
+  "capstoneArtifacts": 7,
+  "reviewDimensions": 8,
+  "reviewCoverageOnly": true,
+  "formsWithoutScript": 6,
+  "mobileDrawer": true,
+  "mobileInspector": true,
+  "mobileInspectorKeepsLine": true,
+  "noInlineStyles": 11,
+  "lessonTabsReachable": 5,
+  "sourceWithoutJavaScript": true,
+  "fallbackSteps": 6,
+  "withoutJavaScript": true,
+  "browserErrors": [],
+  "failedRequests": [],
+  "automaticRemoteRequests": []
+}

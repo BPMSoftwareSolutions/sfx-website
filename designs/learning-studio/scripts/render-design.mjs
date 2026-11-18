@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import Ajv from 'ajv/dist/2020.js';
@@ -7,9 +7,11 @@ import Ajv from 'ajv/dist/2020.js';
 import { html, raw } from '../../../src/lib/html.js';
 import { crumb, pageTitle, paths, workbenchPage } from '../../../src/views/workbench/shell.js';
 import { icon } from '../../../src/views/workbench/icons.js';
+import { learningProject } from '../../../src/views/workbench/learning-nav.js';
 import renderProjects from '../../../src/views/pages/workbench-projects.js';
 import renderProject from '../../../src/views/pages/workbench-project.js';
-import { destination, isLessonTab, lesson, lessonTabs, paletteEntries, screens, screenViews, studioNavigation } from './screens.mjs';
+import { destination, isLessonTab, lesson, lessonTabs, screens, screenViews, studioNavigation } from './screens.mjs';
+import { editorExamples, sourcePage, sourceReader } from './source-reader.mjs';
 
 const design = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const website = resolve(design, '../..');
@@ -40,7 +42,7 @@ async function importDesign(name) {
     join(design, 'contracts', name + '.draft.schema.json'));
 }
 
-const [path, course, incidents, projectData, assignmentText, caseSourcesText, activities] = await Promise.all([
+const [path, course, incidents, projectData, assignmentText, caseSourcesText, activities, material, readerSettings] = await Promise.all([
   importDesign('principal-path'),
   importDesign('course-outline'),
   importDesign('incident-cases'),
@@ -49,6 +51,8 @@ const [path, course, incidents, projectData, assignmentText, caseSourcesText, ac
   readFile(join(design, 'RELIABILITY-CASES.md'), 'utf8'),
   json(join(design, 'activities.json')).then((value) =>
     checked(value, join(design, 'contracts/studio-activities.draft.schema.json'))),
+  importDesign('studio-material'),
+  checked(await json(join(design, 'source-reader.json')), join(design, 'contracts/source-reader.draft.schema.json')),
 ]);
 const assignment = assignmentText.split(/\r?\n## Submit exactly these seven products\r?\n/)[1]
   ?.split(/\r?\n## /)[0]
@@ -62,9 +66,24 @@ const sourceLabels = new Map(Array.from(caseSourcesText.matchAll(/^- (.+?): (htt
 if (activities.sourceRevision !== course.source.revision) {
   throw new Error('The retained lesson excerpt must use the pinned course revision.');
 }
+const lessonIds = course.modules.flatMap((module) => module.lessons.map((lesson) => lesson.id)).sort();
+const realCaseIds = incidents.cases.filter((item) => item.type !== 'hypothetical-composite').map((item) => item.id).sort();
+if (lessonIds.join(',') !== Object.keys(material.investigations).sort().join(',') ||
+    realCaseIds.join(',') !== Object.keys(material.practice.cases).sort().join(',')) {
+  throw new Error('The investigations and clinic exercises must cover the declared lessons and cases.');
+}
 const websiteRevision = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: website, encoding: 'utf8' }).trim();
+const reader = sourceReader({
+  checkout: resolve(process.argv[2] ?? join(website, '../sfx-springboot')),
+  course, settings: readerSettings,
+  sourcePaths: [
+    ...course.modules.flatMap((module) => module.lessons.flatMap((lesson) => lesson.sourcePaths)),
+    activities.sourcePath, ...readerSettings.testReferences.map(({ path }) => path),
+  ],
+});
 
-const project = { id: 'learning-studio', name: 'Learning Studio', color: 'indigo', count: 0, conversations: [] };
+const projects = projectData.projects.filter((item) => !item.roles).map((item) => ({ ...item, count: 0, conversations: [] }));
+const project = projects.find((item) => item.id === learningProject);
 const projectPath = paths.project(project.id);
 const studioPath = projectPath + '/learning';
 const lessonRoute = studioPath + '/courses/' + course.id + '/lessons/04.2';
@@ -94,6 +113,7 @@ const view = await checked({
 // Routes the preview can open as files. A tab's route differs from the lesson's only by its query, so a link to the
 // lesson's route opens its first tab; tabs link to one another by file.
 const local = new Map([
+  ['/designs/learning-studio', 'index.html'],
   [paths.projects(), 'projects.html'],
   [projectPath, 'project.html'],
   ...view.screens.filter(({ route }) => !route.includes('?')).map(({ route, file }) => [route, file]),
@@ -102,10 +122,7 @@ const local = new Map([
 const data = {
   project,
   nav: {
-    projects: [
-      ...projectData.projects.filter((item) => !item.roles).map((item) => ({ ...item, count: 0, conversations: [] })),
-      project,
-    ],
+    projects,
     pinned: [], groups: [], archivedCount: 0,
   },
   network: { state: 'unknown' },
@@ -114,18 +131,18 @@ const data = {
   conversations: [],
 };
 
-const ctx = (route) => ({
+const ctx = (route, prefix = '') => ({
   path: route, origin: 'http://localhost',
   asset: (asset) => asset.endsWith('/learning-studio.css') || asset.endsWith('/learning-studio.js')
-    ? asset.split('/').at(-1)
-    : '../../public' + asset,
+    ? prefix + asset.split('/').at(-1)
+    : prefix + '../../public' + asset,
   data,
   viewer: { kind: 'identity', name: 'Preview account', roles: ['workbench'] },
 });
 
-const views = screenViews({ html, raw, icon, path, course, cases: incidents.cases, assignment, sourceLabels, activities });
+const views = screenViews({ html, raw, icon, path, course, cases: incidents.cases, assignment, sourceLabels, activities, material, reader });
 // Not part of the design: the way back to the review page, after the OV3 pill on every page, hidden on phones.
-const previewPill = html`<a class="wb-pill wb-pill-quiet ls-preview-link" href="index.html" data-design="preview">Design preview</a>`;
+const previewPill = html`<a class="wb-pill wb-pill-quiet ls-preview-link" href="/designs/learning-studio" data-design="preview">Design preview</a>`;
 
 function replaceSlot(markup, slot, replacement) {
   const updated = markup.replace(slot, replacement);
@@ -133,40 +150,19 @@ function replaceSlot(markup, slot, replacement) {
   return updated;
 }
 
-function decorateShell(markup, current) {
-  // These slots belong to the proposed Workbench extension. Keep the shell, project row and palette renderer in the website.
-  const sidebar = html`<nav class="ls-side-tree" aria-label="Learning Studio">
-    ${studioNavigation.map((id) => {
-      const item = destination(id);
-      const active = id === current || (id === 'course' && isLessonTab(current));
-      return html`<a class="wb-side-row" href="${item.file}"${active && raw(id === current ? ' aria-current="page"' : ' aria-current="location"')}>${icon(item.icon, 'wb-i-xs')}<span>${item.title}</span></a>`;
-    })}
-  </nav>`;
-  markup = replaceSlot(markup, /(data-wb-drop="learning-studio">[\s\S]*?<div class="wb-proj-list">)/,
-    (_, slot) => slot + sidebar);
-  // The project's fold holds its learning entries as well as its conversations, and says so.
-  markup = replaceSlot(markup, 'aria-label="Show the conversations in Learning Studio"', 'aria-label="Show the learning and conversations in Learning Studio"');
-  // After the Workbench's Actions and Go to, as shell.js places the operations entries: New objective stays first.
-  const shortcuts = html`<div class="wb-pal-grp" role="group" aria-label="Learning Studio">
-    <p class="wb-pal-group" aria-hidden="true">Learning Studio</p>
-    ${paletteEntries.map(destination).map(({ id, title, file, icon: glyph, palette = [title, 'Learning Studio'] }) => html`<a class="wb-pal-item" href="${file}" role="option" id="ls-pal-${id}" tabindex="-1" aria-selected="false" data-wb-pal="${(palette.join(' ') + ' Learning Studio').toLowerCase()}">${icon(glyph, 'wb-i-sm')}<span class="wb-pal-t">${palette[0]}</span><span class="wb-pal-hint">${palette[1]}</span></a>`)}
-  </div>`;
-  markup = replaceSlot(markup, '<div class="wb-pal-grp" role="group" aria-label="Projects">', shortcuts + '<div class="wb-pal-grp" role="group" aria-label="Projects">');
-  return markup;
-}
-
-function localize(markup) {
+function localize(markup, prefix) {
   return markup
     .replaceAll(/href="(\/[^"#?]*)([^"]*)"/g, (_, route, suffix) => {
-      if (['/favicon.ico', '/apple-touch-icon.png', '/site.webmanifest'].includes(route)) return 'href="../../public' + route + '"';
+      if (['/favicon.ico', '/apple-touch-icon.png', '/site.webmanifest'].includes(route)) return 'href="' + prefix + '../../public' + route + '"';
       const target = local.get(route);
-      return 'href="' + (target ? target + suffix : 'outside.html') + '"';
+      return 'href="' + prefix + (target ? target + suffix : 'outside.html') + '"';
     });
 }
 
 function frame(id, title, glyph) {
   const isStudio = Boolean(destination(id));
   const tab = isLessonTab(id);
+  const entry = tab ? 'course' : ({ incident: 'cases', modernize: 'lab' }[id] ?? id);
   const route = studioRoutes[id] ?? '/designs/learning-studio/' + id;
   // The breadcrumb follows the route and ends at the page: Projects, the project, its catalog, the course; a lesson's
   // tabs share the lesson's breadcrumb, as the network's section tabs share the network's.
@@ -181,7 +177,7 @@ function frame(id, title, glyph) {
   return workbenchPage(ctx(route), {
     // The Workbench's title pattern: the page, its project, the Workbench.
     title: isStudio ? `${title} · ${project.name} · Workbench` : title,
-    where: isStudio ? { kind: 'project', id: project.id } : { kind: 'projects' },
+    where: isStudio ? { kind: 'project', id: project.id, entry, inside: tab } : { kind: 'projects' },
     top,
     topEnd: previewPill,
     body: html`<div class="wb-page ls-page" data-studio-screen="${id}">${views[id]()}</div>`,
@@ -196,6 +192,25 @@ const pages = new Map([
   ...screens.map(({ id, title, icon: glyph, file }) => [file, frame(id, title, glyph)]),
 ]);
 
+function sourceFrame(name, content) {
+  const route = studioRoutes.course + '/source/' + name;
+  return workbenchPage(ctx(route, '../'), {
+    title: name + ' · ' + project.name + ' · Workbench',
+    where: { kind: 'project', id: project.id, entry: 'course', inside: true },
+    top: html`${crumb(paths.projects(), 'folders', 'Projects')}${crumb(projectPath, 'folder', project.name)}
+      ${crumb(studioRoutes.catalog, 'catalog', 'Learning catalog')}${crumb(studioRoutes.course, 'learning', 'Spring Bootcamp')}
+      ${pageTitle('file', name)}`,
+    topEnd: previewPill,
+    body: html`<div class="wb-page ls-page ls-reader" data-source-reader>${content}</div>`,
+    styles: ['/css/workbench-machinery.css', '/css/learning-studio.css'],
+  }).toString();
+}
+
+for (const document of reader.documents.values()) {
+  pages.set(document.filename, sourceFrame(document.name, sourcePage(document, reader, activities.sourcePath)));
+}
+pages.set('source/examples.html', sourceFrame('Language examples', editorExamples(reader)));
+
 function styleExistingPage(markup) {
   markup = replaceSlot(markup, '</head>', '<link rel="stylesheet" href="learning-studio.css"></head>');
   // After the OV3 pill, where the studio's own pages place it (their topEnd).
@@ -205,23 +220,17 @@ function styleExistingPage(markup) {
 const projectsPage = styleExistingPage(renderProjects(ctx(paths.projects())).toString());
 pages.set('projects.html', projectsPage);
 
-// The project keeps its page; its learning entry is a card, as the Projects page links each project.
-const projectEntry = html`<section class="ls-project-entry" aria-labelledby="ls-project-entry">
-  <div class="wb-section-h"><h2 id="ls-project-entry">Learning</h2><span class="wb-muted">Paths, courses and practice</span></div>
-  <div class="wb-proj-cards"><a class="wb-proj-card wb-pc-indigo" href="workbench.html"><span class="wb-pc-ico">${icon('folders')}</span><div><b>Learning catalog</b><span>The principal engineering path, Spring Bootcamp and practice labs.</span></div>${icon('arrow-right', 'wb-i-sm')}</a></div>
-</section>`;
 let projectPage = styleExistingPage(renderProject(ctx(projectPath)).toString());
-projectPage = replaceSlot(projectPage, '<div class="wb-section-h"><h2>Conversations</h2>', projectEntry + '<div class="wb-section-h"><h2>Conversations</h2>');
 // Keep the actual composer visible in the design. Remove its submit path in the offline sample.
 projectPage = replaceSlot(projectPage, /<form class="wb-composer"[^>]*>([\s\S]*?)<\/form>/,
   (_, body) => '<div class="wb-composer">' + body.replace('<button class="wb-send" type="submit"', '<button class="wb-send" type="button" disabled') + '</div>');
 pages.set('project.html', projectPage);
 
+await mkdir(join(design, 'source'), { recursive: true });
 await Promise.all([
   writeFile(join(design, 'studio-view.json'), JSON.stringify(view, null, 2) + '\n'),
   ...[...pages].map(([name, markup]) => {
-    const id = screens.find(({ file }) => file === name)?.id;
-    const document = localize(decorateShell(markup, id));
+    const document = localize(markup, name.startsWith('source/') ? '../' : '');
     return writeFile(join(design, name), document.replace('<!DOCTYPE html>',
       '<!DOCTYPE html>\n<!-- Generated by scripts/render-design.mjs. -->'));
   }),

@@ -173,6 +173,41 @@
       "id": "actions-without-script",
       "screen": "all",
       "observable": "Every action works without a script: tabs and cards are links, exercises and the capstone checklist are GET forms with a visible submit button, and source terms open through the URL fragment."
+    },
+    {
+      "id": "course-source-investigations",
+      "screen": "course",
+      "observable": "All 36 investigations show a setup, a task, evidence to bring and a pinned source link."
+    },
+    {
+      "id": "compare-connection-profiles",
+      "screen": "compare",
+      "observable": "The explicit transaction and the private helper each have a predicted outcome with autocommit enabled and disabled."
+    },
+    {
+      "id": "compare-failure-schedules",
+      "screen": "compare",
+      "observable": "Five schedules each pair an expected durable outcome with the evidence needed to measure it separately from remote acceptance."
+    },
+    {
+      "id": "assessment-pinned-test-limits",
+      "screen": "assessment",
+      "observable": "The Check tab links the pinned persistence and gateway tests and explains what their scheduling, mocks and wire observations can establish."
+    },
+    {
+      "id": "course-local-source-reader",
+      "screen": "course",
+      "observable": "Every pinned repository file opens within the course's Workbench reader. The page shows the file and revision, and a citation to a line opens and marks it."
+    },
+    {
+      "id": "lesson-editor-language",
+      "screen": "lesson",
+      "observable": "The Java lesson preserves source whitespace and line numbers and colors tokens by grammar. Its educational symbols still open the inspector by keyboard."
+    },
+    {
+      "id": "assessment-source-return",
+      "screen": "assessment",
+      "observable": "A pinned test citation opens its referenced line in the Workbench. A visible return link leads to Check."
     }
   ]
 }

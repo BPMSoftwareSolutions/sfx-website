@@ -11,11 +11,7 @@
 .ls-page h3,.ls-page h4{font-size:14px}
 .ls-page b{font-weight:600}
 
-/* the shell: the project's learning entries in the sidebar, as tall and as large as its conversations */
-.ls-side-tree{display:grid;gap:1px;margin-bottom:4px}
-.ls-side-tree .wb-side-row{height:34px;padding:0 10px 0 12px;gap:9px;font-size:13.5px;border-radius:10px}
-.ls-side-tree .wb-side-row .wb-i{width:14px;height:14px}
-.ls-side-tree .wb-side-row[aria-current="page"] .wb-i,.ls-side-tree .wb-side-row[aria-current="location"] .wb-i{color:var(--accent-3)}
+/* Review-only navigation and sample composer */
 .ls-preview-link{flex:none}
 .ls-preview-link:hover{color:var(--text);border-color:var(--line-2)}
 .wb-proj-composer .wb-send:disabled{opacity:.45;cursor:default;transform:none;box-shadow:none}
@@ -101,10 +97,24 @@
 .ls-code-body pre{overflow:auto;padding:5px 10px 8px;font:400 13px/1.7 var(--mono);scrollbar-width:thin}
 .ls-code-body pre:focus-visible{outline-offset:-2px}
 .ls-code-body code{font-size:inherit}
-.ls-code-line{display:grid;grid-template-columns:3ch minmax(0,1fr);gap:12px}
+.ls-code-line{display:grid;grid-template-columns:4ch minmax(0,1fr);gap:12px}
+.ls-code-line:target{scroll-margin-block:74px;background:rgba(var(--accent-rgb),.16);outline:1px solid var(--accent-2);outline-offset:-1px}
 .ls-line-number{min-width:3ch;text-align:right;color:var(--muted-2)}
 /* a wrapped source line hangs its continuation 4ch under the line's own indentation, not under the gutter */
-.ls-source-text{--ls-in:0ch;white-space:pre-wrap;overflow-wrap:break-word;padding-left:calc(var(--ls-in) + 4ch);text-indent:calc(-1 * (var(--ls-in) + 4ch))}
+.ls-source-text{--ls-in:0ch;--ls-tab:4;tab-size:var(--ls-tab);min-height:1.7em;white-space:pre-wrap;overflow-wrap:break-word;padding-left:calc(var(--ls-in) + 4ch);text-indent:calc(-1 * (var(--ls-in) + 4ch))}
+.ls-tab-2{--ls-tab:2}
+.ls-tab-4{--ls-tab:4}
+.ls-source-indent{background:repeating-linear-gradient(to right,var(--line-2) 0 1px,transparent 1px calc(var(--ls-tab) * 1ch))}
+.ls-syntax-keyword{color:var(--accent-light)}
+.ls-syntax-branch{color:var(--orchid)}
+.ls-syntax-type{color:var(--green)}
+.ls-syntax-function{color:var(--accent-3)}
+.ls-syntax-annotation{color:var(--accent-2)}
+.ls-syntax-literal{color:var(--danger)}
+.ls-syntax-string{color:var(--gold);font-style:normal}
+.ls-syntax-comment{color:var(--muted);font-style:italic}
+.ls-syntax-property{color:var(--accent-light)}
+.ls-syntax-operator,.ls-syntax-punctuation{color:var(--muted)}
 .ls-in-2{--ls-in:2ch}.ls-in-4{--ls-in:4ch}.ls-in-6{--ls-in:6ch}.ls-in-8{--ls-in:8ch}.ls-in-10{--ls-in:10ch}.ls-in-12{--ls-in:12ch}
 .ls-in-14{--ls-in:14ch}.ls-in-16{--ls-in:16ch}.ls-in-18{--ls-in:18ch}.ls-in-20{--ls-in:20ch}.ls-in-22{--ls-in:22ch}.ls-in-24{--ls-in:24ch}
 .ls-code-gap{display:block;padding-left:2ch;color:var(--muted-2)}
@@ -124,6 +134,22 @@
 .ls-symbol-card:target,.ls-symbol-card[data-selected]{display:block}
 .ls-inspector:has([data-selected]) .ls-symbol-card:target:not([data-selected]){display:none}
 .ls-inspector:has(.ls-symbol-card:target,.ls-symbol-card[data-selected]) .ls-inspector-empty{display:none}
+
+/* Full source, inside the course */
+.ls-reader-toolbar{position:sticky;top:0;z-index:4;display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:16px;padding:8px 0;background:var(--bg);border-bottom:1px solid var(--line)}
+.ls-source-meta{margin:16px 0;overflow-wrap:anywhere}
+.ls-source-meta .ls-rationale{margin-top:0}
+.ls-source-meta .ls-pairs{margin-top:8px}
+.ls-reader .wb-lede code{overflow-wrap:anywhere}
+.ls-source-document{max-width:none;margin:20px 0 0;overflow-wrap:anywhere}
+.ls-source-document > :first-child{margin-top:0}
+.ls-source-document .ls-file-editor pre > code{background:none;border:none;border-radius:0;padding:0}
+.ls-file-editor .ls-code-body pre{margin:0}
+.ls-file-editor .ls-code-body pre > code{display:grid;min-width:max-content}
+.ls-file-editor .ls-code-line{grid-template-columns:4ch max-content}
+.ls-file-editor .ls-source-text{white-space:pre;padding-left:0;text-indent:0}
+.ls-file-editor .ls-line-number{position:sticky;left:0;background:var(--bg-2);padding-right:.5ch}
+.ls-file-editor .ls-code-line:target .ls-line-number{color:var(--text)}
 
 /* Predict, Check and the clinic: a GET form, its answers and the feedback for the answer chosen */
 .ls-exercise,.ls-coverage{scroll-margin-top:16px}
@@ -165,6 +191,7 @@
   /* the inspector follows the source and, once a term is chosen, stays at the bottom of the view beside the line */
   .ls-inspector{position:static}
   .ls-inspector:has(.ls-symbol-card:target,.ls-symbol-card[data-selected]){position:sticky;top:auto;bottom:8px;z-index:3;max-height:45vh;overflow:auto;background:var(--raise);border-color:var(--line-2)}
+  .ls-source-layout .ls-source-text{padding-left:4ch;text-indent:-4ch}
 }
 @container (max-width:560px){
   .ls-pairs > div{grid-template-columns:minmax(0,1fr);gap:2px}
