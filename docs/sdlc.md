@@ -41,5 +41,5 @@ The settings are [`.env.proof`](../.env.proof). It holds no secrets, and CI chec
 ## Who does what
 
 - **The agent** designs, builds and checks. It starts the proof once to see that it starts, stops it, and hands over what changed and which stages to walk. The command it hands over is the one it ran, exactly: `node scripts/proof/local.mjs`, with Node alone, because npm is broken on your machine ([deploy.md](deploy.md)). It never signs in as you, and it derives, customizes, promotes or runs nothing for a proof ([AGENTS.md](../AGENTS.md) rule 16).
-- **You** prove the change in the app and say when to push.
+- **You** prove the change in the app and say when to push. You are the one who confirms an implementation, by using it. The owner, 2026-11-18: “I don't need some agent confirming the implementation. I am the one that confirms the implementation through direct experience.” So once the checks of stage 3 pass, no agent reviews, verifies or confirms the implementation: the agent hands it over for stage 4.
 - **A handoff that names a local address** says which kind it is: the local proof (your sign-in, the real estate) or a preview with fixture data and a fake identity.

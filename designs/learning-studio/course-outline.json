@@ -17,7 +17,7 @@
   "modules": [
     {
       "id": "00",
-      "title": "Follow a Real Enterprise Request",
+      "title": "Follow a real enterprise request",
       "outcome": "Trace an actual request from presentation through governed authority to observable outcome.",
       "lessons": [
         {
@@ -53,7 +53,7 @@
     },
     {
       "id": "01",
-      "title": "Java 21 & Spring Dependency Injection",
+      "title": "Java 21 and Spring dependency injection",
       "outcome": "Explain Java object semantics and Spring-managed dependency construction.",
       "lessons": [
         {
@@ -97,7 +97,7 @@
     },
     {
       "id": "02",
-      "title": "Spring MVC & Presentation Contracts",
+      "title": "Spring MVC and presentation contracts",
       "outcome": "Explain binding, routing and delivery without turning HTTP controllers into domain authorities.",
       "lessons": [
         {
@@ -141,7 +141,7 @@
     },
     {
       "id": "03",
-      "title": "Spring Security & Identity",
+      "title": "Spring Security and identity",
       "outcome": "Distinguish authentication, authorization, session validity and proof of a consequential effect.",
       "lessons": [
         {
@@ -187,7 +187,7 @@
     },
     {
       "id": "04",
-      "title": "JDBC, Transactions & Distributed Effects",
+      "title": "JDBC, transactions and distributed effects",
       "outcome": "Predict the guarantee a local Spring transaction can and cannot provide during a remote effect.",
       "lessons": [
         {
@@ -243,7 +243,7 @@
     },
     {
       "id": "05",
-      "title": "Host Integration, Retry & Streaming",
+      "title": "Host integration, retry and streaming",
       "outcome": "Classify transport failures and preserve execution evidence across bounded external calls.",
       "lessons": [
         {
@@ -289,7 +289,7 @@
     },
     {
       "id": "06",
-      "title": "Modulith, Tests & Architecture Conformance",
+      "title": "Modulith, tests and architecture conformance",
       "outcome": "Verify that packages, services and observations preserve declared boundaries.",
       "lessons": [
         {
@@ -334,7 +334,7 @@
     },
     {
       "id": "07",
-      "title": "Operations, Runtime Profiles & JavaFX",
+      "title": "Operations, runtime profiles and JavaFX",
       "outcome": "Separate application process readiness, transport availability and desktop interaction safety.",
       "lessons": [
         {
@@ -380,7 +380,7 @@
     },
     {
       "id": "08",
-      "title": "Capstone: Review an Enterprise Refactor",
+      "title": "Capstone: review an enterprise refactor",
       "outcome": "Produce a defensible, source-grounded architecture review before permitting a consequential change.",
       "lessons": [
         {

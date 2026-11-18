@@ -5042,7 +5042,8 @@
         "reporting-flights",
         "sidefx-website",
         "gcp-integration",
-        "reliability"
+        "reliability",
+        "learning-studio"
       ]
     },
     "bundled:identity.defs.v1": {

@@ -44,10 +44,10 @@
     "source": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["websiteRevision", "specimenRevision"],
+      "required": ["websiteRevision", "sourceRevision"],
       "properties": {
         "websiteRevision": { "$ref": "#/$defs/revision" },
-        "specimenRevision": { "$ref": "#/$defs/revision" }
+        "sourceRevision": { "$ref": "#/$defs/revision" }
       }
     }
   },

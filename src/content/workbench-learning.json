@@ -1,0 +1,154 @@
+{
+  "$schema": "../../contracts/editor/content/workbench-learning.schema.json",
+  "project": "learning-studio",
+  "pages": {
+    "learning": { "title": "Learning catalog", "description": "The Learning Studio's paths, course and practice." },
+    "learning-path": { "title": "Learning path", "description": "A learning path's stages, competencies and demonstrations." },
+    "learning-course": { "title": "Course", "description": "A course's modules and lessons, with their source and evidence." },
+    "learning-lesson": { "title": "Lesson", "description": "An interactive lesson: explore the source, predict, compare, explain and check." },
+    "learning-cases": { "title": "Incident clinic", "description": "Practice with historical incident cases." },
+    "learning-lab": { "title": "Modernization lab", "description": "Practice weighing options for a reversible change." },
+    "learning-review": { "title": "Capstone review", "description": "Mark which review dimensions a proposal covers." }
+  },
+  "nav": {
+    "label": "Learning Studio",
+    "fold": "Show the learning and conversations in {project}",
+    "catalog": "Learning catalog",
+    "lesson": "Lesson {lesson} · {title}",
+    "card": "The principal engineering path, Spring Bootcamp and practice labs.",
+    "section": "Learning",
+    "sectionNote": "Paths, courses and practice"
+  },
+  "kickers": {
+    "catalog": "Learning Studio",
+    "path": "Learning path",
+    "course": "Course",
+    "lesson": "{course} · Lesson {lesson}",
+    "practice": "Practice"
+  },
+  "catalog": {
+    "lede": "Practice engineering judgment using source code and production cases.",
+    "explore": "Explore the path",
+    "course": "Course",
+    "practice": "Practice",
+    "planned": "Planned paths",
+    "plannedNote": "No lessons written yet"
+  },
+  "path": {
+    "progression": "Progression",
+    "stage": "Stage {n}",
+    "outcome": "Outcome",
+    "evidence": "Evidence",
+    "guardrail": "Review guardrail",
+    "competencies": "Competencies",
+    "demonstrations": "Required demonstrations",
+    "noneRecorded": "None recorded yet",
+    "proof": "Proof required",
+    "back": "Back to the catalog",
+    "next": "Open {course}"
+  },
+  "course": {
+    "overview": "Course overview",
+    "audience": "Audience",
+    "prerequisites": "Prerequisites",
+    "outcome": "Outcome",
+    "interactive": "Interactive lesson",
+    "interactiveText": "Trace the local commit and the remote effect in lesson {lesson}.",
+    "outline": "Course outline",
+    "counts": "{modules} modules · {lessons} lessons · {interactive} interactive",
+    "module": "Module {id}",
+    "openInteractive": "Open the interactive lesson",
+    "pressure": "Principal pressure",
+    "competencies": "Competencies",
+    "evidence": "Evidence",
+    "back": "Principal engineering path",
+    "start": "Start lesson {lesson}"
+  },
+  "lesson": {
+    "open": "Open lesson {lesson}",
+    "tabsLabel": "Lesson activities",
+    "tabs": { "explore": "Explore", "predict": "Predict", "compare": "Compare", "explain": "Explain", "check": "Check" },
+    "next": "Next: {tab}",
+    "back": "Back: {tab}",
+    "outline": "Course outline",
+    "continue": "Continue learning",
+    "checkAnswer": "Check answer",
+    "reasoning": "Read the reasoning",
+    "feedbackOnly": "Feedback only · nothing is kept",
+    "explore": {
+      "heading": "Inspect the source",
+      "pinned": "Pinned source",
+      "excerpt": "{section} excerpt",
+      "caption": "Selected lines from the pinned revision. Gaps mark omitted lines.",
+      "gap": "Lines omitted",
+      "inspect": "Inspect {term}",
+      "inspector": "Source inspector",
+      "empty": "Select an underlined term to see how it works in this service.",
+      "clear": "Clear the selected term",
+      "browse": "Browse source terms"
+    },
+    "predict": { "heading": "Predict the refactor" },
+    "compare": {
+      "heading": "Two paths through approve",
+      "note": "Reasoned from source and Spring’s documented behavior · not a run",
+      "written": "As written",
+      "hypothetical": "Hypothetical",
+      "diverges": "Diverges here",
+      "step": "Step {n}: "
+    },
+    "explain": {
+      "heading": "Explain from memory",
+      "placeholder": "Write your explanation",
+      "notKept": "Not kept: your words stay on this page until you leave it.",
+      "criteria": "Review criteria"
+    },
+    "check": {
+      "heading": "Defend a review conclusion",
+      "note": "Feedback only · nothing is graded or kept",
+      "evidence": "What evidence would settle it?",
+      "plan": "Your evidence plan",
+      "placeholder": "Write your plan",
+      "notKept": "Not kept: checking an answer or leaving the page clears your plan.",
+      "tests": "Inspect the repository’s uncertainty and concurrency tests",
+      "practice": "Practice with incident cases"
+    }
+  },
+  "clinic": {
+    "cases": "Cases",
+    "brief": "Case brief",
+    "reported": "What was reported",
+    "uncertainty": "Uncertainty",
+    "promise": "Customer promise",
+    "sources": "Sources from the brief",
+    "question": "Design question",
+    "bring": "Evidence to bring",
+    "back": "Back to the catalog",
+    "next": "Open the modernization lab"
+  },
+  "lab": {
+    "promise": "Customer promise and ownership",
+    "options": "Options",
+    "benefit": "Potential benefit",
+    "risk": "Cost and risk",
+    "evidence": "Required evidence",
+    "hold": "Hold condition",
+    "gates": "Qualification gates",
+    "gate": "Gate {n}",
+    "back": "Back to the incident clinic",
+    "next": "Review the proposal"
+  },
+  "review": {
+    "assignment": "Read the capstone assignment",
+    "artifacts": "{n} required artifacts",
+    "material": "Review material",
+    "materialText": "Mark the dimensions the proposed evidence covers.",
+    "coverageOnly": "Coverage only: marking a dimension records nothing and grades nothing.",
+    "marked": "{marked} of {total} dimensions marked. Missing {missing}.",
+    "allMarked": "All {total} dimensions marked.",
+    "check": "Check coverage",
+    "clear": "Clear",
+    "independent": "Independent review",
+    "back": "Back to the modernization lab",
+    "next": "See the learning path"
+  }
+}

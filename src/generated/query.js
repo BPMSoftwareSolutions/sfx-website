@@ -822,44 +822,239 @@ return errors === 0;
 validate893.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const validate_workbench = validate894;
-const schema1167 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/query/workbench/v14.json","title":"Query parameters of the workbench","description":"What every page under the adminWorkbench endpoint (src/policy/endpoints.json) reads from its query string: ?notice names the outcome of the post that redirected here (Post/Redirect/Get), ?from where a moved conversation came from (so the notice can offer Undo), ?confirm=delete asks a conversation page to show its delete confirmation; v2 (docs/outcome-views-plan.md 4.7): ?sample the retained turn a view editor previews against, and the views notices; v3 (docs/gcp-integration-plan.md section 6.3): ?service picks a declared service for the composer, ?unit a program unit, ?tab and ?turn the review panel's tab and delivered turn, and ?download=1 answers the review's page as an attachment. v4 (docs/capability-composer-plan.md 7.2 and 8): the Capability Composer's view state: ?q and ?section the catalog panel's search, ?card and ?binding the selection the inspector shows, ?viewpoint, ?altitude, ?outline=1, ?inspect (findings or trail), the simulate page's ?kind, ?step and the replayed ?conversation and ?turn, and the composer's notices. Validated with the generated validator (src/generated/query.js); an invalid value is ignored.","type":"object","additionalProperties":false,"properties":{"notice":{"enum":["created","added","admitted","cancelled","restored","renamed","moved","removed","pinned","unpinned","archived","unarchived","deleted","expired","busy","conflict","limit-conversations","limit-turns","limit-admissions","needs-identity","disabled","ended","unavailable","refused","uncertain","not-found","view-saved","view-published","view-restored","view-archived","view-conflict","not-declared","provider-read","composition-created","composition-renamed","composition-duplicated","composition-deleted","card-placed","card-moved","cards-arranged","card-expanded","card-collapsed","card-removed","card-repinned","card-repinned-unbound","bound","unbound","already-bound","undone","redone","revision-restored","nothing-to-undo","nothing-to-redo","asked","too-large","not-pinnable","limit-compositions","limit-cards","limit-bindings","off-canvas","canvas-full","unchanged","not-in-catalog","proposal-layout-applied","proposal-meaning-applied","proposal-dismissed","proposal-stale","proposal-not-applicable","act-proposed","continuation-proposed","no-continuation","composition-derived","not-derivable","promotion-declared","promotion-refused","promotion-uncertain","promotion-unavailable","not-configured","undeclarable","unfed","already-declared","target-taken","provider-changed","provider-undeclared"],"$comment":"Only a code crosses the URL; the words for each live in src/content/workbench.json, whose contract requires one message per code. v4: the Capability Composer's outcomes (plan 7.5). v5: applying or dismissing an OV3 proposal (CC9). v6 (docs/incident-operations-plan.md 7.2, 7.8): an incident act proposed into the viewer's own conversation (act-proposed), a continuation proposed (continuation-proposed), and a run that kept no continuation to resume (no-continuation). v7 (docs/compose-orchestration-plan.md 7.3): a derivation applied (composition-derived), a call that cannot be derived from (not-derivable), a card a claim names kept (card-called), the segment removed (segment-removed). v12 (the owner, 2026-11-17: promotion declares directly in the estate database, deterministic and not dependent on the estate): the promote post's outcomes. promotion-declared, promotion-refused, promotion-uncertain, promotion-unavailable: what the declaration answered; not-configured: no estate database to declare into; undeclarable: bindings the estate's grammar cannot declare; unfed: cards after the first that no binding feeds, so each would send its provider an empty request; already-declared: this revision is declared already, with this text; target-taken: the id names a capability this composition did not declare, or one of its own providers; provider-changed: a provider's declaration no longer has the contract its card pinned (re-pin it); provider-undeclared: a card's capability is not declared as a provider in the estate, so no operation can bind it by reference."},"from":{"anyOf":[{"const":"none"},{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/projectId"}],"$comment":"With notice=moved or removed: the project the conversation was in (none: no project). The Undo post moves it back."},"sample":{"anyOf":[{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/turnId"},{"$ref":"https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/keptRecordRef"}],"$comment":"v2: the retained turn a view editor previews against. v6 (docs/incident-operations-plan.md 4.5, V8): or a kept incident's record, for an editor who also holds operations."},"confirm":{"const":"delete","$comment":"Shows the delete confirmation without a script (the menu's Delete links here)."},"service":{"anyOf":[{"$ref":"https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/serviceId"},{"$ref":"https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/serviceKey"}],"$comment":"v2: the declared service whose chip and input the composer shows (J1). v6: on the Service levels tab, one service the condition read covers (7.2, U20): a fact the read names, never a list in the website (4.4). The composer uses only a declared service."},"unit":{"$ref":"https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/unitKey","$comment":"v2: the program unit a project page's composer starts (R1)."},"tab":{"anyOf":[{"enum":["page","basis","timing"],"$comment":"The review panel's tabs (6.7)."},{"$ref":"https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/incidentSection"},{"$ref":"https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/serviceLevelsTab"},{"$ref":"https://www.sidefx.io/contracts/workbench/operations/runs/v8.json#/$defs/tab"}],"$comment":"v2: the review panel's tab (6.7); page when absent. v6 (docs/incident-operations-plan.md 7.2, 7.8): also an incident's section, a Service levels section or a run page's tab, each list declared once in workbench/operations-defs. Each route reads only its own list; a value of another route's list is ignored there. v7: a run page's tabs are workbench/operations/runs v2 tab (with orchestration)."},"turn":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/turnId","$comment":"v2: the delivered turn the review panel shows; the latest delivered one when absent."},"download":{"const":"1","$comment":"v2: the review page route answers the verified bytes as an attachment."},"q":{"type":"string","minLength":1,"maxLength":80,"pattern":"^[\\p{L}\\p{N} ._:/'’&()+,-]+$","$comment":"v4: the catalog panel's search text: a plain filter over what the catalog answered (CD14), in the characters an id or a name uses. policy/workbench compose.searchMaxChars bounds it further. Never logged (CC15)."},"section":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v3.json#/$defs/namespaceId","$comment":"v4: the catalog section shown: a namespace as the catalog answered it (CD14)."},"card":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v3.json#/$defs/cardId","$comment":"v4: the selected card: the inspector shows it, so selection works without a script."},"binding":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v3.json#/$defs/bindingId","$comment":"v4: the selected binding."},"viewpoint":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v3.json#/$defs/viewpoint","$comment":"v4: what is drawn of the candidate (CD17); capabilities when absent."},"altitude":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v3.json#/$defs/altitude","$comment":"v4: how far in (3.5); the assembly (the canvas) when absent."},"outline":{"const":"1","$comment":"v4: the composition as the outline form (screen 15)."},"inspect":{"enum":["findings","trail","proposal"],"$comment":"v4: the inspector shows the candidate's findings or its revision trail. v5: or a proposal's meaning part, operation by operation (with turn: the turn that carried it). v7: or one operation of the scenario (with op)."},"kind":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v3.json#/$defs/simulationKind","$comment":"v4: the simulation the simulate page shows (CC7)."},"step":{"type":"string","pattern":"^(?:0|[1-9][0-9]{0,3})$","$comment":"v4: a step: the walkthrough's (U32), or the kept step an evidence replay plays to."},"conversation":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/conversationId","$comment":"v4: with ?turn, the viewer's own finished turn an evidence replay draws (CD13, CC12)."},"panel":{"enum":["catalog","inspector","ov3"],"$comment":"v4: which panel the composer shows as its sheet on a phone: URL state, so it works without a script (6.7). Above a phone's width the OV3 panel is always shown, and the inspector beside it while something is selected or it is asked for."},"run":{"type":"string","minLength":1,"maxLength":200,"$comment":"v6 (docs/incident-operations-plan.md 7.8): what was typed in \"Inspect a run by its id\" on the Runs tab. The runs track (shared edit, for the lead to merge): a value of policy/sfx-api's runId pattern (the same as workbench/defs runId) is answered 303 to its page; any other is answered with the Runs tab and its inspect state invalid (workbench/operations/runs), never echoed, so an invalid id is the notice rather than ignored (TRACKS runs). Bounded so a long value is refused by the contract."},"filter":{"$ref":"https://www.sidefx.io/contracts/workbench/operations/runs/v8.json#/$defs/filter","$comment":"v6 (7.8, screen 23; the runs track's shared edit): the Runs tab's filter, a link per filter so it works without a script; all when absent."},"open":{"$ref":"https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v7.json#/$defs/executionKey","$comment":"Deepest open execution in a run or captured-run composition view."},"steps":{"$ref":"https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v7.json#/$defs/executionKey","$comment":"Execution whose retained operations are shown in a run or captured-run composition view."},"derive":{"$ref":"https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v7.json#/$defs/executionKey","$comment":"The whole run (root) or an explicit invocation cursor selected for derivation."}},"examples":[{"notice":"moved","from":"none"},{"tab":"basis","turn":"t0a1b2c3d4e"},{"q":"financial","section":"sidefx:capabilities","card":"c2"},{"kind":"replay","conversation":"c0a1b2c3d4e5f","turn":"t0a1b2c3d4e"},{"tab":"impact"},{"tab":"signals","service":"executive-financial-review"},{"run":"82edb03d-1f36-41c2-aa2b-80e132a90051"},{"tab":"turns"},{"sample":"5b2d8e40-71c3-4a96-b0f7-3c9e1a6d2f58.0.r0"}],"$comment":"v5: inspect=proposal; the proposal notices (CC9). v6 (docs/incident-operations-plan.md 7.2, 7.8, 4.5): tab gains an incident's sections, the Service levels sections and a run page's tabs; service may name a service the condition read covers; run names a run to inspect; sample may name a kept incident's record; the propose and continue posts' notices. v7 (flight frontier-compose-orchestration-f1-20261115, docs/compose-orchestration-plan.md 7.1): tab orchestration; open, steps and derive (the Orchestration tab); inspect operation and op, and compare (the composer); the derivation notices; filter at workbench/operations/runs v2. By reference (flight frontier-composition-correction-20261116; docs/composition-by-reference.md CE1 to CE3): op, compare and inspect=operation went with the scenario they addressed."};
-const schema166 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/generated/workbench-project-ids.json","$comment":"GENERATED by scripts/contracts/generate.mjs. Do not edit; edit the source and run: node scripts/contracts/generate.mjs","description":"Workbench project ids declared in src/content/workbench-projects.json; the move post, the workbench query and stored conversations may only name these","type":"string","enum":["ov3-foundry","observatory","reporting-flights","sidefx-website","gcp-integration","reliability"]};
+export const validate_workbench_learning = validate894;
+const schema1167 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/query/workbench-learning/v1.json","title":"Query parameters of the Learning Studio","description":"What the Learning Studio's pages under a project (/p/{id}/learning and below; designs/learning-studio) read from their query string: ?tab a lesson's tab after Explore; ?answer the answer a person chose in a lesson's Predict or Check form or in a case's form, and ?case which case; ?covered each review dimension marked on the capstone checklist. Every one comes from a link or a GET form the server renders. Validated with the generated validator (src/generated/query.js); an invalid value is ignored. Nothing is kept: the server draws the feedback for the answer chosen from the declared content.","$comment":"Apart from query/workbench, so the studio needs no version of the workbench's shared contracts. A case, an answer and a dimension are also checked against the declared content (content/workbench-learning-catalog) by src/server/workbench/learning-admin.js; one that is not declared is ignored like an invalid value. covered is the one repeated parameter (a checkbox per dimension), read whole (src/lib/validate.js readQueryValues).","type":"object","additionalProperties":false,"properties":{"tab":{"enum":["predict","compare","explain","check"],"$comment":"A lesson's tab; Explore is the lesson's own path (src/lib/workbench-paths.js LESSON_TABS)."},"answer":{"type":"string","pattern":"^[0-5]$","$comment":"The index of the answer chosen: an exercise declares at most six answers."},"case":{"type":"string","pattern":"^[A-Z]-[0-9]{2}$","$comment":"The incident clinic's case whose form was checked."},"covered":{"type":"array","minItems":1,"maxItems":9,"uniqueItems":true,"items":{"type":"string","pattern":"^R[1-9]$"},"$comment":"The review dimensions marked on the capstone checklist; coverage only, nothing graded."}},"examples":[{"tab":"predict","answer":"1"},{"tab":"compare"},{"case":"R-01","answer":"0"},{"covered":["R1","R3"]}]};
+const pattern691 = new RegExp("^[0-5]$", "u");
+const pattern692 = new RegExp("^[A-Z]-[0-9]{2}$", "u");
+const pattern693 = new RegExp("^R[1-9]$", "u");
+
+function validate894(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+/*# sourceURL="https://www.sidefx.io/contracts/query/workbench-learning/v1.json" */;
+let vErrors = null;
+let errors = 0;
+const evaluated0 = validate894.evaluated;
+if(evaluated0.dynamicProps){
+evaluated0.props = undefined;
+}
+if(evaluated0.dynamicItems){
+evaluated0.items = undefined;
+}
+if(data && typeof data == "object" && !Array.isArray(data)){
+for(const key0 in data){
+if(!((((key0 === "tab") || (key0 === "answer")) || (key0 === "case")) || (key0 === "covered"))){
+const err0 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
+if(vErrors === null){
+vErrors = [err0];
+}
+else {
+vErrors.push(err0);
+}
+errors++;
+}
+}
+if(data.tab !== undefined){
+let data0 = data.tab;
+if(!((((data0 === "predict") || (data0 === "compare")) || (data0 === "explain")) || (data0 === "check"))){
+const err1 = {instancePath:instancePath+"/tab",schemaPath:"#/properties/tab/enum",keyword:"enum",params:{allowedValues: schema1167.properties.tab.enum},message:"must be equal to one of the allowed values"};
+if(vErrors === null){
+vErrors = [err1];
+}
+else {
+vErrors.push(err1);
+}
+errors++;
+}
+}
+if(data.answer !== undefined){
+let data1 = data.answer;
+if(typeof data1 === "string"){
+if(!pattern691.test(data1)){
+const err2 = {instancePath:instancePath+"/answer",schemaPath:"#/properties/answer/pattern",keyword:"pattern",params:{pattern: "^[0-5]$"},message:"must match pattern \""+"^[0-5]$"+"\""};
+if(vErrors === null){
+vErrors = [err2];
+}
+else {
+vErrors.push(err2);
+}
+errors++;
+}
+}
+else {
+const err3 = {instancePath:instancePath+"/answer",schemaPath:"#/properties/answer/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err3];
+}
+else {
+vErrors.push(err3);
+}
+errors++;
+}
+}
+if(data.case !== undefined){
+let data2 = data.case;
+if(typeof data2 === "string"){
+if(!pattern692.test(data2)){
+const err4 = {instancePath:instancePath+"/case",schemaPath:"#/properties/case/pattern",keyword:"pattern",params:{pattern: "^[A-Z]-[0-9]{2}$"},message:"must match pattern \""+"^[A-Z]-[0-9]{2}$"+"\""};
+if(vErrors === null){
+vErrors = [err4];
+}
+else {
+vErrors.push(err4);
+}
+errors++;
+}
+}
+else {
+const err5 = {instancePath:instancePath+"/case",schemaPath:"#/properties/case/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err5];
+}
+else {
+vErrors.push(err5);
+}
+errors++;
+}
+}
+if(data.covered !== undefined){
+let data3 = data.covered;
+if(Array.isArray(data3)){
+if(data3.length > 9){
+const err6 = {instancePath:instancePath+"/covered",schemaPath:"#/properties/covered/maxItems",keyword:"maxItems",params:{limit: 9},message:"must NOT have more than 9 items"};
+if(vErrors === null){
+vErrors = [err6];
+}
+else {
+vErrors.push(err6);
+}
+errors++;
+}
+if(data3.length < 1){
+const err7 = {instancePath:instancePath+"/covered",schemaPath:"#/properties/covered/minItems",keyword:"minItems",params:{limit: 1},message:"must NOT have fewer than 1 items"};
+if(vErrors === null){
+vErrors = [err7];
+}
+else {
+vErrors.push(err7);
+}
+errors++;
+}
+const len0 = data3.length;
+for(let i0=0; i0<len0; i0++){
+let data4 = data3[i0];
+if(typeof data4 === "string"){
+if(!pattern693.test(data4)){
+const err8 = {instancePath:instancePath+"/covered/" + i0,schemaPath:"#/properties/covered/items/pattern",keyword:"pattern",params:{pattern: "^R[1-9]$"},message:"must match pattern \""+"^R[1-9]$"+"\""};
+if(vErrors === null){
+vErrors = [err8];
+}
+else {
+vErrors.push(err8);
+}
+errors++;
+}
+}
+else {
+const err9 = {instancePath:instancePath+"/covered/" + i0,schemaPath:"#/properties/covered/items/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err9];
+}
+else {
+vErrors.push(err9);
+}
+errors++;
+}
+}
+let i1 = data3.length;
+let j0;
+if(i1 > 1){
+const indices0 = {};
+for(;i1--;){
+let item0 = data3[i1];
+if(typeof item0 !== "string"){
+continue;
+}
+if(typeof indices0[item0] == "number"){
+j0 = indices0[item0];
+const err10 = {instancePath:instancePath+"/covered",schemaPath:"#/properties/covered/uniqueItems",keyword:"uniqueItems",params:{i: i1, j: j0},message:"must NOT have duplicate items (items ## "+j0+" and "+i1+" are identical)"};
+if(vErrors === null){
+vErrors = [err10];
+}
+else {
+vErrors.push(err10);
+}
+errors++;
+break;
+}
+indices0[item0] = i1;
+}
+}
+}
+else {
+const err11 = {instancePath:instancePath+"/covered",schemaPath:"#/properties/covered/type",keyword:"type",params:{type: "array"},message:"must be array"};
+if(vErrors === null){
+vErrors = [err11];
+}
+else {
+vErrors.push(err11);
+}
+errors++;
+}
+}
+}
+else {
+const err12 = {instancePath,schemaPath:"#/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err12];
+}
+else {
+vErrors.push(err12);
+}
+errors++;
+}
+validate894.errors = vErrors;
+return errors === 0;
+}
+validate894.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+
+/** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
+export const validate_workbench = validate895;
+const schema1168 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/query/workbench/v14.json","title":"Query parameters of the workbench","description":"What every page under the adminWorkbench endpoint (src/policy/endpoints.json) reads from its query string: ?notice names the outcome of the post that redirected here (Post/Redirect/Get), ?from where a moved conversation came from (so the notice can offer Undo), ?confirm=delete asks a conversation page to show its delete confirmation; v2 (docs/outcome-views-plan.md 4.7): ?sample the retained turn a view editor previews against, and the views notices; v3 (docs/gcp-integration-plan.md section 6.3): ?service picks a declared service for the composer, ?unit a program unit, ?tab and ?turn the review panel's tab and delivered turn, and ?download=1 answers the review's page as an attachment. v4 (docs/capability-composer-plan.md 7.2 and 8): the Capability Composer's view state: ?q and ?section the catalog panel's search, ?card and ?binding the selection the inspector shows, ?viewpoint, ?altitude, ?outline=1, ?inspect (findings or trail), the simulate page's ?kind, ?step and the replayed ?conversation and ?turn, and the composer's notices. Validated with the generated validator (src/generated/query.js); an invalid value is ignored.","type":"object","additionalProperties":false,"properties":{"notice":{"enum":["created","added","admitted","cancelled","restored","renamed","moved","removed","pinned","unpinned","archived","unarchived","deleted","expired","busy","conflict","limit-conversations","limit-turns","limit-admissions","needs-identity","disabled","ended","unavailable","refused","uncertain","not-found","view-saved","view-published","view-restored","view-archived","view-conflict","not-declared","provider-read","composition-created","composition-renamed","composition-duplicated","composition-deleted","card-placed","card-moved","cards-arranged","card-expanded","card-collapsed","card-removed","card-repinned","card-repinned-unbound","bound","unbound","already-bound","undone","redone","revision-restored","nothing-to-undo","nothing-to-redo","asked","too-large","not-pinnable","limit-compositions","limit-cards","limit-bindings","off-canvas","canvas-full","unchanged","not-in-catalog","proposal-layout-applied","proposal-meaning-applied","proposal-dismissed","proposal-stale","proposal-not-applicable","act-proposed","continuation-proposed","no-continuation","composition-derived","not-derivable","promotion-declared","promotion-refused","promotion-uncertain","promotion-unavailable","not-configured","undeclarable","unfed","already-declared","target-taken","provider-changed","provider-undeclared"],"$comment":"Only a code crosses the URL; the words for each live in src/content/workbench.json, whose contract requires one message per code. v4: the Capability Composer's outcomes (plan 7.5). v5: applying or dismissing an OV3 proposal (CC9). v6 (docs/incident-operations-plan.md 7.2, 7.8): an incident act proposed into the viewer's own conversation (act-proposed), a continuation proposed (continuation-proposed), and a run that kept no continuation to resume (no-continuation). v7 (docs/compose-orchestration-plan.md 7.3): a derivation applied (composition-derived), a call that cannot be derived from (not-derivable), a card a claim names kept (card-called), the segment removed (segment-removed). v12 (the owner, 2026-11-17: promotion declares directly in the estate database, deterministic and not dependent on the estate): the promote post's outcomes. promotion-declared, promotion-refused, promotion-uncertain, promotion-unavailable: what the declaration answered; not-configured: no estate database to declare into; undeclarable: bindings the estate's grammar cannot declare; unfed: cards after the first that no binding feeds, so each would send its provider an empty request; already-declared: this revision is declared already, with this text; target-taken: the id names a capability this composition did not declare, or one of its own providers; provider-changed: a provider's declaration no longer has the contract its card pinned (re-pin it); provider-undeclared: a card's capability is not declared as a provider in the estate, so no operation can bind it by reference."},"from":{"anyOf":[{"const":"none"},{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/projectId"}],"$comment":"With notice=moved or removed: the project the conversation was in (none: no project). The Undo post moves it back."},"sample":{"anyOf":[{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/turnId"},{"$ref":"https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/keptRecordRef"}],"$comment":"v2: the retained turn a view editor previews against. v6 (docs/incident-operations-plan.md 4.5, V8): or a kept incident's record, for an editor who also holds operations."},"confirm":{"const":"delete","$comment":"Shows the delete confirmation without a script (the menu's Delete links here)."},"service":{"anyOf":[{"$ref":"https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/serviceId"},{"$ref":"https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/serviceKey"}],"$comment":"v2: the declared service whose chip and input the composer shows (J1). v6: on the Service levels tab, one service the condition read covers (7.2, U20): a fact the read names, never a list in the website (4.4). The composer uses only a declared service."},"unit":{"$ref":"https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/unitKey","$comment":"v2: the program unit a project page's composer starts (R1)."},"tab":{"anyOf":[{"enum":["page","basis","timing"],"$comment":"The review panel's tabs (6.7)."},{"$ref":"https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/incidentSection"},{"$ref":"https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/serviceLevelsTab"},{"$ref":"https://www.sidefx.io/contracts/workbench/operations/runs/v8.json#/$defs/tab"}],"$comment":"v2: the review panel's tab (6.7); page when absent. v6 (docs/incident-operations-plan.md 7.2, 7.8): also an incident's section, a Service levels section or a run page's tab, each list declared once in workbench/operations-defs. Each route reads only its own list; a value of another route's list is ignored there. v7: a run page's tabs are workbench/operations/runs v2 tab (with orchestration)."},"turn":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/turnId","$comment":"v2: the delivered turn the review panel shows; the latest delivered one when absent."},"download":{"const":"1","$comment":"v2: the review page route answers the verified bytes as an attachment."},"q":{"type":"string","minLength":1,"maxLength":80,"pattern":"^[\\p{L}\\p{N} ._:/'’&()+,-]+$","$comment":"v4: the catalog panel's search text: a plain filter over what the catalog answered (CD14), in the characters an id or a name uses. policy/workbench compose.searchMaxChars bounds it further. Never logged (CC15)."},"section":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v3.json#/$defs/namespaceId","$comment":"v4: the catalog section shown: a namespace as the catalog answered it (CD14)."},"card":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v3.json#/$defs/cardId","$comment":"v4: the selected card: the inspector shows it, so selection works without a script."},"binding":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v3.json#/$defs/bindingId","$comment":"v4: the selected binding."},"viewpoint":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v3.json#/$defs/viewpoint","$comment":"v4: what is drawn of the candidate (CD17); capabilities when absent."},"altitude":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v3.json#/$defs/altitude","$comment":"v4: how far in (3.5); the assembly (the canvas) when absent."},"outline":{"const":"1","$comment":"v4: the composition as the outline form (screen 15)."},"inspect":{"enum":["findings","trail","proposal"],"$comment":"v4: the inspector shows the candidate's findings or its revision trail. v5: or a proposal's meaning part, operation by operation (with turn: the turn that carried it). v7: or one operation of the scenario (with op)."},"kind":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v3.json#/$defs/simulationKind","$comment":"v4: the simulation the simulate page shows (CC7)."},"step":{"type":"string","pattern":"^(?:0|[1-9][0-9]{0,3})$","$comment":"v4: a step: the walkthrough's (U32), or the kept step an evidence replay plays to."},"conversation":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/conversationId","$comment":"v4: with ?turn, the viewer's own finished turn an evidence replay draws (CD13, CC12)."},"panel":{"enum":["catalog","inspector","ov3"],"$comment":"v4: which panel the composer shows as its sheet on a phone: URL state, so it works without a script (6.7). Above a phone's width the OV3 panel is always shown, and the inspector beside it while something is selected or it is asked for."},"run":{"type":"string","minLength":1,"maxLength":200,"$comment":"v6 (docs/incident-operations-plan.md 7.8): what was typed in \"Inspect a run by its id\" on the Runs tab. The runs track (shared edit, for the lead to merge): a value of policy/sfx-api's runId pattern (the same as workbench/defs runId) is answered 303 to its page; any other is answered with the Runs tab and its inspect state invalid (workbench/operations/runs), never echoed, so an invalid id is the notice rather than ignored (TRACKS runs). Bounded so a long value is refused by the contract."},"filter":{"$ref":"https://www.sidefx.io/contracts/workbench/operations/runs/v8.json#/$defs/filter","$comment":"v6 (7.8, screen 23; the runs track's shared edit): the Runs tab's filter, a link per filter so it works without a script; all when absent."},"open":{"$ref":"https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v7.json#/$defs/executionKey","$comment":"Deepest open execution in a run or captured-run composition view."},"steps":{"$ref":"https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v7.json#/$defs/executionKey","$comment":"Execution whose retained operations are shown in a run or captured-run composition view."},"derive":{"$ref":"https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v7.json#/$defs/executionKey","$comment":"The whole run (root) or an explicit invocation cursor selected for derivation."}},"examples":[{"notice":"moved","from":"none"},{"tab":"basis","turn":"t0a1b2c3d4e"},{"q":"financial","section":"sidefx:capabilities","card":"c2"},{"kind":"replay","conversation":"c0a1b2c3d4e5f","turn":"t0a1b2c3d4e"},{"tab":"impact"},{"tab":"signals","service":"executive-financial-review"},{"run":"82edb03d-1f36-41c2-aa2b-80e132a90051"},{"tab":"turns"},{"sample":"5b2d8e40-71c3-4a96-b0f7-3c9e1a6d2f58.0.r0"}],"$comment":"v5: inspect=proposal; the proposal notices (CC9). v6 (docs/incident-operations-plan.md 7.2, 7.8, 4.5): tab gains an incident's sections, the Service levels sections and a run page's tabs; service may name a service the condition read covers; run names a run to inspect; sample may name a kept incident's record; the propose and continue posts' notices. v7 (flight frontier-compose-orchestration-f1-20261115, docs/compose-orchestration-plan.md 7.1): tab orchestration; open, steps and derive (the Orchestration tab); inspect operation and op, and compare (the composer); the derivation notices; filter at workbench/operations/runs v2. By reference (flight frontier-composition-correction-20261116; docs/composition-by-reference.md CE1 to CE3): op, compare and inspect=operation went with the scenario they addressed."};
+const schema166 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/generated/workbench-project-ids.json","$comment":"GENERATED by scripts/contracts/generate.mjs. Do not edit; edit the source and run: node scripts/contracts/generate.mjs","description":"Workbench project ids declared in src/content/workbench-projects.json; the move post, the workbench query and stored conversations may only name these","type":"string","enum":["ov3-foundry","observatory","reporting-flights","sidefx-website","gcp-integration","reliability","learning-studio"]};
 const schema171 = {"type":"string","pattern":"^t[0-9a-z]{10}$","$comment":"t and 10 random base-36 characters."};
-const schema1170 = {"type":"string","pattern":"^[A-Za-z0-9][A-Za-z0-9_-]{0,63}\\.(?:0|[1-9][0-9]{0,8})\\.r(?:0|[1-9][0-9]{0,2})$","maxLength":80,"$comment":"One record of a kept incident, as a view's preview sample names it (4.5's V8 row): the capture's key, then r and the record's index (0 is the incident's own record). A turn id has no dot, so the two never collide."};
+const schema1171 = {"type":"string","pattern":"^[A-Za-z0-9][A-Za-z0-9_-]{0,63}\\.(?:0|[1-9][0-9]{0,8})\\.r(?:0|[1-9][0-9]{0,2})$","maxLength":80,"$comment":"One record of a kept incident, as a view's preview sample names it (4.5's V8 row): the capture's key, then r and the record's index (0 is the incident's own record). A turn id has no dot, so the two never collide."};
 const schema204 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/generated/workbench-service-ids.json","$comment":"GENERATED by scripts/contracts/generate.mjs. Do not edit; edit the source and run: node scripts/contracts/generate.mjs","description":"Declared service ids (src/content/workbench-services.json); the service-objective post, the workbench query and a turn's service may only name these","type":"string","enum":["executive-financial-review","executive-financial-report"]};
 const schema829 = {"type":"string","pattern":"^[a-z0-9][a-z0-9._-]{0,99}$","$comment":"A service as the condition read names the services it covers (U20, 4.4): a fact, never a list in the website, so a new service whose levels are shown needs no website change."};
 const schema905 = {"type":"string","pattern":"^[1-9][0-9]?\\.[1-9][0-9]?$","$comment":"A unit as a query or a post names it: <demonstration>.<unit>, within the project's own program."};
-const schema1174 = {"enum":["overview","impact","response","communications","recovery","learning","data"],"$comment":"The incident page's sections, in the circuit's order (the design's incident frame): declared once, referenced by query/workbench tab, the incident part's view data and content/workbench-operations incident.sections (section 8: a list two contracts share is declared once)."};
-const schema1175 = {"enum":["objectives","signals","measures"],"$comment":"The Service levels tab's sections (7.2 ?tab=): objectives (each with its counts first), signals, measures."};
+const schema1175 = {"enum":["overview","impact","response","communications","recovery","learning","data"],"$comment":"The incident page's sections, in the circuit's order (the design's incident frame): declared once, referenced by query/workbench tab, the incident part's view data and content/workbench-operations incident.sections (section 8: a list two contracts share is declared once)."};
+const schema1176 = {"enum":["objectives","signals","measures"],"$comment":"The Service levels tab's sections (7.2 ?tab=): objectives (each with its counts first), signals, measures."};
 const schema725 = {"type":"string","pattern":"^[A-Za-z0-9][A-Za-z0-9._:/-]{0,99}$","$comment":"An estate namespace as the API names it (workbench/journey namespaceId's rule)."};
 const schema264 = {"type":"string","pattern":"^c[0-9]{1,4}$","$comment":"c and a number the composition mints once (its counters), never reused, so a revision, a finding or a proposal that names a card names one placement only."};
 const schema265 = {"type":"string","pattern":"^b[0-9]{1,4}$","$comment":"b and a number the composition mints once (its counters), never reused."};
-const schema1183 = {"enum":["capabilities","contracts","providers","workflow","orchestration"],"$comment":"What is drawn of one candidate (CD17): never the candidate itself."};
-const schema1184 = {"enum":["domain","assembly","capability","detail"],"$comment":"How far in (3.5): the circuit domain, the circuit assembly (the canvas), one capability circuit, its detailed circuits."};
-const schema1185 = {"enum":["walkthrough","fixtures","replay"],"$comment":"The three simulations (3.6, CC7): a walkthrough of the estate's projection (nothing runs), a fixture test (a run, by approval), an evidence replay (what a finished run kept). Meaning, so a closed list: a fourth is a version and a review."};
+const schema1184 = {"enum":["capabilities","contracts","providers","workflow","orchestration"],"$comment":"What is drawn of one candidate (CD17): never the candidate itself."};
+const schema1185 = {"enum":["domain","assembly","capability","detail"],"$comment":"How far in (3.5): the circuit domain, the circuit assembly (the canvas), one capability circuit, its detailed circuits."};
+const schema1186 = {"enum":["walkthrough","fixtures","replay"],"$comment":"The three simulations (3.6, CC7): a walkthrough of the estate's projection (nothing runs), a fixture test (a run, by approval), an evidence replay (what a finished run kept). Meaning, so a closed list: a fourth is a version and a review."};
 const schema164 = {"type":"string","pattern":"^c[0-9a-z]{12}$","$comment":"c and 12 random base-36 characters; part of the conversation's URL."};
-const schema1187 = {"enum":["all","not-fulfilled","failed","not-kept","running"],"$comment":"The Runs tab's filters (query/workbench filter), declared once here: all; not-fulfilled (an outcome its published view marks caution or negative); failed (the run store says failed); not-kept (no account is kept: its evidence was incomplete or is not read yet); running (no end is recorded)."};
-const schema1188 = {"type":"string","pattern":"^(?:root|[1-9][0-9]{0,15})$","$comment":"One executed capability of a run: root, the run's own capability, or the cursor of the call that reached it. The Orchestration tab's open and steps (query/workbench) name one."};
+const schema1188 = {"enum":["all","not-fulfilled","failed","not-kept","running"],"$comment":"The Runs tab's filters (query/workbench filter), declared once here: all; not-fulfilled (an outcome its published view marks caution or negative); failed (the run store says failed); not-kept (no account is kept: its evidence was incomplete or is not read yet); running (no end is recorded)."};
+const schema1189 = {"type":"string","pattern":"^(?:root|[1-9][0-9]{0,15})$","$comment":"One executed capability of a run: root, the run's own capability, or the cursor of the call that reached it. The Orchestration tab's open and steps (query/workbench) name one."};
 const func80 = Object.prototype.hasOwnProperty;
 const pattern146 = new RegExp("^t[0-9a-z]{10}$", "u");
-const pattern692 = new RegExp("^[A-Za-z0-9][A-Za-z0-9_-]{0,63}\\.(?:0|[1-9][0-9]{0,8})\\.r(?:0|[1-9][0-9]{0,2})$", "u");
+const pattern695 = new RegExp("^[A-Za-z0-9][A-Za-z0-9_-]{0,63}\\.(?:0|[1-9][0-9]{0,8})\\.r(?:0|[1-9][0-9]{0,2})$", "u");
 const pattern342 = new RegExp("^[a-z0-9][a-z0-9._-]{0,99}$", "u");
 const pattern506 = new RegExp("^[1-9][0-9]?\\.[1-9][0-9]?$", "u");
-const pattern696 = new RegExp("^[\\p{L}\\p{N} ._:/'’&()+,-]+$", "u");
+const pattern699 = new RegExp("^[\\p{L}\\p{N} ._:/'’&()+,-]+$", "u");
 const pattern175 = new RegExp("^[A-Za-z0-9][A-Za-z0-9._:/-]{0,99}$", "u");
 const pattern222 = new RegExp("^c[0-9]{1,4}$", "u");
 const pattern223 = new RegExp("^b[0-9]{1,4}$", "u");
-const pattern700 = new RegExp("^(?:0|[1-9][0-9]{0,3})$", "u");
+const pattern703 = new RegExp("^(?:0|[1-9][0-9]{0,3})$", "u");
 const pattern141 = new RegExp("^c[0-9a-z]{12}$", "u");
-const pattern702 = new RegExp("^(?:root|[1-9][0-9]{0,15})$", "u");
-const schema1177 = {"anyOf":[{"$ref":"https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/runTab"},{"const":"orchestration"}],"$comment":"v2: a run page's tabs: operations-defs runTab (7.8) and orchestration (docs/compose-orchestration-plan.md 7.4), declared here once for the query, the page and the copy."};
-const schema1178 = {"enum":["summary","turns","evidence","timing","data"],"$comment":"A run page's tabs (7.8 ?tab=)."};
+const pattern705 = new RegExp("^(?:root|[1-9][0-9]{0,15})$", "u");
+const schema1178 = {"anyOf":[{"$ref":"https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/runTab"},{"const":"orchestration"}],"$comment":"v2: a run page's tabs: operations-defs runTab (7.8) and orchestration (docs/compose-orchestration-plan.md 7.4), declared here once for the query, the page and the copy."};
+const schema1179 = {"enum":["summary","turns","evidence","timing","data"],"$comment":"A run page's tabs (7.8 ?tab=)."};
 
-function validate896(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate897(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate896.evaluated;
+const evaluated0 = validate897.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -870,7 +1065,7 @@ const _errs1 = errors;
 let valid0 = false;
 const _errs2 = errors;
 if(!(((((data === "summary") || (data === "turns")) || (data === "evidence")) || (data === "timing")) || (data === "data"))){
-const err0 = {instancePath,schemaPath:"https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/runTab/enum",keyword:"enum",params:{allowedValues: schema1178.enum},message:"must be equal to one of the allowed values"};
+const err0 = {instancePath,schemaPath:"https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/runTab/enum",keyword:"enum",params:{allowedValues: schema1179.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err0];
 }
@@ -915,17 +1110,17 @@ vErrors = null;
 }
 }
 }
-validate896.errors = vErrors;
+validate897.errors = vErrors;
 return errors === 0;
 }
-validate896.evaluated = {"dynamicProps":false,"dynamicItems":false};
+validate897.evaluated = {"dynamicProps":false,"dynamicItems":false};
 
 
-function validate894(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate895(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/query/workbench/v14.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate894.evaluated;
+const evaluated0 = validate895.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -934,7 +1129,7 @@ evaluated0.items = undefined;
 }
 if(data && typeof data == "object" && !Array.isArray(data)){
 for(const key0 in data){
-if(!(func80.call(schema1167.properties, key0))){
+if(!(func80.call(schema1168.properties, key0))){
 const err0 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err0];
@@ -948,7 +1143,7 @@ errors++;
 if(data.notice !== undefined){
 let data0 = data.notice;
 if(!((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((data0 === "created") || (data0 === "added")) || (data0 === "admitted")) || (data0 === "cancelled")) || (data0 === "restored")) || (data0 === "renamed")) || (data0 === "moved")) || (data0 === "removed")) || (data0 === "pinned")) || (data0 === "unpinned")) || (data0 === "archived")) || (data0 === "unarchived")) || (data0 === "deleted")) || (data0 === "expired")) || (data0 === "busy")) || (data0 === "conflict")) || (data0 === "limit-conversations")) || (data0 === "limit-turns")) || (data0 === "limit-admissions")) || (data0 === "needs-identity")) || (data0 === "disabled")) || (data0 === "ended")) || (data0 === "unavailable")) || (data0 === "refused")) || (data0 === "uncertain")) || (data0 === "not-found")) || (data0 === "view-saved")) || (data0 === "view-published")) || (data0 === "view-restored")) || (data0 === "view-archived")) || (data0 === "view-conflict")) || (data0 === "not-declared")) || (data0 === "provider-read")) || (data0 === "composition-created")) || (data0 === "composition-renamed")) || (data0 === "composition-duplicated")) || (data0 === "composition-deleted")) || (data0 === "card-placed")) || (data0 === "card-moved")) || (data0 === "cards-arranged")) || (data0 === "card-expanded")) || (data0 === "card-collapsed")) || (data0 === "card-removed")) || (data0 === "card-repinned")) || (data0 === "card-repinned-unbound")) || (data0 === "bound")) || (data0 === "unbound")) || (data0 === "already-bound")) || (data0 === "undone")) || (data0 === "redone")) || (data0 === "revision-restored")) || (data0 === "nothing-to-undo")) || (data0 === "nothing-to-redo")) || (data0 === "asked")) || (data0 === "too-large")) || (data0 === "not-pinnable")) || (data0 === "limit-compositions")) || (data0 === "limit-cards")) || (data0 === "limit-bindings")) || (data0 === "off-canvas")) || (data0 === "canvas-full")) || (data0 === "unchanged")) || (data0 === "not-in-catalog")) || (data0 === "proposal-layout-applied")) || (data0 === "proposal-meaning-applied")) || (data0 === "proposal-dismissed")) || (data0 === "proposal-stale")) || (data0 === "proposal-not-applicable")) || (data0 === "act-proposed")) || (data0 === "continuation-proposed")) || (data0 === "no-continuation")) || (data0 === "composition-derived")) || (data0 === "not-derivable")) || (data0 === "promotion-declared")) || (data0 === "promotion-refused")) || (data0 === "promotion-uncertain")) || (data0 === "promotion-unavailable")) || (data0 === "not-configured")) || (data0 === "undeclarable")) || (data0 === "unfed")) || (data0 === "already-declared")) || (data0 === "target-taken")) || (data0 === "provider-changed")) || (data0 === "provider-undeclared"))){
-const err1 = {instancePath:instancePath+"/notice",schemaPath:"#/properties/notice/enum",keyword:"enum",params:{allowedValues: schema1167.properties.notice.enum},message:"must be equal to one of the allowed values"};
+const err1 = {instancePath:instancePath+"/notice",schemaPath:"#/properties/notice/enum",keyword:"enum",params:{allowedValues: schema1168.properties.notice.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err1];
 }
@@ -986,7 +1181,7 @@ vErrors.push(err3);
 }
 errors++;
 }
-if(!((((((data1 === "ov3-foundry") || (data1 === "observatory")) || (data1 === "reporting-flights")) || (data1 === "sidefx-website")) || (data1 === "gcp-integration")) || (data1 === "reliability"))){
+if(!(((((((data1 === "ov3-foundry") || (data1 === "observatory")) || (data1 === "reporting-flights")) || (data1 === "sidefx-website")) || (data1 === "gcp-integration")) || (data1 === "reliability")) || (data1 === "learning-studio"))){
 const err4 = {instancePath:instancePath+"/from",schemaPath:"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/projectId/enum",keyword:"enum",params:{allowedValues: schema166.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err4];
@@ -1061,7 +1256,7 @@ vErrors.push(err8);
 }
 errors++;
 }
-if(!pattern692.test(data2)){
+if(!pattern695.test(data2)){
 const err9 = {instancePath:instancePath+"/sample",schemaPath:"https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/keptRecordRef/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}\\.(?:0|[1-9][0-9]{0,8})\\.r(?:0|[1-9][0-9]{0,2})$"},message:"must match pattern \""+"^[A-Za-z0-9][A-Za-z0-9_-]{0,63}\\.(?:0|[1-9][0-9]{0,8})\\.r(?:0|[1-9][0-9]{0,2})$"+"\""};
 if(vErrors === null){
 vErrors = [err9];
@@ -1223,7 +1418,7 @@ const _errs44 = errors;
 let valid10 = false;
 const _errs45 = errors;
 if(!(((data6 === "page") || (data6 === "basis")) || (data6 === "timing"))){
-const err20 = {instancePath:instancePath+"/tab",schemaPath:"#/properties/tab/anyOf/0/enum",keyword:"enum",params:{allowedValues: schema1167.properties.tab.anyOf[0].enum},message:"must be equal to one of the allowed values"};
+const err20 = {instancePath:instancePath+"/tab",schemaPath:"#/properties/tab/anyOf/0/enum",keyword:"enum",params:{allowedValues: schema1168.properties.tab.anyOf[0].enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err20];
 }
@@ -1236,7 +1431,7 @@ var _valid3 = _errs45 === errors;
 valid10 = valid10 || _valid3;
 const _errs47 = errors;
 if(!(((((((data6 === "overview") || (data6 === "impact")) || (data6 === "response")) || (data6 === "communications")) || (data6 === "recovery")) || (data6 === "learning")) || (data6 === "data"))){
-const err21 = {instancePath:instancePath+"/tab",schemaPath:"https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/incidentSection/enum",keyword:"enum",params:{allowedValues: schema1174.enum},message:"must be equal to one of the allowed values"};
+const err21 = {instancePath:instancePath+"/tab",schemaPath:"https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/incidentSection/enum",keyword:"enum",params:{allowedValues: schema1175.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err21];
 }
@@ -1249,7 +1444,7 @@ var _valid3 = _errs47 === errors;
 valid10 = valid10 || _valid3;
 const _errs50 = errors;
 if(!(((data6 === "objectives") || (data6 === "signals")) || (data6 === "measures"))){
-const err22 = {instancePath:instancePath+"/tab",schemaPath:"https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/serviceLevelsTab/enum",keyword:"enum",params:{allowedValues: schema1175.enum},message:"must be equal to one of the allowed values"};
+const err22 = {instancePath:instancePath+"/tab",schemaPath:"https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/serviceLevelsTab/enum",keyword:"enum",params:{allowedValues: schema1176.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err22];
 }
@@ -1261,8 +1456,8 @@ errors++;
 var _valid3 = _errs50 === errors;
 valid10 = valid10 || _valid3;
 const _errs53 = errors;
-if(!(validate896(data6, {instancePath:instancePath+"/tab",parentData:data,parentDataProperty:"tab",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate896.errors : vErrors.concat(validate896.errors);
+if(!(validate897(data6, {instancePath:instancePath+"/tab",parentData:data,parentDataProperty:"tab",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate897.errors : vErrors.concat(validate897.errors);
 errors = vErrors.length;
 }
 var _valid3 = _errs53 === errors;
@@ -1349,7 +1544,7 @@ vErrors.push(err28);
 }
 errors++;
 }
-if(!pattern696.test(data9)){
+if(!pattern699.test(data9)){
 const err29 = {instancePath:instancePath+"/q",schemaPath:"#/properties/q/pattern",keyword:"pattern",params:{pattern: "^[\\p{L}\\p{N} ._:/'’&()+,-]+$"},message:"must match pattern \""+"^[\\p{L}\\p{N} ._:/'’&()+,-]+$"+"\""};
 if(vErrors === null){
 vErrors = [err29];
@@ -1449,7 +1644,7 @@ errors++;
 if(data.viewpoint !== undefined){
 let data13 = data.viewpoint;
 if(!(((((data13 === "capabilities") || (data13 === "contracts")) || (data13 === "providers")) || (data13 === "workflow")) || (data13 === "orchestration"))){
-const err37 = {instancePath:instancePath+"/viewpoint",schemaPath:"https://www.sidefx.io/contracts/workbench/compose-defs/v3.json#/$defs/viewpoint/enum",keyword:"enum",params:{allowedValues: schema1183.enum},message:"must be equal to one of the allowed values"};
+const err37 = {instancePath:instancePath+"/viewpoint",schemaPath:"https://www.sidefx.io/contracts/workbench/compose-defs/v3.json#/$defs/viewpoint/enum",keyword:"enum",params:{allowedValues: schema1184.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err37];
 }
@@ -1462,7 +1657,7 @@ errors++;
 if(data.altitude !== undefined){
 let data14 = data.altitude;
 if(!((((data14 === "domain") || (data14 === "assembly")) || (data14 === "capability")) || (data14 === "detail"))){
-const err38 = {instancePath:instancePath+"/altitude",schemaPath:"https://www.sidefx.io/contracts/workbench/compose-defs/v3.json#/$defs/altitude/enum",keyword:"enum",params:{allowedValues: schema1184.enum},message:"must be equal to one of the allowed values"};
+const err38 = {instancePath:instancePath+"/altitude",schemaPath:"https://www.sidefx.io/contracts/workbench/compose-defs/v3.json#/$defs/altitude/enum",keyword:"enum",params:{allowedValues: schema1185.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err38];
 }
@@ -1487,7 +1682,7 @@ errors++;
 if(data.inspect !== undefined){
 let data16 = data.inspect;
 if(!(((data16 === "findings") || (data16 === "trail")) || (data16 === "proposal"))){
-const err40 = {instancePath:instancePath+"/inspect",schemaPath:"#/properties/inspect/enum",keyword:"enum",params:{allowedValues: schema1167.properties.inspect.enum},message:"must be equal to one of the allowed values"};
+const err40 = {instancePath:instancePath+"/inspect",schemaPath:"#/properties/inspect/enum",keyword:"enum",params:{allowedValues: schema1168.properties.inspect.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err40];
 }
@@ -1500,7 +1695,7 @@ errors++;
 if(data.kind !== undefined){
 let data17 = data.kind;
 if(!(((data17 === "walkthrough") || (data17 === "fixtures")) || (data17 === "replay"))){
-const err41 = {instancePath:instancePath+"/kind",schemaPath:"https://www.sidefx.io/contracts/workbench/compose-defs/v3.json#/$defs/simulationKind/enum",keyword:"enum",params:{allowedValues: schema1185.enum},message:"must be equal to one of the allowed values"};
+const err41 = {instancePath:instancePath+"/kind",schemaPath:"https://www.sidefx.io/contracts/workbench/compose-defs/v3.json#/$defs/simulationKind/enum",keyword:"enum",params:{allowedValues: schema1186.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err41];
 }
@@ -1513,7 +1708,7 @@ errors++;
 if(data.step !== undefined){
 let data18 = data.step;
 if(typeof data18 === "string"){
-if(!pattern700.test(data18)){
+if(!pattern703.test(data18)){
 const err42 = {instancePath:instancePath+"/step",schemaPath:"#/properties/step/pattern",keyword:"pattern",params:{pattern: "^(?:0|[1-9][0-9]{0,3})$"},message:"must match pattern \""+"^(?:0|[1-9][0-9]{0,3})$"+"\""};
 if(vErrors === null){
 vErrors = [err42];
@@ -1563,7 +1758,7 @@ errors++;
 if(data.panel !== undefined){
 let data20 = data.panel;
 if(!(((data20 === "catalog") || (data20 === "inspector")) || (data20 === "ov3"))){
-const err46 = {instancePath:instancePath+"/panel",schemaPath:"#/properties/panel/enum",keyword:"enum",params:{allowedValues: schema1167.properties.panel.enum},message:"must be equal to one of the allowed values"};
+const err46 = {instancePath:instancePath+"/panel",schemaPath:"#/properties/panel/enum",keyword:"enum",params:{allowedValues: schema1168.properties.panel.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err46];
 }
@@ -1611,7 +1806,7 @@ errors++;
 if(data.filter !== undefined){
 let data22 = data.filter;
 if(!(((((data22 === "all") || (data22 === "not-fulfilled")) || (data22 === "failed")) || (data22 === "not-kept")) || (data22 === "running"))){
-const err50 = {instancePath:instancePath+"/filter",schemaPath:"https://www.sidefx.io/contracts/workbench/operations/runs/v8.json#/$defs/filter/enum",keyword:"enum",params:{allowedValues: schema1187.enum},message:"must be equal to one of the allowed values"};
+const err50 = {instancePath:instancePath+"/filter",schemaPath:"https://www.sidefx.io/contracts/workbench/operations/runs/v8.json#/$defs/filter/enum",keyword:"enum",params:{allowedValues: schema1188.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err50];
 }
@@ -1624,7 +1819,7 @@ errors++;
 if(data.open !== undefined){
 let data23 = data.open;
 if(typeof data23 === "string"){
-if(!pattern702.test(data23)){
+if(!pattern705.test(data23)){
 const err51 = {instancePath:instancePath+"/open",schemaPath:"https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v7.json#/$defs/executionKey/pattern",keyword:"pattern",params:{pattern: "^(?:root|[1-9][0-9]{0,15})$"},message:"must match pattern \""+"^(?:root|[1-9][0-9]{0,15})$"+"\""};
 if(vErrors === null){
 vErrors = [err51];
@@ -1649,7 +1844,7 @@ errors++;
 if(data.steps !== undefined){
 let data24 = data.steps;
 if(typeof data24 === "string"){
-if(!pattern702.test(data24)){
+if(!pattern705.test(data24)){
 const err53 = {instancePath:instancePath+"/steps",schemaPath:"https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v7.json#/$defs/executionKey/pattern",keyword:"pattern",params:{pattern: "^(?:root|[1-9][0-9]{0,15})$"},message:"must match pattern \""+"^(?:root|[1-9][0-9]{0,15})$"+"\""};
 if(vErrors === null){
 vErrors = [err53];
@@ -1674,7 +1869,7 @@ errors++;
 if(data.derive !== undefined){
 let data25 = data.derive;
 if(typeof data25 === "string"){
-if(!pattern702.test(data25)){
+if(!pattern705.test(data25)){
 const err55 = {instancePath:instancePath+"/derive",schemaPath:"https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v7.json#/$defs/executionKey/pattern",keyword:"pattern",params:{pattern: "^(?:root|[1-9][0-9]{0,15})$"},message:"must match pattern \""+"^(?:root|[1-9][0-9]{0,15})$"+"\""};
 if(vErrors === null){
 vErrors = [err55];
@@ -1707,10 +1902,10 @@ vErrors.push(err57);
 }
 errors++;
 }
-validate894.errors = vErrors;
+validate895.errors = vErrors;
 return errors === 0;
 }
-validate894.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate895.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 /** Schema documents by name (base name of the file in contracts/query). */
 export const schemas = {
@@ -1921,6 +2116,66 @@ export const schemas = {
       },
       {
         "confirm": "delete"
+      }
+    ]
+  },
+  "workbench-learning": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://www.sidefx.io/contracts/query/workbench-learning/v1.json",
+    "title": "Query parameters of the Learning Studio",
+    "description": "What the Learning Studio's pages under a project (/p/{id}/learning and below; designs/learning-studio) read from their query string: ?tab a lesson's tab after Explore; ?answer the answer a person chose in a lesson's Predict or Check form or in a case's form, and ?case which case; ?covered each review dimension marked on the capstone checklist. Every one comes from a link or a GET form the server renders. Validated with the generated validator (src/generated/query.js); an invalid value is ignored. Nothing is kept: the server draws the feedback for the answer chosen from the declared content.",
+    "$comment": "Apart from query/workbench, so the studio needs no version of the workbench's shared contracts. A case, an answer and a dimension are also checked against the declared content (content/workbench-learning-catalog) by src/server/workbench/learning-admin.js; one that is not declared is ignored like an invalid value. covered is the one repeated parameter (a checkbox per dimension), read whole (src/lib/validate.js readQueryValues).",
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "tab": {
+        "enum": [
+          "predict",
+          "compare",
+          "explain",
+          "check"
+        ],
+        "$comment": "A lesson's tab; Explore is the lesson's own path (src/lib/workbench-paths.js LESSON_TABS)."
+      },
+      "answer": {
+        "type": "string",
+        "pattern": "^[0-5]$",
+        "$comment": "The index of the answer chosen: an exercise declares at most six answers."
+      },
+      "case": {
+        "type": "string",
+        "pattern": "^[A-Z]-[0-9]{2}$",
+        "$comment": "The incident clinic's case whose form was checked."
+      },
+      "covered": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 9,
+        "uniqueItems": true,
+        "items": {
+          "type": "string",
+          "pattern": "^R[1-9]$"
+        },
+        "$comment": "The review dimensions marked on the capstone checklist; coverage only, nothing graded."
+      }
+    },
+    "examples": [
+      {
+        "tab": "predict",
+        "answer": "1"
+      },
+      {
+        "tab": "compare"
+      },
+      {
+        "case": "R-01",
+        "answer": "0"
+      },
+      {
+        "covered": [
+          "R1",
+          "R3"
+        ]
       }
     ]
   },
@@ -2216,4 +2471,4 @@ export const schemas = {
 };
 
 /** Compiled validators by name. */
-export const validators = { "admin": validate_admin, "articles": validate_articles, "asset": validate_asset, "contact": validate_contact, "editor": validate_editor, "signin": validate_signin, "workbench-author": validate_workbench_author, "workbench": validate_workbench };
+export const validators = { "admin": validate_admin, "articles": validate_articles, "asset": validate_asset, "contact": validate_contact, "editor": validate_editor, "signin": validate_signin, "workbench-author": validate_workbench_author, "workbench-learning": validate_workbench_learning, "workbench": validate_workbench };

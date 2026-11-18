@@ -100,10 +100,10 @@ footer { padding: 40px 0 60px; color: var(--muted); font-size: 13px; }
   <p class="eyebrow">Design · draft 0.4 · 2026-11-18</p>
   <h1>Learning Studio</h1>
   <p class="lede">The Learning Studio as part of the Workbench: its shell, type and controls, nothing new to learn. A project’s learning catalog, a Spring lesson you explore, predict, compare, explain and check, and practice with real incident cases.</p>
-  <p class="meta">Your words, 2026-11-18: “properly design this learning studio so that it conforms to our typography and existing UX.” Every screen below is the Workbench’s own shell and stylesheets, rendered from this folder’s data by <code>scripts/render-design.mjs</code>; Projects and the project page are the app’s own page modules. <code>learning-studio.css</code> lays out content only: no fonts, colors or controls of its own.</p>
+  <p class="meta">Your words, 2026-11-18: “properly design this learning studio so that it conforms to our typography and existing UX.” Every screen below is the Workbench’s own shell and stylesheets, rendered from this folder’s data by <code>scripts/render-design.mjs</code>; Projects and the project page are the app’s own page modules. <code>learning-studio.css</code> adds no font or color of its own; it styles the studio’s content and answer controls with the Workbench’s sizes and color tokens.</p>
   <div class="ask">
     <div><h2>What we need from you</h2><ol><li>Does each screen read as part of the Workbench?</li><li>Approve the contracts in <a href="#contracts">the contracts section</a>. They pin the lesson’s tabs, the page heads, the comparison and the forms, so an implementation that draws otherwise fails.</li></ol></div>
-    <div class="rec"><h2>Recommendation</h2><p>Approve. The studio now uses only the Workbench’s own pieces: its page head, tab bar, cards, notes, badges and forms. Nothing in it needs a new style, control or API operation.</p></div>
+    <div class="rec"><h2>Recommendation</h2><p>Approve. The studio uses the Workbench’s own page head, section tabs, cards, notes, badges and buttons. One stylesheet adds what the Workbench has no piece for (the source viewer, answer options, text boxes, disclosures and the step comparison) with the Workbench’s sizes and color tokens. No new API operation.</p></div>
   </div>
   <nav class="toc" aria-label="Contents"><a href="#changed">What changed</a><a href="#journey">The journey</a><a href="#s1">1. Projects</a><a href="#s2">2. Catalog and course</a><a href="#s3">3. The lesson</a><a href="#s4">4. Practice</a><a href="#s5">5. On a phone</a><a href="#contracts">The contracts</a><a href="#checked">Content checked</a><a href="#app">What changes in the app</a><a href="#build">Rebuild and check</a></nav>
 </div></header>
@@ -115,14 +115,17 @@ footer { padding: 40px 0 60px; color: var(--muted); font-size: 13px; }
   <table>
     <thead><tr><th>Where</th><th>Draft 0.3</th><th>Now: the Workbench’s way</th></tr></thead>
     <tbody>
-      <tr><td>The lesson’s activities</td><td>Jump links on one page; Compare and the knowledge check were separate pages without them; no tab drawn as open</td><td>The run page’s tab bar: Explore, Predict, Compare, Explain, Check, the open one current, arrow keys between them. The breadcrumb ends at the lesson on every tab</td></tr>
+      <tr><td>The lesson’s activities</td><td>Jump links on one page; Compare and the knowledge check were separate pages without them; no tab drawn as open</td><td>The OV3 network’s section tabs: Explore, Predict, Compare, Explain, Check, links with the open one current, each a Tab stop with or without a script. The breadcrumb ends at the lesson on every tab</td></tr>
       <tr><td>Page heads</td><td>Title and lede</td><td>Kicker, title and lede, as on Projects, the composer and the OV3 network</td></tr>
       <tr><td>Compare</td><td>One step at a time, behind buttons that need a script</td><td>Both paths whole, one row per step, the step where they diverge marked. No script needed</td></tr>
       <tr><td>Exercises, the checklist</td><td>Check buttons that need a script</td><td>Forms with a visible submit button. In the app the server draws the feedback; in this preview a script stands in</td></tr>
       <tr><td>Planned paths</td><td>Grey “Planned” text</td><td>The Workbench’s Soon badge</td></tr>
       <tr><td>The project page</td><td>A “coming soon” panel above the composer</td><td>A card in a Learning section, as Projects links each project</td></tr>
       <tr><td>Type sizes</td><td>16px panel headings, 12.5px sidebar rows, taller buttons, wrapping card titles</td><td>15px panel headings, 13.5px rows (as a project’s conversations), the Workbench’s own buttons and cards</td></tr>
-      <tr><td>Source code</td><td>Wrapped lines lost their indentation; names split mid-word</td><td>Lines wrap after a dot, parenthesis or comma and hang under their own indentation</td></tr>
+      <tr><td>Source code</td><td>Wrapped lines lost their indentation; names split mid-word</td><td>Lines wrap after a dot, parenthesis or comma and hang under their own indentation; at 320 pixels a long name can still break inside the word</td></tr>
+      <tr><td>Labels and values</td><td>Each label stacked over its value</td><td>Side by side on one baseline with hairline rows, as the incident view’s lists</td></tr>
+      <tr><td>Icons</td><td>Glyphs of other Workbench places (Projects, Declare, Compose, Author, the network’s tabs)</td><td>Glyphs no rail destination or network tab uses, so each keeps meaning one place</td></tr>
+      <tr><td>Page titles</td><td>The page’s name alone</td><td>The page, its project and the Workbench, as every Workbench page</td></tr>
       <tr><td>This review</td><td>A Workbench page</td><td>This page, in the format of the other design reviews</td></tr>
     </tbody>
   </table>
@@ -165,7 +168,7 @@ footer { padding: 40px 0 60px; color: var(--muted); font-size: 13px; }
 
 <section id="s3"><div class="wrap">
   <h2>3. The lesson</h2>
-  <p class="sub">Lesson 04.2 is one page with five tabs, as a run is: Explore, Predict, Compare, Explain, Check. The source is quoted exactly from the pinned revision; every underlined term opens its explanation in the inspector, with or without a script.</p>
+  <p class="sub">Lesson 04.2 is one page with five tabs, as the OV3 network has its sections: Explore, Predict, Compare, Explain, Check. The source is quoted exactly from the pinned revision; every underlined term opens its explanation in the inspector, with or without a script.</p>
   <div class="shots" data-shots="explore"></div>
   <div class="shots pair" data-shots="term predict"></div>
   <div class="shots" data-shots="compare"></div>
@@ -181,7 +184,7 @@ footer { padding: 40px 0 60px; color: var(--muted); font-size: 13px; }
 
 <section id="s5"><div class="wrap">
   <h2>5. On a phone</h2>
-  <p class="sub">The Workbench’s phone layout: the drawer, the tab bar scrolling sideways, source lines wrapping under their indentation, the comparison stacked.</p>
+  <p class="sub">The Workbench’s phone layout: the drawer, the tab bar scrolling sideways with the open tab brought into view, a chosen term’s card kept at the bottom of the view beside its line, the comparison stacked.</p>
   <div class="phones" data-shots="phone-catalog phone-lesson phone-compare" data-phone="1"></div>
 </div></section>
 
@@ -195,15 +198,18 @@ footer { padding: 40px 0 60px; color: var(--muted); font-size: 13px; }
   <div class="contract"><h3>What the screens show · <a href="screen-facts.json">screen-facts.json</a> (32 facts)</h3>
     <p>New in this draft: the lesson’s tab bar, the page head, the declared divergence, forms that work without a script, no inline style, and the Soon badge.</p></div>
   <div class="contract"><h3>What the crawl measures · <a href="contracts/studio-observed.draft.schema.json">studio-observed.draft.schema.json</a></h3>
-    <p>Measured in a browser at 1440, 900, 390 and 320 pixels, with and without a script (<a href="preview-v0.4/observed.json">the last run</a>):</p></div>
+    <p>Measured in a browser at 1440, 900, 390 and 320 pixels, and at 390 without a script (<a href="preview-v0.4/observed.json">the last run</a>):</p></div>
   <ol class="facts">
-    <li><code>appTypeScale</code> Every studio page’s kicker, title, lede and section heading have the same computed font, size, weight, line height and letter spacing as the Workbench’s own Projects and project pages.</li>
-    <li><code>lessonTabs</code> The five tabs, in order, on every tab of the lesson, with exactly the open one current.</li>
+    <li><code>appTypeScale</code> Every studio page’s kicker, title and lede, and its first section heading where it has one, compute the same font, size, weight, line height, letter spacing and color as the Workbench’s own Projects and project pages.</li>
+    <li><code>lessonTabs</code> The five tabs, in order, on every tab of the lesson, with exactly the open one current; <code>lessonTabsReachable</code>: each a Tab stop without a script.</li>
+    <li><code>exerciseKeepsTab</code> Submitting Predict or Check keeps the lesson’s tab in the query, as the app’s route needs.</li>
+    <li><code>paletteActionsFirst</code> The studio’s palette entries come after the Workbench’s Actions and Go to: New objective stays first.</li>
+    <li><code>mobileInspectorKeepsLine</code> On a phone, opening a term keeps the tapped line in view.</li>
     <li><code>divergesAt</code> Compare draws six steps, both paths in each, and marks exactly step 4.</li>
     <li><code>formsWithoutScript</code> Six GET forms (Predict, Check, three cases, the checklist), each with a visible submit button.</li>
     <li><code>soonBadges</code> The three planned paths carry the Soon badge.</li>
     <li><code>noInlineStyles</code> No screen carries an inline style.</li>
-    <li>And what it measured before: entry from Projects, the palette, the stages, modules and lessons, the inspector by keyboard, feedback, cases, gates, the checklist, the phone drawer and inspector, every screen without a script, and no browser errors or remote requests.</li>
+    <li>And what it measured before: entry from Projects, the palette, the stages, modules and lessons, the inspector by keyboard, feedback, cases, gates, the checklist, the phone drawer and inspector, without a script every screen free of inline styles and the walk from the catalog to Compare, and no browser errors or remote requests.</li>
   </ol>
 </div></section>
 
@@ -211,7 +217,7 @@ footer { padding: 40px 0 60px; color: var(--muted); font-size: 13px; }
   <h2>Content checked</h2>
   <p class="sub">A learning product that misquotes its source or teaches a wrong mechanism is worse than none, so the content was checked against its sources on 2026-11-18.</p>
   <ul class="checked">
-    <li><b>The source.</b> All 23 quoted lines are byte-identical to <code>WorkbenchService.java</code> at <code>6077136</code>, and all 57 source paths in the course exist there.</li>
+    <li><b>The source.</b> All 23 quoted lines are byte-identical to <code>WorkbenchService.java</code> at <code>6077136</code>, and all 57 source links in the course (22 files) resolve there.</li>
     <li><b>The mechanism, corrected.</b> This repository’s pool keeps Hikari’s default auto-commit, so the hypothetical helper’s claim still commits before the Host call. What the refactor loses is that the guarantee now rests on configuration, not on the code. The prediction, the check’s feedback, step 5 and the evidence task now say so.</li>
     <li><b>Smaller fixes.</b> <code>@PreAuthorize</code> protects the service, not its callers; the lede no longer credits Spring with the service’s own uncertainty handling; the test link now includes the assertion at line 179.</li>
     <li><b>The incident cases.</b> Checked against their cited sources: an AP link that could not be confirmed is replaced by a syndicated copy of the story; the recovery steps, the exploitation timeline (CISA’s Known Exploited Vulnerabilities addition on October 26) and one blog post’s dates are now as the sources state them.</li>
@@ -226,9 +232,10 @@ footer { padding: 40px 0 60px; color: var(--muted); font-size: 13px; }
       <tr><td>Projects</td><td>Flat projects, each a folder of conversations</td><td>A Learning Studio project, with its learning entries under it in the sidebar and the palette</td></tr>
       <tr><td>The project page</td><td>Composer, conversations, workspace</td><td>And a Learning section linking the catalog</td></tr>
       <tr><td>New pages</td><td>None</td><td>Catalog, path, course, lesson (five tabs), incident clinic, modernization lab, capstone review, under <code>/admin/workbench/p/learning-studio/learning</code></td></tr>
-      <tr><td>Styles, controls, API</td><td>As they are</td><td>Unchanged. One stylesheet lays out the studio’s content; no new sfx-api operation; reading a lesson runs nothing</td></tr>
+      <tr><td>Styles, controls, API</td><td>As they are</td><td>The Workbench’s own, unchanged. One stylesheet adds the studio’s content pieces with the Workbench’s sizes and tokens; no new sfx-api operation; reading a lesson runs nothing</td></tr>
     </tbody>
   </table>
+  <p class="sub"><b>Found while reviewing, in the app today:</b> on a run’s page, each arrow key moves two tabs, because <code>public/js/site.js</code> and <code>public/js/workbench-operations.js</code> both handle it, and without a script only the open tab is a Tab stop. The lesson’s tabs avoid both by being links, as the OV3 network’s section tabs are. Fixing the run page is a separate change to the app.</p>
 </div></section>
 
 <section id="build"><div class="wrap">
@@ -262,9 +269,9 @@ python designs/learning-studio/scripts/observe.py --browser "C:/Program Files/Go
     check: ['Check, answered', 'A wrong answer checked: specific feedback, nothing graded.', `${lesson}?tab=check&assessment=2`, 'assessment.html?assessment=2'],
     incident: ['Incident clinic', 'Three real cases, each with its sources and a check.', `${L}/cases`, 'incident.html'],
     modernize: ['Modernization lab', 'Four options and five gates for one bounded read.', `${L}/labs/bounded-read`, 'modernize.html'],
-    review: ['Capstone review', 'Coverage only: marking a category records and grades nothing.', `${L}/reviews/principal-capstone`, 'review.html'],
-    'phone-catalog': ['Catalog', 'The drawer holds the project’s learning entries.', L, 'workbench.html'],
-    'phone-lesson': ['A term on a phone', 'The inspector above the source; lines wrap under their indentation.', `${lesson}#symbol-final`, 'lesson.html?term=final'],
+    review: ['Capstone review', 'Coverage only: marking a dimension records and grades nothing.', `${L}/reviews/principal-capstone`, 'review.html'],
+    'phone-catalog': ['Catalog', 'The catalog on a phone; the menu opens the drawer with the project’s learning entries.', L, 'workbench.html'],
+    'phone-lesson': ['A term on a phone', 'Its card stays at the bottom of the view, beside the line; lines wrap under their indentation.', `${lesson}#symbol-final`, 'lesson.html?term=final'],
     'phone-compare': ['Compare on a phone', 'Each step’s two paths stacked.', `${lesson}?tab=compare`, 'compare.html'],
   };
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);

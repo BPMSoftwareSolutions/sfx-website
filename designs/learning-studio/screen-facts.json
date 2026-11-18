@@ -22,12 +22,12 @@
     {
       "id": "catalog-no-fake-readiness",
       "screen": "catalog",
-      "observable": "Only Spring Bootcamp opens authored content; other paths are explicitly planned."
+      "observable": "Only the principal engineering path, Spring Bootcamp and the three practice pages open authored content; the planned paths open nothing."
     },
     {
       "id": "course-objective",
       "screen": "course",
-      "observable": "Course title, Java/Spring version, outcome and nine module titles are visible."
+      "observable": "Course title, Java version, outcome and nine module titles are visible."
     },
     {
       "id": "lesson-source-link",
@@ -52,7 +52,7 @@
     {
       "id": "lesson-activity-tabs",
       "screen": "lesson",
-      "observable": "Explore, Predict, Compare, Explain and Check are tabs of one lesson page, drawn with the Workbench’s own tab bar; exactly the open tab is current, and the breadcrumb ends at the lesson on every tab."
+      "observable": "Explore, Predict, Compare, Explain and Check are tabs of one lesson page, drawn as the OV3 network draws its section tabs: links, each a Tab stop with or without a script, exactly the open one current; the breadcrumb ends at the lesson on every tab, and a tab’s form keeps the tab when it is submitted."
     },
     {
       "id": "compare-two-topologies",
@@ -77,7 +77,7 @@
     {
       "id": "principal-stage-progress",
       "screen": "path",
-      "observable": "Five stages from system literacy to enabling many teams are independently selectable; each shows outcome, evidence, failure condition."
+      "observable": "Five stages, from reading the actual system to enabling many teams, open one at a time; each shows its outcome, evidence and review guardrail."
     },
     {
       "id": "principal-seven-axes",
@@ -87,7 +87,7 @@
     {
       "id": "principal-seven-artifacts",
       "screen": "path",
-      "observable": "Seven demonstrations have explicit expected outcomes and evidence requirements; all are visibly design-only."
+      "observable": "Seven demonstrations show their expected outcome, the proof required and their competencies, under a note that none is recorded yet."
     },
     {
       "id": "principal-crosswalk",
@@ -107,7 +107,7 @@
     {
       "id": "reliability-case-switch",
       "screen": "incident",
-      "observable": "Selecting a case updates exact fact, sources, uncertainty, user outcome, evidence list and leaves no retained learner grade."
+      "observable": "Each case opens on its own and shows what was reported, the uncertainty, the customer promise, sources, a design question, evidence to bring and a check; nothing is graded or kept."
     },
     {
       "id": "reliability-no-causality-fabrication",
@@ -122,17 +122,17 @@
     {
       "id": "modernization-proof-chain",
       "screen": "modernize",
-      "observable": "Baseline, Contract, Shadow, Canary and Review stages show conditional proof requirements and limit the hypothetical case."
+      "observable": "Baseline, Contract, Shadow, Canary and Review gates show conditional proof requirements and limit the hypothetical case."
     },
     {
       "id": "review-eight-dimensions",
       "screen": "review",
-      "observable": "Eight rubric dimensions are declared, with critical R1–R6 and missing proof states."
+      "observable": "Eight rubric dimensions, R1 to R8, are listed, the six critical ones named; marking them shows which are still missing."
     },
     {
       "id": "review-no-auto-grade",
       "screen": "review",
-      "observable": "Checking all eight categories yields ready for human review only, never a competency or credential."
+      "observable": "Marking all eight dimensions says only that they are marked: the coverage-only note stays, and nothing says ready, passed, a competency or a credential."
     },
     {
       "id": "visual-integration-boundary",

@@ -50,6 +50,7 @@ import { observeWorkbenchCompose } from './workbench-compose.js';
 import { observeComposeOrchestration } from './compose-orchestration.js';
 import { observeWorkbenchOperations } from './workbench-ops.js';
 import { observeWorkbenchAuthor } from './workbench-author.js';
+import { observeWorkbenchLearning } from './workbench-learning.js';
 import { FORM_HEADERS, formBody, startApp } from './server-harness.js';
 
 /** @typedef {{label: string, value: unknown}} Observation */
@@ -273,6 +274,8 @@ export async function observeSite(t) {
   await observeWorkbenchOperations({ t, add });
   // The capability drafts (docs/capability-authoring-port-assessment.md): the generic authoring driver over every case document.
   await observeWorkbenchAuthor({ t, add });
+  // The Learning Studio (designs/learning-studio): every page through its rendered links and GET forms, and its screen facts.
+  await observeWorkbenchLearning({ t, add });
 
   // check-leads over a file store holding valid, legacy (one per declared migration), violating and corrupt records.
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sfx-observe-'));

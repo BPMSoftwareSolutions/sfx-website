@@ -17,7 +17,7 @@
   "competencies": [
     {
       "id": "PE-01",
-      "title": "Ownership & invariants",
+      "title": "Ownership and invariants",
       "question": "Who owns the capability promise and how are contracts enforced?",
       "antiPattern": "No domain policy hidden in generic transport or UI"
     },
@@ -35,25 +35,25 @@
     },
     {
       "id": "PE-04",
-      "title": "Reliability & recovery",
+      "title": "Reliability and recovery",
       "question": "How does user experience survive dependency and deployment failure?",
       "antiPattern": "No liveness-as-fulfillment or unbounded retry"
     },
     {
       "id": "PE-05",
-      "title": "Modernization & optionality",
+      "title": "Modernization and optionality",
       "question": "Which smallest reversible change preserves value while reducing lock-in?",
       "antiPattern": "No rewrite/cloud mandate without evidence"
     },
     {
       "id": "PE-06",
-      "title": "Team autonomy & cognitive load",
+      "title": "Team autonomy and cognitive load",
       "question": "Which recurring decisions and queues disappear for product teams?",
       "antiPattern": "No central platform that becomes an approval bottleneck"
     },
     {
       "id": "PE-07",
-      "title": "Evidence & leadership",
+      "title": "Evidence and leadership",
       "question": "How are the claims measured, challenged and revised?",
       "antiPattern": "No vanity score, fabricated trace or unresolved risk hidden"
     }

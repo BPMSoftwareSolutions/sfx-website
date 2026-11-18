@@ -51,7 +51,7 @@
 
 # Spring Bootcamp — Complete Curriculum Design
 
-**Design syllabus:** 9 modules, 36 specified lessons. Only lesson 04.2 has a working interactive teaching specimen. This is not a claim that 36 instructional lessons are fully authored, tested or deployed.
+**Design syllabus:** 9 modules, 36 specified lessons. Only lesson 04.2 is interactive. This is not a claim that 36 instructional lessons are fully authored, tested or deployed.
 
 ## Learning promise
 
@@ -311,9 +311,9 @@ Every lesson uses a bounded Input → Event → Outcome. The instructional circu
 - Source: [`docs/implementation-status.md`](https://github.com/BPMSoftwareSolutions/sfx-springboot/blob/607713693aaf1c1b07edf671294db7158c9dafbd/docs/implementation-status.md)
 
 
-## Example complete specimen: 04.2
+## The interactive lesson: 04.2
 
-The [interactive lesson](lesson.html) teaches Spring transaction propagation, method security and proxy interception by comparing the real `TransactionTemplate` path against a hypothetical annotation-only private self-call. Learners click `final`, `@Transactional`, `@PreAuthorize`, `TransactionTemplate` and propagation concepts for context, make a prediction, inspect a synchronized flow and answer a reasoning question.
+The [interactive lesson](lesson.html) teaches Spring transaction propagation, method security and proxy interception by comparing the real `TransactionTemplate` path against a hypothetical annotation-only private self-call. Learners select `final`, `@Transactional`, `@PreAuthorize`, `TransactionTemplate` and the propagation settings in the source, make a prediction, read both paths step by step, explain from memory and answer a reasoning question.
 
 **What it is:** a design-realized lesson interaction with source references, contextual hints and immediate formative feedback.
 

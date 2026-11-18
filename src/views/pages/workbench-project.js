@@ -12,6 +12,7 @@ import { workbenchPage, crumb, pageTitle, paths } from '../workbench/shell.js';
 import { composer } from '../workbench/composer.js';
 import { conversationItem, emptyState, feature } from '../workbench/lists.js';
 import { programBoard, programHero, programTabs } from '../workbench/program.js';
+import { projectLearning } from '../workbench/learning-nav.js';
 import { icon } from '../workbench/icons.js';
 import { ui, fill, conversationCount } from '../workbench/copy.js';
 
@@ -43,6 +44,7 @@ export default function render(ctx) {
       ${p.description ? html`<p class="wb-lede">${p.description}</p>` : ''}
       <div class="wb-proj-composer">${composer(d, { action: paths.project(p.id), project: p.id, placeholder: fill(ui.composer.placeholderProject, { project: p.name }) })}</div>
       ${blocked ? html`<p class="wb-blocked-note wb-blocked-left">${icon('lock', 'wb-i-xs')}<span>${blocked}</span></p>` : ''}
+      ${projectLearning(p)}
       <div class="wb-section-h"><h2>${ui.projectPage.conversations}</h2><span class="wb-muted wb-hide-phone">${ui.projectPage.dragHint}</span></div>
       ${d.conversations.length
         ? html`<div class="wb-conv-list">${d.conversations.map((/** @type {any} */ s) => conversationItem(d, s))}</div>`

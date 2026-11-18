@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/query/workbench-learning/v1.json",
+  "title": "Query parameters of the Learning Studio",
+  "description": "What the Learning Studio's pages under a project (/p/{id}/learning and below; designs/learning-studio) read from their query string: ?tab a lesson's tab after Explore; ?answer the answer a person chose in a lesson's Predict or Check form or in a case's form, and ?case which case; ?covered each review dimension marked on the capstone checklist. Every one comes from a link or a GET form the server renders. Validated with the generated validator (src/generated/query.js); an invalid value is ignored. Nothing is kept: the server draws the feedback for the answer chosen from the declared content.",
+  "$comment": "Apart from query/workbench, so the studio needs no version of the workbench's shared contracts. A case, an answer and a dimension are also checked against the declared content (content/workbench-learning-catalog) by src/server/workbench/learning-admin.js; one that is not declared is ignored like an invalid value. covered is the one repeated parameter (a checkbox per dimension), read whole (src/lib/validate.js readQueryValues).",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "tab": {
+      "enum": ["predict", "compare", "explain", "check"],
+      "$comment": "A lesson's tab; Explore is the lesson's own path (src/lib/workbench-paths.js LESSON_TABS)."
+    },
+    "answer": {
+      "type": "string",
+      "pattern": "^[0-5]$",
+      "$comment": "The index of the answer chosen: an exercise declares at most six answers."
+    },
+    "case": {
+      "type": "string",
+      "pattern": "^[A-Z]-[0-9]{2}$",
+      "$comment": "The incident clinic's case whose form was checked."
+    },
+    "covered": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 9,
+      "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^R[1-9]$" },
+      "$comment": "The review dimensions marked on the capstone checklist; coverage only, nothing graded."
+    }
+  },
+  "examples": [
+    { "tab": "predict", "answer": "1" },
+    { "tab": "compare" },
+    { "case": "R-01", "answer": "0" },
+    { "covered": ["R1", "R3"] }
+  ]
+}

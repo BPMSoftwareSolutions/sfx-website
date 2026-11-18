@@ -2,8 +2,8 @@
   "$schema": "../editor/ui/hooks.schema.json",
   "script": "public/js/workbench-operations.js",
   "selectors": [
-    { "selector": "[data-wb-ops-tabs]", "purpose": "The frame: an incident operations tab bar (a tablist of links: an incident's sections, the Service levels sections, a run's tabs), moved with the arrow keys, Home and End" },
-    { "selector": "[role=\"tab\"]", "purpose": "The frame: one tab of such a bar, a link" },
+    { "selector": "[data-wb-ops-tabs]", "purpose": "The frame: an incident operations tab bar (a tablist of links: an incident's sections, Service levels, a run's tabs): one Tab stop (a roving tabindex), moved with the arrow keys, Home and End" },
+    { "selector": "[role=\"tab\"]", "purpose": "The frame: one tab of such a bar, a link and, without the script, a Tab stop of its own" },
     { "selector": "[data-wb-incident][data-wb-incident-poll]", "purpose": "The incident track: an active incident's page that follows its state answer while open (RD7)" },
     { "selector": "[data-wb-incident]", "purpose": "The incident track: an incident's page, in the page fetched again when its state changed" },
     { "selector": "[data-wb-incident-part]", "purpose": "The incident track: a part of an incident's page swapped in from the page fetched again (its head, its section); the tab bar stays" },
@@ -16,11 +16,13 @@
     { "attribute": "data-wb-incident-seconds", "purpose": "The incident track: how often it polls (policy/workbench operations.pollSeconds)" },
     { "attribute": "data-wb-incident-revision", "purpose": "The incident track: the state answer's revision the page was drawn at" },
     { "attribute": "data-wb-incident-held", "purpose": "The incident track: whether the read the page was drawn from held" },
-    { "attribute": "data-wb-incident-part", "purpose": "The incident track: which part of the page an element is, to swap it in" }
+    { "attribute": "data-wb-incident-part", "purpose": "The incident track: which part of the page an element is, to swap it in" },
+    { "attribute": "aria-selected", "purpose": "The frame: which tab of a bar is open; it starts as the bar's one Tab stop" }
   ],
   "setAttributes": [
     { "attribute": "data-wb-incident-revision", "purpose": "The incident track: the revision of the parts swapped in" },
-    { "attribute": "data-wb-incident-held", "purpose": "The incident track: whether the read of the parts swapped in held" }
+    { "attribute": "data-wb-incident-held", "purpose": "The incident track: whether the read of the parts swapped in held" },
+    { "attribute": "tabindex", "purpose": "The frame: a bar's tabs: the open tab, then the one focused, is the one Tab reaches (a roving tabindex)" }
   ],
   "customProperties": []
 }

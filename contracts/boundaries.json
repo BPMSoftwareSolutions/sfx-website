@@ -46,6 +46,20 @@
       ]
     },
     {
+      "id": "learning-studio",
+      "from": "server",
+      "to": "browser",
+      "carries": "The Learning Studio's pages under the project that hosts it: declared content drawn as it is, a lesson's tabs, and the feedback the server draws for an answer chosen in a GET form. Nothing kept or graded.",
+      "contracts": [
+        {
+          "schema": "https://www.sidefx.io/contracts/observed/learning-studio/v1.json",
+          "enforcedBy": [
+            "observed"
+          ]
+        }
+      ]
+    },
+    {
       "id": "consumer-program-authority",
       "from": "server",
       "to": "browser",
@@ -139,6 +153,13 @@
             "runtime-validator",
             "observed"
           ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/query/workbench-learning/v1.json",
+          "enforcedBy": [
+            "runtime-validator",
+            "observed"
+          ]
         }
       ]
     },
@@ -169,7 +190,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/page-context/v29.json",
+          "schema": "https://www.sidefx.io/contracts/page-context/v30.json",
           "enforcedBy": [
             "observed"
           ]
@@ -1015,6 +1036,20 @@
         },
         {
           "schema": "https://www.sidefx.io/contracts/content/workbench-declare/v1.json",
+          "enforcedBy": [
+            "runtime-data",
+            "editor-bundle"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/content/workbench-learning/v1.json",
+          "enforcedBy": [
+            "runtime-data",
+            "editor-bundle"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/content/workbench-learning-catalog/v1.json",
           "enforcedBy": [
             "runtime-data",
             "editor-bundle"

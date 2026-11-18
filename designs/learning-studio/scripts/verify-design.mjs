@@ -47,12 +47,20 @@ for(const screen of expected){
  assert((body.match(/<h1[ >]/g)||[]).length===1,'One title per page on '+screen);
  // The CSP allows no inline style: every screen styles through classes only.
  assert(!/\sstyle="/.test(page),'Inline style on '+screen);
- const tabs=page.match(/<a class="wbm-tab" role="tab"[^>]*>/g)||[];
+ // The lesson's tabs are the OV3 network's section tabs (src/views/workbench/network-tabs.js): a nav of links, each a
+ // Tab stop with or without a script, the open one current.
+ const bar=page.match(/<nav class="wbm-tabs ls-tabs" aria-label="Lesson activities">([\s\S]*?)<\/nav>/);
  if(tabScreens.includes(screen)){
+  assert(bar,'The lesson tab bar is missing on '+screen);
+  const tabs=bar[1].match(/<a class="wbm-tab"[^>]*>/g)||[];
   assert(tabs.length===view.lessonTabs.length,'The lesson tab bar must draw every declared tab on '+screen);
+  assert(tabs.every(tab=>!/\s(?:role|tabindex)=/.test(tab)),'Lesson tabs must be plain links on '+screen);
   const current=tabs.filter(tab=>tab.includes('aria-current="page"'));
   assert(current.length===1 && current[0].includes(`href="${entry.file}"`),'Exactly the screen\'s own tab is current on '+screen);
- } else assert(tabs.length===0,'Only a lesson draws the lesson tab bar: '+screen);
+  // A tab is part of the lesson's route (?tab=); a GET form replaces its action's query, so a tab's form carries the tab.
+  const tabId=entry.route.split('?tab=')[1];
+  for(const form of body.match(/<form [^>]*method="get"[\s\S]*?<\/form>/g)||[])assert(!tabId || form.includes(`<input type="hidden" name="tab" value="${tabId}">`),'A form on the '+screen+' tab must carry its tab');
+ } else assert(!bar && !page.includes('class="wbm-tab"'),'Only a lesson draws the lesson tab bar: '+screen);
 }
 // Typography and color: the studio's stylesheet only lays out content. Every font size is one the Workbench already
 // uses, families come from the tokens, colors are tokens, and nothing overrides with !important.

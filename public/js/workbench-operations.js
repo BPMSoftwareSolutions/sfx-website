@@ -6,17 +6,20 @@
   'use strict';
 
   /* === frame === */
-  // A tab bar is an ARIA tablist of plain links (6.7): the arrow keys move between its tabs, Home and End to the first
-  // and the last; Enter follows the link, as without the script.
+  // A tab bar is an ARIA tablist of plain links (6.7). Without this script every tab is a Tab stop; with it the bar is one
+  // (a roving tabindex: the open tab, then the one focused), the arrow keys move between its tabs, Home and End to the
+  // first and the last, and Enter follows the link, as without the script. site.js leaves a bar of links to this script.
   for (const bar of document.querySelectorAll('[data-wb-ops-tabs]')) {
+    const tabs = Array.from(bar.querySelectorAll('[role="tab"]'));
+    for (const tab of tabs) tab.setAttribute('tabindex', tab.getAttribute('aria-selected') === 'true' ? '0' : '-1');
     bar.addEventListener('keydown', (event) => {
-      const tabs = Array.from(bar.querySelectorAll('[role="tab"]'));
       const at = tabs.indexOf(document.activeElement);
       if (at < 0) return;
       const last = tabs.length - 1;
       const to = { ArrowRight: at === last ? 0 : at + 1, ArrowLeft: at === 0 ? last : at - 1, Home: 0, End: last }[event.key];
       if (to === undefined) return;
       event.preventDefault();
+      tabs.forEach((tab, n) => tab.setAttribute('tabindex', n === to ? '0' : '-1'));
       tabs[to].focus();
     });
   }

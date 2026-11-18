@@ -50,7 +50,7 @@ import { estateDatabasePolicy } from './policy/estate-database.js';
 import { createEstateDatabase } from './server/workbench/estate-database.js';
 import { estateAuthoringPolicy } from './policy/estate-authoring.js';
 import { createEstateAuthoring } from './server/workbench/estate-authoring.js';
-import { workbenchCopy, workbenchProjects, workbenchServices, workbenchProviders, workbenchPrograms, composeCopy, authorCopy, machineryCopy, declareCopy } from './content/workbench.js';
+import { workbenchCopy, workbenchProjects, workbenchServices, workbenchProviders, workbenchPrograms, composeCopy, authorCopy, machineryCopy, declareCopy, learningCopy, learningCatalog } from './content/workbench.js';
 import { createSfxApiClient } from './sfx-api/client.js';
 import { createIdentity } from './sfx-api/identity.js';
 import { createEstate, estateExample } from './sfx-api/estate.js';
@@ -425,6 +425,8 @@ export function createApp(opts) {
     composeCopy,
     authorCopy,
     declareCopy,
+    learningCopy,
+    learningCatalog,
     projects: workbenchProjects,
     services: workbenchServices,
     providers: workbenchProviders,

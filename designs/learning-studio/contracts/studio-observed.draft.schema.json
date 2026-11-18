@@ -6,63 +6,215 @@
   "type": "object",
   "additionalProperties": false,
   "required": [
-    "desktop", "tablet", "phone", "smallPhone", "entryFromProjects", "siteTypography", "appTypeScale", "soonBadges",
-    "paletteNavigation", "progressionStages", "competencies", "demonstrations", "modules", "lessonOutlines",
-    "lessonSourceAndEvidence", "lessonTabs", "lessonTabScreens", "keyboardInspector", "sourceSymbols",
-    "predictionFeedback", "comparisonSteps", "divergesAt", "assessmentFeedback", "incidentCases",
-    "distinctIncidentFeedback", "modernizationOptions", "qualificationGates", "capstoneArtifacts", "reviewDimensions",
-    "reviewCoverageOnly", "formsWithoutScript", "mobileDrawer", "mobileInspector", "noInlineStyles", "fallbackSteps",
-    "withoutJavaScript", "browserErrors", "failedRequests", "automaticRemoteRequests"
+    "desktop",
+    "tablet",
+    "phone",
+    "smallPhone",
+    "entryFromProjects",
+    "siteTypography",
+    "appTypeScale",
+    "soonBadges",
+    "paletteNavigation",
+    "paletteActionsFirst",
+    "progressionStages",
+    "competencies",
+    "demonstrations",
+    "modules",
+    "lessonOutlines",
+    "lessonSourceAndEvidence",
+    "lessonTabs",
+    "lessonTabScreens",
+    "lessonTabsReachable",
+    "keyboardInspector",
+    "sourceSymbols",
+    "predictionFeedback",
+    "comparisonSteps",
+    "divergesAt",
+    "assessmentFeedback",
+    "exerciseKeepsTab",
+    "incidentCases",
+    "distinctIncidentFeedback",
+    "modernizationOptions",
+    "qualificationGates",
+    "capstoneArtifacts",
+    "reviewDimensions",
+    "reviewCoverageOnly",
+    "formsWithoutScript",
+    "mobileDrawer",
+    "mobileInspector",
+    "mobileInspectorKeepsLine",
+    "noInlineStyles",
+    "fallbackSteps",
+    "withoutJavaScript",
+    "browserErrors",
+    "failedRequests",
+    "automaticRemoteRequests"
   ],
   "properties": {
-    "desktop": { "$ref": "#/$defs/viewport" },
-    "tablet": { "$ref": "#/$defs/viewport" },
-    "phone": { "$ref": "#/$defs/viewport" },
-    "smallPhone": { "$ref": "#/$defs/viewport" },
-    "entryFromProjects": { "const": true },
-    "siteTypography": { "const": true },
-    "appTypeScale": { "description": "Studio screens whose kicker, title, lede and first section heading compute exactly as the Workbench's own.", "const": 11 },
-    "soonBadges": { "description": "Planned paths drawn with the Workbench's Soon badge.", "const": 3 },
-    "paletteNavigation": { "const": true },
-    "progressionStages": { "const": 5 },
-    "competencies": { "const": 7 },
-    "demonstrations": { "const": 7 },
-    "modules": { "const": 9 },
-    "lessonOutlines": { "const": 36 },
-    "lessonSourceAndEvidence": { "const": true },
-    "lessonTabs": { "description": "The lesson's tab bar, in order, on every tab.", "const": ["Explore", "Predict", "Compare", "Explain", "Check"] },
-    "lessonTabScreens": { "description": "Lesson tabs that draw the whole bar with exactly their own tab current.", "const": 5 },
-    "keyboardInspector": { "const": true },
-    "sourceSymbols": { "const": 8 },
-    "predictionFeedback": { "const": true },
-    "comparisonSteps": { "description": "Steps drawn with both paths.", "const": 6 },
-    "divergesAt": { "description": "The one step Compare marks; activities.json declares it.", "const": 4 },
-    "assessmentFeedback": { "const": true },
-    "incidentCases": { "const": 3 },
-    "distinctIncidentFeedback": { "const": true },
-    "modernizationOptions": { "const": 4 },
-    "qualificationGates": { "const": 5 },
-    "capstoneArtifacts": { "const": 7 },
-    "reviewDimensions": { "const": 8 },
-    "reviewCoverageOnly": { "const": true },
-    "formsWithoutScript": { "description": "GET forms with a visible submit button: Predict, Check, three cases, the checklist.", "const": 6 },
-    "mobileDrawer": { "const": true },
-    "mobileInspector": { "const": true },
-    "noInlineStyles": { "description": "Screens with no inline style, loaded without a script.", "const": 11 },
-    "fallbackSteps": { "const": 6 },
-    "withoutJavaScript": { "const": true },
-    "browserErrors": { "const": [] },
-    "failedRequests": { "const": [] },
-    "automaticRemoteRequests": { "const": [] }
+    "desktop": {
+      "$ref": "#/$defs/viewport"
+    },
+    "tablet": {
+      "$ref": "#/$defs/viewport"
+    },
+    "phone": {
+      "$ref": "#/$defs/viewport"
+    },
+    "smallPhone": {
+      "$ref": "#/$defs/viewport"
+    },
+    "entryFromProjects": {
+      "const": true
+    },
+    "siteTypography": {
+      "const": true
+    },
+    "appTypeScale": {
+      "description": "Studio screens whose kicker, title, lede and first section heading compute exactly as the Workbench's own.",
+      "const": 11
+    },
+    "soonBadges": {
+      "description": "Planned paths drawn with the Workbench's Soon badge.",
+      "const": 3
+    },
+    "paletteNavigation": {
+      "const": true
+    },
+    "paletteActionsFirst": {
+      "description": "The studio’s palette entries come after the Workbench’s Actions and Go to, so New objective stays the first entry.",
+      "const": true
+    },
+    "progressionStages": {
+      "const": 5
+    },
+    "competencies": {
+      "const": 7
+    },
+    "demonstrations": {
+      "const": 7
+    },
+    "modules": {
+      "const": 9
+    },
+    "lessonOutlines": {
+      "const": 36
+    },
+    "lessonSourceAndEvidence": {
+      "const": true
+    },
+    "lessonTabs": {
+      "description": "The lesson's tab bar, in order, on every tab.",
+      "const": [
+        "Explore",
+        "Predict",
+        "Compare",
+        "Explain",
+        "Check"
+      ]
+    },
+    "lessonTabScreens": {
+      "description": "Lesson tabs that draw the whole bar with exactly their own tab current.",
+      "const": 5
+    },
+    "lessonTabsReachable": {
+      "description": "Lesson tabs reachable with the Tab key alone, without a script.",
+      "const": 5
+    },
+    "keyboardInspector": {
+      "const": true
+    },
+    "sourceSymbols": {
+      "const": 8
+    },
+    "predictionFeedback": {
+      "const": true
+    },
+    "comparisonSteps": {
+      "description": "Steps drawn with both paths.",
+      "const": 6
+    },
+    "divergesAt": {
+      "description": "The one step Compare marks; activities.json declares it.",
+      "const": 4
+    },
+    "assessmentFeedback": {
+      "const": true
+    },
+    "exerciseKeepsTab": {
+      "description": "Submitting the Predict and Check forms keeps the lesson’s tab in the query, as the app’s ?tab= route needs.",
+      "const": true
+    },
+    "incidentCases": {
+      "const": 3
+    },
+    "distinctIncidentFeedback": {
+      "const": true
+    },
+    "modernizationOptions": {
+      "const": 4
+    },
+    "qualificationGates": {
+      "const": 5
+    },
+    "capstoneArtifacts": {
+      "const": 7
+    },
+    "reviewDimensions": {
+      "const": 8
+    },
+    "reviewCoverageOnly": {
+      "description": "The checklist’s coverage-only note stays beside its count and never says ready.",
+      "const": true
+    },
+    "formsWithoutScript": {
+      "description": "GET forms with a visible submit button: Predict, Check, three cases, the checklist.",
+      "const": 6
+    },
+    "mobileDrawer": {
+      "const": true
+    },
+    "mobileInspector": {
+      "const": true
+    },
+    "mobileInspectorKeepsLine": {
+      "description": "On a phone, opening a term keeps the tapped line in view: the card stays at the bottom of the view.",
+      "const": true
+    },
+    "noInlineStyles": {
+      "description": "Screens with no inline style, loaded without a script.",
+      "const": 11
+    },
+    "fallbackSteps": {
+      "const": 6
+    },
+    "withoutJavaScript": {
+      "const": true
+    },
+    "browserErrors": {
+      "const": []
+    },
+    "failedRequests": {
+      "const": []
+    },
+    "automaticRemoteRequests": {
+      "const": []
+    }
   },
   "$defs": {
     "viewport": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["screensInWorkbench", "screensWithoutPageOverflow"],
+      "required": [
+        "screensInWorkbench",
+        "screensWithoutPageOverflow"
+      ],
       "properties": {
-        "screensInWorkbench": { "const": 11 },
-        "screensWithoutPageOverflow": { "const": 11 }
+        "screensInWorkbench": {
+          "const": 11
+        },
+        "screensWithoutPageOverflow": {
+          "const": 11
+        }
       }
     }
   }

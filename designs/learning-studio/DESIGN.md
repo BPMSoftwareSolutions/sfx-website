@@ -16,7 +16,7 @@ The educational architecture is now explicitly: `principal path → competency o
 - [incident-cases.json](incident-cases.json): machine-readable dated case claims, uncertainty, sources, product promise and required proof.
 - [PRINCIPAL-CAPSTONE.md](PRINCIPAL-CAPSTONE.md): complete seven-product principal review assignment, with review rubrics and counterexamples.
 - [INTEGRATION.md](INTEGRATION.md): exact sfx-website source ownership, shared CSS/icons/branding mandate, typed navigation and delivery gates.
-- [Current review](index.html) and [learning catalog](workbench.html) open the v0.3 Workbench screens. The [v0.2 review](index-v0.2.html) records the earlier prototype.
+- [Current review](index.html) and [learning catalog](workbench.html) open the draft 0.4 screens. The [v0.2 review](index-v0.2.html) records the earlier prototype.
 
 ## B. Product laws
 
@@ -176,7 +176,7 @@ COURSE AUTHORITY (versioned content and goals)
 
 ## 8. Acceptance matrix — draft screen facts
 
-`screen-facts.json` holds 12 design-visible facts. In production, these must be transformed into approved view contracts and testable page observations under the website's standard registered-schema process. This draft's `contracts/*.draft.schema.json` are **NOT** registered in `contracts/manifest.json`; they are not estate authority.
+In v0.2, `screen-facts.json` held 12 design-visible facts; it now holds 32. In production, these must be transformed into approved view contracts and testable page observations under the website's standard registered-schema process. This draft's `contracts/*.draft.schema.json` are **NOT** registered in `contracts/manifest.json`; they are not estate authority.
 
 Additional real acceptance gates beyond prototype appearance:
 

@@ -10,6 +10,7 @@
     "reporting-flights",
     "sidefx-website",
     "gcp-integration",
-    "reliability"
+    "reliability",
+    "learning-studio"
   ]
 }

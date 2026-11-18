@@ -1,0 +1,164 @@
+/* The Learning Studio (designs/learning-studio; src/views/workbench/learning.js): what the workbench has no piece for
+ * (the source viewer and its inspector, answer options, text boxes, disclosures and the step comparison), styled with
+ * the workbench's sizes and color tokens. The shell, type scale, buttons, cards, the section tab bar
+ * (workbench-machinery.css), notes and badges are the workbench's own and are not restyled here; they follow its own
+ * breakpoints. The studio's sidebar entries are in workbench.css (every page draws the sidebar). Every size is one the
+ * workbench already uses: 15px for a panel's heading (.wb-section-h h2), 14px for a title (.wb-proj-card b), 13px for
+ * a list's value and 12.5px for its label (.wb-inc-dl), 12px for a code section's name, and 13px mono for source.
+ * Every class is prefixed wb-ls-. No inline styles anywhere (CSP): a line's indentation is a class. */
+.wb-ls-page{container-type:inline-size}
+.wb-ls-panel h2,.wb-ls-page h3,.wb-ls-page h4{line-height:1.35;letter-spacing:-.01em;font-weight:600}
+.wb-ls-panel h2{font-size:15px}
+.wb-ls-page h3,.wb-ls-page h4{font-size:14px}
+.wb-ls-page b{font-weight:600}
+
+/* a section head keeps its title whole: a long note wraps under it, as the run page's heads do */
+.wb-ls-page .wb-section-h{flex-wrap:wrap;row-gap:4px}
+/* a tab's content starts where the workbench's tabbed pages start theirs */
+.wb-ls-tabs + section > .wb-section-h:first-child{margin-top:18px}
+
+/* shared blocks */
+.wb-ls-actions{margin-top:28px}
+.wb-ls-primary{margin-top:22px}
+.wb-ls-two,.wb-ls-intro,.wb-ls-source{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.wb-ls-intro{grid-template-columns:minmax(0,3fr) minmax(0,2fr);margin-top:24px}
+.wb-ls-source{grid-template-columns:minmax(0,2.2fr) minmax(0,1fr);align-items:start}
+.wb-ls-panel,.wb-ls-details,.wb-ls-option,.wb-ls-list{min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius)}
+.wb-ls-panel{padding:16px}
+.wb-ls-context .wb-btn{margin-top:12px}
+.wb-ls-panel > h3 + p,.wb-ls-panel > h4 + p,.wb-ls-panel > h2 + p{margin-top:5px}
+.wb-ls-panel textarea{width:100%;min-height:96px;padding:10px 12px;border:1px solid var(--line-2);border-radius:10px;background:var(--bg-2);color:var(--text);font-size:14px;line-height:1.5;resize:vertical}
+.wb-ls-panel textarea:focus{outline:none;border-color:rgba(var(--accent-2-rgb),.6);box-shadow:0 0 0 3px rgba(var(--accent-rgb),.2)}
+.wb-ls-question{font-weight:600}
+.wb-ls-field-label{font-size:12.5px;font-weight:600;color:var(--muted)}
+.wb-ls-stack{display:grid;align-content:start;gap:8px}
+.wb-ls-meta{font-size:12.5px;font-weight:500;color:var(--muted)}
+.wb-ls-link,.wb-ls-sources a{color:var(--accent-light);text-decoration:underline;text-underline-offset:3px}
+.wb-ls-link .wb-i{margin-left:4px}
+.wb-ls-sources{display:flex;flex-wrap:wrap;gap:4px 14px;list-style:none;overflow-wrap:anywhere}
+.wb-ls-bullets{padding-left:18px}
+.wb-ls-list{list-style:none;padding:3px 14px}
+.wb-ls-list li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0}
+.wb-ls-list li + li{border-top:1px solid var(--line)}
+
+/* label and value side by side on one baseline, as the incident view's lists (.wb-inc-dl) */
+.wb-ls-pairs{display:grid}
+.wb-ls-pairs > div{display:grid;grid-template-columns:minmax(0,148px) minmax(0,1fr);gap:10px;align-items:baseline;padding:7px 0;border-top:1px solid var(--line);font-size:13px}
+.wb-ls-pairs > div:first-child{padding-top:0;border-top:0}
+.wb-ls-pairs > div:last-child{padding-bottom:0}
+.wb-ls-pairs dt{font-size:12.5px;color:var(--muted-2)}
+.wb-ls-pairs dd{min-width:0;overflow-wrap:anywhere}
+
+/* disclosures: a module, a stage, a case */
+.wb-ls-details > summary{display:flex;align-items:center;gap:8px;min-height:44px;padding:12px 14px;border-radius:var(--radius);font-weight:600;list-style:none;cursor:pointer}
+.wb-ls-details[open] > summary{border-radius:var(--radius) var(--radius) 0 0}
+.wb-ls-details > summary::-webkit-details-marker{display:none}
+.wb-ls-details > summary:hover{background:var(--panel-2)}
+.wb-ls-details > summary .wb-i{color:var(--muted);transition:transform .25s var(--ease)}
+.wb-ls-details > summary small{flex:none;margin-left:auto;font-size:12px;font-weight:500;color:var(--muted)}
+.wb-ls-details[open] > summary .wb-i{transform:rotate(90deg);color:var(--accent-3)}
+.wb-ls-summary-h{flex:1;min-width:0}
+.wb-ls-detail{padding:12px 14px 16px;border-top:1px solid var(--line)}
+.wb-ls-detail > p + p{margin-top:6px}
+/* an inline disclosure (the reasoning, the list of terms): the workbench's drawn chevron, not the browser's marker */
+.wb-ls-rationale{margin-top:12px}
+.wb-ls-rationale > summary{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--accent-light);list-style:none;cursor:pointer}
+.wb-ls-rationale > summary::-webkit-details-marker{display:none}
+.wb-ls-rationale > summary .wb-i{transition:transform .25s var(--ease)}
+.wb-ls-rationale[open] > summary .wb-i{transform:rotate(90deg)}
+.wb-ls-rationale[open] > p,.wb-ls-rationale .wb-ls-sources{margin-top:8px}
+
+/* the catalog's featured path: its stages, all drawn alike (nothing records where a learner is) */
+.wb-ls-stages{position:relative;display:grid;padding-left:20px;border-left:1px solid var(--line-2);list-style:none;color:var(--muted)}
+.wb-ls-stages li{display:flex;align-items:center;gap:10px;padding:5px 0;font-size:13px}
+.wb-ls-stages li::before{content:"";width:7px;height:7px;flex:none;border-radius:50%;border:1px solid var(--accent-2)}
+
+/* the course */
+.wb-ls-module-outcome{margin-bottom:10px;color:var(--muted)}
+.wb-ls-lesson-row{display:grid;justify-items:start;gap:8px;padding:14px 0}
+.wb-ls-lesson-row:last-child{padding-bottom:0}
+.wb-ls-lesson-row + .wb-ls-lesson-row{border-top:1px solid var(--line)}
+.wb-ls-lesson-row > .wb-ls-pairs{justify-self:stretch}
+.wb-ls-lesson-row h3 code,.wb-ls-review-item code{color:var(--accent-light)}
+.wb-ls-assignment{margin-top:12px;padding-left:22px}
+.wb-ls-assignment li + li{margin-top:8px}
+
+/* Explore: the source and its inspector */
+.wb-ls-code{padding:0;overflow:hidden;background:var(--bg-2)}
+.wb-ls-code-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.wb-ls-code-head .wb-i,.wb-ls-code-head code{color:var(--accent-light)}
+.wb-ls-code-head code{margin-left:auto}
+.wb-ls-code-body{padding:8px 0}
+.wb-ls-code-body h3{padding:8px 14px 5px;font-size:12px;font-weight:500;color:var(--muted)}
+.wb-ls-code-body pre{overflow:auto;padding:5px 10px 8px;font:400 13px/1.7 var(--mono);scrollbar-width:thin}
+.wb-ls-code-body pre:focus-visible{outline-offset:-2px}
+.wb-ls-code-body code{font-size:inherit}
+.wb-ls-line{display:grid;grid-template-columns:3ch minmax(0,1fr);gap:12px}
+.wb-ls-num{min-width:3ch;text-align:right;color:var(--muted-2)}
+/* a wrapped source line hangs its continuation 4ch under the line's own indentation, not under the gutter */
+.wb-ls-text{--wb-ls-in:0ch;white-space:pre-wrap;overflow-wrap:break-word;padding-left:calc(var(--wb-ls-in) + 4ch);text-indent:calc(-1 * (var(--wb-ls-in) + 4ch))}
+.wb-ls-in-0{--wb-ls-in:0ch}.wb-ls-in-2{--wb-ls-in:2ch}.wb-ls-in-4{--wb-ls-in:4ch}.wb-ls-in-6{--wb-ls-in:6ch}.wb-ls-in-8{--wb-ls-in:8ch}
+.wb-ls-in-10{--wb-ls-in:10ch}.wb-ls-in-12{--wb-ls-in:12ch}.wb-ls-in-14{--wb-ls-in:14ch}.wb-ls-in-16{--wb-ls-in:16ch}.wb-ls-in-18{--wb-ls-in:18ch}
+.wb-ls-in-20{--wb-ls-in:20ch}.wb-ls-in-22{--wb-ls-in:22ch}.wb-ls-in-24{--wb-ls-in:24ch}
+.wb-ls-gap{display:block;padding-left:2ch;color:var(--muted-2)}
+.wb-ls-term{color:var(--accent-light);text-decoration:underline dotted;text-underline-offset:3px;border-radius:3px}
+.wb-ls-term:hover,.wb-ls-term[aria-current="true"]{color:var(--text);background:var(--accent-dark)}
+.wb-ls-caption{padding:10px 14px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
+/* beside the source, the inspector stays in view while the source scrolls */
+.wb-ls-inspector{position:sticky;top:16px}
+.wb-ls-inspector-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px}
+.wb-ls-inspector-head h3{display:flex;align-items:center;gap:7px}
+.wb-ls-inspector-head h3 .wb-i{color:var(--accent-3)}
+.wb-ls-inspector [data-wb-ls-clear]{display:none}
+.wb-ls-inspector:has(.wb-ls-card:target,.wb-ls-card[data-wb-ls-chosen]) [data-wb-ls-clear]{display:grid}
+.wb-ls-card{display:none;overflow-wrap:anywhere;scroll-margin-top:16px}
+.wb-ls-card:focus-visible{outline-offset:6px;border-radius:8px}
+.wb-ls-card h4{margin:4px 0 8px;color:var(--accent-light)}
+.wb-ls-card:target,.wb-ls-card[data-wb-ls-chosen]{display:block}
+.wb-ls-inspector:has([data-wb-ls-chosen]) .wb-ls-card:target:not([data-wb-ls-chosen]){display:none}
+.wb-ls-inspector:has(.wb-ls-card:target,.wb-ls-card[data-wb-ls-chosen]) .wb-ls-empty{display:none}
+
+/* Predict, Check and the clinic: a GET form, its answers and the feedback the server drew for the answer chosen */
+.wb-ls-exercise,.wb-ls-coverage{scroll-margin-top:16px}
+.wb-ls-fieldset{display:grid;gap:7px;min-width:0;border:0}
+.wb-ls-fieldset legend{margin-bottom:10px;font-weight:600}
+.wb-ls-option{display:flex;align-items:flex-start;gap:9px;padding:10px 12px;background:var(--bg-2);cursor:pointer}
+.wb-ls-option:hover,.wb-ls-option:has(input:checked){border-color:var(--accent-2);background:var(--panel-2)}
+.wb-ls-option:has(input:focus-visible){outline:2px solid var(--focus);outline-offset:2px}
+.wb-ls-option input{flex:none;width:16px;height:16px;margin-top:2px;accent-color:var(--accent-2)}
+.wb-ls-exercise-actions{margin-top:12px}
+.wb-ls-feedback .wb-note{margin-top:12px}
+/* a right answer carries the same weight as a wrong one: the warn note's form, in green */
+.wb-ls-note-ok{border:1px solid rgba(var(--green-rgb),.32);background:rgba(var(--green-rgb),.05)}
+.wb-ls-note-ok>.wb-i{color:var(--green)}
+
+/* Compare: both paths whole, one row per step, the step where they diverge marked */
+.wb-ls-key{margin-bottom:10px;font-size:13px;color:var(--muted)}
+.wb-ls-key .wb-ls-meta{margin-right:6px;color:var(--text)}
+.wb-ls-steps{display:grid;gap:10px;list-style:none}
+.wb-ls-step{display:grid;gap:10px;padding:14px 16px;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);scroll-margin-top:18px}
+.wb-ls-step:target{border-color:rgba(var(--accent-2-rgb),.6)}
+.wb-ls-step-h{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.wb-ls-step-h h3{flex:1;min-width:0}
+.wb-ls-step-n{display:grid;place-items:center;width:26px;height:26px;flex:none;border-radius:8px;background:rgba(var(--accent-rgb),.14);border:1px solid rgba(var(--accent-2-rgb),.3);font:600 12px var(--mono);color:var(--accent-light)}
+.wb-ls-step-diverges{border-color:rgba(var(--gold-rgb),.45);background:rgba(var(--gold-rgb),.04)}
+.wb-ls-step-diverges .wb-ls-step-n{background:rgba(var(--gold-rgb),.12);border-color:rgba(var(--gold-rgb),.4);color:var(--gold)}
+.wb-ls-track{min-width:0;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg-2)}
+.wb-ls-track .wb-ls-meta{margin-bottom:3px}
+.wb-ls-why{font-size:13.5px;color:var(--muted)}
+
+/* the capstone checklist */
+.wb-ls-review-head{display:grid;gap:12px}
+.wb-ls-review-item > span{display:grid;flex:1;gap:2px}
+.wb-ls-review-item > span > span{font-size:12.5px;color:var(--muted)}
+
+/* narrow content: the studio's own grids stack; the workbench's cards and hero follow its own breakpoints */
+@container (max-width:640px){
+  .wb-ls-source,.wb-ls-intro,.wb-ls-two{grid-template-columns:minmax(0,1fr)}
+  /* the inspector follows the source and, once a term is chosen, stays at the bottom of the view beside the line */
+  .wb-ls-inspector{position:static}
+  .wb-ls-inspector:has(.wb-ls-card:target,.wb-ls-card[data-wb-ls-chosen]){position:sticky;top:auto;bottom:8px;z-index:3;max-height:45vh;overflow:auto;background:var(--raise);border-color:var(--line-2)}
+}
+@container (max-width:560px){
+  .wb-ls-pairs > div{grid-template-columns:minmax(0,1fr);gap:2px}
+}

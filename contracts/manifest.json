@@ -599,6 +599,16 @@
       "description": "The declare page's own words (src/content/workbench.js declareCopy; docs/authoring-flight-foundation.md): navigation, labels, the estate database target, one message per disposition and its labelled fields. The chrome's words only."
     },
     {
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning/v1.json",
+      "file": "src/content/workbench-learning.json",
+      "description": "The Learning Studio's own words (src/content/workbench.js learningCopy; designs/learning-studio): the project that hosts it, each page's title and description, the sidebar's and the palette's words, and each page's headings, labels, notes and buttons. The chrome's words only."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-catalog/v1.json",
+      "file": "src/content/workbench-learning-catalog.json",
+      "description": "What the Learning Studio teaches (src/content/workbench.js learningCatalog; designs/learning-studio): the principal engineering path, the Spring Bootcamp course and its interactive lesson quoted from a pinned source revision, the incident clinic's cases with their sources, the modernization lab, the capstone review and the planned paths."
+    },
+    {
       "schema": "https://www.sidefx.io/contracts/workbench/authoring-case/v7.json",
       "dir": "test/fixtures/authoring-cases",
       "match": "^[a-z0-9]+(-[a-z0-9]+)*\\.json$",
@@ -1094,6 +1104,10 @@
       "description": "Consumer Stability C05/C09 target: actual program progression and assessment claims carry estate decision receipts; initially red. Structural provenance is necessary but does not itself prove estate origin."
     },
     {
+      "schema": "https://www.sidefx.io/contracts/observed/learning-studio/v1.json",
+      "description": "The Learning Studio's screen facts (designs/learning-studio): measured by the learning crawl (test/helpers/workbench-learning.js) through the rendered pages, links and GET forms only"
+    },
+    {
       "schema": "https://www.sidefx.io/contracts/observed/response-headers/v4.json",
       "description": "Headers of real responses of every class (pages, form/private, admin, versioned/unversioned assets, feeds, redirects, protocol and error pages, the workbench review page and the delivered document its page route serves) in development, HTTPS and production modes (test/contracts/observed.test.js)"
     },
@@ -1110,7 +1124,7 @@
       "description": "GET /healthz/ready responses, healthy and degraded (test/contracts/observed.test.js)"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/page-context/v29.json",
+      "schema": "https://www.sidefx.io/contracts/page-context/v30.json",
       "description": "Every ctx the server passes to a view while the site is crawled: all routes, prefill links, both forms (GET, failed and successful POST), admin, 404 and 500 (test/contracts/observed.test.js)"
     },
     {
@@ -1560,6 +1574,10 @@
     {
       "schema": "https://www.sidefx.io/contracts/query/workbench-author/v3.json",
       "description": "What the capability drafts' pages read from each redirect and link the server produces during the authoring crawl (test/helpers/workbench-author.js), plus a hostile value"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/query/workbench-learning/v1.json",
+      "description": "What the Learning Studio's pages read from each link and GET form the server renders during the learning crawl (test/helpers/workbench-learning.js), plus a hostile value"
     },
     {
       "schema": "https://www.sidefx.io/contracts/workbench/input/author-new/v1.json",

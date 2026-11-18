@@ -24,9 +24,14 @@ import { hidden, post, UNDO_FIELD } from './forms.js';
 import { menu, conversationMenu, projectMenu, soonItem, paths } from './menus.js';
 import { initials } from './format.js';
 import { incidentPill, operationsPalette } from './incidents.js';
+import { learningPalette, learningProject, studioFoldLabel, studioRows } from './learning-nav.js';
 
 /** @typedef {import('../layout.js').PageContext} PageContext */
-/** @typedef {{kind: 'home'|'conversation'|'project'|'projects'|'capabilities'|'network'|'archived'|'compose'|'author'|'declare', id?: string}} Where */
+/**
+ * Where a page is. entry: a Learning Studio page under its hosting project (./learning-nav.js), the sidebar entry
+ * that is current; inside: the page sits inside that entry (a lesson inside its course), so the entry is its location.
+ * @typedef {{kind: 'home'|'conversation'|'project'|'projects'|'capabilities'|'network'|'archived'|'compose'|'author'|'declare', id?: string, entry?: string, inside?: boolean}} Where
+ */
 
 const CURRENT = raw(' aria-current="page"');
 
@@ -131,12 +136,15 @@ function convRow(d, s, where, showProject) {
 
 /** @param {any} d @param {any} p a nav project @param {Where} where */
 function projectRow(d, p, where) {
-  const current = where.kind === 'project' && where.id === p.id;
-  const holdsCurrent = where.kind === 'conversation' && (d.conversation?.projectId === p.id || p.conversations.some((/** @type {any} */ s) => s.id === where.id));
+  const studio = p.id === learningProject;
+  const inProject = where.kind === 'project' && where.id === p.id;
+  // A Learning Studio page is inside the project: its entry is current, not the project's own page.
+  const current = inProject && !where.entry;
+  const holdsCurrent = (inProject && Boolean(where.entry)) || (where.kind === 'conversation' && (d.conversation?.projectId === p.id || p.conversations.some((/** @type {any} */ s) => s.id === where.id)));
   return html`<div class="${cx('wb-proj', `wb-pc-${p.color}`, current && 'wb-current')}" data-wb-drop="${p.id}">
     <details class="wb-proj-fold"${current || holdsCurrent ? raw(' open') : ''}>
-      <summary class="wb-proj-toggle" aria-label="${fill(ui.side.showProject, { project: p.name })}">${icon('folder', 'wb-i-sm wb-fold')}${icon('chev-right', 'wb-i-sm wb-chev')}</summary>
-      <div class="wb-proj-list">${p.conversations.length ? p.conversations.map((/** @type {any} */ s) => convRow(d, s, where, false)) : html`<p class="wb-proj-empty">${ui.side.emptyProject}</p>`}</div>
+      <summary class="wb-proj-toggle" aria-label="${studio ? studioFoldLabel(p.name) : fill(ui.side.showProject, { project: p.name })}">${icon('folder', 'wb-i-sm wb-fold')}${icon('chev-right', 'wb-i-sm wb-chev')}</summary>
+      <div class="wb-proj-list">${studio ? studioRows(p.id, where) : ''}${p.conversations.length ? p.conversations.map((/** @type {any} */ s) => convRow(d, s, where, false)) : html`<p class="wb-proj-empty">${ui.side.emptyProject}</p>`}</div>
     </details>
     <a class="wb-proj-link" href="${paths.project(p.id)}" data-wb-drop-label="${ui.side.moveHere}"${current ? CURRENT : ''}><span>${p.name}</span></a>
     <span class="wb-proj-count"><span aria-hidden="true">${p.count}</span><span class="visually-hidden">${conversationCount(p.count)}</span></span>
@@ -313,6 +321,7 @@ function palette(d) {
         item(paths.archived(), 'archive', ui.side.archived, n.archivedCount ? String(n.archivedCount) : undefined),
       ])}
       ${operationsPalette(d, item, group)}
+      ${learningPalette(d, item, group)}
       ${group(p.projects, n.projects.map((/** @type {any} */ pr) => item(paths.project(pr.id), 'folder', pr.name, conversationCount(pr.count), `wb-pc-${pr.color}`)))}
       ${group(p.conversations, [...conversations.values()].map(({ s, hint }) => item(paths.conversation(s.id), 'chat', s.title, hint)))}
       <p class="wb-pal-empty" hidden data-wb-pal-empty>${p.empty}</p>

@@ -10,7 +10,7 @@
  *   facts(f)                                         the three facts of 3.4, each from a member that is not a code
  *   asRead(a)                                        whose read a kept thing is and when (and "you" for the viewer's own)
  *   queryNote(query, text)                           a surface's query act while it is not declared (U19 to U21): said, never offered
- *   sectionTabs(label, items)                        a tab bar: an ARIA tablist of plain links (6.7), the script moves it
+ *   sectionTabs(label, items)                        a tab bar: an ARIA tablist of plain links (6.7), each a Tab stop until the script moves it
  *   cohortMark(cohort), rehearsalBand(), kindMark(kind)
  *
  * Words: src/content/workbench-operations.json frame (opsCopy). Classes: public/css/workbench-operations.css.
@@ -99,12 +99,13 @@ export function asRead(a) {
 export const queryNote = (query, text) => (query && query.state === 'not-declared' ? html`<p class="wbm-hint wbm-hint-row">${icon('gap', 'wb-i-xs')}<span>${text}</span></p>` : '');
 
 /**
- * A tab bar of the incident operations: an ARIA tablist of plain links (6.7). Without the script each tab is a link; with
- * it, the arrow keys, Home and End move between them (public/js/workbench-operations.js frame).
+ * A tab bar of the incident operations: an ARIA tablist of plain links (6.7). Without the script each tab is a link and
+ * a Tab stop; with it, the bar is one Tab stop (a roving tabindex) and the arrow keys, Home and End move between its
+ * tabs (public/js/workbench-operations.js frame). The page's own tab bar of links, never site.js's in-page tab sets.
  * @param {string} label @param {{href: string, label: string, selected: boolean, icon?: string}[]} items
  */
 export function sectionTabs(label, items) {
-  return html`<div class="wbm-tabs" role="tablist" aria-label="${label}" data-wb-ops-tabs>${items.map((t) => html`<a class="wbm-tab" role="tab" href="${t.href}" aria-selected="${t.selected ? 'true' : 'false'}"${t.selected ? raw(' aria-current="page"') : ''} tabindex="${t.selected ? '0' : '-1'}">${t.icon ? icon(t.icon, 'wb-i-sm') : ''}<span>${t.label}</span></a>`)}</div>`;
+  return html`<div class="wbm-tabs" role="tablist" aria-label="${label}" data-wb-ops-tabs>${items.map((t) => html`<a class="wbm-tab" role="tab" href="${t.href}" aria-selected="${t.selected ? 'true' : 'false'}"${t.selected ? raw(' aria-current="page"') : ''}>${t.icon ? icon(t.icon, 'wb-i-sm') : ''}<span>${t.label}</span></a>`)}</div>`;
 }
 
 /** A record's cohort, said everywhere it is a rehearsal's (RD12). @param {'service'|'rehearsal' | undefined} cohort */

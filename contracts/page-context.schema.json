@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/page-context/v29.json",
+  "$id": "https://www.sidefx.io/contracts/page-context/v30.json",
   "title": "Page context passed to views",
   "description": "What src/app.js hands every view's render(ctx) (PageContext in src/views/layout.js). Enforced on the contexts the real server produces while the test suite crawls the site (test/contracts/observed.test.js).",
   "type": "object",
@@ -1439,7 +1439,14 @@
                         "workbench-network-run",
                         "workbench-author-list",
                         "workbench-author",
-                        "workbench-declare"
+                        "workbench-declare",
+                        "workbench-learning",
+                        "workbench-learning-path",
+                        "workbench-learning-course",
+                        "workbench-learning-lesson",
+                        "workbench-learning-cases",
+                        "workbench-learning-lab",
+                        "workbench-learning-review"
                       ]
                     }
                   }
@@ -1691,6 +1698,230 @@
         "properties": {
           "data": {
             "$ref": "https://www.sidefx.io/contracts/workbench/declare-view/v3.json"
+          }
+        }
+      }
+    },
+    {
+      "$comment": "v30 (designs/learning-studio): the Learning Studio's view workbench-learning receives data in its own shape (workbench/learning-view catalog).",
+      "if": {
+        "type": "object",
+        "required": [
+          "page"
+        ],
+        "properties": {
+          "page": {
+            "type": "object",
+            "required": [
+              "key"
+            ],
+            "properties": {
+              "key": {
+                "const": "workbench-learning"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/learning-view/v1.json#/$defs/catalog"
+          }
+        }
+      }
+    },
+    {
+      "$comment": "v30 (designs/learning-studio): the Learning Studio's view workbench-learning-path receives data in its own shape (workbench/learning-view path).",
+      "if": {
+        "type": "object",
+        "required": [
+          "page"
+        ],
+        "properties": {
+          "page": {
+            "type": "object",
+            "required": [
+              "key"
+            ],
+            "properties": {
+              "key": {
+                "const": "workbench-learning-path"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/learning-view/v1.json#/$defs/path"
+          }
+        }
+      }
+    },
+    {
+      "$comment": "v30 (designs/learning-studio): the Learning Studio's view workbench-learning-course receives data in its own shape (workbench/learning-view course).",
+      "if": {
+        "type": "object",
+        "required": [
+          "page"
+        ],
+        "properties": {
+          "page": {
+            "type": "object",
+            "required": [
+              "key"
+            ],
+            "properties": {
+              "key": {
+                "const": "workbench-learning-course"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/learning-view/v1.json#/$defs/course"
+          }
+        }
+      }
+    },
+    {
+      "$comment": "v30 (designs/learning-studio): the Learning Studio's view workbench-learning-lesson receives data in its own shape (workbench/learning-view lesson).",
+      "if": {
+        "type": "object",
+        "required": [
+          "page"
+        ],
+        "properties": {
+          "page": {
+            "type": "object",
+            "required": [
+              "key"
+            ],
+            "properties": {
+              "key": {
+                "const": "workbench-learning-lesson"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/learning-view/v1.json#/$defs/lesson"
+          }
+        }
+      }
+    },
+    {
+      "$comment": "v30 (designs/learning-studio): the Learning Studio's view workbench-learning-cases receives data in its own shape (workbench/learning-view cases).",
+      "if": {
+        "type": "object",
+        "required": [
+          "page"
+        ],
+        "properties": {
+          "page": {
+            "type": "object",
+            "required": [
+              "key"
+            ],
+            "properties": {
+              "key": {
+                "const": "workbench-learning-cases"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/learning-view/v1.json#/$defs/cases"
+          }
+        }
+      }
+    },
+    {
+      "$comment": "v30 (designs/learning-studio): the Learning Studio's view workbench-learning-lab receives data in its own shape (workbench/learning-view lab).",
+      "if": {
+        "type": "object",
+        "required": [
+          "page"
+        ],
+        "properties": {
+          "page": {
+            "type": "object",
+            "required": [
+              "key"
+            ],
+            "properties": {
+              "key": {
+                "const": "workbench-learning-lab"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/learning-view/v1.json#/$defs/lab"
+          }
+        }
+      }
+    },
+    {
+      "$comment": "v30 (designs/learning-studio): the Learning Studio's view workbench-learning-review receives data in its own shape (workbench/learning-view review).",
+      "if": {
+        "type": "object",
+        "required": [
+          "page"
+        ],
+        "properties": {
+          "page": {
+            "type": "object",
+            "required": [
+              "key"
+            ],
+            "properties": {
+              "key": {
+                "const": "workbench-learning-review"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/learning-view/v1.json#/$defs/review"
           }
         }
       }
@@ -2275,7 +2506,14 @@
             "workbench-network-run",
             "workbench-author-list",
             "workbench-author",
-            "workbench-declare"
+            "workbench-declare",
+            "workbench-learning",
+            "workbench-learning-path",
+            "workbench-learning-course",
+            "workbench-learning-lesson",
+            "workbench-learning-cases",
+            "workbench-learning-lab",
+            "workbench-learning-review"
           ]
         },
         "title": {

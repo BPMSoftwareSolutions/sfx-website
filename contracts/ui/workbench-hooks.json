@@ -61,7 +61,12 @@
     { "selector": "[data-wb-tab][aria-selected=\"true\"]", "purpose": "The open tab, focused when the review page opens" },
     { "selector": "[data-wb-review-close]", "purpose": "The review panel's close link back to the conversation, followed by Esc" },
     { "selector": ".wb-top", "purpose": "The top bar, out of reach (inert) behind the review panel's full-screen sheet on a phone" },
-    { "selector": ".wb-dock", "purpose": "The composer dock, out of reach (inert) behind the review panel's full-screen sheet on a phone" }
+    { "selector": ".wb-dock", "purpose": "The composer dock, out of reach (inert) behind the review panel's full-screen sheet on a phone" },
+    { "selector": "[data-wb-ls-tabs]", "purpose": "The Learning Studio: a lesson’s tab bar (src/views/workbench/learning.js), scrolled on a phone so its open tab is in view" },
+    { "selector": "[aria-current=\"page\"]", "purpose": "The Learning Studio: the open tab of a lesson’s tab bar" },
+    { "selector": "[data-wb-ls-inspector]", "purpose": "The Learning Studio: a lesson’s source inspector, which holds a card per source term" },
+    { "selector": "[data-wb-ls-term]", "purpose": "The Learning Studio: a source term (or its entry in the list of terms), a link to its card" },
+    { "selector": "[data-wb-ls-clear]", "purpose": "The Learning Studio: the inspector’s Clear link, which returns to the term" }
   ],
   "toggledClasses": [
     { "class": "wb-float", "styledIn": "/css/workbench.css", "purpose": "An open menu whose popover is fixed in the viewport, so no sidebar or scroll area clips it" },
@@ -104,7 +109,8 @@
     { "attribute": "data-wb-observation", "purpose": "The observation state a running card was rendered with, compared with each state answer" },
     { "attribute": "data-wb-advisory", "purpose": "The advisory revision a running card's advisory was rendered at (the person track, RD8), compared with each state answer" },
     { "attribute": "data-copy", "purpose": "The value a swapped-in copy button copies" },
-    { "attribute": "aria-selected", "purpose": "Which of the review panel's tabs is open: it keeps the tablist's Tab stop" }
+    { "attribute": "aria-selected", "purpose": "Which of the review panel's tabs is open: it keeps the tablist's Tab stop" },
+    { "attribute": "data-wb-ls-term", "purpose": "The Learning Studio: which term a link opens (its card is wb-ls-term-<id>)" }
   ],
   "setAttributes": [
     { "attribute": "aria-expanded", "purpose": "The drawer and sidebar buttons say whether what they control is open" },
@@ -113,7 +119,9 @@
     { "attribute": "aria-selected", "purpose": "The palette's selected item" },
     { "attribute": "aria-activedescendant", "purpose": "The palette field names its selected item" },
     { "attribute": "draggable", "purpose": "Sidebar rows drag; their links don't" },
-    { "attribute": "tabindex", "purpose": "The review panel's tabs: the focused tab is the one Tab reaches (a roving tabindex)" }
+    { "attribute": "tabindex", "purpose": "The review panel's tabs: the focused tab is the one Tab reaches (a roving tabindex)" },
+    { "attribute": "data-wb-ls-chosen", "purpose": "The Learning Studio: the card of the term chosen, shown in the inspector (workbench-learning.css)" },
+    { "attribute": "aria-current", "purpose": "The Learning Studio: the source term whose card is open" }
   ],
   "customProperties": [
     { "name": "--wb-x", "purpose": "A floating popover's left edge" },

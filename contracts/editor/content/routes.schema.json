@@ -283,7 +283,8 @@
         "editor",
         "signin",
         "workbench",
-        "workbench-author"
+        "workbench-author",
+        "workbench-learning"
       ]
     }
   }

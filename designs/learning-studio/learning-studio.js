@@ -5,6 +5,13 @@
 (() => {
   const query = new URLSearchParams(location.search);
 
+  /* the lesson's tab bar: on a narrow screen the bar scrolls sideways, so the open tab is brought into it */
+  const tabs = document.querySelector('.ls-tabs');
+  const open = tabs?.querySelector('[aria-current="page"]');
+  if (open && tabs.scrollWidth > tabs.clientWidth) {
+    tabs.scrollLeft = open.offsetLeft - (tabs.clientWidth - open.offsetWidth) / 2;
+  }
+
   /* exercises: ?<exercise>=<choice> */
   document.querySelectorAll('[data-exercise]').forEach((form) => {
     const notes = [...form.querySelectorAll('[data-feedback-for]')];
@@ -37,7 +44,17 @@
         if (link.dataset.symbol === id) link.setAttribute('aria-current', 'true');
         else link.removeAttribute('aria-current');
       });
-      if (moveFocus) selected?.focus();
+      if (!moveFocus || !selected) return;
+      // The inspector stays in view on its own (beside the source, or at the bottom of a narrow view), so focus moves
+      // without scrolling; on a narrow view the line just tapped is kept above the card.
+      selected.focus({ preventScroll: true });
+      const style = getComputedStyle(inspector);
+      const view = document.getElementById('wb-view');
+      if (control && view && style.position === 'sticky' && style.bottom !== 'auto') {
+        const line = control.getBoundingClientRect();
+        const card = inspector.getBoundingClientRect();
+        if (line.bottom > card.top - 8) view.scrollBy(0, line.bottom - card.top + 16);
+      }
     }
 
     controls.forEach((link) => link.addEventListener('click', (event) => {
@@ -58,20 +75,20 @@
     if (opened) select(opened, controls.find((link) => link.dataset.symbol === opened), false);
   }
 
-  /* the capstone checklist: ?covered=<dimension>…, and a live count as categories are marked */
+  /* the capstone checklist: ?covered=<dimension>…, and a count beside the coverage-only note as dimensions are marked */
   const review = document.querySelector('[data-review]');
   if (review) {
     const boxes = [...review.querySelectorAll('input[type="checkbox"]')];
-    const status = review.querySelector('[data-review-status]');
+    const count = review.querySelector('[data-review-status]');
     const covered = new Set(query.getAll('covered'));
     boxes.forEach((box) => { box.checked = covered.has(box.value); });
     const update = () => {
       const missing = boxes.filter((box) => !box.checked);
-      status.textContent = missing.length
-        ? `${boxes.length - missing.length} of ${boxes.length} categories marked. Missing ${missing.map((box) => box.value).join(', ')}.`
-        : `All ${boxes.length} categories marked. Ready for independent review.`;
+      count.textContent = missing.length === boxes.length ? ''
+        : missing.length ? `${boxes.length - missing.length} of ${boxes.length} dimensions marked. Missing ${missing.map((box) => box.value).join(', ')}.`
+          : `All ${boxes.length} dimensions marked.`;
     };
     review.addEventListener('change', update);
-    if (covered.size) update();
+    update();
   }
 })();

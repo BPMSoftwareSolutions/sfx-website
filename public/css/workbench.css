@@ -165,6 +165,16 @@
 .wb-proj-list .wb-conv{height:34px}
 .wb-proj-list .wb-conv-link{font-size:13.5px;padding-left:12px}
 .wb-proj-empty{font-size:12.5px;color:var(--muted-2);padding:7px 12px 9px}
+/* the Learning Studio's entries, above its hosting project's conversations (src/views/workbench/learning-nav.js): as
+   tall and as large as a project's conversation rows, the page's own entry current, the entry a page sits inside its location */
+.wb-ls-side{display:grid;gap:1px;margin-bottom:4px}
+.wb-ls-side-row{display:flex;align-items:center;gap:9px;height:34px;padding:0 10px 0 12px;border-radius:10px;font-size:13.5px;color:var(--text);opacity:.86;transition:background .15s,opacity .15s}
+.wb-ls-side-row span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wb-ls-side-row .wb-i{width:14px;height:14px;color:var(--muted)}
+.wb-ls-side-row:hover{background:var(--panel-2);color:var(--text);opacity:1}
+.wb-ls-side-row[aria-current]{opacity:1}
+.wb-ls-side-row[aria-current="page"]{background:rgba(255,255,255,.07)}
+.wb-ls-side-row[aria-current] .wb-i{color:var(--accent-3)}
 .wb-proj.wb-drop-ok>.wb-proj-link{background:rgba(var(--pc-rgb),.13);box-shadow:inset 0 0 0 1px rgba(var(--pc-rgb),.75),0 0 0 4px rgba(var(--pc-rgb),.12),0 12px 30px -12px rgba(var(--pc-rgb),.6)}
 .wb-proj.wb-drop-ok>.wb-proj-link{padding-right:12px}
 .wb-proj.wb-drop-ok>.wb-proj-link::after{content:attr(data-wb-drop-label);flex:none;margin-left:auto;padding-left:8px;font-size:11.5px;font-weight:600;white-space:nowrap;color:var(--pc);animation:wb-fade-in .2s backwards}

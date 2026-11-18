@@ -7,7 +7,7 @@
     { "selector": "a", "purpose": "First link in the opened menu receives focus; clicking a menu link closes the menu" },
     { "selector": "[data-reveal]", "purpose": "Below-the-fold elements revealed as they scroll into view" },
     { "selector": ".card", "purpose": "Cards whose glow follows the pointer (sets --mx)" },
-    { "selector": "[role=\"tablist\"]", "purpose": "Accessible tab sets (home product preview)" },
+    { "selector": "[role=\"tablist\"]", "purpose": "Accessible in-page tab sets whose every tab names its panel (home product preview); a tab bar of links is its own script's" },
     { "selector": "[role=\"tab\"]", "purpose": "Tabs inside a tablist; aria-controls names each panel" },
     { "selector": "form[data-submitting]", "purpose": "Forms mid-submission, restored when shown from the back/forward cache" },
     { "selector": ".is-loading", "purpose": "Submit button showing the sending state" },

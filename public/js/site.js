@@ -130,7 +130,9 @@
     var lists = document.querySelectorAll('[role="tablist"]');
     Array.prototype.forEach.call(lists, function (list) {
       var tabs = Array.prototype.slice.call(list.querySelectorAll('[role="tab"]'));
-      if (!tabs.length) return;
+      // Only an in-page tab set, whose every tab names its panel (the home product preview). A tab bar of links (the
+      // workbench's review panel and incident operations) is its own script's: two handlers would move it twice.
+      if (!tabs.length || tabs.some(function (t) { return !t.getAttribute('aria-controls'); })) return;
       var title = list.getAttribute('data-title-target') ? document.getElementById(list.getAttribute('data-title-target')) : null;
 
       function select(tab, focus) {

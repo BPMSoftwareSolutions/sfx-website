@@ -135,9 +135,27 @@ export function emptyValues(fields) {
  * @returns {Record<string, string>}
  */
 export function readQuery(schema, validate, params) {
-  /** @type {Record<string, string>} */
+  return /** @type {Record<string, string>} */ (readQueryValues(schema, validate, params));
+}
+
+/**
+ * As readQuery, for a query contract that also declares repeated parameters: a parameter the contract types as an
+ * array is read whole (every value, in order), any other by its first value. Only contracts with an array parameter
+ * need it (query/workbench-learning's covered); readQuery is this, for contracts without one.
+ * @param {{properties?: Record<string, unknown>}} schema   the query contract document
+ * @param {Validator} validate                             its generated validator
+ * @param {URLSearchParams} params
+ * @returns {Record<string, string | string[]>}
+ */
+export function readQueryValues(schema, validate, params) {
+  /** @type {Record<string, string | string[]>} */
   const query = {};
-  for (const name of Object.keys(schema.properties ?? {})) {
+  for (const [name, rule] of Object.entries(schema.properties ?? {})) {
+    if (/** @type {{type?: unknown}} */ (rule)?.type === 'array') {
+      const values = params.getAll(name);
+      if (values.length) query[name] = values;
+      continue;
+    }
     const value = params.get(name);
     if (value !== null) query[name] = value;
   }

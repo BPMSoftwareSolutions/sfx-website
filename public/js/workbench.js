@@ -488,6 +488,63 @@
     if (phoneQuery && phoneQuery.addEventListener) phoneQuery.addEventListener('change', sheet);
   }
 
+  /* ------------------------------------------------------ the learning studio */
+  // A lesson's source terms (src/views/workbench/learning.js): without this script a term opens its card through the
+  // URL fragment. With it, the card opens where the reader is (beside the source, or at the bottom of a narrow view with
+  // the line just chosen kept above it), focus moves to the card, and Clear returns to the term. A lesson's tab bar
+  // scrolls sideways on a phone: its open tab is brought into it.
+  var lsTabs = doc.querySelector('[data-wb-ls-tabs]');
+  var lsOpen = lsTabs ? lsTabs.querySelector('[aria-current="page"]') : null;
+  if (lsOpen && lsTabs.scrollWidth > lsTabs.clientWidth) lsTabs.scrollLeft = lsOpen.offsetLeft - (lsTabs.clientWidth - lsOpen.offsetWidth) / 2;
+  var lsInspector = doc.querySelector('[data-wb-ls-inspector]');
+  if (lsInspector) {
+    var lsTerms = list(doc.querySelectorAll('[data-wb-ls-term]'));
+    var lsClear = lsInspector.querySelector('[data-wb-ls-clear]');
+    var lsView = doc.getElementById('wb-view');
+    var lsChosen = null;
+    var lsFrom = null;
+    var lsChoose = function (id, term, focus) {
+      if (lsChosen) lsChosen.removeAttribute('data-wb-ls-chosen');
+      lsChosen = id ? doc.getElementById('wb-ls-term-' + id) : null;
+      if (lsChosen) lsChosen.setAttribute('data-wb-ls-chosen', '');
+      lsFrom = term;
+      lsTerms.forEach(function (t) {
+        if (t.getAttribute('data-wb-ls-term') === id) t.setAttribute('aria-current', 'true');
+        else t.removeAttribute('aria-current');
+      });
+      if (!focus || !lsChosen) return;
+      lsChosen.focus({ preventScroll: true });
+      // At the bottom of a narrow view the card would cover the line just chosen: keep the line above it.
+      var style = window.getComputedStyle(lsInspector);
+      if (term && lsView && style.position === 'sticky' && style.bottom !== 'auto') {
+        var line = term.getBoundingClientRect();
+        var card = lsInspector.getBoundingClientRect();
+        if (line.bottom > card.top - 8) lsView.scrollBy(0, line.bottom - card.top + 16);
+      }
+    };
+    lsTerms.forEach(function (term) {
+      term.addEventListener('click', function (e) {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+        var id = term.getAttribute('data-wb-ls-term');
+        history.replaceState(null, '', '#wb-ls-term-' + id);
+        lsChoose(id, term, true);
+      });
+    });
+    if (lsClear) {
+      lsClear.addEventListener('click', function (e) {
+        e.preventDefault();
+        var from = lsFrom;
+        history.replaceState(null, '', '#wb-ls-explore');
+        lsChoose('', null, false);
+        var back = from || doc.querySelector('[data-wb-ls-term]');
+        if (back) back.focus();
+      });
+    }
+    var lsHash = window.location.hash.indexOf('#wb-ls-term-') === 0 ? window.location.hash.slice('#wb-ls-term-'.length) : '';
+    if (lsHash) lsChoose(lsHash, lsTerms.filter(function (t) { return t.getAttribute('data-wb-ls-term') === lsHash; })[0] || null, false);
+  }
+
   /* ----------------------------------------------- dragging onto a project */
   var dragged = null;
   var dropTarget = function (el) { return el && el.closest ? el.closest('[data-wb-drop]') : null; };

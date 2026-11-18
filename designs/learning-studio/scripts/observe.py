@@ -119,6 +119,8 @@ def verify(browser):
     page.keyboard.press("Control+k")
     search = page.get_by_role("combobox")
     expect(search).to_be_focused()
+    # The studio's entries come after the Workbench's Actions and Go to: New objective stays the first entry.
+    facts["paletteActionsFirst"] = "New objective" in page.locator("#wb-pal-list .wb-pal-item").first.inner_text()
     search.fill("principal engineering")
     page.keyboard.press("ArrowDown")
     page.keyboard.press("Enter")
@@ -145,13 +147,14 @@ def verify(browser):
     labels = None
     for filename in LESSON_TABS:
         page.goto(url(filename))
-        tabs = page.locator('.wbm-tabs[role="tablist"] [role="tab"]')
+        tabs = page.locator(".ls-tabs .wbm-tab")
         names = [text.strip() for text in tabs.all_inner_texts()]
         labels = labels or names
-        current = page.locator('.wbm-tabs [role="tab"][aria-current="page"]')
+        current = page.locator('.ls-tabs .wbm-tab[aria-current="page"]')
         tab_screens += names == labels and current.count() == 1 and current.get_attribute("href") == filename
     facts["lessonTabs"] = labels
     facts["lessonTabScreens"] = tab_screens
+    tab = lambda name: page.locator(".ls-tabs").get_by_role("link", name=name, exact=True)
 
     page.goto(url("lesson.html"))
     symbol = page.get_by_role("link", name="Inspect @Transactional", exact=True)
@@ -166,8 +169,9 @@ def verify(browser):
     facts["keyboardInspector"] = True
     facts["sourceSymbols"] = page.locator(".ls-symbol-card").count()
 
-    # Predict: a GET form; nothing chosen, nothing is submitted; the chosen answer's feedback is drawn after it.
-    page.get_by_role("tab", name="Predict").click()
+    # Predict: a GET form; nothing chosen, nothing is submitted; the chosen answer's feedback is drawn after it, and the
+    # submitted query keeps the lesson's tab, as the app's route needs.
+    tab("Predict").click()
     expect(page).to_have_url(url("predict.html"))
     check = page.get_by_role("button", name="Check answer")
     check.click()
@@ -177,8 +181,9 @@ def verify(browser):
     expect(page.locator('[data-feedback-for="1"]')).to_be_visible()
     expect(page.locator('[data-feedback-for="1"]')).to_contain_text("bypasses the proxy")
     facts["predictionFeedback"] = page.locator(".ls-feedback .wb-note:visible").count() == 1
+    keeps_tab = "tab=predict" in urlparse(page.url).query
 
-    page.get_by_role("tab", name="Compare").click()
+    tab("Compare").click()
     steps = page.locator(".ls-step")
     facts["comparisonSteps"] = steps.evaluate_all("(items) => items.filter((step) => step.querySelectorAll('.ls-track').length === 2).length")
     diverges = page.locator(".ls-step-diverges")
@@ -186,15 +191,16 @@ def verify(browser):
     facts["divergesAt"] = int(diverges.get_attribute("id").split("-")[1])
     page.screenshot(path=PREVIEWS / "compare-desktop.png", full_page=True)
 
-    page.get_by_role("tab", name="Explain").click()
+    tab("Explain").click()
     expect(page.get_by_label("Where does the commit happen, and what if the remote response never arrives?")).to_be_editable()
     expect(page.locator(".ls-page")).to_contain_text("Not kept")
 
-    page.get_by_role("tab", name="Check").click()
+    tab("Check").click()
     page.get_by_role("radio", name="A local rollback reverses the remote effect.").check()
     submit_and_wait(page, page.get_by_role("button", name="Check answer"))
     expect(page.locator('[data-feedback-for="2"]')).to_contain_text("stays uncertain")
     facts["assessmentFeedback"] = True
+    facts["exerciseKeepsTab"] = keeps_tab and "tab=check" in urlparse(page.url).query
 
     page.get_by_role("link", name="Practice with incident cases").click()
     cases = page.locator('details[name="case"]')
@@ -226,16 +232,20 @@ def verify(browser):
     facts["reviewDimensions"] = checks.count()
     for box in checks.all():
         box.check()
-    status = page.locator("[data-review-status]")
-    expect(status).to_have_text("All 8 categories marked. Ready for independent review.")
+    # The count sits beside the coverage-only note and never replaces it; all marked is only all marked.
+    note = page.locator(".ls-review-status")
+    count = page.locator("[data-review-status]")
+    expect(count).to_have_text("All 8 dimensions marked.")
+    expect(note).to_contain_text("records nothing and grades nothing")
     submit_and_wait(page, page.get_by_role("button", name="Check coverage"))
     expect(page.get_by_role("checkbox").first).to_be_checked()
-    expect(status).to_have_text("All 8 categories marked. Ready for independent review.")
+    expect(count).to_have_text("All 8 dimensions marked.")
     with page.expect_navigation():
         page.get_by_role("link", name="Clear", exact=True).click()
     expect(page.get_by_role("checkbox").first).not_to_be_checked()
-    expect(status).to_contain_text("records nothing and grades nothing")
-    facts["reviewCoverageOnly"] = True
+    expect(count).to_have_text("")
+    expect(note).to_contain_text("records nothing and grades nothing")
+    facts["reviewCoverageOnly"] = "ready" not in note.inner_text().lower()
 
     # Forms that work without a script: GET, with a visible submit button.
     forms = 0
@@ -255,9 +265,18 @@ def verify(browser):
     expect(page).to_have_url(url("course.html"))
     facts["mobileDrawer"] = True
     page.get_by_role("link", name="Open lesson 04.2").click()
-    page.get_by_role("link", name="Inspect @Transactional", exact=True).click()
+    term = page.get_by_role("link", name="Inspect @Transactional", exact=True)
+    term.scroll_into_view_if_needed()
+    term.click()
     expect(page.locator("#symbol-transactional")).to_be_in_viewport()
     facts["mobileInspector"] = True
+    # The card stays at the bottom of the view and the line the learner tapped is still in front of them: in the
+    # viewport and not under the card (what the browser draws at the term's centre is the term).
+    facts["mobileInspectorKeepsLine"] = term.evaluate("""(el) => {
+      const r = el.getBoundingClientRect();
+      const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      return r.top >= 0 && r.bottom <= innerHeight && (hit === el || el.contains(hit));
+    }""")
     page.screenshot(path=PREVIEWS / "lesson-mobile.png")
     page.goto(url("compare.html"))
     page.screenshot(path=PREVIEWS / "compare-mobile.png")
@@ -269,13 +288,21 @@ def verify(browser):
         page.goto(url(filename))
         styled += page.locator("[style]").count() == 0
     facts["noInlineStyles"] = styled
+    # Without a script every lesson tab is its own Tab stop: Tab from the open tab reaches the next one.
+    page.goto(url("lesson.html"))
+    page.locator(".ls-tabs .wbm-tab").first.focus()
+    reached = 1
+    for _ in range(len(LESSON_TABS) - 1):
+        page.keyboard.press("Tab")
+        reached += page.evaluate("() => document.activeElement.matches('.ls-tabs .wbm-tab')")
+    facts["lessonTabsReachable"] = reached
     page.goto(url("workbench.html"))
     page.get_by_role("link", name="Open navigation").click()
     page.locator(".ls-side-tree").get_by_role("link", name="Spring Bootcamp").click()
     page.get_by_role("link", name="Open lesson 04.2").click()
     page.get_by_role("link", name="Inspect @Transactional", exact=True).click()
     expect(page.locator("#symbol-transactional")).to_be_visible()
-    page.get_by_role("tab", name="Compare").click()
+    page.locator(".ls-tabs").get_by_role("link", name="Compare", exact=True).click()
     facts["fallbackSteps"] = page.locator(".ls-step:visible").count()
     facts["withoutJavaScript"] = True
     page.close()

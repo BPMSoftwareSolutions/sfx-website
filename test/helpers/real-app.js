@@ -26,6 +26,7 @@ import { renderWorkbenchProgramPages } from './workbench-program.js';
 import { renderWorkbenchComposePages } from './workbench-compose.js';
 import { renderWorkbenchOperationsPages } from './workbench-ops.js';
 import { renderWorkbenchAuthorPages } from './workbench-author.js';
+import { renderWorkbenchLearningPages } from './workbench-learning.js';
 
 export const PUBLIC_DIR = path.join(ROOT_DIR, 'public');
 export const ADMIN_PASSWORD = 'invariants-admin-pw';
@@ -148,6 +149,8 @@ export async function renderAllPages(t) {
   await renderWorkbenchOperationsPages({ t, grab, bootReal });
   // The capability drafts (docs/capability-authoring-port-assessment.md): every page state the authoring driver reaches.
   await renderWorkbenchAuthorPages({ t, grab, bootReal });
+  // The Learning Studio (designs/learning-studio): every page state the learning crawl reaches.
+  await renderWorkbenchLearningPages({ t, grab, bootReal });
 
   // 404 and 500 views.
   await grab(app, '404', { path: '/definitely-not-a-page' });

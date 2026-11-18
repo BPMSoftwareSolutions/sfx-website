@@ -117,5 +117,11 @@ export const authorCopy = Object.freeze((({ $schema, ...c }) => c)(loadContent('
 /** The declare page's own words (content/workbench-declare; docs/authoring-flight-foundation.md). */
 export const declareCopy = Object.freeze((({ $schema, ...c }) => c)(loadContent('workbench-declare.json')));
 
+/** The Learning Studio's own words (content/workbench-learning; designs/learning-studio): the chrome's only. @type {any} */
+export const learningCopy = Object.freeze((({ $schema, ...c }) => c)(loadContent('workbench-learning.json')));
+
+/** What the Learning Studio teaches (content/workbench-learning-catalog; designs/learning-studio), drawn as declared. @type {any} */
+export const learningCatalog = Object.freeze((({ $schema, ...c }) => c)(loadContent('workbench-learning-catalog.json')));
+
 /** The incident operations' words: the frame's and each region's (docs/incident-operations-plan.md 6.6). @type {any} */
 export const operationsCopy = Object.freeze((({ $schema, ...c }) => c)(loadContent('workbench-operations.json')));

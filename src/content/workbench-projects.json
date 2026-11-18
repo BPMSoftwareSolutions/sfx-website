@@ -6,6 +6,7 @@
     { "id": "reporting-flights", "name": "Reporting Flights", "color": "gold" },
     { "id": "sidefx-website", "name": "SideFX Website", "color": "orchid" },
     { "id": "gcp-integration", "name": "GCP integration", "color": "indigo", "program": "gcp-integration", "roles": ["operations"] },
-    { "id": "reliability", "name": "Reliability and incident operations", "color": "orchid", "program": "reliability", "roles": ["operations"] }
+    { "id": "reliability", "name": "Reliability and incident operations", "color": "orchid", "program": "reliability", "roles": ["operations"] },
+    { "id": "learning-studio", "name": "Learning Studio", "color": "indigo", "description": "Practice engineering judgment using source code and production cases." }
   ]
 }

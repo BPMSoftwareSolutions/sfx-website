@@ -71,6 +71,7 @@ import { createAuthoring } from './authoring.js';
 import { createInvocations } from './invocations.js';
 import { AUTHOR_INTENTS, AUTHOR_TYPED, createAuthorAdmin, isAuthorRoute } from './authoring-admin.js';
 import { DECLARE_INTENTS, DECLARE_TYPED, createDeclareAdmin, isDeclareRoute } from './declare-admin.js';
+import { createLearningAdmin, isLearningRoute } from './learning-admin.js';
 import { validate as validateIncidentState } from '../../generated/validators/workbench-incident-state.js';
 import { createConditions } from './conditions.js';
 import { createRehearsals } from './rehearsals.js';
@@ -117,7 +118,7 @@ import { createCaptures } from './captures.js';
  */
 /** A file name a download may carry: the run's id. */
 const PAGE_FILE = (/** @type {string} */ runId) => `review-${runId}.html`;
-/** @typedef {'home'|'conversation'|'review'|'project'|'project-after'|'projects'|'capabilities'|'network'|'network-providers'|'network-service-levels'|'archived'|'views'|'view-editor'|'view-history'|'compose-list'|'compose'|'compose-simulate'|'compose-review'|'compose-assembly'|'network-incidents'|'network-incident'|'network-signal'|'network-rehearsals'|'network-rehearsal'|'network-runs'|'network-run'|'author-list'|'author'|'declare'} PageKind */
+/** @typedef {'home'|'conversation'|'review'|'project'|'project-after'|'projects'|'capabilities'|'network'|'network-providers'|'network-service-levels'|'archived'|'views'|'view-editor'|'view-history'|'compose-list'|'compose'|'compose-simulate'|'compose-review'|'compose-assembly'|'network-incidents'|'network-incident'|'network-signal'|'network-rehearsals'|'network-rehearsal'|'network-runs'|'network-run'|'author-list'|'author'|'declare'|import('./learning-admin.js').LearningKind} PageKind */
 
 /** The intents each route accepts (docs/workbench-plan.md section 5; docs/gcp-integration-plan.md 6.3; docs/outcome-views-plan.md 4.7). @type {Partial<Record<WorkbenchRoute['kind'], Intent[]>>} */
 const INTENTS = {
@@ -180,6 +181,8 @@ const clip = (s, max) => (lengthOf(s) <= max ? s : Array.from(s).slice(0, max).j
  *   composeCopy: any,
  *   authorCopy: any,
  *   declareCopy: {page: {title: string, description: string}},
+ *   learningCopy: any,
+ *   learningCatalog: any,
  *   projects: readonly WorkbenchProject[],
  *   services: readonly import('../../content/workbench.js').WorkbenchService[],
  *   providers: readonly import('../../content/workbench.js').WorkbenchProvider[],
@@ -292,6 +295,13 @@ export function createWorkbenchAdmin(deps) {
     policy,
     renderPage: (req, res, url, viewer, kind, page, data, status) => render(req, res, url, viewer, kind, data, { page, ...(status ? { status } : {}) }),
     page: deps.declareCopy.page,
+  });
+  // The Learning Studio (designs/learning-studio): declared content drawn as it is, under the project that hosts it.
+  const learningAdmin = createLearningAdmin({
+    catalog: deps.learningCatalog,
+    copy: deps.learningCopy,
+    renderPage: (req, res, url, viewer, kind, page, data) => render(req, res, url, viewer, kind, data, { page }),
+    notFound: (req, res, url) => renderer.notFound(req, res, url),
   });
   const composeAdmin = createComposeAdmin({ paths, compositions, declarations, reads: api.declarations, service, policy, copy, composeCopy, renderer, render, done, redirect: (res, path) => http.redirect(res, 303, path), services, logger, now, published: lifecycle.published,
     // Promotion (./compose-promotion.js) writes the capability into the estate database with the consumer's own
@@ -1167,6 +1177,12 @@ export function createWorkbenchAdmin(deps) {
         const docs = await docsOf(viewer);
         const principal = principalOf(viewer);
         return composeAdmin({ req, res, url, viewer, route, query, post: posted, base: await baseOf(viewer, docs, noticeOf(query, viewer)), run: runOf(viewer), principal, token: principal ? bearer(req) : null });
+      }
+      if (isLearningRoute(route)) {
+        // GET and HEAD only (no intents). A project this viewer can't see answers 404, as its own page does (GD15).
+        const project = projectFor(route.id, viewer);
+        if (!project) return renderer.notFound(req, res, url);
+        return learningAdmin({ req, res, url, viewer, route, project: { id: project.id, name: project.name, color: project.color }, base: await baseOf(viewer, await docsOf(viewer), undefined) });
       }
       return req.method === 'POST' ? post(req, res, url, route, viewer) : get(req, res, url, route, viewer);
     },

@@ -17,7 +17,7 @@
 | `src/content/workbench-programs.json` | Existing *implementation program* board, not a learner/course/assessment domain. Do not put fake training progress in this object. |
 | `docs/sdlc.md`, `AGENTS.md` | Design HTML first, owner approves, implementation is tested, owner proves locally, one push only on approval. |
 
-The prototype renders the existing Workbench shell and icon sprite and loads the current website stylesheets directly. `learning-studio.css` adds content layout only, with the Workbench's font sizes and color tokens. Use the native Workbench shell extension points in the implementation for the project navigation and command palette entries.
+The prototype renders the existing Workbench shell and icon sprite and loads the current website stylesheets directly. `learning-studio.css` adds what the Workbench has no piece for (the source viewer, answer options, text boxes, disclosures and the step comparison), with the Workbench's font sizes and color tokens. Use the native Workbench shell extension points in the implementation for the project navigation and command palette entries.
 
 ## 2. Navigation and ownership
 
@@ -30,10 +30,10 @@ Workbench / Projects
         course:spring-bootcamp
           module:04
             lesson:04.2
-              activity:explore|predict|compare|explain|assess
-      path:cloud-reliability               (no authored course yet)
-      path:security-modernization          (planned)
-      path:ai-agentic-engineering          (planned)
+              activity:explore|predict|compare|explain|check
+      path:gcp-reliability-engineering     (planned)
+      path:azure-platform-modernization    (planned)
+      path:ai-agentic-execution-authority  (planned)
 ```
 
 **Type separation:** `project` (conversation/workspace grouping) ≠ `learning path` (competency sequence) ≠ `course` (declared learning product) ≠ `capability` (execution owner) ≠ `evidence/attempt` (learner testimony). A course is linked to a source repository by pinned identifier; it does not own or override that source.
@@ -68,13 +68,13 @@ Do not add framework-specific parser behavior to generic workbench controls. Cod
 
 ## 4. Required contracts (drafts, not admitted authority)
 
-`contracts/principal-path.draft.schema.json`, `contracts/incident-cases.draft.schema.json`, and `contracts/review-artifact.draft.schema.json` are **draft design examples**. The repo agent must decide how the actual website's versioned `contracts/manifest.json`, `contracts/boundaries.json`, `contracts/editor/` projections, policy and generated validators represent the approved shapes. Existing schemas are authoritative for currently supported objects; drafts never silently supersede them.
+`contracts/studio-view.draft.schema.json`, `contracts/studio-activities.draft.schema.json`, `contracts/studio-observed.draft.schema.json` and `contracts/screen-facts.draft.schema.json` (the ones the [design review](index.html#contracts) asks to approve), with `contracts/principal-path.draft.schema.json`, `contracts/course-outline.draft.schema.json`, `contracts/incident-cases.draft.schema.json` and `contracts/review-artifact.draft.schema.json`, are **draft design examples**. The repo agent must decide how the actual website's versioned `contracts/manifest.json`, `contracts/boundaries.json`, `contracts/editor/` projections, policy and generated validators represent the approved shapes. Existing schemas are authoritative for currently supported objects; drafts never silently supersede them.
 
 Learning profile records should include: `competencyId`, `lessonRevision`, `sourceRepository`, `sourceCommit`, `sourcePath`, `sourceDigest/sourceSpan`, `activityId`, `evidenceType`, `observations`, `counterEvidence`, `limitations`, `evaluator`, `disposition`, and learner-scoped ownership. No public credential claims from self-attested multiple choice.
 
 ## 5. The eleven designed screens
 
-Draft 0.4 draws every screen with the Workbench's own page language: the `.wb-page-head` kicker, title and lede; `.wb-section-h` sections; `.wb-proj-card` links; the run page's tab bar (`.wbm-tabs`, arrow keys from `workbench-operations.js`); `.wb-note` and `.wb-badge-soon`. `learning-studio.css` lays out content only, with the Workbench's font sizes and color tokens (`scripts/verify-design.mjs` checks this).
+Draft 0.4 draws every screen with the Workbench's own page language: the `.wb-page-head` kicker, title and lede; `.wb-section-h` sections; `.wb-proj-card` links; the OV3 network's section tabs (`.wbm-tabs`, links, as `src/views/workbench/network-tabs.js` draws them); `.wb-note`, `.wb-badge-soon` and `.wb-field-hint`. `learning-studio.css` adds the studio's own content pieces with the Workbench's font sizes and color tokens (`scripts/verify-design.mjs` checks this).
 
 | Screen | Prototype | One behavior that must be verifiable after port |
 | --- | --- | --- |
@@ -86,15 +86,15 @@ Draft 0.4 draws every screen with the Workbench's own page language: the `.wb-pa
 | Lesson 04.2, Compare | [Compare](compare.html) | Both paths whole, one row per step; exactly the declared divergence (`divergesAt`) is marked. |
 | Lesson 04.2, Explain | [Explain](explain.html) | An explanation from memory that the page says is not kept. |
 | Lesson 04.2, Check | [Check](assessment.html) | Each answer receives an explanation; nothing is graded or kept. |
-| Incident clinic | [Clinic](incident.html) | Cases distinguish reported impact, uncertainty and evidence for a proposed safeguard. |
-| Modernization lab | [Lab](modernize.html) | Four dispositions expose their trade-offs and evidence requirements. |
-| Principal review | [Capstone review](review.html) | Eight review dimensions show which evidence categories are missing. |
+| Incident clinic | [Clinic](incident.html) | Cases separate what was reported, what is uncertain and the evidence a proposed safeguard needs. |
+| Modernization lab | [Lab](modernize.html) | Four options show their trade-offs and the evidence each needs. |
+| Capstone review | [Capstone review](review.html) | Marking the eight review dimensions shows which are still missing; nothing says ready or passed. |
 
-The lesson is one page with five tabs (`?tab=predict|compare|explain|check`), as a run's page is: the breadcrumb ends at the lesson on every tab and exactly the open tab is current. Every action works without a script: tabs and cards are links; exercises and the capstone checklist are GET forms with a visible submit button, whose feedback the server draws (the preview's script stands in); a source term opens its card through the URL fragment. Code anchors support keyboard activation, visible focus and accessible names. The inspector sits beside the source on wide screens and above it on phones; clearing it returns focus to the selected term. Long source lines wrap after a dot, parenthesis or comma and hang under their own indentation; comparison rows stack on narrow screens.
+The lesson is one page with five tabs (`?tab=predict|compare|explain|check`), as the OV3 network has its sections: the breadcrumb ends at the lesson on every tab, exactly the open tab is current, and each tab is a link and a Tab stop with or without a script. A GET form replaces its action's query, so a form on a tab carries the tab as a hidden field. Every action works without a script: tabs and cards are links; exercises and the capstone checklist are GET forms with a visible submit button, whose feedback the server draws (the preview's script stands in); a source term opens its card through the URL fragment. Code anchors support keyboard activation, visible focus and accessible names. The inspector sits beside the source on wide screens; on phones it follows the source and, once a term is chosen, stays at the bottom of the view so the tapped line stays in view. Clearing it returns focus to the selected term. Long source lines wrap after a dot, parenthesis or comma and hang under their own indentation; comparison rows stack on narrow screens.
 
 ## 6. Work plan as the smallest full path
 
-1. **Review semantic design and visual alignment.** Open the [clickable prototype](index.html) in the native Workbench shell and review the competency map, case evidence, rubrics and artifact obligations.
+1. **Review semantic design and visual alignment.** Open the [design review](index.html) and, from it, each screen in the Workbench's own shell; review the competency map, case evidence, rubrics and artifact obligations.
 2. **Deliver one vertical path:** Project navigation → principal path → Spring 04.2 source → symbol inspector → predict → compare → explain → review request. Course and label contracts are versioned; source is digest-bound.
 3. **Prove the first path:** static contract checks; rendered DOM facts; keyboard/mobile accessibility; annotation/proxy behavior verified through a pinned test on a disposable fixture; no training workflow creates an unapproved remote effect.
 4. **Expand by reuse:** case clinic and modernization lab consume the same lesson/activity/evidence primitives without bespoke page logic per course. Attach actual case sources and version review policy.

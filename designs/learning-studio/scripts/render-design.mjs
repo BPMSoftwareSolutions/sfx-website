@@ -88,7 +88,7 @@ const view = await checked({
   navigation: studioNavigation,
   lessonTabs: lessonTabs.map(({ id }) => id),
   screens: screens.map(({ id, file, title }) => ({ id, file, title, route: studioRoutes[id] })),
-  source: { websiteRevision, specimenRevision: course.source.revision },
+  source: { websiteRevision, sourceRevision: course.source.revision },
 }, join(design, 'contracts/studio-view.draft.schema.json'));
 
 // Routes the preview can open as files. A tab's route differs from the lesson's only by its query, so a link to the
@@ -144,11 +144,14 @@ function decorateShell(markup, current) {
   </nav>`;
   markup = replaceSlot(markup, /(data-wb-drop="learning-studio">[\s\S]*?<div class="wb-proj-list">)/,
     (_, slot) => slot + sidebar);
+  // The project's fold holds its learning entries as well as its conversations, and says so.
+  markup = replaceSlot(markup, 'aria-label="Show the conversations in Learning Studio"', 'aria-label="Show the learning and conversations in Learning Studio"');
+  // After the Workbench's Actions and Go to, as shell.js places the operations entries: New objective stays first.
   const shortcuts = html`<div class="wb-pal-grp" role="group" aria-label="Learning Studio">
     <p class="wb-pal-group" aria-hidden="true">Learning Studio</p>
-    ${paletteEntries.map(destination).map(({ id, title, file, icon: glyph }) => html`<a class="wb-pal-item" href="${file}" role="option" id="ls-pal-${id}" tabindex="-1" aria-selected="false" data-wb-pal="${(title + ' Learning Studio').toLowerCase()}">${icon(glyph, 'wb-i-sm')}<span class="wb-pal-t">${title}</span><span class="wb-pal-hint">Learning Studio</span></a>`)}
+    ${paletteEntries.map(destination).map(({ id, title, file, icon: glyph, palette = [title, 'Learning Studio'] }) => html`<a class="wb-pal-item" href="${file}" role="option" id="ls-pal-${id}" tabindex="-1" aria-selected="false" data-wb-pal="${(palette.join(' ') + ' Learning Studio').toLowerCase()}">${icon(glyph, 'wb-i-sm')}<span class="wb-pal-t">${palette[0]}</span><span class="wb-pal-hint">${palette[1]}</span></a>`)}
   </div>`;
-  markup = replaceSlot(markup, /(<div class="wb-pal-list" id="wb-pal-list"[^>]*>)/, (_, slot) => slot + shortcuts);
+  markup = replaceSlot(markup, '<div class="wb-pal-grp" role="group" aria-label="Projects">', shortcuts + '<div class="wb-pal-grp" role="group" aria-label="Projects">');
   return markup;
 }
 
@@ -165,22 +168,26 @@ function frame(id, title, glyph) {
   const isStudio = Boolean(destination(id));
   const tab = isLessonTab(id);
   const route = studioRoutes[id] ?? '/designs/learning-studio/' + id;
-  // The breadcrumb ends at the page; a lesson's tabs share the lesson's breadcrumb, as a run's tabs share the run's.
+  // The breadcrumb follows the route and ends at the page: Projects, the project, its catalog, the course; a lesson's
+  // tabs share the lesson's breadcrumb, as the network's section tabs share the network's.
+  const catalog = destination('catalog');
   const top = isStudio
-    ? html`${crumb(paths.projects(), 'folders', 'Projects')}${crumb(projectPath, 'folder', 'Learning Studio')}
-      ${tab && crumb(studioRoutes.course, 'braces', 'Spring Bootcamp')}
+    ? html`${crumb(paths.projects(), 'folders', 'Projects')}${crumb(projectPath, 'folder', project.name)}
+      ${id !== 'catalog' && crumb(studioRoutes.catalog, catalog.icon, catalog.title)}
+      ${tab && crumb(studioRoutes.course, destination('course').icon, destination('course').title)}
       ${tab ? pageTitle(lesson.icon, lesson.title) : pageTitle(glyph, title)}`
     : pageTitle(glyph, title);
 
   return workbenchPage(ctx(route), {
-    title,
+    // The Workbench's title pattern: the page, its project, the Workbench.
+    title: isStudio ? `${title} · ${project.name} · Workbench` : title,
     where: isStudio ? { kind: 'project', id: project.id } : { kind: 'projects' },
     top,
     topEnd: previewPill,
     body: html`<div class="wb-page ls-page" data-studio-screen="${id}">${views[id]()}</div>`,
-    // The run page's tab bar (workbench-machinery.css) and its arrow keys (workbench-operations.js), as the network pages load them.
+    // The section tab bar's look (workbench-machinery.css), as the network pages load it.
     styles: ['/css/workbench-machinery.css', '/css/learning-studio.css'],
-    scripts: ['/js/workbench-operations.js', '/js/learning-studio.js'],
+    scripts: ['/js/learning-studio.js'],
   }).toString();
 }
 

@@ -29,6 +29,12 @@ export const SERVICE_LEVELS_TABS = Object.freeze(['objectives', 'signals', 'meas
 export const RUN_TABS = Object.freeze(['summary', 'turns', 'evidence', 'timing', 'data', 'orchestration']);
 /** A project id (contracts/content/workbench-projects.schema.json). */
 export const PROJECT_ID = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
+/** A learning path's, course's, lab's or review's id (contracts/content/workbench-learning-catalog.schema.json slug). */
+export const LEARNING_ID = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
+/** A lesson as its address spells it: the course's number with the dot as a hyphen (04.2 is 04-2; lessonId). */
+export const LESSON_SLUG = /^[0-9]{2}-[0-9]{1,2}$/;
+/** The Learning Studio lesson's tabs after Explore, its own path (contracts/query/workbench-learning.schema.json tab). */
+export const LESSON_TABS = Object.freeze(['predict', 'compare', 'explain', 'check']);
 
 /**
  * Where a request goes inside the workbench.
@@ -39,6 +45,13 @@ export const PROJECT_ID = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
  *   | {kind: 'review-page', id: string}
  *   | {kind: 'project', id: string}
  *   | {kind: 'project-after', id: string}
+ *   | {kind: 'learning', id: string}
+ *   | {kind: 'learning-path', id: string, path: string}
+ *   | {kind: 'learning-course', id: string, course: string}
+ *   | {kind: 'learning-lesson', id: string, course: string, lesson: string}
+ *   | {kind: 'learning-cases', id: string}
+ *   | {kind: 'learning-lab', id: string, lab: string}
+ *   | {kind: 'learning-review', id: string, review: string}
  *   | {kind: 'projects'}
  *   | {kind: 'capabilities'}
  *   | {kind: 'network'}
@@ -84,6 +97,20 @@ export function workbenchPaths(base) {
     project: (id) => `${base}/p/${id}`,
     /** A program's After the MVP tab (R2). @param {string} id */
     projectAfter: (id) => `${base}/p/${id}/after`,
+    /** The Learning Studio's catalog, under the project that hosts it (designs/learning-studio). @param {string} id */
+    learning: (id) => `${base}/p/${id}/learning`,
+    /** A learning path. @param {string} id @param {string} path */
+    learningPath: (id, path) => `${base}/p/${id}/learning/paths/${path}`,
+    /** A course. @param {string} id @param {string} course */
+    learningCourse: (id, course) => `${base}/p/${id}/learning/courses/${course}`,
+    /** A lesson; ?tab= one of its tabs after Explore. @param {string} id @param {string} course @param {string} lesson its number (04.2) */
+    learningLesson: (id, course, lesson) => `${base}/p/${id}/learning/courses/${course}/lessons/${lesson.replace('.', '-')}`,
+    /** The incident clinic. @param {string} id */
+    learningCases: (id) => `${base}/p/${id}/learning/cases`,
+    /** A modernization lab. @param {string} id @param {string} lab */
+    learningLab: (id, lab) => `${base}/p/${id}/learning/labs/${lab}`,
+    /** A capstone review. @param {string} id @param {string} review */
+    learningReview: (id, review) => `${base}/p/${id}/learning/reviews/${review}`,
     projects: () => `${base}/projects`,
     capabilities: () => `${base}/capabilities`,
     network: () => `${base}/network`,
@@ -210,10 +237,35 @@ export function workbenchPaths(base) {
       if (parts[0] === 'p' && PROJECT_ID.test(parts[1])) {
         if (parts.length === 2) return { kind: 'project', id: parts[1] };
         if (parts.length === 3 && parts[2] === 'after') return { kind: 'project-after', id: parts[1] };
+        if (parts[2] === 'learning') return learningRoute(parts[1], parts.slice(3));
       }
       return null;
     },
   };
+}
+
+/**
+ * A Learning Studio route under a project, from the parts after /p/{id}/learning; whether the project hosts the studio
+ * and the ids are declared is the server's to decide (src/server/workbench/learning-admin.js).
+ * @param {string} id @param {string[]} rest
+ * @returns {WorkbenchRoute | null}
+ */
+function learningRoute(id, rest) {
+  const [what, slug, sub, lesson] = rest;
+  if (rest.length === 0) return { kind: 'learning', id };
+  if (rest.length === 1) return what === 'cases' ? { kind: 'learning-cases', id } : null;
+  if (!LEARNING_ID.test(slug)) return null;
+  if (rest.length === 2) {
+    if (what === 'paths') return { kind: 'learning-path', id, path: slug };
+    if (what === 'courses') return { kind: 'learning-course', id, course: slug };
+    if (what === 'labs') return { kind: 'learning-lab', id, lab: slug };
+    if (what === 'reviews') return { kind: 'learning-review', id, review: slug };
+    return null;
+  }
+  if (rest.length === 4 && what === 'courses' && sub === 'lessons' && LESSON_SLUG.test(lesson)) {
+    return { kind: 'learning-lesson', id, course: slug, lesson: lesson.replace('-', '.') };
+  }
+  return null;
 }
 
 /** @typedef {ReturnType<typeof workbenchPaths>} WorkbenchPaths */

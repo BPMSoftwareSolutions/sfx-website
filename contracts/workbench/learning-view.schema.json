@@ -1,0 +1,298 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/learning-view/v1.json",
+  "title": "Learning Studio: view data",
+  "description": "The data the Learning Studio's views receive (page-context v30: workbench-learning and workbench-learning-*; designs/learning-studio): the shell's token, nav and network, the project that hosts the studio, and each page's own state: which path, course, lesson, lab or review, a lesson's open tab, the answer a person chose in a GET form and the review dimensions they marked. What the studio teaches is declared content (content/workbench-learning-catalog) the views draw as it is; the chrome's words are content/workbench-learning's.",
+  "$comment": "No member is a learner record: nothing here is kept, scored, graded or counted, and no answer is anything but the index of a declared answer for the one request that chose it.",
+  "$defs": {
+    "project": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "color"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/projectId"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "color": {
+          "enum": [
+            "indigo",
+            "green",
+            "gold",
+            "orchid"
+          ]
+        }
+      },
+      "$comment": "The project that hosts the studio (content/workbench-learning project)."
+    },
+    "slug": {
+      "$ref": "https://www.sidefx.io/contracts/content/workbench-learning-catalog/v1.json#/$defs/slug"
+    },
+    "catalog": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "token",
+        "nav",
+        "network",
+        "project"
+      ],
+      "properties": {
+        "token": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v18.json#/$defs/token"
+        },
+        "nav": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v18.json#/$defs/nav"
+        },
+        "network": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v18.json#/$defs/networkState"
+        },
+        "project": {
+          "$ref": "#/$defs/project"
+        }
+      },
+      "$comment": "workbench-learning: the catalog."
+    },
+    "path": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "token",
+        "nav",
+        "network",
+        "project",
+        "path"
+      ],
+      "properties": {
+        "token": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v18.json#/$defs/token"
+        },
+        "nav": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v18.json#/$defs/nav"
+        },
+        "network": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v18.json#/$defs/networkState"
+        },
+        "project": {
+          "$ref": "#/$defs/project"
+        },
+        "path": {
+          "$ref": "#/$defs/slug"
+        }
+      },
+      "$comment": "workbench-learning-path: a learning path, by its declared id."
+    },
+    "course": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "token",
+        "nav",
+        "network",
+        "project",
+        "course"
+      ],
+      "properties": {
+        "token": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v18.json#/$defs/token"
+        },
+        "nav": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v18.json#/$defs/nav"
+        },
+        "network": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v18.json#/$defs/networkState"
+        },
+        "project": {
+          "$ref": "#/$defs/project"
+        },
+        "course": {
+          "$ref": "#/$defs/slug"
+        }
+      },
+      "$comment": "workbench-learning-course: a course, by its declared id."
+    },
+    "lesson": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "token",
+        "nav",
+        "network",
+        "project",
+        "course",
+        "lesson",
+        "tab"
+      ],
+      "properties": {
+        "token": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v18.json#/$defs/token"
+        },
+        "nav": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v18.json#/$defs/nav"
+        },
+        "network": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v18.json#/$defs/networkState"
+        },
+        "project": {
+          "$ref": "#/$defs/project"
+        },
+        "course": {
+          "$ref": "#/$defs/slug"
+        },
+        "lesson": {
+          "$ref": "https://www.sidefx.io/contracts/content/workbench-learning-catalog/v1.json#/$defs/lessonId"
+        },
+        "tab": {
+          "enum": [
+            "explore",
+            "predict",
+            "compare",
+            "explain",
+            "check"
+          ],
+          "$comment": "The open tab: explore on the lesson’s own path, each other by ?tab=."
+        },
+        "answered": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "choice"
+          ],
+          "properties": {
+            "choice": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 5,
+              "$comment": "The index of the answer chosen; the server keeps only an index the exercise declares."
+            }
+          },
+          "$comment": "On Predict or Check, the answer the person chose in the tab’s GET form; its feedback is the declared one."
+        }
+      },
+      "$comment": "workbench-learning-lesson: the interactive lesson and its open tab."
+    },
+    "cases": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "token",
+        "nav",
+        "network",
+        "project"
+      ],
+      "properties": {
+        "token": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v18.json#/$defs/token"
+        },
+        "nav": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v18.json#/$defs/nav"
+        },
+        "network": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v18.json#/$defs/networkState"
+        },
+        "project": {
+          "$ref": "#/$defs/project"
+        },
+        "answered": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "case",
+            "choice"
+          ],
+          "properties": {
+            "case": {
+              "type": "string",
+              "pattern": "^[A-Z]-[0-9]{2}$"
+            },
+            "choice": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 5,
+              "$comment": "The index of the answer chosen; the server keeps only an index the exercise declares."
+            }
+          },
+          "$comment": "The case whose form was checked, and the answer chosen."
+        }
+      },
+      "$comment": "workbench-learning-cases: the incident clinic."
+    },
+    "lab": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "token",
+        "nav",
+        "network",
+        "project",
+        "lab"
+      ],
+      "properties": {
+        "token": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v18.json#/$defs/token"
+        },
+        "nav": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v18.json#/$defs/nav"
+        },
+        "network": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v18.json#/$defs/networkState"
+        },
+        "project": {
+          "$ref": "#/$defs/project"
+        },
+        "lab": {
+          "$ref": "#/$defs/slug"
+        }
+      },
+      "$comment": "workbench-learning-lab: a modernization lab, by its declared id."
+    },
+    "review": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "token",
+        "nav",
+        "network",
+        "project",
+        "review",
+        "covered"
+      ],
+      "properties": {
+        "token": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v18.json#/$defs/token"
+        },
+        "nav": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v18.json#/$defs/nav"
+        },
+        "network": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v18.json#/$defs/networkState"
+        },
+        "project": {
+          "$ref": "#/$defs/project"
+        },
+        "review": {
+          "$ref": "#/$defs/slug"
+        },
+        "covered": {
+          "type": "array",
+          "maxItems": 9,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^R[1-9]$"
+          },
+          "$comment": "The dimensions marked on the checklist and checked: coverage only, in the declared order."
+        }
+      },
+      "$comment": "workbench-learning-review: a capstone review and the dimensions marked."
+    }
+  }
+}
