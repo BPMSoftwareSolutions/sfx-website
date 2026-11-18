@@ -20,8 +20,11 @@ Requires Node.js 20.11 or newer. Node 24 (the production runtime) is recommended
 ```powershell
 node server.js                                # run the site: http://localhost:3000 (no install needed)
 npm run dev                                   # same, restarting on changes
+node scripts/proof/local.mjs                  # the local proof: you, signed in, against the real estate (docs/sdlc.md)
 node scripts/contracts/generate.mjs           # after editing a schema, or data a generated file derives from
 ```
+
+**A change that shows in the app is proven here before it is pushed** ([docs/sdlc.md](docs/sdlc.md)): `node scripts/proof/local.mjs` runs this working tree against the SideFX API and the estate database production uses, with your own sign-in, and keeps this app's own documents in `data/proof`. A push deploys to production, so it is never how a change is tried.
 
 **Before a push, run what the change can affect, once.** CI runs every gate on every push, and any failure there blocks the merge and the deploy, so a local run exists to save a failed push, not to repeat CI ([docs/testing.md](docs/testing.md#1-what-runs)):
 

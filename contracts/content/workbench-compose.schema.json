@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/content/workbench-compose/v13.json",
+  "$id": "https://www.sidefx.io/contracts/content/workbench-compose/v14.json",
   "title": "Capability Composer copy",
   "description": "src/content/workbench-compose.json: the Capability Composer's own words (docs/capability-composer-plan.md 6.6 and 8): the frame's, and each region's (the compositions page, the catalog panel, the canvas and its status strip, the inspector and the outline, the simulate and review pages, the OV3 panel), every empty state, and the template that composes an ask. Page titles and notices are content/workbench's. v2: the frame's facts worded once (frame.facts).",
   "$comment": "CC14 (X1, V1): the frame's words only. Every word about a capability, a port, a contract, a finding or a step is data from a read or a kept answer, so no string here may be shaped like a capability id or a contract id ($defs/text). Words of 6.6: \"Composer\" alone is the objective's text box, never this surface (CD16). v3: ask.format and the template that asks for a proposal; the proposal's words (CC9). v5 (flight frontier-compose-orchestration-f1-20261115, docs/compose-orchestration-plan.md 7.1): the scenario's words (scenario). v6: a pending declaration read, step by step (promotion importReady, importDone, importEnded, importFollow, importAgain, importGone; scenario.derivation ready, done, ended, again): the read is a turn of the composition’s own conversation, approved in its OV3 panel. By reference (flight frontier-composition-correction-20261116; docs/composition-by-reference.md CE1 to CE3): promotion names the operations and the DSL text; derived says where a composition came from. The import, source, proof, scenario and captured-run words went with what they named.",
@@ -17,7 +17,8 @@
     "ask",
     "proposal",
     "promotion",
-    "derived"
+    "derived",
+    "chain"
   ],
   "properties": {
     "$schema": {
@@ -3991,6 +3992,140 @@
           "$ref": "#/$defs/text"
         }
       }
+    },
+    "chain": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "label",
+        "legend",
+        "composition",
+        "operationsOne",
+        "operations",
+        "holdsOne",
+        "holds",
+        "operationsHeading",
+        "insideHeading",
+        "insideHeadingUnread",
+        "fed",
+        "pinned",
+        "pinnedTitle",
+        "reaches",
+        "notPlaced",
+        "inside",
+        "insideTitle",
+        "cardOperation",
+        "cardInside",
+        "calledTimes",
+        "foot",
+        "footOne",
+        "footNone",
+        "open",
+        "unread",
+        "legendOperation",
+        "legendInside"
+      ],
+      "properties": {
+        "label": {
+          "$ref": "#/$defs/text"
+        },
+        "legend": {
+          "$ref": "#/$defs/text"
+        },
+        "composition": {
+          "$ref": "#/$defs/text"
+        },
+        "operationsOne": {
+          "$ref": "#/$defs/text"
+        },
+        "operations": {
+          "$ref": "#/$defs/text"
+        },
+        "holdsOne": {
+          "$ref": "#/$defs/text"
+        },
+        "holds": {
+          "$ref": "#/$defs/text"
+        },
+        "operationsHeading": {
+          "$ref": "#/$defs/text"
+        },
+        "insideHeading": {
+          "$ref": "#/$defs/text"
+        },
+        "insideHeadingUnread": {
+          "$ref": "#/$defs/text"
+        },
+        "fed": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "request",
+            "previous",
+            "nothing"
+          ],
+          "properties": {
+            "request": {
+              "$ref": "#/$defs/text"
+            },
+            "previous": {
+              "$ref": "#/$defs/text"
+            },
+            "nothing": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        "pinned": {
+          "$ref": "#/$defs/text"
+        },
+        "pinnedTitle": {
+          "$ref": "#/$defs/text"
+        },
+        "reaches": {
+          "$ref": "#/$defs/text"
+        },
+        "notPlaced": {
+          "$ref": "#/$defs/text"
+        },
+        "inside": {
+          "$ref": "#/$defs/text"
+        },
+        "insideTitle": {
+          "$ref": "#/$defs/text"
+        },
+        "cardOperation": {
+          "$ref": "#/$defs/text"
+        },
+        "cardInside": {
+          "$ref": "#/$defs/text"
+        },
+        "calledTimes": {
+          "$ref": "#/$defs/text"
+        },
+        "foot": {
+          "$ref": "#/$defs/text"
+        },
+        "footOne": {
+          "$ref": "#/$defs/text"
+        },
+        "footNone": {
+          "$ref": "#/$defs/text"
+        },
+        "open": {
+          "$ref": "#/$defs/text"
+        },
+        "unread": {
+          "$ref": "#/$defs/text"
+        },
+        "legendOperation": {
+          "$ref": "#/$defs/text"
+        },
+        "legendInside": {
+          "$ref": "#/$defs/text"
+        }
+      },
+      "$comment": "The composer's chain (src/views/workbench/compose/chain.js; docs/composition-lifecycle.md 2.4): a composition with a card inside another, drawn as the calls it makes (the owner, 2026-11-17: “this is not matching the UX flow at all”)."
     }
   },
   "$defs": {
@@ -5028,6 +5163,39 @@
         "read": "Read {time} by {who}",
         "you": "you",
         "openRun": "Its orchestration"
+      },
+      "chain": {
+        "label": "The composition, drawn as it calls",
+        "legend": "What each line means",
+        "composition": "This composition",
+        "operationsOne": "1 operation",
+        "operations": "{count} operations",
+        "holdsOne": "1 card inside {card}",
+        "holds": "{count} cards inside {card}",
+        "operationsHeading": "Operations",
+        "insideHeading": "Inside {card} · as in run {run}",
+        "insideHeadingUnread": "Inside {card}",
+        "fed": {
+          "request": "takes your input",
+          "previous": "takes the answer before it",
+          "nothing": "takes nothing yet"
+        },
+        "pinned": "pinned",
+        "pinnedTitle": "The composition calls exactly this capability, at this revision",
+        "reaches": "→ {card}",
+        "notPlaced": "no card in this composition",
+        "inside": "inside {card}",
+        "insideTitle": "Called inside {card}, as in the run: drawn by reference, never called again",
+        "cardOperation": "{card} · an operation",
+        "cardInside": "{card} · inside {within}",
+        "calledTimes": "called {count}×",
+        "foot": "{count} calls inside · by reference",
+        "footOne": "1 call inside · by reference",
+        "footNone": "no calls inside · by reference",
+        "open": "Open {card}: the calls made inside it",
+        "unread": "The run this composition was derived from could not be read just now, so the cards inside {card} are drawn from the composition alone, without the calls that reached them.",
+        "legendOperation": "An operation: it takes your input, or the answer before it",
+        "legendInside": "Called inside {card}, by reference"
       }
     }
   ]

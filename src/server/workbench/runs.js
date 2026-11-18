@@ -457,6 +457,14 @@ export function createRunsInspected({ reads, store, conversations, proposeTurn, 
     for (const doc of docs) for (const turn of doc.turns) if (turn.runId === runId) return { doc, turn };
     return null;
   };
+  /**
+   * The objective a run was asked: the person's own turn's words, else as its answer kept it (U23, as Continue reads it).
+   * @param {any[]} docs @param {string} runId @param {any} output
+   */
+  const objectiveOf = (docs, runId, output) => {
+    const asked = homeOf(docs, runId)?.turn?.objective;
+    return typeof asked === 'string' ? asked : isObject(output) && typeof output.objective === 'string' ? output.objective : undefined;
+  };
 
   /** The outcome's status word, as its view's outcomeStatus reads it, else its first code as itself. @param {any} view @param {(name: string) => string | undefined} codeAt @param {{name: string, code: string}[]} codes */
   function statusOf(view, codeAt, codes) {
@@ -585,9 +593,10 @@ export function createRunsInspected({ reads, store, conversations, proposeTurn, 
    * kept yet, unavailable when the read failed (H4: nothing of it used), else the tree as placed in the URL's state, ok
    * once the run ended (partial before). The toolbar derives from the whole run, a call's card from that call; the
    * sheet names every capability card the derivation places (docs/composition-lifecycle.md 2.3).
-   * @param {string} runId @param {import('../../sfx-api/events.js').EventsRead} read @param {OrchestrationState} view @param {boolean} ended
+   * The derive sheet's title is the objective the run was asked (./runs.js objectiveOf), when there is one.
+   * @param {string} runId @param {import('../../sfx-api/events.js').EventsRead} read @param {OrchestrationState} view @param {boolean} ended @param {string} [objective]
    */
-  function orchestrationOf(runId, read, view, ended) {
+  function orchestrationOf(runId, read, view, ended, objective) {
     if (read.kind === 'ended') return { state: 'needs-identity', runId };
     if (read.kind !== 'events') return { state: read.kind === 'not-found' ? 'none' : 'unavailable', runId };
     if (!read.events.length) return { state: 'none', runId };
@@ -601,6 +610,8 @@ export function createRunsInspected({ reads, store, conversations, proposeTurn, 
       kinds: callKinds,
       metrics: tree,
       callsMax: tree.callsMax,
+      ...(objective ? { objective } : {}),
+      titleMaxChars: policy.compose.titleMaxChars,
     });
     const exited = ended || read.events.some((e) => e.kind === 'run.exited');
     return { state: exited ? 'ok' : 'partial', ...drawn, work: 'root', ...(view.outline ? { outline: /** @type {const} */ (true) } : {}) };
@@ -708,7 +719,7 @@ export function createRunsInspected({ reads, store, conversations, proposeTurn, 
           docs,
         });
         // An account keeps no event (RI16): the Orchestration tab reads the run's events again, with the person's bearer.
-        return charted ? { ...kept, orchestration: orchestrationOf(runId, await reads.readEvents({ runId, token }), view, true) } : kept;
+        return charted ? { ...kept, orchestration: orchestrationOf(runId, await reads.readEvents({ runId, token }), view, true, objectiveOf(docs, runId, out?.kind === 'output' ? out.output : null)) } : kept;
       }
       const run = await reads.readRun({ runId, token });
       if (run.kind === 'not-found') return null;
@@ -732,7 +743,7 @@ export function createRunsInspected({ reads, store, conversations, proposeTurn, 
       states.readRunEvents = events.kind === 'events' ? (events.events.length ? 'ok' : 'none') : stateOfRead(events, 'events');
       noteCause('readRunEvents', events);
       // The Orchestration tab draws from the same events read (one read per view).
-      const charts = () => (charted ? { orchestration: orchestrationOf(runId, events, view, typeof runDoc?.endedAt === 'string' && runDoc.endedAt.length > 0) } : {});
+      const charts = () => (charted ? { orchestration: orchestrationOf(runId, events, view, typeof runDoc?.endedAt === 'string' && runDoc.endedAt.length > 0, objectiveOf(docs, runId, outputDoc)) } : {});
       // The output is read once the run store says the run answered one (a running run answers none).
       const available = isObject(runDoc?.output) && runDoc.output.available === true;
       const output = available ? await reads.readOutput({ runId, token }) : null;

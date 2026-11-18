@@ -2,6 +2,8 @@
 
 The site is a zero-runtime-dependency Node.js app: `server.js`, `package.json`, `src/` and `public/`. The production image has no `node_modules`.
 
+**Every push to `main` deploys.** A change that shows in the app is proven locally first, by the owner, with `node scripts/proof/local.mjs`, and then pushed once ([sdlc.md](sdlc.md)).
+
 Development does need dev dependencies (Ajv, the JSON Schema validator behind the contracts): run `npm ci` once. The release gate and CI require it. If your local npm is broken (the nvm Node 20.19 install is), use Node 24, which matches production: `nvm install 24; nvm use 24; npm ci`.
 
 ## Configuration contract

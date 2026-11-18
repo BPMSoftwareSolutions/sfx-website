@@ -1,0 +1,48 @@
+/* Option C, the whole lifecycle (designs/derived-lifecycle): this design's own components, prefixed dl-, on top of the
+   Capability Composer design's snapshots of the live stylesheets, the orchestration design's oc- components and the
+   derived-wiring design's dw- components. Tokens are the live ones (--bg, --raise, --line, --accent, --green, ...). */
+
+/* ------------------------------------------------------------------ the page's tabs (Compose, Simulate, Review; a run's) */
+.dl-tabs { display: flex; gap: 2px; padding: 0 20px; border-bottom: 1px solid var(--line); }
+.dl-tabs a { display: inline-flex; align-items: center; gap: 7px; height: 38px; padding: 0 12px; border-bottom: 2px solid transparent; color: var(--muted); font-size: 13px; font-weight: 600; text-decoration: none; }
+.dl-tabs a[aria-current="page"] { color: var(--text); border-bottom-color: var(--accent); }
+
+/* ------------------------------------------------------------------ which stage a screen is */
+.dl-stage { display: inline-flex; align-items: center; gap: 6px; margin: 0 0 10px; padding: 3px 9px; border: 1px solid var(--line-2); border-radius: 999px; font: 600 11px var(--font); letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+
+/* ------------------------------------------------------------------ a conversation (stage 1) */
+.dl-chat { max-width: 760px; }
+.dl-msg { margin: 0 0 14px auto; max-width: 520px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--raise); }
+.dl-msg p { margin: 2px 0 0; font-size: 14px; }
+.dl-who { font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+.dl-turn { margin-bottom: 10px; }
+
+/* ------------------------------------------------------------------ a sheet (derive, run) over a dimmed page */
+.dl-dim { opacity: .38; pointer-events: none; }
+.dl-scrim { position: absolute; inset: 0; z-index: 5; display: grid; place-items: start center; padding: 70px 16px 16px; background: rgba(5, 6, 8, .45); }
+.dl-corner { position: absolute; right: 360px; bottom: 74px; z-index: 5; }
+.dl-sheet { width: min(560px, 100%); max-height: calc(100% - 20px); overflow: auto; border: 1px solid var(--line-2); border-radius: 14px; background: var(--raise); box-shadow: 0 24px 60px rgba(0, 0, 0, .55); }
+.dl-sheet.is-small { width: 360px; }
+.dl-sheet-h { display: flex; align-items: center; gap: 9px; padding: 12px 14px; border-bottom: 1px solid var(--line); }
+.dl-sheet-h h3 { flex: 1; margin: 0; font-size: 15px; }
+.dl-sheet-b { display: grid; gap: 10px; padding: 14px; }
+.dl-sheet-f { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 14px; border-top: 1px solid var(--line); }
+.dl-k { margin: 4px 0 0; font: 600 10.5px var(--font); letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
+.dl-choice { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border: 1px solid var(--accent); border-radius: 10px; background: rgba(139, 147, 240, .06); }
+.dl-choice small { display: block; color: var(--muted); font-size: 12px; }
+.dl-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px 14px; margin: 0; padding: 8px 12px 8px 30px; max-height: 168px; overflow: auto; border: 1px solid var(--line); border-radius: 10px; font-size: 12px; }
+.dl-cards code { font: 11.5px var(--mono); }
+.dl-field { display: grid; gap: 5px; font-size: 12.5px; color: var(--muted); }
+.dl-field input, .dl-field textarea { width: 100%; min-width: 0; padding: 7px 9px; border: 1px solid var(--line-2); border-radius: 8px; background: var(--bg); color: var(--text); font: 13px var(--font); }
+.dl-field small { color: var(--muted-2); font-size: 11.5px; }
+.dl-hint { display: flex; gap: 8px; align-items: flex-start; margin: 0; font-size: 12px; color: var(--muted); }
+.dl-muted { color: var(--muted-2); font-size: 11.5px; }
+.dl-wired { color: var(--green); font-size: 11.5px; }
+.oc-row.dl-inside-row .oc-op { color: var(--muted); }
+
+/* ------------------------------------------------------------------ narrow screens */
+@media (max-width: 760px) {
+  .dl-cards { grid-template-columns: minmax(0, 1fr); }
+  .dl-corner { right: 16px; left: 16px; }
+  .dl-sheet.is-small { width: auto; }
+}

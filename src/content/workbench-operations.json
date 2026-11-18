@@ -860,10 +860,17 @@
         "fromNote": "A card for every capability it called, each once, in the order it was first called. Each is bound by reference: nothing of the run or of the capabilities is copied.",
         "another": "Another capability in this run: open its card and derive from it.",
         "titleLabel": "Title",
-        "note": "Deriving makes a composition with these cards and names this run. It runs nothing and needs no approval. Bind them, remove any the new capability should not call on its own, then review and promote.",
+        "note": "Deriving makes the composition, wired as this run was, and names this run. It runs nothing and needs no approval. Review and promote it as it is, or change it first.",
         "submit": "Derive",
         "cancel": "Cancel",
-        "cards": "{count} capability cards"
+        "cards": "{count} capability cards",
+        "wired": "How it is wired",
+        "takes": "{card} takes the composition’s input",
+        "takesNote": "Its request is the composition’s, as in the run. The {count} capabilities it called are placed inside {card}, by reference: {card} calls them itself. Nothing is left for you to do.",
+        "takesNoteOne": "Its request is the composition’s, as in the run. The capability it called is placed inside {card}, by reference: {card} calls it itself. Nothing is left for you to do.",
+        "takesNoteNone": "Its request is the composition’s, as in the run. It called nothing else. Nothing is left for you to do.",
+        "takesTag": "takes your input",
+        "insideTag": "inside {card}"
       }
     }
   },

@@ -2018,3 +2018,21 @@ text.wb-cv-gstate {font-weight:600;fill:currentColor}
 /* the marks on the cards and bindings listed below it wrap within their row as well */
 .wb-ol-head .wb-fact-p,
 .wb-ol-bind .wb-fact-p {min-width:0;white-space:normal}
+
+/* the chain (src/views/workbench/compose/chain.js; docs/composition-lifecycle.md 2.4): a composition with a card inside
+   another, drawn as it calls, with the parts of the run page's Orchestration tab (workbench.css .wb-oc-*) */
+.wb-cc-stage.has-chain .wb-cc-canvas {padding:14px 16px 24px}
+.wb-ch {display:flex;flex-direction:column;gap:10px;min-width:0}
+.wb-ch-canvas {max-height:none;padding:6px 4px 10px}
+.wb-ch-composition .wb-oc-box {stroke:rgba(var(--green-rgb),.55)}
+.wb-ch-heading {gap:6px;font-size:10px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--muted-2);background:rgba(255,255,255,.015)}
+.wb-ch-heading>span {min-width:0;overflow:hidden;text-overflow:ellipsis}
+.wb-ch-sub {flex:none;font:10.5px var(--mono);color:var(--muted)}
+.wb-ch-op .wb-oc-op {color:var(--text)}
+.wb-ch-inside>.wb-i {color:var(--muted-2)}
+.wb-ch-card.is-unplaced .wb-oc-box {stroke-dasharray:4 4}
+.wb-ch-name {min-width:0;color:inherit;text-decoration:none}
+.wb-ch-name:hover .wb-oc-name {text-decoration:underline}
+.wb-ch-name:focus-visible {outline:2px solid var(--focus);outline-offset:1px;border-radius:4px}
+.wb-ch-l-operation {stroke-width:1.75}
+.wb-ch-l-inside {stroke-dasharray:4 4}

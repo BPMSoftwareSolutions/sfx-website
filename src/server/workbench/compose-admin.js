@@ -34,6 +34,8 @@ import { createComposePromotion } from './compose-promotion.js';
 import { createComposeDerive } from './compose-derive.js';
 import { operationsOf } from '../../lib/composition-dsl.js';
 import { insideCounts } from '../../lib/composition.js';
+import { compositionChain } from '../../lib/composition-chain.js';
+import { runCalls } from '../../lib/run-calls.js';
 
 /** @typedef {import('node:http').IncomingMessage} Req */
 /** @typedef {import('node:http').ServerResponse} Res */
@@ -156,7 +158,49 @@ export function createComposeAdmin(deps) {
   });
 
   /**
-   * The composer page (6.7), assembled from each region. 404 when the viewer has no such composition (CC12).
+   * The run a composition was derived from, as its calls (src/lib/run-calls.js), read with the person's own bearer: the
+   * Orchestration tab's events read, at most once per declarationCacheSeconds for each person and run, so a page drawn
+   * again after an edit reads nothing. Only the calls are held, never the events, and only in memory; nothing is stored.
+   * Null when it cannot be read just now (no session, no read, an unavailable answer): the chain says so.
+   * @type {Map<string, {expires: number, run: import('../../lib/run-calls.js').RunCalls}>}
+   */
+  const runsRead = new Map();
+  /** @param {ComposeCtx} ctx @param {string} runId */
+  async function derivedRun(ctx, runId) {
+    if (!deps.readEvents || !ctx.principal || !ctx.token) return null;
+    const key = `${ctx.principal}|${runId}`;
+    const at = deps.now();
+    const held = runsRead.get(key);
+    if (held && held.expires > at) return held.run;
+    for (const [k, v] of runsRead) if (v.expires <= at) runsRead.delete(k);
+    const read = await deps.readEvents({ runId, token: ctx.token });
+    if (read.kind !== 'events' || !read.events.length) return null;
+    const run = runCalls(/** @type {any[]} */ (read.events));
+    runsRead.set(key, { expires: at + deps.policy.declarationCacheSeconds * 1000, run });
+    return run;
+  }
+
+  /**
+   * A composition with cards inside another, drawn as its chain (src/lib/composition-chain.js; docs/composition-
+   * lifecycle.md 2.4): its operations, then the calls the card holding the others made in the run, each reaching its card.
+   * @param {ComposeCtx} ctx @param {any} doc @param {import('../../lib/composition-dsl.js').Declared} declared @param {string | undefined} open
+   */
+  async function chainOf(ctx, doc, declared, open) {
+    const from = doc.candidate.derivedFrom;
+    return compositionChain({
+      candidate: doc.candidate,
+      operations: 'error' in declared ? [] : declared.operations,
+      ...(from ? { derivedFrom: from } : {}),
+      run: from ? await derivedRun(ctx, from.runId) : null,
+      ...(open ? { open } : {}),
+      metrics: deps.policy.compose.tree,
+    });
+  }
+
+  /**
+   * The composer page (6.7), assembled from each region. 404 when the viewer has no such composition (CC12). A
+   * composition with a card inside another is drawn as its chain, never as the grid (designs/derived-lifecycle; the
+   * owner, 2026-11-17: “this is not matching the UX flow at all”); every other one as the grid.
    * @param {ComposeCtx} ctx @param {ComposerState} [state]
    */
   async function showComposer(ctx, state = {}) {
@@ -180,6 +224,8 @@ export function createComposeAdmin(deps) {
       ...inspected,
     };
     const view = { selection, viewpoint: query.viewpoint ?? 'capabilities', altitude: query.altitude ?? 'assembly' };
+    const declared = operationsOf(doc.candidate, deps.policy.compose.roles);
+    const inside = insideCounts(doc.candidate);
     return render(
       req,
       res,
@@ -196,7 +242,8 @@ export function createComposeAdmin(deps) {
         ...(query.panel ? { panel: /** @type {'catalog'|'inspector'|'ov3'} */ (query.panel) } : {}),
         confirmDelete: query.confirm === 'delete',
         catalog: await documents.catalogPanel(ctx, doc),
-        canvas: await canvas.canvasOf(ctx, doc, { drift, ...view }),
+        // The chain while a card is inside another; else the grid (compose-view composer: one or the other).
+        ...(inside.length ? { chain: await chainOf(ctx, doc, declared, selection.card) } : { canvas: await canvas.canvasOf(ctx, doc, { drift, ...view }) }),
         status: canvas.statusOf(ctx, doc),
         inspector: await edits.inspectorOf(ctx, doc, { drift, ...view }),
         outlineForm: await edits.outlineOf(ctx, doc, { drift, ...view }),
@@ -204,9 +251,9 @@ export function createComposeAdmin(deps) {
         proposal,
         // The operations a promotion would declare, as composed, or the bindings the estate's grammar cannot declare
         // (src/lib/composition-dsl.js; no read).
-        ...((/** @type {import('../../lib/composition-dsl.js').Declared} */ declared) => ('error' in declared ? { undeclarable: declared.bindings } : { operations: declared.operations }))(operationsOf(doc.candidate, deps.policy.compose.roles)),
+        ...('error' in declared ? { undeclarable: declared.bindings } : { operations: declared.operations }),
         // The cards inside another (2.3): no operation, drawn under the operations.
-        ...((inside) => (inside.length ? { inside } : {}))(insideCounts(doc.candidate)),
+        ...(inside.length ? { inside } : {}),
       },
       { status: state.status, title: doc.title }
     );

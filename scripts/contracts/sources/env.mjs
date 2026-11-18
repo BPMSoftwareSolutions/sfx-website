@@ -6,12 +6,14 @@
  * validate it against a schema. Nothing here asserts anything: the rules live in
  *   contracts/env-settings.schema.json  (names known + literal values valid)
  *   contracts/env-ports.schema.json     (container port agrees everywhere)
+ *   contracts/env-proof.schema.json     (the local proof's settings: no secret, no Azure storage)
  * Each parser throws when it cannot find what it expects, so a refactor of the source file fails
  * loudly instead of silently validating nothing.
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { parseDotEnv } from '../../../src/lib/dotenv.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 /** @param {string} rel */
@@ -137,6 +139,14 @@ export const bicepSettings = (() => {
     if (m) pairs.push([m[1], literal(m[2])]);
   }
   return settings(file, pairs);
+})();
+
+// .env.proof ----------------------------------------------------------------------
+/** The local proof's settings (docs/sdlc.md), read with the app's own .env parser, as scripts/proof/local.mjs reads
+ *  them; a commented line is not a setting. */
+export const proofEnv = (() => {
+  const file = '.env.proof';
+  return settings(file, Object.entries(parseDotEnv(read(file))));
 })();
 
 // Container port ----------------------------------------------------------------

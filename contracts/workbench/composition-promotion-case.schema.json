@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/workbench/composition-promotion-case/v8.json",
+  "$id": "https://www.sidefx.io/contracts/workbench/composition-promotion-case/v9.json",
   "title": "Composition case",
   "description": "One run a composition is derived from and promoted by reference through the Capability Composer (test/fixtures/composition-promotion-cases): the run’s events, reduced to the members deriving and the Orchestration tab read; the call derived from (root, or a call’s cursor) and the capability cards the derivation must place; and the declared contracts the fake estate answers for the first two cards, with the new capability’s id. Measured by observed/compose-orchestration and observed/composition-promotion (docs/composition-lifecycle.md).",
   "$comment": "v5 (flight frontier-composition-correction-20261116; docs/composition-by-reference.md CE1 to CE3): one form. The clone cases (a declaration’s whole document each) and the whole-run case (3.2 MB of a run’s events, graphs and edge testimony) went with the copying path; a case keeps only the members its check reads (CE2), and the shipped bound is architecture/composition-economy’s.",
@@ -85,7 +85,7 @@
               "maxItems": 2000,
               "uniqueItems": true,
               "items": {
-                "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v6.json#/$defs/cursor"
+                "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v7.json#/$defs/cursor"
               },
               "$comment": "The graph captures left out, by cursor (their capabilities draw without steps)."
             }
@@ -118,7 +118,7 @@
               "const": "root"
             },
             {
-              "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v6.json#/$defs/cursor"
+              "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v7.json#/$defs/cursor"
             }
           ],
           "$comment": "The whole run (root), or the cursor of the call derived from."

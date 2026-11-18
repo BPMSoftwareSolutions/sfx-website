@@ -1,0 +1,45 @@
+# How a change ships
+
+The owner, 2026-11-17: “we need a way to prove this out locally instead of pushing, deploying, and releasing first. We need an efficient SDLC.”
+
+Every push to `main` deploys to production, and takes 9 to 15 minutes from the push to the new build serving (the CI runs of 2026-11-16 and 17). So a push is never how a change is tried. A change is proven on your machine, in the app, against the real estate, and then pushed once.
+
+## The stages
+
+| Stage | Who | What | Cost |
+|---|---|---|---|
+| 1. Design | The agent; you approve | A change to what someone sees or does starts as screens in `designs/<name>/` and the contracts that pin them ([AGENTS.md](../AGENTS.md) rule 7) | Nothing in the estate |
+| 2. Build | The agent | Built to the approved contracts | |
+| 3. Check | The agent | The checks the change can affect, once ([testing.md](testing.md#1-what-runs)) | About 16 seconds; about 6 minutes more when behavior can change |
+| 4. Prove locally | You | `node scripts/proof/local.mjs`, then the change in the app at `http://localhost:3000` | Only what the stages you walk cost in the estate, the same as in production |
+| 5. Push | The agent, on your word | One push per proven change: CI runs every gate, builds the image, deploys, and waits for the new build | 9 to 15 minutes |
+| 6. Look in production | You | Open what changed, once | |
+
+A problem found in stage 4 is fixed, checked and proven again locally: the app restarts on every save, so the loop takes seconds. It is never pushed to be tried. Documents, contract annotations and changes to checks alone skip stage 4, because nothing in them shows in the app.
+
+## The local proof
+
+Sign in to Azure once (`az login`): the estate database signs you in with it. Then:
+
+```powershell
+node scripts/proof/local.mjs    # then sign in at http://localhost:3000/admin/sign-in
+```
+
+| Real | On your machine |
+|---|---|
+| The SideFX API production uses, with your own SideFX sign-in | This app's own documents: conversations, compositions, run accounts and sessions, in `data/proof` |
+| The estate database production uses, as your Azure sign-in (`az login`); production uses its SQL login | |
+
+- **What you do there is real.** A capability you declare stays declared in the estate, and a run you approve runs and stays among your runs. Nothing is copied anywhere.
+- **Nothing reaches production's documents.** The proof switches Azure storage off, so a local build never writes a document the deployed site would have to read.
+- **A fresh `data/proof` holds none of production's documents:** no runs listed, and none of your conversations, compositions or published outcome views (an outcome is drawn from its field names until a view is published here). On OV3 network → Runs, open a run with **Inspect a run by its id**; from then on it is listed. Delete `data/proof` to start over.
+- **A saved change restarts the app** and you stay signed in: the session and form keys are made for each proof, in memory, and are never written or shown. **Ctrl+C stops it.**
+- **What it can't show** is production's storage and identities. The deploy checks those itself (`/healthz` must report the new build, `/healthz/ready` the Azure store), and stage 6 is your look.
+
+The settings are [`.env.proof`](../.env.proof). It holds no secrets, and CI checks it against `contracts/env-proof.schema.json`. The launcher is [`scripts/proof/local.mjs`](../scripts/proof/local.mjs).
+
+## Who does what
+
+- **The agent** designs, builds and checks. It starts the proof once to see that it starts, stops it, and hands over what changed and which stages to walk. The command it hands over is the one it ran, exactly: `node scripts/proof/local.mjs`, with Node alone, because npm is broken on your machine ([deploy.md](deploy.md)). It never signs in as you, and it derives, customizes, promotes or runs nothing for a proof ([AGENTS.md](../AGENTS.md) rule 16).
+- **You** prove the change in the app and say when to push.
+- **A handoff that names a local address** says which kind it is: the local proof (your sign-in, the real estate) or a preview with fixture data and a fake identity.

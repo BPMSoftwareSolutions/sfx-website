@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/workbench/compose/edits/v10.json",
+  "$id": "https://www.sidefx.io/contracts/workbench/compose/edits/v11.json",
   "title": "Capability Composer: inspector and outline",
   "description": "The inspector (screens 5, 9 and 10, and the trail) and the outline form (screen 15) as their views receive them (docs/capability-composer-plan.md 6.3, 6.8, CP4, CP7, CD18): a card as kept and as declared now, a binding with its two ends and its finding, the candidate's findings, the kept revisions, and the same composition as a list with the forms that edit it.",
   "$comment": "CC4: a binding is a claim; its fact (bindingFact) is the frame's own, from the kept check alone, with holds only when checked; nothing here compares two contracts. CC5: a kept check carries whose read, when, the answer's digest and the digest it judged; one for another digest is stale. CC13: every optional block has its state, and content members only when ok; a card the catalog no longer lists stays, shown as kept. CC14: every word about a capability, a contract, a finding or a step is data (a declaration as read, a kept answer drawn through its outcome view); the frame's words are content/workbench-compose edits. CC2: the trail keeps meaning and layout apart. X6: a card's declaration is the same capability against itself over time. v2 (2026-11-13): finishing what docs/capability-composer-plan.md 6.3, 6.7 and 6.8 ask of this region. v5 (flight frontier-compose-orchestration-f1-20261115, docs/compose-orchestration-plan.md 7.1): its references at their next versions (workbench/composition-revision v3); nothing else changed.",
@@ -1442,7 +1442,7 @@
                 ]
               },
               "ref": {
-                "$ref": "https://www.sidefx.io/contracts/workbench/composition-revision/v8.json#/properties/ref"
+                "$ref": "https://www.sidefx.io/contracts/workbench/composition-revision/v9.json#/properties/ref"
               },
               "digest": {
                 "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v3.json#/$defs/digest"

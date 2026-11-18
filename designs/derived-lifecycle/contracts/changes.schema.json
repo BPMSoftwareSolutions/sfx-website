@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/designs/derived-lifecycle/changes/draft.json",
+  "title": "Option C, the whole lifecycle: the contract changes the screens need (DRAFT for review)",
+  "description": "Each member below is the change one existing contract takes, or a new contract, written as the schema fragment it adds. Once approved, each is applied to its contract at its next version (the version gate cascades the dependants) and registered in contracts/manifest.json and contracts/boundaries.json with the implementation. Nothing here is registered while it is a draft.",
+  "$defs": {
+    "composer": {
+      "$comment": "workbench/compose-view composer (next version): a composition with a card inside another is drawn as the chain, never as the grid. inside is today's member (its counts); chain is workbench/compose/chain.",
+      "properties": {
+        "chain": { "$ref": "https://www.sidefx.io/contracts/workbench/compose/chain/v1.json" }
+      },
+      "if": { "required": ["inside"] },
+      "then": { "required": ["chain"], "not": { "required": ["canvas"] } },
+      "else": { "not": { "required": ["chain"] } }
+    },
+    "deriveSheet": {
+      "$comment": "workbench/compose/orchestration-defs deriveSheet (next version): the sheet says how the composition will be wired before it is derived, and its title is the run's objective (the new capability's intent once promoted).",
+      "required": ["wiring", "title"],
+      "properties": {
+        "wiring": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["takes", "inside"],
+          "properties": {
+            "takes": { "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v3.json#/$defs/capabilityId", "$comment": "The scope's own capability: card c1, which takes the composition's input." },
+            "inside": { "type": "integer", "minimum": 0, "maximum": 199, "$comment": "How many cards will be inside c1: every other capability the scope called." }
+          }
+        },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200, "$comment": "The run's objective, as the title field's value." }
+      }
+    },
+    "admission": {
+      "$comment": "workbench/compose/promotion-defs admission (next version): once declared and current, the review offers Run it, naming the declared capability and the input it takes (its declared input contract).",
+      "properties": {
+        "use": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["capabilityId", "input", "objective"],
+          "properties": {
+            "capabilityId": { "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v3.json#/$defs/capabilityId" },
+            "input": { "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v3.json#/$defs/contractId" },
+            "objective": { "type": "string", "minLength": 1, "maxLength": 4000, "$comment": "The objective the run it was derived from was asked, as the run sheet's value." }
+          }
+        }
+      },
+      "if": { "properties": { "state": { "const": "declared" }, "stale": { "const": false } }, "required": ["state"] },
+      "then": { "required": ["use"] }
+    },
+    "composeRun": {
+      "$comment": "workbench/input/compose-run v1 (new): Run it, from the declared review. Proposes one declared invocation turn (workbench/declared-invocation) of the composition's declared capability with this objective and the person's own identity; admits nothing until the turn is approved (W1). Posted identities are never trusted: the capability is the composition's stored declaration.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["_token", "intent", "objective"],
+      "properties": {
+        "_token": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/formToken" },
+        "intent": { "const": "compose-run" },
+        "objective": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/objective" }
+      }
+    },
+    "runComparison": {
+      "$comment": "workbench/operations/run-comparison v1 (new): the Compare tab of a run of a declared capability whose composition was derived from a run. Both answers are read by reference (two output reads per view); which facts are compared is policy data (policy/workbench compose.compare.facts), never a literal in code.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "run", "facts", "same"],
+      "properties": {
+        "source": { "type": "string", "minLength": 1, "maxLength": 64, "$comment": "The run the composition was derived from." },
+        "run": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "facts": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 60,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["fact", "same"],
+            "properties": {
+              "fact": { "type": "string", "minLength": 1, "maxLength": 120, "$comment": "A policy fact: a path into the answer." },
+              "source": { "$comment": "Its value in the source run's answer, as answered (a scalar); absent when not in it.", "type": ["string", "number", "boolean", "null"] },
+              "run": { "$comment": "Its value in this run's answer; absent when not in it.", "type": ["string", "number", "boolean", "null"] },
+              "same": { "type": "boolean" }
+            }
+          }
+        },
+        "same": { "type": "integer", "minimum": 0 }
+      }
+    }
+  }
+}

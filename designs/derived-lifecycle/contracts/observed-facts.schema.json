@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/designs/derived-lifecycle/observed-facts/draft.json",
+  "title": "Option C, the whole lifecycle: the facts that hold the implementation to the design (DRAFT for review)",
+  "description": "The facts the shared crawl will measure over every case in test/fixtures/composition-promotion-cases, through the rendered pages and forms only, each computed independently from the case (never by restating a schema rule). Once approved they join observed/compose-orchestration (screens) and observed/composition-promotion at their next versions, each required true: an implementation that draws the derived composition as a grid, words the derive sheet otherwise, or skips a stage is red.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["deriveSheetWired", "chainDrawn", "chainFromRun", "everyCardReached", "noGrid", "chainUnread", "reviewNamesInside", "declaredUsable", "runProposedOnly", "comparisonDrawn", "secondCycle"],
+  "properties": {
+    "deriveSheetWired": { "const": true, "$comment": "Stage 3. The derive sheet names the scope's own capability as the one that takes the input and counts the cards inside it (every other capability the scope called), and its title field holds the run's objective." },
+    "chainDrawn": { "const": true, "$comment": "Stage 4. The composer's page for the composition as derived carries the chain: one operation row, the scope's own card fed by the request and pinned; then one inside row per call the scope's capability made in the run, in cursor order, each naming the operation that made it and reaching the composition's card for the capability it called; every link starts on its row and ends on its card's head." },
+    "chainFromRun": { "const": true, "$comment": "Stage 4. The inside rows equal an independent walk of the case's events: the calls whose parent is the scope's execution, by cursor, with their invoking operations and the capabilities they reached." },
+    "everyCardReached": { "const": true, "$comment": "Stage 4. Every card of the candidate is drawn: reached by a row, or by opening the card whose call holds it (the rendered open link), each drawn once per row that reaches it." },
+    "noGrid": { "const": true, "$comment": "Stage 4. While any card is inside another, the composer's page carries no grid canvas; once the scope's card is removed, it carries the grid and no chain." },
+    "chainUnread": { "const": true, "$comment": "Stage 4. When the run cannot be read just now, the page draws the chain from the composition alone (each card inside c1 as an inside row, by id) and says the run was not read; nothing is refused." },
+    "reviewNamesInside": { "const": true, "$comment": "Stage 6. The review lists the operations promotion will declare (three for a composition as derived) and counts the cards inside c1, none of them an operation." },
+    "declaredUsable": { "const": true, "$comment": "Stage 7. Once declared and current, the review offers Run it, its objective the source run's." },
+    "runProposedOnly": { "const": true, "$comment": "Stage 8. Run it proposes exactly one declared invocation turn of the declared capability with the posted objective and admits nothing; approving that turn admits one run of the declared capability, and a replayed post proposes nothing more." },
+    "comparisonDrawn": { "const": true, "$comment": "Stage 8. That run's Compare tab reads both answers by reference and draws each policy fact from both, same or not, and how many are the same; nothing of either answer is kept." },
+    "secondCycle": { "const": true, "$comment": "Stage 9. Deriving from that run places the declared capability as c1, taking the input, and every capability it called inside it." }
+  }
+}

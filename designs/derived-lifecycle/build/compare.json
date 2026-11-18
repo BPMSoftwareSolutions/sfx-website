@@ -1,0 +1,121 @@
+{
+  "source": "321bffd5",
+  "run": "4c7a4a4b",
+  "note": "v14 run 4c7a4a4b against run 321bffd5, fact by fact (read 2026-11-17)",
+  "facts": [
+    {
+      "fact": "contractId",
+      "source": "objective-pursuit.v1",
+      "run": "objective-pursuit.v1",
+      "same": true
+    },
+    {
+      "fact": "objective",
+      "source": "Generate the executive financial report for AVGO.",
+      "run": "Generate the executive financial report for AVGO.",
+      "same": true
+    },
+    {
+      "fact": "status",
+      "source": "RETURNED",
+      "run": "RETURNED",
+      "same": true
+    },
+    {
+      "fact": "pursuitDisposition",
+      "source": "ANSWERED",
+      "run": "ANSWERED",
+      "same": true
+    },
+    {
+      "fact": "disposition",
+      "source": "RETURNED",
+      "run": "RETURNED",
+      "same": true
+    },
+    {
+      "fact": "objectiveFulfillment",
+      "source": "FULFILLED",
+      "run": "FULFILLED",
+      "same": true
+    },
+    {
+      "fact": "verification.status",
+      "source": "FULFILLED",
+      "run": "FULFILLED",
+      "same": true
+    },
+    {
+      "fact": "verification.outcomeReceipt.binding.capabilityId",
+      "source": "generate-executive-financial-report",
+      "run": null,
+      "same": false
+    },
+    {
+      "fact": "verification.outcomeReceipt.binding.contractId",
+      "source": "executive-financial-report.v1",
+      "run": null,
+      "same": false
+    },
+    {
+      "fact": "verification.outcomeReceipt.variant",
+      "source": "GENERATED",
+      "run": null,
+      "same": false
+    },
+    {
+      "fact": "verification.outcomeReceipt.classification",
+      "source": "success",
+      "run": null,
+      "same": false
+    },
+    {
+      "fact": "capabilityId",
+      "source": "generate-executive-financial-report",
+      "run": "generate-executive-financial-report",
+      "same": true
+    },
+    {
+      "fact": "invocationDisposition",
+      "source": "terminated",
+      "run": "terminated",
+      "same": true
+    },
+    {
+      "fact": "childStatus",
+      "source": "GENERATED",
+      "run": "GENERATED",
+      "same": true
+    },
+    {
+      "fact": "summaryStatus",
+      "source": "AVAILABLE",
+      "run": "AVAILABLE",
+      "same": true
+    },
+    {
+      "fact": "summaryDisposition",
+      "source": "ANSWERED",
+      "run": "ANSWERED",
+      "same": true
+    },
+    {
+      "fact": "callsFailed",
+      "source": 0,
+      "run": 0,
+      "same": true
+    },
+    {
+      "fact": "callsDeviated",
+      "source": 0,
+      "run": 0,
+      "same": true
+    },
+    {
+      "fact": "turnCount",
+      "source": 1,
+      "run": 4,
+      "same": false
+    }
+  ]
+}

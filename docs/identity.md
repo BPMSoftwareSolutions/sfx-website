@@ -100,6 +100,8 @@ Unsetting `SFX_API_ORIGIN` turns identity sign-in off again: admin is Basic only
 
 ## Run locally
 
+`node scripts/proof/local.mjs` signs you in this way against the API production uses, with a session key made for that run, and also reaches the estate database ([sdlc.md](sdlc.md)). By hand:
+
 ```powershell
 $env:ADMIN_PASSWORD = 'change-me'
 $env:SFX_API_ORIGIN = 'https://sfx-api-test.azurewebsites.net'

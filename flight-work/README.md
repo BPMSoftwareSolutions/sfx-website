@@ -23,7 +23,7 @@ A plan is composed by the flight foundation, never written by hand: the mission 
 - **Steps come from the change.** A mission’s steps are the checks its change can affect, taken from [the testing policy’s table](../docs/testing.md#1-what-runs), never copied from the previous flight. A change of documents, contract annotations and comments carries the generation check, the type check and the version gate, and no test step. CI runs the whole suite on the push.
 - **The review states the cost** of every step: time, memory, estate runs. A plan that cannot state it is not ready for approval.
 - **This folder holds scripts, not copies.** A run’s events, a declaration, an API answer or a test’s output is named by its identity and digest and read where the estate keeps it. A working copy that a step needed is removed when the step ends.
-- **Stop what the flight started.** A preview or server started for a flight is stopped at its landing. A handoff that names a local address says it is fixture data with a fake identity, so nobody reads it as production.
+- **Stop what the flight started.** A preview or server started for a flight is stopped at its landing. A handoff that names a local address says which it is, so nobody reads it as production: the local proof (`node scripts/proof/local.mjs`, [docs/sdlc.md](../docs/sdlc.md): the owner's sign-in, the real estate, this app's documents kept locally) or fixture data with a fake identity.
 - **A lesson learned in a flight is written in this repository,** in the document that owns the rule. A note in one tool’s or one model’s memory is not a record.
 
 ## Standing corrections and operating facts

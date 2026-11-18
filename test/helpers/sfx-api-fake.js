@@ -221,6 +221,8 @@ export async function fakeSfxApi(t, opts = {}) {
   const openStreams = new Map();
   /** @type {FakeMode} */
   let mode = 'normal';
+  /** Runs whose events read answers 503 (eventsUnavailable). @type {Set<string>} */
+  const unreadable = new Set();
   /** The circuit catalog GET /sfx/v1/circuits answers a live caller: its contract's own example (an array). @type {unknown} */
   let catalog = exampleOf('external/sfx-api/circuits.schema.json');
   /** @type {RunPlan} */
@@ -624,7 +626,9 @@ export async function fakeSfxApi(t, opts = {}) {
       const run = runs.get(runId);
       const own = run && run.principalId === caller.session.principalId ? run : null;
       const view = runPath[2];
-      // The events read never answers 404: an unknown or another caller's run reads no chunks.
+      // The events read never answers 404: an unknown or another caller's run reads no chunks. A run whose events read was
+      // made unavailable (eventsUnavailable) answers 503, as a busy kernel does.
+      if (view === '/events' && unreadable.has(runId)) return json(res, 503, { error: { code: 'REQUEST_KERNEL_BUSY' } });
       if (view === '/events') return json(res, 200, own ? chunksOf(own) : { status: 'READ', runId, chunkCount: 0, chunks: [] });
       if (view === '/events/stream') return own ? stream(req, res, own, /** @type {string} */ (live(req)?.token)) : json(res, 404, { status: 'NOT_FOUND', runId });
       // The run's execution delivery: declared without a dispatch, so 501 for every caller (it is not the delivered page).
@@ -664,6 +668,15 @@ export async function fakeSfxApi(t, opts = {}) {
     /** @param {FakeMode} next */
     setMode(next) {
       mode = next;
+    },
+    /**
+     * Whether one run's events read answers 503 (a busy kernel) while every other read answers as usual: a page that draws
+     * from that read says it was not read just now.
+     * @param {string} runId @param {boolean} on
+     */
+    eventsUnavailable(runId, on) {
+      if (on) unreadable.add(runId);
+      else unreadable.delete(runId);
     },
     /** Replace the circuit catalog live callers read (default: the circuits contract's example). @param {unknown} next */
     setCatalog(next) {

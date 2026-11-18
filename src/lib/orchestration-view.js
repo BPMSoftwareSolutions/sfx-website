@@ -19,6 +19,7 @@
  * not hold is ignored, never guessed at.
  */
 import { derivedCapabilities, executionOf, localName } from './run-calls.js';
+import { nextIds } from './composition.js';
 
 /** @typedef {import('./run-calls.js').RunCalls} RunCalls */
 /** @typedef {import('./run-calls.js').Execution} Execution */
@@ -127,6 +128,7 @@ function insideOf(run, x) {
  * @param {RunCalls} run
  * @param {{
  *   runId: string, open?: string, steps?: string, derive?: number | 'root', kinds: CallKinds, metrics: TreeMetrics, callsMax: number,
+ *   objective?: string, titleMaxChars?: number,
  *   pins?: ReadonlyMap<string, {revision?: string, definitionDigest?: string}>,
  * }} o
  */
@@ -234,7 +236,7 @@ export function orchestrationView(run, o) {
   const tree = node(run.root);
   const placed = tidyLayout(tree, o.metrics);
   const kindOfLink = (/** @type {PlacedLink} */ l) => cards.find((c) => c.key === l.to)?.call?.kind;
-  const derive = o.derive !== undefined ? deriveSheet(run, o.derive) : undefined;
+  const derive = o.derive !== undefined ? deriveSheet(run, o.derive, { ...(o.objective ? { objective: o.objective } : {}), ...(o.titleMaxChars ? { titleMaxChars: o.titleMaxChars } : {}) }) : undefined;
   return {
     runId: o.runId,
     capabilityId: run.root.capabilityId,
@@ -260,20 +262,26 @@ const partsOf = (m) => ({ head: m.head, row: m.row, foot: m.foot });
 
 /**
  * The derive sheet (?derive=root or a call's cursor; docs/composition-lifecycle.md 2.3): the scope (the whole run, or a
- * call with the operation that made it), and every capability card a composition derived from it places, each once, in
- * the order it was first called (./run-calls.js derivedCapabilities). Nothing of the run or of a capability's
- * declaration is copied. Undefined when the run holds no such call.
- * @param {RunCalls} run @param {number | 'root'} key
+ * call with the operation that made it), every capability card a composition derived from it places, each once, in the
+ * order it was first called (./run-calls.js derivedCapabilities), and how it will be wired (option C): the scope's own
+ * capability, the first card of a new composition, takes the composition's input, and every other card is inside it.
+ * The title a person keeps or changes: for the whole run, the objective it was asked (the person's own words, or its
+ * answer's), cut to the title's bound; else the scope's capability. Nothing of the run or of a capability's declaration
+ * is copied. Undefined when the run holds no such call.
+ * @param {RunCalls} run @param {number | 'root'} key @param {{objective?: string, titleMaxChars?: number}} [o]
  */
-export function deriveSheet(run, key) {
+export function deriveSheet(run, key, o = {}) {
   const derived = derivedCapabilities(run, key);
   if (!derived) return undefined;
   const call = derived.call;
   const parent = call ? (call.parent === null ? run.root : executionOf(run, call.parent)) : undefined;
+  const asked = key === 'root' && o.objective ? o.objective.replace(/\s+/g, ' ').trim() : '';
   return {
     call: key,
     capabilityId: derived.capabilityId,
     ...(call?.operationId ? { operationId: call.operationId, local: localName(call.operationId, parent?.capabilityId ?? '') } : {}),
     capabilities: derived.capabilities.map((c) => c.capabilityId),
+    wiring: { takes: derived.capabilityId, card: nextIds({ card: 0, binding: 0 }).card, inside: derived.capabilities.length - 1 },
+    title: (asked || derived.capabilityId).slice(0, o.titleMaxChars ?? Infinity),
   };
 }

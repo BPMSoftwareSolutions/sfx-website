@@ -1,0 +1,132 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/compose/chain/v1.json",
+  "title": "The composer's chain",
+  "description": "v1: how the composer draws a composition with a card inside another (docs/composition-lifecycle.md 2.4, option C; designs/derived-lifecycle screens compose and compose-open), placed by src/lib/composition-chain.js (Ring 0) and only drawn by src/views/workbench/compose/chain.js: the composition's own card (its operations, then the calls the card holding the others made in the run it names, each a row reaching the composition's card for the capability it called), those cards to its right, and for the card the URL selects, the calls that lead to it, a column further each, as the run page's Orchestration tab draws a run. The run is read by reference (the composition's derivedFrom) and never kept.",
+  "$comment": "The owner, 2026-11-17, on a composer that drew every card on a grid: “ensure we have the right contracts that will ensure the right implementation because this is not matching the UX flow at all.” Read cost: the Orchestration tab's events read of the run the composition names, at most once per policy/workbench declarationCacheSeconds for each person and run; only the calls are held, in memory. When it cannot be read just now, state is run-unread and each card inside is a row of its own, without the operation that called it.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["state", "composition", "cards", "links", "extent", "metrics"],
+  "properties": {
+    "state": {
+      "enum": ["ok", "run-unread"],
+      "$comment": "ok: the rows inside are the run's calls. run-unread: the run could not be read just now (or the composition names none); each row inside is a card inside, by id."
+    },
+    "runId": { "$ref": "#/$defs/runId", "$comment": "The run the composition was derived from (derivedFrom.runId): named, never copied." },
+    "open": { "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v3.json#/$defs/cardId", "$comment": "The card the URL selects, when the calls that lead to it are drawn." },
+    "composition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["box", "rows"],
+      "properties": {
+        "box": { "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v7.json#/$defs/box" },
+        "rows": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 400,
+          "items": { "oneOf": [{ "$ref": "#/$defs/headingRow" }, { "$ref": "#/$defs/operationRow" }, { "$ref": "#/$defs/insideRow" }] },
+          "$comment": "Its operations under their heading, in the order promotion declares them; then, under a heading for each card that holds others, the calls it made in the run (cursor order), or with state run-unread the cards inside it (the order placed)."
+        }
+      }
+    },
+    "cards": {
+      "type": "array",
+      "maxItems": 1000,
+      "items": { "$ref": "#/$defs/card" },
+      "$comment": "Every box: the composition's cards its rows reach (each once, in the order reached), then, a column further each, the calls an open box made. A card no row reaches is drawn by opening the card whose call holds it."
+    },
+    "links": { "type": "array", "maxItems": 1400, "items": { "$ref": "#/$defs/link" } },
+    "extent": { "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v7.json#/$defs/extent" },
+    "metrics": { "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v7.json#/$defs/metrics" }
+  },
+  "$defs": {
+    "runId": { "type": "string", "minLength": 1, "maxLength": 64 },
+    "cardId": { "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v3.json#/$defs/cardId" },
+    "capabilityId": { "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v3.json#/$defs/capabilityId" },
+    "count": { "type": "integer", "minimum": 0 },
+    "headingRow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["section", "of"],
+      "$comment": "A section's heading: the operations, or what a card holds (within).",
+      "properties": {
+        "section": { "const": "heading" },
+        "of": { "enum": ["operations", "inside"] },
+        "within": { "$ref": "#/$defs/cardId" }
+      },
+      "if": { "properties": { "of": { "const": "inside" } } },
+      "then": { "required": ["within"] },
+      "else": { "not": { "required": ["within"] } }
+    },
+    "operationRow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["section", "position", "card", "capabilityId", "fed", "pinned"],
+      "$comment": "One operation of the composition (src/lib/composition-dsl.js operationsOf): the card it calls, pinned, and what feeds its request.",
+      "properties": {
+        "section": { "const": "operations" },
+        "position": { "type": "integer", "minimum": 1, "maximum": 80 },
+        "card": { "$ref": "#/$defs/cardId" },
+        "capabilityId": { "$ref": "#/$defs/capabilityId" },
+        "fed": { "enum": ["request", "previous", "nothing"] },
+        "pinned": { "const": true }
+      }
+    },
+    "insideRow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["section", "within", "capabilityId"],
+      "$comment": "One call the card it is inside made in the run (state ok: the operation that made it, its cursor, how many calls were made inside it), or one card inside it (state run-unread). Never an operation of the composition. card: the composition's card for the capability reached; absent when the composition has none (one removed since).",
+      "properties": {
+        "section": { "const": "inside" },
+        "within": { "$ref": "#/$defs/cardId" },
+        "capabilityId": { "$ref": "#/$defs/capabilityId" },
+        "card": { "$ref": "#/$defs/cardId" },
+        "operationId": { "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v7.json#/$defs/operationId" },
+        "local": { "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v7.json#/$defs/local" },
+        "cursor": { "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v7.json#/$defs/cursor" },
+        "inside": { "$ref": "#/$defs/count" }
+      }
+    },
+    "card": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["key", "capabilityId", "box", "operation", "open", "opens"],
+      "$comment": "One box: a card of the composition (key: its id), or a call an open box made (key: call and its cursor). operation: the card is an operation of the composition. inside: the calls made inside it in the run (state ok). calls: how many times the card holding it called it, when more than once. opens: whether opening it (selecting it) draws more. rows: when open, the calls made inside it.",
+      "properties": {
+        "key": { "type": "string", "pattern": "^(?:c[0-9]{1,4}|call[0-9]{1,16})$" },
+        "card": { "$ref": "#/$defs/cardId" },
+        "capabilityId": { "$ref": "#/$defs/capabilityId" },
+        "revision": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9:._+/=-]{0,39}$" },
+        "box": { "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v7.json#/$defs/box" },
+        "operation": { "type": "boolean" },
+        "within": { "$ref": "#/$defs/cardId" },
+        "cursor": { "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v7.json#/$defs/cursor" },
+        "inside": { "$ref": "#/$defs/count" },
+        "calls": { "type": "integer", "minimum": 2 },
+        "open": { "type": "boolean" },
+        "opens": { "type": "boolean" },
+        "rows": { "type": "array", "maxItems": 400, "items": { "$ref": "#/$defs/insideRow" } }
+      },
+      "if": { "properties": { "open": { "const": true } } },
+      "then": { "required": ["rows"] },
+      "else": { "not": { "required": ["rows"] } }
+    },
+    "link": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["from", "row", "to", "kind", "x1", "y1", "x2", "y2"],
+      "$comment": "A connector from the row that reaches a box to the middle of its head. operation: the composition calls the card (it takes your input, or the answer before it). inside: the card holding it called it in the run, by reference.",
+      "properties": {
+        "from": { "type": "string", "pattern": "^(?:composition|c[0-9]{1,4}|call[0-9]{1,16})$" },
+        "row": { "type": "integer", "minimum": 0 },
+        "to": { "type": "string", "pattern": "^(?:c[0-9]{1,4}|call[0-9]{1,16})$" },
+        "kind": { "enum": ["operation", "inside"] },
+        "x1": { "type": "number" },
+        "y1": { "type": "number" },
+        "x2": { "type": "number" },
+        "y2": { "type": "number" }
+      }
+    }
+  }
+}

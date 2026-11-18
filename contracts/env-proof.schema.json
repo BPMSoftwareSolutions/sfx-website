@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/env-proof/v1.json",
+  "title": "The local proof's settings",
+  "description": "v1: .env.proof, the settings `node scripts/proof/local.mjs` starts the app with (docs/sdlc.md), extracted by scripts/contracts/sources/env.mjs (proofEnv) with the app's own .env parser. A delivery settings source like .env.example, so every name is an app variable and every value satisfies the app's own rules (env-settings). It names the SideFX API and the estate database the proof reads and writes as the person proving, where this app's own documents are kept, and development. It names no secret and nothing that would put this app's documents in Azure storage or sign the estate database in with a SQL login: the file is committed, and a proof's documents never reach the store production reads. The launcher (scripts/proof/local.mjs) makes the session and form keys for each proof, in memory, and switches Azure storage and a SQL login off whatever else is set.",
+  "$comment": "The owner, 2026-11-17: “we need a way to prove this out locally instead of pushing, deploying, and releasing first. We need an efficient SDLC.”",
+  "allOf": [
+    { "$ref": "https://www.sidefx.io/contracts/env-settings/v4.json" }
+  ],
+  "type": "object",
+  "required": ["file", "names", "literals"],
+  "properties": {
+    "file": { "const": ".env.proof" },
+    "names": {
+      "type": "array",
+      "allOf": [
+        { "type": "array", "contains": { "const": "SFX_API_ORIGIN" } },
+        { "type": "array", "contains": { "const": "ESTATE_DATABASE_SERVER" } },
+        { "type": "array", "contains": { "const": "ESTATE_DATABASE_NAME" } },
+        { "type": "array", "contains": { "const": "DATA_DIR" } },
+        { "type": "array", "contains": { "const": "NODE_ENV" } }
+      ],
+      "items": { "not": { "$ref": "#/$defs/neverHere" } }
+    },
+    "literals": {
+      "type": "object",
+      "required": ["SFX_API_ORIGIN", "ESTATE_DATABASE_SERVER", "ESTATE_DATABASE_NAME", "DATA_DIR", "NODE_ENV"],
+      "properties": {
+        "NODE_ENV": { "const": "development" }
+      }
+    }
+  },
+  "$defs": {
+    "neverHere": {
+      "description": "Secrets, and the settings that would put this app's documents in Azure storage or sign the estate database in with a SQL login.",
+      "enum": [
+        "SESSION_KEY",
+        "SESSION_KEY_PREVIOUS",
+        "FORM_SECRET",
+        "ADMIN_PASSWORD",
+        "ESTATE_DATABASE_USER",
+        "ESTATE_DATABASE_PASSWORD",
+        "AZURE_STORAGE_BLOB_ENDPOINT",
+        "AZURE_STORAGE_TABLE_ENDPOINT",
+        "AZURE_STORAGE_CONNECTION_STRING"
+      ]
+    }
+  }
+}

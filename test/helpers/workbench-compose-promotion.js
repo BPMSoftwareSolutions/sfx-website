@@ -6,6 +6,8 @@
  * RunPlan script): an OV3 objective approved; its turn's link to the run's Orchestration tab, every card opened by its
  * rendered link; the derive sheet (the run bar's Derive for the whole run, a card's for a call), which lists every
  * capability card the derivation places, and its post, which makes a composition with those cards and admits nothing;
+ * the composer drawing the composition as derived as its chain (designs/derived-lifecycle): its operation, the calls the
+ * scope made in the run, every card reached by following the rendered links that open it, and the run unread just now;
  * the first card bound to the second, then the rest of the chain, card by card, through the rendered bind forms; the
  * review, partly and wholly wired; a card moved (layout); the promotion posted with the new capability's id, its
  * authoring request assembled from the saved draft and handed to the consumer's authoring (stood in: the estate
@@ -271,14 +273,23 @@ export async function driveComposition(drive) {
     const sheet = await follow(L('the derive sheet'), top, tab, { tab: 'orchestration', derive: String(c.derive.call) });
     const offered = drawn()?.run?.orchestration?.derive;
     const sheetByReference = same(offered?.capabilities, c.expect.capabilities) && same(shown.placed, c.expect.capabilities) && offered?.capabilityId === c.expect.capabilityId
-      && String(offered.call) === String(c.derive.call) && Object.keys(offered).every((k) => ['call', 'capabilityId', 'operationId', 'local', 'capabilities'].includes(k))
+      && String(offered.call) === String(c.derive.call) && Object.keys(offered).every((k) => ['call', 'capabilityId', 'operationId', 'local', 'capabilities', 'wiring', 'title'].includes(k))
       && c.expect.capabilities.every((/** @type {string} */ id) => sheet.page.text.includes(id)) && sheet.page.text.includes(D.fromNote);
+    // How it will be wired, said before deriving (option C; designs/derived-lifecycle): the scope's capability takes the
+    // input, every other capability inside it; the title is the objective the run was asked (for the whole run).
+    const askedTitle = c.derive.call === 'root' ? c.run.objective.replace(/\s+/g, ' ').trim().slice(0, workbenchPolicy.compose.titleMaxChars) : c.expect.capabilityId;
+    const held = c.expect.capabilities.length - 1;
+    const sheetWired = offered?.wiring?.takes === c.expect.capabilityId && offered.wiring.inside === held && offered.title === askedTitle
+      && sheet.page.text.includes(D.wired) && sheet.page.text.includes(D.takesTag) && sheet.page.text.includes(D.takes.replaceAll('{card}', offered.wiring.card))
+      && (held === 0 || sheet.page.text.includes(D.insideTag.replaceAll('{card}', offered.wiring.card)));
     const admissions = owner.fake.admissions.length;
     const turns = await turnCount();
     const made = await submit(b, L('derive'), sheet.page, paths.compose(), { intent: 'compose-derive', call: String(c.derive.call) }, { set: { title: c.run.objective.slice(0, workbenchPolicy.compose.titleMaxChars) } });
     assert.equal(noticeIn(made.location), 'composition-derived', L('the composition is derived'));
     const id = compositionIn(made.location);
     const at = paths.composition(id);
+    /** The composer's page as derived, as drawn. */
+    const composed = drawn();
     let doc = (await stored()).find((d) => d.compositionId === id);
     const from = doc.candidate.derivedFrom;
     const cards = doc.candidate.cards;
@@ -289,10 +300,66 @@ export async function driveComposition(drive) {
       && !('within' in c1) && cards.slice(1).every((/** @type {any} */ k) => k.within === c1.id)
       && from?.runId === runId && from.capabilityId === c.expect.capabilityId && (shown.call === undefined ? !('call' in from) : from.call === shown.call);
 
+    const deriveSheetWired = sheetWired && offered.wiring.card === c1.id;
+
+    // ------------------------------------------------ the chain (option C; designs/derived-lifecycle): drawn as it calls
+    const chain = composed?.chain;
+    const m = chain?.metrics;
+    /** @type {Map<string, string>} the composition's card for a capability */
+    const cardOfCap = new Map();
+    for (const k of cards) if (!cardOfCap.has(k.capability.capabilityId)) cardOfCap.set(k.capability.capabilityId, k.id);
+    const scopeCalls = shown.calls.filter((x) => x.parent === (shown.call ?? null)).sort((p, q) => p.cursor - q.cursor);
+    const rowsOf = (/** @type {any} */ ch, /** @type {string} */ section) => (ch?.composition?.rows ?? []).filter((/** @type {any} */ r) => r.section === section);
+    const boxOf = (/** @type {string} */ key) => chain?.cards?.find((/** @type {any} */ k) => k.key === key)?.box;
+    // Every link starts on its row and ends on its box's head.
+    const anchored = Boolean(m) && (chain?.links ?? []).every((/** @type {any} */ l) => {
+      const from = l.from === 'composition' ? chain.composition.box : boxOf(l.from);
+      const to = boxOf(l.to);
+      return from && to && l.x1 === from.x + from.w && l.y1 === from.y + m.head + l.row * m.row + m.row / 2 && l.x2 === to.x && l.y2 === to.y + m.head / 2;
+    });
+    const insideRows = rowsOf(chain, 'inside');
+    const chainDrawn = chain?.state === 'ok' && !('canvas' in (composed ?? {})) && anchored
+      && same(rowsOf(chain, 'operations'), [{ section: 'operations', position: 1, card: c1.id, capabilityId: c1.capability.capabilityId, fed: 'request', pinned: true }])
+      && insideRows.length > 0 && insideRows.every((/** @type {any} */ r, /** @type {number} */ i) => r.within === c1.id && (i === 0 || insideRows[i - 1].cursor < r.cursor)
+        && made.page.text.includes(r.local ?? '') && made.page.text.includes(r.card ?? r.capabilityId));
+    // The rows equal an independent walk of the case's events: the scope's calls, by cursor, what made and what they reached.
+    const chainFromRun = same(insideRows.map((/** @type {any} */ r) => [r.cursor, r.local ?? '', r.capabilityId, r.card]), scopeCalls.map((x) => [x.cursor, x.local, x.capabilityId, cardOfCap.get(x.capabilityId)]));
+    // Every card drawn: by a row, or by following the rendered links that open the card whose call holds it.
+    const reached = new Set();
+    const pending = [at];
+    const followed = new Set(pending);
+    while (pending.length) {
+      const href = /** @type {string} */ (pending.shift());
+      const page = await expect(b, L(`the chain at ${href}`), href, 200);
+      const boxes = drawn()?.chain?.cards ?? [];
+      for (const k of boxes) if (k.card) reached.add(k.card);
+      for (const k of boxes.filter((/** @type {any} */ x) => x.opens && !x.open)) {
+        const next = linksIn(page.text).find((h) => {
+          const u = new URL(h, 'http://page.invalid');
+          return u.pathname === at && u.searchParams.get('card') === k.card;
+        });
+        if (next && !followed.has(next)) {
+          followed.add(next);
+          pending.push(next);
+        }
+      }
+    }
+    const everyCardReached = cards.every((/** @type {any} */ k) => reached.has(k.id));
+    // The run unread just now: the chain from the composition alone, said so; nothing refused.
+    clock.t += (workbenchPolicy.declarationCacheSeconds + 1) * 1000;
+    owner.fake.eventsUnavailable(runId, true);
+    const unreadPage = await expect(b, L('the chain, its run unread just now'), at, 200);
+    const unread = drawn();
+    owner.fake.eventsUnavailable(runId, false);
+    const chainUnread = unread?.chain?.state === 'run-unread' && !('canvas' in (unread ?? {}))
+      && same(rowsOf(unread.chain, 'inside').map((/** @type {any} */ r) => [r.within, r.card]), cards.slice(1).map((/** @type {any} */ k) => [c1.id, k.id]))
+      && unreadPage.text.includes(composeCopy.chain.unread.replaceAll('{card}', c1.id));
+    clock.t += (workbenchPolicy.declarationCacheSeconds + 1) * 1000;
+    let noGrid = Boolean(chain) && !('canvas' in (composed ?? {}));
+
     // ------------------------------------------------ as derived: one operation, and the review ready (nothing to do)
     const asDerived = [{ card: c1.id, capabilityId: c1.capability.capabilityId, fed: 'request' }];
     // The cards inside the scope's card, counted under the operations, in the copy's words.
-    const held = cards.length - 1;
     const insideSaid = (held === 1 ? composeCopy.promotion.insideOne : composeCopy.promotion.inside).replaceAll('{count}', String(held)).replaceAll('{card}', c1.id);
     let operationsDrawn = same(drawn()?.operations, asDerived) && same(drawn()?.inside, [{ card: c1.id, count: held }]) && made.page.text.includes(insideSaid)
       && c.expect.capabilities.every((/** @type {string} */ x) => made.page.text.includes(x));
@@ -347,6 +414,8 @@ export async function driveComposition(drive) {
     const inspected = await expect(b, L('the scope’s own card, inspected'), paths.withQuery(at, { card: c1.id }), 200);
     const freed = await submit(b, L('remove the scope’s own card'), inspected, at, { intent: 'compose-remove', card: c1.id });
     assert.equal(noticeIn(freed.location), 'card-removed', L('the scope’s own card is removed'));
+    // No card inside another any more: the grid, and no chain.
+    noGrid &&= 'canvas' in (drawn() ?? {}) && !('chain' in (drawn() ?? {}));
     doc = (await stored()).find((d) => d.compositionId === id);
     const own = doc.candidate.cards;
     const ownOps = (/** @type {Record<string, string>} */ fed) => own.map((/** @type {any} */ k, /** @type {number} */ i) => ({ card: k.id, capabilityId: k.capability.capabilityId, fed: fed[k.id] ?? (i === 0 ? 'request' : 'nothing') }));
@@ -385,7 +454,7 @@ export async function driveComposition(drive) {
     const undeclarableRefused = noticeIn(fanned.location) === 'bound' && named.length === 3 && composerSays && reviewSays && noticeIn(refusedPost.location) === 'undeclarable'
       && kept.state === 'declared' && kept.requestedAt === record.requestedAt && drive.promotion.requests.length === authored + 1;
 
-    orchestration.set(c.caseId, { orchestrationDrawn, sheetByReference, derivedWithoutRun, operationsDrawn });
+    orchestration.set(c.caseId, { orchestrationDrawn, sheetByReference, derivedWithoutRun, operationsDrawn, deriveSheetWired, chainDrawn, chainFromRun, everyCardReached, noGrid, chainUnread });
     promotion.push({ caseId: c.caseId, layoutPreserves, requestByReference, requestConforms, promotionDeclared, resultDrawn, duplicateSingle, semanticEditInvalidates, undeclarableRefused });
     restore();
     clock.t += (workbenchPolicy.declarationCacheSeconds + 1) * 1000;

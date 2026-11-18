@@ -1,0 +1,115 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/compose/chain/v1.json",
+  "title": "The composer's drawing of a composition with cards inside another (option C)",
+  "description": "DRAFT for review (designs/derived-lifecycle, screens compose and compose-open). How the composer draws a composition derived from a run (docs/composition-lifecycle.md 2.3, option C): the composition's own card with its operations, then the calls the scope's capability made in the run, each a row inside c1 reaching the composition's card for the capability it called; those cards to the right; a card opened shows the calls made inside it. Placed by Ring 0 (src/lib/composition-chain.js, beside src/lib/orchestration-view.js), drawn by src/views/workbench/compose. The run is read by reference (derivedFrom), never kept.",
+  "$comment": "Read cost: one events read of the run the composition was derived from, per person, kept for policy declarationCacheSeconds (the Orchestration tab's read; bounded by policy/sfx-api readRunEvents). When it cannot be read just now, state is run-unread and the inside rows are the cards inside c1, by id, without the operations that called them.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["state", "composition", "cards", "links", "extent"],
+  "properties": {
+    "state": {
+      "enum": ["ok", "run-unread"],
+      "$comment": "ok: the inside rows are the run's calls. run-unread: the run's events could not be read just now; each inside row is a card inside c1, without an operation or a cursor."
+    },
+    "runId": { "type": "string", "minLength": 1, "maxLength": 64, "$comment": "The run the composition was derived from (derivedFrom.runId): named, never copied." },
+    "composition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["box", "rows"],
+      "properties": {
+        "box": { "$ref": "#/$defs/box" },
+        "rows": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 240,
+          "items": { "oneOf": [{ "$ref": "#/$defs/operationRow" }, { "$ref": "#/$defs/insideRow" }] },
+          "$comment": "Every operation first, in the order promotion declares them; then, for each card that holds others, the calls it made in the run (cursor order), or with state run-unread the cards inside it (the order placed)."
+        }
+      }
+    },
+    "cards": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 200,
+      "x-uniqueBy": "card",
+      "items": { "$ref": "#/$defs/card" },
+      "$comment": "Every card a row reaches, each once: the operations' cards, and the cards the inside rows reach. A card the rows do not reach is reached by opening the card whose call holds it."
+    },
+    "links": { "type": "array", "maxItems": 400, "items": { "$ref": "#/$defs/link" } },
+    "extent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["width", "height"],
+      "properties": { "width": { "type": "number", "minimum": 0 }, "height": { "type": "number", "minimum": 0 } }
+    }
+  },
+  "$defs": {
+    "cardId": { "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v3.json#/$defs/cardId" },
+    "capabilityId": { "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v3.json#/$defs/capabilityId" },
+    "box": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["x", "y", "w", "h"],
+      "properties": { "x": { "type": "number" }, "y": { "type": "number" }, "w": { "type": "number", "exclusiveMinimum": 0 }, "h": { "type": "number", "exclusiveMinimum": 0 } }
+    },
+    "operationRow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["section", "position", "card", "capabilityId", "fed", "pinned"],
+      "$comment": "One operation of the composition (src/lib/composition-dsl.js operationsOf): the card it calls, pinned, and what feeds its request.",
+      "properties": {
+        "section": { "const": "operations" },
+        "position": { "type": "integer", "minimum": 1, "maximum": 80 },
+        "card": { "$ref": "#/$defs/cardId" },
+        "capabilityId": { "$ref": "#/$defs/capabilityId" },
+        "fed": { "enum": ["request", "previous", "nothing"] },
+        "pinned": { "const": true }
+      }
+    },
+    "insideRow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["section", "within", "card", "capabilityId"],
+      "$comment": "One call the card it is inside made in the run (state ok), or one card inside it (state run-unread). Never an operation of the composition.",
+      "properties": {
+        "section": { "const": "inside" },
+        "within": { "$ref": "#/$defs/cardId", "$comment": "The card that made the call (c1, the scope's own)." },
+        "operationId": { "type": "string", "minLength": 1, "maxLength": 200, "$comment": "The operation of within's capability that made the call, as the run names it (state ok only)." },
+        "local": { "type": "string", "minLength": 1, "maxLength": 80, "$comment": "That operation's own name (select, model, act...), as the Orchestration tab shows it." },
+        "cursor": { "type": "integer", "minimum": 0, "$comment": "The call's cursor in the run (state ok only): its order." },
+        "card": { "$ref": "#/$defs/cardId", "$comment": "The composition's card for the capability the call reached." },
+        "capabilityId": { "$ref": "#/$defs/capabilityId" },
+        "inside": { "type": "integer", "minimum": 0, "$comment": "How many calls were made inside this call (state ok only)." }
+      }
+    },
+    "card": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["card", "capabilityId", "box", "operation", "open"],
+      "properties": {
+        "card": { "$ref": "#/$defs/cardId" },
+        "capabilityId": { "$ref": "#/$defs/capabilityId" },
+        "revision": { "type": "string", "maxLength": 40 },
+        "box": { "$ref": "#/$defs/box" },
+        "operation": { "type": "boolean", "$comment": "Whether the card is an operation of the composition (true for c1 as derived)." },
+        "within": { "$ref": "#/$defs/cardId", "$comment": "The card it is inside (compose-defs card within)." },
+        "inside": { "type": "integer", "minimum": 0, "$comment": "Calls made inside it in the run (state ok only)." },
+        "open": { "type": "boolean", "$comment": "Drawn with the calls made inside it (query: the card opened)." },
+        "rows": { "type": "array", "maxItems": 200, "items": { "$ref": "#/$defs/insideRow" }, "$comment": "When open: the calls it made in the run, each reaching the composition's card for the capability it called." }
+      }
+    },
+    "link": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["from", "row", "to", "kind", "x1", "y1", "x2", "y2"],
+      "properties": {
+        "from": { "anyOf": [{ "const": "composition" }, { "$ref": "#/$defs/cardId" }] },
+        "row": { "type": "integer", "minimum": 0 },
+        "to": { "$ref": "#/$defs/cardId" },
+        "kind": { "enum": ["operation", "inside"], "$comment": "operation: the composition calls the card (its input, or the answer before it). inside: the card's caller called it in the run, by reference." },
+        "x1": { "type": "number" }, "y1": { "type": "number" }, "x2": { "type": "number" }, "y2": { "type": "number" }
+      }
+    }
+  }
+}

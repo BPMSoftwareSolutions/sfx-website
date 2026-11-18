@@ -236,7 +236,8 @@ function outline(o) {
 /* ============================================================== the derive sheet */
 /**
  * The derive sheet (?derive=root or a call's cursor; docs/composition-lifecycle.md 2.3): the scope (this run, or what an
- * operation called), every capability card the composition will place, in order, a title, and the post
+ * operation called), every capability card the composition will place, in order, each marked as taking the input or
+ * inside the first; how it will be wired (option C; designs/derived-lifecycle); a title (the run's objective), and the post
  * (workbench/input/compose-derive). Nothing of the run or of a capability is copied; deriving runs nothing and needs no
  * approval. Cancel is a link back.
  * @param {any} o @param {any} d
@@ -249,11 +250,13 @@ function sheet(o, d) {
   const from = html`<div class="wb-oc-from"><p class="wb-oc-sheet-k">${D.from}</p>
       <div class="wb-oc-choice">${icon('route', 'wb-i-sm')}<div><b>${root ? D.fromRoot : fill(D.fromCall, { operation: named ?? String(s.call) })}</b><code>${s.capabilityId}</code><small>${D.fromNote}</small></div></div>
       <p class="wb-oc-hint">${icon('info', 'wb-i-xs')}<span>${D.another}</span></p></div>
-    <div class="wb-oc-from"><p class="wb-oc-sheet-k">${fill(D.cards, { count: num(s.capabilities.length) })}</p><ol class="wb-oc-cards">${s.capabilities.map((/** @type {string} */ id) => html`<li><code>${id}</code></li>`)}</ol></div>`;
+    <div class="wb-oc-from"><p class="wb-oc-sheet-k">${fill(D.cards, { count: num(s.capabilities.length) })}</p><ol class="wb-oc-cards">${s.capabilities.map((/** @type {string} */ id, /** @type {number} */ i) => html`<li><code>${id}</code> <small class="${cx('wb-oc-tag', i === 0 && 'is-takes')}">${i === 0 ? D.takesTag : fill(D.insideTag, { card: s.wiring.card })}</small></li>`)}</ol></div>
+    <div class="wb-oc-from"><p class="wb-oc-sheet-k">${D.wired}</p>
+      <div class="wb-oc-choice is-wired">${icon('check-circle', 'wb-i-sm')}<div><b>${fill(D.takes, { card: s.wiring.card })}</b><code>${s.wiring.takes}</code><small>${s.wiring.inside === 0 ? D.takesNoteNone : s.wiring.inside === 1 ? fill(D.takesNoteOne, { card: s.wiring.card }) : fill(D.takesNote, { count: num(s.wiring.inside), card: s.wiring.card })}</small></div></div></div>`;
   const head = html`<div class="wb-oc-sheet-h">${icon('derive', 'wb-i-sm')}<h3 id="wb-oc-sheet-t">${D.title}</h3><a class="wb-icon-btn wb-sm" href="${close}" aria-label="${D.cancel}" title="${D.cancel}">${icon('x', 'wb-i-sm')}</a></div>`;
   // The sheet is the dialog; the form inside it posts.
   const body = html`${head}<div class="wb-oc-sheet-b">${from}
-      <label class="wb-field wb-oc-title"><span>${D.titleLabel}</span><input name="title" value="${s.capabilityId}" required maxlength="200" autocomplete="off" spellcheck="false" autofocus></label>
+      <label class="wb-field wb-oc-title"><span>${D.titleLabel}</span><input name="title" value="${s.title}" required maxlength="200" autocomplete="off" spellcheck="false" autofocus></label>
       <p class="wb-oc-hint">${icon('shield', 'wb-i-xs')}<span>${D.note}</span></p>
     </div>
     <div class="wb-oc-sheet-f"><a class="wb-btn wb-btn-ghost wb-btn-sm" href="${close}">${D.cancel}</a><button class="wb-btn wb-btn-primary wb-btn-sm" type="submit">${icon('derive', 'wb-i-sm')}${D.submit}</button></div>`;

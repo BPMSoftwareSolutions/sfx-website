@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<!--
+  Design review: Option C, the whole lifecycle (draft 2, 2026-11-17), along the journey the owner confirmed (OV3 network
+  → Runs → the run → Orchestration → Derive → the composer → Review → Run it → Compare → the second cycle). The OV3
+  network's pages and the conversation are the app's own page modules rendered by build/render.mjs (screens/); the
+  composer's screens are the prototype (workbench.html), frozen at one state through its hash. Owner direction, 2026-11-17, on the composer derived in the app (img/today-app.png): "You need
+  to create option C design for the full lifecycle and ensure we have the right contracts that will ensure the right
+  implementation because this is not matching the UX flow at all." Extends designs/derived-wiring (option C) and
+  docs/composition-lifecycle.md; the contract drafts are in contracts/.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Option C Lifecycle Review</title>
+<meta name="description" content="Design review: every stage of a composition derived from a run, as option C draws it, and the contracts that hold the implementation to it.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='9' fill='none' stroke='%234b53c4' stroke-width='1.6'/%3E%3Ccircle cx='12' cy='12' r='3.4' fill='%234b53c4'/%3E%3Ccircle cx='12' cy='3' r='1.6' fill='%230f7a58'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root {
+  --bg: #f4f4f8; --surface: #ffffff; --fg: #17181e; --muted: #5b5e6d; --line: #dddee8;
+  --accent: #4b53c4; --accent-soft: #e6e7fa; --frame: #e8e8f0; --gold: #8a6100; --gold-soft: #f8eccc;
+  --green: #0f7a58; --green-soft: #dcf3ea; --danger: #b4232a; --danger-soft: #fbe3e4; --code-bg: #f6f6fa; --site: #08090a;
+  --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f1014; --surface: #16181e; --fg: #eceef4; --muted: #9a9eac; --line: #2a2d37;
+  --accent: #8b93f0; --accent-soft: #23264a; --frame: #20222b; --gold: #e2b53e; --gold-soft: #2e2716;
+  --green: #4ec9a0; --green-soft: #13291f; --danger: #ff8f8f; --danger-soft: #331b1d; --code-bg: #12141a; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #0f1014; --surface: #16181e; --fg: #eceef4; --muted: #9a9eac; --line: #2a2d37;
+  --accent: #8b93f0; --accent-soft: #23264a; --frame: #20222b; --gold: #e2b53e; --gold-soft: #2e2716;
+  --green: #4ec9a0; --green-soft: #13291f; --danger: #ff8f8f; --danger-soft: #331b1d; --code-bg: #12141a; color-scheme: dark; }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.6 var(--sans); }
+a { color: var(--accent); }
+code { font-family: var(--mono); font-size: .88em; overflow-wrap: anywhere; }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+header.hero { padding: 48px 0 28px; border-bottom: 1px solid var(--line); background: var(--surface); }
+.eyebrow { margin: 0 0 6px; font-size: 12.5px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+h1 { margin: 0 0 10px; font-size: 34px; line-height: 1.15; letter-spacing: -.025em; }
+.lede { max-width: 820px; margin: 0 0 14px; font-size: 18px; line-height: 1.55; }
+.meta { max-width: 860px; margin: 0; font-size: 13.5px; color: var(--muted); }
+.toc { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 18px; font-size: 13.5px; }
+.toc a { text-decoration: none; } .toc a:hover { text-decoration: underline; }
+section { padding: 40px 0 8px; }
+section > .wrap > h2 { margin: 0 0 6px; font-size: 24px; letter-spacing: -.015em; }
+section > .wrap > .sub { max-width: 860px; margin: 0 0 18px; color: var(--muted); }
+p { max-width: 860px; }
+.ask { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 16px; margin-top: 22px; }
+.ask > div { padding: 16px 18px; border: 1px solid var(--line); border-radius: 14px; background: var(--bg); }
+.ask h2 { margin: 0 0 8px; font-size: 15px; }
+.ask ol { margin: 0; padding-left: 20px; } .ask li { margin: 4px 0; }
+.ask .rec { border-left: 4px solid var(--green); } .ask .rec p { margin: 0; }
+.callout { max-width: 900px; margin: 16px 0; padding: 14px 16px; border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 10px; background: var(--surface); }
+.callout.gold { border-left-color: var(--gold); } .callout.green { border-left-color: var(--green); } .callout.danger { border-left-color: var(--danger); }
+.callout p { margin: 0; }
+table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+th { text-align: left; padding: 10px 12px; font-size: 12px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); background: var(--code-bg); border-bottom: 1px solid var(--line); }
+td { padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+td:first-child { font-weight: 600; white-space: nowrap; }
+.today { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.today figure { margin: 0; }
+.today img { display: block; width: 100%; border: 1px solid var(--line); border-radius: 10px; }
+.today figcaption { margin-top: 6px; font-size: 13.5px; color: var(--muted); }
+.shots { display: grid; grid-template-columns: minmax(0, 1fr); gap: 34px; margin-top: 18px; }
+figure.shot { margin: 0; }
+.browser { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--frame); box-shadow: 0 18px 40px rgba(20, 22, 40, .12); }
+.chrome { display: flex; align-items: center; gap: 10px; height: 34px; padding: 0 12px; border-bottom: 1px solid var(--line); background: var(--frame); }
+.dots { display: flex; gap: 6px; } .dots i { width: 10px; height: 10px; border-radius: 50%; background: var(--line); }
+.url { flex: 1; min-width: 0; height: 22px; padding: 0 10px; border-radius: 6px; background: var(--surface); font: 12px/22px var(--mono); color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.frame { position: relative; width: 100%; aspect-ratio: 1440 / 900; overflow: hidden; background: var(--site); }
+.frame iframe { position: absolute; top: 0; left: 0; width: 1440px; height: 900px; border: 0; transform-origin: 0 0; transform: scale(var(--s, .7)); pointer-events: none; }
+.frame.phone { aspect-ratio: 390 / 844; } .frame.phone iframe { width: 390px; height: 844px; }
+figure.shot.phone { max-width: 340px; }
+.frame a.cover { position: absolute; inset: 0; z-index: 2; }
+figcaption.cap { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 2px 12px; margin-top: 10px; align-items: start; }
+figcaption.cap .n { grid-column: 1; grid-row: 1 / span 2; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-weight: 600; font-size: 13px; }
+figcaption.cap b { grid-column: 2; font-size: 15px; }
+figcaption.cap .note { grid-column: 2; color: var(--muted); font-size: 14px; }
+figcaption.cap .open { grid-column: 3; grid-row: 1 / span 2; align-self: center; padding: 5px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--accent); font-size: 13px; font-weight: 600; text-decoration: none; white-space: nowrap; }
+figure.shot.phone figcaption.cap .open { grid-column: 2; grid-row: 3; justify-self: start; margin-top: 6px; }
+.phone-row { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 28px; align-items: start; }
+.contract { margin: 14px 0; padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.contract h3 { margin: 0 0 4px; font-size: 15px; }
+.contract p { margin: 4px 0; font-size: 14px; color: var(--muted); }
+.contract pre { margin: 8px 0 0; padding: 10px 12px; overflow-x: auto; border-radius: 8px; background: var(--code-bg); font: 12px/1.5 var(--mono); }
+ol.facts { max-width: 900px; padding-left: 22px; } ol.facts li { margin: 8px 0; } ol.facts code { font-weight: 600; }
+footer { padding: 40px 0 60px; color: var(--muted); font-size: 13px; }
+@media (max-width: 760px) {
+  .wrap { padding: 0 16px; }
+  h1 { font-size: 27px; } .lede { font-size: 16px; }
+  .ask, .today, .phone-row { grid-template-columns: minmax(0, 1fr); }
+  table { display: block; overflow-x: auto; }
+  figcaption.cap .open { grid-column: 2; grid-row: 3; justify-self: start; margin-top: 6px; }
+}
+</style>
+</head>
+<body>
+<header class="hero"><div class="wrap">
+  <p class="eyebrow">Design · draft 2 · 2026-11-17</p>
+  <h1>Option C, the whole lifecycle</h1>
+  <p class="lede">The journey you confirmed, step by step, on the app’s own pages: find the run, derive, compose, review and declare, run it, compare, and derive again. Where a page changes, the change is drawn into it.</p>
+  <p class="meta">Your words, 2026-11-17: “As a user, I navigate to OV3 network, click on "Runs", select the run I want to derive from, then click "orchestration".” Then: “Proceed.” The OV3 network’s pages here are the app’s own page modules, rendered from the runs’ real events (<code>build/render.mjs</code>); the composer’s screens are the prototype (<a href="workbench.html">workbench.html</a>). v16 is not declared yet, so its run is drawn with v14’s real run, the same three-operation form (<a href="#sources">sources</a>).</p>
+  <div class="ask">
+    <div><h2>What we need from you</h2><ol><li>Does each of the seven steps match what you expect?</li><li>Approve the contracts in <a href="#contracts">the contracts section</a>: they pin the composer’s drawing, the derive sheet, Run it and Compare.</li><li>The composer reads the run it came from to draw c1’s calls (the Orchestration tab’s read, once per view, kept a few minutes). Approve that read, or draw from the composition alone (c1’s 14 cards, without the operations that called them).</li></ol></div>
+    <div class="rec"><h2>Recommendation</h2><p>Approve the steps and the contracts, with the run read: it is the only way the composer can show what c1 does, as the Orchestration tab already does, and it copies nothing.</p></div>
+  </div>
+  <nav class="toc" aria-label="Contents"><a href="#today">Today</a><a href="#journey">The journey</a><a href="#s1">1. Find the run</a><a href="#s2">2. Derive</a><a href="#s3">3. Compose</a><a href="#s4">4. Review and declare</a><a href="#s5">5. Run it</a><a href="#s6">6. Compare</a><a href="#s7">7. The second cycle</a><a href="#contracts">The contracts</a><a href="#changes">What changes</a><a href="#sources">Sources</a></nav>
+</div></header>
+<main>
+
+<section id="today"><div class="wrap">
+  <h2>Today: what the app drew</h2>
+  <p class="sub">The wiring is option C’s: c1 takes your input, the 14 other cards are inside it, and promotion would declare three operations. But the composer draws every card on a grid, with a small tab, so nothing shows what c1 does or which call reached which card. Nothing in the contracts required more.</p>
+  <div class="today">
+    <figure><img src="img/today-app.png" alt="The composer in the app: 15 cards in a grid, each inside card with a small Inside c1 tab, and an operations band above"><figcaption>The app, your draft <code>marm2w01xdpsj</code>: a grid of 15 cards.</figcaption></figure>
+    <figure><div class="browser"><div class="frame" data-mini="compose"></div></div><figcaption>This design, step 3: c1 wired to your input, the calls it made in the run inside it, each reaching its card.</figcaption></figure>
+  </div>
+</div></section>
+
+<section id="journey"><div class="wrap">
+  <h2>The journey</h2>
+  <table>
+    <thead><tr><th>Step</th><th>Where</th><th>You</th><th>New in this design</th></tr></thead>
+    <tbody>
+      <tr><td>1 · Find the run</td><td>OV3 network → Runs → the run → Orchestration</td><td>Open the run, then its Orchestration tab</td><td>Nothing: as today</td></tr>
+      <tr><td>2 · Derive</td><td>Derive a composition, on the tab’s bar</td><td>Keep the title, Derive</td><td>The sheet says how it is wired; the title is the run’s objective</td></tr>
+      <tr><td>3 · Compose</td><td>The Capability Composer</td><td>Nothing; optionally customize</td><td>c1 and the calls it made, drawn as the Orchestration tab draws a run</td></tr>
+      <tr><td>4 · Review and declare</td><td>The composer’s Review tab</td><td>Name it, declare it</td><td>Declared, the review offers Run it</td></tr>
+      <tr><td>5 · Run it</td><td>The declared review, then a conversation</td><td>Approve the proposed run</td><td>Run it: one proposed run, its exact request on the app’s approval card</td></tr>
+      <tr><td>6 · Compare</td><td>OV3 network → Runs → the new run</td><td>Open its Compare tab</td><td>The Compare tab: its answer against the source run’s</td></tr>
+      <tr><td>7 · The second cycle</td><td>That run’s Orchestration tab</td><td>Derive a composition again</td><td>Nothing but steps 2 and 3, from the new run</td></tr>
+    </tbody>
+  </table>
+</div></section>
+
+<section id="s1"><div class="wrap">
+  <h2>1. Find the run</h2>
+  <p class="sub">OV3 network → Runs → open the run → Orchestration. The app’s own pages, as today: run <code>321bffd5</code> drawn from its real events. A conversation’s run card links straight to the same Orchestration tab.</p>
+  <div class="shots" data-shots="runs summary orchestration"></div>
+</div></section>
+
+<section id="s2"><div class="wrap">
+  <h2>2. Derive</h2>
+  <p class="sub"><b>Derive a composition</b>, at the right of the tab’s bar; a card’s own derive icon derives from just that call. The sheet is today’s, with what this design adds: each card marked as taking your input or inside c1, <b>How it is wired</b>, the run’s objective as the title (it becomes the new capability’s intent), and a note that says what deriving now does.</p>
+  <div class="shots" data-shots="derive"></div>
+</div></section>
+
+<section id="s3"><div class="wrap">
+  <h2>3. Compose</h2>
+  <p class="sub">The Capability Composer opens with the composition: its one operation, c1, taking your input; the calls c1 made in the run as rows inside it, each reaching its card, drawn as the Orchestration tab draws a run. Every card is there: open one for the calls made inside it. Nothing is left for you to do.</p>
+  <div class="shots" data-shots="compose compose-open"></div>
+  <div class="phone-row" style="margin-top:34px">
+    <div class="shots" data-shots="outline" data-phone="1"></div>
+    <p class="sub" style="margin:0">On a phone, with a keyboard or a screen reader: the same composition as a list, the operation first, then each call inside c1, opening to the calls made within.</p>
+  </div>
+  <h3 style="margin:34px 0 0">Customizing stays optional</h3>
+  <p class="sub">A capability after c1, taking its answer, is a second operation. Removing c1 makes its 14 cards your own operations, to bind into a chain. Undo takes either back.</p>
+  <div class="shots" data-shots="customize-add customize-own"></div>
+</div></section>
+
+<section id="s4"><div class="wrap">
+  <h2>4. Review and declare</h2>
+  <p class="sub">The composer’s Review tab lists the three operations promotion declares and counts the cards inside c1. Declared, it shows the new capability and offers <b>Run it</b>.</p>
+  <div class="shots" data-shots="review declared"></div>
+</div></section>
+
+<section id="s5"><div class="wrap">
+  <h2>5. Run it</h2>
+  <p class="sub"><b>Run it</b> proposes a run of the new capability with the source run’s objective, in a conversation of its own. You approve it there, on the app’s own approval card, which shows the exact request; nothing runs before.</p>
+  <div class="shots" data-shots="run approve"></div>
+</div></section>
+
+<section id="s6"><div class="wrap">
+  <h2>6. Compare</h2>
+  <p class="sub">The new run is listed under OV3 network → Runs. Its page has a new <b>Compare</b> tab, beside Orchestration: its answer against the answer of the run its composition came from, fact by fact, both read by reference. Drawn with v14’s real run.</p>
+  <div class="shots" data-shots="runs-new compare"></div>
+</div></section>
+
+<section id="s7"><div class="wrap">
+  <h2>7. The second cycle</h2>
+  <p class="sub">That run’s Orchestration tab draws what it called: the declared capability called <code>request-capability-from-objective-v3</code>, which called the rest. <b>Derive a composition</b> again: the declared capability becomes c1, every capability it called inside it. Drawn with v14’s real run.</p>
+  <div class="shots" data-shots="second second-derive"></div>
+</div></section>
+
+<section id="contracts"><div class="wrap">
+  <h2>The contracts that hold the implementation to this design</h2>
+  <p class="sub">Drafts, in <code>contracts/</code>. Once approved, each goes to its contract at its next version, registered with the implementation. The facts are measured by the shared crawl through the rendered pages and forms: an implementation that draws a grid, words the sheet otherwise or skips a step is red.</p>
+  <div class="contract"><h3>The composer’s drawing · <code>workbench/compose/chain</code> v1 (new)</h3>
+    <p>The composition’s card with its operations, then the calls c1 made in the run (operation, cursor, the card each reached, how many calls inside it), the cards, the links and their kinds, placed by Ring 0 and only drawn by the view. Run unread: the rows are c1’s cards, without operations. <a href="contracts/compose-chain.schema.json">compose-chain.schema.json</a></p></div>
+  <div class="contract"><h3>The composer’s page · <code>workbench/compose-view</code> composer (next version)</h3>
+    <p>A composition with a card inside another carries the chain and never the grid; one with none carries the grid and no chain. Checked on samples: a page with cards inside c1 and a grid fails, with the chain alone it passes.</p>
+    <pre>"if": { "required": ["inside"] },
+"then": { "required": ["chain"], "not": { "required": ["canvas"] } },
+"else": { "not": { "required": ["chain"] } }</pre></div>
+  <div class="contract"><h3>The derive sheet · <code>workbench/compose/orchestration-defs</code> deriveSheet (next version)</h3>
+    <p>Requires <code>wiring</code> (the capability that takes the input, how many cards will be inside it) and <code>title</code> (the run’s objective). <a href="contracts/changes.schema.json">changes.schema.json</a>, <code>deriveSheet</code></p></div>
+  <div class="contract"><h3>Run it · <code>workbench/compose/promotion-defs</code> admission (next version) and <code>workbench/input/compose-run</code> v1 (new)</h3>
+    <p>Declared and current, the review carries <code>use</code> (the capability, its input contract, the source run’s objective). The post proposes one declared invocation turn (<code>workbench/declared-invocation</code>, drawn on the conversation’s own approval card, as authoring checks already do) and admits nothing until you approve it. <a href="contracts/changes.schema.json">changes.schema.json</a>, <code>admission</code>, <code>composeRun</code></p></div>
+  <div class="contract"><h3>Compare · <code>workbench/operations/run-comparison</code> v1 (new), a run tab beside Orchestration</h3>
+    <p>The tab of a run of a capability your composition declared: each fact policy names, from both answers, same or not, and how many are the same. Both answers read by reference; nothing kept. <a href="contracts/changes.schema.json">changes.schema.json</a>, <code>runComparison</code></p></div>
+  <h3 style="margin-top:22px">The facts the crawl will measure (<a href="contracts/observed-facts.schema.json">observed-facts.schema.json</a>)</h3>
+  <ol class="facts">
+    <li><code>deriveSheetWired</code> The sheet names the capability that takes the input and counts the cards inside it; its title is the run’s objective.</li>
+    <li><code>chainDrawn</code> The composer draws one operation row, c1 fed by the request, then one inside row per call c1 made in the run, in order, each reaching its card.</li>
+    <li><code>chainFromRun</code> Those rows equal an independent walk of the run’s events.</li>
+    <li><code>everyCardReached</code> Every card is drawn: by a row, or by opening the card whose call holds it.</li>
+    <li><code>noGrid</code> While a card is inside another, no grid; once c1 is removed, the grid and no chain.</li>
+    <li><code>chainUnread</code> When the run cannot be read, the chain is drawn from the composition alone, and says so.</li>
+    <li><code>reviewNamesInside</code> The review lists three operations for a composition as derived, and counts the cards inside c1.</li>
+    <li><code>declaredUsable</code> Declared and current, the review offers Run it with the source run’s objective.</li>
+    <li><code>runProposedOnly</code> Run it proposes one turn and admits nothing; approving it admits one run.</li>
+    <li><code>comparisonDrawn</code> That run’s Compare tab draws every policy fact from both answers.</li>
+    <li><code>secondCycle</code> Deriving from that run places the declared capability as c1, everything it called inside it.</li>
+  </ol>
+</div></section>
+
+<section id="changes"><div class="wrap">
+  <h2>What changes in the app</h2>
+  <table>
+    <thead><tr><th>Where</th><th>Today</th><th>This design</th></tr></thead>
+    <tbody>
+      <tr><td>Derive sheet</td><td>Lists the cards; the title defaults to the capability id; its note asks you to bind and remove cards</td><td>Marks c1 and the cards inside it, says how it is wired, titles it with the run’s objective</td></tr>
+      <tr><td>Composer</td><td>Every card on a grid, an operations band above</td><td>c1 wired, the calls it made inside it, each reaching its card; open a card for its calls</td></tr>
+      <tr><td>Composer, c1 removed</td><td>The grid</td><td>The grid, each card your own, not wired until bound</td></tr>
+      <tr><td>Review</td><td>Three operations, 14 inside</td><td>The same</td></tr>
+      <tr><td>Declared</td><td>The reference only</td><td>Run it, with the source run’s objective</td></tr>
+      <tr><td>A run of the declared capability</td><td>Summary to Orchestration</td><td>And Compare, against the run its composition came from</td></tr>
+    </tbody>
+  </table>
+</div></section>
+
+<section id="sources"><div class="wrap">
+  <h2>Sources</h2>
+  <p class="sub">The OV3 network’s pages (steps 1, 2, 6 and 7) and the conversation of step 5 are the app’s own page modules, rendered by <code>build/render.mjs</code> with view data built as the server builds it; the Orchestration drawings are <code>src/lib/orchestration-view.js</code> over the runs’ real events, read 2026-11-17 with the website’s own reads: run <code>321bffd5</code> (1,919 events: 35 calls to 14 capabilities, 7 deep) and v14’s run <code>4c7a4a4b</code> (2,593 events: 55 calls to 17 capabilities, 8 deep). Marked <code>data-design="new"</code> in them: what this design adds. The composer’s screens (steps 3 to 5) are the prototype, drawn from your draft <code>marm2w01xdpsj</code> (15 cards, c1 and 14 inside it). The comparison is v14’s answer against <code>321bffd5</code>’s, 14 of 19 facts the same. Samples: v16’s version, digests and request digest, and the run list’s other rows and counts as your list showed them. Records: <code>js/data.js</code>, <code>build/compare.json</code>, <code>../derived-wiring/js/data.js</code>.</p>
+</div></section>
+
+</main>
+<footer><div class="wrap">Option C, the whole lifecycle · design draft 2 · 2026-11-17 · a design never ships; the build follows what you approve.</div></footer>
+
+<script>
+(() => {
+  const C = 'marm2w01xdpsj';
+  const R = '321bffd5-2dc3-7ed3-c468-1eaba69bf3b1';
+  const N = '4c7a4a4b-f666-0d7c-db86-60ce14fca3b7';
+  // [title, note, the address the app shows, the screen: a page in screens/, or the prototype's route, the frame's height when not 900]
+  const S = {
+    runs: ['1 · OV3 network → Runs', 'Your runs, newest first; the run to derive from is one of them.', '/admin/workbench/network/runs', 'screens/runs.html'],
+    summary: ['1 · The run', 'Run 321bffd5 and its tabs: Summary, Turn by turn, Evidence, Timing, Data, Orchestration.', `/admin/workbench/network/runs/${R}`, 'screens/run.html'],
+    orchestration: ['1 · Orchestration', 'What it called, from its own evidence: request-capability-from-objective-v3 and its six calls. Derive a composition, at the right.', `/admin/workbench/network/runs/${R}?tab=orchestration`, 'screens/orchestration.html'],
+    derive: ['2 · Derive a composition', 'Each card marked, how it is wired, the run’s objective as the title. Derive.', `/admin/workbench/network/runs/${R}?tab=orchestration&derive=root`, 'screens/derive.html', 1360],
+    compose: ['3 · The composition, as derived', 'One operation, c1, takes your input; the calls it made in the run are rows inside c1, each reaching its card.', `/admin/workbench/compose/${C}`, 'workbench.html#compose'],
+    'compose-open': ['3 · A card opened', 'Act’s card, c5, open: the calls inside it, each with its card in this composition.', `/admin/workbench/compose/${C}?card=c5&open=c5`, 'workbench.html#compose-open'],
+    outline: ['3 · The outline', 'The same composition as a list, at phone width.', `/admin/workbench/compose/${C}?outline=1`, 'workbench.html#outline'],
+    'customize-add': ['3 · Customized: a capability after c1', 'Optional: a second operation, taking c1’s answer.', `/admin/workbench/compose/${C}?card=c16`, 'workbench.html#customize-add'],
+    'customize-own': ['3 · Customized: the calls your own', 'Optional: c1 removed; its 14 cards are your own operations, not wired until you bind them.', `/admin/workbench/compose/${C}`, 'workbench.html#customize-own'],
+    review: ['4 · Review', 'Three operations, one provider; the 14 cards inside c1 counted, none an operation.', `/admin/workbench/compose/${C}/review`, 'workbench.html#review'],
+    declared: ['4 · Declared', 'Written by the consumer’s own authoring, read back, conformant. Next: Run it.', `/admin/workbench/compose/${C}/review`, 'workbench.html#declared'],
+    run: ['5 · Run it', 'A run of the new capability with the source run’s objective, proposed in a conversation of its own.', `/admin/workbench/compose/${C}/review?run=1`, 'workbench.html#run'],
+    approve: ['5 · Approve it in the conversation', 'The app’s own approval card, with the exact request: v16, the source run’s objective, you.', '/admin/workbench/c/(its conversation)', 'screens/approve.html', 1300],
+    'runs-new': ['6 · The new run, in Runs', 'Listed with your other runs; open it.', '/admin/workbench/network/runs', 'screens/runs-new.html'],
+    compare: ['6 · Compare', 'The new tab beside Orchestration: 14 of 19 facts the same as run 321bffd5, drawn with v14’s real run.', `/admin/workbench/network/runs/${N}?tab=compare`, 'screens/compare.html', 1440],
+    second: ['7 · Its orchestration', 'The declared capability called request-capability-from-objective-v3, which called the rest.', `/admin/workbench/network/runs/${N}?tab=orchestration`, 'screens/second.html'],
+    'second-derive': ['7 · Derive again', 'The declared capability is c1; the 17 it called stay inside it.', `/admin/workbench/network/runs/${N}?tab=orchestration&derive=root`, 'screens/second-derive.html', 1360],
+  };
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const frameOf = (src, phone) => (src.startsWith('workbench.html') ? `${src}+still+embed` : src);
+  let n = 0;
+  document.querySelectorAll('[data-shots]').forEach((box) => {
+    const phone = box.hasAttribute('data-phone');
+    box.innerHTML = box.getAttribute('data-shots').split(' ').map((k) => {
+      const [t, note, url, src, h = 900] = S[k];
+      const tall = phone || h === 900 ? '' : ` style="aspect-ratio:1440/${h}"`;
+      const itall = phone || h === 900 ? '' : ` style="height:${h}px"`;
+      n += 1;
+      return `<figure class="shot${phone ? ' phone' : ''}" id="s-${k}"><div class="browser"><div class="chrome"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="url">sidefx.io${esc(url)}</span></div><div class="frame${phone ? ' phone' : ''}"${tall}><iframe src="${frameOf(src, phone)}"${itall} title="${esc(t)}" loading="lazy" tabindex="-1" aria-hidden="true"></iframe><a class="cover" href="${src}" tabindex="-1" aria-hidden="true"></a></div></div><figcaption class="cap"><span class="n">${n}</span><b>${esc(t)}</b><span class="note">${esc(note)}</span><a class="open" href="${src}">Open the screen</a></figcaption></figure>`;
+    }).join('');
+  });
+  document.querySelectorAll('[data-mini]').forEach((f) => { f.innerHTML = `<iframe src="workbench.html#${f.getAttribute('data-mini')}+still+embed" title="The composition, as this design draws it" loading="lazy" tabindex="-1" aria-hidden="true"></iframe><a class="cover" href="workbench.html#${f.getAttribute('data-mini')}" tabindex="-1" aria-hidden="true"></a>`; });
+  const fit = () => document.querySelectorAll('.frame').forEach((f) => f.style.setProperty('--s', String(f.clientWidth / (f.classList.contains('phone') ? 390 : 1440))));
+  fit(); window.addEventListener('resize', fit);
+})();
+</script>
+</body>
+</html>

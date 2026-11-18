@@ -994,5 +994,38 @@
     "read": "Read {time} by {who}",
     "you": "you",
     "openRun": "Its orchestration"
+  },
+  "chain": {
+    "label": "The composition, drawn as it calls",
+    "legend": "What each line means",
+    "composition": "This composition",
+    "operationsOne": "1 operation",
+    "operations": "{count} operations",
+    "holdsOne": "1 card inside {card}",
+    "holds": "{count} cards inside {card}",
+    "operationsHeading": "Operations",
+    "insideHeading": "Inside {card} · as in run {run}",
+    "insideHeadingUnread": "Inside {card}",
+    "fed": {
+      "request": "takes your input",
+      "previous": "takes the answer before it",
+      "nothing": "takes nothing yet"
+    },
+    "pinned": "pinned",
+    "pinnedTitle": "The composition calls exactly this capability, at this revision",
+    "reaches": "→ {card}",
+    "notPlaced": "no card in this composition",
+    "inside": "inside {card}",
+    "insideTitle": "Called inside {card}, as in the run: drawn by reference, never called again",
+    "cardOperation": "{card} · an operation",
+    "cardInside": "{card} · inside {within}",
+    "calledTimes": "called {count}×",
+    "foot": "{count} calls inside · by reference",
+    "footOne": "1 call inside · by reference",
+    "footNone": "no calls inside · by reference",
+    "open": "Open {card}: the calls made inside it",
+    "unread": "The run this composition was derived from could not be read just now, so the cards inside {card} are drawn from the composition alone, without the calls that reached them.",
+    "legendOperation": "An operation: it takes your input, or the answer before it",
+    "legendInside": "Called inside {card}, by reference"
   }
 }

@@ -11,7 +11,8 @@
  *
  * Above the canvas, the operations a promotion would declare (./compose/operations.js): the cards in the order they were
  * placed, each bound as a provider, by reference (docs/composition-by-reference.md); the status strip names the run a
- * derived composition came from.
+ * derived composition came from. A composition with a card inside another is drawn as its chain instead
+ * (./compose/chain.js; docs/composition-lifecycle.md 2.4): its operations and the calls they made, in the drawing itself.
  *
  * On a phone the canvas gives way to the outline form and each panel is a sheet (6.7, 6.8): the one ?panel= names, else
  * the inspector while something is selected; the panel bar switches between them with links, so it works without a
@@ -31,6 +32,7 @@ import { outlineForm } from '../workbench/compose/outline.js';
 import { ov3Panel } from '../workbench/compose/ov3.js';
 import { proposalInspector } from '../workbench/compose/proposal.js';
 import { operationsPanel } from '../workbench/compose/operations.js';
+import { chainStage, chainToolbar } from '../workbench/compose/chain.js';
 import { icon } from '../workbench/icons.js';
 import { fill } from '../workbench/copy.js';
 
@@ -64,10 +66,10 @@ export default function render(ctx) {
     body: html`<div class="wb-cc" id="wb-view" tabindex="-1">
       ${catalogPanel(d, { sheet: sheet === 'catalog', close: at })}
       <div class="wb-cc-work">
-        <section class="${cx('wb-cc-stage', d.outline && 'is-outline')}" aria-label="${R.canvas}">
-          ${canvasToolbar(d)}
-          ${deleteConfirm(d)}${sessionNote(d.run)}${operationsPanel(d)}
-          <div class="wb-cc-canvas">${canvasSvg(d.canvas, { proposal: d.proposal })}</div>
+        <section class="${cx('wb-cc-stage', d.outline && 'is-outline', d.chain && 'has-chain')}" aria-label="${R.canvas}">
+          ${d.chain ? chainToolbar(d) : canvasToolbar(d)}
+          ${deleteConfirm(d)}${sessionNote(d.run)}${d.chain ? '' : operationsPanel(d)}
+          <div class="wb-cc-canvas">${d.chain ? chainStage(d) : canvasSvg(d.canvas, { proposal: d.proposal })}</div>
           ${outlineForm(d)}
         </section>
         ${inspector ? (d.selection.inspect === 'proposal' ? proposalInspector : inspectorPanel)(d, { sheet: sheet === 'inspector' }) : ''}

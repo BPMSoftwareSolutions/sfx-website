@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/observed/compose-orchestration/v7.json",
+  "$id": "https://www.sidefx.io/contracts/observed/compose-orchestration/v8.json",
   "title": "Independent compose orchestration observations",
   "description": "What the shared crawl measures for every composition case of test/fixtures/composition-promotion-cases (test/helpers/compose-orchestration.js): the run’s calls and each executed capability’s operations read from its own evidence for the Orchestration tab (src/lib/run-calls.js, orchestration-view.js), and the composition derived from it by reference (src/lib/composition.js, composition-dsl.js): one card for the capability that produced the run’s outcome or the call reached, the run named and nothing of it kept, the DSL that binds its cards as providers, and a composition stored in the earlier copying shape read through the declared migration. Each is computed again independently from the case’s events, output and statement. And what a person sees (screens): each case driven through the rendered pages and forms of the compose crawl. Every fact is required true: a fact the implementation does not meet is red. views holds what the builders made, so each is held to its view contract.",
   "$comment": "v4 (flight frontier-composition-correction-20261116; docs/composition-by-reference.md CE1 to CE3): the scenario, claim, segment, comparison and whole-run capture facts went with the copying path they measured. v5 (docs/composition-lifecycle.md 2.3; the owner, 2026-11-16: “I should see all the capability cards from the derived run in the created composition.”): derive places every capability card of its scope.",
@@ -110,11 +110,11 @@
           "type": "array",
           "minItems": 1,
           "items": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v6.json#/$defs/orchestration"
+            "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v7.json#/$defs/orchestration"
           }
         },
         "candidate": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v6.json#/$defs/candidate"
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v7.json#/$defs/candidate"
         },
         "operations": {
           "$ref": "https://www.sidefx.io/contracts/workbench/compose/promotion-defs/v7.json#/$defs/operations"
@@ -128,7 +128,13 @@
         "orchestrationDrawn",
         "sheetByReference",
         "derivedWithoutRun",
-        "operationsDrawn"
+        "operationsDrawn",
+        "deriveSheetWired",
+        "chainDrawn",
+        "chainFromRun",
+        "everyCardReached",
+        "noGrid",
+        "chainUnread"
       ],
       "$comment": "What a person sees and does, measured by the compose crawl (test/helpers/workbench-compose-promotion.js) on each page’s drawn context and words.",
       "properties": {
@@ -147,6 +153,30 @@
         "operationsDrawn": {
           "const": true,
           "$comment": "The composer and the review draw the derived composition’s one operation, the scope’s own card fed by the request, with the cards inside it counted under it, and the review is ready to promote it as derived; once that card is removed, the cards that were inside it are drawn as operations in order, each with its provider and what feeds it, the review names the ones nothing feeds, and binding each to the next through the rendered forms feeds it from the one before."
+        },
+        "deriveSheetWired": {
+          "const": true,
+          "$comment": "The derive sheet says how the composition will be wired: the scope’s own capability, the new composition’s first card, takes its input, and every other capability the scope called will be inside it (counted); each listed card is marked so; and its title is the objective the run was asked (the case’s) for the whole run, else the scope’s capability (designs/derived-lifecycle)."
+        },
+        "chainDrawn": {
+          "const": true,
+          "$comment": "The composer’s page for the composition as derived carries the chain: its one operation, the scope’s card, fed by the request and pinned; then, under the scope’s card, one row per call the scope made in the run, in cursor order, each naming the operation that made it and reaching the composition’s card for the capability it called; every link starts on its row and ends on its box’s head; the page says each row’s operation and card."
+        },
+        "chainFromRun": {
+          "const": true,
+          "$comment": "Those rows equal an independent walk of the case’s events: the calls whose parent is the scope, by cursor, with their invoking operations and the capabilities they reached."
+        },
+        "everyCardReached": {
+          "const": true,
+          "$comment": "Every card of the composition is drawn, by a row or by following the rendered links that open the card whose call holds it."
+        },
+        "noGrid": {
+          "const": true,
+          "$comment": "While a card is inside another, the composer’s page carries the chain and no grid; once the scope’s card is removed, the grid and no chain."
+        },
+        "chainUnread": {
+          "const": true,
+          "$comment": "When the run cannot be read just now, the chain is drawn from the composition alone (each card inside as a row of its own, by id), the page says the run was not read, and nothing is refused."
         }
       }
     },

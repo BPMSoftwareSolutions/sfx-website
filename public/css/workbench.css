@@ -1392,6 +1392,11 @@ a.wb-oc-ft:hover{color:var(--text);background:rgba(255,255,255,.03)}
 .wb-oc-title{max-width:none}
 .wb-oc-cards{margin:6px 0 0;padding-left:22px;display:grid;gap:3px;max-height:260px;overflow:auto;font-size:12.5px}
 .wb-oc-cards code{color:var(--accent-light);overflow-wrap:anywhere}
+/* how the derived composition is wired (option C): the card that takes the input, the cards inside it */
+.wb-oc-tag{margin-left:4px;font-size:11px;color:var(--muted-2)}
+.wb-oc-tag.is-takes{color:var(--green)}
+.wb-oc-choice.is-wired{border-color:rgba(var(--green-rgb),.55);background:rgba(var(--green-rgb),.07)}
+.wb-oc-choice.is-wired>.wb-i{color:var(--green)}
 .wb-oc-sheet-f{display:flex;justify-content:flex-end;gap:8px;padding:12px 16px;border-top:1px solid var(--line)}
 @media (max-width:767px){
   .wb-oc-stage{display:none}
