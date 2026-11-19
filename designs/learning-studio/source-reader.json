@@ -95,6 +95,12 @@
       "tabWidth": 2,
       "branching": "if then else elif fi case esac for while do done return"
     },
+    "powershell": {
+      "label": "PowerShell",
+      "extensions": [".ps1", ".psm1", ".psd1"],
+      "tabWidth": 4,
+      "branching": "if elseif else switch foreach for while do until break continue return try catch finally throw"
+    },
     "sql": {
       "label": "SQL",
       "extensions": [
@@ -234,6 +240,7 @@
       "lines": [
         "namespace LearningStudio;",
         "",
+        "[System.Serializable]",
         "public record Receipt(string Status, string? RunId);",
         "",
         "public static class Review",

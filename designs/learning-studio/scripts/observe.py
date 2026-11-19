@@ -14,7 +14,7 @@ from jsonschema import Draft202012Validator
 from playwright.sync_api import expect, sync_playwright
 
 DESIGN = Path(__file__).resolve().parents[1]
-PREVIEWS = DESIGN / "preview-v0.8"
+PREVIEWS = DESIGN / "preview-v0.9"
 LESSON_TABS = ["lesson.html", "predict.html", "compare.html", "explain.html", "assessment.html"]
 TYPE_PROPS = ["fontFamily", "fontSize", "fontWeight", "lineHeight", "letterSpacing", "color", "textTransform"]
 
@@ -104,6 +104,80 @@ def verify_analysis(page, filename):
     }
 
 
+def verify_code_hints(page, analysis_file):
+    hint = page.get_by_role("tooltip")
+    page.goto(url("lesson.html"))
+    service = page.locator('[data-code-hint="lesson:service"]')
+    service.hover()
+    expect(hint).to_contain_text("Spring discovers this class")
+    expect(service).to_have_attribute("aria-describedby", "ls-code-hint")
+    expect(page.locator(".ls-inspector-empty")).to_be_visible()
+    page.screenshot(path=PREVIEWS / "tooltip-desktop.png")
+    box = hint.bounding_box()
+    page.mouse.move(box["x"] + 4, box["y"] + 4)
+    expect(hint).to_be_visible()
+    page.keyboard.press("Escape")
+    expect(hint).to_be_hidden()
+
+    editor = service.locator("xpath=ancestor::pre")
+    editor.focus()
+    editor.press("F2")
+    expect(service).to_be_focused()
+    expect(hint).to_contain_text("@Service")
+    service.press("ArrowRight")
+    authorize = page.locator('[data-code-hint="lesson:authorize"]')
+    expect(authorize).to_be_focused()
+    expect(hint).to_contain_text("@PreAuthorize")
+    authorize.press("Escape")
+    expect(editor).to_be_focused()
+    expect(hint).to_be_hidden()
+    expect(page.locator('[data-code-hint] .ls-syntax-comment, [data-code-hint] .ls-syntax-string')).to_have_count(0)
+
+    page.goto(url("source/WorkbenchService.java.html") + "#L46")
+    page.locator('#L46 [data-code-hint="lesson:final"]').hover()
+    expect(hint).to_contain_text("configures the template in the constructor")
+    page.locator('[data-code-hint="role:type"]').first.hover()
+    expect(hint).to_contain_text("Check its declaration or import")
+
+    for file, container, opener in [
+        ("predict.html", "#prediction > details[open]", "Read the reasoning"),
+        ("compare.html", "#step-4 .ls-track:first-child", None),
+        ("explain.html", ".ls-details[open]", "Review criteria"),
+        ("assessment.html", "#assessment > details[open]", "Read the reasoning"),
+        (analysis_file, '#refactor [data-analysis-item="managed-collaborator"]', None),
+    ]:
+        page.goto(url(file))
+        if opener:
+            page.get_by_text(opener, exact=True).click()
+        code = reveal_code(page.locator(container).first)
+        word = code.locator('[data-code-hint]:visible').first
+        word.click()
+        expect(hint.locator("[data-hint-token]")).to_have_text(word.inner_text())
+
+    page.goto(url("source/README.md.html"))
+    page.locator('pre[data-language="powershell"] [data-code-hint="powershell:$env:sfx_host_base_url"]').hover()
+    expect(hint).to_contain_text("PowerShell process")
+
+    page.goto(url("source/examples.html"))
+    examples = {
+        "java": ("java:record", "data carrier"),
+        "python": ("python:@dataclass", "standard library decorator"),
+        "javascript": ("javascript:export", "ES modules"),
+        "typescript": ("typescript:interface", "shape of a value"),
+        "go": ("go:struct", "named fields"),
+        "csharp": ("csharp:System.Serializable", "serializers that honor"),
+    }
+    for language, (key, copy) in examples.items():
+        page.locator(f'#sample-{language} [data-code-hint="{key}"]').click()
+        expect(hint).to_contain_text(copy)
+    return list(examples)
+
+
+def syntax_terms_have_hints(page):
+    return page.locator("pre :is(.ls-syntax-keyword, .ls-syntax-branch, .ls-syntax-annotation)").evaluate_all(
+        "(terms) => terms.every((term) => !term.textContent.trim() || term.closest('[data-code-hint]'))")
+
+
 def verify(browser):
     view = json.loads((DESIGN / "studio-view.json").read_text(encoding="utf-8"))
     files = [screen["file"] for screen in view["screens"]]
@@ -140,6 +214,33 @@ def verify(browser):
 
     page = watch(browser.new_page(viewport={"width": 1440, "height": 1000}, reduced_motion="reduce"))
     facts.update(verify_analysis(page, analysis_file))
+    facts["tooltipLanguages"] = verify_code_hints(page, analysis_file)
+    facts["tooltipCodeSurfaces"] = True
+    facts["tooltipKeyboard"] = True
+    facts["tooltipHover"] = True
+    facts["tooltipTokenCoverage"] = syntax_terms_have_hints(page)
+    for filename in [*LESSON_TABS, analysis_file]:
+        page.goto(url(filename))
+        facts["tooltipTokenCoverage"] &= syntax_terms_have_hints(page)
+
+    phone = watch(browser.new_page(viewport={"width": 320, "height": 740}, has_touch=True, is_mobile=True, reduced_motion="reduce"))
+    phone.goto(url("source/WorkbenchService.java.html") + "#L80")
+    touched = phone.locator('#L80 [data-code-hint="lesson:transactional"]')
+    touched.tap()
+    touch_hint = phone.get_by_role("tooltip")
+    expect(touch_hint).to_contain_text("bypasses the proxy")
+    assert touch_hint.evaluate("""(el) => {
+      const r = el.getBoundingClientRect();
+      const word = document.querySelector('.ls-code-hint-target').getBoundingClientRect();
+      return r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight
+        && (r.top >= word.bottom || r.bottom <= word.top);
+    }""")
+    phone.evaluate("() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))")
+    phone.screenshot(path=PREVIEWS / "tooltip-mobile.png")
+    phone.touchscreen.tap(7, 380)
+    expect(touch_hint).to_be_hidden()
+    facts["tooltipTouch"] = True
+    phone.close()
 
     # The Workbench's own type, from its own page modules.
     page.goto(url("projects.html"))
@@ -217,6 +318,7 @@ def verify(browser):
         "(links) => [...new Set(links.map(link => link.getAttribute('href')))]")
     for source_link in source_links:
         page.goto(url(source_link))
+        facts["tooltipTokenCoverage"] &= syntax_terms_have_hints(page)
         expect(page.locator("[data-source-reader]")).to_be_visible()
         expect(page.locator(".ls-file-editor, .ls-source-document").first).to_be_visible()
         expect(page.locator(".wb-ls-side [aria-current=location]")).to_have_text("Spring Bootcamp")

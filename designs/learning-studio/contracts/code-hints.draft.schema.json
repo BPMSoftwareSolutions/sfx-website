@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:sidefx:design:learning-studio:code-hints:v0.9",
+  "title": "Learning Studio code tooltip copy",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "fallbacks", "common", "languages", "compound", "approvalContext"],
+  "properties": {
+    "$schema": { "const": "./contracts/code-hints.draft.schema.json" },
+    "fallbacks": {
+      "type": "object",
+      "required": ["keyword", "branch", "annotation", "type", "function", "operator"],
+      "propertyNames": { "enum": ["keyword", "branch", "annotation", "type", "function", "operator"] },
+      "additionalProperties": { "$ref": "#/$defs/message" }
+    },
+    "common": { "$ref": "#/$defs/terms" },
+    "languages": {
+      "type": "object", "minProperties": 1, "maxProperties": 20,
+      "propertyNames": { "pattern": "^[a-z][a-z0-9]{0,23}$" },
+      "additionalProperties": { "$ref": "#/$defs/terms" }
+    },
+    "compound": {
+      "description": "Terms whose spelling spans more than one token in the language grammar.",
+      "type": "object", "maxProperties": 20,
+      "additionalProperties": {
+        "type": "array", "minItems": 1, "maxItems": 32, "uniqueItems": true,
+        "items": { "type": "string", "minLength": 1, "maxLength": 100, "pattern": "^\\S+$" }
+      }
+    },
+    "approvalContext": {
+      "description": "Line numbers in activities.sourcePath at its pinned revision mapped to declared lesson symbol IDs.",
+      "type": "object", "minProperties": 1, "maxProperties": 32,
+      "propertyNames": { "pattern": "^[1-9][0-9]{0,5}$" },
+      "additionalProperties": {
+        "type": "array", "minItems": 1, "maxItems": 8, "uniqueItems": true,
+        "items": { "type": "string", "pattern": "^[a-z][a-z0-9-]{0,47}$" }
+      }
+    }
+  },
+  "$defs": {
+    "message": { "type": "string", "minLength": 1, "maxLength": 750 },
+    "terms": {
+      "type": "object", "minProperties": 1, "maxProperties": 300,
+      "propertyNames": { "minLength": 1, "maxLength": 100, "pattern": "^\\S+$" },
+      "additionalProperties": { "$ref": "#/$defs/message" }
+    }
+  }
+}

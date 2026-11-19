@@ -205,6 +205,11 @@
       "observable": "The Java lesson preserves source whitespace and line numbers and colors tokens by grammar. Its educational symbols still open the inspector by keyboard."
     },
     {
+      "id": "code-tooltips",
+      "screen": "all",
+      "observable": "Keywords and annotations open a tooltip on hover, tap or keyboard focus in the lesson, course files, reveals, analysis and language examples. A lesson-specific explanation follows a pinned term across views."
+    },
+    {
       "id": "assessment-source-return",
       "screen": "assessment",
       "observable": "A pinned test citation opens its referenced line in the Workbench. A visible return link leads to Check."

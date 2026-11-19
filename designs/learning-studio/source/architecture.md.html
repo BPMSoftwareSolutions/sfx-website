@@ -38,7 +38,7 @@
 <link rel="stylesheet" href="../../../public/css/site.css"><link rel="stylesheet" href="../../../public/css/workbench.css"><link rel="stylesheet" href="../../../public/css/workbench-operations.css"><link rel="stylesheet" href="../../../public/css/workbench-machinery.css"><link rel="stylesheet" href="../learning-studio.css">
 
 <script src="../../../public/js/site.js" defer></script>
-<script src="../../../public/js/workbench.js" defer></script>
+<script src="../../../public/js/workbench.js" defer></script><script src="../code-hints-data.js" defer></script><script src="../code-hints.js" defer></script>
 </head>
 <body class="wb-body">
 <a class="skip-link" href="#main">Skip to content</a>
@@ -257,7 +257,10 @@
 <h3 id="doc-dependencies">Dependencies</h3>
 <p>Java 21, Spring Boot 3.5.16 and Spring Modulith 1.4.14 are pinned compatible baselines. The Java implementation deliberately uses managed dependencies instead of the Node target&#39;s zero-runtime-dependency profile. Networknt JSON Schema, Caffeine and ECMAScript number serialization are explicit dependencies. The build generates a CycloneDX inventory. Upgrades must rerun contract, byte-parity, security and persistence tests before replacing the baseline.</p>
 <p>Spring references: <a href="https://docs.spring.io/spring-boot/3.5/system-requirements.html" rel="noopener noreferrer">Boot 3.5 requirements</a>, <a href="https://docs.spring.io/spring-security/reference/servlet/authorization/method-security.html" rel="noopener noreferrer">method security</a>, <a href="https://docs.spring.io/spring-boot/3.5/reference/features/task-execution-and-scheduling.html" rel="noopener noreferrer">managed task execution</a>.</p></article>
-  </div></div>
+  <p id="ls-code-keys" class="visually-hidden">Press F2 to explore code terms, then use Left or Right to move between them. Press Escape to return to the code.</p>
+  <aside class="ls-code-hint" id="ls-code-hint" role="tooltip" popover="manual">
+    <p class="ls-meta" data-hint-kind></p><code data-hint-token></code><p data-hint-text></p>
+  </aside></div></div>
     
     
   </div>

@@ -38,7 +38,7 @@
 <link rel="stylesheet" href="../../../public/css/site.css"><link rel="stylesheet" href="../../../public/css/workbench.css"><link rel="stylesheet" href="../../../public/css/workbench-operations.css"><link rel="stylesheet" href="../../../public/css/workbench-machinery.css"><link rel="stylesheet" href="../learning-studio.css">
 
 <script src="../../../public/js/site.js" defer></script>
-<script src="../../../public/js/workbench.js" defer></script>
+<script src="../../../public/js/workbench.js" defer></script><script src="../code-hints-data.js" defer></script><script src="../code-hints.js" defer></script>
 </head>
 <body class="wb-body">
 <a class="skip-link" href="#main">Skip to content</a>
@@ -249,7 +249,10 @@
 <p>Separately identified Java-owned prepared-invocation, conversation and workbench-view compatibility contracts remove schema copies and preserve other pinned constraints. <code>node scripts/build-reference-contracts.mjs --check</code> verifies their derivation. reference-migration.md records costs and compatibility implications. Direct declaration validation still uses the explicit smaller profile in <code>policy/evaluation.json</code>; the broader qualified evaluator is used by authoring.</p>
 <p>The governing sibling <code>docs/composition-lifecycle.md</code> now explicitly permits exactly two provider schemas in the promoted composition interface (section 2.7): the first provider’s declared input and the last provider’s declared outcome. The migration adopts that rule, with every operation binding its existing provider by identity. Derivation now follows section 2.3: all distinct capabilities in the selected scope, in first-call order, with no bindings inferred and no stored event/output copies. Implementation and screen qualification are in progress; the earlier one-card producer selection and authored-interface alternative are superseded. Old import, clone promotion and run-capture mechanisms are not treated as successful parity.</p>
 <p>Full migration remains the completion criterion. This checkpoint makes implemented work available for feedback while the named obligations remain open.</p></article>
-  </div></div>
+  <p id="ls-code-keys" class="visually-hidden">Press F2 to explore code terms, then use Left or Right to move between them. Press Escape to return to the code.</p>
+  <aside class="ls-code-hint" id="ls-code-hint" role="tooltip" popover="manual">
+    <p class="ls-meta" data-hint-kind></p><code data-hint-token></code><p data-hint-text></p>
+  </aside></div></div>
     
     
   </div>

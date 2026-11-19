@@ -1,10 +1,12 @@
 # SideFX Learning Studio
 
-**Design draft 0.8 · 2026-11-18 · DRAFT_NOT_ADMITTED**
+**Design draft 0.9 · 2026-11-18 · DRAFT_NOT_ADMITTED**
 
 [Open the design review](index.html), [start in Workbench Projects](projects.html), or [open the learning catalog](workbench.html). The HTML opens directly from this checkout.
 
 [Read the approval method in the source reader](source/WorkbenchService.java.html#L80), [open the pinned README](source/README.md.html), or [compare the language examples](source/examples.html). Course links, the lesson excerpt and test citations all lead to the in-app reader. The lesson's annotated terms still open its source inspector.
+
+Hover or tap a code term to see what it means. From the keyboard, focus a code block, press **F2**, and use **Left** or **Right** to move between terms. **Escape** closes the tooltip. The same glossary feeds the reader, lesson excerpts, code reveals, Markdown code fences and Analyze Code. [Tooltip data](code-hints.json)
 
 Use **Reveal code** next to the explanation on [Predict](predict.html), in each lane on [Compare](compare.html#step-4), under review criteria on [Explain](explain.html), and on [Check](assessment.html). The code opens beside the reasoning without leaving the page. Each pinned excerpt identifies its original lines and links to them. Hypothetical refactors and proposed tests are labeled as examples.
 
@@ -54,6 +56,6 @@ node designs/learning-studio/scripts/verify-design.mjs
 python designs/learning-studio/scripts/observe.py --browser 'C:/Program Files/Google/Chrome/Application/chrome.exe'
 ```
 
-The browser check opens the lesson screens and Analyze Code at 320, 390, 900 and 1440 pixels. It verifies the source-to-analysis journey, the comparison, the local decision draft, and code disclosures on a phone with JavaScript disabled. It writes [observed results](preview-v0.8/observed.json) and [screenshots](preview-v0.8/).
+The browser check opens the lesson screens and Analyze Code at 320, 390, 900 and 1440 pixels. It checks hover, touch and keyboard tooltips, the in-app source links, the local decision draft and code disclosures without JavaScript. It writes [observed results](preview-v0.9/observed.json) and [screenshots](preview-v0.9/).
 
 The build reads only the files named by the course and the test references at the pinned Git commit. It checks that lesson excerpts agree with those bytes. The preview uses Prism 1.30.0 grammar components at render time. The MIT license and npm package integrity are recorded with the [vendored components](scripts/vendor/).

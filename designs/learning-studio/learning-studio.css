@@ -120,6 +120,21 @@
 .ls-code-gap{display:block;padding-left:2ch;color:var(--muted-2)}
 .ls-symbol{color:var(--accent-light);text-decoration:underline dotted;text-underline-offset:3px;border-radius:3px}
 .ls-symbol:hover,.ls-symbol[aria-current="true"]{color:var(--text);background:var(--accent-dark)}
+.ls-code-term{display:inline;appearance:none;color:inherit;background:none;border:0;padding:0;margin:0;font:400 13px/1.7 var(--mono);white-space:inherit;cursor:help;border-radius:3px}
+.ls-code-term:not([data-code-hint^="role:"]){text-decoration:underline dotted var(--muted-2);text-underline-offset:3px}
+.ls-code-hint-target{background:var(--accent-dark)}
+.ls-code-hint{display:none;position:fixed;inset:auto 12px 12px auto;margin:0;width:min(330px,calc(100vw - 24px));max-height:45vh;overflow:auto;padding:12px 14px;color:var(--text);background:var(--raise);border:1px solid var(--line-2);border-radius:var(--radius);font-size:13px;line-height:1.5;white-space:normal;overflow-wrap:anywhere;z-index:4}
+.ls-code-hint[data-open]{display:grid;gap:4px}
+.ls-code-hint [data-hint-token]{color:var(--accent-light)}
+@media (max-width:600px){
+  .ls-code-hint[data-top]{inset:64px 12px auto auto}
+}
+@media (min-width:601px){
+  @supports (position-area:bottom){
+    .ls-code-hint-target{anchor-name:--ls-code-hint}
+    .ls-code-hint{position-anchor:--ls-code-hint;inset:auto;position-area:block-end span-inline-end;position-try-fallbacks:flip-block,flip-inline,flip-block flip-inline;margin:7px}
+  }
+}
 .ls-code-caption{padding:10px 14px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
 /* beside the source, the inspector stays in view while the source scrolls */
 .ls-inspector{position:sticky;top:16px}

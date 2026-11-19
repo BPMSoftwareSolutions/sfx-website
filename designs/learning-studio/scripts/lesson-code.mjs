@@ -24,7 +24,7 @@ export function lessonCodeReveals({ reader, lessonCode, activities, material }) 
         href: reader.href(snippet.path, '#L' + first),
         note: snippet.note,
         editor: editorBlock(source.name + ', lines ' + first + ' to ' + last, source.language,
-          source.lines.slice(first - 1, last), { firstLine: first }),
+          source.lines.slice(first - 1, last), { firstLine: first, contextForLine: source.contextForLine }),
       }];
     }
 

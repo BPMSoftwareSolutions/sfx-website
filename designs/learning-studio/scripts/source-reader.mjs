@@ -8,9 +8,9 @@ import { editorBlock, editorLanguage, sourceLines } from './source-editor.mjs';
 
 const entities = { '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#39;': "'" };
 
-export function sourceReader({ checkout, course, settings, sourcePaths }) {
+export function sourceReader({ checkout, course, settings, sourcePaths, hints }) {
   const { repository, revision } = course.source;
-  const languages = new Map(Object.entries(settings.languages).map(([id, profile]) => [id, editorLanguage(id, profile)]));
+  const languages = new Map(Object.entries(settings.languages).map(([id, profile]) => [id, editorLanguage(id, profile, hints)]));
   const formats = new Map([...languages.values()].flatMap((language) => language.extensions.map((extension) => [extension, language])));
   const documents = new Map();
   const names = new Set();
@@ -26,11 +26,13 @@ export function sourceReader({ checkout, course, settings, sourcePaths }) {
     if (names.has(filename.toLowerCase())) throw new Error('Source page name collision: ' + path);
     names.add(filename.toLowerCase());
     const language = formats.get(posix.extname(path)) ?? languages.get('plain');
-    documents.set(path, {
+    const document = {
       name, path, filename, language, source, revision, repository,
       digest: createHash('sha256').update(bytes).digest('hex'),
       lines: sourceLines(source, language),
-    });
+    };
+    document.contextForLine = hints?.contextFor(document);
+    documents.set(path, document);
   }
   const get = (path) => {
     const document = documents.get(path);
@@ -53,7 +55,7 @@ export function sourceReader({ checkout, course, settings, sourcePaths }) {
 function fileEditor(document) {
   return html`<section class="ls-panel ls-code-panel ls-file-editor" aria-label="Source code">
     <div class="ls-code-head">${icon('file', 'wb-i-sm')}<b>${document.name}</b><span class="wb-grow"></span><span class="ls-meta">${document.language.label}</span></div>
-    <div class="ls-code-body">${editorBlock(document.name, document.language, document.lines, { anchor: true })}</div>
+    <div class="ls-code-body">${editorBlock(document.name, document.language, document.lines, { anchor: true, contextForLine: document.contextForLine })}</div>
   </section>`;
 }
 
@@ -72,7 +74,7 @@ function documentBody(document, reader) {
       return html`<a href="${posix.basename(target.filename) + fragment}">${raw(label)}</a>`.toString();
     })
     .replace(/<pre class="code-block"(?: data-lang="([a-zA-Z0-9_+#.-]+)")?><code>([\s\S]*?)<\/code><\/pre>/g, (_, alias, text) => {
-      const id = { js: 'javascript', node: 'javascript', ts: 'typescript', py: 'python', cs: 'csharp', sh: 'bash', shell: 'bash', powershell: 'plain', xml: 'markup' }[alias] ?? alias;
+      const id = { js: 'javascript', node: 'javascript', ts: 'typescript', py: 'python', cs: 'csharp', sh: 'bash', shell: 'bash', ps1: 'powershell', xml: 'markup' }[alias] ?? alias;
       const language = reader.languages.get(id) ?? reader.languages.get('plain');
       const source = text.replace(/&(amp|lt|gt|quot|#39);/g, (entity) => entities[entity]);
       return html`<div class="ls-panel ls-code-panel ls-file-editor"><div class="ls-code-body">${editorBlock(

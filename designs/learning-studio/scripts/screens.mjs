@@ -15,7 +15,7 @@ export const screens = [
   { id: 'predict', file: 'predict.html', title: 'Predict · The approval boundary', tab: 'predict', icon: 'hypothesis', description: 'Predict what a private annotated helper changes, then check it.' },
   { id: 'compare', file: 'compare.html', title: 'Compare · The approval boundary', tab: 'compare', icon: 'comparison', description: 'Both paths through approve, step by step; the step where they diverge is marked.' },
   { id: 'explain', file: 'explain.html', title: 'Explain · The approval boundary', tab: 'explain', icon: 'explanation', description: 'Explain the commit and the uncertain remote outcome from memory.' },
-  { id: 'assessment', file: 'assessment.html', title: 'Check · The approval boundary', tab: 'check', icon: 'question', description: 'What would you say in review? and name the proof a reviewer needs.' },
+  { id: 'assessment', file: 'assessment.html', title: 'Check · The approval boundary', tab: 'check', icon: 'question', description: 'Say what you’d recommend in review and what evidence you’d ask for.' },
   { id: 'incident', file: 'incident.html', title: 'Incident clinic', icon: 'advisory', description: 'Use real incidents to practice deciding what to tell customers, when to pause a rollout and how to recover.' },
   { id: 'modernize', file: 'modernize.html', title: 'Modernization lab', icon: 'release', description: 'Compare four options for one reversible change.' },
   { id: 'review', file: 'review.html', title: 'Capstone review', icon: 'checklist', description: 'Check whether a proposal gives a reviewer enough evidence to decide.' },
@@ -102,7 +102,7 @@ export function screenViews({ html, raw, icon, path, course, cases, assignment, 
     if (!tokens || tokens.map(({ text }) => text).join('') !== line) {
       throw new Error('Lesson source differs from the pinned file at line ' + number);
     }
-    return sourceLine(number, tokens, excerpt.language, terms);
+    return sourceLine(number, tokens, excerpt.language, terms, { context: excerpt.contextForLine(number) });
   }
 
   /* ---------------------------------------------------------------- the lesson's frame */
@@ -188,7 +188,7 @@ export function screenViews({ html, raw, icon, path, course, cases, assignment, 
           <div class="ls-code-head">${icon('file', 'wb-i-sm')}<b>WorkbenchService.java</b><code>${course.source.revision.slice(0, 7)}</code></div>
           <div class="ls-code-body">${sourceSections.map(({ title, excerpts }) => html`<section>
             <h3>${title}</h3>
-            <pre tabindex="0" aria-label="${title} excerpt" data-language="${excerpt.language.id}"><code>${excerpts.map(({ firstLine, lines }, index) => {
+            <pre tabindex="0" aria-label="${title} excerpt" aria-describedby="ls-code-keys" data-language="${excerpt.language.id}" data-code-editor><code>${excerpts.map(({ firstLine, lines }, index) => {
               const previous = excerpts[index - 1];
               const gap = previous && previous.firstLine + previous.lines.length < firstLine;
               return html`${gap && html`<span class="ls-code-gap"><span aria-hidden="true">…</span><span class="visually-hidden">Lines omitted</span></span>`}${lines.map((line, offset) => displaySourceLine(firstLine + offset, line))}`;

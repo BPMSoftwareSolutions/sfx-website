@@ -1,6 +1,6 @@
-# SFX Website Integration Contract — Learning Studio v0.8
+# SFX Website Integration Contract — Learning Studio v0.9
 
-**Status** v0.8 design draft on the existing Learning Studio delivery surface. The preview uses the project's built navigation and the routes recorded in [view metadata](studio-view.json).
+**Status** v0.9 design draft on the existing Learning Studio delivery surface. The preview uses the project's built navigation and the routes recorded in [view metadata](studio-view.json).
 
 For a v0.5 implementation, extend the registered learning content and view contracts with the [investigations and worked lab](studio-material.json). Measure what the lesson teaches through the existing rendered-page crawl. The course should show source and an evidence task for each investigation. Compare and Check should distinguish assumptions, predicted schedules and what the pinned repository tests observed.
 
@@ -11,6 +11,10 @@ Use one Workbench editor renderer with declared language profiles. The grammar s
 For v0.7, attach bounded [code references](lesson-code.json) to selected feedback, each comparison lane and the review criteria. Resolve pinned line ranges through the same authorized reader. Authored examples carry a separate provenance label. Render the excerpt under a native disclosure so learners can reveal the code without resubmitting the form or losing a draft.
 
 For v0.8, [Analyze Code](source/WorkbenchService.java.analysis.html) opens from the pinned reader. Bind the investigation to the same document identity and authorization. Use the [draft analysis contract](contracts/code-analysis.draft.schema.json) and reusable code disclosures to render findings and competing options. The preview demonstrates the flow with one authored investigation. Resolve the requested source and its investigation by reference. Show the unavailable state when there is no published investigation. A verified defect requires evidence of a contract violation. Controlled execution uses a separately authorized fixture.
+
+For v0.9, resolve tooltip copy in the shared editor after the grammar classifies the source. Use a pinned term’s lesson explanation first, then language-specific and shared glossary entries, then a general syntax hint. Compile the [tooltip data](code-hints.json) once and share it across reads. Code draws in place while a single tooltip moves between terms. Keep authorization on the same source-read path. Render only the context notes that belong to the authorized source revision, and retain native source links and disclosures.
+
+An author who needs help explaining an unfamiliar term can use the estate’s `ask-model` capability to draft an entry from an authorized source reference. Check the draft against the code and the relevant language or library before adding it to the glossary. Hover, tap and keyboard navigation read the published copy directly.
 
 ## 1. Reuse the existing product design system; do not build a second one
 

@@ -226,3 +226,11 @@ An alternative identifies the expected benefit, preserved invariants, behavioral
 The [first specimen](code-analysis.json) uses the lesson's pinned files and test source plus labeled proposals. The preview does not execute a test. The target design uses one finding and comparison contract with language-specific analyzers that supply native facts. Model proposals need independent evidence before gaining verified status. Execution requires an authorized isolated fixture. Source analysis has read-only access to the authorized reference, and a missing investigation has an explicit unavailable state.
 
 Use [Natural Technical Instruction](WRITING.md) when explaining how the code works and what the evidence supports. Read the explanation aloud with its code visible so a reviewer can check the wording against the implementation.
+
+## 12. Code tooltips
+
+Use one tooltip for the editor wherever the Studio shows source, examples or proposed changes. Hover, tap or focus a term to read its explanation beside the code. F2 starts keyboard browsing within a code block. The arrow keys move between terms and Escape closes the tooltip. Existing links to the source inspector keep their click and keyboard behavior.
+
+Author terms in [the glossary](code-hints.json) using [the draft schema](contracts/code-hints.draft.schema.json). Match a lesson note to its pinned source and line. For other tokens, look up the language and spelling, then try the shared glossary. Where the grammar can only tell you the role, label the tooltip **Syntax guide** and point the reader to the declaration or import. Only a known declaration can establish a type, method or annotation’s identity. Words inside comments and strings keep their original syntax coloring.
+
+Use the same renderer for published excerpts, full files, Markdown fences, comparisons and Reveal code. Keep the source text, original line numbers and evidence labels intact. Load the glossary once and put only term references in the editor markup.
