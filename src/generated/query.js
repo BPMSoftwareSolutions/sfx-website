@@ -823,14 +823,15 @@ validate893.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false}
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
 export const validate_workbench_learning = validate894;
-const schema1167 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/query/workbench-learning/v3.json","title":"Query parameters of the Learning Studio","description":"What the Learning Studio's pages under a project (/p/{id}/learning and below; designs/learning-studio) read from their query string: ?tab a lesson's tab after Explore; ?answer the answer a person chose in a lesson's Predict or Check form or in a case's form, and ?case which case; ?covered each review dimension marked on the capstone checklist; ?from the activity a course file was opened from in the source reader, or the course a published reference was opened from in the reference reader, which its way back returns to. Every one comes from a link or a GET form the server renders. Validated with the generated validator (src/generated/query.js); an invalid value is ignored. Nothing is kept: the server draws the feedback for the answer chosen from the declared content.","$comment":"Apart from query/workbench, so the studio needs no version of the workbench's shared contracts. A case, an answer and a dimension are also checked against the declared content (content/workbench-learning-catalog) by src/server/workbench/learning-admin.js; one that is not declared is ignored like an invalid value. covered is the one repeated parameter (a checkbox per dimension), read whole (src/lib/validate.js readQueryValues). v2 (designs/learning-studio v0.6): from, for the source reader. v3 (designs/sidefx-learning-studio-enterprise-v04): from also names the course a published reference was opened from (course:<id>), which the reference reader's way back returns to; the server keeps it only when it is a declared course.","type":"object","additionalProperties":false,"properties":{"tab":{"enum":["predict","compare","explain","check"],"$comment":"A lesson's tab; Explore is the lesson's own path (src/lib/workbench-paths.js LESSON_TABS)."},"answer":{"type":"string","pattern":"^[0-5]$","$comment":"The index of the answer chosen: an exercise declares at most six answers."},"case":{"type":"string","pattern":"^[A-Z]-[0-9]{2}$","$comment":"The incident clinic's case whose form was checked."},"covered":{"type":"array","minItems":1,"maxItems":9,"uniqueItems":true,"items":{"type":"string","pattern":"^R[1-9]$"},"$comment":"The review dimensions marked on the capstone checklist; coverage only, nothing graded."},"from":{"anyOf":[{"enum":["explore","predict","compare","explain","check","course"]},{"type":"string","maxLength":70,"pattern":"^course:[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"}],"$comment":"Where a course file was opened from: a lesson's tab (explore is the lesson's own path) or the course outline. Without it the reader returns to where the course cites the file. In the reference reader: course:<id>, the course page it was opened from."}},"examples":[{"tab":"predict","answer":"1"},{"tab":"compare"},{"case":"R-01","answer":"0"},{"covered":["R1","R3"]},{"from":"check"},{"from":"course:gcp-platform-engineering"}]};
+const schema1167 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/query/workbench-learning/v4.json","title":"Query parameters of the Learning Studio","description":"What the Learning Studio's pages under a project (/p/{id}/learning and below; designs/learning-studio) read from their query string: ?tab a lesson's tab after Explore; ?mode a worked lab's Predict answer mode (assessment; absent is practice); ?answer the answer a person chose in a lesson's Predict or Check form or in a case's form, and ?case which case; ?covered each review dimension marked on the capstone checklist; ?from the activity a course file was opened from in the source reader, the course a published reference was opened from in the reference reader, or the worked lab and tab a source or a reference was opened from in either reader, which its way back returns to. Every one comes from a link or a GET form the server renders. Validated with the generated validator (src/generated/query.js); an invalid value is ignored. Nothing is kept: the server draws the feedback for the answer chosen from the declared content.","$comment":"Apart from query/workbench, so the studio needs no version of the workbench's shared contracts. A case, an answer and a dimension are also checked against the declared content (content/workbench-learning-catalog) by src/server/workbench/learning-admin.js; one that is not declared is ignored like an invalid value. covered is the one repeated parameter (a checkbox per dimension), read whole (src/lib/validate.js readQueryValues). v2 (designs/learning-studio v0.6): from, for the source reader. v3 (designs/sidefx-learning-studio-enterprise-v04): from also names the course a published reference was opened from (course:<id>), which the reference reader's way back returns to; the server keeps it only when it is a declared course. v4 (designs/sidefx-learning-studio-enterprise-v04, the worked labs): mode, a worked lab's answer mode on its Predict tab; from also names the worked lab's tab a reader was opened from, as a token (lab:<id>:<tab>, never a path), which the server keeps only for a declared lab and a tab it has.","type":"object","additionalProperties":false,"properties":{"tab":{"enum":["predict","compare","explain","check"],"$comment":"A lesson's or a worked lab's tab; Explore is the lesson's own path (src/lib/workbench-paths.js LESSON_TABS)."},"answer":{"type":"string","pattern":"^[0-5]$","$comment":"The index of the answer chosen: an exercise declares at most six answers (a worked lab's Predict, at most four)."},"mode":{"enum":["assessment"],"$comment":"A worked lab's Predict answer mode: assessment draws the reasoning and its code only after the answer is checked. Absent is practice."},"case":{"type":"string","pattern":"^[A-Z]-[0-9]{2}$","$comment":"The incident clinic's case whose form was checked."},"covered":{"type":"array","minItems":1,"maxItems":9,"uniqueItems":true,"items":{"type":"string","pattern":"^R[1-9]$"},"$comment":"The review dimensions marked on the capstone checklist; coverage only, nothing graded."},"from":{"anyOf":[{"enum":["explore","predict","compare","explain","check","course"]},{"type":"string","maxLength":70,"pattern":"^course:[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"},{"type":"string","maxLength":110,"pattern":"^lab:[a-z][a-z0-9]*(?:-[a-z0-9]+)*:(?:explore|predict|compare|explain|check)$"}],"$comment":"Where a course file was opened from: a lesson's tab (explore is the lesson's own path) or the course outline. Without it the reader returns to where the course cites the file. In the reference reader: course:<id>, the course page it was opened from. In either reader, lab:<id>:<tab>, the worked lab's tab it was opened from."}},"examples":[{"tab":"predict","answer":"1"},{"tab":"compare"},{"case":"R-01","answer":"0"},{"covered":["R1","R3"]},{"from":"check"},{"from":"course:gcp-platform-engineering"},{"tab":"predict","mode":"assessment","answer":"1"},{"from":"lab:apigee-oauth-trust-boundary:explain"}]};
 const pattern691 = new RegExp("^[0-5]$", "u");
 const pattern692 = new RegExp("^[A-Z]-[0-9]{2}$", "u");
 const pattern693 = new RegExp("^R[1-9]$", "u");
 const pattern694 = new RegExp("^course:[a-z][a-z0-9]*(?:-[a-z0-9]+)*$", "u");
+const pattern695 = new RegExp("^lab:[a-z][a-z0-9]*(?:-[a-z0-9]+)*:(?:explore|predict|compare|explain|check)$", "u");
 
 function validate894(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
-/*# sourceURL="https://www.sidefx.io/contracts/query/workbench-learning/v3.json" */;
+/*# sourceURL="https://www.sidefx.io/contracts/query/workbench-learning/v4.json" */;
 let vErrors = null;
 let errors = 0;
 const evaluated0 = validate894.evaluated;
@@ -842,7 +843,7 @@ evaluated0.items = undefined;
 }
 if(data && typeof data == "object" && !Array.isArray(data)){
 for(const key0 in data){
-if(!(((((key0 === "tab") || (key0 === "answer")) || (key0 === "case")) || (key0 === "covered")) || (key0 === "from"))){
+if(!((((((key0 === "tab") || (key0 === "answer")) || (key0 === "mode")) || (key0 === "case")) || (key0 === "covered")) || (key0 === "from"))){
 const err0 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err0];
@@ -891,11 +892,9 @@ vErrors.push(err3);
 errors++;
 }
 }
-if(data.case !== undefined){
-let data2 = data.case;
-if(typeof data2 === "string"){
-if(!pattern692.test(data2)){
-const err4 = {instancePath:instancePath+"/case",schemaPath:"#/properties/case/pattern",keyword:"pattern",params:{pattern: "^[A-Z]-[0-9]{2}$"},message:"must match pattern \""+"^[A-Z]-[0-9]{2}$"+"\""};
+if(data.mode !== undefined){
+if(!(data.mode === "assessment")){
+const err4 = {instancePath:instancePath+"/mode",schemaPath:"#/properties/mode/enum",keyword:"enum",params:{allowedValues: schema1167.properties.mode.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err4];
 }
@@ -905,8 +904,11 @@ vErrors.push(err4);
 errors++;
 }
 }
-else {
-const err5 = {instancePath:instancePath+"/case",schemaPath:"#/properties/case/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(data.case !== undefined){
+let data3 = data.case;
+if(typeof data3 === "string"){
+if(!pattern692.test(data3)){
+const err5 = {instancePath:instancePath+"/case",schemaPath:"#/properties/case/pattern",keyword:"pattern",params:{pattern: "^[A-Z]-[0-9]{2}$"},message:"must match pattern \""+"^[A-Z]-[0-9]{2}$"+"\""};
 if(vErrors === null){
 vErrors = [err5];
 }
@@ -916,11 +918,8 @@ vErrors.push(err5);
 errors++;
 }
 }
-if(data.covered !== undefined){
-let data3 = data.covered;
-if(Array.isArray(data3)){
-if(data3.length > 9){
-const err6 = {instancePath:instancePath+"/covered",schemaPath:"#/properties/covered/maxItems",keyword:"maxItems",params:{limit: 9},message:"must NOT have more than 9 items"};
+else {
+const err6 = {instancePath:instancePath+"/case",schemaPath:"#/properties/case/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err6];
 }
@@ -929,8 +928,12 @@ vErrors.push(err6);
 }
 errors++;
 }
-if(data3.length < 1){
-const err7 = {instancePath:instancePath+"/covered",schemaPath:"#/properties/covered/minItems",keyword:"minItems",params:{limit: 1},message:"must NOT have fewer than 1 items"};
+}
+if(data.covered !== undefined){
+let data4 = data.covered;
+if(Array.isArray(data4)){
+if(data4.length > 9){
+const err7 = {instancePath:instancePath+"/covered",schemaPath:"#/properties/covered/maxItems",keyword:"maxItems",params:{limit: 9},message:"must NOT have more than 9 items"};
 if(vErrors === null){
 vErrors = [err7];
 }
@@ -939,12 +942,8 @@ vErrors.push(err7);
 }
 errors++;
 }
-const len0 = data3.length;
-for(let i0=0; i0<len0; i0++){
-let data4 = data3[i0];
-if(typeof data4 === "string"){
-if(!pattern693.test(data4)){
-const err8 = {instancePath:instancePath+"/covered/" + i0,schemaPath:"#/properties/covered/items/pattern",keyword:"pattern",params:{pattern: "^R[1-9]$"},message:"must match pattern \""+"^R[1-9]$"+"\""};
+if(data4.length < 1){
+const err8 = {instancePath:instancePath+"/covered",schemaPath:"#/properties/covered/minItems",keyword:"minItems",params:{limit: 1},message:"must NOT have fewer than 1 items"};
 if(vErrors === null){
 vErrors = [err8];
 }
@@ -953,9 +952,12 @@ vErrors.push(err8);
 }
 errors++;
 }
-}
-else {
-const err9 = {instancePath:instancePath+"/covered/" + i0,schemaPath:"#/properties/covered/items/type",keyword:"type",params:{type: "string"},message:"must be string"};
+const len0 = data4.length;
+for(let i0=0; i0<len0; i0++){
+let data5 = data4[i0];
+if(typeof data5 === "string"){
+if(!pattern693.test(data5)){
+const err9 = {instancePath:instancePath+"/covered/" + i0,schemaPath:"#/properties/covered/items/pattern",keyword:"pattern",params:{pattern: "^R[1-9]$"},message:"must match pattern \""+"^R[1-9]$"+"\""};
 if(vErrors === null){
 vErrors = [err9];
 }
@@ -965,23 +967,34 @@ vErrors.push(err9);
 errors++;
 }
 }
-let i1 = data3.length;
-let j0;
-if(i1 > 1){
-const indices0 = {};
-for(;i1--;){
-let item0 = data3[i1];
-if(typeof item0 !== "string"){
-continue;
-}
-if(typeof indices0[item0] == "number"){
-j0 = indices0[item0];
-const err10 = {instancePath:instancePath+"/covered",schemaPath:"#/properties/covered/uniqueItems",keyword:"uniqueItems",params:{i: i1, j: j0},message:"must NOT have duplicate items (items ## "+j0+" and "+i1+" are identical)"};
+else {
+const err10 = {instancePath:instancePath+"/covered/" + i0,schemaPath:"#/properties/covered/items/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err10];
 }
 else {
 vErrors.push(err10);
+}
+errors++;
+}
+}
+let i1 = data4.length;
+let j0;
+if(i1 > 1){
+const indices0 = {};
+for(;i1--;){
+let item0 = data4[i1];
+if(typeof item0 !== "string"){
+continue;
+}
+if(typeof indices0[item0] == "number"){
+j0 = indices0[item0];
+const err11 = {instancePath:instancePath+"/covered",schemaPath:"#/properties/covered/uniqueItems",keyword:"uniqueItems",params:{i: i1, j: j0},message:"must NOT have duplicate items (items ## "+j0+" and "+i1+" are identical)"};
+if(vErrors === null){
+vErrors = [err11];
+}
+else {
+vErrors.push(err11);
 }
 errors++;
 break;
@@ -991,23 +1004,7 @@ indices0[item0] = i1;
 }
 }
 else {
-const err11 = {instancePath:instancePath+"/covered",schemaPath:"#/properties/covered/type",keyword:"type",params:{type: "array"},message:"must be array"};
-if(vErrors === null){
-vErrors = [err11];
-}
-else {
-vErrors.push(err11);
-}
-errors++;
-}
-}
-if(data.from !== undefined){
-let data5 = data.from;
-const _errs18 = errors;
-let valid4 = false;
-const _errs19 = errors;
-if(!((((((data5 === "explore") || (data5 === "predict")) || (data5 === "compare")) || (data5 === "explain")) || (data5 === "check")) || (data5 === "course"))){
-const err12 = {instancePath:instancePath+"/from",schemaPath:"#/properties/from/anyOf/0/enum",keyword:"enum",params:{allowedValues: schema1167.properties.from.anyOf[0].enum},message:"must be equal to one of the allowed values"};
+const err12 = {instancePath:instancePath+"/covered",schemaPath:"#/properties/covered/type",keyword:"type",params:{type: "array"},message:"must be array"};
 if(vErrors === null){
 vErrors = [err12];
 }
@@ -1016,12 +1013,14 @@ vErrors.push(err12);
 }
 errors++;
 }
-var _valid0 = _errs19 === errors;
-valid4 = valid4 || _valid0;
+}
+if(data.from !== undefined){
+let data6 = data.from;
 const _errs20 = errors;
-if(typeof data5 === "string"){
-if(func1(data5) > 70){
-const err13 = {instancePath:instancePath+"/from",schemaPath:"#/properties/from/anyOf/1/maxLength",keyword:"maxLength",params:{limit: 70},message:"must NOT have more than 70 characters"};
+let valid4 = false;
+const _errs21 = errors;
+if(!((((((data6 === "explore") || (data6 === "predict")) || (data6 === "compare")) || (data6 === "explain")) || (data6 === "check")) || (data6 === "course"))){
+const err13 = {instancePath:instancePath+"/from",schemaPath:"#/properties/from/anyOf/0/enum",keyword:"enum",params:{allowedValues: schema1167.properties.from.anyOf[0].enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err13];
 }
@@ -1030,8 +1029,12 @@ vErrors.push(err13);
 }
 errors++;
 }
-if(!pattern694.test(data5)){
-const err14 = {instancePath:instancePath+"/from",schemaPath:"#/properties/from/anyOf/1/pattern",keyword:"pattern",params:{pattern: "^course:[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"},message:"must match pattern \""+"^course:[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"+"\""};
+var _valid0 = _errs21 === errors;
+valid4 = valid4 || _valid0;
+const _errs22 = errors;
+if(typeof data6 === "string"){
+if(func1(data6) > 70){
+const err14 = {instancePath:instancePath+"/from",schemaPath:"#/properties/from/anyOf/1/maxLength",keyword:"maxLength",params:{limit: 70},message:"must NOT have more than 70 characters"};
 if(vErrors === null){
 vErrors = [err14];
 }
@@ -1040,9 +1043,8 @@ vErrors.push(err14);
 }
 errors++;
 }
-}
-else {
-const err15 = {instancePath:instancePath+"/from",schemaPath:"#/properties/from/anyOf/1/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(!pattern694.test(data6)){
+const err15 = {instancePath:instancePath+"/from",schemaPath:"#/properties/from/anyOf/1/pattern",keyword:"pattern",params:{pattern: "^course:[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"},message:"must match pattern \""+"^course:[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"+"\""};
 if(vErrors === null){
 vErrors = [err15];
 }
@@ -1051,10 +1053,9 @@ vErrors.push(err15);
 }
 errors++;
 }
-var _valid0 = _errs20 === errors;
-valid4 = valid4 || _valid0;
-if(!valid4){
-const err16 = {instancePath:instancePath+"/from",schemaPath:"#/properties/from/anyOf",keyword:"anyOf",params:{},message:"must match a schema in anyOf"};
+}
+else {
+const err16 = {instancePath:instancePath+"/from",schemaPath:"#/properties/from/anyOf/1/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err16];
 }
@@ -1063,11 +1064,58 @@ vErrors.push(err16);
 }
 errors++;
 }
+var _valid0 = _errs22 === errors;
+valid4 = valid4 || _valid0;
+const _errs24 = errors;
+if(typeof data6 === "string"){
+if(func1(data6) > 110){
+const err17 = {instancePath:instancePath+"/from",schemaPath:"#/properties/from/anyOf/2/maxLength",keyword:"maxLength",params:{limit: 110},message:"must NOT have more than 110 characters"};
+if(vErrors === null){
+vErrors = [err17];
+}
 else {
-errors = _errs18;
+vErrors.push(err17);
+}
+errors++;
+}
+if(!pattern695.test(data6)){
+const err18 = {instancePath:instancePath+"/from",schemaPath:"#/properties/from/anyOf/2/pattern",keyword:"pattern",params:{pattern: "^lab:[a-z][a-z0-9]*(?:-[a-z0-9]+)*:(?:explore|predict|compare|explain|check)$"},message:"must match pattern \""+"^lab:[a-z][a-z0-9]*(?:-[a-z0-9]+)*:(?:explore|predict|compare|explain|check)$"+"\""};
+if(vErrors === null){
+vErrors = [err18];
+}
+else {
+vErrors.push(err18);
+}
+errors++;
+}
+}
+else {
+const err19 = {instancePath:instancePath+"/from",schemaPath:"#/properties/from/anyOf/2/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err19];
+}
+else {
+vErrors.push(err19);
+}
+errors++;
+}
+var _valid0 = _errs24 === errors;
+valid4 = valid4 || _valid0;
+if(!valid4){
+const err20 = {instancePath:instancePath+"/from",schemaPath:"#/properties/from/anyOf",keyword:"anyOf",params:{},message:"must match a schema in anyOf"};
+if(vErrors === null){
+vErrors = [err20];
+}
+else {
+vErrors.push(err20);
+}
+errors++;
+}
+else {
+errors = _errs20;
 if(vErrors !== null){
-if(_errs18){
-vErrors.length = _errs18;
+if(_errs20){
+vErrors.length = _errs20;
 }
 else {
 vErrors = null;
@@ -1077,12 +1125,12 @@ vErrors = null;
 }
 }
 else {
-const err17 = {instancePath,schemaPath:"#/type",keyword:"type",params:{type: "object"},message:"must be object"};
+const err21 = {instancePath,schemaPath:"#/type",keyword:"type",params:{type: "object"},message:"must be object"};
 if(vErrors === null){
-vErrors = [err17];
+vErrors = [err21];
 }
 else {
-vErrors.push(err17);
+vErrors.push(err21);
 }
 errors++;
 }
@@ -1113,16 +1161,16 @@ const schema1188 = {"enum":["all","not-fulfilled","failed","not-kept","running"]
 const schema1189 = {"type":"string","pattern":"^(?:root|[1-9][0-9]{0,15})$","$comment":"One executed capability of a run: root, the run's own capability, or the cursor of the call that reached it. The Orchestration tab's open and steps (query/workbench) name one."};
 const func80 = Object.prototype.hasOwnProperty;
 const pattern146 = new RegExp("^t[0-9a-z]{10}$", "u");
-const pattern696 = new RegExp("^[A-Za-z0-9][A-Za-z0-9_-]{0,63}\\.(?:0|[1-9][0-9]{0,8})\\.r(?:0|[1-9][0-9]{0,2})$", "u");
+const pattern697 = new RegExp("^[A-Za-z0-9][A-Za-z0-9_-]{0,63}\\.(?:0|[1-9][0-9]{0,8})\\.r(?:0|[1-9][0-9]{0,2})$", "u");
 const pattern342 = new RegExp("^[a-z0-9][a-z0-9._-]{0,99}$", "u");
 const pattern506 = new RegExp("^[1-9][0-9]?\\.[1-9][0-9]?$", "u");
-const pattern700 = new RegExp("^[\\p{L}\\p{N} ._:/'’&()+,-]+$", "u");
+const pattern701 = new RegExp("^[\\p{L}\\p{N} ._:/'’&()+,-]+$", "u");
 const pattern175 = new RegExp("^[A-Za-z0-9][A-Za-z0-9._:/-]{0,99}$", "u");
 const pattern222 = new RegExp("^c[0-9]{1,4}$", "u");
 const pattern223 = new RegExp("^b[0-9]{1,4}$", "u");
-const pattern704 = new RegExp("^(?:0|[1-9][0-9]{0,3})$", "u");
+const pattern705 = new RegExp("^(?:0|[1-9][0-9]{0,3})$", "u");
 const pattern141 = new RegExp("^c[0-9a-z]{12}$", "u");
-const pattern706 = new RegExp("^(?:root|[1-9][0-9]{0,15})$", "u");
+const pattern707 = new RegExp("^(?:root|[1-9][0-9]{0,15})$", "u");
 const schema1178 = {"anyOf":[{"$ref":"https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/runTab"},{"const":"orchestration"}],"$comment":"v2: a run page's tabs: operations-defs runTab (7.8) and orchestration (docs/compose-orchestration-plan.md 7.4), declared here once for the query, the page and the copy."};
 const schema1179 = {"enum":["summary","turns","evidence","timing","data"],"$comment":"A run page's tabs (7.8 ?tab=)."};
 
@@ -1331,7 +1379,7 @@ vErrors.push(err8);
 }
 errors++;
 }
-if(!pattern696.test(data2)){
+if(!pattern697.test(data2)){
 const err9 = {instancePath:instancePath+"/sample",schemaPath:"https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/keptRecordRef/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}\\.(?:0|[1-9][0-9]{0,8})\\.r(?:0|[1-9][0-9]{0,2})$"},message:"must match pattern \""+"^[A-Za-z0-9][A-Za-z0-9_-]{0,63}\\.(?:0|[1-9][0-9]{0,8})\\.r(?:0|[1-9][0-9]{0,2})$"+"\""};
 if(vErrors === null){
 vErrors = [err9];
@@ -1619,7 +1667,7 @@ vErrors.push(err28);
 }
 errors++;
 }
-if(!pattern700.test(data9)){
+if(!pattern701.test(data9)){
 const err29 = {instancePath:instancePath+"/q",schemaPath:"#/properties/q/pattern",keyword:"pattern",params:{pattern: "^[\\p{L}\\p{N} ._:/'’&()+,-]+$"},message:"must match pattern \""+"^[\\p{L}\\p{N} ._:/'’&()+,-]+$"+"\""};
 if(vErrors === null){
 vErrors = [err29];
@@ -1783,7 +1831,7 @@ errors++;
 if(data.step !== undefined){
 let data18 = data.step;
 if(typeof data18 === "string"){
-if(!pattern704.test(data18)){
+if(!pattern705.test(data18)){
 const err42 = {instancePath:instancePath+"/step",schemaPath:"#/properties/step/pattern",keyword:"pattern",params:{pattern: "^(?:0|[1-9][0-9]{0,3})$"},message:"must match pattern \""+"^(?:0|[1-9][0-9]{0,3})$"+"\""};
 if(vErrors === null){
 vErrors = [err42];
@@ -1894,7 +1942,7 @@ errors++;
 if(data.open !== undefined){
 let data23 = data.open;
 if(typeof data23 === "string"){
-if(!pattern706.test(data23)){
+if(!pattern707.test(data23)){
 const err51 = {instancePath:instancePath+"/open",schemaPath:"https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v7.json#/$defs/executionKey/pattern",keyword:"pattern",params:{pattern: "^(?:root|[1-9][0-9]{0,15})$"},message:"must match pattern \""+"^(?:root|[1-9][0-9]{0,15})$"+"\""};
 if(vErrors === null){
 vErrors = [err51];
@@ -1919,7 +1967,7 @@ errors++;
 if(data.steps !== undefined){
 let data24 = data.steps;
 if(typeof data24 === "string"){
-if(!pattern706.test(data24)){
+if(!pattern707.test(data24)){
 const err53 = {instancePath:instancePath+"/steps",schemaPath:"https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v7.json#/$defs/executionKey/pattern",keyword:"pattern",params:{pattern: "^(?:root|[1-9][0-9]{0,15})$"},message:"must match pattern \""+"^(?:root|[1-9][0-9]{0,15})$"+"\""};
 if(vErrors === null){
 vErrors = [err53];
@@ -1944,7 +1992,7 @@ errors++;
 if(data.derive !== undefined){
 let data25 = data.derive;
 if(typeof data25 === "string"){
-if(!pattern706.test(data25)){
+if(!pattern707.test(data25)){
 const err55 = {instancePath:instancePath+"/derive",schemaPath:"https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v7.json#/$defs/executionKey/pattern",keyword:"pattern",params:{pattern: "^(?:root|[1-9][0-9]{0,15})$"},message:"must match pattern \""+"^(?:root|[1-9][0-9]{0,15})$"+"\""};
 if(vErrors === null){
 vErrors = [err55];
@@ -2196,10 +2244,10 @@ export const schemas = {
   },
   "workbench-learning": {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
-    "$id": "https://www.sidefx.io/contracts/query/workbench-learning/v3.json",
+    "$id": "https://www.sidefx.io/contracts/query/workbench-learning/v4.json",
     "title": "Query parameters of the Learning Studio",
-    "description": "What the Learning Studio's pages under a project (/p/{id}/learning and below; designs/learning-studio) read from their query string: ?tab a lesson's tab after Explore; ?answer the answer a person chose in a lesson's Predict or Check form or in a case's form, and ?case which case; ?covered each review dimension marked on the capstone checklist; ?from the activity a course file was opened from in the source reader, or the course a published reference was opened from in the reference reader, which its way back returns to. Every one comes from a link or a GET form the server renders. Validated with the generated validator (src/generated/query.js); an invalid value is ignored. Nothing is kept: the server draws the feedback for the answer chosen from the declared content.",
-    "$comment": "Apart from query/workbench, so the studio needs no version of the workbench's shared contracts. A case, an answer and a dimension are also checked against the declared content (content/workbench-learning-catalog) by src/server/workbench/learning-admin.js; one that is not declared is ignored like an invalid value. covered is the one repeated parameter (a checkbox per dimension), read whole (src/lib/validate.js readQueryValues). v2 (designs/learning-studio v0.6): from, for the source reader. v3 (designs/sidefx-learning-studio-enterprise-v04): from also names the course a published reference was opened from (course:<id>), which the reference reader's way back returns to; the server keeps it only when it is a declared course.",
+    "description": "What the Learning Studio's pages under a project (/p/{id}/learning and below; designs/learning-studio) read from their query string: ?tab a lesson's tab after Explore; ?mode a worked lab's Predict answer mode (assessment; absent is practice); ?answer the answer a person chose in a lesson's Predict or Check form or in a case's form, and ?case which case; ?covered each review dimension marked on the capstone checklist; ?from the activity a course file was opened from in the source reader, the course a published reference was opened from in the reference reader, or the worked lab and tab a source or a reference was opened from in either reader, which its way back returns to. Every one comes from a link or a GET form the server renders. Validated with the generated validator (src/generated/query.js); an invalid value is ignored. Nothing is kept: the server draws the feedback for the answer chosen from the declared content.",
+    "$comment": "Apart from query/workbench, so the studio needs no version of the workbench's shared contracts. A case, an answer and a dimension are also checked against the declared content (content/workbench-learning-catalog) by src/server/workbench/learning-admin.js; one that is not declared is ignored like an invalid value. covered is the one repeated parameter (a checkbox per dimension), read whole (src/lib/validate.js readQueryValues). v2 (designs/learning-studio v0.6): from, for the source reader. v3 (designs/sidefx-learning-studio-enterprise-v04): from also names the course a published reference was opened from (course:<id>), which the reference reader's way back returns to; the server keeps it only when it is a declared course. v4 (designs/sidefx-learning-studio-enterprise-v04, the worked labs): mode, a worked lab's answer mode on its Predict tab; from also names the worked lab's tab a reader was opened from, as a token (lab:<id>:<tab>, never a path), which the server keeps only for a declared lab and a tab it has.",
     "type": "object",
     "additionalProperties": false,
     "properties": {
@@ -2210,12 +2258,18 @@ export const schemas = {
           "explain",
           "check"
         ],
-        "$comment": "A lesson's tab; Explore is the lesson's own path (src/lib/workbench-paths.js LESSON_TABS)."
+        "$comment": "A lesson's or a worked lab's tab; Explore is the lesson's own path (src/lib/workbench-paths.js LESSON_TABS)."
       },
       "answer": {
         "type": "string",
         "pattern": "^[0-5]$",
-        "$comment": "The index of the answer chosen: an exercise declares at most six answers."
+        "$comment": "The index of the answer chosen: an exercise declares at most six answers (a worked lab's Predict, at most four)."
+      },
+      "mode": {
+        "enum": [
+          "assessment"
+        ],
+        "$comment": "A worked lab's Predict answer mode: assessment draws the reasoning and its code only after the answer is checked. Absent is practice."
       },
       "case": {
         "type": "string",
@@ -2249,9 +2303,14 @@ export const schemas = {
             "type": "string",
             "maxLength": 70,
             "pattern": "^course:[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+          },
+          {
+            "type": "string",
+            "maxLength": 110,
+            "pattern": "^lab:[a-z][a-z0-9]*(?:-[a-z0-9]+)*:(?:explore|predict|compare|explain|check)$"
           }
         ],
-        "$comment": "Where a course file was opened from: a lesson's tab (explore is the lesson's own path) or the course outline. Without it the reader returns to where the course cites the file. In the reference reader: course:<id>, the course page it was opened from."
+        "$comment": "Where a course file was opened from: a lesson's tab (explore is the lesson's own path) or the course outline. Without it the reader returns to where the course cites the file. In the reference reader: course:<id>, the course page it was opened from. In either reader, lab:<id>:<tab>, the worked lab's tab it was opened from."
       }
     },
     "examples": [
@@ -2277,6 +2336,14 @@ export const schemas = {
       },
       {
         "from": "course:gcp-platform-engineering"
+      },
+      {
+        "tab": "predict",
+        "mode": "assessment",
+        "answer": "1"
+      },
+      {
+        "from": "lab:apigee-oauth-trust-boundary:explain"
       }
     ]
   },

@@ -19,6 +19,13 @@
  * course it was opened from, when that is a declared course, else the catalog. Nothing here reads a publisher: the
  * address is provenance, and the excerpt is the declared one.
  *
+ * Worked labs (designs/sidefx-learning-studio-enterprise-v04): each lab (content/workbench-learning-lab) is a lesson of its
+ * owning course at the lesson route, in the five activities (?tab=, ?mode=assessment on Predict, ?answer=). Every lab's
+ * course, briefs, references, code, repository excerpts (read where the Spring course retains them, at its revision),
+ * terms and diagram must exist and stand, or the server does not start; any other course and lab pair is 404. A source or
+ * reference reader opened from a lab's tab (?from=lab:<id>:<tab>) returns to that tab, kept only for a declared lab and a
+ * tab it has.
+ *
  * The case study (designs/sidefx-learning-studio-enterprise-v04): declared once (content/workbench-learning-case-study), and
  * every brief, module and worked lab it names must exist and its scenarios must be the feature file's own, or the server
  * does not start.
@@ -44,7 +51,8 @@
 import { readQueryValues } from '../../lib/validate.js';
 import { LESSON_TABS } from '../../lib/workbench-paths.js';
 import { retainSources } from '../../lib/learning-sources.js';
-import { compileHints, termPattern } from '../../lib/code-hints.js';
+import { labCodeRefs, labReferenceRefs } from '../../lib/learning-labs.js';
+import { compileHints, labTermPattern, termPattern } from '../../lib/code-hints.js';
 import { schemas as querySchemas, validators as queryValidators } from '../../generated/query.js';
 
 /** @typedef {import('node:http').IncomingMessage} Req */
@@ -52,7 +60,7 @@ import { schemas as querySchemas, validators as queryValidators } from '../../ge
 /** @typedef {import('../viewer.js').Viewer} Viewer */
 /** @typedef {import('../../lib/learning-sources.js').RetainedSource} RetainedSource */
 /** @typedef {import('../../lib/source-syntax.js').SyntaxToken} SyntaxToken */
-/** @typedef {'learning'|'learning-path'|'learning-course'|'learning-lesson'|'learning-cases'|'learning-lab'|'learning-review'|'learning-source'|'learning-analysis'|'learning-reference'|'learning-case-study'} LearningKind */
+/** @typedef {'learning'|'learning-path'|'learning-course'|'learning-lesson'|'learning-worked-lab'|'learning-cases'|'learning-lab'|'learning-review'|'learning-source'|'learning-analysis'|'learning-reference'|'learning-case-study'} LearningKind */
 /**
  * @typedef {{kind: 'learning', id: string}
  *   | {kind: 'learning-path', id: string, path: string}
@@ -157,6 +165,100 @@ function checkCaseStudy(catalog, study) {
 }
 
 /**
+ * Check the worked labs once, against the courses, the briefs, the published references, the retained Spring files and the
+ * diagrams: a lab no course lists (or a course that lists one it does not own), a brief or reference nobody declares, a code
+ * id it uses but does not define, a repository excerpt of a file the Spring course does not declare, at another revision or
+ * past the end of the file, a term its code never spells, an answer that does not exist, or a diagram nobody
+ * declares is wrong content, and the server does not start with it.
+ * @param {{
+ *   catalog: any, labs: readonly any[], references: ReadonlyMap<string, any>, diagrams: ReadonlyMap<string, unknown>,
+ *   files: ReadonlyMap<string, RetainedSource>, spring: any,
+ *   languageOf: (path: string) => {classify: (text: string) => SyntaxToken[][]},
+ *   fenceLanguage: (fence: string) => {classify: (text: string) => SyntaxToken[][]},
+ * }} d
+ */
+function checkLabs({ catalog, labs, references, diagrams, files, spring, languageOf, fenceLanguage }) {
+  /** @type {string[]} */
+  const problems = [];
+  const briefs = new Set(catalog.courses.flatMap((/** @type {any} */ c) => (c.maturity === 'briefs' ? c.modules.flatMap((/** @type {any} */ m) => m.briefs.map((/** @type {any} */ b) => b.id)) : [])));
+  const byCourse = new Map(catalog.courses.map((/** @type {any} */ c) => [c.id, c]));
+  /** @param {string} id */
+  const briefsCourse = (id) => byCourse.get(id)?.maturity === 'briefs';
+  const ids = new Set(), numbers = new Set();
+  for (const lab of labs) {
+    const at = `lab ${lab.id}`;
+    if (ids.has(lab.id)) problems.push(`${at} is declared twice`);
+    if (numbers.has(lab.number)) problems.push(`${at} repeats number ${lab.number}`);
+    ids.add(lab.id); numbers.add(lab.number);
+    if (!briefsCourse(lab.course)) problems.push(`${at} belongs to course ${lab.course}, which is not a declared course of lesson briefs`);
+    else if (!byCourse.get(lab.course).labs.includes(lab.id)) problems.push(`${at} is not listed by its course ${lab.course}`);
+    for (const c of lab.alsoIn ?? []) {
+      if (!briefsCourse(c)) problems.push(`${at} is also in course ${c}, which is not a declared course of lesson briefs`);
+      else if (!byCourse.get(c).sharedLabs.includes(lab.id)) problems.push(`${at} is also in ${c}, which does not list it by reference`);
+    }
+    for (const b of lab.relatedBriefs) if (!briefs.has(b)) problems.push(`${at} works through brief ${b}, which no course declares`);
+    for (const r of new Set(labReferenceRefs(lab))) if (!references.has(r)) problems.push(`${at} uses reference ${r}, which is not declared`);
+    if (lab.diagram && !diagrams.has(lab.diagram)) problems.push(`${at} places diagram ${lab.diagram}, which is not declared`);
+    if (lab.predict.correct >= lab.predict.answers.length) problems.push(`${at}'s Predict names answer ${lab.predict.correct} as supported, and it has ${lab.predict.answers.length}`);
+    if (lab.compare.rows.filter((/** @type {any} */ r) => r.key).length > 1) problems.push(`${at}'s Compare marks more than one row as where the lanes part`);
+    if (new Set(lab.explore.terms.map((/** @type {any} */ t) => t.id)).size !== lab.explore.terms.length) problems.push(`${at} declares a term twice`);
+    for (const id of new Set(labCodeRefs(lab))) if (!Object.hasOwn(lab.code, id)) problems.push(`${at} uses code ${id}, which it does not define`);
+    for (const [id, x] of Object.entries(/** @type {Record<string, any>} */ (lab.code))) {
+      if (x.kind !== 'repository-source') continue;
+      const where = `${at}'s code ${id}`;
+      const file = files.get(x.path);
+      if (x.repository !== spring.source.repository) problems.push(`${where} reads ${x.repository}, and the course retains ${spring.source.repository}`);
+      if (x.revision !== spring.source.revision) problems.push(`${where} is at revision ${x.revision.slice(0, 7)}, and the course retains ${spring.source.revision.slice(0, 7)}`);
+      if (!file) { problems.push(`${where} reads ${x.path}, which the course does not declare`); continue; }
+      if (x.first > x.last) problems.push(`${where} starts after it ends`);
+      if (file.text !== undefined && x.last > lineCount(file.text)) problems.push(`${where} reads past the end of ${x.path}`);
+    }
+    // Every term is a link somewhere in the lab's code, outside comments and strings.
+    const shown = Object.keys(lab.code);
+    const pattern = labTermPattern(lab.explore.terms.map((/** @type {any} */ t) => [t.label, t.id]));
+    const found = new Set();
+    // A file that is held or missing draws its state and no lines, so a term that only its lines spell cannot be checked.
+    let unread = false;
+    for (const id of shown) {
+      const x = lab.code[id];
+      if (!x) continue;
+      /** @type {SyntaxToken[][] | undefined} */
+      let lines;
+      if (x.kind === 'repository-source') {
+        const file = files.get(x.path);
+        if (file?.text === undefined) { unread = true; continue; }
+        lines = languageOf(x.path).classify(file.text).slice(x.first - 1, x.last);
+      } else lines = fenceLanguage(x.language).classify(x.lines.join('\n'));
+      for (const tokens of lines ?? []) {
+        const text = tokens.map((t) => t.text).join('');
+        for (const m of text.matchAll(pattern.pattern)) {
+          const start = /** @type {number} */ (m.index), end = start + m[0].length;
+          let offset = 0;
+          const opaque = tokens.some(({ role, text: value }) => { const from = offset; offset += value.length; return offset > start && from < end && (role === 'comment' || role === 'string'); });
+          if (!opaque) found.add(pattern.ids.get(m[0]));
+        }
+      }
+    }
+    for (const t of lab.explore.terms) if (!unread && !found.has(t.id)) problems.push(`${at}'s term ${t.label} is not spelled in the lab's code outside a comment or a string`);
+  }
+  // A course lists only labs that exist and that it owns, and by reference only labs that name it.
+  for (const c of catalog.courses) {
+    if (c.maturity !== 'briefs') continue;
+    for (const id of c.labs) {
+      const l = labs.find((x) => x.id === id);
+      if (!l) problems.push(`course ${c.id} lists lab ${id}, which is not declared`);
+      else if (l.course !== c.id) problems.push(`course ${c.id} lists lab ${id}, which ${l.course} owns`);
+    }
+    for (const id of c.sharedLabs) {
+      const l = labs.find((x) => x.id === id);
+      if (!l) problems.push(`course ${c.id} lists lab ${id} by reference, and it is not declared`);
+      else if (!(l.alsoIn ?? []).includes(c.id)) problems.push(`course ${c.id} lists lab ${id} by reference, and the lab does not name the course`);
+    }
+  }
+  if (problems.length) throw new Error(`Learning Studio content:\n${problems.map((p) => `  ${p}`).join('\n')}`);
+}
+
+/**
  * Check the catalog's references once, against itself and the retained files: a course whose lesson names a file it
  * does not declare, a code reference it does not define, or lines a retained file does not have is wrong content, and
  * the server does not start with it.
@@ -236,15 +338,18 @@ function checkReferences(catalog, files, languages, languageOf) {
  *   hints: import('../../lib/code-hints.js').Glossary,
  *   references: {checked: string, references: ReadonlyMap<string, any>},
  *   caseStudy: any,
+ *   labs: readonly any[],
+ *   diagrams: ReadonlyMap<string, unknown>,
+ *   fenceLanguage: (fence: string) => {classify: (text: string) => SyntaxToken[][]},
  *   renderPage: (req: Req, res: Res, url: URL, viewer: Viewer, kind: LearningKind, page: {title: string, description: string}, data: Record<string, any>) => unknown,
  *   notFound: (req: Req, res: Res, url: URL) => unknown,
  * }} deps
  *   catalog and copy: content/workbench-learning-catalog and content/workbench-learning; sources: the retained objects
  *   (content/workbench-learning-sources); sourcePolicy: policy/learning-source, and languageOf the language it reads a
- *   path in; hints: the code tooltips' glossary (content/workbench-learning-hints); references: the published references (content/workbench-learning-references); caseStudy: the shared case study (content/workbench-learning-case-study). All handed in by the composition
+ *   path in; hints: the code tooltips' glossary (content/workbench-learning-hints); references: the published references (content/workbench-learning-references); caseStudy: the shared case study (content/workbench-learning-case-study); labs: the worked labs (content/workbench-learning-lab) and diagrams the declared teaching diagrams, fenceLanguage an authored example's language. All handed in by the composition
  *   root: server modules never import content.
  */
-export function createLearningAdmin({ catalog, copy, sources, sourcePolicy, languageOf, hints, references, caseStudy, renderPage, notFound }) {
+export function createLearningAdmin({ catalog, copy, sources, sourcePolicy, languageOf, hints, references, caseStudy, labs, diagrams, fenceLanguage, renderPage, notFound }) {
   const course = interactiveOf(catalog);
   /** Every course by id. */
   const courses = new Map(catalog.courses.map((/** @type {any} */ c) => [c.id, c]));
@@ -252,6 +357,7 @@ export function createLearningAdmin({ catalog, copy, sources, sourcePolicy, lang
   checkCaseStudy(catalog, caseStudy);
   const files = retainSources({ files: course.source.files, objects: sources, maxBytes: sourcePolicy.maxBytes });
   checkReferences(catalog, files, Object.keys(sourcePolicy.languages), languageOf);
+  checkLabs({ catalog, labs, references: references.references, diagrams, files, spring: course, languageOf, fenceLanguage });
   // The glossary names only the reader's languages, and every term that spans tokens has its entry.
   compileHints(hints, Object.fromEntries(Object.entries(sourcePolicy.languages).map(([id, p]) => [id, { ignoreCase: Boolean(p.grammar?.ignoreCase) }])));
   /** The reader's files by their own name. */
@@ -267,6 +373,22 @@ export function createLearningAdmin({ catalog, copy, sources, sourcePolicy, lang
     const pinned = [...new Set(analysisRefs(a))].map((id) => a.code[id] ?? course.lesson.code[id]).flatMap((x) => (x.kind === 'pinned' ? [x.path] : []));
     return [a.file, Object.fromEntries([...new Set([a.file, ...pinned])].map((p) => [p, drawn(/** @type {RetainedSource} */ (files.get(p)))]))];
   }));
+
+  /** Every worked lab by id. */
+  const labById = new Map(labs.map((l) => [l.id, l]));
+  /** The Spring files each worked lab draws lines of, by path: its repository excerpts', each once, drawn only when their bytes matched. */
+  const labSources = new Map(labs.map((l) => [l.id, Object.fromEntries([...new Set(Object.values(l.code).flatMap((/** @type {any} */ x) => (x.kind === 'repository-source' ? [x.path] : [])))].map((p) => [p, drawn(/** @type {RetainedSource} */ (files.get(p)))]))]));
+  /** The tabs of a worked lab, as the lesson route names them. */
+  const labTabs = new Set(['explore', ...LESSON_TABS]);
+  /**
+   * The worked lab and tab a reader was opened from (?from=lab:<id>:<tab>), kept only for a declared lab and a tab it has.
+   * @param {unknown} from @returns {{id: string, tab: string} | undefined}
+   */
+  const fromLab = (from) => {
+    if (typeof from !== 'string' || !from.startsWith('lab:')) return undefined;
+    const [, id, tab] = from.split(':');
+    return labById.has(id) && labTabs.has(tab) ? { id, tab } : undefined;
+  };
 
   /** The diagram each module of a course places, in module order. @param {any} c */
   const moduleFigures = (c) => c.modules.filter((/** @type {any} */ m) => m.diagram).map((/** @type {any} */ m) => ({ module: m.id, diagram: m.diagram }));
@@ -306,7 +428,8 @@ export function createLearningAdmin({ catalog, copy, sources, sourcePolicy, lang
         if (!reference) return notFound(req, res, url);
         // Back to the course it was opened from (?from=course:<id>), when that is a declared course; else to the catalog.
         const from = typeof q.from === 'string' && q.from.startsWith('course:') ? q.from.slice('course:'.length) : undefined;
-        return show('learning-reference', reference.title, { reference: reference.id, ...(from && courses.has(from) ? { from } : {}) });
+        const lab = fromLab(q.from);
+        return show('learning-reference', reference.title, { reference: reference.id, ...(from && courses.has(from) ? { from } : {}), ...(lab ? { lab } : {}) });
       }
       case 'learning-case-study':
         return route.study === caseStudy.id ? show('learning-case-study', caseStudy.title, { study: caseStudy.id }) : notFound(req, res, url);
@@ -315,7 +438,8 @@ export function createLearningAdmin({ catalog, copy, sources, sourcePolicy, lang
         if (!file) return notFound(req, res, url);
         // Back to the activity the file was opened from; without one, to where the course cites it.
         const from = typeof q.from === 'string' && SOURCE_FROM.has(q.from) ? q.from : file.path === course.lesson.file ? 'explore' : tests.has(file.path) ? 'check' : 'course';
-        return show('learning-source', file.name, { course: course.id, file: drawn(file), from });
+        const lab = fromLab(q.from);
+        return show('learning-source', file.name, { course: course.id, file: drawn(file), from, ...(lab ? { lab } : {}) });
       }
       case 'learning-analysis': {
         const file = route.course === course.id ? byName.get(route.name) : undefined;
@@ -324,6 +448,15 @@ export function createLearningAdmin({ catalog, copy, sources, sourcePolicy, lang
         return show('learning-analysis', copy.pages['learning-analysis'].title, { course: course.id, file: drawn(file), sources: drawnFiles });
       }
       case 'learning-lesson': {
+        // A worked lab is a lesson of the course that owns it, and of no other course.
+        const lab = labById.get(route.lesson);
+        if (lab) {
+          if (lab.course !== route.course) return notFound(req, res, url);
+          const tab = typeof q.tab === 'string' && LESSON_TABS.includes(q.tab) ? q.tab : 'explore';
+          const mode = tab === 'predict' && q.mode === 'assessment' ? 'assessment' : 'practice';
+          const choice = tab === 'predict' ? choiceOf(lab.predict, q.answer) : undefined;
+          return show('learning-worked-lab', lab.title, { course: lab.course, lab: lab.id, tab, mode, sources: labSources.get(lab.id), ...(tab === 'explore' && lab.diagram ? { figure: { diagram: lab.diagram } } : {}), ...(choice === undefined ? {} : { answered: { choice } }) });
+        }
         if (route.course !== course.id || route.lesson !== course.lesson.id) return notFound(req, res, url);
         const tab = typeof q.tab === 'string' && LESSON_TABS.includes(q.tab) ? q.tab : 'explore';
         const exercise = tab === 'predict' ? course.lesson.predict : tab === 'check' ? course.lesson.check : null;

@@ -1,9 +1,9 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/content/workbench-learning/v6.json",
+  "$id": "https://www.sidefx.io/contracts/content/workbench-learning/v7.json",
   "title": "Learning Studio copy",
   "description": "Every word of the Learning Studio's chrome (src/content/workbench-learning.json; designs/learning-studio v0.9): the project that hosts it, each page's title and description, the sidebar's and the palette's words, the kickers, each page's headings, labels, notes and buttons, the Reveal code disclosure and its provenance labels, the source reader's words, states and language names, Analyze code's views and labels, and the code tooltips' kinds and keyboard help. The chrome only: what the studio teaches (paths, the course, the lesson, its investigations, the cases, the lab and the review) is content/workbench-learning-catalog's, and what a code term means is content/workbench-learning-hints'. A {name} in a message is filled with a value.",
-  "$comment": "v2 (designs/learning-studio v0.5 to v0.7): the course's investigations, the worked lab's sections, Reveal code (reveal) and the source reader (reader, the page learning-source). v3 (v0.8 and v0.9): Analyze code (analysis, the page learning-analysis, the reader's way to it and its unavailable state), the PowerShell profile's name and the code tooltips (hints). v4 (diagrams): the teaching diagram figure and its closed Reveal flow (diagram). v5 (designs/sidefx-learning-studio-enterprise-v04): the courses: the catalog's Courses section and counts, a briefs course's page (what is written, its worked labs and their empty state, mechanisms, what teams gain, references, a brief's counterexample) and the reference reader (learning-reference, its kicker, provenance, limits, excerpt and the ways back); the path's crosswalk heading. v6 (designs/sidefx-learning-studio-enterprise-v04, the case study): the case study page (learning-case-study, its kicker, headings, notes and labels), its cards in the catalog and on a course page, its palette entry, the Gherkin language’s label, the diagram figure’s topology line and the evidence legend’s seven kinds.",
+  "$comment": "v2 (designs/learning-studio v0.5 to v0.7): the course's investigations, the worked lab's sections, Reveal code (reveal) and the source reader (reader, the page learning-source). v3 (v0.8 and v0.9): Analyze code (analysis, the page learning-analysis, the reader's way to it and its unavailable state), the PowerShell profile's name and the code tooltips (hints). v4 (diagrams): the teaching diagram figure and its closed Reveal flow (diagram). v5 (designs/sidefx-learning-studio-enterprise-v04): the courses: the catalog's Courses section and counts, a briefs course's page (what is written, its worked labs and their empty state, mechanisms, what teams gain, references, a brief's counterexample) and the reference reader (learning-reference, its kicker, provenance, limits, excerpt and the ways back); the path's crosswalk heading. v6 (designs/sidefx-learning-studio-enterprise-v04, the case study): the case study page (learning-case-study, its kicker, headings, notes and labels), its cards in the catalog and on a course page, its palette entry, the Gherkin language’s label, the diagram figure’s topology line and the evidence legend’s seven kinds. v7 (designs/sidefx-learning-studio-enterprise-v04, the worked labs): the worked lab page (learning-worked-lab, worked), its palette entry and kicker, the catalog’s and a course page’s lab counts, cards and ways in, the diagram figure’s sketch line, the reference reader’s way back to a lab, and the evidence kinds that are the result of a run.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -26,7 +26,8 @@
     "analysis",
     "reference",
     "case",
-    "evidence"
+    "evidence",
+    "worked"
   ],
   "properties": {
     "$schema": {
@@ -50,7 +51,8 @@
         "learning-source",
         "learning-analysis",
         "learning-reference",
-        "learning-case-study"
+        "learning-case-study",
+        "learning-worked-lab"
       ],
       "properties": {
         "learning": {
@@ -228,6 +230,22 @@
               "$ref": "#/$defs/words"
             }
           }
+        },
+        "learning-worked-lab": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "title",
+            "description"
+          ],
+          "properties": {
+            "title": {
+              "$ref": "#/$defs/words"
+            },
+            "description": {
+              "$ref": "#/$defs/words"
+            }
+          }
         }
       }
     },
@@ -242,7 +260,8 @@
         "card",
         "section",
         "sectionNote",
-        "caseStudy"
+        "caseStudy",
+        "lab"
       ],
       "properties": {
         "label": {
@@ -268,6 +287,9 @@
         },
         "caseStudy": {
           "$ref": "#/$defs/words"
+        },
+        "lab": {
+          "$ref": "#/$defs/words"
         }
       }
     },
@@ -283,7 +305,8 @@
         "source",
         "analysis",
         "reference",
-        "caseStudy"
+        "caseStudy",
+        "lab"
       ],
       "properties": {
         "catalog": {
@@ -312,6 +335,9 @@
         },
         "caseStudy": {
           "$ref": "#/$defs/words"
+        },
+        "lab": {
+          "$ref": "#/$defs/words"
         }
       }
     },
@@ -330,7 +356,11 @@
         "planned",
         "plannedNote",
         "caseStudy",
-        "caseStudyNote"
+        "caseStudyNote",
+        "labsOne",
+        "labsMany",
+        "labsShared",
+        "openLab"
       ],
       "properties": {
         "lede": {
@@ -367,6 +397,18 @@
           "$ref": "#/$defs/words"
         },
         "caseStudyNote": {
+          "$ref": "#/$defs/words"
+        },
+        "labsOne": {
+          "$ref": "#/$defs/words"
+        },
+        "labsMany": {
+          "$ref": "#/$defs/words"
+        },
+        "labsShared": {
+          "$ref": "#/$defs/words"
+        },
+        "openLab": {
           "$ref": "#/$defs/words"
         }
       }
@@ -460,7 +502,11 @@
         "counterexample",
         "backCatalog",
         "caseStudy",
-        "openCase"
+        "openCase",
+        "labsText",
+        "sharedFrom",
+        "startLab",
+        "workedIn"
       ],
       "properties": {
         "overview": {
@@ -551,6 +597,18 @@
           "$ref": "#/$defs/words"
         },
         "openCase": {
+          "$ref": "#/$defs/words"
+        },
+        "labsText": {
+          "$ref": "#/$defs/words"
+        },
+        "sharedFrom": {
+          "$ref": "#/$defs/words"
+        },
+        "startLab": {
+          "$ref": "#/$defs/words"
+        },
+        "workedIn": {
           "$ref": "#/$defs/words"
         }
       }
@@ -977,7 +1035,12 @@
             "powershell",
             "gherkin",
             "markdown",
-            "plain"
+            "plain",
+            "xml",
+            "sql",
+            "hcl",
+            "bash",
+            "text"
           ],
           "properties": {
             "java": {
@@ -996,6 +1059,21 @@
               "$ref": "#/$defs/words"
             },
             "gherkin": {
+              "$ref": "#/$defs/words"
+            },
+            "xml": {
+              "$ref": "#/$defs/words"
+            },
+            "sql": {
+              "$ref": "#/$defs/words"
+            },
+            "hcl": {
+              "$ref": "#/$defs/words"
+            },
+            "bash": {
+              "$ref": "#/$defs/words"
+            },
+            "text": {
               "$ref": "#/$defs/words"
             }
           }
@@ -1411,7 +1489,8 @@
         "backCatalog",
         "backCourse",
         "forms",
-        "evidence"
+        "evidence",
+        "backLab"
       ],
       "properties": {
         "provenance": {
@@ -1506,6 +1585,9 @@
               "$ref": "#/$defs/words"
             }
           }
+        },
+        "backLab": {
+          "$ref": "#/$defs/words"
         }
       }
     },
@@ -1761,6 +1843,10 @@
             },
             "proves": {
               "$ref": "#/$defs/words"
+            },
+            "result": {
+              "const": true,
+              "$comment": "This kind is the result of a run: until one is recorded the page says so (worked.noRun)."
             }
           }
         },
@@ -1794,6 +1880,10 @@
             },
             "proves": {
               "$ref": "#/$defs/words"
+            },
+            "result": {
+              "const": true,
+              "$comment": "This kind is the result of a run: until one is recorded the page says so (worked.noRun)."
             }
           }
         },
@@ -1832,6 +1922,291 @@
         }
       },
       "$comment": "The evidence legend (designs/sidefx-learning-studio-enterprise-v04 data/copy.json evidence): the seven kinds of evidence the Studio labels, each by its glyph, tone, words and what it proves. A standard, an example and a run never share a label."
+    },
+    "worked": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "related",
+        "situation",
+        "lookFor",
+        "path",
+        "evidence",
+        "evidenceNote",
+        "basis",
+        "inspectorEmpty",
+        "termMeaning",
+        "termWhy",
+        "termLimit",
+        "termProof",
+        "given",
+        "predict",
+        "mode",
+        "practice",
+        "assessment",
+        "practiceNote",
+        "assessmentNote",
+        "afterAnswer",
+        "rests",
+        "lanes",
+        "key",
+        "drillsNote",
+        "drillAnswer",
+        "explainNote",
+        "criteria",
+        "revealCode",
+        "revealStandard",
+        "revealBoth",
+        "deliverables",
+        "retain",
+        "notProven",
+        "impact",
+        "reviewer",
+        "backCourse",
+        "nextLab",
+        "excerptFrom",
+        "linesFrom",
+        "fromSpring",
+        "newTab",
+        "crumb",
+        "verdictRight",
+        "verdictWrong",
+        "drills",
+        "evidenceN",
+        "handIn",
+        "inspectorDock",
+        "noRun",
+        "noRunHint",
+        "maturity",
+        "explainContext"
+      ],
+      "properties": {
+        "related": {
+          "$ref": "#/$defs/words"
+        },
+        "situation": {
+          "$ref": "#/$defs/words"
+        },
+        "lookFor": {
+          "$ref": "#/$defs/words"
+        },
+        "path": {
+          "$ref": "#/$defs/words"
+        },
+        "evidence": {
+          "$ref": "#/$defs/words"
+        },
+        "evidenceNote": {
+          "$ref": "#/$defs/words"
+        },
+        "basis": {
+          "$ref": "#/$defs/words"
+        },
+        "inspectorEmpty": {
+          "$ref": "#/$defs/words"
+        },
+        "termMeaning": {
+          "$ref": "#/$defs/words"
+        },
+        "termWhy": {
+          "$ref": "#/$defs/words"
+        },
+        "termLimit": {
+          "$ref": "#/$defs/words"
+        },
+        "termProof": {
+          "$ref": "#/$defs/words"
+        },
+        "given": {
+          "$ref": "#/$defs/words"
+        },
+        "predict": {
+          "$ref": "#/$defs/words"
+        },
+        "mode": {
+          "$ref": "#/$defs/words"
+        },
+        "practice": {
+          "$ref": "#/$defs/words"
+        },
+        "assessment": {
+          "$ref": "#/$defs/words"
+        },
+        "practiceNote": {
+          "$ref": "#/$defs/words"
+        },
+        "assessmentNote": {
+          "$ref": "#/$defs/words"
+        },
+        "afterAnswer": {
+          "$ref": "#/$defs/words"
+        },
+        "rests": {
+          "$ref": "#/$defs/words"
+        },
+        "lanes": {
+          "$ref": "#/$defs/words"
+        },
+        "key": {
+          "$ref": "#/$defs/words"
+        },
+        "drillsNote": {
+          "$ref": "#/$defs/words"
+        },
+        "drillAnswer": {
+          "$ref": "#/$defs/words"
+        },
+        "explainNote": {
+          "$ref": "#/$defs/words"
+        },
+        "criteria": {
+          "$ref": "#/$defs/words"
+        },
+        "revealCode": {
+          "$ref": "#/$defs/words"
+        },
+        "revealStandard": {
+          "$ref": "#/$defs/words"
+        },
+        "revealBoth": {
+          "$ref": "#/$defs/words"
+        },
+        "deliverables": {
+          "$ref": "#/$defs/words"
+        },
+        "retain": {
+          "$ref": "#/$defs/words"
+        },
+        "notProven": {
+          "$ref": "#/$defs/words"
+        },
+        "impact": {
+          "$ref": "#/$defs/words"
+        },
+        "reviewer": {
+          "$ref": "#/$defs/words"
+        },
+        "backCourse": {
+          "$ref": "#/$defs/words"
+        },
+        "nextLab": {
+          "$ref": "#/$defs/words"
+        },
+        "excerptFrom": {
+          "$ref": "#/$defs/words"
+        },
+        "linesFrom": {
+          "$ref": "#/$defs/words"
+        },
+        "fromSpring": {
+          "$ref": "#/$defs/words"
+        },
+        "newTab": {
+          "$ref": "#/$defs/words"
+        },
+        "crumb": {
+          "$ref": "#/$defs/words"
+        },
+        "verdictRight": {
+          "$ref": "#/$defs/words"
+        },
+        "verdictWrong": {
+          "$ref": "#/$defs/words"
+        },
+        "drills": {
+          "$ref": "#/$defs/words"
+        },
+        "evidenceN": {
+          "$ref": "#/$defs/words"
+        },
+        "handIn": {
+          "$ref": "#/$defs/words"
+        },
+        "inspectorDock": {
+          "$ref": "#/$defs/words"
+        },
+        "noRun": {
+          "$ref": "#/$defs/words"
+        },
+        "noRunHint": {
+          "$ref": "#/$defs/words"
+        },
+        "maturity": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "heading",
+            "note",
+            "levels",
+            "reached",
+            "here",
+            "notYet",
+            "lab",
+            "labTitle"
+          ],
+          "properties": {
+            "heading": {
+              "$ref": "#/$defs/words"
+            },
+            "note": {
+              "$ref": "#/$defs/words"
+            },
+            "levels": {
+              "type": "array",
+              "minItems": 6,
+              "maxItems": 6,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "label",
+                  "text"
+                ],
+                "properties": {
+                  "id": {
+                    "enum": [
+                      "outline",
+                      "brief",
+                      "authored",
+                      "local",
+                      "cloud",
+                      "reviewed"
+                    ]
+                  },
+                  "label": {
+                    "$ref": "#/$defs/words"
+                  },
+                  "text": {
+                    "$ref": "#/$defs/words"
+                  }
+                }
+              },
+              "$comment": "The maturity ladder, lowest step first. A worked lab stands at the step its content names (content/workbench-learning-lab maturity); the steps before it are reached and the ones after are not yet."
+            },
+            "reached": {
+              "$ref": "#/$defs/words"
+            },
+            "here": {
+              "$ref": "#/$defs/words"
+            },
+            "notYet": {
+              "$ref": "#/$defs/words"
+            },
+            "lab": {
+              "$ref": "#/$defs/words"
+            },
+            "labTitle": {
+              "$ref": "#/$defs/words"
+            }
+          },
+          "$comment": "The maturity ladder a lab’s Check tab draws: its heading and note, the six steps, what each state says, and the tag a lab carries."
+        },
+        "explainContext": {
+          "$ref": "#/$defs/words"
+        }
+      },
+      "$comment": "The worked labs’ own words (designs/sidefx-learning-studio-enterprise-v04 data/copy.json lab, maturity, noRun), apart from lab, the modernization lab’s: the situation, evidence, Predict, Compare, Explain and Check headings, notes and labels, the term card’s four questions, the figure’s labels, and what a fixture or cloud result says until one has run."
     }
   },
   "$defs": {
@@ -1855,7 +2230,8 @@
         "step",
         "reveal",
         "revealFor",
-        "topology"
+        "topology",
+        "sketch"
       ],
       "properties": {
         "tag": {
@@ -1886,6 +2262,9 @@
           "$ref": "#/$defs/words"
         },
         "topology": {
+          "$ref": "#/$defs/words"
+        },
+        "sketch": {
           "$ref": "#/$defs/words"
         }
       },

@@ -15,8 +15,9 @@
  *                                                  -> src/content/workbench-learning-diagrams/<id>.json, each placed on its
  *                                                      module (modules[].diagram), registered in contracts/manifest.json
  *
- * Idempotent: run again and the same bytes are written. Worked labs and the case study are later parts of the port: a
- * brief course declares its labs and sharedLabs empty. After a run: node scripts/contracts/generate.mjs.
+ * Idempotent: run again and the same bytes are written. A brief course's labs and sharedLabs are data/courses.json's;
+ * the labs themselves (port-labs.mjs) and the case study (port-case-study.mjs) are their own ports. After a run:
+ * node scripts/contracts/generate.mjs.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -58,9 +59,9 @@ const brief = curriculum.paths.map((/** @type {any} */ p) => {
     audience: p.audience,
     prerequisites: p.prerequisites,
     outcome: o.outcome,
-    // The worked labs come with the labs (a later part of the port): declared, empty.
-    labs: [],
-    sharedLabs: [],
+    // The worked labs the course owns and the ones it lists by reference (data/courses.json); port-labs.mjs ports the labs.
+    labs: o.labs,
+    sharedLabs: o.sharedLabs,
     modules: p.modules.map((/** @type {any} */ m) => {
       const placed = placements.get(`module:${m.id}`);
       return {

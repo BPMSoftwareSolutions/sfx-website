@@ -1783,7 +1783,11 @@
         "Understands local vs remote failure"
       ],
       "outcome": "By the end, you’ll be able to argue for or against each service in a design and say where its guarantee stops. You’ll back each answer with evidence you can point to, and name what still needs proof.",
-      "labs": [],
+      "labs": [
+        "spanner-memorystore-reconciliation",
+        "gke-helm-release-recovery",
+        "terraform-helm-ci-governance"
+      ],
       "sharedLabs": [],
       "modules": [
         {
@@ -2145,7 +2149,9 @@
         "Understands business vs technical identity"
       ],
       "outcome": "By the end, you’ll be able to separate signing in from permission, and an accepted request from a settled one. For each boundary, you’ll name a request it must refuse and the test that would show it does.",
-      "labs": [],
+      "labs": [
+        "apigee-oauth-trust-boundary"
+      ],
       "sharedLabs": [],
       "modules": [
         {
@@ -2368,7 +2374,9 @@
         "Understands an HTTP request path"
       ],
       "outcome": "By the end, you’ll be able to find where a slow request spends its time, define a service-level objective around what stores actually receive, and decide when a retry is safe. You’ll back each conclusion with evidence, and say so when the evidence can’t name a cause yet.",
-      "labs": [],
+      "labs": [
+        "jvm-slo-incident-diagnosis"
+      ],
       "sharedLabs": [],
       "modules": [
         {
@@ -2547,7 +2555,9 @@
       ],
       "outcome": "By the end, you’ll be able to recommend the smallest reversible change to a working system, name any step that can’t be undone, and argue which decisions a platform team should own. You’ll back each recommendation with evidence another engineer can inspect and challenge.",
       "labs": [],
-      "sharedLabs": [],
+      "sharedLabs": [
+        "terraform-helm-ci-governance"
+      ],
       "modules": [
         {
           "id": "M01",

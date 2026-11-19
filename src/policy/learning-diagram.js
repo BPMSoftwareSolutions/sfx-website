@@ -6,13 +6,13 @@
  * (content/workbench-learning-diagram, src/content/workbench-learning-diagrams/<id>.json). At startup each diagram is
  * laid out and linted by src/lib/learning-diagram.js, and every reference is checked against the catalog: a diagram's
  * units are lessons of the interactive course, briefs of a briefs course, the lab, or a unit the case study declares (a
- * person, the topology, a scenario); a flow traces one of them; and a module, the lesson, the lab and the case study place
- * only diagrams that exist, offering flows they have. Any violation stops the
+ * person, the topology, a scenario) or a figure a worked lab declares (its code ids); a flow traces one of them; and a
+ * module, the lesson, the lab, a worked lab and the case study place only diagrams that exist, offering flows they have. Any violation stops the
  * server at startup with every one listed, as src/policy/learning-source.js compiles its grammars; nothing is drawn from a diagram that breaks the standard.
  */
 import fs from 'node:fs';
 import { loadData } from '../lib/data.js';
-import { learningCatalog, learningCaseStudy } from '../content/workbench.js';
+import { learningCatalog, learningCaseStudy, learningLabs } from '../content/workbench.js';
 import { lintDiagram, steps } from '../lib/learning-diagram.js';
 
 /** The folder the declared diagrams live in, under src/content. */
@@ -38,16 +38,18 @@ export const diagramKit = Object.freeze({
 /**
  * Load every declared diagram, lay each out and lint it, and check every reference against the catalog. Throws with
  * every violation listed.
- * @param {any} catalog @param {any} study the case study (content/workbench-learning-case-study) @param {DiagramKit} kit
+ * @param {any} catalog @param {any} study the case study (content/workbench-learning-case-study) @param {readonly any[]} labs the worked labs (content/workbench-learning-lab) @param {DiagramKit} kit
  * @returns {ReadonlyMap<string, LearningDiagram>} by id, in file order
  */
-function loadDiagrams(catalog, study, kit) {
+function loadDiagrams(catalog, study, labs, kit) {
   /** @type {string[]} */
   const problems = [];
   const interactive = catalog.courses.find((/** @type {any} */ c) => c.maturity === 'interactive-lesson');
   const units = new Set(catalog.courses.flatMap((/** @type {any} */ c) => c.modules.flatMap((/** @type {any} */ m) => (c.maturity === 'briefs' ? m.briefs : m.lessons).map((/** @type {any} */ l) => l.id))));
   // The case study's own units: each person, the topology and each scenario.
   const caseUnits = new Set([...study.people.map((/** @type {any} */ p) => p.id), study.follow.unit, ...study.scenarios.map((/** @type {any} */ s) => s.tag)]);
+  // A worked lab's own units: the figures it declares code for.
+  const labUnits = new Set(labs.flatMap((/** @type {any} */ l) => Object.keys(l.code)));
   /** @type {Map<string, LearningDiagram>} */
   const byId = new Map();
   const files = fs.readdirSync(new URL(`../${FOLDER}/`, import.meta.url)).filter((name) => name.endsWith('.json')).sort();
@@ -58,7 +60,7 @@ function loadDiagrams(catalog, study, kit) {
     if (file !== `${spec.id}.json`) problems.push(`${at}: its id is ${spec.id}, so the file is named ${spec.id}.json`);
     for (const issue of lintDiagram(spec, kit)) problems.push(`${at}: ${issue}`);
     for (const unit of spec.derivedFrom.units) {
-      if (unit !== 'lab' && !units.has(unit) && !caseUnits.has(unit)) problems.push(`${at}: it draws unit ${unit}, which no course or the case study declares`);
+      if (unit !== 'lab' && !units.has(unit) && !caseUnits.has(unit) && !labUnits.has(unit)) problems.push(`${at}: it draws unit ${unit}, which no course, the case study or worked lab declares`);
     }
     for (const flow of spec.flows ?? []) {
       if (flow.unit !== undefined && !spec.derivedFrom.units.includes(flow.unit)) problems.push(`${at}: flow ${flow.id} traces ${flow.unit}, which the diagram does not draw`);
@@ -88,11 +90,17 @@ function loadDiagrams(catalog, study, kit) {
   for (const person of study.people) if (byId.has(study.diagrams.people) && !draws(study.diagrams.people).has(person.id)) problems.push(`the case study's people diagram ${study.diagrams.people} does not draw ${person.id}`);
   if (byId.has(study.diagrams.follow) && !draws(study.diagrams.follow).has(study.follow.unit)) problems.push(`the case study's follow diagram ${study.diagrams.follow} does not draw ${study.follow.unit}`);
   for (const s of study.scenarios) if (byId.has(study.diagrams.scenarios) && !draws(study.diagrams.scenarios).has(s.tag)) problems.push(`the case study's scenarios diagram ${study.diagrams.scenarios} does not draw ${s.tag}`);
-  for (const file of files) if (!placed.has(file.slice(0, -'.json'.length))) problems.push(`src/${FOLDER}/${file}: no module, lesson, lab or case study places it`);
+  // A worked lab places its own diagram, open in Explore; the diagram draws figures the lab declares.
+  for (const lab of labs) {
+    if (!lab.diagram) continue;
+    place(`lab ${lab.id}`, lab.diagram);
+    for (const unit of byId.get(lab.diagram)?.spec.derivedFrom.units ?? []) if (!Object.hasOwn(lab.code, unit)) problems.push(`lab ${lab.id}'s diagram ${lab.diagram} draws ${unit}, which the lab declares no code for`);
+  }
+  for (const file of files) if (!placed.has(file.slice(0, -'.json'.length))) problems.push(`src/${FOLDER}/${file}: no module, lesson, lab, worked lab or case study places it`);
 
   if (problems.length) throw new Error(`Learning Studio diagrams:\n${problems.map((p) => `  ${p}`).join('\n')}`);
   return byId;
 }
 
 /** Every declared diagram, by id: laid out and linted, its references checked. */
-export const learningDiagrams = loadDiagrams(learningCatalog, learningCaseStudy, diagramKit);
+export const learningDiagrams = loadDiagrams(learningCatalog, learningCaseStudy, learningLabs, diagramKit);

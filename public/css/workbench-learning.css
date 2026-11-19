@@ -356,3 +356,59 @@ a.wb-ls-chip:hover{color:var(--text);border-color:var(--line-2)}
 @container (max-width:600px){
   .wb-ls-legend > div{grid-template-columns:minmax(0,1fr)}
 }
+
+/* Worked labs (designs/sidefx-learning-studio-enterprise-v04 scripts/expansion.css; src/views/workbench/learning.js
+ * workedLabPage): figures, the answer mode, Compare's drills, the docked inspector, a lab's retain list and maturity ladder,
+ * the labs on a course page. Only workbench tokens and the learning stylesheet's sizes. */
+.dg-note{margin:0;font-size:13.5px}
+.wb-ls-norun{flex:none;cursor:default}
+.wb-ls-norun .wb-i{width:12px;height:12px}
+.wb-ls-figure + .wb-ls-figure{margin-top:14px}
+.wb-ls-figure-title{margin-top:6px;font-size:13px}
+.wb-ls-reveal-item{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.wb-ls-reveal-h{display:flex;align-items:center;gap:9px;font-size:14px}
+.wb-ls-lookfor h3{font-size:14px}
+.wb-ls-diagram-item{margin-bottom:14px}
+.wb-ls-rests{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}
+.wb-ls-verdict{margin-right:2px;color:var(--text)}
+.wb-ls-retain{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;list-style:none;padding:0}
+.wb-ls-retain li{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 8px;font-size:13.5px}
+.wb-ls-retain li > span:last-child{flex:1 1 260px;min-width:0;overflow-wrap:anywhere}
+.wb-ls-links{display:grid;gap:6px;list-style:none;padding:0;font-size:13.5px}
+.wb-ls-links a{color:var(--accent-light);text-decoration:underline;text-underline-offset:3px}
+.wb-ls-worked{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;font-size:13px}
+.wb-ls-worked a{color:var(--accent-light);text-decoration:underline;text-underline-offset:3px}
+.wb-ls-lab-cards{grid-template-columns:minmax(0,1fr);margin-top:10px}
+.wb-ls-lab-cards .wb-proj-card b{white-space:normal}
+.wb-ls-ordered{list-style:decimal}
+
+/* The answer mode: two links, the open one current, each a Tab stop. */
+.wb-ls-mode{display:inline-flex;gap:2px;padding:2px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.wb-ls-mode-opt{display:inline-flex;align-items:center;height:28px;padding:0 11px;border-radius:8px;font-size:12.5px;font-weight:500;color:var(--muted)}
+.wb-ls-mode-opt:hover{color:var(--text)}
+.wb-ls-mode-opt[aria-current="page"]{color:var(--text);background:var(--panel-2);box-shadow:inset 0 0 0 1px var(--line-2)}
+#wb-ls-predict-section .wb-section-h{flex-wrap:wrap;gap:8px}
+
+/* Compare: a step's number selects the step (and the code in both lanes); drills take written decisions. */
+a.wb-ls-step-link{color:inherit;text-decoration:none}
+a.wb-ls-step-link:hover{color:var(--text)}
+.wb-ls-drill-fields{display:grid;gap:6px;margin-top:10px}
+.wb-ls-drill-fields textarea{min-height:52px}
+
+/* The inspector on Predict, Compare, Explain and Check: after the activity, and docked at the bottom once a term is chosen. */
+.wb-ls-inspector.wb-ls-dock{position:static;margin-top:18px}
+.wb-ls-inspector.wb-ls-dock:has(.wb-ls-card:target,.wb-ls-card[data-wb-ls-chosen]){position:sticky;bottom:8px;z-index:3;max-height:38vh;overflow:auto;background:var(--raise);border-color:var(--line-2)}
+.wb-ls-term-card .wb-ls-pairs{margin-top:8px}
+.wb-ls-term-card .wb-ls-pairs > div{grid-template-columns:minmax(0,1fr)}
+
+/* The maturity ladder: what is reached, where the lab stands, what has not happened. */
+.wb-ls-ladder{display:grid;gap:8px;list-style:none;padding:0}
+.wb-ls-ladder li{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.wb-ls-ladder li > div{display:grid;gap:2px;min-width:0;font-size:13px}
+.wb-ls-ladder li span{color:var(--muted)}
+.wb-ls-ladder small{font-size:12px;color:var(--muted)}
+.wb-ls-ladder-mark{display:grid;place-items:center;flex:none;width:22px;height:22px;border-radius:999px;border:1px solid var(--line-2);color:var(--muted-2)}
+.wb-ls-ladder-reached .wb-ls-ladder-mark{color:var(--green);border-color:rgba(var(--green-rgb),.4)}
+.wb-ls-ladder-here{border-color:rgba(var(--accent-2-rgb),.45)}
+.wb-ls-ladder-here .wb-ls-ladder-mark{color:var(--accent-light);border-color:rgba(var(--accent-2-rgb),.45)}
+.wb-ls-ladder-here small{color:var(--accent-light)}

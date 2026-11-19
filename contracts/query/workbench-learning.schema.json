@@ -1,9 +1,9 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/query/workbench-learning/v3.json",
+  "$id": "https://www.sidefx.io/contracts/query/workbench-learning/v4.json",
   "title": "Query parameters of the Learning Studio",
-  "description": "What the Learning Studio's pages under a project (/p/{id}/learning and below; designs/learning-studio) read from their query string: ?tab a lesson's tab after Explore; ?answer the answer a person chose in a lesson's Predict or Check form or in a case's form, and ?case which case; ?covered each review dimension marked on the capstone checklist; ?from the activity a course file was opened from in the source reader, or the course a published reference was opened from in the reference reader, which its way back returns to. Every one comes from a link or a GET form the server renders. Validated with the generated validator (src/generated/query.js); an invalid value is ignored. Nothing is kept: the server draws the feedback for the answer chosen from the declared content.",
-  "$comment": "Apart from query/workbench, so the studio needs no version of the workbench's shared contracts. A case, an answer and a dimension are also checked against the declared content (content/workbench-learning-catalog) by src/server/workbench/learning-admin.js; one that is not declared is ignored like an invalid value. covered is the one repeated parameter (a checkbox per dimension), read whole (src/lib/validate.js readQueryValues). v2 (designs/learning-studio v0.6): from, for the source reader. v3 (designs/sidefx-learning-studio-enterprise-v04): from also names the course a published reference was opened from (course:<id>), which the reference reader's way back returns to; the server keeps it only when it is a declared course.",
+  "description": "What the Learning Studio's pages under a project (/p/{id}/learning and below; designs/learning-studio) read from their query string: ?tab a lesson's tab after Explore; ?mode a worked lab's Predict answer mode (assessment; absent is practice); ?answer the answer a person chose in a lesson's Predict or Check form or in a case's form, and ?case which case; ?covered each review dimension marked on the capstone checklist; ?from the activity a course file was opened from in the source reader, the course a published reference was opened from in the reference reader, or the worked lab and tab a source or a reference was opened from in either reader, which its way back returns to. Every one comes from a link or a GET form the server renders. Validated with the generated validator (src/generated/query.js); an invalid value is ignored. Nothing is kept: the server draws the feedback for the answer chosen from the declared content.",
+  "$comment": "Apart from query/workbench, so the studio needs no version of the workbench's shared contracts. A case, an answer and a dimension are also checked against the declared content (content/workbench-learning-catalog) by src/server/workbench/learning-admin.js; one that is not declared is ignored like an invalid value. covered is the one repeated parameter (a checkbox per dimension), read whole (src/lib/validate.js readQueryValues). v2 (designs/learning-studio v0.6): from, for the source reader. v3 (designs/sidefx-learning-studio-enterprise-v04): from also names the course a published reference was opened from (course:<id>), which the reference reader's way back returns to; the server keeps it only when it is a declared course. v4 (designs/sidefx-learning-studio-enterprise-v04, the worked labs): mode, a worked lab's answer mode on its Predict tab; from also names the worked lab's tab a reader was opened from, as a token (lab:<id>:<tab>, never a path), which the server keeps only for a declared lab and a tab it has.",
   "type": "object",
   "additionalProperties": false,
   "properties": {
@@ -14,12 +14,18 @@
         "explain",
         "check"
       ],
-      "$comment": "A lesson's tab; Explore is the lesson's own path (src/lib/workbench-paths.js LESSON_TABS)."
+      "$comment": "A lesson's or a worked lab's tab; Explore is the lesson's own path (src/lib/workbench-paths.js LESSON_TABS)."
     },
     "answer": {
       "type": "string",
       "pattern": "^[0-5]$",
-      "$comment": "The index of the answer chosen: an exercise declares at most six answers."
+      "$comment": "The index of the answer chosen: an exercise declares at most six answers (a worked lab's Predict, at most four)."
+    },
+    "mode": {
+      "enum": [
+        "assessment"
+      ],
+      "$comment": "A worked lab's Predict answer mode: assessment draws the reasoning and its code only after the answer is checked. Absent is practice."
     },
     "case": {
       "type": "string",
@@ -53,9 +59,14 @@
           "type": "string",
           "maxLength": 70,
           "pattern": "^course:[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+        },
+        {
+          "type": "string",
+          "maxLength": 110,
+          "pattern": "^lab:[a-z][a-z0-9]*(?:-[a-z0-9]+)*:(?:explore|predict|compare|explain|check)$"
         }
       ],
-      "$comment": "Where a course file was opened from: a lesson's tab (explore is the lesson's own path) or the course outline. Without it the reader returns to where the course cites the file. In the reference reader: course:<id>, the course page it was opened from."
+      "$comment": "Where a course file was opened from: a lesson's tab (explore is the lesson's own path) or the course outline. Without it the reader returns to where the course cites the file. In the reference reader: course:<id>, the course page it was opened from. In either reader, lab:<id>:<tab>, the worked lab's tab it was opened from."
     }
   },
   "examples": [
@@ -81,6 +92,14 @@
     },
     {
       "from": "course:gcp-platform-engineering"
+    },
+    {
+      "tab": "predict",
+      "mode": "assessment",
+      "answer": "1"
+    },
+    {
+      "from": "lab:apigee-oauth-trust-boundary:explain"
     }
   ]
 }

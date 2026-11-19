@@ -34,7 +34,9 @@
         "I04.3",
         "X01.2"
       ],
-      "labs": []
+      "labs": [
+        "apigee-oauth-trust-boundary"
+      ]
     },
     {
       "id": "admission",
@@ -47,7 +49,9 @@
         "I04.3",
         "I05.2"
       ],
-      "labs": []
+      "labs": [
+        "apigee-oauth-trust-boundary"
+      ]
     },
     {
       "id": "duplicate-effects",
@@ -59,7 +63,9 @@
         "I01.3",
         "R04.1"
       ],
-      "labs": []
+      "labs": [
+        "spanner-memorystore-reconciliation"
+      ]
     },
     {
       "id": "local-remote-truth",
@@ -73,7 +79,10 @@
         "R04.1",
         "X02.2"
       ],
-      "labs": []
+      "labs": [
+        "spanner-memorystore-reconciliation",
+        "jvm-slo-incident-diagnosis"
+      ]
     },
     {
       "id": "reconciliation",
@@ -87,7 +96,9 @@
         "I02.3",
         "I03.3"
       ],
-      "labs": []
+      "labs": [
+        "spanner-memorystore-reconciliation"
+      ]
     },
     {
       "id": "data-protection",
@@ -101,7 +112,10 @@
         "R02.3",
         "R04.3"
       ],
-      "labs": []
+      "labs": [
+        "apigee-oauth-trust-boundary",
+        "jvm-slo-incident-diagnosis"
+      ]
     },
     {
       "id": "deployability",
@@ -115,7 +129,10 @@
         "G08.3",
         "M01.3"
       ],
-      "labs": []
+      "labs": [
+        "gke-helm-release-recovery",
+        "terraform-helm-ci-governance"
+      ]
     },
     {
       "id": "portability",
@@ -130,7 +147,9 @@
         "X01.3",
         "X02.1"
       ],
-      "labs": []
+      "labs": [
+        "spanner-memorystore-reconciliation"
+      ]
     }
   ],
   "follow": {

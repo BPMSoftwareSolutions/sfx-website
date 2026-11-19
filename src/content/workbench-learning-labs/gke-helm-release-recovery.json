@@ -1,0 +1,456 @@
+{
+  "$schema": "../../../contracts/editor/content/workbench-learning-lab.schema.json",
+  "id": "gke-helm-release-recovery",
+  "number": "03",
+  "course": "gcp-platform-engineering",
+  "alsoIn": [],
+  "title": "All the Pods are Ready, but customers can’t finish",
+  "lede": "Every Pod reports Ready, yet customers can’t look up their settlements. Before anyone restarts anything, follow one request from the hostname to the Pod and find out what each layer actually knows.",
+  "level": "Senior / Principal",
+  "mechanisms": [
+    "GKE",
+    "Kubernetes Service and readiness",
+    "Helm",
+    "rollout",
+    "dependency isolation",
+    "rollback"
+  ],
+  "competencies": [
+    "PE-01",
+    "PE-02",
+    "PE-04",
+    "PE-05",
+    "PE-06"
+  ],
+  "relatedBriefs": [
+    "G01.1",
+    "G01.2",
+    "G01.3",
+    "G07.2",
+    "R01.1",
+    "R03.1"
+  ],
+  "status": "A teaching design with illustrative YAML. No GKE cluster has been deployed, nothing has been run, and no acceptance results are claimed.",
+  "maturity": "authored",
+  "story": [
+    "The settlement-status API has just been deployed. Kubernetes reports every Pod as Ready. Customers can call `/healthz` and get a 200 back.",
+    "But settlement lookups keep failing. They depend on a downstream store, and that store can’t be reached.",
+    "The team’s first reaction is, “Kubernetes is green. Maybe the customer reports are wrong.”",
+    "What would you inspect before restarting anything?"
+  ],
+  "diagram": "lab-gke-helm-release-recovery",
+  "explore": {
+    "intro": [
+      "Start at the API hostname and follow one settlement lookup inward: DNS, the API gateway, the Kubernetes Service and its EndpointSlice, the Pod, and the store the application depends on.",
+      "At each hop, ask what that layer can actually establish. A Ready condition is meaningful, but it isn’t a promise that the customer’s request was fulfilled.",
+      "In the Deployment, look at which endpoint each probe calls. Then ask what `/ready` would have to check before Ready could tell you anything about a lookup."
+    ],
+    "reveals": [
+      {
+        "title": "An illustrative Deployment",
+        "kind": "teaching-example",
+        "code": [
+          "deployment"
+        ],
+        "note": "Look at what each probe calls. The readiness probe calls `/ready` every 5 seconds, and the liveness probe calls `/healthz` every 15 seconds. Nothing in the YAML says what either handler checks, so it can’t tell you whether Ready covers the settlement store. It’s a teaching example and isn’t deployable as written. On GKE Autopilot, it would also have to satisfy Autopilot’s resource and security admission rules."
+      },
+      {
+        "title": "GKE Autopilot overview",
+        "kind": "framework-standard",
+        "reference": "gke-autopilot",
+        "note": "Read this for what Autopilot takes on for you. Google manages the nodes, scaling and security settings. Autopilot also fills in default resource requests and can change the ones a workload sets. The page says network policy enforcement comes with GKE Dataplane V2, which is on by default in Autopilot clusters. It describes the platform, not this workload. It can’t tell you the service’s SLO or cost, or whether it needs Kubernetes at all."
+      },
+      {
+        "title": "GKE best practices",
+        "kind": "framework-standard",
+        "reference": "gke-best-practices",
+        "note": "This is Google’s index of published GKE guidance, grouped under topics such as networking, operations, reliability and scalability, security and cost optimization. Use it to find the guidance behind a choice you make here, such as how to upgrade or harden a cluster. Following it doesn’t show that any particular cluster is secure or resilient."
+      },
+      {
+        "title": "Using Helm: upgrade, history and rollback",
+        "kind": "framework-standard",
+        "reference": "helm-upgrade",
+        "note": "Read how Helm keeps a release’s history. Every install, upgrade and rollback adds one to the revision number. `helm history` lists the revisions, and `helm rollback` returns the release to the revision you name. The page also says what `--wait` waits for, including ready Pods, before Helm marks a release successful. It describes what Helm does to a release, so it can’t tell you whether a database change or a business effect outside the cluster was reversed."
+      },
+      {
+        "title": "Cloud Deploy overview",
+        "kind": "framework-standard",
+        "reference": "cloud-deploy",
+        "note": "Read this for a second rollback model, one that also covers Cloud Run. Cloud Deploy manages releases, promotion between targets, approvals and rollouts, and it deploys to GKE and Cloud Run. A rollback there is a new rollout of the last release that deployed successfully, with the same parameters. Like a Helm rollback, it redeploys a release, so it can’t recover external work that was already committed."
+      }
+    ],
+    "terms": [
+      {
+        "id": "readiness-probe",
+        "label": "readinessProbe",
+        "kind": "Kubernetes container field",
+        "meaning": "A check the kubelet runs on the container for as long as the container runs. When the check fails, the kubelet marks the container not ready, and the Pod stops getting traffic through matching Services. A failed readiness check never restarts the container.",
+        "whyHere": "Here it calls `/ready` on port 8080 every 5 seconds, starting 2 seconds after the container starts. Whatever that handler checks is all that Ready means for this workload.",
+        "limit": "Ready means the `/ready` handler answered with success, nothing more. If that handler doesn’t check the settlement store, every Pod can be Ready while every lookup fails. If it does check a store that every Pod shares, one store outage marks every Pod not ready at once and leaves the Service with no ready endpoints.",
+        "proof": "Read what the `/ready` handler actually checks. Then, in a fixture, make the store unreachable and watch the Pod’s Ready condition and the Service’s EndpointSlice. Whether customers are served is a separate measurement: count the lookups that return a settlement status."
+      },
+      {
+        "id": "liveness-probe",
+        "label": "livenessProbe",
+        "kind": "Kubernetes container field",
+        "meaning": "A check the kubelet runs to decide whether the container needs a restart. When it fails `failureThreshold` times in a row, three by default, the kubelet kills the container and restarts it.",
+        "whyHere": "Here it calls `/healthz` on port 8080 every 15 seconds. That’s the endpoint customers can call and get a 200 from in this story.",
+        "limit": "A passing liveness probe shows only that the process answers `/healthz`. It says nothing about the settlement store, and restarting the container can’t repair a store outside the Pod.",
+        "proof": "Check the container’s restart count, its last termination reason and the probe failures in the Pod’s events. To learn whether customers are served, measure settlement lookups, not `/healthz`."
+      },
+      {
+        "id": "http-get",
+        "label": "httpGet",
+        "kind": "Kubernetes probe handler",
+        "meaning": "The kubelet sends an HTTP GET to the given path and port. With no `host` set, as here, the request goes to the Pod’s own IP address. A status from 200 up to 399 counts as success. Any other status counts as failure, and so does no answer within the probe’s timeout, one second by default.",
+        "whyHere": "Both probes in this Deployment use it: readiness calls `/ready` and liveness calls `/healthz`, both on port 8080.",
+        "limit": "The kubelet runs on the Pod’s node and calls the Pod’s IP address directly. The request never passes through DNS, the API gateway or the Service, so a passing probe says nothing about those hops.",
+        "proof": "Send a real settlement lookup through the public hostname and compare its answer with the probe’s. Only the lookup travels the path customers use."
+      },
+      {
+        "id": "period-seconds",
+        "label": "periodSeconds",
+        "kind": "Kubernetes probe setting",
+        "meaning": "How often, in seconds, the kubelet runs the probe. It defaults to 10 seconds. Kubernetes treats the probe as failed only after `failureThreshold` failures in a row, and that threshold defaults to 3.",
+        "whyHere": "Readiness runs every 5 seconds here, and liveness every 15. Neither probe sets `failureThreshold`, so each one needs three failures in a row before Kubernetes acts on it.",
+        "limit": "Timing decides how quickly Kubernetes notices a failing check. It can’t make the check look at the right thing, and it doesn’t tell you when customers started failing.",
+        "proof": "Line up the probe failures in the Pod’s events, with their timestamps, against the first failed customer lookup. Your diagnosis has to explain any gap between them."
+      },
+      {
+        "id": "selector",
+        "label": "selector",
+        "kind": "Kubernetes label selector",
+        "meaning": "A selector picks Pods by their labels. A Deployment’s `selector` decides which Pods it manages, and it has to match the labels in the Deployment’s Pod template. A Service’s `selector` decides which Pods the Service sends traffic to.",
+        "whyHere": "The Deployment and the Service in this lab both select `app: settlement-reader`. They’re separate fields on separate objects.",
+        "limit": "Kubernetes doesn’t check that a Service’s selector matches any Pod. A Service that selects nothing is still valid: its EndpointSlices list no Pod addresses, and the Pods keep reporting Ready.",
+        "proof": "Compare the Service’s selector with the labels on the running Pods. Then check that the Service’s EndpointSlices list those Pods’ addresses."
+      },
+      {
+        "id": "replicas",
+        "label": "replicas",
+        "kind": "Kubernetes Deployment field",
+        "meaning": "The number of Pods the Deployment wants running. This one asks for two.",
+        "whyHere": "Two copies let the Service keep sending lookups to a working Pod if one Pod fails. Both copies call the same settlement store.",
+        "limit": "Replicas protect you from losing a Pod, not from losing a dependency every copy shares. When the store is unreachable, both copies fail the same lookups, and more copies won’t change that.",
+        "proof": "In a fixture, make the store unreachable and check whether any replica still returns a settlement status. Then scale up and see whether anything changes."
+      },
+      {
+        "id": "resource-requests",
+        "label": "requests",
+        "kind": "Kubernetes container resource field",
+        "meaning": "The CPU and memory the scheduler uses to decide which node the Pod fits on. This container asks for `250m` of CPU, a quarter of a core, and `256Mi` of memory.",
+        "whyHere": "On Autopilot, Google manages the nodes, and Autopilot fills in default requests for a container that sets none. Stating them keeps the choice visible in review, though Autopilot can still change them to bring them within its allowed range. The “Memory set too low” drill asks what happens when a new deployment sets memory too low.",
+        "limit": "A request isn’t a cap. A container may use more memory than it requested when the node has room. The kernel enforces memory limits, not requests, and Kubernetes reports a container killed for going over its limit as `OOMKilled`. This fragment sets no limits. On an Autopilot cluster that doesn’t support bursting, though, GKE sets the limits equal to the requests, so going over `256Mi` could get this container killed.",
+        "proof": "Read the resource values from the running Pod rather than from this YAML, because Autopilot can set or change them. Then check the container’s last termination reason and its restart count."
+      },
+      {
+        "id": "helm-rollback",
+        "label": "rollback",
+        "kind": "Helm command",
+        "meaning": "`helm rollback` returns a release to an earlier revision. Helm counts the rollback as a new revision, so the revision number goes up by one, just as it does for an install or an upgrade.",
+        "whyHere": "The Helm example ends with it. Helm’s guide presents it as the easy way back when a release doesn’t go as planned. This lab asks what it actually puts back.",
+        "limit": "It restores an earlier Kubernetes release configuration. By itself, it can’t reverse a settlement already committed with a partner, undo an incompatible database migration, or prove that customers are served again.",
+        "proof": "Check each boundary on its own: the revision `helm history` reports, the database schema against what the old code expects, the settlements already committed, and the lookups customers actually complete."
+      }
+    ]
+  },
+  "predict": {
+    "given": [
+      "Every Pod reports Ready, and `/healthz` returns 200. Settlement lookups keep failing because the store they depend on can’t be reached.",
+      "In the Deployment, the readiness probe calls `/ready`, and the liveness probe calls `/healthz`."
+    ],
+    "prompt": "What did Kubernetes actually prove when it reported every Pod as Ready?",
+    "answers": [
+      {
+        "text": "Every settlement lookup is healthy because all Pods are Ready.",
+        "feedback": "Ready means each Pod’s readiness check passed, and here that check is whatever `/ready` tests. The story already rules this answer out: lookups are failing while every Pod is Ready. Readiness has to be designed and interpreted. It isn’t a promise that a customer’s lookup works.",
+        "code": [
+          "deployment"
+        ]
+      },
+      {
+        "text": "The readiness check passes by its own test, whatever `/ready` implements. We still need to find out whether that test covers the store that settlement lookups depend on.",
+        "feedback": "Kubernetes proved only that each Pod’s readiness probe got a successful answer from `/ready`. This answer doesn’t treat Ready as a promise about lookups, and it doesn’t act before anyone understands the failure. Those are the mistakes the other two answers make. Next, find out what `/ready` actually checks, and whether that includes the store the lookups depend on.",
+        "code": [
+          "deployment"
+        ]
+      },
+      {
+        "text": "Restarting all Pods is the safe first action.",
+        "feedback": "If the store is down, a restart can’t repair it, because the store sits outside the Pods. If the cause is inside the Pods, a restart might clear it and take the evidence with it. Restarting before you’ve identified the failure can also make the outage worse. Read what each probe in the Deployment calls, and trace one failing lookup hop by hop, before you change anything.",
+        "code": [
+          "deployment"
+        ]
+      }
+    ],
+    "correct": 1,
+    "rationale": "Ready says only that each Pod’s readiness check passed, so the defensible answer is the one that asks what that check covers. Readiness has to be designed and interpreted, not treated as a magic guarantee. Restarting before you’ve identified the failure can hide useful evidence or make the outage worse. You should also be able to say what `/ready` would have to check before Ready meant anything about settlement lookups, and which hop you’d inspect first.",
+    "code": [
+      "deployment"
+    ]
+  },
+  "compare": {
+    "heading": "Runtimes and rollbacks: what success establishes",
+    "question": "When each of these succeeds, what has it actually established, and what still needs its own evidence?",
+    "lanes": [
+      {
+        "title": "What it establishes",
+        "note": "What you can say once this has succeeded, and nothing more."
+      },
+      {
+        "title": "What still needs its own evidence",
+        "note": "What success here doesn’t show. Each item needs a separate check or decision."
+      }
+    ],
+    "rows": [
+      {
+        "title": "Both candidates return 200 in a demo",
+        "cells": [
+          "The workload starts and answers a request on both GKE Autopilot and Cloud Run.",
+          "Which runtime fits. Two runtimes can both return 200 in a demo and still carry very different operating and scaling burdens. Deciding means comparing request concurrency, startup, observability, runtime controls, security, deployments, reliability, cost and your team’s operating capacity for this workload, and saying which measurements you don’t have yet."
+        ]
+      },
+      {
+        "title": "Running it on GKE Autopilot",
+        "cells": [
+          "The workload runs on nodes Google manages, under Autopilot’s resource and security rules. You get Kubernetes controls such as probes, Services and NetworkPolicy.",
+          "That this service needs Kubernetes, or what its SLO and cost will be. Learning GKE here is worthwhile, but that doesn’t make it the long-term production choice."
+        ],
+        "code": [
+          [
+            "deployment"
+          ],
+          []
+        ]
+      },
+      {
+        "title": "`helm upgrade --wait` succeeds",
+        "cells": [
+          "Helm applied what changed since the last release and recorded a new revision. With `--wait`, it also waited for the Pods to report ready before marking the release successful.",
+          "That customers can finish a lookup. Ready still means only what `/ready` checks."
+        ],
+        "code": [
+          [
+            "helm-commands"
+          ],
+          [
+            "deployment"
+          ]
+        ]
+      },
+      {
+        "title": "`helm rollback` succeeds",
+        "cells": [
+          "An earlier Kubernetes release configuration is back, and Helm has recorded the rollback as a new revision.",
+          "Everything outside that release. By itself, a rollback can’t reverse a settlement already committed with a partner, undo an incompatible database migration, or prove that customers are served again."
+        ],
+        "code": [
+          [
+            "helm-commands"
+          ],
+          [
+            "migration"
+          ]
+        ],
+        "key": true,
+        "why": "This is where the release and the business system part ways. Helm puts back the Kubernetes configuration from an earlier revision. The database schema, the partner’s settlement and whether customers can finish a lookup all sit outside the release, so each needs its own recovery plan and its own evidence."
+      },
+      {
+        "title": "Pods on the previous image report Ready",
+        "cells": [
+          "The previous image is running, and its `/ready` handler answers with success.",
+          "That the old code can read the migrated schema, or that customers are served. Ready says only that `/ready` passed."
+        ],
+        "code": [
+          [
+            "deployment"
+          ],
+          [
+            "migration"
+          ]
+        ]
+      }
+    ],
+    "takeaway": "Each success here establishes less than it seems to. A 200 in a demo doesn’t choose a runtime, and Ready means only what `/ready` checks. A successful rollback brings back an earlier release configuration, but by itself it can’t reverse a committed settlement, undo an incompatible database migration, or prove that customers are served again.",
+    "drills": {
+      "heading": "Fault schedules to exercise",
+      "instruction": "Take each fault on its own, as if it were the only thing wrong, and answer every prompt for it. Write down what you’d observe before you decide what to change.",
+      "prompts": [
+        "What’s the earliest observation that would let you reject a wrong hypothesis?",
+        "Would you stop the rollout, route traffic away, recover the dependency, or leave the service read-only? Why that one?",
+        "What would restarting the Pods or rolling back hide, or leave broken?"
+      ],
+      "items": [
+        {
+          "title": "The Service stops selecting the Pods",
+          "text": "The Service selector no longer matches the Pods. Every Pod still reports Ready.",
+          "code": [
+            "service"
+          ]
+        },
+        {
+          "title": "A required egress path is denied",
+          "text": "A NetworkPolicy denies an egress path the service needs."
+        },
+        {
+          "title": "Memory set too low",
+          "text": "A new deployment sets memory too low, and the container is `OOMKilled` again and again.",
+          "code": [
+            "deployment"
+          ]
+        },
+        {
+          "title": "The old binary can’t read the migrated schema",
+          "text": "A database schema migration is incompatible with the old binary. Rolling back restores the old code, but not the old schema.",
+          "code": [
+            "migration",
+            "helm-commands"
+          ]
+        },
+        {
+          "title": "A retry storm",
+          "text": "After a transient error, a storm of retries overwhelms the backend."
+        }
+      ]
+    }
+  },
+  "explain": {
+    "question": "Walk one request from the customer to the Pod and back. What does each hop know about the customer’s actual experience? Where would you put readiness, service-level monitoring and the proof of reconciliation?",
+    "criteria": [
+      "Follows the request in order through DNS, the API gateway, the Service and its EndpointSlice, the Pod, and the store it depends on, and says what each hop can observe.",
+      "Keeps four signals apart: the process is alive, the Pod is ready, the request was accepted, and the customer got a settlement status back. Gives a counterexample for each one.",
+      "Says what `/ready` should check, and what happens to the Service if every Pod’s readiness depends on the same store.",
+      "Puts service-level monitoring where the customer’s outcome shows up, and says which requests the measurement counts.",
+      "Keeps the proof of reconciliation with the authoritative record, not in a probe, a dashboard or a cached value.",
+      "Says where each guarantee ends: Ready isn’t a finished lookup, and a rollback restores release configuration, not the schema, a committed settlement or the customer’s service."
+    ],
+    "code": [
+      "deployment",
+      "service"
+    ],
+    "references": [
+      "helm-upgrade"
+    ]
+  },
+  "check": {
+    "deliverables": [
+      "A request-path diagram from the API hostname to the Pod and the store behind it, showing what each hop can establish.",
+      "A failure matrix for the five fault schedules, with the earliest observation that rejects a wrong hypothesis and the action you’d take for each.",
+      "A runtime decision between GKE Autopilot and Cloud Run for this workload, saying why each one qualifies or fails and which measurements are missing.",
+      "A report on what a rollback can’t undo, separating release configuration, database schema and data, and external settlements.",
+      "A proposed SLI for settlement lookups, saying which requests it counts and what counts as success.",
+      "Any test you describe but haven’t run, labeled `PROPOSED`. A passing green dot isn’t evidence without its execution record."
+    ],
+    "retain": [
+      {
+        "text": "Your request-path diagram and failure matrix.",
+        "kind": "learner-demonstration"
+      },
+      {
+        "text": "Your runtime decision, your report on what a rollback can’t undo, and your proposed SLI.",
+        "kind": "learner-demonstration"
+      },
+      {
+        "text": "Any fixture you design, such as a Service whose selector matches no Pods. Keep it labeled `PROPOSED` until it has actually run. It counts as a result only then, and only with its execution record.",
+        "kind": "local-fixture-result"
+      },
+      {
+        "text": "The Deployment and the other examples in this lab, still labeled as teaching examples. None was deployed or run, and the image digest is a placeholder.",
+        "kind": "teaching-example"
+      },
+      {
+        "text": "The GKE Autopilot, GKE best-practices, Helm, Cloud Deploy and Kubernetes documentation you relied on, with the date you read each page. It describes documented behavior, not anything observed in a cluster.",
+        "kind": "framework-standard"
+      }
+    ],
+    "notProven": [
+      "How any of this behaves on a real GKE cluster. Nothing was deployed, and the image digest is a placeholder.",
+      "What `sfx-springboot`’s own health endpoints check. The probe paths here are a design choice for this lab, which cites no repository code.",
+      "Which runtime this service should use in production. Studying GKE here doesn’t make it the long-term choice.",
+      "Any latency, startup time, concurrency figure or cost for either runtime. None was measured.",
+      "That a rollback restores the service. By itself, it can’t reverse a committed settlement or undo an incompatible migration.",
+      "That any check passed, unless its execution record is attached."
+    ],
+    "impact": "Platform teams provide a repeatable way to deploy a workload and diagnose it. Product teams still decide what their own service must deliver, but they stop inventing basic rollout and infrastructure safety for themselves."
+  },
+  "basis": [
+    "gke-autopilot",
+    "gke-best-practices",
+    "helm-upgrade",
+    "cloud-deploy"
+  ],
+  "code": {
+    "deployment": {
+      "kind": "teaching-example",
+      "language": "yaml",
+      "title": "An illustrative Deployment for `settlement-reader` (teaching example)",
+      "note": "Copied exactly from the lab. It isn’t deployable as written, because the image digest is a deliberate placeholder. The readiness path is a design choice, not a claim about `sfx-springboot`’s current endpoint.",
+      "lines": [
+        "apiVersion: apps/v1",
+        "kind: Deployment",
+        "metadata:",
+        "  name: settlement-reader",
+        "spec:",
+        "  replicas: 2",
+        "  selector:",
+        "    matchLabels: {app: settlement-reader}",
+        "  template:",
+        "    metadata:",
+        "      labels: {app: settlement-reader}",
+        "    spec:",
+        "      containers:",
+        "        - name: api",
+        "          image: example.invalid/settlement-reader@sha256:PLACEHOLDER",
+        "          ports: [{containerPort: 8080}]",
+        "          resources:",
+        "            requests: {cpu: 250m, memory: 256Mi}",
+        "          readinessProbe:",
+        "            httpGet: {path: /ready, port: 8080}",
+        "            initialDelaySeconds: 2",
+        "            periodSeconds: 5",
+        "          livenessProbe:",
+        "            httpGet: {path: /healthz, port: 8080}",
+        "            periodSeconds: 15"
+      ]
+    },
+    "service": {
+      "kind": "teaching-example",
+      "language": "yaml",
+      "title": "A Service for `settlement-reader` (teaching example written for this lab)",
+      "note": "Written for this lab and never deployed. It shows how the Service picks its Pods: by the `app: settlement-reader` label that the Deployment’s Pod template carries. It doesn’t show how traffic gets from the API gateway to the Service.",
+      "lines": [
+        "# Teaching example written for this lab; not deployed.",
+        "apiVersion: v1",
+        "kind: Service",
+        "metadata:",
+        "  name: settlement-reader",
+        "spec:",
+        "  selector: {app: settlement-reader}",
+        "  ports: [{port: 80, targetPort: 8080}]"
+      ]
+    },
+    "helm-commands": {
+      "kind": "teaching-example",
+      "language": "bash",
+      "title": "Helm upgrade, history and rollback (teaching example written for this lab)",
+      "note": "Written for this lab and never run. `helm upgrade` applies what changed since the last release and records a new revision. With `--wait`, Helm also waits for the Pods to report ready before it marks the release successful. `helm history` lists the revisions. `helm rollback settlement-reader 3` returns the release to revision 3. The number is only an example. By itself, a rollback doesn’t reverse a database migration or a partner’s settlement.",
+      "lines": [
+        "# Teaching example written for this lab; these commands were never run.",
+        "helm upgrade settlement-reader ./chart --values values.yaml --wait",
+        "helm history settlement-reader",
+        "helm rollback settlement-reader 3"
+      ]
+    },
+    "migration": {
+      "kind": "teaching-example",
+      "language": "sql",
+      "title": "A migration that drops a column the old binary reads (teaching example written for this lab)",
+      "note": "Written for this lab and never run. In this example, the migration ships with the new release, and the old binary still selects `status`. After `helm rollback`, the old binary is back, but the column is gone. The rollback by itself leaves the schema migrated.",
+      "lines": [
+        "-- Teaching example written for this lab; never run.",
+        "-- The new release stopped reading status, so its migration drops the column.",
+        "ALTER TABLE settlement_batch DROP COLUMN status;"
+      ]
+    }
+  }
+}

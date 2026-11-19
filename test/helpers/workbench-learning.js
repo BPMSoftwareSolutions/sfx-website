@@ -39,7 +39,7 @@ import { diagramKit, learningDiagrams } from '../../src/policy/learning-diagram.
 import { workbenchPaths } from '../../src/lib/workbench-paths.js';
 import { readQueryValues } from '../../src/lib/validate.js';
 import { schemas as querySchemas, validators as queryValidators } from '../../src/generated/query.js';
-import { learningCopy, learningCatalog, learningSources, learningHints, learningReferences, learningCaseStudy, workbenchProjects } from '../../src/content/workbench.js';
+import { learningCopy, learningCatalog, learningSources, learningHints, learningReferences, learningCaseStudy, learningLabs, workbenchProjects } from '../../src/content/workbench.js';
 import { bootIdentity, signIn } from './identity.js';
 import { startApp } from './server-harness.js';
 import { workbenchBrowser } from './workbench-admin.js';
@@ -77,7 +77,7 @@ const courseOfBrief = (id) => BRIEFS.find((/** @type {any} */ c) => briefsOf(c).
 /** @param {string} id */
 const courseOfModule = (id) => BRIEFS.find((/** @type {any} */ c) => c.modules.some((/** @type {any} */ m) => m.id === id));
 const TABS = ['explore', 'predict', 'compare', 'explain', 'check'];
-const STUDIO_KEYS = ['workbench-learning', 'workbench-learning-path', 'workbench-learning-course', 'workbench-learning-lesson', 'workbench-learning-cases', 'workbench-learning-lab', 'workbench-learning-review', 'workbench-learning-source', 'workbench-learning-analysis', 'workbench-learning-reference', 'workbench-learning-case-study'];
+const STUDIO_KEYS = ['workbench-learning', 'workbench-learning-path', 'workbench-learning-course', 'workbench-learning-lesson', 'workbench-learning-cases', 'workbench-learning-lab', 'workbench-learning-review', 'workbench-learning-source', 'workbench-learning-analysis', 'workbench-learning-reference', 'workbench-learning-case-study', 'workbench-learning-worked-lab'];
 const ROLES = ['keyword', 'branch', 'type', 'function', 'annotation', 'string', 'comment'];
 /** Analyze code's views, in the order its words name them (content/workbench-learning analysis.lens). */
 const LENSES = Object.keys(C.analysis.lens);
@@ -165,6 +165,66 @@ function revealHolds(reveal, ids, tab, states = {}, code = L.code) {
     return linked && JSON.stringify(lines.map((l) => [l?.n, l?.text])) === JSON.stringify(text.slice(x.first - 1, x.last).map((t, k) => [x.first + k, t]));
   });
 }
+
+/* ------------------------------------------------------------------ the worked labs */
+
+/** The worked labs (content/workbench-learning-lab). @type {any[]} */
+const LABS = [...learningLabs];
+/** The worked labs' own words (content/workbench-learning worked). @type {any} */
+const X = C.worked;
+/** @param {string} id */
+const courseById = (id) => K.courses.find((/** @type {any} */ c) => c.id === id);
+/** A lab's address, on a tab, in a Predict mode: the way the studio links it. @param {any} lab @param {string} [tab] @param {string} [mode] */
+const labAt = (lab, tab = 'explore', mode = 'practice') => {
+  const base = paths.learningLesson(P, lab.course, lab.id);
+  const query = { ...(tab === 'explore' ? {} : { tab }), ...(mode === 'assessment' ? { mode } : {}) };
+  return Object.keys(query).length ? paths.withQuery(base, query) : base;
+};
+/** A lab's number and title as the cards and the palette name it. @param {any} lab */
+const labName = (lab) => C.nav.lab.replace('{nn}', lab.number).replace('{title}', lab.title);
+/** Whether an evidence kind is a run's result, which says so until a run is recorded (content/workbench-learning evidence). @param {string} kind */
+const isResult = (kind) => Boolean(/** @type {any} */ (C.evidence)[kind].result);
+/** What a course's card says of its worked labs, as the content words it. @param {any} c */
+const labsSaid = (c) => (c.labs.length === 0 && c.sharedLabs.length
+  ? C.catalog.labsShared.replace('{n}', String(c.sharedLabs.length)).replace('{course}', courseById(LABS.find((l) => l.id === c.sharedLabs[0]).course).title)
+  : c.labs.length === 0 ? C.catalog.labsNone : c.labs.length === 1 ? C.catalog.labsOne : C.catalog.labsMany.replace('{n}', String(c.labs.length)));
+/** The labs that work through a brief. @param {string} id */
+const labsOfBrief = (id) => LABS.filter((l) => l.relatedBriefs.includes(id));
+
+/**
+ * Every evidence figure a lab page draws, in order: the kind it declares, the code or the reference it shows, and its html.
+ * @param {string} html @returns {{kind: string, code: string | undefined, reference: string | undefined, html: string}[]}
+ */
+function labFigures(html) {
+  const open = '<figure class="wb-ls-evidence wb-ls-figure"';
+  return html.split(open).slice(1).map((chunk) => {
+    const body = chunk.slice(0, chunk.indexOf('</figure>'));
+    const head = body.slice(0, body.indexOf('>'));
+    const attr = (/** @type {string} */ n) => new RegExp(`\\sdata-${n}="([^"]*)"`).exec(head)?.[1];
+    return { kind: attr('evidence') ?? '', code: attr('code'), reference: attr('reference'), html: `${open}${body}</figure>` };
+  });
+}
+/**
+ * Every Reveal disclosure of a block of a lab page, in order: whether it is closed, the words of its summary and the figures
+ * it holds. @param {string} html
+ */
+function labReveals(html) {
+  return [...html.matchAll(/<details class="wb-ls-rationale wb-ls-reveal"( open)?><summary>([\s\S]*?)<\/summary>([\s\S]*?)<\/details>/g)]
+    .map((m) => ({ closed: !m[1], summary: textOf(m[2]), figures: labFigures(m[3]), html: m[0] }));
+}
+/**
+ * Whether a Reveal draws exactly the code, then the references, a claim names, closed, under the words for what it holds;
+ * a claim that names none has no Reveal.
+ * @param {ReturnType<typeof labReveals>[number] | undefined} reveal @param {{code?: string[], references?: string[]}} o
+ */
+function labRevealHolds(reveal, { code = [], references = [] }) {
+  if (!code.length && !references.length) return reveal === undefined;
+  const words = code.length && references.length ? X.revealBoth : code.length ? X.revealCode : X.revealStandard;
+  return reveal !== undefined && reveal.closed && reveal.summary.startsWith(words)
+    && JSON.stringify(reveal.figures.map((f) => f.code ?? f.reference)) === JSON.stringify([...code, ...references]);
+}
+/** The part of a lab page the lab draws: from its page body to its way onward (the studio's own chrome has forms of its own). @param {string} html */
+const labBody = (html) => html.slice(html.indexOf('<div class="wb-page wb-ls-page">'), html.indexOf('<nav class="wb-row wb-ls-actions"'));
 
 /* ------------------------------------------------------------------ code tooltips */
 
@@ -283,11 +343,12 @@ const placements = [
   ...K.courses.flatMap((/** @type {any} */ c) => c.modules.filter((/** @type {any} */ m) => m.diagram).map((/** @type {any} */ m) => ({ section: `module:${m.id}`, diagram: m.diagram, flows: undefined, context: m.title, page: c === R ? 'course' : `course:${c.id}` }))),
   ...(L.diagram ? [{ section: `lesson:${L.id}`, diagram: L.diagram.id, flows: L.diagram.flows, context: L.title, page: 'explore' }] : []),
   ...(K.lab.diagram ? [{ section: `lab:${K.lab.id}`, diagram: K.lab.diagram, flows: undefined, context: K.lab.title, page: 'lab' }] : []),
+  ...LABS.filter((l) => l.diagram).map((l) => ({ section: `lab:${l.id}`, diagram: l.diagram, flows: undefined, context: l.title, page: `worked:${l.id}`, open: true })),
   { section: 'case:people', diagram: Q.diagrams.people, flows: undefined, context: C.case.people, page: 'case' },
   { section: 'case:follow', diagram: Q.diagrams.follow, flows: undefined, context: C.case.follow, page: 'case', open: true },
   { section: 'case:scenarios', diagram: Q.diagrams.scenarios, flows: undefined, context: C.case.scenarios, page: 'case' },
 ];
-/** Which page a path is where diagrams are placed (the course, the lesson's Explore, also for a tab it does not declare, the lab), or ''. @param {string} at */
+/** Which page a path is where diagrams are placed (the course, the lesson's Explore, also for a tab it does not declare, the lab, a worked lab's Explore), or ''. @param {string} at */
 function pageOf(at) {
   const u = new URL(at, 'http://localhost');
   if (u.pathname === paths.learningCourse(P, R.id)) return 'course';
@@ -295,6 +356,8 @@ function pageOf(at) {
   if (brief) return `course:${brief.id}`;
   if (u.pathname === LESSON) { const tab = u.searchParams.get('tab') ?? ''; return TABS.includes(tab) ? tab : 'explore'; }
   if (u.pathname === paths.learningLab(P, K.lab.id)) return 'lab';
+  const worked = LABS.find((l) => u.pathname === paths.learningLesson(P, l.course, l.id));
+  if (worked) return TABS.includes(u.searchParams.get('tab') ?? '') && u.searchParams.get('tab') !== 'explore' ? '' : `worked:${worked.id}`;
   if (u.pathname === CASE) return 'case';
   return '';
 }
@@ -422,7 +485,7 @@ async function drive({ t, boot, bootOpts, fetchFor }) {
   /** @type {Record<string, boolean>} */
   const facts = {};
   /** A fact holds only if every measurement of it holds. @param {string} name @param {boolean} holds */
-  const fact = (name, holds) => { facts[name] = (facts[name] ?? true) && holds; };
+  const fact = (name, holds) => { if (!holds && process.env.LDEBUG) console.error('RED', name, (new Error().stack ?? '').split('\n')[2].trim()); facts[name] = (facts[name] ?? true) && holds; };
   /** Where terms carried tooltips, and where lesson notes and compound terms were drawn. */
   const surfaces = { explore: 0, tabs: 0, reader: 0, document: 0, analysis: 0, notes: 0, compound: 0 };
   /** Measure a page's code tooltips. @param {string} html @param {keyof typeof surfaces} [where] */
@@ -459,8 +522,9 @@ async function drive({ t, boot, bootOpts, fetchFor }) {
     const groups = [...html.matchAll(/<div class="wb-pal-grp" role="group" aria-label="([^"]*)">/g)].map((m) => decode(m[1]));
     const items = [...html.matchAll(/<a class="wb-pal-item[^"]*" href="([^"]*)"[^>]*>[\s\S]*?<span class="wb-pal-t">([^<]*)<\/span>/g)];
     fact('paletteAfterWorkbench', groups.indexOf(C.nav.label) > groups.indexOf('Go to') && groups.indexOf('Go to') >= 0 && items.length > 0 && !items[0][1].includes('/learning') && items.some((m) => decode(m[1]) === LESSON));
-    // Every entry and the lesson, each course by its full title.
+    // Every entry, the lesson and every worked lab (named as the content names it), each course by its full title.
     fact('paletteReachesCourses', all.every((href) => items.some((m) => decode(m[1]) === href)) && items.some((m) => decode(m[1]) === LESSON)
+      && LABS.every((lab) => items.some((m) => decode(m[1]) === labAt(lab) && decode(m[2]) === labName(lab)))
       && K.courses.every((/** @type {any} */ c) => items.some((m) => decode(m[1]) === paths.learningCourse(P, c.id) && decode(m[2]) === c.title)));
     // Every declared reference opens in the studio's reader from the palette, named by its title.
     fact('paletteReachesReferences', [...learningReferences.references.values()].every((/** @type {any} */ r) => items.some((m) => decode(m[1]) === paths.learningReference(P, r.id) && decode(m[2]).includes(r.title))));
@@ -483,10 +547,11 @@ async function drive({ t, boot, bootOpts, fetchFor }) {
       : said.includes(C.catalog.springMeta.replace('{lessons}', String(c.modules.reduce((/** @type {number} */ n, /** @type {any} */ m) => n + m.lessons.length, 0))).replace('{lesson}', c.lesson.id));
     return decode(cards[i]?.[1] ?? '') === paths.learningCourse(P, c.id) && said.includes(c.title) && meta;
   }));
+  // A card says how many worked labs its course lists, in the content's words (or that it has none), and claims no interactive lesson; the catalog counts every lab.
   fact('coursesNotOverstated', BRIEFS.every((/** @type {any} */ c) => {
     const said = textOf(cards[K.courses.indexOf(c)]?.[2] ?? '');
-    return c.labs.length === 0 && c.sharedLabs.length === 0 && said.includes(C.catalog.labsNone) && !/interactive/i.test(said);
-  }));
+    return said.includes(labsSaid(c)) && !/interactive/i.test(said);
+  }) && textOf(catalog.text).includes(C.catalog.coursesNote.replace('{courses}', String(K.courses.length)).replace('{briefs}', String(BRIEFS.reduce((/** @type {number} */ n, /** @type {any} */ c) => n + briefsOf(c).length, 0))).replace('{labs}', String(LABS.length))));
   // The shared case study: a card under its own heading, linking it and saying what it is.
   const caseCardHolds = (/** @type {string} */ block) => {
     const m = /<a class="wb-proj-card[^"]*" href="([^"]*)">([\s\S]*?)<\/a>/.exec(block);
@@ -535,17 +600,35 @@ async function drive({ t, boot, bootOpts, fetchFor }) {
   // and every brief (a question, what to investigate, a counterexample, what to bring), each brief labeled a brief and linking
   // nothing; the worked labs are none yet, said in the empty state; every reference opens in the studio's own reader.
   const competencyTitles = new Map(K.path.competencies.map((/** @type {any} */ x) => [x.id, x.title]));
+  /** The briefs courses whose page was walked. @type {any[]} */
+  const labCourses = [];
   for (const c of BRIEFS) {
     const page = await get(`the course of lesson briefs: ${c.title}`, paths.learningCourse(P, c.id));
     frame(page.text, `course:${c.id}`);
     const said = textOf(page.text);
     fact('coursesNotOverstated', said.includes(plain(c.lede)) && said.includes(plain(c.outcome)) && said.includes(C.course.status) && said.includes(C.course.statusText.replace('{briefs}', String(briefsOf(c).length)).replace('{modules}', String(c.modules.length))) && page.text.includes('data-maturity="brief"') && !/interactive lesson/i.test(said.replace(C.course.statusText.replace('{briefs}', String(briefsOf(c).length)).replace('{modules}', String(c.modules.length)), '')));
+    // The worked labs the course owns and the ones it lists by reference (marked with the course that owns them), each a card linking its lab;
+    // a course that lists none says so in its empty state and draws no lab card.
     const labs = element(page.text, /<section class="wb-ls-panel wb-ls-context"/, 'section');
-    fact('labsHonest', labs.includes('data-empty="labs"') && textOf(labs).includes(C.course.noLabs) && textOf(labs).includes(C.course.noLabsText) && !labs.includes('wb-proj-card') && c.labs.length === 0 && c.sharedLabs.length === 0);
+    const listed = [...c.labs, ...c.sharedLabs].map((/** @type {string} */ id) => LABS.find((l) => l.id === id));
+    const cardsHere = [...labs.matchAll(/<a class="wb-proj-card[^"]*" href="([^"]*)">([\s\S]*?)<\/a>/g)];
+    fact('labsHonest', listed.length === 0
+      ? labs.includes('data-empty="labs"') && textOf(labs).includes(C.course.noLabs) && textOf(labs).includes(C.course.noLabsText) && cardsHere.length === 0
+      : !labs.includes('data-empty="labs"') && textOf(labs).includes(C.course.labsText) && !textOf(labs).includes(C.course.noLabs) && cardsHere.length === listed.length
+        && listed.every((/** @type {any} */ lab, /** @type {number} */ i) => {
+          const card = textOf(cardsHere[i]?.[2] ?? '');
+          return decode(cardsHere[i]?.[1] ?? '') === labAt(lab) && card.includes(labName(lab)) && card.includes(plain(lab.lede)) && card.includes(X.maturity.lab) && !/interactive/i.test(card)
+            && card.includes(C.course.sharedFrom.replace('{course}', courseById(lab.course).title)) === (lab.course !== c.id);
+        }));
+    labCourses.push(c);
     // The shared case: its card under its heading, and the page's way onward to it.
     const shared = caseOffered(page.text, C.course.caseStudy);
     const onward = element(page.text, /<nav class="wb-row wb-ls-actions"/, 'nav');
-    fact('caseStudyCards', Boolean(shared) && caseCardHolds(String(shared)) && hrefs(onward).includes(CASE) && textOf(onward).includes(C.course.openCase));
+    // The page's way onward: the course's first worked lab, else the case study.
+    const firstLab = listed[0];
+    fact('caseStudyCards', Boolean(shared) && caseCardHolds(String(shared)) && (firstLab
+      ? hrefs(onward).includes(labAt(firstLab)) && textOf(onward).includes(C.course.startLab.replace('{nn}', firstLab.number))
+      : hrefs(onward).includes(CASE) && textOf(onward).includes(C.course.openCase)));
     fact('briefsDrawn', (page.text.match(/<details class="wb-ls-details" id="module-[A-Z]\d\d" name="modules"/g) ?? []).length === c.modules.length);
     const at = c.modules.map((/** @type {any} */ m) => page.text.indexOf(`<details class="wb-ls-details" id="module-${m.id}" name="modules"`));
     for (const [i, m] of c.modules.entries()) {
@@ -556,7 +639,9 @@ async function drive({ t, boot, bootOpts, fetchFor }) {
       fact('briefsDrawn', articles.length === m.briefs.length && m.briefs.every((/** @type {any} */ b, /** @type {number} */ k) => {
         const article = articles[k]?.[3] ?? '';
         const t = textOf(article);
-        return articles[k]?.[2] === b.id && articles[k]?.[1] === b.id.replace('.', '-') && article.includes('data-maturity="brief"') && !/<a\s/.test(article)
+        return articles[k]?.[2] === b.id && articles[k]?.[1] === b.id.replace('.', '-') && article.includes('data-maturity="brief"')
+          // A brief is no lesson and links none: the only links it draws are to the worked labs that work through it.
+          && JSON.stringify(hrefs(article)) === JSON.stringify(labsOfBrief(b.id).map((l) => labAt(l))) && (labsOfBrief(b.id).length === 0 || t.includes(C.course.workedIn))
           && [b.id, plain(b.title), plain(b.learnerQuestion), plain(b.investigation), plain(b.failureCounterexample), plain(b.evidenceObligation), C.course.investigate, C.course.counterexample, C.course.bring].every((x) => t.includes(x));
       }));
       fact('referencesOpenInStudio', m.references.every((/** @type {string} */ r) => hrefs(block).includes(paths.withQuery(paths.learningReference(P, r), { from: `course:${c.id}` })))
@@ -616,9 +701,11 @@ async function drive({ t, boot, bootOpts, fetchFor }) {
         const brief = owner && briefsOf(owner).find((/** @type {any} */ x) => x.id === b);
         const target = owner ? `${paths.learningCourse(P, owner.id)}#brief-${b.replace('.', '-')}` : '';
         return Boolean(brief) && links.includes(target) && text.includes(`${b} ${plain(brief.title)}`) && (pages.get(target.split('#')[0]) ?? '').includes(` id="brief-${b.replace('.', '-')}" `);
-      }) && links.length === v.briefs.length
-      // The worked labs: none are declared yet, and the row says so.
-      && (v.labs.length === 0 ? text.includes(`${CW.labs}${CW.noLabs}`) && v.labs.length === 0 : v.labs.every((/** @type {string} */ l) => text.includes(l))));
+      })
+      // The worked labs: each linked, named as the content names it, in the order the invariant lists them (the labs' own pages are walked below); a row with none says so.
+      && JSON.stringify(links.filter((h) => !h.includes('#brief-'))) === JSON.stringify(v.labs.map((/** @type {string} */ id) => labAt(LABS.find((l) => l.id === id))))
+      && links.length === v.briefs.length + v.labs.length
+      && (v.labs.length === 0 ? text.includes(`${CW.labs}${CW.noLabs}`) : v.labs.every((/** @type {string} */ id) => text.includes(labName(LABS.find((l) => l.id === id))) && !text.includes(`${CW.labs}${CW.noLabs}`))));
   }
   const follow = element(cs, /<section id="follow-one-batch">/, 'section');
   const followText = element(follow, /<details class="dg-text">/, 'details');
@@ -935,6 +1022,290 @@ async function drive({ t, boot, bootOpts, fetchFor }) {
   const clear = hrefs(review.text).find((h) => h === `${paths.learningReview(P, K.review.id)}#wb-ls-coverage`);
   fact('coverageOnly', Boolean(clear));
 
+  // The worked labs (content/workbench-learning-lab): each reached from its course's card, then its five activities through the tab
+  // bar's own links, Predict through its GET form with every answer in practice and in assessment, the readers opened from each
+  // tab and back, and the hostile queries a lab ignores. Everything is read from the lab's content, never typed by hand.
+  /** What a link out of a Reveal does, in the tabs that hold a draft: it opens a new browser tab and says so. @param {string} html */
+  const linksOpenNewTab = (html) => labReveals(html).every((r) => [...r.html.matchAll(/<a\s[^>]*href="([^"]*)"([^>]*)>([\s\S]*?)<\/a>/g)]
+    .every((a) => decode(a[1]).startsWith('#') || (a[2].includes('target="_blank"') && /rel="noopener"/.test(a[2]) && a[3].includes(X.newTab))));
+  for (const lab of LABS) {
+    const owner = /** @type {any} */ (courseById(lab.course));
+    const base = paths.learningLesson(P, lab.course, lab.id);
+    /** Every page of the lab walked: its tab, its Predict mode, its address and its html. @type {{tab: string, mode: string, at: string, html: string}[]} */
+    const seenPages = [];
+    /** @param {string} label @param {string} at @param {string} tab @param {string} [mode] */
+    const visit = async (label, at, tab, mode = 'practice') => {
+      const res = await get(`lab ${lab.number}: ${label}`, at);
+      seenPages.push({ tab, mode, at, html: res.text });
+      return /** @type {string} */ (res.text);
+    };
+    const waitingWords = [plain(lab.predict.rationale), ...lab.predict.answers.map((/** @type {any} */ a) => plain(a.feedback)), ...lab.explore.terms.map((/** @type {any} */ t) => plain(t.meaning))];
+
+    /** The tab bar, the breadcrumb, the heading and the title of a lab page: five tab links with exactly the open one current, under a breadcrumb that ends at the lab inside its course. @param {string} html @param {string} tab */
+    const tabsHold = (html, tab) => {
+      const tags = [...element(html, /<nav class="wbm-tabs wb-ls-tabs"/, 'nav').matchAll(/<a class="wbm-tab" href="([^"]*)"([^>]*)>[\s\S]*?<span>([^<]*)<\/span>/g)];
+      const top = element(html, /<div class="wb-tb-left">/, 'div');
+      const crumbs = [...top.matchAll(/<a class="wb-crumb[^"]*" href="([^"]*)">[\s\S]*?<span>([^<]*)<\/span><\/a>/g)].map((m) => [decode(m[1]), decode(m[2])]);
+      const last = /<span class="wb-page-title">[\s\S]*?<span>([^<]*)<\/span><\/span>/.exec(top);
+      return tags.length === TABS.length
+        && tags.every((m, n) => decode(m[3]) === C.lesson.tabs[TABS[n]] && decode(m[1]) === labAt(lab, TABS[n]) && !/\s(?:role|tabindex)=/.test(m[2]) && m[2].includes('aria-current="page"') === (TABS[n] === tab))
+        && JSON.stringify(crumbs.map((c) => c[0])) === JSON.stringify([paths.projects(), paths.project(P), paths.learning(P), paths.learningCourse(P, owner.id)])
+        && crumbs[2][1] === C.nav.catalog && crumbs[3][1] === owner.navTitle && decode(last?.[1] ?? '') === X.crumb.replace('{nn}', lab.number)
+        && decode((/<title>([^<]*)<\/title>/.exec(html) ?? [])[1] ?? '').includes(lab.title)
+        && decode((/<h1>([^<]*)<\/h1>/.exec(html) ?? [])[1] ?? '') === lab.title
+        && textOf(element(html, /<p class="wb-kicker">/, 'p')) === C.kickers.lab.replace('{course}', owner.title).replace('{nn}', lab.number);
+    };
+    /** Practice and Assessment: two links with one current, the form carrying its tab and the mode, the page saying why. @param {string} html @param {string} mode */
+    const modeHolds = (html, mode) => {
+      const links = [...element(html, /<nav class="wb-ls-mode"/, 'nav').matchAll(/<a class="wb-ls-mode-opt" href="([^"]*)"([^>]*)>([^<]*)<\/a>/g)];
+      const body = labBody(html);
+      return links.length === 2 && links.every((m, n) => decode(m[1]) === labAt(lab, 'predict', ['practice', 'assessment'][n]) && decode(m[3]) === X[['practice', 'assessment'][n]] && m[2].includes('aria-current="page"') === (['practice', 'assessment'][n] === mode))
+        && body.includes('<input type="hidden" name="tab" value="predict">') && body.includes('<input type="hidden" name="mode" value="assessment">') === (mode === 'assessment')
+        && textOf(body).includes(mode === 'assessment' ? X.assessmentNote : X.practiceNote);
+    };
+
+    // Explore, from the course's card; then the tab bar's own links to every other activity.
+    /** @type {Record<string, string>} */
+    const tabPage = { explore: await visit('Explore', labAt(lab), 'explore') };
+    const tabLinks = [...element(tabPage.explore, /<nav class="wbm-tabs wb-ls-tabs"/, 'nav').matchAll(/<a class="wbm-tab" href="([^"]*)"/g)].map((m) => decode(m[1]));
+    fact('labTabs', JSON.stringify(tabLinks) === JSON.stringify(TABS.map((t) => labAt(lab, t))) && hrefs(pages.get(paths.learningCourse(P, owner.id)) ?? '').includes(tabLinks[0]));
+    for (const [i, href] of tabLinks.entries()) if (i > 0 && TABS[i]) tabPage[TABS[i]] = await visit(C.lesson.tabs[TABS[i]], href, TABS[i]);
+    for (const tab of TABS) {
+      if (!tabPage[tab]) { fact('labTabs', false); continue; }
+      frame(tabPage[tab], `course:${owner.id}`, true);
+      fact('labTabs', tabsHold(tabPage[tab], tab));
+    }
+
+    // Predict: the mode links, then every answer through the rendered GET form, in practice and in assessment.
+    const modeLinks = [...element(tabPage.predict ?? '', /<nav class="wb-ls-mode"/, 'nav').matchAll(/<a class="wb-ls-mode-opt" href="([^"]*)"/g)].map((m) => decode(m[1]));
+    const predictions = { practice: tabPage.predict ?? '', assessment: modeLinks[1] ? await visit('Predict in assessment, before an answer', modeLinks[1], 'predict', 'assessment') : '' };
+    const exercise = lab.predict;
+    /** What an answer's feedback rests on: the kinds of the code it opens and a standard, when it cites one. @param {any} a */
+    const restsOn = (a) => [...new Set([...(a.code ?? []).map((/** @type {string} */ c) => lab.code[c].kind), ...((a.references ?? []).length ? ['framework-standard'] : [])])].sort();
+    for (const mode of /** @type {const} */ (['practice', 'assessment'])) {
+      const first = predictions[mode];
+      const action = decode((first.match(/<form class="wb-ls-panel wb-ls-exercise" method="get" action="([^"]*)" id="wb-ls-predict"/) ?? [])[1] ?? '');
+      fact('labPredictGet', action.split('#')[0] === base && [...labBody(first).matchAll(/<form\b[^>]*>/g)].every((f) => /method="get"/.test(f[0]) && decode(/action="([^"]*)"/.exec(f[0])?.[1] ?? '').split('#')[0] === base));
+      fact('labAssessmentMode', modeHolds(first, mode));
+      const before = labBody(first);
+      if (mode === 'assessment') {
+        // Before an answer: no feedback, no reasoning, no code, no term card; the page says why.
+        fact('labAssessmentUnaided', !before.includes('wb-ls-feedback') && !/class="wb-note (?:wb-ls-note-ok|wb-note-warn)"/.test(before) && !before.includes('wb-ls-card') && !before.includes('data-wb-ls-inspector')
+          && !before.includes('wb-ls-rationale') && !before.includes('wb-ls-evidence') && waitingWords.every((w) => !textOf(before).includes(w)) && textOf(before).includes(X.afterAnswer));
+      } else {
+        fact('labAssessmentMode', textOf(before).includes(plain(exercise.rationale)) && labRevealHolds(labReveals(before)[0], exercise) && labReveals(before).length === ((exercise.code ?? []).length || (exercise.references ?? []).length ? 1 : 0)
+          && !before.includes('wb-ls-feedback'));
+      }
+      for (const [i, answer] of exercise.answers.entries()) {
+        const fields = form(first, action);
+        if (!fields) { fact('labPredictGet', false); break; }
+        fact('labPredictGet', fields.get('tab') === 'predict' && (mode === 'assessment' ? fields.get('mode') === 'assessment' : !fields.has('mode')));
+        fields.set('answer', String(i));
+        const html = await visit(`Predict in ${mode}, answer ${i + 1}`, submitted(action, fields), 'predict', mode);
+        const at = element(html, /<form class="wb-ls-panel wb-ls-exercise" method="get" action="[^"]*" id="wb-ls-predict"/, 'form');
+        const right = i === exercise.correct;
+        const feedback = at.slice(at.indexOf('<div class="wb-ls-feedback">'), at.indexOf('<details class="wb-ls-rationale"><summary>'));
+        const reasoning = at.slice(at.indexOf('<details class="wb-ls-rationale"><summary>'));
+        const rests = element(feedback, /<p class="wb-ls-rests">/, 'p');
+        // The chosen answer's feedback only, with a line naming the evidence kinds it rests on, and the answer's code and standards behind a Reveal.
+        fact('labPredictGet', (at.match(/class="wb-note /g) ?? []).length === 1 && feedback.includes(`<p class="wb-note ${right ? 'wb-ls-note-ok' : 'wb-note-warn'}" role="status">`)
+          && textOf(feedback).includes(right ? X.verdictRight : X.verdictWrong) && textOf(feedback).includes(plain(answer.feedback))
+          && exercise.answers.every((/** @type {any} */ o, /** @type {number} */ k) => k === i || !textOf(html).includes(plain(o.feedback)))
+          && new RegExp(`value="${i}" required checked`).test(at) && textOf(rests).includes(X.rests)
+          && JSON.stringify([...new Set([...rests.matchAll(/data-evidence="([a-z-]+)"/g)].map((m) => m[1]))].sort()) === JSON.stringify(restsOn(answer))
+          && labRevealHolds(labReveals(feedback)[0], answer) && labReveals(feedback).length === 1);
+        // The reasoning and its code open once an answer is checked (in practice, freely): and in assessment the inspector with them.
+        fact('labAssessmentMode', textOf(reasoning).includes(plain(exercise.rationale)) && labRevealHolds(labReveals(reasoning)[0], exercise) && modeHolds(html, mode));
+        fact('labAssessmentUnaided', labBody(html).includes('data-wb-ls-inspector') && (labBody(html).match(/<article class="wb-ls-card wb-ls-term-card" id="wb-ls-term-/g) ?? []).length === lab.explore.terms.length);
+      }
+    }
+
+    // Every figure of every page: exactly one evidence label of a declared kind; repository figures name the file, the lines and the
+    // seven-character revision and link those lines in the reader, examples and proposals link nowhere; a repository excerpt is the
+    // retained file's own lines with its own numbers; every code the lab declares is drawn somewhere, labeled.
+    /** @type {Set<string>} */
+    const drawnCode = new Set();
+    for (const { tab, html } of seenPages) {
+      const keep = tab === 'explain' || tab === 'compare';
+      const from = `lab:${lab.id}:${tab}`;
+      for (const f of labFigures(html)) {
+        const x = f.code === undefined ? undefined : lab.code[f.code];
+        if (f.code !== undefined) drawnCode.add(f.code);
+        const caption = element(f.html, /<figcaption class="wb-ls-evidence-meta">/, 'figcaption');
+        const tags = [...caption.matchAll(/<span class="wb-tag[^"]*wb-ls-evidence-tag" data-evidence="([^"]*)"[^>]*>([\s\S]*?)<\/span>/g)];
+        const link = /<a class="wb-ls-link" href="([^"]*)"([^>]*)>([\s\S]*?)<\/a>/.exec(caption);
+        const labelled = kinds.includes(f.kind) && tags.length === 1 && tags[0][1] === f.kind && textOf(tags[0][2]) === /** @type {any} */ (C.evidence)[f.kind].label;
+        // A link out of a reveal in the tabs that hold a draft opens a new browser tab and says so; elsewhere it opens in place.
+        const opens = Boolean(link) && (keep ? link?.[2].includes('target="_blank"') === true && link[3].includes(X.newTab) : !link?.[2].includes('target='));
+        const said = (/** @type {any} */ y) => textOf(f.html).includes(plain(y.title)) && textOf(f.html).includes(plain(y.note));
+        if (f.kind === 'repository-source') {
+          const rev = /<code class="wb-ls-meta"[^>]*>([^<]*)<\/code>/.exec(caption);
+          const lines = codeLines(f.html).filter((l) => l !== null);
+          const text = x?.kind === 'repository-source' ? linesOf(retained(x.path)) : [];
+          const where = x?.kind === 'repository-source' ? nameOf(x.path) : '';
+          fact('labEvidenceLabels', labelled && x?.kind === 'repository-source' && (caption.match(/<a\s/g) ?? []).length === 1 && opens && said(x)
+            && decode(link?.[1] ?? '') === `${paths.withQuery(paths.learningSource(P, R.id, where), { from })}#L${x?.first}`
+            && textOf(link?.[3] ?? '').startsWith(X.linesFrom.replace('{file}', where).replace('{first}', String(x?.first)).replace('{last}', String(x?.last)))
+            && rev?.[1] === x?.revision.slice(0, 7) && rev?.[1].length === 7);
+          fact('labPinnedBytes', x?.kind === 'repository-source' && lines.length > 0 && JSON.stringify(lines.map((l) => [l?.n, l?.text])) === JSON.stringify(text.slice(x.first - 1, x.last).map((t, k) => [x.first + k, t])));
+        } else if (f.kind === 'framework-standard') {
+          fact('labEvidenceLabels', labelled && f.reference !== undefined && learningReferences.references.has(f.reference) && (caption.match(/<a\s/g) ?? []).length === 1 && opens
+            && decode(link?.[1] ?? '') === paths.withQuery(paths.learningReference(P, f.reference), { from }));
+        } else {
+          fact('labEvidenceLabels', labelled && (f.kind === 'teaching-example' || f.kind === 'proposed-implementation') && x?.kind === f.kind && !/<a\s/.test(caption) && said(x));
+        }
+      }
+    }
+    const diagramPath = lab.diagram && lab.explore.path ? [lab.explore.path] : [];
+    fact('labEvidenceLabels', Object.keys(lab.code).every((id) => drawnCode.has(id) || diagramPath.includes(id)));
+    // Explore draws each reveal of the lab's content: the standard it cites, or the code it names, in order.
+    const items = [...tabPage.explore.matchAll(/<article class="wb-ls-reveal-item" id="wb-ls-evidence-(\d+)" aria-labelledby="[^"]*">([\s\S]*?)<\/article>/g)];
+    fact('labEvidenceLabels', items.length === lab.explore.reveals.length && lab.explore.reveals.every((/** @type {any} */ r, /** @type {number} */ i) => items[i]?.[1] === String(i + 1)
+      && JSON.stringify(labFigures(items[i]?.[2] ?? '').map((f) => f.code ?? f.reference)) === JSON.stringify(r.kind === 'framework-standard' ? [r.reference] : r.code)));
+
+    // The terms: each is a keyboard-reachable link in the lab's code (outside a comment or a string) at least once and opens a card on
+    // the same page, which says what it means, why it is here, where it stops and how to prove the outcome.
+    for (const { html } of seenPages) {
+      const links = [...html.matchAll(/<a class="wb-ls-term" href="#([^"]+)" data-wb-ls-term="([^"]+)"([^>]*)>([\s\S]*?)<\/a>/g)];
+      fact('labTerms', links.every((m) => {
+        const t = lab.explore.terms.find((/** @type {any} */ x) => x.id === m[2]);
+        return Boolean(t) && m[1] === `wb-ls-term-${m[2]}` && html.includes(`<article class="wb-ls-card wb-ls-term-card" id="${m[1]}"`) && !/tabindex=/.test(m[3])
+          && decode(/aria-label="([^"]*)"/.exec(m[3])?.[1] ?? '') === C.lesson.explore.inspect.replace('{term}', t?.label) && textOf(m[4]) === t?.label && !/wb-ls-syn-(?:comment|string)/.test(m[4]);
+      }));
+      const body = labBody(html);
+      if (body.includes('data-wb-ls-inspector')) fact('labTerms', (body.match(/<article class="wb-ls-card wb-ls-term-card" id="wb-ls-term-/g) ?? []).length === lab.explore.terms.length);
+    }
+    for (const t of lab.explore.terms) {
+      fact('labTerms', seenPages.some(({ html }) => new RegExp(`<a class="wb-ls-term" href="#wb-ls-term-${t.id}" data-wb-ls-term="${t.id}" aria-label="[^"]*">`).test(html)));
+      const card = element(tabPage.explore, new RegExp(`<article class="wb-ls-card wb-ls-term-card" id="wb-ls-term-${t.id}"`), 'article');
+      fact('labTerms', card !== '' && textOf(card).includes(t.label) && textOf(card).includes(plain(t.kind))
+        && [[X.termMeaning, t.meaning], [X.termWhy, t.whyHere], [X.termLimit, t.limit], [X.termProof, t.proof]].every(([k, v]) => card.includes(`<dt>${k}</dt><dd>`) && textOf(card).includes(plain(v))));
+    }
+
+    // The diagram: where the lab places one, it stands open in Explore (the placement facts measure it), its path figure, when the lab
+    // has one, the last part of its text version and drawn nowhere else; no other activity draws a diagram.
+    const figure = figuresOf(tabPage.explore)[0];
+    if (lab.diagram) {
+      const text = figure ? element(figure.html, /<details class="dg-text">/, 'details') : '';
+      const sketch = lab.explore.path ? lab.code[lab.explore.path] : undefined;
+      const drawn = codeLines(element(text, /<pre tabindex="0"/, 'pre')).filter((l) => l !== null);
+      fact('labDiagram', figuresOf(tabPage.explore).length === 1 && Boolean(figure?.open) && figure?.html.includes(`data-diagram="${lab.diagram}" data-section="lab:${lab.id}"`) === true
+        && (sketch
+          ? textOf(text).includes(G.sketch) && text.indexOf('<pre ') > text.indexOf(G.sketch) && text.indexOf(G.sketch) > text.lastIndexOf('<ol class="dg-steps">') && text.lastIndexOf('<pre ') === text.indexOf('<pre ')
+            && textOf(text.slice(text.lastIndexOf('</pre>'))).trim() === '' && JSON.stringify(drawn.map((l) => [l?.n, l?.text])) === JSON.stringify(sketch.lines.map((/** @type {string} */ t, /** @type {number} */ k) => [k + 1, t]))
+          : !text.includes('<pre ')));
+    } else fact('labDiagram', figuresOf(tabPage.explore).length === 0 && (!lab.explore.path || tabPage.explore.includes(`data-code="${lab.explore.path}"`)));
+    for (const t of TABS.filter((x) => x !== 'explore')) fact('labDiagram', figuresOf(tabPage[t] ?? '').length === 0);
+
+    // Compare: both lanes on every row, each lane with its own code where it has any; a row's number selects the row; at most one row is
+    // marked as where the lanes part. Failure drills give the decisions to make and empty boxes, and no answer.
+    const cmp = labBody(tabPage.compare ?? '');
+    const cx = lab.compare;
+    const steps = [...cmp.matchAll(/<li class="(wb-ls-step[^"]*)" id="wb-ls-step-(\d+)">([\s\S]*?)<\/li>/g)];
+    fact('labCompareLanes', steps.length === cx.rows.length && textOf(cmp).includes(plain(cx.question)) && textOf(cmp).includes(plain(cx.takeaway))
+      && cx.lanes.every((/** @type {any} */ l) => textOf(element(cmp, /<div class="wb-ls-two wb-ls-key">/, 'div')).includes(l.title))
+      && steps.filter((m) => m[1].includes('wb-ls-step-diverges')).length <= 1
+      && cx.rows.every((/** @type {any} */ r, /** @type {number} */ i) => {
+        const body = steps[i]?.[3] ?? '';
+        const tracks = body.split('<div class="wb-ls-track">').slice(1);
+        return steps[i]?.[2] === String(i + 1) && steps[i][1].includes('wb-ls-step-diverges') === Boolean(r.key) && body.includes(`<a class="wb-ls-step-n wb-ls-step-link" href="#wb-ls-step-${i + 1}"`)
+          && textOf(body).includes(plain(r.title)) && (r.why === undefined || textOf(body).includes(plain(r.why))) && tracks.length === 2
+          && tracks.every((t, k) => textOf(t).startsWith(cx.lanes[k].title) && textOf(t).includes(plain(r.cells[k])) && labRevealHolds(labReveals(t)[0], { code: r.code?.[k] ?? [] }) && labReveals(t).length === ((r.code?.[k] ?? []).length ? 1 : 0));
+      }));
+    const drills = cx.drills;
+    const boxes = cmp.match(/<textarea\b[^>]*>/g) ?? [];
+    const empty = [...cmp.matchAll(/<textarea id="wb-ls-drill-(\d+)-(\d+)" rows="2" placeholder="([^"]*)"><\/textarea>/g)];
+    if (!drills) fact('labDrillsUnanswered', boxes.length === 0 && !textOf(cmp).includes(X.drills));
+    else {
+      const blocks = cmp.split('<details class="wb-ls-details" name="drill"').slice(1);
+      fact('labDrillsUnanswered', textOf(cmp).includes(X.drills) && textOf(cmp).includes(plain(drills.heading)) && textOf(cmp).includes(plain(drills.instruction))
+        && empty.length === drills.items.length * drills.prompts.length && boxes.length === empty.length && empty.every((m) => decode(m[3]) === X.drillAnswer)
+        && blocks.length === drills.items.length && drills.items.every((/** @type {any} */ dr, /** @type {number} */ i) => textOf(blocks[i] ?? '').includes(plain(dr.title)) && textOf(blocks[i] ?? '').includes(plain(dr.text))
+          && drills.prompts.every((/** @type {string} */ q) => textOf(blocks[i] ?? '').includes(plain(q))) && labRevealHolds(labReveals(blocks[i] ?? '')[0], { code: dr.code ?? [] })));
+    }
+
+    // Explain: the draft stays on the page, its code, terms and standards open in place, and a link out of a reveal opens a new browser tab
+    // and says so (in Compare too, which holds drills).
+    const exp = labBody(tabPage.explain ?? '');
+    fact('labExplainDraft', /<textarea id="wb-ls-recall" rows="6" placeholder="[^"]*"><\/textarea>/.test(exp) && textOf(exp).includes(plain(lab.explain.question)) && textOf(exp).includes(X.explainNote)
+      && lab.explain.criteria.every((/** @type {string} */ c) => textOf(exp).includes(plain(c))) && labRevealHolds(labReveals(exp)[0], lab.explain) && labReveals(exp).length === ((lab.explain.code ?? []).length || (lab.explain.references ?? []).length ? 1 : 0)
+      && linksOpenNewTab(exp) && linksOpenNewTab(cmp) && labReveals(cmp).length > 0);
+
+    // Check: what to hand in, each piece of evidence with its kind (a result marked No run recorded), what the lab does not prove and
+    // a maturity ladder standing at the lab's step with every later step not yet reached.
+    const chk = labBody(tabPage.check ?? '');
+    const kx = lab.check;
+    const headings = [...chk.matchAll(/<h2>([^<]*)<\/h2>/g)].map((m) => decode(m[1]));
+    const retain = [...element(chk, /<ul class="wb-ls-retain">/, 'ul').matchAll(/<li>([\s\S]*?)<\/li>/g)].map((m) => m[1]);
+    const levels = X.maturity.levels;
+    const standsAt = levels.findIndex((/** @type {any} */ l) => l.id === lab.maturity);
+    const ladder = [...chk.matchAll(/data-maturity-level="([a-z]+)" data-state="([a-z]+)"/g)].map((m) => [m[1], m[2]]);
+    fact('labCheckHonest', [X.deliverables, X.retain, X.notProven, X.impact, X.maturity.heading].every((h) => headings.includes(h))
+      && JSON.stringify([...element(chk, /<ol class="wb-ls-bullets wb-ls-ordered">/, 'ol').matchAll(/<li>([\s\S]*?)<\/li>/g)].map((m) => textOf(m[1]))) === JSON.stringify(kx.deliverables.map(plain))
+      && retain.length === kx.retain.length && kx.retain.every((/** @type {any} */ r, /** @type {number} */ i) => retain[i].includes(`data-evidence="${r.kind}"`) && textOf(retain[i]).includes(plain(r.text)) && textOf(retain[i]).includes(/** @type {any} */ (C.evidence)[r.kind].label)
+        && retain[i].includes('data-evidence-state="not-run"') === isResult(r.kind) && textOf(retain[i]).includes(X.noRun) === isResult(r.kind))
+      && kx.notProven.every((/** @type {string} */ n) => textOf(chk).includes(plain(n))) && textOf(chk).includes(plain(kx.impact)) && textOf(chk).includes(X.reviewer)
+      && standsAt >= 0 && JSON.stringify(ladder) === JSON.stringify(levels.map((/** @type {any} */ l, /** @type {number} */ i) => [l.id, i < standsAt ? 'reached' : i === standsAt ? 'here' : 'not']))
+      && levels.every((/** @type {any} */ l) => textOf(chk).includes(l.label) && textOf(chk).includes(l.text)) && !/<button\b/.test(chk)
+      && labRevealHolds(labReveals(chk)[0], { code: kx.code ?? [] }) && labReveals(chk).length === ((kx.code ?? []).length ? 1 : 0));
+
+    // The readers' way back: a source or a reference opened from a lab's tab returns to that tab (the file's lines land on the line linked).
+    for (const tab of TABS) {
+      /** @type {Map<string, [string, string]>} */
+      const opened = new Map();
+      for (const { tab: t, html } of seenPages) {
+        if (t !== tab) continue;
+        for (const f of labFigures(html)) {
+          const link = /<a class="wb-ls-link" href="([^"]*)"/.exec(element(f.html, /<figcaption class="wb-ls-evidence-meta">/, 'figcaption'));
+          if (link) opened.set(decode(link[1]).split('#')[0], [decode(link[1]), f.kind]);
+        }
+      }
+      for (const [href, kind] of opened.values()) {
+        const page = await get(`lab ${lab.number}: ${href}`, href);
+        const isSource = kind === 'repository-source';
+        const line = /#L(\d+)$/.exec(href)?.[1];
+        fact('labReaders', isSource
+          ? JSON.stringify(backOf(page.text)) === JSON.stringify([labAt(lab, tab), C.reader.backTab.replace('{tab}', C.lesson.tabs[tab])]) && Boolean(line) && page.text.includes(`<span class="wb-ls-line" id="L${line}">`)
+          : JSON.stringify(backOfReference(page.text)) === JSON.stringify([labAt(lab, tab), C.reference.backLab]));
+      }
+      fact('labReaders', opened.size > 0 || !seenPages.some((p) => p.tab === tab && labFigures(p.html).some((g) => g.kind === 'repository-source' || g.kind === 'framework-standard')));
+    }
+
+    // Hostile queries: an undeclared mode, answer, tab or way back draws the page and no feedback (and in assessment no reasoning).
+    const beyond = String(exercise.answers.length);
+    for (const [label, query, tab, mode] of /** @type {[string, Record<string, string>, string, string][]} */ ([
+      ['an undeclared tab, mode, answer and way back', { tab: 'nope', mode: 'evil', answer: '9', from: 'elsewhere' }, 'explore', 'practice'],
+      ['Predict with an undeclared mode', { tab: 'predict', mode: 'evil' }, 'predict', 'practice'],
+      ['Predict with an undeclared mode and an answer', { tab: 'predict', mode: 'evil', answer: '9' }, 'predict', 'practice'],
+      ['Predict with an answer it does not declare', { tab: 'predict', answer: beyond }, 'predict', 'practice'],
+      ['Predict in assessment with an answer it does not declare', { tab: 'predict', mode: 'assessment', answer: beyond }, 'predict', 'assessment'],
+      ['Compare with an answer', { tab: 'compare', answer: '0' }, 'compare', 'practice'],
+    ])) {
+      const html = await get(`lab ${lab.number} with ${label}`, paths.withQuery(base, query)).then((r) => r.text);
+      const body = labBody(html);
+      fact('hostileIgnored', !html.includes('wb-ls-verdict') && !body.includes('wb-ls-feedback') && tabsHold(html, tab) && (tab !== 'predict' || modeHolds(html, mode))
+        && (mode !== 'assessment' || (!body.includes('wb-ls-rationale') && waitingWords.every((w) => !textOf(body).includes(w)))));
+    }
+    // A way back that names no declared lab or tab is dropped: the reader returns where it would have without one.
+    const sourceOf = Object.values(lab.code).find((/** @type {any} */ x) => x.kind === 'repository-source');
+    const refOf = lab.basis[0];
+    const plainReader = sourceOf ? backOf((await get(`lab ${lab.number}: a file opened without a way back`, paths.learningSource(P, R.id, nameOf(sourceOf.path)))).text) : [];
+    for (const token of [`lab:${lab.id}:nope`, 'lab:not-declared:explore', 'lab:..:..', `lab:${lab.id}`]) {
+      if (sourceOf) fact('hostileIgnored', JSON.stringify(backOf((await get(`lab ${lab.number}: a file with a hostile way back`, paths.withQuery(paths.learningSource(P, R.id, nameOf(sourceOf.path)), { from: token }))).text)) === JSON.stringify(plainReader));
+      fact('hostileIgnored', JSON.stringify(backOfReference((await get(`lab ${lab.number}: a reference with a hostile way back`, paths.withQuery(paths.learningReference(P, refOf), { from: token }))).text)) === JSON.stringify([paths.learning(P), C.reference.backCatalog]));
+    }
+    // A lab belongs to the course that owns it and answers 404 under any other, and under no course or project that hosts none.
+    for (const other of K.courses.filter((/** @type {any} */ c) => c.id !== lab.course)) await get(`lab ${lab.number} under ${other.id}, which does not own it`, paths.learningLesson(P, other.id, lab.id), 404);
+    await get(`lab ${lab.number} under an undeclared course`, paths.learningLesson(P, 'not-declared', lab.id), 404);
+    const away = workbenchProjects.find((p) => p.id !== P && !p.roles);
+    if (away) await get(`lab ${lab.number} under a project that does not host the studio`, paths.learningLesson(away.id, lab.course, lab.id), 404);
+    fact('undeclaredNotFound', true);
+  }
+  for (const c of BRIEFS) await get(`an undeclared lab under ${c.id}`, paths.learningLesson(P, c.id, 'not-declared'), 404);
+  // Every lab an invariant names was walked, and each course that lists labs was seen.
+  fact('caseStudyInvariants', Q.invariants.every((/** @type {any} */ v) => v.labs.every((/** @type {string} */ id) => pages.has(labAt(LABS.find((l) => l.id === id))))));
+  fact('labsHonest', labCourses.some((c) => c.labs.length + c.sharedLabs.length === 0) && labCourses.some((c) => c.labs.length + c.sharedLabs.length > 0));
+
   // Hostile and undeclared: the page and no feedback; 404 for what isn't declared or a project that doesn't host it.
   const hostile = await get('the lesson with a hostile query', paths.withQuery(LESSON, { tab: 'nope', answer: '9', case: 'Z-99', from: 'elsewhere' }));
   fact('hostileIgnored', hostile.text.includes('aria-current="page"><svg') && !/class="wb-note (?:wb-ls-note-ok|wb-note-warn)"/.test(hostile.text));
@@ -1037,6 +1408,20 @@ async function driveHeld({ t, boot, bootOpts, fetchFor }, fact) {
     const shown = revealsOf(page);
     fact('heldFailsClosed', shown.length === claims.length && claims.every((x, i) => revealHolds(shown[i], x.code, undefined, states, code)));
   }
+  // The worked labs draw the same held file as held (its note, its link, no line) wherever they excerpt it, and the lab's other
+  // excerpts as they are.
+  let heldExcerpts = 0;
+  for (const lab of LABS.filter((l) => Object.values(l.code).some((/** @type {any} */ x) => x.kind === 'repository-source' && states[x.path]))) {
+    for (const tab of TABS) {
+      for (const figure of labFigures(await get(`lab ${lab.number} ${tab}`, labAt(lab, tab)))) {
+        const x = figure.code === undefined ? undefined : lab.code[figure.code];
+        if (x?.kind !== 'repository-source' || !states[x.path]) continue;
+        heldExcerpts += 1;
+        fact('heldFailsClosed', codeLines(figure.html).filter((l) => l !== null).length === 0 && textOf(figure.html).includes(states[x.path] === 'held' ? C.reader.held : C.reader.missing) && hrefs(figure.html).filter((h) => !h.startsWith('#i-')).length === 1);
+      }
+    }
+  }
+  fact('heldFailsClosed', heldExcerpts > 0);
 }
 
 /**
@@ -1081,6 +1466,8 @@ export async function observeWorkbenchLearning({ t, add }) {
   // A hostile query: every parameter the contract names, with a value it refuses.
   query('workbench learning: a hostile query', `${paths.learning(C.project)}?tab=%3Cscript%3E&answer=-1&case=..%2F..&covered=R0&covered=R0&from=%2F%2Fevil`);
   query('workbench learning: a reference with a hostile way back', `${paths.learningReference(C.project, [...learningReferences.references.keys()][0])}?from=course%3A..%2F..`);
+  query('workbench learning: a worked lab with a hostile query', `${paths.learningLesson(C.project, LABS[0].course, LABS[0].id)}?tab=%3Cscript%3E&mode=evil&answer=-1&from=lab%3A..%3A..`);
+  query('workbench learning: a reference with a hostile lab way back', `${paths.learningReference(C.project, [...learningReferences.references.keys()][0])}?from=lab%3A..%2F..%3Aexplore`);
 
   add('observed/learning-studio.schema.json', 'workbench learning: the screen facts, measured through the rendered pages and forms', facts);
   app.logs().forEach((/** @type {any} */ record, /** @type {number} */ n) => add('observed/log-record.schema.json', `workbench learning log line ${n + 1} ("${record.msg}")`, record));

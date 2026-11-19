@@ -11,12 +11,12 @@
  *   + data/diagram-placements.json (case:people, case:follow, case:scenarios)
  *                                                  -> src/content/workbench-learning-case-study.json, the case declared once;
  *                                                     each person's id is the slug of its role, which the people diagram's
- *                                                     flows name; an invariant's worked labs are left empty until the labs
- *                                                     are ported
+ *                                                     flows name; an invariant's worked labs are the design's (port-labs.mjs
+ *                                                     ports the labs themselves)
  *   data/diagrams/case-*.json                      -> src/content/workbench-learning-diagrams/<id>.json, each placed by
  *                                                     reference from the case study (diagrams.people, .follow, .scenarios)
  *   data/source-languages.json (gherkin)           -> src/policy/learning-source.json (the profile the feature file is drawn in;
- *                                                     XML, SQL and HCL come with the worked labs)
+ *                                                     XML, SQL and HCL are port-labs.mjs's)
  *   both registered in contracts/manifest.json.
  *
  * Idempotent: run again and the same bytes are written. After a run: node scripts/contracts/generate.mjs.
@@ -24,13 +24,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { declareLanguages } from './declare-languages.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const DESIGN = path.join(ROOT, 'designs/sidefx-learning-studio-enterprise-v04');
 const CONTENT = path.join(ROOT, 'src/content/workbench-learning-case-study.json');
 const DIAGRAMS = path.join(ROOT, 'src/content/workbench-learning-diagrams');
 const MANIFEST = path.join(ROOT, 'contracts/manifest.json');
-const SOURCE_POLICY = path.join(ROOT, 'src/policy/learning-source.json');
 /** The languages of data/source-languages.json this part of the port declares. */
 const LANGUAGES = ['gherkin'];
 
@@ -75,8 +75,8 @@ write(CONTENT, {
   note: study.note,
   question: study.question,
   people: study.people.map((/** @type {any} */ p) => ({ id: slug(p.role), role: p.role, need: p.need })),
-  // The worked labs come with the labs (a later part of the port): each invariant declares none yet.
-  invariants: study.invariants.map((/** @type {any} */ v) => ({ id: v.id, title: v.title, rule: v.rule, question: v.question, briefs: v.briefs, labs: [] })),
+  // An invariant's worked labs are the design's own (data/case-study.json); the loader checks a course lists each.
+  invariants: study.invariants.map((/** @type {any} */ v) => ({ id: v.id, title: v.title, rule: v.rule, question: v.question, briefs: v.briefs, labs: v.labs })),
   follow: { unit: 'topology', topology },
   providers: study.providers,
   scenarios,
@@ -118,29 +118,6 @@ write(MANIFEST, manifest);
 
 /* ------------------------------------------------------------------ the Gherkin profile */
 
-/** One rule per line, as the policy file keeps its grammars. @param {any} profile */
-function profileText(profile) {
-  const g = profile.grammar;
-  const rules = g.rules.map((/** @type {any} */ r) => `          { "role": ${JSON.stringify(r.role)}, "pattern": ${JSON.stringify(r.pattern)} }`).join(',\n');
-  return `{
-      "kind": ${JSON.stringify(profile.kind)},
-      "extensions": ${JSON.stringify(profile.extensions).replace(/","/g, '", "')},
-      "fences": ${JSON.stringify(profile.fences).replace(/","/g, '", "')},
-      "tabWidth": ${profile.tabWidth},
-      "grammar": {
-        "rules": [
-${rules}
-        ]
-      }
-    }`;
-}
-const proposed = read(path.join(DESIGN, 'data/source-languages.json')).languages;
-let policy = fs.readFileSync(SOURCE_POLICY, 'utf8');
-for (const id of LANGUAGES) {
-  if (Object.hasOwn(JSON.parse(policy).languages, id)) continue;
-  policy = policy.replace('    "markdown": {', `    ${JSON.stringify(id)}: ${profileText(proposed[id])},\n    "markdown": {`);
-}
-JSON.parse(policy);
-fs.writeFileSync(SOURCE_POLICY, policy);
+declareLanguages(LANGUAGES);
 
 console.log(`Ported the case study (${study.people.length} people, ${study.invariants.length} invariants, ${study.providers.length} providers, ${scenarios.length} scenarios), ${Object.keys(diagrams).length} diagrams (${added.length} newly registered), ${LANGUAGES.join(', ')}.`);

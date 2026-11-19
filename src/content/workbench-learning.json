@@ -45,6 +45,10 @@
     "learning-case-study": {
       "title": "Case study",
       "description": "Follow one settlement batch, and see what must stay true, who depends on it and the scenarios to test."
+    },
+    "learning-worked-lab": {
+      "title": "Worked lab",
+      "description": "Work through one lab: open the evidence, predict what happens, compare two designs, explain it in your own words and see what to hand in."
     }
   },
   "nav": {
@@ -55,7 +59,8 @@
     "card": "The principal engineering path, six courses and practice labs.",
     "section": "Learning",
     "sectionNote": "Paths, courses and practice",
-    "caseStudy": "Case study: Retail Settlement"
+    "caseStudy": "Case study: Retail Settlement",
+    "lab": "Lab {nn} · {title}"
   },
   "kickers": {
     "catalog": "Learning Studio",
@@ -66,13 +71,14 @@
     "source": "Course source",
     "analysis": "Analyze code",
     "reference": "Reference",
-    "caseStudy": "Case study"
+    "caseStudy": "Case study",
+    "lab": "{course} · Lab {nn}"
   },
   "catalog": {
     "lede": "Read real code and incident reports, then decide what you’d change and how you’d test it.",
     "explore": "Explore the path",
     "courses": "Courses",
-    "coursesNote": "{courses} courses · {briefs} new lesson briefs",
+    "coursesNote": "{courses} courses · {briefs} new lesson briefs · {labs} worked labs",
     "springMeta": "{lessons} investigations · lesson {lesson} is interactive",
     "courseMeta": "{briefs} lesson briefs · {labs}",
     "labsNone": "no worked lab yet",
@@ -80,7 +86,11 @@
     "planned": "Planned paths",
     "plannedNote": "No lessons written yet",
     "caseStudy": "Shared case study",
-    "caseStudyNote": "Every new course uses it"
+    "caseStudyNote": "Every new course uses it",
+    "labsOne": "1 worked lab",
+    "labsMany": "{n} worked labs",
+    "labsShared": "{n} worked lab from {course}",
+    "openLab": "Open a worked lab"
   },
   "path": {
     "progression": "Progression",
@@ -126,7 +136,11 @@
     "counterexample": "Counterexample",
     "backCatalog": "Back to the catalog",
     "caseStudy": "The shared case",
-    "openCase": "Read the case study"
+    "openCase": "Read the case study",
+    "labsText": "Complete teaching designs you can work through now. Nothing in them has been deployed or run.",
+    "sharedFrom": "From {course}",
+    "startLab": "Open lab {nn}",
+    "workedIn": "Worked in"
   },
   "lesson": {
     "open": "Open lesson {lesson}",
@@ -235,7 +249,12 @@
       "powershell": "PowerShell",
       "gherkin": "Gherkin",
       "markdown": "Markdown",
-      "plain": "Plain text"
+      "plain": "Plain text",
+      "xml": "XML",
+      "sql": "SQL",
+      "hcl": "HCL",
+      "bash": "Shell",
+      "text": "Text"
     }
   },
   "clinic": {
@@ -294,7 +313,8 @@
     "step": "{from} to {to}",
     "reveal": "Reveal flow",
     "revealFor": "for {context}",
-    "topology": "The topology as the case’s architecture notes draw it"
+    "topology": "The topology as the case’s architecture notes draw it",
+    "sketch": "The lab’s original sketch"
   },
   "analysis": {
     "title": "{file} · {symbol}",
@@ -372,7 +392,8 @@
     "evidence": {
       "label": "Published reference",
       "proves": "What a standard requires or what a provider documents."
-    }
+    },
+    "backLab": "Back to the lab"
   },
   "case": {
     "people": "Who depends on it",
@@ -422,19 +443,115 @@
       "label": "Fixture result",
       "icon": "fixture",
       "tone": "green",
-      "proves": "What one isolated test did when it actually ran."
+      "proves": "What one isolated test did when it actually ran.",
+      "result": true
     },
     "cloud-integration-result": {
       "label": "Cloud result",
       "icon": "cloud",
       "tone": "green",
-      "proves": "What a provider did in an authorized environment, at that time."
+      "proves": "What a provider did in an authorized environment, at that time.",
+      "result": true
     },
     "learner-demonstration": {
       "label": "Your demonstration",
       "icon": "explanation",
       "tone": "muted",
       "proves": "What you showed, how much help you had and under what conditions."
+    }
+  },
+  "worked": {
+    "related": "Lesson briefs this lab works through",
+    "situation": "The situation",
+    "lookFor": "What to look for",
+    "path": "Trace it end to end",
+    "evidence": "Open the evidence",
+    "evidenceNote": "Each item says what kind of evidence it is",
+    "basis": "Published references",
+    "inspectorEmpty": "Select an underlined term in the code to see what it means, why it’s here, where it stops and how you’d prove it.",
+    "termMeaning": "What it means",
+    "termWhy": "Why it’s here",
+    "termLimit": "Where it stops",
+    "termProof": "How you’d prove it",
+    "given": "What you know",
+    "predict": "Predict",
+    "mode": "Answer mode",
+    "practice": "Practice",
+    "assessment": "Assessment",
+    "practiceNote": "Practice: open the code and the reasoning whenever you like.",
+    "assessmentNote": "Assessment: the code and the reasoning open after you check your answer, so the answer you give is your own. Nothing is recorded.",
+    "afterAnswer": "Check your answer to open the code and the reasoning.",
+    "rests": "Rests on",
+    "lanes": "Compare",
+    "key": "Here’s the catch",
+    "drillsNote": "Write down your decisions. Nothing here is saved.",
+    "drillAnswer": "Your answer",
+    "explainNote": "Your draft stays on this page while you open the code or a reference below. It isn’t saved.",
+    "criteria": "What a strong explanation covers",
+    "revealCode": "Reveal code",
+    "revealStandard": "Reveal the reference",
+    "revealBoth": "Reveal code and reference",
+    "deliverables": "What to hand in",
+    "retain": "Evidence to keep",
+    "notProven": "What this lab doesn’t prove",
+    "impact": "What other teams gain",
+    "reviewer": "An independent reviewer reads your recommendation and the evidence behind it. The Studio doesn’t score it, and finishing a lab doesn’t award a title.",
+    "backCourse": "Back to {course}",
+    "nextLab": "Next: Lab {nn}",
+    "excerptFrom": "{file}, lines {first} to {last}",
+    "linesFrom": "{file} · {first}–{last}",
+    "fromSpring": "Spring Bootcamp’s pinned revision",
+    "newTab": "(opens in a new tab)",
+    "crumb": "Lab {nn}",
+    "verdictRight": "Supported.",
+    "verdictWrong": "Not supported.",
+    "drills": "Failure drills",
+    "evidenceN": "Evidence {n}:",
+    "handIn": "Handing in isn’t available in the Studio yet, so keep these with your own notes.",
+    "inspectorDock": "Terms in this lab’s code. Select one to see what it means here and where its guarantee stops.",
+    "explainContext": "your explanation",
+    "noRun": "No run recorded",
+    "noRunHint": "It counts as evidence only once it has actually run and its record is kept.",
+    "maturity": {
+      "heading": "How far this lab has come",
+      "note": "Each step needs its own evidence. A page that looks finished, or a JSON file, doesn’t move a lab up.",
+      "levels": [
+        {
+          "id": "outline",
+          "label": "Outline",
+          "text": "Name, objective, owner, prerequisites, source and an honest open question."
+        },
+        {
+          "id": "brief",
+          "label": "Lesson brief",
+          "text": "One scenario, proposed exercises, expected observations and a rubric."
+        },
+        {
+          "id": "authored",
+          "label": "Authored lesson",
+          "text": "Complete instruction, code reveals, accessible activities, explanations and negative cases."
+        },
+        {
+          "id": "local",
+          "label": "Locally qualified",
+          "text": "A fixture run and source checks recorded for this exact revision."
+        },
+        {
+          "id": "cloud",
+          "label": "Cloud qualified",
+          "text": "An authorized cloud run, with the environment it ran in and evidence tied to that run."
+        },
+        {
+          "id": "reviewed",
+          "label": "Principal reviewed",
+          "text": "An independent review of the recommendation and its evidence."
+        }
+      ],
+      "reached": "Reached",
+      "here": "Written, waiting for editorial review",
+      "notYet": "Not yet",
+      "lab": "Authored lesson, in review",
+      "labTitle": "A complete teaching design. Nothing in it has been deployed or run."
     }
   }
 }

@@ -50,10 +50,10 @@ import { estateDatabasePolicy } from './policy/estate-database.js';
 import { createEstateDatabase } from './server/workbench/estate-database.js';
 import { estateAuthoringPolicy } from './policy/estate-authoring.js';
 import { createEstateAuthoring } from './server/workbench/estate-authoring.js';
-import { workbenchCopy, workbenchProjects, workbenchServices, workbenchProviders, workbenchPrograms, composeCopy, authorCopy, machineryCopy, declareCopy, learningCopy, learningCatalog, learningSources, learningHints, learningReferences, learningCaseStudy } from './content/workbench.js';
-import { learningSourcePolicy, sourceLanguage } from './policy/learning-source.js';
+import { workbenchCopy, workbenchProjects, workbenchServices, workbenchProviders, workbenchPrograms, composeCopy, authorCopy, machineryCopy, declareCopy, learningCopy, learningCatalog, learningSources, learningHints, learningReferences, learningCaseStudy, learningLabs } from './content/workbench.js';
+import { learningSourcePolicy, sourceLanguage, fenceLanguage } from './policy/learning-source.js';
 // The studio's teaching diagrams: laid out, linted and checked against the catalog when the app loads; a violation stops the server (src/policy/learning-diagram.js).
-import './policy/learning-diagram.js';
+import { learningDiagrams } from './policy/learning-diagram.js';
 import { createSfxApiClient } from './sfx-api/client.js';
 import { createIdentity } from './sfx-api/identity.js';
 import { createEstate, estateExample } from './sfx-api/estate.js';
@@ -442,6 +442,9 @@ export function createApp(opts) {
     learningHints,
     learningReferences,
     learningCaseStudy,
+    learningLabs,
+    learningDiagrams,
+    learningFenceLanguage: fenceLanguage,
     projects: workbenchProjects,
     services: workbenchServices,
     providers: workbenchProviders,

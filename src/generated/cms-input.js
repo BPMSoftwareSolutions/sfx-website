@@ -7,7 +7,7 @@ export const validate_article = validate900;
 const schema1197 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/cms/input/article/v1.json","title":"Article editor post","description":"The article form (src/views/pages/admin-content-article.js) as posted: every editable field as text, the revision the editor started from, and the intent of the button pressed. Mapped to the publishing service input (src/server/cms/admin.js) only after this contract accepts it.","$comment":"The bounds here only frame the raw post (no unknown fields, nothing unbounded); what a valid value is, is decided by the document contract after mapping, and comes back to the editor as field errors.","type":"object","additionalProperties":false,"required":["_token","intent"],"properties":{"_token":{"type":"string","maxLength":200,"$comment":"The signed form token the editor rendered (src/lib/form-token.js), bound to the signed-in editor. Verified before anything else is read from the post."},"revision":{"type":"string","maxLength":10,"pattern":"^[1-9][0-9]{0,8}$","$comment":"The stored revision the form was rendered from (absent on a new article). A stale one is refused by the service instead of overwriting a newer save."},"intent":{"enum":["save","publish","schedule","unpublish","archive"],"$comment":"Which button: save, or save and then change status. A transition the current status does not allow is refused by the service."},"slug":{"type":"string","maxLength":200},"kind":{"enum":["article","post"]},"title":{"type":"string","maxLength":500},"summary":{"type":"string","maxLength":1000},"body":{"type":"string","maxLength":200000,"$comment":"Same ceiling as the article contract."},"category":{"type":"string","maxLength":100},"tags":{"type":"string","maxLength":1000,"$comment":"Comma-separated topic slugs."},"authors":{"type":"array","maxItems":20,"items":{"type":"string","maxLength":100},"$comment":"Author ids in byline order (repeated field)."},"heroImage":{"type":"string","maxLength":40},"heroAlt":{"type":"string","maxLength":500},"videos":{"type":"array","maxItems":50,"items":{"type":"string","maxLength":20},"$comment":"Associated YouTube video ids (repeated checkbox field)."},"seoTitle":{"type":"string","maxLength":500},"seoDescription":{"type":"string","maxLength":1000},"seoImage":{"type":"string","maxLength":40},"seoNoindex":{"const":"on"},"publishAt":{"type":"string","maxLength":30,"$comment":"A datetime-local value (YYYY-MM-DDTHH:MM), interpreted as UTC. Only read for the schedule intent."}}};
 const func80 = Object.prototype.hasOwnProperty;
 const func1 = (function(str){let length=0;let pos=0;const len=str.length;let value;while(pos<len){length++;value=str.charCodeAt(pos++);if(value>=0xd800&&value<=0xdbff&&pos<len){value=str.charCodeAt(pos);if((value&0xfc00)===0xdc00)pos++;}}return length;});
-const pattern723 = new RegExp("^[1-9][0-9]{0,8}$", "u");
+const pattern724 = new RegExp("^[1-9][0-9]{0,8}$", "u");
 
 function validate900(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/cms/input/article/v1.json" */;
@@ -91,7 +91,7 @@ vErrors.push(err5);
 }
 errors++;
 }
-if(!pattern723.test(data1)){
+if(!pattern724.test(data1)){
 const err6 = {instancePath:instancePath+"/revision",schemaPath:"#/properties/revision/pattern",keyword:"pattern",params:{pattern: "^[1-9][0-9]{0,8}$"},message:"must match pattern \""+"^[1-9][0-9]{0,8}$"+"\""};
 if(vErrors === null){
 vErrors = [err6];
@@ -1343,7 +1343,7 @@ vErrors.push(err5);
 }
 errors++;
 }
-if(!pattern723.test(data1)){
+if(!pattern724.test(data1)){
 const err6 = {instancePath:instancePath+"/revision",schemaPath:"#/properties/revision/pattern",keyword:"pattern",params:{pattern: "^[1-9][0-9]{0,8}$"},message:"must match pattern \""+"^[1-9][0-9]{0,8}$"+"\""};
 if(vErrors === null){
 vErrors = [err6];

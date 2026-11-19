@@ -31,8 +31,8 @@ export const RUN_TABS = Object.freeze(['summary', 'turns', 'evidence', 'timing',
 export const PROJECT_ID = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
 /** A learning path's, course's, lab's, review's or reference's id (contracts/content/workbench-learning-catalog.schema.json slug). */
 export const LEARNING_ID = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
-/** A lesson as its address spells it: the course's number with the dot as a hyphen (04.2 is 04-2; lessonId). */
-export const LESSON_SLUG = /^[0-9]{2}-[0-9]{1,2}$/;
+/** A lesson as its address spells it: the course's number with the dot as a hyphen (04.2 is 04-2; lessonId), or a worked lab's own id (content/workbench-learning-lab). */
+export const LESSON_SLUG = /^(?:[0-9]{2}-[0-9]{1,2}|[a-z][a-z0-9]*(?:-[a-z0-9]+)*)$/;
 /** The Learning Studio lesson's tabs after Explore, its own path (contracts/query/workbench-learning.schema.json tab). */
 export const LESSON_TABS = Object.freeze(['predict', 'compare', 'explain', 'check']);
 /** A course file as the source reader addresses it: its own name, unique in its course (content/workbench-learning-catalog). */
@@ -279,7 +279,8 @@ function learningRoute(id, rest) {
     return null;
   }
   if (rest.length === 4 && what === 'courses' && sub === 'lessons' && LESSON_SLUG.test(lesson)) {
-    return { kind: 'learning-lesson', id, course: slug, lesson: lesson.replace('-', '.') };
+    // A numbered lesson (04-2 is 04.2) or a worked lab, whose id is its address as it is.
+    return { kind: 'learning-lesson', id, course: slug, lesson: /^[0-9]/.test(lesson) ? lesson.replace('-', '.') : lesson };
   }
   if (rest.length === 4 && what === 'courses' && sub === 'source' && SOURCE_NAME.test(lesson)) {
     return { kind: 'learning-source', id, course: slug, name: lesson };

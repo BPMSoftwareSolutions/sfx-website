@@ -1,0 +1,36 @@
+{
+  "$schema": "../../../contracts/editor/content/workbench-learning-diagram.schema.json",
+  "id": "lab-gke-helm-release-recovery",
+  "kind": "teaching-example",
+  "derivedFrom": { "units": ["deployment", "service"] },
+  "title": "Settlement Lookup & Readiness",
+  "subtitle": ["DNS", "Gateway", "Service", "Pod", "Store"],
+  "description": "One settlement lookup, followed inward from the API hostname: DNS, the API gateway, the Kubernetes Service and its EndpointSlice, the Pod, and the settlement store the application depends on, which sits outside the Pod. The Service selects its Pods by the app: settlement-reader label the Deployment’s Pod template carries. Separately, the kubelet on the Pod’s node runs the Deployment’s two probes against the Pod’s own address: readiness calls /ready and liveness calls /healthz.",
+  "groups": [
+    { "id": "lookup", "label": "Settlement lookup", "icon": "route", "nodes": ["customer", "dns", "gateway", "service"], "caption": "Follow one settlement lookup inward, from the API hostname to the store it depends on." },
+    { "id": "node", "label": "Pod’s node", "icon": "server", "nodes": ["probes", "pod"] },
+    { "id": "outside", "label": "Outside the Pod", "icon": "layers", "nodes": ["store"] }
+  ],
+  "nodes": [
+    { "id": "customer", "label": "Customer", "icon": "user", "at": [0, 0] },
+    { "id": "dns", "label": "DNS", "icon": "globe", "at": [0, 1] },
+    { "id": "gateway", "label": "API gateway", "lines": ["API gateway"], "icon": "route", "at": [0, 2] },
+    { "id": "service", "label": "Service and EndpointSlice", "icon": "funnel", "at": [0, 3] },
+    { "id": "probes", "label": "Kubelet probes", "icon": "gauge", "at": [1, 1] },
+    { "id": "pod", "label": "Pod", "icon": "cube", "at": [1, 2] },
+    { "id": "store", "label": "Settlement store", "icon": "database", "tone": "violet", "at": [1, 3] }
+  ],
+  "edges": [
+    { "id": "resolve", "from": "customer", "to": "dns" },
+    { "id": "enter", "from": "dns", "to": "gateway" },
+    { "id": "forward", "from": "gateway", "to": "service" },
+    { "id": "select", "from": "service", "to": "pod" },
+    { "id": "depend", "from": "pod", "to": "store" },
+    { "id": "probe", "from": "probes", "to": "pod" }
+  ],
+  "notes": [
+    { "node": "probes", "label": "calls /ready and /healthz", "icon": "gauge" },
+    { "node": "store", "label": "both Pods call it", "icon": "users" }
+  ],
+  "flow": ["resolve", "enter", "forward", "select", "depend"]
+}

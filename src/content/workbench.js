@@ -13,6 +13,7 @@
  * workbench-provider-ids and workbench-program-ids; `serviceInputs` is the source of the generated dispatch
  * workbench-service-inputs (each declared service's input rule as schema constraints, GD11).
  */
+import fs from 'node:fs';
 import { loadContent } from './load.js';
 
 /**
@@ -136,6 +137,17 @@ export const learningReferences = (({ checked, references }) => Object.freeze({ 
  * @type {any}
  */
 export const learningCaseStudy = Object.freeze((({ $schema, ...c }) => c)(loadContent('workbench-learning-case-study.json')));
+
+/**
+ * The worked labs of the enterprise courses (content/workbench-learning-lab; designs/sidefx-learning-studio-enterprise-v04),
+ * one file a lab, each a lesson of its owning course, in the order of their numbers. The loader
+ * (src/server/workbench/learning-admin.js) checks each lab's course, briefs, references, code, excerpts and diagram.
+ * @type {readonly any[]}
+ */
+export const learningLabs = Object.freeze(fs.readdirSync(new URL('./workbench-learning-labs/', import.meta.url))
+  .filter((name) => name.endsWith('.json')).sort()
+  .map((name) => Object.freeze((({ $schema, ...lab }) => lab)(loadContent(`workbench-learning-labs/${name}`))))
+  .sort((a, b) => a.number.localeCompare(b.number)));
 
 /**
  * The course source the image retains for the Learning Studio's reader (content/workbench-learning-sources): each file's

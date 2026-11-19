@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/page-context/v35.json",
+  "$id": "https://www.sidefx.io/contracts/page-context/v36.json",
   "title": "Page context passed to views",
   "description": "What src/app.js hands every view's render(ctx) (PageContext in src/views/layout.js). Enforced on the contexts the real server produces while the test suite crawls the site (test/contracts/observed.test.js).",
   "type": "object",
@@ -1444,6 +1444,7 @@
                         "workbench-learning-path",
                         "workbench-learning-course",
                         "workbench-learning-lesson",
+                        "workbench-learning-worked-lab",
                         "workbench-learning-cases",
                         "workbench-learning-lab",
                         "workbench-learning-review",
@@ -1733,7 +1734,7 @@
         ],
         "properties": {
           "data": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/learning-view/v6.json#/$defs/catalog"
+            "$ref": "https://www.sidefx.io/contracts/workbench/learning-view/v7.json#/$defs/catalog"
           }
         }
       }
@@ -1765,7 +1766,7 @@
         ],
         "properties": {
           "data": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/learning-view/v6.json#/$defs/path"
+            "$ref": "https://www.sidefx.io/contracts/workbench/learning-view/v7.json#/$defs/path"
           }
         }
       }
@@ -1797,7 +1798,7 @@
         ],
         "properties": {
           "data": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/learning-view/v6.json#/$defs/course"
+            "$ref": "https://www.sidefx.io/contracts/workbench/learning-view/v7.json#/$defs/course"
           }
         }
       }
@@ -1829,7 +1830,39 @@
         ],
         "properties": {
           "data": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/learning-view/v6.json#/$defs/lesson"
+            "$ref": "https://www.sidefx.io/contracts/workbench/learning-view/v7.json#/$defs/lesson"
+          }
+        }
+      }
+    },
+    {
+      "$comment": "v36 (designs/sidefx-learning-studio-enterprise-v04, the worked labs): the worked lab page workbench-learning-worked-lab receives data in its own shape (workbench/learning-view workedLab).",
+      "if": {
+        "type": "object",
+        "required": [
+          "page"
+        ],
+        "properties": {
+          "page": {
+            "type": "object",
+            "required": [
+              "key"
+            ],
+            "properties": {
+              "key": {
+                "const": "workbench-learning-worked-lab"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/learning-view/v7.json#/$defs/workedLab"
           }
         }
       }
@@ -1861,7 +1894,7 @@
         ],
         "properties": {
           "data": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/learning-view/v6.json#/$defs/cases"
+            "$ref": "https://www.sidefx.io/contracts/workbench/learning-view/v7.json#/$defs/cases"
           }
         }
       }
@@ -1893,7 +1926,7 @@
         ],
         "properties": {
           "data": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/learning-view/v6.json#/$defs/lab"
+            "$ref": "https://www.sidefx.io/contracts/workbench/learning-view/v7.json#/$defs/lab"
           }
         }
       }
@@ -1925,7 +1958,7 @@
         ],
         "properties": {
           "data": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/learning-view/v6.json#/$defs/review"
+            "$ref": "https://www.sidefx.io/contracts/workbench/learning-view/v7.json#/$defs/review"
           }
         }
       }
@@ -1957,7 +1990,7 @@
         ],
         "properties": {
           "data": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/learning-view/v6.json#/$defs/source"
+            "$ref": "https://www.sidefx.io/contracts/workbench/learning-view/v7.json#/$defs/source"
           }
         }
       }
@@ -1989,7 +2022,7 @@
         ],
         "properties": {
           "data": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/learning-view/v6.json#/$defs/analysis"
+            "$ref": "https://www.sidefx.io/contracts/workbench/learning-view/v7.json#/$defs/analysis"
           }
         }
       }
@@ -2021,7 +2054,7 @@
         ],
         "properties": {
           "data": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/learning-view/v6.json#/$defs/reference"
+            "$ref": "https://www.sidefx.io/contracts/workbench/learning-view/v7.json#/$defs/reference"
           }
         }
       }
@@ -2053,7 +2086,7 @@
         ],
         "properties": {
           "data": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/learning-view/v6.json#/$defs/caseStudy"
+            "$ref": "https://www.sidefx.io/contracts/workbench/learning-view/v7.json#/$defs/caseStudy"
           }
         }
       }
@@ -2643,6 +2676,7 @@
             "workbench-learning-path",
             "workbench-learning-course",
             "workbench-learning-lesson",
+            "workbench-learning-worked-lab",
             "workbench-learning-cases",
             "workbench-learning-lab",
             "workbench-learning-review",
@@ -2671,5 +2705,5 @@
       }
     }
   },
-  "$comment": "v6: references contracts bumped for identity actors (docs/sfx-api-integration-plan.md I1.6). v6 also: `viewer`, the signed-in admin (name, roles, sign-out form) on admin-space pages only, and the admin sign-in view (docs/sfx-api-integration-plan.md, Phase 1). And `signIn`, the header's sign-in link, identical for every visitor. v11 (docs/capability-composer-plan.md 8): the Capability Composer's pages (workbench-compose-list, workbench-compose, workbench-compose-simulate, workbench-compose-review, workbench-compose-assembly), each receiving data as contracts/workbench/compose-view.schema.json defines it. v12: the Capability Composer's pages receive workbench/compose-view v2. v13: the Capability Composer's view data at compose-view v3 (OV3's proposals, CC9). v14 (docs/incident-operations-plan.md 7.2, 7.8, 8): the incident operations' pages (workbench-network-incidents, -incident, -signal, -rehearsals, -rehearsal, -runs, -run), each receiving data as contracts/workbench/operations-view.schema.json defines it; the Service levels tab's data moved there too; every workbench page's data at workbench/view v6. v15 (docs/capability-authoring-port-assessment.md): the capability drafts' pages (workbench-author-list, workbench-author), each receiving data as contracts/workbench/author-view.schema.json defines it. v15, on the boundary-correction branch: every workbench page's data at workbench/view v7 (the boundary correction of 2026-11-14). v16: both v15s merged into one version (the authoring conformance build). v17 (docs/authoring-conformance-plan.md, FD): the capability drafts' pages receive workbench/author-view v3 (one draft's data composed of its requests, checks and profile parts). v17 (the consumer outcome continuity build, docs/consumer-stability-audit.md F03, Consumer Stability C09): every workbench page's data at workbench/view v8 (a finished turn's result is workbench/retained-result v1, and OV3's reply is drawn beside a kept structured outcome), with author-view v3, compose-view v6, operations-view v3 and views-page v7, which only reference it; nothing else changed. v21 (flight frontier-compose-orchestration-f1-20261115, docs/compose-orchestration-plan.md 7.1): its references at their next versions (workbench/view v10, compose-view v9, operations-view v5, author-view v6); nothing else changed."
+  "$comment": "v6: references contracts bumped for identity actors (docs/sfx-api-integration-plan.md I1.6). v6 also: `viewer`, the signed-in admin (name, roles, sign-out form) on admin-space pages only, and the admin sign-in view (docs/sfx-api-integration-plan.md, Phase 1). And `signIn`, the header's sign-in link, identical for every visitor. v11 (docs/capability-composer-plan.md 8): the Capability Composer's pages (workbench-compose-list, workbench-compose, workbench-compose-simulate, workbench-compose-review, workbench-compose-assembly), each receiving data as contracts/workbench/compose-view.schema.json defines it. v12: the Capability Composer's pages receive workbench/compose-view v2. v13: the Capability Composer's view data at compose-view v3 (OV3's proposals, CC9). v14 (docs/incident-operations-plan.md 7.2, 7.8, 8): the incident operations' pages (workbench-network-incidents, -incident, -signal, -rehearsals, -rehearsal, -runs, -run), each receiving data as contracts/workbench/operations-view.schema.json defines it; the Service levels tab's data moved there too; every workbench page's data at workbench/view v6. v15 (docs/capability-authoring-port-assessment.md): the capability drafts' pages (workbench-author-list, workbench-author), each receiving data as contracts/workbench/author-view.schema.json defines it. v15, on the boundary-correction branch: every workbench page's data at workbench/view v7 (the boundary correction of 2026-11-14). v16: both v15s merged into one version (the authoring conformance build). v17 (docs/authoring-conformance-plan.md, FD): the capability drafts' pages receive workbench/author-view v3 (one draft's data composed of its requests, checks and profile parts). v17 (the consumer outcome continuity build, docs/consumer-stability-audit.md F03, Consumer Stability C09): every workbench page's data at workbench/view v8 (a finished turn's result is workbench/retained-result v1, and OV3's reply is drawn beside a kept structured outcome), with author-view v3, compose-view v6, operations-view v3 and views-page v7, which only reference it; nothing else changed. v21 (flight frontier-compose-orchestration-f1-20261115, docs/compose-orchestration-plan.md 7.1): its references at their next versions (workbench/view v10, compose-view v9, operations-view v5, author-view v6); nothing else changed. v36: the worked lab page."
 }

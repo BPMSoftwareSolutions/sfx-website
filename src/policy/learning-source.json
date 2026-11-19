@@ -109,6 +109,70 @@
         ]
       }
     },
+    "xml": {
+      "kind": "code",
+      "extensions": [".xml", ".xsd", ".xsl", ".xslt", ".wsdl"],
+      "fences": ["xml"],
+      "tabWidth": 2,
+      "grammar": {
+        "rules": [
+          { "role": "plain", "pattern": "\\s+" },
+          { "role": "comment", "pattern": "<!--[\\s\\S]*?(?:-->|$)" },
+          { "role": "string", "pattern": "<!\\[CDATA\\[[\\s\\S]*?(?:\\]\\]>|$)" },
+          { "role": "punctuation", "pattern": "<[/?!]?(?=[A-Za-z_:])" },
+          { "role": "keyword", "pattern": "(?<=<[?!])[A-Za-z_:][\\w:.-]*" },
+          { "role": "type", "pattern": "(?<=<\\/?)[A-Za-z_:][\\w:.-]*" },
+          { "role": "property", "pattern": "[A-Za-z_:][\\w:.-]*(?=\\s*=)(?<=<[^<>\"']*(?:(?:\"[^\"]*\"|'[^']*')[^<>\"']*)*)" },
+          { "role": "string", "pattern": "(?:\"[^\"]*\"|'[^']*')(?<=<[^<>\"']*(?:(?:\"[^\"]*\"|'[^']*')[^<>\"']*)*)" },
+          { "role": "punctuation", "pattern": "(?=[/?]?>|=)(?<=<[^<>\"']*(?:(?:\"[^\"]*\"|'[^']*')[^<>\"']*)*)(?:[/?]?>|=)" },
+          { "role": "literal", "pattern": "&(?:#\\d+|#x[\\da-fA-F]+|[A-Za-z_:][\\w:.-]*);" },
+          { "role": "plain", "pattern": "[^<>&\\s]+" }
+        ]
+      }
+    },
+    "sql": {
+      "kind": "code",
+      "extensions": [".sql", ".ddl"],
+      "fences": ["sql"],
+      "tabWidth": 2,
+      "grammar": {
+        "rules": [
+          { "role": "plain", "pattern": "\\s+" },
+          { "role": "comment", "pattern": "--.*|/\\*[\\s\\S]*?(?:\\*/|$)" },
+          { "role": "string", "pattern": "(?:(?<![\\w$])(?:rb|br|[bernx]))?(?:'(?:''|\\\\.|[^'\\\\\\n])*'|\"(?:\"\"|\\\\.|[^\"\\\\\\n])*\")" },
+          { "role": "plain", "pattern": "`(?:\\\\.|[^`\\\\\\n])*`" },
+          { "role": "annotation", "pattern": "@\\{[^{}\\n]*\\}" },
+          { "role": "property", "pattern": "@@?[a-z_][\\w$]*|\\$\\d+|(?<![:\\w$]):[a-z_][\\w$]*|\\?" },
+          { "role": "literal", "pattern": "\\b0x[\\da-f]+\\b|(?:\\b\\d+(?:\\.\\d*)?|\\B\\.\\d+)(?:e[+-]?\\d+)?" },
+          { "role": "plain", "pattern": "(?<=\\.)[a-z_][\\w$]*(?![\\w$(])" },
+          { "role": "plain", "pattern": "(?<=\\b(?:into|table|exists|references|on)\\s+)[a-z_][\\w$]*(?:\\.[a-z_][\\w$]*)*(?=\\()" },
+          { "role": "word", "pattern": "[a-z_][\\w$]*" },
+          { "role": "operator", "pattern": "<>|!=|<=|>=|\\|\\||::|=>|[-+*/%=<>~^&|!:]" },
+          { "role": "punctuation", "pattern": "[(),;.[\\]{}]" }
+        ]
+      }
+    },
+    "hcl": {
+      "kind": "code",
+      "extensions": [".tf", ".tfvars", ".hcl"],
+      "fences": ["hcl", "terraform", "tf"],
+      "tabWidth": 2,
+      "grammar": {
+        "rules": [
+          { "role": "plain", "pattern": "\\s+" },
+          { "role": "comment", "pattern": "#.*|//.*|/\\*[\\s\\S]*?(?:\\*/|$)" },
+          { "role": "string", "pattern": "<<-?(?:EOT[ \\t]*\\n(?:[^\\n]*\\n)*?[ \\t]*EOT|EOF[ \\t]*\\n(?:[^\\n]*\\n)*?[ \\t]*EOF|YAML[ \\t]*\\n(?:[^\\n]*\\n)*?[ \\t]*YAML|JSON[ \\t]*\\n(?:[^\\n]*\\n)*?[ \\t]*JSON)(?=[ \\t]*(?:\\n|$))" },
+          { "role": "string", "pattern": "\"(?:\\\\.|\\$\\$\\{|%%\\{|[$%]\\{(?:[^{}\"\\n]|\"(?:\\\\.|[^\"\\\\\\n])*\"|\\{(?:[^{}\\n]|\\{[^{}\\n]*\\})*\\})*\\}|\\$(?!\\$?\\{)|%(?!%?\\{)|[^\"\\\\\\n$%])*\"" },
+          { "role": "keyword", "pattern": "(?<=(?:^|\\n|\\{)[ \\t]*)[A-Za-z_][\\w-]*(?=(?:[ \\t]+(?:\"(?:\\\\.|[^\"\\\\\\n])*\"|[A-Za-z_][\\w-]*))*[ \\t]*\\{)" },
+          { "role": "property", "pattern": "(?<=(?:^|\\n|[{,])[ \\t]*)[A-Za-z_][\\w-]*(?=[ \\t]*=(?![=>]))" },
+          { "role": "literal", "pattern": "\\b\\d+(?:\\.\\d+)?(?:[eE][+-]?\\d+)?\\b" },
+          { "role": "plain", "pattern": "(?<=\\.)[A-Za-z_][\\w-]*" },
+          { "role": "word", "pattern": "[A-Za-z_][\\w-]*" },
+          { "role": "operator", "pattern": "==|!=|<=|>=|&&|\\|\\||=>|\\.\\.\\.|[-+*/%!<>=?:]" },
+          { "role": "punctuation", "pattern": "[{}[\\](),.]" }
+        ]
+      }
+    },
     "markdown": {
       "kind": "document",
       "extensions": [".md"],

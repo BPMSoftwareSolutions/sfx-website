@@ -44,6 +44,18 @@ export function termPattern(pairs) {
 }
 
 /**
+ * A worked lab's terms: each label as its code spells it, matched whole (a label may begin with @, and a name joined to
+ * it by a hyphen is another name).
+ * @param {Iterable<[string, string]>} pairs label → id
+ * @returns {TermPattern}
+ */
+export function labTermPattern(pairs) {
+  const ids = new Map(pairs);
+  const labels = [...ids.keys()].sort((a, b) => b.length - a.length).map(escape);
+  return { ids, pattern: new RegExp(`(?<![\\w$@-])(?:${labels.join('|')})(?![\\w$-])`, 'g') };
+}
+
+/**
  * Compile the glossary once against the reader's languages.
  * @param {Glossary} glossary
  * @param {Readonly<Record<string, {ignoreCase: boolean}>>} languages every language the reader declares
